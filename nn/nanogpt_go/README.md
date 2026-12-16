@@ -37,7 +37,20 @@ Python is necessary only to make the model files, the vocabulary files and the r
 
 The program finds the data sets at `../nanogpt/data/<dataset>/`.
 To use a different folder, add `--data_root=<folder>` to the `train` command.
-To prepare a data set, refer to section 4 of `../nanogpt/nanogpt.md`.
+
+To get nanoGPT, do this step in the `nanogpt_go` folder:
+
+```bash
+git clone https://github.com/karpathy/nanoGPT.git ../nanogpt
+```
+
+Each data set has a script, `prepare.py`, that downloads the text and writes `train.bin` and `val.bin`.
+The scripts need the Python packages `numpy` and `requests`, and `tiktoken` for the GPT-2 tokens.
+For example, prepare the Shakespeare text with one token for each character:
+
+```bash
+python ../nanogpt/data/shakespeare_char/prepare.py
+```
 
 ## 3. Build and test
 
