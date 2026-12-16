@@ -1,0 +1,10 @@
+{{- /*
+The Go assembler file of a check: one function for each instruction, so that the machine
+code of each is known even where objdump decodes it wrongly. The header is one line and
+each function two, so that the line of an error names the instruction.
+*/ -}}
+#include "textflag.h"
+{{- range $i, $line := .}}
+TEXT ·P{{$i}}(SB), NOSPLIT|NOFRAME, $0
+	{{$line}}
+{{- end}}

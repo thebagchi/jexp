@@ -1,0 +1,364 @@
+# nanogpt_go: GPT-2 in pure Go
+
+nanogpt_go trains and runs GPT-2 models on the CPU.
+It follows nanoGPT (`model.py`, `train.py`, `sample.py`) and llm.c.
+It uses only the Go standard library and Go assembly.
+It reads the `train.bin` and `val.bin` files of nanoGPT.
+
+This guide tells you how to build the program, how to use each command and what results to expect.
+The full description of the code and the work log are in `gpt/doc.go`.
+
+## 1. What nanogpt_go does
+
+nanogpt_go can:
+
+- train a GPT model from random weights, with the settings of `train.py`;
+- continue a training run from a model file (`init_from=resume`);
+- measure the loss of a model on a data set (`eval_only=True`);
+- write new text with a model, with the settings of `sample.py`;
+- load the OpenAI GPT-2 weights and the weights of a nanoGPT `ckpt.pt`;
+- compare its results with nanoGPT in PyTorch;
+- measure its speed.
+
+The program runs on Linux arm64 (for example the Jetson Orin Nano) and on Linux amd64 (x86 PCs).
+It also builds for macOS.
+
+## 2. What you need
+
+| Item | Use |
+|---|---|
+| Go 1.27 or later | Build the program. |
+| The nanoGPT folder, next to `nanogpt_go` (`../nanogpt`) | The data sets, the config files and `model.py`. |
+| Python 3 with `torch`, `numpy` and `tiktoken` | `tools/export.py` and `tools/bench_torch.py` only. |
+| Python package `transformers` | Load the OpenAI GPT-2 weights only. |
+
+The Go program does not need Python.
+Python is necessary only to make the model files, the vocabulary files and the reference files.
+
+The program finds the data sets at `../nanogpt/data/<dataset>/`.
+To use a different folder, add `--data_root=<folder>` to the `train` command.
+To prepare a data set, refer to section 4 of `../nanogpt/nanogpt.md`.
+
+## 3. Build and test
+
+Do these steps in the `nanogpt_go` folder.
+
+1. Build the program:
+
+   ```bash
+   go build -o nanogpt_go .
+   ```
+
+2. Run the tests:
+
+   ```bash
+   go test ./...
+   ```
+
+3. Compare the Go model with nanoGPT in PyTorch:
+
+   ```bash
+   ./nanogpt_go check checks/check_bias.json checks/check_nobias.json
+   ```
+
+   The last line must be `check: all comparisons passed`.
+   The differences must be float32 rounding only (approximately 1e-7 for the logits).
+
+## 4. The commands
+
+The command line is:
+
+```
+nanogpt_go [--threads=N] [--kernels=NAME] <command> [arguments]
+```
+
+| Command | What it does |
+|---|---|
+| `train [config.py] [--key=value ...]` | Trains a model or measures its loss, as `train.py`. |
+| `sample [options]` | Writes text with a model file, as `sample.py`. |
+| `check <file> [<file> ...]` | Compares the Go model with the PyTorch results in the reference files. |
+| `bench [options]` | Measures the time of a training iteration. |
+| `tokens --input=FILE [options]` | Trains the tokenizers on a text and compares them. |
+
+To see the options of `sample`, `bench` and `tokens`, add `-h`, for example `./nanogpt_go sample -h`.
+
+The two global options:
+
+- `--threads=N` sets the number of goroutines. The default is one goroutine for each CPU.
+- `--kernels=NAME` selects the matrix kernels: `neon` (arm64), `avx2` or `sse` (amd64), or `go` (all platforms).
+  The default is the fastest set for the CPU.
+
+The `train` command reads the same config files and `--key=value` arguments as `train.py`.
+It also has two settings of its own: `data_root` (default `../nanogpt/data`) and `seed` (default `1337`).
+It reads `device`, `dtype`, `compile`, `backend`, `dropout` and `wandb_*`, but it does not use them.
+For each of these values, it prints a note.
+
+## 5. Train a small model on Shakespeare
+
+This example is the CPU example of the nanoGPT README: 4 layers, 4 heads, width 128, block 64, batch 12, 2,000 iterations.
+
+1. Prepare the data set (in the nanoGPT folder):
+
+   ```bash
+   python data/shakespeare_char/prepare.py
+   ```
+
+2. Write the vocabulary file `vocab/shakespeare_char.bin` (in the `nanogpt_go` folder):
+
+   ```bash
+   python tools/export.py vocab --dataset shakespeare_char
+   ```
+
+3. Train the model:
+
+   ```bash
+   ./nanogpt_go train ../nanogpt/config/train_shakespeare_char.py --device=cpu \
+     --compile=False --eval_iters=20 --log_interval=1 --block_size=64 \
+     --batch_size=12 --n_layer=4 --n_head=4 --n_embd=128 --max_iters=2000 \
+     --lr_decay_iters=2000 --dropout=0.0 --out_dir=out-cpu-test
+   ```
+
+   On our Jetson Orin Nano (6 threads), one iteration takes approximately 40 ms.
+   The nanoGPT README gives a val loss of approximately 1.88.
+   Our run gave val loss 1.9065 at step 2000.
+   The difference comes from the small number of eval batches and from the random batches.
+
+4. Write text with the model:
+
+   ```bash
+   ./nanogpt_go sample --out_dir=out-cpu-test
+   ```
+
+The program writes the model file to `<out_dir>/ckpt.bin`.
+To continue the training, add `--init_from=resume` and a larger `--max_iters`.
+
+CAUTION: Do not use the `out_dir` of a different model. The program writes over the `ckpt.bin` in it.
+
+### 5.1 Compare the tokenizers
+
+nanogpt_go has 6 tokenizers. All of them are Go code in `tokenizer/`:
+
+| Name | Method | Example of a model |
+|---|---|---|
+| `char` | Each character is a token. | nanoGPT `shakespeare_char` |
+| `byte` | Each byte is a token. | ByT5 |
+| `bytebpe` | Byte pair encoding, starts with bytes. | GPT-2 |
+| `spbpe` | Byte pair encoding of SentencePiece, starts with characters. | Llama 2 |
+| `unigram` | Unigram model of SentencePiece. It finds the most probable tokens. | T5 |
+| `wordpiece` | WordPiece. It uses the longest token first. | BERT |
+
+1. Train the tokenizers on the same text and compare them:
+
+   ```bash
+   ./nanogpt_go tokens --input=../nanogpt/data/shakespeare/input.txt --vocab_size=1000
+   ```
+
+   The command trains on the first 90% of the text and measures on the last 10%.
+   It stops with an error if the tokens do not give the same text again.
+   This is the result on our Jetson Orin Nano:
+
+   | Tokenizer | Vocabulary | Tokens | Bytes per token | Training (s) | Encoding (MB/s) |
+   |---|---|---|---|---|---|
+   | `char` | 65 | 111,539 | 1.000 | 0.11 | 35.1 |
+   | `byte` | 256 | 111,539 | 1.000 | 0.04 | 35.7 |
+   | `bytebpe` | 1,000 | 49,643 | 2.247 | 0.09 | 25.9 |
+   | `spbpe` | 1,000 | 47,358 | 2.355 | 0.14 | 21.1 |
+   | `unigram` | 1,000 | 49,449 | 2.256 | 1.83 | 20.1 |
+   | `wordpiece` | 1,000 | 49,977 | 2.232 | 0.09 | 50.3 |
+
+2. To train a model with each tokenizer, write the data sets:
+
+   ```bash
+   ./nanogpt_go tokens --input=../nanogpt/data/shakespeare/input.txt --vocab_size=1000 --save=shk
+   ```
+
+   The command writes `vocab/shk_<name>.bin` and the folder `../nanogpt/data/shk_<name>`.
+
+3. Train one model for each tokenizer. This is the command for `unigram`:
+
+   ```bash
+   ./nanogpt_go train ../nanogpt/config/train_shakespeare_char.py --dataset=shk_unigram \
+     --out_dir=out-shk-unigram --device=cpu --compile=False --eval_iters=20 --log_interval=10 \
+     --block_size=64 --batch_size=12 --n_layer=4 --n_head=4 --n_embd=128 \
+     --max_iters=2000 --lr_decay_iters=2000 --dropout=0.0
+   ```
+
+4. Divide each validation loss by the bytes per token of the tokenizer. Compare these values.
+
+CAUTION: Do not compare the validation losses themselves. A token of one tokenizer is longer than a token of a different tokenizer.
+
+## 6. GPT-2 124M
+
+1. Write the GPT-2 model file and the GPT-2 vocabulary file (in the `nanogpt_go` folder):
+
+   ```bash
+   python tools/export.py weights --gpt2 gpt2 --out out-gpt2/ckpt.bin
+   python tools/export.py vocab --gpt2
+   ```
+
+   The model file has 124,439,808 parameters (498 MB).
+
+2. Measure the loss on OpenWebText, with the settings of `config/eval_gpt2.py`:
+
+   ```bash
+   ./nanogpt_go train --init_from=out-gpt2/ckpt.bin --dataset=openwebtext \
+     --eval_only=True --eval_iters=500 --batch_size=8 --block_size=1024 \
+     --out_dir=out-gpt2-eval --device=cpu --compile=False
+   ```
+
+   The evaluation needs approximately 1.5 GiB of memory.
+   With `--eval_iters=500`, it does 500 batches on each split.
+   On our Jetson Orin Nano (6 threads), this takes approximately 5 hours.
+   For a fast test, set `--eval_iters=2`.
+
+3. Write text:
+
+   ```bash
+   ./nanogpt_go sample --init_from=out-gpt2/ckpt.bin \
+     --start="Hello, I am a language model," --num_samples=3 --max_new_tokens=200
+   ```
+
+   The program changes the prompt into GPT-2 tokens. The token ids are the same as those of `tiktoken`.
+   If you do not give `--start`, the text starts from a new line, as in `sample.py`.
+   To give token ids in place of text, use `--start_ids`, for example `--start_ids=15496,11`.
+   On our Jetson Orin Nano, 3 samples of 200 tokens take approximately 135 seconds.
+
+CAUTION: Training of GPT-2 124M with batch 8 and block 1024 needs more than 15 GiB of memory.
+A device with 8 GB of memory can only evaluate the model and write text with it.
+
+### 6.1 Results
+
+The results on our Jetson Orin Nano 8 GB, with the settings of `config/eval_gpt2.py` (1,000 batches):
+
+| Run | Train loss | Val loss | Time |
+|---|---|---|---|
+| nanogpt_go, CPU (`neon`, 6 threads) | 3.1001 | 3.1209 | 4 h 58 min |
+| nanoGPT in PyTorch, GPU (float32) | 3.1066 | 3.1245 | 13 min 42 s |
+| nanoGPT README | 3.11 | 3.12 | |
+
+Our `val.bin` comes from `prepare_by_file.py`.
+It has different documents than the `val.bin` of `prepare.py`.
+Go and PyTorch also use different random batches.
+Thus, the losses agree only within the noise of the batches.
+
+## 7. Load a nanoGPT model
+
+To use a model that `train.py` trained, change its `ckpt.pt` into a model file:
+
+```bash
+python tools/export.py weights --ckpt ../nanogpt/out-shakespeare-char/ckpt.pt \
+  --out out-shakespeare-char/ckpt.bin
+./nanogpt_go sample --out_dir=out-shakespeare-char
+```
+
+With `--top_k=1`, the Go text is the same as the PyTorch text, byte for byte.
+To get the PyTorch text, use `python tools/export.py greedy --ckpt <ckpt.pt>`.
+
+## 8. Speed
+
+The `bench` command measures the time of the forward pass, the backward pass and the AdamW update.
+It also gives tokens per second and GFLOP/s.
+
+```bash
+./nanogpt_go bench
+./nanogpt_go bench --sweep=1,2,4,6
+./nanogpt_go bench --kernel_sweep=neon,go
+```
+
+`tools/bench_torch.py` measures the same model in PyTorch.
+
+The time of one iteration of the README CPU model (4 layers, width 128, block 64, batch 12) on our Jetson Orin Nano:
+
+| Run | ms per iteration |
+|---|---|
+| nanogpt_go, `neon`, 6 threads | 39.9 |
+| nanogpt_go, `neon`, 1 thread | 192.7 |
+| nanoGPT in PyTorch, CPU, float32, 6 threads | 75.8 |
+
+The GPT-2 evaluation on the CPU of the same device, for each batch of 8 x 1024 tokens:
+
+| Run | Seconds per batch | Tokens per second |
+|---|---|---|
+| nanogpt_go, `neon`, 6 threads | 17.9 | 457 |
+| nanoGPT in PyTorch, CPU, float32 | 19.6 | 417 |
+
+For the best speed on the Jetson, set the CPU governor to `performance`.
+With one thread and the `schedutil` governor, the program needs up to 24% more time.
+
+## 9. Differences from nanoGPT
+
+- nanogpt_go has no dropout.
+- It uses float32 only.
+- The attention keeps the full weight matrix. nanoGPT uses Flash Attention.
+- The random batches come from the Go generator (PCG), not from `torch.randint`.
+- A config file can have only simple values and imports.
+- The log line shows tokens per second in place of MFU.
+- `eval_only=True` also stops after the first evaluation with `init_from=resume`.
+- The vocabulary comes from `vocab/<dataset>.bin`, because Go cannot read `meta.pkl`.
+
+## 10. The files
+
+| Folder or file | Contents |
+|---|---|
+| `main.go`, `internal/` | The command line. |
+| `gpt/` | The model: layers, forward and backward pass, AdamW, model files, text generation. `gpt/doc.go` has the full description and the work log. |
+| `simd/algo/` | The kernels: matrix products, softmax, layernorm, GELU and AdamW, in Go and in Go assembly for each CPU. |
+| `simd/arch/`, `simd/gen/` | The macros of the SIMD instructions and their generator. |
+| `data/` | The token files (`train.bin`, `val.bin`). |
+| `tokenizer/` | The tokenizers: characters, GPT-2 BPE, SentencePiece BPE and Unigram, WordPiece. Encoders and trainers. |
+| `tokens/` | The `tokens` command. It compares the tokenizers. |
+| `train/`, `sample/`, `bench/`, `check/` | The commands. In Go code, use `NewOptions` and `Run`, for example `train.Run(train.NewOptions("shakespeare_char").WithMaxIters(100), gpt.NewExec())`. |
+| `tools/export.py` | Writes the model files, the vocabulary files, the reference files and the GPT-2 token ids. |
+| `tools/bench_torch.py` | The `bench` command in PyTorch. |
+| `tools/convention/` | Checks the code rules that the linter does not check. |
+| `checks/` | The reference files of the `check` command: JSON text with the settings, the start values and the PyTorch results of a small random model. |
+| `out-*/ckpt.bin`, `vocab/*.bin` | Model files and vocabulary files. `tools/export.py` and `train` make them. |
+| `LICENSE` | The MIT license. |
+
+## 11. The SIMD generator
+
+`simd/gen` writes the packages in `simd/arch`: one Go assembler macro for each intrinsic of Intel and of Arm NEON.
+The repository has the output of the generator.
+You need the generator only to write `simd/arch` again.
+
+The generator reads 3 data files in `simd/gen/data/`.
+The repository does not have these files, because the terms of Intel and Arm do not allow copies.
+
+| File | Source |
+|---|---|
+| `intel.xml` | https://www.intel.com/content/dam/develop/public/us/en/include/intrinsics-guide/data-3-6-9.xml |
+| `arm.json` | https://developer.arm.com/architectures/instruction-sets/intrinsics/data/intrinsics.json |
+| `armops.json` | https://developer.arm.com/architectures/instruction-sets/intrinsics/data/operations.json |
+
+When a data file is not there, the generator downloads it.
+It checks the SHA-256 of `intel.xml` and the JSON format of the Arm files.
+If the download fails, the generator stops and shows the URL and the path of the file.
+
+CAUTION: In 2026, Arm moved its intrinsics site to support.arm.com. The two Arm URLs now give "404 Not Found". If you do not have a copy of the Arm files, use `-isa intel`.
+
+The generator also needs `gcc-13`, `clang-14` and `objdump` for the Intel intrinsics.
+It downloads zig 0.17.1 when the `PATH` does not have it.
+
+```bash
+go run ./simd/gen -isa intel
+```
+
+## 12. Code checks
+
+Do these checks after a change to the code:
+
+```bash
+go vet ./...
+go test ./...
+go test -race ./gpt/internal/ ./simd/algo/internal/
+go tool golangci-lint run ./...
+go tool golangci-lint run --build-tags purego ./...
+go run ./tools/convention .
+```
+
+The linter must report 0 issues.
+Also run the linter with `GOOS` and `GOARCH` set for linux and darwin, amd64 and arm64.
+
+## 13. License
+
+nanogpt_go has the MIT license. Refer to `LICENSE`.

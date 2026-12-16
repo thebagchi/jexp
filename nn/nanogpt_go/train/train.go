@@ -1,0 +1,73 @@
+// Package train is the "train" command: the training loop of nanoGPT's train.py, on the
+// CPU, in float32. Run takes typed options; RunArgs takes the arguments of train.py: config
+// files and --key=value settings (see train/internal/settings.go).
+package train
+
+import (
+	"nanogpt_go/gpt"
+	"nanogpt_go/train/internal"
+)
+
+// Options are the settings of a training run. NewOptions gives the defaults of train.py; each
+// With method gives a copy with other values.
+type Options = internal.Options
+
+// The errors of Run and RunArgs: ErrSyntax, ErrUnknownKey and ErrType for the arguments,
+// ErrValue for a value that is not in its range, and ErrSetting for options that do not agree
+// with the model or the data.
+var (
+	ErrSyntax     = internal.ErrSyntax
+	ErrUnknownKey = internal.ErrUnknownKey
+	ErrType       = internal.ErrType
+	ErrValue      = internal.ErrValue
+	ErrSetting    = internal.ErrSetting
+)
+
+// NewOptions gives the options to train on a data set: the name of a folder with train.bin
+// and val.bin. All other options have the defaults of train.py.
+//
+// Example:
+//
+//	opt := train.NewOptions("shakespeare_char").
+//		WithOutDir("out-shakespeare-char").
+//		WithLayers(4, 4, 128). // layers, heads, width
+//		WithBatch(12, 64).     // sequences, tokens in a sequence
+//		WithAccumulation(1).   // batches in an iteration
+//		WithMaxIters(2000).
+//		WithLearningRate(1e-3).
+//		WithMinLR(1e-4).
+//		WithWarmup(100).
+//		WithDecayIters(2000).
+//		WithEval(250, 20) // each 250 iterations, on 20 batches
+//	if err := train.Run(opt, gpt.NewExec()); err != nil {
+//		return err
+//	}
+func NewOptions(dataset string) Options {
+	return internal.NewOptions(dataset)
+}
+
+// Run trains a model and writes the log to standard output. ex has the goroutines and the
+// kernel set of the model.
+//
+// Example:
+//
+//	opt := train.NewOptions("shakespeare_char").WithMaxIters(100)
+//	if err := train.Run(opt, gpt.NewExec()); err != nil {
+//		return err
+//	}
+func Run(opt Options, ex gpt.Exec) error {
+	return internal.Run(opt, ex)
+}
+
+// RunArgs is Run for the command line: args are the arguments of train.py, config files and
+// --key=value settings.
+//
+// Example:
+//
+//	args := []string{"--dataset=shakespeare_char", "--max_iters=100"}
+//	if err := train.RunArgs(args, gpt.NewExec()); err != nil {
+//		return err
+//	}
+func RunArgs(args []string, ex gpt.Exec) error {
+	return internal.RunArgs(args, ex)
+}

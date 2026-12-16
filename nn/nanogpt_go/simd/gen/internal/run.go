@@ -1,0 +1,36 @@
+// Package internal is the code of the command gen: it reads the command line and runs
+// the stages of the generator: x86 for the Intel intrinsics, arm for the macros of the
+// NEON intrinsics, and asl for their Go equivalents.
+package internal
+
+import (
+	"context"
+	"fmt"
+	"io"
+
+	"nanogpt_go/simd/gen/internal/core"
+)
+
+// The exit codes: ExitOK when the generator succeeds, ExitError when it fails,
+// ExitUsage for a wrong command line.
+const (
+	ExitOK    = 0
+	ExitError = 1
+	ExitUsage = 2
+)
+
+// Run runs the generator with the arguments of the command line.
+func Run(errOut io.Writer, args []string) int {
+	o, err := core.ParseOptions(errOut, args)
+	if err != nil {
+		return ExitUsage
+	}
+
+	if err := Generate(context.Background(), errOut, o); err != nil {
+		_, _ = fmt.Fprintln(errOut, err)
+
+		return ExitError
+	}
+
+	return ExitOK
+}

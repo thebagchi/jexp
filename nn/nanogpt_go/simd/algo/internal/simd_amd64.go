@@ -1,0 +1,275 @@
+//go:build amd64 && !purego
+
+package internal
+
+// The amd64 kernel sets: avx2 (AVX2 and FMA, 8 floats in a register) if the CPU and the
+// operating system support it, and sse (SSE, 4 floats in a register; all amd64 CPUs have
+// SSE2). The assembly code is in simd_amd64.s, and the GELU in gelu_*_amd64.s.
+
+// CPUID bits: leaf 1 ECX, leaf 7 EBX, and the XCR0 bits for the SSE and AVX state.
+const (
+	CpuidFMA     = 1 << 12
+	CpuidOSXSAVE = 1 << 27
+	CpuidAVX     = 1 << 28
+	CpuidAVX2    = 1 << 5
+	Xcr0SSEAVX   = 1<<1 | 1<<2
+	LeafFeatures = 1
+	LeafExtended = 7
+)
+
+// SseAccs is the number of floats that dot4SSE writes: 4 rows, 4 lanes.
+const (
+	SseAccs = TileRows * TileRows
+)
+
+// Cpuid runs the CPUID instruction.
+//
+//go:noescape
+func Cpuid(leaf, sub uint32) (eax, ebx, ecx, edx uint32)
+
+// CpuRegs are the registers that CPUID gives.
+type CpuRegs struct {
+	eax, ebx, ecx, edx uint32
+}
+
+// CpuidRegs runs CPUID for a leaf (sub-leaf 0).
+func CpuidRegs(leaf uint32) CpuRegs {
+	var r CpuRegs
+
+	r.eax, r.ebx, r.ecx, r.edx = Cpuid(leaf, 0)
+
+	return r
+}
+
+// Xgetbv reads the XCR0 register.
+//
+//go:noescape
+func Xgetbv() (eax, edx uint32)
+
+// Dot4AVX2Asm is the assembly part of Dot4AVX2: the first len(w) floats, a multiple
+// of 8. The caller checks the bounds.
+//
+//go:noescape
+func Dot4AVX2Asm(x []float32, stride int, w []float32, sums *[TileRows]float32)
+
+// Axpy4AVX2Asm is the assembly part of Axpy4AVX2: the first len(dst) floats, a multiple of
+// 8. The caller checks the bounds.
+//
+//go:noescape
+func Axpy4AVX2Asm(dst, w []float32, stride int, c *[TileRows]float32)
+
+// Ger4AVX2Asm is the assembly part of Ger4AVX2: the first len(x) floats, a multiple of
+// 8. The caller checks the bounds.
+//
+//go:noescape
+func Ger4AVX2Asm(g []float32, stride int, x []float32, c *[TileRows]float32)
+
+// Dot4SSEAsm is the assembly part of Dot4SSE: the first len(w) floats, a multiple of
+// 8. It writes the 4 lane sums of each row to acc; the caller adds them.
+//
+//go:noescape
+func Dot4SSEAsm(x []float32, stride int, w []float32, acc *[SseAccs]float32)
+
+// Axpy4SSEAsm is the assembly part of Axpy4SSE: the first len(dst) floats, a multiple of
+// 8. The caller checks the bounds.
+//
+//go:noescape
+func Axpy4SSEAsm(dst, w []float32, stride int, c *[TileRows]float32)
+
+// Ger4SSEAsm is the assembly part of Ger4SSE: the first len(x) floats, a multiple of
+// 8. The caller checks the bounds.
+//
+//go:noescape
+func Ger4SSEAsm(g []float32, stride int, x []float32, c *[TileRows]float32)
+
+// TileAVX2Asm is the tile kernel of TileAVX2 (gemm.go); the caller checks the bounds.
+//
+//go:noescape
+func TileAVX2Asm(t *TileArgs)
+
+// TileSSEAsm is the tile kernel of TileSSE (gemm.go); the caller checks the bounds.
+//
+//go:noescape
+func TileSSEAsm(t *TileArgs)
+
+// SimdKernels gives avx2 (if the CPU has it) and sse.
+func SimdKernels() []*Kernels {
+	sets := make([]*Kernels, 0, 2) //nolint:mnd // avx2 and sse
+	if HasAVX2FMA() {
+		sets = append(sets, &Kernels{
+			name:         "avx2",
+			dot4:         Dot4AVX2,
+			axpy4:        Axpy4AVX2,
+			ger4:         Ger4AVX2,
+			tile:         TileAVX2,
+			tileRows:     TileRows,
+			tileWidth:    TileWidthWide,
+			narrow:       TileAVX2,
+			narrowWidth:  TileWidthWide,
+			rowA:         0,
+			packRows:     PackRowsGo,
+			packPanel:    PackPanelGo,
+			packColumns:  PackRowsGo,
+			directB:      true,
+			geluForward:  GeluForwardAVX2,
+			geluBackward: GeluBackwardAVX2,
+			adamW:        AdamWAVX2,
+			expSum:       ExpSumGo,
+			normForward:  NormForwardGo,
+			normBackward: NormBackwardGo,
+			classify:     ClassifyAVX2,
+			minIndex:     MinIndexAVX2,
+		})
+	}
+
+	return append(sets, &Kernels{
+		name:         "sse",
+		dot4:         Dot4SSE,
+		axpy4:        Axpy4SSE,
+		ger4:         Ger4SSE,
+		tile:         TileSSE,
+		tileRows:     TileRows,
+		tileWidth:    TileWidthGo,
+		narrow:       TileSSE,
+		narrowWidth:  TileWidthGo,
+		rowA:         0,
+		packRows:     PackRowsGo,
+		packPanel:    PackPanelGo,
+		packColumns:  PackRowsGo,
+		directB:      true,
+		geluForward:  GeluForwardSSE,
+		geluBackward: GeluBackwardSSE,
+		adamW:        AdamWSSE,
+		expSum:       ExpSumGo,
+		normForward:  NormForwardGo,
+		normBackward: NormBackwardGo,
+		classify:     ClassifySSE,
+		minIndex:     MinIndexSSE,
+	})
+}
+
+// HasAVX2FMA tells if the CPU has AVX2 and FMA and the operating system saves the AVX
+// registers.
+func HasAVX2FMA() bool {
+	if CpuidRegs(0).eax < LeafExtended {
+		return false
+	}
+
+	ecx := CpuidRegs(LeafFeatures).ecx
+	if ecx&(CpuidFMA|CpuidOSXSAVE|CpuidAVX) != CpuidFMA|CpuidOSXSAVE|CpuidAVX {
+		return false
+	}
+
+	if xcr0, _ := Xgetbv(); xcr0&Xcr0SSEAVX != Xcr0SSEAVX {
+		return false
+	}
+
+	return CpuidRegs(LeafExtended).ebx&CpuidAVX2 != 0
+}
+
+// Dot4AVX2 is dot4 with AVX2 and FMA.
+func Dot4AVX2(x []float32, stride int, w []float32, sums *[TileRows]float32) {
+	n := len(w)
+	n8 := n &^ (SimdBlock - 1)
+	CheckRows(x, stride, n)
+
+	*sums = [TileRows]float32{}
+	if n8 > 0 {
+		Dot4AVX2Asm(x, stride, w[:n8], sums)
+	}
+
+	Dot4Add(x[n8:], stride, w[n8:], sums)
+}
+
+// Axpy4AVX2 is axpy4 with AVX2 and FMA.
+func Axpy4AVX2(dst, w []float32, stride int, c *[TileRows]float32) {
+	n := len(dst)
+	n8 := n &^ (SimdBlock - 1)
+	CheckRows(w, stride, n)
+
+	if n8 > 0 {
+		Axpy4AVX2Asm(dst[:n8], w, stride, c)
+	}
+
+	Axpy4Go(dst[n8:], w[n8:], stride, c)
+}
+
+// Ger4AVX2 is ger4 with AVX2 and FMA.
+func Ger4AVX2(g []float32, stride int, x []float32, c *[TileRows]float32) {
+	n := len(x)
+	n8 := n &^ (SimdBlock - 1)
+	CheckRows(g, stride, n)
+
+	if n8 > 0 {
+		Ger4AVX2Asm(g, stride, x[:n8], c)
+	}
+
+	Ger4Go(g[n8:], stride, x[n8:], c)
+}
+
+// Dot4SSE is dot4 with SSE.
+func Dot4SSE(x []float32, stride int, w []float32, sums *[TileRows]float32) {
+	n := len(w)
+	n8 := n &^ (SimdBlock - 1)
+	CheckRows(x, stride, n)
+
+	*sums = [TileRows]float32{}
+
+	if n8 > 0 {
+		var acc [SseAccs]float32
+		Dot4SSEAsm(x, stride, w[:n8], &acc)
+
+		for k := range TileRows {
+			lanes := acc[k*TileRows : (k+1)*TileRows]
+			sums[k] = (lanes[0] + lanes[1]) + (lanes[2] + lanes[3])
+		}
+	}
+
+	Dot4Add(x[n8:], stride, w[n8:], sums)
+}
+
+// Axpy4SSE is axpy4 with SSE.
+func Axpy4SSE(dst, w []float32, stride int, c *[TileRows]float32) {
+	n := len(dst)
+	n8 := n &^ (SimdBlock - 1)
+	CheckRows(w, stride, n)
+
+	if n8 > 0 {
+		Axpy4SSEAsm(dst[:n8], w, stride, c)
+	}
+
+	Axpy4Go(dst[n8:], w[n8:], stride, c)
+}
+
+// Ger4SSE is ger4 with SSE.
+func Ger4SSE(g []float32, stride int, x []float32, c *[TileRows]float32) {
+	n := len(x)
+	n8 := n &^ (SimdBlock - 1)
+	CheckRows(g, stride, n)
+
+	if n8 > 0 {
+		Ger4SSEAsm(g, stride, x[:n8], c)
+	}
+
+	Ger4Go(g[n8:], stride, x[n8:], c)
+}
+
+// TileAVX2 is the tile kernel with AVX2 and FMA: 4 rows, 16 columns.
+func TileAVX2(t *TileArgs) {
+	t.CheckTile(TileRows, TileWidthWide)
+
+	for p := range t.Panels() {
+		s := t.Panel(p, TileWidthWide)
+		TileAVX2Asm(&s)
+	}
+}
+
+// TileSSE is the tile kernel with SSE: 4 rows, 8 columns.
+func TileSSE(t *TileArgs) {
+	t.CheckTile(TileRows, TileWidthGo)
+
+	for p := range t.Panels() {
+		s := t.Panel(p, TileWidthGo)
+		TileSSEAsm(&s)
+	}
+}

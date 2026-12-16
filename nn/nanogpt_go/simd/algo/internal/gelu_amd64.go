@@ -1,0 +1,86 @@
+//go:build amd64 && !purego
+
+package internal
+
+// The GELU of the avx2 and sse sets, one source (gelu.h) for 8 and 4 lanes. As in ISPC,
+// each call steps down from the widest registers: avx2 does 8 floats a step, then one
+// SSE step of 4 floats, then the last 0 to 3 floats in Go; sse does 4 floats a step,
+// then the rest in Go.
+
+// GeluLanesAVX2 and GeluLanesSSE are the numbers of floats in one step of the kernels.
+const (
+	GeluLanesAVX2 = 8
+	GeluLanesSSE  = 4
+)
+
+// GeluForwardAVX2Asm is the assembly part of GeluForwardAVX2: len(inp) floats, a multiple
+// of 8. The caller checks the bounds.
+//
+//go:noescape
+func GeluForwardAVX2Asm(out, inp []float32)
+
+// GeluBackwardAVX2Asm is the assembly part of GeluBackwardAVX2: len(inp) floats, a
+// multiple of 8. The caller checks the bounds.
+//
+//go:noescape
+func GeluBackwardAVX2Asm(dinp, inp, dout []float32)
+
+// GeluForwardSSEAsm is the assembly part of GeluForwardSSE: len(inp) floats, a multiple
+// of 4. The caller checks the bounds.
+//
+//go:noescape
+func GeluForwardSSEAsm(out, inp []float32)
+
+// GeluBackwardSSEAsm is the assembly part of GeluBackwardSSE: len(inp) floats, a multiple
+// of 4. The caller checks the bounds.
+//
+//go:noescape
+func GeluBackwardSSEAsm(dinp, inp, dout []float32)
+
+// GeluForwardAVX2 is GeluForwardGo with AVX2, then SSE and Go for the rest.
+func GeluForwardAVX2(out, inp []float32) {
+	n := len(inp)
+	n8 := n &^ (GeluLanesAVX2 - 1)
+
+	if n8 > 0 {
+		GeluForwardAVX2Asm(out[:n8], inp[:n8])
+	}
+
+	GeluForwardSSE(out[n8:n], inp[n8:])
+}
+
+// GeluBackwardAVX2 is GeluBackwardGo with AVX2, then SSE and Go for the rest.
+func GeluBackwardAVX2(dinp, inp, dout []float32) {
+	n := len(inp)
+	n8 := n &^ (GeluLanesAVX2 - 1)
+
+	if n8 > 0 {
+		GeluBackwardAVX2Asm(dinp[:n8], inp[:n8], dout[:n8])
+	}
+
+	GeluBackwardSSE(dinp[n8:n], inp[n8:], dout[n8:n])
+}
+
+// GeluForwardSSE is GeluForwardGo with SSE, then Go for the rest.
+func GeluForwardSSE(out, inp []float32) {
+	n := len(inp)
+	n4 := n &^ (GeluLanesSSE - 1)
+
+	if n4 > 0 {
+		GeluForwardSSEAsm(out[:n4], inp[:n4])
+	}
+
+	GeluForwardGo(out[n4:n], inp[n4:])
+}
+
+// GeluBackwardSSE is GeluBackwardGo with SSE, then Go for the rest.
+func GeluBackwardSSE(dinp, inp, dout []float32) {
+	n := len(inp)
+	n4 := n &^ (GeluLanesSSE - 1)
+
+	if n4 > 0 {
+		GeluBackwardSSEAsm(dinp[:n4], inp[:n4], dout[:n4])
+	}
+
+	GeluBackwardGo(dinp[n4:n], inp[n4:], dout[n4:n])
+}

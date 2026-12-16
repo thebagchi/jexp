@@ -1,0 +1,58 @@
+// Lane macros for the NEON kernels, after the ISPC model: a kernel is written as math on
+// varying values (one float32 in each of the 4 lanes of a V register) and uniform values
+// (one constant copied to all lanes). The destination is the first argument and the
+// operands follow in math order, so F_SUB(d, a, b) is d = a - b.
+//
+// Each macro is a macro of simd/arch (arch_arm64.h), named after its intrinsic: F_SUB is
+// vsubq_f32. Only the loads with a post-increment are Go instructions, since the
+// intrinsics have no post-increment.
+//
+// The arguments are register names (V0..V31) without an arrangement.
+
+#include "arch_arm64.h"
+
+// Moves and loads. MOV of a vector is ORR with the same register twice.
+#define F_MOV(d, a)            NEON_VORRQ_U8(d, a, a)       // d = a
+#define F_ZERO(d)              NEON_VEORQ_U8(d, d, d)       // d = 0
+#define F_DUP(d, a, i)         NEON_VDUPQ_LANEQ_F32(d, a, i) // d = lane i of a, in all lanes
+#define F_UNIFORM(d, p)        VLD1R.P 4(p), [d.S4]         // d = *p in all lanes; p += 4
+
+// Float arithmetic.
+#define F_ADD(d, a, b)         NEON_VADDQ_F32(d, a, b)      // d = a + b
+#define F_SUB(d, a, b)         NEON_VSUBQ_F32(d, a, b)      // d = a - b
+#define F_MUL(d, a, b)         NEON_VMULQ_F32(d, a, b)      // d = a * b
+#define F_DIV(d, a, b)         NEON_VDIVQ_F32(d, a, b)      // d = a / b
+#define F_SQRT(d, a)           NEON_VSQRTQ_F32(d, a)        // d = sqrt(a)
+#define F_FMA(d, a, b)         NEON_VFMAQ_F32(d, a, b)      // d += a * b
+#define F_FMS(d, a, b)         NEON_VFMSQ_F32(d, a, b)      // d -= a * b
+#define F_MADD(d, a, b, c)     F_MOV(d, c); F_FMA(d, a, b)  // d = a * b + c (d is not a or b)
+#define F_MAX(d, a, b)         NEON_VMAXQ_F32(d, a, b)      // d = max(a, b)
+#define F_ABS(d, a)            NEON_VABSQ_F32(d, a)         // d = |a|
+#define F_NEG(d, a)            NEON_VNEGQ_F32(d, a)         // d = -a
+#define F_FLOOR(d, a)          NEON_VRNDMQ_F32(d, a)        // d = floor(a)
+#define F_ROUND(d, a)          NEON_VRNDNQ_F32(d, a)        // d = a rounded to the nearest integer
+#define F_TOINT(d, a)          NEON_VCVTQ_S32_F32(d, a)     // d = int32(a), toward zero
+
+// Masks: F_SIGNMASK sets all bits of the lanes where the sign bit of a is set (a < 0 or
+// a = -0); F_SELECT takes the bits of a where m is set, else the bits of b.
+#define F_SIGNMASK(d, a)       NEON_VSHRQ_N_S32(d, a, 31)   // d = a < 0 ? ~0 : 0
+#define F_SELECT(m, a, b)      NEON_VBSLQ_F32(m, a, b)      // m = m ? a : b
+
+// Int32 arithmetic.
+#define I_ADD(d, a, b)         NEON_VADDQ_S32(d, a, b)      // d = a + b
+#define I_SHL(d, a, n)         NEON_VSHLQ_N_S32(d, a, n)    // d = a << n
+
+// Int32 comparisons for the text kernels.
+#define I_MIN(d, a, b)         NEON_VMINQ_S32(d, a, b)      // d = min(a, b)
+#define I_EQ(d, a, b)          NEON_VCEQQ_S32(d, a, b)      // d = a == b ? ~0 : 0
+
+// Bytes: 16 unsigned values in a register.
+#define B_OR(d, a, b)          NEON_VORRQ_U8(d, a, b)       // d = a | b
+#define B_SUB(d, a, b)         NEON_VSUBQ_U8(d, a, b)       // d = a - b
+#define B_EQ(d, a, b)          NEON_VCEQQ_U8(d, a, b)       // d = a == b ? ~0 : 0
+#define B_LE(d, a, b)          NEON_VCLEQ_U8(d, a, b)       // d = a <= b ? ~0 : 0
+
+// The constant tables (gelu.h): one float32 for each constant, copied to the lanes by
+// F_UNIFORM. UNIFORM_DATA(i, bits) writes constant i of geluc<>.
+#define UNIFORM_BYTES          4
+#define UNIFORM_DATA(i, bits)  DATA geluc<>+(i)*UNIFORM_BYTES(SB)/4, bits

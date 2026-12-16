@@ -1,0 +1,168 @@
+package internal
+
+// NewOptions gives the options to train on a data set: the folder dataset in the data root.
+// All other options have the defaults of train.py.
+func NewOptions(dataset string) Options {
+	o := Defaults()
+	o.dataset = dataset
+
+	return o
+}
+
+// WithOutDir gives o with the folder of the model file ckpt.bin. The default is "out".
+func (o Options) WithOutDir(dir string) Options {
+	o.outDir = dir
+
+	return o
+}
+
+// WithDataRoot gives o with the folder that contains the data sets. The default is
+// "../nanogpt/data".
+func (o Options) WithDataRoot(dir string) Options {
+	o.dataRoot = dir
+
+	return o
+}
+
+// WithModelFile gives o with a model file to start from, for example "out-gpt2/ckpt.bin". The
+// size of the model then comes from the file. The default is a new model.
+func (o Options) WithModelFile(path string) Options {
+	o.initFrom = path
+
+	return o
+}
+
+// WithResume gives o set to continue the training of the model file in the out folder.
+func (o Options) WithResume() Options {
+	o.initFrom = InitResume
+
+	return o
+}
+
+// WithLayers gives o with the number of layers, the number of heads and the width of a new
+// model. The default is 12, 12, 768.
+func (o Options) WithLayers(nLayer, nHead, nEmbd int) Options {
+	o.nLayer, o.nHead, o.nEmbd = nLayer, nHead, nEmbd
+
+	return o
+}
+
+// WithBias gives o with or without the bias vectors of a new model. The default is false.
+func (o Options) WithBias(bias bool) Options {
+	o.bias = bias
+
+	return o
+}
+
+// WithBatch gives o with the number of sequences in a batch and the tokens in a sequence. The
+// default is 12, 1024.
+func (o Options) WithBatch(batchSize, blockSize int) Options {
+	o.batchSize, o.blockSize = batchSize, blockSize
+
+	return o
+}
+
+// WithAccumulation gives o with the number of batches in one iteration. The default is 40.
+func (o Options) WithAccumulation(steps int) Options {
+	o.gradientAccumulationSteps = steps
+
+	return o
+}
+
+// WithMaxIters gives o with the number of the last iteration. The default is 600000.
+func (o Options) WithMaxIters(n int) Options {
+	o.maxIters = n
+
+	return o
+}
+
+// WithLearningRate gives o with the learning rate: the highest value of the schedule. The
+// default is 6e-4.
+func (o Options) WithLearningRate(rate float64) Options {
+	o.learningRate = rate
+
+	return o
+}
+
+// WithMinLR gives o with the learning rate at the end of the schedule. The default is 6e-5.
+func (o Options) WithMinLR(rate float64) Options {
+	o.minLR = rate
+
+	return o
+}
+
+// WithWarmup gives o with the number of iterations in which the learning rate goes up from 0.
+// The default is 2000.
+func (o Options) WithWarmup(iters int) Options {
+	o.warmupIters = iters
+
+	return o
+}
+
+// WithDecayIters gives o with the iteration at which the learning rate arrives at its lowest
+// value. The default is 600000.
+func (o Options) WithDecayIters(iters int) Options {
+	o.lRDecayIters = iters
+
+	return o
+}
+
+// WithConstantRate gives o set to use the same learning rate in all iterations, without the
+// schedule.
+func (o Options) WithConstantRate() Options {
+	o.decayLR = false
+
+	return o
+}
+
+// WithAdamW gives o with the settings of the AdamW optimizer. The default is 0.9, 0.95, 0.1.
+func (o Options) WithAdamW(beta1, beta2, weightDecay float64) Options {
+	o.beta1, o.beta2, o.weightDecay = beta1, beta2, weightDecay
+
+	return o
+}
+
+// WithGradClip gives o with the largest norm of the gradients; 0 does not clip. The default
+// is 1.
+func (o Options) WithGradClip(norm float64) Options {
+	o.gradClip = norm
+
+	return o
+}
+
+// WithEval gives o with an evaluation each interval iterations, on iters batches of the
+// training data and of the validation data. The default is 2000, 200.
+func (o Options) WithEval(interval, iters int) Options {
+	o.evalInterval, o.evalIters = interval, iters
+
+	return o
+}
+
+// WithEvalOnly gives o set to stop after the first evaluation, without training.
+func (o Options) WithEvalOnly() Options {
+	o.evalOnly = true
+
+	return o
+}
+
+// WithSaveBest gives o set to write the model file only when the validation loss is better.
+// The default is to write it after each evaluation.
+func (o Options) WithSaveBest() Options {
+	o.alwaysSaveCheckpoint = false
+
+	return o
+}
+
+// WithLogInterval gives o with a log line each n iterations. The default is 1.
+func (o Options) WithLogInterval(n int) Options {
+	o.logInterval = n
+
+	return o
+}
+
+// WithSeed gives o with the seed of the random numbers. The default is 1337.
+func (o Options) WithSeed(seed int) Options {
+	o.seed = seed
+
+	return o
+}

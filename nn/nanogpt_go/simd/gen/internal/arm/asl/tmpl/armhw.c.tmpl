@@ -1,0 +1,19 @@
+{{- /*
+The C side of the hardware test of NEON: a function for each entry, which calls the
+intrinsic with its constants, and hw_call, which runs an entry by its id.
+*/ -}}
+#include <arm_acle.h>
+#include <arm_neon.h>
+#include <stdint.h>
+#include <string.h>
+#include "skip.h"
+
+{{range .}}{{.C}}{{end}}
+int hw_call(int id, const uint8_t *in, uint8_t *mem, uint8_t *out) {
+	switch (id) {
+{{range .}}{{.Guard}}
+	case {{.ID}}: hw_{{.ID}}(in, mem, out); return 1;
+#endif
+{{end}}	}
+	return 0;
+}

@@ -1,0 +1,487 @@
+// Package internal is the code of package train.
+package internal
+
+import (
+	"errors"
+	"fmt"
+	"io"
+	"math"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"strconv"
+	"time"
+
+	"nanogpt_go/data"
+	"nanogpt_go/gpt"
+	"nanogpt_go/tokenizer"
+)
+
+// ModelFile is the name of the model file in out_dir.
+const (
+	ModelFile = "ckpt.bin"
+)
+
+// The init_from values with a special meaning. Another value is a model file path.
+const (
+	InitScratch = "scratch"
+	InitResume  = "resume"
+)
+
+// Gpt2VocabSize is the vocab_size for a data set without a vocabulary file: 50257
+// rounded up to a multiple of 64, as train.py.
+const (
+	Gpt2VocabSize = 50304
+)
+
+// StartBestVal is the best validation loss before the first evaluation, as train.py.
+const (
+	StartBestVal = 1e9
+)
+
+// Half is used in the cosine schedule.
+const (
+	Half = 0.5
+)
+
+// BytesPerMiB is the number of bytes in one MiB.
+const (
+	BytesPerMiB = 1 << 20
+)
+
+// DirMode is the permission of a new out_dir.
+const (
+	DirMode = 0o750
+)
+
+// RngStream separates the stream of the batch positions from the weight init.
+const (
+	RngStream = 0x9e3779b97f4a7c15
+)
+
+// SplitTrain and SplitVal are the indexes of the token files.
+const (
+	SplitTrain = 0
+	SplitVal   = 1
+	NumSplits  = 2
+)
+
+// GroupDigits is the number of digits between the commas of a large number.
+const (
+	GroupDigits = 3
+)
+
+// PerMillion and MsPerSecond change units for the log.
+const (
+	PerMillion  = 1e6
+	MsPerSecond = 1e3
+)
+
+// ErrSetting is the error for settings that do not agree with the model or the data.
+var (
+	ErrSetting = errors.New("bad setting")
+)
+
+// Trainer is the state of one training run.
+type Trainer struct {
+	s       Options
+	m       *gpt.GPT
+	splits  [NumSplits]*data.Tokens
+	rng     *rand.Rand
+	x, y    []int32 // the training batch
+	ex, ey  []int32 // the evaluation batch
+	iterNum int
+	bestVal float64
+	out     io.Writer
+	err     error
+}
+
+// RunArgs reads the command line arguments of train.py and trains a model.
+func RunArgs(args []string, ex gpt.Exec) error {
+	opt, log, err := Parse(args)
+
+	for _, line := range log {
+		if _, err := fmt.Fprintln(os.Stdout, line); err != nil {
+			return fmt.Errorf("train: write the log: %w", err)
+		}
+	}
+
+	if err != nil {
+		return fmt.Errorf("train: %w", err)
+	}
+
+	return Run(opt, ex)
+}
+
+// Run trains a model. ex has the goroutines and the kernel set of the model.
+func Run(opt Options, ex gpt.Exec) error {
+	if err := Validate(&opt); err != nil {
+		return fmt.Errorf("train: %w", err)
+	}
+
+	t := &Trainer{
+		s:       opt,
+		m:       nil,
+		splits:  [NumSplits]*data.Tokens{},
+		rng:     nil,
+		x:       nil,
+		y:       nil,
+		ex:      nil,
+		ey:      nil,
+		iterNum: 0,
+		bestVal: StartBestVal,
+		out:     os.Stdout,
+		err:     nil,
+	}
+
+	for _, note := range Notes(&opt) {
+		t.Printf("note: %s\n", note)
+	}
+
+	defer t.Close()
+
+	if err := t.Setup(ex); err != nil {
+		return fmt.Errorf("train: %w", err)
+	}
+
+	if err := t.Loop(); err != nil {
+		return fmt.Errorf("train: %w", err)
+	}
+
+	return t.err
+}
+
+// Setup opens the data, makes or loads the model and makes the batch buffers.
+func (t *Trainer) Setup(ex gpt.Exec) error {
+	s := &t.s
+	tokens := s.gradientAccumulationSteps * s.batchSize * s.blockSize
+	t.Printf("tokens per iteration will be: %s\n", Commas(tokens))
+
+	if err := os.MkdirAll(s.outDir, DirMode); err != nil {
+		return fmt.Errorf("make out_dir: %w", err)
+	}
+
+	for i, name := range []string{"train.bin", "val.bin"} {
+		split, err := data.OpenTokens(filepath.Join(s.dataRoot, s.dataset, name))
+		if err != nil {
+			return fmt.Errorf("data: %w", err)
+		}
+
+		t.splits[i] = split
+		if split.Len() <= s.blockSize {
+			return fmt.Errorf(
+				"%w: %s has %d tokens; block_size is %d",
+				ErrSetting,
+				name,
+				split.Len(),
+				s.blockSize,
+			)
+		}
+	}
+
+	if err := t.InitModel(); err != nil {
+		return err
+	}
+
+	if err := t.m.Apply(ex); err != nil {
+		return fmt.Errorf("exec: %w", err)
+	}
+
+	n := s.batchSize * s.blockSize
+	t.x, t.y = make([]int32, n), make([]int32, n)
+	t.ex, t.ey = make([]int32, n), make([]int32, n)
+	seed := SeedOf(s.seed)
+	t.rng = rand.New(rand.NewPCG(seed, seed^RngStream))
+	mem, use := gpt.MemoryBytes(t.m.Config(), s.batchSize, s.blockSize), "training"
+
+	if s.evalOnly {
+		// eval_only needs no gradients: eval mode keeps one block of activations
+		t.m.Eval()
+		mem, use = gpt.EvalMemoryBytes(
+			t.m.Config(),
+			s.batchSize,
+			s.blockSize,
+		), "evaluation"
+	}
+
+	t.Printf("number of parameters: %.2fM\n", float64(t.m.NumParams())/PerMillion)
+	t.Printf("memory for %s: %s MiB, %d threads, kernels %s\n", use,
+		Commas(mem/BytesPerMiB), t.m.Threads(), t.m.Kernels())
+
+	return nil
+}
+
+// InitModel makes the model as init_from says: scratch, resume, or a model file. Then
+// it crops the block size if block_size is smaller than the block size of the model.
+func (t *Trainer) InitModel() error {
+	s := &t.s
+
+	switch s.initFrom {
+	case InitScratch:
+		vocab, err := t.VocabSize()
+		if err != nil {
+			return err
+		}
+
+		t.Printf("Initializing a new model from scratch\n")
+		t.m = gpt.New(
+			gpt.NewConfig(s.blockSize, vocab).WithLayers(s.nLayer, s.nHead, s.nEmbd).
+				WithBias(s.bias),
+		)
+		t.m.InitWeights(SeedOf(s.seed))
+
+		return nil
+	case InitResume:
+		t.Printf("Resuming training from %s\n", s.outDir)
+	default:
+		t.Printf("Initializing from the model file %s\n", s.initFrom)
+	}
+
+	return t.LoadModel()
+}
+
+// LoadModel loads the model of init_from (resume or a model file).
+func (t *Trainer) LoadModel() error {
+	s := &t.s
+	resume := s.initFrom == InitResume
+
+	path := s.initFrom
+	if resume {
+		path = filepath.Join(s.outDir, ModelFile)
+	}
+
+	m, info, err := gpt.Load(path)
+	if err != nil {
+		return fmt.Errorf("init_from: %w", err)
+	}
+
+	if resume {
+		t.iterNum, t.bestVal = info.IterNum(), float64(info.BestValLoss())
+	} else {
+		m.ResetOptimizer() // a new run: no AdamW state
+	}
+
+	// the size of the model comes from the file, as model_args in train.py
+	cfg := m.Config()
+	s.nLayer, s.nHead, s.nEmbd, s.bias = cfg.NLayer(), cfg.NHead(), cfg.NEmbd(), cfg.Bias()
+
+	switch {
+	case s.blockSize > cfg.BlockSize():
+		return fmt.Errorf("%w: block_size %d is more than the block size %d of the model",
+			ErrSetting, s.blockSize, cfg.BlockSize())
+	case s.blockSize < cfg.BlockSize():
+		t.Printf("crop the block size from %d to %d\n", cfg.BlockSize(), s.blockSize)
+		m = m.CropBlockSize(s.blockSize) // CropBlockSize does not copy the AdamW state
+	}
+
+	t.m = m
+
+	return nil
+}
+
+// VocabSize gives the size of the vocabulary file vocab/<dataset>.bin; without that file,
+// the GPT-2 size 50304, as train.py without meta.pkl.
+func (t *Trainer) VocabSize() (int, error) {
+	path := filepath.Join("vocab", t.s.dataset+".bin")
+
+	v, err := tokenizer.LoadVocab(path)
+	if err == nil {
+		t.Printf("found vocab_size = %d (inside %s)\n", v.Size(), path)
+
+		return v.Size(), nil
+	}
+
+	meta := filepath.Join(t.s.dataRoot, t.s.dataset, "meta.pkl")
+	if _, statErr := os.Stat(meta); statErr == nil {
+		return 0, fmt.Errorf("%w: %s exists, but %s does not; make it with: python "+
+			"tools/export.py vocab --dataset %s", ErrSetting, meta, path, t.s.dataset)
+	}
+
+	t.Printf("defaulting to vocab_size of GPT-2 to %d (50257 rounded up for efficiency)\n",
+		Gpt2VocabSize)
+
+	return Gpt2VocabSize, nil
+}
+
+// Loop is the training loop of train.py.
+func (t *Trainer) Loop() error {
+	s := &t.s
+	tokens := s.gradientAccumulationSteps * s.batchSize * s.blockSize
+	t.splits[SplitTrain].Batch(t.rng, t.x, t.y, s.blockSize)
+
+	t0 := time.Now()
+
+	for {
+		lr := t.LearningRate(t.iterNum)
+
+		if t.iterNum%s.evalInterval == 0 {
+			if err := t.Evaluate(); err != nil {
+				return err
+			}
+		}
+
+		if s.evalOnly {
+			return nil
+		}
+
+		loss := t.Step(lr)
+		t1 := time.Now()
+		dt := t1.Sub(t0)
+		t0 = t1
+
+		if t.iterNum%s.logInterval == 0 {
+			t.Printf(
+				"iter %d: loss %.4f, time %.2fms, %s tok/s\n",
+				t.iterNum,
+				loss,
+				dt.Seconds()*MsPerSecond,
+				Commas(int(float64(tokens)/dt.Seconds())),
+			)
+		}
+
+		t.iterNum++
+
+		if t.iterNum > s.maxIters || t.err != nil {
+			return t.err
+		}
+	}
+}
+
+// Step does one iteration: forward and backward passes for each micro-step, the
+// gradient clip and the AdamW update. It returns the loss of the last micro-step.
+func (t *Trainer) Step(lr float64) float32 {
+	s := &t.s
+	b, n := s.batchSize, s.blockSize
+	scale := 1 / float32(b*n*s.gradientAccumulationSteps)
+
+	var loss float32
+
+	t.m.ZeroGrad()
+
+	for range s.gradientAccumulationSteps {
+		loss = t.m.Forward(t.x, t.y, b, n)
+		// the model keeps a copy of the batch, so the next batch can come now
+		t.splits[SplitTrain].Batch(t.rng, t.x, t.y, n)
+		t.m.Backward(scale)
+	}
+
+	if s.gradClip != 0 {
+		t.m.ClipGradNorm(s.gradClip)
+	}
+
+	t.m.Update(gpt.NewAdamW(lr).
+		WithBetas(s.beta1, s.beta2).
+		WithWeightDecay(s.weightDecay))
+
+	return loss
+}
+
+// Evaluate prints the mean loss of eval_iters batches of each split, as estimate_loss in
+// train.py, and saves the model if the validation loss is better (or always, if
+// always_save_checkpoint is set).
+func (t *Trainer) Evaluate() error {
+	s := &t.s
+
+	var losses [NumSplits]float64
+
+	for i, split := range t.splits {
+		var sum float64
+
+		for range s.evalIters {
+			split.Batch(t.rng, t.ex, t.ey, s.blockSize)
+			sum += float64(t.m.Forward(t.ex, t.ey, s.batchSize, s.blockSize))
+		}
+
+		losses[i] = sum / float64(s.evalIters)
+	}
+
+	t.Printf("step %d: train loss %.4f, val loss %.4f\n", t.iterNum, losses[SplitTrain],
+		losses[SplitVal])
+
+	if losses[SplitVal] >= t.bestVal && !s.alwaysSaveCheckpoint {
+		return nil
+	}
+
+	t.bestVal = losses[SplitVal]
+	if t.iterNum == 0 {
+		return nil
+	}
+
+	t.Printf("saving checkpoint to %s\n", s.outDir)
+
+	info := gpt.NewInfo(s.dataset).
+		WithProgress(t.iterNum, float32(t.bestVal)).
+		WithOptimizer()
+	if err := t.m.Save(filepath.Join(s.outDir, ModelFile), info); err != nil {
+		return fmt.Errorf("checkpoint: %w", err)
+	}
+
+	return nil
+}
+
+// LearningRate gives the learning rate of iteration it, as get_lr in train.py: a linear
+// warmup, then a cosine decay down to min_lr.
+func (t *Trainer) LearningRate(it int) float64 {
+	s := &t.s
+
+	switch {
+	case !s.decayLR:
+		return s.learningRate
+	case it < s.warmupIters:
+		return s.learningRate * float64(it+1) / float64(s.warmupIters+1)
+	case it > s.lRDecayIters || s.lRDecayIters <= s.warmupIters:
+		return s.minLR
+	}
+
+	ratio := float64(it-s.warmupIters) / float64(s.lRDecayIters-s.warmupIters)
+	coeff := Half * (1 + math.Cos(math.Pi*ratio))
+
+	return s.minLR + coeff*(s.learningRate-s.minLR)
+}
+
+// Printf writes to the output; it keeps the first write error.
+func (t *Trainer) Printf(format string, args ...any) {
+	if _, err := fmt.Fprintf(t.out, format, args...); err != nil && t.err == nil {
+		t.err = fmt.Errorf("write the log: %w", err)
+	}
+}
+
+// Close closes the token files.
+func (t *Trainer) Close() {
+	for _, split := range t.splits {
+		if split != nil {
+			_ = split.Close()
+		}
+	}
+}
+
+// SeedOf gives the seed as uint64; settings.validate makes sure that it is 0 or more.
+func SeedOf(n int) uint64 {
+	if n < 0 {
+		return 0
+	}
+
+	return uint64(n)
+}
+
+// Commas writes n with a comma between each group of three digits, as {:,} in Python.
+func Commas(n int) string {
+	digits := strconv.Itoa(n)
+	start := 0
+
+	if n < 0 {
+		start = 1
+	}
+
+	out := []byte(digits[:start])
+
+	for i := start; i < len(digits); i++ {
+		if i > start && (len(digits)-i)%GroupDigits == 0 {
+			out = append(out, ',')
+		}
+
+		out = append(out, digits[i])
+	}
+
+	return string(out)
+}

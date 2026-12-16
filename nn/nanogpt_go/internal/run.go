@@ -1,0 +1,126 @@
+// Package internal has the code of the nanogpt_go command: the global options and the
+// command table.
+package internal
+
+import (
+	"fmt"
+	"io"
+	"strconv"
+	"strings"
+
+	"nanogpt_go/bench"
+	"nanogpt_go/check"
+	"nanogpt_go/gpt"
+	"nanogpt_go/sample"
+	"nanogpt_go/tokens"
+	"nanogpt_go/train"
+)
+
+// Usage is the help text of the command line.
+const (
+	Usage = `usage: nanogpt_go [--threads=N] [--kernels=NAME] <command> [arguments]
+
+  --threads=N      goroutines of the model (default: one for each CPU)
+  --kernels=NAME   matmul kernels: avx2, sse (amd64), neon (arm64), go
+                   (default: the best of this CPU)
+
+commands:
+  check <file> [<file> ...]   compare the Go model with PyTorch
+                              (files from: python tools/export.py check)
+  sample [options]            write text with a model file, as sample.py
+                              (options: nanogpt_go sample -h)
+  train [config.py] [--key=value ...]
+                              train a model, as train.py
+  bench [options]             measure the speed of a training iteration
+                              (options: nanogpt_go bench -h)
+  tokens --input=FILE [options]
+                              train and compare the tokenizers on a text
+                              (options: nanogpt_go tokens -h)
+`
+)
+
+// ThreadsFlag sets the number of goroutines of the kernels; KernelsFlag selects the
+// kernel set (see gpt/internal/simd.go).
+const (
+	ThreadsFlag = "--threads="
+	KernelsFlag = "--kernels="
+)
+
+// The exit codes: ExitOK when the command succeeds, ExitError when it fails, ExitUsage
+// for a wrong command line.
+const (
+	ExitOK    = 0
+	ExitError = 1
+	ExitUsage = 2
+)
+
+// Command is the function of one command: it gets the arguments after the command name
+// and the goroutines and kernel set of the model.
+type Command = func([]string, gpt.Exec) error
+
+// Run reads the global options, then runs the command. It writes the errors and the
+// usage text to errOut and gives the exit code of the process.
+func Run(errOut io.Writer, args []string) int {
+	ex, args, err := GlobalOptions(args)
+	if err != nil {
+		_, _ = fmt.Fprintln(errOut, err)
+
+		return ExitUsage
+	}
+
+	if len(args) == 0 {
+		_, _ = fmt.Fprint(errOut, Usage)
+
+		return ExitUsage
+	}
+
+	commands := map[string]Command{
+		"bench":  bench.RunArgs,
+		"check":  check.Run,
+		"sample": sample.RunArgs,
+		"tokens": func(args []string, _ gpt.Exec) error {
+			return tokens.RunArgs(args)
+		},
+		"train": train.RunArgs,
+	}
+
+	run, ok := commands[args[0]]
+	if !ok {
+		_, _ = fmt.Fprintf(errOut, "unknown command: %s\n\n%s", args[0], Usage)
+
+		return ExitUsage
+	}
+
+	if err := run(args[1:], ex); err != nil {
+		_, _ = fmt.Fprintln(errOut, err)
+
+		return ExitError
+	}
+
+	return ExitOK
+}
+
+// GlobalOptions reads --threads=N and --kernels=NAME at the start of the arguments; it
+// returns them and the other arguments.
+func GlobalOptions(args []string) (gpt.Exec, []string, error) {
+	ex := gpt.NewExec()
+
+	for len(args) > 0 {
+		if name, ok := strings.CutPrefix(args[0], KernelsFlag); ok {
+			ex = ex.WithKernels(name)
+		} else if v, ok := strings.CutPrefix(args[0], ThreadsFlag); ok {
+			n, err := strconv.Atoi(v)
+			if err != nil || n < 1 {
+				return ex, nil, fmt.Errorf("%w: %s", ErrValue, args[0])
+			}
+
+			ex = ex.WithThreads(n)
+		} else {
+			break
+		}
+
+		args = args[1:]
+	}
+
+	return ex, args, nil
+}

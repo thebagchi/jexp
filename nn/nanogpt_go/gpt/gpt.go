@@ -1,0 +1,210 @@
+package gpt
+
+import (
+	"math/rand/v2"
+
+	"nanogpt_go/gpt/internal"
+	"nanogpt_go/simd/algo"
+)
+
+// GPT is a model: the parameters, the activations and the optimizer state.
+type GPT = internal.GPT
+
+// Config is the size of a model, as GPTConfig in model.py.
+type Config = internal.Config
+
+// Info is the training state that a model file keeps next to the weights.
+type Info = internal.Info
+
+// Exec is the number of goroutines and the kernel set of a model.
+type Exec = internal.Exec
+
+// AdamW are the settings of one step of the optimizer, GPT.Update.
+type AdamW = internal.AdamW
+
+// GenerateOptions are the settings of Generate.
+type GenerateOptions = internal.GenerateOptions
+
+// NumTensors is the number of parameter tensors.
+const (
+	NumTensors = internal.NumTensors
+)
+
+// The errors of Load, Save and Apply.
+var (
+	ErrModelFile   = internal.ErrModelFile
+	ErrHeaderValue = internal.ErrHeaderValue
+	ErrKernels     = algo.ErrKernels
+)
+
+// New makes a model with all parameters set to zero.
+//
+// Example:
+//
+//	model := gpt.New(gpt.NewConfig(256, 65).WithLayers(6, 6, 384))
+//	model.InitWeights(1337)
+//	fmt.Println(model.NumParams(), "parameters")
+func New(cfg Config) *GPT {
+	return internal.New(cfg)
+}
+
+// Load reads a model file.
+//
+// Example:
+//
+//	model, info, err := gpt.Load("out-gpt2/ckpt.bin")
+//	if err != nil {
+//		return err
+//	}
+//
+//	fmt.Println(info.Dataset(), model.Config().VocabSize())
+func Load(path string) (*GPT, Info, error) {
+	return internal.Load(path)
+}
+
+// NewConfig gives the size of a model with the block size and the vocabulary size; the
+// other values come from WithLayers and WithBias.
+//
+// Example:
+//
+//	cfg := gpt.NewConfig(256, 65).WithLayers(6, 6, 384).WithBias(false)
+//	fmt.Println(gpt.ParamCount(cfg))
+func NewConfig(blockSize, vocabSize int) Config {
+	return internal.NewConfig(blockSize, vocabSize)
+}
+
+// NewInfo gives the content of a model file other than the parameters, with the name of the
+// data set. WithProgress sets the iteration and the loss; WithOptimizer also writes the AdamW
+// state, so that the training can continue.
+//
+// Example:
+//
+//	model := gpt.New(gpt.NewConfig(256, 65).WithLayers(6, 6, 384))
+//
+//	info := gpt.NewInfo("shakespeare_char").
+//		WithProgress(5000, 1.47). // iteration, best validation loss
+//		WithOptimizer()
+//	if err := model.Save("out/ckpt.bin", info); err != nil {
+//		return err
+//	}
+func NewInfo(dataset string) Info {
+	return internal.NewInfo(dataset)
+}
+
+// NewExec gives the run-time settings: one goroutine for each CPU and the best kernel set of
+// this CPU. WithThreads and WithKernels change them.
+//
+// Example:
+//
+//	model := gpt.New(gpt.NewConfig(256, 65).WithLayers(6, 6, 384))
+//	if err := model.Apply(gpt.NewExec().WithThreads(4).WithKernels("go")); err != nil {
+//		return err
+//	}
+func NewExec() Exec {
+	return internal.NewExec()
+}
+
+// NewAdamW gives the settings of one step of the optimizer, GPT.Update, with a learning rate.
+// The other values are the defaults of train.py.
+//
+// Example:
+//
+//	model := gpt.New(gpt.NewConfig(8, 65).WithLayers(2, 2, 32))
+//	model.InitWeights(1337)
+//
+//	inputs, targets := []int32{1, 2, 3, 4}, []int32{2, 3, 4, 5}
+//	opt := gpt.NewAdamW(1e-3).WithBetas(0.9, 0.99).WithWeightDecay(0.1)
+//
+//	for range 10 {
+//		model.ZeroGrad()
+//		fmt.Println("loss", model.Forward(inputs, targets, 1, len(inputs)))
+//		model.Backward(1 / float32(len(inputs)))
+//		model.Update(opt)
+//	}
+func NewAdamW(lr float64) AdamW {
+	return internal.NewAdamW(lr)
+}
+
+// NewGenerateOptions gives the settings of GPT.Generate with the defaults of sample.py. rng
+// selects the tokens: the same seed gives the same text.
+//
+// Example:
+//
+//	model, _, err := gpt.Load("out-gpt2/ckpt.bin")
+//	if err != nil {
+//		return err
+//	}
+//
+//	model.Eval()
+//
+//	opt := gpt.NewGenerateOptions(rand.New(rand.NewPCG(1, 2))).
+//		WithMaxNewTokens(100).
+//		WithTopK(200).
+//		WithTemperature(0.8)
+//	fmt.Println(model.Generate([]int32{15496, 11}, opt))
+func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
+	return internal.NewGenerateOptions(rng)
+}
+
+// MemoryBytes estimates the memory for training with a batch of batch x seqLen tokens.
+//
+// Example:
+//
+//	cfg := gpt.NewConfig(1024, 50257).WithLayers(12, 12, 768)
+//	fmt.Println(gpt.MemoryBytes(cfg, 8, 1024)>>20, "MiB to train")
+func MemoryBytes(cfg Config, batch, seqLen int) int {
+	return internal.MemoryBytes(cfg, batch, seqLen)
+}
+
+// ParamCount gives the number of parameters of a model of size cfg.
+//
+// Example:
+//
+//	cfg := gpt.NewConfig(1024, 50257).WithLayers(12, 12, 768).WithBias(true)
+//	fmt.Println(gpt.ParamCount(cfg)) // 124439808
+func ParamCount(cfg Config) int {
+	return internal.ParamCount(cfg)
+}
+
+// EvalMemoryBytes estimates the memory of a model in eval mode (evaluation and
+// sampling) for a batch size and a sequence length.
+//
+// Example:
+//
+//	cfg := gpt.NewConfig(1024, 50257).WithLayers(12, 12, 768)
+//	fmt.Println(gpt.EvalMemoryBytes(cfg, 1, 1024)>>20, "MiB to write text")
+func EvalMemoryBytes(cfg Config, batch, seqLen int) int {
+	return internal.EvalMemoryBytes(cfg, batch, seqLen)
+}
+
+// TensorSizes gives the number of floats of each tensor of a model of size cfg.
+//
+// Example:
+//
+//	cfg := gpt.NewConfig(256, 65).WithLayers(6, 6, 384)
+//	for i, n := range gpt.TensorSizes(cfg) {
+//		fmt.Println(gpt.TensorName(i), n)
+//	}
+func TensorSizes(cfg Config) [NumTensors]int {
+	return internal.TensorSizes(cfg)
+}
+
+// TensorName gives the name of tensor i, in the order of the parameter memory.
+//
+// Example:
+//
+//	for i := range gpt.NumTensors {
+//		fmt.Println(i, gpt.TensorName(i))
+//	}
+func TensorName(i int) string {
+	return internal.TensorName(i)
+}
+
+// KernelNames gives the names of the kernel sets of this CPU and build, best first.
+//
+// Example:
+//
+//	fmt.Println(gpt.KernelNames()) // [neon go] on an arm64 CPU
+func KernelNames() []string {
+	return internal.KernelNames()
+}

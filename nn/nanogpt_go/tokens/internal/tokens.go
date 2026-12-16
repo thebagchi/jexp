@@ -1,0 +1,326 @@
+// Package internal is the code of package tokens.
+package internal
+
+import (
+	"encoding/binary"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"math"
+	"os"
+	"path/filepath"
+	"time"
+	"unicode/utf8"
+
+	"nanogpt_go/tokenizer"
+)
+
+// Default values of the options.
+const (
+	DefVocabSize = 1000
+	DefMaxBytes  = 10_000_000
+	DefDataRoot  = "../nanogpt/data"
+)
+
+// VocabDir is the folder of the vocabulary files, as in the commands train and sample.
+const (
+	VocabDir = "vocab"
+)
+
+// ValPart is the part of the text that the training does not see: one of ValPart bytes, at
+// the end of the text, as prepare.py of nanoGPT.
+const (
+	ValPart = 10
+)
+
+// The modes of new files and folders.
+const (
+	FileMode = 0o644
+	DirMode  = 0o755
+)
+
+// Title is the first line of the table, and Line the format of the other lines.
+const (
+	Title = "tokenizer    vocab    tokens bytes/token   train s encode MB/s"
+	Line  = "%-10s %7d %9d %11.3f %9.2f %11.1f\n"
+)
+
+// MinTime is the time that the measurement of an encoder takes at least.
+const (
+	MinTime = 200 * time.Millisecond
+)
+
+// ByteSize is the size of the vocabulary of the byte tokenizer.
+const (
+	ByteSize = 256
+)
+
+// MegaByte is the number of bytes of 1 MB.
+const (
+	MegaByte = 1e6
+)
+
+// The errors of the command.
+var (
+	ErrOption = errors.New("bad option")
+	ErrText   = errors.New("the decoded text is different")
+)
+
+// Options are the settings of the comparison. save "" writes no files.
+type Options struct {
+	input, save, dataRoot string
+	vocabSize, maxBytes   int
+}
+
+// NewOptions gives the options to compare the tokenizers on a text file, with vocabSize
+// tokens in each vocabulary.
+func NewOptions(input string, vocabSize int) Options {
+	return Options{
+		input:     input,
+		save:      "",
+		dataRoot:  DefDataRoot,
+		vocabSize: vocabSize,
+		maxBytes:  DefMaxBytes,
+	}
+}
+
+// WithMaxBytes gives o set to use only the first n bytes of the text. The default is
+// 10,000,000.
+func (o Options) WithMaxBytes(n int) Options {
+	o.maxBytes = n
+
+	return o
+}
+
+// WithSave gives o set to write the vocabulary vocab/<name>_<tokenizer>.bin and the data set
+// <dataRoot>/<name>_<tokenizer> of each tokenizer.
+func (o Options) WithSave(name, dataRoot string) Options {
+	o.save, o.dataRoot = name, dataRoot
+
+	return o
+}
+
+// Comparison is one comparison: the options, the output, and the two parts of the text.
+type Comparison struct {
+	opt         Options
+	w           io.Writer
+	train, test string
+}
+
+// Method is a tokenizer of the comparison. size 0 stands for the option vocab_size.
+type Method struct {
+	name string
+	kind tokenizer.Kind
+	size int
+}
+
+// Methods gives the tokenizers of the comparison.
+func Methods() []Method {
+	return []Method{
+		{name: "char", kind: tokenizer.KindChars, size: 0},
+		{name: "byte", kind: tokenizer.KindBytes, size: ByteSize},
+		{name: "bytebpe", kind: tokenizer.KindBytes, size: 0},
+		{name: "spbpe", kind: tokenizer.KindSentenceBPE, size: 0},
+		{name: "unigram", kind: tokenizer.KindUnigram, size: 0},
+		{name: "wordpiece", kind: tokenizer.KindWordPiece, size: 0},
+	}
+}
+
+// RunArgs reads the command line arguments and compares the tokenizers.
+func RunArgs(args []string) error {
+	opt, err := ParseOptions(args)
+	if err != nil {
+		return err
+	}
+
+	return Run(opt)
+}
+
+// Run compares the tokenizers and writes the table to standard output.
+func Run(opt Options) error {
+	if err := Validate(&opt); err != nil {
+		return err
+	}
+
+	raw, err := os.ReadFile(opt.input)
+	if err != nil {
+		return fmt.Errorf("tokens: %w", err)
+	}
+
+	return Compare(os.Stdout, opt, CutText(string(raw), opt.maxBytes))
+}
+
+// Validate checks the ranges of the options.
+func Validate(opt *Options) error {
+	switch {
+	case opt.input == "":
+		return fmt.Errorf("%w: give --input=FILE", ErrOption)
+	case opt.maxBytes < ValPart:
+		return fmt.Errorf("%w: max_bytes must be %d or more", ErrOption, ValPart)
+	case opt.save != "" && opt.vocabSize > math.MaxUint16+1:
+		return fmt.Errorf("%w: save needs a vocab_size of at most %d (uint16 files)",
+			ErrOption, math.MaxUint16+1)
+	}
+
+	return nil
+}
+
+// ParseOptions reads the options of the command line.
+func ParseOptions(args []string) (Options, error) {
+	fs := flag.NewFlagSet("tokens", flag.ContinueOnError)
+
+	var (
+		input     = fs.String("input", "", "text file (necessary)")
+		vocabSize = fs.Int("vocab_size", DefVocabSize, "tokens of each vocabulary")
+		maxBytes  = fs.Int("max_bytes", DefMaxBytes, "use this part of the text")
+		save      = fs.String("save", "", "write the data sets <save>_<tokenizer>")
+		dataRoot  = fs.String("data_root", DefDataRoot, "folder of the data sets")
+	)
+
+	if err := fs.Parse(args); err != nil {
+		return Options{}, fmt.Errorf("tokens: %w", err)
+	}
+
+	if fs.NArg() > 0 {
+		return Options{}, fmt.Errorf("%w: unexpected argument %q", ErrOption, fs.Arg(0))
+	}
+
+	return NewOptions(*input, *vocabSize).
+		WithMaxBytes(*maxBytes).
+		WithSave(*save, *dataRoot), nil
+}
+
+// CutText gives the first n bytes of a text, or less, so that it does not cut a character.
+func CutText(text string, n int) string {
+	if n >= len(text) {
+		return text
+	}
+
+	for n > 0 && !utf8.RuneStart(text[n]) {
+		n--
+	}
+
+	return text[:n]
+}
+
+// Compare trains each tokenizer on the first part of the text, and measures it on the last
+// part.
+func Compare(w io.Writer, opt Options, text string) error {
+	train := CutText(text, len(text)-len(text)/ValPart)
+	c := &Comparison{opt: opt, w: w, train: train, test: text[len(train):]}
+
+	_, err := fmt.Fprintf(w, "train: %d bytes, test: %d bytes\n\n%s\n", len(c.train),
+		len(c.test), Title)
+	if err != nil {
+		return fmt.Errorf("tokens: write: %w", err)
+	}
+
+	for _, m := range Methods() {
+		if m.size == 0 {
+			m.size = opt.vocabSize
+		}
+
+		if err := c.Measure(m); err != nil {
+			return fmt.Errorf("tokens: %s: %w", m.name, err)
+		}
+	}
+
+	return nil
+}
+
+// Measure trains one tokenizer and writes its line of the table, and its files if the option
+// save is set.
+func (c *Comparison) Measure(m Method) error {
+	source := c.train
+	if m.kind == tokenizer.KindChars {
+		source = c.train + c.test // it has no token for a character that it did not see
+	}
+
+	start := time.Now()
+
+	vocab, err := tokenizer.Train(m.kind, source, m.size)
+	if err != nil {
+		return fmt.Errorf("train: %w", err)
+	}
+
+	trainTime := time.Since(start)
+
+	ids, speed, err := Encode(vocab, c.test)
+	if err != nil {
+		return err
+	}
+
+	_, err = fmt.Fprintf(c.w, Line, m.name, vocab.Size(), len(ids),
+		float64(len(c.test))/float64(max(1, len(ids))), trainTime.Seconds(), speed)
+	if err != nil {
+		return fmt.Errorf("write: %w", err)
+	}
+
+	if c.opt.save == "" {
+		return nil
+	}
+
+	trainIDs, err := vocab.Encode(c.train)
+	if err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+
+	return c.Save(c.opt.save+"_"+m.name, vocab, trainIDs, ids)
+}
+
+// Encode encodes a text again and again for MinTime. It gives the tokens and the highest
+// speed in MB/s, and checks that the tokens give the same text.
+func Encode(vocab *tokenizer.Vocab, text string) ([]int32, float64, error) {
+	var (
+		ids  []int32
+		best = time.Duration(math.MaxInt64)
+	)
+
+	for begin := time.Now(); time.Since(begin) < MinTime; {
+		start := time.Now()
+
+		var err error
+		if ids, err = vocab.Encode(text); err != nil {
+			return nil, 0, fmt.Errorf("encode: %w", err)
+		}
+
+		best = min(best, time.Since(start))
+	}
+
+	if vocab.Decode(ids) != text {
+		return nil, 0, ErrText
+	}
+
+	return ids, float64(len(text)) / MegaByte / max(best, 1).Seconds(), nil
+}
+
+// Save writes the vocabulary file and the data set of a tokenizer, for the commands train
+// and sample with --dataset=<name>.
+func (c *Comparison) Save(name string, vocab *tokenizer.Vocab, train, val []int32) error {
+	dir := filepath.Join(c.opt.dataRoot, name)
+
+	for _, d := range []string{VocabDir, dir} {
+		if err := os.MkdirAll(d, DirMode); err != nil {
+			return fmt.Errorf("save: %w", err)
+		}
+	}
+
+	if err := vocab.Save(filepath.Join(VocabDir, name+".bin")); err != nil {
+		return fmt.Errorf("save: %w", err)
+	}
+
+	for file, ids := range map[string][]int32{"train.bin": train, "val.bin": val} {
+		raw := make([]byte, 0, 2*len(ids)) //nolint:mnd // uint16
+		for _, id := range ids {
+			//nolint:gosec // Validate checks the size of the vocabulary
+			raw = binary.LittleEndian.AppendUint16(raw, uint16(id))
+		}
+
+		if err := os.WriteFile(filepath.Join(dir, file), raw, FileMode); err != nil {
+			return fmt.Errorf("save: %w", err)
+		}
+	}
+
+	return nil
+}

@@ -1,0 +1,30 @@
+// Package check is the "check" command: it compares the Go model with nanoGPT in PyTorch.
+// The reference file comes from: python tools/export.py check --out <file>
+package check
+
+import (
+	"nanogpt_go/check/internal"
+	"nanogpt_go/gpt"
+)
+
+// The errors of Run: ErrUsage for an empty list of files, ErrFormat for a file that is not a
+// reference file, and ErrFailed when the results are different.
+var (
+	ErrUsage  = internal.ErrUsage
+	ErrFormat = internal.ErrFormat
+	ErrFailed = internal.ErrFailed
+)
+
+// Run compares the Go model with each reference file and writes the results to standard
+// output. files are the paths of the files. ex has the goroutines and the kernel set of the
+// model.
+//
+// Example:
+//
+//	files := []string{"checks/check_bias.json", "checks/check_nobias.json"}
+//	if err := check.Run(files, gpt.NewExec()); err != nil {
+//		return err
+//	}
+func Run(files []string, ex gpt.Exec) error {
+	return internal.Run(files, ex)
+}

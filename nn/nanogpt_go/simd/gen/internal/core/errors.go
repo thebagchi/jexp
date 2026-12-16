@@ -1,0 +1,23 @@
+package core
+
+import (
+	"errors"
+)
+
+// The errors of the generator: ErrNoData for an empty data file, ErrTool for an external
+// tool that failed, ErrUsage for a wrong command line, ErrPseudo for pseudocode that the
+// translator cannot read, ErrMissing for a tool that is not installed, ErrChecksum for a
+// download whose SHA-256 is wrong, ErrAsl for ASL that the parser does not take, ErrAslGo
+// for an ASL operation that has no Go translation, ErrBadData for a downloaded data file
+// that is not JSON.
+var (
+	ErrAsl      = errors.New("asl")
+	ErrAslGo    = errors.New("asl to go")
+	ErrBadData  = errors.New("bad data file")
+	ErrChecksum = errors.New("wrong checksum")
+	ErrMissing  = errors.New("missing tool")
+	ErrNoData   = errors.New("no data")
+	ErrPseudo   = errors.New("pseudocode")
+	ErrTool     = errors.New("tool failed")
+	ErrUsage    = errors.New("bad usage")
+)

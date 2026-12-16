@@ -1,0 +1,334 @@
+// Package internal is the code of package sample.
+package internal
+
+import (
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+
+	"nanogpt_go/gpt"
+	"nanogpt_go/tokenizer"
+)
+
+// Resume is the init_from value that loads <out_dir>/ckpt.bin.
+const (
+	Resume = "resume"
+)
+
+// ModelFile is the name of the model file in out_dir.
+const (
+	ModelFile = "ckpt.bin"
+)
+
+// FilePrefix starts a start value that is the name of a file with the prompt.
+const (
+	FilePrefix = "FILE:"
+)
+
+// Gpt2Vocab is the vocabulary file for a data set without its own vocabulary.
+const (
+	Gpt2Vocab = "gpt2"
+)
+
+// Separator is the line after each sample, as in sample.py.
+const (
+	Separator = "---------------"
+)
+
+// Default values of the options, as in sample.py.
+const (
+	DefaultPrompt      = "\n"
+	DefaultSamples     = 10
+	DefaultNewTokens   = 500
+	DefaultTemperature = 0.8
+	DefaultTopK        = 200
+	DefaultSeed        = 1337
+)
+
+// ErrOption is the error for an option value that is not correct.
+var (
+	ErrOption = errors.New("bad option")
+)
+
+// ErrPrompt is the error for a prompt that the model cannot use.
+var (
+	ErrPrompt = errors.New("bad prompt")
+)
+
+// Options are the options of sample.py. promptIDs, if it is set, is used in place of prompt.
+// vocab "" stands for the vocabulary of the data set of the model.
+type Options struct {
+	model, prompt, vocab           string
+	promptIDs                      []int32
+	numSamples, maxNewTokens, topK int
+	temperature                    float64
+	seed                           uint64
+}
+
+// NewOptions gives the options to write text with a model file. All other options have the
+// defaults of sample.py.
+func NewOptions(model string) Options {
+	return Options{
+		model:        model,
+		prompt:       DefaultPrompt,
+		vocab:        "",
+		promptIDs:    nil,
+		numSamples:   DefaultSamples,
+		maxNewTokens: DefaultNewTokens,
+		topK:         DefaultTopK,
+		temperature:  DefaultTemperature,
+		seed:         DefaultSeed,
+	}
+}
+
+// WithPrompt gives o with the text that the samples start with. The default is a line end.
+func (o Options) WithPrompt(text string) Options {
+	o.prompt, o.promptIDs = text, nil
+
+	return o
+}
+
+// WithPromptIDs gives o with the prompt as token ids.
+func (o Options) WithPromptIDs(ids ...int32) Options {
+	o.promptIDs = ids
+
+	return o
+}
+
+// WithVocab gives o with a vocabulary file. The default is vocab/<dataset>.bin, or
+// vocab/gpt2.bin if that file does not exist.
+func (o Options) WithVocab(path string) Options {
+	o.vocab = path
+
+	return o
+}
+
+// WithSamples gives o with the number of samples and the number of new tokens in each sample.
+// The default is 10, 500.
+func (o Options) WithSamples(numSamples, maxNewTokens int) Options {
+	o.numSamples, o.maxNewTokens = numSamples, maxNewTokens
+
+	return o
+}
+
+// WithTemperature gives o with the temperature: less than 1 gives more usual text, more than
+// 1 gives more random text. It must be more than 0. The default is 0.8.
+func (o Options) WithTemperature(temperature float64) Options {
+	o.temperature = temperature
+
+	return o
+}
+
+// WithTopK gives o set to select each token from the k tokens with the highest probability;
+// 0 keeps all tokens. The default is 200.
+func (o Options) WithTopK(k int) Options {
+	o.topK = k
+
+	return o
+}
+
+// WithSeed gives o with the seed of the random numbers. The default is 1337.
+func (o Options) WithSeed(seed uint64) Options {
+	o.seed = seed
+
+	return o
+}
+
+// RunArgs reads the command line arguments and writes the samples.
+func RunArgs(args []string, ex gpt.Exec) error {
+	opt, err := ParseOptions(args)
+	if err != nil {
+		return err
+	}
+
+	return Run(opt, ex)
+}
+
+// Run loads the model and the vocabulary, and writes the samples to standard output. ex has
+// the goroutines and the kernel set of the model.
+func Run(opt Options, ex gpt.Exec) error {
+	if err := Validate(&opt); err != nil {
+		return err
+	}
+
+	m, info, err := gpt.Load(opt.model)
+	if err != nil {
+		return fmt.Errorf("sample: %w", err)
+	}
+
+	if err := m.Apply(ex); err != nil {
+		return fmt.Errorf("sample: %w", err)
+	}
+
+	m.Eval() // sampling needs no gradients
+
+	vocab, err := tokenizer.LoadVocab(VocabPath(opt.vocab, info.Dataset()))
+	if err != nil {
+		return fmt.Errorf("sample: %w", err)
+	}
+
+	prompt, err := Prompt(&opt, vocab, m.Config().VocabSize())
+	if err != nil {
+		return fmt.Errorf("sample: %w", err)
+	}
+
+	gen := gpt.NewGenerateOptions(rand.New(rand.NewPCG(opt.seed, opt.seed))).
+		WithMaxNewTokens(opt.maxNewTokens).
+		WithTopK(opt.topK).
+		WithTemperature(opt.temperature)
+
+	return WriteSamples(os.Stdout, opt.numSamples, func() string {
+		return vocab.Decode(m.Generate(prompt, gen))
+	})
+}
+
+// Validate checks the ranges of the options.
+func Validate(opt *Options) error {
+	switch {
+	case opt.temperature <= 0:
+		return fmt.Errorf("%w: temperature must be more than 0", ErrOption)
+	case opt.numSamples < 0 || opt.maxNewTokens < 0 || opt.topK < 0:
+		return fmt.Errorf("%w: num_samples, max_new_tokens and top_k must be >= 0",
+			ErrOption)
+	}
+
+	return nil
+}
+
+// ParseOptions reads the options of the command line.
+func ParseOptions(args []string) (Options, error) {
+	var (
+		opt = NewOptions("")
+		fs  = flag.NewFlagSet("sample", flag.ContinueOnError)
+	)
+
+	fs.StringVar(&opt.vocab, "vocab", "", "vocabulary file (default vocab/<dataset>.bin)")
+	fs.IntVar(&opt.numSamples, "num_samples", DefaultSamples, "number of samples")
+	fs.IntVar(&opt.maxNewTokens, "max_new_tokens", DefaultNewTokens, "tokens in each sample")
+	fs.Float64Var(&opt.temperature, "temperature", DefaultTemperature, "more than 0")
+	fs.IntVar(&opt.topK, "top_k", DefaultTopK, "keep the top_k tokens; 0 keeps all")
+	fs.Uint64Var(&opt.seed, "seed", DefaultSeed, "seed of the random numbers")
+
+	var (
+		outDir   = fs.String("out_dir", "out", "folder of ckpt.bin (init_from=resume)")
+		initFrom = fs.String("init_from", Resume, "'resume' or the path of a model file")
+		start    = fs.String("start", DefaultPrompt, "prompt text, or FILE:<path>")
+		startIDs = fs.String("start_ids", "", "prompt token ids, for example 15496,11")
+	)
+
+	if err := fs.Parse(args); err != nil {
+		return opt, fmt.Errorf("sample: %w", err)
+	}
+
+	if fs.NArg() > 0 {
+		return opt, fmt.Errorf("%w: unexpected argument %q", ErrOption, fs.Arg(0))
+	}
+
+	opt.model = *initFrom
+	if opt.model == Resume {
+		opt.model = filepath.Join(*outDir, ModelFile)
+	}
+
+	var err error
+	if *startIDs != "" {
+		opt.promptIDs, err = ParseIDs(*startIDs)
+	} else {
+		opt.prompt, err = ReadPrompt(*start)
+	}
+
+	if err != nil {
+		return opt, fmt.Errorf("sample: %w", err)
+	}
+
+	return opt, nil
+}
+
+// Prompt gives the token ids of the prompt. Each id must be less than vocabSize.
+func Prompt(opt *Options, vocab *tokenizer.Vocab, vocabSize int) ([]int32, error) {
+	ids := opt.promptIDs
+
+	if ids == nil {
+		var err error
+		if ids, err = vocab.Encode(opt.prompt); err != nil {
+			return nil, fmt.Errorf("encode the prompt: %w", err)
+		}
+	}
+
+	if len(ids) == 0 {
+		return nil, fmt.Errorf("%w: the prompt has no tokens", ErrPrompt)
+	}
+
+	for _, id := range ids {
+		if id < 0 || int(id) >= vocabSize {
+			return nil, fmt.Errorf("%w: token id %d is not in 0..%d", ErrPrompt, id,
+				vocabSize-1)
+		}
+	}
+
+	return ids, nil
+}
+
+// ReadPrompt gives the prompt of the option start: the text, or the content of a file if it
+// starts with FILE:.
+func ReadPrompt(start string) (string, error) {
+	name, ok := strings.CutPrefix(start, FilePrefix)
+	if !ok {
+		return start, nil
+	}
+
+	raw, err := os.ReadFile(name)
+	if err != nil {
+		return "", fmt.Errorf("read the prompt: %w", err)
+	}
+
+	return string(raw), nil
+}
+
+// ParseIDs reads a list of token ids separated by commas.
+func ParseIDs(list string) ([]int32, error) {
+	fields := strings.Split(list, ",")
+	ids := make([]int32, 0, len(fields))
+
+	for _, f := range fields {
+		n, err := strconv.ParseInt(strings.TrimSpace(f), 10, 32)
+		if err != nil {
+			return nil, fmt.Errorf("%w: start_ids: %w", ErrPrompt, err)
+		}
+
+		ids = append(ids, int32(n))
+	}
+
+	return ids, nil
+}
+
+// VocabPath gives the vocabulary file: the option value if it is set, else
+// vocab/<dataset>.bin if that file exists, else vocab/gpt2.bin.
+func VocabPath(option, dataset string) string {
+	if option != "" {
+		return option
+	}
+
+	path := filepath.Join("vocab", dataset+".bin")
+	if _, err := os.Stat(path); dataset != "" && err == nil {
+		return path
+	}
+
+	return filepath.Join("vocab", Gpt2Vocab+".bin")
+}
+
+// WriteSamples writes n samples to w, each followed by the separator line.
+func WriteSamples(w io.Writer, n int, next func() string) error {
+	for range n {
+		if _, err := fmt.Fprintf(w, "%s\n%s\n", next(), Separator); err != nil {
+			return fmt.Errorf("sample: write: %w", err)
+		}
+	}
+
+	return nil
+}

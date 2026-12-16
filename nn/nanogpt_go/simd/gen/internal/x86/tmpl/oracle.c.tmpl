@@ -1,0 +1,9 @@
+{{- /*
+The C file of the oracle: one function on each line after the two include lines, so that
+the line of a compiler error names the function.
+*/ -}}
+#include <immintrin.h>
+#include <x86intrin.h>
+{{- range .}}
+{{.CRet}} {{.Fn}}({{join .CParams ", "}}) { {{.Return}}{{.Intrinsic}}({{join .CArgs ", "}}); }
+{{- end}}

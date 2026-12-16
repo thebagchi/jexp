@@ -1,0 +1,36 @@
+{{- /*
+The script of the hardware test of NEON that drops the entries that gcc does not compile
+for this CPU.
+*/ -}}
+import re, subprocess, sys
+
+def entry_of(lines):
+    starts = []
+    for i, line in enumerate(lines, 1):
+        m = re.match(r"/\* entry (\d+) ", line)
+        if m:
+            starts.append((i, int(m.group(1))))
+    return starts
+
+lines = open("hw.c").read().split("\n")
+starts = entry_of(lines)
+skip = set()
+for round in range(400):
+    open("skip.h", "w").write("".join("#define SKIP_%d\n" % k for k in sorted(skip)))
+    p = subprocess.run(["gcc", "-O2", "-g", "-O1", "-march=native", "-w", "-Werror=implicit-function-declaration", "-c", "hw.c", "-o", "/dev/null"],
+                       capture_output=True, text=True)
+    bad = set()
+    for m in re.finditer(r"hw\.c:(\d+):\d+", p.stderr):
+        n = int(m.group(1))
+        k = max((e for s, e in starts if s <= n), default=None)
+        if k is not None:
+            bad.add(k)
+    for m in re.finditer(r"hw_(\d+)", p.stderr):
+        bad.add(int(m.group(1)))
+    if p.returncode == 0:
+        break
+    if not bad:
+        sys.stderr.write(p.stderr[-3000:])
+        sys.exit(1)
+    skip |= bad
+print("skipped entries:", len(skip))

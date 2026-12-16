@@ -1,0 +1,13 @@
+# Built programs
+/nanogpt_go
+/gen
+
+# Model files and vocabulary files (tools/export.py and train make them)
+/out-*/
+/vocab/
+
+# Data files of the generator (Intel and Arm terms do not allow copies; see README.md)
+/simd/gen/data/
+
+# Python
+__pycache__/

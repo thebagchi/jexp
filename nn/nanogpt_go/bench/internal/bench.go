@@ -1,0 +1,418 @@
+// Package internal is the code of package bench.
+package internal
+
+import (
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"math"
+	"math/rand/v2"
+	"os"
+	"runtime"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"nanogpt_go/gpt"
+)
+
+// Defaults: the CPU example of the nanoGPT README.
+const (
+	DefLayers    = 4
+	DefHeads     = 4
+	DefEmbd      = 128
+	DefBlockSize = 64
+	DefBatchSize = 12
+	DefVocabSize = 65
+	DefIters     = 20
+	DefWarmup    = 3
+	DefSeed      = 1337
+)
+
+// FlopsPerParam is the number of FLOPs per parameter and per token for the forward and
+// the backward pass; FlopsAttention is the factor of the attention FLOPs, as
+// estimate_mfu in model.py: 6*N + 12*L*C*T for each token.
+const (
+	FlopsPerParam  = 6
+	FlopsAttention = 12
+)
+
+// Units for the report.
+const (
+	MsPerSecond = 1e3
+	PerGiga     = 1e9
+	PerMillion  = 1e6
+	BytesPerMiB = 1 << 20
+)
+
+// AdamW settings of the benchmark (the values do not change the speed).
+const (
+	BenchLR    = 1e-3
+	BenchBeta1 = 0.9
+	BenchBeta2 = 0.99
+	BenchWD    = 0.1
+)
+
+// ErrOption is the error for an option value that is not correct.
+var (
+	ErrOption = errors.New("bad option")
+)
+
+// Options are the size of the model and the settings of the measurement. Without threads or
+// kernels, the measurement uses the values of gpt.Exec.
+type Options struct {
+	cfg           gpt.Config
+	batch         int
+	iters, warmup int
+	threads       []int
+	kernels       []string
+	profile       string
+}
+
+// Times are the durations of the parts of the iterations.
+type Times struct {
+	forward, backward, update, iter []time.Duration
+}
+
+// NewOptions gives the options to measure a model of the size cfg with a batch size.
+func NewOptions(cfg gpt.Config, batchSize int) Options {
+	return Options{
+		cfg:     cfg,
+		batch:   batchSize,
+		iters:   DefIters,
+		warmup:  DefWarmup,
+		threads: nil,
+		kernels: nil,
+		profile: "",
+	}
+}
+
+// WithIters gives o with the number of measured iterations and the number of iterations
+// before the measurement. The default is 20, 3.
+func (o Options) WithIters(iters, warmup int) Options {
+	o.iters, o.warmup = iters, warmup
+
+	return o
+}
+
+// WithThreads gives o with a measurement for each thread count.
+func (o Options) WithThreads(counts ...int) Options {
+	o.threads = counts
+
+	return o
+}
+
+// WithKernels gives o with a measurement for each kernel set, for example "neon", "go".
+func (o Options) WithKernels(names ...string) Options {
+	o.kernels = names
+
+	return o
+}
+
+// WithProfile gives o with a file for the CPU profile (go tool pprof).
+func (o Options) WithProfile(path string) Options {
+	o.profile = path
+
+	return o
+}
+
+// RunArgs reads the command line arguments and measures the speed.
+func RunArgs(args []string, ex gpt.Exec) error {
+	opt, err := ParseOptions(args)
+	if err != nil {
+		return err
+	}
+
+	return Run(opt, ex)
+}
+
+// Run prints one result line for each kernel set and thread count.
+func Run(opt Options, ex gpt.Exec) error {
+	if err := Validate(&opt); err != nil {
+		return err
+	}
+
+	m := gpt.New(opt.cfg)
+	m.InitWeights(DefSeed)
+
+	out := &Writer{w: os.Stdout, err: nil}
+	out.Header(m, opt)
+
+	if opt.profile != "" {
+		stop, err := StartProfile(opt.profile)
+		if err != nil {
+			return err
+		}
+
+		defer stop()
+	}
+
+	for _, name := range KernelNames(&opt, ex) {
+		for _, n := range ThreadCounts(&opt, ex) {
+			if err := m.Apply(ex.WithThreads(n).WithKernels(name)); err != nil {
+				return fmt.Errorf("bench: %w", err)
+			}
+
+			out.Result(m, opt, Measure(m, opt))
+		}
+	}
+
+	return out.err
+}
+
+// Validate checks the ranges of the options.
+func Validate(opt *Options) error {
+	c := opt.cfg
+
+	switch {
+	case min(c.NLayer(), c.NHead(), c.NEmbd(), c.BlockSize(), c.VocabSize()) < 1,
+		min(opt.batch, opt.iters) < 1:
+		return fmt.Errorf("%w: the sizes and iters must be 1 or more", ErrOption)
+	case c.NEmbd()%c.NHead() != 0:
+		return fmt.Errorf("%w: n_embd is not a multiple of n_head", ErrOption)
+	case opt.warmup < 0:
+		return fmt.Errorf("%w: warmup must be 0 or more", ErrOption)
+	}
+
+	for _, n := range opt.threads {
+		if n < 1 {
+			return fmt.Errorf("%w: thread count %d", ErrOption, n)
+		}
+	}
+
+	return nil
+}
+
+// ParseOptions reads the options of the command line.
+func ParseOptions(args []string) (Options, error) {
+	fs := flag.NewFlagSet("bench", flag.ContinueOnError)
+
+	// The flags: the size of the model, then the measurement.
+	var (
+		nLayer      = fs.Int("n_layer", DefLayers, "number of layers")
+		nHead       = fs.Int("n_head", DefHeads, "number of heads")
+		nEmbd       = fs.Int("n_embd", DefEmbd, "width")
+		blockSize   = fs.Int("block_size", DefBlockSize, "sequence length")
+		vocabSize   = fs.Int("vocab_size", DefVocabSize, "vocabulary size")
+		bias        = fs.Bool("bias", false, "bias in the linear layers and layernorms")
+		batch       = fs.Int("batch_size", DefBatchSize, "batch size")
+		iters       = fs.Int("iters", DefIters, "measured iterations")
+		warmup      = fs.Int("warmup", DefWarmup, "iterations before the measurement")
+		sweep       = fs.String("sweep", "", "thread counts, for example 1,2,4,6")
+		profile     = fs.String("cpuprofile", "", "write a CPU profile (go tool pprof)")
+		kernelSweep = fs.String("kernel_sweep", "", "kernel sets, for example neon,go")
+	)
+
+	if err := fs.Parse(args); err != nil {
+		return Options{}, fmt.Errorf("bench: %w", err)
+	}
+
+	if fs.NArg() > 0 {
+		return Options{}, fmt.Errorf("%w: unexpected argument %q", ErrOption, fs.Arg(0))
+	}
+
+	cfg := gpt.NewConfig(*blockSize, *vocabSize).
+		WithLayers(*nLayer, *nHead, *nEmbd).
+		WithBias(*bias)
+	opt := NewOptions(cfg, *batch).WithIters(*iters, *warmup).WithProfile(*profile)
+
+	if *kernelSweep != "" {
+		opt.kernels = strings.Split(*kernelSweep, ",")
+	}
+
+	if *sweep != "" {
+		counts, err := ParseCounts(*sweep)
+		if err != nil {
+			return opt, err
+		}
+
+		opt.threads = counts
+	}
+
+	return opt, nil
+}
+
+// ParseCounts reads a list of thread counts separated by commas.
+func ParseCounts(list string) ([]int, error) {
+	fields := strings.Split(list, ",")
+	counts := make([]int, 0, len(fields))
+
+	for _, f := range fields {
+		n, err := strconv.Atoi(strings.TrimSpace(f))
+		if err != nil {
+			return nil, fmt.Errorf("%w: sweep value %q", ErrOption, f)
+		}
+
+		counts = append(counts, n)
+	}
+
+	return counts, nil
+}
+
+// KernelNames gives the kernel sets to measure: those of the options, else the one of ex (""
+// is the best set of this CPU).
+func KernelNames(opt *Options, ex gpt.Exec) []string {
+	if len(opt.kernels) > 0 {
+		return opt.kernels
+	}
+
+	return []string{ex.Kernels()}
+}
+
+// ThreadCounts gives the thread counts to measure: those of the options, else the one of ex,
+// else the default of the model (one for each CPU).
+func ThreadCounts(opt *Options, ex gpt.Exec) []int {
+	switch {
+	case len(opt.threads) > 0:
+		return opt.threads
+	case ex.Threads() > 0:
+		return []int{ex.Threads()}
+	}
+
+	return []int{runtime.NumCPU()}
+}
+
+// Measure runs warmup + iters training iterations and gives the times of the measured
+// iterations.
+func Measure(m *gpt.GPT, opt Options) Times {
+	b, t := opt.batch, opt.cfg.BlockSize()
+	rng := rand.New(rand.NewPCG(DefSeed, DefSeed))
+	x, y := make([]int32, b*t), make([]int32, b*t)
+
+	vocab := ToInt32(opt.cfg.VocabSize())
+
+	for i := range x {
+		x[i], y[i] = rng.Int32N(vocab), rng.Int32N(vocab)
+	}
+
+	adamW := gpt.NewAdamW(BenchLR).
+		WithBetas(BenchBeta1, BenchBeta2).
+		WithWeightDecay(BenchWD)
+
+	var r Times
+
+	for it := range opt.warmup + opt.iters {
+		t0 := time.Now()
+
+		m.Forward(x, y, b, t)
+
+		t1 := time.Now()
+
+		m.ZeroGrad()
+		m.Backward(1 / float32(b*t))
+		m.ClipGradNorm(1)
+
+		t2 := time.Now()
+
+		m.Update(adamW)
+
+		t3 := time.Now()
+
+		if it >= opt.warmup {
+			r.forward = append(r.forward, t1.Sub(t0))
+			r.backward = append(r.backward, t2.Sub(t1))
+			r.update = append(r.update, t3.Sub(t2))
+			r.iter = append(r.iter, t3.Sub(t0))
+		}
+	}
+
+	return r
+}
+
+// StartProfile starts the CPU profile; the returned function stops it.
+func StartProfile(path string) (func(), error) {
+	f, err := os.Create(path)
+	if err != nil {
+		return nil, fmt.Errorf("bench: cpuprofile: %w", err)
+	}
+
+	if err := pprof.StartCPUProfile(f); err != nil {
+		_ = f.Close()
+
+		return nil, fmt.Errorf("bench: cpuprofile: %w", err)
+	}
+
+	return func() {
+		pprof.StopCPUProfile()
+
+		_ = f.Close()
+	}, nil
+}
+
+// Writer writes the report; it keeps the first write error.
+type Writer struct {
+	w   io.Writer
+	err error
+}
+
+// Printf writes to the output.
+func (w *Writer) Printf(format string, args ...any) {
+	if _, err := fmt.Fprintf(w.w, format, args...); err != nil && w.err == nil {
+		w.err = fmt.Errorf("bench: write: %w", err)
+	}
+}
+
+// Header writes the model size and the column names.
+func (w *Writer) Header(m *gpt.GPT, opt Options) {
+	c := opt.cfg
+	mem := gpt.MemoryBytes(c, opt.batch, c.BlockSize()) / BytesPerMiB
+	w.Printf("model: n_layer %d, n_head %d, n_embd %d, block_size %d, vocab_size %d, "+
+		"bias %t; batch_size %d\n", c.NLayer(), c.NHead(), c.NEmbd(), c.BlockSize(),
+		c.VocabSize(),
+		c.Bias(), opt.batch)
+	w.Printf("%.2fM parameters, %d MiB for training; %d iterations after %d warmup "+
+		"(median times)\n", float64(m.NumParams())/PerMillion, mem, opt.iters, opt.warmup)
+	w.Printf("%7s %7s %10s %10s %10s %10s %10s %9s\n", "kernels", "threads", "forward",
+		"backward", "update", "iter ms", "tok/s", "GFLOP/s")
+}
+
+// Result writes the line of one thread count.
+func (w *Writer) Result(m *gpt.GPT, opt Options, r Times) {
+	c := opt.cfg
+	tokens := float64(opt.batch * c.BlockSize())
+	n := float64(m.NumParams())
+	flops := tokens * (FlopsPerParam*n +
+		FlopsAttention*float64(c.NLayer()*c.NEmbd()*c.BlockSize()))
+	iter := Median(r.iter).Seconds()
+
+	w.Printf(
+		"%7s %7d %10.2f %10.2f %10.2f %10.2f %10.0f %9.2f\n",
+		m.Kernels(),
+		m.Threads(),
+		Ms(Median(r.forward)),
+		Ms(Median(r.backward)),
+		Ms(Median(r.update)),
+		iter*MsPerSecond,
+		tokens/iter,
+		flops/iter/PerGiga,
+	)
+}
+
+// Median gives the median of the durations.
+func Median(d []time.Duration) time.Duration {
+	s := slices.Clone(d)
+	slices.Sort(s)
+
+	return s[len(s)/2]
+}
+
+// Ms gives a duration in milliseconds.
+func Ms(d time.Duration) float64 {
+	return d.Seconds() * MsPerSecond
+}
+
+// ToInt32 gives n as int32; a value out of the int32 range gives the nearest limit.
+func ToInt32(n int) int32 {
+	if n > math.MaxInt32 {
+		return math.MaxInt32
+	}
+
+	if n < math.MinInt32 {
+		return math.MinInt32
+	}
+
+	return int32(n)
+}

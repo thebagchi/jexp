@@ -1,0 +1,391 @@
+// Package internal is the code of package check.
+package internal
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"math"
+	"os"
+
+	"nanogpt_go/gpt"
+)
+
+// CheckFormat and CheckVersion are the values of "format" and "version" in a reference
+// file.
+const (
+	CheckFormat  = "nanogpt_go check"
+	CheckVersion = 2
+)
+
+// TolForward is the tolerance of the logits and of the AdamW losses.
+const (
+	TolForward = 1e-5
+)
+
+// TolLoss is the tolerance of the loss of one forward pass.
+const (
+	TolLoss = 1e-6
+)
+
+// TolGrad is the tolerance of the gradients and of the gradient norms.
+const (
+	TolGrad = 1e-4
+)
+
+// ResultOK and ResultFail are the words at the end of each result line.
+const (
+	ResultOK   = "ok"
+	ResultFail = "FAIL"
+)
+
+// ErrUsage is the error when no file is given.
+var (
+	ErrUsage = errors.New("usage: nanogpt_go check <file> [<file> ...]")
+)
+
+// ErrFormat is the error for a file that is not a reference file.
+var (
+	ErrFormat = errors.New("not a check file")
+)
+
+// ErrFailed is the error when one or more comparisons fail.
+var (
+	ErrFailed = errors.New("comparisons FAILED")
+)
+
+// Data is the content of a reference file: the model size, the batch, the settings of
+// AdamW, the start values, and the results of PyTorch.
+type Data struct {
+	cfg    gpt.Config
+	b, t   int
+	adamw  AdamW
+	params []float32
+	x, y   []int32
+	logits []float32
+	loss   float32
+	grads  []float32
+	losses []float32
+	norms  []float32
+}
+
+// AdamW are the settings of the AdamW steps.
+type AdamW struct {
+	learningRate, weightDecay, beta1, beta2, gradClip float64
+}
+
+// Fields are the values of the JSON object of a reference file, by name. err is the first
+// error of Read.
+type Fields struct {
+	values map[string]json.RawMessage
+	err    error
+}
+
+// Checker counts the failed comparisons and prints one line for each comparison to out.
+// ex has the goroutines and the kernel set of the model.
+type Checker struct {
+	out    io.Writer
+	err    error
+	failed int
+	ex     gpt.Exec
+}
+
+// Run compares the Go model with each reference file. ex has the goroutines and the kernel
+// set of the model.
+func Run(files []string, ex gpt.Exec) error {
+	if len(files) == 0 {
+		return ErrUsage
+	}
+
+	c := &Checker{out: os.Stdout, err: nil, failed: 0, ex: ex}
+
+	for _, path := range files {
+		if err := c.RunFile(path); err != nil {
+			return err
+		}
+	}
+
+	if c.failed > 0 {
+		return fmt.Errorf("check: %d %w", c.failed, ErrFailed)
+	}
+
+	c.Printf("check: all comparisons passed\n")
+
+	return c.err
+}
+
+// Printf writes formatted text to c.out; it keeps the first write error in c.err.
+func (c *Checker) Printf(format string, args ...any) {
+	if _, err := fmt.Fprintf(c.out, format, args...); err != nil && c.err == nil {
+		c.err = fmt.Errorf("write the result: %w", err)
+	}
+}
+
+// Compare prints one result line; the test passes if the difference is at most
+// tol * (1 + the largest reference value).
+func (c *Checker) Compare(name string, got, want []float32, tol float64) {
+	maxDiff, maxRef := Diff(got, want)
+	result := ResultOK
+
+	if maxDiff > tol*(1+maxRef) {
+		result = ResultFail
+		c.failed++
+	}
+
+	c.Printf("  %-22s %10d  max|ref| %10.4g  max diff %10.3g  %s\n",
+		name, len(want), maxRef, maxDiff, result)
+}
+
+// Read puts the value with the name key into dst, unless an earlier Read failed.
+func (f *Fields) Read(key string, dst any) {
+	if f.err != nil {
+		return
+	}
+
+	value, ok := f.values[key]
+	if !ok {
+		f.err = fmt.Errorf("%w: no %q", ErrFormat, key)
+
+		return
+	}
+
+	if err := json.Unmarshal(value, dst); err != nil {
+		f.err = fmt.Errorf("%w: %q: %w", ErrFormat, key, err)
+	}
+}
+
+// ReadFile reads a reference file.
+func ReadFile(path string) (*Data, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("read the reference file: %w", err)
+	}
+
+	d, err := ParseData(raw)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+
+	return d, nil
+}
+
+// ParseData reads the JSON text of a reference file.
+func ParseData(raw []byte) (*Data, error) {
+	f := &Fields{values: nil, err: nil}
+	if err := json.Unmarshal(raw, &f.values); err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrFormat, err)
+	}
+
+	var (
+		format  string
+		version int
+	)
+
+	f.Read("format", &format)
+	f.Read("version", &version)
+
+	if f.err == nil && (format != CheckFormat || version != CheckVersion) {
+		return nil, fmt.Errorf("%w: format %q, version %d", ErrFormat, format, version)
+	}
+
+	d := new(Data)
+	d.ReadSettings(f)
+	d.ReadArrays(f)
+
+	if f.err != nil {
+		return nil, f.err
+	}
+
+	return d, d.CheckSizes()
+}
+
+// ReadSettings reads the size of the model and of the batch, and the settings of AdamW.
+func (d *Data) ReadSettings(f *Fields) {
+	var (
+		blockSize, vocabSize, nLayer, nHead, nEmbd int
+		bias                                       bool
+	)
+
+	f.Read("block_size", &blockSize)
+	f.Read("vocab_size", &vocabSize)
+	f.Read("n_layer", &nLayer)
+	f.Read("n_head", &nHead)
+	f.Read("n_embd", &nEmbd)
+	f.Read("bias", &bias)
+	f.Read("batch_size", &d.b)
+	f.Read("seq_len", &d.t)
+	f.Read("learning_rate", &d.adamw.learningRate)
+	f.Read("weight_decay", &d.adamw.weightDecay)
+	f.Read("beta1", &d.adamw.beta1)
+	f.Read("beta2", &d.adamw.beta2)
+	f.Read("grad_clip", &d.adamw.gradClip)
+
+	d.cfg = gpt.NewConfig(blockSize, vocabSize).
+		WithLayers(nLayer, nHead, nEmbd).
+		WithBias(bias)
+}
+
+// ReadArrays reads the tokens, the start values and the results of PyTorch.
+func (d *Data) ReadArrays(f *Fields) {
+	f.Read("x", &d.x)
+	f.Read("y", &d.y)
+	f.Read("logits", &d.logits)
+	f.Read("loss", &d.loss)
+	f.Read("adamw_losses", &d.losses)
+	f.Read("adamw_norms", &d.norms)
+
+	d.params = f.ReadTensors("params", d.cfg)
+	d.grads = f.ReadTensors("grads", d.cfg)
+}
+
+// ReadTensors reads an object with one list for each tensor, and gives all tensors in one
+// slice, in the order of the parameter memory.
+func (f *Fields) ReadTensors(key string, cfg gpt.Config) []float32 {
+	var (
+		tensors map[string][]float32
+		all     []float32
+	)
+
+	f.Read(key, &tensors)
+
+	if f.err != nil {
+		return nil
+	}
+
+	for i, n := range gpt.TensorSizes(cfg) {
+		name := gpt.TensorName(i)
+		if len(tensors[name]) != n {
+			f.err = fmt.Errorf("%w: %s: %q has %d values, not %d",
+				ErrFormat, key, name, len(tensors[name]), n)
+
+			return nil
+		}
+
+		all = append(all, tensors[name]...)
+	}
+
+	return all
+}
+
+// CheckSizes gives an error when a list does not have the size of the batch or of the
+// AdamW steps.
+func (d *Data) CheckSizes() error {
+	bt := d.b * d.t
+
+	if len(d.x) != bt || len(d.y) != bt || len(d.logits) != bt*d.cfg.VocabSize() {
+		return fmt.Errorf("%w: the batch size does not fit x, y or logits", ErrFormat)
+	}
+
+	if len(d.losses) != len(d.norms) {
+		return fmt.Errorf("%w: %d AdamW losses, but %d norms",
+			ErrFormat, len(d.losses), len(d.norms))
+	}
+
+	return nil
+}
+
+// RunFile runs all comparisons for one reference file; it adds the failures to c.failed.
+func (c *Checker) RunFile(path string) error {
+	d, err := ReadFile(path)
+	if err != nil {
+		return err
+	}
+
+	cfg := d.cfg
+
+	m := gpt.New(cfg)
+	if err := m.Apply(c.ex); err != nil {
+		return fmt.Errorf("check: %w", err)
+	}
+
+	c.Printf("%s\n", path)
+	c.Printf("  config: block_size %d, vocab_size %d, n_layer %d, n_head %d, n_embd %d, "+
+		"bias %v; B %d, T %d\n", cfg.BlockSize(), cfg.VocabSize(), cfg.NLayer(),
+		cfg.NHead(),
+		cfg.NEmbd(), cfg.Bias(), d.b, d.t)
+	c.Printf("  %d threads, kernels %s\n", m.Threads(), m.Kernels())
+
+	copy(m.Params(), d.params)
+	c.CheckForwardBackward(m, d)
+	c.CheckAdamW(m, d)
+
+	return nil
+}
+
+// CheckForwardBackward compares the logits, the loss and the gradients of one pass.
+func (c *Checker) CheckForwardBackward(m *gpt.GPT, d *Data) {
+	b, t, vocab := d.b, d.t, d.cfg.VocabSize()
+
+	// forward pass with targets: all logits and the loss
+	loss := m.Forward(d.x, d.y, b, t)
+	c.Compare("logits", m.Logits()[:b*t*vocab], d.logits, TolForward)
+	c.Compare("loss", []float32{loss}, []float32{d.loss}, TolLoss)
+
+	// backward pass: the gradient of the mean loss for each tensor
+	m.ZeroGrad()
+	m.Backward(1 / float32(b*t))
+
+	off := 0
+
+	for i, n := range gpt.TensorSizes(m.Config()) {
+		if n > 0 {
+			name := "grad " + gpt.TensorName(i)
+			c.Compare(name, m.Grads()[off:off+n], d.grads[off:off+n], TolGrad)
+		}
+
+		off += n
+	}
+
+	// forward pass without targets: only the logits of the last position of each row
+	m.Forward(d.x, nil, b, t)
+
+	last := make([]float32, 0, b*vocab)
+	for row := range b {
+		last = append(last, d.logits[(row*t+t-1)*vocab:(row*t+t)*vocab]...)
+	}
+
+	c.Compare("logits (last position)", m.Logits()[:b*vocab], last, TolForward)
+}
+
+// CheckAdamW runs the AdamW steps with gradient clip from the same start values, and
+// compares the losses and the gradient norms.
+func (c *Checker) CheckAdamW(m *gpt.GPT, d *Data) {
+	h := d.adamw
+	adamW := gpt.NewAdamW(h.learningRate).
+		WithBetas(h.beta1, h.beta2).
+		WithWeightDecay(h.weightDecay)
+	losses := make([]float32, len(d.losses))
+	norms := make([]float32, len(d.norms))
+
+	copy(m.Params(), d.params)
+
+	for s := range losses {
+		m.ZeroGrad()
+		losses[s] = m.Forward(d.x, d.y, d.b, d.t)
+		m.Backward(1 / float32(d.b*d.t))
+		norms[s] = float32(m.ClipGradNorm(h.gradClip))
+		m.Update(adamW)
+	}
+
+	c.Compare("AdamW step losses", losses, d.losses, TolForward)
+	c.Compare("AdamW grad norms", norms, d.norms, TolGrad)
+	c.Printf("  step  loss Go     loss PyTorch  norm Go    norm PyTorch\n")
+
+	for s := range losses {
+		c.Printf("  %4d  %.6f    %.6f      %.6f   %.6f\n",
+			s, losses[s], d.losses[s], norms[s], d.norms[s])
+	}
+}
+
+// Diff gives the largest absolute difference and the largest absolute reference value.
+func Diff(got, want []float32) (float64, float64) {
+	var maxDiff, maxRef float64
+
+	for i := range want {
+		maxDiff = max(maxDiff, math.Abs(float64(got[i])-float64(want[i])))
+		maxRef = max(maxRef, math.Abs(float64(want[i])))
+	}
+
+	return maxDiff, maxRef
+}

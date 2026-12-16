@@ -1,0 +1,721 @@
+package internal
+
+// The layer kernels: the forward pass and the backward pass of each layer of GPT-2.
+// All tensors are flat []float32 slices in row-major order, as in PyTorch.
+// A backward kernel adds (+=) its gradients into the gradient slices.
+
+import (
+	"math"
+
+	"nanogpt_go/simd/algo"
+)
+
+// TileRows is the number of rows that a matmul kernel does in one pass.
+const (
+	TileRows = algo.TileRows
+)
+
+// QkvParts is the number of vectors that c_attn makes for each token: q, k and v.
+const (
+	QkvParts = 3
+)
+
+// PartK and PartV are the positions of k and v in the output of c_attn (q is 0).
+const (
+	PartK = 1
+	PartV = 2
+)
+
+// MlpRatio is the width of the MLP hidden layer, as a multiple of n_embd.
+const (
+	MlpRatio = 4
+)
+
+// LnEps is the epsilon of layernorm, as in nn.LayerNorm.
+const (
+	LnEps = 1e-5
+)
+
+// Pool is the number of goroutines of a kernel, the kernel set and the buffers. The
+// goroutines after the first one are in team; a Pool without a team uses one goroutine.
+type Pool struct {
+	threads int
+	kern    *algo.Kernels
+	scratch *Scratch
+	team    *Team
+}
+
+// ChunksPerThread is the number of parts of a ParallelFor range for each thread.
+const (
+	ChunksPerThread = 4
+)
+
+// Span is the range start..end-1 of rows (or columns) that one goroutine does.
+type Span struct {
+	start, end int
+}
+
+// Dims is the shape of a batch: B rows of T tokens, C channels and NH attention heads.
+type Dims struct {
+	pool Pool
+
+	b, t, c, nh int
+}
+
+// Rows is the shape of a matrix with N rows of C values.
+type Rows struct {
+	pool Pool
+
+	n, c int
+}
+
+// MatmulDims is the shape of a matmul: N rows of C inputs give N rows of OC outputs.
+type MatmulDims struct {
+	pool Pool
+
+	n, c, oc int
+}
+
+// Affine is the weight and the bias of a layer; the bias is empty if the model has no bias.
+type Affine struct {
+	weight, bias []float32
+}
+
+// GradIO is the gradient that comes into a layer (dout) and the gradient that the layer
+// adds for its input (dinp).
+type GradIO struct {
+	dinp, dout []float32
+}
+
+// NormSaved is the input of a layernorm, and the mean and 1/std that its forward pass
+// keeps for the backward pass.
+type NormSaved struct {
+	inp, mean, rstd []float32
+}
+
+// AttSaved is what the attention backward pass reads: the q, k, v vectors and the
+// softmax weights of the forward pass.
+type AttSaved struct {
+	qkv, att []float32
+}
+
+// NewPool makes a Pool of n goroutines with the kernel set kern; the goroutines after
+// the first one are in a new Team.
+func NewPool(n int, kern *algo.Kernels) Pool {
+	return Pool{
+		threads: n,
+		kern:    kern,
+		scratch: new(Scratch),
+		team:    NewTeam(n - 1),
+	}
+}
+
+// ParallelFor cuts the range 0..n-1 into ChunksPerThread parts for each thread and runs
+// fn on the parts: each goroutine of the Pool (the caller is one of them) takes the next
+// part until none is left. A goroutine that the OS stops for a time thus does fewer
+// parts, and the others do not wait for it.
+func (p Pool) ParallelFor(n int, fn func(start, end int)) {
+	workers := min(p.threads, n)
+	if workers <= 1 || p.team == nil {
+		fn(0, n)
+
+		return
+	}
+
+	chunk := max(1, (n+workers*ChunksPerThread-1)/(workers*ChunksPerThread))
+	p.team.Run(n, chunk, fn)
+}
+
+// Zeroed sets all values of x to zero with all goroutines and returns x.
+func (p Pool) Zeroed(x []float32) []float32 {
+	p.ParallelFor(len(x), func(s, e int) {
+		clear(x[s:e])
+	})
+
+	return x
+}
+
+// RowOf gives row i of a matrix with rows of n values.
+func RowOf(x []float32, i, n int) []float32 {
+	return x[i*n : (i+1)*n : (i+1)*n]
+}
+
+// EncoderForward adds the token embedding and the position embedding:
+// out[b,t,:] = wte[inp[b,t],:] + wpe[t,:].
+func (d Dims) EncoderForward(out, wte, wpe []float32, inp []int32) {
+	d.pool.ParallelFor(d.b*d.t, func(s, e int) {
+		for i := s; i < e; i++ {
+			o := RowOf(out, i, d.c)
+			w := RowOf(wte, int(inp[i]), d.c)[:len(o)]
+			p := RowOf(wpe, i%d.t, d.c)[:len(o)]
+
+			for j := range o {
+				o[j] = w[j] + p[j]
+			}
+		}
+	})
+}
+
+// EncoderBackward adds the gradient of each position to the rows of wte and wpe that
+// the position used.
+func (d Dims) EncoderBackward(dwte, dwpe, dout []float32, inp []int32) {
+	for i := range d.b * d.t {
+		g := RowOf(dout, i, d.c)
+		w := RowOf(dwte, int(inp[i]), d.c)[:len(g)]
+		p := RowOf(dwpe, i%d.t, d.c)[:len(g)]
+
+		for j, v := range g {
+			w[j] += v
+			p[j] += v
+		}
+	}
+}
+
+// SumLanes is the number of partial maxima in RowMax: the CPU compares into independent
+// values at the same time.
+const (
+	SumLanes = 4
+)
+
+// LayernormForward normalizes each row of sv.inp to mean 0 and variance 1, then applies
+// the weight and the bias (the NormForward kernel of the set). It writes the mean and
+// 1/std of each row into sv.
+func (r Rows) LayernormForward(out []float32, sv NormSaved, p Affine) {
+	r.pool.ParallelFor(r.n, func(s, e int) {
+		a := new(algo.NormArgs)
+
+		for i := s; i < e; i++ {
+			a.SetRow(RowOf(sv.inp, i, r.c), p.weight)
+			a.SetForward(RowOf(out, i, r.c), p.bias, LnEps)
+			r.pool.kern.NormForward(a)
+			sv.mean[i], sv.rstd[i] = a.Stats()
+		}
+	})
+}
+
+// LayernormBackward adds the gradients of LayernormForward: g.dinp for the input, dp for
+// the weight and the bias. One parallel region does both: the rows are cut into parts,
+// each part adds the weight and bias gradients of its rows into its own two rows of a
+// buffer (Scratch.NormSums), and the caller adds these rows to dp at the end.
+func (r Rows) LayernormBackward(g GradIO, dp, p Affine, sv NormSaved) {
+	parts := min(r.n, r.pool.threads*ChunksPerThread)
+	sums := r.pool.scratch.NormSums(NormSumRows * parts * r.c)
+
+	r.pool.ParallelFor(parts, func(s, e int) {
+		for b := s; b < e; b++ {
+			dw, db := r.NormPart(sums, b)
+			a := new(algo.NormArgs)
+
+			clear(dw)
+			clear(db)
+
+			for i := b * r.n / parts; i < (b+1)*r.n/parts; i++ {
+				a.SetRow(RowOf(sv.inp, i, r.c), p.weight)
+				a.SetBackward(RowOf(g.dinp, i, r.c), RowOf(g.dout, i, r.c), dw, db)
+				a.SetStats(sv.mean[i], sv.rstd[i])
+				r.pool.kern.NormBackward(a)
+			}
+		}
+	})
+
+	for b := range parts {
+		dw, db := r.NormPart(sums, b)
+
+		for j, v := range dw {
+			dp.weight[j] += v
+		}
+
+		if len(dp.bias) > 0 {
+			for j, v := range db {
+				dp.bias[j] += v
+			}
+		}
+	}
+}
+
+// NormSumRows is the number of rows of each part in the partial sums of
+// LayernormBackward: the weight gradient and the bias gradient.
+const (
+	NormSumRows = 2
+)
+
+// NormPart gives the two rows of part b in the partial sums of LayernormBackward: the
+// weight gradient and the bias gradient.
+func (r Rows) NormPart(sums []float32, b int) ([]float32, []float32) {
+	at := NormSumRows * b * r.c
+
+	return sums[at : at+r.c], sums[at+r.c : at+NormSumRows*r.c]
+}
+
+// Forward calculates out = inp x weight^T + bias, with inp (N, C), weight (OC, C),
+// bias (OC) or empty, out (N, OC).
+func (d MatmulDims) Forward(out, inp []float32, p Affine) {
+	d.ForwardAdd(out, inp, nil, p)
+}
+
+// ForwardAdd calculates out = res + inp x weight^T + bias, as Forward; res (N, OC) is
+// the residual stream, or empty.
+func (d MatmulDims) ForwardAdd(out, inp, res []float32, p Affine) {
+	// few rows (sampling, one token): each goroutine owns a range of output columns
+	if d.n < TileRows*d.pool.threads {
+		groups := (d.oc + TileRows - 1) / TileRows
+		d.pool.ParallelFor(groups, func(s, e int) {
+			sp := Span{s * TileRows, min(e*TileRows, d.oc)}
+			d.ForwardColumns(sp, out, inp, p)
+			d.AddColumns(sp, out, res)
+		})
+
+		return
+	}
+	// many rows: the blocked product with the start value res + bias
+	d.pool.Gemm(&GemmJob{
+		c: out[:d.n*d.oc], cStride: d.oc, a: inp, aRow: d.c, aK: 1,
+		b: p.weight, bK: 1, bJ: d.c, rows: d.n, cols: d.oc, k: d.c,
+		init: GemmInit{res: res, bias: p.bias, set: true},
+	})
+}
+
+// AddColumns adds the columns sp of res to out, for all rows (nothing if res is empty).
+func (d MatmulDims) AddColumns(sp Span, out, res []float32) {
+	if len(res) == 0 {
+		return
+	}
+
+	for i := range d.n {
+		row := out[i*d.oc+sp.start : i*d.oc+sp.end]
+		for j, v := range res[i*d.oc+sp.start : i*d.oc+sp.end] {
+			row[j] += v
+		}
+	}
+}
+
+// ForwardColumns calculates the output columns in sp for all rows.
+func (d MatmulDims) ForwardColumns(sp Span, out, inp []float32, p Affine) {
+	sums := new([TileRows]float32)
+
+	o := sp.start
+	for ; o+TileRows <= sp.end; o += TileRows {
+		// the 4 weight rows o..o+3 stay in the cache for all input rows
+		w := p.weight[o*d.c:]
+
+		for i := range d.n {
+			d.pool.kern.Dot4(w, d.c, RowOf(inp, i, d.c), sums)
+			row := out[i*d.oc+o : i*d.oc+o+TileRows]
+
+			for k, v := range sums {
+				if len(p.bias) > 0 {
+					v += p.bias[o+k]
+				}
+
+				row[k] = v
+			}
+		}
+	}
+
+	for ; o < sp.end; o++ {
+		for i := range d.n {
+			out[i*d.oc+o] = d.Dot(i, o, inp, p)
+		}
+	}
+}
+
+// Dot calculates one output value of the matmul: row i, column o.
+func (d MatmulDims) Dot(i, o int, inp []float32, p Affine) float32 {
+	x := RowOf(inp, i, d.c)
+	w := RowOf(p.weight, o, d.c)[:len(x)]
+
+	var sum float32
+	if len(p.bias) > 0 {
+		sum = p.bias[o]
+	}
+
+	for j, v := range x {
+		sum += v * w[j]
+	}
+
+	return sum
+}
+
+// Backward calculates the gradients of out = inp . weight^T + bias: it sets dinp =
+// dout . weight, and adds dweight += dout^T . inp, dbias += the sum of the dout rows
+// (see gemm.go).
+func (d MatmulDims) Backward(g GradIO, dp Affine, inp, weight []float32) {
+	d.pool.Gemm(&GemmJob{
+		c: g.dinp, cStride: d.c, a: g.dout, aRow: d.oc, aK: 1,
+		b: weight, bK: d.c, bJ: 1, rows: d.n, cols: d.c, k: d.oc,
+		init: GemmInit{res: nil, bias: nil, set: true},
+	})
+	d.pool.Gemm(&GemmJob{
+		c: dp.weight, cStride: d.c, a: g.dout, aRow: 1, aK: d.oc,
+		b: inp, bK: d.c, bJ: 1, rows: d.oc, cols: d.c, k: d.n,
+		init: GemmInit{res: nil, bias: nil, set: false},
+	})
+
+	if len(dp.bias) > 0 {
+		d.pool.ParallelFor(d.oc, func(s, e int) {
+			for i := range d.n {
+				for o, v := range g.dout[i*d.oc+s : i*d.oc+e] {
+					dp.bias[s+o] += v
+				}
+			}
+		})
+	}
+}
+
+// HeadAt gives the index of the first value of head h of batch row b in a tensor of
+// (B, T, stride) values: q, k or v (part 0, PartK or PartV) of qkv with stride 3C, or
+// part 0 of a tensor with stride C.
+func (d Dims) HeadAt(b, h, part, stride int) int {
+	return b*d.t*stride + part*d.c + h*(d.c/d.nh)
+}
+
+// Scale is 1/sqrt(head size), the factor of the attention scores.
+func (d Dims) Scale() float32 {
+	return float32(1.0 / math.Sqrt(float64(d.c/d.nh)))
+}
+
+// AttnBlock is the number of rows in one block of the attention products. Because of
+// the causal mask, the block of the rows r0..r1-1 needs only the tokens 0..r1-1.
+const (
+	AttnBlock = 64
+)
+
+// AttnWork is the state of one attention goroutine: a Pool of one goroutine for the
+// products of a head (with its own scratch buffers), the arguments of the current
+// product, and the gradient of the softmax weights of a head. The Pool scratch keeps
+// it for the next call.
+type AttnWork struct {
+	d    Dims
+	pool Pool
+	job  *GemmJob
+	datt []float32
+}
+
+// AttnHead are the start indices of the vectors of one head: q, k and v in qkv (and in
+// its gradient), o in out (and in its gradient); a is the start of the T x T weights in
+// att.
+type AttnHead struct {
+	q, k, v, o, a int
+}
+
+// GetAttnWork gives an AttnWork for the shape d.
+func GetAttnWork(d Dims) *AttnWork {
+	w, ok := d.pool.scratch.AttnWork()
+	if !ok {
+		w = &AttnWork{
+			d: d,
+			pool: Pool{
+				threads: 1,
+				kern:    d.pool.kern,
+				scratch: new(Scratch),
+				team:    nil,
+			},
+			job:  new(GemmJob),
+			datt: nil,
+		}
+	}
+
+	w.d, w.pool.kern = d, d.pool.kern
+
+	return w
+}
+
+// AttnWork gives an AttnWork of an earlier call, if there is one.
+func (s *Scratch) AttnWork() (*AttnWork, bool) {
+	if s == nil {
+		return nil, false
+	}
+
+	w, ok := s.attn.Get().(*AttnWork)
+
+	return w, ok
+}
+
+// PutAttnWork keeps w for the next attention call.
+func (s *Scratch) PutAttnWork(w *AttnWork) {
+	if s != nil {
+		s.attn.Put(w)
+	}
+}
+
+// HeadOf gives the start indices of head h of batch row b.
+func (d Dims) HeadOf(b, h int) AttnHead {
+	s3 := QkvParts * d.c
+
+	return AttnHead{
+		q: d.HeadAt(b, h, 0, s3),
+		k: d.HeadAt(b, h, PartK, s3),
+		v: d.HeadAt(b, h, PartV, s3),
+		o: d.HeadAt(b, h, 0, d.c),
+		a: (b*d.nh + h) * d.t * d.t,
+	}
+}
+
+// Product does the product job on the goroutine of w (job is copied into w.job, so
+// that it is not a new heap object for each product).
+func (w *AttnWork) Product(job GemmJob) {
+	*w.job = job
+	w.pool.Gemm(w.job)
+}
+
+// AttentionForward calculates causal self-attention: qkv (B, T, 3C) holds q, k and v,
+// out is (B, T, C), att (B, NH, T, T) keeps the softmax weights for the backward pass.
+// Each goroutine does whole heads, with the blocked product (gemm.go) on one goroutine.
+func (d Dims) AttentionForward(out, att, qkv []float32) {
+	d.pool.ParallelFor(d.b*d.nh, func(s, e int) {
+		w := GetAttnWork(d)
+
+		for bh := s; bh < e; bh++ {
+			w.HeadForward(d.HeadOf(bh/d.nh, bh%d.nh), out, att, qkv)
+		}
+
+		d.pool.scratch.PutAttnWork(w)
+	})
+}
+
+// HeadForward calculates the attention of one head, block after block of AttnBlock
+// rows: the scores S = Q . K^T * scale, the weights P = softmax(S) with the causal
+// mask, and out = P . V.
+func (w *AttnWork) HeadForward(hd AttnHead, out, att, qkv []float32) {
+	d := w.d
+	hs, s3, sc := d.c/d.nh, QkvParts*d.c, d.Scale()
+	a := att[hd.a : hd.a+d.t*d.t]
+
+	for r0 := 0; r0 < d.t; r0 += AttnBlock {
+		r1 := min(r0+AttnBlock, d.t)
+		n := r1 - r0
+		w.Product(GemmJob{
+			c: a[r0*d.t:], cStride: d.t, a: qkv[hd.q+r0*s3:], aRow: s3, aK: 1,
+			b: qkv[hd.k:], bK: 1, bJ: s3, rows: n, cols: r1, k: hs,
+			init: GemmInit{res: nil, bias: nil, set: true},
+		})
+
+		for i := r0; i < r1; i++ {
+			w.pool.SoftmaxCausal(RowOf(a, i, d.t), i, sc)
+		}
+
+		w.Product(GemmJob{
+			c: out[hd.o+r0*d.c:], cStride: d.c, a: a[r0*d.t:], aRow: d.t, aK: 1,
+			b: qkv[hd.v:], bK: s3, bJ: 1, rows: n, cols: hs, k: r1,
+			init: GemmInit{res: nil, bias: nil, set: true},
+		})
+	}
+}
+
+// SoftmaxCausal changes the scores a[0..t], times scale, into weights that add up to 1;
+// the tokens after t (the causal mask) get the weight 0. The exp and the sum are the
+// ExpSum kernel of the set.
+func (p Pool) SoftmaxCausal(a []float32, t int, scale float32) {
+	row := a[:t+1]
+	inv := 1 / p.kern.ExpSum(row, RowMax(row), scale)
+
+	for j := range row {
+		row[j] *= inv
+	}
+
+	clear(a[t+1:])
+}
+
+// RowMax gives the largest value of x (not empty).
+func RowMax(x []float32) float32 {
+	m0, m1, m2, m3 := x[0], x[0], x[0], x[0]
+
+	n4 := len(x) &^ (SumLanes - 1)
+	for j := 0; j < n4; j += SumLanes {
+		v := (*[SumLanes]float32)(x[j:])
+		m0 = max(m0, v[0])
+		m1 = max(m1, v[1])
+		m2 = max(m2, v[2])
+		m3 = max(m3, v[3])
+	}
+
+	maxv := max(m0, m1, m2, m3)
+	for _, v := range x[n4:] {
+		maxv = max(maxv, v)
+	}
+
+	return maxv
+}
+
+// AttentionBackward calculates the gradients of AttentionForward: g.dout is the gradient
+// of out (B, T, C), g.dinp (written, not added to) is the gradient of qkv (B, T, 3C).
+func (d Dims) AttentionBackward(g GradIO, qkv, att []float32) {
+	sv := AttSaved{qkv: qkv, att: att}
+
+	d.pool.ParallelFor(d.b*d.nh, func(s, e int) {
+		w := GetAttnWork(d)
+		w.datt = Grow(&w.datt, d.t*d.t)
+
+		for bh := s; bh < e; bh++ {
+			hd := d.HeadOf(bh/d.nh, bh%d.nh)
+			w.ScoreGrads(hd, g, sv)
+			w.HeadGrads(hd, g, sv)
+		}
+
+		d.pool.scratch.PutAttnWork(w)
+	})
+}
+
+// ScoreGrads writes the gradient of the scores of one head into w.datt: dP = dout . V^T,
+// then dS = P * (dP - sum of P * dP over the row) * scale, 0 after the token of the row.
+func (w *AttnWork) ScoreGrads(hd AttnHead, g GradIO, sv AttSaved) {
+	d := w.d
+	s3, sc := QkvParts*d.c, d.Scale()
+	a, ds := sv.att[hd.a:hd.a+d.t*d.t], w.datt
+
+	for r0 := 0; r0 < d.t; r0 += AttnBlock {
+		r1 := min(r0+AttnBlock, d.t)
+		n := r1 - r0
+		w.Product(GemmJob{
+			c: ds[r0*d.t:], cStride: d.t, a: g.dout[hd.o+r0*d.c:], aRow: d.c, aK: 1,
+			b: sv.qkv[hd.v:], bK: 1, bJ: s3, rows: n, cols: r1, k: d.c / d.nh,
+			init: GemmInit{res: nil, bias: nil, set: true},
+		})
+
+		for i := r0; i < r1; i++ {
+			p, dp := RowOf(a, i, d.t)[:i+1], RowOf(ds, i, d.t)
+
+			var dot float32
+			for j, pv := range p {
+				dot += pv * dp[j]
+			}
+
+			for j, pv := range p {
+				dp[j] = pv * (dp[j] - dot) * sc
+			}
+
+			clear(dp[i+1:])
+		}
+	}
+}
+
+// HeadGrads writes the gradients of q, k and v of one head, with dS in w.datt:
+// dV = P^T . dout, dK = dS^T . Q, dQ = dS . K. Row i of P and dS is 0 after token i,
+// so the block of tokens r0..r1-1 of dV and dK needs only the rows r0..T-1.
+func (w *AttnWork) HeadGrads(hd AttnHead, g GradIO, sv AttSaved) {
+	d := w.d
+	hs, s3, t := d.c/d.nh, QkvParts*d.c, d.t
+	a, ds := sv.att[hd.a:hd.a+t*t], w.datt
+
+	for r0 := 0; r0 < t; r0 += AttnBlock {
+		r1 := min(r0+AttnBlock, t)
+		n := r1 - r0
+		w.Product(GemmJob{
+			c: g.dinp[hd.v+r0*s3:], cStride: s3, a: a[r0*t+r0:], aRow: 1, aK: t,
+			b: g.dout[hd.o+r0*d.c:], bK: d.c, bJ: 1, rows: n, cols: hs, k: t - r0,
+			init: GemmInit{res: nil, bias: nil, set: true},
+		})
+		w.Product(GemmJob{
+			c: g.dinp[hd.k+r0*s3:], cStride: s3, a: ds[r0*t+r0:], aRow: 1, aK: t,
+			b: sv.qkv[hd.q+r0*s3:], bK: s3, bJ: 1, rows: n, cols: hs, k: t - r0,
+			init: GemmInit{res: nil, bias: nil, set: true},
+		})
+		w.Product(GemmJob{
+			c: g.dinp[hd.q+r0*s3:], cStride: s3, a: ds[r0*t:], aRow: t, aK: 1,
+			b: sv.qkv[hd.k:], bK: s3, bJ: 1, rows: n, cols: hs, k: r1,
+			init: GemmInit{res: nil, bias: nil, set: true},
+		})
+	}
+}
+
+// AdamW does the AdamW step of the tensor in a, in parts on the goroutines of the pool.
+func (p Pool) AdamW(a *algo.AdamArgs) {
+	p.ParallelFor(a.Len(), func(s, e int) {
+		part := a.Part(s, e)
+		p.kern.AdamW(&part)
+	})
+}
+
+// GeluForward applies the exact GELU, x * Phi(x), as nn.GELU() in PyTorch.
+func (p Pool) GeluForward(out, inp []float32) {
+	p.ParallelFor(len(inp), func(s, e int) {
+		p.kern.GeluForward(out[s:e], inp[s:e])
+	})
+}
+
+// GeluBackward writes the gradient of GeluForward: d/dx (x * Phi(x)) = Phi(x) + x *
+// phi(x), times dout.
+func (p Pool) GeluBackward(dinp, inp, dout []float32) {
+	p.ParallelFor(len(inp), func(s, e int) {
+		p.kern.GeluBackward(dinp[s:e], inp[s:e], dout[s:e])
+	})
+}
+
+// CrossEntropyForward changes each row of logits (N rows of C = vocab_size values) into
+// probabilities (softmax), and calculates the loss -log(p[target]) of each row.
+func (r Rows) CrossEntropyForward(probs, losses, logits []float32, targets []int32) {
+	r.pool.ParallelFor(r.n, func(s, e int) {
+		for i := s; i < e; i++ {
+			losses[i] = r.SoftmaxLoss(i, probs, logits, int(targets[i]))
+		}
+	})
+}
+
+// CrossEntropyLoss writes the loss of each row for its target; it keeps no
+// probabilities (eval mode).
+func (r Rows) CrossEntropyLoss(losses, logits []float32, targets []int32) {
+	r.pool.ParallelFor(r.n, func(s, e int) {
+		for i := s; i < e; i++ {
+			losses[i] = RowLoss(RowOf(logits, i, r.c), int(targets[i]))
+		}
+	})
+}
+
+// RowLoss gives the cross-entropy loss of one row of logits for the target:
+// log(sum(exp(l))) - l[target], with the largest value taken out first.
+func RowLoss(l []float32, target int) float32 {
+	maxv := l[0]
+	for _, v := range l {
+		maxv = max(maxv, v)
+	}
+
+	var sum float64
+	for _, v := range l {
+		sum += float64(algo.Expf(v - maxv))
+	}
+
+	return float32(math.Log(sum) - float64(l[target]-maxv))
+}
+
+// SoftmaxLoss writes the probabilities of row i and returns its loss for the target.
+func (r Rows) SoftmaxLoss(i int, probs, logits []float32, target int) float32 {
+	l := RowOf(logits, i, r.c)
+	p := RowOf(probs, i, r.c)[:len(l)]
+
+	maxv := l[0]
+	for _, v := range l {
+		maxv = max(maxv, v)
+	}
+
+	var sum float64
+
+	for j, v := range l {
+		ev := algo.Expf(v - maxv)
+		p[j] = ev
+		sum += float64(ev)
+	}
+
+	inv := 1 / sum
+	for j := range p {
+		p[j] = float32(float64(p[j]) * inv)
+	}
+
+	return float32(math.Log(sum) - float64(l[target]-maxv))
+}
+
+// CrossEntropyBackward writes the gradient of (scale * the sum of the losses) for the
+// logits: scale * (p - onehot(target)).
+func (r Rows) CrossEntropyBackward(dlogits, probs []float32, targets []int32, scale float32) {
+	r.pool.ParallelFor(r.n, func(s, e int) {
+		for i := s; i < e; i++ {
+			d := RowOf(dlogits, i, r.c)
+			p := RowOf(probs, i, r.c)[:len(d)]
+
+			for j := range d {
+				d[j] = p[j] * scale
+			}
+
+			d[targets[i]] -= scale
+		}
+	})
+}
