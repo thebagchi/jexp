@@ -12,7 +12,10 @@ import (
 
 // Kinds are the kinds that Train makes with a size.
 func Kinds() []Kind {
-	return []Kind{KindBytes, KindSentenceBPE, KindUnigram, KindWordPiece}
+	return []Kind{
+		KindBytes, KindSentenceBPE, KindUnigram, KindWordPiece, KindSuperBPE,
+		KindGPT4, KindQwen2, KindQwen35,
+	}
 }
 
 // TestRoundTrip trains each kind on README.md, saves and loads the vocabulary, and checks

@@ -23,6 +23,7 @@ var (
 // Example:
 //
 //	opt := tokens.NewOptions("../nanogpt/data/shakespeare/input.txt", 1000).
+//		WithTransition(800).                // one-word tokens of SuperBPE
 //		WithMaxBytes(500_000).              // use this part of the text
 //		WithSave("shk", "../nanogpt/data")  // write the data sets shk_<tokenizer>
 //	if err := tokens.Run(opt); err != nil {

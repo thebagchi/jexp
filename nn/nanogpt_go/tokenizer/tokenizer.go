@@ -13,15 +13,26 @@ type Vocab = internal.Vocab
 type Kind = internal.Kind
 
 // The kinds of vocabulary: single characters, the byte-level BPE of GPT-2, the BPE and the
-// Unigram model of SentencePiece, and the WordPiece of BERT. KindBytes with 256 tokens is a
-// byte tokenizer.
+// Unigram model of SentencePiece, the WordPiece of BERT, and SuperBPE, a byte-level BPE with
+// tokens of more than one word. KindBytes with 256 tokens is a byte tokenizer.
+//
+// KindGPT4, KindQwen2 and KindQwen35 are the byte-level BPE with the split rules of newer
+// models: GPT-4 (cl100k_base) and Llama 3, Qwen 2 and 3, and Qwen 3.5.
 const (
 	KindChars       = internal.KindChars
 	KindBytes       = internal.KindBytes
 	KindSentenceBPE = internal.KindSentenceBPE
 	KindUnigram     = internal.KindUnigram
 	KindWordPiece   = internal.KindWordPiece
+	KindSuperBPE    = internal.KindSuperBPE
+	KindGPT4        = internal.KindGPT4
+	KindQwen2       = internal.KindQwen2
+	KindQwen35      = internal.KindQwen35
 )
+
+// Options are the settings of TrainWith. WithTransition gives a copy with another number of
+// tokens for stage 1 of SuperBPE.
+type Options = internal.Options
 
 // The errors of LoadVocab, Encode and Train.
 var (
@@ -50,6 +61,48 @@ var (
 //	}
 func Train(kind Kind, text string, size int) (*Vocab, error) {
 	return internal.Train(kind, text, size)
+}
+
+// NewOptions gives the options of TrainWith for a vocabulary of at most size tokens. For
+// KindSuperBPE, 90% of the tokens are in one word; WithTransition changes this.
+//
+// Example:
+//
+//	text := "to be or not to be, to be or not to be"
+//	opt := tokenizer.NewOptions(tokenizer.KindSuperBPE, 270).
+//		WithTransition(260) // tokens in one word; the 10 others can have more words
+//
+//	vocab, err := tokenizer.TrainWith(text, opt)
+//	if err != nil {
+//		return err
+//	}
+//
+//	fmt.Println(vocab.Size(), "tokens")
+func NewOptions(kind Kind, size int) Options {
+	return internal.NewOptions(kind, size)
+}
+
+// TrainWith makes a vocabulary from a text with the options.
+//
+// Example:
+//
+//	text, err := os.ReadFile("../nanogpt/data/shakespeare/input.txt")
+//	if err != nil {
+//		return err
+//	}
+//
+//	opt := tokenizer.NewOptions(tokenizer.KindSuperBPE, 4000).WithTransition(3200)
+//
+//	vocab, err := tokenizer.TrainWith(string(text), opt)
+//	if err != nil {
+//		return err
+//	}
+//
+//	if err := vocab.Save("vocab/shakespeare_superbpe.bin"); err != nil {
+//		return err
+//	}
+func TrainWith(text string, opt Options) (*Vocab, error) {
+	return internal.TrainWith(text, opt)
 }
 
 // LoadVocab reads a vocabulary file.

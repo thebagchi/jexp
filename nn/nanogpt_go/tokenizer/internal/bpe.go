@@ -6,6 +6,7 @@ package internal
 //   - KindBytes (GPT-2) splits with the pattern of GPT-2 and starts with the bytes of a
 //     piece. It gives the same token ids as tiktoken:
 //     enc.encode(text, allowed_special={"<|endoftext|>"})
+//     KindGPT4, KindQwen2 and KindQwen35 are the same with a newer split pattern.
 //   - KindSentenceBPE (SentencePiece) splits before each white space character and starts
 //     with the characters. A character that is not a token becomes its bytes.
 //
@@ -181,9 +182,7 @@ func (e *Encoder) AddText(text string) error {
 	for at := 0; at < len(text); {
 		end := e.split.Next(at)
 
-		if id, ok := e.bpe.FindWord(text, at, end); ok {
-			e.out = append(e.out, id)
-		} else if err := e.AddPiece(text[at:end]); err != nil {
+		if err := e.AddWord(text, at, end); err != nil {
 			return err
 		}
 
@@ -191,6 +190,17 @@ func (e *Encoder) AddText(text string) error {
 	}
 
 	return nil
+}
+
+// AddWord adds the token ids of the piece text[at:end].
+func (e *Encoder) AddWord(text string, at, end int) error {
+	if id, ok := e.bpe.FindWord(text, at, end); ok {
+		e.out = append(e.out, id)
+
+		return nil
+	}
+
+	return e.AddPiece(text[at:end])
 }
 
 // FindWord gives the token of the piece text[at:end], if the piece is one token.
@@ -208,7 +218,7 @@ func (p *BPE) FindWord(text string, at, end int) (int32, bool) {
 // for each byte (or character), and joins the pair with the lowest rank (the first one, if
 // some are equal) until no pair is a token.
 func (e *Encoder) AddPiece(piece string) error {
-	e.ids, e.ranks = e.ids[:0], e.ranks[:0]
+	e.ids = e.ids[:0]
 
 	for i := 0; i < len(piece); {
 		if n := e.AddChar(piece[i:]); n > 0 {
@@ -225,6 +235,15 @@ func (e *Encoder) AddPiece(piece string) error {
 		e.ids = append(e.ids, id)
 		i++
 	}
+
+	e.JoinPairs()
+
+	return nil
+}
+
+// JoinPairs joins the pairs of e.ids and adds the tokens that stay to the result.
+func (e *Encoder) JoinPairs() {
+	e.ranks = e.ranks[:0]
 
 	for range e.ids {
 		e.ranks = append(e.ranks, NoRank)
@@ -244,8 +263,6 @@ func (e *Encoder) AddPiece(piece string) error {
 	}
 
 	e.out = append(e.out, e.ids...)
-
-	return nil
 }
 
 // AddChar adds the token of the first character of text, if the vocabulary starts with

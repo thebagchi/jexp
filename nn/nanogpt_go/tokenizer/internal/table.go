@@ -86,6 +86,13 @@ func PairEntry(a, b, id int32) uint64 {
 	return JoinBits(JoinBits(JoinBits(0, a), b), id)
 }
 
+// PairOf gives the tokens a and b of an entry, and the token id that they make.
+func PairOf(e uint64) (int32, int32, int32) {
+	a, b := e>>(IDBits+IDBits)&IDMask, e>>IDBits&IDMask
+
+	return int32(a), int32(b), int32(e & IDMask)
+}
+
 // Find gives the token that the tokens a and b make, or NoRank.
 func (t *PairTable) Find(a, b int32) int32 {
 	key := JoinBits(JoinBits(0, a), b)

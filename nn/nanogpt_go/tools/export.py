@@ -3,7 +3,8 @@
 #   check  : make a small random nanoGPT model, run it in PyTorch and save the results,
 #            so that "nanogpt_go check" can compare the Go model with PyTorch
 #   weights: change a nanoGPT ckpt.pt (or the OpenAI GPT-2 weights) into a nanogpt_go model file
-#   vocab  : write the vocabulary of a character data set (meta.pkl) or of GPT-2 (tiktoken)
+#   vocab  : write the vocabulary of a character data set (meta.pkl), of GPT-2 or GPT-4
+#            (tiktoken), or of Llama 3 or Qwen (tokenizer.json)
 #   encode : write the GPT-2 token ids of a text (tiktoken), to compare with the Go encoder
 #   greedy : write the greedy continuation (top_k=1) of PyTorch, in the format of sample.py
 #
@@ -16,6 +17,7 @@
 #   python tools/export.py weights --ckpt ../nanogpt/out-shakespeare-char/ckpt.pt --out out-shakespeare-char/ckpt.bin
 #   python tools/export.py vocab --dataset shakespeare_char
 #   python tools/export.py vocab --gpt2
+#   python tools/export.py vocab --tokenizer qwen3/tokenizer.json --out vocab/qwen3.bin
 #   python tools/export.py greedy --ckpt ../nanogpt/out-shakespeare-char/ckpt.pt --max_new_tokens 500
 #   python tools/export.py weights --gpt2 gpt2 --out out-gpt2/ckpt.bin
 import argparse
@@ -41,7 +43,17 @@ CHECK_VERSION = 2
 CHECK_FORMAT  = "nanogpt_go check"
 VOCAB_CHARS   = 0
 VOCAB_BYTES   = 1
+VOCAB_GPT4    = 6
+VOCAB_QWEN2   = 7
+VOCAB_QWEN35  = 8
 DATASET_LEN   = 64
+
+# a part of the split pattern in tokenizer.json that only one kind has
+SPLIT_KINDS = {
+    r"\p{L}+|\p{N}{1,3}| ?[^\s\p{L}\p{N}]+":        VOCAB_GPT4,
+    r"\p{L}+|\p{N}| ?[^\s\p{L}\p{N}]+":             VOCAB_QWEN2,
+    r"[\p{L}\p{M}]+|\p{N}| ?[^\s\p{L}\p{M}\p{N}]+": VOCAB_QWEN35,
+}
 
 # the Go tensors in Go order, with the nanoGPT state_dict name of each; "{}" is the layer number
 TENSORS = [
@@ -262,12 +274,52 @@ def cmd_weights(args):
           f"iter {iter_num}, best val loss {best:.4f}")
 
 
-# the tokens of a vocabulary as bytes: from meta.pkl of a data set, or from tiktoken GPT-2
+# a list of tokens from a dict of id and bytes; an id with no token gives an empty token
+def token_list(table):
+    return [table.get(i, b"") for i in range(max(table) + 1)]
+
+
+# the tokens of a tiktoken encoding as bytes
+def tiktoken_tokens(name):
+    import tiktoken
+    enc   = tiktoken.get_encoding(name)
+    table = {i: tok for tok, i in enc._mergeable_ranks.items()}
+    table.update({i: tok.encode() for tok, i in enc._special_tokens.items()})
+    return token_list(table)
+
+
+# the byte of each character in a byte-level tokenizer.json (bytes_to_unicode of GPT-2)
+def byte_chars():
+    same  = [*range(33, 127), *range(161, 173), *range(174, 256)]
+    other = [b for b in range(256) if b not in same]
+    table = {chr(b): b for b in same}
+    table.update({chr(256 + i): b for i, b in enumerate(other)})
+    return table
+
+
+# the kind and the tokens of a Hugging Face tokenizer.json; the split pattern gives the kind
+def json_tokens(path):
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    pattern = json.dumps(data["pre_tokenizer"])
+    kinds   = [kind for text, kind in SPLIT_KINDS.items() if json.dumps(text)[1:-1] in pattern]
+    if data["model"]["type"] != "BPE" or len(kinds) != 1:
+        sys.exit(f"{path}: not a BPE with a split pattern of Llama 3 or Qwen")
+    chars = byte_chars()
+    table = {i: bytes(chars[c] for c in tok) for tok, i in data["model"]["vocab"].items()}
+    table.update({t["id"]: t["content"].encode() for t in data["added_tokens"]})
+    return kinds[0], token_list(table)
+
+
+# the kind and the tokens of a vocabulary as bytes: from tiktoken, from a tokenizer.json, or
+# from meta.pkl of a data set
 def vocab_tokens(args):
     if args.gpt2:
-        import tiktoken
-        enc = tiktoken.get_encoding("gpt2")
-        return VOCAB_BYTES, [enc.decode_single_token_bytes(i) for i in range(enc.n_vocab)]
+        return VOCAB_BYTES, tiktoken_tokens("gpt2")
+    if args.gpt4:
+        return VOCAB_GPT4, tiktoken_tokens("cl100k_base")
+    if args.tokenizer:
+        return json_tokens(args.tokenizer)
     with open(os.path.join(NANOGPT, "data", args.dataset, "meta.pkl"), "rb") as f:
         meta = pickle.load(f)
     itos = meta["itos"]
@@ -276,10 +328,13 @@ def vocab_tokens(args):
 
 # write a vocabulary file: header, then the length and the bytes of each token
 def cmd_vocab(args):
-    if args.gpt2 == bool(args.dataset):
-        sys.exit("give --dataset NAME or --gpt2")
+    if sum(map(bool, (args.gpt2, args.gpt4, args.dataset, args.tokenizer))) != 1:
+        sys.exit("give one of --dataset NAME, --gpt2, --gpt4 and --tokenizer FILE")
+    if args.tokenizer and not args.out:
+        sys.exit("--tokenizer needs --out FILE")
     kind, tokens = vocab_tokens(args)
-    out = args.out or os.path.join("vocab", ("gpt2" if args.gpt2 else args.dataset) + ".bin")
+    name         = "gpt2" if args.gpt2 else "gpt4" if args.gpt4 else args.dataset
+    out          = args.out or os.path.join("vocab", name + ".bin")
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, "wb") as f:
         f.write(struct.pack("<4i", VOCAB_MAGIC, FILE_VERSION, kind, len(tokens)))
@@ -355,6 +410,8 @@ def parse_args():
     vocab = sub.add_parser("vocab", help="write a vocabulary file")
     vocab.add_argument("--dataset", default="")
     vocab.add_argument("--gpt2", action="store_true")
+    vocab.add_argument("--gpt4", action="store_true", help="cl100k_base of tiktoken")
+    vocab.add_argument("--tokenizer", default="", help="tokenizer.json of Llama 3, Qwen 2, 3 or 3.5")
     vocab.add_argument("--out", default="")
     vocab.set_defaults(func=cmd_vocab)
 

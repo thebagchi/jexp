@@ -71,18 +71,28 @@ var (
 type Options struct {
 	input, save, dataRoot string
 	vocabSize, maxBytes   int
+	transition            int
 }
 
 // NewOptions gives the options to compare the tokenizers on a text file, with vocabSize
 // tokens in each vocabulary.
 func NewOptions(input string, vocabSize int) Options {
 	return Options{
-		input:     input,
-		save:      "",
-		dataRoot:  DefDataRoot,
-		vocabSize: vocabSize,
-		maxBytes:  DefMaxBytes,
+		input:      input,
+		save:       "",
+		dataRoot:   DefDataRoot,
+		vocabSize:  vocabSize,
+		maxBytes:   DefMaxBytes,
+		transition: 0,
 	}
+}
+
+// WithTransition gives o with the number of tokens of SuperBPE that are in one word; 0 stands
+// for the default, 90% of the vocabulary.
+func (o Options) WithTransition(tokens int) Options {
+	o.transition = tokens
+
+	return o
 }
 
 // WithMaxBytes gives o set to use only the first n bytes of the text. The default is
@@ -124,6 +134,8 @@ func Methods() []Method {
 		{name: "spbpe", kind: tokenizer.KindSentenceBPE, size: 0},
 		{name: "unigram", kind: tokenizer.KindUnigram, size: 0},
 		{name: "wordpiece", kind: tokenizer.KindWordPiece, size: 0},
+		{name: "superbpe", kind: tokenizer.KindSuperBPE, size: 0},
+		{name: "gpt4bpe", kind: tokenizer.KindGPT4, size: 0},
 	}
 }
 
@@ -156,6 +168,8 @@ func Validate(opt *Options) error {
 	switch {
 	case opt.input == "":
 		return fmt.Errorf("%w: give --input=FILE", ErrOption)
+	case opt.transition < 0:
+		return fmt.Errorf("%w: transition must be 0 or more", ErrOption)
 	case opt.maxBytes < ValPart:
 		return fmt.Errorf("%w: max_bytes must be %d or more", ErrOption, ValPart)
 	case opt.save != "" && opt.vocabSize > math.MaxUint16+1:
@@ -173,6 +187,7 @@ func ParseOptions(args []string) (Options, error) {
 	var (
 		input     = fs.String("input", "", "text file (necessary)")
 		vocabSize = fs.Int("vocab_size", DefVocabSize, "tokens of each vocabulary")
+		stage1    = fs.Int("transition", 0, "one-word tokens of superbpe (0: 90%)")
 		maxBytes  = fs.Int("max_bytes", DefMaxBytes, "use this part of the text")
 		save      = fs.String("save", "", "write the data sets <save>_<tokenizer>")
 		dataRoot  = fs.String("data_root", DefDataRoot, "folder of the data sets")
@@ -187,6 +202,7 @@ func ParseOptions(args []string) (Options, error) {
 	}
 
 	return NewOptions(*input, *vocabSize).
+		WithTransition(*stage1).
 		WithMaxBytes(*maxBytes).
 		WithSave(*save, *dataRoot), nil
 }
@@ -237,9 +253,14 @@ func (c *Comparison) Measure(m Method) error {
 		source = c.train + c.test // it has no token for a character that it did not see
 	}
 
+	opt := tokenizer.NewOptions(m.kind, m.size)
+	if c.opt.transition > 0 {
+		opt = opt.WithTransition(c.opt.transition)
+	}
+
 	start := time.Now()
 
-	vocab, err := tokenizer.Train(m.kind, source, m.size)
+	vocab, err := tokenizer.TrainWith(source, opt)
 	if err != nil {
 		return fmt.Errorf("train: %w", err)
 	}

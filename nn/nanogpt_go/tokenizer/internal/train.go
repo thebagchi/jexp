@@ -1,8 +1,8 @@
 package internal
 
 // The training of a vocabulary from a text (Train). The first tokens are the 256 bytes, then
-// the characters of the text that have more than one byte (not for KindBytes), then the
-// tokens that the trainer finds: trainbpe.go and trainunigram.go.
+// the characters of the text that have more than one byte (not for a byte-level BPE), then the
+// tokens that the trainer finds: train_bpe.go, train_unigram.go and train_sbpe.go.
 
 import (
 	"cmp"
@@ -36,8 +36,34 @@ type Word struct {
 	count int
 }
 
+// Options are the settings of TrainWith.
+type Options struct {
+	kind             Kind
+	size, transition int
+}
+
+// NewOptions gives the options for a vocabulary of at most size tokens.
+func NewOptions(kind Kind, size int) Options {
+	return Options{kind: kind, size: size, transition: DefaultTransition(size)}
+}
+
+// WithTransition gives o with the number of tokens of stage 1 of KindSuperBPE: the tokens that
+// are in one word. The other tokens can have more than one word. The value is 256 to the size
+// of the vocabulary; the default is 90% of the size. The other kinds do not use it.
+func (o Options) WithTransition(tokens int) Options {
+	o.transition = tokens
+
+	return o
+}
+
 // Train makes a vocabulary of at most size tokens from a text. KindChars ignores the size.
 func Train(kind Kind, text string, size int) (*Vocab, error) {
+	return TrainWith(text, NewOptions(kind, size))
+}
+
+// TrainWith makes a vocabulary from a text with the options.
+func TrainWith(text string, o Options) (*Vocab, error) {
+	kind, size := o.kind, o.size
 	if kind == KindChars {
 		return TrainChars(text)
 	}
@@ -50,12 +76,14 @@ func Train(kind Kind, text string, size int) (*Vocab, error) {
 	words := CountWords(NewSplitter(algo.AllKernels()[0], RuleOf(kind)), text)
 
 	switch kind {
-	case KindBytes:
+	case KindBytes, KindGPT4, KindQwen2, KindQwen35:
 		return TrainJoins(kind, words, BaseTokens(nil, size), size)
 	case KindSentenceBPE, KindWordPiece:
 		return TrainJoins(kind, words, BaseTokens(words, size), size)
 	case KindUnigram:
 		return TrainUnigram(words, BaseTokens(words, size), size)
+	case KindSuperBPE:
+		return TrainSuper(text, words, o)
 	case KindChars:
 	}
 

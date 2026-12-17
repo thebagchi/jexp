@@ -149,7 +149,7 @@ CAUTION: Do not use the `out_dir` of a different model. The program writes over 
 
 ### 5.1 Compare the tokenizers
 
-nanogpt_go has 6 tokenizers. All of them are Go code in `tokenizer/`:
+nanogpt_go has 8 tokenizers. All of them are Go code in `tokenizer/`:
 
 | Name | Method | Example of a model |
 |---|---|---|
@@ -159,6 +159,8 @@ nanogpt_go has 6 tokenizers. All of them are Go code in `tokenizer/`:
 | `spbpe` | Byte pair encoding of SentencePiece, starts with characters. | Llama 2 |
 | `unigram` | Unigram model of SentencePiece. It finds the most probable tokens. | T5 |
 | `wordpiece` | WordPiece. It uses the longest token first. | BERT |
+| `superbpe` | SuperBPE. Byte pair encoding in 2 stages. A token can have more than one word, for example " of the". | The models of the SuperBPE paper (arXiv 2503.13423) |
+| `gpt4bpe` | `bytebpe` with the newer rules of GPT-4 to split the text into words, numbers and other parts. | GPT-4, Llama 3 |
 
 1. Train the tokenizers on the same text and compare them:
 
@@ -172,12 +174,19 @@ nanogpt_go has 6 tokenizers. All of them are Go code in `tokenizer/`:
 
    | Tokenizer | Vocabulary | Tokens | Bytes per token | Training (s) | Encoding (MB/s) |
    |---|---|---|---|---|---|
-   | `char` | 65 | 111,539 | 1.000 | 0.11 | 35.1 |
-   | `byte` | 256 | 111,539 | 1.000 | 0.04 | 35.7 |
-   | `bytebpe` | 1,000 | 49,643 | 2.247 | 0.09 | 25.9 |
-   | `spbpe` | 1,000 | 47,358 | 2.355 | 0.14 | 21.1 |
-   | `unigram` | 1,000 | 49,449 | 2.256 | 1.83 | 20.1 |
-   | `wordpiece` | 1,000 | 49,977 | 2.232 | 0.09 | 50.3 |
+   | `char` | 65 | 111,539 | 1.000 | 0.10 | 34.4 |
+   | `byte` | 256 | 111,539 | 1.000 | 0.03 | 33.8 |
+   | `bytebpe` | 1,000 | 49,643 | 2.247 | 0.07 | 25.4 |
+   | `spbpe` | 1,000 | 47,358 | 2.355 | 0.13 | 20.9 |
+   | `unigram` | 1,000 | 49,449 | 2.256 | 1.85 | 20.1 |
+   | `wordpiece` | 1,000 | 49,977 | 2.232 | 0.08 | 49.7 |
+   | `superbpe` | 1,000 | 44,072 | 2.531 | 0.30 | 17.9 |
+   | `gpt4bpe` | 1,000 | 45,917 | 2.429 | 0.08 | 24.6 |
+
+   `superbpe` makes the first 90% of its tokens inside words, as `bytebpe`.
+   Then it makes tokens that can have more than one word.
+   To change the number of tokens in the first stage, use `--transition`.
+   For example, `--transition=800` makes 800 tokens in the first stage.
 
 2. To train a model with each tokenizer, write the data sets:
 
@@ -199,6 +208,26 @@ nanogpt_go has 6 tokenizers. All of them are Go code in `tokenizer/`:
 4. Divide each validation loss by the bytes per token of the tokenizer. Compare these values.
 
 CAUTION: Do not compare the validation losses themselves. A token of one tokenizer is longer than a token of a different tokenizer.
+
+### 5.2 Use the vocabulary of a different model
+
+The Go encoder can use the vocabularies of GPT-2, GPT-4, Llama 3, Qwen 2, Qwen 3 and Qwen 3.5.
+`tools/export.py` writes the vocabulary file (in the `nanogpt_go` folder):
+
+```bash
+python tools/export.py vocab --gpt2
+python tools/export.py vocab --gpt4
+python tools/export.py vocab --tokenizer=tokenizer.json --out=vocab/qwen3.bin
+```
+
+`--gpt4` gets the vocabulary `cl100k_base` from tiktoken.
+`--tokenizer` reads the `tokenizer.json` file of a Llama 3 or Qwen model from Hugging Face.
+
+In a Go program, `tokenizer.LoadVocab("vocab/qwen3.bin")` reads the file.
+
+NOTE: The encoder changes only the special token `<|endoftext|>` into one id. It reads all other special tokens, for example `<|im_start|>`, as normal text.
+
+NOTE: The Qwen tokenizers first change the text to the Unicode form NFC. The Go encoder does not do this. Most texts are in this form.
 
 ## 6. GPT-2 124M
 
@@ -318,7 +347,7 @@ With one thread and the `schedutil` governor, the program needs up to 24% more t
 | `simd/algo/` | The kernels: matrix products, softmax, layernorm, GELU and AdamW, in Go and in Go assembly for each CPU. |
 | `simd/arch/`, `simd/gen/` | The macros of the SIMD instructions and their generator. |
 | `data/` | The token files (`train.bin`, `val.bin`). |
-| `tokenizer/` | The tokenizers: characters, GPT-2 BPE, SentencePiece BPE and Unigram, WordPiece. Encoders and trainers. |
+| `tokenizer/` | The tokenizers: characters, GPT-2 BPE, SentencePiece BPE and Unigram, WordPiece, SuperBPE, GPT-4 BPE. Encoders and trainers. |
 | `tokens/` | The `tokens` command. It compares the tokenizers. |
 | `train/`, `sample/`, `bench/`, `check/` | The commands. In Go code, use `NewOptions` and `Run`, for example `train.Run(train.NewOptions("shakespeare_char").WithMaxIters(100), gpt.NewExec())`. The name of each package starts with `github.com/thebagchi/jexp/nn/nanogpt_go/`. |
 | `tools/export.py` | Writes the model files, the vocabulary files, the reference files and the GPT-2 token ids. |

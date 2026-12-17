@@ -5,7 +5,7 @@ package internal
 //
 //	int32 magic, int32 version, int32 kind, int32 count
 //	for each token: uint16 length, then the bytes of the token text
-//	for KindUnigram and KindWordPiece: for each token float32 value
+//	for KindUnigram, KindWordPiece and KindSuperBPE: for each token float32 value
 //
 // The kinds of vocabulary:
 //
@@ -17,6 +17,10 @@ package internal
 //     the logarithm of its probability.
 //   - KindWordPiece: the WordPiece of BERT (wordpiece.go). The value is 1 for a token that
 //     is only for the inside of a word ("##" in BERT).
+//   - KindSuperBPE: the SuperBPE of Liu et al. (sbpe.go). The value is 1 for a token of
+//     stage 2, which can have more than one word.
+//   - KindGPT4, KindQwen2 and KindQwen35: the BPE of KindBytes with different rules for the
+//     split into pieces (split_gpt4.go): GPT-4 and Llama 3, Qwen 2 and 3, and Qwen 3.5.
 //
 // All kinds other than KindChars have the 256 bytes as their first tokens, thus they can
 // encode all texts.
@@ -39,6 +43,10 @@ const (
 	KindSentenceBPE
 	KindUnigram
 	KindWordPiece
+	KindSuperBPE
+	KindGPT4
+	KindQwen2
+	KindQwen35
 )
 
 // VocabMagic and VocabVersion are the first two values of a vocabulary file.
@@ -149,7 +157,12 @@ func ReadVocab(r io.Reader) (*Vocab, error) {
 
 // HasValues tells if each token of this kind has a value.
 func (k Kind) HasValues() bool {
-	return k == KindUnigram || k == KindWordPiece
+	return k == KindUnigram || k == KindWordPiece || k == KindSuperBPE
+}
+
+// IsBytes tells if the kind is a byte-level BPE in one stage.
+func (k Kind) IsBytes() bool {
+	return k == KindBytes || RuleOf(k).Modern()
 }
 
 // NewVocab makes a vocabulary and its encoder from the tokens, and from their values if
@@ -172,12 +185,14 @@ func NewVocab(kind Kind, tokens [][]byte, values []float32) (*Vocab, error) {
 	switch kind {
 	case KindChars:
 		v.model = &Chars{index: v.index}
-	case KindBytes, KindSentenceBPE:
+	case KindBytes, KindSentenceBPE, KindGPT4, KindQwen2, KindQwen35:
 		v.model, err = NewBPE(v)
 	case KindUnigram:
 		v.model, err = NewUnigram(v)
 	case KindWordPiece:
 		v.model, err = NewWordPiece(v)
+	case KindSuperBPE:
+		v.model, err = NewSuperBPE(v)
 	default:
 		err = fmt.Errorf("%w: kind %d", ErrVocabFile, kind)
 	}

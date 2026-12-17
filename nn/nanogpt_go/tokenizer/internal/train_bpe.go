@@ -31,10 +31,11 @@ type Pair struct {
 }
 
 // PairCount tells how often the text has a pair, and the words that have it (or had it).
+// changed is true if the pair is in the list of changed pairs.
 type PairCount struct {
-	count int
-	words []int
-	valid bool
+	count          int
+	words          []int
+	valid, changed bool
 }
 
 // PairItem is a pair in the queue, with its count when it came in. It is out of date if the
@@ -57,7 +58,7 @@ type Joiner struct {
 	words   [][]int32
 	counts  []int
 	pairs   map[Pair]*PairCount
-	changed map[Pair]bool
+	changed []Pair
 	queue   PairQueue
 }
 
@@ -141,7 +142,7 @@ func NewJoiner(kind Kind, words []Word, base []string) *Joiner {
 		words:   make([][]int32, len(words)),
 		counts:  make([]int, len(words)),
 		pairs:   map[Pair]*PairCount{},
-		changed: map[Pair]bool{},
+		changed: nil,
 		queue:   nil,
 	}
 
@@ -203,12 +204,16 @@ func (j *Joiner) Count(w, i, n int) {
 
 	c, ok := j.pairs[pair]
 	if !ok {
-		c = &PairCount{count: 0, words: nil, valid: j.Valid(pair)}
+		c = &PairCount{count: 0, words: nil, valid: j.Valid(pair), changed: false}
 		j.pairs[pair] = c
 	}
 
 	c.count += n
-	j.changed[pair] = true
+
+	if !c.changed {
+		c.changed = true
+		j.changed = append(j.changed, pair)
+	}
 
 	if n > 0 && (len(c.words) == 0 || c.words[len(c.words)-1] != w) {
 		c.words = append(c.words, w)
@@ -223,7 +228,7 @@ func (j *Joiner) Text(p Pair) string {
 // Valid tells if a pair can become a token of the kind. With the kinds that start with
 // characters, a byte that is not a full character never joins.
 func (j *Joiner) Valid(p Pair) bool {
-	if j.kind == KindBytes {
+	if j.kind.IsBytes() {
 		return true
 	}
 
@@ -238,14 +243,17 @@ func (j *Joiner) Valid(p Pair) bool {
 
 // Queue puts the pairs with a new count in the queue.
 func (j *Joiner) Queue() {
-	for pair := range j.changed {
-		if c := j.pairs[pair]; c.valid && c.count >= MinCount {
+	for _, pair := range j.changed {
+		c := j.pairs[pair]
+		c.changed = false
+
+		if c.valid && c.count >= MinCount {
 			item := PairItem{pair: pair, count: c.count, text: j.Text(pair)}
 			heap.Push(&j.queue, item)
 		}
 	}
 
-	clear(j.changed)
+	j.changed = j.changed[:0]
 }
 
 // JoinAll makes a token of a pair and joins the pair in all words.

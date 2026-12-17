@@ -43,10 +43,13 @@ type Rule int
 
 // The split rules. RuleGPT2 is the split pattern of GPT-2. With RuleWords, each ASCII white
 // space character starts a piece, and only these: thus a piece is a word with the space before
-// it, as in SentencePiece.
+// it, as in SentencePiece. The other rules are forms of the pattern of GPT-4 (split_gpt4.go).
 const (
 	RuleGPT2 Rule = iota
 	RuleWords
+	RuleGPT4
+	RuleQwen2
+	RuleQwen35
 )
 
 // Wide is a white space character that is not ASCII: its bytes are at to end-1.
@@ -54,26 +57,45 @@ type Wide struct {
 	at, end int
 }
 
-// Splitter has the start of each piece of a text: one bit for each byte.
+// Splitter has the start of each piece of a text: one bit for each byte. inner has the bytes
+// of the characters that are not ASCII, without their first bytes; only the modern rules use
+// it.
 type Splitter struct {
 	text    string
 	rule    Rule
 	kernels *algo.Kernels
 	masks   []algo.ByteMasks
 	starts  []uint64
+	inner   []uint64
 	wide    []Wide
 }
 
 // NewSplitter gives a splitter that uses the kernels and a split rule; Reset sets its
 // text.
 func NewSplitter(k *algo.Kernels, rule Rule) *Splitter {
-	return &Splitter{text: "", rule: rule, kernels: k, masks: nil, starts: nil, wide: nil}
+	return &Splitter{
+		text:    "",
+		rule:    rule,
+		kernels: k,
+		masks:   nil,
+		starts:  nil,
+		inner:   nil,
+		wide:    nil,
+	}
 }
 
 // RuleOf gives the split rule of a kind of vocabulary.
 func RuleOf(kind Kind) Rule {
-	if kind == KindSentenceBPE || kind == KindUnigram {
+	switch kind {
+	case KindSentenceBPE, KindUnigram:
 		return RuleWords
+	case KindGPT4:
+		return RuleGPT4
+	case KindQwen2:
+		return RuleQwen2
+	case KindQwen35:
+		return RuleQwen35
+	case KindChars, KindBytes, KindWordPiece, KindSuperBPE:
 	}
 
 	return RuleGPT2
@@ -116,9 +138,25 @@ func (s *Splitter) Reset(text string) {
 		return
 	}
 
+	if s.rule.Modern() {
+		s.inner = slices.Grow(s.inner[:0], blocks)[:blocks]
+		clear(s.inner)
+		s.MarkRunes()
+		s.MarkModern()
+		s.MoveWide()
+		s.CutNewLines()
+		s.CutNumbers()
+
+		return
+	}
+
 	s.MarkRunes()
 	s.MarkStarts()
+	s.MoveWide()
+}
 
+// MoveWide corrects the start bits of the white space characters that are not ASCII.
+func (s *Splitter) MoveWide() {
 	// The rule for the last white space of a run gives its last byte: move the bit to the
 	// first byte of the character.
 	for _, w := range s.wide {
@@ -145,19 +183,34 @@ func (s *Splitter) MarkRunes() {
 			r, size := utf8.DecodeRuneInString(s.text[at:])
 			next = at + size
 
-			class := ClassOf(r)
-			if class == NoClass {
-				continue
-			}
-
-			for i := at; i < next; i++ {
-				s.masks[i>>WordShift].Set(class, i&WordMask)
-			}
-
-			if class == algo.MaskSpace {
-				s.wide = append(s.wide, Wide{at: at, end: next})
-			}
+			s.MarkRune(r, at, next)
 		}
+	}
+}
+
+// MarkRune sets the bits of a character r with the bytes at to end-1.
+func (s *Splitter) MarkRune(r rune, at, end int) {
+	if s.rule.Modern() {
+		for i := at + 1; i < end; i++ {
+			s.inner[i>>WordShift] |= 1 << (i & WordMask)
+		}
+	}
+
+	class := ClassOf(r)
+	if s.rule == RuleQwen35 && unicode.IsMark(r) {
+		class = algo.MaskLetter
+	}
+
+	if class == NoClass {
+		return
+	}
+
+	for i := at; i < end; i++ {
+		s.masks[i>>WordShift].Set(class, i&WordMask)
+	}
+
+	if class == algo.MaskSpace {
+		s.wide = append(s.wide, Wide{at: at, end: end})
 	}
 }
 
@@ -192,11 +245,21 @@ func Shift(m, before uint64) uint64 {
 	return m<<1 | before>>TopBit
 }
 
+// ClassAt tells if the byte at pos is in a class of simd/algo, for example algo.MaskNumber.
+func (s *Splitter) ClassAt(pos, class int) bool {
+	return s.masks[pos>>WordShift][class]>>(pos&WordMask)&1 != 0
+}
+
 // Next gives the end of the piece that starts at pos: the start of the next piece, or the
 // end of the text.
 func (s *Splitter) Next(pos int) int {
 	if s.text[pos] == '\'' && s.rule != RuleWords {
-		if n := ContractionLen(s.text[pos:]); n > 0 {
+		length := ContractionLen
+		if s.rule.Modern() {
+			length = FoldedLen
+		}
+
+		if n := length(s.text[pos:]); n > 0 {
 			return pos + n
 		}
 	}

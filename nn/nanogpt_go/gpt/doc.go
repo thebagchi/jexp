@@ -144,14 +144,18 @@
 //	                 Save()
 //	tokenizer/internal/split.go  the split pattern of GPT-2 as operations on bit masks,
 //	                 with the classify kernel
+//	tokenizer/internal/split_gpt4.go  the split patterns of GPT-4 (and Llama 3) and Qwen
 //	tokenizer/internal/bpe.go  byte pair encoding: the byte-level BPE of GPT-2 (the ids
 //	                 of tiktoken) and the BPE of SentencePiece
 //	tokenizer/internal/unigram.go, trie.go  the Unigram model of SentencePiece: the most
 //	                 probable split of a word (Viterbi), with a trie of the tokens
 //	tokenizer/internal/wordpiece.go  the WordPiece of BERT: the longest token first
+//	tokenizer/internal/sbpe.go  the encoder of SuperBPE: the byte-level BPE inside words,
+//	                 then joins that can cross the end of a word
 //	tokenizer/internal/train.go  Train(): the words, the first tokens and the rules
-//	tokenizer/internal/trainbpe.go  the trainer of the 2 BPE kinds and of WordPiece
-//	tokenizer/internal/trainunigram.go  the trainer of Unigram: EM and pruning
+//	tokenizer/internal/train_bpe.go  the trainer of the 2 BPE kinds and of WordPiece
+//	tokenizer/internal/train_unigram.go  the trainer of Unigram: EM and pruning
+//	tokenizer/internal/train_sbpe.go  the trainer of stage 2 of SuperBPE
 //	tokens/internal/tokens.go  the "tokens" command: trains all kinds on one text and
 //	                 compares them; --save writes their data sets for train
 //	tokenizer/internal/table.go  its hash tables with integer keys: pairs and words
@@ -587,6 +591,22 @@
 //     tokens that the libraries learn (both BPE kinds), and 79 to 86% with Unigram, where
 //     our tokens need fewer bits for the training text (2.45 against 2.62 per byte for
 //     Shakespeare, 2.33 against 2.36 for OpenWebText).
+//
+//   - [x] SuperBPE (arXiv 2503.13423), encoder and trainer. Test 2026-12-17 on the Jetson
+//     against simple Python loops, with tiktoken for stage 1: the same tokens and the same
+//     ids for 5 vocabularies of 600 to 1,000 tokens, with a text of 60,000 bytes. The
+//     bytes per token for Shakespeare with 4,000 tokens: 3.545, against 2.891 for
+//     byte-level BPE and 3.141 for SentencePiece BPE. The trainer can join over a new line;
+//     the vocabulary of the authors has no such tokens. Without these joins: 3.430.
+//     Very long runs of new lines are slow: 100,000 take 0.7 s on a PC, 10,000 6 ms.
+//
+//   - [x] The split patterns of GPT-4 (cl100k_base, Llama 3), Qwen 2 and 3, and Qwen 3.5.
+//     Test 2026-12-17 on the Jetson with the vocabularies of GPT-4 (against tiktoken
+//     0.14.0), Qwen 2.5, Qwen 3 and Qwen 3.5 (against tokenizers 0.23.3): the same ids for
+//     60,000 random texts, 4 MB of OpenWebText, Shakespeare and source code. There is no
+//     test with the vocabulary of Llama 3, which needs a license. One core of the Jetson,
+//     2 MB of OpenWebText: GPT-4 41.9 MB/s (tiktoken 7.2), Qwen 3 40.4 MB/s (tokenizers
+//     0.9), GPT-2 46.2 MB/s. o200k_base (GPT-4o) has a different pattern: not done.
 //
 //   - [ ] Train a small model with each tokenizer, and compare the loss per byte.
 //
