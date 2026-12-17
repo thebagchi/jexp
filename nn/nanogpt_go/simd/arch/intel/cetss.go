@@ -4,20 +4,17 @@ package intel
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
-// CETSS_INCSSPD is _incsspd: Increment the shadow stack pointer by 4 times the value
-// specified in bits [7:0] of "a".
+// CETSS_INCSSPD does the same as the intrinsic _incsspd (incsspd r32).
 func CETSS_INCSSPD(a int32) {
 	internal.CETSS_INCSSPD(a)
 }
 
-// CETSS_INCSSPQ is _incsspq: Increment the shadow stack pointer by 8 times the value
-// specified in bits [7:0] of "a".
+// CETSS_INCSSPQ does the same as the intrinsic _incsspq (incsspq r64).
 func CETSS_INCSSPQ(a int32) {
 	internal.CETSS_INCSSPQ(a)
 }
 
-// CETSS_INC_SSP is _inc_ssp: Increment the shadow stack pointer by 4 times the value
-// specified in bits [7:0] of "a".
+// CETSS_INC_SSP does the same as the intrinsic _inc_ssp (incsspd r32).
 func CETSS_INC_SSP(a uint32) {
 	internal.CETSS_INC_SSP(a)
 }

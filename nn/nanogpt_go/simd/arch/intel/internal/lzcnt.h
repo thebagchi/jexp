@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,8 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _lzcnt_u32: Count the number of leading zero bits in unsigned 32-bit integer "a", and return
-// that count in "dst".
+// _lzcnt_u32
 //
 //	unsigned int _lzcnt_u32(unsigned int a)
 //	LZCNT: lzcnt r32, r32
@@ -37,8 +50,7 @@
 	LZCNTL a, dst
 
 
-// _lzcnt_u64: Count the number of leading zero bits in unsigned 64-bit integer "a", and return
-// that count in "dst".
+// _lzcnt_u64
 //
 //	unsigned __int64 _lzcnt_u64(unsigned __int64 a)
 //	LZCNT: lzcnt r64, r64

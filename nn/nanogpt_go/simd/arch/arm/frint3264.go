@@ -4,82 +4,82 @@ package arm
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/arm/internal"
 
-// FRINT3264_VRND32Z_F32 is vrnd32z_f32: Floating-point Round to 32-bit Integer toward Zero (vector). This instruction rounds a vector of floating-point values in the SIMD&FP source register to integral floating-point values that fit into a 32-bit integer size using the Round towards Zero rounding mode, and writes the result to the SIMD&FP destination register.
+// FRINT3264_VRND32Z_F32 does the same as the intrinsic vrnd32z_f32 (frint32z Vd.2S,Vn.2S).
 func FRINT3264_VRND32Z_F32(a Float32x2) Float32x2 {
 	return internal.FRINT3264_VRND32Z_F32(a)
 }
 
-// FRINT3264_VRND32ZQ_F32 is vrnd32zq_f32: Floating-point Round to 32-bit Integer toward Zero (vector). This instruction rounds a vector of floating-point values in the SIMD&FP source register to integral floating-point values that fit into a 32-bit integer size using the Round towards Zero rounding mode, and writes the result to the SIMD&FP destination register.
+// FRINT3264_VRND32ZQ_F32 does the same as the intrinsic vrnd32zq_f32 (frint32z Vd.4S,Vn.4S).
 func FRINT3264_VRND32ZQ_F32(a Float32x4) Float32x4 {
 	return internal.FRINT3264_VRND32ZQ_F32(a)
 }
 
-// FRINT3264_VRND32Z_F64 is vrnd32z_f64: Floating-point Round to 32-bit Integer toward Zero (vector). This instruction rounds a vector of floating-point values in the SIMD&FP source register to integral floating-point values that fit into a 32-bit integer size using the Round towards Zero rounding mode, and writes the result to the SIMD&FP destination register.
+// FRINT3264_VRND32Z_F64 does the same as the intrinsic vrnd32z_f64 (frint32z Dd,Dn).
 func FRINT3264_VRND32Z_F64(a Float64x1) Float64x1 {
 	return internal.FRINT3264_VRND32Z_F64(a)
 }
 
-// FRINT3264_VRND32ZQ_F64 is vrnd32zq_f64: Floating-point Round to 32-bit Integer toward Zero (vector). This instruction rounds a vector of floating-point values in the SIMD&FP source register to integral floating-point values that fit into a 32-bit integer size using the Round towards Zero rounding mode, and writes the result to the SIMD&FP destination register.
+// FRINT3264_VRND32ZQ_F64 does the same as the intrinsic vrnd32zq_f64 (frint32z Vd.2D,Vn.2D).
 func FRINT3264_VRND32ZQ_F64(a Float64x2) Float64x2 {
 	return internal.FRINT3264_VRND32ZQ_F64(a)
 }
 
-// FRINT3264_VRND64Z_F32 is vrnd64z_f32: Floating-point Round to 64-bit Integer toward Zero (vector). This instruction rounds a vector of floating-point values in the SIMD&FP source register to integral floating-point values that fit into a 64-bit integer size using the Round towards Zero rounding mode, and writes the result to the SIMD&FP destination register.
+// FRINT3264_VRND64Z_F32 does the same as the intrinsic vrnd64z_f32 (frint64z Vd.2S,Vn.2S).
 func FRINT3264_VRND64Z_F32(a Float32x2) Float32x2 {
 	return internal.FRINT3264_VRND64Z_F32(a)
 }
 
-// FRINT3264_VRND64ZQ_F32 is vrnd64zq_f32: Floating-point Round to 64-bit Integer toward Zero (vector). This instruction rounds a vector of floating-point values in the SIMD&FP source register to integral floating-point values that fit into a 64-bit integer size using the Round towards Zero rounding mode, and writes the result to the SIMD&FP destination register.
+// FRINT3264_VRND64ZQ_F32 does the same as the intrinsic vrnd64zq_f32 (frint64z Vd.4S,Vn.4S).
 func FRINT3264_VRND64ZQ_F32(a Float32x4) Float32x4 {
 	return internal.FRINT3264_VRND64ZQ_F32(a)
 }
 
-// FRINT3264_VRND64Z_F64 is vrnd64z_f64: Floating-point Round to 64-bit Integer toward Zero (vector). This instruction rounds a vector of floating-point values in the SIMD&FP source register to integral floating-point values that fit into a 64-bit integer size using the Round towards Zero rounding mode, and writes the result to the SIMD&FP destination register.
+// FRINT3264_VRND64Z_F64 does the same as the intrinsic vrnd64z_f64 (frint64z Dd,Dn).
 func FRINT3264_VRND64Z_F64(a Float64x1) Float64x1 {
 	return internal.FRINT3264_VRND64Z_F64(a)
 }
 
-// FRINT3264_VRND64ZQ_F64 is vrnd64zq_f64: Floating-point Round to 64-bit Integer toward Zero (vector). This instruction rounds a vector of floating-point values in the SIMD&FP source register to integral floating-point values that fit into a 64-bit integer size using the Round towards Zero rounding mode, and writes the result to the SIMD&FP destination register.
+// FRINT3264_VRND64ZQ_F64 does the same as the intrinsic vrnd64zq_f64 (frint64z Vd.2D,Vn.2D).
 func FRINT3264_VRND64ZQ_F64(a Float64x2) Float64x2 {
 	return internal.FRINT3264_VRND64ZQ_F64(a)
 }
 
-// FRINT3264_VRND32X_F32 is vrnd32x_f32: Floating-point Round to 32-bit Integer, using current rounding mode (vector). This instruction rounds a vector of floating-point values in the SIMD&FP source register to integral floating-point values that fit into a 32-bit integer size using the rounding mode that is determined by the FPCR, and writes the result to the SIMD&FP destination register.
+// FRINT3264_VRND32X_F32 does the same as the intrinsic vrnd32x_f32 (frint32x Vd.2S,Vn.2S).
 func FRINT3264_VRND32X_F32(a Float32x2) Float32x2 {
 	return internal.FRINT3264_VRND32X_F32(a)
 }
 
-// FRINT3264_VRND32XQ_F32 is vrnd32xq_f32: Floating-point Round to 32-bit Integer, using current rounding mode (vector). This instruction rounds a vector of floating-point values in the SIMD&FP source register to integral floating-point values that fit into a 32-bit integer size using the rounding mode that is determined by the FPCR, and writes the result to the SIMD&FP destination register.
+// FRINT3264_VRND32XQ_F32 does the same as the intrinsic vrnd32xq_f32 (frint32x Vd.4S,Vn.4S).
 func FRINT3264_VRND32XQ_F32(a Float32x4) Float32x4 {
 	return internal.FRINT3264_VRND32XQ_F32(a)
 }
 
-// FRINT3264_VRND32X_F64 is vrnd32x_f64: Floating-point Round to 32-bit Integer, using current rounding mode (vector). This instruction rounds a vector of floating-point values in the SIMD&FP source register to integral floating-point values that fit into a 32-bit integer size using the rounding mode that is determined by the FPCR, and writes the result to the SIMD&FP destination register.
+// FRINT3264_VRND32X_F64 does the same as the intrinsic vrnd32x_f64 (frint32x Dd,Dn).
 func FRINT3264_VRND32X_F64(a Float64x1) Float64x1 {
 	return internal.FRINT3264_VRND32X_F64(a)
 }
 
-// FRINT3264_VRND32XQ_F64 is vrnd32xq_f64: Floating-point Round to 32-bit Integer, using current rounding mode (vector). This instruction rounds a vector of floating-point values in the SIMD&FP source register to integral floating-point values that fit into a 32-bit integer size using the rounding mode that is determined by the FPCR, and writes the result to the SIMD&FP destination register.
+// FRINT3264_VRND32XQ_F64 does the same as the intrinsic vrnd32xq_f64 (frint32x Vd.2D,Vn.2D).
 func FRINT3264_VRND32XQ_F64(a Float64x2) Float64x2 {
 	return internal.FRINT3264_VRND32XQ_F64(a)
 }
 
-// FRINT3264_VRND64X_F32 is vrnd64x_f32: Floating-point Round to 64-bit Integer, using current rounding mode (vector). This instruction rounds a vector of floating-point values in the SIMD&FP source register to integral floating-point values that fit into a 64-bit integer size using the rounding mode that is determined by the FPCR, and writes the result to the SIMD&FP destination register.
+// FRINT3264_VRND64X_F32 does the same as the intrinsic vrnd64x_f32 (frint64x Vd.2S,Vn.2S).
 func FRINT3264_VRND64X_F32(a Float32x2) Float32x2 {
 	return internal.FRINT3264_VRND64X_F32(a)
 }
 
-// FRINT3264_VRND64XQ_F32 is vrnd64xq_f32: Floating-point Round to 64-bit Integer, using current rounding mode (vector). This instruction rounds a vector of floating-point values in the SIMD&FP source register to integral floating-point values that fit into a 64-bit integer size using the rounding mode that is determined by the FPCR, and writes the result to the SIMD&FP destination register.
+// FRINT3264_VRND64XQ_F32 does the same as the intrinsic vrnd64xq_f32 (frint64x Vd.4S,Vn.4S).
 func FRINT3264_VRND64XQ_F32(a Float32x4) Float32x4 {
 	return internal.FRINT3264_VRND64XQ_F32(a)
 }
 
-// FRINT3264_VRND64X_F64 is vrnd64x_f64: Floating-point Round to 64-bit Integer, using current rounding mode (vector). This instruction rounds a vector of floating-point values in the SIMD&FP source register to integral floating-point values that fit into a 64-bit integer size using the rounding mode that is determined by the FPCR, and writes the result to the SIMD&FP destination register.
+// FRINT3264_VRND64X_F64 does the same as the intrinsic vrnd64x_f64 (frint64x Dd,Dn).
 func FRINT3264_VRND64X_F64(a Float64x1) Float64x1 {
 	return internal.FRINT3264_VRND64X_F64(a)
 }
 
-// FRINT3264_VRND64XQ_F64 is vrnd64xq_f64: Floating-point Round to 64-bit Integer, using current rounding mode (vector). This instruction rounds a vector of floating-point values in the SIMD&FP source register to integral floating-point values that fit into a 64-bit integer size using the rounding mode that is determined by the FPCR, and writes the result to the SIMD&FP destination register.
+// FRINT3264_VRND64XQ_F64 does the same as the intrinsic vrnd64xq_f64 (frint64x Vd.2D,Vn.2D).
 func FRINT3264_VRND64XQ_F64(a Float64x2) Float64x2 {
 	return internal.FRINT3264_VRND64XQ_F64(a)
 }

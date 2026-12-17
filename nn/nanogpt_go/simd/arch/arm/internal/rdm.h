@@ -13,6 +13,10 @@
 // int16x4x2_t) has a parameter for each register: result0, result1, ...; the registers
 // of a list follow one another (V4, V5).
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instruction, but
+// not what it does. For this, refer to the Arm documentation:
+// https://developer.arm.com/architectures/instruction-sets/intrinsics
+//
 // The Go assembler has no form of some instructions. Their macros write the machine word
 // with WORD and take register numbers, not names: 3 for V3, F3 or R3. The first note of
 // such a macro says so.
@@ -22,12 +26,7 @@
 // zig cc for the same instruction.
 
 
-// vqrdmlah_s16: Signed Saturating Rounding Doubling Multiply Accumulate returning High Half
-// (vector). This instruction multiplies the vector elements of the first source SIMD&FP
-// register with the corresponding vector elements of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and accumulates the most
-// significant half of the final results with the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlah_s16
 //
 //	int16x4_t vqrdmlah_s16(int16x4_t a, int16x4_t b, int16x4_t c)
 //	rdm: sqrdmlah Vd.4H,Vn.4H,Vm.4H
@@ -39,12 +38,7 @@
 #define RDM_VQRDMLAH_S16(a, b, c) WORD $(0x2e408400|((a)&31)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
-// vqrdmlah_s32: Signed Saturating Rounding Doubling Multiply Accumulate returning High Half
-// (vector). This instruction multiplies the vector elements of the first source SIMD&FP
-// register with the corresponding vector elements of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and accumulates the most
-// significant half of the final results with the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlah_s32
 //
 //	int32x2_t vqrdmlah_s32(int32x2_t a, int32x2_t b, int32x2_t c)
 //	rdm: sqrdmlah Vd.2S,Vn.2S,Vm.2S
@@ -56,12 +50,7 @@
 #define RDM_VQRDMLAH_S32(a, b, c) WORD $(0x2e808400|((a)&31)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
-// vqrdmlahq_s16: Signed Saturating Rounding Doubling Multiply Accumulate returning High Half
-// (vector). This instruction multiplies the vector elements of the first source SIMD&FP
-// register with the corresponding vector elements of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and accumulates the most
-// significant half of the final results with the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlahq_s16
 //
 //	int16x8_t vqrdmlahq_s16(int16x8_t a, int16x8_t b, int16x8_t c)
 //	rdm: sqrdmlah Vd.8H,Vn.8H,Vm.8H
@@ -73,12 +62,7 @@
 #define RDM_VQRDMLAHQ_S16(a, b, c) WORD $(0x6e408400|((a)&31)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
-// vqrdmlahq_s32: Signed Saturating Rounding Doubling Multiply Accumulate returning High Half
-// (vector). This instruction multiplies the vector elements of the first source SIMD&FP
-// register with the corresponding vector elements of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and accumulates the most
-// significant half of the final results with the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlahq_s32
 //
 //	int32x4_t vqrdmlahq_s32(int32x4_t a, int32x4_t b, int32x4_t c)
 //	rdm: sqrdmlah Vd.4S,Vn.4S,Vm.4S
@@ -90,12 +74,7 @@
 #define RDM_VQRDMLAHQ_S32(a, b, c) WORD $(0x6e808400|((a)&31)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
-// vqrdmlsh_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half
-// (vector). This instruction multiplies the vector elements of the first source SIMD&FP
-// register with the corresponding vector elements of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlsh_s16
 //
 //	int16x4_t vqrdmlsh_s16(int16x4_t a, int16x4_t b, int16x4_t c)
 //	rdm: sqrdmlsh Vd.4H,Vn.4H,Vm.4H
@@ -107,12 +86,7 @@
 #define RDM_VQRDMLSH_S16(a, b, c) WORD $(0x2e408c00|((a)&31)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
-// vqrdmlsh_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half
-// (vector). This instruction multiplies the vector elements of the first source SIMD&FP
-// register with the corresponding vector elements of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlsh_s32
 //
 //	int32x2_t vqrdmlsh_s32(int32x2_t a, int32x2_t b, int32x2_t c)
 //	rdm: sqrdmlsh Vd.2S,Vn.2S,Vm.2S
@@ -124,12 +98,7 @@
 #define RDM_VQRDMLSH_S32(a, b, c) WORD $(0x2e808c00|((a)&31)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
-// vqrdmlshq_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half
-// (vector). This instruction multiplies the vector elements of the first source SIMD&FP
-// register with the corresponding vector elements of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlshq_s16
 //
 //	int16x8_t vqrdmlshq_s16(int16x8_t a, int16x8_t b, int16x8_t c)
 //	rdm: sqrdmlsh Vd.8H,Vn.8H,Vm.8H
@@ -141,12 +110,7 @@
 #define RDM_VQRDMLSHQ_S16(a, b, c) WORD $(0x6e408c00|((a)&31)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
-// vqrdmlshq_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half
-// (vector). This instruction multiplies the vector elements of the first source SIMD&FP
-// register with the corresponding vector elements of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlshq_s32
 //
 //	int32x4_t vqrdmlshq_s32(int32x4_t a, int32x4_t b, int32x4_t c)
 //	rdm: sqrdmlsh Vd.4S,Vn.4S,Vm.4S
@@ -158,12 +122,7 @@
 #define RDM_VQRDMLSHQ_S32(a, b, c) WORD $(0x6e808c00|((a)&31)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
-// vqrdmlah_lane_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half
-// (by element). This instruction multiplies the vector elements of the first source SIMD&FP
-// register with the value of a vector element of the second source SIMD&FP register without
-// saturating the multiply results, doubles the results, and subtracts the most significant
-// half of the final results from the vector elements of the destination SIMD&FP register. The
-// results are rounded.
+// vqrdmlah_lane_s16
 //
 //	int16x4_t vqrdmlah_lane_s16(int16x4_t a, int16x4_t b, int16x4_t v, const int lane)
 //	rdm: sqrdmlah Vd.4H,Vn.4H,Vm.H[lane]
@@ -176,12 +135,7 @@
 #define RDM_VQRDMLAH_LANE_S16(a, b, v, lane) WORD $(0x2f40d000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|(((lane)&3)<<20))
 
 
-// vqrdmlahq_lane_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High
-// Half (by element). This instruction multiplies the vector elements of the first source
-// SIMD&FP register with the value of a vector element of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlahq_lane_s16
 //
 //	int16x8_t vqrdmlahq_lane_s16(int16x8_t a, int16x8_t b, int16x4_t v, const int lane)
 //	rdm: sqrdmlah Vd.8H,Vn.8H,Vm.H[lane]
@@ -194,12 +148,7 @@
 #define RDM_VQRDMLAHQ_LANE_S16(a, b, v, lane) WORD $(0x6f40d000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|(((lane)&3)<<20))
 
 
-// vqrdmlah_laneq_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High
-// Half (by element). This instruction multiplies the vector elements of the first source
-// SIMD&FP register with the value of a vector element of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlah_laneq_s16
 //
 //	int16x4_t vqrdmlah_laneq_s16(int16x4_t a, int16x4_t b, int16x8_t v, const int lane)
 //	rdm: sqrdmlah Vd.4H,Vn.4H,Vm.H[lane]
@@ -212,12 +161,7 @@
 #define RDM_VQRDMLAH_LANEQ_S16(a, b, v, lane) WORD $(0x2f40d000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vqrdmlahq_laneq_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High
-// Half (by element). This instruction multiplies the vector elements of the first source
-// SIMD&FP register with the value of a vector element of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlahq_laneq_s16
 //
 //	int16x8_t vqrdmlahq_laneq_s16(int16x8_t a, int16x8_t b, int16x8_t v, const int lane)
 //	rdm: sqrdmlah Vd.8H,Vn.8H,Vm.H[lane]
@@ -230,12 +174,7 @@
 #define RDM_VQRDMLAHQ_LANEQ_S16(a, b, v, lane) WORD $(0x6f40d000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vqrdmlah_lane_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half
-// (by element). This instruction multiplies the vector elements of the first source SIMD&FP
-// register with the value of a vector element of the second source SIMD&FP register without
-// saturating the multiply results, doubles the results, and subtracts the most significant
-// half of the final results from the vector elements of the destination SIMD&FP register. The
-// results are rounded.
+// vqrdmlah_lane_s32
 //
 //	int32x2_t vqrdmlah_lane_s32(int32x2_t a, int32x2_t b, int32x2_t v, const int lane)
 //	rdm: sqrdmlah Vd.2S,Vn.2S,Vm.S[lane]
@@ -248,12 +187,7 @@
 #define RDM_VQRDMLAH_LANE_S32(a, b, v, lane) WORD $(0x2f80d000|((a)&31)|(((b)&31)<<5)|(((v)&31)<<16)|(((lane)&1)<<21))
 
 
-// vqrdmlahq_lane_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High
-// Half (by element). This instruction multiplies the vector elements of the first source
-// SIMD&FP register with the value of a vector element of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlahq_lane_s32
 //
 //	int32x4_t vqrdmlahq_lane_s32(int32x4_t a, int32x4_t b, int32x2_t v, const int lane)
 //	rdm: sqrdmlah Vd.4S,Vn.4S,Vm.S[lane]
@@ -266,12 +200,7 @@
 #define RDM_VQRDMLAHQ_LANE_S32(a, b, v, lane) WORD $(0x6f80d000|((a)&31)|(((b)&31)<<5)|(((v)&31)<<16)|(((lane)&1)<<21))
 
 
-// vqrdmlah_laneq_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High
-// Half (by element). This instruction multiplies the vector elements of the first source
-// SIMD&FP register with the value of a vector element of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlah_laneq_s32
 //
 //	int32x2_t vqrdmlah_laneq_s32(int32x2_t a, int32x2_t b, int32x4_t v, const int lane)
 //	rdm: sqrdmlah Vd.2S,Vn.2S,Vm.S[lane]
@@ -284,12 +213,7 @@
 #define RDM_VQRDMLAH_LANEQ_S32(a, b, v, lane) WORD $(0x2f80d000|((a)&31)|(((b)&31)<<5)|(((v)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
-// vqrdmlahq_laneq_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High
-// Half (by element). This instruction multiplies the vector elements of the first source
-// SIMD&FP register with the value of a vector element of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlahq_laneq_s32
 //
 //	int32x4_t vqrdmlahq_laneq_s32(int32x4_t a, int32x4_t b, int32x4_t v, const int lane)
 //	rdm: sqrdmlah Vd.4S,Vn.4S,Vm.S[lane]
@@ -302,12 +226,7 @@
 #define RDM_VQRDMLAHQ_LANEQ_S32(a, b, v, lane) WORD $(0x6f80d000|((a)&31)|(((b)&31)<<5)|(((v)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
-// vqrdmlsh_lane_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half
-// (by element). This instruction multiplies the vector elements of the first source SIMD&FP
-// register with the value of a vector element of the second source SIMD&FP register without
-// saturating the multiply results, doubles the results, and subtracts the most significant
-// half of the final results from the vector elements of the destination SIMD&FP register. The
-// results are rounded.
+// vqrdmlsh_lane_s16
 //
 //	int16x4_t vqrdmlsh_lane_s16(int16x4_t a, int16x4_t b, int16x4_t v, const int lane)
 //	rdm: sqrdmlsh Vd.4H,Vn.4H,Vm.H[lane]
@@ -320,12 +239,7 @@
 #define RDM_VQRDMLSH_LANE_S16(a, b, v, lane) WORD $(0x2f40f000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|(((lane)&3)<<20))
 
 
-// vqrdmlshq_lane_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High
-// Half (by element). This instruction multiplies the vector elements of the first source
-// SIMD&FP register with the value of a vector element of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlshq_lane_s16
 //
 //	int16x8_t vqrdmlshq_lane_s16(int16x8_t a, int16x8_t b, int16x4_t v, const int lane)
 //	rdm: sqrdmlsh Vd.8H,Vn.8H,Vm.H[lane]
@@ -338,12 +252,7 @@
 #define RDM_VQRDMLSHQ_LANE_S16(a, b, v, lane) WORD $(0x6f40f000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|(((lane)&3)<<20))
 
 
-// vqrdmlsh_laneq_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High
-// Half (by element). This instruction multiplies the vector elements of the first source
-// SIMD&FP register with the value of a vector element of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlsh_laneq_s16
 //
 //	int16x4_t vqrdmlsh_laneq_s16(int16x4_t a, int16x4_t b, int16x8_t v, const int lane)
 //	rdm: sqrdmlsh Vd.4H,Vn.4H,Vm.H[lane]
@@ -356,12 +265,7 @@
 #define RDM_VQRDMLSH_LANEQ_S16(a, b, v, lane) WORD $(0x2f40f000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vqrdmlshq_laneq_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High
-// Half (by element). This instruction multiplies the vector elements of the first source
-// SIMD&FP register with the value of a vector element of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlshq_laneq_s16
 //
 //	int16x8_t vqrdmlshq_laneq_s16(int16x8_t a, int16x8_t b, int16x8_t v, const int lane)
 //	rdm: sqrdmlsh Vd.8H,Vn.8H,Vm.H[lane]
@@ -374,12 +278,7 @@
 #define RDM_VQRDMLSHQ_LANEQ_S16(a, b, v, lane) WORD $(0x6f40f000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vqrdmlsh_lane_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half
-// (by element). This instruction multiplies the vector elements of the first source SIMD&FP
-// register with the value of a vector element of the second source SIMD&FP register without
-// saturating the multiply results, doubles the results, and subtracts the most significant
-// half of the final results from the vector elements of the destination SIMD&FP register. The
-// results are rounded.
+// vqrdmlsh_lane_s32
 //
 //	int32x2_t vqrdmlsh_lane_s32(int32x2_t a, int32x2_t b, int32x2_t v, const int lane)
 //	rdm: sqrdmlsh Vd.2S,Vn.2S,Vm.S[lane]
@@ -392,12 +291,7 @@
 #define RDM_VQRDMLSH_LANE_S32(a, b, v, lane) WORD $(0x2f80f000|((a)&31)|(((b)&31)<<5)|(((v)&31)<<16)|(((lane)&1)<<21))
 
 
-// vqrdmlshq_lane_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High
-// Half (by element). This instruction multiplies the vector elements of the first source
-// SIMD&FP register with the value of a vector element of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlshq_lane_s32
 //
 //	int32x4_t vqrdmlshq_lane_s32(int32x4_t a, int32x4_t b, int32x2_t v, const int lane)
 //	rdm: sqrdmlsh Vd.4S,Vn.4S,Vm.S[lane]
@@ -410,12 +304,7 @@
 #define RDM_VQRDMLSHQ_LANE_S32(a, b, v, lane) WORD $(0x6f80f000|((a)&31)|(((b)&31)<<5)|(((v)&31)<<16)|(((lane)&1)<<21))
 
 
-// vqrdmlsh_laneq_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High
-// Half (by element). This instruction multiplies the vector elements of the first source
-// SIMD&FP register with the value of a vector element of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlsh_laneq_s32
 //
 //	int32x2_t vqrdmlsh_laneq_s32(int32x2_t a, int32x2_t b, int32x4_t v, const int lane)
 //	rdm: sqrdmlsh Vd.2S,Vn.2S,Vm.S[lane]
@@ -428,12 +317,7 @@
 #define RDM_VQRDMLSH_LANEQ_S32(a, b, v, lane) WORD $(0x2f80f000|((a)&31)|(((b)&31)<<5)|(((v)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
-// vqrdmlshq_laneq_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High
-// Half (by element). This instruction multiplies the vector elements of the first source
-// SIMD&FP register with the value of a vector element of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlshq_laneq_s32
 //
 //	int32x4_t vqrdmlshq_laneq_s32(int32x4_t a, int32x4_t b, int32x4_t v, const int lane)
 //	rdm: sqrdmlsh Vd.4S,Vn.4S,Vm.S[lane]
@@ -446,12 +330,7 @@
 #define RDM_VQRDMLSHQ_LANEQ_S32(a, b, v, lane) WORD $(0x6f80f000|((a)&31)|(((b)&31)<<5)|(((v)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
-// vqrdmlahh_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half
-// (vector). This instruction multiplies the vector elements of the first source SIMD&FP
-// register with the corresponding vector elements of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlahh_s16
 //
 //	int16_t vqrdmlahh_s16(int16_t a, int16_t b, int16_t c)
 //	rdm: sqrdmlah Hd,Hn,Hm
@@ -463,12 +342,7 @@
 #define RDM_VQRDMLAHH_S16(a, b, c) WORD $(0x7e408400|((a)&31)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
-// vqrdmlahs_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half
-// (vector). This instruction multiplies the vector elements of the first source SIMD&FP
-// register with the corresponding vector elements of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlahs_s32
 //
 //	int32_t vqrdmlahs_s32(int32_t a, int32_t b, int32_t c)
 //	rdm: sqrdmlah Sd,Sn,Sm
@@ -480,12 +354,7 @@
 #define RDM_VQRDMLAHS_S32(a, b, c) WORD $(0x7e808400|((a)&31)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
-// vqrdmlshh_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half
-// (vector). This instruction multiplies the vector elements of the first source SIMD&FP
-// register with the corresponding vector elements of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlshh_s16
 //
 //	int16_t vqrdmlshh_s16(int16_t a, int16_t b, int16_t c)
 //	rdm: sqrdmlsh Hd,Hn,Hm
@@ -497,12 +366,7 @@
 #define RDM_VQRDMLSHH_S16(a, b, c) WORD $(0x7e408c00|((a)&31)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
-// vqrdmlshs_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half
-// (vector). This instruction multiplies the vector elements of the first source SIMD&FP
-// register with the corresponding vector elements of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlshs_s32
 //
 //	int32_t vqrdmlshs_s32(int32_t a, int32_t b, int32_t c)
 //	rdm: sqrdmlsh Sd,Sn,Sm
@@ -514,12 +378,7 @@
 #define RDM_VQRDMLSHS_S32(a, b, c) WORD $(0x7e808c00|((a)&31)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
-// vqrdmlahh_lane_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High
-// Half (by element). This instruction multiplies the vector elements of the first source
-// SIMD&FP register with the value of a vector element of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlahh_lane_s16
 //
 //	int16_t vqrdmlahh_lane_s16(int16_t a, int16_t b, int16x4_t v, const int lane)
 //	rdm: sqrdmlah Hd,Hn,Vm.H[lane]
@@ -532,12 +391,7 @@
 #define RDM_VQRDMLAHH_LANE_S16(a, b, v, lane) WORD $(0x7f40d000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|(((lane)&3)<<20))
 
 
-// vqrdmlahh_laneq_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High
-// Half (by element). This instruction multiplies the vector elements of the first source
-// SIMD&FP register with the value of a vector element of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlahh_laneq_s16
 //
 //	int16_t vqrdmlahh_laneq_s16(int16_t a, int16_t b, int16x8_t v, const int lane)
 //	rdm: sqrdmlah Hd,Hn,Vm.H[lane]
@@ -550,12 +404,7 @@
 #define RDM_VQRDMLAHH_LANEQ_S16(a, b, v, lane) WORD $(0x7f40d000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vqrdmlahs_lane_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High
-// Half (by element). This instruction multiplies the vector elements of the first source
-// SIMD&FP register with the value of a vector element of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlahs_lane_s32
 //
 //	int32_t vqrdmlahs_lane_s32(int32_t a, int32_t b, int32x2_t v, const int lane)
 //	rdm: sqrdmlah Sd,Sn,Vm.S[lane]
@@ -568,12 +417,7 @@
 #define RDM_VQRDMLAHS_LANE_S32(a, b, v, lane) WORD $(0x7f80d000|((a)&31)|(((b)&31)<<5)|(((v)&31)<<16)|(((lane)&1)<<21))
 
 
-// vqrdmlahs_laneq_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High
-// Half (by element). This instruction multiplies the vector elements of the first source
-// SIMD&FP register with the value of a vector element of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlahs_laneq_s32
 //
 //	int32_t vqrdmlahs_laneq_s32(int32_t a, int32_t b, int32x4_t v, const int lane)
 //	rdm: sqrdmlah Sd,Sn,Vm.S[lane]
@@ -586,12 +430,7 @@
 #define RDM_VQRDMLAHS_LANEQ_S32(a, b, v, lane) WORD $(0x7f80d000|((a)&31)|(((b)&31)<<5)|(((v)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
-// vqrdmlshh_lane_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High
-// Half (by element). This instruction multiplies the vector elements of the first source
-// SIMD&FP register with the value of a vector element of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlshh_lane_s16
 //
 //	int16_t vqrdmlshh_lane_s16(int16_t a, int16_t b, int16x4_t v, const int lane)
 //	rdm: sqrdmlsh Hd,Hn,Vm.H[lane]
@@ -604,12 +443,7 @@
 #define RDM_VQRDMLSHH_LANE_S16(a, b, v, lane) WORD $(0x7f40f000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|(((lane)&3)<<20))
 
 
-// vqrdmlshh_laneq_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High
-// Half (by element). This instruction multiplies the vector elements of the first source
-// SIMD&FP register with the value of a vector element of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlshh_laneq_s16
 //
 //	int16_t vqrdmlshh_laneq_s16(int16_t a, int16_t b, int16x8_t v, const int lane)
 //	rdm: sqrdmlsh Hd,Hn,Vm.H[lane]
@@ -622,12 +456,7 @@
 #define RDM_VQRDMLSHH_LANEQ_S16(a, b, v, lane) WORD $(0x7f40f000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vqrdmlshs_lane_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High
-// Half (by element). This instruction multiplies the vector elements of the first source
-// SIMD&FP register with the value of a vector element of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlshs_lane_s32
 //
 //	int32_t vqrdmlshs_lane_s32(int32_t a, int32_t b, int32x2_t v, const int lane)
 //	rdm: sqrdmlsh Sd,Sn,Vm.S[lane]
@@ -640,12 +469,7 @@
 #define RDM_VQRDMLSHS_LANE_S32(a, b, v, lane) WORD $(0x7f80f000|((a)&31)|(((b)&31)<<5)|(((v)&31)<<16)|(((lane)&1)<<21))
 
 
-// vqrdmlshs_laneq_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High
-// Half (by element). This instruction multiplies the vector elements of the first source
-// SIMD&FP register with the value of a vector element of the second source SIMD&FP register
-// without saturating the multiply results, doubles the results, and subtracts the most
-// significant half of the final results from the vector elements of the destination SIMD&FP
-// register. The results are rounded.
+// vqrdmlshs_laneq_s32
 //
 //	int32_t vqrdmlshs_laneq_s32(int32_t a, int32_t b, int32x4_t v, const int lane)
 //	rdm: sqrdmlsh Sd,Sn,Vm.S[lane]

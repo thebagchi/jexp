@@ -13,6 +13,10 @@
 // int16x4x2_t) has a parameter for each register: result0, result1, ...; the registers
 // of a list follow one another (V4, V5).
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instruction, but
+// not what it does. For this, refer to the Arm documentation:
+// https://developer.arm.com/architectures/instruction-sets/intrinsics
+//
 // The Go assembler has no form of some instructions. Their macros write the machine word
 // with WORD and take register numbers, not names: 3 for V3, F3 or R3. The first note of
 // such a macro says so.
@@ -22,12 +26,7 @@
 // zig cc for the same instruction.
 
 
-// vmmlaq_s32: Signed 8-bit integer matrix multiply-accumulate. This instruction multiplies the
-// 2x8 matrix of signed 8-bit integer values in the first source vector by the 8x2 matrix of
-// signed 8-bit integer values in the second source vector. The resulting 2x2 32-bit integer
-// matrix product is destructively added to the 32-bit integer matrix accumulator in the
-// destination vector. This is equivalent to performing an 8-way dot product per destination
-// element.
+// vmmlaq_s32
 //
 //	int32x4_t vmmlaq_s32(int32x4_t r, int8x16_t a, int8x16_t b)
 //	i8mm: smmla Vd.4S,Vn.16B,Vm.16B
@@ -39,12 +38,7 @@
 #define I8MM_VMMLAQ_S32(r, a, b) WORD $(0x4e80a400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vmmlaq_u32: Unsigned 8-bit integer matrix multiply-accumulate. This instruction multiplies
-// the 2x8 matrix of unsigned 8-bit integer values in the first source vector by the 8x2 matrix
-// of unsigned 8-bit integer values in the second source vector. The resulting 2x2 32-bit
-// integer matrix product is destructively added to the 32-bit integer matrix accumulator in
-// the destination vector. This is equivalent to performing an 8-way dot product per
-// destination element.
+// vmmlaq_u32
 //
 //	uint32x4_t vmmlaq_u32(uint32x4_t r, uint8x16_t a, uint8x16_t b)
 //	i8mm: ummla Vd.4S,Vn.16B,Vm.16B
@@ -56,12 +50,7 @@
 #define I8MM_VMMLAQ_U32(r, a, b) WORD $(0x6e80a400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vusmmlaq_s32: Unsigned and signed 8-bit integer matrix multiply-accumulate. This instruction
-// multiplies the 2x8 matrix of unsigned 8-bit integer values in the first source vector by the
-// 8x2 matrix of signed 8-bit integer values in the second source vector. The resulting 2x2
-// 32-bit integer matrix product is destructively added to the 32-bit integer matrix
-// accumulator in the destination vector. This is equivalent to performing an 8-way dot product
-// per destination element.
+// vusmmlaq_s32
 //
 //	int32x4_t vusmmlaq_s32(int32x4_t r, uint8x16_t a, int8x16_t b)
 //	i8mm: usmmla Vd.4S,Vn.16B,Vm.16B
@@ -73,11 +62,7 @@
 #define I8MM_VUSMMLAQ_S32(r, a, b) WORD $(0x4e80ac00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vusdot_s32: Dot Product vector form with unsigned and signed integers. This instruction
-// performs the dot product of the four unsigned 8-bit integer values in each 32-bit element of
-// the first source register with the four signed 8-bit integer values in the corresponding
-// 32-bit element of the second source register, accumulating the result into the corresponding
-// 32-bit element of the destination register.
+// vusdot_s32
 //
 //	int32x2_t vusdot_s32(int32x2_t r, uint8x8_t a, int8x8_t b)
 //	i8mm: usdot Vd.2S,Vn.8B,Vm.8B
@@ -89,11 +74,7 @@
 #define I8MM_VUSDOT_S32(r, a, b) WORD $(0x0e809c00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vusdot_lane_s32: Dot Product index form with unsigned and signed integers. This instruction
-// performs the dot product of the four unsigned 8-bit integer values in each 32-bit element of
-// the first source register with the four signed 8-bit integer values in an indexed 32-bit
-// element of the second source register, accumulating the result into the corresponding 32-bit
-// element of the destination register.
+// vusdot_lane_s32
 //
 //	int32x2_t vusdot_lane_s32(int32x2_t r, uint8x8_t a, int8x8_t b, const int lane)
 //	i8mm: usdot Vd.2S,Vn.8B,Vm.4B[lane]
@@ -106,11 +87,7 @@
 #define I8MM_VUSDOT_LANE_S32(r, a, b, lane) WORD $(0x0f80f000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
-// vsudot_lane_s32: Dot product index form with signed and unsigned integers. This instruction
-// performs the dot product of the four signed 8-bit integer values in each 32-bit element of
-// the first source register with the four unsigned 8-bit integer values in an indexed 32-bit
-// element of the second source register, accumulating the result into the corresponding 32-bit
-// element of the destination vector.
+// vsudot_lane_s32
 //
 //	int32x2_t vsudot_lane_s32(int32x2_t r, int8x8_t a, uint8x8_t b, const int lane)
 //	i8mm: sudot Vd.2S,Vn.8B,Vm.4B[lane]
@@ -123,11 +100,7 @@
 #define I8MM_VSUDOT_LANE_S32(r, a, b, lane) WORD $(0x0f00f000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
-// vusdot_laneq_s32: Dot Product index form with unsigned and signed integers. This instruction
-// performs the dot product of the four unsigned 8-bit integer values in each 32-bit element of
-// the first source register with the four signed 8-bit integer values in an indexed 32-bit
-// element of the second source register, accumulating the result into the corresponding 32-bit
-// element of the destination register.
+// vusdot_laneq_s32
 //
 //	int32x2_t vusdot_laneq_s32(int32x2_t r, uint8x8_t a, int8x16_t b, const int lane)
 //	i8mm: usdot Vd.2S,Vn.8B,Vm.4B[lane]
@@ -140,11 +113,7 @@
 #define I8MM_VUSDOT_LANEQ_S32(r, a, b, lane) WORD $(0x0f80f000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
-// vsudot_laneq_s32: Dot product index form with signed and unsigned integers. This instruction
-// performs the dot product of the four signed 8-bit integer values in each 32-bit element of
-// the first source register with the four unsigned 8-bit integer values in an indexed 32-bit
-// element of the second source register, accumulating the result into the corresponding 32-bit
-// element of the destination vector.
+// vsudot_laneq_s32
 //
 //	int32x2_t vsudot_laneq_s32(int32x2_t r, int8x8_t a, uint8x16_t b, const int lane)
 //	i8mm: sudot Vd.2S,Vn.8B,Vm.4B[lane]
@@ -157,11 +126,7 @@
 #define I8MM_VSUDOT_LANEQ_S32(r, a, b, lane) WORD $(0x0f00f000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
-// vusdotq_s32: Dot Product vector form with unsigned and signed integers. This instruction
-// performs the dot product of the four unsigned 8-bit integer values in each 32-bit element of
-// the first source register with the four signed 8-bit integer values in the corresponding
-// 32-bit element of the second source register, accumulating the result into the corresponding
-// 32-bit element of the destination register.
+// vusdotq_s32
 //
 //	int32x4_t vusdotq_s32(int32x4_t r, uint8x16_t a, int8x16_t b)
 //	i8mm: usdot Vd.4S,Vn.16B,Vm.16B
@@ -173,11 +138,7 @@
 #define I8MM_VUSDOTQ_S32(r, a, b) WORD $(0x4e809c00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vusdotq_lane_s32: Dot Product index form with unsigned and signed integers. This instruction
-// performs the dot product of the four unsigned 8-bit integer values in each 32-bit element of
-// the first source register with the four signed 8-bit integer values in an indexed 32-bit
-// element of the second source register, accumulating the result into the corresponding 32-bit
-// element of the destination register.
+// vusdotq_lane_s32
 //
 //	int32x4_t vusdotq_lane_s32(int32x4_t r, uint8x16_t a, int8x8_t b, const int lane)
 //	i8mm: usdot Vd.4S,Vn.16B,Vm.4B[lane]
@@ -190,11 +151,7 @@
 #define I8MM_VUSDOTQ_LANE_S32(r, a, b, lane) WORD $(0x4f80f000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
-// vsudotq_lane_s32: Dot product index form with signed and unsigned integers. This instruction
-// performs the dot product of the four signed 8-bit integer values in each 32-bit element of
-// the first source register with the four unsigned 8-bit integer values in an indexed 32-bit
-// element of the second source register, accumulating the result into the corresponding 32-bit
-// element of the destination vector.
+// vsudotq_lane_s32
 //
 //	int32x4_t vsudotq_lane_s32(int32x4_t r, int8x16_t a, uint8x8_t b, const int lane)
 //	i8mm: sudot Vd.4S,Vn.16B,Vm.4B[lane]
@@ -207,11 +164,7 @@
 #define I8MM_VSUDOTQ_LANE_S32(r, a, b, lane) WORD $(0x4f00f000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
-// vusdotq_laneq_s32: Dot Product index form with unsigned and signed integers. This
-// instruction performs the dot product of the four unsigned 8-bit integer values in each
-// 32-bit element of the first source register with the four signed 8-bit integer values in an
-// indexed 32-bit element of the second source register, accumulating the result into the
-// corresponding 32-bit element of the destination register.
+// vusdotq_laneq_s32
 //
 //	int32x4_t vusdotq_laneq_s32(int32x4_t r, uint8x16_t a, int8x16_t b, const int lane)
 //	i8mm: usdot Vd.4S,Vn.16B,Vm.4B[lane]
@@ -224,11 +177,7 @@
 #define I8MM_VUSDOTQ_LANEQ_S32(r, a, b, lane) WORD $(0x4f80f000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
-// vsudotq_laneq_s32: Dot product index form with signed and unsigned integers. This
-// instruction performs the dot product of the four signed 8-bit integer values in each 32-bit
-// element of the first source register with the four unsigned 8-bit integer values in an
-// indexed 32-bit element of the second source register, accumulating the result into the
-// corresponding 32-bit element of the destination vector.
+// vsudotq_laneq_s32
 //
 //	int32x4_t vsudotq_laneq_s32(int32x4_t r, int8x16_t a, uint8x16_t b, const int lane)
 //	i8mm: sudot Vd.4S,Vn.16B,Vm.4B[lane]

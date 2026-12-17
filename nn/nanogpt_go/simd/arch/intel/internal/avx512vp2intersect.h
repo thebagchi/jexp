@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,10 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm512_2intersect_epi32: Compute intersection of packed 32-bit integer vectors "a" and "b",
-// and store indication of match in the corresponding bit of two mask registers specified by
-// "k1" and "k2". A match in corresponding elements of "a" and "b" is indicated by a set bit in
-// the corresponding bit of the mask registers.
+// _mm512_2intersect_epi32
 //
 //	void _mm512_2intersect_epi32(__m512i a, __m512i b, __mmask16* k1, __mmask16* k2)
 //	AVX512_VP2INTERSECT, AVX512F: vp2intersectd k, zmm, zmm
@@ -59,13 +70,11 @@
 	BYTE $(0x00 ^ ((k2)&7) ^ (((t1)&7)<<3))
 
 
-// _mm512_2intersect_epi64: Compute intersection of packed 64-bit integer vectors "a" and "b",
-// and store indication of match in the corresponding bit of two mask registers specified by
-// "k1" and "k2". A match in corresponding elements of "a" and "b" is indicated by a set bit in
-// the corresponding bit of the mask registers.
+// _mm512_2intersect_epi64
 //
 //	void _mm512_2intersect_epi64(__m512i a, __m512i b, __mmask8* k1, __mmask8* k2)
 //	AVX512_VP2INTERSECT, AVX512F: vp2intersectq k, zmm, zmm
+//	CAUTION: this code also needs AVX512DQ.
 //	The Go assembler has no form of vp2intersectq, so the macro writes the
 //	machine code with BYTE and takes register numbers.
 //	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
@@ -93,13 +102,11 @@
 	BYTE $(0x00 ^ ((k2)&7) ^ (((t1)&7)<<3))
 
 
-// _mm_2intersect_epi32: Compute intersection of packed 32-bit integer vectors "a" and "b", and
-// store indication of match in the corresponding bit of two mask registers specified by "k1"
-// and "k2". A match in corresponding elements of "a" and "b" is indicated by a set bit in the
-// corresponding bit of the mask registers.
+// _mm_2intersect_epi32
 //
 //	void _mm_2intersect_epi32(__m128i a, __m128i b, __mmask8* k1, __mmask8* k2)
 //	AVX512_VP2INTERSECT, AVX512VL: vp2intersectd k, xmm, xmm
+//	CAUTION: this code also needs AVX512DQ.
 //	The Go assembler has no form of vp2intersectd, so the macro writes the
 //	machine code with BYTE and takes register numbers.
 //	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
@@ -127,13 +134,11 @@
 	BYTE $(0x00 ^ ((k2)&7) ^ (((t1)&7)<<3))
 
 
-// _mm256_2intersect_epi32: Compute intersection of packed 32-bit integer vectors "a" and "b",
-// and store indication of match in the corresponding bit of two mask registers specified by
-// "k1" and "k2". A match in corresponding elements of "a" and "b" is indicated by a set bit in
-// the corresponding bit of the mask registers.
+// _mm256_2intersect_epi32
 //
 //	void _mm256_2intersect_epi32(__m256i a, __m256i b, __mmask8* k1, __mmask8* k2)
 //	AVX512_VP2INTERSECT, AVX512VL: vp2intersectd k, ymm, ymm
+//	CAUTION: this code also needs AVX512DQ.
 //	The Go assembler has no form of vp2intersectd, so the macro writes the
 //	machine code with BYTE and takes register numbers.
 //	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
@@ -161,13 +166,11 @@
 	BYTE $(0x00 ^ ((k2)&7) ^ (((t1)&7)<<3))
 
 
-// _mm_2intersect_epi64: Compute intersection of packed 64-bit integer vectors "a" and "b", and
-// store indication of match in the corresponding bit of two mask registers specified by "k1"
-// and "k2". A match in corresponding elements of "a" and "b" is indicated by a set bit in the
-// corresponding bit of the mask registers.
+// _mm_2intersect_epi64
 //
 //	void _mm_2intersect_epi64(__m128i a, __m128i b, __mmask8* k1, __mmask8* k2)
 //	AVX512_VP2INTERSECT, AVX512VL: vp2intersectq k, xmm, xmm
+//	CAUTION: this code also needs AVX512DQ.
 //	The Go assembler has no form of vp2intersectq, so the macro writes the
 //	machine code with BYTE and takes register numbers.
 //	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
@@ -195,13 +198,11 @@
 	BYTE $(0x00 ^ ((k2)&7) ^ (((t1)&7)<<3))
 
 
-// _mm256_2intersect_epi64: Compute intersection of packed 64-bit integer vectors "a" and "b",
-// and store indication of match in the corresponding bit of two mask registers specified by
-// "k1" and "k2". A match in corresponding elements of "a" and "b" is indicated by a set bit in
-// the corresponding bit of the mask registers.
+// _mm256_2intersect_epi64
 //
 //	void _mm256_2intersect_epi64(__m256i a, __m256i b, __mmask8* k1, __mmask8* k2)
 //	AVX512_VP2INTERSECT, AVX512VL: vp2intersectq k, ymm, ymm
+//	CAUTION: this code also needs AVX512DQ.
 //	The Go assembler has no form of vp2intersectq, so the macro writes the
 //	machine code with BYTE and takes register numbers.
 //	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)

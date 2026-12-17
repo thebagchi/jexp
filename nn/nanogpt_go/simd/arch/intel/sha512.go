@@ -4,27 +4,20 @@ package intel
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
-// SHA512_MM256_SHA512MSG1_EPI64 is _mm256_sha512msg1_epi64: This intrinisc is one of the
-// two SHA512 message scheduling instructions. The intrinsic performs an intermediate
-// calculation for the next four SHA512 message qwords. The calculated results are stored
-// in "dst".
+// SHA512_MM256_SHA512MSG1_EPI64 does the same as the intrinsic _mm256_sha512msg1_epi64
+// (vsha512msg1 ymm, xmm).
 func SHA512_MM256_SHA512MSG1_EPI64(__A M256, __B M128) M256 {
 	return internal.SHA512_MM256_SHA512MSG1_EPI64(__A, __B)
 }
 
-// SHA512_MM256_SHA512MSG2_EPI64 is _mm256_sha512msg2_epi64: This intrinisc is one of the
-// two SHA512 message scheduling instructions. The intrinsic performs the final calculation
-// for the next four SHA512 message qwords. The calculated results are stored in "dst".
+// SHA512_MM256_SHA512MSG2_EPI64 does the same as the intrinsic _mm256_sha512msg2_epi64
+// (vsha512msg2 ymm, ymm).
 func SHA512_MM256_SHA512MSG2_EPI64(__A M256, __B M256) M256 {
 	return internal.SHA512_MM256_SHA512MSG2_EPI64(__A, __B)
 }
 
-// SHA512_MM256_SHA512RNDS2_EPI64 is _mm256_sha512rnds2_epi64: This intrinisc performs two
-// rounds of SHA512 operation using initial SHA512 state (C,D,G,H) from "__A", an initial
-// SHA512 state (A,B,E,F) from "__B", and a pre-computed sum of the next two round message
-// qwords and the corresponding round constants from "__C" (only the two lower qwords of
-// the third operand). The updated SHA512 state (A,B,E,F) is written to "dst", and "dst"
-// can be used as the updated state (C,D,G,H) in later rounds.
+// SHA512_MM256_SHA512RNDS2_EPI64 does the same as the intrinsic _mm256_sha512rnds2_epi64
+// (vsha512rnds2 ymm, ymm, xmm).
 func SHA512_MM256_SHA512RNDS2_EPI64(__A M256, __B M256, __C M128) M256 {
 	return internal.SHA512_MM256_SHA512RNDS2_EPI64(__A, __B, __C)
 }

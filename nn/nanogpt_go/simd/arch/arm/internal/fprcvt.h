@@ -13,6 +13,10 @@
 // int16x4x2_t) has a parameter for each register: result0, result1, ...; the registers
 // of a list follow one another (V4, V5).
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instruction, but
+// not what it does. For this, refer to the Arm documentation:
+// https://developer.arm.com/architectures/instruction-sets/intrinsics
+//
 // The Go assembler has no form of some instructions. Their macros write the machine word
 // with WORD and take register numbers, not names: 3 for V3, F3 or R3. The first note of
 // such a macro says so.
@@ -22,10 +26,7 @@
 // zig cc for the same instruction.
 
 
-// vcvth_s32_f16: Floating-point Convert to Signed fixed-point, rounding toward Zero (vector).
-// This instruction converts a scalar or each element in a vector from floating-point to
-// fixed-point signed integer using the Round towards Zero rounding mode, and writes the result
-// to the SIMD&FP destination register.
+// vcvth_s32_f16
 //
 //	int32_t vcvth_s32_f16(float16_t a)
 //	fprcvt: fcvtzs Sd,Hn
@@ -36,10 +37,7 @@
 #define FPRCVT_VCVTH_S32_F16(result, a) WORD $(0x1ef60000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvth_s64_f16: Floating-point Convert to Signed fixed-point, rounding toward Zero (vector).
-// This instruction converts a scalar or each element in a vector from floating-point to
-// fixed-point signed integer using the Round towards Zero rounding mode, and writes the result
-// to the SIMD&FP destination register.
+// vcvth_s64_f16
 //
 //	int64_t vcvth_s64_f16(float16_t a)
 //	fprcvt: fcvtzs Dd,Hn
@@ -50,10 +48,7 @@
 #define FPRCVT_VCVTH_S64_F16(result, a) WORD $(0x9ef60000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtah_s32_f16: Floating-point Convert to Signed integer, rounding to nearest with ties to
-// Away (vector). This instruction converts each element in a vector from a floating-point
-// value to a signed integer value using the Round to Nearest with Ties to Away rounding mode
-// and writes the result to the SIMD&FP destination register.
+// vcvtah_s32_f16
 //
 //	int32_t vcvtah_s32_f16(float16_t a)
 //	fprcvt: fcvtas Sd,Hn
@@ -64,10 +59,7 @@
 #define FPRCVT_VCVTAH_S32_F16(result, a) WORD $(0x1efa0000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtah_s64_f16: Floating-point Convert to Signed integer, rounding to nearest with ties to
-// Away (vector). This instruction converts each element in a vector from a floating-point
-// value to a signed integer value using the Round to Nearest with Ties to Away rounding mode
-// and writes the result to the SIMD&FP destination register.
+// vcvtah_s64_f16
 //
 //	int64_t vcvtah_s64_f16(float16_t a)
 //	fprcvt: fcvtas Dd,Hn
@@ -78,10 +70,7 @@
 #define FPRCVT_VCVTAH_S64_F16(result, a) WORD $(0x9efa0000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtah_u32_f16: Floating-point Convert to Unsigned integer, rounding to nearest with ties to
-// Away (vector). This instruction converts each element in a vector from a floating-point
-// value to an unsigned integer value using the Round to Nearest with Ties to Away rounding
-// mode and writes the result to the SIMD&FP destination register.
+// vcvtah_u32_f16
 //
 //	uint32_t vcvtah_u32_f16(float16_t a)
 //	fprcvt: fcvtau Sd,Hn
@@ -92,10 +81,7 @@
 #define FPRCVT_VCVTAH_U32_F16(result, a) WORD $(0x1efb0000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtah_u64_f16: Floating-point Convert to Unsigned integer, rounding to nearest with ties to
-// Away (vector). This instruction converts each element in a vector from a floating-point
-// value to an unsigned integer value using the Round to Nearest with Ties to Away rounding
-// mode and writes the result to the SIMD&FP destination register.
+// vcvtah_u64_f16
 //
 //	uint64_t vcvtah_u64_f16(float16_t a)
 //	fprcvt: fcvtau Dd,Hn
@@ -106,10 +92,7 @@
 #define FPRCVT_VCVTAH_U64_F16(result, a) WORD $(0x9efb0000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtmh_s32_f16: Floating-point Convert to Signed integer, rounding toward Minus infinity
-// (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to a signed integer value using the Round towards Minus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vcvtmh_s32_f16
 //
 //	int32_t vcvtmh_s32_f16(float16_t a)
 //	fprcvt: fcvtms Sd,Hn
@@ -120,10 +103,7 @@
 #define FPRCVT_VCVTMH_S32_F16(result, a) WORD $(0x1ef40000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtmh_s64_f16: Floating-point Convert to Signed integer, rounding toward Minus infinity
-// (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to a signed integer value using the Round towards Minus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vcvtmh_s64_f16
 //
 //	int64_t vcvtmh_s64_f16(float16_t a)
 //	fprcvt: fcvtms Dd,Hn
@@ -134,10 +114,7 @@
 #define FPRCVT_VCVTMH_S64_F16(result, a) WORD $(0x9ef40000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtmh_u32_f16: Floating-point Convert to Unsigned integer, rounding toward Minus infinity
-// (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to an unsigned integer value using the Round towards Minus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vcvtmh_u32_f16
 //
 //	uint32_t vcvtmh_u32_f16(float16_t a)
 //	fprcvt: fcvtmu Sd,Hn
@@ -148,10 +125,7 @@
 #define FPRCVT_VCVTMH_U32_F16(result, a) WORD $(0x1ef50000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtmh_u64_f16: Floating-point Convert to Unsigned integer, rounding toward Minus infinity
-// (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to an unsigned integer value using the Round towards Minus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vcvtmh_u64_f16
 //
 //	uint64_t vcvtmh_u64_f16(float16_t a)
 //	fprcvt: fcvtmu Dd,Hn
@@ -162,10 +136,7 @@
 #define FPRCVT_VCVTMH_U64_F16(result, a) WORD $(0x9ef50000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtnh_s32_f16: Floating-point Convert to Signed integer, rounding to nearest with ties to
-// even (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to a signed integer value using the Round to Nearest rounding mode, and
-// writes the result to the SIMD&FP destination register.
+// vcvtnh_s32_f16
 //
 //	int32_t vcvtnh_s32_f16(float16_t a)
 //	fprcvt: fcvtns Sd,Hn
@@ -176,10 +147,7 @@
 #define FPRCVT_VCVTNH_S32_F16(result, a) WORD $(0x1eea0000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtnh_s64_f16: Floating-point Convert to Signed integer, rounding to nearest with ties to
-// even (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to a signed integer value using the Round to Nearest rounding mode, and
-// writes the result to the SIMD&FP destination register.
+// vcvtnh_s64_f16
 //
 //	int64_t vcvtnh_s64_f16(float16_t a)
 //	fprcvt: fcvtns Dd,Hn
@@ -190,10 +158,7 @@
 #define FPRCVT_VCVTNH_S64_F16(result, a) WORD $(0x9eea0000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtnh_u32_f16: Floating-point Convert to Unsigned integer, rounding to nearest with ties to
-// even (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to an unsigned integer value using the Round to Nearest rounding mode,
-// and writes the result to the SIMD&FP destination register.
+// vcvtnh_u32_f16
 //
 //	uint32_t vcvtnh_u32_f16(float16_t a)
 //	fprcvt: fcvtnu Sd,Hn
@@ -204,10 +169,7 @@
 #define FPRCVT_VCVTNH_U32_F16(result, a) WORD $(0x1eeb0000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtnh_u64_f16: Floating-point Convert to Unsigned integer, rounding to nearest with ties to
-// even (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to an unsigned integer value using the Round to Nearest rounding mode,
-// and writes the result to the SIMD&FP destination register.
+// vcvtnh_u64_f16
 //
 //	uint64_t vcvtnh_u64_f16(float16_t a)
 //	fprcvt: fcvtnu Dd,Hn
@@ -218,10 +180,7 @@
 #define FPRCVT_VCVTNH_U64_F16(result, a) WORD $(0x9eeb0000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtph_s32_f16: Floating-point Convert to Signed integer, rounding toward Plus infinity
-// (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to a signed integer value using the Round towards Plus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vcvtph_s32_f16
 //
 //	int32_t vcvtph_s32_f16(float16_t a)
 //	fprcvt: fcvtps Sd,Hn
@@ -232,10 +191,7 @@
 #define FPRCVT_VCVTPH_S32_F16(result, a) WORD $(0x1ef20000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtph_s64_f16: Floating-point Convert to Signed integer, rounding toward Plus infinity
-// (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to a signed integer value using the Round towards Plus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vcvtph_s64_f16
 //
 //	int64_t vcvtph_s64_f16(float16_t a)
 //	fprcvt: fcvtps Dd,Hn
@@ -246,10 +202,7 @@
 #define FPRCVT_VCVTPH_S64_F16(result, a) WORD $(0x9ef20000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtph_u32_f16: Floating-point Convert to Unsigned integer, rounding toward Plus infinity
-// (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to an unsigned integer value using the Round towards Plus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vcvtph_u32_f16
 //
 //	uint32_t vcvtph_u32_f16(float16_t a)
 //	fprcvt: fcvtpu Sd,Hn
@@ -260,10 +213,7 @@
 #define FPRCVT_VCVTPH_U32_F16(result, a) WORD $(0x1ef30000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtph_u64_f16: Floating-point Convert to Unsigned integer, rounding toward Plus infinity
-// (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to an unsigned integer value using the Round towards Plus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vcvtph_u64_f16
 //
 //	uint64_t vcvtph_u64_f16(float16_t a)
 //	fprcvt: fcvtpu Dd,Hn

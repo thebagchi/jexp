@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,8 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm_blend_pd: Blend packed double-precision (64-bit) floating-point elements from "a" and
-// "b" using control mask "imm8", and store the results in "dst".
+// _mm_blend_pd
 //
 //	__m128d _mm_blend_pd(__m128d a, __m128d b, const int imm8)
 //	SSE4.1: blendpd xmm, xmm, imm8
@@ -35,8 +48,7 @@
 #define SSE41_MM_BLEND_PD(dst, b) MOVAPD b, dst
 
 
-// _mm_blend_pd: Blend packed double-precision (64-bit) floating-point elements from "a" and
-// "b" using control mask "imm8", and store the results in "dst".
+// _mm_blend_pd
 //
 //	__m128d _mm_blend_pd(__m128d a, __m128d b, const int imm8)
 //	SSE4.1: blendpd xmm, xmm, imm8
@@ -45,8 +57,7 @@
 #define SSE41_MM_BLEND_PD_VEX(dst, b) VMOVAPD b, dst
 
 
-// _mm_blend_ps: Blend packed single-precision (32-bit) floating-point elements from "a" and
-// "b" using control mask "imm8", and store the results in "dst".
+// _mm_blend_ps
 //
 //	__m128 _mm_blend_ps(__m128 a, __m128 b, const int imm8)
 //	SSE4.1: blendps xmm, xmm, imm8
@@ -56,8 +67,7 @@
 #define SSE41_MM_BLEND_PS(a, b, imm8) BLENDPS $(imm8), b, a
 
 
-// _mm_blend_ps: Blend packed single-precision (32-bit) floating-point elements from "a" and
-// "b" using control mask "imm8", and store the results in "dst".
+// _mm_blend_ps
 //
 //	__m128 _mm_blend_ps(__m128 a, __m128 b, const int imm8)
 //	SSE4.1: blendps xmm, xmm, imm8
@@ -68,8 +78,7 @@
 #define SSE41_MM_BLEND_PS_VEX(dst, a, b, imm8) VBLENDPS $(imm8), b, a, dst
 
 
-// _mm_blendv_pd: Blend packed double-precision (64-bit) floating-point elements from "a" and
-// "b" using "mask", and store the results in "dst".
+// _mm_blendv_pd
 //
 //	__m128d _mm_blendv_pd(__m128d a, __m128d b, __m128d mask)
 //	SSE4.1: blendvpd xmm, xmm
@@ -77,13 +86,12 @@
 //	The result is in X0.
 #define SSE41_MM_BLENDV_PD() \
 	MOVAPD X0, X3; \
-	MOVO X2, X0; \
+	MOVAPD X2, X0; \
 	BLENDVPD X0, X1, X3; \
 	MOVAPD X3, X0
 
 
-// _mm_blendv_pd: Blend packed double-precision (64-bit) floating-point elements from "a" and
-// "b" using "mask", and store the results in "dst".
+// _mm_blendv_pd
 //
 //	__m128d _mm_blendv_pd(__m128d a, __m128d b, __m128d mask)
 //	SSE4.1: blendvpd xmm, xmm
@@ -94,8 +102,7 @@
 #define SSE41_MM_BLENDV_PD_VEX(dst, a, b, mask) VBLENDVPD mask, b, a, dst
 
 
-// _mm_blendv_ps: Blend packed single-precision (32-bit) floating-point elements from "a" and
-// "b" using "mask", and store the results in "dst".
+// _mm_blendv_ps
 //
 //	__m128 _mm_blendv_ps(__m128 a, __m128 b, __m128 mask)
 //	SSE4.1: blendvps xmm, xmm
@@ -108,8 +115,7 @@
 	MOVAPS X3, X0
 
 
-// _mm_blendv_ps: Blend packed single-precision (32-bit) floating-point elements from "a" and
-// "b" using "mask", and store the results in "dst".
+// _mm_blendv_ps
 //
 //	__m128 _mm_blendv_ps(__m128 a, __m128 b, __m128 mask)
 //	SSE4.1: blendvps xmm, xmm
@@ -120,8 +126,7 @@
 #define SSE41_MM_BLENDV_PS_VEX(dst, a, b, mask) VBLENDVPS mask, b, a, dst
 
 
-// _mm_blendv_epi8: Blend packed 8-bit integers from "a" and "b" using "mask", and store the
-// results in "dst".
+// _mm_blendv_epi8
 //
 //	__m128i _mm_blendv_epi8(__m128i a, __m128i b, __m128i mask)
 //	SSE4.1: pblendvb xmm, xmm
@@ -134,8 +139,7 @@
 	MOVO X4, X0
 
 
-// _mm_blendv_epi8: Blend packed 8-bit integers from "a" and "b" using "mask", and store the
-// results in "dst".
+// _mm_blendv_epi8
 //
 //	__m128i _mm_blendv_epi8(__m128i a, __m128i b, __m128i mask)
 //	SSE4.1: pblendvb xmm, xmm
@@ -146,8 +150,7 @@
 #define SSE41_MM_BLENDV_EPI8_VEX(dst, a, b, mask) VPBLENDVB mask, b, a, dst
 
 
-// _mm_blend_epi16: Blend packed 16-bit integers from "a" and "b" using control mask "imm8",
-// and store the results in "dst".
+// _mm_blend_epi16
 //
 //	__m128i _mm_blend_epi16(__m128i a, __m128i b, const int imm8)
 //	SSE4.1: pblendw xmm, xmm, imm8
@@ -157,8 +160,7 @@
 #define SSE41_MM_BLEND_EPI16(a, b, imm8) PBLENDW $(imm8), b, a
 
 
-// _mm_blend_epi16: Blend packed 16-bit integers from "a" and "b" using control mask "imm8",
-// and store the results in "dst".
+// _mm_blend_epi16
 //
 //	__m128i _mm_blend_epi16(__m128i a, __m128i b, const int imm8)
 //	SSE4.1: pblendw xmm, xmm, imm8
@@ -169,8 +171,7 @@
 #define SSE41_MM_BLEND_EPI16_VEX(dst, a, b, imm8) VPBLENDW $(imm8), b, a, dst
 
 
-// _mm_extract_ps: Extract a single-precision (32-bit) floating-point element from "a",
-// selected with "imm8", and store the result in "dst".
+// _mm_extract_ps
 //
 //	int _mm_extract_ps(__m128 a, const int imm8)
 //	SSE4.1: extractps r32, xmm, imm8
@@ -180,8 +181,7 @@
 #define SSE41_MM_EXTRACT_PS(dst, a, imm8) EXTRACTPS $(imm8), a, dst
 
 
-// _mm_extract_ps: Extract a single-precision (32-bit) floating-point element from "a",
-// selected with "imm8", and store the result in "dst".
+// _mm_extract_ps
 //
 //	int _mm_extract_ps(__m128 a, const int imm8)
 //	SSE4.1: extractps r32, xmm, imm8
@@ -191,8 +191,7 @@
 #define SSE41_MM_EXTRACT_PS_VEX(dst, a, imm8) VEXTRACTPS $(imm8), a, dst
 
 
-// _mm_extract_epi8: Extract an 8-bit integer from "a", selected with "imm8", and store the
-// result in the lower element of "dst".
+// _mm_extract_epi8
 //
 //	int _mm_extract_epi8(__m128i a, const int imm8)
 //	SSE4.1: pextrb r32, xmm, imm8
@@ -202,8 +201,7 @@
 #define SSE41_MM_EXTRACT_EPI8(dst, a, imm8) PEXTRB $(imm8), a, dst
 
 
-// _mm_extract_epi8: Extract an 8-bit integer from "a", selected with "imm8", and store the
-// result in the lower element of "dst".
+// _mm_extract_epi8
 //
 //	int _mm_extract_epi8(__m128i a, const int imm8)
 //	SSE4.1: pextrb r32, xmm, imm8
@@ -213,8 +211,7 @@
 #define SSE41_MM_EXTRACT_EPI8_VEX(dst, a, imm8) VPEXTRB $(imm8), a, dst
 
 
-// _mm_extract_epi32: Extract a 32-bit integer from "a", selected with "imm8", and store the
-// result in "dst".
+// _mm_extract_epi32
 //
 //	int _mm_extract_epi32(__m128i a, const int imm8)
 //	SSE4.1: pextrd r32, xmm, imm8
@@ -224,8 +221,7 @@
 #define SSE41_MM_EXTRACT_EPI32(dst, a, imm8) PEXTRD $(imm8), a, dst
 
 
-// _mm_extract_epi32: Extract a 32-bit integer from "a", selected with "imm8", and store the
-// result in "dst".
+// _mm_extract_epi32
 //
 //	int _mm_extract_epi32(__m128i a, const int imm8)
 //	SSE4.1: pextrd r32, xmm, imm8
@@ -235,8 +231,7 @@
 #define SSE41_MM_EXTRACT_EPI32_VEX(dst, a, imm8) VPEXTRD $(imm8), a, dst
 
 
-// _mm_extract_epi64: Extract a 64-bit integer from "a", selected with "imm8", and store the
-// result in "dst".
+// _mm_extract_epi64
 //
 //	__int64 _mm_extract_epi64(__m128i a, const int imm8)
 //	SSE4.1: pextrq r64, xmm, imm8
@@ -246,8 +241,7 @@
 #define SSE41_MM_EXTRACT_EPI64(dst, a, imm8) PEXTRQ $(imm8), a, dst
 
 
-// _mm_extract_epi64: Extract a 64-bit integer from "a", selected with "imm8", and store the
-// result in "dst".
+// _mm_extract_epi64
 //
 //	__int64 _mm_extract_epi64(__m128i a, const int imm8)
 //	SSE4.1: pextrq r64, xmm, imm8
@@ -257,9 +251,7 @@
 #define SSE41_MM_EXTRACT_EPI64_VEX(dst, a, imm8) VPEXTRQ $(imm8), a, dst
 
 
-// _mm_insert_ps: Copy "a" to "tmp", then insert a single-precision (32-bit) floating-point
-// element from "b" into "tmp" using the control in "imm8". Store "tmp" to "dst" using the mask
-// in "imm8" (elements are zeroed out when the corresponding bit is set).
+// _mm_insert_ps
 //
 //	__m128 _mm_insert_ps(__m128 a, __m128 b, const int imm8)
 //	SSE4.1: insertps xmm, xmm, imm8
@@ -269,9 +261,7 @@
 #define SSE41_MM_INSERT_PS(a, b, imm8) INSERTPS $(imm8), b, a
 
 
-// _mm_insert_ps: Copy "a" to "tmp", then insert a single-precision (32-bit) floating-point
-// element from "b" into "tmp" using the control in "imm8". Store "tmp" to "dst" using the mask
-// in "imm8" (elements are zeroed out when the corresponding bit is set).
+// _mm_insert_ps
 //
 //	__m128 _mm_insert_ps(__m128 a, __m128 b, const int imm8)
 //	SSE4.1: insertps xmm, xmm, imm8
@@ -282,8 +272,7 @@
 #define SSE41_MM_INSERT_PS_VEX(dst, a, b, imm8) VINSERTPS $(imm8), b, a, dst
 
 
-// _mm_insert_epi8: Copy "a" to "dst", and insert the lower 8-bit integer from "i" into "dst"
-// at the location specified by "imm8".
+// _mm_insert_epi8
 //
 //	__m128i _mm_insert_epi8(__m128i a, int i, const int imm8)
 //	SSE4.1: pinsrb xmm, r32, imm8
@@ -293,8 +282,7 @@
 #define SSE41_MM_INSERT_EPI8(a, i, imm8) PINSRB $(imm8), i, a
 
 
-// _mm_insert_epi8: Copy "a" to "dst", and insert the lower 8-bit integer from "i" into "dst"
-// at the location specified by "imm8".
+// _mm_insert_epi8
 //
 //	__m128i _mm_insert_epi8(__m128i a, int i, const int imm8)
 //	SSE4.1: pinsrb xmm, r32, imm8
@@ -305,8 +293,7 @@
 #define SSE41_MM_INSERT_EPI8_VEX(dst, a, i, imm8) VPINSRB $(imm8), i, a, dst
 
 
-// _mm_insert_epi32: Copy "a" to "dst", and insert the 32-bit integer "i" into "dst" at the
-// location specified by "imm8".
+// _mm_insert_epi32
 //
 //	__m128i _mm_insert_epi32(__m128i a, int i, const int imm8)
 //	SSE4.1: pinsrd xmm, r32, imm8
@@ -316,8 +303,7 @@
 #define SSE41_MM_INSERT_EPI32(a, i, imm8) PINSRD $(imm8), i, a
 
 
-// _mm_insert_epi32: Copy "a" to "dst", and insert the 32-bit integer "i" into "dst" at the
-// location specified by "imm8".
+// _mm_insert_epi32
 //
 //	__m128i _mm_insert_epi32(__m128i a, int i, const int imm8)
 //	SSE4.1: pinsrd xmm, r32, imm8
@@ -328,8 +314,7 @@
 #define SSE41_MM_INSERT_EPI32_VEX(dst, a, i, imm8) VPINSRD $(imm8), i, a, dst
 
 
-// _mm_insert_epi64: Copy "a" to "dst", and insert the 64-bit integer "i" into "dst" at the
-// location specified by "imm8".
+// _mm_insert_epi64
 //
 //	__m128i _mm_insert_epi64(__m128i a, __int64 i, const int imm8)
 //	SSE4.1: pinsrq xmm, r64, imm8
@@ -339,8 +324,7 @@
 #define SSE41_MM_INSERT_EPI64(a, i, imm8) PINSRQ $(imm8), i, a
 
 
-// _mm_insert_epi64: Copy "a" to "dst", and insert the 64-bit integer "i" into "dst" at the
-// location specified by "imm8".
+// _mm_insert_epi64
 //
 //	__m128i _mm_insert_epi64(__m128i a, __int64 i, const int imm8)
 //	SSE4.1: pinsrq xmm, r64, imm8
@@ -351,9 +335,7 @@
 #define SSE41_MM_INSERT_EPI64_VEX(dst, a, i, imm8) VPINSRQ $(imm8), i, a, dst
 
 
-// _mm_dp_pd: Conditionally multiply the packed double-precision (64-bit) floating-point
-// elements in "a" and "b" using the high 4 bits in "imm8", sum the four products, and
-// conditionally store the sum in "dst" using the low 4 bits of "imm8".
+// _mm_dp_pd
 //
 //	__m128d _mm_dp_pd(__m128d a, __m128d b, const int imm8)
 //	SSE4.1: dppd xmm, xmm, imm8
@@ -363,9 +345,7 @@
 #define SSE41_MM_DP_PD(a, b, imm8) DPPD $(imm8), b, a
 
 
-// _mm_dp_pd: Conditionally multiply the packed double-precision (64-bit) floating-point
-// elements in "a" and "b" using the high 4 bits in "imm8", sum the four products, and
-// conditionally store the sum in "dst" using the low 4 bits of "imm8".
+// _mm_dp_pd
 //
 //	__m128d _mm_dp_pd(__m128d a, __m128d b, const int imm8)
 //	SSE4.1: dppd xmm, xmm, imm8
@@ -376,9 +356,7 @@
 #define SSE41_MM_DP_PD_VEX(dst, a, b, imm8) VDPPD $(imm8), b, a, dst
 
 
-// _mm_dp_ps: Conditionally multiply the packed single-precision (32-bit) floating-point
-// elements in "a" and "b" using the high 4 bits in "imm8", sum the four products, and
-// conditionally store the sum in "dst" using the low 4 bits of "imm8".
+// _mm_dp_ps
 //
 //	__m128 _mm_dp_ps(__m128 a, __m128 b, const int imm8)
 //	SSE4.1: dpps xmm, xmm, imm8
@@ -388,9 +366,7 @@
 #define SSE41_MM_DP_PS(a, b, imm8) DPPS $(imm8), b, a
 
 
-// _mm_dp_ps: Conditionally multiply the packed single-precision (32-bit) floating-point
-// elements in "a" and "b" using the high 4 bits in "imm8", sum the four products, and
-// conditionally store the sum in "dst" using the low 4 bits of "imm8".
+// _mm_dp_ps
 //
 //	__m128 _mm_dp_ps(__m128 a, __m128 b, const int imm8)
 //	SSE4.1: dpps xmm, xmm, imm8
@@ -401,8 +377,7 @@
 #define SSE41_MM_DP_PS_VEX(dst, a, b, imm8) VDPPS $(imm8), b, a, dst
 
 
-// _mm_mul_epi32: Multiply the low signed 32-bit integers from each packed 64-bit element in
-// "a" and "b", and store the signed 64-bit results in "dst".
+// _mm_mul_epi32
 //
 //	__m128i _mm_mul_epi32(__m128i a, __m128i b)
 //	SSE4.1: pmuldq xmm, xmm
@@ -411,8 +386,7 @@
 #define SSE41_MM_MUL_EPI32(a, b) PMULDQ b, a
 
 
-// _mm_mul_epi32: Multiply the low signed 32-bit integers from each packed 64-bit element in
-// "a" and "b", and store the signed 64-bit results in "dst".
+// _mm_mul_epi32
 //
 //	__m128i _mm_mul_epi32(__m128i a, __m128i b)
 //	SSE4.1: pmuldq xmm, xmm
@@ -422,8 +396,7 @@
 #define SSE41_MM_MUL_EPI32_VEX(dst, a, b) VPMULDQ b, a, dst
 
 
-// _mm_mullo_epi32: Multiply the packed 32-bit integers in "a" and "b", producing intermediate
-// 64-bit integers, and store the low 32 bits of the intermediate integers in "dst".
+// _mm_mullo_epi32
 //
 //	__m128i _mm_mullo_epi32(__m128i a, __m128i b)
 //	SSE4.1: pmulld xmm, xmm
@@ -432,8 +405,7 @@
 #define SSE41_MM_MULLO_EPI32(a, b) PMULLD b, a
 
 
-// _mm_mullo_epi32: Multiply the packed 32-bit integers in "a" and "b", producing intermediate
-// 64-bit integers, and store the low 32 bits of the intermediate integers in "dst".
+// _mm_mullo_epi32
 //
 //	__m128i _mm_mullo_epi32(__m128i a, __m128i b)
 //	SSE4.1: pmulld xmm, xmm
@@ -443,12 +415,7 @@
 #define SSE41_MM_MULLO_EPI32_VEX(dst, a, b) VPMULLD b, a, dst
 
 
-// _mm_mpsadbw_epu8: Compute the sum of absolute differences (SADs) of quadruplets of unsigned
-// 8-bit integers in "a" compared to those in "b", and store the 16-bit results in "dst". Eight
-// SADs are performed using one quadruplet from "b" and eight quadruplets from "a". One
-// quadruplet is selected from "b" starting at on the offset specified in "imm8". Eight
-// quadruplets are formed from sequential 8-bit integers selected from "a" starting at the
-// offset specified in "imm8".
+// _mm_mpsadbw_epu8
 //
 //	__m128i _mm_mpsadbw_epu8(__m128i a, __m128i b, const int imm8)
 //	SSE4.1: mpsadbw xmm, xmm, imm8
@@ -458,12 +425,7 @@
 #define SSE41_MM_MPSADBW_EPU8(a, b, imm8) MPSADBW $(imm8), b, a
 
 
-// _mm_mpsadbw_epu8: Compute the sum of absolute differences (SADs) of quadruplets of unsigned
-// 8-bit integers in "a" compared to those in "b", and store the 16-bit results in "dst". Eight
-// SADs are performed using one quadruplet from "b" and eight quadruplets from "a". One
-// quadruplet is selected from "b" starting at on the offset specified in "imm8". Eight
-// quadruplets are formed from sequential 8-bit integers selected from "a" starting at the
-// offset specified in "imm8".
+// _mm_mpsadbw_epu8
 //
 //	__m128i _mm_mpsadbw_epu8(__m128i a, __m128i b, const int imm8)
 //	SSE4.1: mpsadbw xmm, xmm, imm8
@@ -474,8 +436,7 @@
 #define SSE41_MM_MPSADBW_EPU8_VEX(dst, a, b, imm8) VMPSADBW $(imm8), b, a, dst
 
 
-// _mm_max_epi8: Compare packed signed 8-bit integers in "a" and "b", and store packed maximum
-// values in "dst".
+// _mm_max_epi8
 //
 //	__m128i _mm_max_epi8(__m128i a, __m128i b)
 //	SSE4.1: pmaxsb xmm, xmm
@@ -484,8 +445,7 @@
 #define SSE41_MM_MAX_EPI8(a, b) PMAXSB b, a
 
 
-// _mm_max_epi8: Compare packed signed 8-bit integers in "a" and "b", and store packed maximum
-// values in "dst".
+// _mm_max_epi8
 //
 //	__m128i _mm_max_epi8(__m128i a, __m128i b)
 //	SSE4.1: pmaxsb xmm, xmm
@@ -495,8 +455,7 @@
 #define SSE41_MM_MAX_EPI8_VEX(dst, a, b) VPMAXSB b, a, dst
 
 
-// _mm_max_epi32: Compare packed signed 32-bit integers in "a" and "b", and store packed
-// maximum values in "dst".
+// _mm_max_epi32
 //
 //	__m128i _mm_max_epi32(__m128i a, __m128i b)
 //	SSE4.1: pmaxsd xmm, xmm
@@ -505,8 +464,7 @@
 #define SSE41_MM_MAX_EPI32(a, b) PMAXSD b, a
 
 
-// _mm_max_epi32: Compare packed signed 32-bit integers in "a" and "b", and store packed
-// maximum values in "dst".
+// _mm_max_epi32
 //
 //	__m128i _mm_max_epi32(__m128i a, __m128i b)
 //	SSE4.1: pmaxsd xmm, xmm
@@ -516,8 +474,7 @@
 #define SSE41_MM_MAX_EPI32_VEX(dst, a, b) VPMAXSD b, a, dst
 
 
-// _mm_max_epu32: Compare packed unsigned 32-bit integers in "a" and "b", and store packed
-// maximum values in "dst".
+// _mm_max_epu32
 //
 //	__m128i _mm_max_epu32(__m128i a, __m128i b)
 //	SSE4.1: pmaxud xmm, xmm
@@ -526,8 +483,7 @@
 #define SSE41_MM_MAX_EPU32(a, b) PMAXUD b, a
 
 
-// _mm_max_epu32: Compare packed unsigned 32-bit integers in "a" and "b", and store packed
-// maximum values in "dst".
+// _mm_max_epu32
 //
 //	__m128i _mm_max_epu32(__m128i a, __m128i b)
 //	SSE4.1: pmaxud xmm, xmm
@@ -537,8 +493,7 @@
 #define SSE41_MM_MAX_EPU32_VEX(dst, a, b) VPMAXUD b, a, dst
 
 
-// _mm_max_epu16: Compare packed unsigned 16-bit integers in "a" and "b", and store packed
-// maximum values in "dst".
+// _mm_max_epu16
 //
 //	__m128i _mm_max_epu16(__m128i a, __m128i b)
 //	SSE4.1: pmaxuw xmm, xmm
@@ -547,8 +502,7 @@
 #define SSE41_MM_MAX_EPU16(a, b) PMAXUW b, a
 
 
-// _mm_max_epu16: Compare packed unsigned 16-bit integers in "a" and "b", and store packed
-// maximum values in "dst".
+// _mm_max_epu16
 //
 //	__m128i _mm_max_epu16(__m128i a, __m128i b)
 //	SSE4.1: pmaxuw xmm, xmm
@@ -558,8 +512,7 @@
 #define SSE41_MM_MAX_EPU16_VEX(dst, a, b) VPMAXUW b, a, dst
 
 
-// _mm_min_epi8: Compare packed signed 8-bit integers in "a" and "b", and store packed minimum
-// values in "dst".
+// _mm_min_epi8
 //
 //	__m128i _mm_min_epi8(__m128i a, __m128i b)
 //	SSE4.1: pminsb xmm, xmm
@@ -568,8 +521,7 @@
 #define SSE41_MM_MIN_EPI8(a, b) PMINSB b, a
 
 
-// _mm_min_epi8: Compare packed signed 8-bit integers in "a" and "b", and store packed minimum
-// values in "dst".
+// _mm_min_epi8
 //
 //	__m128i _mm_min_epi8(__m128i a, __m128i b)
 //	SSE4.1: pminsb xmm, xmm
@@ -579,8 +531,7 @@
 #define SSE41_MM_MIN_EPI8_VEX(dst, a, b) VPMINSB b, a, dst
 
 
-// _mm_min_epi32: Compare packed signed 32-bit integers in "a" and "b", and store packed
-// minimum values in "dst".
+// _mm_min_epi32
 //
 //	__m128i _mm_min_epi32(__m128i a, __m128i b)
 //	SSE4.1: pminsd xmm, xmm
@@ -589,8 +540,7 @@
 #define SSE41_MM_MIN_EPI32(a, b) PMINSD b, a
 
 
-// _mm_min_epi32: Compare packed signed 32-bit integers in "a" and "b", and store packed
-// minimum values in "dst".
+// _mm_min_epi32
 //
 //	__m128i _mm_min_epi32(__m128i a, __m128i b)
 //	SSE4.1: pminsd xmm, xmm
@@ -600,8 +550,7 @@
 #define SSE41_MM_MIN_EPI32_VEX(dst, a, b) VPMINSD b, a, dst
 
 
-// _mm_min_epu32: Compare packed unsigned 32-bit integers in "a" and "b", and store packed
-// minimum values in "dst".
+// _mm_min_epu32
 //
 //	__m128i _mm_min_epu32(__m128i a, __m128i b)
 //	SSE4.1: pminud xmm, xmm
@@ -610,8 +559,7 @@
 #define SSE41_MM_MIN_EPU32(a, b) PMINUD b, a
 
 
-// _mm_min_epu32: Compare packed unsigned 32-bit integers in "a" and "b", and store packed
-// minimum values in "dst".
+// _mm_min_epu32
 //
 //	__m128i _mm_min_epu32(__m128i a, __m128i b)
 //	SSE4.1: pminud xmm, xmm
@@ -621,8 +569,7 @@
 #define SSE41_MM_MIN_EPU32_VEX(dst, a, b) VPMINUD b, a, dst
 
 
-// _mm_min_epu16: Compare packed unsigned 16-bit integers in "a" and "b", and store packed
-// minimum values in "dst".
+// _mm_min_epu16
 //
 //	__m128i _mm_min_epu16(__m128i a, __m128i b)
 //	SSE4.1: pminuw xmm, xmm
@@ -631,8 +578,7 @@
 #define SSE41_MM_MIN_EPU16(a, b) PMINUW b, a
 
 
-// _mm_min_epu16: Compare packed unsigned 16-bit integers in "a" and "b", and store packed
-// minimum values in "dst".
+// _mm_min_epu16
 //
 //	__m128i _mm_min_epu16(__m128i a, __m128i b)
 //	SSE4.1: pminuw xmm, xmm
@@ -642,11 +588,9 @@
 #define SSE41_MM_MIN_EPU16_VEX(dst, a, b) VPMINUW b, a, dst
 
 
-// _mm_round_pd: Round the packed double-precision (64-bit) floating-point elements in "a"
-// using the "rounding" parameter, and store the results as packed double-precision
-// floating-point elements in "dst". The rounding parameter rounds to nearest, down, up or
-// toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without
-// _round rounds as MXCSR says.
+// _mm_round_pd: The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
+// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
+// says.
 //
 //	__m128d _mm_round_pd(__m128d a, int rounding)
 //	SSE4.1: roundpd xmm, xmm, imm8
@@ -656,11 +600,9 @@
 #define SSE41_MM_ROUND_PD(dst, a, rounding) ROUNDPD $(rounding), a, dst
 
 
-// _mm_round_pd: Round the packed double-precision (64-bit) floating-point elements in "a"
-// using the "rounding" parameter, and store the results as packed double-precision
-// floating-point elements in "dst". The rounding parameter rounds to nearest, down, up or
-// toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without
-// _round rounds as MXCSR says.
+// _mm_round_pd: The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
+// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
+// says.
 //
 //	__m128d _mm_round_pd(__m128d a, int rounding)
 //	SSE4.1: roundpd xmm, xmm, imm8
@@ -670,9 +612,7 @@
 #define SSE41_MM_ROUND_PD_VEX(dst, a, rounding) VROUNDPD $(rounding), a, dst
 
 
-// _mm_floor_pd: Round the packed double-precision (64-bit) floating-point elements in "a" down
-// to an integer value, and store the results as packed double-precision floating-point
-// elements in "dst".
+// _mm_floor_pd
 //
 //	__m128d _mm_floor_pd(__m128d a)
 //	SSE4.1: roundpd xmm, xmm, imm8
@@ -681,9 +621,7 @@
 #define SSE41_MM_FLOOR_PD(dst, a) ROUNDPD $1, a, dst
 
 
-// _mm_floor_pd: Round the packed double-precision (64-bit) floating-point elements in "a" down
-// to an integer value, and store the results as packed double-precision floating-point
-// elements in "dst".
+// _mm_floor_pd
 //
 //	__m128d _mm_floor_pd(__m128d a)
 //	SSE4.1: roundpd xmm, xmm, imm8
@@ -692,9 +630,7 @@
 #define SSE41_MM_FLOOR_PD_VEX(dst, a) VROUNDPD $1, a, dst
 
 
-// _mm_ceil_pd: Round the packed double-precision (64-bit) floating-point elements in "a" up to
-// an integer value, and store the results as packed double-precision floating-point elements
-// in "dst".
+// _mm_ceil_pd
 //
 //	__m128d _mm_ceil_pd(__m128d a)
 //	SSE4.1: roundpd xmm, xmm, imm8
@@ -703,9 +639,7 @@
 #define SSE41_MM_CEIL_PD(dst, a) ROUNDPD $2, a, dst
 
 
-// _mm_ceil_pd: Round the packed double-precision (64-bit) floating-point elements in "a" up to
-// an integer value, and store the results as packed double-precision floating-point elements
-// in "dst".
+// _mm_ceil_pd
 //
 //	__m128d _mm_ceil_pd(__m128d a)
 //	SSE4.1: roundpd xmm, xmm, imm8
@@ -714,11 +648,9 @@
 #define SSE41_MM_CEIL_PD_VEX(dst, a) VROUNDPD $2, a, dst
 
 
-// _mm_round_ps: Round the packed single-precision (32-bit) floating-point elements in "a"
-// using the "rounding" parameter, and store the results as packed single-precision
-// floating-point elements in "dst". The rounding parameter rounds to nearest, down, up or
-// toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without
-// _round rounds as MXCSR says.
+// _mm_round_ps: The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
+// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
+// says.
 //
 //	__m128 _mm_round_ps(__m128 a, int rounding)
 //	SSE4.1: roundps xmm, xmm, imm8
@@ -728,11 +660,9 @@
 #define SSE41_MM_ROUND_PS(dst, a, rounding) ROUNDPS $(rounding), a, dst
 
 
-// _mm_round_ps: Round the packed single-precision (32-bit) floating-point elements in "a"
-// using the "rounding" parameter, and store the results as packed single-precision
-// floating-point elements in "dst". The rounding parameter rounds to nearest, down, up or
-// toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without
-// _round rounds as MXCSR says.
+// _mm_round_ps: The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
+// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
+// says.
 //
 //	__m128 _mm_round_ps(__m128 a, int rounding)
 //	SSE4.1: roundps xmm, xmm, imm8
@@ -742,9 +672,7 @@
 #define SSE41_MM_ROUND_PS_VEX(dst, a, rounding) VROUNDPS $(rounding), a, dst
 
 
-// _mm_floor_ps: Round the packed single-precision (32-bit) floating-point elements in "a" down
-// to an integer value, and store the results as packed single-precision floating-point
-// elements in "dst".
+// _mm_floor_ps
 //
 //	__m128 _mm_floor_ps(__m128 a)
 //	SSE4.1: roundps xmm, xmm, imm8
@@ -753,9 +681,7 @@
 #define SSE41_MM_FLOOR_PS(dst, a) ROUNDPS $1, a, dst
 
 
-// _mm_floor_ps: Round the packed single-precision (32-bit) floating-point elements in "a" down
-// to an integer value, and store the results as packed single-precision floating-point
-// elements in "dst".
+// _mm_floor_ps
 //
 //	__m128 _mm_floor_ps(__m128 a)
 //	SSE4.1: roundps xmm, xmm, imm8
@@ -764,9 +690,7 @@
 #define SSE41_MM_FLOOR_PS_VEX(dst, a) VROUNDPS $1, a, dst
 
 
-// _mm_ceil_ps: Round the packed single-precision (32-bit) floating-point elements in "a" up to
-// an integer value, and store the results as packed single-precision floating-point elements
-// in "dst".
+// _mm_ceil_ps
 //
 //	__m128 _mm_ceil_ps(__m128 a)
 //	SSE4.1: roundps xmm, xmm, imm8
@@ -775,9 +699,7 @@
 #define SSE41_MM_CEIL_PS(dst, a) ROUNDPS $2, a, dst
 
 
-// _mm_ceil_ps: Round the packed single-precision (32-bit) floating-point elements in "a" up to
-// an integer value, and store the results as packed single-precision floating-point elements
-// in "dst".
+// _mm_ceil_ps
 //
 //	__m128 _mm_ceil_ps(__m128 a)
 //	SSE4.1: roundps xmm, xmm, imm8
@@ -786,11 +708,9 @@
 #define SSE41_MM_CEIL_PS_VEX(dst, a) VROUNDPS $2, a, dst
 
 
-// _mm_round_sd: Round the lower double-precision (64-bit) floating-point element in "b" using
-// the "rounding" parameter, store the result as a double-precision floating-point element in
-// the lower element of "dst", and copy the upper element from "a" to the upper element of
-// "dst". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE,
-// RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_round_sd: The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
+// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
+// says.
 //
 //	__m128d _mm_round_sd(__m128d a, __m128d b, int rounding)
 //	SSE4.1: roundsd xmm, xmm, imm8
@@ -800,11 +720,9 @@
 #define SSE41_MM_ROUND_SD(a, b, rounding) ROUNDSD $(rounding), b, a
 
 
-// _mm_round_sd: Round the lower double-precision (64-bit) floating-point element in "b" using
-// the "rounding" parameter, store the result as a double-precision floating-point element in
-// the lower element of "dst", and copy the upper element from "a" to the upper element of
-// "dst". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE,
-// RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_round_sd: The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
+// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
+// says.
 //
 //	__m128d _mm_round_sd(__m128d a, __m128d b, int rounding)
 //	SSE4.1: roundsd xmm, xmm, imm8
@@ -815,9 +733,7 @@
 #define SSE41_MM_ROUND_SD_VEX(dst, a, b, rounding) VROUNDSD $(rounding), b, a, dst
 
 
-// _mm_floor_sd: Round the lower double-precision (64-bit) floating-point element in "b" down
-// to an integer value, store the result as a double-precision floating-point element in the
-// lower element of "dst", and copy the upper element from "a" to the upper element of "dst".
+// _mm_floor_sd
 //
 //	__m128d _mm_floor_sd(__m128d a, __m128d b)
 //	SSE4.1: roundsd xmm, xmm, imm8
@@ -826,9 +742,7 @@
 #define SSE41_MM_FLOOR_SD(a, b) ROUNDSD $1, b, a
 
 
-// _mm_floor_sd: Round the lower double-precision (64-bit) floating-point element in "b" down
-// to an integer value, store the result as a double-precision floating-point element in the
-// lower element of "dst", and copy the upper element from "a" to the upper element of "dst".
+// _mm_floor_sd
 //
 //	__m128d _mm_floor_sd(__m128d a, __m128d b)
 //	SSE4.1: roundsd xmm, xmm, imm8
@@ -838,9 +752,7 @@
 #define SSE41_MM_FLOOR_SD_VEX(dst, a, b) VROUNDSD $1, b, a, dst
 
 
-// _mm_ceil_sd: Round the lower double-precision (64-bit) floating-point element in "b" up to
-// an integer value, store the result as a double-precision floating-point element in the lower
-// element of "dst", and copy the upper element from "a" to the upper element of "dst".
+// _mm_ceil_sd
 //
 //	__m128d _mm_ceil_sd(__m128d a, __m128d b)
 //	SSE4.1: roundsd xmm, xmm, imm8
@@ -849,9 +761,7 @@
 #define SSE41_MM_CEIL_SD(a, b) ROUNDSD $2, b, a
 
 
-// _mm_ceil_sd: Round the lower double-precision (64-bit) floating-point element in "b" up to
-// an integer value, store the result as a double-precision floating-point element in the lower
-// element of "dst", and copy the upper element from "a" to the upper element of "dst".
+// _mm_ceil_sd
 //
 //	__m128d _mm_ceil_sd(__m128d a, __m128d b)
 //	SSE4.1: roundsd xmm, xmm, imm8
@@ -861,12 +771,9 @@
 #define SSE41_MM_CEIL_SD_VEX(dst, a, b) VROUNDSD $2, b, a, dst
 
 
-// _mm_round_ss: Round the lower single-precision (32-bit) floating-point element in "b" using
-// the "rounding" parameter, store the result as a single-precision floating-point element in
-// the lower element of "dst", and copy the upper 3 packed elements from "a" to the upper
-// elements of "dst". The rounding parameter rounds to nearest, down, up or toward zero:
-// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
-// as MXCSR says.
+// _mm_round_ss: The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
+// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
+// says.
 //
 //	__m128 _mm_round_ss(__m128 a, __m128 b, int rounding)
 //	SSE4.1: roundss xmm, xmm, imm8
@@ -876,12 +783,9 @@
 #define SSE41_MM_ROUND_SS(a, b, rounding) ROUNDSS $(rounding), b, a
 
 
-// _mm_round_ss: Round the lower single-precision (32-bit) floating-point element in "b" using
-// the "rounding" parameter, store the result as a single-precision floating-point element in
-// the lower element of "dst", and copy the upper 3 packed elements from "a" to the upper
-// elements of "dst". The rounding parameter rounds to nearest, down, up or toward zero:
-// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
-// as MXCSR says.
+// _mm_round_ss: The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
+// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
+// says.
 //
 //	__m128 _mm_round_ss(__m128 a, __m128 b, int rounding)
 //	SSE4.1: roundss xmm, xmm, imm8
@@ -892,10 +796,7 @@
 #define SSE41_MM_ROUND_SS_VEX(dst, a, b, rounding) VROUNDSS $(rounding), b, a, dst
 
 
-// _mm_floor_ss: Round the lower single-precision (32-bit) floating-point element in "b" down
-// to an integer value, store the result as a single-precision floating-point element in the
-// lower element of "dst", and copy the upper 3 packed elements from "a" to the upper elements
-// of "dst".
+// _mm_floor_ss
 //
 //	__m128 _mm_floor_ss(__m128 a, __m128 b)
 //	SSE4.1: roundss xmm, xmm, imm8
@@ -904,10 +805,7 @@
 #define SSE41_MM_FLOOR_SS(a, b) ROUNDSS $1, b, a
 
 
-// _mm_floor_ss: Round the lower single-precision (32-bit) floating-point element in "b" down
-// to an integer value, store the result as a single-precision floating-point element in the
-// lower element of "dst", and copy the upper 3 packed elements from "a" to the upper elements
-// of "dst".
+// _mm_floor_ss
 //
 //	__m128 _mm_floor_ss(__m128 a, __m128 b)
 //	SSE4.1: roundss xmm, xmm, imm8
@@ -917,10 +815,7 @@
 #define SSE41_MM_FLOOR_SS_VEX(dst, a, b) VROUNDSS $1, b, a, dst
 
 
-// _mm_ceil_ss: Round the lower single-precision (32-bit) floating-point element in "b" up to
-// an integer value, store the result as a single-precision floating-point element in the lower
-// element of "dst", and copy the upper 3 packed elements from "a" to the upper elements of
-// "dst".
+// _mm_ceil_ss
 //
 //	__m128 _mm_ceil_ss(__m128 a, __m128 b)
 //	SSE4.1: roundss xmm, xmm, imm8
@@ -929,10 +824,7 @@
 #define SSE41_MM_CEIL_SS(a, b) ROUNDSS $2, b, a
 
 
-// _mm_ceil_ss: Round the lower single-precision (32-bit) floating-point element in "b" up to
-// an integer value, store the result as a single-precision floating-point element in the lower
-// element of "dst", and copy the upper 3 packed elements from "a" to the upper elements of
-// "dst".
+// _mm_ceil_ss
 //
 //	__m128 _mm_ceil_ss(__m128 a, __m128 b)
 //	SSE4.1: roundss xmm, xmm, imm8
@@ -942,8 +834,7 @@
 #define SSE41_MM_CEIL_SS_VEX(dst, a, b) VROUNDSS $2, b, a, dst
 
 
-// _mm_packus_epi32: Convert packed signed 32-bit integers from "a" and "b" to packed 16-bit
-// integers using unsigned saturation, and store the results in "dst".
+// _mm_packus_epi32
 //
 //	__m128i _mm_packus_epi32(__m128i a, __m128i b)
 //	SSE4.1: packusdw xmm, xmm
@@ -952,8 +843,7 @@
 #define SSE41_MM_PACKUS_EPI32(a, b) PACKUSDW b, a
 
 
-// _mm_packus_epi32: Convert packed signed 32-bit integers from "a" and "b" to packed 16-bit
-// integers using unsigned saturation, and store the results in "dst".
+// _mm_packus_epi32
 //
 //	__m128i _mm_packus_epi32(__m128i a, __m128i b)
 //	SSE4.1: packusdw xmm, xmm
@@ -963,8 +853,7 @@
 #define SSE41_MM_PACKUS_EPI32_VEX(dst, a, b) VPACKUSDW b, a, dst
 
 
-// _mm_cvtepi8_epi16: Sign extend packed 8-bit integers in "a" to packed 16-bit integers, and
-// store the results in "dst".
+// _mm_cvtepi8_epi16
 //
 //	__m128i _mm_cvtepi8_epi16(__m128i a)
 //	SSE4.1: pmovsxbw xmm, xmm
@@ -973,8 +862,7 @@
 #define SSE41_MM_CVTEPI8_EPI16(dst, a) PMOVSXBW a, dst
 
 
-// _mm_cvtepi8_epi16: Sign extend packed 8-bit integers in "a" to packed 16-bit integers, and
-// store the results in "dst".
+// _mm_cvtepi8_epi16
 //
 //	__m128i _mm_cvtepi8_epi16(__m128i a)
 //	SSE4.1: pmovsxbw xmm, xmm
@@ -983,8 +871,7 @@
 #define SSE41_MM_CVTEPI8_EPI16_VEX(dst, a) VPMOVSXBW a, dst
 
 
-// _mm_cvtepi8_epi32: Sign extend packed 8-bit integers in "a" to packed 32-bit integers, and
-// store the results in "dst".
+// _mm_cvtepi8_epi32
 //
 //	__m128i _mm_cvtepi8_epi32(__m128i a)
 //	SSE4.1: pmovsxbd xmm, xmm
@@ -993,8 +880,7 @@
 #define SSE41_MM_CVTEPI8_EPI32(dst, a) PMOVSXBD a, dst
 
 
-// _mm_cvtepi8_epi32: Sign extend packed 8-bit integers in "a" to packed 32-bit integers, and
-// store the results in "dst".
+// _mm_cvtepi8_epi32
 //
 //	__m128i _mm_cvtepi8_epi32(__m128i a)
 //	SSE4.1: pmovsxbd xmm, xmm
@@ -1003,8 +889,7 @@
 #define SSE41_MM_CVTEPI8_EPI32_VEX(dst, a) VPMOVSXBD a, dst
 
 
-// _mm_cvtepi8_epi64: Sign extend packed 8-bit integers in the low 8 bytes of "a" to packed
-// 64-bit integers, and store the results in "dst".
+// _mm_cvtepi8_epi64
 //
 //	__m128i _mm_cvtepi8_epi64(__m128i a)
 //	SSE4.1: pmovsxbq xmm, xmm
@@ -1013,8 +898,7 @@
 #define SSE41_MM_CVTEPI8_EPI64(dst, a) PMOVSXBQ a, dst
 
 
-// _mm_cvtepi8_epi64: Sign extend packed 8-bit integers in the low 8 bytes of "a" to packed
-// 64-bit integers, and store the results in "dst".
+// _mm_cvtepi8_epi64
 //
 //	__m128i _mm_cvtepi8_epi64(__m128i a)
 //	SSE4.1: pmovsxbq xmm, xmm
@@ -1023,8 +907,7 @@
 #define SSE41_MM_CVTEPI8_EPI64_VEX(dst, a) VPMOVSXBQ a, dst
 
 
-// _mm_cvtepi16_epi32: Sign extend packed 16-bit integers in "a" to packed 32-bit integers, and
-// store the results in "dst".
+// _mm_cvtepi16_epi32
 //
 //	__m128i _mm_cvtepi16_epi32(__m128i a)
 //	SSE4.1: pmovsxwd xmm, xmm
@@ -1033,8 +916,7 @@
 #define SSE41_MM_CVTEPI16_EPI32(dst, a) PMOVSXWD a, dst
 
 
-// _mm_cvtepi16_epi32: Sign extend packed 16-bit integers in "a" to packed 32-bit integers, and
-// store the results in "dst".
+// _mm_cvtepi16_epi32
 //
 //	__m128i _mm_cvtepi16_epi32(__m128i a)
 //	SSE4.1: pmovsxwd xmm, xmm
@@ -1043,8 +925,7 @@
 #define SSE41_MM_CVTEPI16_EPI32_VEX(dst, a) VPMOVSXWD a, dst
 
 
-// _mm_cvtepi16_epi64: Sign extend packed 16-bit integers in "a" to packed 64-bit integers, and
-// store the results in "dst".
+// _mm_cvtepi16_epi64
 //
 //	__m128i _mm_cvtepi16_epi64(__m128i a)
 //	SSE4.1: pmovsxwq xmm, xmm
@@ -1053,8 +934,7 @@
 #define SSE41_MM_CVTEPI16_EPI64(dst, a) PMOVSXWQ a, dst
 
 
-// _mm_cvtepi16_epi64: Sign extend packed 16-bit integers in "a" to packed 64-bit integers, and
-// store the results in "dst".
+// _mm_cvtepi16_epi64
 //
 //	__m128i _mm_cvtepi16_epi64(__m128i a)
 //	SSE4.1: pmovsxwq xmm, xmm
@@ -1063,8 +943,7 @@
 #define SSE41_MM_CVTEPI16_EPI64_VEX(dst, a) VPMOVSXWQ a, dst
 
 
-// _mm_cvtepi32_epi64: Sign extend packed 32-bit integers in "a" to packed 64-bit integers, and
-// store the results in "dst".
+// _mm_cvtepi32_epi64
 //
 //	__m128i _mm_cvtepi32_epi64(__m128i a)
 //	SSE4.1: pmovsxdq xmm, xmm
@@ -1073,8 +952,7 @@
 #define SSE41_MM_CVTEPI32_EPI64(dst, a) PMOVSXDQ a, dst
 
 
-// _mm_cvtepi32_epi64: Sign extend packed 32-bit integers in "a" to packed 64-bit integers, and
-// store the results in "dst".
+// _mm_cvtepi32_epi64
 //
 //	__m128i _mm_cvtepi32_epi64(__m128i a)
 //	SSE4.1: pmovsxdq xmm, xmm
@@ -1083,8 +961,7 @@
 #define SSE41_MM_CVTEPI32_EPI64_VEX(dst, a) VPMOVSXDQ a, dst
 
 
-// _mm_cvtepu8_epi16: Zero extend packed unsigned 8-bit integers in "a" to packed 16-bit
-// integers, and store the results in "dst".
+// _mm_cvtepu8_epi16
 //
 //	__m128i _mm_cvtepu8_epi16(__m128i a)
 //	SSE4.1: pmovzxbw xmm, xmm
@@ -1093,8 +970,7 @@
 #define SSE41_MM_CVTEPU8_EPI16(dst, a) PMOVZXBW a, dst
 
 
-// _mm_cvtepu8_epi16: Zero extend packed unsigned 8-bit integers in "a" to packed 16-bit
-// integers, and store the results in "dst".
+// _mm_cvtepu8_epi16
 //
 //	__m128i _mm_cvtepu8_epi16(__m128i a)
 //	SSE4.1: pmovzxbw xmm, xmm
@@ -1103,8 +979,7 @@
 #define SSE41_MM_CVTEPU8_EPI16_VEX(dst, a) VPMOVZXBW a, dst
 
 
-// _mm_cvtepu8_epi32: Zero extend packed unsigned 8-bit integers in "a" to packed 32-bit
-// integers, and store the results in "dst".
+// _mm_cvtepu8_epi32
 //
 //	__m128i _mm_cvtepu8_epi32(__m128i a)
 //	SSE4.1: pmovzxbd xmm, xmm
@@ -1113,8 +988,7 @@
 #define SSE41_MM_CVTEPU8_EPI32(dst, a) PMOVZXBD a, dst
 
 
-// _mm_cvtepu8_epi32: Zero extend packed unsigned 8-bit integers in "a" to packed 32-bit
-// integers, and store the results in "dst".
+// _mm_cvtepu8_epi32
 //
 //	__m128i _mm_cvtepu8_epi32(__m128i a)
 //	SSE4.1: pmovzxbd xmm, xmm
@@ -1123,8 +997,7 @@
 #define SSE41_MM_CVTEPU8_EPI32_VEX(dst, a) VPMOVZXBD a, dst
 
 
-// _mm_cvtepu8_epi64: Zero extend packed unsigned 8-bit integers in the low 8 byte sof "a" to
-// packed 64-bit integers, and store the results in "dst".
+// _mm_cvtepu8_epi64
 //
 //	__m128i _mm_cvtepu8_epi64(__m128i a)
 //	SSE4.1: pmovzxbq xmm, xmm
@@ -1133,8 +1006,7 @@
 #define SSE41_MM_CVTEPU8_EPI64(dst, a) PMOVZXBQ a, dst
 
 
-// _mm_cvtepu8_epi64: Zero extend packed unsigned 8-bit integers in the low 8 byte sof "a" to
-// packed 64-bit integers, and store the results in "dst".
+// _mm_cvtepu8_epi64
 //
 //	__m128i _mm_cvtepu8_epi64(__m128i a)
 //	SSE4.1: pmovzxbq xmm, xmm
@@ -1143,8 +1015,7 @@
 #define SSE41_MM_CVTEPU8_EPI64_VEX(dst, a) VPMOVZXBQ a, dst
 
 
-// _mm_cvtepu16_epi32: Zero extend packed unsigned 16-bit integers in "a" to packed 32-bit
-// integers, and store the results in "dst".
+// _mm_cvtepu16_epi32
 //
 //	__m128i _mm_cvtepu16_epi32(__m128i a)
 //	SSE4.1: pmovzxwd xmm, xmm
@@ -1153,8 +1024,7 @@
 #define SSE41_MM_CVTEPU16_EPI32(dst, a) PMOVZXWD a, dst
 
 
-// _mm_cvtepu16_epi32: Zero extend packed unsigned 16-bit integers in "a" to packed 32-bit
-// integers, and store the results in "dst".
+// _mm_cvtepu16_epi32
 //
 //	__m128i _mm_cvtepu16_epi32(__m128i a)
 //	SSE4.1: pmovzxwd xmm, xmm
@@ -1163,8 +1033,7 @@
 #define SSE41_MM_CVTEPU16_EPI32_VEX(dst, a) VPMOVZXWD a, dst
 
 
-// _mm_cvtepu16_epi64: Zero extend packed unsigned 16-bit integers in "a" to packed 64-bit
-// integers, and store the results in "dst".
+// _mm_cvtepu16_epi64
 //
 //	__m128i _mm_cvtepu16_epi64(__m128i a)
 //	SSE4.1: pmovzxwq xmm, xmm
@@ -1173,8 +1042,7 @@
 #define SSE41_MM_CVTEPU16_EPI64(dst, a) PMOVZXWQ a, dst
 
 
-// _mm_cvtepu16_epi64: Zero extend packed unsigned 16-bit integers in "a" to packed 64-bit
-// integers, and store the results in "dst".
+// _mm_cvtepu16_epi64
 //
 //	__m128i _mm_cvtepu16_epi64(__m128i a)
 //	SSE4.1: pmovzxwq xmm, xmm
@@ -1183,8 +1051,7 @@
 #define SSE41_MM_CVTEPU16_EPI64_VEX(dst, a) VPMOVZXWQ a, dst
 
 
-// _mm_cvtepu32_epi64: Zero extend packed unsigned 32-bit integers in "a" to packed 64-bit
-// integers, and store the results in "dst".
+// _mm_cvtepu32_epi64
 //
 //	__m128i _mm_cvtepu32_epi64(__m128i a)
 //	SSE4.1: pmovzxdq xmm, xmm
@@ -1193,8 +1060,7 @@
 #define SSE41_MM_CVTEPU32_EPI64(dst, a) PMOVZXDQ a, dst
 
 
-// _mm_cvtepu32_epi64: Zero extend packed unsigned 32-bit integers in "a" to packed 64-bit
-// integers, and store the results in "dst".
+// _mm_cvtepu32_epi64
 //
 //	__m128i _mm_cvtepu32_epi64(__m128i a)
 //	SSE4.1: pmovzxdq xmm, xmm
@@ -1203,8 +1069,7 @@
 #define SSE41_MM_CVTEPU32_EPI64_VEX(dst, a) VPMOVZXDQ a, dst
 
 
-// _mm_cmpeq_epi64: Compare packed 64-bit integers in "a" and "b" for equality, and store the
-// results in "dst".
+// _mm_cmpeq_epi64
 //
 //	__m128i _mm_cmpeq_epi64(__m128i a, __m128i b)
 //	SSE4.1: pcmpeqq xmm, xmm
@@ -1213,8 +1078,7 @@
 #define SSE41_MM_CMPEQ_EPI64(a, b) PCMPEQQ b, a
 
 
-// _mm_cmpeq_epi64: Compare packed 64-bit integers in "a" and "b" for equality, and store the
-// results in "dst".
+// _mm_cmpeq_epi64
 //
 //	__m128i _mm_cmpeq_epi64(__m128i a, __m128i b)
 //	SSE4.1: pcmpeqq xmm, xmm
@@ -1224,10 +1088,7 @@
 #define SSE41_MM_CMPEQ_EPI64_VEX(dst, a, b) VPCMPEQQ b, a, dst
 
 
-// _mm_testz_si128: Compute the bitwise AND of 128 bits (representing integer data) in "a" and
-// "b", and set "ZF" to 1 if the result is zero, otherwise set "ZF" to 0. Compute the bitwise
-// NOT of "a" and then AND with "b", and set "CF" to 1 if the result is zero, otherwise set
-// "CF" to 0. Return the "ZF" value.
+// _mm_testz_si128
 //
 //	int _mm_testz_si128(__m128i a, __m128i b)
 //	SSE4.1: ptest xmm, xmm
@@ -1241,10 +1102,7 @@
 	SETEQ k_b
 
 
-// _mm_testz_si128: Compute the bitwise AND of 128 bits (representing integer data) in "a" and
-// "b", and set "ZF" to 1 if the result is zero, otherwise set "ZF" to 0. Compute the bitwise
-// NOT of "a" and then AND with "b", and set "CF" to 1 if the result is zero, otherwise set
-// "CF" to 0. Return the "ZF" value.
+// _mm_testz_si128
 //
 //	int _mm_testz_si128(__m128i a, __m128i b)
 //	SSE4.1: ptest xmm, xmm
@@ -1258,10 +1116,7 @@
 	SETEQ k_b
 
 
-// _mm_testc_si128: Compute the bitwise AND of 128 bits (representing integer data) in "a" and
-// "b", and set "ZF" to 1 if the result is zero, otherwise set "ZF" to 0. Compute the bitwise
-// NOT of "a" and then AND with "b", and set "CF" to 1 if the result is zero, otherwise set
-// "CF" to 0. Return the "CF" value.
+// _mm_testc_si128
 //
 //	int _mm_testc_si128(__m128i a, __m128i b)
 //	SSE4.1: ptest xmm, xmm
@@ -1275,10 +1130,7 @@
 	SETCS k_b
 
 
-// _mm_testc_si128: Compute the bitwise AND of 128 bits (representing integer data) in "a" and
-// "b", and set "ZF" to 1 if the result is zero, otherwise set "ZF" to 0. Compute the bitwise
-// NOT of "a" and then AND with "b", and set "CF" to 1 if the result is zero, otherwise set
-// "CF" to 0. Return the "CF" value.
+// _mm_testc_si128
 //
 //	int _mm_testc_si128(__m128i a, __m128i b)
 //	SSE4.1: ptest xmm, xmm
@@ -1292,10 +1144,7 @@
 	SETCS k_b
 
 
-// _mm_testnzc_si128: Compute the bitwise AND of 128 bits (representing integer data) in "a"
-// and "b", and set "ZF" to 1 if the result is zero, otherwise set "ZF" to 0. Compute the
-// bitwise NOT of "a" and then AND with "b", and set "CF" to 1 if the result is zero, otherwise
-// set "CF" to 0. Return 1 if both the "ZF" and "CF" values are zero, otherwise return 0.
+// _mm_testnzc_si128
 //
 //	int _mm_testnzc_si128(__m128i a, __m128i b)
 //	SSE4.1: ptest xmm, xmm
@@ -1309,10 +1158,7 @@
 	SETHI dst_b
 
 
-// _mm_testnzc_si128: Compute the bitwise AND of 128 bits (representing integer data) in "a"
-// and "b", and set "ZF" to 1 if the result is zero, otherwise set "ZF" to 0. Compute the
-// bitwise NOT of "a" and then AND with "b", and set "CF" to 1 if the result is zero, otherwise
-// set "CF" to 0. Return 1 if both the "ZF" and "CF" values are zero, otherwise return 0.
+// _mm_testnzc_si128
 //
 //	int _mm_testnzc_si128(__m128i a, __m128i b)
 //	SSE4.1: ptest xmm, xmm
@@ -1326,8 +1172,7 @@
 	SETHI dst_b
 
 
-// _mm_test_all_zeros: Compute the bitwise AND of 128 bits (representing integer data) in "a"
-// and "mask", and return 1 if the result is zero, otherwise return 0.
+// _mm_test_all_zeros
 //
 //	int _mm_test_all_zeros(__m128i mask, __m128i a)
 //	SSE4.1: ptest xmm, xmm
@@ -1341,8 +1186,7 @@
 	SETEQ dst_b
 
 
-// _mm_test_all_zeros: Compute the bitwise AND of 128 bits (representing integer data) in "a"
-// and "mask", and return 1 if the result is zero, otherwise return 0.
+// _mm_test_all_zeros
 //
 //	int _mm_test_all_zeros(__m128i mask, __m128i a)
 //	SSE4.1: ptest xmm, xmm
@@ -1356,11 +1200,7 @@
 	SETEQ dst_b
 
 
-// _mm_test_mix_ones_zeros: Compute the bitwise AND of 128 bits (representing integer data) in
-// "a" and "mask", and set "ZF" to 1 if the result is zero, otherwise set "ZF" to 0. Compute
-// the bitwise NOT of "a" and then AND with "mask", and set "CF" to 1 if the result is zero,
-// otherwise set "CF" to 0. Return 1 if both the "ZF" and "CF" values are zero, otherwise
-// return 0.
+// _mm_test_mix_ones_zeros
 //
 //	int _mm_test_mix_ones_zeros(__m128i mask, __m128i a)
 //	SSE4.1: ptest xmm, xmm
@@ -1374,11 +1214,7 @@
 	SETHI dst_b
 
 
-// _mm_test_mix_ones_zeros: Compute the bitwise AND of 128 bits (representing integer data) in
-// "a" and "mask", and set "ZF" to 1 if the result is zero, otherwise set "ZF" to 0. Compute
-// the bitwise NOT of "a" and then AND with "mask", and set "CF" to 1 if the result is zero,
-// otherwise set "CF" to 0. Return 1 if both the "ZF" and "CF" values are zero, otherwise
-// return 0.
+// _mm_test_mix_ones_zeros
 //
 //	int _mm_test_mix_ones_zeros(__m128i mask, __m128i a)
 //	SSE4.1: ptest xmm, xmm
@@ -1392,8 +1228,7 @@
 	SETHI dst_b
 
 
-// _mm_test_all_ones: Compute the bitwise NOT of "a" and then AND with a 128-bit vector
-// containing all 1's, and return 1 if the result is zero, otherwise return 0.
+// _mm_test_all_ones
 //
 //	int _mm_test_all_ones(__m128i a)
 //	SSE4.1: pcmpeqd xmm, xmm; ptest xmm, xmm
@@ -1408,8 +1243,7 @@
 	SETCS dst_b
 
 
-// _mm_test_all_ones: Compute the bitwise NOT of "a" and then AND with a 128-bit vector
-// containing all 1's, and return 1 if the result is zero, otherwise return 0.
+// _mm_test_all_ones
 //
 //	int _mm_test_all_ones(__m128i a)
 //	SSE4.1: pcmpeqd xmm, xmm; ptest xmm, xmm
@@ -1424,8 +1258,7 @@
 	SETCS dst_b
 
 
-// _mm_minpos_epu16: Horizontally compute the minimum amongst the packed unsigned 16-bit
-// integers in "a", store the minimum and index in "dst", and zero the remaining bits in "dst".
+// _mm_minpos_epu16
 //
 //	__m128i _mm_minpos_epu16(__m128i a)
 //	SSE4.1: phminposuw xmm, xmm
@@ -1434,8 +1267,7 @@
 #define SSE41_MM_MINPOS_EPU16(dst, a) PHMINPOSUW a, dst
 
 
-// _mm_minpos_epu16: Horizontally compute the minimum amongst the packed unsigned 16-bit
-// integers in "a", store the minimum and index in "dst", and zero the remaining bits in "dst".
+// _mm_minpos_epu16
 //
 //	__m128i _mm_minpos_epu16(__m128i a)
 //	SSE4.1: phminposuw xmm, xmm
@@ -1444,9 +1276,7 @@
 #define SSE41_MM_MINPOS_EPU16_VEX(dst, a) VPHMINPOSUW a, dst
 
 
-// _mm_stream_load_si128: Load 128-bits of integer data from memory into "dst" using a
-// non-temporal memory hint. "mem_addr" must be aligned on a 16-byte boundary or a
-// general-protection exception may be generated.
+// _mm_stream_load_si128
 //
 //	__m128i _mm_stream_load_si128(void* mem_addr)
 //	SSE4.1: movntdqa xmm, m128
@@ -1455,9 +1285,7 @@
 #define SSE41_MM_STREAM_LOAD_SI128(dst, mem_addr) MOVNTDQA mem_addr, dst
 
 
-// _mm_stream_load_si128: Load 128-bits of integer data from memory into "dst" using a
-// non-temporal memory hint. "mem_addr" must be aligned on a 16-byte boundary or a
-// general-protection exception may be generated.
+// _mm_stream_load_si128
 //
 //	__m128i _mm_stream_load_si128(void* mem_addr)
 //	SSE4.1: movntdqa xmm, m128

@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,9 +39,131 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm256_gf2p8mul_epi8: Multiply the packed 8-bit integers in "a" and "b" in the finite field
-// GF(2^8), and store the results in "dst". The field GF(2^8) is represented in polynomial
-// representation with the reduction polynomial x^8 + x^4 + x^3 + x + 1.
+// _mm512_maskz_gf2p8mul_epi8
+//
+//	__m512i _mm512_maskz_gf2p8mul_epi8(__mmask64 k, __m512i a, __m512i b)
+//	GFNI, AVX512F: vgf2p8mulb zmm {z}, zmm, zmm
+//	dst: a Z register; it gets the result
+//	k: a K register
+//	a: a Z register
+//	b: a Z register
+#define GFNI_MM512_MASKZ_GF2P8MUL_EPI8(dst, k, a, b) VGF2P8MULB.Z b, a, k, dst
+
+
+// _mm512_mask_gf2p8mul_epi8
+//
+//	__m512i _mm512_mask_gf2p8mul_epi8(__m512i src, __mmask64 k, __m512i a, __m512i b)
+//	GFNI, AVX512F: vgf2p8mulb zmm {k}, zmm, zmm
+//	src: a Z register; it gets the result
+//	k: a K register
+//	a: a Z register
+//	b: a Z register
+#define GFNI_MM512_MASK_GF2P8MUL_EPI8(src, k, a, b) VGF2P8MULB b, a, k, src
+
+
+// _mm512_gf2p8mul_epi8
+//
+//	__m512i _mm512_gf2p8mul_epi8(__m512i a, __m512i b)
+//	GFNI, AVX512F: vgf2p8mulb zmm, zmm, zmm
+//	dst: a Z register; it gets the result
+//	a: a Z register
+//	b: a Z register
+#define GFNI_MM512_GF2P8MUL_EPI8(dst, a, b) VGF2P8MULB b, a, dst
+
+
+// _mm512_maskz_gf2p8affine_epi64_epi8
+//
+//	__m512i _mm512_maskz_gf2p8affine_epi64_epi8(__mmask64 k, __m512i x, __m512i A, int b)
+//	GFNI, AVX512F: vgf2p8affineqb zmm {z}, zmm, zmm, imm8
+//	dst: a Z register; it gets the result
+//	k: a K register
+//	x: a Z register
+//	A: a Z register
+//	b: a constant
+#define GFNI_MM512_MASKZ_GF2P8AFFINE_EPI64_EPI8(dst, k, x, A, b) VGF2P8AFFINEQB.Z $(b), A, x, k, dst
+
+
+// _mm512_mask_gf2p8affine_epi64_epi8
+//
+//	__m512i _mm512_mask_gf2p8affine_epi64_epi8(__m512i src, __mmask64 k, __m512i x, __m512i A, int b)
+//	GFNI, AVX512F: vgf2p8affineqb zmm {k}, zmm, zmm, imm8
+//	src: a Z register; it gets the result
+//	k: a K register
+//	x: a Z register
+//	A: a Z register
+//	b: a constant
+#define GFNI_MM512_MASK_GF2P8AFFINE_EPI64_EPI8(src, k, x, A, b) VGF2P8AFFINEQB $(b), A, x, k, src
+
+
+// _mm512_gf2p8affine_epi64_epi8
+//
+//	__m512i _mm512_gf2p8affine_epi64_epi8(__m512i x, __m512i A, int b)
+//	GFNI, AVX512F: vgf2p8affineqb zmm, zmm, zmm, imm8
+//	dst: a Z register; it gets the result
+//	x: a Z register
+//	A: a Z register
+//	b: a constant
+#define GFNI_MM512_GF2P8AFFINE_EPI64_EPI8(dst, x, A, b) VGF2P8AFFINEQB $(b), A, x, dst
+
+
+// _mm512_maskz_gf2p8affineinv_epi64_epi8
+//
+//	__m512i _mm512_maskz_gf2p8affineinv_epi64_epi8(__mmask64 k, __m512i x, __m512i A, int b)
+//	GFNI, AVX512F: vgf2p8affineinvqb zmm {z}, zmm, zmm, imm8
+//	dst: a Z register; it gets the result
+//	k: a K register
+//	x: a Z register
+//	A: a Z register
+//	b: a constant
+#define GFNI_MM512_MASKZ_GF2P8AFFINEINV_EPI64_EPI8(dst, k, x, A, b) VGF2P8AFFINEINVQB.Z $(b), A, x, k, dst
+
+
+// _mm512_mask_gf2p8affineinv_epi64_epi8
+//
+//	__m512i _mm512_mask_gf2p8affineinv_epi64_epi8(__m512i src, __mmask64 k, __m512i x, __m512i A, int b)
+//	GFNI, AVX512F: vgf2p8affineinvqb zmm {k}, zmm, zmm, imm8
+//	src: a Z register; it gets the result
+//	k: a K register
+//	x: a Z register
+//	A: a Z register
+//	b: a constant
+#define GFNI_MM512_MASK_GF2P8AFFINEINV_EPI64_EPI8(src, k, x, A, b) VGF2P8AFFINEINVQB $(b), A, x, k, src
+
+
+// _mm512_gf2p8affineinv_epi64_epi8
+//
+//	__m512i _mm512_gf2p8affineinv_epi64_epi8(__m512i x, __m512i A, int b)
+//	GFNI, AVX512F: vgf2p8affineinvqb zmm, zmm, zmm, imm8
+//	dst: a Z register; it gets the result
+//	x: a Z register
+//	A: a Z register
+//	b: a constant
+#define GFNI_MM512_GF2P8AFFINEINV_EPI64_EPI8(dst, x, A, b) VGF2P8AFFINEINVQB $(b), A, x, dst
+
+
+// _mm256_maskz_gf2p8mul_epi8
+//
+//	__m256i _mm256_maskz_gf2p8mul_epi8(__mmask32 k, __m256i a, __m256i b)
+//	GFNI, AVX512VL: vgf2p8mulb ymm {z}, ymm, ymm
+//	dst: a Y register; it gets the result
+//	k: a K register
+//	a: a Y register
+//	b: a Y register
+#define GFNI_MM256_MASKZ_GF2P8MUL_EPI8(dst, k, a, b) VGF2P8MULB.Z b, a, k, dst
+
+
+// _mm256_mask_gf2p8mul_epi8
+//
+//	__m256i _mm256_mask_gf2p8mul_epi8(__m256i src, __mmask32 k, __m256i a, __m256i b)
+//	GFNI, AVX512VL: vgf2p8mulb ymm {k}, ymm, ymm
+//	src: a Y register; it gets the result
+//	k: a K register
+//	a: a Y register
+//	b: a Y register
+#define GFNI_MM256_MASK_GF2P8MUL_EPI8(src, k, a, b) VGF2P8MULB b, a, k, src
+
+
+// _mm256_gf2p8mul_epi8
 //
 //	__m256i _mm256_gf2p8mul_epi8(__m256i a, __m256i b)
 //	GFNI, AVX512VL: vgf2p8mulb ymm, ymm, ymm
@@ -37,10 +173,7 @@
 #define GFNI_MM256_GF2P8MUL_EPI8(dst, a, b) VGF2P8MULB b, a, dst
 
 
-// _mm_maskz_gf2p8mul_epi8: Multiply the packed 8-bit integers in "a" and "b" in the finite
-// field GF(2^8), and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set). The field GF(2^8) is represented in polynomial
-// representation with the reduction polynomial x^8 + x^4 + x^3 + x + 1.
+// _mm_maskz_gf2p8mul_epi8
 //
 //	__m128i _mm_maskz_gf2p8mul_epi8(__mmask16 k, __m128i a, __m128i b)
 //	GFNI, AVX512VL: vgf2p8mulb xmm {z}, xmm, xmm
@@ -51,10 +184,7 @@
 #define GFNI_MM_MASKZ_GF2P8MUL_EPI8(dst, k, a, b) VGF2P8MULB.Z b, a, k, dst
 
 
-// _mm_mask_gf2p8mul_epi8: Multiply the packed 8-bit integers in "a" and "b" in the finite
-// field GF(2^8), and store the results in "dst" using writemask "k" (elements are copied from
-// "src"" when the corresponding mask bit is not set). The field GF(2^8) is represented in
-// polynomial representation with the reduction polynomial x^8 + x^4 + x^3 + x + 1.
+// _mm_mask_gf2p8mul_epi8
 //
 //	__m128i _mm_mask_gf2p8mul_epi8(__m128i src, __mmask16 k, __m128i a, __m128i b)
 //	GFNI, AVX512VL: vgf2p8mulb xmm {k}, xmm, xmm
@@ -65,9 +195,7 @@
 #define GFNI_MM_MASK_GF2P8MUL_EPI8(src, k, a, b) VGF2P8MULB b, a, k, src
 
 
-// _mm_gf2p8mul_epi8: Multiply the packed 8-bit integers in "a" and "b" in the finite field
-// GF(2^8), and store the results in "dst". The field GF(2^8) is represented in polynomial
-// representation with the reduction polynomial x^8 + x^4 + x^3 + x + 1.
+// _mm_gf2p8mul_epi8
 //
 //	__m128i _mm_gf2p8mul_epi8(__m128i a, __m128i b)
 //	GFNI, AVX512VL: vgf2p8mulb xmm, xmm, xmm
@@ -77,10 +205,31 @@
 #define GFNI_MM_GF2P8MUL_EPI8(dst, a, b) VGF2P8MULB b, a, dst
 
 
-// _mm256_gf2p8affine_epi64_epi8: Compute an affine transformation in the Galois Field 2^8. An
-// affine transformation is defined by "A" * "x" + "b", where "A" represents an 8 by 8 bit
-// matrix, "x" represents an 8-bit vector, and "b" is a constant immediate byte. Store the
-// packed 8-bit results in "dst".
+// _mm256_maskz_gf2p8affine_epi64_epi8
+//
+//	__m256i _mm256_maskz_gf2p8affine_epi64_epi8(__mmask32 k, __m256i x, __m256i A, int b)
+//	GFNI, AVX512VL: vgf2p8affineqb ymm {z}, ymm, ymm, imm8
+//	dst: a Y register; it gets the result
+//	k: a K register
+//	x: a Y register
+//	A: a Y register
+//	b: a constant
+#define GFNI_MM256_MASKZ_GF2P8AFFINE_EPI64_EPI8(dst, k, x, A, b) VGF2P8AFFINEQB.Z $(b), A, x, k, dst
+
+
+// _mm256_mask_gf2p8affine_epi64_epi8
+//
+//	__m256i _mm256_mask_gf2p8affine_epi64_epi8(__m256i src, __mmask32 k, __m256i x, __m256i A, int b)
+//	GFNI, AVX512VL: vgf2p8affineqb ymm {k}, ymm, ymm, imm8
+//	src: a Y register; it gets the result
+//	k: a K register
+//	x: a Y register
+//	A: a Y register
+//	b: a constant
+#define GFNI_MM256_MASK_GF2P8AFFINE_EPI64_EPI8(src, k, x, A, b) VGF2P8AFFINEQB $(b), A, x, k, src
+
+
+// _mm256_gf2p8affine_epi64_epi8
 //
 //	__m256i _mm256_gf2p8affine_epi64_epi8(__m256i x, __m256i A, int b)
 //	GFNI, AVX512VL: vgf2p8affineqb ymm, ymm, ymm, imm8
@@ -91,11 +240,7 @@
 #define GFNI_MM256_GF2P8AFFINE_EPI64_EPI8(dst, x, A, b) VGF2P8AFFINEQB $(b), A, x, dst
 
 
-// _mm_maskz_gf2p8affine_epi64_epi8: Compute an affine transformation in the Galois Field 2^8.
-// An affine transformation is defined by "A" * "x" + "b", where "A" represents an 8 by 8 bit
-// matrix, "x" represents an 8-bit vector, and "b" is a constant immediate byte. Store the
-// packed 8-bit results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm_maskz_gf2p8affine_epi64_epi8
 //
 //	__m128i _mm_maskz_gf2p8affine_epi64_epi8(__mmask16 k, __m128i x, __m128i A, int b)
 //	GFNI, AVX512VL: vgf2p8affineqb xmm {z}, xmm, xmm, imm8
@@ -107,11 +252,7 @@
 #define GFNI_MM_MASKZ_GF2P8AFFINE_EPI64_EPI8(dst, k, x, A, b) VGF2P8AFFINEQB.Z $(b), A, x, k, dst
 
 
-// _mm_mask_gf2p8affine_epi64_epi8: Compute an affine transformation in the Galois Field 2^8.
-// An affine transformation is defined by "A" * "x" + "b", where "A" represents an 8 by 8 bit
-// matrix, "x" represents an 8-bit vector, and "b" is a constant immediate byte. Store the
-// packed 8-bit results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// _mm_mask_gf2p8affine_epi64_epi8
 //
 //	__m128i _mm_mask_gf2p8affine_epi64_epi8(__m128i src, __mmask16 k, __m128i x, __m128i A, int b)
 //	GFNI, AVX512VL: vgf2p8affineqb xmm {k}, xmm, xmm, imm8
@@ -123,10 +264,7 @@
 #define GFNI_MM_MASK_GF2P8AFFINE_EPI64_EPI8(src, k, x, A, b) VGF2P8AFFINEQB $(b), A, x, k, src
 
 
-// _mm_gf2p8affine_epi64_epi8: Compute an affine transformation in the Galois Field 2^8. An
-// affine transformation is defined by "A" * "x" + "b", where "A" represents an 8 by 8 bit
-// matrix, "x" represents an 8-bit vector, and "b" is a constant immediate byte. Store the
-// packed 8-bit results in "dst".
+// _mm_gf2p8affine_epi64_epi8
 //
 //	__m128i _mm_gf2p8affine_epi64_epi8(__m128i x, __m128i A, int b)
 //	GFNI, AVX512VL: vgf2p8affineqb xmm, xmm, xmm, imm8
@@ -137,11 +275,31 @@
 #define GFNI_MM_GF2P8AFFINE_EPI64_EPI8(dst, x, A, b) VGF2P8AFFINEQB $(b), A, x, dst
 
 
-// _mm256_gf2p8affineinv_epi64_epi8: Compute an inverse affine transformation in the Galois
-// Field 2^8. An affine transformation is defined by "A" * "x" + "b", where "A" represents an 8
-// by 8 bit matrix, "x" represents an 8-bit vector, and "b" is a constant immediate byte. The
-// inverse of the 8-bit values in "x" is defined with respect to the reduction polynomial x^8 +
-// x^4 + x^3 + x + 1. Store the packed 8-bit results in "dst".
+// _mm256_maskz_gf2p8affineinv_epi64_epi8
+//
+//	__m256i _mm256_maskz_gf2p8affineinv_epi64_epi8(__mmask32 k, __m256i x, __m256i A, int b)
+//	GFNI, AVX512VL: vgf2p8affineinvqb ymm {z}, ymm, ymm, imm8
+//	dst: a Y register; it gets the result
+//	k: a K register
+//	x: a Y register
+//	A: a Y register
+//	b: a constant
+#define GFNI_MM256_MASKZ_GF2P8AFFINEINV_EPI64_EPI8(dst, k, x, A, b) VGF2P8AFFINEINVQB.Z $(b), A, x, k, dst
+
+
+// _mm256_mask_gf2p8affineinv_epi64_epi8
+//
+//	__m256i _mm256_mask_gf2p8affineinv_epi64_epi8(__m256i src, __mmask32 k, __m256i x, __m256i A, int b)
+//	GFNI, AVX512VL: vgf2p8affineinvqb ymm {k}, ymm, ymm, imm8
+//	src: a Y register; it gets the result
+//	k: a K register
+//	x: a Y register
+//	A: a Y register
+//	b: a constant
+#define GFNI_MM256_MASK_GF2P8AFFINEINV_EPI64_EPI8(src, k, x, A, b) VGF2P8AFFINEINVQB $(b), A, x, k, src
+
+
+// _mm256_gf2p8affineinv_epi64_epi8
 //
 //	__m256i _mm256_gf2p8affineinv_epi64_epi8(__m256i x, __m256i A, int b)
 //	GFNI, AVX512VL: vgf2p8affineinvqb ymm, ymm, ymm, imm8
@@ -152,12 +310,7 @@
 #define GFNI_MM256_GF2P8AFFINEINV_EPI64_EPI8(dst, x, A, b) VGF2P8AFFINEINVQB $(b), A, x, dst
 
 
-// _mm_maskz_gf2p8affineinv_epi64_epi8: Compute an inverse affine transformation in the Galois
-// Field 2^8. An affine transformation is defined by "A" * "x" + "b", where "A" represents an 8
-// by 8 bit matrix, "x" represents an 8-bit vector, and "b" is a constant immediate byte. The
-// inverse of the 8-bit values in "x" is defined with respect to the reduction polynomial x^8 +
-// x^4 + x^3 + x + 1. Store the packed 8-bit results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_gf2p8affineinv_epi64_epi8
 //
 //	__m128i _mm_maskz_gf2p8affineinv_epi64_epi8(__mmask16 k, __m128i x, __m128i A, int b)
 //	GFNI, AVX512VL: vgf2p8affineinvqb xmm {z}, xmm, xmm, imm8
@@ -169,12 +322,7 @@
 #define GFNI_MM_MASKZ_GF2P8AFFINEINV_EPI64_EPI8(dst, k, x, A, b) VGF2P8AFFINEINVQB.Z $(b), A, x, k, dst
 
 
-// _mm_mask_gf2p8affineinv_epi64_epi8: Compute an inverse affine transformation in the Galois
-// Field 2^8. An affine transformation is defined by "A" * "x" + "b", where "A" represents an 8
-// by 8 bit matrix, "x" represents an 8-bit vector, and "b" is a constant immediate byte. The
-// inverse of the 8-bit values in "x" is defined with respect to the reduction polynomial x^8 +
-// x^4 + x^3 + x + 1. Store the packed 8-bit results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_gf2p8affineinv_epi64_epi8
 //
 //	__m128i _mm_mask_gf2p8affineinv_epi64_epi8(__m128i src, __mmask16 k, __m128i x, __m128i A, int b)
 //	GFNI, AVX512VL: vgf2p8affineinvqb xmm {k}, xmm, xmm, imm8
@@ -186,11 +334,7 @@
 #define GFNI_MM_MASK_GF2P8AFFINEINV_EPI64_EPI8(src, k, x, A, b) VGF2P8AFFINEINVQB $(b), A, x, k, src
 
 
-// _mm_gf2p8affineinv_epi64_epi8: Compute an inverse affine transformation in the Galois Field
-// 2^8. An affine transformation is defined by "A" * "x" + "b", where "A" represents an 8 by 8
-// bit matrix, "x" represents an 8-bit vector, and "b" is a constant immediate byte. The
-// inverse of the 8-bit values in "x" is defined with respect to the reduction polynomial x^8 +
-// x^4 + x^3 + x + 1. Store the packed 8-bit results in "dst".
+// _mm_gf2p8affineinv_epi64_epi8
 //
 //	__m128i _mm_gf2p8affineinv_epi64_epi8(__m128i x, __m128i A, int b)
 //	GFNI, AVX512VL: vgf2p8affineinvqb xmm, xmm, xmm, imm8

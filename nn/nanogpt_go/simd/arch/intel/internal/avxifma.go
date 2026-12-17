@@ -4,10 +4,8 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// AVXIFMA_MM256_MADD52HI_AVX_EPU64 is _mm256_madd52hi_avx_epu64: Multiply packed unsigned
-// 52-bit integers in each 64-bit element of "__Y" and "__Z" to form a 104-bit intermediate
-// result. Add the high 52-bit unsigned integer from the intermediate result with the
-// corresponding unsigned 64-bit integer in "__X", and store the results in "dst".
+// AVXIFMA_MM256_MADD52HI_AVX_EPU64 does the same as the intrinsic
+// _mm256_madd52hi_avx_epu64 (vpmadd52huq ymm, ymm, ymm).
 func AVXIFMA_MM256_MADD52HI_AVX_EPU64(__X M256, __Y M256, __Z M256) M256 {
 	{
 		__X := FromBytes(__X[:], KU)
@@ -28,10 +26,8 @@ func AVXIFMA_MM256_MADD52HI_AVX_EPU64(__X M256, __Y M256, __Z M256) M256 {
 	}
 }
 
-// AVXIFMA_MM256_MADD52LO_AVX_EPU64 is _mm256_madd52lo_avx_epu64: Multiply packed unsigned
-// 52-bit integers in each 64-bit element of "__Y" and "__Z" to form a 104-bit intermediate
-// result. Add the low 52-bit unsigned integer from the intermediate result with the
-// corresponding unsigned 64-bit integer in "__X", and store the results in "dst".
+// AVXIFMA_MM256_MADD52LO_AVX_EPU64 does the same as the intrinsic
+// _mm256_madd52lo_avx_epu64 (vpmadd52luq ymm, ymm, ymm).
 func AVXIFMA_MM256_MADD52LO_AVX_EPU64(__X M256, __Y M256, __Z M256) M256 {
 	{
 		__X := FromBytes(__X[:], KU)
@@ -52,10 +48,8 @@ func AVXIFMA_MM256_MADD52LO_AVX_EPU64(__X M256, __Y M256, __Z M256) M256 {
 	}
 }
 
-// AVXIFMA_MM_MADD52HI_AVX_EPU64 is _mm_madd52hi_avx_epu64: Multiply packed unsigned 52-bit
-// integers in each 64-bit element of "__Y" and "__Z" to form a 104-bit intermediate
-// result. Add the high 52-bit unsigned integer from the intermediate result with the
-// corresponding unsigned 64-bit integer in "__X", and store the results in "dst".
+// AVXIFMA_MM_MADD52HI_AVX_EPU64 does the same as the intrinsic _mm_madd52hi_avx_epu64
+// (vpmadd52huq xmm, xmm, xmm).
 func AVXIFMA_MM_MADD52HI_AVX_EPU64(__X M128, __Y M128, __Z M128) M128 {
 	{
 		__X := FromBytes(__X[:], KU)
@@ -76,10 +70,8 @@ func AVXIFMA_MM_MADD52HI_AVX_EPU64(__X M128, __Y M128, __Z M128) M128 {
 	}
 }
 
-// AVXIFMA_MM_MADD52LO_AVX_EPU64 is _mm_madd52lo_avx_epu64: Multiply packed unsigned 52-bit
-// integers in each 64-bit element of "__Y" and "__Z" to form a 104-bit intermediate
-// result. Add the low 52-bit unsigned integer from the intermediate result with the
-// corresponding unsigned 64-bit integer in "__X", and store the results in "dst".
+// AVXIFMA_MM_MADD52LO_AVX_EPU64 does the same as the intrinsic _mm_madd52lo_avx_epu64
+// (vpmadd52luq xmm, xmm, xmm).
 func AVXIFMA_MM_MADD52LO_AVX_EPU64(__X M128, __Y M128, __Z M128) M128 {
 	{
 		__X := FromBytes(__X[:], KU)
@@ -100,10 +92,8 @@ func AVXIFMA_MM_MADD52LO_AVX_EPU64(__X M128, __Y M128, __Z M128) M128 {
 	}
 }
 
-// AVXIFMA_MM256_MADD52HI_EPU64 is _mm256_madd52hi_epu64: Multiply packed unsigned 52-bit
-// integers in each 64-bit element of "__Y" and "__Z" to form a 104-bit intermediate
-// result. Add the high 52-bit unsigned integer from the intermediate result with the
-// corresponding unsigned 64-bit integer in "__X", and store the results in "dst".
+// AVXIFMA_MM256_MADD52HI_EPU64 does the same as the intrinsic _mm256_madd52hi_epu64
+// (vpmadd52huq ymm, ymm, ymm).
 func AVXIFMA_MM256_MADD52HI_EPU64(__X M256, __Y M256, __Z M256) M256 {
 	{
 		__X := FromBytes(__X[:], KU)
@@ -124,10 +114,8 @@ func AVXIFMA_MM256_MADD52HI_EPU64(__X M256, __Y M256, __Z M256) M256 {
 	}
 }
 
-// AVXIFMA_MM256_MADD52LO_EPU64 is _mm256_madd52lo_epu64: Multiply packed unsigned 52-bit
-// integers in each 64-bit element of "__Y" and "__Z" to form a 104-bit intermediate
-// result. Add the low 52-bit unsigned integer from the intermediate result with the
-// corresponding unsigned 64-bit integer in "__X", and store the results in "dst".
+// AVXIFMA_MM256_MADD52LO_EPU64 does the same as the intrinsic _mm256_madd52lo_epu64
+// (vpmadd52luq ymm, ymm, ymm).
 func AVXIFMA_MM256_MADD52LO_EPU64(__X M256, __Y M256, __Z M256) M256 {
 	{
 		__X := FromBytes(__X[:], KU)
@@ -148,10 +136,8 @@ func AVXIFMA_MM256_MADD52LO_EPU64(__X M256, __Y M256, __Z M256) M256 {
 	}
 }
 
-// AVXIFMA_MM_MADD52HI_EPU64 is _mm_madd52hi_epu64: Multiply packed unsigned 52-bit
-// integers in each 64-bit element of "__Y" and "__Z" to form a 104-bit intermediate
-// result. Add the high 52-bit unsigned integer from the intermediate result with the
-// corresponding unsigned 64-bit integer in "__X", and store the results in "dst".
+// AVXIFMA_MM_MADD52HI_EPU64 does the same as the intrinsic _mm_madd52hi_epu64 (vpmadd52huq
+// xmm, xmm, xmm).
 func AVXIFMA_MM_MADD52HI_EPU64(__X M128, __Y M128, __Z M128) M128 {
 	{
 		__X := FromBytes(__X[:], KU)
@@ -172,10 +158,8 @@ func AVXIFMA_MM_MADD52HI_EPU64(__X M128, __Y M128, __Z M128) M128 {
 	}
 }
 
-// AVXIFMA_MM_MADD52LO_EPU64 is _mm_madd52lo_epu64: Multiply packed unsigned 52-bit
-// integers in each 64-bit element of "__Y" and "__Z" to form a 104-bit intermediate
-// result. Add the low 52-bit unsigned integer from the intermediate result with the
-// corresponding unsigned 64-bit integer in "__X", and store the results in "dst".
+// AVXIFMA_MM_MADD52LO_EPU64 does the same as the intrinsic _mm_madd52lo_epu64 (vpmadd52luq
+// xmm, xmm, xmm).
 func AVXIFMA_MM_MADD52LO_EPU64(__X M128, __Y M128, __Z M128) M128 {
 	{
 		__X := FromBytes(__X[:], KU)

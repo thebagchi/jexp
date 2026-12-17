@@ -13,6 +13,10 @@
 // int16x4x2_t) has a parameter for each register: result0, result1, ...; the registers
 // of a list follow one another (V4, V5).
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instruction, but
+// not what it does. For this, refer to the Arm documentation:
+// https://developer.arm.com/architectures/instruction-sets/intrinsics
+//
 // The Go assembler has no form of some instructions. Their macros write the machine word
 // with WORD and take register numbers, not names: 3 for V3, F3 or R3. The first note of
 // such a macro says so.
@@ -22,11 +26,7 @@
 // zig cc for the same instruction.
 
 
-// vdot_u32: Dot Product unsigned arithmetic (vector). This instruction performs the dot
-// product of the four unsigned 8-bit elements in each 32-bit element of the first source
-// register with the four unsigned 8-bit elements of the corresponding 32-bit element in the
-// second source register, accumulating the result into the corresponding 32-bit element of the
-// destination register.
+// vdot_u32
 //
 //	uint32x2_t vdot_u32(uint32x2_t r, uint8x8_t a, uint8x8_t b)
 //	dotprod: udot Vd.2S,Vn.8B,Vm.8B
@@ -38,11 +38,7 @@
 #define DOTPROD_VDOT_U32(r, a, b) WORD $(0x2e809400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vdot_s32: Dot Product signed arithmetic (vector). This instruction performs the dot product
-// of the four signed 8-bit elements in each 32-bit element of the first source register with
-// the four signed 8-bit elements of the corresponding 32-bit element in the second source
-// register, accumulating the result into the corresponding 32-bit element of the destination
-// register.
+// vdot_s32
 //
 //	int32x2_t vdot_s32(int32x2_t r, int8x8_t a, int8x8_t b)
 //	dotprod: sdot Vd.2S,Vn.8B,Vm.8B
@@ -54,11 +50,7 @@
 #define DOTPROD_VDOT_S32(r, a, b) WORD $(0x0e809400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vdotq_u32: Dot Product unsigned arithmetic (vector). This instruction performs the dot
-// product of the four unsigned 8-bit elements in each 32-bit element of the first source
-// register with the four unsigned 8-bit elements of the corresponding 32-bit element in the
-// second source register, accumulating the result into the corresponding 32-bit element of the
-// destination register.
+// vdotq_u32
 //
 //	uint32x4_t vdotq_u32(uint32x4_t r, uint8x16_t a, uint8x16_t b)
 //	dotprod: udot Vd.4S,Vn.16B,Vm.16B
@@ -70,11 +62,7 @@
 #define DOTPROD_VDOTQ_U32(r, a, b) WORD $(0x6e809400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vdotq_s32: Dot Product signed arithmetic (vector). This instruction performs the dot product
-// of the four signed 8-bit elements in each 32-bit element of the first source register with
-// the four signed 8-bit elements of the corresponding 32-bit element in the second source
-// register, accumulating the result into the corresponding 32-bit element of the destination
-// register.
+// vdotq_s32
 //
 //	int32x4_t vdotq_s32(int32x4_t r, int8x16_t a, int8x16_t b)
 //	dotprod: sdot Vd.4S,Vn.16B,Vm.16B
@@ -86,11 +74,7 @@
 #define DOTPROD_VDOTQ_S32(r, a, b) WORD $(0x4e809400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vdot_lane_u32: Dot Product unsigned arithmetic (vector, by element). This instruction
-// performs the dot product of the four 8-bit elements in each 32-bit element of the first
-// source register with the four 8-bit elements of an indexed 32-bit element in the second
-// source register, accumulating the result into the corresponding 32-bit element of the
-// destination register.
+// vdot_lane_u32
 //
 //	uint32x2_t vdot_lane_u32(uint32x2_t r, uint8x8_t a, uint8x8_t b, const int lane)
 //	dotprod: udot Vd.2S,Vn.8B,Vm.4B[lane]
@@ -103,11 +87,7 @@
 #define DOTPROD_VDOT_LANE_U32(r, a, b, lane) WORD $(0x2f80e000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
-// vdot_lane_s32: Dot Product signed arithmetic (vector, by element). This instruction performs
-// the dot product of the four 8-bit elements in each 32-bit element of the first source
-// register with the four 8-bit elements of an indexed 32-bit element in the second source
-// register, accumulating the result into the corresponding 32-bit element of the destination
-// register.
+// vdot_lane_s32
 //
 //	int32x2_t vdot_lane_s32(int32x2_t r, int8x8_t a, int8x8_t b, const int lane)
 //	dotprod: sdot Vd.2S,Vn.8B,Vm.4B[lane]
@@ -120,11 +100,7 @@
 #define DOTPROD_VDOT_LANE_S32(r, a, b, lane) WORD $(0x0f80e000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
-// vdotq_laneq_u32: Dot Product unsigned arithmetic (vector, by element). This instruction
-// performs the dot product of the four 8-bit elements in each 32-bit element of the first
-// source register with the four 8-bit elements of an indexed 32-bit element in the second
-// source register, accumulating the result into the corresponding 32-bit element of the
-// destination register.
+// vdotq_laneq_u32
 //
 //	uint32x4_t vdotq_laneq_u32(uint32x4_t r, uint8x16_t a, uint8x16_t b, const int lane)
 //	dotprod: udot Vd.4S,Vn.16B,Vm.4B[lane]
@@ -137,11 +113,7 @@
 #define DOTPROD_VDOTQ_LANEQ_U32(r, a, b, lane) WORD $(0x6f80e000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
-// vdotq_laneq_s32: Dot Product signed arithmetic (vector, by element). This instruction
-// performs the dot product of the four 8-bit elements in each 32-bit element of the first
-// source register with the four 8-bit elements of an indexed 32-bit element in the second
-// source register, accumulating the result into the corresponding 32-bit element of the
-// destination register.
+// vdotq_laneq_s32
 //
 //	int32x4_t vdotq_laneq_s32(int32x4_t r, int8x16_t a, int8x16_t b, const int lane)
 //	dotprod: sdot Vd.4S,Vn.16B,Vm.4B[lane]
@@ -154,11 +126,7 @@
 #define DOTPROD_VDOTQ_LANEQ_S32(r, a, b, lane) WORD $(0x4f80e000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
-// vdot_laneq_u32: Dot Product unsigned arithmetic (vector, by element). This instruction
-// performs the dot product of the four 8-bit elements in each 32-bit element of the first
-// source register with the four 8-bit elements of an indexed 32-bit element in the second
-// source register, accumulating the result into the corresponding 32-bit element of the
-// destination register.
+// vdot_laneq_u32
 //
 //	uint32x2_t vdot_laneq_u32(uint32x2_t r, uint8x8_t a, uint8x16_t b, const int lane)
 //	dotprod: udot Vd.2S,Vn.8B,Vm.4B[lane]
@@ -171,11 +139,7 @@
 #define DOTPROD_VDOT_LANEQ_U32(r, a, b, lane) WORD $(0x2f80e000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
-// vdot_laneq_s32: Dot Product signed arithmetic (vector, by element). This instruction
-// performs the dot product of the four 8-bit elements in each 32-bit element of the first
-// source register with the four 8-bit elements of an indexed 32-bit element in the second
-// source register, accumulating the result into the corresponding 32-bit element of the
-// destination register.
+// vdot_laneq_s32
 //
 //	int32x2_t vdot_laneq_s32(int32x2_t r, int8x8_t a, int8x16_t b, const int lane)
 //	dotprod: sdot Vd.2S,Vn.8B,Vm.4B[lane]
@@ -188,11 +152,7 @@
 #define DOTPROD_VDOT_LANEQ_S32(r, a, b, lane) WORD $(0x0f80e000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
-// vdotq_lane_u32: Dot Product unsigned arithmetic (vector, by element). This instruction
-// performs the dot product of the four 8-bit elements in each 32-bit element of the first
-// source register with the four 8-bit elements of an indexed 32-bit element in the second
-// source register, accumulating the result into the corresponding 32-bit element of the
-// destination register.
+// vdotq_lane_u32
 //
 //	uint32x4_t vdotq_lane_u32(uint32x4_t r, uint8x16_t a, uint8x8_t b, const int lane)
 //	dotprod: udot Vd.4S,Vn.16B,Vm.4B[lane]
@@ -205,11 +165,7 @@
 #define DOTPROD_VDOTQ_LANE_U32(r, a, b, lane) WORD $(0x6f80e000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
-// vdotq_lane_s32: Dot Product signed arithmetic (vector, by element). This instruction
-// performs the dot product of the four 8-bit elements in each 32-bit element of the first
-// source register with the four 8-bit elements of an indexed 32-bit element in the second
-// source register, accumulating the result into the corresponding 32-bit element of the
-// destination register.
+// vdotq_lane_s32
 //
 //	int32x4_t vdotq_lane_s32(int32x4_t r, int8x16_t a, int8x8_t b, const int lane)
 //	dotprod: sdot Vd.4S,Vn.16B,Vm.4B[lane]

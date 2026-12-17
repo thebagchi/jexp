@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,7 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm_undefined_pd: Return vector of type __m128d with undefined elements.
+// _mm_undefined_pd
 //
 //	__m128d _mm_undefined_pd()
 //	SSE2: a sequence
@@ -33,7 +47,7 @@
 #define SSE2_MM_UNDEFINED_PD(dst) PXOR dst, dst
 
 
-// _mm_undefined_si128: Return vector of type __m128i with undefined elements.
+// _mm_undefined_si128
 //
 //	__m128i _mm_undefined_si128()
 //	SSE2: a sequence
@@ -41,8 +55,7 @@
 #define SSE2_MM_UNDEFINED_SI128(dst) PXOR dst, dst
 
 
-// _mm_clflush: Invalidate and flush the cache line that contains "p" from all levels of the
-// cache hierarchy.
+// _mm_clflush
 //
 //	void _mm_clflush(void const* p)
 //	SSE2: clflush m8
@@ -50,27 +63,21 @@
 #define SSE2_MM_CLFLUSH(p) CLFLUSH p
 
 
-// _mm_lfence: Perform a serializing operation on all load-from-memory instructions that were
-// issued prior to this instruction. Guarantees that every load instruction that precedes, in
-// program order, is globally visible before any load instruction which follows the fence in
-// program order.
+// _mm_lfence
 //
 //	void _mm_lfence()
 //	SSE2: lfence 
 #define SSE2_MM_LFENCE() LFENCE
 
 
-// _mm_mfence: Perform a serializing operation on all load-from-memory and store-to-memory
-// instructions that were issued prior to this instruction. Guarantees that every memory access
-// that precedes, in program order, the memory fence instruction is globally visible before any
-// memory instruction which follows the fence in program order.
+// _mm_mfence
 //
 //	void _mm_mfence()
 //	SSE2: mfence 
 #define SSE2_MM_MFENCE() MFENCE
 
 
-// _mm_loadu_si64: Load unaligned 64-bit integer from memory into the first element of "dst".
+// _mm_loadu_si64
 //
 //	__m128i _mm_loadu_si64(void const* mem_addr)
 //	SSE2: movq xmm, m64
@@ -79,7 +86,7 @@
 #define SSE2_MM_LOADU_SI64(dst, mem_addr) MOVQ mem_addr, dst
 
 
-// _mm_loadu_si16: Load unaligned 16-bit integer from memory into the first element of "dst".
+// _mm_loadu_si16
 //
 //	__m128i _mm_loadu_si16(void const* mem_addr)
 //	SSE2: a sequence
@@ -90,23 +97,16 @@
 	PINSRW $0, mem_addr, dst
 
 
-// _mm_loadu_si32: Load unaligned 32-bit integer from memory into the first element of "dst".
+// _mm_loadu_si32
 //
 //	__m128i _mm_loadu_si32(void const* mem_addr)
 //	SSE2: movd xmm, m32
-//	The Go assembler has no form of movd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	mem_addr: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-#define SSE2_MM_LOADU_SI32(dst, mem_addr) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((mem_addr)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x6e; \
-	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((mem_addr)&7))
+//	dst: an X register; it gets the result
+//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+#define SSE2_MM_LOADU_SI32(dst, mem_addr) MOVL mem_addr, dst
 
 
-// _mm_loadl_epi64: Load 64-bit integer from memory into the first element of "dst".
+// _mm_loadl_epi64
 //
 //	__m128i _mm_loadl_epi64(__m128i const* mem_addr)
 //	SSE2: movq xmm, m64
@@ -115,8 +115,7 @@
 #define SSE2_MM_LOADL_EPI64(dst, mem_addr) MOVQ mem_addr, dst
 
 
-// _mm_load_si128: Load 128-bits of integer data from memory into "dst". "mem_addr" must be
-// aligned on a 16-byte boundary or a general-protection exception may be generated.
+// _mm_load_si128
 //
 //	__m128i _mm_load_si128(__m128i const* mem_addr)
 //	SSE2: movdqa xmm, m128
@@ -125,8 +124,7 @@
 #define SSE2_MM_LOAD_SI128(dst, mem_addr) MOVO mem_addr, dst
 
 
-// _mm_load_si128: Load 128-bits of integer data from memory into "dst". "mem_addr" must be
-// aligned on a 16-byte boundary or a general-protection exception may be generated.
+// _mm_load_si128
 //
 //	__m128i _mm_load_si128(__m128i const* mem_addr)
 //	SSE2: movdqa xmm, m128
@@ -135,8 +133,7 @@
 #define SSE2_MM_LOAD_SI128_VEX(dst, mem_addr) VMOVDQA mem_addr, dst
 
 
-// _mm_loadu_si128: Load 128-bits of integer data from memory into "dst". "mem_addr" does not
-// need to be aligned on any particular boundary.
+// _mm_loadu_si128
 //
 //	__m128i _mm_loadu_si128(__m128i const* mem_addr)
 //	SSE2: movdqu xmm, m128
@@ -145,8 +142,7 @@
 #define SSE2_MM_LOADU_SI128(dst, mem_addr) MOVOU mem_addr, dst
 
 
-// _mm_loadu_si128: Load 128-bits of integer data from memory into "dst". "mem_addr" does not
-// need to be aligned on any particular boundary.
+// _mm_loadu_si128
 //
 //	__m128i _mm_loadu_si128(__m128i const* mem_addr)
 //	SSE2: movdqu xmm, m128
@@ -155,9 +151,7 @@
 #define SSE2_MM_LOADU_SI128_VEX(dst, mem_addr) VMOVDQU mem_addr, dst
 
 
-// _mm_load_pd: Load 128-bits (composed of 2 packed double-precision (64-bit) floating-point
-// elements) from memory into "dst". "mem_addr" must be aligned on a 16-byte boundary or a
-// general-protection exception may be generated.
+// _mm_load_pd
 //
 //	__m128d _mm_load_pd(double const* mem_addr)
 //	SSE2: movapd xmm, m128
@@ -166,9 +160,7 @@
 #define SSE2_MM_LOAD_PD(dst, mem_addr) MOVAPD mem_addr, dst
 
 
-// _mm_load_pd: Load 128-bits (composed of 2 packed double-precision (64-bit) floating-point
-// elements) from memory into "dst". "mem_addr" must be aligned on a 16-byte boundary or a
-// general-protection exception may be generated.
+// _mm_load_pd
 //
 //	__m128d _mm_load_pd(double const* mem_addr)
 //	SSE2: movapd xmm, m128
@@ -177,29 +169,29 @@
 #define SSE2_MM_LOAD_PD_VEX(dst, mem_addr) VMOVAPD mem_addr, dst
 
 
-// _mm_load1_pd: Load a double-precision (64-bit) floating-point element from memory into both
-// elements of "dst".
+// _mm_load1_pd
 //
 //	__m128d _mm_load1_pd(double const* mem_addr)
 //	SSE2: movapd xmm, m128
-//	dst: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-#define SSE2_MM_LOAD1_PD(dst, mem_addr) MOVDDUP mem_addr, dst
+//	The registers are fixed: mem_addr in DI.
+//	The result is in X0.
+#define SSE2_MM_LOAD1_PD() \
+	MOVSD (DI), X0; \
+	UNPCKLPD X0, X0
 
 
-// _mm_load_pd1: Load a double-precision (64-bit) floating-point element from memory into both
-// elements of "dst".
+// _mm_load_pd1
 //
 //	__m128d _mm_load_pd1(double const* mem_addr)
 //	SSE2: movapd xmm, m128
-//	dst: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-#define SSE2_MM_LOAD_PD1(dst, mem_addr) MOVDDUP mem_addr, dst
+//	The registers are fixed: mem_addr in DI.
+//	The result is in X0.
+#define SSE2_MM_LOAD_PD1() \
+	MOVSD (DI), X0; \
+	UNPCKLPD X0, X0
 
 
-// _mm_loadr_pd: Load 2 double-precision (64-bit) floating-point elements from memory into
-// "dst" in reverse order. mem_addr must be aligned on a 16-byte boundary or a
-// general-protection exception may be generated.
+// _mm_loadr_pd
 //
 //	__m128d _mm_loadr_pd(double const* mem_addr)
 //	SSE2: movapd xmm, m128
@@ -207,12 +199,10 @@
 //	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE2_MM_LOADR_PD(dst, mem_addr) \
 	MOVAPD mem_addr, dst; \
-	PALIGNR $8, dst, dst
+	SHUFPD $1, dst, dst
 
 
-// _mm_loadu_pd: Load 128-bits (composed of 2 packed double-precision (64-bit) floating-point
-// elements) from memory into "dst". "mem_addr" does not need to be aligned on any particular
-// boundary.
+// _mm_loadu_pd
 //
 //	__m128d _mm_loadu_pd(double const* mem_addr)
 //	SSE2: movupd xmm, m128
@@ -221,9 +211,7 @@
 #define SSE2_MM_LOADU_PD(dst, mem_addr) MOVUPD mem_addr, dst
 
 
-// _mm_loadu_pd: Load 128-bits (composed of 2 packed double-precision (64-bit) floating-point
-// elements) from memory into "dst". "mem_addr" does not need to be aligned on any particular
-// boundary.
+// _mm_loadu_pd
 //
 //	__m128d _mm_loadu_pd(double const* mem_addr)
 //	SSE2: movupd xmm, m128
@@ -232,9 +220,7 @@
 #define SSE2_MM_LOADU_PD_VEX(dst, mem_addr) VMOVUPD mem_addr, dst
 
 
-// _mm_load_sd: Load a double-precision (64-bit) floating-point element from memory into the
-// lower of "dst", and zero the upper element. "mem_addr" does not need to be aligned on any
-// particular boundary.
+// _mm_load_sd
 //
 //	__m128d _mm_load_sd(double const* mem_addr)
 //	SSE2: movsd xmm, m64
@@ -243,9 +229,7 @@
 #define SSE2_MM_LOAD_SD(dst, mem_addr) MOVQ mem_addr, dst
 
 
-// _mm_load_sd: Load a double-precision (64-bit) floating-point element from memory into the
-// lower of "dst", and zero the upper element. "mem_addr" does not need to be aligned on any
-// particular boundary.
+// _mm_load_sd
 //
 //	__m128d _mm_load_sd(double const* mem_addr)
 //	SSE2: movsd xmm, m64
@@ -254,9 +238,7 @@
 #define SSE2_MM_LOAD_SD_VEX(dst, mem_addr) VMOVQ mem_addr, dst
 
 
-// _mm_loadh_pd: Load a double-precision (64-bit) floating-point element from memory into the
-// upper element of "dst", and copy the lower element from "a" to "dst". "mem_addr" does not
-// need to be aligned on any particular boundary.
+// _mm_loadh_pd
 //
 //	__m128d _mm_loadh_pd(__m128d a, double const* mem_addr)
 //	SSE2: movhpd xmm, m64
@@ -265,9 +247,7 @@
 #define SSE2_MM_LOADH_PD(a, mem_addr) MOVHPD mem_addr, a
 
 
-// _mm_loadh_pd: Load a double-precision (64-bit) floating-point element from memory into the
-// upper element of "dst", and copy the lower element from "a" to "dst". "mem_addr" does not
-// need to be aligned on any particular boundary.
+// _mm_loadh_pd
 //
 //	__m128d _mm_loadh_pd(__m128d a, double const* mem_addr)
 //	SSE2: movhpd xmm, m64
@@ -277,9 +257,7 @@
 #define SSE2_MM_LOADH_PD_VEX(dst, a, mem_addr) VMOVHPD mem_addr, a, dst
 
 
-// _mm_loadl_pd: Load a double-precision (64-bit) floating-point element from memory into the
-// lower element of "dst", and copy the upper element from "a" to "dst". "mem_addr" does not
-// need to be aligned on any particular boundary.
+// _mm_loadl_pd
 //
 //	__m128d _mm_loadl_pd(__m128d a, double const* mem_addr)
 //	SSE2: movlpd xmm, m64
@@ -288,9 +266,7 @@
 #define SSE2_MM_LOADL_PD(a, mem_addr) MOVLPD mem_addr, a
 
 
-// _mm_loadl_pd: Load a double-precision (64-bit) floating-point element from memory into the
-// lower element of "dst", and copy the upper element from "a" to "dst". "mem_addr" does not
-// need to be aligned on any particular boundary.
+// _mm_loadl_pd
 //
 //	__m128d _mm_loadl_pd(__m128d a, double const* mem_addr)
 //	SSE2: movlpd xmm, m64
@@ -300,18 +276,19 @@
 #define SSE2_MM_LOADL_PD_VEX(dst, a, mem_addr) VMOVLPD mem_addr, a, dst
 
 
-// _mm_storeu_si16: Store 16-bit integer from the first element of "a" into memory. "mem_addr"
-// does not need to be aligned on any particular boundary.
+// _mm_storeu_si16
 //
 //	void _mm_storeu_si16(void* mem_addr, __m128i a)
 //	SSE2: a sequence
 //	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 //	a: an X register
-#define SSE2_MM_STOREU_SI16(mem_addr, a) PEXTRW $0, a, mem_addr
+//	t0: a general register
+#define SSE2_MM_STOREU_SI16(mem_addr, a, t0) \
+	MOVL a, t0; \
+	MOVW t0, mem_addr
 
 
-// _mm_storeu_si64: Store 64-bit integer from the first element of "a" into memory. "mem_addr"
-// does not need to be aligned on any particular boundary.
+// _mm_storeu_si64
 //
 //	void _mm_storeu_si64(void* mem_addr, __m128i a)
 //	SSE2: movq m64, xmm
@@ -320,27 +297,16 @@
 #define SSE2_MM_STOREU_SI64(mem_addr, a) MOVQ a, mem_addr
 
 
-// _mm_storeu_si32: Store 32-bit integer from the first element of "a" into memory. "mem_addr"
-// does not need to be aligned on any particular boundary.
+// _mm_storeu_si32
 //
 //	void _mm_storeu_si32(void* mem_addr, __m128i a)
 //	SSE2: movd m32, xmm
-//	The Go assembler has no form of movd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	mem_addr: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define SSE2_MM_STOREU_SI32(mem_addr, a) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((mem_addr)&8)>>3) ^ (((a)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x7e; \
-	BYTE $(0x00 ^ ((mem_addr)&7) ^ (((a)&7)<<3))
+//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//	a: an X register
+#define SSE2_MM_STOREU_SI32(mem_addr, a) MOVL a, mem_addr
 
 
-// _mm_maskmoveu_si128: Conditionally store 8-bit integer elements from "a" into memory using
-// "mask" (elements are not stored when the highest bit is not set in the corresponding
-// element) and a non-temporal memory hint. "mem_addr" does not need to be aligned on any
-// particular boundary.
+// _mm_maskmoveu_si128
 //
 //	void _mm_maskmoveu_si128(__m128i a, __m128i mask, char* mem_addr)
 //	SSE2: maskmovdqu xmm, xmm
@@ -348,8 +314,7 @@
 #define SSE2_MM_MASKMOVEU_SI128() MASKMOVOU X1, X0
 
 
-// _mm_store_si128: Store 128-bits of integer data from "a" into memory. "mem_addr" must be
-// aligned on a 16-byte boundary or a general-protection exception may be generated.
+// _mm_store_si128
 //
 //	void _mm_store_si128(__m128i* mem_addr, __m128i a)
 //	SSE2: movdqa m128, xmm
@@ -358,8 +323,7 @@
 #define SSE2_MM_STORE_SI128(mem_addr, a) MOVAPS a, mem_addr
 
 
-// _mm_store_si128: Store 128-bits of integer data from "a" into memory. "mem_addr" must be
-// aligned on a 16-byte boundary or a general-protection exception may be generated.
+// _mm_store_si128
 //
 //	void _mm_store_si128(__m128i* mem_addr, __m128i a)
 //	SSE2: movdqa m128, xmm
@@ -368,8 +332,7 @@
 #define SSE2_MM_STORE_SI128_VEX(mem_addr, a) VMOVDQA a, mem_addr
 
 
-// _mm_storeu_si128: Store 128-bits of integer data from "a" into memory. "mem_addr" does not
-// need to be aligned on any particular boundary.
+// _mm_storeu_si128
 //
 //	void _mm_storeu_si128(__m128i* mem_addr, __m128i a)
 //	SSE2: movdqu m128, xmm
@@ -378,8 +341,7 @@
 #define SSE2_MM_STOREU_SI128(mem_addr, a) MOVUPS a, mem_addr
 
 
-// _mm_storeu_si128: Store 128-bits of integer data from "a" into memory. "mem_addr" does not
-// need to be aligned on any particular boundary.
+// _mm_storeu_si128
 //
 //	void _mm_storeu_si128(__m128i* mem_addr, __m128i a)
 //	SSE2: movdqu m128, xmm
@@ -388,7 +350,7 @@
 #define SSE2_MM_STOREU_SI128_VEX(mem_addr, a) VMOVDQU a, mem_addr
 
 
-// _mm_storel_epi64: Store 64-bit integer from the first element of "a" into memory.
+// _mm_storel_epi64
 //
 //	void _mm_storel_epi64(__m128i* mem_addr, __m128i a)
 //	SSE2: movq m64, xmm
@@ -397,9 +359,7 @@
 #define SSE2_MM_STOREL_EPI64(mem_addr, a) MOVQ a, mem_addr
 
 
-// _mm_stream_si128: Store 128-bits of integer data from "a" into memory using a non-temporal
-// memory hint. "mem_addr" must be aligned on a 16-byte boundary or a general-protection
-// exception may be generated.
+// _mm_stream_si128
 //
 //	void _mm_stream_si128(void* mem_addr, __m128i a)
 //	SSE2: movntdq m128, xmm
@@ -408,9 +368,7 @@
 #define SSE2_MM_STREAM_SI128(mem_addr, a) MOVNTO a, mem_addr
 
 
-// _mm_stream_si128: Store 128-bits of integer data from "a" into memory using a non-temporal
-// memory hint. "mem_addr" must be aligned on a 16-byte boundary or a general-protection
-// exception may be generated.
+// _mm_stream_si128
 //
 //	void _mm_stream_si128(void* mem_addr, __m128i a)
 //	SSE2: movntdq m128, xmm
@@ -419,9 +377,7 @@
 #define SSE2_MM_STREAM_SI128_VEX(mem_addr, a) VMOVNTDQ a, mem_addr
 
 
-// _mm_stream_si32: Store 32-bit integer "a" into memory using a non-temporal hint to minimize
-// cache pollution. If the cache line containing address "mem_addr" is already in the cache,
-// the cache will be updated.
+// _mm_stream_si32
 //
 //	void _mm_stream_si32(void* mem_addr, int a)
 //	SSE2: movnti m32, r32
@@ -430,9 +386,7 @@
 #define SSE2_MM_STREAM_SI32(mem_addr, a) MOVNTIL a, mem_addr
 
 
-// _mm_stream_si64: Store 64-bit integer "a" into memory using a non-temporal hint to minimize
-// cache pollution. If the cache line containing address "mem_addr" is already in the cache,
-// the cache will be updated.
+// _mm_stream_si64
 //
 //	void _mm_stream_si64(void* mem_addr, __int64 a)
 //	SSE2: movnti m64, r64
@@ -441,9 +395,7 @@
 #define SSE2_MM_STREAM_SI64(mem_addr, a) MOVNTIQ a, mem_addr
 
 
-// _mm_stream_pd: Store 128-bits (composed of 2 packed double-precision (64-bit) floating-point
-// elements) from "a" into memory using a non-temporal memory hint. "mem_addr" must be aligned
-// on a 16-byte boundary or a general-protection exception may be generated.
+// _mm_stream_pd
 //
 //	void _mm_stream_pd(void* mem_addr, __m128d a)
 //	SSE2: movntpd m128, xmm
@@ -452,9 +404,7 @@
 #define SSE2_MM_STREAM_PD(mem_addr, a) MOVNTPD a, mem_addr
 
 
-// _mm_stream_pd: Store 128-bits (composed of 2 packed double-precision (64-bit) floating-point
-// elements) from "a" into memory using a non-temporal memory hint. "mem_addr" must be aligned
-// on a 16-byte boundary or a general-protection exception may be generated.
+// _mm_stream_pd
 //
 //	void _mm_stream_pd(void* mem_addr, __m128d a)
 //	SSE2: movntpd m128, xmm
@@ -463,8 +413,7 @@
 #define SSE2_MM_STREAM_PD_VEX(mem_addr, a) VMOVNTPD a, mem_addr
 
 
-// _mm_store_sd: Store the lower double-precision (64-bit) floating-point element from "a" into
-// memory. "mem_addr" does not need to be aligned on any particular boundary.
+// _mm_store_sd
 //
 //	void _mm_store_sd(double* mem_addr, __m128d a)
 //	SSE2: movsd m64, xmm
@@ -473,8 +422,7 @@
 #define SSE2_MM_STORE_SD(mem_addr, a) MOVLPD a, mem_addr
 
 
-// _mm_store_sd: Store the lower double-precision (64-bit) floating-point element from "a" into
-// memory. "mem_addr" does not need to be aligned on any particular boundary.
+// _mm_store_sd
 //
 //	void _mm_store_sd(double* mem_addr, __m128d a)
 //	SSE2: movsd m64, xmm
@@ -483,9 +431,7 @@
 #define SSE2_MM_STORE_SD_VEX(mem_addr, a) VMOVLPD a, mem_addr
 
 
-// _mm_store1_pd: Store the lower double-precision (64-bit) floating-point element from "a"
-// into 2 contiguous elements in memory. "mem_addr" must be aligned on a 16-byte boundary or a
-// general-protection exception may be generated.
+// _mm_store1_pd
 //
 //	void _mm_store1_pd(double* mem_addr, __m128d a)
 //	SSE2: a sequence
@@ -496,9 +442,7 @@
 	MOVAPS a, mem_addr
 
 
-// _mm_store_pd1: Store the lower double-precision (64-bit) floating-point element from "a"
-// into 2 contiguous elements in memory. "mem_addr" must be aligned on a 16-byte boundary or a
-// general-protection exception may be generated.
+// _mm_store_pd1
 //
 //	void _mm_store_pd1(double* mem_addr, __m128d a)
 //	SSE2: a sequence
@@ -509,9 +453,7 @@
 	MOVAPS a, mem_addr
 
 
-// _mm_store_pd: Store 128-bits (composed of 2 packed double-precision (64-bit) floating-point
-// elements) from "a" into memory. "mem_addr" must be aligned on a 16-byte boundary or a
-// general-protection exception may be generated.
+// _mm_store_pd
 //
 //	void _mm_store_pd(double* mem_addr, __m128d a)
 //	SSE2: movapd m128, xmm
@@ -520,9 +462,7 @@
 #define SSE2_MM_STORE_PD(mem_addr, a) MOVAPS a, mem_addr
 
 
-// _mm_store_pd: Store 128-bits (composed of 2 packed double-precision (64-bit) floating-point
-// elements) from "a" into memory. "mem_addr" must be aligned on a 16-byte boundary or a
-// general-protection exception may be generated.
+// _mm_store_pd
 //
 //	void _mm_store_pd(double* mem_addr, __m128d a)
 //	SSE2: movapd m128, xmm
@@ -531,9 +471,7 @@
 #define SSE2_MM_STORE_PD_VEX(mem_addr, a) VMOVAPD a, mem_addr
 
 
-// _mm_storeu_pd: Store 128-bits (composed of 2 packed double-precision (64-bit) floating-point
-// elements) from "a" into memory. "mem_addr" does not need to be aligned on any particular
-// boundary.
+// _mm_storeu_pd
 //
 //	void _mm_storeu_pd(double* mem_addr, __m128d a)
 //	SSE2: movupd m128, xmm
@@ -542,9 +480,7 @@
 #define SSE2_MM_STOREU_PD(mem_addr, a) MOVUPS a, mem_addr
 
 
-// _mm_storeu_pd: Store 128-bits (composed of 2 packed double-precision (64-bit) floating-point
-// elements) from "a" into memory. "mem_addr" does not need to be aligned on any particular
-// boundary.
+// _mm_storeu_pd
 //
 //	void _mm_storeu_pd(double* mem_addr, __m128d a)
 //	SSE2: movupd m128, xmm
@@ -553,21 +489,18 @@
 #define SSE2_MM_STOREU_PD_VEX(mem_addr, a) VMOVUPD a, mem_addr
 
 
-// _mm_storer_pd: Store 2 double-precision (64-bit) floating-point elements from "a" into
-// memory in reverse order. "mem_addr" must be aligned on a 16-byte boundary or a
-// general-protection exception may be generated.
+// _mm_storer_pd
 //
 //	void _mm_storer_pd(double* mem_addr, __m128d a)
 //	SSE2: a sequence
 //	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 //	a: an X register; the macro overwrites it
 #define SSE2_MM_STORER_PD(mem_addr, a) \
-	PALIGNR $8, a, a; \
+	SHUFPD $1, a, a; \
 	MOVAPS a, mem_addr
 
 
-// _mm_storeh_pd: Store the upper double-precision (64-bit) floating-point element from "a"
-// into memory.
+// _mm_storeh_pd
 //
 //	void _mm_storeh_pd(double* mem_addr, __m128d a)
 //	SSE2: movhpd m64, xmm
@@ -576,8 +509,7 @@
 #define SSE2_MM_STOREH_PD(mem_addr, a) MOVHPD a, mem_addr
 
 
-// _mm_storeh_pd: Store the upper double-precision (64-bit) floating-point element from "a"
-// into memory.
+// _mm_storeh_pd
 //
 //	void _mm_storeh_pd(double* mem_addr, __m128d a)
 //	SSE2: movhpd m64, xmm
@@ -586,8 +518,7 @@
 #define SSE2_MM_STOREH_PD_VEX(mem_addr, a) VMOVHPD a, mem_addr
 
 
-// _mm_storel_pd: Store the lower double-precision (64-bit) floating-point element from "a"
-// into memory.
+// _mm_storel_pd
 //
 //	void _mm_storel_pd(double* mem_addr, __m128d a)
 //	SSE2: movlpd m64, xmm
@@ -596,8 +527,7 @@
 #define SSE2_MM_STOREL_PD(mem_addr, a) MOVLPD a, mem_addr
 
 
-// _mm_storel_pd: Store the lower double-precision (64-bit) floating-point element from "a"
-// into memory.
+// _mm_storel_pd
 //
 //	void _mm_storel_pd(double* mem_addr, __m128d a)
 //	SSE2: movlpd m64, xmm
@@ -606,7 +536,7 @@
 #define SSE2_MM_STOREL_PD_VEX(mem_addr, a) VMOVLPD a, mem_addr
 
 
-// _mm_add_epi8: Add packed 8-bit integers in "a" and "b", and store the results in "dst".
+// _mm_add_epi8
 //
 //	__m128i _mm_add_epi8(__m128i a, __m128i b)
 //	SSE2: paddb xmm, xmm
@@ -615,7 +545,7 @@
 #define SSE2_MM_ADD_EPI8(a, b) PADDB b, a
 
 
-// _mm_add_epi8: Add packed 8-bit integers in "a" and "b", and store the results in "dst".
+// _mm_add_epi8
 //
 //	__m128i _mm_add_epi8(__m128i a, __m128i b)
 //	SSE2: paddb xmm, xmm
@@ -625,7 +555,7 @@
 #define SSE2_MM_ADD_EPI8_VEX(dst, a, b) VPADDB b, a, dst
 
 
-// _mm_add_epi16: Add packed 16-bit integers in "a" and "b", and store the results in "dst".
+// _mm_add_epi16
 //
 //	__m128i _mm_add_epi16(__m128i a, __m128i b)
 //	SSE2: paddw xmm, xmm
@@ -634,7 +564,7 @@
 #define SSE2_MM_ADD_EPI16(a, b) PADDW b, a
 
 
-// _mm_add_epi16: Add packed 16-bit integers in "a" and "b", and store the results in "dst".
+// _mm_add_epi16
 //
 //	__m128i _mm_add_epi16(__m128i a, __m128i b)
 //	SSE2: paddw xmm, xmm
@@ -644,7 +574,7 @@
 #define SSE2_MM_ADD_EPI16_VEX(dst, a, b) VPADDW b, a, dst
 
 
-// _mm_add_epi32: Add packed 32-bit integers in "a" and "b", and store the results in "dst".
+// _mm_add_epi32
 //
 //	__m128i _mm_add_epi32(__m128i a, __m128i b)
 //	SSE2: paddd xmm, xmm
@@ -653,7 +583,7 @@
 #define SSE2_MM_ADD_EPI32(a, b) PADDL b, a
 
 
-// _mm_add_epi32: Add packed 32-bit integers in "a" and "b", and store the results in "dst".
+// _mm_add_epi32
 //
 //	__m128i _mm_add_epi32(__m128i a, __m128i b)
 //	SSE2: paddd xmm, xmm
@@ -663,7 +593,7 @@
 #define SSE2_MM_ADD_EPI32_VEX(dst, a, b) VPADDD b, a, dst
 
 
-// _mm_add_si64: Add 64-bit integers "a" and "b", and store the result in "dst".
+// _mm_add_si64
 //
 //	__m64 _mm_add_si64(__m64 a, __m64 b)
 //	SSE2: paddq mm, mm
@@ -684,7 +614,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_add_epi64: Add packed 64-bit integers in "a" and "b", and store the results in "dst".
+// _mm_add_epi64
 //
 //	__m128i _mm_add_epi64(__m128i a, __m128i b)
 //	SSE2: paddq xmm, xmm
@@ -693,7 +623,7 @@
 #define SSE2_MM_ADD_EPI64(a, b) PADDQ b, a
 
 
-// _mm_add_epi64: Add packed 64-bit integers in "a" and "b", and store the results in "dst".
+// _mm_add_epi64
 //
 //	__m128i _mm_add_epi64(__m128i a, __m128i b)
 //	SSE2: paddq xmm, xmm
@@ -703,8 +633,7 @@
 #define SSE2_MM_ADD_EPI64_VEX(dst, a, b) VPADDQ b, a, dst
 
 
-// _mm_adds_epi8: Add packed signed 8-bit integers in "a" and "b" using saturation, and store
-// the results in "dst".
+// _mm_adds_epi8
 //
 //	__m128i _mm_adds_epi8(__m128i a, __m128i b)
 //	SSE2: paddsb xmm, xmm
@@ -713,8 +642,7 @@
 #define SSE2_MM_ADDS_EPI8(a, b) PADDSB b, a
 
 
-// _mm_adds_epi8: Add packed signed 8-bit integers in "a" and "b" using saturation, and store
-// the results in "dst".
+// _mm_adds_epi8
 //
 //	__m128i _mm_adds_epi8(__m128i a, __m128i b)
 //	SSE2: paddsb xmm, xmm
@@ -724,8 +652,7 @@
 #define SSE2_MM_ADDS_EPI8_VEX(dst, a, b) VPADDSB b, a, dst
 
 
-// _mm_adds_epi16: Add packed signed 16-bit integers in "a" and "b" using saturation, and store
-// the results in "dst".
+// _mm_adds_epi16
 //
 //	__m128i _mm_adds_epi16(__m128i a, __m128i b)
 //	SSE2: paddsw xmm, xmm
@@ -734,8 +661,7 @@
 #define SSE2_MM_ADDS_EPI16(a, b) PADDSW b, a
 
 
-// _mm_adds_epi16: Add packed signed 16-bit integers in "a" and "b" using saturation, and store
-// the results in "dst".
+// _mm_adds_epi16
 //
 //	__m128i _mm_adds_epi16(__m128i a, __m128i b)
 //	SSE2: paddsw xmm, xmm
@@ -745,8 +671,7 @@
 #define SSE2_MM_ADDS_EPI16_VEX(dst, a, b) VPADDSW b, a, dst
 
 
-// _mm_adds_epu8: Add packed unsigned 8-bit integers in "a" and "b" using saturation, and store
-// the results in "dst".
+// _mm_adds_epu8
 //
 //	__m128i _mm_adds_epu8(__m128i a, __m128i b)
 //	SSE2: paddusb xmm, xmm
@@ -755,8 +680,7 @@
 #define SSE2_MM_ADDS_EPU8(a, b) PADDUSB b, a
 
 
-// _mm_adds_epu8: Add packed unsigned 8-bit integers in "a" and "b" using saturation, and store
-// the results in "dst".
+// _mm_adds_epu8
 //
 //	__m128i _mm_adds_epu8(__m128i a, __m128i b)
 //	SSE2: paddusb xmm, xmm
@@ -766,8 +690,7 @@
 #define SSE2_MM_ADDS_EPU8_VEX(dst, a, b) VPADDUSB b, a, dst
 
 
-// _mm_adds_epu16: Add packed unsigned 16-bit integers in "a" and "b" using saturation, and
-// store the results in "dst".
+// _mm_adds_epu16
 //
 //	__m128i _mm_adds_epu16(__m128i a, __m128i b)
 //	SSE2: paddusw xmm, xmm
@@ -776,8 +699,7 @@
 #define SSE2_MM_ADDS_EPU16(a, b) PADDUSW b, a
 
 
-// _mm_adds_epu16: Add packed unsigned 16-bit integers in "a" and "b" using saturation, and
-// store the results in "dst".
+// _mm_adds_epu16
 //
 //	__m128i _mm_adds_epu16(__m128i a, __m128i b)
 //	SSE2: paddusw xmm, xmm
@@ -787,9 +709,7 @@
 #define SSE2_MM_ADDS_EPU16_VEX(dst, a, b) VPADDUSW b, a, dst
 
 
-// _mm_madd_epi16: Multiply packed signed 16-bit integers in "a" and "b", producing
-// intermediate signed 32-bit integers. Horizontally add adjacent pairs of intermediate 32-bit
-// integers, and pack the results in "dst".
+// _mm_madd_epi16
 //
 //	__m128i _mm_madd_epi16(__m128i a, __m128i b)
 //	SSE2: pmaddwd xmm, xmm
@@ -798,9 +718,7 @@
 #define SSE2_MM_MADD_EPI16(a, b) PMADDWL b, a
 
 
-// _mm_madd_epi16: Multiply packed signed 16-bit integers in "a" and "b", producing
-// intermediate signed 32-bit integers. Horizontally add adjacent pairs of intermediate 32-bit
-// integers, and pack the results in "dst".
+// _mm_madd_epi16
 //
 //	__m128i _mm_madd_epi16(__m128i a, __m128i b)
 //	SSE2: pmaddwd xmm, xmm
@@ -810,9 +728,7 @@
 #define SSE2_MM_MADD_EPI16_VEX(dst, a, b) VPMADDWD b, a, dst
 
 
-// _mm_mulhi_epi16: Multiply the packed signed 16-bit integers in "a" and "b", producing
-// intermediate 32-bit integers, and store the high 16 bits of the intermediate integers in
-// "dst".
+// _mm_mulhi_epi16
 //
 //	__m128i _mm_mulhi_epi16(__m128i a, __m128i b)
 //	SSE2: pmulhw xmm, xmm
@@ -821,9 +737,7 @@
 #define SSE2_MM_MULHI_EPI16(a, b) PMULHW b, a
 
 
-// _mm_mulhi_epi16: Multiply the packed signed 16-bit integers in "a" and "b", producing
-// intermediate 32-bit integers, and store the high 16 bits of the intermediate integers in
-// "dst".
+// _mm_mulhi_epi16
 //
 //	__m128i _mm_mulhi_epi16(__m128i a, __m128i b)
 //	SSE2: pmulhw xmm, xmm
@@ -833,9 +747,7 @@
 #define SSE2_MM_MULHI_EPI16_VEX(dst, a, b) VPMULHW b, a, dst
 
 
-// _mm_mulhi_epu16: Multiply the packed unsigned 16-bit integers in "a" and "b", producing
-// intermediate 32-bit integers, and store the high 16 bits of the intermediate integers in
-// "dst".
+// _mm_mulhi_epu16
 //
 //	__m128i _mm_mulhi_epu16(__m128i a, __m128i b)
 //	SSE2: pmulhuw xmm, xmm
@@ -844,9 +756,7 @@
 #define SSE2_MM_MULHI_EPU16(a, b) PMULHUW b, a
 
 
-// _mm_mulhi_epu16: Multiply the packed unsigned 16-bit integers in "a" and "b", producing
-// intermediate 32-bit integers, and store the high 16 bits of the intermediate integers in
-// "dst".
+// _mm_mulhi_epu16
 //
 //	__m128i _mm_mulhi_epu16(__m128i a, __m128i b)
 //	SSE2: pmulhuw xmm, xmm
@@ -856,8 +766,7 @@
 #define SSE2_MM_MULHI_EPU16_VEX(dst, a, b) VPMULHUW b, a, dst
 
 
-// _mm_mullo_epi16: Multiply the packed 16-bit integers in "a" and "b", producing intermediate
-// 32-bit integers, and store the low 16 bits of the intermediate integers in "dst".
+// _mm_mullo_epi16
 //
 //	__m128i _mm_mullo_epi16(__m128i a, __m128i b)
 //	SSE2: pmullw xmm, xmm
@@ -866,8 +775,7 @@
 #define SSE2_MM_MULLO_EPI16(a, b) PMULLW b, a
 
 
-// _mm_mullo_epi16: Multiply the packed 16-bit integers in "a" and "b", producing intermediate
-// 32-bit integers, and store the low 16 bits of the intermediate integers in "dst".
+// _mm_mullo_epi16
 //
 //	__m128i _mm_mullo_epi16(__m128i a, __m128i b)
 //	SSE2: pmullw xmm, xmm
@@ -877,8 +785,7 @@
 #define SSE2_MM_MULLO_EPI16_VEX(dst, a, b) VPMULLW b, a, dst
 
 
-// _mm_mul_su32: Multiply the low unsigned 32-bit integers from "a" and "b", and store the
-// unsigned 64-bit result in "dst".
+// _mm_mul_su32
 //
 //	__m64 _mm_mul_su32(__m64 a, __m64 b)
 //	SSE2: pmuludq mm, mm
@@ -892,8 +799,7 @@
 	PMULULQ t0, dst
 
 
-// _mm_mul_epu32: Multiply the low unsigned 32-bit integers from each packed 64-bit element in
-// "a" and "b", and store the unsigned 64-bit results in "dst".
+// _mm_mul_epu32
 //
 //	__m128i _mm_mul_epu32(__m128i a, __m128i b)
 //	SSE2: pmuludq xmm, xmm
@@ -902,8 +808,7 @@
 #define SSE2_MM_MUL_EPU32(a, b) PMULULQ b, a
 
 
-// _mm_mul_epu32: Multiply the low unsigned 32-bit integers from each packed 64-bit element in
-// "a" and "b", and store the unsigned 64-bit results in "dst".
+// _mm_mul_epu32
 //
 //	__m128i _mm_mul_epu32(__m128i a, __m128i b)
 //	SSE2: pmuludq xmm, xmm
@@ -913,10 +818,7 @@
 #define SSE2_MM_MUL_EPU32_VEX(dst, a, b) VPMULUDQ b, a, dst
 
 
-// _mm_sad_epu8: Compute the absolute differences of packed unsigned 8-bit integers in "a" and
-// "b", then horizontally sum each consecutive 8 differences to produce two unsigned 16-bit
-// integers, and pack these unsigned 16-bit integers in the low 16 bits of 64-bit elements in
-// "dst".
+// _mm_sad_epu8
 //
 //	__m128i _mm_sad_epu8(__m128i a, __m128i b)
 //	SSE2: psadbw xmm, xmm
@@ -925,10 +827,7 @@
 #define SSE2_MM_SAD_EPU8(a, b) PSADBW b, a
 
 
-// _mm_sad_epu8: Compute the absolute differences of packed unsigned 8-bit integers in "a" and
-// "b", then horizontally sum each consecutive 8 differences to produce two unsigned 16-bit
-// integers, and pack these unsigned 16-bit integers in the low 16 bits of 64-bit elements in
-// "dst".
+// _mm_sad_epu8
 //
 //	__m128i _mm_sad_epu8(__m128i a, __m128i b)
 //	SSE2: psadbw xmm, xmm
@@ -938,8 +837,7 @@
 #define SSE2_MM_SAD_EPU8_VEX(dst, a, b) VPSADBW b, a, dst
 
 
-// _mm_sub_epi8: Subtract packed 8-bit integers in "b" from packed 8-bit integers in "a", and
-// store the results in "dst".
+// _mm_sub_epi8
 //
 //	__m128i _mm_sub_epi8(__m128i a, __m128i b)
 //	SSE2: psubb xmm, xmm
@@ -948,8 +846,7 @@
 #define SSE2_MM_SUB_EPI8(a, b) PSUBB b, a
 
 
-// _mm_sub_epi8: Subtract packed 8-bit integers in "b" from packed 8-bit integers in "a", and
-// store the results in "dst".
+// _mm_sub_epi8
 //
 //	__m128i _mm_sub_epi8(__m128i a, __m128i b)
 //	SSE2: psubb xmm, xmm
@@ -959,8 +856,7 @@
 #define SSE2_MM_SUB_EPI8_VEX(dst, a, b) VPSUBB b, a, dst
 
 
-// _mm_sub_epi16: Subtract packed 16-bit integers in "b" from packed 16-bit integers in "a",
-// and store the results in "dst".
+// _mm_sub_epi16
 //
 //	__m128i _mm_sub_epi16(__m128i a, __m128i b)
 //	SSE2: psubw xmm, xmm
@@ -969,8 +865,7 @@
 #define SSE2_MM_SUB_EPI16(a, b) PSUBW b, a
 
 
-// _mm_sub_epi16: Subtract packed 16-bit integers in "b" from packed 16-bit integers in "a",
-// and store the results in "dst".
+// _mm_sub_epi16
 //
 //	__m128i _mm_sub_epi16(__m128i a, __m128i b)
 //	SSE2: psubw xmm, xmm
@@ -980,8 +875,7 @@
 #define SSE2_MM_SUB_EPI16_VEX(dst, a, b) VPSUBW b, a, dst
 
 
-// _mm_sub_epi32: Subtract packed 32-bit integers in "b" from packed 32-bit integers in "a",
-// and store the results in "dst".
+// _mm_sub_epi32
 //
 //	__m128i _mm_sub_epi32(__m128i a, __m128i b)
 //	SSE2: psubd xmm, xmm
@@ -990,8 +884,7 @@
 #define SSE2_MM_SUB_EPI32(a, b) PSUBL b, a
 
 
-// _mm_sub_epi32: Subtract packed 32-bit integers in "b" from packed 32-bit integers in "a",
-// and store the results in "dst".
+// _mm_sub_epi32
 //
 //	__m128i _mm_sub_epi32(__m128i a, __m128i b)
 //	SSE2: psubd xmm, xmm
@@ -1001,8 +894,7 @@
 #define SSE2_MM_SUB_EPI32_VEX(dst, a, b) VPSUBD b, a, dst
 
 
-// _mm_sub_si64: Subtract 64-bit integer "b" from 64-bit integer "a", and store the result in
-// "dst".
+// _mm_sub_si64
 //
 //	__m64 _mm_sub_si64(__m64 a, __m64 b)
 //	SSE2: psubq mm, mm
@@ -1023,8 +915,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_sub_si64: Subtract 64-bit integer "b" from 64-bit integer "a", and store the result in
-// "dst".
+// _mm_sub_si64
 //
 //	__m64 _mm_sub_si64(__m64 a, __m64 b)
 //	SSE2: psubq mm, mm
@@ -1045,8 +936,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_sub_epi64: Subtract packed 64-bit integers in "b" from packed 64-bit integers in "a",
-// and store the results in "dst".
+// _mm_sub_epi64
 //
 //	__m128i _mm_sub_epi64(__m128i a, __m128i b)
 //	SSE2: psubq xmm, xmm
@@ -1055,8 +945,7 @@
 #define SSE2_MM_SUB_EPI64(a, b) PSUBQ b, a
 
 
-// _mm_sub_epi64: Subtract packed 64-bit integers in "b" from packed 64-bit integers in "a",
-// and store the results in "dst".
+// _mm_sub_epi64
 //
 //	__m128i _mm_sub_epi64(__m128i a, __m128i b)
 //	SSE2: psubq xmm, xmm
@@ -1066,8 +955,7 @@
 #define SSE2_MM_SUB_EPI64_VEX(dst, a, b) VPSUBQ b, a, dst
 
 
-// _mm_subs_epi8: Subtract packed signed 8-bit integers in "b" from packed 8-bit integers in
-// "a" using saturation, and store the results in "dst".
+// _mm_subs_epi8
 //
 //	__m128i _mm_subs_epi8(__m128i a, __m128i b)
 //	SSE2: psubsb xmm, xmm
@@ -1076,8 +964,7 @@
 #define SSE2_MM_SUBS_EPI8(a, b) PSUBSB b, a
 
 
-// _mm_subs_epi8: Subtract packed signed 8-bit integers in "b" from packed 8-bit integers in
-// "a" using saturation, and store the results in "dst".
+// _mm_subs_epi8
 //
 //	__m128i _mm_subs_epi8(__m128i a, __m128i b)
 //	SSE2: psubsb xmm, xmm
@@ -1087,8 +974,7 @@
 #define SSE2_MM_SUBS_EPI8_VEX(dst, a, b) VPSUBSB b, a, dst
 
 
-// _mm_subs_epi16: Subtract packed signed 16-bit integers in "b" from packed 16-bit integers in
-// "a" using saturation, and store the results in "dst".
+// _mm_subs_epi16
 //
 //	__m128i _mm_subs_epi16(__m128i a, __m128i b)
 //	SSE2: psubsw xmm, xmm
@@ -1097,8 +983,7 @@
 #define SSE2_MM_SUBS_EPI16(a, b) PSUBSW b, a
 
 
-// _mm_subs_epi16: Subtract packed signed 16-bit integers in "b" from packed 16-bit integers in
-// "a" using saturation, and store the results in "dst".
+// _mm_subs_epi16
 //
 //	__m128i _mm_subs_epi16(__m128i a, __m128i b)
 //	SSE2: psubsw xmm, xmm
@@ -1108,8 +993,7 @@
 #define SSE2_MM_SUBS_EPI16_VEX(dst, a, b) VPSUBSW b, a, dst
 
 
-// _mm_subs_epu8: Subtract packed unsigned 8-bit integers in "b" from packed unsigned 8-bit
-// integers in "a" using saturation, and store the results in "dst".
+// _mm_subs_epu8
 //
 //	__m128i _mm_subs_epu8(__m128i a, __m128i b)
 //	SSE2: psubusb xmm, xmm
@@ -1118,8 +1002,7 @@
 #define SSE2_MM_SUBS_EPU8(a, b) PSUBUSB b, a
 
 
-// _mm_subs_epu8: Subtract packed unsigned 8-bit integers in "b" from packed unsigned 8-bit
-// integers in "a" using saturation, and store the results in "dst".
+// _mm_subs_epu8
 //
 //	__m128i _mm_subs_epu8(__m128i a, __m128i b)
 //	SSE2: psubusb xmm, xmm
@@ -1129,8 +1012,7 @@
 #define SSE2_MM_SUBS_EPU8_VEX(dst, a, b) VPSUBUSB b, a, dst
 
 
-// _mm_subs_epu16: Subtract packed unsigned 16-bit integers in "b" from packed unsigned 16-bit
-// integers in "a" using saturation, and store the results in "dst".
+// _mm_subs_epu16
 //
 //	__m128i _mm_subs_epu16(__m128i a, __m128i b)
 //	SSE2: psubusw xmm, xmm
@@ -1139,8 +1021,7 @@
 #define SSE2_MM_SUBS_EPU16(a, b) PSUBUSW b, a
 
 
-// _mm_subs_epu16: Subtract packed unsigned 16-bit integers in "b" from packed unsigned 16-bit
-// integers in "a" using saturation, and store the results in "dst".
+// _mm_subs_epu16
 //
 //	__m128i _mm_subs_epu16(__m128i a, __m128i b)
 //	SSE2: psubusw xmm, xmm
@@ -1150,9 +1031,7 @@
 #define SSE2_MM_SUBS_EPU16_VEX(dst, a, b) VPSUBUSW b, a, dst
 
 
-// _mm_add_sd: Add the lower double-precision (64-bit) floating-point element in "a" and "b",
-// store the result in the lower element of "dst", and copy the upper element from "a" to the
-// upper element of "dst".
+// _mm_add_sd
 //
 //	__m128d _mm_add_sd(__m128d a, __m128d b)
 //	SSE2: addsd xmm, xmm
@@ -1161,9 +1040,7 @@
 #define SSE2_MM_ADD_SD(a, b) ADDSD b, a
 
 
-// _mm_add_sd: Add the lower double-precision (64-bit) floating-point element in "a" and "b",
-// store the result in the lower element of "dst", and copy the upper element from "a" to the
-// upper element of "dst".
+// _mm_add_sd
 //
 //	__m128d _mm_add_sd(__m128d a, __m128d b)
 //	SSE2: addsd xmm, xmm
@@ -1173,8 +1050,7 @@
 #define SSE2_MM_ADD_SD_VEX(dst, a, b) VADDSD b, a, dst
 
 
-// _mm_add_pd: Add packed double-precision (64-bit) floating-point elements in "a" and "b", and
-// store the results in "dst".
+// _mm_add_pd
 //
 //	__m128d _mm_add_pd(__m128d a, __m128d b)
 //	SSE2: addpd xmm, xmm
@@ -1183,8 +1059,7 @@
 #define SSE2_MM_ADD_PD(a, b) ADDPD b, a
 
 
-// _mm_add_pd: Add packed double-precision (64-bit) floating-point elements in "a" and "b", and
-// store the results in "dst".
+// _mm_add_pd
 //
 //	__m128d _mm_add_pd(__m128d a, __m128d b)
 //	SSE2: addpd xmm, xmm
@@ -1194,9 +1069,7 @@
 #define SSE2_MM_ADD_PD_VEX(dst, a, b) VADDPD b, a, dst
 
 
-// _mm_div_sd: Divide the lower double-precision (64-bit) floating-point element in "a" by the
-// lower double-precision (64-bit) floating-point element in "b", store the result in the lower
-// element of "dst", and copy the upper element from "a" to the upper element of "dst".
+// _mm_div_sd
 //
 //	__m128d _mm_div_sd(__m128d a, __m128d b)
 //	SSE2: divsd xmm, xmm
@@ -1205,9 +1078,7 @@
 #define SSE2_MM_DIV_SD(a, b) DIVSD b, a
 
 
-// _mm_div_sd: Divide the lower double-precision (64-bit) floating-point element in "a" by the
-// lower double-precision (64-bit) floating-point element in "b", store the result in the lower
-// element of "dst", and copy the upper element from "a" to the upper element of "dst".
+// _mm_div_sd
 //
 //	__m128d _mm_div_sd(__m128d a, __m128d b)
 //	SSE2: divsd xmm, xmm
@@ -1217,8 +1088,7 @@
 #define SSE2_MM_DIV_SD_VEX(dst, a, b) VDIVSD b, a, dst
 
 
-// _mm_div_pd: Divide packed double-precision (64-bit) floating-point elements in "a" by packed
-// elements in "b", and store the results in "dst".
+// _mm_div_pd
 //
 //	__m128d _mm_div_pd(__m128d a, __m128d b)
 //	SSE2: divpd xmm, xmm
@@ -1227,8 +1097,7 @@
 #define SSE2_MM_DIV_PD(a, b) DIVPD b, a
 
 
-// _mm_div_pd: Divide packed double-precision (64-bit) floating-point elements in "a" by packed
-// elements in "b", and store the results in "dst".
+// _mm_div_pd
 //
 //	__m128d _mm_div_pd(__m128d a, __m128d b)
 //	SSE2: divpd xmm, xmm
@@ -1238,9 +1107,7 @@
 #define SSE2_MM_DIV_PD_VEX(dst, a, b) VDIVPD b, a, dst
 
 
-// _mm_mul_sd: Multiply the lower double-precision (64-bit) floating-point element in "a" and
-// "b", store the result in the lower element of "dst", and copy the upper element from "a" to
-// the upper element of "dst".
+// _mm_mul_sd
 //
 //	__m128d _mm_mul_sd(__m128d a, __m128d b)
 //	SSE2: mulsd xmm, xmm
@@ -1249,9 +1116,7 @@
 #define SSE2_MM_MUL_SD(a, b) MULSD b, a
 
 
-// _mm_mul_sd: Multiply the lower double-precision (64-bit) floating-point element in "a" and
-// "b", store the result in the lower element of "dst", and copy the upper element from "a" to
-// the upper element of "dst".
+// _mm_mul_sd
 //
 //	__m128d _mm_mul_sd(__m128d a, __m128d b)
 //	SSE2: mulsd xmm, xmm
@@ -1261,8 +1126,7 @@
 #define SSE2_MM_MUL_SD_VEX(dst, a, b) VMULSD b, a, dst
 
 
-// _mm_mul_pd: Multiply packed double-precision (64-bit) floating-point elements in "a" and
-// "b", and store the results in "dst".
+// _mm_mul_pd
 //
 //	__m128d _mm_mul_pd(__m128d a, __m128d b)
 //	SSE2: mulpd xmm, xmm
@@ -1271,8 +1135,7 @@
 #define SSE2_MM_MUL_PD(a, b) MULPD b, a
 
 
-// _mm_mul_pd: Multiply packed double-precision (64-bit) floating-point elements in "a" and
-// "b", and store the results in "dst".
+// _mm_mul_pd
 //
 //	__m128d _mm_mul_pd(__m128d a, __m128d b)
 //	SSE2: mulpd xmm, xmm
@@ -1282,9 +1145,7 @@
 #define SSE2_MM_MUL_PD_VEX(dst, a, b) VMULPD b, a, dst
 
 
-// _mm_sub_sd: Subtract the lower double-precision (64-bit) floating-point element in "b" from
-// the lower double-precision (64-bit) floating-point element in "a", store the result in the
-// lower element of "dst", and copy the upper element from "a" to the upper element of "dst".
+// _mm_sub_sd
 //
 //	__m128d _mm_sub_sd(__m128d a, __m128d b)
 //	SSE2: subsd xmm, xmm
@@ -1293,9 +1154,7 @@
 #define SSE2_MM_SUB_SD(a, b) SUBSD b, a
 
 
-// _mm_sub_sd: Subtract the lower double-precision (64-bit) floating-point element in "b" from
-// the lower double-precision (64-bit) floating-point element in "a", store the result in the
-// lower element of "dst", and copy the upper element from "a" to the upper element of "dst".
+// _mm_sub_sd
 //
 //	__m128d _mm_sub_sd(__m128d a, __m128d b)
 //	SSE2: subsd xmm, xmm
@@ -1305,9 +1164,7 @@
 #define SSE2_MM_SUB_SD_VEX(dst, a, b) VSUBSD b, a, dst
 
 
-// _mm_sub_pd: Subtract packed double-precision (64-bit) floating-point elements in "b" from
-// packed double-precision (64-bit) floating-point elements in "a", and store the results in
-// "dst".
+// _mm_sub_pd
 //
 //	__m128d _mm_sub_pd(__m128d a, __m128d b)
 //	SSE2: subpd xmm, xmm
@@ -1316,9 +1173,7 @@
 #define SSE2_MM_SUB_PD(a, b) SUBPD b, a
 
 
-// _mm_sub_pd: Subtract packed double-precision (64-bit) floating-point elements in "b" from
-// packed double-precision (64-bit) floating-point elements in "a", and store the results in
-// "dst".
+// _mm_sub_pd
 //
 //	__m128d _mm_sub_pd(__m128d a, __m128d b)
 //	SSE2: subpd xmm, xmm
@@ -1328,8 +1183,7 @@
 #define SSE2_MM_SUB_PD_VEX(dst, a, b) VSUBPD b, a, dst
 
 
-// _mm_avg_epu8: Average packed unsigned 8-bit integers in "a" and "b", and store the results
-// in "dst".
+// _mm_avg_epu8
 //
 //	__m128i _mm_avg_epu8(__m128i a, __m128i b)
 //	SSE2: pavgb xmm, xmm
@@ -1338,8 +1192,7 @@
 #define SSE2_MM_AVG_EPU8(a, b) PAVGB b, a
 
 
-// _mm_avg_epu8: Average packed unsigned 8-bit integers in "a" and "b", and store the results
-// in "dst".
+// _mm_avg_epu8
 //
 //	__m128i _mm_avg_epu8(__m128i a, __m128i b)
 //	SSE2: pavgb xmm, xmm
@@ -1349,8 +1202,7 @@
 #define SSE2_MM_AVG_EPU8_VEX(dst, a, b) VPAVGB b, a, dst
 
 
-// _mm_avg_epu16: Average packed unsigned 16-bit integers in "a" and "b", and store the results
-// in "dst".
+// _mm_avg_epu16
 //
 //	__m128i _mm_avg_epu16(__m128i a, __m128i b)
 //	SSE2: pavgw xmm, xmm
@@ -1359,8 +1211,7 @@
 #define SSE2_MM_AVG_EPU16(a, b) PAVGW b, a
 
 
-// _mm_avg_epu16: Average packed unsigned 16-bit integers in "a" and "b", and store the results
-// in "dst".
+// _mm_avg_epu16
 //
 //	__m128i _mm_avg_epu16(__m128i a, __m128i b)
 //	SSE2: pavgw xmm, xmm
@@ -1370,8 +1221,7 @@
 #define SSE2_MM_AVG_EPU16_VEX(dst, a, b) VPAVGW b, a, dst
 
 
-// _mm_max_epi16: Compare packed signed 16-bit integers in "a" and "b", and store packed
-// maximum values in "dst".
+// _mm_max_epi16
 //
 //	__m128i _mm_max_epi16(__m128i a, __m128i b)
 //	SSE2: pmaxsw xmm, xmm
@@ -1380,8 +1230,7 @@
 #define SSE2_MM_MAX_EPI16(a, b) PMAXSW b, a
 
 
-// _mm_max_epi16: Compare packed signed 16-bit integers in "a" and "b", and store packed
-// maximum values in "dst".
+// _mm_max_epi16
 //
 //	__m128i _mm_max_epi16(__m128i a, __m128i b)
 //	SSE2: pmaxsw xmm, xmm
@@ -1391,8 +1240,7 @@
 #define SSE2_MM_MAX_EPI16_VEX(dst, a, b) VPMAXSW b, a, dst
 
 
-// _mm_max_epu8: Compare packed unsigned 8-bit integers in "a" and "b", and store packed
-// maximum values in "dst".
+// _mm_max_epu8
 //
 //	__m128i _mm_max_epu8(__m128i a, __m128i b)
 //	SSE2: pmaxub xmm, xmm
@@ -1401,8 +1249,7 @@
 #define SSE2_MM_MAX_EPU8(a, b) PMAXUB b, a
 
 
-// _mm_max_epu8: Compare packed unsigned 8-bit integers in "a" and "b", and store packed
-// maximum values in "dst".
+// _mm_max_epu8
 //
 //	__m128i _mm_max_epu8(__m128i a, __m128i b)
 //	SSE2: pmaxub xmm, xmm
@@ -1412,8 +1259,7 @@
 #define SSE2_MM_MAX_EPU8_VEX(dst, a, b) VPMAXUB b, a, dst
 
 
-// _mm_min_epi16: Compare packed signed 16-bit integers in "a" and "b", and store packed
-// minimum values in "dst".
+// _mm_min_epi16
 //
 //	__m128i _mm_min_epi16(__m128i a, __m128i b)
 //	SSE2: pminsw xmm, xmm
@@ -1422,8 +1268,7 @@
 #define SSE2_MM_MIN_EPI16(a, b) PMINSW b, a
 
 
-// _mm_min_epi16: Compare packed signed 16-bit integers in "a" and "b", and store packed
-// minimum values in "dst".
+// _mm_min_epi16
 //
 //	__m128i _mm_min_epi16(__m128i a, __m128i b)
 //	SSE2: pminsw xmm, xmm
@@ -1433,8 +1278,7 @@
 #define SSE2_MM_MIN_EPI16_VEX(dst, a, b) VPMINSW b, a, dst
 
 
-// _mm_min_epu8: Compare packed unsigned 8-bit integers in "a" and "b", and store packed
-// minimum values in "dst".
+// _mm_min_epu8
 //
 //	__m128i _mm_min_epu8(__m128i a, __m128i b)
 //	SSE2: pminub xmm, xmm
@@ -1443,8 +1287,7 @@
 #define SSE2_MM_MIN_EPU8(a, b) PMINUB b, a
 
 
-// _mm_min_epu8: Compare packed unsigned 8-bit integers in "a" and "b", and store packed
-// minimum values in "dst".
+// _mm_min_epu8
 //
 //	__m128i _mm_min_epu8(__m128i a, __m128i b)
 //	SSE2: pminub xmm, xmm
@@ -1454,10 +1297,7 @@
 #define SSE2_MM_MIN_EPU8_VEX(dst, a, b) VPMINUB b, a, dst
 
 
-// _mm_max_sd: Compare the lower double-precision (64-bit) floating-point elements in "a" and
-// "b", store the maximum value in the lower element of "dst", and copy the upper element from
-// "a" to the upper element of "dst". When both values are zero, or one is a NaN, the result is
-// the second value.
+// _mm_max_sd: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128d _mm_max_sd(__m128d a, __m128d b)
 //	SSE2: maxsd xmm, xmm
@@ -1466,10 +1306,7 @@
 #define SSE2_MM_MAX_SD(a, b) MAXSD b, a
 
 
-// _mm_max_sd: Compare the lower double-precision (64-bit) floating-point elements in "a" and
-// "b", store the maximum value in the lower element of "dst", and copy the upper element from
-// "a" to the upper element of "dst". When both values are zero, or one is a NaN, the result is
-// the second value.
+// _mm_max_sd: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128d _mm_max_sd(__m128d a, __m128d b)
 //	SSE2: maxsd xmm, xmm
@@ -1479,9 +1316,7 @@
 #define SSE2_MM_MAX_SD_VEX(dst, a, b) VMAXSD b, a, dst
 
 
-// _mm_max_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and "b",
-// and store packed maximum values in "dst". When both values are zero, or one is a NaN, the
-// result is the second value.
+// _mm_max_pd: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128d _mm_max_pd(__m128d a, __m128d b)
 //	SSE2: maxpd xmm, xmm
@@ -1490,9 +1325,7 @@
 #define SSE2_MM_MAX_PD(a, b) MAXPD b, a
 
 
-// _mm_max_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and "b",
-// and store packed maximum values in "dst". When both values are zero, or one is a NaN, the
-// result is the second value.
+// _mm_max_pd: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128d _mm_max_pd(__m128d a, __m128d b)
 //	SSE2: maxpd xmm, xmm
@@ -1502,10 +1335,7 @@
 #define SSE2_MM_MAX_PD_VEX(dst, a, b) VMAXPD b, a, dst
 
 
-// _mm_min_sd: Compare the lower double-precision (64-bit) floating-point elements in "a" and
-// "b", store the minimum value in the lower element of "dst", and copy the upper element from
-// "a" to the upper element of "dst". When both values are zero, or one is a NaN, the result is
-// the second value.
+// _mm_min_sd: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128d _mm_min_sd(__m128d a, __m128d b)
 //	SSE2: minsd xmm, xmm
@@ -1514,10 +1344,7 @@
 #define SSE2_MM_MIN_SD(a, b) MINSD b, a
 
 
-// _mm_min_sd: Compare the lower double-precision (64-bit) floating-point elements in "a" and
-// "b", store the minimum value in the lower element of "dst", and copy the upper element from
-// "a" to the upper element of "dst". When both values are zero, or one is a NaN, the result is
-// the second value.
+// _mm_min_sd: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128d _mm_min_sd(__m128d a, __m128d b)
 //	SSE2: minsd xmm, xmm
@@ -1527,9 +1354,7 @@
 #define SSE2_MM_MIN_SD_VEX(dst, a, b) VMINSD b, a, dst
 
 
-// _mm_min_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and "b",
-// and store packed minimum values in "dst". When both values are zero, or one is a NaN, the
-// result is the second value.
+// _mm_min_pd: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128d _mm_min_pd(__m128d a, __m128d b)
 //	SSE2: minpd xmm, xmm
@@ -1538,9 +1363,7 @@
 #define SSE2_MM_MIN_PD(a, b) MINPD b, a
 
 
-// _mm_min_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and "b",
-// and store packed minimum values in "dst". When both values are zero, or one is a NaN, the
-// result is the second value.
+// _mm_min_pd: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128d _mm_min_pd(__m128d a, __m128d b)
 //	SSE2: minpd xmm, xmm
@@ -1550,8 +1373,7 @@
 #define SSE2_MM_MIN_PD_VEX(dst, a, b) VMINPD b, a, dst
 
 
-// _mm_slli_si128: Shift "a" left by "imm8" bytes while shifting in zeros, and store the
-// results in "dst".
+// _mm_slli_si128
 //
 //	__m128i _mm_slli_si128(__m128i a, int imm8)
 //	SSE2: pslldq xmm, imm8
@@ -1560,8 +1382,7 @@
 #define SSE2_MM_SLLI_SI128(a, imm8) PSLLO $(imm8), a
 
 
-// _mm_slli_si128: Shift "a" left by "imm8" bytes while shifting in zeros, and store the
-// results in "dst".
+// _mm_slli_si128
 //
 //	__m128i _mm_slli_si128(__m128i a, int imm8)
 //	SSE2: pslldq xmm, imm8
@@ -1571,8 +1392,7 @@
 #define SSE2_MM_SLLI_SI128_VEX(dst, a, imm8) VPSLLDQ $(imm8), a, dst
 
 
-// _mm_bslli_si128: Shift "a" left by "imm8" bytes while shifting in zeros, and store the
-// results in "dst".
+// _mm_bslli_si128
 //
 //	__m128i _mm_bslli_si128(__m128i a, int imm8)
 //	SSE2: pslldq xmm, imm8
@@ -1581,8 +1401,7 @@
 #define SSE2_MM_BSLLI_SI128(a, imm8) PSLLO $(imm8), a
 
 
-// _mm_bslli_si128: Shift "a" left by "imm8" bytes while shifting in zeros, and store the
-// results in "dst".
+// _mm_bslli_si128
 //
 //	__m128i _mm_bslli_si128(__m128i a, int imm8)
 //	SSE2: pslldq xmm, imm8
@@ -1592,8 +1411,7 @@
 #define SSE2_MM_BSLLI_SI128_VEX(dst, a, imm8) VPSLLDQ $(imm8), a, dst
 
 
-// _mm_bsrli_si128: Shift "a" right by "imm8" bytes while shifting in zeros, and store the
-// results in "dst".
+// _mm_bsrli_si128
 //
 //	__m128i _mm_bsrli_si128(__m128i a, int imm8)
 //	SSE2: psrldq xmm, imm8
@@ -1602,8 +1420,7 @@
 #define SSE2_MM_BSRLI_SI128(a, imm8) PSRLO $(imm8), a
 
 
-// _mm_bsrli_si128: Shift "a" right by "imm8" bytes while shifting in zeros, and store the
-// results in "dst".
+// _mm_bsrli_si128
 //
 //	__m128i _mm_bsrli_si128(__m128i a, int imm8)
 //	SSE2: psrldq xmm, imm8
@@ -1613,8 +1430,7 @@
 #define SSE2_MM_BSRLI_SI128_VEX(dst, a, imm8) VPSRLDQ $(imm8), a, dst
 
 
-// _mm_slli_epi16: Shift packed 16-bit integers in "a" left by "imm8" while shifting in zeros,
-// and store the results in "dst".
+// _mm_slli_epi16
 //
 //	__m128i _mm_slli_epi16(__m128i a, int imm8)
 //	SSE2: psllw xmm, imm8
@@ -1623,8 +1439,7 @@
 #define SSE2_MM_SLLI_EPI16(a, imm8) PSLLW $(imm8), a
 
 
-// _mm_slli_epi16: Shift packed 16-bit integers in "a" left by "imm8" while shifting in zeros,
-// and store the results in "dst".
+// _mm_slli_epi16
 //
 //	__m128i _mm_slli_epi16(__m128i a, int imm8)
 //	SSE2: psllw xmm, imm8
@@ -1634,8 +1449,7 @@
 #define SSE2_MM_SLLI_EPI16_VEX(dst, a, imm8) VPSLLW $(imm8), a, dst
 
 
-// _mm_sll_epi16: Shift packed 16-bit integers in "a" left by "count" while shifting in zeros,
-// and store the results in "dst".
+// _mm_sll_epi16
 //
 //	__m128i _mm_sll_epi16(__m128i a, __m128i count)
 //	SSE2: psllw xmm, xmm
@@ -1644,8 +1458,7 @@
 #define SSE2_MM_SLL_EPI16(a, count) PSLLW count, a
 
 
-// _mm_sll_epi16: Shift packed 16-bit integers in "a" left by "count" while shifting in zeros,
-// and store the results in "dst".
+// _mm_sll_epi16
 //
 //	__m128i _mm_sll_epi16(__m128i a, __m128i count)
 //	SSE2: psllw xmm, xmm
@@ -1655,8 +1468,7 @@
 #define SSE2_MM_SLL_EPI16_VEX(dst, a, count) VPSLLW count, a, dst
 
 
-// _mm_slli_epi32: Shift packed 32-bit integers in "a" left by "imm8" while shifting in zeros,
-// and store the results in "dst".
+// _mm_slli_epi32
 //
 //	__m128i _mm_slli_epi32(__m128i a, int imm8)
 //	SSE2: pslld xmm, imm8
@@ -1665,8 +1477,7 @@
 #define SSE2_MM_SLLI_EPI32(a, imm8) PSLLL $(imm8), a
 
 
-// _mm_slli_epi32: Shift packed 32-bit integers in "a" left by "imm8" while shifting in zeros,
-// and store the results in "dst".
+// _mm_slli_epi32
 //
 //	__m128i _mm_slli_epi32(__m128i a, int imm8)
 //	SSE2: pslld xmm, imm8
@@ -1676,8 +1487,7 @@
 #define SSE2_MM_SLLI_EPI32_VEX(dst, a, imm8) VPSLLD $(imm8), a, dst
 
 
-// _mm_sll_epi32: Shift packed 32-bit integers in "a" left by "count" while shifting in zeros,
-// and store the results in "dst".
+// _mm_sll_epi32
 //
 //	__m128i _mm_sll_epi32(__m128i a, __m128i count)
 //	SSE2: pslld xmm, xmm
@@ -1686,8 +1496,7 @@
 #define SSE2_MM_SLL_EPI32(a, count) PSLLL count, a
 
 
-// _mm_sll_epi32: Shift packed 32-bit integers in "a" left by "count" while shifting in zeros,
-// and store the results in "dst".
+// _mm_sll_epi32
 //
 //	__m128i _mm_sll_epi32(__m128i a, __m128i count)
 //	SSE2: pslld xmm, xmm
@@ -1697,8 +1506,7 @@
 #define SSE2_MM_SLL_EPI32_VEX(dst, a, count) VPSLLD count, a, dst
 
 
-// _mm_slli_epi64: Shift packed 64-bit integers in "a" left by "imm8" while shifting in zeros,
-// and store the results in "dst".
+// _mm_slli_epi64
 //
 //	__m128i _mm_slli_epi64(__m128i a, int imm8)
 //	SSE2: psllq xmm, imm8
@@ -1707,8 +1515,7 @@
 #define SSE2_MM_SLLI_EPI64(a, imm8) PSLLQ $(imm8), a
 
 
-// _mm_slli_epi64: Shift packed 64-bit integers in "a" left by "imm8" while shifting in zeros,
-// and store the results in "dst".
+// _mm_slli_epi64
 //
 //	__m128i _mm_slli_epi64(__m128i a, int imm8)
 //	SSE2: psllq xmm, imm8
@@ -1718,8 +1525,7 @@
 #define SSE2_MM_SLLI_EPI64_VEX(dst, a, imm8) VPSLLQ $(imm8), a, dst
 
 
-// _mm_sll_epi64: Shift packed 64-bit integers in "a" left by "count" while shifting in zeros,
-// and store the results in "dst".
+// _mm_sll_epi64
 //
 //	__m128i _mm_sll_epi64(__m128i a, __m128i count)
 //	SSE2: psllq xmm, xmm
@@ -1728,8 +1534,7 @@
 #define SSE2_MM_SLL_EPI64(a, count) PSLLQ count, a
 
 
-// _mm_sll_epi64: Shift packed 64-bit integers in "a" left by "count" while shifting in zeros,
-// and store the results in "dst".
+// _mm_sll_epi64
 //
 //	__m128i _mm_sll_epi64(__m128i a, __m128i count)
 //	SSE2: psllq xmm, xmm
@@ -1739,8 +1544,7 @@
 #define SSE2_MM_SLL_EPI64_VEX(dst, a, count) VPSLLQ count, a, dst
 
 
-// _mm_srai_epi16: Shift packed 16-bit integers in "a" right by "imm8" while shifting in sign
-// bits, and store the results in "dst".
+// _mm_srai_epi16
 //
 //	__m128i _mm_srai_epi16(__m128i a, int imm8)
 //	SSE2: psraw xmm, imm8
@@ -1749,8 +1553,7 @@
 #define SSE2_MM_SRAI_EPI16(a, imm8) PSRAW $(imm8), a
 
 
-// _mm_srai_epi16: Shift packed 16-bit integers in "a" right by "imm8" while shifting in sign
-// bits, and store the results in "dst".
+// _mm_srai_epi16
 //
 //	__m128i _mm_srai_epi16(__m128i a, int imm8)
 //	SSE2: psraw xmm, imm8
@@ -1760,8 +1563,7 @@
 #define SSE2_MM_SRAI_EPI16_VEX(dst, a, imm8) VPSRAW $(imm8), a, dst
 
 
-// _mm_sra_epi16: Shift packed 16-bit integers in "a" right by "count" while shifting in sign
-// bits, and store the results in "dst".
+// _mm_sra_epi16
 //
 //	__m128i _mm_sra_epi16(__m128i a, __m128i count)
 //	SSE2: psraw xmm, xmm
@@ -1770,8 +1572,7 @@
 #define SSE2_MM_SRA_EPI16(a, count) PSRAW count, a
 
 
-// _mm_sra_epi16: Shift packed 16-bit integers in "a" right by "count" while shifting in sign
-// bits, and store the results in "dst".
+// _mm_sra_epi16
 //
 //	__m128i _mm_sra_epi16(__m128i a, __m128i count)
 //	SSE2: psraw xmm, xmm
@@ -1781,8 +1582,7 @@
 #define SSE2_MM_SRA_EPI16_VEX(dst, a, count) VPSRAW count, a, dst
 
 
-// _mm_srai_epi32: Shift packed 32-bit integers in "a" right by "imm8" while shifting in sign
-// bits, and store the results in "dst".
+// _mm_srai_epi32
 //
 //	__m128i _mm_srai_epi32(__m128i a, int imm8)
 //	SSE2: psrad xmm, imm8
@@ -1791,8 +1591,7 @@
 #define SSE2_MM_SRAI_EPI32(a, imm8) PSRAL $(imm8), a
 
 
-// _mm_srai_epi32: Shift packed 32-bit integers in "a" right by "imm8" while shifting in sign
-// bits, and store the results in "dst".
+// _mm_srai_epi32
 //
 //	__m128i _mm_srai_epi32(__m128i a, int imm8)
 //	SSE2: psrad xmm, imm8
@@ -1802,8 +1601,7 @@
 #define SSE2_MM_SRAI_EPI32_VEX(dst, a, imm8) VPSRAD $(imm8), a, dst
 
 
-// _mm_sra_epi32: Shift packed 32-bit integers in "a" right by "count" while shifting in sign
-// bits, and store the results in "dst".
+// _mm_sra_epi32
 //
 //	__m128i _mm_sra_epi32(__m128i a, __m128i count)
 //	SSE2: psrad xmm, xmm
@@ -1812,8 +1610,7 @@
 #define SSE2_MM_SRA_EPI32(a, count) PSRAL count, a
 
 
-// _mm_sra_epi32: Shift packed 32-bit integers in "a" right by "count" while shifting in sign
-// bits, and store the results in "dst".
+// _mm_sra_epi32
 //
 //	__m128i _mm_sra_epi32(__m128i a, __m128i count)
 //	SSE2: psrad xmm, xmm
@@ -1823,8 +1620,7 @@
 #define SSE2_MM_SRA_EPI32_VEX(dst, a, count) VPSRAD count, a, dst
 
 
-// _mm_srli_si128: Shift "a" right by "imm8" bytes while shifting in zeros, and store the
-// results in "dst".
+// _mm_srli_si128
 //
 //	__m128i _mm_srli_si128(__m128i a, int imm8)
 //	SSE2: psrldq xmm, imm8
@@ -1833,8 +1629,7 @@
 #define SSE2_MM_SRLI_SI128(a, imm8) PSRLO $(imm8), a
 
 
-// _mm_srli_si128: Shift "a" right by "imm8" bytes while shifting in zeros, and store the
-// results in "dst".
+// _mm_srli_si128
 //
 //	__m128i _mm_srli_si128(__m128i a, int imm8)
 //	SSE2: psrldq xmm, imm8
@@ -1844,8 +1639,7 @@
 #define SSE2_MM_SRLI_SI128_VEX(dst, a, imm8) VPSRLDQ $(imm8), a, dst
 
 
-// _mm_srli_epi16: Shift packed 16-bit integers in "a" right by "imm8" while shifting in zeros,
-// and store the results in "dst".
+// _mm_srli_epi16
 //
 //	__m128i _mm_srli_epi16(__m128i a, int imm8)
 //	SSE2: psrlw xmm, imm8
@@ -1854,8 +1648,7 @@
 #define SSE2_MM_SRLI_EPI16(a, imm8) PSRLW $(imm8), a
 
 
-// _mm_srli_epi16: Shift packed 16-bit integers in "a" right by "imm8" while shifting in zeros,
-// and store the results in "dst".
+// _mm_srli_epi16
 //
 //	__m128i _mm_srli_epi16(__m128i a, int imm8)
 //	SSE2: psrlw xmm, imm8
@@ -1865,8 +1658,7 @@
 #define SSE2_MM_SRLI_EPI16_VEX(dst, a, imm8) VPSRLW $(imm8), a, dst
 
 
-// _mm_srl_epi16: Shift packed 16-bit integers in "a" right by "count" while shifting in zeros,
-// and store the results in "dst".
+// _mm_srl_epi16
 //
 //	__m128i _mm_srl_epi16(__m128i a, __m128i count)
 //	SSE2: psrlw xmm, xmm
@@ -1875,8 +1667,7 @@
 #define SSE2_MM_SRL_EPI16(a, count) PSRLW count, a
 
 
-// _mm_srl_epi16: Shift packed 16-bit integers in "a" right by "count" while shifting in zeros,
-// and store the results in "dst".
+// _mm_srl_epi16
 //
 //	__m128i _mm_srl_epi16(__m128i a, __m128i count)
 //	SSE2: psrlw xmm, xmm
@@ -1886,8 +1677,7 @@
 #define SSE2_MM_SRL_EPI16_VEX(dst, a, count) VPSRLW count, a, dst
 
 
-// _mm_srli_epi32: Shift packed 32-bit integers in "a" right by "imm8" while shifting in zeros,
-// and store the results in "dst".
+// _mm_srli_epi32
 //
 //	__m128i _mm_srli_epi32(__m128i a, int imm8)
 //	SSE2: psrld xmm, imm8
@@ -1896,8 +1686,7 @@
 #define SSE2_MM_SRLI_EPI32(a, imm8) PSRLL $(imm8), a
 
 
-// _mm_srli_epi32: Shift packed 32-bit integers in "a" right by "imm8" while shifting in zeros,
-// and store the results in "dst".
+// _mm_srli_epi32
 //
 //	__m128i _mm_srli_epi32(__m128i a, int imm8)
 //	SSE2: psrld xmm, imm8
@@ -1907,8 +1696,7 @@
 #define SSE2_MM_SRLI_EPI32_VEX(dst, a, imm8) VPSRLD $(imm8), a, dst
 
 
-// _mm_srl_epi32: Shift packed 32-bit integers in "a" right by "count" while shifting in zeros,
-// and store the results in "dst".
+// _mm_srl_epi32
 //
 //	__m128i _mm_srl_epi32(__m128i a, __m128i count)
 //	SSE2: psrld xmm, xmm
@@ -1917,8 +1705,7 @@
 #define SSE2_MM_SRL_EPI32(a, count) PSRLL count, a
 
 
-// _mm_srl_epi32: Shift packed 32-bit integers in "a" right by "count" while shifting in zeros,
-// and store the results in "dst".
+// _mm_srl_epi32
 //
 //	__m128i _mm_srl_epi32(__m128i a, __m128i count)
 //	SSE2: psrld xmm, xmm
@@ -1928,8 +1715,7 @@
 #define SSE2_MM_SRL_EPI32_VEX(dst, a, count) VPSRLD count, a, dst
 
 
-// _mm_srli_epi64: Shift packed 64-bit integers in "a" right by "imm8" while shifting in zeros,
-// and store the results in "dst".
+// _mm_srli_epi64
 //
 //	__m128i _mm_srli_epi64(__m128i a, int imm8)
 //	SSE2: psrlq xmm, imm8
@@ -1938,8 +1724,7 @@
 #define SSE2_MM_SRLI_EPI64(a, imm8) PSRLQ $(imm8), a
 
 
-// _mm_srli_epi64: Shift packed 64-bit integers in "a" right by "imm8" while shifting in zeros,
-// and store the results in "dst".
+// _mm_srli_epi64
 //
 //	__m128i _mm_srli_epi64(__m128i a, int imm8)
 //	SSE2: psrlq xmm, imm8
@@ -1949,8 +1734,7 @@
 #define SSE2_MM_SRLI_EPI64_VEX(dst, a, imm8) VPSRLQ $(imm8), a, dst
 
 
-// _mm_srl_epi64: Shift packed 64-bit integers in "a" right by "count" while shifting in zeros,
-// and store the results in "dst".
+// _mm_srl_epi64
 //
 //	__m128i _mm_srl_epi64(__m128i a, __m128i count)
 //	SSE2: psrlq xmm, xmm
@@ -1959,8 +1743,7 @@
 #define SSE2_MM_SRL_EPI64(a, count) PSRLQ count, a
 
 
-// _mm_srl_epi64: Shift packed 64-bit integers in "a" right by "count" while shifting in zeros,
-// and store the results in "dst".
+// _mm_srl_epi64
 //
 //	__m128i _mm_srl_epi64(__m128i a, __m128i count)
 //	SSE2: psrlq xmm, xmm
@@ -1970,8 +1753,7 @@
 #define SSE2_MM_SRL_EPI64_VEX(dst, a, count) VPSRLQ count, a, dst
 
 
-// _mm_and_si128: Compute the bitwise AND of 128 bits (representing integer data) in "a" and
-// "b", and store the result in "dst".
+// _mm_and_si128
 //
 //	__m128i _mm_and_si128(__m128i a, __m128i b)
 //	SSE2: pand xmm, xmm
@@ -1980,8 +1762,7 @@
 #define SSE2_MM_AND_SI128(a, b) PAND b, a
 
 
-// _mm_and_si128: Compute the bitwise AND of 128 bits (representing integer data) in "a" and
-// "b", and store the result in "dst".
+// _mm_and_si128
 //
 //	__m128i _mm_and_si128(__m128i a, __m128i b)
 //	SSE2: pand xmm, xmm
@@ -1991,8 +1772,7 @@
 #define SSE2_MM_AND_SI128_VEX(dst, a, b) VPAND b, a, dst
 
 
-// _mm_andnot_si128: Compute the bitwise NOT of 128 bits (representing integer data) in "a" and
-// then AND with "b", and store the result in "dst".
+// _mm_andnot_si128
 //
 //	__m128i _mm_andnot_si128(__m128i a, __m128i b)
 //	SSE2: pandn xmm, xmm
@@ -2001,8 +1781,7 @@
 #define SSE2_MM_ANDNOT_SI128(a, b) PANDN b, a
 
 
-// _mm_andnot_si128: Compute the bitwise NOT of 128 bits (representing integer data) in "a" and
-// then AND with "b", and store the result in "dst".
+// _mm_andnot_si128
 //
 //	__m128i _mm_andnot_si128(__m128i a, __m128i b)
 //	SSE2: pandn xmm, xmm
@@ -2012,8 +1791,7 @@
 #define SSE2_MM_ANDNOT_SI128_VEX(dst, a, b) VPANDN b, a, dst
 
 
-// _mm_or_si128: Compute the bitwise OR of 128 bits (representing integer data) in "a" and "b",
-// and store the result in "dst".
+// _mm_or_si128
 //
 //	__m128i _mm_or_si128(__m128i a, __m128i b)
 //	SSE2: por xmm, xmm
@@ -2022,8 +1800,7 @@
 #define SSE2_MM_OR_SI128(a, b) POR b, a
 
 
-// _mm_or_si128: Compute the bitwise OR of 128 bits (representing integer data) in "a" and "b",
-// and store the result in "dst".
+// _mm_or_si128
 //
 //	__m128i _mm_or_si128(__m128i a, __m128i b)
 //	SSE2: por xmm, xmm
@@ -2033,8 +1810,7 @@
 #define SSE2_MM_OR_SI128_VEX(dst, a, b) VPOR b, a, dst
 
 
-// _mm_xor_si128: Compute the bitwise XOR of 128 bits (representing integer data) in "a" and
-// "b", and store the result in "dst".
+// _mm_xor_si128
 //
 //	__m128i _mm_xor_si128(__m128i a, __m128i b)
 //	SSE2: pxor xmm, xmm
@@ -2043,8 +1819,7 @@
 #define SSE2_MM_XOR_SI128(a, b) PXOR b, a
 
 
-// _mm_xor_si128: Compute the bitwise XOR of 128 bits (representing integer data) in "a" and
-// "b", and store the result in "dst".
+// _mm_xor_si128
 //
 //	__m128i _mm_xor_si128(__m128i a, __m128i b)
 //	SSE2: pxor xmm, xmm
@@ -2054,8 +1829,7 @@
 #define SSE2_MM_XOR_SI128_VEX(dst, a, b) VPXOR b, a, dst
 
 
-// _mm_and_pd: Compute the bitwise AND of packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm_and_pd
 //
 //	__m128d _mm_and_pd(__m128d a, __m128d b)
 //	SSE2: andpd xmm, xmm
@@ -2064,8 +1838,7 @@
 #define SSE2_MM_AND_PD(a, b) ANDPD b, a
 
 
-// _mm_and_pd: Compute the bitwise AND of packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm_and_pd
 //
 //	__m128d _mm_and_pd(__m128d a, __m128d b)
 //	SSE2: andpd xmm, xmm
@@ -2075,8 +1848,7 @@
 #define SSE2_MM_AND_PD_VEX(dst, a, b) VANDPD b, a, dst
 
 
-// _mm_andnot_pd: Compute the bitwise NOT of packed double-precision (64-bit) floating-point
-// elements in "a" and then AND with "b", and store the results in "dst".
+// _mm_andnot_pd
 //
 //	__m128d _mm_andnot_pd(__m128d a, __m128d b)
 //	SSE2: andnpd xmm, xmm
@@ -2085,8 +1857,7 @@
 #define SSE2_MM_ANDNOT_PD(a, b) ANDNPD b, a
 
 
-// _mm_andnot_pd: Compute the bitwise NOT of packed double-precision (64-bit) floating-point
-// elements in "a" and then AND with "b", and store the results in "dst".
+// _mm_andnot_pd
 //
 //	__m128d _mm_andnot_pd(__m128d a, __m128d b)
 //	SSE2: andnpd xmm, xmm
@@ -2096,8 +1867,7 @@
 #define SSE2_MM_ANDNOT_PD_VEX(dst, a, b) VANDNPD b, a, dst
 
 
-// _mm_or_pd: Compute the bitwise OR of packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm_or_pd
 //
 //	__m128d _mm_or_pd(__m128d a, __m128d b)
 //	SSE2: orpd xmm, xmm
@@ -2106,8 +1876,7 @@
 #define SSE2_MM_OR_PD(a, b) ORPD b, a
 
 
-// _mm_or_pd: Compute the bitwise OR of packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm_or_pd
 //
 //	__m128d _mm_or_pd(__m128d a, __m128d b)
 //	SSE2: orpd xmm, xmm
@@ -2117,8 +1886,7 @@
 #define SSE2_MM_OR_PD_VEX(dst, a, b) VORPD b, a, dst
 
 
-// _mm_xor_pd: Compute the bitwise XOR of packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm_xor_pd
 //
 //	__m128d _mm_xor_pd(__m128d a, __m128d b)
 //	SSE2: xorpd xmm, xmm
@@ -2127,8 +1895,7 @@
 #define SSE2_MM_XOR_PD(a, b) XORPD b, a
 
 
-// _mm_xor_pd: Compute the bitwise XOR of packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm_xor_pd
 //
 //	__m128d _mm_xor_pd(__m128d a, __m128d b)
 //	SSE2: xorpd xmm, xmm
@@ -2138,8 +1905,7 @@
 #define SSE2_MM_XOR_PD_VEX(dst, a, b) VXORPD b, a, dst
 
 
-// _mm_cmpeq_epi8: Compare packed 8-bit integers in "a" and "b" for equality, and store the
-// results in "dst".
+// _mm_cmpeq_epi8
 //
 //	__m128i _mm_cmpeq_epi8(__m128i a, __m128i b)
 //	SSE2: pcmpeqb xmm, xmm
@@ -2148,8 +1914,7 @@
 #define SSE2_MM_CMPEQ_EPI8(a, b) PCMPEQB b, a
 
 
-// _mm_cmpeq_epi8: Compare packed 8-bit integers in "a" and "b" for equality, and store the
-// results in "dst".
+// _mm_cmpeq_epi8
 //
 //	__m128i _mm_cmpeq_epi8(__m128i a, __m128i b)
 //	SSE2: pcmpeqb xmm, xmm
@@ -2159,8 +1924,7 @@
 #define SSE2_MM_CMPEQ_EPI8_VEX(dst, a, b) VPCMPEQB b, a, dst
 
 
-// _mm_cmpeq_epi16: Compare packed 16-bit integers in "a" and "b" for equality, and store the
-// results in "dst".
+// _mm_cmpeq_epi16
 //
 //	__m128i _mm_cmpeq_epi16(__m128i a, __m128i b)
 //	SSE2: pcmpeqw xmm, xmm
@@ -2169,8 +1933,7 @@
 #define SSE2_MM_CMPEQ_EPI16(a, b) PCMPEQW b, a
 
 
-// _mm_cmpeq_epi16: Compare packed 16-bit integers in "a" and "b" for equality, and store the
-// results in "dst".
+// _mm_cmpeq_epi16
 //
 //	__m128i _mm_cmpeq_epi16(__m128i a, __m128i b)
 //	SSE2: pcmpeqw xmm, xmm
@@ -2180,8 +1943,7 @@
 #define SSE2_MM_CMPEQ_EPI16_VEX(dst, a, b) VPCMPEQW b, a, dst
 
 
-// _mm_cmpeq_epi32: Compare packed 32-bit integers in "a" and "b" for equality, and store the
-// results in "dst".
+// _mm_cmpeq_epi32
 //
 //	__m128i _mm_cmpeq_epi32(__m128i a, __m128i b)
 //	SSE2: pcmpeqd xmm, xmm
@@ -2190,8 +1952,7 @@
 #define SSE2_MM_CMPEQ_EPI32(a, b) PCMPEQL b, a
 
 
-// _mm_cmpeq_epi32: Compare packed 32-bit integers in "a" and "b" for equality, and store the
-// results in "dst".
+// _mm_cmpeq_epi32
 //
 //	__m128i _mm_cmpeq_epi32(__m128i a, __m128i b)
 //	SSE2: pcmpeqd xmm, xmm
@@ -2201,8 +1962,7 @@
 #define SSE2_MM_CMPEQ_EPI32_VEX(dst, a, b) VPCMPEQD b, a, dst
 
 
-// _mm_cmpgt_epi8: Compare packed signed 8-bit integers in "a" and "b" for greater-than, and
-// store the results in "dst".
+// _mm_cmpgt_epi8
 //
 //	__m128i _mm_cmpgt_epi8(__m128i a, __m128i b)
 //	SSE2: pcmpgtb xmm, xmm
@@ -2211,8 +1971,7 @@
 #define SSE2_MM_CMPGT_EPI8(a, b) PCMPGTB b, a
 
 
-// _mm_cmpgt_epi8: Compare packed signed 8-bit integers in "a" and "b" for greater-than, and
-// store the results in "dst".
+// _mm_cmpgt_epi8
 //
 //	__m128i _mm_cmpgt_epi8(__m128i a, __m128i b)
 //	SSE2: pcmpgtb xmm, xmm
@@ -2222,8 +1981,7 @@
 #define SSE2_MM_CMPGT_EPI8_VEX(dst, a, b) VPCMPGTB b, a, dst
 
 
-// _mm_cmpgt_epi16: Compare packed signed 16-bit integers in "a" and "b" for greater-than, and
-// store the results in "dst".
+// _mm_cmpgt_epi16
 //
 //	__m128i _mm_cmpgt_epi16(__m128i a, __m128i b)
 //	SSE2: pcmpgtw xmm, xmm
@@ -2232,8 +1990,7 @@
 #define SSE2_MM_CMPGT_EPI16(a, b) PCMPGTW b, a
 
 
-// _mm_cmpgt_epi16: Compare packed signed 16-bit integers in "a" and "b" for greater-than, and
-// store the results in "dst".
+// _mm_cmpgt_epi16
 //
 //	__m128i _mm_cmpgt_epi16(__m128i a, __m128i b)
 //	SSE2: pcmpgtw xmm, xmm
@@ -2243,8 +2000,7 @@
 #define SSE2_MM_CMPGT_EPI16_VEX(dst, a, b) VPCMPGTW b, a, dst
 
 
-// _mm_cmpgt_epi32: Compare packed signed 32-bit integers in "a" and "b" for greater-than, and
-// store the results in "dst".
+// _mm_cmpgt_epi32
 //
 //	__m128i _mm_cmpgt_epi32(__m128i a, __m128i b)
 //	SSE2: pcmpgtd xmm, xmm
@@ -2253,8 +2009,7 @@
 #define SSE2_MM_CMPGT_EPI32(a, b) PCMPGTL b, a
 
 
-// _mm_cmpgt_epi32: Compare packed signed 32-bit integers in "a" and "b" for greater-than, and
-// store the results in "dst".
+// _mm_cmpgt_epi32
 //
 //	__m128i _mm_cmpgt_epi32(__m128i a, __m128i b)
 //	SSE2: pcmpgtd xmm, xmm
@@ -2264,9 +2019,7 @@
 #define SSE2_MM_CMPGT_EPI32_VEX(dst, a, b) VPCMPGTD b, a, dst
 
 
-// _mm_cmplt_epi8: Compare packed signed 8-bit integers in "a" and "b" for less-than, and store
-// the results in "dst". Note: This intrinsic emits the pcmpgtb instruction with the order of
-// the operands switched.
+// _mm_cmplt_epi8
 //
 //	__m128i _mm_cmplt_epi8(__m128i a, __m128i b)
 //	SSE2: pcmpgtb xmm, xmm
@@ -2275,9 +2028,7 @@
 #define SSE2_MM_CMPLT_EPI8(a, b) PCMPGTB a, b
 
 
-// _mm_cmplt_epi8: Compare packed signed 8-bit integers in "a" and "b" for less-than, and store
-// the results in "dst". Note: This intrinsic emits the pcmpgtb instruction with the order of
-// the operands switched.
+// _mm_cmplt_epi8
 //
 //	__m128i _mm_cmplt_epi8(__m128i a, __m128i b)
 //	SSE2: pcmpgtb xmm, xmm
@@ -2287,9 +2038,7 @@
 #define SSE2_MM_CMPLT_EPI8_VEX(dst, a, b) VPCMPGTB a, b, dst
 
 
-// _mm_cmplt_epi16: Compare packed signed 16-bit integers in "a" and "b" for less-than, and
-// store the results in "dst". Note: This intrinsic emits the pcmpgtw instruction with the
-// order of the operands switched.
+// _mm_cmplt_epi16
 //
 //	__m128i _mm_cmplt_epi16(__m128i a, __m128i b)
 //	SSE2: pcmpgtw xmm, xmm
@@ -2298,9 +2047,7 @@
 #define SSE2_MM_CMPLT_EPI16(a, b) PCMPGTW a, b
 
 
-// _mm_cmplt_epi16: Compare packed signed 16-bit integers in "a" and "b" for less-than, and
-// store the results in "dst". Note: This intrinsic emits the pcmpgtw instruction with the
-// order of the operands switched.
+// _mm_cmplt_epi16
 //
 //	__m128i _mm_cmplt_epi16(__m128i a, __m128i b)
 //	SSE2: pcmpgtw xmm, xmm
@@ -2310,9 +2057,7 @@
 #define SSE2_MM_CMPLT_EPI16_VEX(dst, a, b) VPCMPGTW a, b, dst
 
 
-// _mm_cmplt_epi32: Compare packed signed 32-bit integers in "a" and "b" for less-than, and
-// store the results in "dst". Note: This intrinsic emits the pcmpgtd instruction with the
-// order of the operands switched.
+// _mm_cmplt_epi32
 //
 //	__m128i _mm_cmplt_epi32(__m128i a, __m128i b)
 //	SSE2: pcmpgtd xmm, xmm
@@ -2321,9 +2066,7 @@
 #define SSE2_MM_CMPLT_EPI32(a, b) PCMPGTL a, b
 
 
-// _mm_cmplt_epi32: Compare packed signed 32-bit integers in "a" and "b" for less-than, and
-// store the results in "dst". Note: This intrinsic emits the pcmpgtd instruction with the
-// order of the operands switched.
+// _mm_cmplt_epi32
 //
 //	__m128i _mm_cmplt_epi32(__m128i a, __m128i b)
 //	SSE2: pcmpgtd xmm, xmm
@@ -2333,9 +2076,7 @@
 #define SSE2_MM_CMPLT_EPI32_VEX(dst, a, b) VPCMPGTD a, b, dst
 
 
-// _mm_cmpeq_sd: Compare the lower double-precision (64-bit) floating-point elements in "a" and
-// "b" for equality, store the result in the lower element of "dst", and copy the upper element
-// from "a" to the upper element of "dst".
+// _mm_cmpeq_sd
 //
 //	__m128d _mm_cmpeq_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2344,9 +2085,7 @@
 #define SSE2_MM_CMPEQ_SD(a, b) CMPSD b, a, $0
 
 
-// _mm_cmpeq_sd: Compare the lower double-precision (64-bit) floating-point elements in "a" and
-// "b" for equality, store the result in the lower element of "dst", and copy the upper element
-// from "a" to the upper element of "dst".
+// _mm_cmpeq_sd
 //
 //	__m128d _mm_cmpeq_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2356,9 +2095,7 @@
 #define SSE2_MM_CMPEQ_SD_VEX(dst, a, b) VCMPSD $0, b, a, dst
 
 
-// _mm_cmplt_sd: Compare the lower double-precision (64-bit) floating-point elements in "a" and
-// "b" for less-than, store the result in the lower element of "dst", and copy the upper
-// element from "a" to the upper element of "dst".
+// _mm_cmplt_sd
 //
 //	__m128d _mm_cmplt_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2367,9 +2104,7 @@
 #define SSE2_MM_CMPLT_SD(a, b) CMPSD b, a, $1
 
 
-// _mm_cmplt_sd: Compare the lower double-precision (64-bit) floating-point elements in "a" and
-// "b" for less-than, store the result in the lower element of "dst", and copy the upper
-// element from "a" to the upper element of "dst".
+// _mm_cmplt_sd
 //
 //	__m128d _mm_cmplt_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2379,9 +2114,7 @@
 #define SSE2_MM_CMPLT_SD_VEX(dst, a, b) VCMPSD $1, b, a, dst
 
 
-// _mm_cmple_sd: Compare the lower double-precision (64-bit) floating-point elements in "a" and
-// "b" for less-than-or-equal, store the result in the lower element of "dst", and copy the
-// upper element from "a" to the upper element of "dst".
+// _mm_cmple_sd
 //
 //	__m128d _mm_cmple_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2390,9 +2123,7 @@
 #define SSE2_MM_CMPLE_SD(a, b) CMPSD b, a, $2
 
 
-// _mm_cmple_sd: Compare the lower double-precision (64-bit) floating-point elements in "a" and
-// "b" for less-than-or-equal, store the result in the lower element of "dst", and copy the
-// upper element from "a" to the upper element of "dst".
+// _mm_cmple_sd
 //
 //	__m128d _mm_cmple_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2402,9 +2133,7 @@
 #define SSE2_MM_CMPLE_SD_VEX(dst, a, b) VCMPSD $2, b, a, dst
 
 
-// _mm_cmpgt_sd: Compare the lower double-precision (64-bit) floating-point elements in "a" and
-// "b" for greater-than, store the result in the lower element of "dst", and copy the upper
-// element from "a" to the upper element of "dst".
+// _mm_cmpgt_sd
 //
 //	__m128d _mm_cmpgt_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2415,9 +2144,7 @@
 	MOVSD X1, X0
 
 
-// _mm_cmpgt_sd: Compare the lower double-precision (64-bit) floating-point elements in "a" and
-// "b" for greater-than, store the result in the lower element of "dst", and copy the upper
-// element from "a" to the upper element of "dst".
+// _mm_cmpgt_sd
 //
 //	__m128d _mm_cmpgt_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2428,9 +2155,7 @@
 	VMOVSD b, a, a
 
 
-// _mm_cmpge_sd: Compare the lower double-precision (64-bit) floating-point elements in "a" and
-// "b" for greater-than-or-equal, store the result in the lower element of "dst", and copy the
-// upper element from "a" to the upper element of "dst".
+// _mm_cmpge_sd
 //
 //	__m128d _mm_cmpge_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2441,9 +2166,7 @@
 	MOVSD X1, X0
 
 
-// _mm_cmpge_sd: Compare the lower double-precision (64-bit) floating-point elements in "a" and
-// "b" for greater-than-or-equal, store the result in the lower element of "dst", and copy the
-// upper element from "a" to the upper element of "dst".
+// _mm_cmpge_sd
 //
 //	__m128d _mm_cmpge_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2454,9 +2177,7 @@
 	VMOVSD b, a, a
 
 
-// _mm_cmpord_sd: Compare the lower double-precision (64-bit) floating-point elements in "a"
-// and "b" to see if neither is NaN, store the result in the lower element of "dst", and copy
-// the upper element from "a" to the upper element of "dst".
+// _mm_cmpord_sd
 //
 //	__m128d _mm_cmpord_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2465,9 +2186,7 @@
 #define SSE2_MM_CMPORD_SD(a, b) CMPSD b, a, $7
 
 
-// _mm_cmpord_sd: Compare the lower double-precision (64-bit) floating-point elements in "a"
-// and "b" to see if neither is NaN, store the result in the lower element of "dst", and copy
-// the upper element from "a" to the upper element of "dst".
+// _mm_cmpord_sd
 //
 //	__m128d _mm_cmpord_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2477,9 +2196,7 @@
 #define SSE2_MM_CMPORD_SD_VEX(dst, a, b) VCMPSD $7, b, a, dst
 
 
-// _mm_cmpunord_sd: Compare the lower double-precision (64-bit) floating-point elements in "a"
-// and "b" to see if either is NaN, store the result in the lower element of "dst", and copy
-// the upper element from "a" to the upper element of "dst".
+// _mm_cmpunord_sd
 //
 //	__m128d _mm_cmpunord_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2488,9 +2205,7 @@
 #define SSE2_MM_CMPUNORD_SD(a, b) CMPSD b, a, $3
 
 
-// _mm_cmpunord_sd: Compare the lower double-precision (64-bit) floating-point elements in "a"
-// and "b" to see if either is NaN, store the result in the lower element of "dst", and copy
-// the upper element from "a" to the upper element of "dst".
+// _mm_cmpunord_sd
 //
 //	__m128d _mm_cmpunord_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2500,9 +2215,7 @@
 #define SSE2_MM_CMPUNORD_SD_VEX(dst, a, b) VCMPSD $3, b, a, dst
 
 
-// _mm_cmpneq_sd: Compare the lower double-precision (64-bit) floating-point elements in "a"
-// and "b" for not-equal, store the result in the lower element of "dst", and copy the upper
-// element from "a" to the upper element of "dst".
+// _mm_cmpneq_sd
 //
 //	__m128d _mm_cmpneq_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2511,9 +2224,7 @@
 #define SSE2_MM_CMPNEQ_SD(a, b) CMPSD b, a, $4
 
 
-// _mm_cmpneq_sd: Compare the lower double-precision (64-bit) floating-point elements in "a"
-// and "b" for not-equal, store the result in the lower element of "dst", and copy the upper
-// element from "a" to the upper element of "dst".
+// _mm_cmpneq_sd
 //
 //	__m128d _mm_cmpneq_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2523,9 +2234,7 @@
 #define SSE2_MM_CMPNEQ_SD_VEX(dst, a, b) VCMPSD $4, b, a, dst
 
 
-// _mm_cmpnlt_sd: Compare the lower double-precision (64-bit) floating-point elements in "a"
-// and "b" for not-less-than, store the result in the lower element of "dst", and copy the
-// upper element from "a" to the upper element of "dst".
+// _mm_cmpnlt_sd
 //
 //	__m128d _mm_cmpnlt_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2534,9 +2243,7 @@
 #define SSE2_MM_CMPNLT_SD(a, b) CMPSD b, a, $5
 
 
-// _mm_cmpnlt_sd: Compare the lower double-precision (64-bit) floating-point elements in "a"
-// and "b" for not-less-than, store the result in the lower element of "dst", and copy the
-// upper element from "a" to the upper element of "dst".
+// _mm_cmpnlt_sd
 //
 //	__m128d _mm_cmpnlt_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2546,9 +2253,7 @@
 #define SSE2_MM_CMPNLT_SD_VEX(dst, a, b) VCMPSD $5, b, a, dst
 
 
-// _mm_cmpnle_sd: Compare the lower double-precision (64-bit) floating-point elements in "a"
-// and "b" for not-less-than-or-equal, store the result in the lower element of "dst", and copy
-// the upper element from "a" to the upper element of "dst".
+// _mm_cmpnle_sd
 //
 //	__m128d _mm_cmpnle_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2557,9 +2262,7 @@
 #define SSE2_MM_CMPNLE_SD(a, b) CMPSD b, a, $6
 
 
-// _mm_cmpnle_sd: Compare the lower double-precision (64-bit) floating-point elements in "a"
-// and "b" for not-less-than-or-equal, store the result in the lower element of "dst", and copy
-// the upper element from "a" to the upper element of "dst".
+// _mm_cmpnle_sd
 //
 //	__m128d _mm_cmpnle_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2569,9 +2272,7 @@
 #define SSE2_MM_CMPNLE_SD_VEX(dst, a, b) VCMPSD $6, b, a, dst
 
 
-// _mm_cmpngt_sd: Compare the lower double-precision (64-bit) floating-point elements in "a"
-// and "b" for not-greater-than, store the result in the lower element of "dst", and copy the
-// upper element from "a" to the upper element of "dst".
+// _mm_cmpngt_sd
 //
 //	__m128d _mm_cmpngt_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2582,9 +2283,7 @@
 	MOVSD X1, X0
 
 
-// _mm_cmpngt_sd: Compare the lower double-precision (64-bit) floating-point elements in "a"
-// and "b" for not-greater-than, store the result in the lower element of "dst", and copy the
-// upper element from "a" to the upper element of "dst".
+// _mm_cmpngt_sd
 //
 //	__m128d _mm_cmpngt_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2595,9 +2294,7 @@
 	VMOVSD b, a, a
 
 
-// _mm_cmpnge_sd: Compare the lower double-precision (64-bit) floating-point elements in "a"
-// and "b" for not-greater-than-or-equal, store the result in the lower element of "dst", and
-// copy the upper element from "a" to the upper element of "dst".
+// _mm_cmpnge_sd
 //
 //	__m128d _mm_cmpnge_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2608,9 +2305,7 @@
 	MOVSD X1, X0
 
 
-// _mm_cmpnge_sd: Compare the lower double-precision (64-bit) floating-point elements in "a"
-// and "b" for not-greater-than-or-equal, store the result in the lower element of "dst", and
-// copy the upper element from "a" to the upper element of "dst".
+// _mm_cmpnge_sd
 //
 //	__m128d _mm_cmpnge_sd(__m128d a, __m128d b)
 //	SSE2: cmpsd xmm, xmm, imm8
@@ -2621,8 +2316,7 @@
 	VMOVSD b, a, a
 
 
-// _mm_cmpeq_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" for equality, and store the results in "dst".
+// _mm_cmpeq_pd
 //
 //	__m128d _mm_cmpeq_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2631,8 +2325,7 @@
 #define SSE2_MM_CMPEQ_PD(a, b) CMPPD b, a, $0
 
 
-// _mm_cmpeq_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" for equality, and store the results in "dst".
+// _mm_cmpeq_pd
 //
 //	__m128d _mm_cmpeq_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2642,8 +2335,7 @@
 #define SSE2_MM_CMPEQ_PD_VEX(dst, a, b) VCMPPD $0, b, a, dst
 
 
-// _mm_cmplt_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" for less-than, and store the results in "dst".
+// _mm_cmplt_pd
 //
 //	__m128d _mm_cmplt_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2652,8 +2344,7 @@
 #define SSE2_MM_CMPLT_PD(a, b) CMPPD b, a, $1
 
 
-// _mm_cmplt_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" for less-than, and store the results in "dst".
+// _mm_cmplt_pd
 //
 //	__m128d _mm_cmplt_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2663,8 +2354,7 @@
 #define SSE2_MM_CMPLT_PD_VEX(dst, a, b) VCMPPD $1, b, a, dst
 
 
-// _mm_cmple_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" for less-than-or-equal, and store the results in "dst".
+// _mm_cmple_pd
 //
 //	__m128d _mm_cmple_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2673,8 +2363,7 @@
 #define SSE2_MM_CMPLE_PD(a, b) CMPPD b, a, $2
 
 
-// _mm_cmple_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" for less-than-or-equal, and store the results in "dst".
+// _mm_cmple_pd
 //
 //	__m128d _mm_cmple_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2684,8 +2373,7 @@
 #define SSE2_MM_CMPLE_PD_VEX(dst, a, b) VCMPPD $2, b, a, dst
 
 
-// _mm_cmpgt_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" for greater-than, and store the results in "dst".
+// _mm_cmpgt_pd
 //
 //	__m128d _mm_cmpgt_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2694,8 +2382,7 @@
 #define SSE2_MM_CMPGT_PD(a, b) CMPPD a, b, $1
 
 
-// _mm_cmpgt_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" for greater-than, and store the results in "dst".
+// _mm_cmpgt_pd
 //
 //	__m128d _mm_cmpgt_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2705,8 +2392,7 @@
 #define SSE2_MM_CMPGT_PD_VEX(dst, a, b) VCMPPD $1, a, b, dst
 
 
-// _mm_cmpge_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" for greater-than-or-equal, and store the results in "dst".
+// _mm_cmpge_pd
 //
 //	__m128d _mm_cmpge_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2715,8 +2401,7 @@
 #define SSE2_MM_CMPGE_PD(a, b) CMPPD a, b, $2
 
 
-// _mm_cmpge_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" for greater-than-or-equal, and store the results in "dst".
+// _mm_cmpge_pd
 //
 //	__m128d _mm_cmpge_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2726,8 +2411,7 @@
 #define SSE2_MM_CMPGE_PD_VEX(dst, a, b) VCMPPD $2, a, b, dst
 
 
-// _mm_cmpord_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" to see if neither is NaN, and store the results in "dst".
+// _mm_cmpord_pd
 //
 //	__m128d _mm_cmpord_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2736,8 +2420,7 @@
 #define SSE2_MM_CMPORD_PD(a, b) CMPPD b, a, $7
 
 
-// _mm_cmpord_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" to see if neither is NaN, and store the results in "dst".
+// _mm_cmpord_pd
 //
 //	__m128d _mm_cmpord_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2747,8 +2430,7 @@
 #define SSE2_MM_CMPORD_PD_VEX(dst, a, b) VCMPPD $7, b, a, dst
 
 
-// _mm_cmpunord_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" to see if either is NaN, and store the results in "dst".
+// _mm_cmpunord_pd
 //
 //	__m128d _mm_cmpunord_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2757,8 +2439,7 @@
 #define SSE2_MM_CMPUNORD_PD(a, b) CMPPD b, a, $3
 
 
-// _mm_cmpunord_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" to see if either is NaN, and store the results in "dst".
+// _mm_cmpunord_pd
 //
 //	__m128d _mm_cmpunord_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2768,8 +2449,7 @@
 #define SSE2_MM_CMPUNORD_PD_VEX(dst, a, b) VCMPPD $3, b, a, dst
 
 
-// _mm_cmpneq_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" for not-equal, and store the results in "dst".
+// _mm_cmpneq_pd
 //
 //	__m128d _mm_cmpneq_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2778,8 +2458,7 @@
 #define SSE2_MM_CMPNEQ_PD(a, b) CMPPD b, a, $4
 
 
-// _mm_cmpneq_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" for not-equal, and store the results in "dst".
+// _mm_cmpneq_pd
 //
 //	__m128d _mm_cmpneq_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2789,8 +2468,7 @@
 #define SSE2_MM_CMPNEQ_PD_VEX(dst, a, b) VCMPPD $4, b, a, dst
 
 
-// _mm_cmpnlt_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" for not-less-than, and store the results in "dst".
+// _mm_cmpnlt_pd
 //
 //	__m128d _mm_cmpnlt_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2799,8 +2477,7 @@
 #define SSE2_MM_CMPNLT_PD(a, b) CMPPD b, a, $5
 
 
-// _mm_cmpnlt_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" for not-less-than, and store the results in "dst".
+// _mm_cmpnlt_pd
 //
 //	__m128d _mm_cmpnlt_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2810,8 +2487,7 @@
 #define SSE2_MM_CMPNLT_PD_VEX(dst, a, b) VCMPPD $5, b, a, dst
 
 
-// _mm_cmpnle_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" for not-less-than-or-equal, and store the results in "dst".
+// _mm_cmpnle_pd
 //
 //	__m128d _mm_cmpnle_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2820,8 +2496,7 @@
 #define SSE2_MM_CMPNLE_PD(a, b) CMPPD b, a, $6
 
 
-// _mm_cmpnle_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" for not-less-than-or-equal, and store the results in "dst".
+// _mm_cmpnle_pd
 //
 //	__m128d _mm_cmpnle_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2831,8 +2506,7 @@
 #define SSE2_MM_CMPNLE_PD_VEX(dst, a, b) VCMPPD $6, b, a, dst
 
 
-// _mm_cmpngt_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" for not-greater-than, and store the results in "dst".
+// _mm_cmpngt_pd
 //
 //	__m128d _mm_cmpngt_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2841,8 +2515,7 @@
 #define SSE2_MM_CMPNGT_PD(a, b) CMPPD a, b, $5
 
 
-// _mm_cmpngt_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" for not-greater-than, and store the results in "dst".
+// _mm_cmpngt_pd
 //
 //	__m128d _mm_cmpngt_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2852,8 +2525,7 @@
 #define SSE2_MM_CMPNGT_PD_VEX(dst, a, b) VCMPPD $5, a, b, dst
 
 
-// _mm_cmpnge_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" for not-greater-than-or-equal, and store the results in "dst".
+// _mm_cmpnge_pd
 //
 //	__m128d _mm_cmpnge_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2862,8 +2534,7 @@
 #define SSE2_MM_CMPNGE_PD(a, b) CMPPD a, b, $6
 
 
-// _mm_cmpnge_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" for not-greater-than-or-equal, and store the results in "dst".
+// _mm_cmpnge_pd
 //
 //	__m128d _mm_cmpnge_pd(__m128d a, __m128d b)
 //	SSE2: cmppd xmm, xmm, imm8
@@ -2873,8 +2544,7 @@
 #define SSE2_MM_CMPNGE_PD_VEX(dst, a, b) VCMPPD $6, a, b, dst
 
 
-// _mm_comilt_sd: Compare the lower double-precision (64-bit) floating-point element in "a" and
-// "b" for less-than, and return the boolean result (0 or 1).
+// _mm_comilt_sd
 //
 //	int _mm_comilt_sd(__m128d a, __m128d b)
 //	SSE2: comisd xmm, xmm
@@ -2888,8 +2558,7 @@
 	SETHI k_b
 
 
-// _mm_comilt_sd: Compare the lower double-precision (64-bit) floating-point element in "a" and
-// "b" for less-than, and return the boolean result (0 or 1).
+// _mm_comilt_sd
 //
 //	int _mm_comilt_sd(__m128d a, __m128d b)
 //	SSE2: comisd xmm, xmm
@@ -2903,8 +2572,7 @@
 	SETHI k_b
 
 
-// _mm_comile_sd: Compare the lower double-precision (64-bit) floating-point element in "a" and
-// "b" for less-than-or-equal, and return the boolean result (0 or 1).
+// _mm_comile_sd
 //
 //	int _mm_comile_sd(__m128d a, __m128d b)
 //	SSE2: comisd xmm, xmm
@@ -2918,8 +2586,7 @@
 	SETCC k_b
 
 
-// _mm_comile_sd: Compare the lower double-precision (64-bit) floating-point element in "a" and
-// "b" for less-than-or-equal, and return the boolean result (0 or 1).
+// _mm_comile_sd
 //
 //	int _mm_comile_sd(__m128d a, __m128d b)
 //	SSE2: comisd xmm, xmm
@@ -2933,8 +2600,7 @@
 	SETCC k_b
 
 
-// _mm_comigt_sd: Compare the lower double-precision (64-bit) floating-point element in "a" and
-// "b" for greater-than, and return the boolean result (0 or 1).
+// _mm_comigt_sd
 //
 //	int _mm_comigt_sd(__m128d a, __m128d b)
 //	SSE2: comisd xmm, xmm
@@ -2948,8 +2614,7 @@
 	SETHI k_b
 
 
-// _mm_comigt_sd: Compare the lower double-precision (64-bit) floating-point element in "a" and
-// "b" for greater-than, and return the boolean result (0 or 1).
+// _mm_comigt_sd
 //
 //	int _mm_comigt_sd(__m128d a, __m128d b)
 //	SSE2: comisd xmm, xmm
@@ -2963,8 +2628,7 @@
 	SETHI k_b
 
 
-// _mm_comige_sd: Compare the lower double-precision (64-bit) floating-point element in "a" and
-// "b" for greater-than-or-equal, and return the boolean result (0 or 1).
+// _mm_comige_sd
 //
 //	int _mm_comige_sd(__m128d a, __m128d b)
 //	SSE2: comisd xmm, xmm
@@ -2978,8 +2642,7 @@
 	SETCC k_b
 
 
-// _mm_comige_sd: Compare the lower double-precision (64-bit) floating-point element in "a" and
-// "b" for greater-than-or-equal, and return the boolean result (0 or 1).
+// _mm_comige_sd
 //
 //	int _mm_comige_sd(__m128d a, __m128d b)
 //	SSE2: comisd xmm, xmm
@@ -2993,9 +2656,7 @@
 	SETCC k_b
 
 
-// _mm_ucomilt_sd: Compare the lower double-precision (64-bit) floating-point element in "a"
-// and "b" for less-than, and return the boolean result (0 or 1). This instruction will not
-// signal an exception for QNaNs.
+// _mm_ucomilt_sd
 //
 //	int _mm_ucomilt_sd(__m128d a, __m128d b)
 //	SSE2: ucomisd xmm, xmm
@@ -3009,9 +2670,7 @@
 	SETHI k_b
 
 
-// _mm_ucomilt_sd: Compare the lower double-precision (64-bit) floating-point element in "a"
-// and "b" for less-than, and return the boolean result (0 or 1). This instruction will not
-// signal an exception for QNaNs.
+// _mm_ucomilt_sd
 //
 //	int _mm_ucomilt_sd(__m128d a, __m128d b)
 //	SSE2: ucomisd xmm, xmm
@@ -3025,9 +2684,7 @@
 	SETHI k_b
 
 
-// _mm_ucomile_sd: Compare the lower double-precision (64-bit) floating-point element in "a"
-// and "b" for less-than-or-equal, and return the boolean result (0 or 1). This instruction
-// will not signal an exception for QNaNs.
+// _mm_ucomile_sd
 //
 //	int _mm_ucomile_sd(__m128d a, __m128d b)
 //	SSE2: ucomisd xmm, xmm
@@ -3041,9 +2698,7 @@
 	SETCC k_b
 
 
-// _mm_ucomile_sd: Compare the lower double-precision (64-bit) floating-point element in "a"
-// and "b" for less-than-or-equal, and return the boolean result (0 or 1). This instruction
-// will not signal an exception for QNaNs.
+// _mm_ucomile_sd
 //
 //	int _mm_ucomile_sd(__m128d a, __m128d b)
 //	SSE2: ucomisd xmm, xmm
@@ -3057,9 +2712,7 @@
 	SETCC k_b
 
 
-// _mm_ucomigt_sd: Compare the lower double-precision (64-bit) floating-point element in "a"
-// and "b" for greater-than, and return the boolean result (0 or 1). This instruction will not
-// signal an exception for QNaNs.
+// _mm_ucomigt_sd
 //
 //	int _mm_ucomigt_sd(__m128d a, __m128d b)
 //	SSE2: ucomisd xmm, xmm
@@ -3073,9 +2726,7 @@
 	SETHI k_b
 
 
-// _mm_ucomigt_sd: Compare the lower double-precision (64-bit) floating-point element in "a"
-// and "b" for greater-than, and return the boolean result (0 or 1). This instruction will not
-// signal an exception for QNaNs.
+// _mm_ucomigt_sd
 //
 //	int _mm_ucomigt_sd(__m128d a, __m128d b)
 //	SSE2: ucomisd xmm, xmm
@@ -3089,9 +2740,7 @@
 	SETHI k_b
 
 
-// _mm_ucomige_sd: Compare the lower double-precision (64-bit) floating-point element in "a"
-// and "b" for greater-than-or-equal, and return the boolean result (0 or 1). This instruction
-// will not signal an exception for QNaNs.
+// _mm_ucomige_sd
 //
 //	int _mm_ucomige_sd(__m128d a, __m128d b)
 //	SSE2: ucomisd xmm, xmm
@@ -3105,9 +2754,7 @@
 	SETCC k_b
 
 
-// _mm_ucomige_sd: Compare the lower double-precision (64-bit) floating-point element in "a"
-// and "b" for greater-than-or-equal, and return the boolean result (0 or 1). This instruction
-// will not signal an exception for QNaNs.
+// _mm_ucomige_sd
 //
 //	int _mm_ucomige_sd(__m128d a, __m128d b)
 //	SSE2: ucomisd xmm, xmm
@@ -3121,8 +2768,7 @@
 	SETCC k_b
 
 
-// _mm_cvtepi32_pd: Convert packed signed 32-bit integers in "a" to packed double-precision
-// (64-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtepi32_pd
 //
 //	__m128d _mm_cvtepi32_pd(__m128i a)
 //	SSE2: cvtdq2pd xmm, xmm
@@ -3131,8 +2777,7 @@
 #define SSE2_MM_CVTEPI32_PD(dst, a) CVTPL2PD a, dst
 
 
-// _mm_cvtepi32_pd: Convert packed signed 32-bit integers in "a" to packed double-precision
-// (64-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtepi32_pd
 //
 //	__m128d _mm_cvtepi32_pd(__m128i a)
 //	SSE2: cvtdq2pd xmm, xmm
@@ -3141,9 +2786,7 @@
 #define SSE2_MM_CVTEPI32_PD_VEX(dst, a) VCVTDQ2PD a, dst
 
 
-// _mm_cvtsi32_sd: Convert the signed 32-bit integer "b" to a double-precision (64-bit)
-// floating-point element, store the result in the lower element of "dst", and copy the upper
-// element from "a" to the upper element of "dst".
+// _mm_cvtsi32_sd
 //
 //	__m128d _mm_cvtsi32_sd(__m128d a, int b)
 //	SSE2: cvtsi2sd xmm, r32
@@ -3152,9 +2795,7 @@
 #define SSE2_MM_CVTSI32_SD(a, b) CVTSL2SD b, a
 
 
-// _mm_cvtsi32_sd: Convert the signed 32-bit integer "b" to a double-precision (64-bit)
-// floating-point element, store the result in the lower element of "dst", and copy the upper
-// element from "a" to the upper element of "dst".
+// _mm_cvtsi32_sd
 //
 //	__m128d _mm_cvtsi32_sd(__m128d a, int b)
 //	SSE2: cvtsi2sd xmm, r32
@@ -3164,9 +2805,7 @@
 #define SSE2_MM_CVTSI32_SD_VEX(dst, a, b) VCVTSI2SDL b, a, dst
 
 
-// _mm_cvtsi64_sd: Convert the signed 64-bit integer "b" to a double-precision (64-bit)
-// floating-point element, store the result in the lower element of "dst", and copy the upper
-// element from "a" to the upper element of "dst".
+// _mm_cvtsi64_sd
 //
 //	__m128d _mm_cvtsi64_sd(__m128d a, __int64 b)
 //	SSE2: cvtsi2sd xmm, r64
@@ -3175,9 +2814,7 @@
 #define SSE2_MM_CVTSI64_SD(a, b) CVTSQ2SD b, a
 
 
-// _mm_cvtsi64_sd: Convert the signed 64-bit integer "b" to a double-precision (64-bit)
-// floating-point element, store the result in the lower element of "dst", and copy the upper
-// element from "a" to the upper element of "dst".
+// _mm_cvtsi64_sd
 //
 //	__m128d _mm_cvtsi64_sd(__m128d a, __int64 b)
 //	SSE2: cvtsi2sd xmm, r64
@@ -3187,9 +2824,7 @@
 #define SSE2_MM_CVTSI64_SD_VEX(dst, a, b) VCVTSI2SDQ b, a, dst
 
 
-// _mm_cvtsi64x_sd: Convert the signed 64-bit integer "b" to a double-precision (64-bit)
-// floating-point element, store the result in the lower element of "dst", and copy the upper
-// element from "a" to the upper element of "dst".
+// _mm_cvtsi64x_sd
 //
 //	__m128d _mm_cvtsi64x_sd(__m128d a, __int64 b)
 //	SSE2: cvtsi2sd xmm, r64
@@ -3198,9 +2833,7 @@
 #define SSE2_MM_CVTSI64X_SD(a, b) CVTSQ2SD b, a
 
 
-// _mm_cvtsi64x_sd: Convert the signed 64-bit integer "b" to a double-precision (64-bit)
-// floating-point element, store the result in the lower element of "dst", and copy the upper
-// element from "a" to the upper element of "dst".
+// _mm_cvtsi64x_sd
 //
 //	__m128d _mm_cvtsi64x_sd(__m128d a, __int64 b)
 //	SSE2: cvtsi2sd xmm, r64
@@ -3210,8 +2843,7 @@
 #define SSE2_MM_CVTSI64X_SD_VEX(dst, a, b) VCVTSI2SDQ b, a, dst
 
 
-// _mm_cvtepi32_ps: Convert packed signed 32-bit integers in "a" to packed single-precision
-// (32-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtepi32_ps
 //
 //	__m128 _mm_cvtepi32_ps(__m128i a)
 //	SSE2: cvtdq2ps xmm, xmm
@@ -3220,8 +2852,7 @@
 #define SSE2_MM_CVTEPI32_PS(dst, a) CVTPL2PS a, dst
 
 
-// _mm_cvtepi32_ps: Convert packed signed 32-bit integers in "a" to packed single-precision
-// (32-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtepi32_ps
 //
 //	__m128 _mm_cvtepi32_ps(__m128i a)
 //	SSE2: cvtdq2ps xmm, xmm
@@ -3230,8 +2861,7 @@
 #define SSE2_MM_CVTEPI32_PS_VEX(dst, a) VCVTDQ2PS a, dst
 
 
-// _mm_cvtpi32_pd: Convert packed signed 32-bit integers in "a" to packed double-precision
-// (64-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtpi32_pd
 //
 //	__m128d _mm_cvtpi32_pd(__m64 a)
 //	SSE2: cvtpi2pd xmm, mm
@@ -3247,25 +2877,16 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtsi32_si128: Copy 32-bit integer "a" to the lower elements of "dst", and zero the
-// upper elements of "dst".
+// _mm_cvtsi32_si128
 //
 //	__m128i _mm_cvtsi32_si128(int a)
 //	SSE2: movd xmm, r32
-//	The Go assembler has no form of movd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	a: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-#define SSE2_MM_CVTSI32_SI128(dst, a) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x6e; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
+//	dst: an X register; it gets the result
+//	a: a general register
+#define SSE2_MM_CVTSI32_SI128(dst, a) MOVL a, dst
 
 
-// _mm_cvtsi32_si128: Copy 32-bit integer "a" to the lower elements of "dst", and zero the
-// upper elements of "dst".
+// _mm_cvtsi32_si128
 //
 //	__m128i _mm_cvtsi32_si128(int a)
 //	SSE2: movd xmm, r32
@@ -3274,8 +2895,7 @@
 #define SSE2_MM_CVTSI32_SI128_VEX(dst, a) VMOVD a, dst
 
 
-// _mm_cvtsi64_si128: Copy 64-bit integer "a" to the lower element of "dst", and zero the upper
-// element.
+// _mm_cvtsi64_si128
 //
 //	__m128i _mm_cvtsi64_si128(__int64 a)
 //	SSE2: movq xmm, r64
@@ -3284,8 +2904,7 @@
 #define SSE2_MM_CVTSI64_SI128(dst, a) MOVQ a, dst
 
 
-// _mm_cvtsi64_si128: Copy 64-bit integer "a" to the lower element of "dst", and zero the upper
-// element.
+// _mm_cvtsi64_si128
 //
 //	__m128i _mm_cvtsi64_si128(__int64 a)
 //	SSE2: movq xmm, r64
@@ -3294,8 +2913,7 @@
 #define SSE2_MM_CVTSI64_SI128_VEX(dst, a) VMOVQ a, dst
 
 
-// _mm_cvtsi64x_si128: Copy 64-bit integer "a" to the lower element of "dst", and zero the
-// upper element.
+// _mm_cvtsi64x_si128
 //
 //	__m128i _mm_cvtsi64x_si128(__int64 a)
 //	SSE2: movq xmm, r64
@@ -3304,8 +2922,7 @@
 #define SSE2_MM_CVTSI64X_SI128(dst, a) MOVQ a, dst
 
 
-// _mm_cvtsi64x_si128: Copy 64-bit integer "a" to the lower element of "dst", and zero the
-// upper element.
+// _mm_cvtsi64x_si128
 //
 //	__m128i _mm_cvtsi64x_si128(__int64 a)
 //	SSE2: movq xmm, r64
@@ -3314,23 +2931,16 @@
 #define SSE2_MM_CVTSI64X_SI128_VEX(dst, a) VMOVQ a, dst
 
 
-// _mm_cvtsi128_si32: Copy the lower 32-bit integer in "a" to "dst".
+// _mm_cvtsi128_si32
 //
 //	int _mm_cvtsi128_si32(__m128i a)
 //	SSE2: movd r32, xmm
-//	The Go assembler has no form of movd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define SSE2_MM_CVTSI128_SI32(dst, a) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>3) ^ (((a)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x7e; \
-	BYTE $(0xc0 ^ ((dst)&7) ^ (((a)&7)<<3))
+//	dst: a general register; it gets the result
+//	a: an X register
+#define SSE2_MM_CVTSI128_SI32(dst, a) MOVL a, dst
 
 
-// _mm_cvtsi128_si32: Copy the lower 32-bit integer in "a" to "dst".
+// _mm_cvtsi128_si32
 //
 //	int _mm_cvtsi128_si32(__m128i a)
 //	SSE2: movd r32, xmm
@@ -3339,7 +2949,7 @@
 #define SSE2_MM_CVTSI128_SI32_VEX(dst, a) VMOVD a, dst
 
 
-// _mm_cvtsi128_si64: Copy the lower 64-bit integer in "a" to "dst".
+// _mm_cvtsi128_si64
 //
 //	__int64 _mm_cvtsi128_si64(__m128i a)
 //	SSE2: movq r64, xmm
@@ -3348,7 +2958,7 @@
 #define SSE2_MM_CVTSI128_SI64(dst, a) MOVQ a, dst
 
 
-// _mm_cvtsi128_si64: Copy the lower 64-bit integer in "a" to "dst".
+// _mm_cvtsi128_si64
 //
 //	__int64 _mm_cvtsi128_si64(__m128i a)
 //	SSE2: movq r64, xmm
@@ -3357,7 +2967,7 @@
 #define SSE2_MM_CVTSI128_SI64_VEX(dst, a) VMOVQ a, dst
 
 
-// _mm_cvtsi128_si64x: Copy the lower 64-bit integer in "a" to "dst".
+// _mm_cvtsi128_si64x
 //
 //	__int64 _mm_cvtsi128_si64x(__m128i a)
 //	SSE2: movq r64, xmm
@@ -3366,7 +2976,7 @@
 #define SSE2_MM_CVTSI128_SI64X(dst, a) MOVQ a, dst
 
 
-// _mm_cvtsi128_si64x: Copy the lower 64-bit integer in "a" to "dst".
+// _mm_cvtsi128_si64x
 //
 //	__int64 _mm_cvtsi128_si64x(__m128i a)
 //	SSE2: movq r64, xmm
@@ -3375,8 +2985,7 @@
 #define SSE2_MM_CVTSI128_SI64X_VEX(dst, a) VMOVQ a, dst
 
 
-// _mm_cvtpd_ps: Convert packed double-precision (64-bit) floating-point elements in "a" to
-// packed single-precision (32-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtpd_ps
 //
 //	__m128 _mm_cvtpd_ps(__m128d a)
 //	SSE2: cvtpd2ps xmm, xmm
@@ -3385,8 +2994,7 @@
 #define SSE2_MM_CVTPD_PS(dst, a) CVTPD2PS a, dst
 
 
-// _mm_cvtpd_ps: Convert packed double-precision (64-bit) floating-point elements in "a" to
-// packed single-precision (32-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtpd_ps
 //
 //	__m128 _mm_cvtpd_ps(__m128d a)
 //	SSE2: cvtpd2ps xmm, xmm
@@ -3395,8 +3003,7 @@
 #define SSE2_MM_CVTPD_PS_VEX(dst, a) VCVTPD2PSX a, dst
 
 
-// _mm_cvtps_pd: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed double-precision (64-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtps_pd
 //
 //	__m128d _mm_cvtps_pd(__m128 a)
 //	SSE2: cvtps2pd xmm, xmm
@@ -3405,8 +3012,7 @@
 #define SSE2_MM_CVTPS_PD(dst, a) CVTPS2PD a, dst
 
 
-// _mm_cvtps_pd: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed double-precision (64-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtps_pd
 //
 //	__m128d _mm_cvtps_pd(__m128 a)
 //	SSE2: cvtps2pd xmm, xmm
@@ -3415,8 +3021,7 @@
 #define SSE2_MM_CVTPS_PD_VEX(dst, a) VCVTPS2PD a, dst
 
 
-// _mm_cvtpd_epi32: Convert packed double-precision (64-bit) floating-point elements in "a" to
-// packed 32-bit integers, and store the results in "dst".
+// _mm_cvtpd_epi32
 //
 //	__m128i _mm_cvtpd_epi32(__m128d a)
 //	SSE2: cvtpd2dq xmm, xmm
@@ -3425,8 +3030,7 @@
 #define SSE2_MM_CVTPD_EPI32(dst, a) CVTPD2PL a, dst
 
 
-// _mm_cvtpd_epi32: Convert packed double-precision (64-bit) floating-point elements in "a" to
-// packed 32-bit integers, and store the results in "dst".
+// _mm_cvtpd_epi32
 //
 //	__m128i _mm_cvtpd_epi32(__m128d a)
 //	SSE2: cvtpd2dq xmm, xmm
@@ -3435,8 +3039,7 @@
 #define SSE2_MM_CVTPD_EPI32_VEX(dst, a) VCVTPD2DQX a, dst
 
 
-// _mm_cvtsd_si32: Convert the lower double-precision (64-bit) floating-point element in "a" to
-// a 32-bit integer, and store the result in "dst".
+// _mm_cvtsd_si32
 //
 //	int _mm_cvtsd_si32(__m128d a)
 //	SSE2: cvtsd2si r32, xmm
@@ -3452,8 +3055,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtsd_si32: Convert the lower double-precision (64-bit) floating-point element in "a" to
-// a 32-bit integer, and store the result in "dst".
+// _mm_cvtsd_si32
 //
 //	int _mm_cvtsd_si32(__m128d a)
 //	SSE2: cvtsd2si r32, xmm
@@ -3462,8 +3064,7 @@
 #define SSE2_MM_CVTSD_SI32_VEX(dst, a) VCVTSD2SI a, dst
 
 
-// _mm_cvtsd_si64: Convert the lower double-precision (64-bit) floating-point element in "a" to
-// a 64-bit integer, and store the result in "dst".
+// _mm_cvtsd_si64
 //
 //	__int64 _mm_cvtsd_si64(__m128d a)
 //	SSE2: cvtsd2si r64, xmm
@@ -3479,8 +3080,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtsd_si64: Convert the lower double-precision (64-bit) floating-point element in "a" to
-// a 64-bit integer, and store the result in "dst".
+// _mm_cvtsd_si64
 //
 //	__int64 _mm_cvtsd_si64(__m128d a)
 //	SSE2: cvtsd2si r64, xmm
@@ -3489,8 +3089,7 @@
 #define SSE2_MM_CVTSD_SI64_VEX(dst, a) VCVTSD2SIQ a, dst
 
 
-// _mm_cvtsd_si64x: Convert the lower double-precision (64-bit) floating-point element in "a"
-// to a 64-bit integer, and store the result in "dst".
+// _mm_cvtsd_si64x
 //
 //	__int64 _mm_cvtsd_si64x(__m128d a)
 //	SSE2: cvtsd2si r64, xmm
@@ -3506,8 +3105,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtsd_si64x: Convert the lower double-precision (64-bit) floating-point element in "a"
-// to a 64-bit integer, and store the result in "dst".
+// _mm_cvtsd_si64x
 //
 //	__int64 _mm_cvtsd_si64x(__m128d a)
 //	SSE2: cvtsd2si r64, xmm
@@ -3516,9 +3114,7 @@
 #define SSE2_MM_CVTSD_SI64X_VEX(dst, a) VCVTSD2SIQ a, dst
 
 
-// _mm_cvtsd_ss: Convert the lower double-precision (64-bit) floating-point element in "b" to a
-// single-precision (32-bit) floating-point element, store the result in the lower element of
-// "dst", and copy the upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_cvtsd_ss
 //
 //	__m128 _mm_cvtsd_ss(__m128 a, __m128d b)
 //	SSE2: cvtsd2ss xmm, xmm
@@ -3527,9 +3123,7 @@
 #define SSE2_MM_CVTSD_SS(a, b) CVTSD2SS b, a
 
 
-// _mm_cvtsd_ss: Convert the lower double-precision (64-bit) floating-point element in "b" to a
-// single-precision (32-bit) floating-point element, store the result in the lower element of
-// "dst", and copy the upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_cvtsd_ss
 //
 //	__m128 _mm_cvtsd_ss(__m128 a, __m128d b)
 //	SSE2: cvtsd2ss xmm, xmm
@@ -3539,9 +3133,7 @@
 #define SSE2_MM_CVTSD_SS_VEX(dst, a, b) VCVTSD2SS b, a, dst
 
 
-// _mm_cvtss_sd: Convert the lower single-precision (32-bit) floating-point element in "b" to a
-// double-precision (64-bit) floating-point element, store the result in the lower element of
-// "dst", and copy the upper element from "a" to the upper element of "dst".
+// _mm_cvtss_sd
 //
 //	__m128d _mm_cvtss_sd(__m128d a, __m128 b)
 //	SSE2: cvtss2sd xmm, xmm
@@ -3550,9 +3142,7 @@
 #define SSE2_MM_CVTSS_SD(a, b) CVTSS2SD b, a
 
 
-// _mm_cvtss_sd: Convert the lower single-precision (32-bit) floating-point element in "b" to a
-// double-precision (64-bit) floating-point element, store the result in the lower element of
-// "dst", and copy the upper element from "a" to the upper element of "dst".
+// _mm_cvtss_sd
 //
 //	__m128d _mm_cvtss_sd(__m128d a, __m128 b)
 //	SSE2: cvtss2sd xmm, xmm
@@ -3562,8 +3152,7 @@
 #define SSE2_MM_CVTSS_SD_VEX(dst, a, b) VCVTSS2SD b, a, dst
 
 
-// _mm_cvttpd_epi32: Convert packed double-precision (64-bit) floating-point elements in "a" to
-// packed 32-bit integers with truncation, and store the results in "dst".
+// _mm_cvttpd_epi32
 //
 //	__m128i _mm_cvttpd_epi32(__m128d a)
 //	SSE2: cvttpd2dq xmm, xmm
@@ -3572,8 +3161,7 @@
 #define SSE2_MM_CVTTPD_EPI32(dst, a) CVTTPD2PL a, dst
 
 
-// _mm_cvttpd_epi32: Convert packed double-precision (64-bit) floating-point elements in "a" to
-// packed 32-bit integers with truncation, and store the results in "dst".
+// _mm_cvttpd_epi32
 //
 //	__m128i _mm_cvttpd_epi32(__m128d a)
 //	SSE2: cvttpd2dq xmm, xmm
@@ -3582,8 +3170,7 @@
 #define SSE2_MM_CVTTPD_EPI32_VEX(dst, a) VCVTTPD2DQX a, dst
 
 
-// _mm_cvttsd_si32: Convert the lower double-precision (64-bit) floating-point element in "a"
-// to a 32-bit integer with truncation, and store the result in "dst".
+// _mm_cvttsd_si32
 //
 //	int _mm_cvttsd_si32(__m128d a)
 //	SSE2: cvttsd2si r32, xmm
@@ -3599,8 +3186,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvttsd_si32: Convert the lower double-precision (64-bit) floating-point element in "a"
-// to a 32-bit integer with truncation, and store the result in "dst".
+// _mm_cvttsd_si32
 //
 //	int _mm_cvttsd_si32(__m128d a)
 //	SSE2: cvttsd2si r32, xmm
@@ -3609,8 +3195,7 @@
 #define SSE2_MM_CVTTSD_SI32_VEX(dst, a) VCVTTSD2SI a, dst
 
 
-// _mm_cvttsd_si64: Convert the lower double-precision (64-bit) floating-point element in "a"
-// to a 64-bit integer with truncation, and store the result in "dst".
+// _mm_cvttsd_si64
 //
 //	__int64 _mm_cvttsd_si64(__m128d a)
 //	SSE2: cvttsd2si r64, xmm
@@ -3626,8 +3211,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvttsd_si64: Convert the lower double-precision (64-bit) floating-point element in "a"
-// to a 64-bit integer with truncation, and store the result in "dst".
+// _mm_cvttsd_si64
 //
 //	__int64 _mm_cvttsd_si64(__m128d a)
 //	SSE2: cvttsd2si r64, xmm
@@ -3636,8 +3220,7 @@
 #define SSE2_MM_CVTTSD_SI64_VEX(dst, a) VCVTTSD2SIQ a, dst
 
 
-// _mm_cvttsd_si64x: Convert the lower double-precision (64-bit) floating-point element in "a"
-// to a 64-bit integer with truncation, and store the result in "dst".
+// _mm_cvttsd_si64x
 //
 //	__int64 _mm_cvttsd_si64x(__m128d a)
 //	SSE2: cvttsd2si r64, xmm
@@ -3653,8 +3236,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvttsd_si64x: Convert the lower double-precision (64-bit) floating-point element in "a"
-// to a 64-bit integer with truncation, and store the result in "dst".
+// _mm_cvttsd_si64x
 //
 //	__int64 _mm_cvttsd_si64x(__m128d a)
 //	SSE2: cvttsd2si r64, xmm
@@ -3663,8 +3245,7 @@
 #define SSE2_MM_CVTTSD_SI64X_VEX(dst, a) VCVTTSD2SIQ a, dst
 
 
-// _mm_cvtps_epi32: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed 32-bit integers, and store the results in "dst".
+// _mm_cvtps_epi32
 //
 //	__m128i _mm_cvtps_epi32(__m128 a)
 //	SSE2: cvtps2dq xmm, xmm
@@ -3673,8 +3254,7 @@
 #define SSE2_MM_CVTPS_EPI32(dst, a) CVTPS2PL a, dst
 
 
-// _mm_cvtps_epi32: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed 32-bit integers, and store the results in "dst".
+// _mm_cvtps_epi32
 //
 //	__m128i _mm_cvtps_epi32(__m128 a)
 //	SSE2: cvtps2dq xmm, xmm
@@ -3683,8 +3263,7 @@
 #define SSE2_MM_CVTPS_EPI32_VEX(dst, a) VCVTPS2DQ a, dst
 
 
-// _mm_cvttps_epi32: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed 32-bit integers with truncation, and store the results in "dst".
+// _mm_cvttps_epi32
 //
 //	__m128i _mm_cvttps_epi32(__m128 a)
 //	SSE2: cvttps2dq xmm, xmm
@@ -3693,8 +3272,7 @@
 #define SSE2_MM_CVTTPS_EPI32(dst, a) CVTTPS2PL a, dst
 
 
-// _mm_cvttps_epi32: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed 32-bit integers with truncation, and store the results in "dst".
+// _mm_cvttps_epi32
 //
 //	__m128i _mm_cvttps_epi32(__m128 a)
 //	SSE2: cvttps2dq xmm, xmm
@@ -3703,8 +3281,7 @@
 #define SSE2_MM_CVTTPS_EPI32_VEX(dst, a) VCVTTPS2DQ a, dst
 
 
-// _mm_cvtpd_pi32: Convert packed double-precision (64-bit) floating-point elements in "a" to
-// packed 32-bit integers, and store the results in "dst".
+// _mm_cvtpd_pi32
 //
 //	__m64 _mm_cvtpd_pi32(__m128d a)
 //	SSE2: cvtpd2pi mm, xmm
@@ -3720,8 +3297,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvttpd_pi32: Convert packed double-precision (64-bit) floating-point elements in "a" to
-// packed 32-bit integers with truncation, and store the results in "dst".
+// _mm_cvttpd_pi32
 //
 //	__m64 _mm_cvttpd_pi32(__m128d a)
 //	SSE2: cvttpd2pi mm, xmm
@@ -3737,7 +3313,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_set_epi64: Set packed 64-bit integers in "dst" with the supplied values.
+// _mm_set_epi64
 //
 //	__m128i _mm_set_epi64(__m64 e1, __m64 e0)
 //	SSE2: a sequence
@@ -3746,73 +3322,51 @@
 #define SSE2_MM_SET_EPI64(e1, e0) MOVLHPS e1, e0
 
 
-// _mm_set_epi64x: Set packed 64-bit integers in "dst" with the supplied values.
+// _mm_set_epi64x
 //
 //	__m128i _mm_set_epi64x(__int64 e1, __int64 e0)
 //	SSE2: a sequence
 //	dst: an X register; it gets the result
 //	e1: a general register
 //	e0: a general register
-#define SSE2_MM_SET_EPI64X(dst, e1, e0) \
+//	t0: an X register
+#define SSE2_MM_SET_EPI64X(dst, e1, e0, t0) \
 	MOVQ e0, dst; \
-	PINSRQ $1, e1, dst
+	MOVQ e1, t0; \
+	PUNPCKLQDQ t0, dst
 
 
-// _mm_set_epi32: Set packed 32-bit integers in "dst" with the supplied values.
+// _mm_set_epi32
 //
 //	__m128i _mm_set_epi32(int e3, int e2, int e1, int e0)
 //	SSE2: a sequence
-//	The Go assembler has no form of movd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	e3: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	e2: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	e1: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	e0: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	t0: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define SSE2_MM_SET_EPI32(dst, e3, e2, e1, e0, t0) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((t0)&8)>>1) ^ (((e2)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x6e; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((e2)&7)); \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((e0)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x6e; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((e0)&7)); \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((t0)&8)>>1) ^ (((e3)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x3a; \
-	BYTE $0x22; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((e3)&7)); \
-	BYTE $0x01; \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((e1)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x3a; \
-	BYTE $0x22; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((e1)&7)); \
-	BYTE $0x01; \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((t0)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x6c; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//	dst: an X register; it gets the result
+//	e3: a general register
+//	e2: a general register
+//	e1: a general register
+//	e0: a general register
+//	t0: an X register
+//	t1: an X register
+//	t2: an X register
+#define SSE2_MM_SET_EPI32(dst, e3, e2, e1, e0, t0, t1, t2) \
+	MOVL e2, t0; \
+	MOVL e3, t1; \
+	MOVL e0, dst; \
+	MOVL e1, t2; \
+	PUNPCKLLQ t1, t0; \
+	PUNPCKLLQ t2, dst; \
+	PUNPCKLQDQ t0, dst
 
 
-// _mm_set1_epi64: Broadcast 64-bit integer "a" to all elements of "dst".
+// _mm_set1_epi64
 //
 //	__m128i _mm_set1_epi64(__m64 a)
 //	SSE2: a sequence
-//	dst: an X register; it gets the result
-//	a: an X register
-#define SSE2_MM_SET1_EPI64(dst, a) MOVDDUP a, dst
+//	a: an X register; it gets the result
+#define SSE2_MM_SET1_EPI64(a) MOVLHPS a, a
 
 
-// _mm_set1_epi64x: Broadcast 64-bit integer "a" to all elements of "dst". This intrinsic may
-// generate the "vpbroadcastq".
+// _mm_set1_epi64x
 //
 //	__m128i _mm_set1_epi64x(__int64 a)
 //	SSE2: a sequence
@@ -3823,61 +3377,44 @@
 	PUNPCKLQDQ dst, dst
 
 
-// _mm_set1_epi32: Broadcast 32-bit integer "a" to all elements of "dst". This intrinsic may
-// generate "vpbroadcastd".
+// _mm_set1_epi32
 //
 //	__m128i _mm_set1_epi32(int a)
 //	SSE2: a sequence
-//	The Go assembler has no form of movd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	a: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	t0: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//	dst: an X register; it gets the result
+//	a: a general register
+//	t0: an X register
 #define SSE2_MM_SET1_EPI32(dst, a, t0) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((t0)&8)>>1) ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x6e; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((t0)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x70; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7)); \
-	BYTE $0x00
+	MOVL a, t0; \
+	PSHUFD $0, t0, dst
 
 
-// _mm_set1_epi8: Broadcast 8-bit integer "a" to all elements of "dst". This intrinsic may
-// generate "vpbroadcastb".
+// _mm_set1_epi16
+//
+//	__m128i _mm_set1_epi16(short a)
+//	SSE2: a sequence
+//	dst: an X register; it gets the result
+//	a: a general register
+#define SSE2_MM_SET1_EPI16(dst, a) \
+	MOVL a, dst; \
+	PUNPCKLWL dst, dst; \
+	PSHUFD $0, dst, dst
+
+
+// _mm_set1_epi8
 //
 //	__m128i _mm_set1_epi8(char a)
 //	SSE2: a sequence
-//	The Go assembler has no form of movd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	a: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	t0: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define SSE2_MM_SET1_EPI8(dst, a, t0) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x6e; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ ((((t0)>>3)&1)*0x05)); \
-	BYTE $0x0f; \
-	BYTE $0xef; \
-	BYTE $(0xc0 ^ ((((t0)>>0)&1)*0x09) ^ ((((t0)>>1)&1)*0x12) ^ ((((t0)>>2)&1)*0x24)); \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((t0)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0x00; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//	dst: an X register; it gets the result
+//	a: a general register
+#define SSE2_MM_SET1_EPI8(dst, a) \
+	MOVL a, dst; \
+	PUNPCKLBW dst, dst; \
+	PUNPCKLWL dst, dst; \
+	PSHUFD $0, dst, dst
 
 
-// _mm_setr_epi64: Set packed 64-bit integers in "dst" with the supplied values in reverse
-// order.
+// _mm_setr_epi64
 //
 //	__m128i _mm_setr_epi64(__m64 e1, __m64 e0)
 //	SSE2: a sequence
@@ -3886,52 +3423,29 @@
 #define SSE2_MM_SETR_EPI64(e1, e0) MOVLHPS e0, e1
 
 
-// _mm_setr_epi32: Set packed 32-bit integers in "dst" with the supplied values in reverse
-// order.
+// _mm_setr_epi32
 //
 //	__m128i _mm_setr_epi32(int e3, int e2, int e1, int e0)
 //	SSE2: a sequence
-//	The Go assembler has no form of movd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	e3: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	e2: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	e1: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	e0: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	t0: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define SSE2_MM_SETR_EPI32(dst, e3, e2, e1, e0, t0) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((t0)&8)>>1) ^ (((e1)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x6e; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((e1)&7)); \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((e3)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x6e; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((e3)&7)); \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((t0)&8)>>1) ^ (((e0)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x3a; \
-	BYTE $0x22; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((e0)&7)); \
-	BYTE $0x01; \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((e2)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x3a; \
-	BYTE $0x22; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((e2)&7)); \
-	BYTE $0x01; \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((t0)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x6c; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//	dst: an X register; it gets the result
+//	e3: a general register
+//	e2: a general register
+//	e1: a general register
+//	e0: a general register
+//	t0: an X register
+//	t1: an X register
+//	t2: an X register
+#define SSE2_MM_SETR_EPI32(dst, e3, e2, e1, e0, t0, t1, t2) \
+	MOVL e1, t0; \
+	MOVL e0, t1; \
+	MOVL e3, dst; \
+	MOVL e2, t2; \
+	PUNPCKLLQ t1, t0; \
+	PUNPCKLLQ t2, dst; \
+	PUNPCKLQDQ t0, dst
 
 
-// _mm_setzero_si128: Return vector of type __m128i with all elements set to zero.
+// _mm_setzero_si128
 //
 //	__m128i _mm_setzero_si128()
 //	SSE2: pxor xmm, xmm
@@ -3939,8 +3453,7 @@
 #define SSE2_MM_SETZERO_SI128(dst) PXOR dst, dst
 
 
-// _mm_set_sd: Copy double-precision (64-bit) floating-point element "a" to the lower element
-// of "dst", and zero the upper element.
+// _mm_set_sd
 //
 //	__m128d _mm_set_sd(double a)
 //	SSE2: a sequence
@@ -3949,28 +3462,23 @@
 #define SSE2_MM_SET_SD(dst, a) MOVQ a, dst
 
 
-// _mm_set1_pd: Broadcast double-precision (64-bit) floating-point value "a" to all elements of
-// "dst".
+// _mm_set1_pd
 //
 //	__m128d _mm_set1_pd(double a)
 //	SSE2: a sequence
-//	dst: an X register; it gets the result
-//	a: an X register
-#define SSE2_MM_SET1_PD(dst, a) MOVDDUP a, dst
+//	a: an X register; it gets the result
+#define SSE2_MM_SET1_PD(a) UNPCKLPD a, a
 
 
-// _mm_set_pd1: Broadcast double-precision (64-bit) floating-point value "a" to all elements of
-// "dst".
+// _mm_set_pd1
 //
 //	__m128d _mm_set_pd1(double a)
 //	SSE2: a sequence
-//	dst: an X register; it gets the result
-//	a: an X register
-#define SSE2_MM_SET_PD1(dst, a) MOVDDUP a, dst
+//	a: an X register; it gets the result
+#define SSE2_MM_SET_PD1(a) UNPCKLPD a, a
 
 
-// _mm_set_pd: Set packed double-precision (64-bit) floating-point elements in "dst" with the
-// supplied values.
+// _mm_set_pd
 //
 //	__m128d _mm_set_pd(double e1, double e0)
 //	SSE2: a sequence
@@ -3979,8 +3487,7 @@
 #define SSE2_MM_SET_PD(e1, e0) UNPCKLPD e1, e0
 
 
-// _mm_setr_pd: Set packed double-precision (64-bit) floating-point elements in "dst" with the
-// supplied values in reverse order.
+// _mm_setr_pd
 //
 //	__m128d _mm_setr_pd(double e1, double e0)
 //	SSE2: a sequence
@@ -3989,7 +3496,7 @@
 #define SSE2_MM_SETR_PD(e1, e0) UNPCKLPD e0, e1
 
 
-// _mm_setzero_pd: Return vector of type __m128d with all elements set to zero.
+// _mm_setzero_pd
 //
 //	__m128d _mm_setzero_pd()
 //	SSE2: xorpd xmm, xmm
@@ -3997,8 +3504,7 @@
 #define SSE2_MM_SETZERO_PD(dst) PXOR dst, dst
 
 
-// _mm_packs_epi16: Convert packed signed 16-bit integers from "a" and "b" to packed 8-bit
-// integers using signed saturation, and store the results in "dst".
+// _mm_packs_epi16
 //
 //	__m128i _mm_packs_epi16(__m128i a, __m128i b)
 //	SSE2: packsswb xmm, xmm
@@ -4007,8 +3513,7 @@
 #define SSE2_MM_PACKS_EPI16(a, b) PACKSSWB b, a
 
 
-// _mm_packs_epi16: Convert packed signed 16-bit integers from "a" and "b" to packed 8-bit
-// integers using signed saturation, and store the results in "dst".
+// _mm_packs_epi16
 //
 //	__m128i _mm_packs_epi16(__m128i a, __m128i b)
 //	SSE2: packsswb xmm, xmm
@@ -4018,8 +3523,7 @@
 #define SSE2_MM_PACKS_EPI16_VEX(dst, a, b) VPACKSSWB b, a, dst
 
 
-// _mm_packs_epi32: Convert packed signed 32-bit integers from "a" and "b" to packed 16-bit
-// integers using signed saturation, and store the results in "dst".
+// _mm_packs_epi32
 //
 //	__m128i _mm_packs_epi32(__m128i a, __m128i b)
 //	SSE2: packssdw xmm, xmm
@@ -4028,8 +3532,7 @@
 #define SSE2_MM_PACKS_EPI32(a, b) PACKSSLW b, a
 
 
-// _mm_packs_epi32: Convert packed signed 32-bit integers from "a" and "b" to packed 16-bit
-// integers using signed saturation, and store the results in "dst".
+// _mm_packs_epi32
 //
 //	__m128i _mm_packs_epi32(__m128i a, __m128i b)
 //	SSE2: packssdw xmm, xmm
@@ -4039,8 +3542,7 @@
 #define SSE2_MM_PACKS_EPI32_VEX(dst, a, b) VPACKSSDW b, a, dst
 
 
-// _mm_packus_epi16: Convert packed signed 16-bit integers from "a" and "b" to packed 8-bit
-// integers using unsigned saturation, and store the results in "dst".
+// _mm_packus_epi16
 //
 //	__m128i _mm_packus_epi16(__m128i a, __m128i b)
 //	SSE2: packuswb xmm, xmm
@@ -4049,8 +3551,7 @@
 #define SSE2_MM_PACKUS_EPI16(a, b) PACKUSWB b, a
 
 
-// _mm_packus_epi16: Convert packed signed 16-bit integers from "a" and "b" to packed 8-bit
-// integers using unsigned saturation, and store the results in "dst".
+// _mm_packus_epi16
 //
 //	__m128i _mm_packus_epi16(__m128i a, __m128i b)
 //	SSE2: packuswb xmm, xmm
@@ -4060,8 +3561,7 @@
 #define SSE2_MM_PACKUS_EPI16_VEX(dst, a, b) VPACKUSWB b, a, dst
 
 
-// _mm_movemask_epi8: Create mask from the most significant bit of each 8-bit element in "a",
-// and store the result in "dst".
+// _mm_movemask_epi8
 //
 //	int _mm_movemask_epi8(__m128i a)
 //	SSE2: pmovmskb r32, xmm
@@ -4070,8 +3570,7 @@
 #define SSE2_MM_MOVEMASK_EPI8(dst, a) PMOVMSKB a, dst
 
 
-// _mm_movemask_epi8: Create mask from the most significant bit of each 8-bit element in "a",
-// and store the result in "dst".
+// _mm_movemask_epi8
 //
 //	int _mm_movemask_epi8(__m128i a)
 //	SSE2: pmovmskb r32, xmm
@@ -4080,8 +3579,7 @@
 #define SSE2_MM_MOVEMASK_EPI8_VEX(dst, a) VPMOVMSKB a, dst
 
 
-// _mm_movemask_pd: Set each bit of mask "dst" based on the most significant bit of the
-// corresponding packed double-precision (64-bit) floating-point element in "a".
+// _mm_movemask_pd
 //
 //	int _mm_movemask_pd(__m128d a)
 //	SSE2: movmskpd r32, xmm
@@ -4090,8 +3588,7 @@
 #define SSE2_MM_MOVEMASK_PD(dst, a) MOVMSKPD a, dst
 
 
-// _mm_movemask_pd: Set each bit of mask "dst" based on the most significant bit of the
-// corresponding packed double-precision (64-bit) floating-point element in "a".
+// _mm_movemask_pd
 //
 //	int _mm_movemask_pd(__m128d a)
 //	SSE2: movmskpd r32, xmm
@@ -4100,20 +3597,16 @@
 #define SSE2_MM_MOVEMASK_PD_VEX(dst, a) VMOVMSKPD a, dst
 
 
-// _mm_movpi64_epi64: Copy the 64-bit integer "a" to the lower element of "dst", and zero the
-// upper element.
+// _mm_movpi64_epi64
 //
 //	__m128i _mm_movpi64_epi64(__m64 a)
 //	SSE2: movq2dq xmm, mm
-//	a: an X register; it gets the result
-//	t0: a general register
-#define SSE2_MM_MOVPI64_EPI64(a, t0) \
-	MOVQ a, t0; \
-	MOVQ t0, a
+//	dst: an X register; it gets the result
+//	a: an X register
+#define SSE2_MM_MOVPI64_EPI64(dst, a) MOVQ a, dst
 
 
-// _mm_move_epi64: Copy the lower 64-bit integer in "a" to the lower element of "dst", and zero
-// the upper element.
+// _mm_move_epi64
 //
 //	__m128i _mm_move_epi64(__m128i a)
 //	SSE2: movq xmm, xmm
@@ -4122,8 +3615,7 @@
 #define SSE2_MM_MOVE_EPI64(dst, a) MOVQ a, dst
 
 
-// _mm_move_epi64: Copy the lower 64-bit integer in "a" to the lower element of "dst", and zero
-// the upper element.
+// _mm_move_epi64
 //
 //	__m128i _mm_move_epi64(__m128i a)
 //	SSE2: movq xmm, xmm
@@ -4132,18 +3624,16 @@
 #define SSE2_MM_MOVE_EPI64_VEX(dst, a) VMOVQ a, dst
 
 
-// _mm_move_sd: Move the lower double-precision (64-bit) floating-point element from "b" to the
-// lower element of "dst", and copy the upper element from "a" to the upper element of "dst".
+// _mm_move_sd
 //
 //	__m128d _mm_move_sd(__m128d a, __m128d b)
 //	SSE2: movsd xmm, xmm
-//	a: an X register
-//	b: an X register; it gets the result
-#define SSE2_MM_MOVE_SD(a, b) BLENDPD $2, a, b
+//	The registers are fixed: a in X0, b in X1.
+//	The result is in X0.
+#define SSE2_MM_MOVE_SD() MOVSD X1, X0
 
 
-// _mm_move_sd: Move the lower double-precision (64-bit) floating-point element from "b" to the
-// lower element of "dst", and copy the upper element from "a" to the upper element of "dst".
+// _mm_move_sd
 //
 //	__m128d _mm_move_sd(__m128d a, __m128d b)
 //	SSE2: movsd xmm, xmm
@@ -4153,8 +3643,7 @@
 #define SSE2_MM_MOVE_SD_VEX(dst, a, b) VBLENDPD $2, a, b, dst
 
 
-// _mm_extract_epi16: Extract a 16-bit integer from "a", selected with "imm8", and store the
-// result in the lower element of "dst".
+// _mm_extract_epi16
 //
 //	int _mm_extract_epi16(__m128i a, int imm8)
 //	SSE2: pextrw r32, xmm, imm8
@@ -4164,8 +3653,7 @@
 #define SSE2_MM_EXTRACT_EPI16(dst, a, imm8) PEXTRW $(imm8), a, dst
 
 
-// _mm_extract_epi16: Extract a 16-bit integer from "a", selected with "imm8", and store the
-// result in the lower element of "dst".
+// _mm_extract_epi16
 //
 //	int _mm_extract_epi16(__m128i a, int imm8)
 //	SSE2: pextrw r32, xmm, imm8
@@ -4175,8 +3663,7 @@
 #define SSE2_MM_EXTRACT_EPI16_VEX(dst, a, imm8) VPEXTRW $(imm8), a, dst
 
 
-// _mm_insert_epi16: Copy "a" to "dst", and insert the 16-bit integer "i" into "dst" at the
-// location specified by "imm8".
+// _mm_insert_epi16
 //
 //	__m128i _mm_insert_epi16(__m128i a, int i, int imm8)
 //	SSE2: pinsrw xmm, r32, imm8
@@ -4186,8 +3673,7 @@
 #define SSE2_MM_INSERT_EPI16(a, i, imm8) PINSRW $(imm8), i, a
 
 
-// _mm_insert_epi16: Copy "a" to "dst", and insert the 16-bit integer "i" into "dst" at the
-// location specified by "imm8".
+// _mm_insert_epi16
 //
 //	__m128i _mm_insert_epi16(__m128i a, int i, int imm8)
 //	SSE2: pinsrw xmm, r32, imm8
@@ -4198,8 +3684,7 @@
 #define SSE2_MM_INSERT_EPI16_VEX(dst, a, i, imm8) VPINSRW $(imm8), i, a, dst
 
 
-// _mm_shuffle_epi32: Shuffle 32-bit integers in "a" using the control in "imm8", and store the
-// results in "dst".
+// _mm_shuffle_epi32
 //
 //	__m128i _mm_shuffle_epi32(__m128i a, int imm8)
 //	SSE2: pshufd xmm, xmm, imm8
@@ -4209,8 +3694,7 @@
 #define SSE2_MM_SHUFFLE_EPI32(dst, a, imm8) PSHUFD $(imm8), a, dst
 
 
-// _mm_shuffle_epi32: Shuffle 32-bit integers in "a" using the control in "imm8", and store the
-// results in "dst".
+// _mm_shuffle_epi32
 //
 //	__m128i _mm_shuffle_epi32(__m128i a, int imm8)
 //	SSE2: pshufd xmm, xmm, imm8
@@ -4220,9 +3704,7 @@
 #define SSE2_MM_SHUFFLE_EPI32_VEX(dst, a, imm8) VPSHUFD $(imm8), a, dst
 
 
-// _mm_shufflehi_epi16: Shuffle 16-bit integers in the high 64 bits of "a" using the control in
-// "imm8". Store the results in the high 64 bits of "dst", with the low 64 bits being copied
-// from from "a" to "dst".
+// _mm_shufflehi_epi16
 //
 //	__m128i _mm_shufflehi_epi16(__m128i a, int imm8)
 //	SSE2: pshufhw xmm, xmm, imm8
@@ -4232,9 +3714,7 @@
 #define SSE2_MM_SHUFFLEHI_EPI16(dst, a, imm8) PSHUFHW $(imm8), a, dst
 
 
-// _mm_shufflehi_epi16: Shuffle 16-bit integers in the high 64 bits of "a" using the control in
-// "imm8". Store the results in the high 64 bits of "dst", with the low 64 bits being copied
-// from from "a" to "dst".
+// _mm_shufflehi_epi16
 //
 //	__m128i _mm_shufflehi_epi16(__m128i a, int imm8)
 //	SSE2: pshufhw xmm, xmm, imm8
@@ -4244,9 +3724,7 @@
 #define SSE2_MM_SHUFFLEHI_EPI16_VEX(dst, a, imm8) VPSHUFHW $(imm8), a, dst
 
 
-// _mm_shufflelo_epi16: Shuffle 16-bit integers in the low 64 bits of "a" using the control in
-// "imm8". Store the results in the low 64 bits of "dst", with the high 64 bits being copied
-// from from "a" to "dst".
+// _mm_shufflelo_epi16
 //
 //	__m128i _mm_shufflelo_epi16(__m128i a, int imm8)
 //	SSE2: pshuflw xmm, xmm, imm8
@@ -4256,9 +3734,7 @@
 #define SSE2_MM_SHUFFLELO_EPI16(dst, a, imm8) PSHUFLW $(imm8), a, dst
 
 
-// _mm_shufflelo_epi16: Shuffle 16-bit integers in the low 64 bits of "a" using the control in
-// "imm8". Store the results in the low 64 bits of "dst", with the high 64 bits being copied
-// from from "a" to "dst".
+// _mm_shufflelo_epi16
 //
 //	__m128i _mm_shufflelo_epi16(__m128i a, int imm8)
 //	SSE2: pshuflw xmm, xmm, imm8
@@ -4268,8 +3744,7 @@
 #define SSE2_MM_SHUFFLELO_EPI16_VEX(dst, a, imm8) VPSHUFLW $(imm8), a, dst
 
 
-// _mm_unpackhi_epi8: Unpack and interleave 8-bit integers from the high half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpackhi_epi8
 //
 //	__m128i _mm_unpackhi_epi8(__m128i a, __m128i b)
 //	SSE2: punpckhbw xmm, xmm
@@ -4278,8 +3753,7 @@
 #define SSE2_MM_UNPACKHI_EPI8(a, b) PUNPCKHBW b, a
 
 
-// _mm_unpackhi_epi8: Unpack and interleave 8-bit integers from the high half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpackhi_epi8
 //
 //	__m128i _mm_unpackhi_epi8(__m128i a, __m128i b)
 //	SSE2: punpckhbw xmm, xmm
@@ -4289,8 +3763,7 @@
 #define SSE2_MM_UNPACKHI_EPI8_VEX(dst, a, b) VPUNPCKHBW b, a, dst
 
 
-// _mm_unpackhi_epi16: Unpack and interleave 16-bit integers from the high half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpackhi_epi16
 //
 //	__m128i _mm_unpackhi_epi16(__m128i a, __m128i b)
 //	SSE2: punpckhwd xmm, xmm
@@ -4299,8 +3772,7 @@
 #define SSE2_MM_UNPACKHI_EPI16(a, b) PUNPCKHWL b, a
 
 
-// _mm_unpackhi_epi16: Unpack and interleave 16-bit integers from the high half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpackhi_epi16
 //
 //	__m128i _mm_unpackhi_epi16(__m128i a, __m128i b)
 //	SSE2: punpckhwd xmm, xmm
@@ -4310,8 +3782,7 @@
 #define SSE2_MM_UNPACKHI_EPI16_VEX(dst, a, b) VPUNPCKHWD b, a, dst
 
 
-// _mm_unpackhi_epi32: Unpack and interleave 32-bit integers from the high half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpackhi_epi32
 //
 //	__m128i _mm_unpackhi_epi32(__m128i a, __m128i b)
 //	SSE2: punpckhdq xmm, xmm
@@ -4320,8 +3791,7 @@
 #define SSE2_MM_UNPACKHI_EPI32(a, b) PUNPCKHLQ b, a
 
 
-// _mm_unpackhi_epi32: Unpack and interleave 32-bit integers from the high half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpackhi_epi32
 //
 //	__m128i _mm_unpackhi_epi32(__m128i a, __m128i b)
 //	SSE2: punpckhdq xmm, xmm
@@ -4331,8 +3801,7 @@
 #define SSE2_MM_UNPACKHI_EPI32_VEX(dst, a, b) VPUNPCKHDQ b, a, dst
 
 
-// _mm_unpackhi_epi64: Unpack and interleave 64-bit integers from the high half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpackhi_epi64
 //
 //	__m128i _mm_unpackhi_epi64(__m128i a, __m128i b)
 //	SSE2: punpckhqdq xmm, xmm
@@ -4341,8 +3810,7 @@
 #define SSE2_MM_UNPACKHI_EPI64(a, b) PUNPCKHQDQ b, a
 
 
-// _mm_unpackhi_epi64: Unpack and interleave 64-bit integers from the high half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpackhi_epi64
 //
 //	__m128i _mm_unpackhi_epi64(__m128i a, __m128i b)
 //	SSE2: punpckhqdq xmm, xmm
@@ -4352,8 +3820,7 @@
 #define SSE2_MM_UNPACKHI_EPI64_VEX(dst, a, b) VPUNPCKHQDQ b, a, dst
 
 
-// _mm_unpacklo_epi8: Unpack and interleave 8-bit integers from the low half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpacklo_epi8
 //
 //	__m128i _mm_unpacklo_epi8(__m128i a, __m128i b)
 //	SSE2: punpcklbw xmm, xmm
@@ -4362,8 +3829,7 @@
 #define SSE2_MM_UNPACKLO_EPI8(a, b) PUNPCKLBW b, a
 
 
-// _mm_unpacklo_epi8: Unpack and interleave 8-bit integers from the low half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpacklo_epi8
 //
 //	__m128i _mm_unpacklo_epi8(__m128i a, __m128i b)
 //	SSE2: punpcklbw xmm, xmm
@@ -4373,8 +3839,7 @@
 #define SSE2_MM_UNPACKLO_EPI8_VEX(dst, a, b) VPUNPCKLBW b, a, dst
 
 
-// _mm_unpacklo_epi16: Unpack and interleave 16-bit integers from the low half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpacklo_epi16
 //
 //	__m128i _mm_unpacklo_epi16(__m128i a, __m128i b)
 //	SSE2: punpcklwd xmm, xmm
@@ -4383,8 +3848,7 @@
 #define SSE2_MM_UNPACKLO_EPI16(a, b) PUNPCKLWL b, a
 
 
-// _mm_unpacklo_epi16: Unpack and interleave 16-bit integers from the low half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpacklo_epi16
 //
 //	__m128i _mm_unpacklo_epi16(__m128i a, __m128i b)
 //	SSE2: punpcklwd xmm, xmm
@@ -4394,8 +3858,7 @@
 #define SSE2_MM_UNPACKLO_EPI16_VEX(dst, a, b) VPUNPCKLWD b, a, dst
 
 
-// _mm_unpacklo_epi32: Unpack and interleave 32-bit integers from the low half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpacklo_epi32
 //
 //	__m128i _mm_unpacklo_epi32(__m128i a, __m128i b)
 //	SSE2: punpckldq xmm, xmm
@@ -4404,8 +3867,7 @@
 #define SSE2_MM_UNPACKLO_EPI32(a, b) PUNPCKLLQ b, a
 
 
-// _mm_unpacklo_epi32: Unpack and interleave 32-bit integers from the low half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpacklo_epi32
 //
 //	__m128i _mm_unpacklo_epi32(__m128i a, __m128i b)
 //	SSE2: punpckldq xmm, xmm
@@ -4415,8 +3877,7 @@
 #define SSE2_MM_UNPACKLO_EPI32_VEX(dst, a, b) VPUNPCKLDQ b, a, dst
 
 
-// _mm_unpacklo_epi64: Unpack and interleave 64-bit integers from the low half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpacklo_epi64
 //
 //	__m128i _mm_unpacklo_epi64(__m128i a, __m128i b)
 //	SSE2: punpcklqdq xmm, xmm
@@ -4425,8 +3886,7 @@
 #define SSE2_MM_UNPACKLO_EPI64(a, b) PUNPCKLQDQ b, a
 
 
-// _mm_unpacklo_epi64: Unpack and interleave 64-bit integers from the low half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpacklo_epi64
 //
 //	__m128i _mm_unpacklo_epi64(__m128i a, __m128i b)
 //	SSE2: punpcklqdq xmm, xmm
@@ -4436,8 +3896,7 @@
 #define SSE2_MM_UNPACKLO_EPI64_VEX(dst, a, b) VPUNPCKLQDQ b, a, dst
 
 
-// _mm_unpackhi_pd: Unpack and interleave double-precision (64-bit) floating-point elements
-// from the high half of "a" and "b", and store the results in "dst".
+// _mm_unpackhi_pd
 //
 //	__m128d _mm_unpackhi_pd(__m128d a, __m128d b)
 //	SSE2: unpckhpd xmm, xmm
@@ -4446,8 +3905,7 @@
 #define SSE2_MM_UNPACKHI_PD(a, b) UNPCKHPD b, a
 
 
-// _mm_unpackhi_pd: Unpack and interleave double-precision (64-bit) floating-point elements
-// from the high half of "a" and "b", and store the results in "dst".
+// _mm_unpackhi_pd
 //
 //	__m128d _mm_unpackhi_pd(__m128d a, __m128d b)
 //	SSE2: unpckhpd xmm, xmm
@@ -4457,8 +3915,7 @@
 #define SSE2_MM_UNPACKHI_PD_VEX(dst, a, b) VUNPCKHPD b, a, dst
 
 
-// _mm_unpacklo_pd: Unpack and interleave double-precision (64-bit) floating-point elements
-// from the low half of "a" and "b", and store the results in "dst".
+// _mm_unpacklo_pd
 //
 //	__m128d _mm_unpacklo_pd(__m128d a, __m128d b)
 //	SSE2: unpcklpd xmm, xmm
@@ -4467,8 +3924,7 @@
 #define SSE2_MM_UNPACKLO_PD(a, b) UNPCKLPD b, a
 
 
-// _mm_unpacklo_pd: Unpack and interleave double-precision (64-bit) floating-point elements
-// from the low half of "a" and "b", and store the results in "dst".
+// _mm_unpacklo_pd
 //
 //	__m128d _mm_unpacklo_pd(__m128d a, __m128d b)
 //	SSE2: unpcklpd xmm, xmm
@@ -4478,8 +3934,7 @@
 #define SSE2_MM_UNPACKLO_PD_VEX(dst, a, b) VUNPCKLPD b, a, dst
 
 
-// _mm_shuffle_pd: Shuffle double-precision (64-bit) floating-point elements using the control
-// in "imm8", and store the results in "dst".
+// _mm_shuffle_pd
 //
 //	__m128d _mm_shuffle_pd(__m128d a, __m128d b, int imm8)
 //	SSE2: shufpd xmm, xmm, imm8
@@ -4488,8 +3943,7 @@
 #define SSE2_MM_SHUFFLE_PD(a, b) UNPCKHPD b, a
 
 
-// _mm_shuffle_pd: Shuffle double-precision (64-bit) floating-point elements using the control
-// in "imm8", and store the results in "dst".
+// _mm_shuffle_pd
 //
 //	__m128d _mm_shuffle_pd(__m128d a, __m128d b, int imm8)
 //	SSE2: shufpd xmm, xmm, imm8
@@ -4499,9 +3953,7 @@
 #define SSE2_MM_SHUFFLE_PD_VEX(dst, a, b) VUNPCKHPD b, a, dst
 
 
-// _mm_sqrt_sd: Compute the square root of the lower double-precision (64-bit) floating-point
-// element in "b", store the result in the lower element of "dst", and copy the upper element
-// from "a" to the upper element of "dst".
+// _mm_sqrt_sd
 //
 //	__m128d _mm_sqrt_sd(__m128d a, __m128d b)
 //	SSE2: sqrtsd xmm, xmm
@@ -4512,9 +3964,7 @@
 	SQRTSD X0, X0
 
 
-// _mm_sqrt_sd: Compute the square root of the lower double-precision (64-bit) floating-point
-// element in "b", store the result in the lower element of "dst", and copy the upper element
-// from "a" to the upper element of "dst".
+// _mm_sqrt_sd
 //
 //	__m128d _mm_sqrt_sd(__m128d a, __m128d b)
 //	SSE2: sqrtsd xmm, xmm
@@ -4525,8 +3975,7 @@
 	VSQRTSD a, a, a
 
 
-// _mm_sqrt_pd: Compute the square root of packed double-precision (64-bit) floating-point
-// elements in "a", and store the results in "dst".
+// _mm_sqrt_pd
 //
 //	__m128d _mm_sqrt_pd(__m128d a)
 //	SSE2: sqrtpd xmm, xmm
@@ -4535,8 +3984,7 @@
 #define SSE2_MM_SQRT_PD(dst, a) SQRTPD a, dst
 
 
-// _mm_sqrt_pd: Compute the square root of packed double-precision (64-bit) floating-point
-// elements in "a", and store the results in "dst".
+// _mm_sqrt_pd
 //
 //	__m128d _mm_sqrt_pd(__m128d a)
 //	SSE2: sqrtpd xmm, xmm

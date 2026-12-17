@@ -4,310 +4,225 @@ package intel
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
-// AVX512BF16_MM512_CVTPBH_PS is _mm512_cvtpbh_ps: Convert packed BF16 (16-bit)
-// floating-point elements in "a" to packed single-precision (32-bit) floating-point
-// elements, and store the results in "dst". This intrinsic neither raises any floating
-// point exceptions nor turns sNAN into qNAN.
+// AVX512BF16_MM512_CVTPBH_PS does the same as the intrinsic _mm512_cvtpbh_ps (a sequence).
 func AVX512BF16_MM512_CVTPBH_PS(a M256) M512 {
 	return internal.AVX512BF16_MM512_CVTPBH_PS(a)
 }
 
-// AVX512BF16_MM512_MASKZ_CVTPBH_PS is _mm512_maskz_cvtpbh_ps: Convert packed BF16 (16-bit)
-// floating-point elements in "a" to packed single-precision (32-bit) floating-point
-// elements, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set). This intrinsic neither raises any floating
-// point exceptions nor turns sNAN into qNAN.
+// AVX512BF16_MM512_MASKZ_CVTPBH_PS does the same as the intrinsic _mm512_maskz_cvtpbh_ps
+// (a sequence).
 func AVX512BF16_MM512_MASKZ_CVTPBH_PS(k uint16, a M256) M512 {
 	return internal.AVX512BF16_MM512_MASKZ_CVTPBH_PS(k, a)
 }
 
-// AVX512BF16_MM512_MASK_CVTPBH_PS is _mm512_mask_cvtpbh_ps: Convert packed BF16 (16-bit)
-// floating-point elements in "a" to packed single-precision (32-bit) floating-point
-// elements, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set). This intrinsic neither raises any
-// floating point exceptions nor turns sNAN into qNAN.
+// AVX512BF16_MM512_MASK_CVTPBH_PS does the same as the intrinsic _mm512_mask_cvtpbh_ps (a
+// sequence).
 func AVX512BF16_MM512_MASK_CVTPBH_PS(src M512, k uint16, a M256) M512 {
 	return internal.AVX512BF16_MM512_MASK_CVTPBH_PS(src, k, a)
 }
 
-// AVX512BF16_MM_CVTSBH_SS is _mm_cvtsbh_ss: Convert the BF16 (16-bit) floating-point
-// element in "a" to a floating-point element, and store the result in "dst". This
-// intrinsic neither raises any floating point exceptions nor turns sNAN into qNAN.
+// AVX512BF16_MM_CVTSBH_SS does the same as the intrinsic _mm_cvtsbh_ss (a sequence).
 func AVX512BF16_MM_CVTSBH_SS(a BF16) float32 {
 	return internal.AVX512BF16_MM_CVTSBH_SS(a)
 }
 
-// AVX512BF16_MM512_CVTNE2PS_PBH is _mm512_cvtne2ps_pbh: Convert packed single-precision
-// (32-bit) floating-point elements in two vectors "a" and "b" to packed BF16 (16-bit)
-// floating-point elements, and store the results in single vector "dst".
+// AVX512BF16_MM512_CVTNE2PS_PBH does the same as the intrinsic _mm512_cvtne2ps_pbh
+// (vcvtne2ps2bf16 zmm, zmm, zmm).
 func AVX512BF16_MM512_CVTNE2PS_PBH(a M512, b M512) M512 {
 	return internal.AVX512BF16_MM512_CVTNE2PS_PBH(a, b)
 }
 
-// AVX512BF16_MM512_MASK_CVTNE2PS_PBH is _mm512_mask_cvtne2ps_pbh: Convert packed
-// single-precision (32-bit) floating-point elements in two vectors "a" and "b" to packed
-// BF16 (16-bit) floating-point elements, and store the results in single vector "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// AVX512BF16_MM512_MASK_CVTNE2PS_PBH does the same as the intrinsic
+// _mm512_mask_cvtne2ps_pbh (vcvtne2ps2bf16 zmm {k}, zmm, zmm).
 func AVX512BF16_MM512_MASK_CVTNE2PS_PBH(src M512, k uint32, a M512, b M512) M512 {
 	return internal.AVX512BF16_MM512_MASK_CVTNE2PS_PBH(src, k, a, b)
 }
 
-// AVX512BF16_MM512_MASKZ_CVTNE2PS_PBH is _mm512_maskz_cvtne2ps_pbh: Convert packed
-// single-precision (32-bit) floating-point elements in two vectors "a" and "b" to packed
-// BF16 (16-bit) floating-point elements, and store the results in single vector "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BF16_MM512_MASKZ_CVTNE2PS_PBH does the same as the intrinsic
+// _mm512_maskz_cvtne2ps_pbh (vcvtne2ps2bf16 zmm {z}, zmm, zmm).
 func AVX512BF16_MM512_MASKZ_CVTNE2PS_PBH(k uint32, a M512, b M512) M512 {
 	return internal.AVX512BF16_MM512_MASKZ_CVTNE2PS_PBH(k, a, b)
 }
 
-// AVX512BF16_MM512_CVTNEPS_PBH is _mm512_cvtneps_pbh: Convert packed single-precision
-// (32-bit) floating-point elements in "a" to packed BF16 (16-bit) floating-point elements,
-// and store the results in "dst".
+// AVX512BF16_MM512_CVTNEPS_PBH does the same as the intrinsic _mm512_cvtneps_pbh
+// (vcvtneps2bf16 ymm, zmm).
 func AVX512BF16_MM512_CVTNEPS_PBH(a M512) M256 {
 	return internal.AVX512BF16_MM512_CVTNEPS_PBH(a)
 }
 
-// AVX512BF16_MM512_MASK_CVTNEPS_PBH is _mm512_mask_cvtneps_pbh: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed BF16 (16-bit)
-// floating-point elements, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512BF16_MM512_MASK_CVTNEPS_PBH does the same as the intrinsic _mm512_mask_cvtneps_pbh
+// (vcvtneps2bf16 ymm {k}, zmm).
 func AVX512BF16_MM512_MASK_CVTNEPS_PBH(src M256, k uint16, a M512) M256 {
 	return internal.AVX512BF16_MM512_MASK_CVTNEPS_PBH(src, k, a)
 }
 
-// AVX512BF16_MM512_MASKZ_CVTNEPS_PBH is _mm512_maskz_cvtneps_pbh: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed BF16 (16-bit)
-// floating-point elements, and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BF16_MM512_MASKZ_CVTNEPS_PBH does the same as the intrinsic
+// _mm512_maskz_cvtneps_pbh (vcvtneps2bf16 ymm {z}, zmm).
 func AVX512BF16_MM512_MASKZ_CVTNEPS_PBH(k uint16, a M512) M256 {
 	return internal.AVX512BF16_MM512_MASKZ_CVTNEPS_PBH(k, a)
 }
 
-// AVX512BF16_MM512_DPBF16_PS is _mm512_dpbf16_ps: Compute dot-product of BF16 (16-bit)
-// floating-point pairs in "a" and "b", accumulating the intermediate single-precision
-// (32-bit) floating-point elements with elements in "src", and store the results in "dst".
+// AVX512BF16_MM512_DPBF16_PS does the same as the intrinsic _mm512_dpbf16_ps (vdpbf16ps
+// zmm, zmm, zmm).
 func AVX512BF16_MM512_DPBF16_PS(src M512, a M512, b M512) M512 {
 	return internal.AVX512BF16_MM512_DPBF16_PS(src, a, b)
 }
 
-// AVX512BF16_MM512_MASK_DPBF16_PS is _mm512_mask_dpbf16_ps: Compute dot-product of BF16
-// (16-bit) floating-point pairs in "a" and "b", accumulating the intermediate
-// single-precision (32-bit) floating-point elements with elements in "src", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BF16_MM512_MASK_DPBF16_PS does the same as the intrinsic _mm512_mask_dpbf16_ps
+// (vdpbf16ps zmm {k}, zmm, zmm).
 func AVX512BF16_MM512_MASK_DPBF16_PS(src M512, k uint16, a M512, b M512) M512 {
 	return internal.AVX512BF16_MM512_MASK_DPBF16_PS(src, k, a, b)
 }
 
-// AVX512BF16_MM512_MASKZ_DPBF16_PS is _mm512_maskz_dpbf16_ps: Compute dot-product of BF16
-// (16-bit) floating-point pairs in "a" and "b", accumulating the intermediate
-// single-precision (32-bit) floating-point elements with elements in "src", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BF16_MM512_MASKZ_DPBF16_PS does the same as the intrinsic _mm512_maskz_dpbf16_ps
+// (vdpbf16ps zmm {z}, zmm, zmm).
 func AVX512BF16_MM512_MASKZ_DPBF16_PS(k uint16, src M512, a M512, b M512) M512 {
 	return internal.AVX512BF16_MM512_MASKZ_DPBF16_PS(k, src, a, b)
 }
 
-// AVX512BF16_MM_CVTPBH_PS is _mm_cvtpbh_ps: Convert packed BF16 (16-bit) floating-point
-// elements in "a" to packed single-precision (32-bit) floating-point elements, and store
-// the results in "dst". This intrinsic neither raises any floating point exceptions nor
-// turns sNAN into qNAN.
+// AVX512BF16_MM_CVTPBH_PS does the same as the intrinsic _mm_cvtpbh_ps (a sequence).
 func AVX512BF16_MM_CVTPBH_PS(a M128) M128 {
 	return internal.AVX512BF16_MM_CVTPBH_PS(a)
 }
 
-// AVX512BF16_MM_MASKZ_CVTPBH_PS is _mm_maskz_cvtpbh_ps: Convert packed BF16 (16-bit)
-// floating-point elements in "a" to packed single-precision (32-bit) floating-point
-// elements, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set). This intrinsic neither raises any floating
-// point exceptions nor turns sNAN into qNAN.
+// AVX512BF16_MM_MASKZ_CVTPBH_PS does the same as the intrinsic _mm_maskz_cvtpbh_ps (a
+// sequence).
 func AVX512BF16_MM_MASKZ_CVTPBH_PS(k uint8, a M128) M128 {
 	return internal.AVX512BF16_MM_MASKZ_CVTPBH_PS(k, a)
 }
 
-// AVX512BF16_MM_MASK_CVTPBH_PS is _mm_mask_cvtpbh_ps: Convert packed BF16 (16-bit)
-// floating-point elements in "a" to packed single-precision (32-bit) floating-point
-// elements, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set). This intrinsic neither raises any
-// floating point exceptions nor turns sNAN into qNAN.
+// AVX512BF16_MM_MASK_CVTPBH_PS does the same as the intrinsic _mm_mask_cvtpbh_ps (a
+// sequence).
 func AVX512BF16_MM_MASK_CVTPBH_PS(src M128, k uint8, a M128) M128 {
 	return internal.AVX512BF16_MM_MASK_CVTPBH_PS(src, k, a)
 }
 
-// AVX512BF16_MM256_CVTPBH_PS is _mm256_cvtpbh_ps: Convert packed BF16 (16-bit)
-// floating-point elements in "a" to packed single-precision (32-bit) floating-point
-// elements, and store the results in "dst". This intrinsic neither raises any floating
-// point exceptions nor turns sNAN into qNAN.
+// AVX512BF16_MM256_CVTPBH_PS does the same as the intrinsic _mm256_cvtpbh_ps (a sequence).
 func AVX512BF16_MM256_CVTPBH_PS(a M128) M256 {
 	return internal.AVX512BF16_MM256_CVTPBH_PS(a)
 }
 
-// AVX512BF16_MM256_MASKZ_CVTPBH_PS is _mm256_maskz_cvtpbh_ps: Convert packed BF16 (16-bit)
-// floating-point elements in "a" to packed single-precision (32-bit) floating-point
-// elements, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set). This intrinsic neither raises any floating
-// point exceptions nor turns sNAN into qNAN.
+// AVX512BF16_MM256_MASKZ_CVTPBH_PS does the same as the intrinsic _mm256_maskz_cvtpbh_ps
+// (a sequence).
 func AVX512BF16_MM256_MASKZ_CVTPBH_PS(k uint8, a M128) M256 {
 	return internal.AVX512BF16_MM256_MASKZ_CVTPBH_PS(k, a)
 }
 
-// AVX512BF16_MM256_MASK_CVTPBH_PS is _mm256_mask_cvtpbh_ps: Convert packed BF16 (16-bit)
-// floating-point elements in "a" to packed single-precision (32-bit) floating-point
-// elements, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set). This intrinsic neither raises any
-// floating point exceptions nor turns sNAN into qNAN.
+// AVX512BF16_MM256_MASK_CVTPBH_PS does the same as the intrinsic _mm256_mask_cvtpbh_ps (a
+// sequence).
 func AVX512BF16_MM256_MASK_CVTPBH_PS(src M256, k uint8, a M128) M256 {
 	return internal.AVX512BF16_MM256_MASK_CVTPBH_PS(src, k, a)
 }
 
-// AVX512BF16_MM_CVTNESS_SBH is _mm_cvtness_sbh: Convert the single-precision (32-bit)
-// floating-point element in "a" to a BF16 (16-bit) floating-point element, and store the
-// result in "dst".
+// AVX512BF16_MM_CVTNESS_SBH does the same as the intrinsic _mm_cvtness_sbh (a sequence).
 func AVX512BF16_MM_CVTNESS_SBH(a float32) BF16 {
 	return internal.AVX512BF16_MM_CVTNESS_SBH(a)
 }
 
-// AVX512BF16_MM_CVTNE2PS_PBH is _mm_cvtne2ps_pbh: Convert packed single-precision (32-bit)
-// floating-point elements in two vectors "a" and "b" to packed BF16 (16-bit)
-// floating-point elements, and store the results in single vector "dst".
+// AVX512BF16_MM_CVTNE2PS_PBH does the same as the intrinsic _mm_cvtne2ps_pbh
+// (vcvtne2ps2bf16 xmm, xmm, xmm).
 func AVX512BF16_MM_CVTNE2PS_PBH(a M128, b M128) M128 {
 	return internal.AVX512BF16_MM_CVTNE2PS_PBH(a, b)
 }
 
-// AVX512BF16_MM_MASK_CVTNE2PS_PBH is _mm_mask_cvtne2ps_pbh: Convert packed
-// single-precision (32-bit) floating-point elements in two vectors "a" and "b" to packed
-// BF16 (16-bit) floating-point elements, and store the results in single vector "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// AVX512BF16_MM_MASK_CVTNE2PS_PBH does the same as the intrinsic _mm_mask_cvtne2ps_pbh
+// (vcvtne2ps2bf16 xmm {k}, xmm, xmm).
 func AVX512BF16_MM_MASK_CVTNE2PS_PBH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512BF16_MM_MASK_CVTNE2PS_PBH(src, k, a, b)
 }
 
-// AVX512BF16_MM_MASKZ_CVTNE2PS_PBH is _mm_maskz_cvtne2ps_pbh: Convert packed
-// single-precision (32-bit) floating-point elements in two vectors "a" and "b" to packed
-// BF16 (16-bit) floating-point elements, and store the results in single vector "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BF16_MM_MASKZ_CVTNE2PS_PBH does the same as the intrinsic _mm_maskz_cvtne2ps_pbh
+// (vcvtne2ps2bf16 xmm {z}, xmm, xmm).
 func AVX512BF16_MM_MASKZ_CVTNE2PS_PBH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512BF16_MM_MASKZ_CVTNE2PS_PBH(k, a, b)
 }
 
-// AVX512BF16_MM256_CVTNE2PS_PBH is _mm256_cvtne2ps_pbh: Convert packed single-precision
-// (32-bit) floating-point elements in two vectors "a" and "b" to packed BF16 (16-bit)
-// floating-point elements, and store the results in single vector "dst".
+// AVX512BF16_MM256_CVTNE2PS_PBH does the same as the intrinsic _mm256_cvtne2ps_pbh
+// (vcvtne2ps2bf16 ymm, ymm, ymm).
 func AVX512BF16_MM256_CVTNE2PS_PBH(a M256, b M256) M256 {
 	return internal.AVX512BF16_MM256_CVTNE2PS_PBH(a, b)
 }
 
-// AVX512BF16_MM256_MASK_CVTNE2PS_PBH is _mm256_mask_cvtne2ps_pbh: Convert packed
-// single-precision (32-bit) floating-point elements in two vectors "a" and "b" to packed
-// BF16 (16-bit) floating-point elements, and store the results in single vector "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// AVX512BF16_MM256_MASK_CVTNE2PS_PBH does the same as the intrinsic
+// _mm256_mask_cvtne2ps_pbh (vcvtne2ps2bf16 ymm {k}, ymm, ymm).
 func AVX512BF16_MM256_MASK_CVTNE2PS_PBH(src M256, k uint16, a M256, b M256) M256 {
 	return internal.AVX512BF16_MM256_MASK_CVTNE2PS_PBH(src, k, a, b)
 }
 
-// AVX512BF16_MM256_MASKZ_CVTNE2PS_PBH is _mm256_maskz_cvtne2ps_pbh: Convert packed
-// single-precision (32-bit) floating-point elements in two vectors "a" and "b" to packed
-// BF16 (16-bit) floating-point elements, and store the results in single vector "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BF16_MM256_MASKZ_CVTNE2PS_PBH does the same as the intrinsic
+// _mm256_maskz_cvtne2ps_pbh (vcvtne2ps2bf16 ymm {z}, ymm, ymm).
 func AVX512BF16_MM256_MASKZ_CVTNE2PS_PBH(k uint16, a M256, b M256) M256 {
 	return internal.AVX512BF16_MM256_MASKZ_CVTNE2PS_PBH(k, a, b)
 }
 
-// AVX512BF16_MM_CVTNEPS_PBH is _mm_cvtneps_pbh: Convert packed single-precision (32-bit)
-// floating-point elements in "a" to packed BF16 (16-bit) floating-point elements, and
-// store the results in "dst".
+// AVX512BF16_MM_CVTNEPS_PBH does the same as the intrinsic _mm_cvtneps_pbh (vcvtneps2bf16
+// xmm, xmm).
 func AVX512BF16_MM_CVTNEPS_PBH(a M128) M128 {
 	return internal.AVX512BF16_MM_CVTNEPS_PBH(a)
 }
 
-// AVX512BF16_MM_MASK_CVTNEPS_PBH is _mm_mask_cvtneps_pbh: Convert packed single-precision
-// (32-bit) floating-point elements in "a" to packed BF16 (16-bit) floating-point elements,
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// AVX512BF16_MM_MASK_CVTNEPS_PBH does the same as the intrinsic _mm_mask_cvtneps_pbh
+// (vcvtneps2bf16 xmm {k}, xmm).
 func AVX512BF16_MM_MASK_CVTNEPS_PBH(src M128, k uint8, a M128) M128 {
 	return internal.AVX512BF16_MM_MASK_CVTNEPS_PBH(src, k, a)
 }
 
-// AVX512BF16_MM_MASKZ_CVTNEPS_PBH is _mm_maskz_cvtneps_pbh: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed BF16 (16-bit)
-// floating-point elements, and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BF16_MM_MASKZ_CVTNEPS_PBH does the same as the intrinsic _mm_maskz_cvtneps_pbh
+// (vcvtneps2bf16 xmm {z}, xmm).
 func AVX512BF16_MM_MASKZ_CVTNEPS_PBH(k uint8, a M128) M128 {
 	return internal.AVX512BF16_MM_MASKZ_CVTNEPS_PBH(k, a)
 }
 
-// AVX512BF16_MM256_CVTNEPS_PBH is _mm256_cvtneps_pbh: Convert packed single-precision
-// (32-bit) floating-point elements in "a" to packed BF16 (16-bit) floating-point elements,
-// and store the results in "dst".
+// AVX512BF16_MM256_CVTNEPS_PBH does the same as the intrinsic _mm256_cvtneps_pbh
+// (vcvtneps2bf16 xmm, ymm).
 func AVX512BF16_MM256_CVTNEPS_PBH(a M256) M128 {
 	return internal.AVX512BF16_MM256_CVTNEPS_PBH(a)
 }
 
-// AVX512BF16_MM256_MASK_CVTNEPS_PBH is _mm256_mask_cvtneps_pbh: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed BF16 (16-bit)
-// floating-point elements, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512BF16_MM256_MASK_CVTNEPS_PBH does the same as the intrinsic _mm256_mask_cvtneps_pbh
+// (vcvtneps2bf16 xmm {k}, ymm).
 func AVX512BF16_MM256_MASK_CVTNEPS_PBH(src M128, k uint8, a M256) M128 {
 	return internal.AVX512BF16_MM256_MASK_CVTNEPS_PBH(src, k, a)
 }
 
-// AVX512BF16_MM256_MASKZ_CVTNEPS_PBH is _mm256_maskz_cvtneps_pbh: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed BF16 (16-bit)
-// floating-point elements, and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BF16_MM256_MASKZ_CVTNEPS_PBH does the same as the intrinsic
+// _mm256_maskz_cvtneps_pbh (vcvtneps2bf16 xmm {z}, ymm).
 func AVX512BF16_MM256_MASKZ_CVTNEPS_PBH(k uint8, a M256) M128 {
 	return internal.AVX512BF16_MM256_MASKZ_CVTNEPS_PBH(k, a)
 }
 
-// AVX512BF16_MM_DPBF16_PS is _mm_dpbf16_ps: Compute dot-product of BF16 (16-bit)
-// floating-point pairs in "a" and "b", accumulating the intermediate single-precision
-// (32-bit) floating-point elements with elements in "src", and store the results in "dst".
+// AVX512BF16_MM_DPBF16_PS does the same as the intrinsic _mm_dpbf16_ps (vdpbf16ps xmm,
+// xmm, xmm).
 func AVX512BF16_MM_DPBF16_PS(src M128, a M128, b M128) M128 {
 	return internal.AVX512BF16_MM_DPBF16_PS(src, a, b)
 }
 
-// AVX512BF16_MM_MASK_DPBF16_PS is _mm_mask_dpbf16_ps: Compute dot-product of BF16 (16-bit)
-// floating-point pairs in "a" and "b", accumulating the intermediate single-precision
-// (32-bit) floating-point elements with elements in "src", and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// AVX512BF16_MM_MASK_DPBF16_PS does the same as the intrinsic _mm_mask_dpbf16_ps
+// (vdpbf16ps xmm {k}, xmm, xmm).
 func AVX512BF16_MM_MASK_DPBF16_PS(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512BF16_MM_MASK_DPBF16_PS(src, k, a, b)
 }
 
-// AVX512BF16_MM_MASKZ_DPBF16_PS is _mm_maskz_dpbf16_ps: Compute dot-product of BF16
-// (16-bit) floating-point pairs in "a" and "b", accumulating the intermediate
-// single-precision (32-bit) floating-point elements with elements in "src", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BF16_MM_MASKZ_DPBF16_PS does the same as the intrinsic _mm_maskz_dpbf16_ps
+// (vdpbf16ps xmm {z}, xmm, xmm).
 func AVX512BF16_MM_MASKZ_DPBF16_PS(k uint8, src M128, a M128, b M128) M128 {
 	return internal.AVX512BF16_MM_MASKZ_DPBF16_PS(k, src, a, b)
 }
 
-// AVX512BF16_MM256_DPBF16_PS is _mm256_dpbf16_ps: Compute dot-product of BF16 (16-bit)
-// floating-point pairs in "a" and "b", accumulating the intermediate single-precision
-// (32-bit) floating-point elements with elements in "src", and store the results in "dst".
+// AVX512BF16_MM256_DPBF16_PS does the same as the intrinsic _mm256_dpbf16_ps (vdpbf16ps
+// ymm, ymm, ymm).
 func AVX512BF16_MM256_DPBF16_PS(src M256, a M256, b M256) M256 {
 	return internal.AVX512BF16_MM256_DPBF16_PS(src, a, b)
 }
 
-// AVX512BF16_MM256_MASK_DPBF16_PS is _mm256_mask_dpbf16_ps: Compute dot-product of BF16
-// (16-bit) floating-point pairs in "a" and "b", accumulating the intermediate
-// single-precision (32-bit) floating-point elements with elements in "src", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BF16_MM256_MASK_DPBF16_PS does the same as the intrinsic _mm256_mask_dpbf16_ps
+// (vdpbf16ps ymm {k}, ymm, ymm).
 func AVX512BF16_MM256_MASK_DPBF16_PS(src M256, k uint8, a M256, b M256) M256 {
 	return internal.AVX512BF16_MM256_MASK_DPBF16_PS(src, k, a, b)
 }
 
-// AVX512BF16_MM256_MASKZ_DPBF16_PS is _mm256_maskz_dpbf16_ps: Compute dot-product of BF16
-// (16-bit) floating-point pairs in "a" and "b", accumulating the intermediate
-// single-precision (32-bit) floating-point elements with elements in "src", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BF16_MM256_MASKZ_DPBF16_PS does the same as the intrinsic _mm256_maskz_dpbf16_ps
+// (vdpbf16ps ymm {z}, ymm, ymm).
 func AVX512BF16_MM256_MASKZ_DPBF16_PS(k uint8, src M256, a M256, b M256) M256 {
 	return internal.AVX512BF16_MM256_MASKZ_DPBF16_PS(k, src, a, b)
 }

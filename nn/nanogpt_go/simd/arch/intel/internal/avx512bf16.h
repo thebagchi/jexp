@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,9 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm512_cvtpbh_ps: Convert packed BF16 (16-bit) floating-point elements in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst". This
-// intrinsic neither raises any floating point exceptions nor turns sNAN into qNAN.
+// _mm512_cvtpbh_ps
 //
 //	__m512 _mm512_cvtpbh_ps(__m256bh a)
 //	AVX512_BF16, AVX512F: a sequence
@@ -38,10 +50,7 @@
 	VPSLLD $16, a, a
 
 
-// _mm512_maskz_cvtpbh_ps: Convert packed BF16 (16-bit) floating-point elements in "a" to
-// packed single-precision (32-bit) floating-point elements, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
-// This intrinsic neither raises any floating point exceptions nor turns sNAN into qNAN.
+// _mm512_maskz_cvtpbh_ps
 //
 //	__m512 _mm512_maskz_cvtpbh_ps(__mmask16 k, __m256bh a)
 //	AVX512_BF16, AVX512F: a sequence
@@ -53,27 +62,20 @@
 	VPSLLD $16, a, a
 
 
-// _mm512_mask_cvtpbh_ps: Convert packed BF16 (16-bit) floating-point elements in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// This intrinsic neither raises any floating point exceptions nor turns sNAN into qNAN.
+// _mm512_mask_cvtpbh_ps
 //
 //	__m512 _mm512_mask_cvtpbh_ps(__m512 src, __mmask16 k, __m256bh a)
 //	AVX512_BF16, AVX512F: a sequence
 //	src: a Z register; it gets the result
-//	k: a general register
+//	k: a K register
 //	a: a Z register; the macro overwrites it
 //	a_y: the Y register of a (the same register); the macro overwrites it
-//	t0: a K register
-#define AVX512BF16_MM512_MASK_CVTPBH_PS(src, k, a, a_y, t0) \
+#define AVX512BF16_MM512_MASK_CVTPBH_PS(src, k, a, a_y) \
 	VPMOVSXWD a_y, a; \
-	KMOVW k, t0; \
-	VPSLLD $16, a, t0, src
+	VPSLLD $16, a, k, src
 
 
-// _mm_cvtsbh_ss: Convert the BF16 (16-bit) floating-point element in "a" to a floating-point
-// element, and store the result in "dst". This intrinsic neither raises any floating point
-// exceptions nor turns sNAN into qNAN.
+// _mm_cvtsbh_ss
 //
 //	float _mm_cvtsbh_ss(__bfloat16 a)
 //	AVX512_BF16, AVX512F: a sequence
@@ -82,9 +84,7 @@
 #define AVX512BF16_MM_CVTSBH_SS(dst, a) VPSLLD $16, a, dst
 
 
-// _mm512_cvtne2ps_pbh: Convert packed single-precision (32-bit) floating-point elements in two
-// vectors "a" and "b" to packed BF16 (16-bit) floating-point elements, and store the results
-// in single vector "dst".
+// _mm512_cvtne2ps_pbh
 //
 //	__m512bh _mm512_cvtne2ps_pbh(__m512 a, __m512 b)
 //	AVX512_BF16, AVX512F: vcvtne2ps2bf16 zmm, zmm, zmm
@@ -102,10 +102,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_cvtne2ps_pbh: Convert packed single-precision (32-bit) floating-point elements
-// in two vectors "a" and "b" to packed BF16 (16-bit) floating-point elements, and store the
-// results in single vector "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// _mm512_mask_cvtne2ps_pbh
 //
 //	__m512bh _mm512_mask_cvtne2ps_pbh(__m512bh src, __mmask32 k, __m512 a, __m512 b)
 //	AVX512_BF16, AVX512F: vcvtne2ps2bf16 zmm {k}, zmm, zmm
@@ -124,10 +121,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_cvtne2ps_pbh: Convert packed single-precision (32-bit) floating-point elements
-// in two vectors "a" and "b" to packed BF16 (16-bit) floating-point elements, and store the
-// results in single vector "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm512_maskz_cvtne2ps_pbh
 //
 //	__m512bh _mm512_maskz_cvtne2ps_pbh(__mmask32 k, __m512 a, __m512 b)
 //	AVX512_BF16, AVX512F: vcvtne2ps2bf16 zmm {z}, zmm, zmm
@@ -146,8 +140,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_cvtneps_pbh: Convert packed single-precision (32-bit) floating-point elements in "a"
-// to packed BF16 (16-bit) floating-point elements, and store the results in "dst".
+// _mm512_cvtneps_pbh
 //
 //	__m256bh _mm512_cvtneps_pbh(__m512 a)
 //	AVX512_BF16, AVX512F: vcvtneps2bf16 ymm, zmm
@@ -164,9 +157,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtneps_pbh: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed BF16 (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtneps_pbh
 //
 //	__m256bh _mm512_mask_cvtneps_pbh(__m256bh src, __mmask16 k, __m512 a)
 //	AVX512_BF16, AVX512F: vcvtneps2bf16 ymm {k}, zmm
@@ -184,9 +175,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtneps_pbh: Convert packed single-precision (32-bit) floating-point elements
-// in "a" to packed BF16 (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtneps_pbh
 //
 //	__m256bh _mm512_maskz_cvtneps_pbh(__mmask16 k, __m512 a)
 //	AVX512_BF16, AVX512F: vcvtneps2bf16 ymm {z}, zmm
@@ -204,9 +193,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_dpbf16_ps: Compute dot-product of BF16 (16-bit) floating-point pairs in "a" and "b",
-// accumulating the intermediate single-precision (32-bit) floating-point elements with
-// elements in "src", and store the results in "dst".
+// _mm512_dpbf16_ps
 //
 //	__m512 _mm512_dpbf16_ps(__m512 src, __m512bh a, __m512bh b)
 //	AVX512_BF16, AVX512F: vdpbf16ps zmm, zmm, zmm
@@ -224,10 +211,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_dpbf16_ps: Compute dot-product of BF16 (16-bit) floating-point pairs in "a" and
-// "b", accumulating the intermediate single-precision (32-bit) floating-point elements with
-// elements in "src", and store the results in "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set).
+// _mm512_mask_dpbf16_ps
 //
 //	__m512 _mm512_mask_dpbf16_ps(__m512 src, __mmask16 k, __m512bh a, __m512bh b)
 //	AVX512_BF16, AVX512F: vdpbf16ps zmm {k}, zmm, zmm
@@ -246,10 +230,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_dpbf16_ps: Compute dot-product of BF16 (16-bit) floating-point pairs in "a" and
-// "b", accumulating the intermediate single-precision (32-bit) floating-point elements with
-// elements in "src", and store the results in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set).
+// _mm512_maskz_dpbf16_ps
 //
 //	__m512 _mm512_maskz_dpbf16_ps(__mmask16 k, __m512 src, __m512bh a, __m512bh b)
 //	AVX512_BF16, AVX512F: vdpbf16ps zmm {z}, zmm, zmm
@@ -268,9 +249,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cvtpbh_ps: Convert packed BF16 (16-bit) floating-point elements in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst". This
-// intrinsic neither raises any floating point exceptions nor turns sNAN into qNAN.
+// _mm_cvtpbh_ps
 //
 //	__m128 _mm_cvtpbh_ps(__m128bh a)
 //	AVX512_BF16, AVX512VL: a sequence
@@ -280,10 +259,7 @@
 	VPSLLD $16, a, a
 
 
-// _mm_maskz_cvtpbh_ps: Convert packed BF16 (16-bit) floating-point elements in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). This
-// intrinsic neither raises any floating point exceptions nor turns sNAN into qNAN.
+// _mm_maskz_cvtpbh_ps
 //
 //	__m128 _mm_maskz_cvtpbh_ps(__mmask8 k, __m128bh a)
 //	AVX512_BF16, AVX512VL: a sequence
@@ -294,26 +270,19 @@
 	VPSLLD $16, a, a
 
 
-// _mm_mask_cvtpbh_ps: Convert packed BF16 (16-bit) floating-point elements in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// This intrinsic neither raises any floating point exceptions nor turns sNAN into qNAN.
+// _mm_mask_cvtpbh_ps
 //
 //	__m128 _mm_mask_cvtpbh_ps(__m128 src, __mmask8 k, __m128bh a)
 //	AVX512_BF16, AVX512VL: a sequence
 //	src: an X register; it gets the result
-//	k: a general register
+//	k: a K register
 //	a: an X register; the macro overwrites it
-//	t0: a K register
-#define AVX512BF16_MM_MASK_CVTPBH_PS(src, k, a, t0) \
+#define AVX512BF16_MM_MASK_CVTPBH_PS(src, k, a) \
 	VPMOVSXWD a, a; \
-	KMOVB k, t0; \
-	VPSLLD $16, a, t0, src
+	VPSLLD $16, a, k, src
 
 
-// _mm256_cvtpbh_ps: Convert packed BF16 (16-bit) floating-point elements in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst". This
-// intrinsic neither raises any floating point exceptions nor turns sNAN into qNAN.
+// _mm256_cvtpbh_ps
 //
 //	__m256 _mm256_cvtpbh_ps(__m128bh a)
 //	AVX512_BF16, AVX512VL: a sequence
@@ -324,10 +293,7 @@
 	VPSLLD $16, a, a
 
 
-// _mm256_maskz_cvtpbh_ps: Convert packed BF16 (16-bit) floating-point elements in "a" to
-// packed single-precision (32-bit) floating-point elements, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
-// This intrinsic neither raises any floating point exceptions nor turns sNAN into qNAN.
+// _mm256_maskz_cvtpbh_ps
 //
 //	__m256 _mm256_maskz_cvtpbh_ps(__mmask8 k, __m128bh a)
 //	AVX512_BF16, AVX512VL: a sequence
@@ -339,26 +305,20 @@
 	VPSLLD $16, a, a
 
 
-// _mm256_mask_cvtpbh_ps: Convert packed BF16 (16-bit) floating-point elements in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// This intrinsic neither raises any floating point exceptions nor turns sNAN into qNAN.
+// _mm256_mask_cvtpbh_ps
 //
 //	__m256 _mm256_mask_cvtpbh_ps(__m256 src, __mmask8 k, __m128bh a)
 //	AVX512_BF16, AVX512VL: a sequence
 //	src: a Y register; it gets the result
-//	k: a general register
+//	k: a K register
 //	a: a Y register; the macro overwrites it
 //	a_x: the X register of a (the same register); the macro overwrites it
-//	t0: a K register
-#define AVX512BF16_MM256_MASK_CVTPBH_PS(src, k, a, a_x, t0) \
+#define AVX512BF16_MM256_MASK_CVTPBH_PS(src, k, a, a_x) \
 	VPMOVSXWD a_x, a; \
-	KMOVB k, t0; \
-	VPSLLD $16, a, t0, src
+	VPSLLD $16, a, k, src
 
 
-// _mm_cvtness_sbh: Convert the single-precision (32-bit) floating-point element in "a" to a
-// BF16 (16-bit) floating-point element, and store the result in "dst".
+// _mm_cvtness_sbh
 //
 //	__bfloat16 _mm_cvtness_sbh(float a)
 //	AVX512_BF16, AVX512VL: a sequence
@@ -380,9 +340,7 @@
 	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24))
 
 
-// _mm_cvtne2ps_pbh: Convert packed single-precision (32-bit) floating-point elements in two
-// vectors "a" and "b" to packed BF16 (16-bit) floating-point elements, and store the results
-// in single vector "dst".
+// _mm_cvtne2ps_pbh
 //
 //	__m128bh _mm_cvtne2ps_pbh(__m128 a, __m128 b)
 //	AVX512_BF16, AVX512VL: vcvtne2ps2bf16 xmm, xmm, xmm
@@ -400,10 +358,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_cvtne2ps_pbh: Convert packed single-precision (32-bit) floating-point elements in
-// two vectors "a" and "b" to packed BF16 (16-bit) floating-point elements, and store the
-// results in single vector "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// _mm_mask_cvtne2ps_pbh
 //
 //	__m128bh _mm_mask_cvtne2ps_pbh(__m128bh src, __mmask8 k, __m128 a, __m128 b)
 //	AVX512_BF16, AVX512VL: vcvtne2ps2bf16 xmm {k}, xmm, xmm
@@ -422,10 +377,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_cvtne2ps_pbh: Convert packed single-precision (32-bit) floating-point elements in
-// two vectors "a" and "b" to packed BF16 (16-bit) floating-point elements, and store the
-// results in single vector "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm_maskz_cvtne2ps_pbh
 //
 //	__m128bh _mm_maskz_cvtne2ps_pbh(__mmask8 k, __m128 a, __m128 b)
 //	AVX512_BF16, AVX512VL: vcvtne2ps2bf16 xmm {z}, xmm, xmm
@@ -444,9 +396,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_cvtne2ps_pbh: Convert packed single-precision (32-bit) floating-point elements in two
-// vectors "a" and "b" to packed BF16 (16-bit) floating-point elements, and store the results
-// in single vector "dst".
+// _mm256_cvtne2ps_pbh
 //
 //	__m256bh _mm256_cvtne2ps_pbh(__m256 a, __m256 b)
 //	AVX512_BF16, AVX512VL: vcvtne2ps2bf16 ymm, ymm, ymm
@@ -464,10 +414,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_cvtne2ps_pbh: Convert packed single-precision (32-bit) floating-point elements
-// in two vectors "a" and "b" to packed BF16 (16-bit) floating-point elements, and store the
-// results in single vector "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// _mm256_mask_cvtne2ps_pbh
 //
 //	__m256bh _mm256_mask_cvtne2ps_pbh(__m256bh src, __mmask16 k, __m256 a, __m256 b)
 //	AVX512_BF16, AVX512VL: vcvtne2ps2bf16 ymm {k}, ymm, ymm
@@ -486,10 +433,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_cvtne2ps_pbh: Convert packed single-precision (32-bit) floating-point elements
-// in two vectors "a" and "b" to packed BF16 (16-bit) floating-point elements, and store the
-// results in single vector "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm256_maskz_cvtne2ps_pbh
 //
 //	__m256bh _mm256_maskz_cvtne2ps_pbh(__mmask16 k, __m256 a, __m256 b)
 //	AVX512_BF16, AVX512VL: vcvtne2ps2bf16 ymm {z}, ymm, ymm
@@ -508,8 +452,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cvtneps_pbh: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed BF16 (16-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtneps_pbh
 //
 //	__m128bh _mm_cvtneps_pbh(__m128 a)
 //	AVX512_BF16, AVX512VL: vcvtneps2bf16 xmm, xmm
@@ -526,9 +469,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvtneps_pbh: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed BF16 (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvtneps_pbh
 //
 //	__m128bh _mm_mask_cvtneps_pbh(__m128bh src, __mmask8 k, __m128 a)
 //	AVX512_BF16, AVX512VL: vcvtneps2bf16 xmm {k}, xmm
@@ -546,9 +487,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvtneps_pbh: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed BF16 (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvtneps_pbh
 //
 //	__m128bh _mm_maskz_cvtneps_pbh(__mmask8 k, __m128 a)
 //	AVX512_BF16, AVX512VL: vcvtneps2bf16 xmm {z}, xmm
@@ -565,7 +504,7 @@
 	BYTE $(0xc0 ^ ((((k)>>0)&1)*0x09) ^ ((((k)>>1)&1)*0x12) ^ ((((k)>>2)&1)*0x24)); \
 	BYTE $0xc4; \
 	BYTE $(0xe1 ^ (((k)&8)<<2)); \
-	BYTE $0x79; \
+	BYTE $0x78; \
 	BYTE $0x92; \
 	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((k)&7)); \
 	BYTE $0x62; \
@@ -576,8 +515,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvtneps_pbh: Convert packed single-precision (32-bit) floating-point elements in "a"
-// to packed BF16 (16-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtneps_pbh
 //
 //	__m128bh _mm256_cvtneps_pbh(__m256 a)
 //	AVX512_BF16, AVX512VL: vcvtneps2bf16 xmm, ymm
@@ -594,9 +532,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvtneps_pbh: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed BF16 (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvtneps_pbh
 //
 //	__m128bh _mm256_mask_cvtneps_pbh(__m128bh src, __mmask8 k, __m256 a)
 //	AVX512_BF16, AVX512VL: vcvtneps2bf16 xmm {k}, ymm
@@ -614,9 +550,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvtneps_pbh: Convert packed single-precision (32-bit) floating-point elements
-// in "a" to packed BF16 (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvtneps_pbh
 //
 //	__m128bh _mm256_maskz_cvtneps_pbh(__mmask8 k, __m256 a)
 //	AVX512_BF16, AVX512VL: vcvtneps2bf16 xmm {z}, ymm
@@ -634,9 +568,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_dpbf16_ps: Compute dot-product of BF16 (16-bit) floating-point pairs in "a" and "b",
-// accumulating the intermediate single-precision (32-bit) floating-point elements with
-// elements in "src", and store the results in "dst".
+// _mm_dpbf16_ps
 //
 //	__m128 _mm_dpbf16_ps(__m128 src, __m128bh a, __m128bh b)
 //	AVX512_BF16, AVX512VL: vdpbf16ps xmm, xmm, xmm
@@ -654,10 +586,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_dpbf16_ps: Compute dot-product of BF16 (16-bit) floating-point pairs in "a" and
-// "b", accumulating the intermediate single-precision (32-bit) floating-point elements with
-// elements in "src", and store the results in "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set).
+// _mm_mask_dpbf16_ps
 //
 //	__m128 _mm_mask_dpbf16_ps(__m128 src, __mmask8 k, __m128bh a, __m128bh b)
 //	AVX512_BF16, AVX512VL: vdpbf16ps xmm {k}, xmm, xmm
@@ -676,10 +605,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_dpbf16_ps: Compute dot-product of BF16 (16-bit) floating-point pairs in "a" and
-// "b", accumulating the intermediate single-precision (32-bit) floating-point elements with
-// elements in "src", and store the results in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set).
+// _mm_maskz_dpbf16_ps
 //
 //	__m128 _mm_maskz_dpbf16_ps(__mmask8 k, __m128 src, __m128bh a, __m128bh b)
 //	AVX512_BF16, AVX512VL: vdpbf16ps xmm {z}, xmm, xmm
@@ -698,9 +624,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_dpbf16_ps: Compute dot-product of BF16 (16-bit) floating-point pairs in "a" and "b",
-// accumulating the intermediate single-precision (32-bit) floating-point elements with
-// elements in "src", and store the results in "dst".
+// _mm256_dpbf16_ps
 //
 //	__m256 _mm256_dpbf16_ps(__m256 src, __m256bh a, __m256bh b)
 //	AVX512_BF16, AVX512VL: vdpbf16ps ymm, ymm, ymm
@@ -718,10 +642,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_dpbf16_ps: Compute dot-product of BF16 (16-bit) floating-point pairs in "a" and
-// "b", accumulating the intermediate single-precision (32-bit) floating-point elements with
-// elements in "src", and store the results in "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set).
+// _mm256_mask_dpbf16_ps
 //
 //	__m256 _mm256_mask_dpbf16_ps(__m256 src, __mmask8 k, __m256bh a, __m256bh b)
 //	AVX512_BF16, AVX512VL: vdpbf16ps ymm {k}, ymm, ymm
@@ -740,10 +661,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_dpbf16_ps: Compute dot-product of BF16 (16-bit) floating-point pairs in "a" and
-// "b", accumulating the intermediate single-precision (32-bit) floating-point elements with
-// elements in "src", and store the results in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set).
+// _mm256_maskz_dpbf16_ps
 //
 //	__m256 _mm256_maskz_dpbf16_ps(__mmask8 k, __m256 src, __m256bh a, __m256bh b)
 //	AVX512_BF16, AVX512VL: vdpbf16ps ymm {z}, ymm, ymm

@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,9 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm_sha1msg1_epu32: Perform an intermediate calculation for the next four SHA1 message
-// values (unsigned 32-bit integers) using previous message values from "a" and "b", and store
-// the result in "dst".
+// _mm_sha1msg1_epu32
 //
 //	__m128i _mm_sha1msg1_epu32(__m128i a, __m128i b)
 //	SHA: sha1msg1 xmm, xmm
@@ -36,9 +48,7 @@
 #define SHA_MM_SHA1MSG1_EPU32(a, b) SHA1MSG1 b, a
 
 
-// _mm_sha1msg2_epu32: Perform the final calculation for the next four SHA1 message values
-// (unsigned 32-bit integers) using the intermediate result in "a" and the previous message
-// values in "b", and store the result in "dst".
+// _mm_sha1msg2_epu32
 //
 //	__m128i _mm_sha1msg2_epu32(__m128i a, __m128i b)
 //	SHA: sha1msg2 xmm, xmm
@@ -47,9 +57,7 @@
 #define SHA_MM_SHA1MSG2_EPU32(a, b) SHA1MSG2 b, a
 
 
-// _mm_sha1nexte_epu32: Calculate SHA1 state variable E after four rounds of operation from the
-// current SHA1 state variable "a", add that value to the scheduled values (unsigned 32-bit
-// integers) in "b", and store the result in "dst".
+// _mm_sha1nexte_epu32
 //
 //	__m128i _mm_sha1nexte_epu32(__m128i a, __m128i b)
 //	SHA: sha1nexte xmm, xmm
@@ -58,10 +66,7 @@
 #define SHA_MM_SHA1NEXTE_EPU32(a, b) SHA1NEXTE b, a
 
 
-// _mm_sha1rnds4_epu32: Perform four rounds of SHA1 operation using an initial SHA1 state
-// (A,B,C,D) from "a" and some pre-computed sum of the next 4 round message values (unsigned
-// 32-bit integers), and state variable E from "b", and store the updated SHA1 state (A,B,C,D)
-// in "dst". "func" contains the logic functions and round constants.
+// _mm_sha1rnds4_epu32
 //
 //	__m128i _mm_sha1rnds4_epu32(__m128i a, __m128i b, const int func)
 //	SHA: sha1rnds4 xmm, xmm, imm8
@@ -71,9 +76,7 @@
 #define SHA_MM_SHA1RNDS4_EPU32(a, b, func) SHA1RNDS4 $(func), b, a
 
 
-// _mm_sha256msg1_epu32: Perform an intermediate calculation for the next four SHA256 message
-// values (unsigned 32-bit integers) using previous message values from "a" and "b", and store
-// the result in "dst".
+// _mm_sha256msg1_epu32
 //
 //	__m128i _mm_sha256msg1_epu32(__m128i a, __m128i b)
 //	SHA: sha256msg1 xmm, xmm
@@ -82,9 +85,7 @@
 #define SHA_MM_SHA256MSG1_EPU32(a, b) SHA256MSG1 b, a
 
 
-// _mm_sha256msg2_epu32: Perform the final calculation for the next four SHA256 message values
-// (unsigned 32-bit integers) using previous message values from "a" and "b", and store the
-// result in "dst"."
+// _mm_sha256msg2_epu32
 //
 //	__m128i _mm_sha256msg2_epu32(__m128i a, __m128i b)
 //	SHA: sha256msg2 xmm, xmm
@@ -93,10 +94,7 @@
 #define SHA_MM_SHA256MSG2_EPU32(a, b) SHA256MSG2 b, a
 
 
-// _mm_sha256rnds2_epu32: Perform 2 rounds of SHA256 operation using an initial SHA256 state
-// (C,D,G,H) from "a", an initial SHA256 state (A,B,E,F) from "b", and a pre-computed sum of
-// the next 2 round message values (unsigned 32-bit integers) and the corresponding round
-// constants from "k", and store the updated SHA256 state (A,B,E,F) in "dst".
+// _mm_sha256rnds2_epu32
 //
 //	__m128i _mm_sha256rnds2_epu32(__m128i a, __m128i b, __m128i k)
 //	SHA: sha256rnds2 xmm, xmm

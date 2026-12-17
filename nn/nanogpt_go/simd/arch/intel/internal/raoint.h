@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,8 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _aadd_i32: Atomically add a 32-bit value at memory operand "__A" and a 32-bit "__B", and
-// store the result to the same memory location.
+// _aadd_i32
 //
 //	void _aadd_i32(int* __A, int __B)
 //	RAO_INT: aadd m32, r32
@@ -42,8 +55,7 @@
 	BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
 
 
-// _aadd_i64: Atomically add a 64-bit value at memory operand "__A" and a 64-bit "__B", and
-// store the result to the same memory location.
+// _aadd_i64
 //
 //	void _aadd_i64(__int64* __A, __int64 __B)
 //	RAO_INT: aadd m64, r64
@@ -59,8 +71,7 @@
 	BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
 
 
-// _aand_i32: Atomically and a 32-bit value at memory operand "__A" and a 32-bit "__B", and
-// store the result to the same memory location.
+// _aand_i32
 //
 //	void _aand_i32(int* __A, int __B)
 //	RAO_INT: aand m32, r32
@@ -77,8 +88,7 @@
 	BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
 
 
-// _aand_i64: Atomically and a 64-bit value at memory operand "__A" and a 64-bit "__B", and
-// store the result to the same memory location.
+// _aand_i64
 //
 //	void _aand_i64(__int64* __A, __int64 __B)
 //	RAO_INT: aand m64, r64
@@ -95,8 +105,7 @@
 	BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
 
 
-// _aor_i32: Atomically or a 32-bit value at memory operand "__A" and a 32-bit "__B", and store
-// the result to the same memory location.
+// _aor_i32
 //
 //	void _aor_i32(int* __A, int __B)
 //	RAO_INT: aor m32, r32
@@ -113,8 +122,7 @@
 	BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
 
 
-// _aor_i64: Atomically or a 64-bit value at memory operand "__A" and a 64-bit "__B", and store
-// the result to the same memory location.
+// _aor_i64
 //
 //	void _aor_i64(__int64* __A, __int64 __B)
 //	RAO_INT: aor m64, r64
@@ -131,8 +139,7 @@
 	BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
 
 
-// _axor_i32: Atomically xor a 32-bit value at memory operand "__A" and a 32-bit "__B", and
-// store the result to the same memory location.
+// _axor_i32
 //
 //	void _axor_i32(int* __A, int __B)
 //	RAO_INT: axor m32, r32
@@ -149,8 +156,7 @@
 	BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
 
 
-// _axor_i64: Atomically xor a 64-bit value at memory operand "__A" and a 64-bit "__B", and
-// store the result to the same memory location.
+// _axor_i64
 //
 //	void _axor_i64(__int64* __A, __int64 __B)
 //	RAO_INT: axor m64, r64

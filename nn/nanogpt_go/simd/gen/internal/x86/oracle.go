@@ -38,6 +38,7 @@ const (
 // function. With pad, a first parameter that the intrinsic does not use takes the first
 // vector register, so that the result has a register of its own; order is the order of
 // the parameters of the intrinsic (by index) in the C function, nil for their own order.
+// needs has the CPU features that the code needs and the Intel data does not name.
 type Unit struct {
 	in       *Intrinsic
 	variant  string
@@ -47,6 +48,7 @@ type Unit struct {
 	fn       string
 	pad      bool
 	order    []int
+	needs    string
 }
 
 // NewUnit gives the unit of the intrinsic and the variant, with the function name fn.
@@ -60,13 +62,14 @@ func NewUnit(in *Intrinsic, variant, fn string) *Unit {
 		fn:       fn,
 		pad:      false,
 		order:    nil,
+		needs:    "",
 	}
 
 	if UsesMMX(in) {
 		u.compiler = core.CompilerClang
 	}
 
-	u.flags = FlagsOf(in, variant)
+	u.flags = FlagsOf(in, variant, "")
 	AssignImms(u)
 
 	return u
@@ -270,11 +273,11 @@ func (u *Unit) GroupKey() string {
 }
 
 // FlagsOf gives the compiler options of the intrinsic: the -m option of each CPU
-// feature, and -mavx for the VEX variant.
-func FlagsOf(in *Intrinsic, variant string) []string {
+// feature, -mavx for the VEX variant, and the options of more.
+func FlagsOf(in *Intrinsic, variant, more string) []string {
 	set := map[string]bool{"-march=x86-64": true}
 
-	for f := range strings.SplitSeq(BaseFlags(in.tech, variant), " ") {
+	for f := range strings.FieldsSeq(more) {
 		set[f] = true
 	}
 
@@ -293,18 +296,29 @@ func FlagsOf(in *Intrinsic, variant string) []string {
 	return slices.Sorted(maps.Keys(set))
 }
 
-// BaseFlags gives the gcc options of the family of an intrinsic: the features that its
-// family assumes, so that a missing CPUID in the data does not stop the compiler. SSE
-// intrinsics compile without AVX, so that they keep their legacy encoding.
-func BaseFlags(tech, variant string) string {
+// WideFlags gives the gcc options of the family of an intrinsic: the features that its
+// family assumes. The generator uses them only for the intrinsics that do not compile to a
+// macro with the features of the Intel data, because the compiler can then use instructions
+// that the CPU does not have. SSE intrinsics compile without AVX, so that they keep their
+// legacy encoding.
+func WideFlags(in *Intrinsic, variant string) string {
 	switch {
-	case tech == "AVX-512":
+	case in.tech == "AVX-512" || HasTypePrefix(in, "__m512") || HasTypePrefix(in, "__mmask"):
 		return "-mavx512f -mavx512vl -mavx512bw -mavx512dq -mavx2 -mfma"
-	case tech == "AVX_ALL" || variant == VariantVEX:
+	case in.tech == "AVX_ALL" || variant == VariantVEX:
 		return "-mavx2 -mfma -mf16c"
 	default:
 		return "-msse4.2"
 	}
+}
+
+// HasTypePrefix tells whether the C type of a parameter or of the result starts with the
+// prefix.
+func HasTypePrefix(in *Intrinsic, prefix string) bool {
+	return strings.HasPrefix(in.ret.ctype, prefix) ||
+		slices.ContainsFunc(in.params, func(p Param) bool {
+			return strings.HasPrefix(p.ctype, prefix)
+		})
 }
 
 // FeatureFlag gives the gcc options that enable a CPU feature of the Intel data.

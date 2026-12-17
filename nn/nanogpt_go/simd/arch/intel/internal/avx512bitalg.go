@@ -4,12 +4,8 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// AVX512BITALG_MM256_MASK_BITSHUFFLE_EPI64_MASK is _mm256_mask_bitshuffle_epi64_mask:
-// Gather 64 bits from "b" using selection bits in "c". For each 64-bit element in "b",
-// gather 8 bits from the 64-bit element in "b" at 8 bit position controlled by the 8
-// corresponding 8-bit elements of "c", and store the result in the corresponding 8-bit
-// element of "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BITALG_MM256_MASK_BITSHUFFLE_EPI64_MASK does the same as the intrinsic
+// _mm256_mask_bitshuffle_epi64_mask (vpshufbitqmb k {k}, ymm, ymm).
 func AVX512BITALG_MM256_MASK_BITSHUFFLE_EPI64_MASK(k uint32, b M256, c M256) uint32 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -35,10 +31,8 @@ func AVX512BITALG_MM256_MASK_BITSHUFFLE_EPI64_MASK(k uint32, b M256, c M256) uin
 	}
 }
 
-// AVX512BITALG_MM256_BITSHUFFLE_EPI64_MASK is _mm256_bitshuffle_epi64_mask: Gather 64 bits
-// from "b" using selection bits in "c". For each 64-bit element in "b", gather 8 bits from
-// the 64-bit element in "b" at 8 bit position controlled by the 8 corresponding 8-bit
-// elements of "c", and store the result in the corresponding 8-bit element of "dst".
+// AVX512BITALG_MM256_BITSHUFFLE_EPI64_MASK does the same as the intrinsic
+// _mm256_bitshuffle_epi64_mask (vpshufbitqmb k, ymm, ymm).
 func AVX512BITALG_MM256_BITSHUFFLE_EPI64_MASK(b M256, c M256) uint32 {
 	{
 		b := FromBytes(b[:], KU)
@@ -59,11 +53,8 @@ func AVX512BITALG_MM256_BITSHUFFLE_EPI64_MASK(b M256, c M256) uint32 {
 	}
 }
 
-// AVX512BITALG_MM_MASK_BITSHUFFLE_EPI64_MASK is _mm_mask_bitshuffle_epi64_mask: Gather 64
-// bits from "b" using selection bits in "c". For each 64-bit element in "b", gather 8 bits
-// from the 64-bit element in "b" at 8 bit position controlled by the 8 corresponding 8-bit
-// elements of "c", and store the result in the corresponding 8-bit element of "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BITALG_MM_MASK_BITSHUFFLE_EPI64_MASK does the same as the intrinsic
+// _mm_mask_bitshuffle_epi64_mask (vpshufbitqmb k {k}, xmm, xmm).
 func AVX512BITALG_MM_MASK_BITSHUFFLE_EPI64_MASK(k uint16, b M128, c M128) uint16 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -89,10 +80,8 @@ func AVX512BITALG_MM_MASK_BITSHUFFLE_EPI64_MASK(k uint16, b M128, c M128) uint16
 	}
 }
 
-// AVX512BITALG_MM_BITSHUFFLE_EPI64_MASK is _mm_bitshuffle_epi64_mask: Gather 64 bits from
-// "b" using selection bits in "c". For each 64-bit element in "b", gather 8 bits from the
-// 64-bit element in "b" at 8 bit position controlled by the 8 corresponding 8-bit elements
-// of "c", and store the result in the corresponding 8-bit element of "dst".
+// AVX512BITALG_MM_BITSHUFFLE_EPI64_MASK does the same as the intrinsic
+// _mm_bitshuffle_epi64_mask (vpshufbitqmb k, xmm, xmm).
 func AVX512BITALG_MM_BITSHUFFLE_EPI64_MASK(b M128, c M128) uint16 {
 	{
 		b := FromBytes(b[:], KU)
@@ -113,8 +102,8 @@ func AVX512BITALG_MM_BITSHUFFLE_EPI64_MASK(b M128, c M128) uint16 {
 	}
 }
 
-// AVX512BITALG_MM256_POPCNT_EPI16 is _mm256_popcnt_epi16: Count the number of logical 1
-// bits in packed 16-bit integers in "a", and store the results in "dst".
+// AVX512BITALG_MM256_POPCNT_EPI16 does the same as the intrinsic _mm256_popcnt_epi16
+// (vpopcntw ymm, ymm).
 func AVX512BITALG_MM256_POPCNT_EPI16(a M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -143,10 +132,8 @@ func AVX512BITALG_MM256_POPCNT_EPI16(a M256) M256 {
 	}
 }
 
-// AVX512BITALG_MM256_MASK_POPCNT_EPI16 is _mm256_mask_popcnt_epi16: Count the number of
-// logical 1 bits in packed 16-bit integers in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BITALG_MM256_MASK_POPCNT_EPI16 does the same as the intrinsic
+// _mm256_mask_popcnt_epi16 (vpopcntw ymm {k}, ymm).
 func AVX512BITALG_MM256_MASK_POPCNT_EPI16(src M256, k uint16, a M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -181,9 +168,8 @@ func AVX512BITALG_MM256_MASK_POPCNT_EPI16(src M256, k uint16, a M256) M256 {
 	}
 }
 
-// AVX512BITALG_MM256_MASKZ_POPCNT_EPI16 is _mm256_maskz_popcnt_epi16: Count the number of
-// logical 1 bits in packed 16-bit integers in "a", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BITALG_MM256_MASKZ_POPCNT_EPI16 does the same as the intrinsic
+// _mm256_maskz_popcnt_epi16 (vpopcntw ymm {z}, ymm).
 func AVX512BITALG_MM256_MASKZ_POPCNT_EPI16(k uint16, a M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -217,8 +203,8 @@ func AVX512BITALG_MM256_MASKZ_POPCNT_EPI16(k uint16, a M256) M256 {
 	}
 }
 
-// AVX512BITALG_MM_POPCNT_EPI16 is _mm_popcnt_epi16: Count the number of logical 1 bits in
-// packed 16-bit integers in "a", and store the results in "dst".
+// AVX512BITALG_MM_POPCNT_EPI16 does the same as the intrinsic _mm_popcnt_epi16 (vpopcntw
+// xmm, xmm).
 func AVX512BITALG_MM_POPCNT_EPI16(a M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -247,9 +233,8 @@ func AVX512BITALG_MM_POPCNT_EPI16(a M128) M128 {
 	}
 }
 
-// AVX512BITALG_MM_MASK_POPCNT_EPI16 is _mm_mask_popcnt_epi16: Count the number of logical
-// 1 bits in packed 16-bit integers in "a", and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BITALG_MM_MASK_POPCNT_EPI16 does the same as the intrinsic _mm_mask_popcnt_epi16
+// (vpopcntw xmm {k}, xmm).
 func AVX512BITALG_MM_MASK_POPCNT_EPI16(src M128, k uint8, a M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -284,9 +269,8 @@ func AVX512BITALG_MM_MASK_POPCNT_EPI16(src M128, k uint8, a M128) M128 {
 	}
 }
 
-// AVX512BITALG_MM_MASKZ_POPCNT_EPI16 is _mm_maskz_popcnt_epi16: Count the number of
-// logical 1 bits in packed 16-bit integers in "a", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BITALG_MM_MASKZ_POPCNT_EPI16 does the same as the intrinsic _mm_maskz_popcnt_epi16
+// (vpopcntw xmm {z}, xmm).
 func AVX512BITALG_MM_MASKZ_POPCNT_EPI16(k uint8, a M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -320,8 +304,8 @@ func AVX512BITALG_MM_MASKZ_POPCNT_EPI16(k uint8, a M128) M128 {
 	}
 }
 
-// AVX512BITALG_MM256_POPCNT_EPI8 is _mm256_popcnt_epi8: Count the number of logical 1 bits
-// in packed 8-bit integers in "a", and store the results in "dst".
+// AVX512BITALG_MM256_POPCNT_EPI8 does the same as the intrinsic _mm256_popcnt_epi8
+// (vpopcntb ymm, ymm).
 func AVX512BITALG_MM256_POPCNT_EPI8(a M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -350,10 +334,8 @@ func AVX512BITALG_MM256_POPCNT_EPI8(a M256) M256 {
 	}
 }
 
-// AVX512BITALG_MM256_MASK_POPCNT_EPI8 is _mm256_mask_popcnt_epi8: Count the number of
-// logical 1 bits in packed 8-bit integers in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BITALG_MM256_MASK_POPCNT_EPI8 does the same as the intrinsic
+// _mm256_mask_popcnt_epi8 (vpopcntb ymm {k}, ymm).
 func AVX512BITALG_MM256_MASK_POPCNT_EPI8(src M256, k uint32, a M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -388,9 +370,8 @@ func AVX512BITALG_MM256_MASK_POPCNT_EPI8(src M256, k uint32, a M256) M256 {
 	}
 }
 
-// AVX512BITALG_MM256_MASKZ_POPCNT_EPI8 is _mm256_maskz_popcnt_epi8: Count the number of
-// logical 1 bits in packed 8-bit integers in "a", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BITALG_MM256_MASKZ_POPCNT_EPI8 does the same as the intrinsic
+// _mm256_maskz_popcnt_epi8 (vpopcntb ymm {z}, ymm).
 func AVX512BITALG_MM256_MASKZ_POPCNT_EPI8(k uint32, a M256) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -424,8 +405,8 @@ func AVX512BITALG_MM256_MASKZ_POPCNT_EPI8(k uint32, a M256) M256 {
 	}
 }
 
-// AVX512BITALG_MM_POPCNT_EPI8 is _mm_popcnt_epi8: Count the number of logical 1 bits in
-// packed 8-bit integers in "a", and store the results in "dst".
+// AVX512BITALG_MM_POPCNT_EPI8 does the same as the intrinsic _mm_popcnt_epi8 (vpopcntb
+// xmm, xmm).
 func AVX512BITALG_MM_POPCNT_EPI8(a M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -454,9 +435,8 @@ func AVX512BITALG_MM_POPCNT_EPI8(a M128) M128 {
 	}
 }
 
-// AVX512BITALG_MM_MASK_POPCNT_EPI8 is _mm_mask_popcnt_epi8: Count the number of logical 1
-// bits in packed 8-bit integers in "a", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BITALG_MM_MASK_POPCNT_EPI8 does the same as the intrinsic _mm_mask_popcnt_epi8
+// (vpopcntb xmm {k}, xmm).
 func AVX512BITALG_MM_MASK_POPCNT_EPI8(src M128, k uint16, a M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -491,9 +471,8 @@ func AVX512BITALG_MM_MASK_POPCNT_EPI8(src M128, k uint16, a M128) M128 {
 	}
 }
 
-// AVX512BITALG_MM_MASKZ_POPCNT_EPI8 is _mm_maskz_popcnt_epi8: Count the number of logical
-// 1 bits in packed 8-bit integers in "a", and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BITALG_MM_MASKZ_POPCNT_EPI8 does the same as the intrinsic _mm_maskz_popcnt_epi8
+// (vpopcntb xmm {z}, xmm).
 func AVX512BITALG_MM_MASKZ_POPCNT_EPI8(k uint16, a M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -527,12 +506,8 @@ func AVX512BITALG_MM_MASKZ_POPCNT_EPI8(k uint16, a M128) M128 {
 	}
 }
 
-// AVX512BITALG_MM512_MASK_BITSHUFFLE_EPI64_MASK is _mm512_mask_bitshuffle_epi64_mask:
-// Gather 64 bits from "b" using selection bits in "c". For each 64-bit element in "b",
-// gather 8 bits from the 64-bit element in "b" at 8 bit position controlled by the 8
-// corresponding 8-bit elements of "c", and store the result in the corresponding 8-bit
-// element of "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BITALG_MM512_MASK_BITSHUFFLE_EPI64_MASK does the same as the intrinsic
+// _mm512_mask_bitshuffle_epi64_mask (vpshufbitqmb k {k}, zmm, zmm).
 func AVX512BITALG_MM512_MASK_BITSHUFFLE_EPI64_MASK(k uint64, b M512, c M512) uint64 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -558,10 +533,8 @@ func AVX512BITALG_MM512_MASK_BITSHUFFLE_EPI64_MASK(k uint64, b M512, c M512) uin
 	}
 }
 
-// AVX512BITALG_MM512_BITSHUFFLE_EPI64_MASK is _mm512_bitshuffle_epi64_mask: Gather 64 bits
-// from "b" using selection bits in "c". For each 64-bit element in "b", gather 8 bits from
-// the 64-bit element in "b" at 8 bit position controlled by the 8 corresponding 8-bit
-// elements of "c", and store the result in the corresponding 8-bit element of "dst".
+// AVX512BITALG_MM512_BITSHUFFLE_EPI64_MASK does the same as the intrinsic
+// _mm512_bitshuffle_epi64_mask (vpshufbitqmb k, zmm, zmm).
 func AVX512BITALG_MM512_BITSHUFFLE_EPI64_MASK(b M512, c M512) uint64 {
 	{
 		b := FromBytes(b[:], KU)
@@ -582,8 +555,8 @@ func AVX512BITALG_MM512_BITSHUFFLE_EPI64_MASK(b M512, c M512) uint64 {
 	}
 }
 
-// AVX512BITALG_MM512_POPCNT_EPI16 is _mm512_popcnt_epi16: Count the number of logical 1
-// bits in packed 16-bit integers in "a", and store the results in "dst".
+// AVX512BITALG_MM512_POPCNT_EPI16 does the same as the intrinsic _mm512_popcnt_epi16
+// (vpopcntw zmm, zmm).
 func AVX512BITALG_MM512_POPCNT_EPI16(a M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -612,10 +585,8 @@ func AVX512BITALG_MM512_POPCNT_EPI16(a M512) M512 {
 	}
 }
 
-// AVX512BITALG_MM512_MASK_POPCNT_EPI16 is _mm512_mask_popcnt_epi16: Count the number of
-// logical 1 bits in packed 16-bit integers in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BITALG_MM512_MASK_POPCNT_EPI16 does the same as the intrinsic
+// _mm512_mask_popcnt_epi16 (vpopcntw zmm {k}, zmm).
 func AVX512BITALG_MM512_MASK_POPCNT_EPI16(src M512, k uint32, a M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -650,9 +621,8 @@ func AVX512BITALG_MM512_MASK_POPCNT_EPI16(src M512, k uint32, a M512) M512 {
 	}
 }
 
-// AVX512BITALG_MM512_MASKZ_POPCNT_EPI16 is _mm512_maskz_popcnt_epi16: Count the number of
-// logical 1 bits in packed 16-bit integers in "a", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BITALG_MM512_MASKZ_POPCNT_EPI16 does the same as the intrinsic
+// _mm512_maskz_popcnt_epi16 (vpopcntw zmm {z}, zmm).
 func AVX512BITALG_MM512_MASKZ_POPCNT_EPI16(k uint32, a M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -686,8 +656,8 @@ func AVX512BITALG_MM512_MASKZ_POPCNT_EPI16(k uint32, a M512) M512 {
 	}
 }
 
-// AVX512BITALG_MM512_POPCNT_EPI8 is _mm512_popcnt_epi8: Count the number of logical 1 bits
-// in packed 8-bit integers in "a", and store the results in "dst".
+// AVX512BITALG_MM512_POPCNT_EPI8 does the same as the intrinsic _mm512_popcnt_epi8
+// (vpopcntb zmm, zmm).
 func AVX512BITALG_MM512_POPCNT_EPI8(a M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -716,10 +686,8 @@ func AVX512BITALG_MM512_POPCNT_EPI8(a M512) M512 {
 	}
 }
 
-// AVX512BITALG_MM512_MASK_POPCNT_EPI8 is _mm512_mask_popcnt_epi8: Count the number of
-// logical 1 bits in packed 8-bit integers in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BITALG_MM512_MASK_POPCNT_EPI8 does the same as the intrinsic
+// _mm512_mask_popcnt_epi8 (vpopcntb zmm {k}, zmm).
 func AVX512BITALG_MM512_MASK_POPCNT_EPI8(src M512, k uint64, a M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -754,9 +722,8 @@ func AVX512BITALG_MM512_MASK_POPCNT_EPI8(src M512, k uint64, a M512) M512 {
 	}
 }
 
-// AVX512BITALG_MM512_MASKZ_POPCNT_EPI8 is _mm512_maskz_popcnt_epi8: Count the number of
-// logical 1 bits in packed 8-bit integers in "a", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BITALG_MM512_MASKZ_POPCNT_EPI8 does the same as the intrinsic
+// _mm512_maskz_popcnt_epi8 (vpopcntb zmm {z}, zmm).
 func AVX512BITALG_MM512_MASKZ_POPCNT_EPI8(k uint64, a M512) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)

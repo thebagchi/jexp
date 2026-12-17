@@ -4,12 +4,8 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// AVX512VNNI_MM256_MASKZ_DPWSSDS_EPI32 is _mm256_maskz_dpwssds_epi32: Multiply groups of 2
-// adjacent pairs of signed 16-bit integers in "a" with corresponding 16-bit integers in
-// "b", producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "src" using signed saturation, and store the packed
-// 32-bit results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512VNNI_MM256_MASKZ_DPWSSDS_EPI32 does the same as the intrinsic
+// _mm256_maskz_dpwssds_epi32 (vpdpwssds ymm {z}, ymm, ymm).
 func AVX512VNNI_MM256_MASKZ_DPWSSDS_EPI32(k uint8, src M256, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -35,12 +31,8 @@ func AVX512VNNI_MM256_MASKZ_DPWSSDS_EPI32(k uint8, src M256, a M256, b M256) M25
 	}
 }
 
-// AVX512VNNI_MM256_MASK_DPWSSDS_EPI32 is _mm256_mask_dpwssds_epi32: Multiply groups of 2
-// adjacent pairs of signed 16-bit integers in "a" with corresponding 16-bit integers in
-// "b", producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "src" using signed saturation, and store the packed
-// 32-bit results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512VNNI_MM256_MASK_DPWSSDS_EPI32 does the same as the intrinsic
+// _mm256_mask_dpwssds_epi32 (vpdpwssds ymm {k}, ymm, ymm).
 func AVX512VNNI_MM256_MASK_DPWSSDS_EPI32(src M256, k uint8, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -66,11 +58,8 @@ func AVX512VNNI_MM256_MASK_DPWSSDS_EPI32(src M256, k uint8, a M256, b M256) M256
 	}
 }
 
-// AVX512VNNI_MM256_DPWSSDS_EPI32 is _mm256_dpwssds_epi32: Multiply groups of 2 adjacent
-// pairs of signed 16-bit integers in "a" with corresponding 16-bit integers in "b",
-// producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "src" using signed saturation, and store the packed
-// 32-bit results in "dst".
+// AVX512VNNI_MM256_DPWSSDS_EPI32 does the same as the intrinsic _mm256_dpwssds_epi32
+// (vpdpwssds ymm, ymm, ymm).
 func AVX512VNNI_MM256_DPWSSDS_EPI32(src M256, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -91,12 +80,8 @@ func AVX512VNNI_MM256_DPWSSDS_EPI32(src M256, a M256, b M256) M256 {
 	}
 }
 
-// AVX512VNNI_MM_MASKZ_DPWSSDS_EPI32 is _mm_maskz_dpwssds_epi32: Multiply groups of 2
-// adjacent pairs of signed 16-bit integers in "a" with corresponding 16-bit integers in
-// "b", producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "src" using signed saturation, and store the packed
-// 32-bit results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512VNNI_MM_MASKZ_DPWSSDS_EPI32 does the same as the intrinsic _mm_maskz_dpwssds_epi32
+// (vpdpwssds xmm {z}, xmm, xmm).
 func AVX512VNNI_MM_MASKZ_DPWSSDS_EPI32(k uint8, src M128, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -122,12 +107,8 @@ func AVX512VNNI_MM_MASKZ_DPWSSDS_EPI32(k uint8, src M128, a M128, b M128) M128 {
 	}
 }
 
-// AVX512VNNI_MM_MASK_DPWSSDS_EPI32 is _mm_mask_dpwssds_epi32: Multiply groups of 2
-// adjacent pairs of signed 16-bit integers in "a" with corresponding 16-bit integers in
-// "b", producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "src" using signed saturation, and store the packed
-// 32-bit results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512VNNI_MM_MASK_DPWSSDS_EPI32 does the same as the intrinsic _mm_mask_dpwssds_epi32
+// (vpdpwssds xmm {k}, xmm, xmm).
 func AVX512VNNI_MM_MASK_DPWSSDS_EPI32(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -153,10 +134,8 @@ func AVX512VNNI_MM_MASK_DPWSSDS_EPI32(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512VNNI_MM_DPWSSDS_EPI32 is _mm_dpwssds_epi32: Multiply groups of 2 adjacent pairs of
-// signed 16-bit integers in "a" with corresponding 16-bit integers in "b", producing 2
-// intermediate signed 32-bit results. Sum these 2 results with the corresponding 32-bit
-// integer in "src" using signed saturation, and store the packed 32-bit results in "dst".
+// AVX512VNNI_MM_DPWSSDS_EPI32 does the same as the intrinsic _mm_dpwssds_epi32 (vpdpwssds
+// xmm, xmm, xmm).
 func AVX512VNNI_MM_DPWSSDS_EPI32(src M128, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -177,11 +156,8 @@ func AVX512VNNI_MM_DPWSSDS_EPI32(src M128, a M128, b M128) M128 {
 	}
 }
 
-// AVX512VNNI_MM256_MASKZ_DPWSSD_EPI32 is _mm256_maskz_dpwssd_epi32: Multiply groups of 2
-// adjacent pairs of signed 16-bit integers in "a" with corresponding 16-bit integers in
-// "b", producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "src", and store the packed 32-bit results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512VNNI_MM256_MASKZ_DPWSSD_EPI32 does the same as the intrinsic
+// _mm256_maskz_dpwssd_epi32 (vpdpwssd ymm {z}, ymm, ymm).
 func AVX512VNNI_MM256_MASKZ_DPWSSD_EPI32(k uint8, src M256, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -207,12 +183,8 @@ func AVX512VNNI_MM256_MASKZ_DPWSSD_EPI32(k uint8, src M256, a M256, b M256) M256
 	}
 }
 
-// AVX512VNNI_MM256_MASK_DPWSSD_EPI32 is _mm256_mask_dpwssd_epi32: Multiply groups of 2
-// adjacent pairs of signed 16-bit integers in "a" with corresponding 16-bit integers in
-// "b", producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "src", and store the packed 32-bit results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// AVX512VNNI_MM256_MASK_DPWSSD_EPI32 does the same as the intrinsic
+// _mm256_mask_dpwssd_epi32 (vpdpwssd ymm {k}, ymm, ymm).
 func AVX512VNNI_MM256_MASK_DPWSSD_EPI32(src M256, k uint8, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -238,10 +210,8 @@ func AVX512VNNI_MM256_MASK_DPWSSD_EPI32(src M256, k uint8, a M256, b M256) M256 
 	}
 }
 
-// AVX512VNNI_MM256_DPWSSD_EPI32 is _mm256_dpwssd_epi32: Multiply groups of 2 adjacent
-// pairs of signed 16-bit integers in "a" with corresponding 16-bit integers in "b",
-// producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "src", and store the packed 32-bit results in "dst".
+// AVX512VNNI_MM256_DPWSSD_EPI32 does the same as the intrinsic _mm256_dpwssd_epi32
+// (vpdpwssd ymm, ymm, ymm).
 func AVX512VNNI_MM256_DPWSSD_EPI32(src M256, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -262,11 +232,8 @@ func AVX512VNNI_MM256_DPWSSD_EPI32(src M256, a M256, b M256) M256 {
 	}
 }
 
-// AVX512VNNI_MM_MASKZ_DPWSSD_EPI32 is _mm_maskz_dpwssd_epi32: Multiply groups of 2
-// adjacent pairs of signed 16-bit integers in "a" with corresponding 16-bit integers in
-// "b", producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "src", and store the packed 32-bit results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512VNNI_MM_MASKZ_DPWSSD_EPI32 does the same as the intrinsic _mm_maskz_dpwssd_epi32
+// (vpdpwssd xmm {z}, xmm, xmm).
 func AVX512VNNI_MM_MASKZ_DPWSSD_EPI32(k uint8, src M128, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -292,12 +259,8 @@ func AVX512VNNI_MM_MASKZ_DPWSSD_EPI32(k uint8, src M128, a M128, b M128) M128 {
 	}
 }
 
-// AVX512VNNI_MM_MASK_DPWSSD_EPI32 is _mm_mask_dpwssd_epi32: Multiply groups of 2 adjacent
-// pairs of signed 16-bit integers in "a" with corresponding 16-bit integers in "b",
-// producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "src", and store the packed 32-bit results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// AVX512VNNI_MM_MASK_DPWSSD_EPI32 does the same as the intrinsic _mm_mask_dpwssd_epi32
+// (vpdpwssd xmm {k}, xmm, xmm).
 func AVX512VNNI_MM_MASK_DPWSSD_EPI32(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -323,10 +286,8 @@ func AVX512VNNI_MM_MASK_DPWSSD_EPI32(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512VNNI_MM_DPWSSD_EPI32 is _mm_dpwssd_epi32: Multiply groups of 2 adjacent pairs of
-// signed 16-bit integers in "a" with corresponding 16-bit integers in "b", producing 2
-// intermediate signed 32-bit results. Sum these 2 results with the corresponding 32-bit
-// integer in "src", and store the packed 32-bit results in "dst".
+// AVX512VNNI_MM_DPWSSD_EPI32 does the same as the intrinsic _mm_dpwssd_epi32 (vpdpwssd
+// xmm, xmm, xmm).
 func AVX512VNNI_MM_DPWSSD_EPI32(src M128, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -347,12 +308,8 @@ func AVX512VNNI_MM_DPWSSD_EPI32(src M128, a M128, b M128) M128 {
 	}
 }
 
-// AVX512VNNI_MM256_MASKZ_DPBUSDS_EPI32 is _mm256_maskz_dpbusds_epi32: Multiply groups of 4
-// adjacent pairs of unsigned 8-bit integers in "a" with corresponding signed 8-bit
-// integers in "b", producing 4 intermediate signed 16-bit results. Sum these 4 results
-// with the corresponding 32-bit integer in "src" using signed saturation, and store the
-// packed 32-bit results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512VNNI_MM256_MASKZ_DPBUSDS_EPI32 does the same as the intrinsic
+// _mm256_maskz_dpbusds_epi32 (vpdpbusds ymm {z}, ymm, ymm).
 func AVX512VNNI_MM256_MASKZ_DPBUSDS_EPI32(k uint8, src M256, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -382,12 +339,8 @@ func AVX512VNNI_MM256_MASKZ_DPBUSDS_EPI32(k uint8, src M256, a M256, b M256) M25
 	}
 }
 
-// AVX512VNNI_MM256_MASK_DPBUSDS_EPI32 is _mm256_mask_dpbusds_epi32: Multiply groups of 4
-// adjacent pairs of unsigned 8-bit integers in "a" with corresponding signed 8-bit
-// integers in "b", producing 4 intermediate signed 16-bit results. Sum these 4 results
-// with the corresponding 32-bit integer in "src" using signed saturation, and store the
-// packed 32-bit results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// AVX512VNNI_MM256_MASK_DPBUSDS_EPI32 does the same as the intrinsic
+// _mm256_mask_dpbusds_epi32 (vpdpbusds ymm {k}, ymm, ymm).
 func AVX512VNNI_MM256_MASK_DPBUSDS_EPI32(src M256, k uint8, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -417,11 +370,8 @@ func AVX512VNNI_MM256_MASK_DPBUSDS_EPI32(src M256, k uint8, a M256, b M256) M256
 	}
 }
 
-// AVX512VNNI_MM256_DPBUSDS_EPI32 is _mm256_dpbusds_epi32: Multiply groups of 4 adjacent
-// pairs of unsigned 8-bit integers in "a" with corresponding signed 8-bit integers in "b",
-// producing 4 intermediate signed 16-bit results. Sum these 4 results with the
-// corresponding 32-bit integer in "src" using signed saturation, and store the packed
-// 32-bit results in "dst".
+// AVX512VNNI_MM256_DPBUSDS_EPI32 does the same as the intrinsic _mm256_dpbusds_epi32
+// (vpdpbusds ymm, ymm, ymm).
 func AVX512VNNI_MM256_DPBUSDS_EPI32(src M256, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -446,12 +396,8 @@ func AVX512VNNI_MM256_DPBUSDS_EPI32(src M256, a M256, b M256) M256 {
 	}
 }
 
-// AVX512VNNI_MM_MASKZ_DPBUSDS_EPI32 is _mm_maskz_dpbusds_epi32: Multiply groups of 4
-// adjacent pairs of unsigned 8-bit integers in "a" with corresponding signed 8-bit
-// integers in "b", producing 4 intermediate signed 16-bit results. Sum these 4 results
-// with the corresponding 32-bit integer in "src" using signed saturation, and store the
-// packed 32-bit results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512VNNI_MM_MASKZ_DPBUSDS_EPI32 does the same as the intrinsic _mm_maskz_dpbusds_epi32
+// (vpdpbusds xmm {z}, xmm, xmm).
 func AVX512VNNI_MM_MASKZ_DPBUSDS_EPI32(k uint8, src M128, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -481,12 +427,8 @@ func AVX512VNNI_MM_MASKZ_DPBUSDS_EPI32(k uint8, src M128, a M128, b M128) M128 {
 	}
 }
 
-// AVX512VNNI_MM_MASK_DPBUSDS_EPI32 is _mm_mask_dpbusds_epi32: Multiply groups of 4
-// adjacent pairs of unsigned 8-bit integers in "a" with corresponding signed 8-bit
-// integers in "b", producing 4 intermediate signed 16-bit results. Sum these 4 results
-// with the corresponding 32-bit integer in "src" using signed saturation, and store the
-// packed 32-bit results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// AVX512VNNI_MM_MASK_DPBUSDS_EPI32 does the same as the intrinsic _mm_mask_dpbusds_epi32
+// (vpdpbusds xmm {k}, xmm, xmm).
 func AVX512VNNI_MM_MASK_DPBUSDS_EPI32(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -516,11 +458,8 @@ func AVX512VNNI_MM_MASK_DPBUSDS_EPI32(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512VNNI_MM_DPBUSDS_EPI32 is _mm_dpbusds_epi32: Multiply groups of 4 adjacent pairs of
-// unsigned 8-bit integers in "a" with corresponding signed 8-bit integers in "b",
-// producing 4 intermediate signed 16-bit results. Sum these 4 results with the
-// corresponding 32-bit integer in "src" using signed saturation, and store the packed
-// 32-bit results in "dst".
+// AVX512VNNI_MM_DPBUSDS_EPI32 does the same as the intrinsic _mm_dpbusds_epi32 (vpdpbusds
+// xmm, xmm, xmm).
 func AVX512VNNI_MM_DPBUSDS_EPI32(src M128, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -545,12 +484,8 @@ func AVX512VNNI_MM_DPBUSDS_EPI32(src M128, a M128, b M128) M128 {
 	}
 }
 
-// AVX512VNNI_MM256_MASKZ_DPBUSD_EPI32 is _mm256_maskz_dpbusd_epi32: Multiply groups of 4
-// adjacent pairs of unsigned 8-bit integers in "a" with corresponding signed 8-bit
-// integers in "b", producing 4 intermediate signed 16-bit results. Sum these 4 results
-// with the corresponding 32-bit integer in "src", and store the packed 32-bit results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512VNNI_MM256_MASKZ_DPBUSD_EPI32 does the same as the intrinsic
+// _mm256_maskz_dpbusd_epi32 (vpdpbusd ymm {z}, ymm, ymm).
 func AVX512VNNI_MM256_MASKZ_DPBUSD_EPI32(k uint8, src M256, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -580,12 +515,8 @@ func AVX512VNNI_MM256_MASKZ_DPBUSD_EPI32(k uint8, src M256, a M256, b M256) M256
 	}
 }
 
-// AVX512VNNI_MM256_MASK_DPBUSD_EPI32 is _mm256_mask_dpbusd_epi32: Multiply groups of 4
-// adjacent pairs of unsigned 8-bit integers in "a" with corresponding signed 8-bit
-// integers in "b", producing 4 intermediate signed 16-bit results. Sum these 4 results
-// with the corresponding 32-bit integer in "src", and store the packed 32-bit results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512VNNI_MM256_MASK_DPBUSD_EPI32 does the same as the intrinsic
+// _mm256_mask_dpbusd_epi32 (vpdpbusd ymm {k}, ymm, ymm).
 func AVX512VNNI_MM256_MASK_DPBUSD_EPI32(src M256, k uint8, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -615,10 +546,8 @@ func AVX512VNNI_MM256_MASK_DPBUSD_EPI32(src M256, k uint8, a M256, b M256) M256 
 	}
 }
 
-// AVX512VNNI_MM256_DPBUSD_EPI32 is _mm256_dpbusd_epi32: Multiply groups of 4 adjacent
-// pairs of unsigned 8-bit integers in "a" with corresponding signed 8-bit integers in "b",
-// producing 4 intermediate signed 16-bit results. Sum these 4 results with the
-// corresponding 32-bit integer in "src", and store the packed 32-bit results in "dst".
+// AVX512VNNI_MM256_DPBUSD_EPI32 does the same as the intrinsic _mm256_dpbusd_epi32
+// (vpdpbusd ymm, ymm, ymm).
 func AVX512VNNI_MM256_DPBUSD_EPI32(src M256, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -643,12 +572,8 @@ func AVX512VNNI_MM256_DPBUSD_EPI32(src M256, a M256, b M256) M256 {
 	}
 }
 
-// AVX512VNNI_MM_MASKZ_DPBUSD_EPI32 is _mm_maskz_dpbusd_epi32: Multiply groups of 4
-// adjacent pairs of unsigned 8-bit integers in "a" with corresponding signed 8-bit
-// integers in "b", producing 4 intermediate signed 16-bit results. Sum these 4 results
-// with the corresponding 32-bit integer in "src", and store the packed 32-bit results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512VNNI_MM_MASKZ_DPBUSD_EPI32 does the same as the intrinsic _mm_maskz_dpbusd_epi32
+// (vpdpbusd xmm {z}, xmm, xmm).
 func AVX512VNNI_MM_MASKZ_DPBUSD_EPI32(k uint8, src M128, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -678,12 +603,8 @@ func AVX512VNNI_MM_MASKZ_DPBUSD_EPI32(k uint8, src M128, a M128, b M128) M128 {
 	}
 }
 
-// AVX512VNNI_MM_MASK_DPBUSD_EPI32 is _mm_mask_dpbusd_epi32: Multiply groups of 4 adjacent
-// pairs of unsigned 8-bit integers in "a" with corresponding signed 8-bit integers in "b",
-// producing 4 intermediate signed 16-bit results. Sum these 4 results with the
-// corresponding 32-bit integer in "src", and store the packed 32-bit results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// AVX512VNNI_MM_MASK_DPBUSD_EPI32 does the same as the intrinsic _mm_mask_dpbusd_epi32
+// (vpdpbusd xmm {k}, xmm, xmm).
 func AVX512VNNI_MM_MASK_DPBUSD_EPI32(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -713,10 +634,8 @@ func AVX512VNNI_MM_MASK_DPBUSD_EPI32(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512VNNI_MM_DPBUSD_EPI32 is _mm_dpbusd_epi32: Multiply groups of 4 adjacent pairs of
-// unsigned 8-bit integers in "a" with corresponding signed 8-bit integers in "b",
-// producing 4 intermediate signed 16-bit results. Sum these 4 results with the
-// corresponding 32-bit integer in "src", and store the packed 32-bit results in "dst".
+// AVX512VNNI_MM_DPBUSD_EPI32 does the same as the intrinsic _mm_dpbusd_epi32 (vpdpbusd
+// xmm, xmm, xmm).
 func AVX512VNNI_MM_DPBUSD_EPI32(src M128, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -741,12 +660,8 @@ func AVX512VNNI_MM_DPBUSD_EPI32(src M128, a M128, b M128) M128 {
 	}
 }
 
-// AVX512VNNI_MM512_MASKZ_DPWSSDS_EPI32 is _mm512_maskz_dpwssds_epi32: Multiply groups of 2
-// adjacent pairs of signed 16-bit integers in "a" with corresponding 16-bit integers in
-// "b", producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "src" using signed saturation, and store the packed
-// 32-bit results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512VNNI_MM512_MASKZ_DPWSSDS_EPI32 does the same as the intrinsic
+// _mm512_maskz_dpwssds_epi32 (vpdpwssds zmm {z}, zmm, zmm).
 func AVX512VNNI_MM512_MASKZ_DPWSSDS_EPI32(k uint16, src M512, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -772,12 +687,8 @@ func AVX512VNNI_MM512_MASKZ_DPWSSDS_EPI32(k uint16, src M512, a M512, b M512) M5
 	}
 }
 
-// AVX512VNNI_MM512_MASK_DPWSSDS_EPI32 is _mm512_mask_dpwssds_epi32: Multiply groups of 2
-// adjacent pairs of signed 16-bit integers in "a" with corresponding 16-bit integers in
-// "b", producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "src" using signed saturation, and store the packed
-// 32-bit results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512VNNI_MM512_MASK_DPWSSDS_EPI32 does the same as the intrinsic
+// _mm512_mask_dpwssds_epi32 (vpdpwssds zmm {k}, zmm, zmm).
 func AVX512VNNI_MM512_MASK_DPWSSDS_EPI32(src M512, k uint16, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -803,11 +714,8 @@ func AVX512VNNI_MM512_MASK_DPWSSDS_EPI32(src M512, k uint16, a M512, b M512) M51
 	}
 }
 
-// AVX512VNNI_MM512_DPWSSDS_EPI32 is _mm512_dpwssds_epi32: Multiply groups of 2 adjacent
-// pairs of signed 16-bit integers in "a" with corresponding 16-bit integers in "b",
-// producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "src" using signed saturation, and store the packed
-// 32-bit results in "dst".
+// AVX512VNNI_MM512_DPWSSDS_EPI32 does the same as the intrinsic _mm512_dpwssds_epi32
+// (vpdpwssds zmm, zmm, zmm).
 func AVX512VNNI_MM512_DPWSSDS_EPI32(src M512, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -828,11 +736,8 @@ func AVX512VNNI_MM512_DPWSSDS_EPI32(src M512, a M512, b M512) M512 {
 	}
 }
 
-// AVX512VNNI_MM512_MASKZ_DPWSSD_EPI32 is _mm512_maskz_dpwssd_epi32: Multiply groups of 2
-// adjacent pairs of signed 16-bit integers in "a" with corresponding 16-bit integers in
-// "b", producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "src", and store the packed 32-bit results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512VNNI_MM512_MASKZ_DPWSSD_EPI32 does the same as the intrinsic
+// _mm512_maskz_dpwssd_epi32 (vpdpwssd zmm {z}, zmm, zmm).
 func AVX512VNNI_MM512_MASKZ_DPWSSD_EPI32(k uint16, src M512, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -858,12 +763,8 @@ func AVX512VNNI_MM512_MASKZ_DPWSSD_EPI32(k uint16, src M512, a M512, b M512) M51
 	}
 }
 
-// AVX512VNNI_MM512_MASK_DPWSSD_EPI32 is _mm512_mask_dpwssd_epi32: Multiply groups of 2
-// adjacent pairs of signed 16-bit integers in "a" with corresponding 16-bit integers in
-// "b", producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "src", and store the packed 32-bit results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// AVX512VNNI_MM512_MASK_DPWSSD_EPI32 does the same as the intrinsic
+// _mm512_mask_dpwssd_epi32 (vpdpwssd zmm {k}, zmm, zmm).
 func AVX512VNNI_MM512_MASK_DPWSSD_EPI32(src M512, k uint16, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -889,10 +790,8 @@ func AVX512VNNI_MM512_MASK_DPWSSD_EPI32(src M512, k uint16, a M512, b M512) M512
 	}
 }
 
-// AVX512VNNI_MM512_DPWSSD_EPI32 is _mm512_dpwssd_epi32: Multiply groups of 2 adjacent
-// pairs of signed 16-bit integers in "a" with corresponding 16-bit integers in "b",
-// producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "src", and store the packed 32-bit results in "dst".
+// AVX512VNNI_MM512_DPWSSD_EPI32 does the same as the intrinsic _mm512_dpwssd_epi32
+// (vpdpwssd zmm, zmm, zmm).
 func AVX512VNNI_MM512_DPWSSD_EPI32(src M512, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -913,12 +812,8 @@ func AVX512VNNI_MM512_DPWSSD_EPI32(src M512, a M512, b M512) M512 {
 	}
 }
 
-// AVX512VNNI_MM512_MASKZ_DPBUSDS_EPI32 is _mm512_maskz_dpbusds_epi32: Multiply groups of 4
-// adjacent pairs of unsigned 8-bit integers in "a" with corresponding signed 8-bit
-// integers in "b", producing 4 intermediate signed 16-bit results. Sum these 4 results
-// with the corresponding 32-bit integer in "src" using signed saturation, and store the
-// packed 32-bit results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512VNNI_MM512_MASKZ_DPBUSDS_EPI32 does the same as the intrinsic
+// _mm512_maskz_dpbusds_epi32 (vpdpbusds zmm {z}, zmm, zmm).
 func AVX512VNNI_MM512_MASKZ_DPBUSDS_EPI32(k uint16, src M512, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -948,12 +843,8 @@ func AVX512VNNI_MM512_MASKZ_DPBUSDS_EPI32(k uint16, src M512, a M512, b M512) M5
 	}
 }
 
-// AVX512VNNI_MM512_MASK_DPBUSDS_EPI32 is _mm512_mask_dpbusds_epi32: Multiply groups of 4
-// adjacent pairs of unsigned 8-bit integers in "a" with corresponding signed 8-bit
-// integers in "b", producing 4 intermediate signed 16-bit results. Sum these 4 results
-// with the corresponding 32-bit integer in "src" using signed saturation, and store the
-// packed 32-bit results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// AVX512VNNI_MM512_MASK_DPBUSDS_EPI32 does the same as the intrinsic
+// _mm512_mask_dpbusds_epi32 (vpdpbusds zmm {k}, zmm, zmm).
 func AVX512VNNI_MM512_MASK_DPBUSDS_EPI32(src M512, k uint16, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -983,11 +874,8 @@ func AVX512VNNI_MM512_MASK_DPBUSDS_EPI32(src M512, k uint16, a M512, b M512) M51
 	}
 }
 
-// AVX512VNNI_MM512_DPBUSDS_EPI32 is _mm512_dpbusds_epi32: Multiply groups of 4 adjacent
-// pairs of unsigned 8-bit integers in "a" with corresponding signed 8-bit integers in "b",
-// producing 4 intermediate signed 16-bit results. Sum these 4 results with the
-// corresponding 32-bit integer in "src" using signed saturation, and store the packed
-// 32-bit results in "dst".
+// AVX512VNNI_MM512_DPBUSDS_EPI32 does the same as the intrinsic _mm512_dpbusds_epi32
+// (vpdpbusds zmm, zmm, zmm).
 func AVX512VNNI_MM512_DPBUSDS_EPI32(src M512, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -1012,12 +900,8 @@ func AVX512VNNI_MM512_DPBUSDS_EPI32(src M512, a M512, b M512) M512 {
 	}
 }
 
-// AVX512VNNI_MM512_MASKZ_DPBUSD_EPI32 is _mm512_maskz_dpbusd_epi32: Multiply groups of 4
-// adjacent pairs of unsigned 8-bit integers in "a" with corresponding signed 8-bit
-// integers in "b", producing 4 intermediate signed 16-bit results. Sum these 4 results
-// with the corresponding 32-bit integer in "src", and store the packed 32-bit results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512VNNI_MM512_MASKZ_DPBUSD_EPI32 does the same as the intrinsic
+// _mm512_maskz_dpbusd_epi32 (vpdpbusd zmm {z}, zmm, zmm).
 func AVX512VNNI_MM512_MASKZ_DPBUSD_EPI32(k uint16, src M512, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -1047,12 +931,8 @@ func AVX512VNNI_MM512_MASKZ_DPBUSD_EPI32(k uint16, src M512, a M512, b M512) M51
 	}
 }
 
-// AVX512VNNI_MM512_MASK_DPBUSD_EPI32 is _mm512_mask_dpbusd_epi32: Multiply groups of 4
-// adjacent pairs of unsigned 8-bit integers in "a" with corresponding signed 8-bit
-// integers in "b", producing 4 intermediate signed 16-bit results. Sum these 4 results
-// with the corresponding 32-bit integer in "src", and store the packed 32-bit results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512VNNI_MM512_MASK_DPBUSD_EPI32 does the same as the intrinsic
+// _mm512_mask_dpbusd_epi32 (vpdpbusd zmm {k}, zmm, zmm).
 func AVX512VNNI_MM512_MASK_DPBUSD_EPI32(src M512, k uint16, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -1082,10 +962,8 @@ func AVX512VNNI_MM512_MASK_DPBUSD_EPI32(src M512, k uint16, a M512, b M512) M512
 	}
 }
 
-// AVX512VNNI_MM512_DPBUSD_EPI32 is _mm512_dpbusd_epi32: Multiply groups of 4 adjacent
-// pairs of unsigned 8-bit integers in "a" with corresponding signed 8-bit integers in "b",
-// producing 4 intermediate signed 16-bit results. Sum these 4 results with the
-// corresponding 32-bit integer in "src", and store the packed 32-bit results in "dst".
+// AVX512VNNI_MM512_DPBUSD_EPI32 does the same as the intrinsic _mm512_dpbusd_epi32
+// (vpdpbusd zmm, zmm, zmm).
 func AVX512VNNI_MM512_DPBUSD_EPI32(src M512, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KS32)

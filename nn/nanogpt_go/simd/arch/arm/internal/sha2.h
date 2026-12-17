@@ -13,6 +13,10 @@
 // int16x4x2_t) has a parameter for each register: result0, result1, ...; the registers
 // of a list follow one another (V4, V5).
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instruction, but
+// not what it does. For this, refer to the Arm documentation:
+// https://developer.arm.com/architectures/instruction-sets/intrinsics
+//
 // The Go assembler has no form of some instructions. Their macros write the machine word
 // with WORD and take register numbers, not names: 3 for V3, F3 or R3. The first note of
 // such a macro says so.
@@ -22,7 +26,7 @@
 // zig cc for the same instruction.
 
 
-// vsha1cq_u32: SHA1 hash update (choose).
+// vsha1cq_u32
 //
 //	uint32x4_t vsha1cq_u32(uint32x4_t hash_abcd, uint32_t hash_e, uint32x4_t wk)
 //	sha2: sha1c Qd,Sn,Vm.4S
@@ -32,7 +36,7 @@
 #define SHA2_VSHA1CQ_U32(hash_abcd, hash_e, wk) SHA1C wk.S4, hash_e, hash_abcd
 
 
-// vsha1pq_u32: SHA1 hash update (parity).
+// vsha1pq_u32
 //
 //	uint32x4_t vsha1pq_u32(uint32x4_t hash_abcd, uint32_t hash_e, uint32x4_t wk)
 //	sha2: sha1p Qd,Sn,Vm.4S
@@ -42,7 +46,7 @@
 #define SHA2_VSHA1PQ_U32(hash_abcd, hash_e, wk) SHA1P wk.S4, hash_e, hash_abcd
 
 
-// vsha1mq_u32: SHA1 hash update (majority).
+// vsha1mq_u32
 //
 //	uint32x4_t vsha1mq_u32(uint32x4_t hash_abcd, uint32_t hash_e, uint32x4_t wk)
 //	sha2: sha1m Qd,Sn,Vm.4S
@@ -52,7 +56,7 @@
 #define SHA2_VSHA1MQ_U32(hash_abcd, hash_e, wk) SHA1M wk.S4, hash_e, hash_abcd
 
 
-// vsha1h_u32: SHA1 fixed rotate.
+// vsha1h_u32
 //
 //	uint32_t vsha1h_u32(uint32_t hash_e)
 //	sha2: sha1h Sd,Sn
@@ -61,7 +65,7 @@
 #define SHA2_VSHA1H_U32(result, hash_e) SHA1H hash_e, result
 
 
-// vsha1su0q_u32: SHA1 schedule update 0.
+// vsha1su0q_u32
 //
 //	uint32x4_t vsha1su0q_u32(uint32x4_t w0_3, uint32x4_t w4_7, uint32x4_t w8_11)
 //	sha2: sha1su0 Vd.4S,Vn.4S,Vm.4S
@@ -71,7 +75,7 @@
 #define SHA2_VSHA1SU0Q_U32(w0_3, w4_7, w8_11) SHA1SU0 w8_11.S4, w4_7.S4, w0_3.S4
 
 
-// vsha1su1q_u32: SHA1 schedule update 1.
+// vsha1su1q_u32
 //
 //	uint32x4_t vsha1su1q_u32(uint32x4_t tw0_3, uint32x4_t w12_15)
 //	sha2: sha1su1 Vd.4S,Vn.4S
@@ -80,7 +84,7 @@
 #define SHA2_VSHA1SU1Q_U32(tw0_3, w12_15) SHA1SU1 w12_15.S4, tw0_3.S4
 
 
-// vsha256hq_u32: SHA256 hash update (part 1).
+// vsha256hq_u32
 //
 //	uint32x4_t vsha256hq_u32(uint32x4_t hash_abcd, uint32x4_t hash_efgh, uint32x4_t wk)
 //	sha2: sha256h Qd,Qn,Vm.4S
@@ -90,7 +94,7 @@
 #define SHA2_VSHA256HQ_U32(hash_abcd, hash_efgh, wk) SHA256H wk.S4, hash_efgh, hash_abcd
 
 
-// vsha256h2q_u32: SHA256 hash update (part 2).
+// vsha256h2q_u32
 //
 //	uint32x4_t vsha256h2q_u32(uint32x4_t hash_efgh, uint32x4_t hash_abcd, uint32x4_t wk)
 //	sha2: sha256h2 Qd,Qn,Vm.4S
@@ -100,7 +104,7 @@
 #define SHA2_VSHA256H2Q_U32(hash_efgh, hash_abcd, wk) SHA256H2 wk.S4, hash_abcd, hash_efgh
 
 
-// vsha256su0q_u32: SHA256 schedule update 0.
+// vsha256su0q_u32
 //
 //	uint32x4_t vsha256su0q_u32(uint32x4_t w0_3, uint32x4_t w4_7)
 //	sha2: sha256su0 Vd.4S,Vn.4S
@@ -109,7 +113,7 @@
 #define SHA2_VSHA256SU0Q_U32(w0_3, w4_7) SHA256SU0 w4_7.S4, w0_3.S4
 
 
-// vsha256su1q_u32: SHA256 schedule update 1.
+// vsha256su1q_u32
 //
 //	uint32x4_t vsha256su1q_u32(uint32x4_t tw0_3, uint32x4_t w8_11, uint32x4_t w12_15)
 //	sha2: sha256su1 Vd.4S,Vn.4S,Vm.4S

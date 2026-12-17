@@ -4,8 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// USERMSR_UWRMSR is _uwrmsr: Writes the contents of "__B" into the 64-bit MSR specified in
-// "__A".
+// USERMSR_UWRMSR does the same as the intrinsic _uwrmsr (uwrmsr r64 r64).
 func USERMSR_UWRMSR(__A uint64, __B uint64) {
 	{
 		__A := FromUint(uint64(__A), 64, KU)

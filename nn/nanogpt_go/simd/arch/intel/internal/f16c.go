@@ -4,9 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// F16C_MM256_CVTPH_PS is _mm256_cvtph_ps: Convert packed half-precision (16-bit)
-// floating-point elements in "a" to packed single-precision (32-bit) floating-point
-// elements, and store the results in "dst".
+// F16C_MM256_CVTPH_PS does the same as the intrinsic _mm256_cvtph_ps (vcvtph2ps ymm, xmm).
 func F16C_MM256_CVTPH_PS(a M128) M256 {
 	{
 		a := FromBytes(a[:], KF16)
@@ -25,9 +23,8 @@ func F16C_MM256_CVTPH_PS(a M128) M256 {
 	}
 }
 
-// F16C_MM256_CVTPS_PH is _mm256_cvtps_ph: Convert packed single-precision (32-bit)
-// floating-point elements in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst".
+// F16C_MM256_CVTPS_PH does the same as the intrinsic _mm256_cvtps_ph (vcvtps2ph xmm, ymm,
+// imm8).
 func F16C_MM256_CVTPS_PH(a M256, imm8 int32) M128 {
 	{
 		a := FromBytes(a[:], KF32)
@@ -47,9 +44,7 @@ func F16C_MM256_CVTPS_PH(a M256, imm8 int32) M128 {
 	}
 }
 
-// F16C_MM_CVTPH_PS is _mm_cvtph_ps: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed single-precision (32-bit) floating-point elements, and store
-// the results in "dst".
+// F16C_MM_CVTPH_PS does the same as the intrinsic _mm_cvtph_ps (vcvtph2ps xmm, xmm).
 func F16C_MM_CVTPH_PS(a M128) M128 {
 	{
 		a := FromBytes(a[:], KF16)
@@ -68,9 +63,7 @@ func F16C_MM_CVTPH_PS(a M128) M128 {
 	}
 }
 
-// F16C_MM_CVTPS_PH is _mm_cvtps_ph: Convert packed single-precision (32-bit)
-// floating-point elements in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst".
+// F16C_MM_CVTPS_PH does the same as the intrinsic _mm_cvtps_ph (vcvtps2ph xmm, xmm, imm8).
 func F16C_MM_CVTPS_PH(a M128, imm8 int32) M128 {
 	{
 		a := FromBytes(a[:], KF32)

@@ -4,8 +4,8 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// AVX512CD_MM256_BROADCASTMB_EPI64 is _mm256_broadcastmb_epi64: Broadcast the low 8-bits
-// from input mask "k" to all 64-bit elements of "dst".
+// AVX512CD_MM256_BROADCASTMB_EPI64 does the same as the intrinsic _mm256_broadcastmb_epi64
+// (vpbroadcastmb2q ymm).
 func AVX512CD_MM256_BROADCASTMB_EPI64(k uint8) M256 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -22,8 +22,8 @@ func AVX512CD_MM256_BROADCASTMB_EPI64(k uint8) M256 {
 	}
 }
 
-// AVX512CD_MM_BROADCASTMB_EPI64 is _mm_broadcastmb_epi64: Broadcast the low 8-bits from
-// input mask "k" to all 64-bit elements of "dst".
+// AVX512CD_MM_BROADCASTMB_EPI64 does the same as the intrinsic _mm_broadcastmb_epi64
+// (vpbroadcastmb2q xmm).
 func AVX512CD_MM_BROADCASTMB_EPI64(k uint8) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -40,8 +40,8 @@ func AVX512CD_MM_BROADCASTMB_EPI64(k uint8) M128 {
 	}
 }
 
-// AVX512CD_MM256_BROADCASTMW_EPI32 is _mm256_broadcastmw_epi32: Broadcast the low 16-bits
-// from input mask "k" to all 32-bit elements of "dst".
+// AVX512CD_MM256_BROADCASTMW_EPI32 does the same as the intrinsic _mm256_broadcastmw_epi32
+// (vpbroadcastmw2d ymm).
 func AVX512CD_MM256_BROADCASTMW_EPI32(k uint16) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -58,8 +58,8 @@ func AVX512CD_MM256_BROADCASTMW_EPI32(k uint16) M256 {
 	}
 }
 
-// AVX512CD_MM_BROADCASTMW_EPI32 is _mm_broadcastmw_epi32: Broadcast the low 16-bits from
-// input mask "k" to all 32-bit elements of "dst".
+// AVX512CD_MM_BROADCASTMW_EPI32 does the same as the intrinsic _mm_broadcastmw_epi32
+// (vpbroadcastmw2d xmm).
 func AVX512CD_MM_BROADCASTMW_EPI32(k uint16) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -76,9 +76,8 @@ func AVX512CD_MM_BROADCASTMW_EPI32(k uint16) M128 {
 	}
 }
 
-// AVX512CD_MM256_CONFLICT_EPI32 is _mm256_conflict_epi32: Test each 32-bit element of "a"
-// for equality with all other elements in "a" closer to the least significant bit. Each
-// element's comparison forms a zero extended bit vector in "dst".
+// AVX512CD_MM256_CONFLICT_EPI32 does the same as the intrinsic _mm256_conflict_epi32
+// (vpconflictd ymm, ymm).
 func AVX512CD_MM256_CONFLICT_EPI32(a M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -101,11 +100,8 @@ func AVX512CD_MM256_CONFLICT_EPI32(a M256) M256 {
 	}
 }
 
-// AVX512CD_MM256_MASK_CONFLICT_EPI32 is _mm256_mask_conflict_epi32: Test each 32-bit
-// element of "a" for equality with all other elements in "a" closer to the least
-// significant bit using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). Each element's comparison forms a zero extended bit
-// vector in "dst".
+// AVX512CD_MM256_MASK_CONFLICT_EPI32 does the same as the intrinsic
+// _mm256_mask_conflict_epi32 (vpconflictd ymm {k}, ymm).
 func AVX512CD_MM256_MASK_CONFLICT_EPI32(src M256, k uint8, a M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -134,10 +130,8 @@ func AVX512CD_MM256_MASK_CONFLICT_EPI32(src M256, k uint8, a M256) M256 {
 	}
 }
 
-// AVX512CD_MM256_MASKZ_CONFLICT_EPI32 is _mm256_maskz_conflict_epi32: Test each 32-bit
-// element of "a" for equality with all other elements in "a" closer to the least
-// significant bit using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set). Each element's comparison forms a zero extended bit vector in "dst".
+// AVX512CD_MM256_MASKZ_CONFLICT_EPI32 does the same as the intrinsic
+// _mm256_maskz_conflict_epi32 (vpconflictd ymm {z}, ymm).
 func AVX512CD_MM256_MASKZ_CONFLICT_EPI32(k uint8, a M256) M256 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -165,9 +159,8 @@ func AVX512CD_MM256_MASKZ_CONFLICT_EPI32(k uint8, a M256) M256 {
 	}
 }
 
-// AVX512CD_MM_CONFLICT_EPI32 is _mm_conflict_epi32: Test each 32-bit element of "a" for
-// equality with all other elements in "a" closer to the least significant bit. Each
-// element's comparison forms a zero extended bit vector in "dst".
+// AVX512CD_MM_CONFLICT_EPI32 does the same as the intrinsic _mm_conflict_epi32
+// (vpconflictd xmm, xmm).
 func AVX512CD_MM_CONFLICT_EPI32(a M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -190,10 +183,8 @@ func AVX512CD_MM_CONFLICT_EPI32(a M128) M128 {
 	}
 }
 
-// AVX512CD_MM_MASK_CONFLICT_EPI32 is _mm_mask_conflict_epi32: Test each 32-bit element of
-// "a" for equality with all other elements in "a" closer to the least significant bit
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set). Each element's comparison forms a zero extended bit vector in "dst".
+// AVX512CD_MM_MASK_CONFLICT_EPI32 does the same as the intrinsic _mm_mask_conflict_epi32
+// (vpconflictd xmm {k}, xmm).
 func AVX512CD_MM_MASK_CONFLICT_EPI32(src M128, k uint8, a M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -222,10 +213,8 @@ func AVX512CD_MM_MASK_CONFLICT_EPI32(src M128, k uint8, a M128) M128 {
 	}
 }
 
-// AVX512CD_MM_MASKZ_CONFLICT_EPI32 is _mm_maskz_conflict_epi32: Test each 32-bit element
-// of "a" for equality with all other elements in "a" closer to the least significant bit
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
-// Each element's comparison forms a zero extended bit vector in "dst".
+// AVX512CD_MM_MASKZ_CONFLICT_EPI32 does the same as the intrinsic _mm_maskz_conflict_epi32
+// (vpconflictd xmm {z}, xmm).
 func AVX512CD_MM_MASKZ_CONFLICT_EPI32(k uint8, a M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -253,9 +242,8 @@ func AVX512CD_MM_MASKZ_CONFLICT_EPI32(k uint8, a M128) M128 {
 	}
 }
 
-// AVX512CD_MM256_CONFLICT_EPI64 is _mm256_conflict_epi64: Test each 64-bit element of "a"
-// for equality with all other elements in "a" closer to the least significant bit. Each
-// element's comparison forms a zero extended bit vector in "dst".
+// AVX512CD_MM256_CONFLICT_EPI64 does the same as the intrinsic _mm256_conflict_epi64
+// (vpconflictq ymm, ymm).
 func AVX512CD_MM256_CONFLICT_EPI64(a M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -278,11 +266,8 @@ func AVX512CD_MM256_CONFLICT_EPI64(a M256) M256 {
 	}
 }
 
-// AVX512CD_MM256_MASK_CONFLICT_EPI64 is _mm256_mask_conflict_epi64: Test each 64-bit
-// element of "a" for equality with all other elements in "a" closer to the least
-// significant bit using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). Each element's comparison forms a zero extended bit
-// vector in "dst".
+// AVX512CD_MM256_MASK_CONFLICT_EPI64 does the same as the intrinsic
+// _mm256_mask_conflict_epi64 (vpconflictq ymm {k}, ymm).
 func AVX512CD_MM256_MASK_CONFLICT_EPI64(src M256, k uint8, a M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -311,10 +296,8 @@ func AVX512CD_MM256_MASK_CONFLICT_EPI64(src M256, k uint8, a M256) M256 {
 	}
 }
 
-// AVX512CD_MM256_MASKZ_CONFLICT_EPI64 is _mm256_maskz_conflict_epi64: Test each 64-bit
-// element of "a" for equality with all other elements in "a" closer to the least
-// significant bit using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set). Each element's comparison forms a zero extended bit vector in "dst".
+// AVX512CD_MM256_MASKZ_CONFLICT_EPI64 does the same as the intrinsic
+// _mm256_maskz_conflict_epi64 (vpconflictq ymm {z}, ymm).
 func AVX512CD_MM256_MASKZ_CONFLICT_EPI64(k uint8, a M256) M256 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -342,9 +325,8 @@ func AVX512CD_MM256_MASKZ_CONFLICT_EPI64(k uint8, a M256) M256 {
 	}
 }
 
-// AVX512CD_MM_CONFLICT_EPI64 is _mm_conflict_epi64: Test each 64-bit element of "a" for
-// equality with all other elements in "a" closer to the least significant bit. Each
-// element's comparison forms a zero extended bit vector in "dst".
+// AVX512CD_MM_CONFLICT_EPI64 does the same as the intrinsic _mm_conflict_epi64
+// (vpconflictq xmm, xmm).
 func AVX512CD_MM_CONFLICT_EPI64(a M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -367,10 +349,8 @@ func AVX512CD_MM_CONFLICT_EPI64(a M128) M128 {
 	}
 }
 
-// AVX512CD_MM_MASK_CONFLICT_EPI64 is _mm_mask_conflict_epi64: Test each 64-bit element of
-// "a" for equality with all other elements in "a" closer to the least significant bit
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set). Each element's comparison forms a zero extended bit vector in "dst".
+// AVX512CD_MM_MASK_CONFLICT_EPI64 does the same as the intrinsic _mm_mask_conflict_epi64
+// (vpconflictq xmm {k}, xmm).
 func AVX512CD_MM_MASK_CONFLICT_EPI64(src M128, k uint8, a M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -399,10 +379,8 @@ func AVX512CD_MM_MASK_CONFLICT_EPI64(src M128, k uint8, a M128) M128 {
 	}
 }
 
-// AVX512CD_MM_MASKZ_CONFLICT_EPI64 is _mm_maskz_conflict_epi64: Test each 64-bit element
-// of "a" for equality with all other elements in "a" closer to the least significant bit
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
-// Each element's comparison forms a zero extended bit vector in "dst".
+// AVX512CD_MM_MASKZ_CONFLICT_EPI64 does the same as the intrinsic _mm_maskz_conflict_epi64
+// (vpconflictq xmm {z}, xmm).
 func AVX512CD_MM_MASKZ_CONFLICT_EPI64(k uint8, a M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -430,8 +408,8 @@ func AVX512CD_MM_MASKZ_CONFLICT_EPI64(k uint8, a M128) M128 {
 	}
 }
 
-// AVX512CD_MM256_LZCNT_EPI32 is _mm256_lzcnt_epi32: Counts the number of leading zero bits
-// in each packed 32-bit integer in "a", and store the results in "dst".
+// AVX512CD_MM256_LZCNT_EPI32 does the same as the intrinsic _mm256_lzcnt_epi32 (vplzcntd
+// ymm, ymm).
 func AVX512CD_MM256_LZCNT_EPI32(a M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -454,10 +432,8 @@ func AVX512CD_MM256_LZCNT_EPI32(a M256) M256 {
 	}
 }
 
-// AVX512CD_MM256_MASK_LZCNT_EPI32 is _mm256_mask_lzcnt_epi32: Counts the number of leading
-// zero bits in each packed 32-bit integer in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512CD_MM256_MASK_LZCNT_EPI32 does the same as the intrinsic _mm256_mask_lzcnt_epi32
+// (vplzcntd ymm {k}, ymm).
 func AVX512CD_MM256_MASK_LZCNT_EPI32(src M256, k uint8, a M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -486,9 +462,8 @@ func AVX512CD_MM256_MASK_LZCNT_EPI32(src M256, k uint8, a M256) M256 {
 	}
 }
 
-// AVX512CD_MM256_MASKZ_LZCNT_EPI32 is _mm256_maskz_lzcnt_epi32: Counts the number of
-// leading zero bits in each packed 32-bit integer in "a", and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512CD_MM256_MASKZ_LZCNT_EPI32 does the same as the intrinsic _mm256_maskz_lzcnt_epi32
+// (vplzcntd ymm {z}, ymm).
 func AVX512CD_MM256_MASKZ_LZCNT_EPI32(k uint8, a M256) M256 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -516,8 +491,8 @@ func AVX512CD_MM256_MASKZ_LZCNT_EPI32(k uint8, a M256) M256 {
 	}
 }
 
-// AVX512CD_MM_LZCNT_EPI32 is _mm_lzcnt_epi32: Counts the number of leading zero bits in
-// each packed 32-bit integer in "a", and store the results in "dst".
+// AVX512CD_MM_LZCNT_EPI32 does the same as the intrinsic _mm_lzcnt_epi32 (vplzcntd xmm,
+// xmm).
 func AVX512CD_MM_LZCNT_EPI32(a M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -540,10 +515,8 @@ func AVX512CD_MM_LZCNT_EPI32(a M128) M128 {
 	}
 }
 
-// AVX512CD_MM_MASK_LZCNT_EPI32 is _mm_mask_lzcnt_epi32: Counts the number of leading zero
-// bits in each packed 32-bit integer in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512CD_MM_MASK_LZCNT_EPI32 does the same as the intrinsic _mm_mask_lzcnt_epi32
+// (vplzcntd xmm {k}, xmm).
 func AVX512CD_MM_MASK_LZCNT_EPI32(src M128, k uint8, a M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -572,9 +545,8 @@ func AVX512CD_MM_MASK_LZCNT_EPI32(src M128, k uint8, a M128) M128 {
 	}
 }
 
-// AVX512CD_MM_MASKZ_LZCNT_EPI32 is _mm_maskz_lzcnt_epi32: Counts the number of leading
-// zero bits in each packed 32-bit integer in "a", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512CD_MM_MASKZ_LZCNT_EPI32 does the same as the intrinsic _mm_maskz_lzcnt_epi32
+// (vplzcntd xmm {z}, xmm).
 func AVX512CD_MM_MASKZ_LZCNT_EPI32(k uint8, a M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -602,8 +574,8 @@ func AVX512CD_MM_MASKZ_LZCNT_EPI32(k uint8, a M128) M128 {
 	}
 }
 
-// AVX512CD_MM256_LZCNT_EPI64 is _mm256_lzcnt_epi64: Counts the number of leading zero bits
-// in each packed 64-bit integer in "a", and store the results in "dst".
+// AVX512CD_MM256_LZCNT_EPI64 does the same as the intrinsic _mm256_lzcnt_epi64 (vplzcntq
+// ymm, ymm).
 func AVX512CD_MM256_LZCNT_EPI64(a M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -626,10 +598,8 @@ func AVX512CD_MM256_LZCNT_EPI64(a M256) M256 {
 	}
 }
 
-// AVX512CD_MM256_MASK_LZCNT_EPI64 is _mm256_mask_lzcnt_epi64: Counts the number of leading
-// zero bits in each packed 64-bit integer in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512CD_MM256_MASK_LZCNT_EPI64 does the same as the intrinsic _mm256_mask_lzcnt_epi64
+// (vplzcntq ymm {k}, ymm).
 func AVX512CD_MM256_MASK_LZCNT_EPI64(src M256, k uint8, a M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -658,9 +628,8 @@ func AVX512CD_MM256_MASK_LZCNT_EPI64(src M256, k uint8, a M256) M256 {
 	}
 }
 
-// AVX512CD_MM256_MASKZ_LZCNT_EPI64 is _mm256_maskz_lzcnt_epi64: Counts the number of
-// leading zero bits in each packed 64-bit integer in "a", and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512CD_MM256_MASKZ_LZCNT_EPI64 does the same as the intrinsic _mm256_maskz_lzcnt_epi64
+// (vplzcntq ymm {z}, ymm).
 func AVX512CD_MM256_MASKZ_LZCNT_EPI64(k uint8, a M256) M256 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -688,8 +657,8 @@ func AVX512CD_MM256_MASKZ_LZCNT_EPI64(k uint8, a M256) M256 {
 	}
 }
 
-// AVX512CD_MM_LZCNT_EPI64 is _mm_lzcnt_epi64: Counts the number of leading zero bits in
-// each packed 64-bit integer in "a", and store the results in "dst".
+// AVX512CD_MM_LZCNT_EPI64 does the same as the intrinsic _mm_lzcnt_epi64 (vplzcntq xmm,
+// xmm).
 func AVX512CD_MM_LZCNT_EPI64(a M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -712,10 +681,8 @@ func AVX512CD_MM_LZCNT_EPI64(a M128) M128 {
 	}
 }
 
-// AVX512CD_MM_MASK_LZCNT_EPI64 is _mm_mask_lzcnt_epi64: Counts the number of leading zero
-// bits in each packed 64-bit integer in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512CD_MM_MASK_LZCNT_EPI64 does the same as the intrinsic _mm_mask_lzcnt_epi64
+// (vplzcntq xmm {k}, xmm).
 func AVX512CD_MM_MASK_LZCNT_EPI64(src M128, k uint8, a M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -744,9 +711,8 @@ func AVX512CD_MM_MASK_LZCNT_EPI64(src M128, k uint8, a M128) M128 {
 	}
 }
 
-// AVX512CD_MM_MASKZ_LZCNT_EPI64 is _mm_maskz_lzcnt_epi64: Counts the number of leading
-// zero bits in each packed 64-bit integer in "a", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512CD_MM_MASKZ_LZCNT_EPI64 does the same as the intrinsic _mm_maskz_lzcnt_epi64
+// (vplzcntq xmm {z}, xmm).
 func AVX512CD_MM_MASKZ_LZCNT_EPI64(k uint8, a M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -774,8 +740,8 @@ func AVX512CD_MM_MASKZ_LZCNT_EPI64(k uint8, a M128) M128 {
 	}
 }
 
-// AVX512CD_MM512_BROADCASTMB_EPI64 is _mm512_broadcastmb_epi64: Broadcast the low 8-bits
-// from input mask "k" to all 64-bit elements of "dst".
+// AVX512CD_MM512_BROADCASTMB_EPI64 does the same as the intrinsic _mm512_broadcastmb_epi64
+// (vpbroadcastmb2q zmm).
 func AVX512CD_MM512_BROADCASTMB_EPI64(k uint8) M512 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -792,8 +758,8 @@ func AVX512CD_MM512_BROADCASTMB_EPI64(k uint8) M512 {
 	}
 }
 
-// AVX512CD_MM512_BROADCASTMW_EPI32 is _mm512_broadcastmw_epi32: Broadcast the low 16-bits
-// from input mask "k" to all 32-bit elements of "dst".
+// AVX512CD_MM512_BROADCASTMW_EPI32 does the same as the intrinsic _mm512_broadcastmw_epi32
+// (vpbroadcastmw2d zmm).
 func AVX512CD_MM512_BROADCASTMW_EPI32(k uint16) M512 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -810,9 +776,8 @@ func AVX512CD_MM512_BROADCASTMW_EPI32(k uint16) M512 {
 	}
 }
 
-// AVX512CD_MM512_CONFLICT_EPI32 is _mm512_conflict_epi32: Test each 32-bit element of "a"
-// for equality with all other elements in "a" closer to the least significant bit. Each
-// element's comparison forms a zero extended bit vector in "dst".
+// AVX512CD_MM512_CONFLICT_EPI32 does the same as the intrinsic _mm512_conflict_epi32
+// (vpconflictd zmm, zmm).
 func AVX512CD_MM512_CONFLICT_EPI32(a M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -835,11 +800,8 @@ func AVX512CD_MM512_CONFLICT_EPI32(a M512) M512 {
 	}
 }
 
-// AVX512CD_MM512_MASK_CONFLICT_EPI32 is _mm512_mask_conflict_epi32: Test each 32-bit
-// element of "a" for equality with all other elements in "a" closer to the least
-// significant bit using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). Each element's comparison forms a zero extended bit
-// vector in "dst".
+// AVX512CD_MM512_MASK_CONFLICT_EPI32 does the same as the intrinsic
+// _mm512_mask_conflict_epi32 (vpconflictd zmm {k}, zmm).
 func AVX512CD_MM512_MASK_CONFLICT_EPI32(src M512, k uint16, a M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -868,10 +830,8 @@ func AVX512CD_MM512_MASK_CONFLICT_EPI32(src M512, k uint16, a M512) M512 {
 	}
 }
 
-// AVX512CD_MM512_MASKZ_CONFLICT_EPI32 is _mm512_maskz_conflict_epi32: Test each 32-bit
-// element of "a" for equality with all other elements in "a" closer to the least
-// significant bit using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set). Each element's comparison forms a zero extended bit vector in "dst".
+// AVX512CD_MM512_MASKZ_CONFLICT_EPI32 does the same as the intrinsic
+// _mm512_maskz_conflict_epi32 (vpconflictd zmm {z}, zmm).
 func AVX512CD_MM512_MASKZ_CONFLICT_EPI32(k uint16, a M512) M512 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -899,9 +859,8 @@ func AVX512CD_MM512_MASKZ_CONFLICT_EPI32(k uint16, a M512) M512 {
 	}
 }
 
-// AVX512CD_MM512_CONFLICT_EPI64 is _mm512_conflict_epi64: Test each 64-bit element of "a"
-// for equality with all other elements in "a" closer to the least significant bit. Each
-// element's comparison forms a zero extended bit vector in "dst".
+// AVX512CD_MM512_CONFLICT_EPI64 does the same as the intrinsic _mm512_conflict_epi64
+// (vpconflictq zmm, zmm).
 func AVX512CD_MM512_CONFLICT_EPI64(a M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -924,11 +883,8 @@ func AVX512CD_MM512_CONFLICT_EPI64(a M512) M512 {
 	}
 }
 
-// AVX512CD_MM512_MASK_CONFLICT_EPI64 is _mm512_mask_conflict_epi64: Test each 64-bit
-// element of "a" for equality with all other elements in "a" closer to the least
-// significant bit using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). Each element's comparison forms a zero extended bit
-// vector in "dst".
+// AVX512CD_MM512_MASK_CONFLICT_EPI64 does the same as the intrinsic
+// _mm512_mask_conflict_epi64 (vpconflictq zmm {k}, zmm).
 func AVX512CD_MM512_MASK_CONFLICT_EPI64(src M512, k uint8, a M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -957,10 +913,8 @@ func AVX512CD_MM512_MASK_CONFLICT_EPI64(src M512, k uint8, a M512) M512 {
 	}
 }
 
-// AVX512CD_MM512_MASKZ_CONFLICT_EPI64 is _mm512_maskz_conflict_epi64: Test each 64-bit
-// element of "a" for equality with all other elements in "a" closer to the least
-// significant bit using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set). Each element's comparison forms a zero extended bit vector in "dst".
+// AVX512CD_MM512_MASKZ_CONFLICT_EPI64 does the same as the intrinsic
+// _mm512_maskz_conflict_epi64 (vpconflictq zmm {z}, zmm).
 func AVX512CD_MM512_MASKZ_CONFLICT_EPI64(k uint8, a M512) M512 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -988,8 +942,8 @@ func AVX512CD_MM512_MASKZ_CONFLICT_EPI64(k uint8, a M512) M512 {
 	}
 }
 
-// AVX512CD_MM512_LZCNT_EPI32 is _mm512_lzcnt_epi32: Counts the number of leading zero bits
-// in each packed 32-bit integer in "a", and store the results in "dst".
+// AVX512CD_MM512_LZCNT_EPI32 does the same as the intrinsic _mm512_lzcnt_epi32 (vplzcntd
+// zmm, zmm).
 func AVX512CD_MM512_LZCNT_EPI32(a M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1012,10 +966,8 @@ func AVX512CD_MM512_LZCNT_EPI32(a M512) M512 {
 	}
 }
 
-// AVX512CD_MM512_MASK_LZCNT_EPI32 is _mm512_mask_lzcnt_epi32: Counts the number of leading
-// zero bits in each packed 32-bit integer in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512CD_MM512_MASK_LZCNT_EPI32 does the same as the intrinsic _mm512_mask_lzcnt_epi32
+// (vplzcntd zmm {k}, zmm).
 func AVX512CD_MM512_MASK_LZCNT_EPI32(src M512, k uint16, a M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -1044,9 +996,8 @@ func AVX512CD_MM512_MASK_LZCNT_EPI32(src M512, k uint16, a M512) M512 {
 	}
 }
 
-// AVX512CD_MM512_MASKZ_LZCNT_EPI32 is _mm512_maskz_lzcnt_epi32: Counts the number of
-// leading zero bits in each packed 32-bit integer in "a", and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512CD_MM512_MASKZ_LZCNT_EPI32 does the same as the intrinsic _mm512_maskz_lzcnt_epi32
+// (vplzcntd zmm {z}, zmm).
 func AVX512CD_MM512_MASKZ_LZCNT_EPI32(k uint16, a M512) M512 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -1074,8 +1025,8 @@ func AVX512CD_MM512_MASKZ_LZCNT_EPI32(k uint16, a M512) M512 {
 	}
 }
 
-// AVX512CD_MM512_LZCNT_EPI64 is _mm512_lzcnt_epi64: Counts the number of leading zero bits
-// in each packed 64-bit integer in "a", and store the results in "dst".
+// AVX512CD_MM512_LZCNT_EPI64 does the same as the intrinsic _mm512_lzcnt_epi64 (vplzcntq
+// zmm, zmm).
 func AVX512CD_MM512_LZCNT_EPI64(a M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1098,10 +1049,8 @@ func AVX512CD_MM512_LZCNT_EPI64(a M512) M512 {
 	}
 }
 
-// AVX512CD_MM512_MASK_LZCNT_EPI64 is _mm512_mask_lzcnt_epi64: Counts the number of leading
-// zero bits in each packed 64-bit integer in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512CD_MM512_MASK_LZCNT_EPI64 does the same as the intrinsic _mm512_mask_lzcnt_epi64
+// (vplzcntq zmm {k}, zmm).
 func AVX512CD_MM512_MASK_LZCNT_EPI64(src M512, k uint8, a M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -1130,9 +1079,8 @@ func AVX512CD_MM512_MASK_LZCNT_EPI64(src M512, k uint8, a M512) M512 {
 	}
 }
 
-// AVX512CD_MM512_MASKZ_LZCNT_EPI64 is _mm512_maskz_lzcnt_epi64: Counts the number of
-// leading zero bits in each packed 64-bit integer in "a", and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512CD_MM512_MASKZ_LZCNT_EPI64 does the same as the intrinsic _mm512_maskz_lzcnt_epi64
+// (vplzcntq zmm {z}, zmm).
 func AVX512CD_MM512_MASKZ_LZCNT_EPI64(k uint8, a M512) M512 {
 	{
 		k := FromUint(uint64(k), 8, KU)

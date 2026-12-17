@@ -4,10 +4,8 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// AVX512IFMA52_MM256_MADD52LO_EPU64 is _mm256_madd52lo_epu64: Multiply packed unsigned
-// 52-bit integers in each 64-bit element of "b" and "c" to form a 104-bit intermediate
-// result. Add the low 52-bit unsigned integer from the intermediate result with the
-// corresponding unsigned 64-bit integer in "a", and store the results in "dst".
+// AVX512IFMA52_MM256_MADD52LO_EPU64 does the same as the intrinsic _mm256_madd52lo_epu64
+// (vpmadd52luq ymm, ymm, ymm).
 func AVX512IFMA52_MM256_MADD52LO_EPU64(a M256, b M256, c M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -28,12 +26,8 @@ func AVX512IFMA52_MM256_MADD52LO_EPU64(a M256, b M256, c M256) M256 {
 	}
 }
 
-// AVX512IFMA52_MM256_MASK_MADD52LO_EPU64 is _mm256_mask_madd52lo_epu64: Multiply packed
-// unsigned 52-bit integers in each 64-bit element of "b" and "c" to form a 104-bit
-// intermediate result. Add the low 52-bit unsigned integer from the intermediate result
-// with the corresponding unsigned 64-bit integer in "a", and store the results in "dst"
-// using writemask "k" (elements are copied from "a" when the corresponding mask bit is not
-// set).
+// AVX512IFMA52_MM256_MASK_MADD52LO_EPU64 does the same as the intrinsic
+// _mm256_mask_madd52lo_epu64 (vpmadd52luq ymm {k}, ymm, ymm).
 func AVX512IFMA52_MM256_MASK_MADD52LO_EPU64(a M256, k uint8, b M256, c M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -59,11 +53,8 @@ func AVX512IFMA52_MM256_MASK_MADD52LO_EPU64(a M256, k uint8, b M256, c M256) M25
 	}
 }
 
-// AVX512IFMA52_MM256_MASKZ_MADD52LO_EPU64 is _mm256_maskz_madd52lo_epu64: Multiply packed
-// unsigned 52-bit integers in each 64-bit element of "b" and "c" to form a 104-bit
-// intermediate result. Add the low 52-bit unsigned integer from the intermediate result
-// with the corresponding unsigned 64-bit integer in "a", and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512IFMA52_MM256_MASKZ_MADD52LO_EPU64 does the same as the intrinsic
+// _mm256_maskz_madd52lo_epu64 (vpmadd52luq ymm {z}, ymm, ymm).
 func AVX512IFMA52_MM256_MASKZ_MADD52LO_EPU64(k uint8, a M256, b M256, c M256) M256 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -89,10 +80,8 @@ func AVX512IFMA52_MM256_MASKZ_MADD52LO_EPU64(k uint8, a M256, b M256, c M256) M2
 	}
 }
 
-// AVX512IFMA52_MM_MADD52LO_EPU64 is _mm_madd52lo_epu64: Multiply packed unsigned 52-bit
-// integers in each 64-bit element of "b" and "c" to form a 104-bit intermediate result.
-// Add the low 52-bit unsigned integer from the intermediate result with the corresponding
-// unsigned 64-bit integer in "a", and store the results in "dst".
+// AVX512IFMA52_MM_MADD52LO_EPU64 does the same as the intrinsic _mm_madd52lo_epu64
+// (vpmadd52luq xmm, xmm, xmm).
 func AVX512IFMA52_MM_MADD52LO_EPU64(a M128, b M128, c M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -113,11 +102,8 @@ func AVX512IFMA52_MM_MADD52LO_EPU64(a M128, b M128, c M128) M128 {
 	}
 }
 
-// AVX512IFMA52_MM_MASK_MADD52LO_EPU64 is _mm_mask_madd52lo_epu64: Multiply packed unsigned
-// 52-bit integers in each 64-bit element of "b" and "c" to form a 104-bit intermediate
-// result. Add the low 52-bit unsigned integer from the intermediate result with the
-// corresponding unsigned 64-bit integer in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "a" when the corresponding mask bit is not set).
+// AVX512IFMA52_MM_MASK_MADD52LO_EPU64 does the same as the intrinsic
+// _mm_mask_madd52lo_epu64 (vpmadd52luq xmm {k}, xmm, xmm).
 func AVX512IFMA52_MM_MASK_MADD52LO_EPU64(a M128, k uint8, b M128, c M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -143,11 +129,8 @@ func AVX512IFMA52_MM_MASK_MADD52LO_EPU64(a M128, k uint8, b M128, c M128) M128 {
 	}
 }
 
-// AVX512IFMA52_MM_MASKZ_MADD52LO_EPU64 is _mm_maskz_madd52lo_epu64: Multiply packed
-// unsigned 52-bit integers in each 64-bit element of "b" and "c" to form a 104-bit
-// intermediate result. Add the low 52-bit unsigned integer from the intermediate result
-// with the corresponding unsigned 64-bit integer in "a", and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512IFMA52_MM_MASKZ_MADD52LO_EPU64 does the same as the intrinsic
+// _mm_maskz_madd52lo_epu64 (vpmadd52luq xmm {z}, xmm, xmm).
 func AVX512IFMA52_MM_MASKZ_MADD52LO_EPU64(k uint8, a M128, b M128, c M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -173,10 +156,8 @@ func AVX512IFMA52_MM_MASKZ_MADD52LO_EPU64(k uint8, a M128, b M128, c M128) M128 
 	}
 }
 
-// AVX512IFMA52_MM256_MADD52HI_EPU64 is _mm256_madd52hi_epu64: Multiply packed unsigned
-// 52-bit integers in each 64-bit element of "b" and "c" to form a 104-bit intermediate
-// result. Add the high 52-bit unsigned integer from the intermediate result with the
-// corresponding unsigned 64-bit integer in "a", and store the results in "dst".
+// AVX512IFMA52_MM256_MADD52HI_EPU64 does the same as the intrinsic _mm256_madd52hi_epu64
+// (vpmadd52huq ymm, ymm, ymm).
 func AVX512IFMA52_MM256_MADD52HI_EPU64(a M256, b M256, c M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -197,12 +178,8 @@ func AVX512IFMA52_MM256_MADD52HI_EPU64(a M256, b M256, c M256) M256 {
 	}
 }
 
-// AVX512IFMA52_MM256_MASK_MADD52HI_EPU64 is _mm256_mask_madd52hi_epu64: Multiply packed
-// unsigned 52-bit integers in each 64-bit element of "b" and "c" to form a 104-bit
-// intermediate result. Add the high 52-bit unsigned integer from the intermediate result
-// with the corresponding unsigned 64-bit integer in "a", and store the results in "dst"
-// using writemask "k" (elements are copied from "a" when the corresponding mask bit is not
-// set).
+// AVX512IFMA52_MM256_MASK_MADD52HI_EPU64 does the same as the intrinsic
+// _mm256_mask_madd52hi_epu64 (vpmadd52huq ymm {k}, ymm, ymm).
 func AVX512IFMA52_MM256_MASK_MADD52HI_EPU64(a M256, k uint8, b M256, c M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -228,11 +205,8 @@ func AVX512IFMA52_MM256_MASK_MADD52HI_EPU64(a M256, k uint8, b M256, c M256) M25
 	}
 }
 
-// AVX512IFMA52_MM256_MASKZ_MADD52HI_EPU64 is _mm256_maskz_madd52hi_epu64: Multiply packed
-// unsigned 52-bit integers in each 64-bit element of "b" and "c" to form a 104-bit
-// intermediate result. Add the high 52-bit unsigned integer from the intermediate result
-// with the corresponding unsigned 64-bit integer in "a", and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512IFMA52_MM256_MASKZ_MADD52HI_EPU64 does the same as the intrinsic
+// _mm256_maskz_madd52hi_epu64 (vpmadd52huq ymm {z}, ymm, ymm).
 func AVX512IFMA52_MM256_MASKZ_MADD52HI_EPU64(k uint8, a M256, b M256, c M256) M256 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -258,10 +232,8 @@ func AVX512IFMA52_MM256_MASKZ_MADD52HI_EPU64(k uint8, a M256, b M256, c M256) M2
 	}
 }
 
-// AVX512IFMA52_MM_MADD52HI_EPU64 is _mm_madd52hi_epu64: Multiply packed unsigned 52-bit
-// integers in each 64-bit element of "b" and "c" to form a 104-bit intermediate result.
-// Add the high 52-bit unsigned integer from the intermediate result with the corresponding
-// unsigned 64-bit integer in "a", and store the results in "dst".
+// AVX512IFMA52_MM_MADD52HI_EPU64 does the same as the intrinsic _mm_madd52hi_epu64
+// (vpmadd52huq xmm, xmm, xmm).
 func AVX512IFMA52_MM_MADD52HI_EPU64(a M128, b M128, c M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -282,11 +254,8 @@ func AVX512IFMA52_MM_MADD52HI_EPU64(a M128, b M128, c M128) M128 {
 	}
 }
 
-// AVX512IFMA52_MM_MASK_MADD52HI_EPU64 is _mm_mask_madd52hi_epu64: Multiply packed unsigned
-// 52-bit integers in each 64-bit element of "b" and "c" to form a 104-bit intermediate
-// result. Add the high 52-bit unsigned integer from the intermediate result with the
-// corresponding unsigned 64-bit integer in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "a" when the corresponding mask bit is not set).
+// AVX512IFMA52_MM_MASK_MADD52HI_EPU64 does the same as the intrinsic
+// _mm_mask_madd52hi_epu64 (vpmadd52huq xmm {k}, xmm, xmm).
 func AVX512IFMA52_MM_MASK_MADD52HI_EPU64(a M128, k uint8, b M128, c M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -312,11 +281,8 @@ func AVX512IFMA52_MM_MASK_MADD52HI_EPU64(a M128, k uint8, b M128, c M128) M128 {
 	}
 }
 
-// AVX512IFMA52_MM_MASKZ_MADD52HI_EPU64 is _mm_maskz_madd52hi_epu64: Multiply packed
-// unsigned 52-bit integers in each 64-bit element of "b" and "c" to form a 104-bit
-// intermediate result. Add the high 52-bit unsigned integer from the intermediate result
-// with the corresponding unsigned 64-bit integer in "a", and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512IFMA52_MM_MASKZ_MADD52HI_EPU64 does the same as the intrinsic
+// _mm_maskz_madd52hi_epu64 (vpmadd52huq xmm {z}, xmm, xmm).
 func AVX512IFMA52_MM_MASKZ_MADD52HI_EPU64(k uint8, a M128, b M128, c M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -342,10 +308,8 @@ func AVX512IFMA52_MM_MASKZ_MADD52HI_EPU64(k uint8, a M128, b M128, c M128) M128 
 	}
 }
 
-// AVX512IFMA52_MM512_MADD52LO_EPU64 is _mm512_madd52lo_epu64: Multiply packed unsigned
-// 52-bit integers in each 64-bit element of "b" and "c" to form a 104-bit intermediate
-// result. Add the low 52-bit unsigned integer from the intermediate result with the
-// corresponding unsigned 64-bit integer in "a", and store the results in "dst".
+// AVX512IFMA52_MM512_MADD52LO_EPU64 does the same as the intrinsic _mm512_madd52lo_epu64
+// (vpmadd52luq zmm, zmm, zmm).
 func AVX512IFMA52_MM512_MADD52LO_EPU64(a M512, b M512, c M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -366,12 +330,8 @@ func AVX512IFMA52_MM512_MADD52LO_EPU64(a M512, b M512, c M512) M512 {
 	}
 }
 
-// AVX512IFMA52_MM512_MASK_MADD52LO_EPU64 is _mm512_mask_madd52lo_epu64: Multiply packed
-// unsigned 52-bit integers in each 64-bit element of "b" and "c" to form a 104-bit
-// intermediate result. Add the low 52-bit unsigned integer from the intermediate result
-// with the corresponding unsigned 64-bit integer in "a", and store the results in "dst"
-// using writemask "k" (elements are copied from "a" when the corresponding mask bit is not
-// set).
+// AVX512IFMA52_MM512_MASK_MADD52LO_EPU64 does the same as the intrinsic
+// _mm512_mask_madd52lo_epu64 (vpmadd52luq zmm {k}, zmm, zmm).
 func AVX512IFMA52_MM512_MASK_MADD52LO_EPU64(a M512, k uint8, b M512, c M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -397,11 +357,8 @@ func AVX512IFMA52_MM512_MASK_MADD52LO_EPU64(a M512, k uint8, b M512, c M512) M51
 	}
 }
 
-// AVX512IFMA52_MM512_MASKZ_MADD52LO_EPU64 is _mm512_maskz_madd52lo_epu64: Multiply packed
-// unsigned 52-bit integers in each 64-bit element of "b" and "c" to form a 104-bit
-// intermediate result. Add the low 52-bit unsigned integer from the intermediate result
-// with the corresponding unsigned 64-bit integer in "a", and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512IFMA52_MM512_MASKZ_MADD52LO_EPU64 does the same as the intrinsic
+// _mm512_maskz_madd52lo_epu64 (vpmadd52luq zmm {z}, zmm, zmm).
 func AVX512IFMA52_MM512_MASKZ_MADD52LO_EPU64(k uint8, a M512, b M512, c M512) M512 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -427,10 +384,8 @@ func AVX512IFMA52_MM512_MASKZ_MADD52LO_EPU64(k uint8, a M512, b M512, c M512) M5
 	}
 }
 
-// AVX512IFMA52_MM512_MADD52HI_EPU64 is _mm512_madd52hi_epu64: Multiply packed unsigned
-// 52-bit integers in each 64-bit element of "b" and "c" to form a 104-bit intermediate
-// result. Add the high 52-bit unsigned integer from the intermediate result with the
-// corresponding unsigned 64-bit integer in "a", and store the results in "dst".
+// AVX512IFMA52_MM512_MADD52HI_EPU64 does the same as the intrinsic _mm512_madd52hi_epu64
+// (vpmadd52huq zmm, zmm, zmm).
 func AVX512IFMA52_MM512_MADD52HI_EPU64(a M512, b M512, c M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -451,12 +406,8 @@ func AVX512IFMA52_MM512_MADD52HI_EPU64(a M512, b M512, c M512) M512 {
 	}
 }
 
-// AVX512IFMA52_MM512_MASK_MADD52HI_EPU64 is _mm512_mask_madd52hi_epu64: Multiply packed
-// unsigned 52-bit integers in each 64-bit element of "b" and "c" to form a 104-bit
-// intermediate result. Add the high 52-bit unsigned integer from the intermediate result
-// with the corresponding unsigned 64-bit integer in "a", and store the results in "dst"
-// using writemask "k" (elements are copied from "a" when the corresponding mask bit is not
-// set).
+// AVX512IFMA52_MM512_MASK_MADD52HI_EPU64 does the same as the intrinsic
+// _mm512_mask_madd52hi_epu64 (vpmadd52huq zmm {k}, zmm, zmm).
 func AVX512IFMA52_MM512_MASK_MADD52HI_EPU64(a M512, k uint8, b M512, c M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -482,11 +433,8 @@ func AVX512IFMA52_MM512_MASK_MADD52HI_EPU64(a M512, k uint8, b M512, c M512) M51
 	}
 }
 
-// AVX512IFMA52_MM512_MASKZ_MADD52HI_EPU64 is _mm512_maskz_madd52hi_epu64: Multiply packed
-// unsigned 52-bit integers in each 64-bit element of "b" and "c" to form a 104-bit
-// intermediate result. Add the high 52-bit unsigned integer from the intermediate result
-// with the corresponding unsigned 64-bit integer in "a", and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512IFMA52_MM512_MASKZ_MADD52HI_EPU64 does the same as the intrinsic
+// _mm512_maskz_madd52hi_epu64 (vpmadd52huq zmm {z}, zmm, zmm).
 func AVX512IFMA52_MM512_MASKZ_MADD52HI_EPU64(k uint8, a M512, b M512, c M512) M512 {
 	{
 		k := FromUint(uint64(k), 8, KU)

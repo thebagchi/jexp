@@ -4,1927 +4,1490 @@ package intel
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
-// AVX_MM256_ACOS_PD is _mm256_acos_pd: Compute the inverse cosine of packed
-// double-precision (64-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX_MM256_ACOS_PD does the same as the intrinsic _mm256_acos_pd (a sequence).
 func AVX_MM256_ACOS_PD(a M256) M256 {
 	return internal.AVX_MM256_ACOS_PD(a)
 }
 
-// AVX_MM256_ACOS_PS is _mm256_acos_ps: Compute the inverse cosine of packed
-// single-precision (32-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX_MM256_ACOS_PS does the same as the intrinsic _mm256_acos_ps (a sequence).
 func AVX_MM256_ACOS_PS(a M256) M256 {
 	return internal.AVX_MM256_ACOS_PS(a)
 }
 
-// AVX_MM256_ACOSH_PD is _mm256_acosh_pd: Compute the inverse hyperbolic cosine of packed
-// double-precision (64-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX_MM256_ACOSH_PD does the same as the intrinsic _mm256_acosh_pd (a sequence).
 func AVX_MM256_ACOSH_PD(a M256) M256 {
 	return internal.AVX_MM256_ACOSH_PD(a)
 }
 
-// AVX_MM256_ACOSH_PS is _mm256_acosh_ps: Compute the inverse hyperbolic cosine of packed
-// single-precision (32-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX_MM256_ACOSH_PS does the same as the intrinsic _mm256_acosh_ps (a sequence).
 func AVX_MM256_ACOSH_PS(a M256) M256 {
 	return internal.AVX_MM256_ACOSH_PS(a)
 }
 
-// AVX_MM256_ASIN_PD is _mm256_asin_pd: Compute the inverse sine of packed double-precision
-// (64-bit) floating-point elements in "a" expressed in radians, and store the results in
-// "dst".
+// AVX_MM256_ASIN_PD does the same as the intrinsic _mm256_asin_pd (a sequence).
 func AVX_MM256_ASIN_PD(a M256) M256 {
 	return internal.AVX_MM256_ASIN_PD(a)
 }
 
-// AVX_MM256_ASIN_PS is _mm256_asin_ps: Compute the inverse sine of packed single-precision
-// (32-bit) floating-point elements in "a" expressed in radians, and store the results in
-// "dst".
+// AVX_MM256_ASIN_PS does the same as the intrinsic _mm256_asin_ps (a sequence).
 func AVX_MM256_ASIN_PS(a M256) M256 {
 	return internal.AVX_MM256_ASIN_PS(a)
 }
 
-// AVX_MM256_ASINH_PD is _mm256_asinh_pd: Compute the inverse hyperbolic sine of packed
-// double-precision (64-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX_MM256_ASINH_PD does the same as the intrinsic _mm256_asinh_pd (a sequence).
 func AVX_MM256_ASINH_PD(a M256) M256 {
 	return internal.AVX_MM256_ASINH_PD(a)
 }
 
-// AVX_MM256_ASINH_PS is _mm256_asinh_ps: Compute the inverse hyperbolic sine of packed
-// single-precision (32-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX_MM256_ASINH_PS does the same as the intrinsic _mm256_asinh_ps (a sequence).
 func AVX_MM256_ASINH_PS(a M256) M256 {
 	return internal.AVX_MM256_ASINH_PS(a)
 }
 
-// AVX_MM256_ATAN_PD is _mm256_atan_pd: Compute the inverse tangent of packed
-// double-precision (64-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX_MM256_ATAN_PD does the same as the intrinsic _mm256_atan_pd (a sequence).
 func AVX_MM256_ATAN_PD(a M256) M256 {
 	return internal.AVX_MM256_ATAN_PD(a)
 }
 
-// AVX_MM256_ATAN_PS is _mm256_atan_ps: Compute the inverse tangent of packed
-// single-precision (32-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX_MM256_ATAN_PS does the same as the intrinsic _mm256_atan_ps (a sequence).
 func AVX_MM256_ATAN_PS(a M256) M256 {
 	return internal.AVX_MM256_ATAN_PS(a)
 }
 
-// AVX_MM256_ATAN2_PD is _mm256_atan2_pd: Compute the inverse tangent of packed
-// double-precision (64-bit) floating-point elements in "a" divided by packed elements in
-// "b", and store the results in "dst" expressed in radians.
+// AVX_MM256_ATAN2_PD does the same as the intrinsic _mm256_atan2_pd (a sequence).
 func AVX_MM256_ATAN2_PD(a M256, b M256) M256 {
 	return internal.AVX_MM256_ATAN2_PD(a, b)
 }
 
-// AVX_MM256_ATAN2_PS is _mm256_atan2_ps: Compute the inverse tangent of packed
-// single-precision (32-bit) floating-point elements in "a" divided by packed elements in
-// "b", and store the results in "dst" expressed in radians.
+// AVX_MM256_ATAN2_PS does the same as the intrinsic _mm256_atan2_ps (a sequence).
 func AVX_MM256_ATAN2_PS(a M256, b M256) M256 {
 	return internal.AVX_MM256_ATAN2_PS(a, b)
 }
 
-// AVX_MM256_ATANH_PD is _mm256_atanh_pd: Compute the inverse hyperbolic tangent of packed
-// double-precision (64-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX_MM256_ATANH_PD does the same as the intrinsic _mm256_atanh_pd (a sequence).
 func AVX_MM256_ATANH_PD(a M256) M256 {
 	return internal.AVX_MM256_ATANH_PD(a)
 }
 
-// AVX_MM256_ATANH_PS is _mm256_atanh_ps: Compute the inverse hyperbolic tangent of packed
-// single-precision (32-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX_MM256_ATANH_PS does the same as the intrinsic _mm256_atanh_ps (a sequence).
 func AVX_MM256_ATANH_PS(a M256) M256 {
 	return internal.AVX_MM256_ATANH_PS(a)
 }
 
-// AVX_MM256_COS_PD is _mm256_cos_pd: Compute the cosine of packed double-precision
-// (64-bit) floating-point elements in "a" expressed in radians, and store the results in
-// "dst".
+// AVX_MM256_COS_PD does the same as the intrinsic _mm256_cos_pd (a sequence).
 func AVX_MM256_COS_PD(a M256) M256 {
 	return internal.AVX_MM256_COS_PD(a)
 }
 
-// AVX_MM256_COS_PS is _mm256_cos_ps: Compute the cosine of packed single-precision
-// (32-bit) floating-point elements in "a" expressed in radians, and store the results in
-// "dst".
+// AVX_MM256_COS_PS does the same as the intrinsic _mm256_cos_ps (a sequence).
 func AVX_MM256_COS_PS(a M256) M256 {
 	return internal.AVX_MM256_COS_PS(a)
 }
 
-// AVX_MM256_COSD_PD is _mm256_cosd_pd: Compute the cosine of packed double-precision
-// (64-bit) floating-point elements in "a" expressed in degrees, and store the results in
-// "dst".
+// AVX_MM256_COSD_PD does the same as the intrinsic _mm256_cosd_pd (a sequence).
 func AVX_MM256_COSD_PD(a M256) M256 {
 	return internal.AVX_MM256_COSD_PD(a)
 }
 
-// AVX_MM256_COSD_PS is _mm256_cosd_ps: Compute the cosine of packed single-precision
-// (32-bit) floating-point elements in "a" expressed in degrees, and store the results in
-// "dst".
+// AVX_MM256_COSD_PS does the same as the intrinsic _mm256_cosd_ps (a sequence).
 func AVX_MM256_COSD_PS(a M256) M256 {
 	return internal.AVX_MM256_COSD_PS(a)
 }
 
-// AVX_MM256_COSH_PD is _mm256_cosh_pd: Compute the hyperbolic cosine of packed
-// double-precision (64-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX_MM256_COSH_PD does the same as the intrinsic _mm256_cosh_pd (a sequence).
 func AVX_MM256_COSH_PD(a M256) M256 {
 	return internal.AVX_MM256_COSH_PD(a)
 }
 
-// AVX_MM256_COSH_PS is _mm256_cosh_ps: Compute the hyperbolic cosine of packed
-// single-precision (32-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX_MM256_COSH_PS does the same as the intrinsic _mm256_cosh_ps (a sequence).
 func AVX_MM256_COSH_PS(a M256) M256 {
 	return internal.AVX_MM256_COSH_PS(a)
 }
 
-// AVX_MM256_HYPOT_PD is _mm256_hypot_pd: Compute the length of the hypotenous of a right
-// triangle, with the lengths of the other two sides of the triangle stored as packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst".
+// AVX_MM256_HYPOT_PD does the same as the intrinsic _mm256_hypot_pd (a sequence).
 func AVX_MM256_HYPOT_PD(a M256, b M256) M256 {
 	return internal.AVX_MM256_HYPOT_PD(a, b)
 }
 
-// AVX_MM256_HYPOT_PS is _mm256_hypot_ps: Compute the length of the hypotenous of a right
-// triangle, with the lengths of the other two sides of the triangle stored as packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst".
+// AVX_MM256_HYPOT_PS does the same as the intrinsic _mm256_hypot_ps (a sequence).
 func AVX_MM256_HYPOT_PS(a M256, b M256) M256 {
 	return internal.AVX_MM256_HYPOT_PS(a, b)
 }
 
-// AVX_MM256_SIN_PD is _mm256_sin_pd: Compute the sine of packed double-precision (64-bit)
-// floating-point elements in "a" expressed in radians, and store the results in "dst".
+// AVX_MM256_SIN_PD does the same as the intrinsic _mm256_sin_pd (a sequence).
 func AVX_MM256_SIN_PD(a M256) M256 {
 	return internal.AVX_MM256_SIN_PD(a)
 }
 
-// AVX_MM256_SIN_PS is _mm256_sin_ps: Compute the sine of packed single-precision (32-bit)
-// floating-point elements in "a" expressed in radians, and store the results in "dst".
+// AVX_MM256_SIN_PS does the same as the intrinsic _mm256_sin_ps (a sequence).
 func AVX_MM256_SIN_PS(a M256) M256 {
 	return internal.AVX_MM256_SIN_PS(a)
 }
 
-// AVX_MM256_SINCOS_PD is _mm256_sincos_pd: Compute the sine and cosine of packed
-// double-precision (64-bit) floating-point elements in "a" expressed in radians, store the
-// sine in "dst", and store the cosine into memory at "mem_addr".
+// AVX_MM256_SINCOS_PD does the same as the intrinsic _mm256_sincos_pd (a sequence).
 func AVX_MM256_SINCOS_PD(mem_addr []byte, a M256) M256 {
 	return internal.AVX_MM256_SINCOS_PD(mem_addr, a)
 }
 
-// AVX_MM256_SINCOS_PS is _mm256_sincos_ps: Compute the sine and cosine of packed
-// single-precision (32-bit) floating-point elements in "a" expressed in radians, store the
-// sine in "dst", and store the cosine into memory at "mem_addr".
+// AVX_MM256_SINCOS_PS does the same as the intrinsic _mm256_sincos_ps (a sequence).
 func AVX_MM256_SINCOS_PS(mem_addr []byte, a M256) M256 {
 	return internal.AVX_MM256_SINCOS_PS(mem_addr, a)
 }
 
-// AVX_MM256_SIND_PD is _mm256_sind_pd: Compute the sine of packed double-precision
-// (64-bit) floating-point elements in "a" expressed in degrees, and store the results in
-// "dst".
+// AVX_MM256_SIND_PD does the same as the intrinsic _mm256_sind_pd (a sequence).
 func AVX_MM256_SIND_PD(a M256) M256 {
 	return internal.AVX_MM256_SIND_PD(a)
 }
 
-// AVX_MM256_SIND_PS is _mm256_sind_ps: Compute the sine of packed single-precision
-// (32-bit) floating-point elements in "a" expressed in degrees, and store the results in
-// "dst".
+// AVX_MM256_SIND_PS does the same as the intrinsic _mm256_sind_ps (a sequence).
 func AVX_MM256_SIND_PS(a M256) M256 {
 	return internal.AVX_MM256_SIND_PS(a)
 }
 
-// AVX_MM256_SINH_PD is _mm256_sinh_pd: Compute the hyperbolic sine of packed
-// double-precision (64-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX_MM256_SINH_PD does the same as the intrinsic _mm256_sinh_pd (a sequence).
 func AVX_MM256_SINH_PD(a M256) M256 {
 	return internal.AVX_MM256_SINH_PD(a)
 }
 
-// AVX_MM256_SINH_PS is _mm256_sinh_ps: Compute the hyperbolic sine of packed
-// single-precision (32-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX_MM256_SINH_PS does the same as the intrinsic _mm256_sinh_ps (a sequence).
 func AVX_MM256_SINH_PS(a M256) M256 {
 	return internal.AVX_MM256_SINH_PS(a)
 }
 
-// AVX_MM256_TAN_PD is _mm256_tan_pd: Compute the tangent of packed double-precision
-// (64-bit) floating-point elements in "a" expressed in radians, and store the results in
-// "dst".
+// AVX_MM256_TAN_PD does the same as the intrinsic _mm256_tan_pd (a sequence).
 func AVX_MM256_TAN_PD(a M256) M256 {
 	return internal.AVX_MM256_TAN_PD(a)
 }
 
-// AVX_MM256_TAN_PS is _mm256_tan_ps: Compute the tangent of packed single-precision
-// (32-bit) floating-point elements in "a" expressed in radians, and store the results in
-// "dst".
+// AVX_MM256_TAN_PS does the same as the intrinsic _mm256_tan_ps (a sequence).
 func AVX_MM256_TAN_PS(a M256) M256 {
 	return internal.AVX_MM256_TAN_PS(a)
 }
 
-// AVX_MM256_TAND_PD is _mm256_tand_pd: Compute the tangent of packed double-precision
-// (64-bit) floating-point elements in "a" expressed in degrees, and store the results in
-// "dst".
+// AVX_MM256_TAND_PD does the same as the intrinsic _mm256_tand_pd (a sequence).
 func AVX_MM256_TAND_PD(a M256) M256 {
 	return internal.AVX_MM256_TAND_PD(a)
 }
 
-// AVX_MM256_TAND_PS is _mm256_tand_ps: Compute the tangent of packed single-precision
-// (32-bit) floating-point elements in "a" expressed in degrees, and store the results in
-// "dst".
+// AVX_MM256_TAND_PS does the same as the intrinsic _mm256_tand_ps (a sequence).
 func AVX_MM256_TAND_PS(a M256) M256 {
 	return internal.AVX_MM256_TAND_PS(a)
 }
 
-// AVX_MM256_TANH_PD is _mm256_tanh_pd: Compute the hyperbolic tangent of packed
-// double-precision (64-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX_MM256_TANH_PD does the same as the intrinsic _mm256_tanh_pd (a sequence).
 func AVX_MM256_TANH_PD(a M256) M256 {
 	return internal.AVX_MM256_TANH_PD(a)
 }
 
-// AVX_MM256_TANH_PS is _mm256_tanh_ps: Compute the hyperbolic tangent of packed
-// single-precision (32-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX_MM256_TANH_PS does the same as the intrinsic _mm256_tanh_ps (a sequence).
 func AVX_MM256_TANH_PS(a M256) M256 {
 	return internal.AVX_MM256_TANH_PS(a)
 }
 
-// AVX_MM256_CBRT_PD is _mm256_cbrt_pd: Compute the cube root of packed double-precision
-// (64-bit) floating-point elements in "a", and store the results in "dst".
+// AVX_MM256_CBRT_PD does the same as the intrinsic _mm256_cbrt_pd (a sequence).
 func AVX_MM256_CBRT_PD(a M256) M256 {
 	return internal.AVX_MM256_CBRT_PD(a)
 }
 
-// AVX_MM256_CBRT_PS is _mm256_cbrt_ps: Compute the cube root of packed single-precision
-// (32-bit) floating-point elements in "a", and store the results in "dst".
+// AVX_MM256_CBRT_PS does the same as the intrinsic _mm256_cbrt_ps (a sequence).
 func AVX_MM256_CBRT_PS(a M256) M256 {
 	return internal.AVX_MM256_CBRT_PS(a)
 }
 
-// AVX_MM256_CEXP_PS is _mm256_cexp_ps: Compute the exponential value of "e" raised to the
-// power of packed complex numbers in "a", and store the complex results in "dst". Each
-// complex number is composed of two adjacent single-precision (32-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp32[0] + i * vec.fp32[1]".
+// AVX_MM256_CEXP_PS does the same as the intrinsic _mm256_cexp_ps (a sequence).
 func AVX_MM256_CEXP_PS(a M256) M256 {
 	return internal.AVX_MM256_CEXP_PS(a)
 }
 
-// AVX_MM256_CLOG_PS is _mm256_clog_ps: Compute the natural logarithm of packed complex
-// numbers in "a", and store the complex results in "dst". Each complex number is composed
-// of two adjacent single-precision (32-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp32[0] + i * vec.fp32[1]".
+// AVX_MM256_CLOG_PS does the same as the intrinsic _mm256_clog_ps (a sequence).
 func AVX_MM256_CLOG_PS(a M256) M256 {
 	return internal.AVX_MM256_CLOG_PS(a)
 }
 
-// AVX_MM256_CSQRT_PS is _mm256_csqrt_ps: Compute the square root of packed complex
-// snumbers in "a", and store the complex results in "dst". Each complex number is composed
-// of two adjacent single-precision (32-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp32[0] + i * vec.fp32[1]".
+// AVX_MM256_CSQRT_PS does the same as the intrinsic _mm256_csqrt_ps (a sequence).
 func AVX_MM256_CSQRT_PS(a M256) M256 {
 	return internal.AVX_MM256_CSQRT_PS(a)
 }
 
-// AVX_MM256_EXP_PD is _mm256_exp_pd: Compute the exponential value of "e" raised to the
-// power of packed double-precision (64-bit) floating-point elements in "a", and store the
-// results in "dst".
+// AVX_MM256_EXP_PD does the same as the intrinsic _mm256_exp_pd (a sequence).
 func AVX_MM256_EXP_PD(a M256) M256 {
 	return internal.AVX_MM256_EXP_PD(a)
 }
 
-// AVX_MM256_EXP_PS is _mm256_exp_ps: Compute the exponential value of "e" raised to the
-// power of packed single-precision (32-bit) floating-point elements in "a", and store the
-// results in "dst".
+// AVX_MM256_EXP_PS does the same as the intrinsic _mm256_exp_ps (a sequence).
 func AVX_MM256_EXP_PS(a M256) M256 {
 	return internal.AVX_MM256_EXP_PS(a)
 }
 
-// AVX_MM256_EXP10_PD is _mm256_exp10_pd: Compute the exponential value of 10 raised to the
-// power of packed double-precision (64-bit) floating-point elements in "a", and store the
-// results in "dst".
+// AVX_MM256_EXP10_PD does the same as the intrinsic _mm256_exp10_pd (a sequence).
 func AVX_MM256_EXP10_PD(a M256) M256 {
 	return internal.AVX_MM256_EXP10_PD(a)
 }
 
-// AVX_MM256_EXP10_PS is _mm256_exp10_ps: Compute the exponential value of 10 raised to the
-// power of packed single-precision (32-bit) floating-point elements in "a", and store the
-// results in "dst".
+// AVX_MM256_EXP10_PS does the same as the intrinsic _mm256_exp10_ps (a sequence).
 func AVX_MM256_EXP10_PS(a M256) M256 {
 	return internal.AVX_MM256_EXP10_PS(a)
 }
 
-// AVX_MM256_EXP2_PD is _mm256_exp2_pd: Compute the exponential value of 2 raised to the
-// power of packed double-precision (64-bit) floating-point elements in "a", and store the
-// results in "dst".
+// AVX_MM256_EXP2_PD does the same as the intrinsic _mm256_exp2_pd (a sequence).
 func AVX_MM256_EXP2_PD(a M256) M256 {
 	return internal.AVX_MM256_EXP2_PD(a)
 }
 
-// AVX_MM256_EXP2_PS is _mm256_exp2_ps: Compute the exponential value of 2 raised to the
-// power of packed single-precision (32-bit) floating-point elements in "a", and store the
-// results in "dst".
+// AVX_MM256_EXP2_PS does the same as the intrinsic _mm256_exp2_ps (a sequence).
 func AVX_MM256_EXP2_PS(a M256) M256 {
 	return internal.AVX_MM256_EXP2_PS(a)
 }
 
-// AVX_MM256_EXPM1_PD is _mm256_expm1_pd: Compute the exponential value of "e" raised to
-// the power of packed double-precision (64-bit) floating-point elements in "a", subtract
-// one from each element, and store the results in "dst".
+// AVX_MM256_EXPM1_PD does the same as the intrinsic _mm256_expm1_pd (a sequence).
 func AVX_MM256_EXPM1_PD(a M256) M256 {
 	return internal.AVX_MM256_EXPM1_PD(a)
 }
 
-// AVX_MM256_EXPM1_PS is _mm256_expm1_ps: Compute the exponential value of "e" raised to
-// the power of packed single-precision (32-bit) floating-point elements in "a", subtract
-// one from each element, and store the results in "dst".
+// AVX_MM256_EXPM1_PS does the same as the intrinsic _mm256_expm1_ps (a sequence).
 func AVX_MM256_EXPM1_PS(a M256) M256 {
 	return internal.AVX_MM256_EXPM1_PS(a)
 }
 
-// AVX_MM256_INVCBRT_PD is _mm256_invcbrt_pd: Compute the inverse cube root of packed
-// double-precision (64-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX_MM256_INVCBRT_PD does the same as the intrinsic _mm256_invcbrt_pd (a sequence).
 func AVX_MM256_INVCBRT_PD(a M256) M256 {
 	return internal.AVX_MM256_INVCBRT_PD(a)
 }
 
-// AVX_MM256_INVCBRT_PS is _mm256_invcbrt_ps: Compute the inverse cube root of packed
-// single-precision (32-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX_MM256_INVCBRT_PS does the same as the intrinsic _mm256_invcbrt_ps (a sequence).
 func AVX_MM256_INVCBRT_PS(a M256) M256 {
 	return internal.AVX_MM256_INVCBRT_PS(a)
 }
 
-// AVX_MM256_INVSQRT_PD is _mm256_invsqrt_pd: Compute the inverse square root of packed
-// double-precision (64-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX_MM256_INVSQRT_PD does the same as the intrinsic _mm256_invsqrt_pd (a sequence).
 func AVX_MM256_INVSQRT_PD(a M256) M256 {
 	return internal.AVX_MM256_INVSQRT_PD(a)
 }
 
-// AVX_MM256_INVSQRT_PS is _mm256_invsqrt_ps: Compute the inverse square root of packed
-// single-precision (32-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX_MM256_INVSQRT_PS does the same as the intrinsic _mm256_invsqrt_ps (a sequence).
 func AVX_MM256_INVSQRT_PS(a M256) M256 {
 	return internal.AVX_MM256_INVSQRT_PS(a)
 }
 
-// AVX_MM256_LOG_PD is _mm256_log_pd: Compute the natural logarithm of packed
-// double-precision (64-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX_MM256_LOG_PD does the same as the intrinsic _mm256_log_pd (a sequence).
 func AVX_MM256_LOG_PD(a M256) M256 {
 	return internal.AVX_MM256_LOG_PD(a)
 }
 
-// AVX_MM256_LOG_PS is _mm256_log_ps: Compute the natural logarithm of packed
-// single-precision (32-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX_MM256_LOG_PS does the same as the intrinsic _mm256_log_ps (a sequence).
 func AVX_MM256_LOG_PS(a M256) M256 {
 	return internal.AVX_MM256_LOG_PS(a)
 }
 
-// AVX_MM256_LOG10_PD is _mm256_log10_pd: Compute the base-10 logarithm of packed
-// double-precision (64-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX_MM256_LOG10_PD does the same as the intrinsic _mm256_log10_pd (a sequence).
 func AVX_MM256_LOG10_PD(a M256) M256 {
 	return internal.AVX_MM256_LOG10_PD(a)
 }
 
-// AVX_MM256_LOG10_PS is _mm256_log10_ps: Compute the base-10 logarithm of packed
-// single-precision (32-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX_MM256_LOG10_PS does the same as the intrinsic _mm256_log10_ps (a sequence).
 func AVX_MM256_LOG10_PS(a M256) M256 {
 	return internal.AVX_MM256_LOG10_PS(a)
 }
 
-// AVX_MM256_LOG1P_PD is _mm256_log1p_pd: Compute the natural logarithm of one plus packed
-// double-precision (64-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX_MM256_LOG1P_PD does the same as the intrinsic _mm256_log1p_pd (a sequence).
 func AVX_MM256_LOG1P_PD(a M256) M256 {
 	return internal.AVX_MM256_LOG1P_PD(a)
 }
 
-// AVX_MM256_LOG1P_PS is _mm256_log1p_ps: Compute the natural logarithm of one plus packed
-// single-precision (32-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX_MM256_LOG1P_PS does the same as the intrinsic _mm256_log1p_ps (a sequence).
 func AVX_MM256_LOG1P_PS(a M256) M256 {
 	return internal.AVX_MM256_LOG1P_PS(a)
 }
 
-// AVX_MM256_LOG2_PD is _mm256_log2_pd: Compute the base-2 logarithm of packed
-// double-precision (64-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX_MM256_LOG2_PD does the same as the intrinsic _mm256_log2_pd (a sequence).
 func AVX_MM256_LOG2_PD(a M256) M256 {
 	return internal.AVX_MM256_LOG2_PD(a)
 }
 
-// AVX_MM256_LOG2_PS is _mm256_log2_ps: Compute the base-2 logarithm of packed
-// single-precision (32-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX_MM256_LOG2_PS does the same as the intrinsic _mm256_log2_ps (a sequence).
 func AVX_MM256_LOG2_PS(a M256) M256 {
 	return internal.AVX_MM256_LOG2_PS(a)
 }
 
-// AVX_MM256_LOGB_PD is _mm256_logb_pd: Convert the exponent of each packed
-// double-precision (64-bit) floating-point element in "a" to a double-precision
-// floating-point number representing the integer exponent, and store the results in "dst".
-// This intrinsic essentially calculates "floor(log2(x))" for each element.
+// AVX_MM256_LOGB_PD does the same as the intrinsic _mm256_logb_pd (a sequence).
 func AVX_MM256_LOGB_PD(a M256) M256 {
 	return internal.AVX_MM256_LOGB_PD(a)
 }
 
-// AVX_MM256_LOGB_PS is _mm256_logb_ps: Convert the exponent of each packed
-// single-precision (32-bit) floating-point element in "a" to a single-precision
-// floating-point number representing the integer exponent, and store the results in "dst".
-// This intrinsic essentially calculates "floor(log2(x))" for each element.
+// AVX_MM256_LOGB_PS does the same as the intrinsic _mm256_logb_ps (a sequence).
 func AVX_MM256_LOGB_PS(a M256) M256 {
 	return internal.AVX_MM256_LOGB_PS(a)
 }
 
-// AVX_MM256_POW_PD is _mm256_pow_pd: Compute the exponential value of packed
-// double-precision (64-bit) floating-point elements in "a" raised by packed elements in
-// "b", and store the results in "dst".
+// AVX_MM256_POW_PD does the same as the intrinsic _mm256_pow_pd (a sequence).
 func AVX_MM256_POW_PD(a M256, b M256) M256 {
 	return internal.AVX_MM256_POW_PD(a, b)
 }
 
-// AVX_MM256_POW_PS is _mm256_pow_ps: Compute the exponential value of packed
-// single-precision (32-bit) floating-point elements in "a" raised by packed elements in
-// "b", and store the results in "dst".
+// AVX_MM256_POW_PS does the same as the intrinsic _mm256_pow_ps (a sequence).
 func AVX_MM256_POW_PS(a M256, b M256) M256 {
 	return internal.AVX_MM256_POW_PS(a, b)
 }
 
-// AVX_MM256_SVML_SQRT_PD is _mm256_svml_sqrt_pd: Compute the square root of packed
-// double-precision (64-bit) floating-point elements in "a", and store the results in
-// "dst". Note that this intrinsic is less efficient than "_mm_sqrt_pd".
+// AVX_MM256_SVML_SQRT_PD does the same as the intrinsic _mm256_svml_sqrt_pd (a sequence).
 func AVX_MM256_SVML_SQRT_PD(a M256) M256 {
 	return internal.AVX_MM256_SVML_SQRT_PD(a)
 }
 
-// AVX_MM256_SVML_SQRT_PS is _mm256_svml_sqrt_ps: Compute the square root of packed
-// single-precision (32-bit) floating-point elements in "a", and store the results in
-// "dst". Note that this intrinsic is less efficient than "_mm_sqrt_ps".
+// AVX_MM256_SVML_SQRT_PS does the same as the intrinsic _mm256_svml_sqrt_ps (a sequence).
 func AVX_MM256_SVML_SQRT_PS(a M256) M256 {
 	return internal.AVX_MM256_SVML_SQRT_PS(a)
 }
 
-// AVX_MM256_CDFNORM_PD is _mm256_cdfnorm_pd: Compute the cumulative distribution function
-// of packed double-precision (64-bit) floating-point elements in "a" using the normal
-// distribution, and store the results in "dst".
+// AVX_MM256_CDFNORM_PD does the same as the intrinsic _mm256_cdfnorm_pd (a sequence).
 func AVX_MM256_CDFNORM_PD(a M256) M256 {
 	return internal.AVX_MM256_CDFNORM_PD(a)
 }
 
-// AVX_MM256_CDFNORM_PS is _mm256_cdfnorm_ps: Compute the cumulative distribution function
-// of packed single-precision (32-bit) floating-point elements in "a" using the normal
-// distribution, and store the results in "dst".
+// AVX_MM256_CDFNORM_PS does the same as the intrinsic _mm256_cdfnorm_ps (a sequence).
 func AVX_MM256_CDFNORM_PS(a M256) M256 {
 	return internal.AVX_MM256_CDFNORM_PS(a)
 }
 
-// AVX_MM256_CDFNORMINV_PD is _mm256_cdfnorminv_pd: Compute the inverse cumulative
-// distribution function of packed double-precision (64-bit) floating-point elements in "a"
-// using the normal distribution, and store the results in "dst".
+// AVX_MM256_CDFNORMINV_PD does the same as the intrinsic _mm256_cdfnorminv_pd (a
+// sequence).
 func AVX_MM256_CDFNORMINV_PD(a M256) M256 {
 	return internal.AVX_MM256_CDFNORMINV_PD(a)
 }
 
-// AVX_MM256_CDFNORMINV_PS is _mm256_cdfnorminv_ps: Compute the inverse cumulative
-// distribution function of packed single-precision (32-bit) floating-point elements in "a"
-// using the normal distribution, and store the results in "dst".
+// AVX_MM256_CDFNORMINV_PS does the same as the intrinsic _mm256_cdfnorminv_ps (a
+// sequence).
 func AVX_MM256_CDFNORMINV_PS(a M256) M256 {
 	return internal.AVX_MM256_CDFNORMINV_PS(a)
 }
 
-// AVX_MM256_ERF_PD is _mm256_erf_pd: Compute the error function of packed double-precision
-// (64-bit) floating-point elements in "a", and store the results in "dst".
+// AVX_MM256_ERF_PD does the same as the intrinsic _mm256_erf_pd (a sequence).
 func AVX_MM256_ERF_PD(a M256) M256 {
 	return internal.AVX_MM256_ERF_PD(a)
 }
 
-// AVX_MM256_ERF_PS is _mm256_erf_ps: Compute the error function of packed single-precision
-// (32-bit) floating-point elements in "a", and store the results in "dst".
+// AVX_MM256_ERF_PS does the same as the intrinsic _mm256_erf_ps (a sequence).
 func AVX_MM256_ERF_PS(a M256) M256 {
 	return internal.AVX_MM256_ERF_PS(a)
 }
 
-// AVX_MM256_ERFC_PD is _mm256_erfc_pd: Compute the complementary error function of packed
-// double-precision (64-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX_MM256_ERFC_PD does the same as the intrinsic _mm256_erfc_pd (a sequence).
 func AVX_MM256_ERFC_PD(a M256) M256 {
 	return internal.AVX_MM256_ERFC_PD(a)
 }
 
-// AVX_MM256_ERFC_PS is _mm256_erfc_ps: Compute the complementary error function of packed
-// single-precision (32-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX_MM256_ERFC_PS does the same as the intrinsic _mm256_erfc_ps (a sequence).
 func AVX_MM256_ERFC_PS(a M256) M256 {
 	return internal.AVX_MM256_ERFC_PS(a)
 }
 
-// AVX_MM256_ERFCINV_PD is _mm256_erfcinv_pd: Compute the inverse complementary error
-// function of packed double-precision (64-bit) floating-point elements in "a", and store
-// the results in "dst".
+// AVX_MM256_ERFCINV_PD does the same as the intrinsic _mm256_erfcinv_pd (a sequence).
 func AVX_MM256_ERFCINV_PD(a M256) M256 {
 	return internal.AVX_MM256_ERFCINV_PD(a)
 }
 
-// AVX_MM256_ERFCINV_PS is _mm256_erfcinv_ps: Compute the inverse complementary error
-// function of packed single-precision (32-bit) floating-point elements in "a", and store
-// the results in "dst".
+// AVX_MM256_ERFCINV_PS does the same as the intrinsic _mm256_erfcinv_ps (a sequence).
 func AVX_MM256_ERFCINV_PS(a M256) M256 {
 	return internal.AVX_MM256_ERFCINV_PS(a)
 }
 
-// AVX_MM256_ERFINV_PD is _mm256_erfinv_pd: Compute the inverse error function of packed
-// double-precision (64-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX_MM256_ERFINV_PD does the same as the intrinsic _mm256_erfinv_pd (a sequence).
 func AVX_MM256_ERFINV_PD(a M256) M256 {
 	return internal.AVX_MM256_ERFINV_PD(a)
 }
 
-// AVX_MM256_ERFINV_PS is _mm256_erfinv_ps: Compute the inverse error function of packed
-// single-precision (32-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX_MM256_ERFINV_PS does the same as the intrinsic _mm256_erfinv_ps (a sequence).
 func AVX_MM256_ERFINV_PS(a M256) M256 {
 	return internal.AVX_MM256_ERFINV_PS(a)
 }
 
-// AVX_MM256_DIV_EPI8 is _mm256_div_epi8: Divide packed signed 8-bit integers in "a" by
-// packed elements in "b", and store the truncated results in "dst".
+// AVX_MM256_DIV_EPI8 does the same as the intrinsic _mm256_div_epi8 (a sequence).
 func AVX_MM256_DIV_EPI8(a M256, b M256) M256 {
 	return internal.AVX_MM256_DIV_EPI8(a, b)
 }
 
-// AVX_MM256_DIV_EPI16 is _mm256_div_epi16: Divide packed signed 16-bit integers in "a" by
-// packed elements in "b", and store the truncated results in "dst".
+// AVX_MM256_DIV_EPI16 does the same as the intrinsic _mm256_div_epi16 (a sequence).
 func AVX_MM256_DIV_EPI16(a M256, b M256) M256 {
 	return internal.AVX_MM256_DIV_EPI16(a, b)
 }
 
-// AVX_MM256_DIV_EPI32 is _mm256_div_epi32: Divide packed signed 32-bit integers in "a" by
-// packed elements in "b", and store the truncated results in "dst".
+// AVX_MM256_DIV_EPI32 does the same as the intrinsic _mm256_div_epi32 (a sequence).
 func AVX_MM256_DIV_EPI32(a M256, b M256) M256 {
 	return internal.AVX_MM256_DIV_EPI32(a, b)
 }
 
-// AVX_MM256_DIV_EPI64 is _mm256_div_epi64: Divide packed signed 64-bit integers in "a" by
-// packed elements in "b", and store the truncated results in "dst".
+// AVX_MM256_DIV_EPI64 does the same as the intrinsic _mm256_div_epi64 (a sequence).
 func AVX_MM256_DIV_EPI64(a M256, b M256) M256 {
 	return internal.AVX_MM256_DIV_EPI64(a, b)
 }
 
-// AVX_MM256_DIV_EPU8 is _mm256_div_epu8: Divide packed unsigned 8-bit integers in "a" by
-// packed elements in "b", and store the truncated results in "dst".
+// AVX_MM256_DIV_EPU8 does the same as the intrinsic _mm256_div_epu8 (a sequence).
 func AVX_MM256_DIV_EPU8(a M256, b M256) M256 {
 	return internal.AVX_MM256_DIV_EPU8(a, b)
 }
 
-// AVX_MM256_DIV_EPU16 is _mm256_div_epu16: Divide packed unsigned 16-bit integers in "a"
-// by packed elements in "b", and store the truncated results in "dst".
+// AVX_MM256_DIV_EPU16 does the same as the intrinsic _mm256_div_epu16 (a sequence).
 func AVX_MM256_DIV_EPU16(a M256, b M256) M256 {
 	return internal.AVX_MM256_DIV_EPU16(a, b)
 }
 
-// AVX_MM256_DIV_EPU32 is _mm256_div_epu32: Divide packed unsigned 32-bit integers in "a"
-// by packed elements in "b", and store the truncated results in "dst".
+// AVX_MM256_DIV_EPU32 does the same as the intrinsic _mm256_div_epu32 (a sequence).
 func AVX_MM256_DIV_EPU32(a M256, b M256) M256 {
 	return internal.AVX_MM256_DIV_EPU32(a, b)
 }
 
-// AVX_MM256_DIV_EPU64 is _mm256_div_epu64: Divide packed unsigned 64-bit integers in "a"
-// by packed elements in "b", and store the truncated results in "dst".
+// AVX_MM256_DIV_EPU64 does the same as the intrinsic _mm256_div_epu64 (a sequence).
 func AVX_MM256_DIV_EPU64(a M256, b M256) M256 {
 	return internal.AVX_MM256_DIV_EPU64(a, b)
 }
 
-// AVX_MM256_IDIV_EPI32 is _mm256_idiv_epi32: Divide packed 32-bit integers in "a" by
-// packed elements in "b", and store the truncated results in "dst".
+// AVX_MM256_IDIV_EPI32 does the same as the intrinsic _mm256_idiv_epi32 (a sequence).
 func AVX_MM256_IDIV_EPI32(a M256, b M256) M256 {
 	return internal.AVX_MM256_IDIV_EPI32(a, b)
 }
 
-// AVX_MM256_IDIVREM_EPI32 is _mm256_idivrem_epi32: Divide packed 32-bit integers in "a" by
-// packed elements in "b", store the truncated results in "dst", and store the remainders
-// as packed 32-bit integers into memory at "mem_addr".
+// AVX_MM256_IDIVREM_EPI32 does the same as the intrinsic _mm256_idivrem_epi32 (a
+// sequence).
 func AVX_MM256_IDIVREM_EPI32(mem_addr []byte, a M256, b M256) M256 {
 	return internal.AVX_MM256_IDIVREM_EPI32(mem_addr, a, b)
 }
 
-// AVX_MM256_IREM_EPI32 is _mm256_irem_epi32: Divide packed 32-bit integers in "a" by
-// packed elements in "b", and store the remainders as packed 32-bit integers in "dst".
+// AVX_MM256_IREM_EPI32 does the same as the intrinsic _mm256_irem_epi32 (a sequence).
 func AVX_MM256_IREM_EPI32(a M256, b M256) M256 {
 	return internal.AVX_MM256_IREM_EPI32(a, b)
 }
 
-// AVX_MM256_REM_EPI8 is _mm256_rem_epi8: Divide packed 8-bit integers in "a" by packed
-// elements in "b", and store the remainders as packed 32-bit integers in "dst".
+// AVX_MM256_REM_EPI8 does the same as the intrinsic _mm256_rem_epi8 (a sequence).
 func AVX_MM256_REM_EPI8(a M256, b M256) M256 {
 	return internal.AVX_MM256_REM_EPI8(a, b)
 }
 
-// AVX_MM256_REM_EPI16 is _mm256_rem_epi16: Divide packed 16-bit integers in "a" by packed
-// elements in "b", and store the remainders as packed 32-bit integers in "dst".
+// AVX_MM256_REM_EPI16 does the same as the intrinsic _mm256_rem_epi16 (a sequence).
 func AVX_MM256_REM_EPI16(a M256, b M256) M256 {
 	return internal.AVX_MM256_REM_EPI16(a, b)
 }
 
-// AVX_MM256_REM_EPI32 is _mm256_rem_epi32: Divide packed 32-bit integers in "a" by packed
-// elements in "b", and store the remainders as packed 32-bit integers in "dst".
+// AVX_MM256_REM_EPI32 does the same as the intrinsic _mm256_rem_epi32 (a sequence).
 func AVX_MM256_REM_EPI32(a M256, b M256) M256 {
 	return internal.AVX_MM256_REM_EPI32(a, b)
 }
 
-// AVX_MM256_REM_EPI64 is _mm256_rem_epi64: Divide packed 64-bit integers in "a" by packed
-// elements in "b", and store the remainders as packed 32-bit integers in "dst".
+// AVX_MM256_REM_EPI64 does the same as the intrinsic _mm256_rem_epi64 (a sequence).
 func AVX_MM256_REM_EPI64(a M256, b M256) M256 {
 	return internal.AVX_MM256_REM_EPI64(a, b)
 }
 
-// AVX_MM256_REM_EPU8 is _mm256_rem_epu8: Divide packed unsigned 8-bit integers in "a" by
-// packed elements in "b", and store the remainders as packed unsigned 32-bit integers in
-// "dst".
+// AVX_MM256_REM_EPU8 does the same as the intrinsic _mm256_rem_epu8 (a sequence).
 func AVX_MM256_REM_EPU8(a M256, b M256) M256 {
 	return internal.AVX_MM256_REM_EPU8(a, b)
 }
 
-// AVX_MM256_REM_EPU16 is _mm256_rem_epu16: Divide packed unsigned 16-bit integers in "a"
-// by packed elements in "b", and store the remainders as packed unsigned 32-bit integers
-// in "dst".
+// AVX_MM256_REM_EPU16 does the same as the intrinsic _mm256_rem_epu16 (a sequence).
 func AVX_MM256_REM_EPU16(a M256, b M256) M256 {
 	return internal.AVX_MM256_REM_EPU16(a, b)
 }
 
-// AVX_MM256_REM_EPU32 is _mm256_rem_epu32: Divide packed unsigned 32-bit integers in "a"
-// by packed elements in "b", and store the remainders as packed unsigned 32-bit integers
-// in "dst".
+// AVX_MM256_REM_EPU32 does the same as the intrinsic _mm256_rem_epu32 (a sequence).
 func AVX_MM256_REM_EPU32(a M256, b M256) M256 {
 	return internal.AVX_MM256_REM_EPU32(a, b)
 }
 
-// AVX_MM256_REM_EPU64 is _mm256_rem_epu64: Divide packed unsigned 64-bit integers in "a"
-// by packed elements in "b", and store the remainders as packed unsigned 32-bit integers
-// in "dst".
+// AVX_MM256_REM_EPU64 does the same as the intrinsic _mm256_rem_epu64 (a sequence).
 func AVX_MM256_REM_EPU64(a M256, b M256) M256 {
 	return internal.AVX_MM256_REM_EPU64(a, b)
 }
 
-// AVX_MM256_UDIV_EPI32 is _mm256_udiv_epi32: Divide packed unsigned 32-bit integers in "a"
-// by packed elements in "b", and store the truncated results in "dst".
+// AVX_MM256_UDIV_EPI32 does the same as the intrinsic _mm256_udiv_epi32 (a sequence).
 func AVX_MM256_UDIV_EPI32(a M256, b M256) M256 {
 	return internal.AVX_MM256_UDIV_EPI32(a, b)
 }
 
-// AVX_MM256_UDIVREM_EPI32 is _mm256_udivrem_epi32: Divide packed unsigned 32-bit integers
-// in "a" by packed elements in "b", store the truncated results in "dst", and store the
-// remainders as packed unsigned 32-bit integers into memory at "mem_addr".
+// AVX_MM256_UDIVREM_EPI32 does the same as the intrinsic _mm256_udivrem_epi32 (a
+// sequence).
 func AVX_MM256_UDIVREM_EPI32(mem_addr []byte, a M256, b M256) M256 {
 	return internal.AVX_MM256_UDIVREM_EPI32(mem_addr, a, b)
 }
 
-// AVX_MM256_UREM_EPI32 is _mm256_urem_epi32: Divide packed unsigned 32-bit integers in "a"
-// by packed elements in "b", and store the remainders as packed unsigned 32-bit integers
-// in "dst".
+// AVX_MM256_UREM_EPI32 does the same as the intrinsic _mm256_urem_epi32 (a sequence).
 func AVX_MM256_UREM_EPI32(a M256, b M256) M256 {
 	return internal.AVX_MM256_UREM_EPI32(a, b)
 }
 
-// AVX_MM256_SVML_CEIL_PD is _mm256_svml_ceil_pd: Round the packed double-precision
-// (64-bit) floating-point elements in "a" up to an integer value, and store the results as
-// packed double-precision floating-point elements in "dst". This intrinsic may generate
-// the "roundpd"/"vroundpd" instruction.
+// AVX_MM256_SVML_CEIL_PD does the same as the intrinsic _mm256_svml_ceil_pd (a sequence).
 func AVX_MM256_SVML_CEIL_PD(a M256) M256 {
 	return internal.AVX_MM256_SVML_CEIL_PD(a)
 }
 
-// AVX_MM256_SVML_CEIL_PS is _mm256_svml_ceil_ps: Round the packed single-precision
-// (32-bit) floating-point elements in "a" up to an integer value, and store the results as
-// packed single-precision floating-point elements in "dst". This intrinsic may generate
-// the "roundps"/"vroundps" instruction.
+// AVX_MM256_SVML_CEIL_PS does the same as the intrinsic _mm256_svml_ceil_ps (a sequence).
 func AVX_MM256_SVML_CEIL_PS(a M256) M256 {
 	return internal.AVX_MM256_SVML_CEIL_PS(a)
 }
 
-// AVX_MM256_SVML_FLOOR_PD is _mm256_svml_floor_pd: Round the packed double-precision
-// (64-bit) floating-point elements in "a" down to an integer value, and store the results
-// as packed double-precision floating-point elements in "dst". This intrinsic may generate
-// the "roundpd"/"vroundpd" instruction.
+// AVX_MM256_SVML_FLOOR_PD does the same as the intrinsic _mm256_svml_floor_pd (a
+// sequence).
 func AVX_MM256_SVML_FLOOR_PD(a M256) M256 {
 	return internal.AVX_MM256_SVML_FLOOR_PD(a)
 }
 
-// AVX_MM256_SVML_FLOOR_PS is _mm256_svml_floor_ps: Round the packed single-precision
-// (32-bit) floating-point elements in "a" down to an integer value, and store the results
-// as packed single-precision floating-point elements in "dst". This intrinsic may generate
-// the "roundps"/"vroundps" instruction.
+// AVX_MM256_SVML_FLOOR_PS does the same as the intrinsic _mm256_svml_floor_ps (a
+// sequence).
 func AVX_MM256_SVML_FLOOR_PS(a M256) M256 {
 	return internal.AVX_MM256_SVML_FLOOR_PS(a)
 }
 
-// AVX_MM256_SVML_ROUND_PD is _mm256_svml_round_pd: Round the packed double-precision
-// (64-bit) floating-point elements in "a" to the nearest integer value, and store the
-// results as packed double-precision floating-point elements in "dst". This intrinsic may
-// generate the "roundpd"/"vroundpd" instruction.
+// AVX_MM256_SVML_ROUND_PD does the same as the intrinsic _mm256_svml_round_pd (a
+// sequence).
 func AVX_MM256_SVML_ROUND_PD(a M256) M256 {
 	return internal.AVX_MM256_SVML_ROUND_PD(a)
 }
 
-// AVX_MM256_SVML_ROUND_PS is _mm256_svml_round_ps: Round the packed single-precision
-// (32-bit) floating-point elements in "a" to the nearest integer value, and store the
-// results as packed single-precision floating-point elements in "dst". This intrinsic may
-// generate the "roundps"/"vroundps" instruction.
+// AVX_MM256_SVML_ROUND_PS does the same as the intrinsic _mm256_svml_round_ps (a
+// sequence).
 func AVX_MM256_SVML_ROUND_PS(a M256) M256 {
 	return internal.AVX_MM256_SVML_ROUND_PS(a)
 }
 
-// AVX_MM256_TRUNC_PD is _mm256_trunc_pd: Truncate the packed double-precision (64-bit)
-// floating-point elements in "a", and store the results as packed double-precision
-// floating-point elements in "dst". This intrinsic may generate the "roundpd"/"vroundpd"
-// instruction.
+// AVX_MM256_TRUNC_PD does the same as the intrinsic _mm256_trunc_pd (a sequence).
 func AVX_MM256_TRUNC_PD(a M256) M256 {
 	return internal.AVX_MM256_TRUNC_PD(a)
 }
 
-// AVX_MM256_TRUNC_PS is _mm256_trunc_ps: Truncate the packed single-precision (32-bit)
-// floating-point elements in "a", and store the results as packed single-precision
-// floating-point elements in "dst". This intrinsic may generate the "roundps"/"vroundps"
-// instruction.
+// AVX_MM256_TRUNC_PS does the same as the intrinsic _mm256_trunc_ps (a sequence).
 func AVX_MM256_TRUNC_PS(a M256) M256 {
 	return internal.AVX_MM256_TRUNC_PS(a)
 }
 
-// AVX_MM256_ADD_PD is _mm256_add_pd: Add packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// AVX_MM256_ADD_PD does the same as the intrinsic _mm256_add_pd (vaddpd ymm, ymm, ymm).
 func AVX_MM256_ADD_PD(a M256, b M256) M256 {
 	return internal.AVX_MM256_ADD_PD(a, b)
 }
 
-// AVX_MM256_ADD_PS is _mm256_add_ps: Add packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// AVX_MM256_ADD_PS does the same as the intrinsic _mm256_add_ps (vaddps ymm, ymm, ymm).
 func AVX_MM256_ADD_PS(a M256, b M256) M256 {
 	return internal.AVX_MM256_ADD_PS(a, b)
 }
 
-// AVX_MM256_ADDSUB_PD is _mm256_addsub_pd: Alternatively add and subtract packed
-// double-precision (64-bit) floating-point elements in "a" to/from packed elements in "b",
-// and store the results in "dst".
+// AVX_MM256_ADDSUB_PD does the same as the intrinsic _mm256_addsub_pd (vaddsubpd ymm, ymm,
+// ymm).
 func AVX_MM256_ADDSUB_PD(a M256, b M256) M256 {
 	return internal.AVX_MM256_ADDSUB_PD(a, b)
 }
 
-// AVX_MM256_ADDSUB_PS is _mm256_addsub_ps: Alternatively add and subtract packed
-// single-precision (32-bit) floating-point elements in "a" to/from packed elements in "b",
-// and store the results in "dst".
+// AVX_MM256_ADDSUB_PS does the same as the intrinsic _mm256_addsub_ps (vaddsubps ymm, ymm,
+// ymm).
 func AVX_MM256_ADDSUB_PS(a M256, b M256) M256 {
 	return internal.AVX_MM256_ADDSUB_PS(a, b)
 }
 
-// AVX_MM256_DIV_PD is _mm256_div_pd: Divide packed double-precision (64-bit)
-// floating-point elements in "a" by packed elements in "b", and store the results in
-// "dst".
+// AVX_MM256_DIV_PD does the same as the intrinsic _mm256_div_pd (vdivpd ymm, ymm, ymm).
 func AVX_MM256_DIV_PD(a M256, b M256) M256 {
 	return internal.AVX_MM256_DIV_PD(a, b)
 }
 
-// AVX_MM256_DIV_PS is _mm256_div_ps: Divide packed single-precision (32-bit)
-// floating-point elements in "a" by packed elements in "b", and store the results in
-// "dst".
+// AVX_MM256_DIV_PS does the same as the intrinsic _mm256_div_ps (vdivps ymm, ymm, ymm).
 func AVX_MM256_DIV_PS(a M256, b M256) M256 {
 	return internal.AVX_MM256_DIV_PS(a, b)
 }
 
-// AVX_MM256_DP_PS is _mm256_dp_ps: Conditionally multiply the packed single-precision
-// (32-bit) floating-point elements in "a" and "b" using the high 4 bits in "imm8", sum the
-// four products, and conditionally store the sum in "dst" using the low 4 bits of "imm8".
+// AVX_MM256_DP_PS does the same as the intrinsic _mm256_dp_ps (vdpps ymm, ymm, ymm, imm8).
 func AVX_MM256_DP_PS(a M256, b M256, imm8 int32) M256 {
 	return internal.AVX_MM256_DP_PS(a, b, imm8)
 }
 
-// AVX_MM256_HADD_PD is _mm256_hadd_pd: Horizontally add adjacent pairs of double-precision
-// (64-bit) floating-point elements in "a" and "b", and pack the results in "dst".
+// AVX_MM256_HADD_PD does the same as the intrinsic _mm256_hadd_pd (vhaddpd ymm, ymm, ymm).
 func AVX_MM256_HADD_PD(a M256, b M256) M256 {
 	return internal.AVX_MM256_HADD_PD(a, b)
 }
 
-// AVX_MM256_HADD_PS is _mm256_hadd_ps: Horizontally add adjacent pairs of single-precision
-// (32-bit) floating-point elements in "a" and "b", and pack the results in "dst".
+// AVX_MM256_HADD_PS does the same as the intrinsic _mm256_hadd_ps (vhaddps ymm, ymm, ymm).
 func AVX_MM256_HADD_PS(a M256, b M256) M256 {
 	return internal.AVX_MM256_HADD_PS(a, b)
 }
 
-// AVX_MM256_HSUB_PD is _mm256_hsub_pd: Horizontally subtract adjacent pairs of
-// double-precision (64-bit) floating-point elements in "a" and "b", and pack the results
-// in "dst".
+// AVX_MM256_HSUB_PD does the same as the intrinsic _mm256_hsub_pd (vhsubpd ymm, ymm, ymm).
 func AVX_MM256_HSUB_PD(a M256, b M256) M256 {
 	return internal.AVX_MM256_HSUB_PD(a, b)
 }
 
-// AVX_MM256_HSUB_PS is _mm256_hsub_ps: Horizontally subtract adjacent pairs of
-// single-precision (32-bit) floating-point elements in "a" and "b", and pack the results
-// in "dst".
+// AVX_MM256_HSUB_PS does the same as the intrinsic _mm256_hsub_ps (vhsubps ymm, ymm, ymm).
 func AVX_MM256_HSUB_PS(a M256, b M256) M256 {
 	return internal.AVX_MM256_HSUB_PS(a, b)
 }
 
-// AVX_MM256_MUL_PD is _mm256_mul_pd: Multiply packed double-precision (64-bit)
-// floating-point elements in "a" and "b", and store the results in "dst".
+// AVX_MM256_MUL_PD does the same as the intrinsic _mm256_mul_pd (vmulpd ymm, ymm, ymm).
 func AVX_MM256_MUL_PD(a M256, b M256) M256 {
 	return internal.AVX_MM256_MUL_PD(a, b)
 }
 
-// AVX_MM256_MUL_PS is _mm256_mul_ps: Multiply packed single-precision (32-bit)
-// floating-point elements in "a" and "b", and store the results in "dst".
+// AVX_MM256_MUL_PS does the same as the intrinsic _mm256_mul_ps (vmulps ymm, ymm, ymm).
 func AVX_MM256_MUL_PS(a M256, b M256) M256 {
 	return internal.AVX_MM256_MUL_PS(a, b)
 }
 
-// AVX_MM256_SUB_PD is _mm256_sub_pd: Subtract packed double-precision (64-bit)
-// floating-point elements in "b" from packed double-precision (64-bit) floating-point
-// elements in "a", and store the results in "dst".
+// AVX_MM256_SUB_PD does the same as the intrinsic _mm256_sub_pd (vsubpd ymm, ymm, ymm).
 func AVX_MM256_SUB_PD(a M256, b M256) M256 {
 	return internal.AVX_MM256_SUB_PD(a, b)
 }
 
-// AVX_MM256_SUB_PS is _mm256_sub_ps: Subtract packed single-precision (32-bit)
-// floating-point elements in "b" from packed single-precision (32-bit) floating-point
-// elements in "a", and store the results in "dst".
+// AVX_MM256_SUB_PS does the same as the intrinsic _mm256_sub_ps (vsubps ymm, ymm, ymm).
 func AVX_MM256_SUB_PS(a M256, b M256) M256 {
 	return internal.AVX_MM256_SUB_PS(a, b)
 }
 
-// AVX_MM256_AND_PD is _mm256_and_pd: Compute the bitwise AND of packed double-precision
-// (64-bit) floating-point elements in "a" and "b", and store the results in "dst".
+// AVX_MM256_AND_PD does the same as the intrinsic _mm256_and_pd (vandpd ymm, ymm, ymm).
 func AVX_MM256_AND_PD(a M256, b M256) M256 {
 	return internal.AVX_MM256_AND_PD(a, b)
 }
 
-// AVX_MM256_AND_PS is _mm256_and_ps: Compute the bitwise AND of packed single-precision
-// (32-bit) floating-point elements in "a" and "b", and store the results in "dst".
+// AVX_MM256_AND_PS does the same as the intrinsic _mm256_and_ps (vandps ymm, ymm, ymm).
 func AVX_MM256_AND_PS(a M256, b M256) M256 {
 	return internal.AVX_MM256_AND_PS(a, b)
 }
 
-// AVX_MM256_ANDNOT_PD is _mm256_andnot_pd: Compute the bitwise NOT of packed
-// double-precision (64-bit) floating-point elements in "a" and then AND with "b", and
-// store the results in "dst".
+// AVX_MM256_ANDNOT_PD does the same as the intrinsic _mm256_andnot_pd (vandnpd ymm, ymm,
+// ymm).
 func AVX_MM256_ANDNOT_PD(a M256, b M256) M256 {
 	return internal.AVX_MM256_ANDNOT_PD(a, b)
 }
 
-// AVX_MM256_ANDNOT_PS is _mm256_andnot_ps: Compute the bitwise NOT of packed
-// single-precision (32-bit) floating-point elements in "a" and then AND with "b", and
-// store the results in "dst".
+// AVX_MM256_ANDNOT_PS does the same as the intrinsic _mm256_andnot_ps (vandnps ymm, ymm,
+// ymm).
 func AVX_MM256_ANDNOT_PS(a M256, b M256) M256 {
 	return internal.AVX_MM256_ANDNOT_PS(a, b)
 }
 
-// AVX_MM256_OR_PD is _mm256_or_pd: Compute the bitwise OR of packed double-precision
-// (64-bit) floating-point elements in "a" and "b", and store the results in "dst".
+// AVX_MM256_OR_PD does the same as the intrinsic _mm256_or_pd (vorpd ymm, ymm, ymm).
 func AVX_MM256_OR_PD(a M256, b M256) M256 {
 	return internal.AVX_MM256_OR_PD(a, b)
 }
 
-// AVX_MM256_OR_PS is _mm256_or_ps: Compute the bitwise OR of packed single-precision
-// (32-bit) floating-point elements in "a" and "b", and store the results in "dst".
+// AVX_MM256_OR_PS does the same as the intrinsic _mm256_or_ps (vorps ymm, ymm, ymm).
 func AVX_MM256_OR_PS(a M256, b M256) M256 {
 	return internal.AVX_MM256_OR_PS(a, b)
 }
 
-// AVX_MM256_XOR_PD is _mm256_xor_pd: Compute the bitwise XOR of packed double-precision
-// (64-bit) floating-point elements in "a" and "b", and store the results in "dst".
+// AVX_MM256_XOR_PD does the same as the intrinsic _mm256_xor_pd (vxorpd ymm, ymm, ymm).
 func AVX_MM256_XOR_PD(a M256, b M256) M256 {
 	return internal.AVX_MM256_XOR_PD(a, b)
 }
 
-// AVX_MM256_XOR_PS is _mm256_xor_ps: Compute the bitwise XOR of packed single-precision
-// (32-bit) floating-point elements in "a" and "b", and store the results in "dst".
+// AVX_MM256_XOR_PS does the same as the intrinsic _mm256_xor_ps (vxorps ymm, ymm, ymm).
 func AVX_MM256_XOR_PS(a M256, b M256) M256 {
 	return internal.AVX_MM256_XOR_PS(a, b)
 }
 
-// AVX_MM256_TESTZ_SI256 is _mm256_testz_si256: Compute the bitwise AND of 256 bits
-// (representing integer data) in "a" and "b", and set "ZF" to 1 if the result is zero,
-// otherwise set "ZF" to 0. Compute the bitwise NOT of "a" and then AND with "b", and set
-// "CF" to 1 if the result is zero, otherwise set "CF" to 0. Return the "ZF" value.
+// AVX_MM256_TESTZ_SI256 does the same as the intrinsic _mm256_testz_si256 (vptest ymm,
+// ymm).
 func AVX_MM256_TESTZ_SI256(a M256, b M256) int32 {
 	return internal.AVX_MM256_TESTZ_SI256(a, b)
 }
 
-// AVX_MM256_TESTC_SI256 is _mm256_testc_si256: Compute the bitwise AND of 256 bits
-// (representing integer data) in "a" and "b", and set "ZF" to 1 if the result is zero,
-// otherwise set "ZF" to 0. Compute the bitwise NOT of "a" and then AND with "b", and set
-// "CF" to 1 if the result is zero, otherwise set "CF" to 0. Return the "CF" value.
+// AVX_MM256_TESTC_SI256 does the same as the intrinsic _mm256_testc_si256 (vptest ymm,
+// ymm).
 func AVX_MM256_TESTC_SI256(a M256, b M256) int32 {
 	return internal.AVX_MM256_TESTC_SI256(a, b)
 }
 
-// AVX_MM256_TESTNZC_SI256 is _mm256_testnzc_si256: Compute the bitwise AND of 256 bits
-// (representing integer data) in "a" and "b", and set "ZF" to 1 if the result is zero,
-// otherwise set "ZF" to 0. Compute the bitwise NOT of "a" and then AND with "b", and set
-// "CF" to 1 if the result is zero, otherwise set "CF" to 0. Return 1 if both the "ZF" and
-// "CF" values are zero, otherwise return 0.
+// AVX_MM256_TESTNZC_SI256 does the same as the intrinsic _mm256_testnzc_si256 (vptest ymm,
+// ymm).
 func AVX_MM256_TESTNZC_SI256(a M256, b M256) int32 {
 	return internal.AVX_MM256_TESTNZC_SI256(a, b)
 }
 
-// AVX_MM256_TESTZ_PD is _mm256_testz_pd: Compute the bitwise AND of 256 bits (representing
-// double-precision (64-bit) floating-point elements) in "a" and "b", producing an
-// intermediate 256-bit value, and set "ZF" to 1 if the sign bit of each 64-bit element in
-// the intermediate value is zero, otherwise set "ZF" to 0. Compute the bitwise NOT of "a"
-// and then AND with "b", producing an intermediate value, and set "CF" to 1 if the sign
-// bit of each 64-bit element in the intermediate value is zero, otherwise set "CF" to 0.
-// Return the "ZF" value.
+// AVX_MM256_TESTZ_PD does the same as the intrinsic _mm256_testz_pd (vtestpd ymm, ymm).
 func AVX_MM256_TESTZ_PD(a M256, b M256) int32 {
 	return internal.AVX_MM256_TESTZ_PD(a, b)
 }
 
-// AVX_MM256_TESTC_PD is _mm256_testc_pd: Compute the bitwise AND of 256 bits (representing
-// double-precision (64-bit) floating-point elements) in "a" and "b", producing an
-// intermediate 256-bit value, and set "ZF" to 1 if the sign bit of each 64-bit element in
-// the intermediate value is zero, otherwise set "ZF" to 0. Compute the bitwise NOT of "a"
-// and then AND with "b", producing an intermediate value, and set "CF" to 1 if the sign
-// bit of each 64-bit element in the intermediate value is zero, otherwise set "CF" to 0.
-// Return the "CF" value.
+// AVX_MM256_TESTC_PD does the same as the intrinsic _mm256_testc_pd (vtestpd ymm, ymm).
 func AVX_MM256_TESTC_PD(a M256, b M256) int32 {
 	return internal.AVX_MM256_TESTC_PD(a, b)
 }
 
-// AVX_MM256_TESTNZC_PD is _mm256_testnzc_pd: Compute the bitwise AND of 256 bits
-// (representing double-precision (64-bit) floating-point elements) in "a" and "b",
-// producing an intermediate 256-bit value, and set "ZF" to 1 if the sign bit of each
-// 64-bit element in the intermediate value is zero, otherwise set "ZF" to 0. Compute the
-// bitwise NOT of "a" and then AND with "b", producing an intermediate value, and set "CF"
-// to 1 if the sign bit of each 64-bit element in the intermediate value is zero, otherwise
-// set "CF" to 0. Return 1 if both the "ZF" and "CF" values are zero, otherwise return 0.
+// AVX_MM256_TESTNZC_PD does the same as the intrinsic _mm256_testnzc_pd (vtestpd ymm,
+// ymm).
 func AVX_MM256_TESTNZC_PD(a M256, b M256) int32 {
 	return internal.AVX_MM256_TESTNZC_PD(a, b)
 }
 
-// AVX_MM_TESTZ_PD is _mm_testz_pd: Compute the bitwise AND of 128 bits (representing
-// double-precision (64-bit) floating-point elements) in "a" and "b", producing an
-// intermediate 128-bit value, and set "ZF" to 1 if the sign bit of each 64-bit element in
-// the intermediate value is zero, otherwise set "ZF" to 0. Compute the bitwise NOT of "a"
-// and then AND with "b", producing an intermediate value, and set "CF" to 1 if the sign
-// bit of each 64-bit element in the intermediate value is zero, otherwise set "CF" to 0.
-// Return the "ZF" value.
+// AVX_MM_TESTZ_PD does the same as the intrinsic _mm_testz_pd (vtestpd xmm, xmm).
 func AVX_MM_TESTZ_PD(a M128, b M128) int32 {
 	return internal.AVX_MM_TESTZ_PD(a, b)
 }
 
-// AVX_MM_TESTC_PD is _mm_testc_pd: Compute the bitwise AND of 128 bits (representing
-// double-precision (64-bit) floating-point elements) in "a" and "b", producing an
-// intermediate 128-bit value, and set "ZF" to 1 if the sign bit of each 64-bit element in
-// the intermediate value is zero, otherwise set "ZF" to 0. Compute the bitwise NOT of "a"
-// and then AND with "b", producing an intermediate value, and set "CF" to 1 if the sign
-// bit of each 64-bit element in the intermediate value is zero, otherwise set "CF" to 0.
-// Return the "CF" value.
+// AVX_MM_TESTC_PD does the same as the intrinsic _mm_testc_pd (vtestpd xmm, xmm).
 func AVX_MM_TESTC_PD(a M128, b M128) int32 {
 	return internal.AVX_MM_TESTC_PD(a, b)
 }
 
-// AVX_MM_TESTNZC_PD is _mm_testnzc_pd: Compute the bitwise AND of 128 bits (representing
-// double-precision (64-bit) floating-point elements) in "a" and "b", producing an
-// intermediate 128-bit value, and set "ZF" to 1 if the sign bit of each 64-bit element in
-// the intermediate value is zero, otherwise set "ZF" to 0. Compute the bitwise NOT of "a"
-// and then AND with "b", producing an intermediate value, and set "CF" to 1 if the sign
-// bit of each 64-bit element in the intermediate value is zero, otherwise set "CF" to 0.
-// Return 1 if both the "ZF" and "CF" values are zero, otherwise return 0.
+// AVX_MM_TESTNZC_PD does the same as the intrinsic _mm_testnzc_pd (vtestpd xmm, xmm).
 func AVX_MM_TESTNZC_PD(a M128, b M128) int32 {
 	return internal.AVX_MM_TESTNZC_PD(a, b)
 }
 
-// AVX_MM256_TESTZ_PS is _mm256_testz_ps: Compute the bitwise AND of 256 bits (representing
-// single-precision (32-bit) floating-point elements) in "a" and "b", producing an
-// intermediate 256-bit value, and set "ZF" to 1 if the sign bit of each 32-bit element in
-// the intermediate value is zero, otherwise set "ZF" to 0. Compute the bitwise NOT of "a"
-// and then AND with "b", producing an intermediate value, and set "CF" to 1 if the sign
-// bit of each 32-bit element in the intermediate value is zero, otherwise set "CF" to 0.
-// Return the "ZF" value.
+// AVX_MM256_TESTZ_PS does the same as the intrinsic _mm256_testz_ps (vtestps ymm, ymm).
 func AVX_MM256_TESTZ_PS(a M256, b M256) int32 {
 	return internal.AVX_MM256_TESTZ_PS(a, b)
 }
 
-// AVX_MM256_TESTC_PS is _mm256_testc_ps: Compute the bitwise AND of 256 bits (representing
-// single-precision (32-bit) floating-point elements) in "a" and "b", producing an
-// intermediate 256-bit value, and set "ZF" to 1 if the sign bit of each 32-bit element in
-// the intermediate value is zero, otherwise set "ZF" to 0. Compute the bitwise NOT of "a"
-// and then AND with "b", producing an intermediate value, and set "CF" to 1 if the sign
-// bit of each 32-bit element in the intermediate value is zero, otherwise set "CF" to 0.
-// Return the "CF" value.
+// AVX_MM256_TESTC_PS does the same as the intrinsic _mm256_testc_ps (vtestps ymm, ymm).
 func AVX_MM256_TESTC_PS(a M256, b M256) int32 {
 	return internal.AVX_MM256_TESTC_PS(a, b)
 }
 
-// AVX_MM256_TESTNZC_PS is _mm256_testnzc_ps: Compute the bitwise AND of 256 bits
-// (representing single-precision (32-bit) floating-point elements) in "a" and "b",
-// producing an intermediate 256-bit value, and set "ZF" to 1 if the sign bit of each
-// 32-bit element in the intermediate value is zero, otherwise set "ZF" to 0. Compute the
-// bitwise NOT of "a" and then AND with "b", producing an intermediate value, and set "CF"
-// to 1 if the sign bit of each 32-bit element in the intermediate value is zero, otherwise
-// set "CF" to 0. Return 1 if both the "ZF" and "CF" values are zero, otherwise return 0.
+// AVX_MM256_TESTNZC_PS does the same as the intrinsic _mm256_testnzc_ps (vtestps ymm,
+// ymm).
 func AVX_MM256_TESTNZC_PS(a M256, b M256) int32 {
 	return internal.AVX_MM256_TESTNZC_PS(a, b)
 }
 
-// AVX_MM_TESTZ_PS is _mm_testz_ps: Compute the bitwise AND of 128 bits (representing
-// single-precision (32-bit) floating-point elements) in "a" and "b", producing an
-// intermediate 128-bit value, and set "ZF" to 1 if the sign bit of each 32-bit element in
-// the intermediate value is zero, otherwise set "ZF" to 0. Compute the bitwise NOT of "a"
-// and then AND with "b", producing an intermediate value, and set "CF" to 1 if the sign
-// bit of each 32-bit element in the intermediate value is zero, otherwise set "CF" to 0.
-// Return the "ZF" value.
+// AVX_MM_TESTZ_PS does the same as the intrinsic _mm_testz_ps (vtestps xmm, xmm).
 func AVX_MM_TESTZ_PS(a M128, b M128) int32 {
 	return internal.AVX_MM_TESTZ_PS(a, b)
 }
 
-// AVX_MM_TESTC_PS is _mm_testc_ps: Compute the bitwise AND of 128 bits (representing
-// single-precision (32-bit) floating-point elements) in "a" and "b", producing an
-// intermediate 128-bit value, and set "ZF" to 1 if the sign bit of each 32-bit element in
-// the intermediate value is zero, otherwise set "ZF" to 0. Compute the bitwise NOT of "a"
-// and then AND with "b", producing an intermediate value, and set "CF" to 1 if the sign
-// bit of each 32-bit element in the intermediate value is zero, otherwise set "CF" to 0.
-// Return the "CF" value.
+// AVX_MM_TESTC_PS does the same as the intrinsic _mm_testc_ps (vtestps xmm, xmm).
 func AVX_MM_TESTC_PS(a M128, b M128) int32 {
 	return internal.AVX_MM_TESTC_PS(a, b)
 }
 
-// AVX_MM_TESTNZC_PS is _mm_testnzc_ps: Compute the bitwise AND of 128 bits (representing
-// single-precision (32-bit) floating-point elements) in "a" and "b", producing an
-// intermediate 128-bit value, and set "ZF" to 1 if the sign bit of each 32-bit element in
-// the intermediate value is zero, otherwise set "ZF" to 0. Compute the bitwise NOT of "a"
-// and then AND with "b", producing an intermediate value, and set "CF" to 1 if the sign
-// bit of each 32-bit element in the intermediate value is zero, otherwise set "CF" to 0.
-// Return 1 if both the "ZF" and "CF" values are zero, otherwise return 0.
+// AVX_MM_TESTNZC_PS does the same as the intrinsic _mm_testnzc_ps (vtestps xmm, xmm).
 func AVX_MM_TESTNZC_PS(a M128, b M128) int32 {
 	return internal.AVX_MM_TESTNZC_PS(a, b)
 }
 
-// AVX_MM256_BLEND_PD is _mm256_blend_pd: Blend packed double-precision (64-bit)
-// floating-point elements from "a" and "b" using control mask "imm8", and store the
-// results in "dst".
+// AVX_MM256_BLEND_PD does the same as the intrinsic _mm256_blend_pd (vblendpd ymm, ymm,
+// ymm, imm8).
 func AVX_MM256_BLEND_PD(a M256, b M256, imm8 int32) M256 {
 	return internal.AVX_MM256_BLEND_PD(a, b, imm8)
 }
 
-// AVX_MM256_BLEND_PS is _mm256_blend_ps: Blend packed single-precision (32-bit)
-// floating-point elements from "a" and "b" using control mask "imm8", and store the
-// results in "dst".
+// AVX_MM256_BLEND_PS does the same as the intrinsic _mm256_blend_ps (vblendps ymm, ymm,
+// ymm, imm8).
 func AVX_MM256_BLEND_PS(a M256, b M256, imm8 int32) M256 {
 	return internal.AVX_MM256_BLEND_PS(a, b, imm8)
 }
 
-// AVX_MM256_BLENDV_PD is _mm256_blendv_pd: Blend packed double-precision (64-bit)
-// floating-point elements from "a" and "b" using "mask", and store the results in "dst".
+// AVX_MM256_BLENDV_PD does the same as the intrinsic _mm256_blendv_pd (vblendvpd ymm, ymm,
+// ymm, ymm).
 func AVX_MM256_BLENDV_PD(a M256, b M256, mask M256) M256 {
 	return internal.AVX_MM256_BLENDV_PD(a, b, mask)
 }
 
-// AVX_MM256_BLENDV_PS is _mm256_blendv_ps: Blend packed single-precision (32-bit)
-// floating-point elements from "a" and "b" using "mask", and store the results in "dst".
+// AVX_MM256_BLENDV_PS does the same as the intrinsic _mm256_blendv_ps (vblendvps ymm, ymm,
+// ymm, ymm).
 func AVX_MM256_BLENDV_PS(a M256, b M256, mask M256) M256 {
 	return internal.AVX_MM256_BLENDV_PS(a, b, mask)
 }
 
-// AVX_MM256_SHUFFLE_PD is _mm256_shuffle_pd: Shuffle double-precision (64-bit)
-// floating-point elements within 128-bit lanes using the control in "imm8", and store the
-// results in "dst".
+// AVX_MM256_SHUFFLE_PD does the same as the intrinsic _mm256_shuffle_pd (vshufpd ymm, ymm,
+// ymm, imm8).
 func AVX_MM256_SHUFFLE_PD(a M256, b M256, imm8 int32) M256 {
 	return internal.AVX_MM256_SHUFFLE_PD(a, b, imm8)
 }
 
-// AVX_MM256_SHUFFLE_PS is _mm256_shuffle_ps: Shuffle single-precision (32-bit)
-// floating-point elements in "a" within 128-bit lanes using the control in "imm8", and
-// store the results in "dst".
+// AVX_MM256_SHUFFLE_PS does the same as the intrinsic _mm256_shuffle_ps (vshufps ymm, ymm,
+// ymm, imm8).
 func AVX_MM256_SHUFFLE_PS(a M256, b M256, imm8 int32) M256 {
 	return internal.AVX_MM256_SHUFFLE_PS(a, b, imm8)
 }
 
-// AVX_MM256_EXTRACTF128_PS is _mm256_extractf128_ps: Extract 128 bits (composed of 4
-// packed single-precision (32-bit) floating-point elements) from "a", selected with
-// "imm8", and store the result in "dst".
+// AVX_MM256_EXTRACTF128_PS does the same as the intrinsic _mm256_extractf128_ps
+// (vextractf128 xmm, ymm, imm8).
 func AVX_MM256_EXTRACTF128_PS(a M256, imm8 int32) M128 {
 	return internal.AVX_MM256_EXTRACTF128_PS(a, imm8)
 }
 
-// AVX_MM256_EXTRACTF128_PD is _mm256_extractf128_pd: Extract 128 bits (composed of 2
-// packed double-precision (64-bit) floating-point elements) from "a", selected with
-// "imm8", and store the result in "dst".
+// AVX_MM256_EXTRACTF128_PD does the same as the intrinsic _mm256_extractf128_pd
+// (vextractf128 xmm, ymm, imm8).
 func AVX_MM256_EXTRACTF128_PD(a M256, imm8 int32) M128 {
 	return internal.AVX_MM256_EXTRACTF128_PD(a, imm8)
 }
 
-// AVX_MM256_EXTRACTF128_SI256 is _mm256_extractf128_si256: Extract 128 bits (composed of
-// integer data) from "a", selected with "imm8", and store the result in "dst".
+// AVX_MM256_EXTRACTF128_SI256 does the same as the intrinsic _mm256_extractf128_si256
+// (vextractf128 xmm, ymm, imm8).
 func AVX_MM256_EXTRACTF128_SI256(a M256, imm8 int32) M128 {
 	return internal.AVX_MM256_EXTRACTF128_SI256(a, imm8)
 }
 
-// AVX_MM256_EXTRACT_EPI32 is _mm256_extract_epi32: Extract a 32-bit integer from "a",
-// selected with "index", and store the result in "dst".
+// AVX_MM256_EXTRACT_EPI32 does the same as the intrinsic _mm256_extract_epi32 (a
+// sequence).
 func AVX_MM256_EXTRACT_EPI32(a M256, index int32) int32 {
 	return internal.AVX_MM256_EXTRACT_EPI32(a, index)
 }
 
-// AVX_MM256_EXTRACT_EPI64 is _mm256_extract_epi64: Extract a 64-bit integer from "a",
-// selected with "index", and store the result in "dst".
+// AVX_MM256_EXTRACT_EPI64 does the same as the intrinsic _mm256_extract_epi64 (a
+// sequence).
 func AVX_MM256_EXTRACT_EPI64(a M256, index int32) int64 {
 	return internal.AVX_MM256_EXTRACT_EPI64(a, index)
 }
 
-// AVX_MM256_PERMUTEVAR_PS is _mm256_permutevar_ps: Shuffle single-precision (32-bit)
-// floating-point elements in "a" within 128-bit lanes using the control in "b", and store
-// the results in "dst".
+// AVX_MM256_PERMUTEVAR_PS does the same as the intrinsic _mm256_permutevar_ps (vpermilps
+// ymm, ymm, ymm).
 func AVX_MM256_PERMUTEVAR_PS(a M256, b M256) M256 {
 	return internal.AVX_MM256_PERMUTEVAR_PS(a, b)
 }
 
-// AVX_MM_PERMUTEVAR_PS is _mm_permutevar_ps: Shuffle single-precision (32-bit)
-// floating-point elements in "a" using the control in "b", and store the results in "dst".
+// AVX_MM_PERMUTEVAR_PS does the same as the intrinsic _mm_permutevar_ps (vpermilps xmm,
+// xmm, xmm).
 func AVX_MM_PERMUTEVAR_PS(a M128, b M128) M128 {
 	return internal.AVX_MM_PERMUTEVAR_PS(a, b)
 }
 
-// AVX_MM256_PERMUTE_PS is _mm256_permute_ps: Shuffle single-precision (32-bit)
-// floating-point elements in "a" within 128-bit lanes using the control in "imm8", and
-// store the results in "dst".
+// AVX_MM256_PERMUTE_PS does the same as the intrinsic _mm256_permute_ps (vpermilps ymm,
+// ymm, imm8).
 func AVX_MM256_PERMUTE_PS(a M256, imm8 int32) M256 {
 	return internal.AVX_MM256_PERMUTE_PS(a, imm8)
 }
 
-// AVX_MM_PERMUTE_PS is _mm_permute_ps: Shuffle single-precision (32-bit) floating-point
-// elements in "a" using the control in "imm8", and store the results in "dst".
+// AVX_MM_PERMUTE_PS does the same as the intrinsic _mm_permute_ps (vpermilps xmm, xmm,
+// imm8).
 func AVX_MM_PERMUTE_PS(a M128, imm8 int32) M128 {
 	return internal.AVX_MM_PERMUTE_PS(a, imm8)
 }
 
-// AVX_MM256_PERMUTEVAR_PD is _mm256_permutevar_pd: Shuffle double-precision (64-bit)
-// floating-point elements in "a" within 128-bit lanes using the control in "b", and store
-// the results in "dst".
+// AVX_MM256_PERMUTEVAR_PD does the same as the intrinsic _mm256_permutevar_pd (vpermilpd
+// ymm, ymm, ymm).
 func AVX_MM256_PERMUTEVAR_PD(a M256, b M256) M256 {
 	return internal.AVX_MM256_PERMUTEVAR_PD(a, b)
 }
 
-// AVX_MM_PERMUTEVAR_PD is _mm_permutevar_pd: Shuffle double-precision (64-bit)
-// floating-point elements in "a" using the control in "b", and store the results in "dst".
+// AVX_MM_PERMUTEVAR_PD does the same as the intrinsic _mm_permutevar_pd (vpermilpd xmm,
+// xmm, xmm).
 func AVX_MM_PERMUTEVAR_PD(a M128, b M128) M128 {
 	return internal.AVX_MM_PERMUTEVAR_PD(a, b)
 }
 
-// AVX_MM256_PERMUTE_PD is _mm256_permute_pd: Shuffle double-precision (64-bit)
-// floating-point elements in "a" within 128-bit lanes using the control in "imm8", and
-// store the results in "dst".
+// AVX_MM256_PERMUTE_PD does the same as the intrinsic _mm256_permute_pd (vpermilpd ymm,
+// ymm, imm8).
 func AVX_MM256_PERMUTE_PD(a M256, imm8 int32) M256 {
 	return internal.AVX_MM256_PERMUTE_PD(a, imm8)
 }
 
-// AVX_MM_PERMUTE_PD is _mm_permute_pd: Shuffle double-precision (64-bit) floating-point
-// elements in "a" using the control in "imm8", and store the results in "dst".
+// AVX_MM_PERMUTE_PD does the same as the intrinsic _mm_permute_pd (vpermilpd xmm, xmm,
+// imm8).
 func AVX_MM_PERMUTE_PD(a M128, imm8 int32) M128 {
 	return internal.AVX_MM_PERMUTE_PD(a, imm8)
 }
 
-// AVX_MM256_PERMUTE2F128_PS is _mm256_permute2f128_ps: Shuffle 128-bits (composed of 4
-// packed single-precision (32-bit) floating-point elements) selected by "imm8" from "a"
-// and "b", and store the results in "dst".
+// AVX_MM256_PERMUTE2F128_PS does the same as the intrinsic _mm256_permute2f128_ps
+// (vperm2f128 ymm, ymm, ymm, imm8).
 func AVX_MM256_PERMUTE2F128_PS(a M256, b M256, imm8 int32) M256 {
 	return internal.AVX_MM256_PERMUTE2F128_PS(a, b, imm8)
 }
 
-// AVX_MM256_PERMUTE2F128_PD is _mm256_permute2f128_pd: Shuffle 128-bits (composed of 2
-// packed double-precision (64-bit) floating-point elements) selected by "imm8" from "a"
-// and "b", and store the results in "dst".
+// AVX_MM256_PERMUTE2F128_PD does the same as the intrinsic _mm256_permute2f128_pd
+// (vperm2f128 ymm, ymm, ymm, imm8).
 func AVX_MM256_PERMUTE2F128_PD(a M256, b M256, imm8 int32) M256 {
 	return internal.AVX_MM256_PERMUTE2F128_PD(a, b, imm8)
 }
 
-// AVX_MM256_PERMUTE2F128_SI256 is _mm256_permute2f128_si256: Shuffle 128-bits (composed of
-// integer data) selected by "imm8" from "a" and "b", and store the results in "dst".
+// AVX_MM256_PERMUTE2F128_SI256 does the same as the intrinsic _mm256_permute2f128_si256
+// (vperm2f128 ymm, ymm, ymm, imm8).
 func AVX_MM256_PERMUTE2F128_SI256(a M256, b M256, imm8 int32) M256 {
 	return internal.AVX_MM256_PERMUTE2F128_SI256(a, b, imm8)
 }
 
-// AVX_MM256_INSERTF128_PS is _mm256_insertf128_ps: Copy "a" to "dst", then insert 128 bits
-// (composed of 4 packed single-precision (32-bit) floating-point elements) from "b" into
-// "dst" at the location specified by "imm8".
+// AVX_MM256_INSERTF128_PS does the same as the intrinsic _mm256_insertf128_ps (vinsertf128
+// ymm, ymm, xmm, imm8).
 func AVX_MM256_INSERTF128_PS(a M256, b M128, imm8 int32) M256 {
 	return internal.AVX_MM256_INSERTF128_PS(a, b, imm8)
 }
 
-// AVX_MM256_INSERTF128_PD is _mm256_insertf128_pd: Copy "a" to "dst", then insert 128 bits
-// (composed of 2 packed double-precision (64-bit) floating-point elements) from "b" into
-// "dst" at the location specified by "imm8".
+// AVX_MM256_INSERTF128_PD does the same as the intrinsic _mm256_insertf128_pd (vinsertf128
+// ymm, ymm, xmm, imm8).
 func AVX_MM256_INSERTF128_PD(a M256, b M128, imm8 int32) M256 {
 	return internal.AVX_MM256_INSERTF128_PD(a, b, imm8)
 }
 
-// AVX_MM256_INSERTF128_SI256 is _mm256_insertf128_si256: Copy "a" to "dst", then insert
-// 128 bits from "b" into "dst" at the location specified by "imm8".
+// AVX_MM256_INSERTF128_SI256 does the same as the intrinsic _mm256_insertf128_si256
+// (vinsertf128 ymm, ymm, xmm, imm8).
 func AVX_MM256_INSERTF128_SI256(a M256, b M128, imm8 int32) M256 {
 	return internal.AVX_MM256_INSERTF128_SI256(a, b, imm8)
 }
 
-// AVX_MM256_INSERT_EPI8 is _mm256_insert_epi8: Copy "a" to "dst", and insert the 8-bit
-// integer "i" into "dst" at the location specified by "index".
+// AVX_MM256_INSERT_EPI8 does the same as the intrinsic _mm256_insert_epi8 (a sequence).
 func AVX_MM256_INSERT_EPI8(a M256, i int8, index int32) M256 {
 	return internal.AVX_MM256_INSERT_EPI8(a, i, index)
 }
 
-// AVX_MM256_INSERT_EPI16 is _mm256_insert_epi16: Copy "a" to "dst", and insert the 16-bit
-// integer "i" into "dst" at the location specified by "index".
+// AVX_MM256_INSERT_EPI16 does the same as the intrinsic _mm256_insert_epi16 (a sequence).
 func AVX_MM256_INSERT_EPI16(a M256, i int16, index int32) M256 {
 	return internal.AVX_MM256_INSERT_EPI16(a, i, index)
 }
 
-// AVX_MM256_INSERT_EPI32 is _mm256_insert_epi32: Copy "a" to "dst", and insert the 32-bit
-// integer "i" into "dst" at the location specified by "index".
+// AVX_MM256_INSERT_EPI32 does the same as the intrinsic _mm256_insert_epi32 (a sequence).
 func AVX_MM256_INSERT_EPI32(a M256, i int32, index int32) M256 {
 	return internal.AVX_MM256_INSERT_EPI32(a, i, index)
 }
 
-// AVX_MM256_INSERT_EPI64 is _mm256_insert_epi64: Copy "a" to "dst", and insert the 64-bit
-// integer "i" into "dst" at the location specified by "index".
+// AVX_MM256_INSERT_EPI64 does the same as the intrinsic _mm256_insert_epi64 (a sequence).
 func AVX_MM256_INSERT_EPI64(a M256, i int64, index int32) M256 {
 	return internal.AVX_MM256_INSERT_EPI64(a, i, index)
 }
 
-// AVX_MM256_UNPACKHI_PD is _mm256_unpackhi_pd: Unpack and interleave double-precision
-// (64-bit) floating-point elements from the high half of each 128-bit lane in "a" and "b",
-// and store the results in "dst".
+// AVX_MM256_UNPACKHI_PD does the same as the intrinsic _mm256_unpackhi_pd (vunpckhpd ymm,
+// ymm, ymm).
 func AVX_MM256_UNPACKHI_PD(a M256, b M256) M256 {
 	return internal.AVX_MM256_UNPACKHI_PD(a, b)
 }
 
-// AVX_MM256_UNPACKHI_PS is _mm256_unpackhi_ps: Unpack and interleave single-precision
-// (32-bit) floating-point elements from the high half of each 128-bit lane in "a" and "b",
-// and store the results in "dst".
+// AVX_MM256_UNPACKHI_PS does the same as the intrinsic _mm256_unpackhi_ps (vunpckhps ymm,
+// ymm, ymm).
 func AVX_MM256_UNPACKHI_PS(a M256, b M256) M256 {
 	return internal.AVX_MM256_UNPACKHI_PS(a, b)
 }
 
-// AVX_MM256_UNPACKLO_PD is _mm256_unpacklo_pd: Unpack and interleave double-precision
-// (64-bit) floating-point elements from the low half of each 128-bit lane in "a" and "b",
-// and store the results in "dst".
+// AVX_MM256_UNPACKLO_PD does the same as the intrinsic _mm256_unpacklo_pd (vunpcklpd ymm,
+// ymm, ymm).
 func AVX_MM256_UNPACKLO_PD(a M256, b M256) M256 {
 	return internal.AVX_MM256_UNPACKLO_PD(a, b)
 }
 
-// AVX_MM256_UNPACKLO_PS is _mm256_unpacklo_ps: Unpack and interleave single-precision
-// (32-bit) floating-point elements from the low half of each 128-bit lane in "a" and "b",
-// and store the results in "dst".
+// AVX_MM256_UNPACKLO_PS does the same as the intrinsic _mm256_unpacklo_ps (vunpcklps ymm,
+// ymm, ymm).
 func AVX_MM256_UNPACKLO_PS(a M256, b M256) M256 {
 	return internal.AVX_MM256_UNPACKLO_PS(a, b)
 }
 
-// AVX_MM256_MAX_PD is _mm256_max_pd: Compare packed double-precision (64-bit)
-// floating-point elements in "a" and "b", and store packed maximum values in "dst".
+// AVX_MM256_MAX_PD does the same as the intrinsic _mm256_max_pd (vmaxpd ymm, ymm, ymm).
 func AVX_MM256_MAX_PD(a M256, b M256) M256 {
 	return internal.AVX_MM256_MAX_PD(a, b)
 }
 
-// AVX_MM256_MAX_PS is _mm256_max_ps: Compare packed single-precision (32-bit)
-// floating-point elements in "a" and "b", and store packed maximum values in "dst".
+// AVX_MM256_MAX_PS does the same as the intrinsic _mm256_max_ps (vmaxps ymm, ymm, ymm).
 func AVX_MM256_MAX_PS(a M256, b M256) M256 {
 	return internal.AVX_MM256_MAX_PS(a, b)
 }
 
-// AVX_MM256_MIN_PD is _mm256_min_pd: Compare packed double-precision (64-bit)
-// floating-point elements in "a" and "b", and store packed minimum values in "dst".
+// AVX_MM256_MIN_PD does the same as the intrinsic _mm256_min_pd (vminpd ymm, ymm, ymm).
 func AVX_MM256_MIN_PD(a M256, b M256) M256 {
 	return internal.AVX_MM256_MIN_PD(a, b)
 }
 
-// AVX_MM256_MIN_PS is _mm256_min_ps: Compare packed single-precision (32-bit)
-// floating-point elements in "a" and "b", and store packed minimum values in "dst".
+// AVX_MM256_MIN_PS does the same as the intrinsic _mm256_min_ps (vminps ymm, ymm, ymm).
 func AVX_MM256_MIN_PS(a M256, b M256) M256 {
 	return internal.AVX_MM256_MIN_PS(a, b)
 }
 
-// AVX_MM256_ROUND_PD is _mm256_round_pd: Round the packed double-precision (64-bit)
-// floating-point elements in "a" using the "rounding" parameter, and store the results as
-// packed double-precision floating-point elements in "dst".
+// AVX_MM256_ROUND_PD does the same as the intrinsic _mm256_round_pd (vroundpd ymm, ymm,
+// imm8).
 func AVX_MM256_ROUND_PD(a M256, rounding int32) M256 {
 	return internal.AVX_MM256_ROUND_PD(a, rounding)
 }
 
-// AVX_MM256_ROUND_PS is _mm256_round_ps: Round the packed single-precision (32-bit)
-// floating-point elements in "a" using the "rounding" parameter, and store the results as
-// packed single-precision floating-point elements in "dst".
+// AVX_MM256_ROUND_PS does the same as the intrinsic _mm256_round_ps (vroundps ymm, ymm,
+// imm8).
 func AVX_MM256_ROUND_PS(a M256, rounding int32) M256 {
 	return internal.AVX_MM256_ROUND_PS(a, rounding)
 }
 
-// AVX_MM256_FLOOR_PS is _mm256_floor_ps: Round the packed single-precision (32-bit)
-// floating-point elements in "a" down to an integer value, and store the results as packed
-// single-precision floating-point elements in "dst".
+// AVX_MM256_FLOOR_PS does the same as the intrinsic _mm256_floor_ps (vroundps ymm, ymm,
+// imm8).
 func AVX_MM256_FLOOR_PS(a M256) M256 {
 	return internal.AVX_MM256_FLOOR_PS(a)
 }
 
-// AVX_MM256_CEIL_PS is _mm256_ceil_ps: Round the packed single-precision (32-bit)
-// floating-point elements in "a" up to an integer value, and store the results as packed
-// single-precision floating-point elements in "dst".
+// AVX_MM256_CEIL_PS does the same as the intrinsic _mm256_ceil_ps (vroundps ymm, ymm,
+// imm8).
 func AVX_MM256_CEIL_PS(a M256) M256 {
 	return internal.AVX_MM256_CEIL_PS(a)
 }
 
-// AVX_MM256_FLOOR_PD is _mm256_floor_pd: Round the packed double-precision (64-bit)
-// floating-point elements in "a" down to an integer value, and store the results as packed
-// double-precision floating-point elements in "dst".
+// AVX_MM256_FLOOR_PD does the same as the intrinsic _mm256_floor_pd (vroundpd ymm, ymm,
+// imm8).
 func AVX_MM256_FLOOR_PD(a M256) M256 {
 	return internal.AVX_MM256_FLOOR_PD(a)
 }
 
-// AVX_MM256_CEIL_PD is _mm256_ceil_pd: Round the packed double-precision (64-bit)
-// floating-point elements in "a" up to an integer value, and store the results as packed
-// double-precision floating-point elements in "dst".
+// AVX_MM256_CEIL_PD does the same as the intrinsic _mm256_ceil_pd (vroundpd ymm, ymm,
+// imm8).
 func AVX_MM256_CEIL_PD(a M256) M256 {
 	return internal.AVX_MM256_CEIL_PD(a)
 }
 
-// AVX_MM_CMP_PD is _mm_cmp_pd: Compare packed double-precision (64-bit) floating-point
-// elements in "a" and "b" based on the comparison operand specified by "imm8", and store
-// the results in "dst".
+// AVX_MM_CMP_PD does the same as the intrinsic _mm_cmp_pd (vcmppd xmm, xmm, xmm, imm8).
 func AVX_MM_CMP_PD(a M128, b M128, imm8 int32) M128 {
 	return internal.AVX_MM_CMP_PD(a, b, imm8)
 }
 
-// AVX_MM256_CMP_PD is _mm256_cmp_pd: Compare packed double-precision (64-bit)
-// floating-point elements in "a" and "b" based on the comparison operand specified by
-// "imm8", and store the results in "dst".
+// AVX_MM256_CMP_PD does the same as the intrinsic _mm256_cmp_pd (vcmppd ymm, ymm, ymm,
+// imm8).
 func AVX_MM256_CMP_PD(a M256, b M256, imm8 int32) M256 {
 	return internal.AVX_MM256_CMP_PD(a, b, imm8)
 }
 
-// AVX_MM_CMP_PS is _mm_cmp_ps: Compare packed single-precision (32-bit) floating-point
-// elements in "a" and "b" based on the comparison operand specified by "imm8", and store
-// the results in "dst".
+// AVX_MM_CMP_PS does the same as the intrinsic _mm_cmp_ps (vcmpps xmm, xmm, xmm, imm8).
 func AVX_MM_CMP_PS(a M128, b M128, imm8 int32) M128 {
 	return internal.AVX_MM_CMP_PS(a, b, imm8)
 }
 
-// AVX_MM256_CMP_PS is _mm256_cmp_ps: Compare packed single-precision (32-bit)
-// floating-point elements in "a" and "b" based on the comparison operand specified by
-// "imm8", and store the results in "dst".
+// AVX_MM256_CMP_PS does the same as the intrinsic _mm256_cmp_ps (vcmpps ymm, ymm, ymm,
+// imm8).
 func AVX_MM256_CMP_PS(a M256, b M256, imm8 int32) M256 {
 	return internal.AVX_MM256_CMP_PS(a, b, imm8)
 }
 
-// AVX_MM_CMP_SD is _mm_cmp_sd: Compare the lower double-precision (64-bit) floating-point
-// element in "a" and "b" based on the comparison operand specified by "imm8", store the
-// result in the lower element of "dst", and copy the upper element from "a" to the upper
-// element of "dst".
+// AVX_MM_CMP_SD does the same as the intrinsic _mm_cmp_sd (vcmpsd xmm, xmm, xmm, imm8).
 func AVX_MM_CMP_SD(a M128, b M128, imm8 int32) M128 {
 	return internal.AVX_MM_CMP_SD(a, b, imm8)
 }
 
-// AVX_MM_CMP_SS is _mm_cmp_ss: Compare the lower single-precision (32-bit) floating-point
-// element in "a" and "b" based on the comparison operand specified by "imm8", store the
-// result in the lower element of "dst", and copy the upper 3 packed elements from "a" to
-// the upper elements of "dst".
+// AVX_MM_CMP_SS does the same as the intrinsic _mm_cmp_ss (vcmpss xmm, xmm, xmm, imm8).
 func AVX_MM_CMP_SS(a M128, b M128, imm8 int32) M128 {
 	return internal.AVX_MM_CMP_SS(a, b, imm8)
 }
 
-// AVX_MM256_CVTEPI32_PD is _mm256_cvtepi32_pd: Convert packed signed 32-bit integers in
-// "a" to packed double-precision (64-bit) floating-point elements, and store the results
-// in "dst".
+// AVX_MM256_CVTEPI32_PD does the same as the intrinsic _mm256_cvtepi32_pd (vcvtdq2pd ymm,
+// xmm).
 func AVX_MM256_CVTEPI32_PD(a M128) M256 {
 	return internal.AVX_MM256_CVTEPI32_PD(a)
 }
 
-// AVX_MM256_CVTEPI32_PS is _mm256_cvtepi32_ps: Convert packed signed 32-bit integers in
-// "a" to packed single-precision (32-bit) floating-point elements, and store the results
-// in "dst".
+// AVX_MM256_CVTEPI32_PS does the same as the intrinsic _mm256_cvtepi32_ps (vcvtdq2ps ymm,
+// ymm).
 func AVX_MM256_CVTEPI32_PS(a M256) M256 {
 	return internal.AVX_MM256_CVTEPI32_PS(a)
 }
 
-// AVX_MM256_CVTPD_PS is _mm256_cvtpd_ps: Convert packed double-precision (64-bit)
-// floating-point elements in "a" to packed single-precision (32-bit) floating-point
-// elements, and store the results in "dst".
+// AVX_MM256_CVTPD_PS does the same as the intrinsic _mm256_cvtpd_ps (vcvtpd2ps xmm, ymm).
 func AVX_MM256_CVTPD_PS(a M256) M128 {
 	return internal.AVX_MM256_CVTPD_PS(a)
 }
 
-// AVX_MM256_CVTPS_EPI32 is _mm256_cvtps_epi32: Convert packed single-precision (32-bit)
-// floating-point elements in "a" to packed 32-bit integers, and store the results in
-// "dst".
+// AVX_MM256_CVTPS_EPI32 does the same as the intrinsic _mm256_cvtps_epi32 (vcvtps2dq ymm,
+// ymm).
 func AVX_MM256_CVTPS_EPI32(a M256) M256 {
 	return internal.AVX_MM256_CVTPS_EPI32(a)
 }
 
-// AVX_MM256_CVTPS_PD is _mm256_cvtps_pd: Convert packed single-precision (32-bit)
-// floating-point elements in "a" to packed double-precision (64-bit) floating-point
-// elements, and store the results in "dst".
+// AVX_MM256_CVTPS_PD does the same as the intrinsic _mm256_cvtps_pd (vcvtps2pd ymm, xmm).
 func AVX_MM256_CVTPS_PD(a M128) M256 {
 	return internal.AVX_MM256_CVTPS_PD(a)
 }
 
-// AVX_MM256_CVTTPD_EPI32 is _mm256_cvttpd_epi32: Convert packed double-precision (64-bit)
-// floating-point elements in "a" to packed 32-bit integers with truncation, and store the
-// results in "dst".
+// AVX_MM256_CVTTPD_EPI32 does the same as the intrinsic _mm256_cvttpd_epi32 (vcvttpd2dq
+// xmm, ymm).
 func AVX_MM256_CVTTPD_EPI32(a M256) M128 {
 	return internal.AVX_MM256_CVTTPD_EPI32(a)
 }
 
-// AVX_MM256_CVTPD_EPI32 is _mm256_cvtpd_epi32: Convert packed double-precision (64-bit)
-// floating-point elements in "a" to packed 32-bit integers, and store the results in
-// "dst".
+// AVX_MM256_CVTPD_EPI32 does the same as the intrinsic _mm256_cvtpd_epi32 (vcvtpd2dq xmm,
+// ymm).
 func AVX_MM256_CVTPD_EPI32(a M256) M128 {
 	return internal.AVX_MM256_CVTPD_EPI32(a)
 }
 
-// AVX_MM256_CVTTPS_EPI32 is _mm256_cvttps_epi32: Convert packed single-precision (32-bit)
-// floating-point elements in "a" to packed 32-bit integers with truncation, and store the
-// results in "dst".
+// AVX_MM256_CVTTPS_EPI32 does the same as the intrinsic _mm256_cvttps_epi32 (vcvttps2dq
+// ymm, ymm).
 func AVX_MM256_CVTTPS_EPI32(a M256) M256 {
 	return internal.AVX_MM256_CVTTPS_EPI32(a)
 }
 
-// AVX_MM256_CVTSS_F32 is _mm256_cvtss_f32: Copy the lower single-precision (32-bit)
-// floating-point element of "a" to "dst".
+// AVX_MM256_CVTSS_F32 does the same as the intrinsic _mm256_cvtss_f32 (vmovss m32, xmm).
 func AVX_MM256_CVTSS_F32(a M256) float32 {
 	return internal.AVX_MM256_CVTSS_F32(a)
 }
 
-// AVX_MM256_CVTSD_F64 is _mm256_cvtsd_f64: Copy the lower double-precision (64-bit)
-// floating-point element of "a" to "dst".
+// AVX_MM256_CVTSD_F64 does the same as the intrinsic _mm256_cvtsd_f64 (vmovsd m64, xmm).
 func AVX_MM256_CVTSD_F64(a M256) float64 {
 	return internal.AVX_MM256_CVTSD_F64(a)
 }
 
-// AVX_MM256_CVTSI256_SI32 is _mm256_cvtsi256_si32: Copy the lower 32-bit integer in "a" to
-// "dst".
+// AVX_MM256_CVTSI256_SI32 does the same as the intrinsic _mm256_cvtsi256_si32 (vmovd r32,
+// xmm).
 func AVX_MM256_CVTSI256_SI32(a M256) int32 {
 	return internal.AVX_MM256_CVTSI256_SI32(a)
 }
 
-// AVX_MM256_BROADCAST_SS is _mm256_broadcast_ss: Broadcast a single-precision (32-bit)
-// floating-point element from memory to all elements of "dst".
+// AVX_MM256_BROADCAST_SS does the same as the intrinsic _mm256_broadcast_ss (vbroadcastss
+// ymm, m32).
 func AVX_MM256_BROADCAST_SS(mem_addr []byte) M256 {
 	return internal.AVX_MM256_BROADCAST_SS(mem_addr)
 }
 
-// AVX_MM_BROADCAST_SS is _mm_broadcast_ss: Broadcast a single-precision (32-bit)
-// floating-point element from memory to all elements of "dst".
+// AVX_MM_BROADCAST_SS does the same as the intrinsic _mm_broadcast_ss (vbroadcastss xmm,
+// m32).
 func AVX_MM_BROADCAST_SS(mem_addr []byte) M128 {
 	return internal.AVX_MM_BROADCAST_SS(mem_addr)
 }
 
-// AVX_MM256_BROADCAST_SD is _mm256_broadcast_sd: Broadcast a double-precision (64-bit)
-// floating-point element from memory to all elements of "dst".
+// AVX_MM256_BROADCAST_SD does the same as the intrinsic _mm256_broadcast_sd (vbroadcastsd
+// ymm, m64).
 func AVX_MM256_BROADCAST_SD(mem_addr []byte) M256 {
 	return internal.AVX_MM256_BROADCAST_SD(mem_addr)
 }
 
-// AVX_MM256_BROADCAST_PS is _mm256_broadcast_ps: Broadcast 128 bits from memory (composed
-// of 4 packed single-precision (32-bit) floating-point elements) to all elements of "dst".
+// AVX_MM256_BROADCAST_PS does the same as the intrinsic _mm256_broadcast_ps
+// (vbroadcastf128 ymm, m128).
 func AVX_MM256_BROADCAST_PS(mem_addr []byte) M256 {
 	return internal.AVX_MM256_BROADCAST_PS(mem_addr)
 }
 
-// AVX_MM256_BROADCAST_PD is _mm256_broadcast_pd: Broadcast 128 bits from memory (composed
-// of 2 packed double-precision (64-bit) floating-point elements) to all elements of "dst".
+// AVX_MM256_BROADCAST_PD does the same as the intrinsic _mm256_broadcast_pd
+// (vbroadcastf128 ymm, m128).
 func AVX_MM256_BROADCAST_PD(mem_addr []byte) M256 {
 	return internal.AVX_MM256_BROADCAST_PD(mem_addr)
 }
 
-// AVX_MM256_LOAD_PD is _mm256_load_pd: Load 256-bits (composed of 4 packed
-// double-precision (64-bit) floating-point elements) from memory into "dst". "mem_addr"
-// must be aligned on a 32-byte boundary or a general-protection exception may be
-// generated.
+// AVX_MM256_LOAD_PD does the same as the intrinsic _mm256_load_pd (vmovapd ymm, m256).
 func AVX_MM256_LOAD_PD(mem_addr []byte) M256 {
 	return internal.AVX_MM256_LOAD_PD(mem_addr)
 }
 
-// AVX_MM256_LOAD_PS is _mm256_load_ps: Load 256-bits (composed of 8 packed
-// single-precision (32-bit) floating-point elements) from memory into "dst". "mem_addr"
-// must be aligned on a 32-byte boundary or a general-protection exception may be
-// generated.
+// AVX_MM256_LOAD_PS does the same as the intrinsic _mm256_load_ps (vmovaps ymm, m256).
 func AVX_MM256_LOAD_PS(mem_addr []byte) M256 {
 	return internal.AVX_MM256_LOAD_PS(mem_addr)
 }
 
-// AVX_MM256_LOADU_PD is _mm256_loadu_pd: Load 256-bits (composed of 4 packed
-// double-precision (64-bit) floating-point elements) from memory into "dst". "mem_addr"
-// does not need to be aligned on any particular boundary.
+// AVX_MM256_LOADU_PD does the same as the intrinsic _mm256_loadu_pd (vmovupd ymm, m256).
 func AVX_MM256_LOADU_PD(mem_addr []byte) M256 {
 	return internal.AVX_MM256_LOADU_PD(mem_addr)
 }
 
-// AVX_MM256_LOADU_PS is _mm256_loadu_ps: Load 256-bits (composed of 8 packed
-// single-precision (32-bit) floating-point elements) from memory into "dst". "mem_addr"
-// does not need to be aligned on any particular boundary.
+// AVX_MM256_LOADU_PS does the same as the intrinsic _mm256_loadu_ps (vmovups ymm, m256).
 func AVX_MM256_LOADU_PS(mem_addr []byte) M256 {
 	return internal.AVX_MM256_LOADU_PS(mem_addr)
 }
 
-// AVX_MM256_LOAD_SI256 is _mm256_load_si256: Load 256-bits of integer data from memory
-// into "dst". "mem_addr" must be aligned on a 32-byte boundary or a general-protection
-// exception may be generated.
+// AVX_MM256_LOAD_SI256 does the same as the intrinsic _mm256_load_si256 (vmovdqa ymm,
+// m256).
 func AVX_MM256_LOAD_SI256(mem_addr []byte) M256 {
 	return internal.AVX_MM256_LOAD_SI256(mem_addr)
 }
 
-// AVX_MM256_LOADU_SI256 is _mm256_loadu_si256: Load 256-bits of integer data from memory
-// into "dst". "mem_addr" does not need to be aligned on any particular boundary.
+// AVX_MM256_LOADU_SI256 does the same as the intrinsic _mm256_loadu_si256 (vmovdqu ymm,
+// m256).
 func AVX_MM256_LOADU_SI256(mem_addr []byte) M256 {
 	return internal.AVX_MM256_LOADU_SI256(mem_addr)
 }
 
-// AVX_MM256_MASKLOAD_PD is _mm256_maskload_pd: Load packed double-precision (64-bit)
-// floating-point elements from memory into "dst" using "mask" (elements are zeroed out
-// when the high bit of the corresponding element is not set).
+// AVX_MM256_MASKLOAD_PD does the same as the intrinsic _mm256_maskload_pd (vmaskmovpd ymm,
+// ymm, m256).
 func AVX_MM256_MASKLOAD_PD(mem_addr []byte, mask M256) M256 {
 	return internal.AVX_MM256_MASKLOAD_PD(mem_addr, mask)
 }
 
-// AVX_MM_MASKLOAD_PD is _mm_maskload_pd: Load packed double-precision (64-bit)
-// floating-point elements from memory into "dst" using "mask" (elements are zeroed out
-// when the high bit of the corresponding element is not set).
+// AVX_MM_MASKLOAD_PD does the same as the intrinsic _mm_maskload_pd (vmaskmovpd xmm, xmm,
+// m128).
 func AVX_MM_MASKLOAD_PD(mem_addr []byte, mask M128) M128 {
 	return internal.AVX_MM_MASKLOAD_PD(mem_addr, mask)
 }
 
-// AVX_MM256_MASKLOAD_PS is _mm256_maskload_ps: Load packed single-precision (32-bit)
-// floating-point elements from memory into "dst" using "mask" (elements are zeroed out
-// when the high bit of the corresponding element is not set).
+// AVX_MM256_MASKLOAD_PS does the same as the intrinsic _mm256_maskload_ps (vmaskmovps ymm,
+// ymm, m256).
 func AVX_MM256_MASKLOAD_PS(mem_addr []byte, mask M256) M256 {
 	return internal.AVX_MM256_MASKLOAD_PS(mem_addr, mask)
 }
 
-// AVX_MM_MASKLOAD_PS is _mm_maskload_ps: Load packed single-precision (32-bit)
-// floating-point elements from memory into "dst" using "mask" (elements are zeroed out
-// when the high bit of the corresponding element is not set).
+// AVX_MM_MASKLOAD_PS does the same as the intrinsic _mm_maskload_ps (vmaskmovps xmm, xmm,
+// m128).
 func AVX_MM_MASKLOAD_PS(mem_addr []byte, mask M128) M128 {
 	return internal.AVX_MM_MASKLOAD_PS(mem_addr, mask)
 }
 
-// AVX_MM256_LDDQU_SI256 is _mm256_lddqu_si256: Load 256-bits of integer data from
-// unaligned memory into "dst". This intrinsic may perform better than "_mm256_loadu_si256"
-// when the data crosses a cache line boundary.
+// AVX_MM256_LDDQU_SI256 does the same as the intrinsic _mm256_lddqu_si256 (vlddqu ymm,
+// m256).
 func AVX_MM256_LDDQU_SI256(mem_addr []byte) M256 {
 	return internal.AVX_MM256_LDDQU_SI256(mem_addr)
 }
 
-// AVX_MM256_LOADU2_M128 is _mm256_loadu2_m128: Load two 128-bit values (composed of 4
-// packed single-precision (32-bit) floating-point elements) from memory, and combine them
-// into a 256-bit value in "dst". "hiaddr" and "loaddr" do not need to be aligned on any
-// particular boundary.
+// AVX_MM256_LOADU2_M128 does the same as the intrinsic _mm256_loadu2_m128 (a sequence).
 func AVX_MM256_LOADU2_M128(hiaddr []byte, loaddr []byte) M256 {
 	return internal.AVX_MM256_LOADU2_M128(hiaddr, loaddr)
 }
 
-// AVX_MM256_LOADU2_M128D is _mm256_loadu2_m128d: Load two 128-bit values (composed of 2
-// packed double-precision (64-bit) floating-point elements) from memory, and combine them
-// into a 256-bit value in "dst". "hiaddr" and "loaddr" do not need to be aligned on any
-// particular boundary.
+// AVX_MM256_LOADU2_M128D does the same as the intrinsic _mm256_loadu2_m128d (a sequence).
 func AVX_MM256_LOADU2_M128D(hiaddr []byte, loaddr []byte) M256 {
 	return internal.AVX_MM256_LOADU2_M128D(hiaddr, loaddr)
 }
 
-// AVX_MM256_LOADU2_M128I is _mm256_loadu2_m128i: Load two 128-bit values (composed of
-// integer data) from memory, and combine them into a 256-bit value in "dst". "hiaddr" and
-// "loaddr" do not need to be aligned on any particular boundary.
+// AVX_MM256_LOADU2_M128I does the same as the intrinsic _mm256_loadu2_m128i (a sequence).
 func AVX_MM256_LOADU2_M128I(hiaddr []byte, loaddr []byte) M256 {
 	return internal.AVX_MM256_LOADU2_M128I(hiaddr, loaddr)
 }
 
-// AVX_MM256_STORE_PD is _mm256_store_pd: Store 256-bits (composed of 4 packed
-// double-precision (64-bit) floating-point elements) from "a" into memory. "mem_addr" must
-// be aligned on a 32-byte boundary or a general-protection exception may be generated.
+// AVX_MM256_STORE_PD does the same as the intrinsic _mm256_store_pd (vmovapd m256, ymm).
 func AVX_MM256_STORE_PD(mem_addr []byte, a M256) {
 	internal.AVX_MM256_STORE_PD(mem_addr, a)
 }
 
-// AVX_MM256_STORE_PS is _mm256_store_ps: Store 256-bits (composed of 8 packed
-// single-precision (32-bit) floating-point elements) from "a" into memory. "mem_addr" must
-// be aligned on a 32-byte boundary or a general-protection exception may be generated.
+// AVX_MM256_STORE_PS does the same as the intrinsic _mm256_store_ps (vmovaps m256, ymm).
 func AVX_MM256_STORE_PS(mem_addr []byte, a M256) {
 	internal.AVX_MM256_STORE_PS(mem_addr, a)
 }
 
-// AVX_MM256_STOREU_PD is _mm256_storeu_pd: Store 256-bits (composed of 4 packed
-// double-precision (64-bit) floating-point elements) from "a" into memory. "mem_addr" does
-// not need to be aligned on any particular boundary.
+// AVX_MM256_STOREU_PD does the same as the intrinsic _mm256_storeu_pd (vmovupd m256, ymm).
 func AVX_MM256_STOREU_PD(mem_addr []byte, a M256) {
 	internal.AVX_MM256_STOREU_PD(mem_addr, a)
 }
 
-// AVX_MM256_STOREU_PS is _mm256_storeu_ps: Store 256-bits (composed of 8 packed
-// single-precision (32-bit) floating-point elements) from "a" into memory. "mem_addr" does
-// not need to be aligned on any particular boundary.
+// AVX_MM256_STOREU_PS does the same as the intrinsic _mm256_storeu_ps (vmovups m256, ymm).
 func AVX_MM256_STOREU_PS(mem_addr []byte, a M256) {
 	internal.AVX_MM256_STOREU_PS(mem_addr, a)
 }
 
-// AVX_MM256_STORE_SI256 is _mm256_store_si256: Store 256-bits of integer data from "a"
-// into memory. "mem_addr" must be aligned on a 32-byte boundary or a general-protection
-// exception may be generated.
+// AVX_MM256_STORE_SI256 does the same as the intrinsic _mm256_store_si256 (vmovdqa m256,
+// ymm).
 func AVX_MM256_STORE_SI256(mem_addr []byte, a M256) {
 	internal.AVX_MM256_STORE_SI256(mem_addr, a)
 }
 
-// AVX_MM256_STOREU_SI256 is _mm256_storeu_si256: Store 256-bits of integer data from "a"
-// into memory. "mem_addr" does not need to be aligned on any particular boundary.
+// AVX_MM256_STOREU_SI256 does the same as the intrinsic _mm256_storeu_si256 (vmovdqu m256,
+// ymm).
 func AVX_MM256_STOREU_SI256(mem_addr []byte, a M256) {
 	internal.AVX_MM256_STOREU_SI256(mem_addr, a)
 }
 
-// AVX_MM256_MASKSTORE_PD is _mm256_maskstore_pd: Store packed double-precision (64-bit)
-// floating-point elements from "a" into memory using "mask".
+// AVX_MM256_MASKSTORE_PD does the same as the intrinsic _mm256_maskstore_pd (vmaskmovpd
+// m256, ymm, ymm).
 func AVX_MM256_MASKSTORE_PD(mem_addr []byte, mask M256, a M256) {
 	internal.AVX_MM256_MASKSTORE_PD(mem_addr, mask, a)
 }
 
-// AVX_MM_MASKSTORE_PD is _mm_maskstore_pd: Store packed double-precision (64-bit)
-// floating-point elements from "a" into memory using "mask".
+// AVX_MM_MASKSTORE_PD does the same as the intrinsic _mm_maskstore_pd (vmaskmovpd m128,
+// xmm, xmm).
 func AVX_MM_MASKSTORE_PD(mem_addr []byte, mask M128, a M128) {
 	internal.AVX_MM_MASKSTORE_PD(mem_addr, mask, a)
 }
 
-// AVX_MM256_MASKSTORE_PS is _mm256_maskstore_ps: Store packed single-precision (32-bit)
-// floating-point elements from "a" into memory using "mask".
+// AVX_MM256_MASKSTORE_PS does the same as the intrinsic _mm256_maskstore_ps (vmaskmovps
+// m256, ymm, ymm).
 func AVX_MM256_MASKSTORE_PS(mem_addr []byte, mask M256, a M256) {
 	internal.AVX_MM256_MASKSTORE_PS(mem_addr, mask, a)
 }
 
-// AVX_MM_MASKSTORE_PS is _mm_maskstore_ps: Store packed single-precision (32-bit)
-// floating-point elements from "a" into memory using "mask".
+// AVX_MM_MASKSTORE_PS does the same as the intrinsic _mm_maskstore_ps (vmaskmovps m128,
+// xmm, xmm).
 func AVX_MM_MASKSTORE_PS(mem_addr []byte, mask M128, a M128) {
 	internal.AVX_MM_MASKSTORE_PS(mem_addr, mask, a)
 }
 
-// AVX_MM256_STREAM_SI256 is _mm256_stream_si256: Store 256-bits of integer data from "a"
-// into memory using a non-temporal memory hint. "mem_addr" must be aligned on a 32-byte
-// boundary or a general-protection exception may be generated.
+// AVX_MM256_STREAM_SI256 does the same as the intrinsic _mm256_stream_si256 (vmovntdq
+// m256, ymm).
 func AVX_MM256_STREAM_SI256(mem_addr []byte, a M256) {
 	internal.AVX_MM256_STREAM_SI256(mem_addr, a)
 }
 
-// AVX_MM256_STREAM_PD is _mm256_stream_pd: Store 256-bits (composed of 4 packed
-// double-precision (64-bit) floating-point elements) from "a" into memory using a
-// non-temporal memory hint. "mem_addr" must be aligned on a 32-byte boundary or a
-// general-protection exception may be generated.
+// AVX_MM256_STREAM_PD does the same as the intrinsic _mm256_stream_pd (vmovntpd m256,
+// ymm).
 func AVX_MM256_STREAM_PD(mem_addr []byte, a M256) {
 	internal.AVX_MM256_STREAM_PD(mem_addr, a)
 }
 
-// AVX_MM256_STREAM_PS is _mm256_stream_ps: Store 256-bits (composed of 8 packed
-// single-precision (32-bit) floating-point elements) from "a" into memory using a
-// non-temporal memory hint. "mem_addr" must be aligned on a 32-byte boundary or a
-// general-protection exception may be generated.
+// AVX_MM256_STREAM_PS does the same as the intrinsic _mm256_stream_ps (vmovntps m256,
+// ymm).
 func AVX_MM256_STREAM_PS(mem_addr []byte, a M256) {
 	internal.AVX_MM256_STREAM_PS(mem_addr, a)
 }
 
-// AVX_MM256_STOREU2_M128 is _mm256_storeu2_m128: Store the high and low 128-bit halves
-// (each composed of 4 packed single-precision (32-bit) floating-point elements) from "a"
-// into memory two different 128-bit locations. "hiaddr" and "loaddr" do not need to be
-// aligned on any particular boundary.
+// AVX_MM256_STOREU2_M128 does the same as the intrinsic _mm256_storeu2_m128 (a sequence).
 func AVX_MM256_STOREU2_M128(hiaddr []byte, loaddr []byte, a M256) {
 	internal.AVX_MM256_STOREU2_M128(hiaddr, loaddr, a)
 }
 
-// AVX_MM256_STOREU2_M128D is _mm256_storeu2_m128d: Store the high and low 128-bit halves
-// (each composed of 2 packed double-precision (64-bit) floating-point elements) from "a"
-// into memory two different 128-bit locations. "hiaddr" and "loaddr" do not need to be
-// aligned on any particular boundary.
+// AVX_MM256_STOREU2_M128D does the same as the intrinsic _mm256_storeu2_m128d (a
+// sequence).
 func AVX_MM256_STOREU2_M128D(hiaddr []byte, loaddr []byte, a M256) {
 	internal.AVX_MM256_STOREU2_M128D(hiaddr, loaddr, a)
 }
 
-// AVX_MM256_STOREU2_M128I is _mm256_storeu2_m128i: Store the high and low 128-bit halves
-// (each composed of integer data) from "a" into memory two different 128-bit locations.
-// "hiaddr" and "loaddr" do not need to be aligned on any particular boundary.
+// AVX_MM256_STOREU2_M128I does the same as the intrinsic _mm256_storeu2_m128i (a
+// sequence).
 func AVX_MM256_STOREU2_M128I(hiaddr []byte, loaddr []byte, a M256) {
 	internal.AVX_MM256_STOREU2_M128I(hiaddr, loaddr, a)
 }
 
-// AVX_MM256_MOVEHDUP_PS is _mm256_movehdup_ps: Duplicate odd-indexed single-precision
-// (32-bit) floating-point elements from "a", and store the results in "dst".
+// AVX_MM256_MOVEHDUP_PS does the same as the intrinsic _mm256_movehdup_ps (vmovshdup ymm,
+// ymm).
 func AVX_MM256_MOVEHDUP_PS(a M256) M256 {
 	return internal.AVX_MM256_MOVEHDUP_PS(a)
 }
 
-// AVX_MM256_MOVELDUP_PS is _mm256_moveldup_ps: Duplicate even-indexed single-precision
-// (32-bit) floating-point elements from "a", and store the results in "dst".
+// AVX_MM256_MOVELDUP_PS does the same as the intrinsic _mm256_moveldup_ps (vmovsldup ymm,
+// ymm).
 func AVX_MM256_MOVELDUP_PS(a M256) M256 {
 	return internal.AVX_MM256_MOVELDUP_PS(a)
 }
 
-// AVX_MM256_MOVEDUP_PD is _mm256_movedup_pd: Duplicate even-indexed double-precision
-// (64-bit) floating-point elements from "a", and store the results in "dst".
+// AVX_MM256_MOVEDUP_PD does the same as the intrinsic _mm256_movedup_pd (vmovddup ymm,
+// ymm).
 func AVX_MM256_MOVEDUP_PD(a M256) M256 {
 	return internal.AVX_MM256_MOVEDUP_PD(a)
 }
 
-// AVX_MM256_RCP_PS is _mm256_rcp_ps: Compute the approximate reciprocal of packed
-// single-precision (32-bit) floating-point elements in "a", and store the results in
-// "dst". The maximum relative error for this approximation is less than 1.5*2^-12.
+// AVX_MM256_RCP_PS does the same as the intrinsic _mm256_rcp_ps (vrcpps ymm, ymm).
 func AVX_MM256_RCP_PS(a M256) M256 {
 	return internal.AVX_MM256_RCP_PS(a)
 }
 
-// AVX_MM256_RSQRT_PS is _mm256_rsqrt_ps: Compute the approximate reciprocal square root of
-// packed single-precision (32-bit) floating-point elements in "a", and store the results
-// in "dst". The maximum relative error for this approximation is less than 1.5*2^-12.
+// AVX_MM256_RSQRT_PS does the same as the intrinsic _mm256_rsqrt_ps (vrsqrtps ymm, ymm).
 func AVX_MM256_RSQRT_PS(a M256) M256 {
 	return internal.AVX_MM256_RSQRT_PS(a)
 }
 
-// AVX_MM256_SQRT_PD is _mm256_sqrt_pd: Compute the square root of packed double-precision
-// (64-bit) floating-point elements in "a", and store the results in "dst".
+// AVX_MM256_SQRT_PD does the same as the intrinsic _mm256_sqrt_pd (vsqrtpd ymm, ymm).
 func AVX_MM256_SQRT_PD(a M256) M256 {
 	return internal.AVX_MM256_SQRT_PD(a)
 }
 
-// AVX_MM256_SQRT_PS is _mm256_sqrt_ps: Compute the square root of packed single-precision
-// (32-bit) floating-point elements in "a", and store the results in "dst".
+// AVX_MM256_SQRT_PS does the same as the intrinsic _mm256_sqrt_ps (vsqrtps ymm, ymm).
 func AVX_MM256_SQRT_PS(a M256) M256 {
 	return internal.AVX_MM256_SQRT_PS(a)
 }
 
-// AVX_MM256_MOVEMASK_PD is _mm256_movemask_pd: Set each bit of mask "dst" based on the
-// most significant bit of the corresponding packed double-precision (64-bit)
-// floating-point element in "a".
+// AVX_MM256_MOVEMASK_PD does the same as the intrinsic _mm256_movemask_pd (vmovmskpd r32,
+// ymm).
 func AVX_MM256_MOVEMASK_PD(a M256) int32 {
 	return internal.AVX_MM256_MOVEMASK_PD(a)
 }
 
-// AVX_MM256_MOVEMASK_PS is _mm256_movemask_ps: Set each bit of mask "dst" based on the
-// most significant bit of the corresponding packed single-precision (32-bit)
-// floating-point element in "a".
+// AVX_MM256_MOVEMASK_PS does the same as the intrinsic _mm256_movemask_ps (vmovmskps r32,
+// ymm).
 func AVX_MM256_MOVEMASK_PS(a M256) int32 {
 	return internal.AVX_MM256_MOVEMASK_PS(a)
 }
 
-// AVX_MM256_SETZERO_PD is _mm256_setzero_pd: Return vector of type __m256d with all
-// elements set to zero.
+// AVX_MM256_SETZERO_PD does the same as the intrinsic _mm256_setzero_pd (vxorpd ymm, ymm,
+// ymm).
 func AVX_MM256_SETZERO_PD() M256 {
 	return internal.AVX_MM256_SETZERO_PD()
 }
 
-// AVX_MM256_SETZERO_PS is _mm256_setzero_ps: Return vector of type __m256 with all
-// elements set to zero.
+// AVX_MM256_SETZERO_PS does the same as the intrinsic _mm256_setzero_ps (vxorps ymm, ymm,
+// ymm).
 func AVX_MM256_SETZERO_PS() M256 {
 	return internal.AVX_MM256_SETZERO_PS()
 }
 
-// AVX_MM256_SETZERO_SI256 is _mm256_setzero_si256: Return vector of type __m256i with all
-// elements set to zero.
+// AVX_MM256_SETZERO_SI256 does the same as the intrinsic _mm256_setzero_si256 (vpxor ymm,
+// ymm, ymm).
 func AVX_MM256_SETZERO_SI256() M256 {
 	return internal.AVX_MM256_SETZERO_SI256()
 }
 
-// AVX_MM256_SET_PD is _mm256_set_pd: Set packed double-precision (64-bit) floating-point
-// elements in "dst" with the supplied values.
+// AVX_MM256_SET_PD does the same as the intrinsic _mm256_set_pd (a sequence).
 func AVX_MM256_SET_PD(e3 float64, e2 float64, e1 float64, e0 float64) M256 {
 	return internal.AVX_MM256_SET_PD(e3, e2, e1, e0)
 }
 
-// AVX_MM256_SET_PS is _mm256_set_ps: Set packed single-precision (32-bit) floating-point
-// elements in "dst" with the supplied values.
+// AVX_MM256_SET_PS does the same as the intrinsic _mm256_set_ps (a sequence).
 func AVX_MM256_SET_PS(e7 float32, e6 float32, e5 float32, e4 float32, e3 float32, e2 float32, e1 float32, e0 float32) M256 {
 	return internal.AVX_MM256_SET_PS(e7, e6, e5, e4, e3, e2, e1, e0)
 }
 
-// AVX_MM256_SET_EPI8 is _mm256_set_epi8: Set packed 8-bit integers in "dst" with the
-// supplied values.
+// AVX_MM256_SET_EPI8 does the same as the intrinsic _mm256_set_epi8 (a sequence).
 func AVX_MM256_SET_EPI8(e31 int8, e30 int8, e29 int8, e28 int8, e27 int8, e26 int8, e25 int8, e24 int8, e23 int8, e22 int8, e21 int8, e20 int8, e19 int8, e18 int8, e17 int8, e16 int8, e15 int8, e14 int8, e13 int8, e12 int8, e11 int8, e10 int8, e9 int8, e8 int8, e7 int8, e6 int8, e5 int8, e4 int8, e3 int8, e2 int8, e1 int8, e0 int8) M256 {
 	return internal.AVX_MM256_SET_EPI8(e31, e30, e29, e28, e27, e26, e25, e24, e23, e22, e21, e20, e19, e18, e17, e16, e15, e14, e13, e12, e11, e10, e9, e8, e7, e6, e5, e4, e3, e2, e1, e0)
 }
 
-// AVX_MM256_SET_EPI16 is _mm256_set_epi16: Set packed 16-bit integers in "dst" with the
-// supplied values.
+// AVX_MM256_SET_EPI16 does the same as the intrinsic _mm256_set_epi16 (a sequence).
 func AVX_MM256_SET_EPI16(e15 int16, e14 int16, e13 int16, e12 int16, e11 int16, e10 int16, e9 int16, e8 int16, e7 int16, e6 int16, e5 int16, e4 int16, e3 int16, e2 int16, e1 int16, e0 int16) M256 {
 	return internal.AVX_MM256_SET_EPI16(e15, e14, e13, e12, e11, e10, e9, e8, e7, e6, e5, e4, e3, e2, e1, e0)
 }
 
-// AVX_MM256_SET_EPI32 is _mm256_set_epi32: Set packed 32-bit integers in "dst" with the
-// supplied values.
+// AVX_MM256_SET_EPI32 does the same as the intrinsic _mm256_set_epi32 (a sequence).
 func AVX_MM256_SET_EPI32(e7 int32, e6 int32, e5 int32, e4 int32, e3 int32, e2 int32, e1 int32, e0 int32) M256 {
 	return internal.AVX_MM256_SET_EPI32(e7, e6, e5, e4, e3, e2, e1, e0)
 }
 
-// AVX_MM256_SET_EPI64X is _mm256_set_epi64x: Set packed 64-bit integers in "dst" with the
-// supplied values.
+// AVX_MM256_SET_EPI64X does the same as the intrinsic _mm256_set_epi64x (a sequence).
 func AVX_MM256_SET_EPI64X(e3 int64, e2 int64, e1 int64, e0 int64) M256 {
 	return internal.AVX_MM256_SET_EPI64X(e3, e2, e1, e0)
 }
 
-// AVX_MM256_SETR_PD is _mm256_setr_pd: Set packed double-precision (64-bit) floating-point
-// elements in "dst" with the supplied values in reverse order.
+// AVX_MM256_SETR_PD does the same as the intrinsic _mm256_setr_pd (a sequence).
 func AVX_MM256_SETR_PD(e3 float64, e2 float64, e1 float64, e0 float64) M256 {
 	return internal.AVX_MM256_SETR_PD(e3, e2, e1, e0)
 }
 
-// AVX_MM256_SETR_PS is _mm256_setr_ps: Set packed single-precision (32-bit) floating-point
-// elements in "dst" with the supplied values in reverse order.
+// AVX_MM256_SETR_PS does the same as the intrinsic _mm256_setr_ps (a sequence).
 func AVX_MM256_SETR_PS(e7 float32, e6 float32, e5 float32, e4 float32, e3 float32, e2 float32, e1 float32, e0 float32) M256 {
 	return internal.AVX_MM256_SETR_PS(e7, e6, e5, e4, e3, e2, e1, e0)
 }
 
-// AVX_MM256_SETR_EPI8 is _mm256_setr_epi8: Set packed 8-bit integers in "dst" with the
-// supplied values in reverse order.
+// AVX_MM256_SETR_EPI8 does the same as the intrinsic _mm256_setr_epi8 (a sequence).
 func AVX_MM256_SETR_EPI8(e31 int8, e30 int8, e29 int8, e28 int8, e27 int8, e26 int8, e25 int8, e24 int8, e23 int8, e22 int8, e21 int8, e20 int8, e19 int8, e18 int8, e17 int8, e16 int8, e15 int8, e14 int8, e13 int8, e12 int8, e11 int8, e10 int8, e9 int8, e8 int8, e7 int8, e6 int8, e5 int8, e4 int8, e3 int8, e2 int8, e1 int8, e0 int8) M256 {
 	return internal.AVX_MM256_SETR_EPI8(e31, e30, e29, e28, e27, e26, e25, e24, e23, e22, e21, e20, e19, e18, e17, e16, e15, e14, e13, e12, e11, e10, e9, e8, e7, e6, e5, e4, e3, e2, e1, e0)
 }
 
-// AVX_MM256_SETR_EPI16 is _mm256_setr_epi16: Set packed 16-bit integers in "dst" with the
-// supplied values in reverse order.
+// AVX_MM256_SETR_EPI16 does the same as the intrinsic _mm256_setr_epi16 (a sequence).
 func AVX_MM256_SETR_EPI16(e15 int16, e14 int16, e13 int16, e12 int16, e11 int16, e10 int16, e9 int16, e8 int16, e7 int16, e6 int16, e5 int16, e4 int16, e3 int16, e2 int16, e1 int16, e0 int16) M256 {
 	return internal.AVX_MM256_SETR_EPI16(e15, e14, e13, e12, e11, e10, e9, e8, e7, e6, e5, e4, e3, e2, e1, e0)
 }
 
-// AVX_MM256_SETR_EPI32 is _mm256_setr_epi32: Set packed 32-bit integers in "dst" with the
-// supplied values in reverse order.
+// AVX_MM256_SETR_EPI32 does the same as the intrinsic _mm256_setr_epi32 (a sequence).
 func AVX_MM256_SETR_EPI32(e7 int32, e6 int32, e5 int32, e4 int32, e3 int32, e2 int32, e1 int32, e0 int32) M256 {
 	return internal.AVX_MM256_SETR_EPI32(e7, e6, e5, e4, e3, e2, e1, e0)
 }
 
-// AVX_MM256_SETR_EPI64X is _mm256_setr_epi64x: Set packed 64-bit integers in "dst" with
-// the supplied values in reverse order.
+// AVX_MM256_SETR_EPI64X does the same as the intrinsic _mm256_setr_epi64x (a sequence).
 func AVX_MM256_SETR_EPI64X(e3 int64, e2 int64, e1 int64, e0 int64) M256 {
 	return internal.AVX_MM256_SETR_EPI64X(e3, e2, e1, e0)
 }
 
-// AVX_MM256_SET1_PD is _mm256_set1_pd: Broadcast double-precision (64-bit) floating-point
-// value "a" to all elements of "dst".
+// AVX_MM256_SET1_PD does the same as the intrinsic _mm256_set1_pd (a sequence).
 func AVX_MM256_SET1_PD(a float64) M256 {
 	return internal.AVX_MM256_SET1_PD(a)
 }
 
-// AVX_MM256_SET1_PS is _mm256_set1_ps: Broadcast single-precision (32-bit) floating-point
-// value "a" to all elements of "dst".
+// AVX_MM256_SET1_PS does the same as the intrinsic _mm256_set1_ps (a sequence).
 func AVX_MM256_SET1_PS(a float32) M256 {
 	return internal.AVX_MM256_SET1_PS(a)
 }
 
-// AVX_MM256_SET1_EPI8 is _mm256_set1_epi8: Broadcast 8-bit integer "a" to all elements of
-// "dst". This intrinsic may generate the "vpbroadcastb".
+// AVX_MM256_SET1_EPI8 does the same as the intrinsic _mm256_set1_epi8 (a sequence).
 func AVX_MM256_SET1_EPI8(a int8) M256 {
 	return internal.AVX_MM256_SET1_EPI8(a)
 }
 
-// AVX_MM256_SET1_EPI16 is _mm256_set1_epi16: Broadcast 16-bit integer "a" to all all
-// elements of "dst". This intrinsic may generate the "vpbroadcastw".
+// AVX_MM256_SET1_EPI16 does the same as the intrinsic _mm256_set1_epi16 (a sequence).
 func AVX_MM256_SET1_EPI16(a int16) M256 {
 	return internal.AVX_MM256_SET1_EPI16(a)
 }
 
-// AVX_MM256_SET1_EPI32 is _mm256_set1_epi32: Broadcast 32-bit integer "a" to all elements
-// of "dst". This intrinsic may generate the "vpbroadcastd".
+// AVX_MM256_SET1_EPI32 does the same as the intrinsic _mm256_set1_epi32 (a sequence).
 func AVX_MM256_SET1_EPI32(a int32) M256 {
 	return internal.AVX_MM256_SET1_EPI32(a)
 }
 
-// AVX_MM256_SET1_EPI64X is _mm256_set1_epi64x: Broadcast 64-bit integer "a" to all
-// elements of "dst". This intrinsic may generate the "vpbroadcastq".
+// AVX_MM256_SET1_EPI64X does the same as the intrinsic _mm256_set1_epi64x (a sequence).
 func AVX_MM256_SET1_EPI64X(a int64) M256 {
 	return internal.AVX_MM256_SET1_EPI64X(a)
 }
 
-// AVX_MM256_SET_M128 is _mm256_set_m128: Set packed __m256 vector "dst" with the supplied
-// values.
+// AVX_MM256_SET_M128 does the same as the intrinsic _mm256_set_m128 (vinsertf128 ymm, ymm,
+// xmm, imm8).
 func AVX_MM256_SET_M128(hi M128, lo M128) M256 {
 	return internal.AVX_MM256_SET_M128(hi, lo)
 }
 
-// AVX_MM256_SET_M128D is _mm256_set_m128d: Set packed __m256d vector "dst" with the
-// supplied values.
+// AVX_MM256_SET_M128D does the same as the intrinsic _mm256_set_m128d (vinsertf128 ymm,
+// ymm, xmm, imm8).
 func AVX_MM256_SET_M128D(hi M128, lo M128) M256 {
 	return internal.AVX_MM256_SET_M128D(hi, lo)
 }
 
-// AVX_MM256_SET_M128I is _mm256_set_m128i: Set packed __m256i vector "dst" with the
-// supplied values.
+// AVX_MM256_SET_M128I does the same as the intrinsic _mm256_set_m128i (vinsertf128 ymm,
+// ymm, xmm, imm8).
 func AVX_MM256_SET_M128I(hi M128, lo M128) M256 {
 	return internal.AVX_MM256_SET_M128I(hi, lo)
 }
 
-// AVX_MM256_SETR_M128 is _mm256_setr_m128: Set packed __m256 vector "dst" with the
-// supplied values.
+// AVX_MM256_SETR_M128 does the same as the intrinsic _mm256_setr_m128 (vinsertf128 ymm,
+// ymm, xmm, imm8).
 func AVX_MM256_SETR_M128(lo M128, hi M128) M256 {
 	return internal.AVX_MM256_SETR_M128(lo, hi)
 }
 
-// AVX_MM256_SETR_M128D is _mm256_setr_m128d: Set packed __m256d vector "dst" with the
-// supplied values.
+// AVX_MM256_SETR_M128D does the same as the intrinsic _mm256_setr_m128d (vinsertf128 ymm,
+// ymm, xmm, imm8).
 func AVX_MM256_SETR_M128D(lo M128, hi M128) M256 {
 	return internal.AVX_MM256_SETR_M128D(lo, hi)
 }
 
-// AVX_MM256_SETR_M128I is _mm256_setr_m128i: Set packed __m256i vector "dst" with the
-// supplied values.
+// AVX_MM256_SETR_M128I does the same as the intrinsic _mm256_setr_m128i (vinsertf128 ymm,
+// ymm, xmm, imm8).
 func AVX_MM256_SETR_M128I(lo M128, hi M128) M256 {
 	return internal.AVX_MM256_SETR_M128I(lo, hi)
 }

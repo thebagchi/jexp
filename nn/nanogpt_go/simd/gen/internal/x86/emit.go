@@ -1,6 +1,7 @@
 package x86
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -37,17 +38,22 @@ func FileOf(feature string) string {
 // ViewOf gives the template data of a macro.
 func ViewOf(m Macro) core.MacroView {
 	var (
-		in   = m.unit.in
-		head = []string{
+		in = m.unit.in
+		c  = []string{
+			in.name,
 			"",
 			"\t" + Signature(in),
 			"\t" + strings.Join(in.cpuids, ", ") + ": " + InstrList(in),
 		}
-		c = slices.Concat(
-			core.Wrap(in.name+": "+Describe(in.desc), core.CommentWidth),
-			head,
-		)
 	)
+
+	if notes := Notes(in); notes != "" {
+		c = slices.Concat(core.Wrap(in.name+": "+notes, core.CommentWidth), c[1:])
+	}
+
+	if m.unit.needs != "" {
+		c = append(c, "\tCAUTION: this code also needs "+m.unit.needs+".")
+	}
 
 	for _, n := range m.notes {
 		c = append(c, "\t"+n)
@@ -85,9 +91,9 @@ func InstrList(in *Intrinsic) string {
 	return strings.Join(list, "; ")
 }
 
-// Describe gives the description of an intrinsic in one paragraph, with the notes of the
-// Intel data written out.
-func Describe(desc string) string {
+// Notes gives the notes of an intrinsic that the Intel data names in its description, in our
+// words. The generator does not copy the descriptions: the terms of Intel do not allow it.
+func Notes(in *Intrinsic) string {
 	notes := map[string]string{
 		"[round_note]": "The rounding parameter rounds to nearest, down, up or toward " +
 			"zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); " +
@@ -118,11 +124,15 @@ func Describe(desc string) string {
 			"the output (the _SIDD_ constants).",
 	}
 
-	for k, v := range notes {
-		desc = strings.ReplaceAll(desc, k, v)
+	var out []string
+
+	for _, key := range slices.Sorted(maps.Keys(notes)) {
+		if strings.Contains(in.desc, key) {
+			out = append(out, notes[key])
+		}
 	}
 
-	return strings.Join(strings.Fields(desc), " ")
+	return strings.Join(out, " ")
 }
 
 // WriteHeaders writes one header for each feature into dir, with the macros in the order

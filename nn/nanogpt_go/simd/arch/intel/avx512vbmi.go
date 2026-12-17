@@ -4,238 +4,182 @@ package intel
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
-// AVX512VBMI_MM256_MULTISHIFT_EPI64_EPI8 is _mm256_multishift_epi64_epi8: For each 64-bit
-// element in "b", select 8 unaligned bytes using a byte-granular shift control within the
-// corresponding 64-bit element of "a", and store the 8 assembled bytes to the
-// corresponding 64-bit element of "dst".
+// AVX512VBMI_MM256_MULTISHIFT_EPI64_EPI8 does the same as the intrinsic
+// _mm256_multishift_epi64_epi8 (vpmultishiftqb ymm, ymm, ymm).
 func AVX512VBMI_MM256_MULTISHIFT_EPI64_EPI8(a M256, b M256) M256 {
 	return internal.AVX512VBMI_MM256_MULTISHIFT_EPI64_EPI8(a, b)
 }
 
-// AVX512VBMI_MM256_MASK_MULTISHIFT_EPI64_EPI8 is _mm256_mask_multishift_epi64_epi8: For
-// each 64-bit element in "b", select 8 unaligned bytes using a byte-granular shift control
-// within the corresponding 64-bit element of "a", and store the 8 assembled bytes to the
-// corresponding 64-bit element of "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512VBMI_MM256_MASK_MULTISHIFT_EPI64_EPI8 does the same as the intrinsic
+// _mm256_mask_multishift_epi64_epi8 (vpmultishiftqb ymm {k}, ymm, ymm).
 func AVX512VBMI_MM256_MASK_MULTISHIFT_EPI64_EPI8(src M256, k uint32, a M256, b M256) M256 {
 	return internal.AVX512VBMI_MM256_MASK_MULTISHIFT_EPI64_EPI8(src, k, a, b)
 }
 
-// AVX512VBMI_MM256_MASKZ_MULTISHIFT_EPI64_EPI8 is _mm256_maskz_multishift_epi64_epi8: For
-// each 64-bit element in "b", select 8 unaligned bytes using a byte-granular shift control
-// within the corresponding 64-bit element of "a", and store the 8 assembled bytes to the
-// corresponding 64-bit element of "dst" using zeromask "k" (elements are zeroed out when
-// the corresponding mask bit is not set).
+// AVX512VBMI_MM256_MASKZ_MULTISHIFT_EPI64_EPI8 does the same as the intrinsic
+// _mm256_maskz_multishift_epi64_epi8 (vpmultishiftqb ymm {z}, ymm, ymm).
 func AVX512VBMI_MM256_MASKZ_MULTISHIFT_EPI64_EPI8(k uint32, a M256, b M256) M256 {
 	return internal.AVX512VBMI_MM256_MASKZ_MULTISHIFT_EPI64_EPI8(k, a, b)
 }
 
-// AVX512VBMI_MM_MULTISHIFT_EPI64_EPI8 is _mm_multishift_epi64_epi8: For each 64-bit
-// element in "b", select 8 unaligned bytes using a byte-granular shift control within the
-// corresponding 64-bit element of "a", and store the 8 assembled bytes to the
-// corresponding 64-bit element of "dst".
+// AVX512VBMI_MM_MULTISHIFT_EPI64_EPI8 does the same as the intrinsic
+// _mm_multishift_epi64_epi8 (vpmultishiftqb xmm, xmm, xmm).
 func AVX512VBMI_MM_MULTISHIFT_EPI64_EPI8(a M128, b M128) M128 {
 	return internal.AVX512VBMI_MM_MULTISHIFT_EPI64_EPI8(a, b)
 }
 
-// AVX512VBMI_MM_MASK_MULTISHIFT_EPI64_EPI8 is _mm_mask_multishift_epi64_epi8: For each
-// 64-bit element in "b", select 8 unaligned bytes using a byte-granular shift control
-// within the corresponding 64-bit element of "a", and store the 8 assembled bytes to the
-// corresponding 64-bit element of "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512VBMI_MM_MASK_MULTISHIFT_EPI64_EPI8 does the same as the intrinsic
+// _mm_mask_multishift_epi64_epi8 (vpmultishiftqb xmm {k}, xmm, xmm).
 func AVX512VBMI_MM_MASK_MULTISHIFT_EPI64_EPI8(src M128, k uint16, a M128, b M128) M128 {
 	return internal.AVX512VBMI_MM_MASK_MULTISHIFT_EPI64_EPI8(src, k, a, b)
 }
 
-// AVX512VBMI_MM_MASKZ_MULTISHIFT_EPI64_EPI8 is _mm_maskz_multishift_epi64_epi8: For each
-// 64-bit element in "b", select 8 unaligned bytes using a byte-granular shift control
-// within the corresponding 64-bit element of "a", and store the 8 assembled bytes to the
-// corresponding 64-bit element of "dst" using zeromask "k" (elements are zeroed out when
-// the corresponding mask bit is not set).
+// AVX512VBMI_MM_MASKZ_MULTISHIFT_EPI64_EPI8 does the same as the intrinsic
+// _mm_maskz_multishift_epi64_epi8 (vpmultishiftqb xmm {z}, xmm, xmm).
 func AVX512VBMI_MM_MASKZ_MULTISHIFT_EPI64_EPI8(k uint16, a M128, b M128) M128 {
 	return internal.AVX512VBMI_MM_MASKZ_MULTISHIFT_EPI64_EPI8(k, a, b)
 }
 
-// AVX512VBMI_MM256_PERMUTEXVAR_EPI8 is _mm256_permutexvar_epi8: Shuffle 8-bit integers in
-// "a" across lanes using the corresponding index in "idx", and store the results in "dst".
+// AVX512VBMI_MM256_PERMUTEXVAR_EPI8 does the same as the intrinsic _mm256_permutexvar_epi8
+// (vpermb ymm, ymm, ymm).
 func AVX512VBMI_MM256_PERMUTEXVAR_EPI8(idx M256, a M256) M256 {
 	return internal.AVX512VBMI_MM256_PERMUTEXVAR_EPI8(idx, a)
 }
 
-// AVX512VBMI_MM256_MASK_PERMUTEXVAR_EPI8 is _mm256_mask_permutexvar_epi8: Shuffle 8-bit
-// integers in "a" across lanes using the corresponding index in "idx", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512VBMI_MM256_MASK_PERMUTEXVAR_EPI8 does the same as the intrinsic
+// _mm256_mask_permutexvar_epi8 (vpermb ymm {k}, ymm, ymm).
 func AVX512VBMI_MM256_MASK_PERMUTEXVAR_EPI8(src M256, k uint32, idx M256, a M256) M256 {
 	return internal.AVX512VBMI_MM256_MASK_PERMUTEXVAR_EPI8(src, k, idx, a)
 }
 
-// AVX512VBMI_MM256_MASKZ_PERMUTEXVAR_EPI8 is _mm256_maskz_permutexvar_epi8: Shuffle 8-bit
-// integers in "a" across lanes using the corresponding index in "idx", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512VBMI_MM256_MASKZ_PERMUTEXVAR_EPI8 does the same as the intrinsic
+// _mm256_maskz_permutexvar_epi8 (vpermb ymm {z}, ymm, ymm).
 func AVX512VBMI_MM256_MASKZ_PERMUTEXVAR_EPI8(k uint32, idx M256, a M256) M256 {
 	return internal.AVX512VBMI_MM256_MASKZ_PERMUTEXVAR_EPI8(k, idx, a)
 }
 
-// AVX512VBMI_MM_PERMUTEXVAR_EPI8 is _mm_permutexvar_epi8: Shuffle 8-bit integers in "a"
-// using the corresponding index in "idx", and store the results in "dst".
+// AVX512VBMI_MM_PERMUTEXVAR_EPI8 does the same as the intrinsic _mm_permutexvar_epi8
+// (vpermb xmm, xmm, xmm).
 func AVX512VBMI_MM_PERMUTEXVAR_EPI8(idx M128, a M128) M128 {
 	return internal.AVX512VBMI_MM_PERMUTEXVAR_EPI8(idx, a)
 }
 
-// AVX512VBMI_MM_MASK_PERMUTEXVAR_EPI8 is _mm_mask_permutexvar_epi8: Shuffle 8-bit integers
-// in "a" using the corresponding index in "idx", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512VBMI_MM_MASK_PERMUTEXVAR_EPI8 does the same as the intrinsic
+// _mm_mask_permutexvar_epi8 (vpermb xmm {k}, xmm, xmm).
 func AVX512VBMI_MM_MASK_PERMUTEXVAR_EPI8(src M128, k uint16, idx M128, a M128) M128 {
 	return internal.AVX512VBMI_MM_MASK_PERMUTEXVAR_EPI8(src, k, idx, a)
 }
 
-// AVX512VBMI_MM_MASKZ_PERMUTEXVAR_EPI8 is _mm_maskz_permutexvar_epi8: Shuffle 8-bit
-// integers in "a" using the corresponding index in "idx", and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512VBMI_MM_MASKZ_PERMUTEXVAR_EPI8 does the same as the intrinsic
+// _mm_maskz_permutexvar_epi8 (vpermb xmm {z}, xmm, xmm).
 func AVX512VBMI_MM_MASKZ_PERMUTEXVAR_EPI8(k uint16, idx M128, a M128) M128 {
 	return internal.AVX512VBMI_MM_MASKZ_PERMUTEXVAR_EPI8(k, idx, a)
 }
 
-// AVX512VBMI_MM256_PERMUTEX2VAR_EPI8 is _mm256_permutex2var_epi8: Shuffle 8-bit integers
-// in "a" and "b" across lanes using the corresponding selector and index in "idx", and
-// store the results in "dst".
+// AVX512VBMI_MM256_PERMUTEX2VAR_EPI8 does the same as the intrinsic
+// _mm256_permutex2var_epi8 (vpermi2b ymm, ymm, ymm).
 func AVX512VBMI_MM256_PERMUTEX2VAR_EPI8(a M256, idx M256, b M256) M256 {
 	return internal.AVX512VBMI_MM256_PERMUTEX2VAR_EPI8(a, idx, b)
 }
 
-// AVX512VBMI_MM256_MASK_PERMUTEX2VAR_EPI8 is _mm256_mask_permutex2var_epi8: Shuffle 8-bit
-// integers in "a" and "b" across lanes using the corresponding selector and index in
-// "idx", and store the results in "dst" using writemask "k" (elements are copied from "a"
-// when the corresponding mask bit is not set).
+// AVX512VBMI_MM256_MASK_PERMUTEX2VAR_EPI8 does the same as the intrinsic
+// _mm256_mask_permutex2var_epi8 (vpermt2b ymm {k}, ymm, ymm).
 func AVX512VBMI_MM256_MASK_PERMUTEX2VAR_EPI8(a M256, k uint32, idx M256, b M256) M256 {
 	return internal.AVX512VBMI_MM256_MASK_PERMUTEX2VAR_EPI8(a, k, idx, b)
 }
 
-// AVX512VBMI_MM256_MASK2_PERMUTEX2VAR_EPI8 is _mm256_mask2_permutex2var_epi8: Shuffle
-// 8-bit integers in "a" and "b" across lanes using the corresponding selector and index in
-// "idx", and store the results in "dst" using writemask "k" (elements are copied from "a"
-// when the corresponding mask bit is not set).
+// AVX512VBMI_MM256_MASK2_PERMUTEX2VAR_EPI8 does the same as the intrinsic
+// _mm256_mask2_permutex2var_epi8 (vpermi2b ymm {k}, ymm, ymm).
 func AVX512VBMI_MM256_MASK2_PERMUTEX2VAR_EPI8(a M256, idx M256, k uint32, b M256) M256 {
 	return internal.AVX512VBMI_MM256_MASK2_PERMUTEX2VAR_EPI8(a, idx, k, b)
 }
 
-// AVX512VBMI_MM256_MASKZ_PERMUTEX2VAR_EPI8 is _mm256_maskz_permutex2var_epi8: Shuffle
-// 8-bit integers in "a" and "b" across lanes using the corresponding selector and index in
-// "idx", and store the results in "dst" using zeromask "k" (elements are zeroed out when
-// the corresponding mask bit is not set).
+// AVX512VBMI_MM256_MASKZ_PERMUTEX2VAR_EPI8 does the same as the intrinsic
+// _mm256_maskz_permutex2var_epi8 (vpermi2b ymm {z}, ymm, ymm; vpermt2b ymm {z}, ymm, ymm).
 func AVX512VBMI_MM256_MASKZ_PERMUTEX2VAR_EPI8(k uint32, a M256, idx M256, b M256) M256 {
 	return internal.AVX512VBMI_MM256_MASKZ_PERMUTEX2VAR_EPI8(k, a, idx, b)
 }
 
-// AVX512VBMI_MM_PERMUTEX2VAR_EPI8 is _mm_permutex2var_epi8: Shuffle 8-bit integers in "a"
-// and "b" using the corresponding selector and index in "idx", and store the results in
-// "dst".
+// AVX512VBMI_MM_PERMUTEX2VAR_EPI8 does the same as the intrinsic _mm_permutex2var_epi8
+// (vpermi2b xmm, xmm, xmm).
 func AVX512VBMI_MM_PERMUTEX2VAR_EPI8(a M128, idx M128, b M128) M128 {
 	return internal.AVX512VBMI_MM_PERMUTEX2VAR_EPI8(a, idx, b)
 }
 
-// AVX512VBMI_MM_MASK_PERMUTEX2VAR_EPI8 is _mm_mask_permutex2var_epi8: Shuffle 8-bit
-// integers in "a" and "b" using the corresponding selector and index in "idx", and store
-// the results in "dst" using writemask "k" (elements are copied from "a" when the
-// corresponding mask bit is not set).
+// AVX512VBMI_MM_MASK_PERMUTEX2VAR_EPI8 does the same as the intrinsic
+// _mm_mask_permutex2var_epi8 (vpermt2b xmm {k}, xmm, xmm).
 func AVX512VBMI_MM_MASK_PERMUTEX2VAR_EPI8(a M128, k uint16, idx M128, b M128) M128 {
 	return internal.AVX512VBMI_MM_MASK_PERMUTEX2VAR_EPI8(a, k, idx, b)
 }
 
-// AVX512VBMI_MM_MASK2_PERMUTEX2VAR_EPI8 is _mm_mask2_permutex2var_epi8: Shuffle 8-bit
-// integers in "a" and "b" using the corresponding selector and index in "idx", and store
-// the results in "dst" using writemask "k" (elements are copied from "a" when the
-// corresponding mask bit is not set).
+// AVX512VBMI_MM_MASK2_PERMUTEX2VAR_EPI8 does the same as the intrinsic
+// _mm_mask2_permutex2var_epi8 (vpermi2b xmm {k}, xmm, xmm).
 func AVX512VBMI_MM_MASK2_PERMUTEX2VAR_EPI8(a M128, idx M128, k uint16, b M128) M128 {
 	return internal.AVX512VBMI_MM_MASK2_PERMUTEX2VAR_EPI8(a, idx, k, b)
 }
 
-// AVX512VBMI_MM_MASKZ_PERMUTEX2VAR_EPI8 is _mm_maskz_permutex2var_epi8: Shuffle 8-bit
-// integers in "a" and "b" using the corresponding selector and index in "idx", and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512VBMI_MM_MASKZ_PERMUTEX2VAR_EPI8 does the same as the intrinsic
+// _mm_maskz_permutex2var_epi8 (vpermi2b xmm {z}, xmm, xmm; vpermt2b xmm {z}, xmm, xmm).
 func AVX512VBMI_MM_MASKZ_PERMUTEX2VAR_EPI8(k uint16, a M128, idx M128, b M128) M128 {
 	return internal.AVX512VBMI_MM_MASKZ_PERMUTEX2VAR_EPI8(k, a, idx, b)
 }
 
-// AVX512VBMI_MM512_MULTISHIFT_EPI64_EPI8 is _mm512_multishift_epi64_epi8: For each 64-bit
-// element in "b", select 8 unaligned bytes using a byte-granular shift control within the
-// corresponding 64-bit element of "a", and store the 8 assembled bytes to the
-// corresponding 64-bit element of "dst".
+// AVX512VBMI_MM512_MULTISHIFT_EPI64_EPI8 does the same as the intrinsic
+// _mm512_multishift_epi64_epi8 (vpmultishiftqb zmm, zmm, zmm).
 func AVX512VBMI_MM512_MULTISHIFT_EPI64_EPI8(a M512, b M512) M512 {
 	return internal.AVX512VBMI_MM512_MULTISHIFT_EPI64_EPI8(a, b)
 }
 
-// AVX512VBMI_MM512_MASK_MULTISHIFT_EPI64_EPI8 is _mm512_mask_multishift_epi64_epi8: For
-// each 64-bit element in "b", select 8 unaligned bytes using a byte-granular shift control
-// within the corresponding 64-bit element of "a", and store the 8 assembled bytes to the
-// corresponding 64-bit element of "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512VBMI_MM512_MASK_MULTISHIFT_EPI64_EPI8 does the same as the intrinsic
+// _mm512_mask_multishift_epi64_epi8 (vpmultishiftqb zmm {k}, zmm, zmm).
 func AVX512VBMI_MM512_MASK_MULTISHIFT_EPI64_EPI8(src M512, k uint64, a M512, b M512) M512 {
 	return internal.AVX512VBMI_MM512_MASK_MULTISHIFT_EPI64_EPI8(src, k, a, b)
 }
 
-// AVX512VBMI_MM512_MASKZ_MULTISHIFT_EPI64_EPI8 is _mm512_maskz_multishift_epi64_epi8: For
-// each 64-bit element in "b", select 8 unaligned bytes using a byte-granular shift control
-// within the corresponding 64-bit element of "a", and store the 8 assembled bytes to the
-// corresponding 64-bit element of "dst" using zeromask "k" (elements are zeroed out when
-// the corresponding mask bit is not set).
+// AVX512VBMI_MM512_MASKZ_MULTISHIFT_EPI64_EPI8 does the same as the intrinsic
+// _mm512_maskz_multishift_epi64_epi8 (vpmultishiftqb zmm {z}, zmm, zmm).
 func AVX512VBMI_MM512_MASKZ_MULTISHIFT_EPI64_EPI8(k uint64, a M512, b M512) M512 {
 	return internal.AVX512VBMI_MM512_MASKZ_MULTISHIFT_EPI64_EPI8(k, a, b)
 }
 
-// AVX512VBMI_MM512_PERMUTEXVAR_EPI8 is _mm512_permutexvar_epi8: Shuffle 8-bit integers in
-// "a" across lanes using the corresponding index in "idx", and store the results in "dst".
+// AVX512VBMI_MM512_PERMUTEXVAR_EPI8 does the same as the intrinsic _mm512_permutexvar_epi8
+// (vpermb zmm, zmm, zmm).
 func AVX512VBMI_MM512_PERMUTEXVAR_EPI8(idx M512, a M512) M512 {
 	return internal.AVX512VBMI_MM512_PERMUTEXVAR_EPI8(idx, a)
 }
 
-// AVX512VBMI_MM512_MASK_PERMUTEXVAR_EPI8 is _mm512_mask_permutexvar_epi8: Shuffle 8-bit
-// integers in "a" across lanes using the corresponding index in "idx", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512VBMI_MM512_MASK_PERMUTEXVAR_EPI8 does the same as the intrinsic
+// _mm512_mask_permutexvar_epi8 (vpermb zmm {k}, zmm, zmm).
 func AVX512VBMI_MM512_MASK_PERMUTEXVAR_EPI8(src M512, k uint64, idx M512, a M512) M512 {
 	return internal.AVX512VBMI_MM512_MASK_PERMUTEXVAR_EPI8(src, k, idx, a)
 }
 
-// AVX512VBMI_MM512_MASKZ_PERMUTEXVAR_EPI8 is _mm512_maskz_permutexvar_epi8: Shuffle 8-bit
-// integers in "a" across lanes using the corresponding index in "idx", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512VBMI_MM512_MASKZ_PERMUTEXVAR_EPI8 does the same as the intrinsic
+// _mm512_maskz_permutexvar_epi8 (vpermb zmm {z}, zmm, zmm).
 func AVX512VBMI_MM512_MASKZ_PERMUTEXVAR_EPI8(k uint64, idx M512, a M512) M512 {
 	return internal.AVX512VBMI_MM512_MASKZ_PERMUTEXVAR_EPI8(k, idx, a)
 }
 
-// AVX512VBMI_MM512_PERMUTEX2VAR_EPI8 is _mm512_permutex2var_epi8: Shuffle 8-bit integers
-// in "a" and "b" across lanes using the corresponding selector and index in "idx", and
-// store the results in "dst".
+// AVX512VBMI_MM512_PERMUTEX2VAR_EPI8 does the same as the intrinsic
+// _mm512_permutex2var_epi8 (vpermi2b zmm, zmm, zmm).
 func AVX512VBMI_MM512_PERMUTEX2VAR_EPI8(a M512, idx M512, b M512) M512 {
 	return internal.AVX512VBMI_MM512_PERMUTEX2VAR_EPI8(a, idx, b)
 }
 
-// AVX512VBMI_MM512_MASK_PERMUTEX2VAR_EPI8 is _mm512_mask_permutex2var_epi8: Shuffle 8-bit
-// integers in "a" and "b" across lanes using the corresponding selector and index in
-// "idx", and store the results in "dst" using writemask "k" (elements are copied from "a"
-// when the corresponding mask bit is not set).
+// AVX512VBMI_MM512_MASK_PERMUTEX2VAR_EPI8 does the same as the intrinsic
+// _mm512_mask_permutex2var_epi8 (vpermt2b zmm {k}, zmm, zmm).
 func AVX512VBMI_MM512_MASK_PERMUTEX2VAR_EPI8(a M512, k uint64, idx M512, b M512) M512 {
 	return internal.AVX512VBMI_MM512_MASK_PERMUTEX2VAR_EPI8(a, k, idx, b)
 }
 
-// AVX512VBMI_MM512_MASK2_PERMUTEX2VAR_EPI8 is _mm512_mask2_permutex2var_epi8: Shuffle
-// 8-bit integers in "a" and "b" across lanes using the corresponding selector and index in
-// "idx", and store the results in "dst" using writemask "k" (elements are copied from "a"
-// when the corresponding mask bit is not set).
+// AVX512VBMI_MM512_MASK2_PERMUTEX2VAR_EPI8 does the same as the intrinsic
+// _mm512_mask2_permutex2var_epi8 (vpermi2b zmm {k}, zmm, zmm).
 func AVX512VBMI_MM512_MASK2_PERMUTEX2VAR_EPI8(a M512, idx M512, k uint64, b M512) M512 {
 	return internal.AVX512VBMI_MM512_MASK2_PERMUTEX2VAR_EPI8(a, idx, k, b)
 }
 
-// AVX512VBMI_MM512_MASKZ_PERMUTEX2VAR_EPI8 is _mm512_maskz_permutex2var_epi8: Shuffle
-// 8-bit integers in "a" and "b" across lanes using the corresponding selector and index in
-// "idx", and store the results in "dst" using zeromask "k" (elements are zeroed out when
-// the corresponding mask bit is not set).
+// AVX512VBMI_MM512_MASKZ_PERMUTEX2VAR_EPI8 does the same as the intrinsic
+// _mm512_maskz_permutex2var_epi8 (vpermi2b zmm {z}, zmm, zmm; vpermt2b zmm {z}, zmm, zmm).
 func AVX512VBMI_MM512_MASKZ_PERMUTEX2VAR_EPI8(k uint64, a M512, idx M512, b M512) M512 {
 	return internal.AVX512VBMI_MM512_MASKZ_PERMUTEX2VAR_EPI8(k, a, idx, b)
 }

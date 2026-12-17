@@ -4,127 +4,111 @@ package intel
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
-// SSE42_MM_CMPISTRM is _mm_cmpistrm: Compare packed strings with implicit lengths in "a"
-// and "b" using the control in "imm8", and store the generated mask in "dst".
+// SSE42_MM_CMPISTRM does the same as the intrinsic _mm_cmpistrm (pcmpistrm xmm, xmm,
+// imm8).
 func SSE42_MM_CMPISTRM(a M128, b M128, imm8 int32) M128 {
 	return internal.SSE42_MM_CMPISTRM(a, b, imm8)
 }
 
-// SSE42_MM_CMPISTRI is _mm_cmpistri: Compare packed strings with implicit lengths in "a"
-// and "b" using the control in "imm8", and store the generated index in "dst".
+// SSE42_MM_CMPISTRI does the same as the intrinsic _mm_cmpistri (pcmpistri xmm, xmm,
+// imm8).
 func SSE42_MM_CMPISTRI(a M128, b M128, imm8 int32) int32 {
 	return internal.SSE42_MM_CMPISTRI(a, b, imm8)
 }
 
-// SSE42_MM_CMPISTRZ is _mm_cmpistrz: Compare packed strings with implicit lengths in "a"
-// and "b" using the control in "imm8", and returns 1 if any character in "b" was null, and
-// 0 otherwise.
+// SSE42_MM_CMPISTRZ does the same as the intrinsic _mm_cmpistrz (pcmpistri xmm, xmm,
+// imm8).
 func SSE42_MM_CMPISTRZ(a M128, b M128, imm8 int32) int32 {
 	return internal.SSE42_MM_CMPISTRZ(a, b, imm8)
 }
 
-// SSE42_MM_CMPISTRC is _mm_cmpistrc: Compare packed strings with implicit lengths in "a"
-// and "b" using the control in "imm8", and returns 1 if the resulting mask was non-zero,
-// and 0 otherwise.
+// SSE42_MM_CMPISTRC does the same as the intrinsic _mm_cmpistrc (pcmpistri xmm, xmm,
+// imm8).
 func SSE42_MM_CMPISTRC(a M128, b M128, imm8 int32) int32 {
 	return internal.SSE42_MM_CMPISTRC(a, b, imm8)
 }
 
-// SSE42_MM_CMPISTRS is _mm_cmpistrs: Compare packed strings with implicit lengths in "a"
-// and "b" using the control in "imm8", and returns 1 if any character in "a" was null, and
-// 0 otherwise.
+// SSE42_MM_CMPISTRS does the same as the intrinsic _mm_cmpistrs (pcmpistri xmm, xmm,
+// imm8).
 func SSE42_MM_CMPISTRS(a M128, b M128, imm8 int32) int32 {
 	return internal.SSE42_MM_CMPISTRS(a, b, imm8)
 }
 
-// SSE42_MM_CMPISTRO is _mm_cmpistro: Compare packed strings with implicit lengths in "a"
-// and "b" using the control in "imm8", and returns bit 0 of the resulting bit mask.
+// SSE42_MM_CMPISTRO does the same as the intrinsic _mm_cmpistro (pcmpistri xmm, xmm,
+// imm8).
 func SSE42_MM_CMPISTRO(a M128, b M128, imm8 int32) int32 {
 	return internal.SSE42_MM_CMPISTRO(a, b, imm8)
 }
 
-// SSE42_MM_CMPISTRA is _mm_cmpistra: Compare packed strings with implicit lengths in "a"
-// and "b" using the control in "imm8", and returns 1 if "b" did not contain a null
-// character and the resulting mask was zero, and 0 otherwise.
+// SSE42_MM_CMPISTRA does the same as the intrinsic _mm_cmpistra (pcmpistri xmm, xmm,
+// imm8).
 func SSE42_MM_CMPISTRA(a M128, b M128, imm8 int32) int32 {
 	return internal.SSE42_MM_CMPISTRA(a, b, imm8)
 }
 
-// SSE42_MM_CMPESTRM is _mm_cmpestrm: Compare packed strings in "a" and "b" with lengths
-// "la" and "lb" using the control in "imm8", and store the generated mask in "dst".
+// SSE42_MM_CMPESTRM does the same as the intrinsic _mm_cmpestrm (pcmpestrm xmm, xmm,
+// imm8).
 func SSE42_MM_CMPESTRM(a M128, la int32, b M128, lb int32, imm8 int32) M128 {
 	return internal.SSE42_MM_CMPESTRM(a, la, b, lb, imm8)
 }
 
-// SSE42_MM_CMPESTRI is _mm_cmpestri: Compare packed strings in "a" and "b" with lengths
-// "la" and "lb" using the control in "imm8", and store the generated index in "dst".
+// SSE42_MM_CMPESTRI does the same as the intrinsic _mm_cmpestri (pcmpestri xmm, xmm,
+// imm8).
 func SSE42_MM_CMPESTRI(a M128, la int32, b M128, lb int32, imm8 int32) int32 {
 	return internal.SSE42_MM_CMPESTRI(a, la, b, lb, imm8)
 }
 
-// SSE42_MM_CMPESTRZ is _mm_cmpestrz: Compare packed strings in "a" and "b" with lengths
-// "la" and "lb" using the control in "imm8", and returns 1 if any character in "b" was
-// null, and 0 otherwise.
+// SSE42_MM_CMPESTRZ does the same as the intrinsic _mm_cmpestrz (pcmpestri xmm, xmm,
+// imm8).
 func SSE42_MM_CMPESTRZ(a M128, la int32, b M128, lb int32, imm8 int32) int32 {
 	return internal.SSE42_MM_CMPESTRZ(a, la, b, lb, imm8)
 }
 
-// SSE42_MM_CMPESTRC is _mm_cmpestrc: Compare packed strings in "a" and "b" with lengths
-// "la" and "lb" using the control in "imm8", and returns 1 if the resulting mask was
-// non-zero, and 0 otherwise.
+// SSE42_MM_CMPESTRC does the same as the intrinsic _mm_cmpestrc (pcmpestri xmm, xmm,
+// imm8).
 func SSE42_MM_CMPESTRC(a M128, la int32, b M128, lb int32, imm8 int32) int32 {
 	return internal.SSE42_MM_CMPESTRC(a, la, b, lb, imm8)
 }
 
-// SSE42_MM_CMPESTRS is _mm_cmpestrs: Compare packed strings in "a" and "b" with lengths
-// "la" and "lb" using the control in "imm8", and returns 1 if any character in "a" was
-// null, and 0 otherwise.
+// SSE42_MM_CMPESTRS does the same as the intrinsic _mm_cmpestrs (pcmpestri xmm, xmm,
+// imm8).
 func SSE42_MM_CMPESTRS(a M128, la int32, b M128, lb int32, imm8 int32) int32 {
 	return internal.SSE42_MM_CMPESTRS(a, la, b, lb, imm8)
 }
 
-// SSE42_MM_CMPESTRO is _mm_cmpestro: Compare packed strings in "a" and "b" with lengths
-// "la" and "lb" using the control in "imm8", and returns bit 0 of the resulting bit mask.
+// SSE42_MM_CMPESTRO does the same as the intrinsic _mm_cmpestro (pcmpestri xmm, xmm,
+// imm8).
 func SSE42_MM_CMPESTRO(a M128, la int32, b M128, lb int32, imm8 int32) int32 {
 	return internal.SSE42_MM_CMPESTRO(a, la, b, lb, imm8)
 }
 
-// SSE42_MM_CMPESTRA is _mm_cmpestra: Compare packed strings in "a" and "b" with lengths
-// "la" and "lb" using the control in "imm8", and returns 1 if "b" did not contain a null
-// character and the resulting mask was zero, and 0 otherwise.
+// SSE42_MM_CMPESTRA does the same as the intrinsic _mm_cmpestra (pcmpestri xmm, xmm,
+// imm8).
 func SSE42_MM_CMPESTRA(a M128, la int32, b M128, lb int32, imm8 int32) int32 {
 	return internal.SSE42_MM_CMPESTRA(a, la, b, lb, imm8)
 }
 
-// SSE42_MM_CMPGT_EPI64 is _mm_cmpgt_epi64: Compare packed signed 64-bit integers in "a"
-// and "b" for greater-than, and store the results in "dst".
+// SSE42_MM_CMPGT_EPI64 does the same as the intrinsic _mm_cmpgt_epi64 (pcmpgtq xmm, xmm).
 func SSE42_MM_CMPGT_EPI64(a M128, b M128) M128 {
 	return internal.SSE42_MM_CMPGT_EPI64(a, b)
 }
 
-// SSE42_MM_CRC32_U8 is _mm_crc32_u8: Starting with the initial value in "crc", accumulates
-// a CRC32 value for unsigned 8-bit integer "v", and stores the result in "dst".
+// SSE42_MM_CRC32_U8 does the same as the intrinsic _mm_crc32_u8 (crc32 r32, r8).
 func SSE42_MM_CRC32_U8(crc uint32, v uint8) uint32 {
 	return internal.SSE42_MM_CRC32_U8(crc, v)
 }
 
-// SSE42_MM_CRC32_U16 is _mm_crc32_u16: Starting with the initial value in "crc",
-// accumulates a CRC32 value for unsigned 16-bit integer "v", and stores the result in
-// "dst".
+// SSE42_MM_CRC32_U16 does the same as the intrinsic _mm_crc32_u16 (crc32 r32, r16).
 func SSE42_MM_CRC32_U16(crc uint32, v uint16) uint32 {
 	return internal.SSE42_MM_CRC32_U16(crc, v)
 }
 
-// SSE42_MM_CRC32_U32 is _mm_crc32_u32: Starting with the initial value in "crc",
-// accumulates a CRC32 value for unsigned 32-bit integer "v", and stores the result in
-// "dst".
+// SSE42_MM_CRC32_U32 does the same as the intrinsic _mm_crc32_u32 (crc32 r32, r32).
 func SSE42_MM_CRC32_U32(crc uint32, v uint32) uint32 {
 	return internal.SSE42_MM_CRC32_U32(crc, v)
 }
 
-// SSE42_MM_CRC32_U64 is _mm_crc32_u64: Starting with the initial value in "crc",
-// accumulates a CRC32 value for unsigned 64-bit integer "v", and stores the result in
-// "dst".
+// SSE42_MM_CRC32_U64 does the same as the intrinsic _mm_crc32_u64 (crc32 r64, r64).
 func SSE42_MM_CRC32_U64(crc uint64, v uint64) uint64 {
 	return internal.SSE42_MM_CRC32_U64(crc, v)
 }

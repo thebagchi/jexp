@@ -4,7 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// MMX_M_FROM_INT64 is _m_from_int64: Copy 64-bit integer "a" to "dst".
+// MMX_M_FROM_INT64 does the same as the intrinsic _m_from_int64 (movq mm, r64).
 func MMX_M_FROM_INT64(a int64) M64 {
 	{
 		a := FromUint(uint64(a), 64, KS64)
@@ -15,7 +15,7 @@ func MMX_M_FROM_INT64(a int64) M64 {
 	}
 }
 
-// MMX_M_TO_INT64 is _m_to_int64: Copy 64-bit integer "a" to "dst".
+// MMX_M_TO_INT64 does the same as the intrinsic _m_to_int64 (movq r64, mm).
 func MMX_M_TO_INT64(a M64) int64 {
 	{
 		a := FromBytes(a[:], KF32)
@@ -26,8 +26,7 @@ func MMX_M_TO_INT64(a M64) int64 {
 	}
 }
 
-// MMX_M_FROM_INT is _m_from_int: Copy 32-bit integer "a" to the lower elements of "dst",
-// and zero the upper element of "dst".
+// MMX_M_FROM_INT does the same as the intrinsic _m_from_int (movd mm, r32).
 func MMX_M_FROM_INT(a int32) M64 {
 	{
 		a := FromUint(uint64(a), 32, KS32)
@@ -39,7 +38,7 @@ func MMX_M_FROM_INT(a int32) M64 {
 	}
 }
 
-// MMX_M_TO_INT is _m_to_int: Copy the lower 32-bit integer in "a" to "dst".
+// MMX_M_TO_INT does the same as the intrinsic _m_to_int (movd r32, mm).
 func MMX_M_TO_INT(a M64) int32 {
 	{
 		a := FromBytes(a[:], KF32)
@@ -50,8 +49,7 @@ func MMX_M_TO_INT(a M64) int32 {
 	}
 }
 
-// MMX_MM_CVTSI32_SI64 is _mm_cvtsi32_si64: Copy 32-bit integer "a" to the lower elements
-// of "dst", and zero the upper element of "dst".
+// MMX_MM_CVTSI32_SI64 does the same as the intrinsic _mm_cvtsi32_si64 (movd mm, r32).
 func MMX_MM_CVTSI32_SI64(a int32) M64 {
 	{
 		a := FromUint(uint64(a), 32, KS32)
@@ -63,7 +61,7 @@ func MMX_MM_CVTSI32_SI64(a int32) M64 {
 	}
 }
 
-// MMX_MM_CVTSI64_SI32 is _mm_cvtsi64_si32: Copy the lower 32-bit integer in "a" to "dst".
+// MMX_MM_CVTSI64_SI32 does the same as the intrinsic _mm_cvtsi64_si32 (movd r32, mm).
 func MMX_MM_CVTSI64_SI32(a M64) int32 {
 	{
 		a := FromBytes(a[:], KF32)
@@ -74,7 +72,7 @@ func MMX_MM_CVTSI64_SI32(a M64) int32 {
 	}
 }
 
-// MMX_MM_CVTM64_SI64 is _mm_cvtm64_si64: Copy 64-bit integer "a" to "dst".
+// MMX_MM_CVTM64_SI64 does the same as the intrinsic _mm_cvtm64_si64 (movq r64, mm).
 func MMX_MM_CVTM64_SI64(a M64) int64 {
 	{
 		a := FromBytes(a[:], KF32)
@@ -85,7 +83,7 @@ func MMX_MM_CVTM64_SI64(a M64) int64 {
 	}
 }
 
-// MMX_MM_CVTSI64_M64 is _mm_cvtsi64_m64: Copy 64-bit integer "a" to "dst".
+// MMX_MM_CVTSI64_M64 does the same as the intrinsic _mm_cvtsi64_m64 (movq mm, r64).
 func MMX_MM_CVTSI64_M64(a int64) M64 {
 	{
 		a := FromUint(uint64(a), 64, KS64)
@@ -96,8 +94,7 @@ func MMX_MM_CVTSI64_M64(a int64) M64 {
 	}
 }
 
-// MMX_M_PACKSSWB is _m_packsswb: Convert packed signed 16-bit integers from "a" and "b" to
-// packed 8-bit integers using signed saturation, and store the results in "dst".
+// MMX_M_PACKSSWB does the same as the intrinsic _m_packsswb (packsswb mm, mm).
 func MMX_M_PACKSSWB(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -116,8 +113,7 @@ func MMX_M_PACKSSWB(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PACKSSDW is _m_packssdw: Convert packed signed 32-bit integers from "a" and "b" to
-// packed 16-bit integers using signed saturation, and store the results in "dst".
+// MMX_M_PACKSSDW does the same as the intrinsic _m_packssdw (packssdw mm, mm).
 func MMX_M_PACKSSDW(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -132,8 +128,7 @@ func MMX_M_PACKSSDW(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PACKUSWB is _m_packuswb: Convert packed signed 16-bit integers from "a" and "b" to
-// packed 8-bit integers using unsigned saturation, and store the results in "dst".
+// MMX_M_PACKUSWB does the same as the intrinsic _m_packuswb (packuswb mm, mm).
 func MMX_M_PACKUSWB(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -152,8 +147,7 @@ func MMX_M_PACKUSWB(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_PACKS_PI16 is _mm_packs_pi16: Convert packed signed 16-bit integers from "a" and
-// "b" to packed 8-bit integers using signed saturation, and store the results in "dst".
+// MMX_MM_PACKS_PI16 does the same as the intrinsic _mm_packs_pi16 (packsswb mm, mm).
 func MMX_MM_PACKS_PI16(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -172,8 +166,7 @@ func MMX_MM_PACKS_PI16(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_PACKS_PI32 is _mm_packs_pi32: Convert packed signed 32-bit integers from "a" and
-// "b" to packed 16-bit integers using signed saturation, and store the results in "dst".
+// MMX_MM_PACKS_PI32 does the same as the intrinsic _mm_packs_pi32 (packssdw mm, mm).
 func MMX_MM_PACKS_PI32(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -188,8 +181,7 @@ func MMX_MM_PACKS_PI32(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_PACKS_PU16 is _mm_packs_pu16: Convert packed signed 16-bit integers from "a" and
-// "b" to packed 8-bit integers using unsigned saturation, and store the results in "dst".
+// MMX_MM_PACKS_PU16 does the same as the intrinsic _mm_packs_pu16 (packuswb mm, mm).
 func MMX_MM_PACKS_PU16(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -208,8 +200,7 @@ func MMX_MM_PACKS_PU16(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PUNPCKHBW is _m_punpckhbw: Unpack and interleave 8-bit integers from the high half
-// of "a" and "b", and store the results in "dst".
+// MMX_M_PUNPCKHBW does the same as the intrinsic _m_punpckhbw (punpckhbw mm, mm).
 func MMX_M_PUNPCKHBW(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -237,8 +228,7 @@ func MMX_M_PUNPCKHBW(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PUNPCKHWD is _m_punpckhwd: Unpack and interleave 16-bit integers from the high
-// half of "a" and "b", and store the results in "dst".
+// MMX_M_PUNPCKHWD does the same as the intrinsic _m_punpckhwd (punpcklbw mm, mm).
 func MMX_M_PUNPCKHWD(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -262,8 +252,7 @@ func MMX_M_PUNPCKHWD(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PUNPCKHDQ is _m_punpckhdq: Unpack and interleave 32-bit integers from the high
-// half of "a" and "b", and store the results in "dst".
+// MMX_M_PUNPCKHDQ does the same as the intrinsic _m_punpckhdq (punpckhdq mm, mm).
 func MMX_M_PUNPCKHDQ(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -276,8 +265,7 @@ func MMX_M_PUNPCKHDQ(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PUNPCKLBW is _m_punpcklbw: Unpack and interleave 8-bit integers from the low half
-// of "a" and "b", and store the results in "dst".
+// MMX_M_PUNPCKLBW does the same as the intrinsic _m_punpcklbw (punpcklbw mm, mm).
 func MMX_M_PUNPCKLBW(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -305,8 +293,7 @@ func MMX_M_PUNPCKLBW(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PUNPCKLWD is _m_punpcklwd: Unpack and interleave 16-bit integers from the low half
-// of "a" and "b", and store the results in "dst".
+// MMX_M_PUNPCKLWD does the same as the intrinsic _m_punpcklwd (punpcklwd mm, mm).
 func MMX_M_PUNPCKLWD(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -330,8 +317,7 @@ func MMX_M_PUNPCKLWD(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PUNPCKLDQ is _m_punpckldq: Unpack and interleave 32-bit integers from the low half
-// of "a" and "b", and store the results in "dst".
+// MMX_M_PUNPCKLDQ does the same as the intrinsic _m_punpckldq (punpckldq mm, mm).
 func MMX_M_PUNPCKLDQ(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -344,8 +330,7 @@ func MMX_M_PUNPCKLDQ(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_UNPACKHI_PI8 is _mm_unpackhi_pi8: Unpack and interleave 8-bit integers from the
-// high half of "a" and "b", and store the results in "dst".
+// MMX_MM_UNPACKHI_PI8 does the same as the intrinsic _mm_unpackhi_pi8 (punpckhbw mm, mm).
 func MMX_MM_UNPACKHI_PI8(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -373,8 +358,8 @@ func MMX_MM_UNPACKHI_PI8(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_UNPACKHI_PI16 is _mm_unpackhi_pi16: Unpack and interleave 16-bit integers from
-// the high half of "a" and "b", and store the results in "dst".
+// MMX_MM_UNPACKHI_PI16 does the same as the intrinsic _mm_unpackhi_pi16 (punpcklbw mm,
+// mm).
 func MMX_MM_UNPACKHI_PI16(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -398,8 +383,8 @@ func MMX_MM_UNPACKHI_PI16(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_UNPACKHI_PI32 is _mm_unpackhi_pi32: Unpack and interleave 32-bit integers from
-// the high half of "a" and "b", and store the results in "dst".
+// MMX_MM_UNPACKHI_PI32 does the same as the intrinsic _mm_unpackhi_pi32 (punpckhdq mm,
+// mm).
 func MMX_MM_UNPACKHI_PI32(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -412,8 +397,7 @@ func MMX_MM_UNPACKHI_PI32(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_UNPACKLO_PI8 is _mm_unpacklo_pi8: Unpack and interleave 8-bit integers from the
-// low half of "a" and "b", and store the results in "dst".
+// MMX_MM_UNPACKLO_PI8 does the same as the intrinsic _mm_unpacklo_pi8 (punpcklbw mm, mm).
 func MMX_MM_UNPACKLO_PI8(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -441,8 +425,8 @@ func MMX_MM_UNPACKLO_PI8(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_UNPACKLO_PI16 is _mm_unpacklo_pi16: Unpack and interleave 16-bit integers from
-// the low half of "a" and "b", and store the results in "dst".
+// MMX_MM_UNPACKLO_PI16 does the same as the intrinsic _mm_unpacklo_pi16 (punpcklwd mm,
+// mm).
 func MMX_MM_UNPACKLO_PI16(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -466,8 +450,8 @@ func MMX_MM_UNPACKLO_PI16(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_UNPACKLO_PI32 is _mm_unpacklo_pi32: Unpack and interleave 32-bit integers from
-// the low half of "a" and "b", and store the results in "dst".
+// MMX_MM_UNPACKLO_PI32 does the same as the intrinsic _mm_unpacklo_pi32 (punpckldq mm,
+// mm).
 func MMX_MM_UNPACKLO_PI32(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -480,8 +464,7 @@ func MMX_MM_UNPACKLO_PI32(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PADDB is _m_paddb: Add packed 8-bit integers in "a" and "b", and store the results
-// in "dst".
+// MMX_M_PADDB does the same as the intrinsic _m_paddb (paddb mm, mm).
 func MMX_M_PADDB(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -498,8 +481,7 @@ func MMX_M_PADDB(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PADDW is _m_paddw: Add packed 16-bit integers in "a" and "b", and store the
-// results in "dst".
+// MMX_M_PADDW does the same as the intrinsic _m_paddw (paddw mm, mm).
 func MMX_M_PADDW(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -516,8 +498,7 @@ func MMX_M_PADDW(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PADDD is _m_paddd: Add packed 32-bit integers in "a" and "b", and store the
-// results in "dst".
+// MMX_M_PADDD does the same as the intrinsic _m_paddd (paddd mm, mm).
 func MMX_M_PADDD(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -534,8 +515,7 @@ func MMX_M_PADDD(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PADDSB is _m_paddsb: Add packed signed 8-bit integers in "a" and "b" using
-// saturation, and store the results in "dst".
+// MMX_M_PADDSB does the same as the intrinsic _m_paddsb (paddsb mm, mm).
 func MMX_M_PADDSB(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS64)
@@ -552,8 +532,7 @@ func MMX_M_PADDSB(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PADDSW is _m_paddsw: Add packed signed 16-bit integers in "a" and "b" using
-// saturation, and store the results in "dst".
+// MMX_M_PADDSW does the same as the intrinsic _m_paddsw (paddsw mm, mm).
 func MMX_M_PADDSW(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS64)
@@ -570,8 +549,7 @@ func MMX_M_PADDSW(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PADDUSB is _m_paddusb: Add packed unsigned 8-bit integers in "a" and "b" using
-// saturation, and store the results in "dst".
+// MMX_M_PADDUSB does the same as the intrinsic _m_paddusb (paddusb mm, mm).
 func MMX_M_PADDUSB(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -588,8 +566,7 @@ func MMX_M_PADDUSB(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PADDUSW is _m_paddusw: Add packed unsigned 16-bit integers in "a" and "b" using
-// saturation, and store the results in "dst".
+// MMX_M_PADDUSW does the same as the intrinsic _m_paddusw (paddusw mm, mm).
 func MMX_M_PADDUSW(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -606,8 +583,7 @@ func MMX_M_PADDUSW(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PSUBB is _m_psubb: Subtract packed 8-bit integers in "b" from packed 8-bit
-// integers in "a", and store the results in "dst".
+// MMX_M_PSUBB does the same as the intrinsic _m_psubb (psubb mm, mm).
 func MMX_M_PSUBB(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -624,8 +600,7 @@ func MMX_M_PSUBB(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PSUBW is _m_psubw: Subtract packed 16-bit integers in "b" from packed 16-bit
-// integers in "a", and store the results in "dst".
+// MMX_M_PSUBW does the same as the intrinsic _m_psubw (psubw mm, mm).
 func MMX_M_PSUBW(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -642,8 +617,7 @@ func MMX_M_PSUBW(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PSUBD is _m_psubd: Subtract packed 32-bit integers in "b" from packed 32-bit
-// integers in "a", and store the results in "dst".
+// MMX_M_PSUBD does the same as the intrinsic _m_psubd (psubd mm, mm).
 func MMX_M_PSUBD(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -660,8 +634,7 @@ func MMX_M_PSUBD(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PSUBSB is _m_psubsb: Subtract packed signed 8-bit integers in "b" from packed
-// 8-bit integers in "a" using saturation, and store the results in "dst".
+// MMX_M_PSUBSB does the same as the intrinsic _m_psubsb (psubsb mm, mm).
 func MMX_M_PSUBSB(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS64)
@@ -678,8 +651,7 @@ func MMX_M_PSUBSB(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PSUBSW is _m_psubsw: Subtract packed signed 16-bit integers in "b" from packed
-// 16-bit integers in "a" using saturation, and store the results in "dst".
+// MMX_M_PSUBSW does the same as the intrinsic _m_psubsw (psubsw mm, mm).
 func MMX_M_PSUBSW(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS64)
@@ -696,8 +668,7 @@ func MMX_M_PSUBSW(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PSUBUSB is _m_psubusb: Subtract packed unsigned 8-bit integers in "b" from packed
-// unsigned 8-bit integers in "a" using saturation, and store the results in "dst".
+// MMX_M_PSUBUSB does the same as the intrinsic _m_psubusb (psubusb mm, mm).
 func MMX_M_PSUBUSB(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -714,8 +685,7 @@ func MMX_M_PSUBUSB(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PSUBUSW is _m_psubusw: Subtract packed unsigned 16-bit integers in "b" from packed
-// unsigned 16-bit integers in "a" using saturation, and store the results in "dst".
+// MMX_M_PSUBUSW does the same as the intrinsic _m_psubusw (psubusw mm, mm).
 func MMX_M_PSUBUSW(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -732,9 +702,7 @@ func MMX_M_PSUBUSW(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PMADDWD is _m_pmaddwd: Multiply packed signed 16-bit integers in "a" and "b",
-// producing intermediate signed 32-bit integers. Horizontally add adjacent pairs of
-// intermediate 32-bit integers, and pack the results in "dst".
+// MMX_M_PMADDWD does the same as the intrinsic _m_pmaddwd (pmaddwd mm, mm).
 func MMX_M_PMADDWD(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS64)
@@ -751,9 +719,7 @@ func MMX_M_PMADDWD(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PMULHW is _m_pmulhw: Multiply the packed signed 16-bit integers in "a" and "b",
-// producing intermediate 32-bit integers, and store the high 16 bits of the intermediate
-// integers in "dst".
+// MMX_M_PMULHW does the same as the intrinsic _m_pmulhw (pmulhw mm, mm).
 func MMX_M_PMULHW(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS64)
@@ -772,9 +738,7 @@ func MMX_M_PMULHW(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PMULLW is _m_pmullw: Multiply the packed 16-bit integers in "a" and "b", producing
-// intermediate 32-bit integers, and store the low 16 bits of the intermediate integers in
-// "dst".
+// MMX_M_PMULLW does the same as the intrinsic _m_pmullw (pmullw mm, mm).
 func MMX_M_PMULLW(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -793,8 +757,7 @@ func MMX_M_PMULLW(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_ADD_PI8 is _mm_add_pi8: Add packed 8-bit integers in "a" and "b", and store the
-// results in "dst".
+// MMX_MM_ADD_PI8 does the same as the intrinsic _mm_add_pi8 (paddb mm, mm).
 func MMX_MM_ADD_PI8(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -811,8 +774,7 @@ func MMX_MM_ADD_PI8(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_ADD_PI16 is _mm_add_pi16: Add packed 16-bit integers in "a" and "b", and store
-// the results in "dst".
+// MMX_MM_ADD_PI16 does the same as the intrinsic _mm_add_pi16 (paddw mm, mm).
 func MMX_MM_ADD_PI16(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -829,8 +791,7 @@ func MMX_MM_ADD_PI16(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_ADD_PI32 is _mm_add_pi32: Add packed 32-bit integers in "a" and "b", and store
-// the results in "dst".
+// MMX_MM_ADD_PI32 does the same as the intrinsic _mm_add_pi32 (paddd mm, mm).
 func MMX_MM_ADD_PI32(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -847,8 +808,7 @@ func MMX_MM_ADD_PI32(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_ADDS_PI8 is _mm_adds_pi8: Add packed signed 8-bit integers in "a" and "b" using
-// saturation, and store the results in "dst".
+// MMX_MM_ADDS_PI8 does the same as the intrinsic _mm_adds_pi8 (paddsb mm, mm).
 func MMX_MM_ADDS_PI8(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -865,8 +825,7 @@ func MMX_MM_ADDS_PI8(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_ADDS_PI16 is _mm_adds_pi16: Add packed signed 16-bit integers in "a" and "b"
-// using saturation, and store the results in "dst".
+// MMX_MM_ADDS_PI16 does the same as the intrinsic _mm_adds_pi16 (paddsw mm, mm).
 func MMX_MM_ADDS_PI16(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -883,8 +842,7 @@ func MMX_MM_ADDS_PI16(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_ADDS_PU8 is _mm_adds_pu8: Add packed unsigned 8-bit integers in "a" and "b" using
-// saturation, and store the results in "dst".
+// MMX_MM_ADDS_PU8 does the same as the intrinsic _mm_adds_pu8 (paddusb mm, mm).
 func MMX_MM_ADDS_PU8(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -901,8 +859,7 @@ func MMX_MM_ADDS_PU8(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_ADDS_PU16 is _mm_adds_pu16: Add packed unsigned 16-bit integers in "a" and "b"
-// using saturation, and store the results in "dst".
+// MMX_MM_ADDS_PU16 does the same as the intrinsic _mm_adds_pu16 (paddusw mm, mm).
 func MMX_MM_ADDS_PU16(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -919,8 +876,7 @@ func MMX_MM_ADDS_PU16(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_SUB_PI8 is _mm_sub_pi8: Subtract packed 8-bit integers in "b" from packed 8-bit
-// integers in "a", and store the results in "dst".
+// MMX_MM_SUB_PI8 does the same as the intrinsic _mm_sub_pi8 (psubb mm, mm).
 func MMX_MM_SUB_PI8(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -937,8 +893,7 @@ func MMX_MM_SUB_PI8(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_SUB_PI16 is _mm_sub_pi16: Subtract packed 16-bit integers in "b" from packed
-// 16-bit integers in "a", and store the results in "dst".
+// MMX_MM_SUB_PI16 does the same as the intrinsic _mm_sub_pi16 (psubw mm, mm).
 func MMX_MM_SUB_PI16(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -955,8 +910,7 @@ func MMX_MM_SUB_PI16(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_SUB_PI32 is _mm_sub_pi32: Subtract packed 32-bit integers in "b" from packed
-// 32-bit integers in "a", and store the results in "dst".
+// MMX_MM_SUB_PI32 does the same as the intrinsic _mm_sub_pi32 (psubd mm, mm).
 func MMX_MM_SUB_PI32(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -973,8 +927,7 @@ func MMX_MM_SUB_PI32(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_SUBS_PI8 is _mm_subs_pi8: Subtract packed signed 8-bit integers in "b" from
-// packed 8-bit integers in "a" using saturation, and store the results in "dst".
+// MMX_MM_SUBS_PI8 does the same as the intrinsic _mm_subs_pi8 (psubsb mm, mm).
 func MMX_MM_SUBS_PI8(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -991,8 +944,7 @@ func MMX_MM_SUBS_PI8(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_SUBS_PI16 is _mm_subs_pi16: Subtract packed signed 16-bit integers in "b" from
-// packed 16-bit integers in "a" using saturation, and store the results in "dst".
+// MMX_MM_SUBS_PI16 does the same as the intrinsic _mm_subs_pi16 (psubsw mm, mm).
 func MMX_MM_SUBS_PI16(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -1009,8 +961,7 @@ func MMX_MM_SUBS_PI16(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_SUBS_PU8 is _mm_subs_pu8: Subtract packed unsigned 8-bit integers in "b" from
-// packed unsigned 8-bit integers in "a" using saturation, and store the results in "dst".
+// MMX_MM_SUBS_PU8 does the same as the intrinsic _mm_subs_pu8 (psubusb mm, mm).
 func MMX_MM_SUBS_PU8(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1027,8 +978,7 @@ func MMX_MM_SUBS_PU8(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_SUBS_PU16 is _mm_subs_pu16: Subtract packed unsigned 16-bit integers in "b" from
-// packed unsigned 16-bit integers in "a" using saturation, and store the results in "dst".
+// MMX_MM_SUBS_PU16 does the same as the intrinsic _mm_subs_pu16 (psubusw mm, mm).
 func MMX_MM_SUBS_PU16(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1045,9 +995,7 @@ func MMX_MM_SUBS_PU16(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_MADD_PI16 is _mm_madd_pi16: Multiply packed signed 16-bit integers in "a" and
-// "b", producing intermediate signed 32-bit integers. Horizontally add adjacent pairs of
-// intermediate 32-bit integers, and pack the results in "dst".
+// MMX_MM_MADD_PI16 does the same as the intrinsic _mm_madd_pi16 (pmaddwd mm, mm).
 func MMX_MM_MADD_PI16(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -1064,9 +1012,7 @@ func MMX_MM_MADD_PI16(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_MULHI_PI16 is _mm_mulhi_pi16: Multiply the packed signed 16-bit integers in "a"
-// and "b", producing intermediate 32-bit integers, and store the high 16 bits of the
-// intermediate integers in "dst".
+// MMX_MM_MULHI_PI16 does the same as the intrinsic _mm_mulhi_pi16 (pmulhw mm, mm).
 func MMX_MM_MULHI_PI16(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -1085,9 +1031,7 @@ func MMX_MM_MULHI_PI16(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_MULLO_PI16 is _mm_mullo_pi16: Multiply the packed 16-bit integers in "a" and "b",
-// producing intermediate 32-bit integers, and store the low 16 bits of the intermediate
-// integers in "dst".
+// MMX_MM_MULLO_PI16 does the same as the intrinsic _mm_mullo_pi16 (pmullw mm, mm).
 func MMX_MM_MULLO_PI16(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1106,8 +1050,7 @@ func MMX_MM_MULLO_PI16(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PSLLW is _m_psllw: Shift packed 16-bit integers in "a" left by "count" while
-// shifting in zeros, and store the results in "dst".
+// MMX_M_PSLLW does the same as the intrinsic _m_psllw (psllw mm, mm).
 func MMX_M_PSLLW(a M64, count M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1128,8 +1071,7 @@ func MMX_M_PSLLW(a M64, count M64) M64 {
 	}
 }
 
-// MMX_M_PSLLWI is _m_psllwi: Shift packed 16-bit integers in "a" left by "imm8" while
-// shifting in zeros, and store the results in "dst".
+// MMX_M_PSLLWI does the same as the intrinsic _m_psllwi (psllw mm, imm8).
 func MMX_M_PSLLWI(a M64, imm8 int32) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1150,8 +1092,7 @@ func MMX_M_PSLLWI(a M64, imm8 int32) M64 {
 	}
 }
 
-// MMX_M_PSLLD is _m_pslld: Shift packed 32-bit integers in "a" left by "count" while
-// shifting in zeros, and store the results in "dst".
+// MMX_M_PSLLD does the same as the intrinsic _m_pslld (pslld mm, mm).
 func MMX_M_PSLLD(a M64, count M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1172,8 +1113,7 @@ func MMX_M_PSLLD(a M64, count M64) M64 {
 	}
 }
 
-// MMX_M_PSLLDI is _m_pslldi: Shift packed 32-bit integers in "a" left by "imm8" while
-// shifting in zeros, and store the results in "dst".
+// MMX_M_PSLLDI does the same as the intrinsic _m_pslldi (pslld mm, imm8).
 func MMX_M_PSLLDI(a M64, imm8 int32) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1194,8 +1134,7 @@ func MMX_M_PSLLDI(a M64, imm8 int32) M64 {
 	}
 }
 
-// MMX_M_PSLLQ is _m_psllq: Shift 64-bit integer "a" left by "count" while shifting in
-// zeros, and store the result in "dst".
+// MMX_M_PSLLQ does the same as the intrinsic _m_psllq (psllq mm, mm).
 func MMX_M_PSLLQ(a M64, count M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1211,8 +1150,7 @@ func MMX_M_PSLLQ(a M64, count M64) M64 {
 	}
 }
 
-// MMX_M_PSLLQI is _m_psllqi: Shift 64-bit integer "a" left by "imm8" while shifting in
-// zeros, and store the result in "dst".
+// MMX_M_PSLLQI does the same as the intrinsic _m_psllqi (psllq mm, imm8).
 func MMX_M_PSLLQI(a M64, imm8 int32) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1228,8 +1166,7 @@ func MMX_M_PSLLQI(a M64, imm8 int32) M64 {
 	}
 }
 
-// MMX_M_PSRAW is _m_psraw: Shift packed 16-bit integers in "a" right by "count" while
-// shifting in sign bits, and store the results in "dst".
+// MMX_M_PSRAW does the same as the intrinsic _m_psraw (psraw mm, mm).
 func MMX_M_PSRAW(a M64, count M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1250,8 +1187,7 @@ func MMX_M_PSRAW(a M64, count M64) M64 {
 	}
 }
 
-// MMX_M_PSRAWI is _m_psrawi: Shift packed 16-bit integers in "a" right by "imm8" while
-// shifting in sign bits, and store the results in "dst".
+// MMX_M_PSRAWI does the same as the intrinsic _m_psrawi (psraw mm, imm8).
 func MMX_M_PSRAWI(a M64, imm8 int32) M64 {
 	{
 		a := FromBytes(a[:], KS64)
@@ -1272,8 +1208,7 @@ func MMX_M_PSRAWI(a M64, imm8 int32) M64 {
 	}
 }
 
-// MMX_M_PSRAD is _m_psrad: Shift packed 32-bit integers in "a" right by "count" while
-// shifting in sign bits, and store the results in "dst".
+// MMX_M_PSRAD does the same as the intrinsic _m_psrad (psrad mm, mm).
 func MMX_M_PSRAD(a M64, count M64) M64 {
 	{
 		a := FromBytes(a[:], KS64)
@@ -1294,8 +1229,7 @@ func MMX_M_PSRAD(a M64, count M64) M64 {
 	}
 }
 
-// MMX_M_PSRADI is _m_psradi: Shift packed 32-bit integers in "a" right by "imm8" while
-// shifting in sign bits, and store the results in "dst".
+// MMX_M_PSRADI does the same as the intrinsic _m_psradi (psrad mm, imm8).
 func MMX_M_PSRADI(a M64, imm8 int32) M64 {
 	{
 		a := FromBytes(a[:], KS64)
@@ -1316,8 +1250,7 @@ func MMX_M_PSRADI(a M64, imm8 int32) M64 {
 	}
 }
 
-// MMX_M_PSRLW is _m_psrlw: Shift packed 16-bit integers in "a" right by "count" while
-// shifting in zeros, and store the results in "dst".
+// MMX_M_PSRLW does the same as the intrinsic _m_psrlw (psrlw mm, mm).
 func MMX_M_PSRLW(a M64, count M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1338,8 +1271,7 @@ func MMX_M_PSRLW(a M64, count M64) M64 {
 	}
 }
 
-// MMX_M_PSRLWI is _m_psrlwi: Shift packed 16-bit integers in "a" right by "imm8" while
-// shifting in zeros, and store the results in "dst".
+// MMX_M_PSRLWI does the same as the intrinsic _m_psrlwi (psrlw mm, imm8).
 func MMX_M_PSRLWI(a M64, imm8 int32) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1360,8 +1292,7 @@ func MMX_M_PSRLWI(a M64, imm8 int32) M64 {
 	}
 }
 
-// MMX_M_PSRLD is _m_psrld: Shift packed 32-bit integers in "a" right by "count" while
-// shifting in zeros, and store the results in "dst".
+// MMX_M_PSRLD does the same as the intrinsic _m_psrld (psrld mm, mm).
 func MMX_M_PSRLD(a M64, count M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1382,8 +1313,7 @@ func MMX_M_PSRLD(a M64, count M64) M64 {
 	}
 }
 
-// MMX_M_PSRLDI is _m_psrldi: Shift packed 32-bit integers in "a" right by "imm8" while
-// shifting in zeros, and store the results in "dst".
+// MMX_M_PSRLDI does the same as the intrinsic _m_psrldi (psrld mm, imm8).
 func MMX_M_PSRLDI(a M64, imm8 int32) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1404,8 +1334,7 @@ func MMX_M_PSRLDI(a M64, imm8 int32) M64 {
 	}
 }
 
-// MMX_M_PSRLQ is _m_psrlq: Shift 64-bit integer "a" right by "count" while shifting in
-// zeros, and store the result in "dst".
+// MMX_M_PSRLQ does the same as the intrinsic _m_psrlq (psrlq mm, mm).
 func MMX_M_PSRLQ(a M64, count M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1421,8 +1350,7 @@ func MMX_M_PSRLQ(a M64, count M64) M64 {
 	}
 }
 
-// MMX_M_PSRLQI is _m_psrlqi: Shift 64-bit integer "a" right by "imm8" while shifting in
-// zeros, and store the result in "dst".
+// MMX_M_PSRLQI does the same as the intrinsic _m_psrlqi (psrlq mm, imm8).
 func MMX_M_PSRLQI(a M64, imm8 int32) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1438,8 +1366,7 @@ func MMX_M_PSRLQI(a M64, imm8 int32) M64 {
 	}
 }
 
-// MMX_MM_SLL_PI16 is _mm_sll_pi16: Shift packed 16-bit integers in "a" left by "count"
-// while shifting in zeros, and store the results in "dst".
+// MMX_MM_SLL_PI16 does the same as the intrinsic _mm_sll_pi16 (psllw mm, mm).
 func MMX_MM_SLL_PI16(a M64, count M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1460,8 +1387,7 @@ func MMX_MM_SLL_PI16(a M64, count M64) M64 {
 	}
 }
 
-// MMX_MM_SLLI_PI16 is _mm_slli_pi16: Shift packed 16-bit integers in "a" left by "imm8"
-// while shifting in zeros, and store the results in "dst".
+// MMX_MM_SLLI_PI16 does the same as the intrinsic _mm_slli_pi16 (psllw mm, imm8).
 func MMX_MM_SLLI_PI16(a M64, imm8 int32) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1482,8 +1408,7 @@ func MMX_MM_SLLI_PI16(a M64, imm8 int32) M64 {
 	}
 }
 
-// MMX_MM_SLL_PI32 is _mm_sll_pi32: Shift packed 32-bit integers in "a" left by "count"
-// while shifting in zeros, and store the results in "dst".
+// MMX_MM_SLL_PI32 does the same as the intrinsic _mm_sll_pi32 (pslld mm, mm).
 func MMX_MM_SLL_PI32(a M64, count M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1504,8 +1429,7 @@ func MMX_MM_SLL_PI32(a M64, count M64) M64 {
 	}
 }
 
-// MMX_MM_SLLI_PI32 is _mm_slli_pi32: Shift packed 32-bit integers in "a" left by "imm8"
-// while shifting in zeros, and store the results in "dst".
+// MMX_MM_SLLI_PI32 does the same as the intrinsic _mm_slli_pi32 (pslld mm, imm8).
 func MMX_MM_SLLI_PI32(a M64, imm8 int32) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1526,8 +1450,7 @@ func MMX_MM_SLLI_PI32(a M64, imm8 int32) M64 {
 	}
 }
 
-// MMX_MM_SLL_SI64 is _mm_sll_si64: Shift 64-bit integer "a" left by "count" while shifting
-// in zeros, and store the result in "dst".
+// MMX_MM_SLL_SI64 does the same as the intrinsic _mm_sll_si64 (psllq mm, mm).
 func MMX_MM_SLL_SI64(a M64, count M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1543,8 +1466,7 @@ func MMX_MM_SLL_SI64(a M64, count M64) M64 {
 	}
 }
 
-// MMX_MM_SLLI_SI64 is _mm_slli_si64: Shift 64-bit integer "a" left by "imm8" while
-// shifting in zeros, and store the result in "dst".
+// MMX_MM_SLLI_SI64 does the same as the intrinsic _mm_slli_si64 (psllq mm, imm8).
 func MMX_MM_SLLI_SI64(a M64, imm8 int32) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1560,8 +1482,7 @@ func MMX_MM_SLLI_SI64(a M64, imm8 int32) M64 {
 	}
 }
 
-// MMX_MM_SRA_PI16 is _mm_sra_pi16: Shift packed 16-bit integers in "a" right by "count"
-// while shifting in sign bits, and store the results in "dst".
+// MMX_MM_SRA_PI16 does the same as the intrinsic _mm_sra_pi16 (psraw mm, mm).
 func MMX_MM_SRA_PI16(a M64, count M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1582,8 +1503,7 @@ func MMX_MM_SRA_PI16(a M64, count M64) M64 {
 	}
 }
 
-// MMX_MM_SRAI_PI16 is _mm_srai_pi16: Shift packed 16-bit integers in "a" right by "imm8"
-// while shifting in sign bits, and store the results in "dst".
+// MMX_MM_SRAI_PI16 does the same as the intrinsic _mm_srai_pi16 (psraw mm, imm8).
 func MMX_MM_SRAI_PI16(a M64, imm8 int32) M64 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -1604,8 +1524,7 @@ func MMX_MM_SRAI_PI16(a M64, imm8 int32) M64 {
 	}
 }
 
-// MMX_MM_SRA_PI32 is _mm_sra_pi32: Shift packed 32-bit integers in "a" right by "count"
-// while shifting in sign bits, and store the results in "dst".
+// MMX_MM_SRA_PI32 does the same as the intrinsic _mm_sra_pi32 (psrad mm, mm).
 func MMX_MM_SRA_PI32(a M64, count M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1626,8 +1545,7 @@ func MMX_MM_SRA_PI32(a M64, count M64) M64 {
 	}
 }
 
-// MMX_MM_SRAI_PI32 is _mm_srai_pi32: Shift packed 32-bit integers in "a" right by "imm8"
-// while shifting in sign bits, and store the results in "dst".
+// MMX_MM_SRAI_PI32 does the same as the intrinsic _mm_srai_pi32 (psrad mm, imm8).
 func MMX_MM_SRAI_PI32(a M64, imm8 int32) M64 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -1648,8 +1566,7 @@ func MMX_MM_SRAI_PI32(a M64, imm8 int32) M64 {
 	}
 }
 
-// MMX_MM_SRL_PI16 is _mm_srl_pi16: Shift packed 16-bit integers in "a" right by "count"
-// while shifting in zeros, and store the results in "dst".
+// MMX_MM_SRL_PI16 does the same as the intrinsic _mm_srl_pi16 (psrlw mm, mm).
 func MMX_MM_SRL_PI16(a M64, count M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1670,8 +1587,7 @@ func MMX_MM_SRL_PI16(a M64, count M64) M64 {
 	}
 }
 
-// MMX_MM_SRLI_PI16 is _mm_srli_pi16: Shift packed 16-bit integers in "a" right by "imm8"
-// while shifting in zeros, and store the results in "dst".
+// MMX_MM_SRLI_PI16 does the same as the intrinsic _mm_srli_pi16 (psrlw mm, imm8).
 func MMX_MM_SRLI_PI16(a M64, imm8 int32) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1692,8 +1608,7 @@ func MMX_MM_SRLI_PI16(a M64, imm8 int32) M64 {
 	}
 }
 
-// MMX_MM_SRL_PI32 is _mm_srl_pi32: Shift packed 32-bit integers in "a" right by "count"
-// while shifting in zeros, and store the results in "dst".
+// MMX_MM_SRL_PI32 does the same as the intrinsic _mm_srl_pi32 (psrld mm, mm).
 func MMX_MM_SRL_PI32(a M64, count M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1714,8 +1629,7 @@ func MMX_MM_SRL_PI32(a M64, count M64) M64 {
 	}
 }
 
-// MMX_MM_SRLI_PI32 is _mm_srli_pi32: Shift packed 32-bit integers in "a" right by "imm8"
-// while shifting in zeros, and store the results in "dst".
+// MMX_MM_SRLI_PI32 does the same as the intrinsic _mm_srli_pi32 (psrld mm, imm8).
 func MMX_MM_SRLI_PI32(a M64, imm8 int32) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1736,8 +1650,7 @@ func MMX_MM_SRLI_PI32(a M64, imm8 int32) M64 {
 	}
 }
 
-// MMX_MM_SRL_SI64 is _mm_srl_si64: Shift 64-bit integer "a" right by "count" while
-// shifting in zeros, and store the result in "dst".
+// MMX_MM_SRL_SI64 does the same as the intrinsic _mm_srl_si64 (psrlq mm, mm).
 func MMX_MM_SRL_SI64(a M64, count M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1753,8 +1666,7 @@ func MMX_MM_SRL_SI64(a M64, count M64) M64 {
 	}
 }
 
-// MMX_MM_SRLI_SI64 is _mm_srli_si64: Shift 64-bit integer "a" right by "imm8" while
-// shifting in zeros, and store the result in "dst".
+// MMX_MM_SRLI_SI64 does the same as the intrinsic _mm_srli_si64 (psrlq mm, imm8).
 func MMX_MM_SRLI_SI64(a M64, imm8 int32) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1770,8 +1682,7 @@ func MMX_MM_SRLI_SI64(a M64, imm8 int32) M64 {
 	}
 }
 
-// MMX_M_PAND is _m_pand: Compute the bitwise AND of 64 bits (representing integer data) in
-// "a" and "b", and store the result in "dst".
+// MMX_M_PAND does the same as the intrinsic _m_pand (pand mm, mm).
 func MMX_M_PAND(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1783,8 +1694,7 @@ func MMX_M_PAND(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PANDN is _m_pandn: Compute the bitwise NOT of 64 bits (representing integer data)
-// in "a" and then AND with "b", and store the result in "dst".
+// MMX_M_PANDN does the same as the intrinsic _m_pandn (pandn mm, mm).
 func MMX_M_PANDN(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1796,8 +1706,7 @@ func MMX_M_PANDN(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_POR is _m_por: Compute the bitwise OR of 64 bits (representing integer data) in
-// "a" and "b", and store the result in "dst".
+// MMX_M_POR does the same as the intrinsic _m_por (por mm, mm).
 func MMX_M_POR(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1809,8 +1718,7 @@ func MMX_M_POR(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PXOR is _m_pxor: Compute the bitwise XOR of 64 bits (representing integer data) in
-// "a" and "b", and store the result in "dst".
+// MMX_M_PXOR does the same as the intrinsic _m_pxor (pxor mm, mm).
 func MMX_M_PXOR(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1822,8 +1730,7 @@ func MMX_M_PXOR(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_AND_SI64 is _mm_and_si64: Compute the bitwise AND of 64 bits (representing
-// integer data) in "a" and "b", and store the result in "dst".
+// MMX_MM_AND_SI64 does the same as the intrinsic _mm_and_si64 (pand mm, mm).
 func MMX_MM_AND_SI64(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1835,8 +1742,7 @@ func MMX_MM_AND_SI64(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_ANDNOT_SI64 is _mm_andnot_si64: Compute the bitwise NOT of 64 bits (representing
-// integer data) in "a" and then AND with "b", and store the result in "dst".
+// MMX_MM_ANDNOT_SI64 does the same as the intrinsic _mm_andnot_si64 (pandn mm, mm).
 func MMX_MM_ANDNOT_SI64(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1848,8 +1754,7 @@ func MMX_MM_ANDNOT_SI64(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_OR_SI64 is _mm_or_si64: Compute the bitwise OR of 64 bits (representing integer
-// data) in "a" and "b", and store the result in "dst".
+// MMX_MM_OR_SI64 does the same as the intrinsic _mm_or_si64 (por mm, mm).
 func MMX_MM_OR_SI64(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1861,8 +1766,7 @@ func MMX_MM_OR_SI64(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_XOR_SI64 is _mm_xor_si64: Compute the bitwise XOR of 64 bits (representing
-// integer data) in "a" and "b", and store the result in "dst".
+// MMX_MM_XOR_SI64 does the same as the intrinsic _mm_xor_si64 (pxor mm, mm).
 func MMX_MM_XOR_SI64(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1874,8 +1778,7 @@ func MMX_MM_XOR_SI64(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PCMPEQB is _m_pcmpeqb: Compare packed 8-bit integers in "a" and "b" for equality,
-// and store the results in "dst".
+// MMX_M_PCMPEQB does the same as the intrinsic _m_pcmpeqb (pcmpeqb mm, mm).
 func MMX_M_PCMPEQB(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1892,8 +1795,7 @@ func MMX_M_PCMPEQB(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PCMPEQW is _m_pcmpeqw: Compare packed 16-bit integers in "a" and "b" for equality,
-// and store the results in "dst".
+// MMX_M_PCMPEQW does the same as the intrinsic _m_pcmpeqw (pcmpeqw mm, mm).
 func MMX_M_PCMPEQW(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1910,8 +1812,7 @@ func MMX_M_PCMPEQW(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PCMPEQD is _m_pcmpeqd: Compare packed 32-bit integers in "a" and "b" for equality,
-// and store the results in "dst".
+// MMX_M_PCMPEQD does the same as the intrinsic _m_pcmpeqd (pcmpeqd mm, mm).
 func MMX_M_PCMPEQD(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1928,8 +1829,7 @@ func MMX_M_PCMPEQD(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PCMPGTB is _m_pcmpgtb: Compare packed 8-bit integers in "a" and "b" for
-// greater-than, and store the results in "dst".
+// MMX_M_PCMPGTB does the same as the intrinsic _m_pcmpgtb (pcmpgtb mm, mm).
 func MMX_M_PCMPGTB(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS64)
@@ -1946,8 +1846,7 @@ func MMX_M_PCMPGTB(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PCMPGTW is _m_pcmpgtw: Compare packed 16-bit integers in "a" and "b" for
-// greater-than, and store the results in "dst".
+// MMX_M_PCMPGTW does the same as the intrinsic _m_pcmpgtw (pcmpgtw mm, mm).
 func MMX_M_PCMPGTW(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS64)
@@ -1964,8 +1863,7 @@ func MMX_M_PCMPGTW(a M64, b M64) M64 {
 	}
 }
 
-// MMX_M_PCMPGTD is _m_pcmpgtd: Compare packed 32-bit integers in "a" and "b" for
-// greater-than, and store the results in "dst".
+// MMX_M_PCMPGTD does the same as the intrinsic _m_pcmpgtd (pcmpgtd mm, mm).
 func MMX_M_PCMPGTD(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS64)
@@ -1982,8 +1880,7 @@ func MMX_M_PCMPGTD(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_CMPEQ_PI8 is _mm_cmpeq_pi8: Compare packed 8-bit integers in "a" and "b" for
-// equality, and store the results in "dst".
+// MMX_MM_CMPEQ_PI8 does the same as the intrinsic _mm_cmpeq_pi8 (pcmpeqb mm, mm).
 func MMX_MM_CMPEQ_PI8(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2000,8 +1897,7 @@ func MMX_MM_CMPEQ_PI8(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_CMPEQ_PI16 is _mm_cmpeq_pi16: Compare packed 16-bit integers in "a" and "b" for
-// equality, and store the results in "dst".
+// MMX_MM_CMPEQ_PI16 does the same as the intrinsic _mm_cmpeq_pi16 (pcmpeqw mm, mm).
 func MMX_MM_CMPEQ_PI16(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2018,8 +1914,7 @@ func MMX_MM_CMPEQ_PI16(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_CMPEQ_PI32 is _mm_cmpeq_pi32: Compare packed 32-bit integers in "a" and "b" for
-// equality, and store the results in "dst".
+// MMX_MM_CMPEQ_PI32 does the same as the intrinsic _mm_cmpeq_pi32 (pcmpeqd mm, mm).
 func MMX_MM_CMPEQ_PI32(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2036,8 +1931,7 @@ func MMX_MM_CMPEQ_PI32(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_CMPGT_PI8 is _mm_cmpgt_pi8: Compare packed signed 8-bit integers in "a" and "b"
-// for greater-than, and store the results in "dst".
+// MMX_MM_CMPGT_PI8 does the same as the intrinsic _mm_cmpgt_pi8 (pcmpgtb mm, mm).
 func MMX_MM_CMPGT_PI8(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -2054,8 +1948,7 @@ func MMX_MM_CMPGT_PI8(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_CMPGT_PI16 is _mm_cmpgt_pi16: Compare packed signed 16-bit integers in "a" and
-// "b" for greater-than, and store the results in "dst".
+// MMX_MM_CMPGT_PI16 does the same as the intrinsic _mm_cmpgt_pi16 (pcmpgtw mm, mm).
 func MMX_MM_CMPGT_PI16(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -2072,8 +1965,7 @@ func MMX_MM_CMPGT_PI16(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_CMPGT_PI32 is _mm_cmpgt_pi32: Compare packed signed 32-bit integers in "a" and
-// "b" for greater-than, and store the results in "dst".
+// MMX_MM_CMPGT_PI32 does the same as the intrinsic _mm_cmpgt_pi32 (pcmpgtd mm, mm).
 func MMX_MM_CMPGT_PI32(a M64, b M64) M64 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -2090,8 +1982,7 @@ func MMX_MM_CMPGT_PI32(a M64, b M64) M64 {
 	}
 }
 
-// MMX_MM_SETZERO_SI64 is _mm_setzero_si64: Return vector of type __m64 with all elements
-// set to zero.
+// MMX_MM_SETZERO_SI64 does the same as the intrinsic _mm_setzero_si64 (pxor mm, mm).
 func MMX_MM_SETZERO_SI64() M64 {
 	{
 		dst := Vec(64, KF32)
@@ -2101,8 +1992,7 @@ func MMX_MM_SETZERO_SI64() M64 {
 	}
 }
 
-// MMX_MM_SET_PI32 is _mm_set_pi32: Set packed 32-bit integers in "dst" with the supplied
-// values.
+// MMX_MM_SET_PI32 does the same as the intrinsic _mm_set_pi32 (a sequence).
 func MMX_MM_SET_PI32(e1 int32, e0 int32) M64 {
 	{
 		e1 := FromUint(uint64(e1), 32, KS32)
@@ -2115,8 +2005,7 @@ func MMX_MM_SET_PI32(e1 int32, e0 int32) M64 {
 	}
 }
 
-// MMX_MM_SET_PI16 is _mm_set_pi16: Set packed 16-bit integers in "dst" with the supplied
-// values.
+// MMX_MM_SET_PI16 does the same as the intrinsic _mm_set_pi16 (a sequence).
 func MMX_MM_SET_PI16(e3 int16, e2 int16, e1 int16, e0 int16) M64 {
 	{
 		e3 := FromUint(uint64(e3), 16, KS16)
@@ -2133,8 +2022,7 @@ func MMX_MM_SET_PI16(e3 int16, e2 int16, e1 int16, e0 int16) M64 {
 	}
 }
 
-// MMX_MM_SET_PI8 is _mm_set_pi8: Set packed 8-bit integers in "dst" with the supplied
-// values.
+// MMX_MM_SET_PI8 does the same as the intrinsic _mm_set_pi8 (a sequence).
 func MMX_MM_SET_PI8(e7 int8, e6 int8, e5 int8, e4 int8, e3 int8, e2 int8, e1 int8, e0 int8) M64 {
 	{
 		e7 := FromUint(uint64(e7), 8, KS8)
@@ -2159,8 +2047,7 @@ func MMX_MM_SET_PI8(e7 int8, e6 int8, e5 int8, e4 int8, e3 int8, e2 int8, e1 int
 	}
 }
 
-// MMX_MM_SET1_PI32 is _mm_set1_pi32: Broadcast 32-bit integer "a" to all elements of
-// "dst".
+// MMX_MM_SET1_PI32 does the same as the intrinsic _mm_set1_pi32 (a sequence).
 func MMX_MM_SET1_PI32(a int32) M64 {
 	{
 		a := FromUint(uint64(a), 32, KS32)
@@ -2176,8 +2063,7 @@ func MMX_MM_SET1_PI32(a int32) M64 {
 	}
 }
 
-// MMX_MM_SET1_PI16 is _mm_set1_pi16: Broadcast 16-bit integer "a" to all all elements of
-// "dst".
+// MMX_MM_SET1_PI16 does the same as the intrinsic _mm_set1_pi16 (a sequence).
 func MMX_MM_SET1_PI16(a int16) M64 {
 	{
 		a := FromUint(uint64(a), 16, KS16)
@@ -2193,7 +2079,7 @@ func MMX_MM_SET1_PI16(a int16) M64 {
 	}
 }
 
-// MMX_MM_SET1_PI8 is _mm_set1_pi8: Broadcast 8-bit integer "a" to all elements of "dst".
+// MMX_MM_SET1_PI8 does the same as the intrinsic _mm_set1_pi8 (a sequence).
 func MMX_MM_SET1_PI8(a int8) M64 {
 	{
 		a := FromUint(uint64(a), 8, KS8)
@@ -2209,8 +2095,7 @@ func MMX_MM_SET1_PI8(a int8) M64 {
 	}
 }
 
-// MMX_MM_SETR_PI32 is _mm_setr_pi32: Set packed 32-bit integers in "dst" with the supplied
-// values in reverse order.
+// MMX_MM_SETR_PI32 does the same as the intrinsic _mm_setr_pi32 (a sequence).
 func MMX_MM_SETR_PI32(e1 int32, e0 int32) M64 {
 	{
 		e1 := FromUint(uint64(e1), 32, KS32)
@@ -2223,8 +2108,7 @@ func MMX_MM_SETR_PI32(e1 int32, e0 int32) M64 {
 	}
 }
 
-// MMX_MM_SETR_PI16 is _mm_setr_pi16: Set packed 16-bit integers in "dst" with the supplied
-// values in reverse order.
+// MMX_MM_SETR_PI16 does the same as the intrinsic _mm_setr_pi16 (a sequence).
 func MMX_MM_SETR_PI16(e3 int16, e2 int16, e1 int16, e0 int16) M64 {
 	{
 		e3 := FromUint(uint64(e3), 16, KS16)
@@ -2241,8 +2125,7 @@ func MMX_MM_SETR_PI16(e3 int16, e2 int16, e1 int16, e0 int16) M64 {
 	}
 }
 
-// MMX_MM_SETR_PI8 is _mm_setr_pi8: Set packed 8-bit integers in "dst" with the supplied
-// values in reverse order.
+// MMX_MM_SETR_PI8 does the same as the intrinsic _mm_setr_pi8 (a sequence).
 func MMX_MM_SETR_PI8(e7 int8, e6 int8, e5 int8, e4 int8, e3 int8, e2 int8, e1 int8, e0 int8) M64 {
 	{
 		e7 := FromUint(uint64(e7), 8, KS8)

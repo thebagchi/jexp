@@ -4,8 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// XSAVE_XSETBV is _xsetbv: Copy 64-bits from "val" to the extended control register (XCR)
-// specified by "a". Currently only XFEATURE_ENABLED_MASK XCR is supported.
+// XSAVE_XSETBV does the same as the intrinsic _xsetbv (xsetbv ).
 func XSAVE_XSETBV(a uint32, val uint64) {
 	{
 		a := FromUint(uint64(a), 32, KU)

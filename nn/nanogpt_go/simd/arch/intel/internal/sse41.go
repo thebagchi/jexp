@@ -4,8 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// SSE41_MM_BLEND_PD is _mm_blend_pd: Blend packed double-precision (64-bit) floating-point
-// elements from "a" and "b" using control mask "imm8", and store the results in "dst".
+// SSE41_MM_BLEND_PD does the same as the intrinsic _mm_blend_pd (blendpd xmm, xmm, imm8).
 func SSE41_MM_BLEND_PD(a M128, b M128, imm8 int32) M128 {
 	{
 		a := FromBytes(a[:], KF64)
@@ -27,8 +26,7 @@ func SSE41_MM_BLEND_PD(a M128, b M128, imm8 int32) M128 {
 	}
 }
 
-// SSE41_MM_BLEND_PS is _mm_blend_ps: Blend packed single-precision (32-bit) floating-point
-// elements from "a" and "b" using control mask "imm8", and store the results in "dst".
+// SSE41_MM_BLEND_PS does the same as the intrinsic _mm_blend_ps (blendps xmm, xmm, imm8).
 func SSE41_MM_BLEND_PS(a M128, b M128, imm8 int32) M128 {
 	{
 		a := FromBytes(a[:], KF32)
@@ -50,8 +48,7 @@ func SSE41_MM_BLEND_PS(a M128, b M128, imm8 int32) M128 {
 	}
 }
 
-// SSE41_MM_BLENDV_PD is _mm_blendv_pd: Blend packed double-precision (64-bit)
-// floating-point elements from "a" and "b" using "mask", and store the results in "dst".
+// SSE41_MM_BLENDV_PD does the same as the intrinsic _mm_blendv_pd (blendvpd xmm, xmm).
 func SSE41_MM_BLENDV_PD(a M128, b M128, mask M128) M128 {
 	{
 		a := FromBytes(a[:], KF64)
@@ -73,8 +70,7 @@ func SSE41_MM_BLENDV_PD(a M128, b M128, mask M128) M128 {
 	}
 }
 
-// SSE41_MM_BLENDV_PS is _mm_blendv_ps: Blend packed single-precision (32-bit)
-// floating-point elements from "a" and "b" using "mask", and store the results in "dst".
+// SSE41_MM_BLENDV_PS does the same as the intrinsic _mm_blendv_ps (blendvps xmm, xmm).
 func SSE41_MM_BLENDV_PS(a M128, b M128, mask M128) M128 {
 	{
 		a := FromBytes(a[:], KF32)
@@ -96,8 +92,7 @@ func SSE41_MM_BLENDV_PS(a M128, b M128, mask M128) M128 {
 	}
 }
 
-// SSE41_MM_BLENDV_EPI8 is _mm_blendv_epi8: Blend packed 8-bit integers from "a" and "b"
-// using "mask", and store the results in "dst".
+// SSE41_MM_BLENDV_EPI8 does the same as the intrinsic _mm_blendv_epi8 (pblendvb xmm, xmm).
 func SSE41_MM_BLENDV_EPI8(a M128, b M128, mask M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -119,8 +114,8 @@ func SSE41_MM_BLENDV_EPI8(a M128, b M128, mask M128) M128 {
 	}
 }
 
-// SSE41_MM_BLEND_EPI16 is _mm_blend_epi16: Blend packed 16-bit integers from "a" and "b"
-// using control mask "imm8", and store the results in "dst".
+// SSE41_MM_BLEND_EPI16 does the same as the intrinsic _mm_blend_epi16 (pblendw xmm, xmm,
+// imm8).
 func SSE41_MM_BLEND_EPI16(a M128, b M128, imm8 int32) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -142,8 +137,8 @@ func SSE41_MM_BLEND_EPI16(a M128, b M128, imm8 int32) M128 {
 	}
 }
 
-// SSE41_MM_EXTRACT_PS is _mm_extract_ps: Extract a single-precision (32-bit)
-// floating-point element from "a", selected with "imm8", and store the result in "dst".
+// SSE41_MM_EXTRACT_PS does the same as the intrinsic _mm_extract_ps (extractps r32, xmm,
+// imm8).
 func SSE41_MM_EXTRACT_PS(a M128, imm8 int32) int32 {
 	{
 		a := FromBytes(a[:], KF32)
@@ -155,8 +150,8 @@ func SSE41_MM_EXTRACT_PS(a M128, imm8 int32) int32 {
 	}
 }
 
-// SSE41_MM_EXTRACT_EPI8 is _mm_extract_epi8: Extract an 8-bit integer from "a", selected
-// with "imm8", and store the result in the lower element of "dst".
+// SSE41_MM_EXTRACT_EPI8 does the same as the intrinsic _mm_extract_epi8 (pextrb r32, xmm,
+// imm8).
 func SSE41_MM_EXTRACT_EPI8(a M128, imm8 int32) int32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -169,8 +164,8 @@ func SSE41_MM_EXTRACT_EPI8(a M128, imm8 int32) int32 {
 	}
 }
 
-// SSE41_MM_EXTRACT_EPI32 is _mm_extract_epi32: Extract a 32-bit integer from "a", selected
-// with "imm8", and store the result in "dst".
+// SSE41_MM_EXTRACT_EPI32 does the same as the intrinsic _mm_extract_epi32 (pextrd r32,
+// xmm, imm8).
 func SSE41_MM_EXTRACT_EPI32(a M128, imm8 int32) int32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -182,8 +177,8 @@ func SSE41_MM_EXTRACT_EPI32(a M128, imm8 int32) int32 {
 	}
 }
 
-// SSE41_MM_EXTRACT_EPI64 is _mm_extract_epi64: Extract a 64-bit integer from "a", selected
-// with "imm8", and store the result in "dst".
+// SSE41_MM_EXTRACT_EPI64 does the same as the intrinsic _mm_extract_epi64 (pextrq r64,
+// xmm, imm8).
 func SSE41_MM_EXTRACT_EPI64(a M128, imm8 int32) int64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -195,10 +190,8 @@ func SSE41_MM_EXTRACT_EPI64(a M128, imm8 int32) int64 {
 	}
 }
 
-// SSE41_MM_INSERT_PS is _mm_insert_ps: Copy "a" to "tmp", then insert a single-precision
-// (32-bit) floating-point element from "b" into "tmp" using the control in "imm8". Store
-// "tmp" to "dst" using the mask in "imm8" (elements are zeroed out when the corresponding
-// bit is set).
+// SSE41_MM_INSERT_PS does the same as the intrinsic _mm_insert_ps (insertps xmm, xmm,
+// imm8).
 func SSE41_MM_INSERT_PS(a M128, b M128, imm8 int32) M128 {
 	{
 		a := FromBytes(a[:], KF32)
@@ -247,8 +240,8 @@ func SSE41_MM_INSERT_PS(a M128, b M128, imm8 int32) M128 {
 	}
 }
 
-// SSE41_MM_INSERT_EPI8 is _mm_insert_epi8: Copy "a" to "dst", and insert the lower 8-bit
-// integer from "i" into "dst" at the location specified by "imm8".
+// SSE41_MM_INSERT_EPI8 does the same as the intrinsic _mm_insert_epi8 (pinsrb xmm, r32,
+// imm8).
 func SSE41_MM_INSERT_EPI8(a M128, i int32, imm8 int32) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -264,8 +257,8 @@ func SSE41_MM_INSERT_EPI8(a M128, i int32, imm8 int32) M128 {
 	}
 }
 
-// SSE41_MM_INSERT_EPI32 is _mm_insert_epi32: Copy "a" to "dst", and insert the 32-bit
-// integer "i" into "dst" at the location specified by "imm8".
+// SSE41_MM_INSERT_EPI32 does the same as the intrinsic _mm_insert_epi32 (pinsrd xmm, r32,
+// imm8).
 func SSE41_MM_INSERT_EPI32(a M128, i int32, imm8 int32) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -281,8 +274,8 @@ func SSE41_MM_INSERT_EPI32(a M128, i int32, imm8 int32) M128 {
 	}
 }
 
-// SSE41_MM_INSERT_EPI64 is _mm_insert_epi64: Copy "a" to "dst", and insert the 64-bit
-// integer "i" into "dst" at the location specified by "imm8".
+// SSE41_MM_INSERT_EPI64 does the same as the intrinsic _mm_insert_epi64 (pinsrq xmm, r64,
+// imm8).
 func SSE41_MM_INSERT_EPI64(a M128, i int64, imm8 int32) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -298,9 +291,7 @@ func SSE41_MM_INSERT_EPI64(a M128, i int64, imm8 int32) M128 {
 	}
 }
 
-// SSE41_MM_DP_PD is _mm_dp_pd: Conditionally multiply the packed double-precision (64-bit)
-// floating-point elements in "a" and "b" using the high 4 bits in "imm8", sum the four
-// products, and conditionally store the sum in "dst" using the low 4 bits of "imm8".
+// SSE41_MM_DP_PD does the same as the intrinsic _mm_dp_pd (dppd xmm, xmm, imm8).
 func SSE41_MM_DP_PD(a M128, b M128, imm8 int32) M128 {
 	{
 		a := FromBytes(a[:], KF64)
@@ -343,9 +334,7 @@ func SSE41_MM_DP_PD(a M128, b M128, imm8 int32) M128 {
 	}
 }
 
-// SSE41_MM_DP_PS is _mm_dp_ps: Conditionally multiply the packed single-precision (32-bit)
-// floating-point elements in "a" and "b" using the high 4 bits in "imm8", sum the four
-// products, and conditionally store the sum in "dst" using the low 4 bits of "imm8".
+// SSE41_MM_DP_PS does the same as the intrinsic _mm_dp_ps (dpps xmm, xmm, imm8).
 func SSE41_MM_DP_PS(a M128, b M128, imm8 int32) M128 {
 	{
 		a := FromBytes(a[:], KF32)
@@ -388,8 +377,7 @@ func SSE41_MM_DP_PS(a M128, b M128, imm8 int32) M128 {
 	}
 }
 
-// SSE41_MM_MUL_EPI32 is _mm_mul_epi32: Multiply the low signed 32-bit integers from each
-// packed 64-bit element in "a" and "b", and store the signed 64-bit results in "dst".
+// SSE41_MM_MUL_EPI32 does the same as the intrinsic _mm_mul_epi32 (pmuldq xmm, xmm).
 func SSE41_MM_MUL_EPI32(a M128, b M128) M128 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -406,9 +394,7 @@ func SSE41_MM_MUL_EPI32(a M128, b M128) M128 {
 	}
 }
 
-// SSE41_MM_MULLO_EPI32 is _mm_mullo_epi32: Multiply the packed 32-bit integers in "a" and
-// "b", producing intermediate 64-bit integers, and store the low 32 bits of the
-// intermediate integers in "dst".
+// SSE41_MM_MULLO_EPI32 does the same as the intrinsic _mm_mullo_epi32 (pmulld xmm, xmm).
 func SSE41_MM_MULLO_EPI32(a M128, b M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -427,12 +413,8 @@ func SSE41_MM_MULLO_EPI32(a M128, b M128) M128 {
 	}
 }
 
-// SSE41_MM_MPSADBW_EPU8 is _mm_mpsadbw_epu8: Compute the sum of absolute differences
-// (SADs) of quadruplets of unsigned 8-bit integers in "a" compared to those in "b", and
-// store the 16-bit results in "dst". Eight SADs are performed using one quadruplet from
-// "b" and eight quadruplets from "a". One quadruplet is selected from "b" starting at on
-// the offset specified in "imm8". Eight quadruplets are formed from sequential 8-bit
-// integers selected from "a" starting at the offset specified in "imm8".
+// SSE41_MM_MPSADBW_EPU8 does the same as the intrinsic _mm_mpsadbw_epu8 (mpsadbw xmm, xmm,
+// imm8).
 func SSE41_MM_MPSADBW_EPU8(a M128, b M128, imm8 int32) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -468,8 +450,7 @@ func SSE41_MM_MPSADBW_EPU8(a M128, b M128, imm8 int32) M128 {
 	}
 }
 
-// SSE41_MM_MAX_EPI8 is _mm_max_epi8: Compare packed signed 8-bit integers in "a" and "b",
-// and store packed maximum values in "dst".
+// SSE41_MM_MAX_EPI8 does the same as the intrinsic _mm_max_epi8 (pmaxsb xmm, xmm).
 func SSE41_MM_MAX_EPI8(a M128, b M128) M128 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -486,8 +467,7 @@ func SSE41_MM_MAX_EPI8(a M128, b M128) M128 {
 	}
 }
 
-// SSE41_MM_MAX_EPI32 is _mm_max_epi32: Compare packed signed 32-bit integers in "a" and
-// "b", and store packed maximum values in "dst".
+// SSE41_MM_MAX_EPI32 does the same as the intrinsic _mm_max_epi32 (pmaxsd xmm, xmm).
 func SSE41_MM_MAX_EPI32(a M128, b M128) M128 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -504,8 +484,7 @@ func SSE41_MM_MAX_EPI32(a M128, b M128) M128 {
 	}
 }
 
-// SSE41_MM_MAX_EPU32 is _mm_max_epu32: Compare packed unsigned 32-bit integers in "a" and
-// "b", and store packed maximum values in "dst".
+// SSE41_MM_MAX_EPU32 does the same as the intrinsic _mm_max_epu32 (pmaxud xmm, xmm).
 func SSE41_MM_MAX_EPU32(a M128, b M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -522,8 +501,7 @@ func SSE41_MM_MAX_EPU32(a M128, b M128) M128 {
 	}
 }
 
-// SSE41_MM_MAX_EPU16 is _mm_max_epu16: Compare packed unsigned 16-bit integers in "a" and
-// "b", and store packed maximum values in "dst".
+// SSE41_MM_MAX_EPU16 does the same as the intrinsic _mm_max_epu16 (pmaxuw xmm, xmm).
 func SSE41_MM_MAX_EPU16(a M128, b M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -540,8 +518,7 @@ func SSE41_MM_MAX_EPU16(a M128, b M128) M128 {
 	}
 }
 
-// SSE41_MM_MIN_EPI8 is _mm_min_epi8: Compare packed signed 8-bit integers in "a" and "b",
-// and store packed minimum values in "dst".
+// SSE41_MM_MIN_EPI8 does the same as the intrinsic _mm_min_epi8 (pminsb xmm, xmm).
 func SSE41_MM_MIN_EPI8(a M128, b M128) M128 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -558,8 +535,7 @@ func SSE41_MM_MIN_EPI8(a M128, b M128) M128 {
 	}
 }
 
-// SSE41_MM_MIN_EPI32 is _mm_min_epi32: Compare packed signed 32-bit integers in "a" and
-// "b", and store packed minimum values in "dst".
+// SSE41_MM_MIN_EPI32 does the same as the intrinsic _mm_min_epi32 (pminsd xmm, xmm).
 func SSE41_MM_MIN_EPI32(a M128, b M128) M128 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -576,8 +552,7 @@ func SSE41_MM_MIN_EPI32(a M128, b M128) M128 {
 	}
 }
 
-// SSE41_MM_MIN_EPU32 is _mm_min_epu32: Compare packed unsigned 32-bit integers in "a" and
-// "b", and store packed minimum values in "dst".
+// SSE41_MM_MIN_EPU32 does the same as the intrinsic _mm_min_epu32 (pminud xmm, xmm).
 func SSE41_MM_MIN_EPU32(a M128, b M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -594,8 +569,7 @@ func SSE41_MM_MIN_EPU32(a M128, b M128) M128 {
 	}
 }
 
-// SSE41_MM_MIN_EPU16 is _mm_min_epu16: Compare packed unsigned 16-bit integers in "a" and
-// "b", and store packed minimum values in "dst".
+// SSE41_MM_MIN_EPU16 does the same as the intrinsic _mm_min_epu16 (pminuw xmm, xmm).
 func SSE41_MM_MIN_EPU16(a M128, b M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -612,9 +586,7 @@ func SSE41_MM_MIN_EPU16(a M128, b M128) M128 {
 	}
 }
 
-// SSE41_MM_ROUND_PD is _mm_round_pd: Round the packed double-precision (64-bit)
-// floating-point elements in "a" using the "rounding" parameter, and store the results as
-// packed double-precision floating-point elements in "dst".
+// SSE41_MM_ROUND_PD does the same as the intrinsic _mm_round_pd (roundpd xmm, xmm, imm8).
 func SSE41_MM_ROUND_PD(a M128, rounding int32) M128 {
 	{
 		a := FromBytes(a[:], KF64)
@@ -631,9 +603,7 @@ func SSE41_MM_ROUND_PD(a M128, rounding int32) M128 {
 	}
 }
 
-// SSE41_MM_FLOOR_PD is _mm_floor_pd: Round the packed double-precision (64-bit)
-// floating-point elements in "a" down to an integer value, and store the results as packed
-// double-precision floating-point elements in "dst".
+// SSE41_MM_FLOOR_PD does the same as the intrinsic _mm_floor_pd (roundpd xmm, xmm, imm8).
 func SSE41_MM_FLOOR_PD(a M128) M128 {
 	{
 		a := FromBytes(a[:], KF64)
@@ -649,9 +619,7 @@ func SSE41_MM_FLOOR_PD(a M128) M128 {
 	}
 }
 
-// SSE41_MM_CEIL_PD is _mm_ceil_pd: Round the packed double-precision (64-bit)
-// floating-point elements in "a" up to an integer value, and store the results as packed
-// double-precision floating-point elements in "dst".
+// SSE41_MM_CEIL_PD does the same as the intrinsic _mm_ceil_pd (roundpd xmm, xmm, imm8).
 func SSE41_MM_CEIL_PD(a M128) M128 {
 	{
 		a := FromBytes(a[:], KF64)
@@ -667,9 +635,7 @@ func SSE41_MM_CEIL_PD(a M128) M128 {
 	}
 }
 
-// SSE41_MM_ROUND_PS is _mm_round_ps: Round the packed single-precision (32-bit)
-// floating-point elements in "a" using the "rounding" parameter, and store the results as
-// packed single-precision floating-point elements in "dst".
+// SSE41_MM_ROUND_PS does the same as the intrinsic _mm_round_ps (roundps xmm, xmm, imm8).
 func SSE41_MM_ROUND_PS(a M128, rounding int32) M128 {
 	{
 		a := FromBytes(a[:], KF32)
@@ -686,9 +652,7 @@ func SSE41_MM_ROUND_PS(a M128, rounding int32) M128 {
 	}
 }
 
-// SSE41_MM_FLOOR_PS is _mm_floor_ps: Round the packed single-precision (32-bit)
-// floating-point elements in "a" down to an integer value, and store the results as packed
-// single-precision floating-point elements in "dst".
+// SSE41_MM_FLOOR_PS does the same as the intrinsic _mm_floor_ps (roundps xmm, xmm, imm8).
 func SSE41_MM_FLOOR_PS(a M128) M128 {
 	{
 		a := FromBytes(a[:], KF32)
@@ -704,9 +668,7 @@ func SSE41_MM_FLOOR_PS(a M128) M128 {
 	}
 }
 
-// SSE41_MM_CEIL_PS is _mm_ceil_ps: Round the packed single-precision (32-bit)
-// floating-point elements in "a" up to an integer value, and store the results as packed
-// single-precision floating-point elements in "dst".
+// SSE41_MM_CEIL_PS does the same as the intrinsic _mm_ceil_ps (roundps xmm, xmm, imm8).
 func SSE41_MM_CEIL_PS(a M128) M128 {
 	{
 		a := FromBytes(a[:], KF32)
@@ -722,10 +684,7 @@ func SSE41_MM_CEIL_PS(a M128) M128 {
 	}
 }
 
-// SSE41_MM_ROUND_SD is _mm_round_sd: Round the lower double-precision (64-bit)
-// floating-point element in "b" using the "rounding" parameter, store the result as a
-// double-precision floating-point element in the lower element of "dst", and copy the
-// upper element from "a" to the upper element of "dst".
+// SSE41_MM_ROUND_SD does the same as the intrinsic _mm_round_sd (roundsd xmm, xmm, imm8).
 func SSE41_MM_ROUND_SD(a M128, b M128, rounding int32) M128 {
 	{
 		a := FromBytes(a[:], KF64)
@@ -739,10 +698,7 @@ func SSE41_MM_ROUND_SD(a M128, b M128, rounding int32) M128 {
 	}
 }
 
-// SSE41_MM_FLOOR_SD is _mm_floor_sd: Round the lower double-precision (64-bit)
-// floating-point element in "b" down to an integer value, store the result as a
-// double-precision floating-point element in the lower element of "dst", and copy the
-// upper element from "a" to the upper element of "dst".
+// SSE41_MM_FLOOR_SD does the same as the intrinsic _mm_floor_sd (roundsd xmm, xmm, imm8).
 func SSE41_MM_FLOOR_SD(a M128, b M128) M128 {
 	{
 		a := FromBytes(a[:], KF64)
@@ -755,10 +711,7 @@ func SSE41_MM_FLOOR_SD(a M128, b M128) M128 {
 	}
 }
 
-// SSE41_MM_CEIL_SD is _mm_ceil_sd: Round the lower double-precision (64-bit)
-// floating-point element in "b" up to an integer value, store the result as a
-// double-precision floating-point element in the lower element of "dst", and copy the
-// upper element from "a" to the upper element of "dst".
+// SSE41_MM_CEIL_SD does the same as the intrinsic _mm_ceil_sd (roundsd xmm, xmm, imm8).
 func SSE41_MM_CEIL_SD(a M128, b M128) M128 {
 	{
 		a := FromBytes(a[:], KF64)
@@ -771,10 +724,7 @@ func SSE41_MM_CEIL_SD(a M128, b M128) M128 {
 	}
 }
 
-// SSE41_MM_ROUND_SS is _mm_round_ss: Round the lower single-precision (32-bit)
-// floating-point element in "b" using the "rounding" parameter, store the result as a
-// single-precision floating-point element in the lower element of "dst", and copy the
-// upper 3 packed elements from "a" to the upper elements of "dst".
+// SSE41_MM_ROUND_SS does the same as the intrinsic _mm_round_ss (roundss xmm, xmm, imm8).
 func SSE41_MM_ROUND_SS(a M128, b M128, rounding int32) M128 {
 	{
 		a := FromBytes(a[:], KF32)
@@ -788,10 +738,7 @@ func SSE41_MM_ROUND_SS(a M128, b M128, rounding int32) M128 {
 	}
 }
 
-// SSE41_MM_FLOOR_SS is _mm_floor_ss: Round the lower single-precision (32-bit)
-// floating-point element in "b" down to an integer value, store the result as a
-// single-precision floating-point element in the lower element of "dst", and copy the
-// upper 3 packed elements from "a" to the upper elements of "dst".
+// SSE41_MM_FLOOR_SS does the same as the intrinsic _mm_floor_ss (roundss xmm, xmm, imm8).
 func SSE41_MM_FLOOR_SS(a M128, b M128) M128 {
 	{
 		a := FromBytes(a[:], KF32)
@@ -804,10 +751,7 @@ func SSE41_MM_FLOOR_SS(a M128, b M128) M128 {
 	}
 }
 
-// SSE41_MM_CEIL_SS is _mm_ceil_ss: Round the lower single-precision (32-bit)
-// floating-point element in "b" up to an integer value, store the result as a
-// single-precision floating-point element in the lower element of "dst", and copy the
-// upper 3 packed elements from "a" to the upper elements of "dst".
+// SSE41_MM_CEIL_SS does the same as the intrinsic _mm_ceil_ss (roundss xmm, xmm, imm8).
 func SSE41_MM_CEIL_SS(a M128, b M128) M128 {
 	{
 		a := FromBytes(a[:], KF32)
@@ -820,9 +764,8 @@ func SSE41_MM_CEIL_SS(a M128, b M128) M128 {
 	}
 }
 
-// SSE41_MM_PACKUS_EPI32 is _mm_packus_epi32: Convert packed signed 32-bit integers from
-// "a" and "b" to packed 16-bit integers using unsigned saturation, and store the results
-// in "dst".
+// SSE41_MM_PACKUS_EPI32 does the same as the intrinsic _mm_packus_epi32 (packusdw xmm,
+// xmm).
 func SSE41_MM_PACKUS_EPI32(a M128, b M128) M128 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -841,8 +784,8 @@ func SSE41_MM_PACKUS_EPI32(a M128, b M128) M128 {
 	}
 }
 
-// SSE41_MM_CVTEPI8_EPI16 is _mm_cvtepi8_epi16: Sign extend packed 8-bit integers in "a" to
-// packed 16-bit integers, and store the results in "dst".
+// SSE41_MM_CVTEPI8_EPI16 does the same as the intrinsic _mm_cvtepi8_epi16 (pmovsxbw xmm,
+// xmm).
 func SSE41_MM_CVTEPI8_EPI16(a M128) M128 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -860,8 +803,8 @@ func SSE41_MM_CVTEPI8_EPI16(a M128) M128 {
 	}
 }
 
-// SSE41_MM_CVTEPI8_EPI32 is _mm_cvtepi8_epi32: Sign extend packed 8-bit integers in "a" to
-// packed 32-bit integers, and store the results in "dst".
+// SSE41_MM_CVTEPI8_EPI32 does the same as the intrinsic _mm_cvtepi8_epi32 (pmovsxbd xmm,
+// xmm).
 func SSE41_MM_CVTEPI8_EPI32(a M128) M128 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -879,8 +822,8 @@ func SSE41_MM_CVTEPI8_EPI32(a M128) M128 {
 	}
 }
 
-// SSE41_MM_CVTEPI8_EPI64 is _mm_cvtepi8_epi64: Sign extend packed 8-bit integers in the
-// low 8 bytes of "a" to packed 64-bit integers, and store the results in "dst".
+// SSE41_MM_CVTEPI8_EPI64 does the same as the intrinsic _mm_cvtepi8_epi64 (pmovsxbq xmm,
+// xmm).
 func SSE41_MM_CVTEPI8_EPI64(a M128) M128 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -898,8 +841,8 @@ func SSE41_MM_CVTEPI8_EPI64(a M128) M128 {
 	}
 }
 
-// SSE41_MM_CVTEPI16_EPI32 is _mm_cvtepi16_epi32: Sign extend packed 16-bit integers in "a"
-// to packed 32-bit integers, and store the results in "dst".
+// SSE41_MM_CVTEPI16_EPI32 does the same as the intrinsic _mm_cvtepi16_epi32 (pmovsxwd xmm,
+// xmm).
 func SSE41_MM_CVTEPI16_EPI32(a M128) M128 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -917,8 +860,8 @@ func SSE41_MM_CVTEPI16_EPI32(a M128) M128 {
 	}
 }
 
-// SSE41_MM_CVTEPI16_EPI64 is _mm_cvtepi16_epi64: Sign extend packed 16-bit integers in "a"
-// to packed 64-bit integers, and store the results in "dst".
+// SSE41_MM_CVTEPI16_EPI64 does the same as the intrinsic _mm_cvtepi16_epi64 (pmovsxwq xmm,
+// xmm).
 func SSE41_MM_CVTEPI16_EPI64(a M128) M128 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -936,8 +879,8 @@ func SSE41_MM_CVTEPI16_EPI64(a M128) M128 {
 	}
 }
 
-// SSE41_MM_CVTEPI32_EPI64 is _mm_cvtepi32_epi64: Sign extend packed 32-bit integers in "a"
-// to packed 64-bit integers, and store the results in "dst".
+// SSE41_MM_CVTEPI32_EPI64 does the same as the intrinsic _mm_cvtepi32_epi64 (pmovsxdq xmm,
+// xmm).
 func SSE41_MM_CVTEPI32_EPI64(a M128) M128 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -955,8 +898,8 @@ func SSE41_MM_CVTEPI32_EPI64(a M128) M128 {
 	}
 }
 
-// SSE41_MM_CVTEPU8_EPI16 is _mm_cvtepu8_epi16: Zero extend packed unsigned 8-bit integers
-// in "a" to packed 16-bit integers, and store the results in "dst".
+// SSE41_MM_CVTEPU8_EPI16 does the same as the intrinsic _mm_cvtepu8_epi16 (pmovzxbw xmm,
+// xmm).
 func SSE41_MM_CVTEPU8_EPI16(a M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -974,8 +917,8 @@ func SSE41_MM_CVTEPU8_EPI16(a M128) M128 {
 	}
 }
 
-// SSE41_MM_CVTEPU8_EPI32 is _mm_cvtepu8_epi32: Zero extend packed unsigned 8-bit integers
-// in "a" to packed 32-bit integers, and store the results in "dst".
+// SSE41_MM_CVTEPU8_EPI32 does the same as the intrinsic _mm_cvtepu8_epi32 (pmovzxbd xmm,
+// xmm).
 func SSE41_MM_CVTEPU8_EPI32(a M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -993,8 +936,8 @@ func SSE41_MM_CVTEPU8_EPI32(a M128) M128 {
 	}
 }
 
-// SSE41_MM_CVTEPU8_EPI64 is _mm_cvtepu8_epi64: Zero extend packed unsigned 8-bit integers
-// in the low 8 byte sof "a" to packed 64-bit integers, and store the results in "dst".
+// SSE41_MM_CVTEPU8_EPI64 does the same as the intrinsic _mm_cvtepu8_epi64 (pmovzxbq xmm,
+// xmm).
 func SSE41_MM_CVTEPU8_EPI64(a M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1012,8 +955,8 @@ func SSE41_MM_CVTEPU8_EPI64(a M128) M128 {
 	}
 }
 
-// SSE41_MM_CVTEPU16_EPI32 is _mm_cvtepu16_epi32: Zero extend packed unsigned 16-bit
-// integers in "a" to packed 32-bit integers, and store the results in "dst".
+// SSE41_MM_CVTEPU16_EPI32 does the same as the intrinsic _mm_cvtepu16_epi32 (pmovzxwd xmm,
+// xmm).
 func SSE41_MM_CVTEPU16_EPI32(a M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1031,8 +974,8 @@ func SSE41_MM_CVTEPU16_EPI32(a M128) M128 {
 	}
 }
 
-// SSE41_MM_CVTEPU16_EPI64 is _mm_cvtepu16_epi64: Zero extend packed unsigned 16-bit
-// integers in "a" to packed 64-bit integers, and store the results in "dst".
+// SSE41_MM_CVTEPU16_EPI64 does the same as the intrinsic _mm_cvtepu16_epi64 (pmovzxwq xmm,
+// xmm).
 func SSE41_MM_CVTEPU16_EPI64(a M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1050,8 +993,8 @@ func SSE41_MM_CVTEPU16_EPI64(a M128) M128 {
 	}
 }
 
-// SSE41_MM_CVTEPU32_EPI64 is _mm_cvtepu32_epi64: Zero extend packed unsigned 32-bit
-// integers in "a" to packed 64-bit integers, and store the results in "dst".
+// SSE41_MM_CVTEPU32_EPI64 does the same as the intrinsic _mm_cvtepu32_epi64 (pmovzxdq xmm,
+// xmm).
 func SSE41_MM_CVTEPU32_EPI64(a M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1069,8 +1012,7 @@ func SSE41_MM_CVTEPU32_EPI64(a M128) M128 {
 	}
 }
 
-// SSE41_MM_CMPEQ_EPI64 is _mm_cmpeq_epi64: Compare packed 64-bit integers in "a" and "b"
-// for equality, and store the results in "dst".
+// SSE41_MM_CMPEQ_EPI64 does the same as the intrinsic _mm_cmpeq_epi64 (pcmpeqq xmm, xmm).
 func SSE41_MM_CMPEQ_EPI64(a M128, b M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1087,10 +1029,7 @@ func SSE41_MM_CMPEQ_EPI64(a M128, b M128) M128 {
 	}
 }
 
-// SSE41_MM_TESTZ_SI128 is _mm_testz_si128: Compute the bitwise AND of 128 bits
-// (representing integer data) in "a" and "b", and set "ZF" to 1 if the result is zero,
-// otherwise set "ZF" to 0. Compute the bitwise NOT of "a" and then AND with "b", and set
-// "CF" to 1 if the result is zero, otherwise set "CF" to 0. Return the "ZF" value.
+// SSE41_MM_TESTZ_SI128 does the same as the intrinsic _mm_testz_si128 (ptest xmm, xmm).
 func SSE41_MM_TESTZ_SI128(a M128, b M128) int32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1113,10 +1052,7 @@ func SSE41_MM_TESTZ_SI128(a M128, b M128) int32 {
 	}
 }
 
-// SSE41_MM_TESTC_SI128 is _mm_testc_si128: Compute the bitwise AND of 128 bits
-// (representing integer data) in "a" and "b", and set "ZF" to 1 if the result is zero,
-// otherwise set "ZF" to 0. Compute the bitwise NOT of "a" and then AND with "b", and set
-// "CF" to 1 if the result is zero, otherwise set "CF" to 0. Return the "CF" value.
+// SSE41_MM_TESTC_SI128 does the same as the intrinsic _mm_testc_si128 (ptest xmm, xmm).
 func SSE41_MM_TESTC_SI128(a M128, b M128) int32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1139,11 +1075,8 @@ func SSE41_MM_TESTC_SI128(a M128, b M128) int32 {
 	}
 }
 
-// SSE41_MM_TESTNZC_SI128 is _mm_testnzc_si128: Compute the bitwise AND of 128 bits
-// (representing integer data) in "a" and "b", and set "ZF" to 1 if the result is zero,
-// otherwise set "ZF" to 0. Compute the bitwise NOT of "a" and then AND with "b", and set
-// "CF" to 1 if the result is zero, otherwise set "CF" to 0. Return 1 if both the "ZF" and
-// "CF" values are zero, otherwise return 0.
+// SSE41_MM_TESTNZC_SI128 does the same as the intrinsic _mm_testnzc_si128 (ptest xmm,
+// xmm).
 func SSE41_MM_TESTNZC_SI128(a M128, b M128) int32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1171,9 +1104,8 @@ func SSE41_MM_TESTNZC_SI128(a M128, b M128) int32 {
 	}
 }
 
-// SSE41_MM_TEST_ALL_ZEROS is _mm_test_all_zeros: Compute the bitwise AND of 128 bits
-// (representing integer data) in "a" and "mask", and return 1 if the result is zero,
-// otherwise return 0.
+// SSE41_MM_TEST_ALL_ZEROS does the same as the intrinsic _mm_test_all_zeros (ptest xmm,
+// xmm).
 func SSE41_MM_TEST_ALL_ZEROS(mask M128, a M128) int32 {
 	{
 		mask := FromBytes(mask[:], KU)
@@ -1191,11 +1123,8 @@ func SSE41_MM_TEST_ALL_ZEROS(mask M128, a M128) int32 {
 	}
 }
 
-// SSE41_MM_TEST_MIX_ONES_ZEROS is _mm_test_mix_ones_zeros: Compute the bitwise AND of 128
-// bits (representing integer data) in "a" and "mask", and set "ZF" to 1 if the result is
-// zero, otherwise set "ZF" to 0. Compute the bitwise NOT of "a" and then AND with "mask",
-// and set "CF" to 1 if the result is zero, otherwise set "CF" to 0. Return 1 if both the
-// "ZF" and "CF" values are zero, otherwise return 0.
+// SSE41_MM_TEST_MIX_ONES_ZEROS does the same as the intrinsic _mm_test_mix_ones_zeros
+// (ptest xmm, xmm).
 func SSE41_MM_TEST_MIX_ONES_ZEROS(mask M128, a M128) int32 {
 	{
 		mask := FromBytes(mask[:], KU)
@@ -1223,9 +1152,8 @@ func SSE41_MM_TEST_MIX_ONES_ZEROS(mask M128, a M128) int32 {
 	}
 }
 
-// SSE41_MM_TEST_ALL_ONES is _mm_test_all_ones: Compute the bitwise NOT of "a" and then AND
-// with a 128-bit vector containing all 1's, and return 1 if the result is zero, otherwise
-// return 0.
+// SSE41_MM_TEST_ALL_ONES does the same as the intrinsic _mm_test_all_ones (pcmpeqd xmm,
+// xmm; ptest xmm, xmm).
 func SSE41_MM_TEST_ALL_ONES(a M128) int32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1247,9 +1175,8 @@ func SSE41_MM_TEST_ALL_ONES(a M128) int32 {
 	}
 }
 
-// SSE41_MM_MINPOS_EPU16 is _mm_minpos_epu16: Horizontally compute the minimum amongst the
-// packed unsigned 16-bit integers in "a", store the minimum and index in "dst", and zero
-// the remaining bits in "dst".
+// SSE41_MM_MINPOS_EPU16 does the same as the intrinsic _mm_minpos_epu16 (phminposuw xmm,
+// xmm).
 func SSE41_MM_MINPOS_EPU16(a M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1275,9 +1202,8 @@ func SSE41_MM_MINPOS_EPU16(a M128) M128 {
 	}
 }
 
-// SSE41_MM_STREAM_LOAD_SI128 is _mm_stream_load_si128: Load 128-bits of integer data from
-// memory into "dst" using a non-temporal memory hint. "mem_addr" must be aligned on a
-// 16-byte boundary or a general-protection exception may be generated.
+// SSE41_MM_STREAM_LOAD_SI128 does the same as the intrinsic _mm_stream_load_si128
+// (movntdqa xmm, m128).
 func SSE41_MM_STREAM_LOAD_SI128(mem_addr []byte) M128 {
 	{
 		mem_addr := Ptr(mem_addr)

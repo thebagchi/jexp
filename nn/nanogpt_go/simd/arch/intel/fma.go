@@ -4,234 +4,194 @@ package intel
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
-// FMA_MM_FMADD_PD is _mm_fmadd_pd: Multiply packed double-precision (64-bit)
-// floating-point elements in "a" and "b", add the intermediate result to packed elements
-// in "c", and store the results in "dst".
+// FMA_MM_FMADD_PD does the same as the intrinsic _mm_fmadd_pd (vfmadd132pd xmm, xmm, xmm;
+// vfmadd213pd xmm, xmm, xmm; vfmadd231pd xmm, xmm, xmm).
 func FMA_MM_FMADD_PD(a M128, b M128, c M128) M128 {
 	return internal.FMA_MM_FMADD_PD(a, b, c)
 }
 
-// FMA_MM256_FMADD_PD is _mm256_fmadd_pd: Multiply packed double-precision (64-bit)
-// floating-point elements in "a" and "b", add the intermediate result to packed elements
-// in "c", and store the results in "dst".
+// FMA_MM256_FMADD_PD does the same as the intrinsic _mm256_fmadd_pd (vfmadd132pd ymm, ymm,
+// ymm; vfmadd213pd ymm, ymm, ymm; vfmadd231pd ymm, ymm, ymm).
 func FMA_MM256_FMADD_PD(a M256, b M256, c M256) M256 {
 	return internal.FMA_MM256_FMADD_PD(a, b, c)
 }
 
-// FMA_MM_FMADD_PS is _mm_fmadd_ps: Multiply packed single-precision (32-bit)
-// floating-point elements in "a" and "b", add the intermediate result to packed elements
-// in "c", and store the results in "dst".
+// FMA_MM_FMADD_PS does the same as the intrinsic _mm_fmadd_ps (vfmadd132ps xmm, xmm, xmm;
+// vfmadd213ps xmm, xmm, xmm; vfmadd231ps xmm, xmm, xmm).
 func FMA_MM_FMADD_PS(a M128, b M128, c M128) M128 {
 	return internal.FMA_MM_FMADD_PS(a, b, c)
 }
 
-// FMA_MM256_FMADD_PS is _mm256_fmadd_ps: Multiply packed single-precision (32-bit)
-// floating-point elements in "a" and "b", add the intermediate result to packed elements
-// in "c", and store the results in "dst".
+// FMA_MM256_FMADD_PS does the same as the intrinsic _mm256_fmadd_ps (vfmadd132ps ymm, ymm,
+// ymm; vfmadd213ps ymm, ymm, ymm; vfmadd231ps ymm, ymm, ymm).
 func FMA_MM256_FMADD_PS(a M256, b M256, c M256) M256 {
 	return internal.FMA_MM256_FMADD_PS(a, b, c)
 }
 
-// FMA_MM_FMADD_SD is _mm_fmadd_sd: Multiply the lower double-precision (64-bit)
-// floating-point elements in "a" and "b", and add the intermediate result to the lower
-// element in "c". Store the result in the lower element of "dst", and copy the upper
-// element from "a" to the upper element of "dst".
+// FMA_MM_FMADD_SD does the same as the intrinsic _mm_fmadd_sd (vfmadd132sd xmm, xmm, xmm;
+// vfmadd213sd xmm, xmm, xmm; vfmadd231sd xmm, xmm, xmm).
 func FMA_MM_FMADD_SD(a M128, b M128, c M128) M128 {
 	return internal.FMA_MM_FMADD_SD(a, b, c)
 }
 
-// FMA_MM_FMADD_SS is _mm_fmadd_ss: Multiply the lower single-precision (32-bit)
-// floating-point elements in "a" and "b", and add the intermediate result to the lower
-// element in "c". Store the result in the lower element of "dst", and copy the upper 3
-// packed elements from "a" to the upper elements of "dst".
+// FMA_MM_FMADD_SS does the same as the intrinsic _mm_fmadd_ss (vfmadd132ss xmm, xmm, xmm;
+// vfmadd213ss xmm, xmm, xmm; vfmadd231ss xmm, xmm, xmm).
 func FMA_MM_FMADD_SS(a M128, b M128, c M128) M128 {
 	return internal.FMA_MM_FMADD_SS(a, b, c)
 }
 
-// FMA_MM_FMADDSUB_PD is _mm_fmaddsub_pd: Multiply packed double-precision (64-bit)
-// floating-point elements in "a" and "b", alternatively add and subtract packed elements
-// in "c" to/from the intermediate result, and store the results in "dst".
+// FMA_MM_FMADDSUB_PD does the same as the intrinsic _mm_fmaddsub_pd (vfmaddsub132pd xmm,
+// xmm, xmm; vfmaddsub213pd xmm, xmm, xmm; vfmaddsub231pd xmm, xmm, xmm).
 func FMA_MM_FMADDSUB_PD(a M128, b M128, c M128) M128 {
 	return internal.FMA_MM_FMADDSUB_PD(a, b, c)
 }
 
-// FMA_MM256_FMADDSUB_PD is _mm256_fmaddsub_pd: Multiply packed double-precision (64-bit)
-// floating-point elements in "a" and "b", alternatively add and subtract packed elements
-// in "c" to/from the intermediate result, and store the results in "dst".
+// FMA_MM256_FMADDSUB_PD does the same as the intrinsic _mm256_fmaddsub_pd (vfmaddsub132pd
+// ymm, ymm, ymm; vfmaddsub213pd ymm, ymm, ymm; vfmaddsub231pd ymm, ymm, ymm).
 func FMA_MM256_FMADDSUB_PD(a M256, b M256, c M256) M256 {
 	return internal.FMA_MM256_FMADDSUB_PD(a, b, c)
 }
 
-// FMA_MM_FMADDSUB_PS is _mm_fmaddsub_ps: Multiply packed single-precision (32-bit)
-// floating-point elements in "a" and "b", alternatively add and subtract packed elements
-// in "c" to/from the intermediate result, and store the results in "dst".
+// FMA_MM_FMADDSUB_PS does the same as the intrinsic _mm_fmaddsub_ps (vfmaddsub132ps xmm,
+// xmm, xmm; vfmaddsub213ps xmm, xmm, xmm; vfmaddsub231ps xmm, xmm, xmm).
 func FMA_MM_FMADDSUB_PS(a M128, b M128, c M128) M128 {
 	return internal.FMA_MM_FMADDSUB_PS(a, b, c)
 }
 
-// FMA_MM256_FMADDSUB_PS is _mm256_fmaddsub_ps: Multiply packed single-precision (32-bit)
-// floating-point elements in "a" and "b", alternatively add and subtract packed elements
-// in "c" to/from the intermediate result, and store the results in "dst".
+// FMA_MM256_FMADDSUB_PS does the same as the intrinsic _mm256_fmaddsub_ps (vfmaddsub132ps
+// ymm, ymm, ymm; vfmaddsub213ps ymm, ymm, ymm; vfmaddsub231ps ymm, ymm, ymm).
 func FMA_MM256_FMADDSUB_PS(a M256, b M256, c M256) M256 {
 	return internal.FMA_MM256_FMADDSUB_PS(a, b, c)
 }
 
-// FMA_MM_FMSUB_PD is _mm_fmsub_pd: Multiply packed double-precision (64-bit)
-// floating-point elements in "a" and "b", subtract packed elements in "c" from the
-// intermediate result, and store the results in "dst".
+// FMA_MM_FMSUB_PD does the same as the intrinsic _mm_fmsub_pd (vfmsub132pd xmm, xmm, xmm;
+// vfmsub213pd xmm, xmm, xmm; vfmsub231pd xmm, xmm, xmm).
 func FMA_MM_FMSUB_PD(a M128, b M128, c M128) M128 {
 	return internal.FMA_MM_FMSUB_PD(a, b, c)
 }
 
-// FMA_MM256_FMSUB_PD is _mm256_fmsub_pd: Multiply packed double-precision (64-bit)
-// floating-point elements in "a" and "b", subtract packed elements in "c" from the
-// intermediate result, and store the results in "dst".
+// FMA_MM256_FMSUB_PD does the same as the intrinsic _mm256_fmsub_pd (vfmsub132pd ymm, ymm,
+// ymm; vfmsub213pd ymm, ymm, ymm; vfmsub231pd ymm, ymm, ymm).
 func FMA_MM256_FMSUB_PD(a M256, b M256, c M256) M256 {
 	return internal.FMA_MM256_FMSUB_PD(a, b, c)
 }
 
-// FMA_MM_FMSUB_PS is _mm_fmsub_ps: Multiply packed single-precision (32-bit)
-// floating-point elements in "a" and "b", subtract packed elements in "c" from the
-// intermediate result, and store the results in "dst".
+// FMA_MM_FMSUB_PS does the same as the intrinsic _mm_fmsub_ps (vfmsub132ps xmm, xmm, xmm;
+// vfmsub213ps xmm, xmm, xmm; vfmsub231ps xmm, xmm, xmm).
 func FMA_MM_FMSUB_PS(a M128, b M128, c M128) M128 {
 	return internal.FMA_MM_FMSUB_PS(a, b, c)
 }
 
-// FMA_MM256_FMSUB_PS is _mm256_fmsub_ps: Multiply packed single-precision (32-bit)
-// floating-point elements in "a" and "b", subtract packed elements in "c" from the
-// intermediate result, and store the results in "dst".
+// FMA_MM256_FMSUB_PS does the same as the intrinsic _mm256_fmsub_ps (vfmsub132ps ymm, ymm,
+// ymm; vfmsub213ps ymm, ymm, ymm; vfmsub231ps ymm, ymm, ymm).
 func FMA_MM256_FMSUB_PS(a M256, b M256, c M256) M256 {
 	return internal.FMA_MM256_FMSUB_PS(a, b, c)
 }
 
-// FMA_MM_FMSUB_SD is _mm_fmsub_sd: Multiply the lower double-precision (64-bit)
-// floating-point elements in "a" and "b", and subtract the lower element in "c" from the
-// intermediate result. Store the result in the lower element of "dst", and copy the upper
-// element from "a" to the upper element of "dst".
+// FMA_MM_FMSUB_SD does the same as the intrinsic _mm_fmsub_sd (vfmsub132sd xmm, xmm, xmm;
+// vfmsub213sd xmm, xmm, xmm; vfmsub231sd xmm, xmm, xmm).
 func FMA_MM_FMSUB_SD(a M128, b M128, c M128) M128 {
 	return internal.FMA_MM_FMSUB_SD(a, b, c)
 }
 
-// FMA_MM_FMSUB_SS is _mm_fmsub_ss: Multiply the lower single-precision (32-bit)
-// floating-point elements in "a" and "b", and subtract the lower element in "c" from the
-// intermediate result. Store the result in the lower element of "dst", and copy the upper
-// 3 packed elements from "a" to the upper elements of "dst".
+// FMA_MM_FMSUB_SS does the same as the intrinsic _mm_fmsub_ss (vfmsub132ss xmm, xmm, xmm;
+// vfmsub213ss xmm, xmm, xmm; vfmsub231ss xmm, xmm, xmm).
 func FMA_MM_FMSUB_SS(a M128, b M128, c M128) M128 {
 	return internal.FMA_MM_FMSUB_SS(a, b, c)
 }
 
-// FMA_MM_FMSUBADD_PD is _mm_fmsubadd_pd: Multiply packed double-precision (64-bit)
-// floating-point elements in "a" and "b", alternatively subtract and add packed elements
-// in "c" from/to the intermediate result, and store the results in "dst".
+// FMA_MM_FMSUBADD_PD does the same as the intrinsic _mm_fmsubadd_pd (vfmsubadd132pd xmm,
+// xmm, xmm; vfmsubadd213pd xmm, xmm, xmm; vfmsubadd231pd xmm, xmm, xmm).
 func FMA_MM_FMSUBADD_PD(a M128, b M128, c M128) M128 {
 	return internal.FMA_MM_FMSUBADD_PD(a, b, c)
 }
 
-// FMA_MM256_FMSUBADD_PD is _mm256_fmsubadd_pd: Multiply packed double-precision (64-bit)
-// floating-point elements in "a" and "b", alternatively subtract and add packed elements
-// in "c" from/to the intermediate result, and store the results in "dst".
+// FMA_MM256_FMSUBADD_PD does the same as the intrinsic _mm256_fmsubadd_pd (vfmsubadd132pd
+// ymm, ymm, ymm; vfmsubadd213pd ymm, ymm, ymm; vfmsubadd231pd ymm, ymm, ymm).
 func FMA_MM256_FMSUBADD_PD(a M256, b M256, c M256) M256 {
 	return internal.FMA_MM256_FMSUBADD_PD(a, b, c)
 }
 
-// FMA_MM_FMSUBADD_PS is _mm_fmsubadd_ps: Multiply packed single-precision (32-bit)
-// floating-point elements in "a" and "b", alternatively subtract and add packed elements
-// in "c" from/to the intermediate result, and store the results in "dst".
+// FMA_MM_FMSUBADD_PS does the same as the intrinsic _mm_fmsubadd_ps (vfmsubadd132ps xmm,
+// xmm, xmm; vfmsubadd213ps xmm, xmm, xmm; vfmsubadd231ps xmm, xmm, xmm).
 func FMA_MM_FMSUBADD_PS(a M128, b M128, c M128) M128 {
 	return internal.FMA_MM_FMSUBADD_PS(a, b, c)
 }
 
-// FMA_MM256_FMSUBADD_PS is _mm256_fmsubadd_ps: Multiply packed single-precision (32-bit)
-// floating-point elements in "a" and "b", alternatively subtract and add packed elements
-// in "c" from/to the intermediate result, and store the results in "dst".
+// FMA_MM256_FMSUBADD_PS does the same as the intrinsic _mm256_fmsubadd_ps (vfmsubadd132ps
+// ymm, ymm, ymm; vfmsubadd213ps ymm, ymm, ymm; vfmsubadd231ps ymm, ymm, ymm).
 func FMA_MM256_FMSUBADD_PS(a M256, b M256, c M256) M256 {
 	return internal.FMA_MM256_FMSUBADD_PS(a, b, c)
 }
 
-// FMA_MM_FNMADD_PD is _mm_fnmadd_pd: Multiply packed double-precision (64-bit)
-// floating-point elements in "a" and "b", add the negated intermediate result to packed
-// elements in "c", and store the results in "dst".
+// FMA_MM_FNMADD_PD does the same as the intrinsic _mm_fnmadd_pd (vfnmadd132pd xmm, xmm,
+// xmm; vfnmadd213pd xmm, xmm, xmm; vfnmadd231pd xmm, xmm, xmm).
 func FMA_MM_FNMADD_PD(a M128, b M128, c M128) M128 {
 	return internal.FMA_MM_FNMADD_PD(a, b, c)
 }
 
-// FMA_MM256_FNMADD_PD is _mm256_fnmadd_pd: Multiply packed double-precision (64-bit)
-// floating-point elements in "a" and "b", add the negated intermediate result to packed
-// elements in "c", and store the results in "dst".
+// FMA_MM256_FNMADD_PD does the same as the intrinsic _mm256_fnmadd_pd (vfnmadd132pd ymm,
+// ymm, ymm; vfnmadd213pd ymm, ymm, ymm; vfnmadd231pd ymm, ymm, ymm).
 func FMA_MM256_FNMADD_PD(a M256, b M256, c M256) M256 {
 	return internal.FMA_MM256_FNMADD_PD(a, b, c)
 }
 
-// FMA_MM_FNMADD_PS is _mm_fnmadd_ps: Multiply packed single-precision (32-bit)
-// floating-point elements in "a" and "b", add the negated intermediate result to packed
-// elements in "c", and store the results in "dst".
+// FMA_MM_FNMADD_PS does the same as the intrinsic _mm_fnmadd_ps (vfnmadd132ps xmm, xmm,
+// xmm; vfnmadd213ps xmm, xmm, xmm; vfnmadd231ps xmm, xmm, xmm).
 func FMA_MM_FNMADD_PS(a M128, b M128, c M128) M128 {
 	return internal.FMA_MM_FNMADD_PS(a, b, c)
 }
 
-// FMA_MM256_FNMADD_PS is _mm256_fnmadd_ps: Multiply packed single-precision (32-bit)
-// floating-point elements in "a" and "b", add the negated intermediate result to packed
-// elements in "c", and store the results in "dst".
+// FMA_MM256_FNMADD_PS does the same as the intrinsic _mm256_fnmadd_ps (vfnmadd132ps ymm,
+// ymm, ymm; vfnmadd213ps ymm, ymm, ymm; vfnmadd231ps ymm, ymm, ymm).
 func FMA_MM256_FNMADD_PS(a M256, b M256, c M256) M256 {
 	return internal.FMA_MM256_FNMADD_PS(a, b, c)
 }
 
-// FMA_MM_FNMADD_SD is _mm_fnmadd_sd: Multiply the lower double-precision (64-bit)
-// floating-point elements in "a" and "b", and add the negated intermediate result to the
-// lower element in "c". Store the result in the lower element of "dst", and copy the upper
-// element from "a" to the upper element of "dst".
+// FMA_MM_FNMADD_SD does the same as the intrinsic _mm_fnmadd_sd (vfnmadd132sd xmm, xmm,
+// xmm; vfnmadd213sd xmm, xmm, xmm; vfnmadd231sd xmm, xmm, xmm).
 func FMA_MM_FNMADD_SD(a M128, b M128, c M128) M128 {
 	return internal.FMA_MM_FNMADD_SD(a, b, c)
 }
 
-// FMA_MM_FNMADD_SS is _mm_fnmadd_ss: Multiply the lower single-precision (32-bit)
-// floating-point elements in "a" and "b", and add the negated intermediate result to the
-// lower element in "c". Store the result in the lower element of "dst", and copy the upper
-// 3 packed elements from "a" to the upper elements of "dst".
+// FMA_MM_FNMADD_SS does the same as the intrinsic _mm_fnmadd_ss (vfnmadd132ss xmm, xmm,
+// xmm; vfnmadd213ss xmm, xmm, xmm; vfnmadd231ss xmm, xmm, xmm).
 func FMA_MM_FNMADD_SS(a M128, b M128, c M128) M128 {
 	return internal.FMA_MM_FNMADD_SS(a, b, c)
 }
 
-// FMA_MM_FNMSUB_PD is _mm_fnmsub_pd: Multiply packed double-precision (64-bit)
-// floating-point elements in "a" and "b", subtract packed elements in "c" from the negated
-// intermediate result, and store the results in "dst".
+// FMA_MM_FNMSUB_PD does the same as the intrinsic _mm_fnmsub_pd (vfnmsub132pd xmm, xmm,
+// xmm; vfnmsub213pd xmm, xmm, xmm; vfnmsub231pd xmm, xmm, xmm).
 func FMA_MM_FNMSUB_PD(a M128, b M128, c M128) M128 {
 	return internal.FMA_MM_FNMSUB_PD(a, b, c)
 }
 
-// FMA_MM256_FNMSUB_PD is _mm256_fnmsub_pd: Multiply packed double-precision (64-bit)
-// floating-point elements in "a" and "b", subtract packed elements in "c" from the negated
-// intermediate result, and store the results in "dst".
+// FMA_MM256_FNMSUB_PD does the same as the intrinsic _mm256_fnmsub_pd (vfnmsub132pd ymm,
+// ymm, ymm; vfnmsub213pd ymm, ymm, ymm; vfnmsub231pd ymm, ymm, ymm).
 func FMA_MM256_FNMSUB_PD(a M256, b M256, c M256) M256 {
 	return internal.FMA_MM256_FNMSUB_PD(a, b, c)
 }
 
-// FMA_MM_FNMSUB_PS is _mm_fnmsub_ps: Multiply packed single-precision (32-bit)
-// floating-point elements in "a" and "b", subtract packed elements in "c" from the negated
-// intermediate result, and store the results in "dst".
+// FMA_MM_FNMSUB_PS does the same as the intrinsic _mm_fnmsub_ps (vfnmsub132ps xmm, xmm,
+// xmm; vfnmsub213ps xmm, xmm, xmm; vfnmsub231ps xmm, xmm, xmm).
 func FMA_MM_FNMSUB_PS(a M128, b M128, c M128) M128 {
 	return internal.FMA_MM_FNMSUB_PS(a, b, c)
 }
 
-// FMA_MM256_FNMSUB_PS is _mm256_fnmsub_ps: Multiply packed single-precision (32-bit)
-// floating-point elements in "a" and "b", subtract packed elements in "c" from the negated
-// intermediate result, and store the results in "dst".
+// FMA_MM256_FNMSUB_PS does the same as the intrinsic _mm256_fnmsub_ps (vfnmsub132ps ymm,
+// ymm, ymm; vfnmsub213ps ymm, ymm, ymm; vfnmsub231ps ymm, ymm, ymm).
 func FMA_MM256_FNMSUB_PS(a M256, b M256, c M256) M256 {
 	return internal.FMA_MM256_FNMSUB_PS(a, b, c)
 }
 
-// FMA_MM_FNMSUB_SD is _mm_fnmsub_sd: Multiply the lower double-precision (64-bit)
-// floating-point elements in "a" and "b", and subtract the lower element in "c" from the
-// negated intermediate result. Store the result in the lower element of "dst", and copy
-// the upper element from "a" to the upper element of "dst".
+// FMA_MM_FNMSUB_SD does the same as the intrinsic _mm_fnmsub_sd (vfnmsub132sd xmm, xmm,
+// xmm; vfnmsub213sd xmm, xmm, xmm; vfnmsub231sd xmm, xmm, xmm).
 func FMA_MM_FNMSUB_SD(a M128, b M128, c M128) M128 {
 	return internal.FMA_MM_FNMSUB_SD(a, b, c)
 }
 
-// FMA_MM_FNMSUB_SS is _mm_fnmsub_ss: Multiply the lower single-precision (32-bit)
-// floating-point elements in "a" and "b", and subtract the lower element in "c" from the
-// negated intermediate result. Store the result in the lower element of "dst", and copy
-// the upper 3 packed elements from "a" to the upper elements of "dst".
+// FMA_MM_FNMSUB_SS does the same as the intrinsic _mm_fnmsub_ss (vfnmsub132ss xmm, xmm,
+// xmm; vfnmsub213ss xmm, xmm, xmm; vfnmsub231ss xmm, xmm, xmm).
 func FMA_MM_FNMSUB_SS(a M128, b M128, c M128) M128 {
 	return internal.FMA_MM_FNMSUB_SS(a, b, c)
 }

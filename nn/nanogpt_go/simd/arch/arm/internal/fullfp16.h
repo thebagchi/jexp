@@ -13,6 +13,10 @@
 // int16x4x2_t) has a parameter for each register: result0, result1, ...; the registers
 // of a list follow one another (V4, V5).
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instruction, but
+// not what it does. For this, refer to the Arm documentation:
+// https://developer.arm.com/architectures/instruction-sets/intrinsics
+//
 // The Go assembler has no form of some instructions. Their macros write the machine word
 // with WORD and take register numbers, not names: 3 for V3, F3 or R3. The first note of
 // such a macro says so.
@@ -22,9 +26,7 @@
 // zig cc for the same instruction.
 
 
-// vabsh_f16: Floating-point Absolute value (vector). This instruction calculates the absolute
-// value of each vector element in the source SIMD&FP register, writes the result to a vector,
-// and writes the vector to the destination SIMD&FP register.
+// vabsh_f16
 //
 //	float16_t vabsh_f16(float16_t a)
 //	fullfp16: fabs Hd,Hn
@@ -35,11 +37,7 @@
 #define FULLFP16_VABSH_F16(result, a) WORD $(0x1ee0c000|((result)&31)|(((a)&31)<<5))
 
 
-// vceqzh_f16: Floating-point Compare Equal to zero (vector). This instruction reads each
-// floating-point value in the source SIMD&FP register and if the value is equal to zero sets
-// every bit of the corresponding vector element in the destination SIMD&FP register to one,
-// otherwise sets every bit of the corresponding vector element in the destination SIMD&FP
-// register to zero.
+// vceqzh_f16
 //
 //	uint16_t vceqzh_f16(float16_t a)
 //	fullfp16: fcmeq Hd,Hn,#0
@@ -50,11 +48,7 @@
 #define FULLFP16_VCEQZH_F16(result, a) WORD $(0x5ef8d800|((result)&31)|(((a)&31)<<5))
 
 
-// vcgezh_f16: Floating-point Compare Greater than or Equal to zero (vector). This instruction
-// reads each floating-point value in the source SIMD&FP register and if the value is greater
-// than or equal to zero sets every bit of the corresponding vector element in the destination
-// SIMD&FP register to one, otherwise sets every bit of the corresponding vector element in the
-// destination SIMD&FP register to zero.
+// vcgezh_f16
 //
 //	uint16_t vcgezh_f16(float16_t a)
 //	fullfp16: fcmge Hd,Hn,#0
@@ -65,11 +59,7 @@
 #define FULLFP16_VCGEZH_F16(result, a) WORD $(0x7ef8c800|((result)&31)|(((a)&31)<<5))
 
 
-// vcgtzh_f16: Floating-point Compare Greater than zero (vector). This instruction reads each
-// floating-point value in the source SIMD&FP register and if the value is greater than zero
-// sets every bit of the corresponding vector element in the destination SIMD&FP register to
-// one, otherwise sets every bit of the corresponding vector element in the destination SIMD&FP
-// register to zero.
+// vcgtzh_f16
 //
 //	uint16_t vcgtzh_f16(float16_t a)
 //	fullfp16: fcmgt Hd,Hn,#0
@@ -80,11 +70,7 @@
 #define FULLFP16_VCGTZH_F16(result, a) WORD $(0x5ef8c800|((result)&31)|(((a)&31)<<5))
 
 
-// vclezh_f16: Floating-point Compare Less than or Equal to zero (vector). This instruction
-// reads each floating-point value in the source SIMD&FP register and if the value is less than
-// or equal to zero sets every bit of the corresponding vector element in the destination
-// SIMD&FP register to one, otherwise sets every bit of the corresponding vector element in the
-// destination SIMD&FP register to zero.
+// vclezh_f16
 //
 //	uint16_t vclezh_f16(float16_t a)
 //	fullfp16: fcmle Hd,Hn,#0
@@ -95,11 +81,7 @@
 #define FULLFP16_VCLEZH_F16(result, a) WORD $(0x7ef8d800|((result)&31)|(((a)&31)<<5))
 
 
-// vcltzh_f16: Floating-point Compare Less than zero (vector). This instruction reads each
-// floating-point value in the source SIMD&FP register and if the value is less than zero sets
-// every bit of the corresponding vector element in the destination SIMD&FP register to one,
-// otherwise sets every bit of the corresponding vector element in the destination SIMD&FP
-// register to zero.
+// vcltzh_f16
 //
 //	uint16_t vcltzh_f16(float16_t a)
 //	fullfp16: fcmlt Hd,Hn,#0
@@ -110,9 +92,7 @@
 #define FULLFP16_VCLTZH_F16(result, a) WORD $(0x5ef8e800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvth_f16_s16: Signed fixed-point Convert to Floating-point (vector). This instruction
-// converts each element in a vector from fixed-point to floating-point using the rounding mode
-// that is specified by the FPCR, and writes the result to the SIMD&FP destination register.
+// vcvth_f16_s16
 //
 //	float16_t vcvth_f16_s16(int16_t a)
 //	fullfp16: scvtf Hd,Hn
@@ -123,9 +103,7 @@
 #define FULLFP16_VCVTH_F16_S16(result, a) WORD $(0x5e79d800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvth_f16_s32: Signed fixed-point Convert to Floating-point (vector). This instruction
-// converts each element in a vector from fixed-point to floating-point using the rounding mode
-// that is specified by the FPCR, and writes the result to the SIMD&FP destination register.
+// vcvth_f16_s32
 //
 //	float16_t vcvth_f16_s32(int32_t a)
 //	fullfp16: scvtf Hd,Wn
@@ -136,9 +114,7 @@
 #define FULLFP16_VCVTH_F16_S32(result, a) WORD $(0x1ee20000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvth_f16_s64: Signed fixed-point Convert to Floating-point (vector). This instruction
-// converts each element in a vector from fixed-point to floating-point using the rounding mode
-// that is specified by the FPCR, and writes the result to the SIMD&FP destination register.
+// vcvth_f16_s64
 //
 //	float16_t vcvth_f16_s64(int64_t a)
 //	fullfp16: scvtf Hd,Xn
@@ -149,9 +125,7 @@
 #define FULLFP16_VCVTH_F16_S64(result, a) WORD $(0x9ee20000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvth_f16_u16: Unsigned fixed-point Convert to Floating-point (vector). This instruction
-// converts each element in a vector from fixed-point to floating-point using the rounding mode
-// that is specified by the FPCR, and writes the result to the SIMD&FP destination register.
+// vcvth_f16_u16
 //
 //	float16_t vcvth_f16_u16(uint16_t a)
 //	fullfp16: ucvtf Hd,Hn
@@ -162,9 +136,7 @@
 #define FULLFP16_VCVTH_F16_U16(result, a) WORD $(0x7e79d800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvth_f16_u32: Unsigned fixed-point Convert to Floating-point (vector). This instruction
-// converts each element in a vector from fixed-point to floating-point using the rounding mode
-// that is specified by the FPCR, and writes the result to the SIMD&FP destination register.
+// vcvth_f16_u32
 //
 //	float16_t vcvth_f16_u32(uint32_t a)
 //	fullfp16: ucvtf Hd,Wn
@@ -175,9 +147,7 @@
 #define FULLFP16_VCVTH_F16_U32(result, a) WORD $(0x1ee30000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvth_f16_u64: Unsigned fixed-point Convert to Floating-point (vector). This instruction
-// converts each element in a vector from fixed-point to floating-point using the rounding mode
-// that is specified by the FPCR, and writes the result to the SIMD&FP destination register.
+// vcvth_f16_u64
 //
 //	float16_t vcvth_f16_u64(uint64_t a)
 //	fullfp16: ucvtf Hd,Xn
@@ -188,10 +158,7 @@
 #define FULLFP16_VCVTH_F16_U64(result, a) WORD $(0x9ee30000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvth_s16_f16: Floating-point Convert to Signed fixed-point, rounding toward Zero (vector).
-// This instruction converts a scalar or each element in a vector from floating-point to
-// fixed-point signed integer using the Round towards Zero rounding mode, and writes the result
-// to the SIMD&FP destination register.
+// vcvth_s16_f16
 //
 //	int16_t vcvth_s16_f16(float16_t a)
 //	fullfp16: fcvtzs Hd,Hn
@@ -202,10 +169,7 @@
 #define FULLFP16_VCVTH_S16_F16(result, a) WORD $(0x5ef9b800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvth_u16_f16: Floating-point Convert to Unsigned fixed-point, rounding toward Zero
-// (vector). This instruction converts a scalar or each element in a vector from floating-point
-// to fixed-point unsigned integer using the Round towards Zero rounding mode, and writes the
-// result to the general-purpose destination register.
+// vcvth_u16_f16
 //
 //	uint16_t vcvth_u16_f16(float16_t a)
 //	fullfp16: fcvtzu Hd,Hn
@@ -216,10 +180,7 @@
 #define FULLFP16_VCVTH_U16_F16(result, a) WORD $(0x7ef9b800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvth_u32_f16: Floating-point Convert to Unsigned fixed-point, rounding toward Zero
-// (vector). This instruction converts a scalar or each element in a vector from floating-point
-// to fixed-point unsigned integer using the Round towards Zero rounding mode, and writes the
-// result to the general-purpose destination register.
+// vcvth_u32_f16
 //
 //	uint32_t vcvth_u32_f16(float16_t a)
 //	fullfp16: fcvtzu Wd,Hn
@@ -230,10 +191,7 @@
 #define FULLFP16_VCVTH_U32_F16(result, a) WORD $(0x1ef90000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvth_u64_f16: Floating-point Convert to Unsigned fixed-point, rounding toward Zero
-// (vector). This instruction converts a scalar or each element in a vector from floating-point
-// to fixed-point unsigned integer using the Round towards Zero rounding mode, and writes the
-// result to the general-purpose destination register.
+// vcvth_u64_f16
 //
 //	uint64_t vcvth_u64_f16(float16_t a)
 //	fullfp16: fcvtzu Xd,Hn
@@ -244,10 +202,7 @@
 #define FULLFP16_VCVTH_U64_F16(result, a) WORD $(0x9ef90000|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtah_s16_f16: Floating-point Convert to Signed integer, rounding to nearest with ties to
-// Away (vector). This instruction converts each element in a vector from a floating-point
-// value to a signed integer value using the Round to Nearest with Ties to Away rounding mode
-// and writes the result to the SIMD&FP destination register.
+// vcvtah_s16_f16
 //
 //	int16_t vcvtah_s16_f16(float16_t a)
 //	fullfp16: fcvtas Hd,Hn
@@ -258,10 +213,7 @@
 #define FULLFP16_VCVTAH_S16_F16(result, a) WORD $(0x5e79c800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtah_u16_f16: Floating-point Convert to Unsigned integer, rounding to nearest with ties to
-// Away (vector). This instruction converts each element in a vector from a floating-point
-// value to an unsigned integer value using the Round to Nearest with Ties to Away rounding
-// mode and writes the result to the SIMD&FP destination register.
+// vcvtah_u16_f16
 //
 //	uint16_t vcvtah_u16_f16(float16_t a)
 //	fullfp16: fcvtau Hd,Hn
@@ -272,10 +224,7 @@
 #define FULLFP16_VCVTAH_U16_F16(result, a) WORD $(0x7e79c800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtmh_s16_f16: Floating-point Convert to Signed integer, rounding toward Minus infinity
-// (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to a signed integer value using the Round towards Minus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vcvtmh_s16_f16
 //
 //	int16_t vcvtmh_s16_f16(float16_t a)
 //	fullfp16: fcvtms Hd,Hn
@@ -286,10 +235,7 @@
 #define FULLFP16_VCVTMH_S16_F16(result, a) WORD $(0x5e79b800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtmh_u16_f16: Floating-point Convert to Unsigned integer, rounding toward Minus infinity
-// (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to an unsigned integer value using the Round towards Minus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vcvtmh_u16_f16
 //
 //	uint16_t vcvtmh_u16_f16(float16_t a)
 //	fullfp16: fcvtmu Hd,Hn
@@ -300,10 +246,7 @@
 #define FULLFP16_VCVTMH_U16_F16(result, a) WORD $(0x7e79b800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtnh_s16_f16: Floating-point Convert to Signed integer, rounding to nearest with ties to
-// even (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to a signed integer value using the Round to Nearest rounding mode, and
-// writes the result to the SIMD&FP destination register.
+// vcvtnh_s16_f16
 //
 //	int16_t vcvtnh_s16_f16(float16_t a)
 //	fullfp16: fcvtns Hd,Hn
@@ -314,10 +257,7 @@
 #define FULLFP16_VCVTNH_S16_F16(result, a) WORD $(0x5e79a800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtnh_u16_f16: Floating-point Convert to Unsigned integer, rounding to nearest with ties to
-// even (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to an unsigned integer value using the Round to Nearest rounding mode,
-// and writes the result to the SIMD&FP destination register.
+// vcvtnh_u16_f16
 //
 //	uint16_t vcvtnh_u16_f16(float16_t a)
 //	fullfp16: fcvtnu Hd,Hn
@@ -328,10 +268,7 @@
 #define FULLFP16_VCVTNH_U16_F16(result, a) WORD $(0x7e79a800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtph_s16_f16: Floating-point Convert to Signed integer, rounding toward Plus infinity
-// (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to a signed integer value using the Round towards Plus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vcvtph_s16_f16
 //
 //	int16_t vcvtph_s16_f16(float16_t a)
 //	fullfp16: fcvtps Hd,Hn
@@ -342,10 +279,7 @@
 #define FULLFP16_VCVTPH_S16_F16(result, a) WORD $(0x5ef9a800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtph_u16_f16: Floating-point Convert to Unsigned integer, rounding toward Plus infinity
-// (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to an unsigned integer value using the Round towards Plus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vcvtph_u16_f16
 //
 //	uint16_t vcvtph_u16_f16(float16_t a)
 //	fullfp16: fcvtpu Hd,Hn
@@ -356,9 +290,7 @@
 #define FULLFP16_VCVTPH_U16_F16(result, a) WORD $(0x7ef9a800|((result)&31)|(((a)&31)<<5))
 
 
-// vnegh_f16: Floating-point Negate (vector). This instruction negates the value of each vector
-// element in the source SIMD&FP register, writes the result to a vector, and writes the vector
-// to the destination SIMD&FP register.
+// vnegh_f16
 //
 //	float16_t vnegh_f16(float16_t a)
 //	fullfp16: fneg Hd,Hn
@@ -369,9 +301,7 @@
 #define FULLFP16_VNEGH_F16(result, a) WORD $(0x1ee14000|((result)&31)|(((a)&31)<<5))
 
 
-// vrecpeh_f16: Floating-point Reciprocal Estimate. This instruction finds an approximate
-// reciprocal estimate for each vector element in the source SIMD&FP register, places the
-// result in a vector, and writes the vector to the destination SIMD&FP register.
+// vrecpeh_f16
 //
 //	float16_t vrecpeh_f16(float16_t a)
 //	fullfp16: frecpe Hd,Hn
@@ -382,9 +312,7 @@
 #define FULLFP16_VRECPEH_F16(result, a) WORD $(0x5ef9d800|((result)&31)|(((a)&31)<<5))
 
 
-// vrecpxh_f16: Floating-point Reciprocal exponent (scalar). This instruction finds an
-// approximate reciprocal exponent for each vector element in the source SIMD&FP register,
-// places the result in a vector, and writes the vector to the destination SIMD&FP register.
+// vrecpxh_f16
 //
 //	float16_t vrecpxh_f16(float16_t a)
 //	fullfp16: frecpx Hd,Hn
@@ -395,10 +323,7 @@
 #define FULLFP16_VRECPXH_F16(result, a) WORD $(0x5ef9f800|((result)&31)|(((a)&31)<<5))
 
 
-// vrndh_f16: Floating-point Round to Integral, toward Zero (vector). This instruction rounds a
-// vector of floating-point values in the SIMD&FP source register to integral floating-point
-// values of the same size using the Round towards Zero rounding mode, and writes the result to
-// the SIMD&FP destination register.
+// vrndh_f16
 //
 //	float16_t vrndh_f16(float16_t a)
 //	fullfp16: frintz Hd,Hn
@@ -409,10 +334,7 @@
 #define FULLFP16_VRNDH_F16(result, a) WORD $(0x1ee5c000|((result)&31)|(((a)&31)<<5))
 
 
-// vrndah_f16: Floating-point Round to Integral, to nearest with ties to Away (vector). This
-// instruction rounds a vector of floating-point values in the SIMD&FP source register to
-// integral floating-point values of the same size using the Round to Nearest with Ties to Away
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vrndah_f16
 //
 //	float16_t vrndah_f16(float16_t a)
 //	fullfp16: frinta Hd,Hn
@@ -423,10 +345,7 @@
 #define FULLFP16_VRNDAH_F16(result, a) WORD $(0x1ee64000|((result)&31)|(((a)&31)<<5))
 
 
-// vrndih_f16: Floating-point Round to Integral, using current rounding mode (vector). This
-// instruction rounds a vector of floating-point values in the SIMD&FP source register to
-// integral floating-point values of the same size using the rounding mode that is determined
-// by the FPCR, and writes the result to the SIMD&FP destination register.
+// vrndih_f16
 //
 //	float16_t vrndih_f16(float16_t a)
 //	fullfp16: frinti Hd,Hn
@@ -437,10 +356,7 @@
 #define FULLFP16_VRNDIH_F16(result, a) WORD $(0x1ee7c000|((result)&31)|(((a)&31)<<5))
 
 
-// vrndmh_f16: Floating-point Round to Integral, toward Minus infinity (vector). This
-// instruction rounds a vector of floating-point values in the SIMD&FP source register to
-// integral floating-point values of the same size using the Round towards Minus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vrndmh_f16
 //
 //	float16_t vrndmh_f16(float16_t a)
 //	fullfp16: frintm Hd,Hn
@@ -451,10 +367,7 @@
 #define FULLFP16_VRNDMH_F16(result, a) WORD $(0x1ee54000|((result)&31)|(((a)&31)<<5))
 
 
-// vrndnh_f16: Floating-point Round to Integral, to nearest with ties to even (vector). This
-// instruction rounds a vector of floating-point values in the SIMD&FP source register to
-// integral floating-point values of the same size using the Round to Nearest rounding mode,
-// and writes the result to the SIMD&FP destination register.
+// vrndnh_f16
 //
 //	float16_t vrndnh_f16(float16_t a)
 //	fullfp16: frintn Hd,Hn
@@ -465,10 +378,7 @@
 #define FULLFP16_VRNDNH_F16(result, a) WORD $(0x1ee44000|((result)&31)|(((a)&31)<<5))
 
 
-// vrndph_f16: Floating-point Round to Integral, toward Plus infinity (vector). This
-// instruction rounds a vector of floating-point values in the SIMD&FP source register to
-// integral floating-point values of the same size using the Round towards Plus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vrndph_f16
 //
 //	float16_t vrndph_f16(float16_t a)
 //	fullfp16: frintp Hd,Hn
@@ -479,10 +389,7 @@
 #define FULLFP16_VRNDPH_F16(result, a) WORD $(0x1ee4c000|((result)&31)|(((a)&31)<<5))
 
 
-// vrndxh_f16: Floating-point Round to Integral exact, using current rounding mode (vector).
-// This instruction rounds a vector of floating-point values in the SIMD&FP source register to
-// integral floating-point values of the same size using the rounding mode that is determined
-// by the FPCR, and writes the result to the SIMD&FP destination register.
+// vrndxh_f16
 //
 //	float16_t vrndxh_f16(float16_t a)
 //	fullfp16: frintx Hd,Hn
@@ -493,9 +400,7 @@
 #define FULLFP16_VRNDXH_F16(result, a) WORD $(0x1ee74000|((result)&31)|(((a)&31)<<5))
 
 
-// vrsqrteh_f16: Floating-point Reciprocal Square Root Estimate. This instruction calculates an
-// approximate square root for each vector element in the source SIMD&FP register, places the
-// result in a vector, and writes the vector to the destination SIMD&FP register.
+// vrsqrteh_f16
 //
 //	float16_t vrsqrteh_f16(float16_t a)
 //	fullfp16: frsqrte Hd,Hn
@@ -506,9 +411,7 @@
 #define FULLFP16_VRSQRTEH_F16(result, a) WORD $(0x7ef9d800|((result)&31)|(((a)&31)<<5))
 
 
-// vsqrth_f16: Floating-point Square Root (vector). This instruction calculates the square root
-// for each vector element in the source SIMD&FP register, places the result in a vector, and
-// writes the vector to the destination SIMD&FP register.
+// vsqrth_f16
 //
 //	float16_t vsqrth_f16(float16_t a)
 //	fullfp16: fsqrt Hd,Hn
@@ -519,10 +422,7 @@
 #define FULLFP16_VSQRTH_F16(result, a) WORD $(0x1ee1c000|((result)&31)|(((a)&31)<<5))
 
 
-// vaddh_f16: Floating-point Add (vector). This instruction adds corresponding vector elements
-// in the two source SIMD&FP registers, writes the result into a vector, and writes the vector
-// to the destination SIMD&FP register. All the values in this instruction are floating-point
-// values.
+// vaddh_f16
 //
 //	float16_t vaddh_f16(float16_t a, float16_t b)
 //	fullfp16: fadd Hd,Hn,Hm
@@ -534,11 +434,7 @@
 #define FULLFP16_VADDH_F16(result, a, b) WORD $(0x1ee02800|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vabdh_f16: Floating-point Absolute Difference (vector). This instruction subtracts the
-// floating-point values in the elements of the second source SIMD&FP register, from the
-// corresponding floating-point values in the elements of the first source SIMD&FP register,
-// places the absolute value of each result in a vector, and writes the vector to the
-// destination SIMD&FP register.
+// vabdh_f16
 //
 //	float16_t vabdh_f16(float16_t a, float16_t b)
 //	fullfp16: fabd (scalar) Hd,Hn,Hm
@@ -550,13 +446,7 @@
 #define FULLFP16_VABDH_F16(result, a, b) WORD $(0x7ec01400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcageh_f16: Floating-point Absolute Compare Greater than or Equal (vector). This instruction
-// compares the absolute value of each floating-point value in the first source SIMD&FP
-// register with the absolute value of the corresponding floating-point value in the second
-// source SIMD&FP register and if the first value is greater than or equal to the second value
-// sets every bit of the corresponding vector element in the destination SIMD&FP register to
-// one, otherwise sets every bit of the corresponding vector element in the destination SIMD&FP
-// register to zero.
+// vcageh_f16
 //
 //	uint16_t vcageh_f16(float16_t a, float16_t b)
 //	fullfp16: facge Hd,Hn,Hm
@@ -568,12 +458,7 @@
 #define FULLFP16_VCAGEH_F16(result, a, b) WORD $(0x7e402c00|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcagth_f16: Floating-point Absolute Compare Greater than (vector). This instruction compares
-// the absolute value of each vector element in the first source SIMD&FP register with the
-// absolute value of the corresponding vector element in the second source SIMD&FP register and
-// if the first value is greater than the second value sets every bit of the corresponding
-// vector element in the destination SIMD&FP register to one, otherwise sets every bit of the
-// corresponding vector element in the destination SIMD&FP register to zero.
+// vcagth_f16
 //
 //	uint16_t vcagth_f16(float16_t a, float16_t b)
 //	fullfp16: facgt Hd,Hn,Hm
@@ -585,7 +470,7 @@
 #define FULLFP16_VCAGTH_F16(result, a, b) WORD $(0x7ec02c00|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcaleh_f16: Floating-point absolute compare less than or equal
+// vcaleh_f16
 //
 //	uint16_t vcaleh_f16(float16_t a, float16_t b)
 //	fullfp16: facge Hd,Hm,Hn
@@ -597,7 +482,7 @@
 #define FULLFP16_VCALEH_F16(result, a, b) WORD $(0x7e402c00|((result)&31)|(((a)&31)<<16)|(((b)&31)<<5))
 
 
-// vcalth_f16: Floating-point absolute compare less than
+// vcalth_f16
 //
 //	uint16_t vcalth_f16(float16_t a, float16_t b)
 //	fullfp16: facgt Hd,Hm,Hn
@@ -609,12 +494,7 @@
 #define FULLFP16_VCALTH_F16(result, a, b) WORD $(0x7ec02c00|((result)&31)|(((a)&31)<<16)|(((b)&31)<<5))
 
 
-// vceqh_f16: Floating-point Compare Equal (vector). This instruction compares each
-// floating-point value from the first source SIMD&FP register, with the corresponding
-// floating-point value from the second source SIMD&FP register, and if the comparison is equal
-// sets every bit of the corresponding vector element in the destination SIMD&FP register to
-// one, otherwise sets every bit of the corresponding vector element in the destination SIMD&FP
-// register to zero.
+// vceqh_f16
 //
 //	uint16_t vceqh_f16(float16_t a, float16_t b)
 //	fullfp16: fcmeq Hd,Hn,Hm
@@ -626,12 +506,7 @@
 #define FULLFP16_VCEQH_F16(result, a, b) WORD $(0x5e402400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcgeh_f16: Floating-point Compare Greater than or Equal (vector). This instruction reads
-// each floating-point value in the first source SIMD&FP register and if the value is greater
-// than or equal to the corresponding floating-point value in the second source SIMD&FP
-// register sets every bit of the corresponding vector element in the destination SIMD&FP
-// register to one, otherwise sets every bit of the corresponding vector element in the
-// destination SIMD&FP register to zero.
+// vcgeh_f16
 //
 //	uint16_t vcgeh_f16(float16_t a, float16_t b)
 //	fullfp16: fcmge Hd,Hn,Hm
@@ -643,12 +518,7 @@
 #define FULLFP16_VCGEH_F16(result, a, b) WORD $(0x7e402400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcgth_f16: Floating-point Compare Greater than (vector). This instruction reads each
-// floating-point value in the first source SIMD&FP register and if the value is greater than
-// the corresponding floating-point value in the second source SIMD&FP register sets every bit
-// of the corresponding vector element in the destination SIMD&FP register to one, otherwise
-// sets every bit of the corresponding vector element in the destination SIMD&FP register to
-// zero.
+// vcgth_f16
 //
 //	uint16_t vcgth_f16(float16_t a, float16_t b)
 //	fullfp16: fcmgt Hd,Hn,Hm
@@ -660,7 +530,7 @@
 #define FULLFP16_VCGTH_F16(result, a, b) WORD $(0x7ec02400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcleh_f16: Floating-point compare less than or equal
+// vcleh_f16
 //
 //	uint16_t vcleh_f16(float16_t a, float16_t b)
 //	fullfp16: fcmge Hd,Hm,Hn
@@ -672,7 +542,7 @@
 #define FULLFP16_VCLEH_F16(result, a, b) WORD $(0x7e402400|((result)&31)|(((a)&31)<<16)|(((b)&31)<<5))
 
 
-// vclth_f16: Floating-point compare less than
+// vclth_f16
 //
 //	uint16_t vclth_f16(float16_t a, float16_t b)
 //	fullfp16: fcmgt Hd,Hm,Hn
@@ -684,9 +554,7 @@
 #define FULLFP16_VCLTH_F16(result, a, b) WORD $(0x7ec02400|((result)&31)|(((a)&31)<<16)|(((b)&31)<<5))
 
 
-// vcvth_n_f16_s16: Signed fixed-point Convert to Floating-point (vector). This instruction
-// converts each element in a vector from fixed-point to floating-point using the rounding mode
-// that is specified by the FPCR, and writes the result to the SIMD&FP destination register.
+// vcvth_n_f16_s16
 //
 //	float16_t vcvth_n_f16_s16(int16_t a, const int n)
 //	fullfp16: scvtf Hd,Hn,#n
@@ -698,9 +566,7 @@
 #define FULLFP16_VCVTH_N_F16_S16(result, a, n) WORD $(0x5f10e400|((result)&31)|(((a)&31)<<5)|(((0-(n))&15)<<16))
 
 
-// vcvth_n_f16_s32: Signed fixed-point Convert to Floating-point (vector). This instruction
-// converts each element in a vector from fixed-point to floating-point using the rounding mode
-// that is specified by the FPCR, and writes the result to the SIMD&FP destination register.
+// vcvth_n_f16_s32
 //
 //	float16_t vcvth_n_f16_s32(int32_t a, const int n)
 //	fullfp16: scvtf Hd,Wn,#n
@@ -712,9 +578,7 @@
 #define FULLFP16_VCVTH_N_F16_S32(result, a, n) WORD $(0x1ec2c000|((result)&31)|(((a)&31)<<5)|(((0-(n))&15)<<10))
 
 
-// vcvth_n_f16_s64: Signed fixed-point Convert to Floating-point (vector). This instruction
-// converts each element in a vector from fixed-point to floating-point using the rounding mode
-// that is specified by the FPCR, and writes the result to the SIMD&FP destination register.
+// vcvth_n_f16_s64
 //
 //	float16_t vcvth_n_f16_s64(int64_t a, const int n)
 //	fullfp16: scvtf Hd,Xn,#n
@@ -726,9 +590,7 @@
 #define FULLFP16_VCVTH_N_F16_S64(result, a, n) WORD $(0x9ec2c000|((result)&31)|(((a)&31)<<5)|(((0-(n))&15)<<10))
 
 
-// vcvth_n_f16_u16: Unsigned fixed-point Convert to Floating-point (vector). This instruction
-// converts each element in a vector from fixed-point to floating-point using the rounding mode
-// that is specified by the FPCR, and writes the result to the SIMD&FP destination register.
+// vcvth_n_f16_u16
 //
 //	float16_t vcvth_n_f16_u16(uint16_t a, const int n)
 //	fullfp16: ucvtf Hd,Hn,#n
@@ -740,9 +602,7 @@
 #define FULLFP16_VCVTH_N_F16_U16(result, a, n) WORD $(0x7f10e400|((result)&31)|(((a)&31)<<5)|(((0-(n))&15)<<16))
 
 
-// vcvth_n_f16_u32: Unsigned fixed-point Convert to Floating-point (vector). This instruction
-// converts each element in a vector from fixed-point to floating-point using the rounding mode
-// that is specified by the FPCR, and writes the result to the SIMD&FP destination register.
+// vcvth_n_f16_u32
 //
 //	float16_t vcvth_n_f16_u32(uint32_t a, const int n)
 //	fullfp16: ucvtf Hd,Wn,#n
@@ -754,9 +614,7 @@
 #define FULLFP16_VCVTH_N_F16_U32(result, a, n) WORD $(0x1ec3c000|((result)&31)|(((a)&31)<<5)|(((0-(n))&15)<<10))
 
 
-// vcvth_n_f16_u64: Unsigned fixed-point Convert to Floating-point (vector). This instruction
-// converts each element in a vector from fixed-point to floating-point using the rounding mode
-// that is specified by the FPCR, and writes the result to the SIMD&FP destination register.
+// vcvth_n_f16_u64
 //
 //	float16_t vcvth_n_f16_u64(uint64_t a, const int n)
 //	fullfp16: ucvtf Hd,Xn,#n
@@ -768,10 +626,7 @@
 #define FULLFP16_VCVTH_N_F16_U64(result, a, n) WORD $(0x9ec3c000|((result)&31)|(((a)&31)<<5)|(((0-(n))&15)<<10))
 
 
-// vcvth_n_s16_f16: Floating-point Convert to Signed fixed-point, rounding toward Zero
-// (vector). This instruction converts a scalar or each element in a vector from floating-point
-// to fixed-point signed integer using the Round towards Zero rounding mode, and writes the
-// result to the SIMD&FP destination register.
+// vcvth_n_s16_f16
 //
 //	int16_t vcvth_n_s16_f16(float16_t a, const int n)
 //	fullfp16: fcvtzs Hd,Hn,#n
@@ -783,10 +638,7 @@
 #define FULLFP16_VCVTH_N_S16_F16(result, a, n) WORD $(0x5f10fc00|((result)&31)|(((a)&31)<<5)|(((0-(n))&15)<<16))
 
 
-// vcvth_n_s32_f16: Floating-point Convert to Signed fixed-point, rounding toward Zero
-// (vector). This instruction converts a scalar or each element in a vector from floating-point
-// to fixed-point signed integer using the Round towards Zero rounding mode, and writes the
-// result to the SIMD&FP destination register.
+// vcvth_n_s32_f16
 //
 //	int32_t vcvth_n_s32_f16(float16_t a, const int n)
 //	fullfp16: fcvtzs Wd,Hn,#n
@@ -798,10 +650,7 @@
 #define FULLFP16_VCVTH_N_S32_F16(result, a, n) WORD $(0x1ed8c000|((result)&31)|(((a)&31)<<5)|(((0-(n))&15)<<10))
 
 
-// vcvth_n_s64_f16: Floating-point Convert to Signed fixed-point, rounding toward Zero
-// (vector). This instruction converts a scalar or each element in a vector from floating-point
-// to fixed-point signed integer using the Round towards Zero rounding mode, and writes the
-// result to the SIMD&FP destination register.
+// vcvth_n_s64_f16
 //
 //	int64_t vcvth_n_s64_f16(float16_t a, const int n)
 //	fullfp16: fcvtzs Xd,Hn,#n
@@ -813,10 +662,7 @@
 #define FULLFP16_VCVTH_N_S64_F16(result, a, n) WORD $(0x9ed8c000|((result)&31)|(((a)&31)<<5)|(((0-(n))&15)<<10))
 
 
-// vcvth_n_u16_f16: Floating-point Convert to Unsigned fixed-point, rounding toward Zero
-// (vector). This instruction converts a scalar or each element in a vector from floating-point
-// to fixed-point unsigned integer using the Round towards Zero rounding mode, and writes the
-// result to the general-purpose destination register.
+// vcvth_n_u16_f16
 //
 //	uint16_t vcvth_n_u16_f16(float16_t a, const int n)
 //	fullfp16: fcvtzu Hd,Hn,#n
@@ -828,10 +674,7 @@
 #define FULLFP16_VCVTH_N_U16_F16(result, a, n) WORD $(0x7f10fc00|((result)&31)|(((a)&31)<<5)|(((0-(n))&15)<<16))
 
 
-// vcvth_n_u32_f16: Floating-point Convert to Unsigned fixed-point, rounding toward Zero
-// (vector). This instruction converts a scalar or each element in a vector from floating-point
-// to fixed-point unsigned integer using the Round towards Zero rounding mode, and writes the
-// result to the general-purpose destination register.
+// vcvth_n_u32_f16
 //
 //	uint32_t vcvth_n_u32_f16(float16_t a, const int n)
 //	fullfp16: fcvtzu Wd,Hn,#n
@@ -843,10 +686,7 @@
 #define FULLFP16_VCVTH_N_U32_F16(result, a, n) WORD $(0x1ed9c000|((result)&31)|(((a)&31)<<5)|(((0-(n))&15)<<10))
 
 
-// vcvth_n_u64_f16: Floating-point Convert to Unsigned fixed-point, rounding toward Zero
-// (vector). This instruction converts a scalar or each element in a vector from floating-point
-// to fixed-point unsigned integer using the Round towards Zero rounding mode, and writes the
-// result to the general-purpose destination register.
+// vcvth_n_u64_f16
 //
 //	uint64_t vcvth_n_u64_f16(float16_t a, const int n)
 //	fullfp16: fcvtzu Xd,Hn,#n
@@ -858,10 +698,7 @@
 #define FULLFP16_VCVTH_N_U64_F16(result, a, n) WORD $(0x9ed9c000|((result)&31)|(((a)&31)<<5)|(((0-(n))&15)<<10))
 
 
-// vdivh_f16: Floating-point Divide (vector). This instruction divides the floating-point
-// values in the elements in the first source SIMD&FP register, by the floating-point values in
-// the corresponding elements in the second source SIMD&FP register, places the results in a
-// vector, and writes the vector to the destination SIMD&FP register.
+// vdivh_f16
 //
 //	float16_t vdivh_f16(float16_t a, float16_t b)
 //	fullfp16: fdiv Hd,Hn,Hm
@@ -873,10 +710,7 @@
 #define FULLFP16_VDIVH_F16(result, a, b) WORD $(0x1ee01800|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vmaxh_f16: Floating-point Maximum (vector). This instruction compares corresponding vector
-// elements in the two source SIMD&FP registers, places the larger of each of the two
-// floating-point values into a vector, and writes the vector to the destination SIMD&FP
-// register.
+// vmaxh_f16
 //
 //	float16_t vmaxh_f16(float16_t a, float16_t b)
 //	fullfp16: fmax Hd,Hn,Hm
@@ -888,10 +722,7 @@
 #define FULLFP16_VMAXH_F16(result, a, b) WORD $(0x1ee04800|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vmaxnmh_f16: Floating-point Maximum Number (vector). This instruction compares corresponding
-// vector elements in the two source SIMD&FP registers, writes the larger of the two
-// floating-point values into a vector, and writes the vector to the destination SIMD&FP
-// register.
+// vmaxnmh_f16
 //
 //	float16_t vmaxnmh_f16(float16_t a, float16_t b)
 //	fullfp16: fmaxnm Hd,Hn,Hm
@@ -903,10 +734,7 @@
 #define FULLFP16_VMAXNMH_F16(result, a, b) WORD $(0x1ee06800|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vminh_f16: Floating-point minimum (vector). This instruction compares corresponding elements
-// in the vectors in the two source SIMD&FP registers, places the smaller of each of the two
-// floating-point values into a vector, and writes the vector to the destination SIMD&FP
-// register.
+// vminh_f16
 //
 //	float16_t vminh_f16(float16_t a, float16_t b)
 //	fullfp16: fmin Hd,Hn,Hm
@@ -918,10 +746,7 @@
 #define FULLFP16_VMINH_F16(result, a, b) WORD $(0x1ee05800|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vminnmh_f16: Floating-point Minimum Number (vector). This instruction compares corresponding
-// vector elements in the two source SIMD&FP registers, writes the smaller of the two
-// floating-point values into a vector, and writes the vector to the destination SIMD&FP
-// register.
+// vminnmh_f16
 //
 //	float16_t vminnmh_f16(float16_t a, float16_t b)
 //	fullfp16: fminnm Hd,Hn,Hm
@@ -933,9 +758,7 @@
 #define FULLFP16_VMINNMH_F16(result, a, b) WORD $(0x1ee07800|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vmulh_f16: Floating-point Multiply (vector). This instruction multiplies corresponding
-// floating-point values in the vectors in the two source SIMD&FP registers, places the result
-// in a vector, and writes the vector to the destination SIMD&FP register.
+// vmulh_f16
 //
 //	float16_t vmulh_f16(float16_t a, float16_t b)
 //	fullfp16: fmul Hd,Hn,Hm
@@ -947,10 +770,7 @@
 #define FULLFP16_VMULH_F16(result, a, b) WORD $(0x1ee00800|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vmulxh_f16: Floating-point Multiply extended. This instruction multiplies corresponding
-// floating-point values in the vectors of the two source SIMD&FP registers, places the
-// resulting floating-point values in a vector, and writes the vector to the destination
-// SIMD&FP register.
+// vmulxh_f16
 //
 //	float16_t vmulxh_f16(float16_t a, float16_t b)
 //	fullfp16: fmulx Hd,Hn,Hm
@@ -962,10 +782,7 @@
 #define FULLFP16_VMULXH_F16(result, a, b) WORD $(0x5e401c00|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vrecpsh_f16: Floating-point Reciprocal Step. This instruction multiplies the corresponding
-// floating-point values in the vectors of the two source SIMD&FP registers, subtracts each of
-// the products from 2.0, places the resulting floating-point values in a vector, and writes
-// the vector to the destination SIMD&FP register.
+// vrecpsh_f16
 //
 //	float16_t vrecpsh_f16(float16_t a, float16_t b)
 //	fullfp16: frecps Hd,Hn,Hm
@@ -977,10 +794,7 @@
 #define FULLFP16_VRECPSH_F16(result, a, b) WORD $(0x5e403c00|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vrsqrtsh_f16: Floating-point Reciprocal Square Root Step. This instruction multiplies
-// corresponding floating-point values in the vectors of the two source SIMD&FP registers,
-// subtracts each of the products from 3.0, divides these results by 2.0, places the results
-// into a vector, and writes the vector to the destination SIMD&FP register.
+// vrsqrtsh_f16
 //
 //	float16_t vrsqrtsh_f16(float16_t a, float16_t b)
 //	fullfp16: frsqrts Hd,Hn,Hm
@@ -992,10 +806,7 @@
 #define FULLFP16_VRSQRTSH_F16(result, a, b) WORD $(0x5ec03c00|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vsubh_f16: Floating-point Subtract (vector). This instruction subtracts the elements in the
-// vector in the second source SIMD&FP register, from the corresponding elements in the vector
-// in the first source SIMD&FP register, places each result into elements of a vector, and
-// writes the vector to the destination SIMD&FP register.
+// vsubh_f16
 //
 //	float16_t vsubh_f16(float16_t a, float16_t b)
 //	fullfp16: fsub Hd,Hn,Hm
@@ -1007,9 +818,7 @@
 #define FULLFP16_VSUBH_F16(result, a, b) WORD $(0x1ee03800|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vfmah_f16: Floating-point fused Multiply-Add (scalar). This instruction multiplies the
-// values of the first two SIMD&FP source registers, adds the product to the value of the third
-// SIMD&FP source register, and writes the result to the SIMD&FP destination register.
+// vfmah_f16
 //
 //	float16_t vfmah_f16(float16_t a, float16_t b, float16_t c)
 //	fullfp16: fmadd Hd,Hn,Hm,Ha
@@ -1022,10 +831,7 @@
 #define FULLFP16_VFMAH_F16(result, a, b, c) WORD $(0x1fc00000|((result)&31)|(((a)&31)<<10)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
-// vfmsh_f16: Floating-point Fused Multiply-Subtract (scalar). This instruction multiplies the
-// values of the first two SIMD&FP source registers, negates the product, adds that to the
-// value of the third SIMD&FP source register, and writes the result to the SIMD&FP destination
-// register.
+// vfmsh_f16
 //
 //	float16_t vfmsh_f16(float16_t a, float16_t b, float16_t c)
 //	fullfp16: fmsub Hd,Hn,Hm,Ha
@@ -1038,9 +844,7 @@
 #define FULLFP16_VFMSH_F16(result, a, b, c) WORD $(0x1fc08000|((result)&31)|(((a)&31)<<10)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
-// vabs_f16: Floating-point Absolute value (vector). This instruction calculates the absolute
-// value of each vector element in the source SIMD&FP register, writes the result to a vector,
-// and writes the vector to the destination SIMD&FP register.
+// vabs_f16
 //
 //	float16x4_t vabs_f16(float16x4_t a)
 //	fullfp16: fabs Vd.4H,Vn.4H
@@ -1051,9 +855,7 @@
 #define FULLFP16_VABS_F16(result, a) WORD $(0x0ef8f800|((result)&31)|(((a)&31)<<5))
 
 
-// vabsq_f16: Floating-point Absolute value (vector). This instruction calculates the absolute
-// value of each vector element in the source SIMD&FP register, writes the result to a vector,
-// and writes the vector to the destination SIMD&FP register.
+// vabsq_f16
 //
 //	float16x8_t vabsq_f16(float16x8_t a)
 //	fullfp16: fabs Vd.8H,Vn.8H
@@ -1064,11 +866,7 @@
 #define FULLFP16_VABSQ_F16(result, a) WORD $(0x4ef8f800|((result)&31)|(((a)&31)<<5))
 
 
-// vceqz_f16: Floating-point Compare Equal to zero (vector). This instruction reads each
-// floating-point value in the source SIMD&FP register and if the value is equal to zero sets
-// every bit of the corresponding vector element in the destination SIMD&FP register to one,
-// otherwise sets every bit of the corresponding vector element in the destination SIMD&FP
-// register to zero.
+// vceqz_f16
 //
 //	uint16x4_t vceqz_f16(float16x4_t a)
 //	fullfp16: fcmeq Vd.4H,Vn.4H,#0
@@ -1079,11 +877,7 @@
 #define FULLFP16_VCEQZ_F16(result, a) WORD $(0x0ef8d800|((result)&31)|(((a)&31)<<5))
 
 
-// vceqzq_f16: Floating-point Compare Equal to zero (vector). This instruction reads each
-// floating-point value in the source SIMD&FP register and if the value is equal to zero sets
-// every bit of the corresponding vector element in the destination SIMD&FP register to one,
-// otherwise sets every bit of the corresponding vector element in the destination SIMD&FP
-// register to zero.
+// vceqzq_f16
 //
 //	uint16x8_t vceqzq_f16(float16x8_t a)
 //	fullfp16: fcmeq Vd.8H,Vn.8H,#0
@@ -1094,11 +888,7 @@
 #define FULLFP16_VCEQZQ_F16(result, a) WORD $(0x4ef8d800|((result)&31)|(((a)&31)<<5))
 
 
-// vcgez_f16: Floating-point Compare Greater than or Equal to zero (vector). This instruction
-// reads each floating-point value in the source SIMD&FP register and if the value is greater
-// than or equal to zero sets every bit of the corresponding vector element in the destination
-// SIMD&FP register to one, otherwise sets every bit of the corresponding vector element in the
-// destination SIMD&FP register to zero.
+// vcgez_f16
 //
 //	uint16x4_t vcgez_f16(float16x4_t a)
 //	fullfp16: fcmge Vd.4H,Vn.4H,#0
@@ -1109,11 +899,7 @@
 #define FULLFP16_VCGEZ_F16(result, a) WORD $(0x2ef8c800|((result)&31)|(((a)&31)<<5))
 
 
-// vcgezq_f16: Floating-point Compare Greater than or Equal to zero (vector). This instruction
-// reads each floating-point value in the source SIMD&FP register and if the value is greater
-// than or equal to zero sets every bit of the corresponding vector element in the destination
-// SIMD&FP register to one, otherwise sets every bit of the corresponding vector element in the
-// destination SIMD&FP register to zero.
+// vcgezq_f16
 //
 //	uint16x8_t vcgezq_f16(float16x8_t a)
 //	fullfp16: fcmge Vd.8H,Vn.8H,#0
@@ -1124,11 +910,7 @@
 #define FULLFP16_VCGEZQ_F16(result, a) WORD $(0x6ef8c800|((result)&31)|(((a)&31)<<5))
 
 
-// vcgtz_f16: Floating-point Compare Greater than zero (vector). This instruction reads each
-// floating-point value in the source SIMD&FP register and if the value is greater than zero
-// sets every bit of the corresponding vector element in the destination SIMD&FP register to
-// one, otherwise sets every bit of the corresponding vector element in the destination SIMD&FP
-// register to zero.
+// vcgtz_f16
 //
 //	uint16x4_t vcgtz_f16(float16x4_t a)
 //	fullfp16: fcmgt Vd.4H,Vn.4H,#0
@@ -1139,11 +921,7 @@
 #define FULLFP16_VCGTZ_F16(result, a) WORD $(0x0ef8c800|((result)&31)|(((a)&31)<<5))
 
 
-// vcgtzq_f16: Floating-point Compare Greater than zero (vector). This instruction reads each
-// floating-point value in the source SIMD&FP register and if the value is greater than zero
-// sets every bit of the corresponding vector element in the destination SIMD&FP register to
-// one, otherwise sets every bit of the corresponding vector element in the destination SIMD&FP
-// register to zero.
+// vcgtzq_f16
 //
 //	uint16x8_t vcgtzq_f16(float16x8_t a)
 //	fullfp16: fcmgt Vd.8H,Vn.8H,#0
@@ -1154,11 +932,7 @@
 #define FULLFP16_VCGTZQ_F16(result, a) WORD $(0x4ef8c800|((result)&31)|(((a)&31)<<5))
 
 
-// vclez_f16: Floating-point Compare Less than or Equal to zero (vector). This instruction
-// reads each floating-point value in the source SIMD&FP register and if the value is less than
-// or equal to zero sets every bit of the corresponding vector element in the destination
-// SIMD&FP register to one, otherwise sets every bit of the corresponding vector element in the
-// destination SIMD&FP register to zero.
+// vclez_f16
 //
 //	uint16x4_t vclez_f16(float16x4_t a)
 //	fullfp16: fcmle Vd.4H,Vn.4H,#0
@@ -1169,11 +943,7 @@
 #define FULLFP16_VCLEZ_F16(result, a) WORD $(0x2ef8d800|((result)&31)|(((a)&31)<<5))
 
 
-// vclezq_f16: Floating-point Compare Less than or Equal to zero (vector). This instruction
-// reads each floating-point value in the source SIMD&FP register and if the value is less than
-// or equal to zero sets every bit of the corresponding vector element in the destination
-// SIMD&FP register to one, otherwise sets every bit of the corresponding vector element in the
-// destination SIMD&FP register to zero.
+// vclezq_f16
 //
 //	uint16x8_t vclezq_f16(float16x8_t a)
 //	fullfp16: fcmle Vd.8H,Vn.8H,#0
@@ -1184,11 +954,7 @@
 #define FULLFP16_VCLEZQ_F16(result, a) WORD $(0x6ef8d800|((result)&31)|(((a)&31)<<5))
 
 
-// vcltz_f16: Floating-point Compare Less than zero (vector). This instruction reads each
-// floating-point value in the source SIMD&FP register and if the value is less than zero sets
-// every bit of the corresponding vector element in the destination SIMD&FP register to one,
-// otherwise sets every bit of the corresponding vector element in the destination SIMD&FP
-// register to zero.
+// vcltz_f16
 //
 //	uint16x4_t vcltz_f16(float16x4_t a)
 //	fullfp16: fcmlt Vd.4H,Vn.4H,#0
@@ -1199,11 +965,7 @@
 #define FULLFP16_VCLTZ_F16(result, a) WORD $(0x0ef8e800|((result)&31)|(((a)&31)<<5))
 
 
-// vcltzq_f16: Floating-point Compare Less than zero (vector). This instruction reads each
-// floating-point value in the source SIMD&FP register and if the value is less than zero sets
-// every bit of the corresponding vector element in the destination SIMD&FP register to one,
-// otherwise sets every bit of the corresponding vector element in the destination SIMD&FP
-// register to zero.
+// vcltzq_f16
 //
 //	uint16x8_t vcltzq_f16(float16x8_t a)
 //	fullfp16: fcmlt Vd.8H,Vn.8H,#0
@@ -1214,9 +976,7 @@
 #define FULLFP16_VCLTZQ_F16(result, a) WORD $(0x4ef8e800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvt_f16_s16: Signed fixed-point Convert to Floating-point (vector). This instruction
-// converts each element in a vector from fixed-point to floating-point using the rounding mode
-// that is specified by the FPCR, and writes the result to the SIMD&FP destination register.
+// vcvt_f16_s16
 //
 //	float16x4_t vcvt_f16_s16(int16x4_t a)
 //	fullfp16: scvtf Vd.4H,Vn.4H,#0
@@ -1227,9 +987,7 @@
 #define FULLFP16_VCVT_F16_S16(result, a) WORD $(0x0e79d800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtq_f16_s16: Signed fixed-point Convert to Floating-point (vector). This instruction
-// converts each element in a vector from fixed-point to floating-point using the rounding mode
-// that is specified by the FPCR, and writes the result to the SIMD&FP destination register.
+// vcvtq_f16_s16
 //
 //	float16x8_t vcvtq_f16_s16(int16x8_t a)
 //	fullfp16: scvtf Vd.8H,Vn.8H,#0
@@ -1240,9 +998,7 @@
 #define FULLFP16_VCVTQ_F16_S16(result, a) WORD $(0x4e79d800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvt_f16_u16: Unsigned fixed-point Convert to Floating-point (vector). This instruction
-// converts each element in a vector from fixed-point to floating-point using the rounding mode
-// that is specified by the FPCR, and writes the result to the SIMD&FP destination register.
+// vcvt_f16_u16
 //
 //	float16x4_t vcvt_f16_u16(uint16x4_t a)
 //	fullfp16: ucvtf Vd.4H,Vn.4H,#0
@@ -1253,9 +1009,7 @@
 #define FULLFP16_VCVT_F16_U16(result, a) WORD $(0x2e79d800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtq_f16_u16: Unsigned fixed-point Convert to Floating-point (vector). This instruction
-// converts each element in a vector from fixed-point to floating-point using the rounding mode
-// that is specified by the FPCR, and writes the result to the SIMD&FP destination register.
+// vcvtq_f16_u16
 //
 //	float16x8_t vcvtq_f16_u16(uint16x8_t a)
 //	fullfp16: ucvtf Vd.8H,Vn.8H
@@ -1266,10 +1020,7 @@
 #define FULLFP16_VCVTQ_F16_U16(result, a) WORD $(0x6e79d800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvt_s16_f16: Floating-point Convert to Signed fixed-point, rounding toward Zero (vector).
-// This instruction converts a scalar or each element in a vector from floating-point to
-// fixed-point signed integer using the Round towards Zero rounding mode, and writes the result
-// to the SIMD&FP destination register.
+// vcvt_s16_f16
 //
 //	int16x4_t vcvt_s16_f16(float16x4_t a)
 //	fullfp16: fcvtzs Vd.4H,Vn.4H
@@ -1280,10 +1031,7 @@
 #define FULLFP16_VCVT_S16_F16(result, a) WORD $(0x0ef9b800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtq_s16_f16: Floating-point Convert to Signed fixed-point, rounding toward Zero (vector).
-// This instruction converts a scalar or each element in a vector from floating-point to
-// fixed-point signed integer using the Round towards Zero rounding mode, and writes the result
-// to the SIMD&FP destination register.
+// vcvtq_s16_f16
 //
 //	int16x8_t vcvtq_s16_f16(float16x8_t a)
 //	fullfp16: fcvtzs Vd.8H,Vn.8H
@@ -1294,10 +1042,7 @@
 #define FULLFP16_VCVTQ_S16_F16(result, a) WORD $(0x4ef9b800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvt_u16_f16: Floating-point Convert to Signed fixed-point, rounding toward Zero (vector).
-// This instruction converts a scalar or each element in a vector from floating-point to
-// fixed-point signed integer using the Round towards Zero rounding mode, and writes the result
-// to the SIMD&FP destination register.
+// vcvt_u16_f16
 //
 //	uint16x4_t vcvt_u16_f16(float16x4_t a)
 //	fullfp16: fcvtzu Vd.4H,Vn.4H
@@ -1308,10 +1053,7 @@
 #define FULLFP16_VCVT_U16_F16(result, a) WORD $(0x2ef9b800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtq_u16_f16: Floating-point Convert to Signed fixed-point, rounding toward Zero (vector).
-// This instruction converts a scalar or each element in a vector from floating-point to
-// fixed-point signed integer using the Round towards Zero rounding mode, and writes the result
-// to the SIMD&FP destination register.
+// vcvtq_u16_f16
 //
 //	uint16x8_t vcvtq_u16_f16(float16x8_t a)
 //	fullfp16: fcvtzu Vd.8H,Vn.8H
@@ -1322,10 +1064,7 @@
 #define FULLFP16_VCVTQ_U16_F16(result, a) WORD $(0x6ef9b800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvta_s16_f16: Floating-point Convert to Signed integer, rounding to nearest with ties to
-// Away (vector). This instruction converts each element in a vector from a floating-point
-// value to a signed integer value using the Round to Nearest with Ties to Away rounding mode
-// and writes the result to the SIMD&FP destination register.
+// vcvta_s16_f16
 //
 //	int16x4_t vcvta_s16_f16(float16x4_t a)
 //	fullfp16: fcvtas Vd.4H,Vn.4H
@@ -1336,10 +1075,7 @@
 #define FULLFP16_VCVTA_S16_F16(result, a) WORD $(0x0e79c800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtaq_s16_f16: Floating-point Convert to Signed integer, rounding to nearest with ties to
-// Away (vector). This instruction converts each element in a vector from a floating-point
-// value to a signed integer value using the Round to Nearest with Ties to Away rounding mode
-// and writes the result to the SIMD&FP destination register.
+// vcvtaq_s16_f16
 //
 //	int16x8_t vcvtaq_s16_f16(float16x8_t a)
 //	fullfp16: fcvtas Vd.8H,Vn.8H
@@ -1350,10 +1086,7 @@
 #define FULLFP16_VCVTAQ_S16_F16(result, a) WORD $(0x4e79c800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvta_u16_f16: Floating-point Convert to Unsigned integer, rounding to nearest with ties to
-// Away (vector). This instruction converts each element in a vector from a floating-point
-// value to an unsigned integer value using the Round to Nearest with Ties to Away rounding
-// mode and writes the result to the SIMD&FP destination register.
+// vcvta_u16_f16
 //
 //	uint16x4_t vcvta_u16_f16(float16x4_t a)
 //	fullfp16: fcvtau Vd.4H,Vn.4H
@@ -1364,10 +1097,7 @@
 #define FULLFP16_VCVTA_U16_F16(result, a) WORD $(0x2e79c800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtaq_u16_f16: Floating-point Convert to Unsigned integer, rounding to nearest with ties to
-// Away (vector). This instruction converts each element in a vector from a floating-point
-// value to an unsigned integer value using the Round to Nearest with Ties to Away rounding
-// mode and writes the result to the SIMD&FP destination register.
+// vcvtaq_u16_f16
 //
 //	uint16x8_t vcvtaq_u16_f16(float16x8_t a)
 //	fullfp16: fcvtau Vd.8H,Vn.8H
@@ -1378,10 +1108,7 @@
 #define FULLFP16_VCVTAQ_U16_F16(result, a) WORD $(0x6e79c800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtm_s16_f16: Floating-point Convert to Signed integer, rounding toward Minus infinity
-// (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to a signed integer value using the Round towards Minus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vcvtm_s16_f16
 //
 //	int16x4_t vcvtm_s16_f16(float16x4_t a)
 //	fullfp16: fcvtms Vd.4H,Vn.4H
@@ -1392,10 +1119,7 @@
 #define FULLFP16_VCVTM_S16_F16(result, a) WORD $(0x0e79b800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtmq_s16_f16: Floating-point Convert to Signed integer, rounding toward Minus infinity
-// (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to a signed integer value using the Round towards Minus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vcvtmq_s16_f16
 //
 //	int16x8_t vcvtmq_s16_f16(float16x8_t a)
 //	fullfp16: fcvtms Vd.8H,Vn.8H
@@ -1406,10 +1130,7 @@
 #define FULLFP16_VCVTMQ_S16_F16(result, a) WORD $(0x4e79b800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtm_u16_f16: Floating-point Convert to Unsigned integer, rounding toward Minus infinity
-// (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to an unsigned integer value using the Round towards Minus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vcvtm_u16_f16
 //
 //	uint16x4_t vcvtm_u16_f16(float16x4_t a)
 //	fullfp16: fcvtmu Vd.4H,Vn.4H
@@ -1420,10 +1141,7 @@
 #define FULLFP16_VCVTM_U16_F16(result, a) WORD $(0x2e79b800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtmq_u16_f16: Floating-point Convert to Unsigned integer, rounding toward Minus infinity
-// (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to an unsigned integer value using the Round towards Minus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vcvtmq_u16_f16
 //
 //	uint16x8_t vcvtmq_u16_f16(float16x8_t a)
 //	fullfp16: fcvtmu Vd.8H,Vn.8H
@@ -1434,10 +1152,7 @@
 #define FULLFP16_VCVTMQ_U16_F16(result, a) WORD $(0x6e79b800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtn_s16_f16: Floating-point Convert to Signed integer, rounding to nearest with ties to
-// even (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to a signed integer value using the Round to Nearest rounding mode, and
-// writes the result to the SIMD&FP destination register.
+// vcvtn_s16_f16
 //
 //	int16x4_t vcvtn_s16_f16(float16x4_t a)
 //	fullfp16: fcvtns Vd.4H,Vn.4H
@@ -1448,10 +1163,7 @@
 #define FULLFP16_VCVTN_S16_F16(result, a) WORD $(0x0e79a800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtnq_s16_f16: Floating-point Convert to Signed integer, rounding to nearest with ties to
-// even (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to a signed integer value using the Round to Nearest rounding mode, and
-// writes the result to the SIMD&FP destination register.
+// vcvtnq_s16_f16
 //
 //	int16x8_t vcvtnq_s16_f16(float16x8_t a)
 //	fullfp16: fcvtns Vd.8H,Vn.8H
@@ -1462,10 +1174,7 @@
 #define FULLFP16_VCVTNQ_S16_F16(result, a) WORD $(0x4e79a800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtn_u16_f16: Floating-point Convert to Unsigned integer, rounding to nearest with ties to
-// even (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to an unsigned integer value using the Round to Nearest rounding mode,
-// and writes the result to the SIMD&FP destination register.
+// vcvtn_u16_f16
 //
 //	uint16x4_t vcvtn_u16_f16(float16x4_t a)
 //	fullfp16: fcvtnu Vd.4H,Vn.4H
@@ -1476,10 +1185,7 @@
 #define FULLFP16_VCVTN_U16_F16(result, a) WORD $(0x2e79a800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtnq_u16_f16: Floating-point Convert to Unsigned integer, rounding to nearest with ties to
-// even (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to an unsigned integer value using the Round to Nearest rounding mode,
-// and writes the result to the SIMD&FP destination register.
+// vcvtnq_u16_f16
 //
 //	uint16x8_t vcvtnq_u16_f16(float16x8_t a)
 //	fullfp16: fcvtnu Vd.8H,Vn.8H
@@ -1490,10 +1196,7 @@
 #define FULLFP16_VCVTNQ_U16_F16(result, a) WORD $(0x6e79a800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtp_s16_f16: Floating-point Convert to Signed integer, rounding toward Plus infinity
-// (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to a signed integer value using the Round towards Plus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vcvtp_s16_f16
 //
 //	int16x4_t vcvtp_s16_f16(float16x4_t a)
 //	fullfp16: fcvtps Vd.4H,Vn.4H
@@ -1504,10 +1207,7 @@
 #define FULLFP16_VCVTP_S16_F16(result, a) WORD $(0x0ef9a800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtpq_s16_f16: Floating-point Convert to Signed integer, rounding toward Plus infinity
-// (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to a signed integer value using the Round towards Plus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vcvtpq_s16_f16
 //
 //	int16x8_t vcvtpq_s16_f16(float16x8_t a)
 //	fullfp16: fcvtps Vd.8H,Vn.8H
@@ -1518,10 +1218,7 @@
 #define FULLFP16_VCVTPQ_S16_F16(result, a) WORD $(0x4ef9a800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtp_u16_f16: Floating-point Convert to Unsigned integer, rounding toward Plus infinity
-// (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to an unsigned integer value using the Round towards Plus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vcvtp_u16_f16
 //
 //	uint16x4_t vcvtp_u16_f16(float16x4_t a)
 //	fullfp16: fcvtpu Vd.4H,Vn.4H
@@ -1532,10 +1229,7 @@
 #define FULLFP16_VCVTP_U16_F16(result, a) WORD $(0x2ef9a800|((result)&31)|(((a)&31)<<5))
 
 
-// vcvtpq_u16_f16: Floating-point Convert to Unsigned integer, rounding toward Plus infinity
-// (vector). This instruction converts a scalar or each element in a vector from a
-// floating-point value to an unsigned integer value using the Round towards Plus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vcvtpq_u16_f16
 //
 //	uint16x8_t vcvtpq_u16_f16(float16x8_t a)
 //	fullfp16: fcvtpu Vd.8H,Vn.8H
@@ -1546,9 +1240,7 @@
 #define FULLFP16_VCVTPQ_U16_F16(result, a) WORD $(0x6ef9a800|((result)&31)|(((a)&31)<<5))
 
 
-// vneg_f16: Floating-point Negate (vector). This instruction negates the value of each vector
-// element in the source SIMD&FP register, writes the result to a vector, and writes the vector
-// to the destination SIMD&FP register.
+// vneg_f16
 //
 //	float16x4_t vneg_f16(float16x4_t a)
 //	fullfp16: fneg Vd.4H,Vn.4H
@@ -1559,9 +1251,7 @@
 #define FULLFP16_VNEG_F16(result, a) WORD $(0x2ef8f800|((result)&31)|(((a)&31)<<5))
 
 
-// vnegq_f16: Floating-point Negate (vector). This instruction negates the value of each vector
-// element in the source SIMD&FP register, writes the result to a vector, and writes the vector
-// to the destination SIMD&FP register.
+// vnegq_f16
 //
 //	float16x8_t vnegq_f16(float16x8_t a)
 //	fullfp16: fneg Vd.8H,Vn.8H
@@ -1572,9 +1262,7 @@
 #define FULLFP16_VNEGQ_F16(result, a) WORD $(0x6ef8f800|((result)&31)|(((a)&31)<<5))
 
 
-// vrecpe_f16: Floating-point Reciprocal Estimate. This instruction finds an approximate
-// reciprocal estimate for each vector element in the source SIMD&FP register, places the
-// result in a vector, and writes the vector to the destination SIMD&FP register.
+// vrecpe_f16
 //
 //	float16x4_t vrecpe_f16(float16x4_t a)
 //	fullfp16: frecpe Vd.4H,Vn.4H
@@ -1585,9 +1273,7 @@
 #define FULLFP16_VRECPE_F16(result, a) WORD $(0x0ef9d800|((result)&31)|(((a)&31)<<5))
 
 
-// vrecpeq_f16: Floating-point Reciprocal Estimate. This instruction finds an approximate
-// reciprocal estimate for each vector element in the source SIMD&FP register, places the
-// result in a vector, and writes the vector to the destination SIMD&FP register.
+// vrecpeq_f16
 //
 //	float16x8_t vrecpeq_f16(float16x8_t a)
 //	fullfp16: frecpe Vd.8H,Vn.8H
@@ -1598,10 +1284,7 @@
 #define FULLFP16_VRECPEQ_F16(result, a) WORD $(0x4ef9d800|((result)&31)|(((a)&31)<<5))
 
 
-// vrnd_f16: Floating-point Round to Integral, toward Zero (vector). This instruction rounds a
-// vector of floating-point values in the SIMD&FP source register to integral floating-point
-// values of the same size using the Round towards Zero rounding mode, and writes the result to
-// the SIMD&FP destination register.
+// vrnd_f16
 //
 //	float16x4_t vrnd_f16(float16x4_t a)
 //	fullfp16: frintz Vd.4H,Vn.4H
@@ -1612,10 +1295,7 @@
 #define FULLFP16_VRND_F16(result, a) WORD $(0x0ef99800|((result)&31)|(((a)&31)<<5))
 
 
-// vrndq_f16: Floating-point Round to Integral, toward Zero (vector). This instruction rounds a
-// vector of floating-point values in the SIMD&FP source register to integral floating-point
-// values of the same size using the Round towards Zero rounding mode, and writes the result to
-// the SIMD&FP destination register.
+// vrndq_f16
 //
 //	float16x8_t vrndq_f16(float16x8_t a)
 //	fullfp16: frintz Vd.8H,Vn.8H
@@ -1626,10 +1306,7 @@
 #define FULLFP16_VRNDQ_F16(result, a) WORD $(0x4ef99800|((result)&31)|(((a)&31)<<5))
 
 
-// vrnda_f16: Floating-point Round to Integral, to nearest with ties to Away (vector). This
-// instruction rounds a vector of floating-point values in the SIMD&FP source register to
-// integral floating-point values of the same size using the Round to Nearest with Ties to Away
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vrnda_f16
 //
 //	float16x4_t vrnda_f16(float16x4_t a)
 //	fullfp16: frinta Vd.4H,Vn.4H
@@ -1640,10 +1317,7 @@
 #define FULLFP16_VRNDA_F16(result, a) WORD $(0x2e798800|((result)&31)|(((a)&31)<<5))
 
 
-// vrndaq_f16: Floating-point Round to Integral, to nearest with ties to Away (vector). This
-// instruction rounds a vector of floating-point values in the SIMD&FP source register to
-// integral floating-point values of the same size using the Round to Nearest with Ties to Away
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vrndaq_f16
 //
 //	float16x8_t vrndaq_f16(float16x8_t a)
 //	fullfp16: frinta Vd.8H,Vn.8H
@@ -1654,10 +1328,7 @@
 #define FULLFP16_VRNDAQ_F16(result, a) WORD $(0x6e798800|((result)&31)|(((a)&31)<<5))
 
 
-// vrndi_f16: Floating-point Round to Integral, using current rounding mode (vector). This
-// instruction rounds a vector of floating-point values in the SIMD&FP source register to
-// integral floating-point values of the same size using the rounding mode that is determined
-// by the FPCR, and writes the result to the SIMD&FP destination register.
+// vrndi_f16
 //
 //	float16x4_t vrndi_f16(float16x4_t a)
 //	fullfp16: frinti Vd.4H,Vn.4H
@@ -1668,10 +1339,7 @@
 #define FULLFP16_VRNDI_F16(result, a) WORD $(0x2ef99800|((result)&31)|(((a)&31)<<5))
 
 
-// vrndiq_f16: Floating-point Round to Integral, using current rounding mode (vector). This
-// instruction rounds a vector of floating-point values in the SIMD&FP source register to
-// integral floating-point values of the same size using the rounding mode that is determined
-// by the FPCR, and writes the result to the SIMD&FP destination register.
+// vrndiq_f16
 //
 //	float16x8_t vrndiq_f16(float16x8_t a)
 //	fullfp16: frinti Vd.8H,Vn.8H
@@ -1682,10 +1350,7 @@
 #define FULLFP16_VRNDIQ_F16(result, a) WORD $(0x6ef99800|((result)&31)|(((a)&31)<<5))
 
 
-// vrndm_f16: Floating-point Round to Integral, toward Minus infinity (vector). This
-// instruction rounds a vector of floating-point values in the SIMD&FP source register to
-// integral floating-point values of the same size using the Round towards Minus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vrndm_f16
 //
 //	float16x4_t vrndm_f16(float16x4_t a)
 //	fullfp16: frintm Vd.4H,Vn.4H
@@ -1696,10 +1361,7 @@
 #define FULLFP16_VRNDM_F16(result, a) WORD $(0x0e799800|((result)&31)|(((a)&31)<<5))
 
 
-// vrndmq_f16: Floating-point Round to Integral, toward Minus infinity (vector). This
-// instruction rounds a vector of floating-point values in the SIMD&FP source register to
-// integral floating-point values of the same size using the Round towards Minus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vrndmq_f16
 //
 //	float16x8_t vrndmq_f16(float16x8_t a)
 //	fullfp16: frintm Vd.8H,Vn.8H
@@ -1710,10 +1372,7 @@
 #define FULLFP16_VRNDMQ_F16(result, a) WORD $(0x4e799800|((result)&31)|(((a)&31)<<5))
 
 
-// vrndn_f16: Floating-point Round to Integral, to nearest with ties to even (vector). This
-// instruction rounds a vector of floating-point values in the SIMD&FP source register to
-// integral floating-point values of the same size using the Round to Nearest rounding mode,
-// and writes the result to the SIMD&FP destination register.
+// vrndn_f16
 //
 //	float16x4_t vrndn_f16(float16x4_t a)
 //	fullfp16: frintn Vd.4H,Vn.4H
@@ -1724,10 +1383,7 @@
 #define FULLFP16_VRNDN_F16(result, a) WORD $(0x0e798800|((result)&31)|(((a)&31)<<5))
 
 
-// vrndnq_f16: Floating-point Round to Integral, to nearest with ties to even (vector). This
-// instruction rounds a vector of floating-point values in the SIMD&FP source register to
-// integral floating-point values of the same size using the Round to Nearest rounding mode,
-// and writes the result to the SIMD&FP destination register.
+// vrndnq_f16
 //
 //	float16x8_t vrndnq_f16(float16x8_t a)
 //	fullfp16: frintn Vd.8H,Vn.8H
@@ -1738,10 +1394,7 @@
 #define FULLFP16_VRNDNQ_F16(result, a) WORD $(0x4e798800|((result)&31)|(((a)&31)<<5))
 
 
-// vrndp_f16: Floating-point Round to Integral, toward Plus infinity (vector). This instruction
-// rounds a vector of floating-point values in the SIMD&FP source register to integral
-// floating-point values of the same size using the Round towards Plus Infinity rounding mode,
-// and writes the result to the SIMD&FP destination register.
+// vrndp_f16
 //
 //	float16x4_t vrndp_f16(float16x4_t a)
 //	fullfp16: frintp Vd.4H,Vn.4H
@@ -1752,10 +1405,7 @@
 #define FULLFP16_VRNDP_F16(result, a) WORD $(0x0ef98800|((result)&31)|(((a)&31)<<5))
 
 
-// vrndpq_f16: Floating-point Round to Integral, toward Plus infinity (vector). This
-// instruction rounds a vector of floating-point values in the SIMD&FP source register to
-// integral floating-point values of the same size using the Round towards Plus Infinity
-// rounding mode, and writes the result to the SIMD&FP destination register.
+// vrndpq_f16
 //
 //	float16x8_t vrndpq_f16(float16x8_t a)
 //	fullfp16: frintp Vd.8H,Vn.8H
@@ -1766,10 +1416,7 @@
 #define FULLFP16_VRNDPQ_F16(result, a) WORD $(0x4ef98800|((result)&31)|(((a)&31)<<5))
 
 
-// vrndx_f16: Floating-point Round to Integral exact, using current rounding mode (vector).
-// This instruction rounds a vector of floating-point values in the SIMD&FP source register to
-// integral floating-point values of the same size using the rounding mode that is determined
-// by the FPCR, and writes the result to the SIMD&FP destination register.
+// vrndx_f16
 //
 //	float16x4_t vrndx_f16(float16x4_t a)
 //	fullfp16: frintx Vd.4H,Vn.4H
@@ -1780,10 +1427,7 @@
 #define FULLFP16_VRNDX_F16(result, a) WORD $(0x2e799800|((result)&31)|(((a)&31)<<5))
 
 
-// vrndxq_f16: Floating-point Round to Integral exact, using current rounding mode (vector).
-// This instruction rounds a vector of floating-point values in the SIMD&FP source register to
-// integral floating-point values of the same size using the rounding mode that is determined
-// by the FPCR, and writes the result to the SIMD&FP destination register.
+// vrndxq_f16
 //
 //	float16x8_t vrndxq_f16(float16x8_t a)
 //	fullfp16: frintx Vd.8H,Vn.8H
@@ -1794,9 +1438,7 @@
 #define FULLFP16_VRNDXQ_F16(result, a) WORD $(0x6e799800|((result)&31)|(((a)&31)<<5))
 
 
-// vrsqrte_f16: Floating-point Reciprocal Square Root Estimate. This instruction calculates an
-// approximate square root for each vector element in the source SIMD&FP register, places the
-// result in a vector, and writes the vector to the destination SIMD&FP register.
+// vrsqrte_f16
 //
 //	float16x4_t vrsqrte_f16(float16x4_t a)
 //	fullfp16: frsqrte Vd.4H,Vn.4H
@@ -1807,9 +1449,7 @@
 #define FULLFP16_VRSQRTE_F16(result, a) WORD $(0x2ef9d800|((result)&31)|(((a)&31)<<5))
 
 
-// vrsqrteq_f16: Floating-point Reciprocal Square Root Estimate. This instruction calculates an
-// approximate square root for each vector element in the source SIMD&FP register, places the
-// result in a vector, and writes the vector to the destination SIMD&FP register.
+// vrsqrteq_f16
 //
 //	float16x8_t vrsqrteq_f16(float16x8_t a)
 //	fullfp16: frsqrte Vd.8H,Vn.8H
@@ -1820,9 +1460,7 @@
 #define FULLFP16_VRSQRTEQ_F16(result, a) WORD $(0x6ef9d800|((result)&31)|(((a)&31)<<5))
 
 
-// vsqrt_f16: Floating-point Square Root (vector). This instruction calculates the square root
-// for each vector element in the source SIMD&FP register, places the result in a vector, and
-// writes the vector to the destination SIMD&FP register.
+// vsqrt_f16
 //
 //	float16x4_t vsqrt_f16(float16x4_t a)
 //	fullfp16: fsqrt Vd.4H,Vn.4H
@@ -1833,9 +1471,7 @@
 #define FULLFP16_VSQRT_F16(result, a) WORD $(0x2ef9f800|((result)&31)|(((a)&31)<<5))
 
 
-// vsqrtq_f16: Floating-point Square Root (vector). This instruction calculates the square root
-// for each vector element in the source SIMD&FP register, places the result in a vector, and
-// writes the vector to the destination SIMD&FP register.
+// vsqrtq_f16
 //
 //	float16x8_t vsqrtq_f16(float16x8_t a)
 //	fullfp16: fsqrt Vd.8H,Vn.8H
@@ -1846,10 +1482,7 @@
 #define FULLFP16_VSQRTQ_F16(result, a) WORD $(0x6ef9f800|((result)&31)|(((a)&31)<<5))
 
 
-// vadd_f16: Floating-point Add (vector). This instruction adds corresponding vector elements
-// in the two source SIMD&FP registers, writes the result into a vector, and writes the vector
-// to the destination SIMD&FP register. All the values in this instruction are floating-point
-// values.
+// vadd_f16
 //
 //	float16x4_t vadd_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: fadd Vd.4H,Vn.4H,Vm.4H
@@ -1861,10 +1494,7 @@
 #define FULLFP16_VADD_F16(result, a, b) WORD $(0x0e401400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vaddq_f16: Floating-point Add (vector). This instruction adds corresponding vector elements
-// in the two source SIMD&FP registers, writes the result into a vector, and writes the vector
-// to the destination SIMD&FP register. All the values in this instruction are floating-point
-// values.
+// vaddq_f16
 //
 //	float16x8_t vaddq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: fadd Vd.8H,Vn.8H,Vm.8H
@@ -1876,11 +1506,7 @@
 #define FULLFP16_VADDQ_F16(result, a, b) WORD $(0x4e401400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vabd_f16: Floating-point Absolute Difference (vector). This instruction subtracts the
-// floating-point values in the elements of the second source SIMD&FP register, from the
-// corresponding floating-point values in the elements of the first source SIMD&FP register,
-// places the absolute value of each result in a vector, and writes the vector to the
-// destination SIMD&FP register.
+// vabd_f16
 //
 //	float16x4_t vabd_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: fabd Vd.4H,Vn.4H,Vm.4H
@@ -1892,11 +1518,7 @@
 #define FULLFP16_VABD_F16(result, a, b) WORD $(0x2ec01400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vabdq_f16: Floating-point Absolute Difference (vector). This instruction subtracts the
-// floating-point values in the elements of the second source SIMD&FP register, from the
-// corresponding floating-point values in the elements of the first source SIMD&FP register,
-// places the absolute value of each result in a vector, and writes the vector to the
-// destination SIMD&FP register.
+// vabdq_f16
 //
 //	float16x8_t vabdq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: fabd Vd.8H,Vn.8H,Vm.8H
@@ -1908,13 +1530,7 @@
 #define FULLFP16_VABDQ_F16(result, a, b) WORD $(0x6ec01400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcage_f16: Floating-point Absolute Compare Greater than or Equal (vector). This instruction
-// compares the absolute value of each floating-point value in the first source SIMD&FP
-// register with the absolute value of the corresponding floating-point value in the second
-// source SIMD&FP register and if the first value is greater than or equal to the second value
-// sets every bit of the corresponding vector element in the destination SIMD&FP register to
-// one, otherwise sets every bit of the corresponding vector element in the destination SIMD&FP
-// register to zero.
+// vcage_f16
 //
 //	uint16x4_t vcage_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: facge Vd.4H,Vn.4H,Vm.4H
@@ -1926,13 +1542,7 @@
 #define FULLFP16_VCAGE_F16(result, a, b) WORD $(0x2e402c00|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcageq_f16: Floating-point Absolute Compare Greater than or Equal (vector). This instruction
-// compares the absolute value of each floating-point value in the first source SIMD&FP
-// register with the absolute value of the corresponding floating-point value in the second
-// source SIMD&FP register and if the first value is greater than or equal to the second value
-// sets every bit of the corresponding vector element in the destination SIMD&FP register to
-// one, otherwise sets every bit of the corresponding vector element in the destination SIMD&FP
-// register to zero.
+// vcageq_f16
 //
 //	uint16x8_t vcageq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: facge Vd.8H,Vn.8H,Vm.8H
@@ -1944,12 +1554,7 @@
 #define FULLFP16_VCAGEQ_F16(result, a, b) WORD $(0x6e402c00|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcagt_f16: Floating-point Absolute Compare Greater than (vector). This instruction compares
-// the absolute value of each vector element in the first source SIMD&FP register with the
-// absolute value of the corresponding vector element in the second source SIMD&FP register and
-// if the first value is greater than the second value sets every bit of the corresponding
-// vector element in the destination SIMD&FP register to one, otherwise sets every bit of the
-// corresponding vector element in the destination SIMD&FP register to zero.
+// vcagt_f16
 //
 //	uint16x4_t vcagt_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: facgt Vd.4H,Vn.4H,Vm.4H
@@ -1961,12 +1566,7 @@
 #define FULLFP16_VCAGT_F16(result, a, b) WORD $(0x2ec02c00|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcagtq_f16: Floating-point Absolute Compare Greater than (vector). This instruction compares
-// the absolute value of each vector element in the first source SIMD&FP register with the
-// absolute value of the corresponding vector element in the second source SIMD&FP register and
-// if the first value is greater than the second value sets every bit of the corresponding
-// vector element in the destination SIMD&FP register to one, otherwise sets every bit of the
-// corresponding vector element in the destination SIMD&FP register to zero.
+// vcagtq_f16
 //
 //	uint16x8_t vcagtq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: facgt Vd.8H,Vn.8H,Vm.8H
@@ -1978,7 +1578,7 @@
 #define FULLFP16_VCAGTQ_F16(result, a, b) WORD $(0x6ec02c00|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcale_f16: Floating-point absolute compare less than or equal
+// vcale_f16
 //
 //	uint16x4_t vcale_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: facge Vd.4H,Vm.4H,Vn.4H
@@ -1990,7 +1590,7 @@
 #define FULLFP16_VCALE_F16(result, a, b) WORD $(0x2e402c00|((result)&31)|(((a)&31)<<16)|(((b)&31)<<5))
 
 
-// vcaleq_f16: Floating-point absolute compare less than or equal
+// vcaleq_f16
 //
 //	uint16x8_t vcaleq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: facge Vd.8H,Vm.8H,Vn.8H
@@ -2002,7 +1602,7 @@
 #define FULLFP16_VCALEQ_F16(result, a, b) WORD $(0x6e402c00|((result)&31)|(((a)&31)<<16)|(((b)&31)<<5))
 
 
-// vcalt_f16: Floating-point absolute compare less than
+// vcalt_f16
 //
 //	uint16x4_t vcalt_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: facgt Vd.4H,Vm.4H,Vn.4H
@@ -2014,7 +1614,7 @@
 #define FULLFP16_VCALT_F16(result, a, b) WORD $(0x2ec02c00|((result)&31)|(((a)&31)<<16)|(((b)&31)<<5))
 
 
-// vcaltq_f16: Floating-point absolute compare less than
+// vcaltq_f16
 //
 //	uint16x8_t vcaltq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: facgt Vd.8H,Vm.8H,Vn.8H
@@ -2026,12 +1626,7 @@
 #define FULLFP16_VCALTQ_F16(result, a, b) WORD $(0x6ec02c00|((result)&31)|(((a)&31)<<16)|(((b)&31)<<5))
 
 
-// vceq_f16: Floating-point Compare Equal (vector). This instruction compares each
-// floating-point value from the first source SIMD&FP register, with the corresponding
-// floating-point value from the second source SIMD&FP register, and if the comparison is equal
-// sets every bit of the corresponding vector element in the destination SIMD&FP register to
-// one, otherwise sets every bit of the corresponding vector element in the destination SIMD&FP
-// register to zero.
+// vceq_f16
 //
 //	uint16x4_t vceq_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: fcmeq Vd.4H,Vn.4H,Vm.4H
@@ -2043,12 +1638,7 @@
 #define FULLFP16_VCEQ_F16(result, a, b) WORD $(0x0e402400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vceqq_f16: Floating-point Compare Equal (vector). This instruction compares each
-// floating-point value from the first source SIMD&FP register, with the corresponding
-// floating-point value from the second source SIMD&FP register, and if the comparison is equal
-// sets every bit of the corresponding vector element in the destination SIMD&FP register to
-// one, otherwise sets every bit of the corresponding vector element in the destination SIMD&FP
-// register to zero.
+// vceqq_f16
 //
 //	uint16x8_t vceqq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: fcmeq Vd.8H,Vn.8H,Vm.8H
@@ -2060,12 +1650,7 @@
 #define FULLFP16_VCEQQ_F16(result, a, b) WORD $(0x4e402400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcge_f16: Floating-point Compare Greater than or Equal (vector). This instruction reads each
-// floating-point value in the first source SIMD&FP register and if the value is greater than
-// or equal to the corresponding floating-point value in the second source SIMD&FP register
-// sets every bit of the corresponding vector element in the destination SIMD&FP register to
-// one, otherwise sets every bit of the corresponding vector element in the destination SIMD&FP
-// register to zero.
+// vcge_f16
 //
 //	uint16x4_t vcge_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: fcmge Vd.4H,Vn.4H,Vm.4H
@@ -2077,12 +1662,7 @@
 #define FULLFP16_VCGE_F16(result, a, b) WORD $(0x2e402400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcgeq_f16: Floating-point Compare Greater than or Equal (vector). This instruction reads
-// each floating-point value in the first source SIMD&FP register and if the value is greater
-// than or equal to the corresponding floating-point value in the second source SIMD&FP
-// register sets every bit of the corresponding vector element in the destination SIMD&FP
-// register to one, otherwise sets every bit of the corresponding vector element in the
-// destination SIMD&FP register to zero.
+// vcgeq_f16
 //
 //	uint16x8_t vcgeq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: fcmge Vd.8H,Vn.8H,Vm.8H
@@ -2094,12 +1674,7 @@
 #define FULLFP16_VCGEQ_F16(result, a, b) WORD $(0x6e402400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcgt_f16: Floating-point Compare Greater than (vector). This instruction reads each
-// floating-point value in the first source SIMD&FP register and if the value is greater than
-// the corresponding floating-point value in the second source SIMD&FP register sets every bit
-// of the corresponding vector element in the destination SIMD&FP register to one, otherwise
-// sets every bit of the corresponding vector element in the destination SIMD&FP register to
-// zero.
+// vcgt_f16
 //
 //	uint16x4_t vcgt_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: fcmgt Vd.4H,Vn.4H,Vm.4H
@@ -2111,12 +1686,7 @@
 #define FULLFP16_VCGT_F16(result, a, b) WORD $(0x2ec02400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcgtq_f16: Floating-point Compare Greater than (vector). This instruction reads each
-// floating-point value in the first source SIMD&FP register and if the value is greater than
-// the corresponding floating-point value in the second source SIMD&FP register sets every bit
-// of the corresponding vector element in the destination SIMD&FP register to one, otherwise
-// sets every bit of the corresponding vector element in the destination SIMD&FP register to
-// zero.
+// vcgtq_f16
 //
 //	uint16x8_t vcgtq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: fcmgt Vd.8H,Vn.8H,Vm.8H
@@ -2128,7 +1698,7 @@
 #define FULLFP16_VCGTQ_F16(result, a, b) WORD $(0x6ec02400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcle_f16: Floating-point compare less than or equal
+// vcle_f16
 //
 //	uint16x4_t vcle_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: fcmge Vd.4H,Vm.4H,Vn.4H
@@ -2140,7 +1710,7 @@
 #define FULLFP16_VCLE_F16(result, a, b) WORD $(0x2e402400|((result)&31)|(((a)&31)<<16)|(((b)&31)<<5))
 
 
-// vcleq_f16: Floating-point compare less than or equal
+// vcleq_f16
 //
 //	uint16x8_t vcleq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: fcmge Vd.8H,Vm.8H,Vn.8H
@@ -2152,7 +1722,7 @@
 #define FULLFP16_VCLEQ_F16(result, a, b) WORD $(0x6e402400|((result)&31)|(((a)&31)<<16)|(((b)&31)<<5))
 
 
-// vclt_f16: Floating-point compare less than
+// vclt_f16
 //
 //	uint16x4_t vclt_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: fcmgt Vd.4H,Vm.4H,Vn.4H
@@ -2164,7 +1734,7 @@
 #define FULLFP16_VCLT_F16(result, a, b) WORD $(0x2ec02400|((result)&31)|(((a)&31)<<16)|(((b)&31)<<5))
 
 
-// vcltq_f16: Floating-point compare less than
+// vcltq_f16
 //
 //	uint16x8_t vcltq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: fcmgt Vd.8H,Vm.8H,Vn.8H
@@ -2176,9 +1746,7 @@
 #define FULLFP16_VCLTQ_F16(result, a, b) WORD $(0x6ec02400|((result)&31)|(((a)&31)<<16)|(((b)&31)<<5))
 
 
-// vcvt_n_f16_s16: Signed fixed-point Convert to Floating-point (vector). This instruction
-// converts each element in a vector from fixed-point to floating-point using the rounding mode
-// that is specified by the FPCR, and writes the result to the SIMD&FP destination register.
+// vcvt_n_f16_s16
 //
 //	float16x4_t vcvt_n_f16_s16(int16x4_t a, const int n)
 //	fullfp16: scvtf Vd.4H,Vn.4H,#n
@@ -2190,9 +1758,7 @@
 #define FULLFP16_VCVT_N_F16_S16(result, a, n) WORD $(0x0f10e400|((result)&31)|(((a)&31)<<5)|(((0-(n))&15)<<16))
 
 
-// vcvtq_n_f16_s16: Signed fixed-point Convert to Floating-point (vector). This instruction
-// converts each element in a vector from fixed-point to floating-point using the rounding mode
-// that is specified by the FPCR, and writes the result to the SIMD&FP destination register.
+// vcvtq_n_f16_s16
 //
 //	float16x8_t vcvtq_n_f16_s16(int16x8_t a, const int n)
 //	fullfp16: scvtf Vd.8H,Vn.8H,#n
@@ -2204,9 +1770,7 @@
 #define FULLFP16_VCVTQ_N_F16_S16(result, a, n) WORD $(0x4f10e400|((result)&31)|(((a)&31)<<5)|(((0-(n))&15)<<16))
 
 
-// vcvt_n_f16_u16: Unsigned fixed-point Convert to Floating-point (vector). This instruction
-// converts each element in a vector from fixed-point to floating-point using the rounding mode
-// that is specified by the FPCR, and writes the result to the SIMD&FP destination register.
+// vcvt_n_f16_u16
 //
 //	float16x4_t vcvt_n_f16_u16(uint16x4_t a, const int n)
 //	fullfp16: ucvtf Vd.4H,Vn.4H,#n
@@ -2218,9 +1782,7 @@
 #define FULLFP16_VCVT_N_F16_U16(result, a, n) WORD $(0x2f10e400|((result)&31)|(((a)&31)<<5)|(((0-(n))&15)<<16))
 
 
-// vcvtq_n_f16_u16: Unsigned fixed-point Convert to Floating-point (vector). This instruction
-// converts each element in a vector from fixed-point to floating-point using the rounding mode
-// that is specified by the FPCR, and writes the result to the SIMD&FP destination register.
+// vcvtq_n_f16_u16
 //
 //	float16x8_t vcvtq_n_f16_u16(uint16x8_t a, const int n)
 //	fullfp16: ucvtf Vd.8H,Vn.8H,#n
@@ -2232,10 +1794,7 @@
 #define FULLFP16_VCVTQ_N_F16_U16(result, a, n) WORD $(0x6f10e400|((result)&31)|(((a)&31)<<5)|(((0-(n))&15)<<16))
 
 
-// vcvt_n_s16_f16: Floating-point Convert to Signed fixed-point, rounding toward Zero (vector).
-// This instruction converts a scalar or each element in a vector from floating-point to
-// fixed-point signed integer using the Round towards Zero rounding mode, and writes the result
-// to the SIMD&FP destination register.
+// vcvt_n_s16_f16
 //
 //	int16x4_t vcvt_n_s16_f16(float16x4_t a, const int n)
 //	fullfp16: fcvtzs Vd.4H,Vn.4H,#n
@@ -2247,10 +1806,7 @@
 #define FULLFP16_VCVT_N_S16_F16(result, a, n) WORD $(0x0f10fc00|((result)&31)|(((a)&31)<<5)|(((0-(n))&15)<<16))
 
 
-// vcvtq_n_s16_f16: Floating-point Convert to Signed fixed-point, rounding toward Zero
-// (vector). This instruction converts a scalar or each element in a vector from floating-point
-// to fixed-point signed integer using the Round towards Zero rounding mode, and writes the
-// result to the SIMD&FP destination register.
+// vcvtq_n_s16_f16
 //
 //	int16x8_t vcvtq_n_s16_f16(float16x8_t a, const int n)
 //	fullfp16: fcvtzs Vd.8H,Vn.8H,#n
@@ -2262,10 +1818,7 @@
 #define FULLFP16_VCVTQ_N_S16_F16(result, a, n) WORD $(0x4f10fc00|((result)&31)|(((a)&31)<<5)|(((0-(n))&15)<<16))
 
 
-// vcvt_n_u16_f16: Floating-point Convert to Unsigned fixed-point, rounding toward Zero
-// (vector). This instruction converts a scalar or each element in a vector from floating-point
-// to fixed-point unsigned integer using the Round towards Zero rounding mode, and writes the
-// result to the general-purpose destination register.
+// vcvt_n_u16_f16
 //
 //	uint16x4_t vcvt_n_u16_f16(float16x4_t a, const int n)
 //	fullfp16: fcvtzu Vd.4H,Vn.4H,#n
@@ -2277,10 +1830,7 @@
 #define FULLFP16_VCVT_N_U16_F16(result, a, n) WORD $(0x2f10fc00|((result)&31)|(((a)&31)<<5)|(((0-(n))&15)<<16))
 
 
-// vcvtq_n_u16_f16: Floating-point Convert to Unsigned fixed-point, rounding toward Zero
-// (vector). This instruction converts a scalar or each element in a vector from floating-point
-// to fixed-point unsigned integer using the Round towards Zero rounding mode, and writes the
-// result to the general-purpose destination register.
+// vcvtq_n_u16_f16
 //
 //	uint16x8_t vcvtq_n_u16_f16(float16x8_t a, const int n)
 //	fullfp16: fcvtzu Vd.8H,Vn.8H,#n
@@ -2292,10 +1842,7 @@
 #define FULLFP16_VCVTQ_N_U16_F16(result, a, n) WORD $(0x6f10fc00|((result)&31)|(((a)&31)<<5)|(((0-(n))&15)<<16))
 
 
-// vdiv_f16: Floating-point Divide (vector). This instruction divides the floating-point values
-// in the elements in the first source SIMD&FP register, by the floating-point values in the
-// corresponding elements in the second source SIMD&FP register, places the results in a
-// vector, and writes the vector to the destination SIMD&FP register.
+// vdiv_f16
 //
 //	float16x4_t vdiv_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: fdiv Vd.4H,Vn.4H,Vm.4H
@@ -2307,10 +1854,7 @@
 #define FULLFP16_VDIV_F16(result, a, b) WORD $(0x2e403c00|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vdivq_f16: Floating-point Divide (vector). This instruction divides the floating-point
-// values in the elements in the first source SIMD&FP register, by the floating-point values in
-// the corresponding elements in the second source SIMD&FP register, places the results in a
-// vector, and writes the vector to the destination SIMD&FP register.
+// vdivq_f16
 //
 //	float16x8_t vdivq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: fdiv Vd.8H,Vn.8H,Vm.8H
@@ -2322,10 +1866,7 @@
 #define FULLFP16_VDIVQ_F16(result, a, b) WORD $(0x6e403c00|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vmax_f16: Floating-point Maximum (vector). This instruction compares corresponding vector
-// elements in the two source SIMD&FP registers, places the larger of each of the two
-// floating-point values into a vector, and writes the vector to the destination SIMD&FP
-// register.
+// vmax_f16
 //
 //	float16x4_t vmax_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: fmax Vd.4H,Vn.4H,Vm.4H
@@ -2337,10 +1878,7 @@
 #define FULLFP16_VMAX_F16(result, a, b) WORD $(0x0e403400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vmaxq_f16: Floating-point Maximum (vector). This instruction compares corresponding vector
-// elements in the two source SIMD&FP registers, places the larger of each of the two
-// floating-point values into a vector, and writes the vector to the destination SIMD&FP
-// register.
+// vmaxq_f16
 //
 //	float16x8_t vmaxq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: fmax Vd.8H,Vn.8H,Vm.8H
@@ -2352,10 +1890,7 @@
 #define FULLFP16_VMAXQ_F16(result, a, b) WORD $(0x4e403400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vmaxnm_f16: Floating-point Maximum Number (vector). This instruction compares corresponding
-// vector elements in the two source SIMD&FP registers, writes the larger of the two
-// floating-point values into a vector, and writes the vector to the destination SIMD&FP
-// register.
+// vmaxnm_f16
 //
 //	float16x4_t vmaxnm_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: fmaxnm Vd.4H,Vn.4H,Vm.4H
@@ -2367,10 +1902,7 @@
 #define FULLFP16_VMAXNM_F16(result, a, b) WORD $(0x0e400400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vmaxnmq_f16: Floating-point Maximum Number (vector). This instruction compares corresponding
-// vector elements in the two source SIMD&FP registers, writes the larger of the two
-// floating-point values into a vector, and writes the vector to the destination SIMD&FP
-// register.
+// vmaxnmq_f16
 //
 //	float16x8_t vmaxnmq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: fmaxnm Vd.8H,Vn.8H,Vm.8H
@@ -2382,10 +1914,7 @@
 #define FULLFP16_VMAXNMQ_F16(result, a, b) WORD $(0x4e400400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vmin_f16: Floating-point minimum (vector). This instruction compares corresponding elements
-// in the vectors in the two source SIMD&FP registers, places the smaller of each of the two
-// floating-point values into a vector, and writes the vector to the destination SIMD&FP
-// register.
+// vmin_f16
 //
 //	float16x4_t vmin_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: fmin Vd.4H,Vn.4H,Vm.4H
@@ -2397,10 +1926,7 @@
 #define FULLFP16_VMIN_F16(result, a, b) WORD $(0x0ec03400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vminq_f16: Floating-point minimum (vector). This instruction compares corresponding elements
-// in the vectors in the two source SIMD&FP registers, places the smaller of each of the two
-// floating-point values into a vector, and writes the vector to the destination SIMD&FP
-// register.
+// vminq_f16
 //
 //	float16x8_t vminq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: fmin Vd.8H,Vn.8H,Vm.8H
@@ -2412,10 +1938,7 @@
 #define FULLFP16_VMINQ_F16(result, a, b) WORD $(0x4ec03400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vminnm_f16: Floating-point Minimum Number (vector). This instruction compares corresponding
-// vector elements in the two source SIMD&FP registers, writes the smaller of the two
-// floating-point values into a vector, and writes the vector to the destination SIMD&FP
-// register.
+// vminnm_f16
 //
 //	float16x4_t vminnm_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: fminnm Vd.4H,Vn.4H,Vm.4H
@@ -2427,10 +1950,7 @@
 #define FULLFP16_VMINNM_F16(result, a, b) WORD $(0x0ec00400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vminnmq_f16: Floating-point Minimum Number (vector). This instruction compares corresponding
-// vector elements in the two source SIMD&FP registers, writes the smaller of the two
-// floating-point values into a vector, and writes the vector to the destination SIMD&FP
-// register.
+// vminnmq_f16
 //
 //	float16x8_t vminnmq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: fminnm Vd.8H,Vn.8H,Vm.8H
@@ -2442,9 +1962,7 @@
 #define FULLFP16_VMINNMQ_F16(result, a, b) WORD $(0x4ec00400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vmul_f16: Floating-point Multiply (vector). This instruction multiplies corresponding
-// floating-point values in the vectors in the two source SIMD&FP registers, places the result
-// in a vector, and writes the vector to the destination SIMD&FP register.
+// vmul_f16
 //
 //	float16x4_t vmul_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: fmul Vd.4H,Vn.4H,Vm.4H
@@ -2456,9 +1974,7 @@
 #define FULLFP16_VMUL_F16(result, a, b) WORD $(0x2e401c00|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vmulq_f16: Floating-point Multiply (vector). This instruction multiplies corresponding
-// floating-point values in the vectors in the two source SIMD&FP registers, places the result
-// in a vector, and writes the vector to the destination SIMD&FP register.
+// vmulq_f16
 //
 //	float16x8_t vmulq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: fmul Vd.8H,Vn.8H,Vm.8H
@@ -2470,10 +1986,7 @@
 #define FULLFP16_VMULQ_F16(result, a, b) WORD $(0x6e401c00|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vmulx_f16: Floating-point Multiply extended. This instruction multiplies corresponding
-// floating-point values in the vectors of the two source SIMD&FP registers, places the
-// resulting floating-point values in a vector, and writes the vector to the destination
-// SIMD&FP register.
+// vmulx_f16
 //
 //	float16x4_t vmulx_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: fmulx Vd.4H,Vn.4H,Vm.4H
@@ -2485,10 +1998,7 @@
 #define FULLFP16_VMULX_F16(result, a, b) WORD $(0x0e401c00|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vmulxq_f16: Floating-point Multiply extended. This instruction multiplies corresponding
-// floating-point values in the vectors of the two source SIMD&FP registers, places the
-// resulting floating-point values in a vector, and writes the vector to the destination
-// SIMD&FP register.
+// vmulxq_f16
 //
 //	float16x8_t vmulxq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: fmulx Vd.8H,Vn.8H,Vm.8H
@@ -2500,12 +2010,7 @@
 #define FULLFP16_VMULXQ_F16(result, a, b) WORD $(0x4e401c00|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vpadd_f16: Floating-point Add Pairwise (vector). This instruction creates a vector by
-// concatenating the vector elements of the first source SIMD&FP register after the vector
-// elements of the second source SIMD&FP register, reads each pair of adjacent vector elements
-// from the concatenated vector, adds each pair of values together, places the result into a
-// vector, and writes the vector to the destination SIMD&FP register. All the values in this
-// instruction are floating-point values.
+// vpadd_f16
 //
 //	float16x4_t vpadd_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: faddp Vd.4H,Vn.4H,Vm.4H
@@ -2517,12 +2022,7 @@
 #define FULLFP16_VPADD_F16(result, a, b) WORD $(0x2e401400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vpaddq_f16: Floating-point Add Pairwise (vector). This instruction creates a vector by
-// concatenating the vector elements of the first source SIMD&FP register after the vector
-// elements of the second source SIMD&FP register, reads each pair of adjacent vector elements
-// from the concatenated vector, adds each pair of values together, places the result into a
-// vector, and writes the vector to the destination SIMD&FP register. All the values in this
-// instruction are floating-point values.
+// vpaddq_f16
 //
 //	float16x8_t vpaddq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: faddp Vd.8H,Vn.8H,Vm.8H
@@ -2534,12 +2034,7 @@
 #define FULLFP16_VPADDQ_F16(result, a, b) WORD $(0x6e401400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vpmax_f16: Floating-point Maximum Pairwise (vector). This instruction creates a vector by
-// concatenating the vector elements of the first source SIMD&FP register after the vector
-// elements of the second source SIMD&FP register, reads each pair of adjacent vector elements
-// from the concatenated vector, writes the larger of each pair of values into a vector, and
-// writes the vector to the destination SIMD&FP register. All the values in this instruction
-// are floating-point values.
+// vpmax_f16
 //
 //	float16x4_t vpmax_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: fmaxp Vd.4H,Vn.4H,Vm.4H
@@ -2551,12 +2046,7 @@
 #define FULLFP16_VPMAX_F16(result, a, b) WORD $(0x2e403400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vpmaxq_f16: Floating-point Maximum Pairwise (vector). This instruction creates a vector by
-// concatenating the vector elements of the first source SIMD&FP register after the vector
-// elements of the second source SIMD&FP register, reads each pair of adjacent vector elements
-// from the concatenated vector, writes the larger of each pair of values into a vector, and
-// writes the vector to the destination SIMD&FP register. All the values in this instruction
-// are floating-point values.
+// vpmaxq_f16
 //
 //	float16x8_t vpmaxq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: fmaxp Vd.8H,Vn.8H,Vm.8H
@@ -2568,12 +2058,7 @@
 #define FULLFP16_VPMAXQ_F16(result, a, b) WORD $(0x6e403400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vpmaxnm_f16: Floating-point Maximum Number Pairwise (vector). This instruction creates a
-// vector by concatenating the vector elements of the first source SIMD&FP register after the
-// vector elements of the second source SIMD&FP register, reads each pair of adjacent vector
-// elements in the two source SIMD&FP registers, writes the largest of each pair of values into
-// a vector, and writes the vector to the destination SIMD&FP register. All the values in this
-// instruction are floating-point values.
+// vpmaxnm_f16
 //
 //	float16x4_t vpmaxnm_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: fmaxnmp Vd.4H,Vn.4H,Vm.4H
@@ -2585,12 +2070,7 @@
 #define FULLFP16_VPMAXNM_F16(result, a, b) WORD $(0x2e400400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vpmaxnmq_f16: Floating-point Maximum Number Pairwise (vector). This instruction creates a
-// vector by concatenating the vector elements of the first source SIMD&FP register after the
-// vector elements of the second source SIMD&FP register, reads each pair of adjacent vector
-// elements in the two source SIMD&FP registers, writes the largest of each pair of values into
-// a vector, and writes the vector to the destination SIMD&FP register. All the values in this
-// instruction are floating-point values.
+// vpmaxnmq_f16
 //
 //	float16x8_t vpmaxnmq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: fmaxnmp Vd.8H,Vn.8H,Vm.8H
@@ -2602,12 +2082,7 @@
 #define FULLFP16_VPMAXNMQ_F16(result, a, b) WORD $(0x6e400400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vpmin_f16: Floating-point Minimum Pairwise (vector). This instruction creates a vector by
-// concatenating the vector elements of the first source SIMD&FP register after the vector
-// elements of the second source SIMD&FP register, reads each pair of adjacent vector elements
-// from the concatenated vector, writes the smaller of each pair of values into a vector, and
-// writes the vector to the destination SIMD&FP register. All the values in this instruction
-// are floating-point values.
+// vpmin_f16
 //
 //	float16x4_t vpmin_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: fminp Vd.4H,Vn.4H,Vm.4H
@@ -2619,12 +2094,7 @@
 #define FULLFP16_VPMIN_F16(result, a, b) WORD $(0x2ec03400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vpminq_f16: Floating-point Minimum Pairwise (vector). This instruction creates a vector by
-// concatenating the vector elements of the first source SIMD&FP register after the vector
-// elements of the second source SIMD&FP register, reads each pair of adjacent vector elements
-// from the concatenated vector, writes the smaller of each pair of values into a vector, and
-// writes the vector to the destination SIMD&FP register. All the values in this instruction
-// are floating-point values.
+// vpminq_f16
 //
 //	float16x8_t vpminq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: fminp Vd.8H,Vn.8H,Vm.8H
@@ -2636,12 +2106,7 @@
 #define FULLFP16_VPMINQ_F16(result, a, b) WORD $(0x6ec03400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vpminnm_f16: Floating-point Minimum Number Pairwise (vector). This instruction creates a
-// vector by concatenating the vector elements of the first source SIMD&FP register after the
-// vector elements of the second source SIMD&FP register, reads each pair of adjacent vector
-// elements in the two source SIMD&FP registers, writes the smallest of each pair of
-// floating-point values into a vector, and writes the vector to the destination SIMD&FP
-// register. All the values in this instruction are floating-point values.
+// vpminnm_f16
 //
 //	float16x4_t vpminnm_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: fminnmp Vd.4H,Vn.4H,Vm.4H
@@ -2653,12 +2118,7 @@
 #define FULLFP16_VPMINNM_F16(result, a, b) WORD $(0x2ec00400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vpminnmq_f16: Floating-point Minimum Number Pairwise (vector). This instruction creates a
-// vector by concatenating the vector elements of the first source SIMD&FP register after the
-// vector elements of the second source SIMD&FP register, reads each pair of adjacent vector
-// elements in the two source SIMD&FP registers, writes the smallest of each pair of
-// floating-point values into a vector, and writes the vector to the destination SIMD&FP
-// register. All the values in this instruction are floating-point values.
+// vpminnmq_f16
 //
 //	float16x8_t vpminnmq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: fminnmp Vd.8H,Vn.8H,Vm.8H
@@ -2670,10 +2130,7 @@
 #define FULLFP16_VPMINNMQ_F16(result, a, b) WORD $(0x6ec00400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vrecps_f16: Floating-point Reciprocal Step. This instruction multiplies the corresponding
-// floating-point values in the vectors of the two source SIMD&FP registers, subtracts each of
-// the products from 2.0, places the resulting floating-point values in a vector, and writes
-// the vector to the destination SIMD&FP register.
+// vrecps_f16
 //
 //	float16x4_t vrecps_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: frecps Vd.4H,Vn.4H,Vm.4H
@@ -2685,10 +2142,7 @@
 #define FULLFP16_VRECPS_F16(result, a, b) WORD $(0x0e403c00|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vrecpsq_f16: Floating-point Reciprocal Step. This instruction multiplies the corresponding
-// floating-point values in the vectors of the two source SIMD&FP registers, subtracts each of
-// the products from 2.0, places the resulting floating-point values in a vector, and writes
-// the vector to the destination SIMD&FP register.
+// vrecpsq_f16
 //
 //	float16x8_t vrecpsq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: frecps Vd.8H,Vn.8H,Vm.8H
@@ -2700,10 +2154,7 @@
 #define FULLFP16_VRECPSQ_F16(result, a, b) WORD $(0x4e403c00|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vrsqrts_f16: Floating-point Reciprocal Square Root Step. This instruction multiplies
-// corresponding floating-point values in the vectors of the two source SIMD&FP registers,
-// subtracts each of the products from 3.0, divides these results by 2.0, places the results
-// into a vector, and writes the vector to the destination SIMD&FP register.
+// vrsqrts_f16
 //
 //	float16x4_t vrsqrts_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: frsqrts Vd.4H,Vn.4H,Vm.4H
@@ -2715,10 +2166,7 @@
 #define FULLFP16_VRSQRTS_F16(result, a, b) WORD $(0x0ec03c00|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vrsqrtsq_f16: Floating-point Reciprocal Square Root Step. This instruction multiplies
-// corresponding floating-point values in the vectors of the two source SIMD&FP registers,
-// subtracts each of the products from 3.0, divides these results by 2.0, places the results
-// into a vector, and writes the vector to the destination SIMD&FP register.
+// vrsqrtsq_f16
 //
 //	float16x8_t vrsqrtsq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: frsqrts Vd.8H,Vn.8H,Vm.8H
@@ -2730,10 +2178,7 @@
 #define FULLFP16_VRSQRTSQ_F16(result, a, b) WORD $(0x4ec03c00|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vsub_f16: Floating-point Subtract (vector). This instruction subtracts the elements in the
-// vector in the second source SIMD&FP register, from the corresponding elements in the vector
-// in the first source SIMD&FP register, places each result into elements of a vector, and
-// writes the vector to the destination SIMD&FP register.
+// vsub_f16
 //
 //	float16x4_t vsub_f16(float16x4_t a, float16x4_t b)
 //	fullfp16: fsub Vd.4H,Vn.4H,Vm.4H
@@ -2745,10 +2190,7 @@
 #define FULLFP16_VSUB_F16(result, a, b) WORD $(0x0ec01400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vsubq_f16: Floating-point Subtract (vector). This instruction subtracts the elements in the
-// vector in the second source SIMD&FP register, from the corresponding elements in the vector
-// in the first source SIMD&FP register, places each result into elements of a vector, and
-// writes the vector to the destination SIMD&FP register.
+// vsubq_f16
 //
 //	float16x8_t vsubq_f16(float16x8_t a, float16x8_t b)
 //	fullfp16: fsub Vd.8H,Vn.8H,Vm.8H
@@ -2760,10 +2202,7 @@
 #define FULLFP16_VSUBQ_F16(result, a, b) WORD $(0x4ec01400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vfma_f16: Floating-point fused Multiply-Add to accumulator (vector). This instruction
-// multiplies corresponding floating-point values in the vectors in the two source SIMD&FP
-// registers, adds the product to the corresponding vector element of the destination SIMD&FP
-// register, and writes the result to the destination SIMD&FP register.
+// vfma_f16
 //
 //	float16x4_t vfma_f16(float16x4_t a, float16x4_t b, float16x4_t c)
 //	fullfp16: fmla Vd.4H,Vn.4H,Vm.4H
@@ -2775,10 +2214,7 @@
 #define FULLFP16_VFMA_F16(a, b, c) WORD $(0x0e400c00|((a)&31)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
-// vfmaq_f16: Floating-point fused Multiply-Add to accumulator (vector). This instruction
-// multiplies corresponding floating-point values in the vectors in the two source SIMD&FP
-// registers, adds the product to the corresponding vector element of the destination SIMD&FP
-// register, and writes the result to the destination SIMD&FP register.
+// vfmaq_f16
 //
 //	float16x8_t vfmaq_f16(float16x8_t a, float16x8_t b, float16x8_t c)
 //	fullfp16: fmla Vd.8H,Vn.8H,Vm.8H
@@ -2790,10 +2226,7 @@
 #define FULLFP16_VFMAQ_F16(a, b, c) WORD $(0x4e400c00|((a)&31)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
-// vfms_f16: Floating-point fused Multiply-Subtract from accumulator (vector). This instruction
-// multiplies corresponding floating-point values in the vectors in the two source SIMD&FP
-// registers, negates the product, adds the result to the corresponding vector element of the
-// destination SIMD&FP register, and writes the result to the destination SIMD&FP register.
+// vfms_f16
 //
 //	float16x4_t vfms_f16(float16x4_t a, float16x4_t b, float16x4_t c)
 //	fullfp16: fmls Vd.4H,Vn.4H,Vm.4H
@@ -2805,11 +2238,7 @@
 #define FULLFP16_VFMS_F16(a, b, c) WORD $(0x0ec00c00|((a)&31)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
-// vfmsq_f16: Floating-point fused Multiply-Subtract from accumulator (vector). This
-// instruction multiplies corresponding floating-point values in the vectors in the two source
-// SIMD&FP registers, negates the product, adds the result to the corresponding vector element
-// of the destination SIMD&FP register, and writes the result to the destination SIMD&FP
-// register.
+// vfmsq_f16
 //
 //	float16x8_t vfmsq_f16(float16x8_t a, float16x8_t b, float16x8_t c)
 //	fullfp16: fmls Vd.8H,Vn.8H,Vm.8H
@@ -2821,10 +2250,7 @@
 #define FULLFP16_VFMSQ_F16(a, b, c) WORD $(0x4ec00c00|((a)&31)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
-// vfma_lane_f16: Floating-point fused Multiply-Add to accumulator (by element). This
-// instruction multiplies the vector elements in the first source SIMD&FP register by the
-// specified value in the second source SIMD&FP register, and accumulates the results in the
-// vector elements of the destination SIMD&FP register.
+// vfma_lane_f16
 //
 //	float16x4_t vfma_lane_f16(float16x4_t a, float16x4_t b, float16x4_t v, const int lane)
 //	fullfp16: fmla Vd.4H,Vn.4H,Vm.H[lane]
@@ -2837,10 +2263,7 @@
 #define FULLFP16_VFMA_LANE_F16(a, b, v, lane) WORD $(0x0f001000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|(((lane)&3)<<20))
 
 
-// vfmaq_lane_f16: Floating-point fused Multiply-Add to accumulator (by element). This
-// instruction multiplies the vector elements in the first source SIMD&FP register by the
-// specified value in the second source SIMD&FP register, and accumulates the results in the
-// vector elements of the destination SIMD&FP register.
+// vfmaq_lane_f16
 //
 //	float16x8_t vfmaq_lane_f16(float16x8_t a, float16x8_t b, float16x4_t v, const int lane)
 //	fullfp16: fmla Vd.8H,Vn.8H,Vm.H[lane]
@@ -2853,10 +2276,7 @@
 #define FULLFP16_VFMAQ_LANE_F16(a, b, v, lane) WORD $(0x4f001000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|(((lane)&3)<<20))
 
 
-// vfma_laneq_f16: Floating-point fused Multiply-Add to accumulator (by element). This
-// instruction multiplies the vector elements in the first source SIMD&FP register by the
-// specified value in the second source SIMD&FP register, and accumulates the results in the
-// vector elements of the destination SIMD&FP register.
+// vfma_laneq_f16
 //
 //	float16x4_t vfma_laneq_f16(float16x4_t a, float16x4_t b, float16x8_t v, const int lane)
 //	fullfp16: fmla Vd.4H,Vn.4H,Vm.H[lane]
@@ -2869,10 +2289,7 @@
 #define FULLFP16_VFMA_LANEQ_F16(a, b, v, lane) WORD $(0x0f001000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vfmaq_laneq_f16: Floating-point fused Multiply-Add to accumulator (by element). This
-// instruction multiplies the vector elements in the first source SIMD&FP register by the
-// specified value in the second source SIMD&FP register, and accumulates the results in the
-// vector elements of the destination SIMD&FP register.
+// vfmaq_laneq_f16
 //
 //	float16x8_t vfmaq_laneq_f16(float16x8_t a, float16x8_t b, float16x8_t v, const int lane)
 //	fullfp16: fmla Vd.8H,Vn.8H,Vm.H[lane]
@@ -2885,10 +2302,7 @@
 #define FULLFP16_VFMAQ_LANEQ_F16(a, b, v, lane) WORD $(0x4f001000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vfma_n_f16: Floating-point fused Multiply-Add to accumulator (vector). This instruction
-// multiplies corresponding floating-point values in the vectors in the two source SIMD&FP
-// registers, adds the product to the corresponding vector element of the destination SIMD&FP
-// register, and writes the result to the destination SIMD&FP register.
+// vfma_n_f16
 //
 //	float16x4_t vfma_n_f16(float16x4_t a, float16x4_t b, float16_t n)
 //	fullfp16: fmla Vd.4H,Vn.4H,Vm.H[0]
@@ -2900,10 +2314,7 @@
 #define FULLFP16_VFMA_N_F16(a, b, n) WORD $(0x0f001000|((a)&31)|(((b)&31)<<5)|(((n)&15)<<16))
 
 
-// vfmaq_n_f16: Floating-point fused Multiply-Add to accumulator (vector). This instruction
-// multiplies corresponding floating-point values in the vectors in the two source SIMD&FP
-// registers, adds the product to the corresponding vector element of the destination SIMD&FP
-// register, and writes the result to the destination SIMD&FP register.
+// vfmaq_n_f16
 //
 //	float16x8_t vfmaq_n_f16(float16x8_t a, float16x8_t b, float16_t n)
 //	fullfp16: fmla Vd.8H,Vn.8H,Vm.H[0]
@@ -2915,10 +2326,7 @@
 #define FULLFP16_VFMAQ_N_F16(a, b, n) WORD $(0x4f001000|((a)&31)|(((b)&31)<<5)|(((n)&15)<<16))
 
 
-// vfmah_lane_f16: Floating-point fused Multiply-Add to accumulator (by element). This
-// instruction multiplies the vector elements in the first source SIMD&FP register by the
-// specified value in the second source SIMD&FP register, and accumulates the results in the
-// vector elements of the destination SIMD&FP register.
+// vfmah_lane_f16
 //
 //	float16_t vfmah_lane_f16(float16_t a, float16_t b, float16x4_t v, const int lane)
 //	fullfp16: fmla Hd,Hn,Vm.H[lane]
@@ -2931,10 +2339,7 @@
 #define FULLFP16_VFMAH_LANE_F16(a, b, v, lane) WORD $(0x5f001000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|(((lane)&3)<<20))
 
 
-// vfmah_laneq_f16: Floating-point fused Multiply-Add to accumulator (by element). This
-// instruction multiplies the vector elements in the first source SIMD&FP register by the
-// specified value in the second source SIMD&FP register, and accumulates the results in the
-// vector elements of the destination SIMD&FP register.
+// vfmah_laneq_f16
 //
 //	float16_t vfmah_laneq_f16(float16_t a, float16_t b, float16x8_t v, const int lane)
 //	fullfp16: fmla Hd,Hn,Vm.H[lane]
@@ -2947,10 +2352,7 @@
 #define FULLFP16_VFMAH_LANEQ_F16(a, b, v, lane) WORD $(0x5f001000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vfms_lane_f16: Floating-point fused Multiply-Subtract from accumulator (by element). This
-// instruction multiplies the vector elements in the first source SIMD&FP register by the
-// specified value in the second source SIMD&FP register, and subtracts the results from the
-// vector elements of the destination SIMD&FP register.
+// vfms_lane_f16
 //
 //	float16x4_t vfms_lane_f16(float16x4_t a, float16x4_t b, float16x4_t v, const int lane)
 //	fullfp16: fmls Vd.4H,Vn.4H,Vm.H[lane]
@@ -2963,10 +2365,7 @@
 #define FULLFP16_VFMS_LANE_F16(a, b, v, lane) WORD $(0x0f005000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|(((lane)&3)<<20))
 
 
-// vfmsq_lane_f16: Floating-point fused Multiply-Subtract from accumulator (by element). This
-// instruction multiplies the vector elements in the first source SIMD&FP register by the
-// specified value in the second source SIMD&FP register, and subtracts the results from the
-// vector elements of the destination SIMD&FP register.
+// vfmsq_lane_f16
 //
 //	float16x8_t vfmsq_lane_f16(float16x8_t a, float16x8_t b, float16x4_t v, const int lane)
 //	fullfp16: fmls Vd.8H,Vn.8H,Vm.H[lane]
@@ -2979,10 +2378,7 @@
 #define FULLFP16_VFMSQ_LANE_F16(a, b, v, lane) WORD $(0x4f005000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|(((lane)&3)<<20))
 
 
-// vfms_laneq_f16: Floating-point fused Multiply-Subtract from accumulator (by element). This
-// instruction multiplies the vector elements in the first source SIMD&FP register by the
-// specified value in the second source SIMD&FP register, and subtracts the results from the
-// vector elements of the destination SIMD&FP register.
+// vfms_laneq_f16
 //
 //	float16x4_t vfms_laneq_f16(float16x4_t a, float16x4_t b, float16x8_t v, const int lane)
 //	fullfp16: fmls Vd.4H,Vn.4H,Vm.H[lane]
@@ -2995,10 +2391,7 @@
 #define FULLFP16_VFMS_LANEQ_F16(a, b, v, lane) WORD $(0x0f005000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vfmsq_laneq_f16: Floating-point fused Multiply-Subtract from accumulator (by element). This
-// instruction multiplies the vector elements in the first source SIMD&FP register by the
-// specified value in the second source SIMD&FP register, and subtracts the results from the
-// vector elements of the destination SIMD&FP register.
+// vfmsq_laneq_f16
 //
 //	float16x8_t vfmsq_laneq_f16(float16x8_t a, float16x8_t b, float16x8_t v, const int lane)
 //	fullfp16: fmls Vd.8H,Vn.8H,Vm.H[lane]
@@ -3011,11 +2404,7 @@
 #define FULLFP16_VFMSQ_LANEQ_F16(a, b, v, lane) WORD $(0x4f005000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vfms_n_f16: Floating-point fused Multiply-Subtract from accumulator (vector). This
-// instruction multiplies corresponding floating-point values in the vectors in the two source
-// SIMD&FP registers, negates the product, adds the result to the corresponding vector element
-// of the destination SIMD&FP register, and writes the result to the destination SIMD&FP
-// register.
+// vfms_n_f16
 //
 //	float16x4_t vfms_n_f16(float16x4_t a, float16x4_t b, float16_t n)
 //	fullfp16: fmls Vd.4H,Vn.4H,Vm.H[0]
@@ -3027,11 +2416,7 @@
 #define FULLFP16_VFMS_N_F16(a, b, n) WORD $(0x0f005000|((a)&31)|(((b)&31)<<5)|(((n)&15)<<16))
 
 
-// vfmsq_n_f16: Floating-point fused Multiply-Subtract from accumulator (vector). This
-// instruction multiplies corresponding floating-point values in the vectors in the two source
-// SIMD&FP registers, negates the product, adds the result to the corresponding vector element
-// of the destination SIMD&FP register, and writes the result to the destination SIMD&FP
-// register.
+// vfmsq_n_f16
 //
 //	float16x8_t vfmsq_n_f16(float16x8_t a, float16x8_t b, float16_t n)
 //	fullfp16: fmls Vd.8H,Vn.8H,Vm.H[0]
@@ -3043,10 +2428,7 @@
 #define FULLFP16_VFMSQ_N_F16(a, b, n) WORD $(0x4f005000|((a)&31)|(((b)&31)<<5)|(((n)&15)<<16))
 
 
-// vfmsh_lane_f16: Floating-point fused Multiply-Subtract from accumulator (by element). This
-// instruction multiplies the vector elements in the first source SIMD&FP register by the
-// specified value in the second source SIMD&FP register, and subtracts the results from the
-// vector elements of the destination SIMD&FP register.
+// vfmsh_lane_f16
 //
 //	float16_t vfmsh_lane_f16(float16_t a, float16_t b, float16x4_t v, const int lane)
 //	fullfp16: fmls Hd,Hn,Vm.H[lane]
@@ -3059,10 +2441,7 @@
 #define FULLFP16_VFMSH_LANE_F16(a, b, v, lane) WORD $(0x5f005000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|(((lane)&3)<<20))
 
 
-// vfmsh_laneq_f16: Floating-point fused Multiply-Subtract from accumulator (by element). This
-// instruction multiplies the vector elements in the first source SIMD&FP register by the
-// specified value in the second source SIMD&FP register, and subtracts the results from the
-// vector elements of the destination SIMD&FP register.
+// vfmsh_laneq_f16
 //
 //	float16_t vfmsh_laneq_f16(float16_t a, float16_t b, float16x8_t v, const int lane)
 //	fullfp16: fmls Hd,Hn,Vm.H[lane]
@@ -3075,9 +2454,7 @@
 #define FULLFP16_VFMSH_LANEQ_F16(a, b, v, lane) WORD $(0x5f005000|((a)&31)|(((b)&31)<<5)|(((v)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vmul_lane_f16: Floating-point Multiply (vector). This instruction multiplies corresponding
-// floating-point values in the vectors in the two source SIMD&FP registers, places the result
-// in a vector, and writes the vector to the destination SIMD&FP register.
+// vmul_lane_f16
 //
 //	float16x4_t vmul_lane_f16(float16x4_t a, float16x4_t v, const int lane)
 //	fullfp16: fmul Vd.4H,Vn.4H,Vm.H[lane]
@@ -3090,9 +2467,7 @@
 #define FULLFP16_VMUL_LANE_F16(result, a, v, lane) WORD $(0x0f009000|((result)&31)|(((a)&31)<<5)|(((v)&15)<<16)|(((lane)&3)<<20))
 
 
-// vmulq_lane_f16: Floating-point Multiply (vector). This instruction multiplies corresponding
-// floating-point values in the vectors in the two source SIMD&FP registers, places the result
-// in a vector, and writes the vector to the destination SIMD&FP register.
+// vmulq_lane_f16
 //
 //	float16x8_t vmulq_lane_f16(float16x8_t a, float16x4_t v, const int lane)
 //	fullfp16: fmul Vd.8H,Vn.8H,Vm.H[lane]
@@ -3105,9 +2480,7 @@
 #define FULLFP16_VMULQ_LANE_F16(result, a, v, lane) WORD $(0x4f009000|((result)&31)|(((a)&31)<<5)|(((v)&15)<<16)|(((lane)&3)<<20))
 
 
-// vmul_laneq_f16: Floating-point Multiply (vector). This instruction multiplies corresponding
-// floating-point values in the vectors in the two source SIMD&FP registers, places the result
-// in a vector, and writes the vector to the destination SIMD&FP register.
+// vmul_laneq_f16
 //
 //	float16x4_t vmul_laneq_f16(float16x4_t a, float16x8_t v, const int lane)
 //	fullfp16: fmul Vd.4H,Vn.4H,Vm.H[lane]
@@ -3120,9 +2493,7 @@
 #define FULLFP16_VMUL_LANEQ_F16(result, a, v, lane) WORD $(0x0f009000|((result)&31)|(((a)&31)<<5)|(((v)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vmulq_laneq_f16: Floating-point Multiply (vector). This instruction multiplies corresponding
-// floating-point values in the vectors in the two source SIMD&FP registers, places the result
-// in a vector, and writes the vector to the destination SIMD&FP register.
+// vmulq_laneq_f16
 //
 //	float16x8_t vmulq_laneq_f16(float16x8_t a, float16x8_t v, const int lane)
 //	fullfp16: fmul Vd.8H,Vn.8H,Vm.H[lane]
@@ -3135,9 +2506,7 @@
 #define FULLFP16_VMULQ_LANEQ_F16(result, a, v, lane) WORD $(0x4f009000|((result)&31)|(((a)&31)<<5)|(((v)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vmul_n_f16: Floating-point Multiply (vector). This instruction multiplies corresponding
-// floating-point values in the vectors in the two source SIMD&FP registers, places the result
-// in a vector, and writes the vector to the destination SIMD&FP register.
+// vmul_n_f16
 //
 //	float16x4_t vmul_n_f16(float16x4_t a, float16_t n)
 //	fullfp16: fmul Vd.4H,Vn.4H,Vm.H[0]
@@ -3149,9 +2518,7 @@
 #define FULLFP16_VMUL_N_F16(result, a, n) WORD $(0x0f009000|((result)&31)|(((a)&31)<<5)|(((n)&15)<<16))
 
 
-// vmulq_n_f16: Floating-point Multiply (vector). This instruction multiplies corresponding
-// floating-point values in the vectors in the two source SIMD&FP registers, places the result
-// in a vector, and writes the vector to the destination SIMD&FP register.
+// vmulq_n_f16
 //
 //	float16x8_t vmulq_n_f16(float16x8_t a, float16_t n)
 //	fullfp16: fmul Vd.8H,Vn.8H,Vm.H[0]
@@ -3163,9 +2530,7 @@
 #define FULLFP16_VMULQ_N_F16(result, a, n) WORD $(0x4f009000|((result)&31)|(((a)&31)<<5)|(((n)&15)<<16))
 
 
-// vmulh_lane_f16: Floating-point Multiply (vector). This instruction multiplies corresponding
-// floating-point values in the vectors in the two source SIMD&FP registers, places the result
-// in a vector, and writes the vector to the destination SIMD&FP register.
+// vmulh_lane_f16
 //
 //	float16_t vmulh_lane_f16(float16_t a, float16x4_t v, const int lane)
 //	fullfp16: fmul Hd,Hn,Vm.H[lane]
@@ -3178,9 +2543,7 @@
 #define FULLFP16_VMULH_LANE_F16(result, a, v, lane) WORD $(0x5f009000|((result)&31)|(((a)&31)<<5)|(((v)&15)<<16)|(((lane)&3)<<20))
 
 
-// vmulh_laneq_f16: Floating-point Multiply (vector). This instruction multiplies corresponding
-// floating-point values in the vectors in the two source SIMD&FP registers, places the result
-// in a vector, and writes the vector to the destination SIMD&FP register.
+// vmulh_laneq_f16
 //
 //	float16_t vmulh_laneq_f16(float16_t a, float16x8_t v, const int lane)
 //	fullfp16: fmul Hd,Hn,Vm.H[lane]
@@ -3193,10 +2556,7 @@
 #define FULLFP16_VMULH_LANEQ_F16(result, a, v, lane) WORD $(0x5f009000|((result)&31)|(((a)&31)<<5)|(((v)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vmulx_lane_f16: Floating-point Multiply extended (by element). This instruction multiplies
-// the floating-point values in the vector elements in the first source SIMD&FP register by the
-// specified floating-point value in the second source SIMD&FP register, places the results in
-// a vector, and writes the vector to the destination SIMD&FP register.
+// vmulx_lane_f16
 //
 //	float16x4_t vmulx_lane_f16(float16x4_t a, float16x4_t v, const int lane)
 //	fullfp16: fmulx Vd.4H,Vn.4H,Vm.H[lane]
@@ -3209,10 +2569,7 @@
 #define FULLFP16_VMULX_LANE_F16(result, a, v, lane) WORD $(0x2f009000|((result)&31)|(((a)&31)<<5)|(((v)&15)<<16)|(((lane)&3)<<20))
 
 
-// vmulxq_lane_f16: Floating-point Multiply extended (by element). This instruction multiplies
-// the floating-point values in the vector elements in the first source SIMD&FP register by the
-// specified floating-point value in the second source SIMD&FP register, places the results in
-// a vector, and writes the vector to the destination SIMD&FP register.
+// vmulxq_lane_f16
 //
 //	float16x8_t vmulxq_lane_f16(float16x8_t a, float16x4_t v, const int lane)
 //	fullfp16: fmulx Vd.8H,Vn.8H,Vm.H[lane]
@@ -3225,10 +2582,7 @@
 #define FULLFP16_VMULXQ_LANE_F16(result, a, v, lane) WORD $(0x6f009000|((result)&31)|(((a)&31)<<5)|(((v)&15)<<16)|(((lane)&3)<<20))
 
 
-// vmulx_laneq_f16: Floating-point Multiply extended (by element). This instruction multiplies
-// the floating-point values in the vector elements in the first source SIMD&FP register by the
-// specified floating-point value in the second source SIMD&FP register, places the results in
-// a vector, and writes the vector to the destination SIMD&FP register.
+// vmulx_laneq_f16
 //
 //	float16x4_t vmulx_laneq_f16(float16x4_t a, float16x8_t v, const int lane)
 //	fullfp16: fmulx Vd.4H,Vn.4H,Vm.H[lane]
@@ -3241,10 +2595,7 @@
 #define FULLFP16_VMULX_LANEQ_F16(result, a, v, lane) WORD $(0x2f009000|((result)&31)|(((a)&31)<<5)|(((v)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vmulxq_laneq_f16: Floating-point Multiply extended (by element). This instruction multiplies
-// the floating-point values in the vector elements in the first source SIMD&FP register by the
-// specified floating-point value in the second source SIMD&FP register, places the results in
-// a vector, and writes the vector to the destination SIMD&FP register.
+// vmulxq_laneq_f16
 //
 //	float16x8_t vmulxq_laneq_f16(float16x8_t a, float16x8_t v, const int lane)
 //	fullfp16: fmulx Vd.8H,Vn.8H,Vm.H[lane]
@@ -3257,10 +2608,7 @@
 #define FULLFP16_VMULXQ_LANEQ_F16(result, a, v, lane) WORD $(0x6f009000|((result)&31)|(((a)&31)<<5)|(((v)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vmulx_n_f16: Floating-point Multiply extended. This instruction multiplies corresponding
-// floating-point values in the vectors of the two source SIMD&FP registers, places the
-// resulting floating-point values in a vector, and writes the vector to the destination
-// SIMD&FP register.
+// vmulx_n_f16
 //
 //	float16x4_t vmulx_n_f16(float16x4_t a, float16_t n)
 //	fullfp16: fmulx Vd.4H,Vn.4H,Vm.H[0]
@@ -3272,10 +2620,7 @@
 #define FULLFP16_VMULX_N_F16(result, a, n) WORD $(0x2f009000|((result)&31)|(((a)&31)<<5)|(((n)&15)<<16))
 
 
-// vmulxq_n_f16: Floating-point Multiply extended. This instruction multiplies corresponding
-// floating-point values in the vectors of the two source SIMD&FP registers, places the
-// resulting floating-point values in a vector, and writes the vector to the destination
-// SIMD&FP register.
+// vmulxq_n_f16
 //
 //	float16x8_t vmulxq_n_f16(float16x8_t a, float16_t n)
 //	fullfp16: fmulx Vd.8H,Vn.8H,Vm.H[0]
@@ -3287,10 +2632,7 @@
 #define FULLFP16_VMULXQ_N_F16(result, a, n) WORD $(0x6f009000|((result)&31)|(((a)&31)<<5)|(((n)&15)<<16))
 
 
-// vmulxh_lane_f16: Floating-point Multiply extended (by element). This instruction multiplies
-// the floating-point values in the vector elements in the first source SIMD&FP register by the
-// specified floating-point value in the second source SIMD&FP register, places the results in
-// a vector, and writes the vector to the destination SIMD&FP register.
+// vmulxh_lane_f16
 //
 //	float16_t vmulxh_lane_f16(float16_t a, float16x4_t v, const int lane)
 //	fullfp16: fmulx Hd,Hn,Vm.H[lane]
@@ -3303,10 +2645,7 @@
 #define FULLFP16_VMULXH_LANE_F16(result, a, v, lane) WORD $(0x7f009000|((result)&31)|(((a)&31)<<5)|(((v)&15)<<16)|(((lane)&3)<<20))
 
 
-// vmulxh_laneq_f16: Floating-point Multiply extended (by element). This instruction multiplies
-// the floating-point values in the vector elements in the first source SIMD&FP register by the
-// specified floating-point value in the second source SIMD&FP register, places the results in
-// a vector, and writes the vector to the destination SIMD&FP register.
+// vmulxh_laneq_f16
 //
 //	float16_t vmulxh_laneq_f16(float16_t a, float16x8_t v, const int lane)
 //	fullfp16: fmulx Hd,Hn,Vm.H[lane]

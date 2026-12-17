@@ -4,30 +4,26 @@ package intel
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
-// VAES_MM256_AESENCLAST_EPI128 is _mm256_aesenclast_epi128: Perform the last round of an
-// AES encryption flow on data (state) in "a" using the round key in "RoundKey", and store
-// the results in "dst"."
+// VAES_MM256_AESENCLAST_EPI128 does the same as the intrinsic _mm256_aesenclast_epi128
+// (vaesenclast ymm, ymm).
 func VAES_MM256_AESENCLAST_EPI128(a M256, RoundKey M256) M256 {
 	return internal.VAES_MM256_AESENCLAST_EPI128(a, RoundKey)
 }
 
-// VAES_MM256_AESENC_EPI128 is _mm256_aesenc_epi128: Perform one round of an AES encryption
-// flow on data (state) in "a" using the round key in "RoundKey", and store the results in
-// "dst"."
+// VAES_MM256_AESENC_EPI128 does the same as the intrinsic _mm256_aesenc_epi128 (vaesenc
+// ymm, ymm).
 func VAES_MM256_AESENC_EPI128(a M256, RoundKey M256) M256 {
 	return internal.VAES_MM256_AESENC_EPI128(a, RoundKey)
 }
 
-// VAES_MM256_AESDECLAST_EPI128 is _mm256_aesdeclast_epi128: Perform the last round of an
-// AES decryption flow on data (state) in "a" using the round key in "RoundKey", and store
-// the results in "dst".
+// VAES_MM256_AESDECLAST_EPI128 does the same as the intrinsic _mm256_aesdeclast_epi128
+// (vaesdeclast ymm, ymm).
 func VAES_MM256_AESDECLAST_EPI128(a M256, RoundKey M256) M256 {
 	return internal.VAES_MM256_AESDECLAST_EPI128(a, RoundKey)
 }
 
-// VAES_MM256_AESDEC_EPI128 is _mm256_aesdec_epi128: Perform one round of an AES decryption
-// flow on data (state) in "a" using the round key in "RoundKey", and store the results in
-// "dst".
+// VAES_MM256_AESDEC_EPI128 does the same as the intrinsic _mm256_aesdec_epi128 (vaesdec
+// ymm, ymm).
 func VAES_MM256_AESDEC_EPI128(a M256, RoundKey M256) M256 {
 	return internal.VAES_MM256_AESDEC_EPI128(a, RoundKey)
 }

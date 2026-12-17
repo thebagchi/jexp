@@ -13,6 +13,10 @@
 // int16x4x2_t) has a parameter for each register: result0, result1, ...; the registers
 // of a list follow one another (V4, V5).
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instruction, but
+// not what it does. For this, refer to the Arm documentation:
+// https://developer.arm.com/architectures/instruction-sets/intrinsics
+//
 // The Go assembler has no form of some instructions. Their macros write the machine word
 // with WORD and take register numbers, not names: 3 for V3, F3 or R3. The first note of
 // such a macro says so.
@@ -22,7 +26,7 @@
 // zig cc for the same instruction.
 
 
-// vaeseq_u8: AES single round encryption.
+// vaeseq_u8
 //
 //	uint8x16_t vaeseq_u8(uint8x16_t data, uint8x16_t key)
 //	aes: aese Vd.16B,Vn.16B
@@ -31,7 +35,7 @@
 #define AES_VAESEQ_U8(data, key) AESE key.B16, data.B16
 
 
-// vaesdq_u8: AES single round decryption.
+// vaesdq_u8
 //
 //	uint8x16_t vaesdq_u8(uint8x16_t data, uint8x16_t key)
 //	aes: aesd Vd.16B,Vn.16B
@@ -40,7 +44,7 @@
 #define AES_VAESDQ_U8(data, key) AESD key.B16, data.B16
 
 
-// vaesmcq_u8: AES mix columns.
+// vaesmcq_u8
 //
 //	uint8x16_t vaesmcq_u8(uint8x16_t data)
 //	aes: aesmc Vd.16B,Vn.16B
@@ -49,7 +53,7 @@
 #define AES_VAESMCQ_U8(result, data) AESMC data.B16, result.B16
 
 
-// vaesimcq_u8: AES inverse mix columns.
+// vaesimcq_u8
 //
 //	uint8x16_t vaesimcq_u8(uint8x16_t data)
 //	aes: aesimc Vd.16B,Vn.16B
@@ -58,10 +62,7 @@
 #define AES_VAESIMCQ_U8(result, data) AESIMC data.B16, result.B16
 
 
-// vmull_p64: Polynomial Multiply Long. This instruction multiplies corresponding elements in
-// the lower or upper half of the vectors of the two source SIMD&FP registers, places the
-// results in a vector, and writes the vector to the destination SIMD&FP register. The
-// destination vector elements are twice as long as the elements that are multiplied.
+// vmull_p64
 //
 //	poly128_t vmull_p64(poly64_t a, poly64_t b)
 //	aes: pmull Vd.1Q,Vn.1D,Vm.1D
@@ -71,10 +72,7 @@
 #define AES_VMULL_P64(result, a, b) VPMULL b.D1, a.D1, result.Q1
 
 
-// vmull_high_p64: Polynomial Multiply Long. This instruction multiplies corresponding elements
-// in the lower or upper half of the vectors of the two source SIMD&FP registers, places the
-// results in a vector, and writes the vector to the destination SIMD&FP register. The
-// destination vector elements are twice as long as the elements that are multiplied.
+// vmull_high_p64
 //
 //	poly128_t vmull_high_p64(poly64x2_t a, poly64x2_t b)
 //	aes: pmull2 Vd.1Q,Vn.2D,Vm.2D

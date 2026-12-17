@@ -235,6 +235,11 @@ func GoNames(mnem string, table map[string][]string, known map[string]bool) []st
 		add(name)
 	}
 
+	// The Go assembler has no MOVD for amd64: MOVL moves 32 bits to and from an X register.
+	if mnem == "movd" {
+		add("MOVL")
+	}
+
 	up := strings.ToUpper(mnem)
 	add(up)
 

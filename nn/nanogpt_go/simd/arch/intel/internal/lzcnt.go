@@ -4,8 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// LZCNT_LZCNT_U32 is _lzcnt_u32: Count the number of leading zero bits in unsigned 32-bit
-// integer "a", and return that count in "dst".
+// LZCNT_LZCNT_U32 does the same as the intrinsic _lzcnt_u32 (lzcnt r32, r32).
 func LZCNT_LZCNT_U32(a uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -22,8 +21,7 @@ func LZCNT_LZCNT_U32(a uint32) uint32 {
 	}
 }
 
-// LZCNT_LZCNT_U64 is _lzcnt_u64: Count the number of leading zero bits in unsigned 64-bit
-// integer "a", and return that count in "dst".
+// LZCNT_LZCNT_U64 does the same as the intrinsic _lzcnt_u64 (lzcnt r64, r64).
 func LZCNT_LZCNT_U64(a uint64) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)

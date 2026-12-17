@@ -4,7 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// RDM_VQRDMLAH_S16 is vqrdmlah_s16: Signed Saturating Rounding Doubling Multiply Accumulate returning High Half (vector). This instruction multiplies the vector elements of the first source SIMD&FP register with the corresponding vector elements of the second source SIMD&FP register without saturating the multiply results, doubles the results, and accumulates the most significant half of the final results with the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLAH_S16 does the same as the intrinsic vqrdmlah_s16 (sqrdmlah Vd.4H,Vn.4H,Vm.4H).
 func RDM_VQRDMLAH_S16(a Int16x4, b Int16x4, c Int16x4) Int16x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -16,7 +16,7 @@ func RDM_VQRDMLAH_S16(a Int16x4, b Int16x4, c Int16x4) Int16x4 {
 	return ret
 }
 
-// RDM_VQRDMLAH_S32 is vqrdmlah_s32: Signed Saturating Rounding Doubling Multiply Accumulate returning High Half (vector). This instruction multiplies the vector elements of the first source SIMD&FP register with the corresponding vector elements of the second source SIMD&FP register without saturating the multiply results, doubles the results, and accumulates the most significant half of the final results with the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLAH_S32 does the same as the intrinsic vqrdmlah_s32 (sqrdmlah Vd.2S,Vn.2S,Vm.2S).
 func RDM_VQRDMLAH_S32(a Int32x2, b Int32x2, c Int32x2) Int32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -28,7 +28,7 @@ func RDM_VQRDMLAH_S32(a Int32x2, b Int32x2, c Int32x2) Int32x2 {
 	return ret
 }
 
-// RDM_VQRDMLAHQ_S16 is vqrdmlahq_s16: Signed Saturating Rounding Doubling Multiply Accumulate returning High Half (vector). This instruction multiplies the vector elements of the first source SIMD&FP register with the corresponding vector elements of the second source SIMD&FP register without saturating the multiply results, doubles the results, and accumulates the most significant half of the final results with the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLAHQ_S16 does the same as the intrinsic vqrdmlahq_s16 (sqrdmlah Vd.8H,Vn.8H,Vm.8H).
 func RDM_VQRDMLAHQ_S16(a Int16x8, b Int16x8, c Int16x8) Int16x8 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -40,7 +40,7 @@ func RDM_VQRDMLAHQ_S16(a Int16x8, b Int16x8, c Int16x8) Int16x8 {
 	return ret
 }
 
-// RDM_VQRDMLAHQ_S32 is vqrdmlahq_s32: Signed Saturating Rounding Doubling Multiply Accumulate returning High Half (vector). This instruction multiplies the vector elements of the first source SIMD&FP register with the corresponding vector elements of the second source SIMD&FP register without saturating the multiply results, doubles the results, and accumulates the most significant half of the final results with the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLAHQ_S32 does the same as the intrinsic vqrdmlahq_s32 (sqrdmlah Vd.4S,Vn.4S,Vm.4S).
 func RDM_VQRDMLAHQ_S32(a Int32x4, b Int32x4, c Int32x4) Int32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -52,7 +52,7 @@ func RDM_VQRDMLAHQ_S32(a Int32x4, b Int32x4, c Int32x4) Int32x4 {
 	return ret
 }
 
-// RDM_VQRDMLSH_S16 is vqrdmlsh_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (vector). This instruction multiplies the vector elements of the first source SIMD&FP register with the corresponding vector elements of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLSH_S16 does the same as the intrinsic vqrdmlsh_s16 (sqrdmlsh Vd.4H,Vn.4H,Vm.4H).
 func RDM_VQRDMLSH_S16(a Int16x4, b Int16x4, c Int16x4) Int16x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -64,7 +64,7 @@ func RDM_VQRDMLSH_S16(a Int16x4, b Int16x4, c Int16x4) Int16x4 {
 	return ret
 }
 
-// RDM_VQRDMLSH_S32 is vqrdmlsh_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (vector). This instruction multiplies the vector elements of the first source SIMD&FP register with the corresponding vector elements of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLSH_S32 does the same as the intrinsic vqrdmlsh_s32 (sqrdmlsh Vd.2S,Vn.2S,Vm.2S).
 func RDM_VQRDMLSH_S32(a Int32x2, b Int32x2, c Int32x2) Int32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -76,7 +76,7 @@ func RDM_VQRDMLSH_S32(a Int32x2, b Int32x2, c Int32x2) Int32x2 {
 	return ret
 }
 
-// RDM_VQRDMLSHQ_S16 is vqrdmlshq_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (vector). This instruction multiplies the vector elements of the first source SIMD&FP register with the corresponding vector elements of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLSHQ_S16 does the same as the intrinsic vqrdmlshq_s16 (sqrdmlsh Vd.8H,Vn.8H,Vm.8H).
 func RDM_VQRDMLSHQ_S16(a Int16x8, b Int16x8, c Int16x8) Int16x8 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -88,7 +88,7 @@ func RDM_VQRDMLSHQ_S16(a Int16x8, b Int16x8, c Int16x8) Int16x8 {
 	return ret
 }
 
-// RDM_VQRDMLSHQ_S32 is vqrdmlshq_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (vector). This instruction multiplies the vector elements of the first source SIMD&FP register with the corresponding vector elements of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLSHQ_S32 does the same as the intrinsic vqrdmlshq_s32 (sqrdmlsh Vd.4S,Vn.4S,Vm.4S).
 func RDM_VQRDMLSHQ_S32(a Int32x4, b Int32x4, c Int32x4) Int32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -100,7 +100,7 @@ func RDM_VQRDMLSHQ_S32(a Int32x4, b Int32x4, c Int32x4) Int32x4 {
 	return ret
 }
 
-// RDM_VQRDMLAH_LANE_S16 is vqrdmlah_lane_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLAH_LANE_S16 does the same as the intrinsic vqrdmlah_lane_s16 (sqrdmlah Vd.4H,Vn.4H,Vm.H[lane]).
 func RDM_VQRDMLAH_LANE_S16(a Int16x4, b Int16x4, v Int16x4, lane int) Int16x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -112,7 +112,7 @@ func RDM_VQRDMLAH_LANE_S16(a Int16x4, b Int16x4, v Int16x4, lane int) Int16x4 {
 	return ret
 }
 
-// RDM_VQRDMLAHQ_LANE_S16 is vqrdmlahq_lane_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLAHQ_LANE_S16 does the same as the intrinsic vqrdmlahq_lane_s16 (sqrdmlah Vd.8H,Vn.8H,Vm.H[lane]).
 func RDM_VQRDMLAHQ_LANE_S16(a Int16x8, b Int16x8, v Int16x4, lane int) Int16x8 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -124,7 +124,7 @@ func RDM_VQRDMLAHQ_LANE_S16(a Int16x8, b Int16x8, v Int16x4, lane int) Int16x8 {
 	return ret
 }
 
-// RDM_VQRDMLAH_LANEQ_S16 is vqrdmlah_laneq_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLAH_LANEQ_S16 does the same as the intrinsic vqrdmlah_laneq_s16 (sqrdmlah Vd.4H,Vn.4H,Vm.H[lane]).
 func RDM_VQRDMLAH_LANEQ_S16(a Int16x4, b Int16x4, v Int16x8, lane int) Int16x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -136,7 +136,7 @@ func RDM_VQRDMLAH_LANEQ_S16(a Int16x4, b Int16x4, v Int16x8, lane int) Int16x4 {
 	return ret
 }
 
-// RDM_VQRDMLAHQ_LANEQ_S16 is vqrdmlahq_laneq_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLAHQ_LANEQ_S16 does the same as the intrinsic vqrdmlahq_laneq_s16 (sqrdmlah Vd.8H,Vn.8H,Vm.H[lane]).
 func RDM_VQRDMLAHQ_LANEQ_S16(a Int16x8, b Int16x8, v Int16x8, lane int) Int16x8 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -148,7 +148,7 @@ func RDM_VQRDMLAHQ_LANEQ_S16(a Int16x8, b Int16x8, v Int16x8, lane int) Int16x8 
 	return ret
 }
 
-// RDM_VQRDMLAH_LANE_S32 is vqrdmlah_lane_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLAH_LANE_S32 does the same as the intrinsic vqrdmlah_lane_s32 (sqrdmlah Vd.2S,Vn.2S,Vm.S[lane]).
 func RDM_VQRDMLAH_LANE_S32(a Int32x2, b Int32x2, v Int32x2, lane int) Int32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -160,7 +160,7 @@ func RDM_VQRDMLAH_LANE_S32(a Int32x2, b Int32x2, v Int32x2, lane int) Int32x2 {
 	return ret
 }
 
-// RDM_VQRDMLAHQ_LANE_S32 is vqrdmlahq_lane_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLAHQ_LANE_S32 does the same as the intrinsic vqrdmlahq_lane_s32 (sqrdmlah Vd.4S,Vn.4S,Vm.S[lane]).
 func RDM_VQRDMLAHQ_LANE_S32(a Int32x4, b Int32x4, v Int32x2, lane int) Int32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -172,7 +172,7 @@ func RDM_VQRDMLAHQ_LANE_S32(a Int32x4, b Int32x4, v Int32x2, lane int) Int32x4 {
 	return ret
 }
 
-// RDM_VQRDMLAH_LANEQ_S32 is vqrdmlah_laneq_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLAH_LANEQ_S32 does the same as the intrinsic vqrdmlah_laneq_s32 (sqrdmlah Vd.2S,Vn.2S,Vm.S[lane]).
 func RDM_VQRDMLAH_LANEQ_S32(a Int32x2, b Int32x2, v Int32x4, lane int) Int32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -184,7 +184,7 @@ func RDM_VQRDMLAH_LANEQ_S32(a Int32x2, b Int32x2, v Int32x4, lane int) Int32x2 {
 	return ret
 }
 
-// RDM_VQRDMLAHQ_LANEQ_S32 is vqrdmlahq_laneq_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLAHQ_LANEQ_S32 does the same as the intrinsic vqrdmlahq_laneq_s32 (sqrdmlah Vd.4S,Vn.4S,Vm.S[lane]).
 func RDM_VQRDMLAHQ_LANEQ_S32(a Int32x4, b Int32x4, v Int32x4, lane int) Int32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -196,7 +196,7 @@ func RDM_VQRDMLAHQ_LANEQ_S32(a Int32x4, b Int32x4, v Int32x4, lane int) Int32x4 
 	return ret
 }
 
-// RDM_VQRDMLSH_LANE_S16 is vqrdmlsh_lane_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLSH_LANE_S16 does the same as the intrinsic vqrdmlsh_lane_s16 (sqrdmlsh Vd.4H,Vn.4H,Vm.H[lane]).
 func RDM_VQRDMLSH_LANE_S16(a Int16x4, b Int16x4, v Int16x4, lane int) Int16x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -208,7 +208,7 @@ func RDM_VQRDMLSH_LANE_S16(a Int16x4, b Int16x4, v Int16x4, lane int) Int16x4 {
 	return ret
 }
 
-// RDM_VQRDMLSHQ_LANE_S16 is vqrdmlshq_lane_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLSHQ_LANE_S16 does the same as the intrinsic vqrdmlshq_lane_s16 (sqrdmlsh Vd.8H,Vn.8H,Vm.H[lane]).
 func RDM_VQRDMLSHQ_LANE_S16(a Int16x8, b Int16x8, v Int16x4, lane int) Int16x8 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -220,7 +220,7 @@ func RDM_VQRDMLSHQ_LANE_S16(a Int16x8, b Int16x8, v Int16x4, lane int) Int16x8 {
 	return ret
 }
 
-// RDM_VQRDMLSH_LANEQ_S16 is vqrdmlsh_laneq_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLSH_LANEQ_S16 does the same as the intrinsic vqrdmlsh_laneq_s16 (sqrdmlsh Vd.4H,Vn.4H,Vm.H[lane]).
 func RDM_VQRDMLSH_LANEQ_S16(a Int16x4, b Int16x4, v Int16x8, lane int) Int16x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -232,7 +232,7 @@ func RDM_VQRDMLSH_LANEQ_S16(a Int16x4, b Int16x4, v Int16x8, lane int) Int16x4 {
 	return ret
 }
 
-// RDM_VQRDMLSHQ_LANEQ_S16 is vqrdmlshq_laneq_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLSHQ_LANEQ_S16 does the same as the intrinsic vqrdmlshq_laneq_s16 (sqrdmlsh Vd.8H,Vn.8H,Vm.H[lane]).
 func RDM_VQRDMLSHQ_LANEQ_S16(a Int16x8, b Int16x8, v Int16x8, lane int) Int16x8 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -244,7 +244,7 @@ func RDM_VQRDMLSHQ_LANEQ_S16(a Int16x8, b Int16x8, v Int16x8, lane int) Int16x8 
 	return ret
 }
 
-// RDM_VQRDMLSH_LANE_S32 is vqrdmlsh_lane_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLSH_LANE_S32 does the same as the intrinsic vqrdmlsh_lane_s32 (sqrdmlsh Vd.2S,Vn.2S,Vm.S[lane]).
 func RDM_VQRDMLSH_LANE_S32(a Int32x2, b Int32x2, v Int32x2, lane int) Int32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -256,7 +256,7 @@ func RDM_VQRDMLSH_LANE_S32(a Int32x2, b Int32x2, v Int32x2, lane int) Int32x2 {
 	return ret
 }
 
-// RDM_VQRDMLSHQ_LANE_S32 is vqrdmlshq_lane_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLSHQ_LANE_S32 does the same as the intrinsic vqrdmlshq_lane_s32 (sqrdmlsh Vd.4S,Vn.4S,Vm.S[lane]).
 func RDM_VQRDMLSHQ_LANE_S32(a Int32x4, b Int32x4, v Int32x2, lane int) Int32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -268,7 +268,7 @@ func RDM_VQRDMLSHQ_LANE_S32(a Int32x4, b Int32x4, v Int32x2, lane int) Int32x4 {
 	return ret
 }
 
-// RDM_VQRDMLSH_LANEQ_S32 is vqrdmlsh_laneq_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLSH_LANEQ_S32 does the same as the intrinsic vqrdmlsh_laneq_s32 (sqrdmlsh Vd.2S,Vn.2S,Vm.S[lane]).
 func RDM_VQRDMLSH_LANEQ_S32(a Int32x2, b Int32x2, v Int32x4, lane int) Int32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -280,7 +280,7 @@ func RDM_VQRDMLSH_LANEQ_S32(a Int32x2, b Int32x2, v Int32x4, lane int) Int32x2 {
 	return ret
 }
 
-// RDM_VQRDMLSHQ_LANEQ_S32 is vqrdmlshq_laneq_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLSHQ_LANEQ_S32 does the same as the intrinsic vqrdmlshq_laneq_s32 (sqrdmlsh Vd.4S,Vn.4S,Vm.S[lane]).
 func RDM_VQRDMLSHQ_LANEQ_S32(a Int32x4, b Int32x4, v Int32x4, lane int) Int32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -292,7 +292,7 @@ func RDM_VQRDMLSHQ_LANEQ_S32(a Int32x4, b Int32x4, v Int32x4, lane int) Int32x4 
 	return ret
 }
 
-// RDM_VQRDMLAHH_S16 is vqrdmlahh_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (vector). This instruction multiplies the vector elements of the first source SIMD&FP register with the corresponding vector elements of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLAHH_S16 does the same as the intrinsic vqrdmlahh_s16 (sqrdmlah Hd,Hn,Hm).
 func RDM_VQRDMLAHH_S16(a int16, b int16, c int16) int16 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -304,7 +304,7 @@ func RDM_VQRDMLAHH_S16(a int16, b int16, c int16) int16 {
 	return ret
 }
 
-// RDM_VQRDMLAHS_S32 is vqrdmlahs_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (vector). This instruction multiplies the vector elements of the first source SIMD&FP register with the corresponding vector elements of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLAHS_S32 does the same as the intrinsic vqrdmlahs_s32 (sqrdmlah Sd,Sn,Sm).
 func RDM_VQRDMLAHS_S32(a int32, b int32, c int32) int32 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -316,7 +316,7 @@ func RDM_VQRDMLAHS_S32(a int32, b int32, c int32) int32 {
 	return ret
 }
 
-// RDM_VQRDMLSHH_S16 is vqrdmlshh_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (vector). This instruction multiplies the vector elements of the first source SIMD&FP register with the corresponding vector elements of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLSHH_S16 does the same as the intrinsic vqrdmlshh_s16 (sqrdmlsh Hd,Hn,Hm).
 func RDM_VQRDMLSHH_S16(a int16, b int16, c int16) int16 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -328,7 +328,7 @@ func RDM_VQRDMLSHH_S16(a int16, b int16, c int16) int16 {
 	return ret
 }
 
-// RDM_VQRDMLSHS_S32 is vqrdmlshs_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (vector). This instruction multiplies the vector elements of the first source SIMD&FP register with the corresponding vector elements of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLSHS_S32 does the same as the intrinsic vqrdmlshs_s32 (sqrdmlsh Sd,Sn,Sm).
 func RDM_VQRDMLSHS_S32(a int32, b int32, c int32) int32 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -340,7 +340,7 @@ func RDM_VQRDMLSHS_S32(a int32, b int32, c int32) int32 {
 	return ret
 }
 
-// RDM_VQRDMLAHH_LANE_S16 is vqrdmlahh_lane_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLAHH_LANE_S16 does the same as the intrinsic vqrdmlahh_lane_s16 (sqrdmlah Hd,Hn,Vm.H[lane]).
 func RDM_VQRDMLAHH_LANE_S16(a int16, b int16, v Int16x4, lane int) int16 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -352,7 +352,7 @@ func RDM_VQRDMLAHH_LANE_S16(a int16, b int16, v Int16x4, lane int) int16 {
 	return ret
 }
 
-// RDM_VQRDMLAHH_LANEQ_S16 is vqrdmlahh_laneq_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLAHH_LANEQ_S16 does the same as the intrinsic vqrdmlahh_laneq_s16 (sqrdmlah Hd,Hn,Vm.H[lane]).
 func RDM_VQRDMLAHH_LANEQ_S16(a int16, b int16, v Int16x8, lane int) int16 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -364,7 +364,7 @@ func RDM_VQRDMLAHH_LANEQ_S16(a int16, b int16, v Int16x8, lane int) int16 {
 	return ret
 }
 
-// RDM_VQRDMLAHS_LANE_S32 is vqrdmlahs_lane_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLAHS_LANE_S32 does the same as the intrinsic vqrdmlahs_lane_s32 (sqrdmlah Sd,Sn,Vm.S[lane]).
 func RDM_VQRDMLAHS_LANE_S32(a int32, b int32, v Int32x2, lane int) int32 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -376,7 +376,7 @@ func RDM_VQRDMLAHS_LANE_S32(a int32, b int32, v Int32x2, lane int) int32 {
 	return ret
 }
 
-// RDM_VQRDMLAHS_LANEQ_S32 is vqrdmlahs_laneq_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLAHS_LANEQ_S32 does the same as the intrinsic vqrdmlahs_laneq_s32 (sqrdmlah Sd,Sn,Vm.S[lane]).
 func RDM_VQRDMLAHS_LANEQ_S32(a int32, b int32, v Int32x4, lane int) int32 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -388,7 +388,7 @@ func RDM_VQRDMLAHS_LANEQ_S32(a int32, b int32, v Int32x4, lane int) int32 {
 	return ret
 }
 
-// RDM_VQRDMLSHH_LANE_S16 is vqrdmlshh_lane_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLSHH_LANE_S16 does the same as the intrinsic vqrdmlshh_lane_s16 (sqrdmlsh Hd,Hn,Vm.H[lane]).
 func RDM_VQRDMLSHH_LANE_S16(a int16, b int16, v Int16x4, lane int) int16 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -400,7 +400,7 @@ func RDM_VQRDMLSHH_LANE_S16(a int16, b int16, v Int16x4, lane int) int16 {
 	return ret
 }
 
-// RDM_VQRDMLSHH_LANEQ_S16 is vqrdmlshh_laneq_s16: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLSHH_LANEQ_S16 does the same as the intrinsic vqrdmlshh_laneq_s16 (sqrdmlsh Hd,Hn,Vm.H[lane]).
 func RDM_VQRDMLSHH_LANEQ_S16(a int16, b int16, v Int16x8, lane int) int16 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -412,7 +412,7 @@ func RDM_VQRDMLSHH_LANEQ_S16(a int16, b int16, v Int16x8, lane int) int16 {
 	return ret
 }
 
-// RDM_VQRDMLSHS_LANE_S32 is vqrdmlshs_lane_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLSHS_LANE_S32 does the same as the intrinsic vqrdmlshs_lane_s32 (sqrdmlsh Sd,Sn,Vm.S[lane]).
 func RDM_VQRDMLSHS_LANE_S32(a int32, b int32, v Int32x2, lane int) int32 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -424,7 +424,7 @@ func RDM_VQRDMLSHS_LANE_S32(a int32, b int32, v Int32x2, lane int) int32 {
 	return ret
 }
 
-// RDM_VQRDMLSHS_LANEQ_S32 is vqrdmlshs_laneq_s32: Signed Saturating Rounding Doubling Multiply Subtract returning High Half (by element). This instruction multiplies the vector elements of the first source SIMD&FP register with the value of a vector element of the second source SIMD&FP register without saturating the multiply results, doubles the results, and subtracts the most significant half of the final results from the vector elements of the destination SIMD&FP register. The results are rounded.
+// RDM_VQRDMLSHS_LANEQ_S32 does the same as the intrinsic vqrdmlshs_laneq_s32 (sqrdmlsh Sd,Sn,Vm.S[lane]).
 func RDM_VQRDMLSHS_LANEQ_S32(a int32, b int32, v Int32x4, lane int) int32 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))

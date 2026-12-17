@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,10 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm256_bcstnebf16_ps: Convert scalar BF16 (16-bit) floating-point element stored at memory
-// locations starting at location "__A" to a single-precision (32-bit) floating-point,
-// broadcast it to packed single-precision (32-bit) floating-point elements, and store the
-// results in "dst".
+// _mm256_bcstnebf16_ps
 //
 //	__m256 _mm256_bcstnebf16_ps(const __bf16* __A)
 //	AVX_NE_CONVERT: vbcstnebf162ps ymm, m16
@@ -44,10 +55,7 @@
 	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
-// _mm256_bcstnesh_ps: Convert scalar half-precision (16-bit) floating-point element stored at
-// memory locations starting at location "__A" to a single-precision (32-bit) floating-point,
-// broadcast it to packed single-precision (32-bit) floating-point elements, and store the
-// results in "dst".
+// _mm256_bcstnesh_ps
 //
 //	__m256 _mm256_bcstnesh_ps(const _Float16* __A)
 //	AVX_NE_CONVERT: vbcstnesh2ps ymm, m16
@@ -63,9 +71,7 @@
 	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
-// _mm256_cvtneebf16_ps: Convert packed BF16 (16-bit) floating-point even-indexed elements
-// stored at memory locations starting at location "__A" to packed single-precision (32-bit)
-// floating-point elements, and store the results in "dst".
+// _mm256_cvtneebf16_ps
 //
 //	__m256 _mm256_cvtneebf16_ps(const __m256bh* __A)
 //	AVX_NE_CONVERT: vcvtneebf162ps ymm, m256
@@ -81,9 +87,7 @@
 	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
-// _mm256_cvtneeph_ps: Convert packed half-precision (16-bit) floating-point even-indexed
-// elements stored at memory locations starting at location "__A" to packed single-precision
-// (32-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtneeph_ps
 //
 //	__m256 _mm256_cvtneeph_ps(const __m256h* __A)
 //	AVX_NE_CONVERT: vcvtneeph2ps ymm, m256
@@ -99,9 +103,7 @@
 	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
-// _mm256_cvtneobf16_ps: Convert packed BF16 (16-bit) floating-point odd-indexed elements
-// stored at memory locations starting at location "__A" to packed single-precision (32-bit)
-// floating-point elements, and store the results in "dst".
+// _mm256_cvtneobf16_ps
 //
 //	__m256 _mm256_cvtneobf16_ps(const __m256bh* __A)
 //	AVX_NE_CONVERT: vcvtneobf162ps ymm, m256
@@ -117,9 +119,7 @@
 	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
-// _mm256_cvtneoph_ps: Convert packed half-precision (16-bit) floating-point odd-indexed
-// elements stored at memory locations starting at location "__A" to packed single-precision
-// (32-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtneoph_ps
 //
 //	__m256 _mm256_cvtneoph_ps(const __m256h* __A)
 //	AVX_NE_CONVERT: vcvtneoph2ps ymm, m256
@@ -135,8 +135,7 @@
 	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
-// _mm256_cvtneps_avx_pbh: Convert packed single-precision (32-bit) floating-point elements in
-// "__A" to packed BF16 (16-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtneps_avx_pbh
 //
 //	__m128bh _mm256_cvtneps_avx_pbh(__m256 __A)
 //	AVX_NE_CONVERT: vcvtneps2bf16 xmm, ymm
@@ -152,10 +151,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
-// _mm_bcstnebf16_ps: Convert scalar BF16 (16-bit) floating-point element stored at memory
-// locations starting at location "__A" to a single-precision (32-bit) floating-point,
-// broadcast it to packed single-precision (32-bit) floating-point elements, and store the
-// results in "dst".
+// _mm_bcstnebf16_ps
 //
 //	__m128 _mm_bcstnebf16_ps(const __bf16* __A)
 //	AVX_NE_CONVERT: vbcstnebf162ps xmm, m16
@@ -171,10 +167,7 @@
 	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
-// _mm_bcstnesh_ps: Convert scalar half-precision (16-bit) floating-point element stored at
-// memory locations starting at location "__A" to a single-precision (32-bit) floating-point,
-// broadcast it to packed single-precision (32-bit) floating-point elements, and store the
-// results in "dst".
+// _mm_bcstnesh_ps
 //
 //	__m128 _mm_bcstnesh_ps(const _Float16* __A)
 //	AVX_NE_CONVERT: vbcstnesh2ps xmm, m16
@@ -190,9 +183,7 @@
 	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
-// _mm_cvtneebf16_ps: Convert packed BF16 (16-bit) floating-point even-indexed elements stored
-// at memory locations starting at location "__A" to packed single-precision (32-bit)
-// floating-point elements, and store the results in "dst".
+// _mm_cvtneebf16_ps
 //
 //	__m128 _mm_cvtneebf16_ps(const __m128bh* __A)
 //	AVX_NE_CONVERT: vcvtneebf162ps xmm, m128
@@ -208,9 +199,7 @@
 	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
-// _mm_cvtneeph_ps: Convert packed half-precision (16-bit) floating-point even-indexed elements
-// stored at memory locations starting at location "__A" to packed single-precision (32-bit)
-// floating-point elements, and store the results in "dst".
+// _mm_cvtneeph_ps
 //
 //	__m128 _mm_cvtneeph_ps(const __m128h* __A)
 //	AVX_NE_CONVERT: vcvtneeph2ps xmm, m128
@@ -226,9 +215,7 @@
 	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
-// _mm_cvtneobf16_ps: Convert packed BF16 (16-bit) floating-point odd-indexed elements stored
-// at memory locations starting at location "__A" to packed single-precision (32-bit)
-// floating-point elements, and store the results in "dst".
+// _mm_cvtneobf16_ps
 //
 //	__m128 _mm_cvtneobf16_ps(const __m128bh* __A)
 //	AVX_NE_CONVERT: vcvtneobf162ps xmm, m128
@@ -244,9 +231,7 @@
 	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
-// _mm_cvtneoph_ps: Convert packed half-precision (16-bit) floating-point odd-indexed elements
-// stored at memory locations starting at location "__A" to packed single-precision (32-bit)
-// floating-point elements, and store the results in "dst".
+// _mm_cvtneoph_ps
 //
 //	__m128 _mm_cvtneoph_ps(const __m128h* __A)
 //	AVX_NE_CONVERT: vcvtneoph2ps xmm, m128
@@ -262,8 +247,7 @@
 	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
-// _mm_cvtneps_avx_pbh: Convert packed single-precision (32-bit) floating-point elements in
-// "__A" to packed BF16 (16-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtneps_avx_pbh
 //
 //	__m128bh _mm_cvtneps_avx_pbh(__m128 __A)
 //	AVX_NE_CONVERT: vcvtneps2bf16 xmm, xmm
@@ -279,8 +263,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
-// _mm256_cvtneps_pbh: Convert packed single-precision (32-bit) floating-point elements in
-// "__A" to packed BF16 (16-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtneps_pbh
 //
 //	__m128bh _mm256_cvtneps_pbh(__m256 __A)
 //	AVX_NE_CONVERT: vcvtneps2bf16 xmm, ymm
@@ -296,8 +279,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
-// _mm_cvtneps_pbh: Convert packed single-precision (32-bit) floating-point elements in "__A"
-// to packed BF16 (16-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtneps_pbh
 //
 //	__m128bh _mm_cvtneps_pbh(__m128 __A)
 //	AVX_NE_CONVERT: vcvtneps2bf16 xmm, xmm

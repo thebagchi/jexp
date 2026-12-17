@@ -4,8 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// AES_MM_AESENC_SI128 is _mm_aesenc_si128: Perform one round of an AES encryption flow on
-// data (state) in "a" using the round key in "RoundKey", and store the result in "dst"."
+// AES_MM_AESENC_SI128 does the same as the intrinsic _mm_aesenc_si128 (aesenc xmm, xmm).
 func AES_MM_AESENC_SI128(a M128, RoundKey M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -20,9 +19,8 @@ func AES_MM_AESENC_SI128(a M128, RoundKey M128) M128 {
 	}
 }
 
-// AES_MM_AESENCLAST_SI128 is _mm_aesenclast_si128: Perform the last round of an AES
-// encryption flow on data (state) in "a" using the round key in "RoundKey", and store the
-// result in "dst"."
+// AES_MM_AESENCLAST_SI128 does the same as the intrinsic _mm_aesenclast_si128 (aesenclast
+// xmm, xmm).
 func AES_MM_AESENCLAST_SI128(a M128, RoundKey M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -36,8 +34,7 @@ func AES_MM_AESENCLAST_SI128(a M128, RoundKey M128) M128 {
 	}
 }
 
-// AES_MM_AESDEC_SI128 is _mm_aesdec_si128: Perform one round of an AES decryption flow on
-// data (state) in "a" using the round key in "RoundKey", and store the result in "dst".
+// AES_MM_AESDEC_SI128 does the same as the intrinsic _mm_aesdec_si128 (aesdec xmm, xmm).
 func AES_MM_AESDEC_SI128(a M128, RoundKey M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -52,9 +49,8 @@ func AES_MM_AESDEC_SI128(a M128, RoundKey M128) M128 {
 	}
 }
 
-// AES_MM_AESDECLAST_SI128 is _mm_aesdeclast_si128: Perform the last round of an AES
-// decryption flow on data (state) in "a" using the round key in "RoundKey", and store the
-// result in "dst".
+// AES_MM_AESDECLAST_SI128 does the same as the intrinsic _mm_aesdeclast_si128 (aesdeclast
+// xmm, xmm).
 func AES_MM_AESDECLAST_SI128(a M128, RoundKey M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -68,8 +64,7 @@ func AES_MM_AESDECLAST_SI128(a M128, RoundKey M128) M128 {
 	}
 }
 
-// AES_MM_AESIMC_SI128 is _mm_aesimc_si128: Perform the InvMixColumns transformation on "a"
-// and store the result in "dst".
+// AES_MM_AESIMC_SI128 does the same as the intrinsic _mm_aesimc_si128 (aesimc xmm, xmm).
 func AES_MM_AESIMC_SI128(a M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -80,10 +75,8 @@ func AES_MM_AESIMC_SI128(a M128) M128 {
 	}
 }
 
-// AES_MM_AESKEYGENASSIST_SI128 is _mm_aeskeygenassist_si128: Assist in expanding the AES
-// cipher key by computing steps towards generating a round key for encryption cipher using
-// data from "a" and an 8-bit round constant specified in "imm8", and store the result in
-// "dst"."
+// AES_MM_AESKEYGENASSIST_SI128 does the same as the intrinsic _mm_aeskeygenassist_si128
+// (aeskeygenassist xmm, xmm, imm8).
 func AES_MM_AESKEYGENASSIST_SI128(a M128, imm8 int32) M128 {
 	{
 		a := FromBytes(a[:], KU)

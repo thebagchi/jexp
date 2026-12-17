@@ -4,13 +4,8 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// AVX512BW_MM256_DBSAD_EPU8 is _mm256_dbsad_epu8: Compute the sum of absolute differences
-// (SADs) of quadruplets of unsigned 8-bit integers in "a" compared to those in "b", and
-// store the 16-bit results in "dst". Four SADs are performed on four 8-bit quadruplets for
-// each 64-bit lane. The first two SADs use the lower 8-bit quadruplet of the lane from
-// "a", and the last two SADs use the uppper 8-bit quadruplet of the lane from "a".
-// Quadruplets from "b" are selected from within 128-bit lanes according to the control in
-// "imm8", and each SAD in each 64-bit lane uses the selected quadruplet at 8-bit offsets.
+// AVX512BW_MM256_DBSAD_EPU8 does the same as the intrinsic _mm256_dbsad_epu8 (vdbpsadbw
+// ymm, ymm, ymm, imm8).
 func AVX512BW_MM256_DBSAD_EPU8(a M256, b M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -39,15 +34,8 @@ func AVX512BW_MM256_DBSAD_EPU8(a M256, b M256, imm8 int32) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASK_DBSAD_EPU8 is _mm256_mask_dbsad_epu8: Compute the sum of absolute
-// differences (SADs) of quadruplets of unsigned 8-bit integers in "a" compared to those in
-// "b", and store the 16-bit results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set). Four SADs are performed on four 8-bit
-// quadruplets for each 64-bit lane. The first two SADs use the lower 8-bit quadruplet of
-// the lane from "a", and the last two SADs use the uppper 8-bit quadruplet of the lane
-// from "a". Quadruplets from "b" are selected from within 128-bit lanes according to the
-// control in "imm8", and each SAD in each 64-bit lane uses the selected quadruplet at
-// 8-bit offsets.
+// AVX512BW_MM256_MASK_DBSAD_EPU8 does the same as the intrinsic _mm256_mask_dbsad_epu8
+// (vdbpsadbw ymm {k}, ymm, ymm, imm8).
 func AVX512BW_MM256_MASK_DBSAD_EPU8(src M256, k uint16, a M256, b M256, imm8 int32) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -87,15 +75,8 @@ func AVX512BW_MM256_MASK_DBSAD_EPU8(src M256, k uint16, a M256, b M256, imm8 int
 	}
 }
 
-// AVX512BW_MM256_MASKZ_DBSAD_EPU8 is _mm256_maskz_dbsad_epu8: Compute the sum of absolute
-// differences (SADs) of quadruplets of unsigned 8-bit integers in "a" compared to those in
-// "b", and store the 16-bit results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set). Four SADs are performed on four 8-bit
-// quadruplets for each 64-bit lane. The first two SADs use the lower 8-bit quadruplet of
-// the lane from "a", and the last two SADs use the uppper 8-bit quadruplet of the lane
-// from "a". Quadruplets from "b" are selected from within 128-bit lanes according to the
-// control in "imm8", and each SAD in each 64-bit lane uses the selected quadruplet at
-// 8-bit offsets.
+// AVX512BW_MM256_MASKZ_DBSAD_EPU8 does the same as the intrinsic _mm256_maskz_dbsad_epu8
+// (vdbpsadbw ymm {z}, ymm, ymm, imm8).
 func AVX512BW_MM256_MASKZ_DBSAD_EPU8(k uint16, a M256, b M256, imm8 int32) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -134,13 +115,8 @@ func AVX512BW_MM256_MASKZ_DBSAD_EPU8(k uint16, a M256, b M256, imm8 int32) M256 
 	}
 }
 
-// AVX512BW_MM_DBSAD_EPU8 is _mm_dbsad_epu8: Compute the sum of absolute differences (SADs)
-// of quadruplets of unsigned 8-bit integers in "a" compared to those in "b", and store the
-// 16-bit results in "dst". Four SADs are performed on four 8-bit quadruplets for each
-// 64-bit lane. The first two SADs use the lower 8-bit quadruplet of the lane from "a", and
-// the last two SADs use the uppper 8-bit quadruplet of the lane from "a". Quadruplets from
-// "b" are selected according to the control in "imm8", and each SAD in each 64-bit lane
-// uses the selected quadruplet at 8-bit offsets.
+// AVX512BW_MM_DBSAD_EPU8 does the same as the intrinsic _mm_dbsad_epu8 (vdbpsadbw xmm,
+// xmm, xmm, imm8).
 func AVX512BW_MM_DBSAD_EPU8(a M128, b M128, imm8 int32) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -167,14 +143,8 @@ func AVX512BW_MM_DBSAD_EPU8(a M128, b M128, imm8 int32) M128 {
 	}
 }
 
-// AVX512BW_MM_MASK_DBSAD_EPU8 is _mm_mask_dbsad_epu8: Compute the sum of absolute
-// differences (SADs) of quadruplets of unsigned 8-bit integers in "a" compared to those in
-// "b", and store the 16-bit results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set). Four SADs are performed on four 8-bit
-// quadruplets for each 64-bit lane. The first two SADs use the lower 8-bit quadruplet of
-// the lane from "a", and the last two SADs use the uppper 8-bit quadruplet of the lane
-// from "a". Quadruplets from "b" are selected according to the control in "imm8", and each
-// SAD in each 64-bit lane uses the selected quadruplet at 8-bit offsets.
+// AVX512BW_MM_MASK_DBSAD_EPU8 does the same as the intrinsic _mm_mask_dbsad_epu8
+// (vdbpsadbw xmm {k}, xmm, xmm, imm8).
 func AVX512BW_MM_MASK_DBSAD_EPU8(src M128, k uint8, a M128, b M128, imm8 int32) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -212,14 +182,8 @@ func AVX512BW_MM_MASK_DBSAD_EPU8(src M128, k uint8, a M128, b M128, imm8 int32) 
 	}
 }
 
-// AVX512BW_MM_MASKZ_DBSAD_EPU8 is _mm_maskz_dbsad_epu8: Compute the sum of absolute
-// differences (SADs) of quadruplets of unsigned 8-bit integers in "a" compared to those in
-// "b", and store the 16-bit results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set). Four SADs are performed on four 8-bit
-// quadruplets for each 64-bit lane. The first two SADs use the lower 8-bit quadruplet of
-// the lane from "a", and the last two SADs use the uppper 8-bit quadruplet of the lane
-// from "a". Quadruplets from "b" are selected according to the control in "imm8", and each
-// SAD in each 64-bit lane uses the selected quadruplet at 8-bit offsets.
+// AVX512BW_MM_MASKZ_DBSAD_EPU8 does the same as the intrinsic _mm_maskz_dbsad_epu8
+// (vdbpsadbw xmm {z}, xmm, xmm, imm8).
 func AVX512BW_MM_MASKZ_DBSAD_EPU8(k uint8, a M128, b M128, imm8 int32) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -256,10 +220,8 @@ func AVX512BW_MM_MASKZ_DBSAD_EPU8(k uint8, a M128, b M128, imm8 int32) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_ALIGNR_EPI8 is _mm256_mask_alignr_epi8: Concatenate pairs of 16-byte
-// blocks in "a" and "b" into a 32-byte temporary result, shift the result right by "imm8"
-// bytes, and store the low 16 bytes in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_ALIGNR_EPI8 does the same as the intrinsic _mm256_mask_alignr_epi8
+// (vpalignr ymm {k}, ymm, ymm, imm8).
 func AVX512BW_MM256_MASK_ALIGNR_EPI8(src M256, k uint32, a M256, b M256, imm8 int32) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -291,10 +253,8 @@ func AVX512BW_MM256_MASK_ALIGNR_EPI8(src M256, k uint32, a M256, b M256, imm8 in
 	}
 }
 
-// AVX512BW_MM256_MASKZ_ALIGNR_EPI8 is _mm256_maskz_alignr_epi8: Concatenate pairs of
-// 16-byte blocks in "a" and "b" into a 32-byte temporary result, shift the result right by
-// "imm8" bytes, and store the low 16 bytes in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_ALIGNR_EPI8 does the same as the intrinsic _mm256_maskz_alignr_epi8
+// (vpalignr ymm {z}, ymm, ymm, imm8).
 func AVX512BW_MM256_MASKZ_ALIGNR_EPI8(k uint32, a M256, b M256, imm8 int32) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -325,10 +285,8 @@ func AVX512BW_MM256_MASKZ_ALIGNR_EPI8(k uint32, a M256, b M256, imm8 int32) M256
 	}
 }
 
-// AVX512BW_MM_MASK_ALIGNR_EPI8 is _mm_mask_alignr_epi8: Concatenate pairs of 16-byte
-// blocks in "a" and "b" into a 32-byte temporary result, shift the result right by "imm8"
-// bytes, and store the low 16 bytes in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_ALIGNR_EPI8 does the same as the intrinsic _mm_mask_alignr_epi8
+// (vpalignr xmm {k}, xmm, xmm, imm8).
 func AVX512BW_MM_MASK_ALIGNR_EPI8(src M128, k uint16, a M128, b M128, imm8 int32) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -355,10 +313,8 @@ func AVX512BW_MM_MASK_ALIGNR_EPI8(src M128, k uint16, a M128, b M128, imm8 int32
 	}
 }
 
-// AVX512BW_MM_MASKZ_ALIGNR_EPI8 is _mm_maskz_alignr_epi8: Concatenate pairs of 16-byte
-// blocks in "a" and "b" into a 32-byte temporary result, shift the result right by "imm8"
-// bytes, and store the low 16 bytes in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_ALIGNR_EPI8 does the same as the intrinsic _mm_maskz_alignr_epi8
+// (vpalignr xmm {z}, xmm, xmm, imm8).
 func AVX512BW_MM_MASKZ_ALIGNR_EPI8(k uint16, a M128, b M128, imm8 int32) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -384,8 +340,8 @@ func AVX512BW_MM_MASKZ_ALIGNR_EPI8(k uint16, a M128, b M128, imm8 int32) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_BLEND_EPI8 is _mm256_mask_blend_epi8: Blend packed 8-bit integers
-// from "a" and "b" using control mask "k", and store the results in "dst".
+// AVX512BW_MM256_MASK_BLEND_EPI8 does the same as the intrinsic _mm256_mask_blend_epi8
+// (vpblendmb ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_BLEND_EPI8(k uint32, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -408,8 +364,8 @@ func AVX512BW_MM256_MASK_BLEND_EPI8(k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_BLEND_EPI8 is _mm_mask_blend_epi8: Blend packed 8-bit integers from "a"
-// and "b" using control mask "k", and store the results in "dst".
+// AVX512BW_MM_MASK_BLEND_EPI8 does the same as the intrinsic _mm_mask_blend_epi8
+// (vpblendmb xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_BLEND_EPI8(k uint16, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -432,8 +388,8 @@ func AVX512BW_MM_MASK_BLEND_EPI8(k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_BLEND_EPI16 is _mm256_mask_blend_epi16: Blend packed 16-bit integers
-// from "a" and "b" using control mask "k", and store the results in "dst".
+// AVX512BW_MM256_MASK_BLEND_EPI16 does the same as the intrinsic _mm256_mask_blend_epi16
+// (vpblendmw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_BLEND_EPI16(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -456,8 +412,8 @@ func AVX512BW_MM256_MASK_BLEND_EPI16(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_BLEND_EPI16 is _mm_mask_blend_epi16: Blend packed 16-bit integers from
-// "a" and "b" using control mask "k", and store the results in "dst".
+// AVX512BW_MM_MASK_BLEND_EPI16 does the same as the intrinsic _mm_mask_blend_epi16
+// (vpblendmw xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_BLEND_EPI16(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -480,9 +436,8 @@ func AVX512BW_MM_MASK_BLEND_EPI16(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_BROADCASTB_EPI8 is _mm256_mask_broadcastb_epi8: Broadcast the low
-// packed 8-bit integer from "a" to all elements of "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_BROADCASTB_EPI8 does the same as the intrinsic
+// _mm256_mask_broadcastb_epi8 (vpbroadcastb ymm {k}, xmm).
 func AVX512BW_MM256_MASK_BROADCASTB_EPI8(src M256, k uint32, a M128) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -505,9 +460,8 @@ func AVX512BW_MM256_MASK_BROADCASTB_EPI8(src M256, k uint32, a M128) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_BROADCASTB_EPI8 is _mm256_maskz_broadcastb_epi8: Broadcast the low
-// packed 8-bit integer from "a" to all elements of "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_BROADCASTB_EPI8 does the same as the intrinsic
+// _mm256_maskz_broadcastb_epi8 (vpbroadcastb ymm {z}, xmm).
 func AVX512BW_MM256_MASKZ_BROADCASTB_EPI8(k uint32, a M128) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -529,9 +483,8 @@ func AVX512BW_MM256_MASKZ_BROADCASTB_EPI8(k uint32, a M128) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_BROADCASTB_EPI8 is _mm_mask_broadcastb_epi8: Broadcast the low packed
-// 8-bit integer from "a" to all elements of "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_BROADCASTB_EPI8 does the same as the intrinsic _mm_mask_broadcastb_epi8
+// (vpbroadcastb xmm {k}, xmm).
 func AVX512BW_MM_MASK_BROADCASTB_EPI8(src M128, k uint16, a M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -554,9 +507,8 @@ func AVX512BW_MM_MASK_BROADCASTB_EPI8(src M128, k uint16, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_BROADCASTB_EPI8 is _mm_maskz_broadcastb_epi8: Broadcast the low packed
-// 8-bit integer from "a" to all elements of "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_BROADCASTB_EPI8 does the same as the intrinsic
+// _mm_maskz_broadcastb_epi8 (vpbroadcastb xmm {z}, xmm).
 func AVX512BW_MM_MASKZ_BROADCASTB_EPI8(k uint16, a M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -578,9 +530,8 @@ func AVX512BW_MM_MASKZ_BROADCASTB_EPI8(k uint16, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_BROADCASTW_EPI16 is _mm256_mask_broadcastw_epi16: Broadcast the low
-// packed 16-bit integer from "a" to all elements of "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_BROADCASTW_EPI16 does the same as the intrinsic
+// _mm256_mask_broadcastw_epi16 (vpbroadcastw ymm {k}, xmm).
 func AVX512BW_MM256_MASK_BROADCASTW_EPI16(src M256, k uint16, a M128) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -603,9 +554,8 @@ func AVX512BW_MM256_MASK_BROADCASTW_EPI16(src M256, k uint16, a M128) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_BROADCASTW_EPI16 is _mm256_maskz_broadcastw_epi16: Broadcast the
-// low packed 16-bit integer from "a" to all elements of "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_BROADCASTW_EPI16 does the same as the intrinsic
+// _mm256_maskz_broadcastw_epi16 (vpbroadcastw ymm {z}, xmm).
 func AVX512BW_MM256_MASKZ_BROADCASTW_EPI16(k uint16, a M128) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -627,9 +577,8 @@ func AVX512BW_MM256_MASKZ_BROADCASTW_EPI16(k uint16, a M128) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_BROADCASTW_EPI16 is _mm_mask_broadcastw_epi16: Broadcast the low packed
-// 16-bit integer from "a" to all elements of "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_BROADCASTW_EPI16 does the same as the intrinsic
+// _mm_mask_broadcastw_epi16 (vpbroadcastw xmm {k}, xmm).
 func AVX512BW_MM_MASK_BROADCASTW_EPI16(src M128, k uint8, a M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -652,9 +601,8 @@ func AVX512BW_MM_MASK_BROADCASTW_EPI16(src M128, k uint8, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_BROADCASTW_EPI16 is _mm_maskz_broadcastw_epi16: Broadcast the low
-// packed 16-bit integer from "a" to all elements of "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_BROADCASTW_EPI16 does the same as the intrinsic
+// _mm_maskz_broadcastw_epi16 (vpbroadcastw xmm {z}, xmm).
 func AVX512BW_MM_MASKZ_BROADCASTW_EPI16(k uint8, a M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -676,10 +624,8 @@ func AVX512BW_MM_MASKZ_BROADCASTW_EPI16(k uint8, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK2_PERMUTEX2VAR_EPI16 is _mm256_mask2_permutex2var_epi16: Shuffle
-// 16-bit integers in "a" and "b" across lanes using the corresponding selector and index
-// in "idx", and store the results in "dst" using writemask "k" (elements are copied from
-// "idx" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK2_PERMUTEX2VAR_EPI16 does the same as the intrinsic
+// _mm256_mask2_permutex2var_epi16 (vpermi2w ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK2_PERMUTEX2VAR_EPI16(a M256, idx M256, k uint16, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -705,10 +651,8 @@ func AVX512BW_MM256_MASK2_PERMUTEX2VAR_EPI16(a M256, idx M256, k uint16, b M256)
 	}
 }
 
-// AVX512BW_MM256_MASK_PERMUTEX2VAR_EPI16 is _mm256_mask_permutex2var_epi16: Shuffle 16-bit
-// integers in "a" and "b" across lanes using the corresponding selector and index in
-// "idx", and store the results in "dst" using writemask "k" (elements are copied from "a"
-// when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_PERMUTEX2VAR_EPI16 does the same as the intrinsic
+// _mm256_mask_permutex2var_epi16 (vpermt2w ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_PERMUTEX2VAR_EPI16(a M256, k uint16, idx M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -734,10 +678,9 @@ func AVX512BW_MM256_MASK_PERMUTEX2VAR_EPI16(a M256, k uint16, idx M256, b M256) 
 	}
 }
 
-// AVX512BW_MM256_MASKZ_PERMUTEX2VAR_EPI16 is _mm256_maskz_permutex2var_epi16: Shuffle
-// 16-bit integers in "a" and "b" across lanes using the corresponding selector and index
-// in "idx", and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_PERMUTEX2VAR_EPI16 does the same as the intrinsic
+// _mm256_maskz_permutex2var_epi16 (vpermi2w ymm {z}, ymm, ymm; vpermt2w ymm {z}, ymm,
+// ymm).
 func AVX512BW_MM256_MASKZ_PERMUTEX2VAR_EPI16(k uint16, a M256, idx M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -763,9 +706,8 @@ func AVX512BW_MM256_MASKZ_PERMUTEX2VAR_EPI16(k uint16, a M256, idx M256, b M256)
 	}
 }
 
-// AVX512BW_MM256_PERMUTEX2VAR_EPI16 is _mm256_permutex2var_epi16: Shuffle 16-bit integers
-// in "a" and "b" across lanes using the corresponding selector and index in "idx", and
-// store the results in "dst".
+// AVX512BW_MM256_PERMUTEX2VAR_EPI16 does the same as the intrinsic
+// _mm256_permutex2var_epi16 (vpermi2w ymm, ymm, ymm; vpermt2w ymm, ymm, ymm).
 func AVX512BW_MM256_PERMUTEX2VAR_EPI16(a M256, idx M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -786,10 +728,8 @@ func AVX512BW_MM256_PERMUTEX2VAR_EPI16(a M256, idx M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK2_PERMUTEX2VAR_EPI16 is _mm_mask2_permutex2var_epi16: Shuffle 16-bit
-// integers in "a" and "b" using the corresponding selector and index in "idx", and store
-// the results in "dst" using writemask "k" (elements are copied from "idx" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM_MASK2_PERMUTEX2VAR_EPI16 does the same as the intrinsic
+// _mm_mask2_permutex2var_epi16 (vpermi2w xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK2_PERMUTEX2VAR_EPI16(a M128, idx M128, k uint8, b M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -815,10 +755,8 @@ func AVX512BW_MM_MASK2_PERMUTEX2VAR_EPI16(a M128, idx M128, k uint8, b M128) M12
 	}
 }
 
-// AVX512BW_MM_MASK_PERMUTEX2VAR_EPI16 is _mm_mask_permutex2var_epi16: Shuffle 16-bit
-// integers in "a" and "b" using the corresponding selector and index in "idx", and store
-// the results in "dst" using writemask "k" (elements are copied from "a" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM_MASK_PERMUTEX2VAR_EPI16 does the same as the intrinsic
+// _mm_mask_permutex2var_epi16 (vpermt2w xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_PERMUTEX2VAR_EPI16(a M128, k uint8, idx M128, b M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -844,10 +782,8 @@ func AVX512BW_MM_MASK_PERMUTEX2VAR_EPI16(a M128, k uint8, idx M128, b M128) M128
 	}
 }
 
-// AVX512BW_MM_MASKZ_PERMUTEX2VAR_EPI16 is _mm_maskz_permutex2var_epi16: Shuffle 16-bit
-// integers in "a" and "b" using the corresponding selector and index in "idx", and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM_MASKZ_PERMUTEX2VAR_EPI16 does the same as the intrinsic
+// _mm_maskz_permutex2var_epi16 (vpermi2w xmm {z}, xmm, xmm; vpermt2w xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_PERMUTEX2VAR_EPI16(k uint8, a M128, idx M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -873,9 +809,8 @@ func AVX512BW_MM_MASKZ_PERMUTEX2VAR_EPI16(k uint8, a M128, idx M128, b M128) M12
 	}
 }
 
-// AVX512BW_MM_PERMUTEX2VAR_EPI16 is _mm_permutex2var_epi16: Shuffle 16-bit integers in "a"
-// and "b" using the corresponding selector and index in "idx", and store the results in
-// "dst".
+// AVX512BW_MM_PERMUTEX2VAR_EPI16 does the same as the intrinsic _mm_permutex2var_epi16
+// (vpermi2w xmm, xmm, xmm; vpermt2w xmm, xmm, xmm).
 func AVX512BW_MM_PERMUTEX2VAR_EPI16(a M128, idx M128, b M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -896,10 +831,8 @@ func AVX512BW_MM_PERMUTEX2VAR_EPI16(a M128, idx M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_PERMUTEXVAR_EPI16 is _mm256_mask_permutexvar_epi16: Shuffle 16-bit
-// integers in "a" across lanes using the corresponding index in "idx", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_PERMUTEXVAR_EPI16 does the same as the intrinsic
+// _mm256_mask_permutexvar_epi16 (vpermw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_PERMUTEXVAR_EPI16(src M256, k uint16, idx M256, a M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -925,10 +858,8 @@ func AVX512BW_MM256_MASK_PERMUTEXVAR_EPI16(src M256, k uint16, idx M256, a M256)
 	}
 }
 
-// AVX512BW_MM256_MASKZ_PERMUTEXVAR_EPI16 is _mm256_maskz_permutexvar_epi16: Shuffle 16-bit
-// integers in "a" across lanes using the corresponding index in "idx", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM256_MASKZ_PERMUTEXVAR_EPI16 does the same as the intrinsic
+// _mm256_maskz_permutexvar_epi16 (vpermw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_PERMUTEXVAR_EPI16(k uint16, idx M256, a M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -953,8 +884,8 @@ func AVX512BW_MM256_MASKZ_PERMUTEXVAR_EPI16(k uint16, idx M256, a M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_PERMUTEXVAR_EPI16 is _mm256_permutexvar_epi16: Shuffle 16-bit integers in
-// "a" across lanes using the corresponding index in "idx", and store the results in "dst".
+// AVX512BW_MM256_PERMUTEXVAR_EPI16 does the same as the intrinsic _mm256_permutexvar_epi16
+// (vpermw ymm, ymm, ymm).
 func AVX512BW_MM256_PERMUTEXVAR_EPI16(idx M256, a M256) M256 {
 	{
 		idx := FromBytes(idx[:], KU)
@@ -974,10 +905,8 @@ func AVX512BW_MM256_PERMUTEXVAR_EPI16(idx M256, a M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_PERMUTEXVAR_EPI16 is _mm_mask_permutexvar_epi16: Shuffle 16-bit
-// integers in "a" using the corresponding index in "idx", and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// AVX512BW_MM_MASK_PERMUTEXVAR_EPI16 does the same as the intrinsic
+// _mm_mask_permutexvar_epi16 (vpermw xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_PERMUTEXVAR_EPI16(src M128, k uint8, idx M128, a M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -1003,9 +932,8 @@ func AVX512BW_MM_MASK_PERMUTEXVAR_EPI16(src M128, k uint8, idx M128, a M128) M12
 	}
 }
 
-// AVX512BW_MM_MASKZ_PERMUTEXVAR_EPI16 is _mm_maskz_permutexvar_epi16: Shuffle 16-bit
-// integers in "a" using the corresponding index in "idx", and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_PERMUTEXVAR_EPI16 does the same as the intrinsic
+// _mm_maskz_permutexvar_epi16 (vpermw xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_PERMUTEXVAR_EPI16(k uint8, idx M128, a M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -1030,8 +958,8 @@ func AVX512BW_MM_MASKZ_PERMUTEXVAR_EPI16(k uint8, idx M128, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM_PERMUTEXVAR_EPI16 is _mm_permutexvar_epi16: Shuffle 16-bit integers in "a"
-// using the corresponding index in "idx", and store the results in "dst".
+// AVX512BW_MM_PERMUTEXVAR_EPI16 does the same as the intrinsic _mm_permutexvar_epi16
+// (vpermw xmm, xmm, xmm).
 func AVX512BW_MM_PERMUTEXVAR_EPI16(idx M128, a M128) M128 {
 	{
 		idx := FromBytes(idx[:], KU)
@@ -1051,8 +979,8 @@ func AVX512BW_MM_PERMUTEXVAR_EPI16(idx M128, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MOVEPI8_MASK is _mm256_movepi8_mask: Set each bit of mask register "k"
-// based on the most significant bit of the corresponding packed 8-bit integer in "a".
+// AVX512BW_MM256_MOVEPI8_MASK does the same as the intrinsic _mm256_movepi8_mask (vpmovb2m
+// k, ymm).
 func AVX512BW_MM256_MOVEPI8_MASK(a M256) uint32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1073,8 +1001,8 @@ func AVX512BW_MM256_MOVEPI8_MASK(a M256) uint32 {
 	}
 }
 
-// AVX512BW_MM_MOVEPI8_MASK is _mm_movepi8_mask: Set each bit of mask register "k" based on
-// the most significant bit of the corresponding packed 8-bit integer in "a".
+// AVX512BW_MM_MOVEPI8_MASK does the same as the intrinsic _mm_movepi8_mask (vpmovb2m k,
+// xmm).
 func AVX512BW_MM_MOVEPI8_MASK(a M128) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1095,8 +1023,7 @@ func AVX512BW_MM_MOVEPI8_MASK(a M128) uint16 {
 	}
 }
 
-// AVX512BW_MM256_MOVM_EPI8 is _mm256_movm_epi8: Set each packed 8-bit integer in "dst" to
-// all ones or all zeros based on the value of the corresponding bit in "k".
+// AVX512BW_MM256_MOVM_EPI8 does the same as the intrinsic _mm256_movm_epi8 (vpmovm2b ymm).
 func AVX512BW_MM256_MOVM_EPI8(k uint32) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -1117,8 +1044,7 @@ func AVX512BW_MM256_MOVM_EPI8(k uint32) M256 {
 	}
 }
 
-// AVX512BW_MM_MOVM_EPI8 is _mm_movm_epi8: Set each packed 8-bit integer in "dst" to all
-// ones or all zeros based on the value of the corresponding bit in "k".
+// AVX512BW_MM_MOVM_EPI8 does the same as the intrinsic _mm_movm_epi8 (vpmovm2b xmm).
 func AVX512BW_MM_MOVM_EPI8(k uint16) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -1139,8 +1065,8 @@ func AVX512BW_MM_MOVM_EPI8(k uint16) M128 {
 	}
 }
 
-// AVX512BW_MM256_MOVM_EPI16 is _mm256_movm_epi16: Set each packed 16-bit integer in "dst"
-// to all ones or all zeros based on the value of the corresponding bit in "k".
+// AVX512BW_MM256_MOVM_EPI16 does the same as the intrinsic _mm256_movm_epi16 (vpmovm2w
+// ymm).
 func AVX512BW_MM256_MOVM_EPI16(k uint16) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -1161,8 +1087,7 @@ func AVX512BW_MM256_MOVM_EPI16(k uint16) M256 {
 	}
 }
 
-// AVX512BW_MM_MOVM_EPI16 is _mm_movm_epi16: Set each packed 16-bit integer in "dst" to all
-// ones or all zeros based on the value of the corresponding bit in "k".
+// AVX512BW_MM_MOVM_EPI16 does the same as the intrinsic _mm_movm_epi16 (vpmovm2w xmm).
 func AVX512BW_MM_MOVM_EPI16(k uint8) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -1183,8 +1108,8 @@ func AVX512BW_MM_MOVM_EPI16(k uint8) M128 {
 	}
 }
 
-// AVX512BW_MM256_MOVEPI16_MASK is _mm256_movepi16_mask: Set each bit of mask register "k"
-// based on the most significant bit of the corresponding packed 16-bit integer in "a".
+// AVX512BW_MM256_MOVEPI16_MASK does the same as the intrinsic _mm256_movepi16_mask
+// (vpmovw2m k, ymm).
 func AVX512BW_MM256_MOVEPI16_MASK(a M256) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1205,8 +1130,8 @@ func AVX512BW_MM256_MOVEPI16_MASK(a M256) uint16 {
 	}
 }
 
-// AVX512BW_MM_MOVEPI16_MASK is _mm_movepi16_mask: Set each bit of mask register "k" based
-// on the most significant bit of the corresponding packed 16-bit integer in "a".
+// AVX512BW_MM_MOVEPI16_MASK does the same as the intrinsic _mm_movepi16_mask (vpmovw2m k,
+// xmm).
 func AVX512BW_MM_MOVEPI16_MASK(a M128) uint8 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1227,10 +1152,8 @@ func AVX512BW_MM_MOVEPI16_MASK(a M128) uint8 {
 	}
 }
 
-// AVX512BW_MM256_MASK_SHUFFLE_EPI8 is _mm256_mask_shuffle_epi8: Shuffle packed 8-bit
-// integers in "a" according to shuffle control mask in the corresponding 8-bit element of
-// "b", and store the results in "dst" using writemask "k" (elements are copied from "src"
-// when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_SHUFFLE_EPI8 does the same as the intrinsic _mm256_mask_shuffle_epi8
+// (vpshufb ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_SHUFFLE_EPI8(src M256, k uint32, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -1260,10 +1183,8 @@ func AVX512BW_MM256_MASK_SHUFFLE_EPI8(src M256, k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_SHUFFLE_EPI8 is _mm256_maskz_shuffle_epi8: Shuffle packed 8-bit
-// integers in "a" according to shuffle control mask in the corresponding 8-bit element of
-// "b", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_SHUFFLE_EPI8 does the same as the intrinsic
+// _mm256_maskz_shuffle_epi8 (vpshufb ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_SHUFFLE_EPI8(k uint32, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -1292,10 +1213,8 @@ func AVX512BW_MM256_MASKZ_SHUFFLE_EPI8(k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_SHUFFLE_EPI8 is _mm_mask_shuffle_epi8: Shuffle packed 8-bit integers in
-// "a" according to shuffle control mask in the corresponding 8-bit element of "b", and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM_MASK_SHUFFLE_EPI8 does the same as the intrinsic _mm_mask_shuffle_epi8
+// (vpshufb xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_SHUFFLE_EPI8(src M128, k uint16, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -1325,10 +1244,8 @@ func AVX512BW_MM_MASK_SHUFFLE_EPI8(src M128, k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_SHUFFLE_EPI8 is _mm_maskz_shuffle_epi8: Shuffle packed 8-bit integers
-// in "a" according to shuffle control mask in the corresponding 8-bit element of "b", and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_SHUFFLE_EPI8 does the same as the intrinsic _mm_maskz_shuffle_epi8
+// (vpshufb xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_SHUFFLE_EPI8(k uint16, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -1357,11 +1274,8 @@ func AVX512BW_MM_MASKZ_SHUFFLE_EPI8(k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_SHUFFLEHI_EPI16 is _mm256_mask_shufflehi_epi16: Shuffle 16-bit
-// integers in the high 64 bits of 128-bit lanes of "a" using the control in "imm8". Store
-// the results in the high 64 bits of 128-bit lanes of "dst", with the low 64 bits of
-// 128-bit lanes being copied from from "a" to "dst", using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_SHUFFLEHI_EPI16 does the same as the intrinsic
+// _mm256_mask_shufflehi_epi16 (vpshufhw ymm {k}, ymm, imm8).
 func AVX512BW_MM256_MASK_SHUFFLEHI_EPI16(src M256, k uint16, a M256, imm8 int32) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -1396,11 +1310,8 @@ func AVX512BW_MM256_MASK_SHUFFLEHI_EPI16(src M256, k uint16, a M256, imm8 int32)
 	}
 }
 
-// AVX512BW_MM256_MASKZ_SHUFFLEHI_EPI16 is _mm256_maskz_shufflehi_epi16: Shuffle 16-bit
-// integers in the high 64 bits of 128-bit lanes of "a" using the control in "imm8". Store
-// the results in the high 64 bits of 128-bit lanes of "dst", with the low 64 bits of
-// 128-bit lanes being copied from from "a" to "dst", using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_SHUFFLEHI_EPI16 does the same as the intrinsic
+// _mm256_maskz_shufflehi_epi16 (vpshufhw ymm {z}, ymm, imm8).
 func AVX512BW_MM256_MASKZ_SHUFFLEHI_EPI16(k uint16, a M256, imm8 int32) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -1434,10 +1345,8 @@ func AVX512BW_MM256_MASKZ_SHUFFLEHI_EPI16(k uint16, a M256, imm8 int32) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_SHUFFLEHI_EPI16 is _mm_mask_shufflehi_epi16: Shuffle 16-bit integers in
-// the high 64 bits of "a" using the control in "imm8". Store the results in the high 64
-// bits of "dst", with the low 64 bits being copied from from "a" to "dst", using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_SHUFFLEHI_EPI16 does the same as the intrinsic _mm_mask_shufflehi_epi16
+// (vpshufhw xmm {k}, xmm, imm8).
 func AVX512BW_MM_MASK_SHUFFLEHI_EPI16(src M128, k uint8, a M128, imm8 int32) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -1467,10 +1376,8 @@ func AVX512BW_MM_MASK_SHUFFLEHI_EPI16(src M128, k uint8, a M128, imm8 int32) M12
 	}
 }
 
-// AVX512BW_MM_MASKZ_SHUFFLEHI_EPI16 is _mm_maskz_shufflehi_epi16: Shuffle 16-bit integers
-// in the high 64 bits of "a" using the control in "imm8". Store the results in the high 64
-// bits of "dst", with the low 64 bits being copied from from "a" to "dst", using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_SHUFFLEHI_EPI16 does the same as the intrinsic
+// _mm_maskz_shufflehi_epi16 (vpshufhw xmm {z}, xmm, imm8).
 func AVX512BW_MM_MASKZ_SHUFFLEHI_EPI16(k uint8, a M128, imm8 int32) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -1499,11 +1406,8 @@ func AVX512BW_MM_MASKZ_SHUFFLEHI_EPI16(k uint8, a M128, imm8 int32) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_SHUFFLELO_EPI16 is _mm256_mask_shufflelo_epi16: Shuffle 16-bit
-// integers in the low 64 bits of 128-bit lanes of "a" using the control in "imm8". Store
-// the results in the low 64 bits of 128-bit lanes of "dst", with the high 64 bits of
-// 128-bit lanes being copied from from "a" to "dst", using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_SHUFFLELO_EPI16 does the same as the intrinsic
+// _mm256_mask_shufflelo_epi16 (vpshuflw ymm {k}, ymm, imm8).
 func AVX512BW_MM256_MASK_SHUFFLELO_EPI16(src M256, k uint16, a M256, imm8 int32) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -1538,11 +1442,8 @@ func AVX512BW_MM256_MASK_SHUFFLELO_EPI16(src M256, k uint16, a M256, imm8 int32)
 	}
 }
 
-// AVX512BW_MM256_MASKZ_SHUFFLELO_EPI16 is _mm256_maskz_shufflelo_epi16: Shuffle 16-bit
-// integers in the low 64 bits of 128-bit lanes of "a" using the control in "imm8". Store
-// the results in the low 64 bits of 128-bit lanes of "dst", with the high 64 bits of
-// 128-bit lanes being copied from from "a" to "dst", using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_SHUFFLELO_EPI16 does the same as the intrinsic
+// _mm256_maskz_shufflelo_epi16 (vpshuflw ymm {z}, ymm, imm8).
 func AVX512BW_MM256_MASKZ_SHUFFLELO_EPI16(k uint16, a M256, imm8 int32) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -1576,10 +1477,8 @@ func AVX512BW_MM256_MASKZ_SHUFFLELO_EPI16(k uint16, a M256, imm8 int32) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_SHUFFLELO_EPI16 is _mm_mask_shufflelo_epi16: Shuffle 16-bit integers in
-// the low 64 bits of "a" using the control in "imm8". Store the results in the low 64 bits
-// of "dst", with the high 64 bits being copied from from "a" to "dst", using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_SHUFFLELO_EPI16 does the same as the intrinsic _mm_mask_shufflelo_epi16
+// (vpshuflw xmm {k}, xmm, imm8).
 func AVX512BW_MM_MASK_SHUFFLELO_EPI16(src M128, k uint8, a M128, imm8 int32) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -1609,10 +1508,8 @@ func AVX512BW_MM_MASK_SHUFFLELO_EPI16(src M128, k uint8, a M128, imm8 int32) M12
 	}
 }
 
-// AVX512BW_MM_MASKZ_SHUFFLELO_EPI16 is _mm_maskz_shufflelo_epi16: Shuffle 16-bit integers
-// in the low 64 bits of "a" using the control in "imm8". Store the results in the low 64
-// bits of "dst", with the high 64 bits being copied from from "a" to "dst", using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_SHUFFLELO_EPI16 does the same as the intrinsic
+// _mm_maskz_shufflelo_epi16 (vpshuflw xmm {z}, xmm, imm8).
 func AVX512BW_MM_MASKZ_SHUFFLELO_EPI16(k uint8, a M128, imm8 int32) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -1641,10 +1538,8 @@ func AVX512BW_MM_MASKZ_SHUFFLELO_EPI16(k uint8, a M128, imm8 int32) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_UNPACKHI_EPI8 is _mm256_mask_unpackhi_epi8: Unpack and interleave
-// 8-bit integers from the high half of each 128-bit lane in "a" and "b", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_UNPACKHI_EPI8 does the same as the intrinsic
+// _mm256_mask_unpackhi_epi8 (vpunpckhbw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_UNPACKHI_EPI8(src M256, k uint32, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -1695,10 +1590,8 @@ func AVX512BW_MM256_MASK_UNPACKHI_EPI8(src M256, k uint32, a M256, b M256) M256 
 	}
 }
 
-// AVX512BW_MM256_MASKZ_UNPACKHI_EPI8 is _mm256_maskz_unpackhi_epi8: Unpack and interleave
-// 8-bit integers from the high half of each 128-bit lane in "a" and "b", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM256_MASKZ_UNPACKHI_EPI8 does the same as the intrinsic
+// _mm256_maskz_unpackhi_epi8 (vpunpckhbw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_UNPACKHI_EPI8(k uint32, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -1748,10 +1641,8 @@ func AVX512BW_MM256_MASKZ_UNPACKHI_EPI8(k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_UNPACKHI_EPI8 is _mm_mask_unpackhi_epi8: Unpack and interleave 8-bit
-// integers from the high half of "a" and "b", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_UNPACKHI_EPI8 does the same as the intrinsic _mm_mask_unpackhi_epi8
+// (vpunpckhbw xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_UNPACKHI_EPI8(src M128, k uint16, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -1801,9 +1692,8 @@ func AVX512BW_MM_MASK_UNPACKHI_EPI8(src M128, k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_UNPACKHI_EPI8 is _mm_maskz_unpackhi_epi8: Unpack and interleave 8-bit
-// integers from the high half of "a" and "b", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_UNPACKHI_EPI8 does the same as the intrinsic _mm_maskz_unpackhi_epi8
+// (vpunpckhbw xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_UNPACKHI_EPI8(k uint16, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -1852,10 +1742,8 @@ func AVX512BW_MM_MASKZ_UNPACKHI_EPI8(k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_UNPACKHI_EPI16 is _mm256_mask_unpackhi_epi16: Unpack and interleave
-// 16-bit integers from the high half of each 128-bit lane in "a" and "b", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_UNPACKHI_EPI16 does the same as the intrinsic
+// _mm256_mask_unpackhi_epi16 (vpunpckhwd ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_UNPACKHI_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -1898,10 +1786,8 @@ func AVX512BW_MM256_MASK_UNPACKHI_EPI16(src M256, k uint16, a M256, b M256) M256
 	}
 }
 
-// AVX512BW_MM256_MASKZ_UNPACKHI_EPI16 is _mm256_maskz_unpackhi_epi16: Unpack and
-// interleave 16-bit integers from the high half of each 128-bit lane in "a" and "b", and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_UNPACKHI_EPI16 does the same as the intrinsic
+// _mm256_maskz_unpackhi_epi16 (vpunpckhwd ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_UNPACKHI_EPI16(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -1943,10 +1829,8 @@ func AVX512BW_MM256_MASKZ_UNPACKHI_EPI16(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_UNPACKHI_EPI16 is _mm_mask_unpackhi_epi16: Unpack and interleave 16-bit
-// integers from the high half of "a" and "b", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_UNPACKHI_EPI16 does the same as the intrinsic _mm_mask_unpackhi_epi16
+// (vpunpckhwd xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_UNPACKHI_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -1988,9 +1872,8 @@ func AVX512BW_MM_MASK_UNPACKHI_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_UNPACKHI_EPI16 is _mm_maskz_unpackhi_epi16: Unpack and interleave
-// 16-bit integers from the high half of "a" and "b", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_UNPACKHI_EPI16 does the same as the intrinsic _mm_maskz_unpackhi_epi16
+// (vpunpckhwd xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_UNPACKHI_EPI16(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -2031,10 +1914,8 @@ func AVX512BW_MM_MASKZ_UNPACKHI_EPI16(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_UNPACKLO_EPI8 is _mm256_mask_unpacklo_epi8: Unpack and interleave
-// 8-bit integers from the low half of each 128-bit lane in "a" and "b", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_UNPACKLO_EPI8 does the same as the intrinsic
+// _mm256_mask_unpacklo_epi8 (vpunpcklbw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_UNPACKLO_EPI8(src M256, k uint32, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -2085,10 +1966,8 @@ func AVX512BW_MM256_MASK_UNPACKLO_EPI8(src M256, k uint32, a M256, b M256) M256 
 	}
 }
 
-// AVX512BW_MM256_MASKZ_UNPACKLO_EPI8 is _mm256_maskz_unpacklo_epi8: Unpack and interleave
-// 8-bit integers from the low half of each 128-bit lane in "a" and "b", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM256_MASKZ_UNPACKLO_EPI8 does the same as the intrinsic
+// _mm256_maskz_unpacklo_epi8 (vpunpcklbw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_UNPACKLO_EPI8(k uint32, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -2138,10 +2017,8 @@ func AVX512BW_MM256_MASKZ_UNPACKLO_EPI8(k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_UNPACKLO_EPI8 is _mm_mask_unpacklo_epi8: Unpack and interleave 8-bit
-// integers from the low half of "a" and "b", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_UNPACKLO_EPI8 does the same as the intrinsic _mm_mask_unpacklo_epi8
+// (vpunpcklbw xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_UNPACKLO_EPI8(src M128, k uint16, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -2191,9 +2068,8 @@ func AVX512BW_MM_MASK_UNPACKLO_EPI8(src M128, k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_UNPACKLO_EPI8 is _mm_maskz_unpacklo_epi8: Unpack and interleave 8-bit
-// integers from the low half of "a" and "b", and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_UNPACKLO_EPI8 does the same as the intrinsic _mm_maskz_unpacklo_epi8
+// (vpunpcklbw xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_UNPACKLO_EPI8(k uint16, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -2242,10 +2118,8 @@ func AVX512BW_MM_MASKZ_UNPACKLO_EPI8(k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_UNPACKLO_EPI16 is _mm256_mask_unpacklo_epi16: Unpack and interleave
-// 16-bit integers from the low half of each 128-bit lane in "a" and "b", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_UNPACKLO_EPI16 does the same as the intrinsic
+// _mm256_mask_unpacklo_epi16 (vpunpcklwd ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_UNPACKLO_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -2288,10 +2162,8 @@ func AVX512BW_MM256_MASK_UNPACKLO_EPI16(src M256, k uint16, a M256, b M256) M256
 	}
 }
 
-// AVX512BW_MM256_MASKZ_UNPACKLO_EPI16 is _mm256_maskz_unpacklo_epi16: Unpack and
-// interleave 16-bit integers from the low half of each 128-bit lane in "a" and "b", and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_UNPACKLO_EPI16 does the same as the intrinsic
+// _mm256_maskz_unpacklo_epi16 (vpunpcklwd ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_UNPACKLO_EPI16(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -2333,10 +2205,8 @@ func AVX512BW_MM256_MASKZ_UNPACKLO_EPI16(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_UNPACKLO_EPI16 is _mm_mask_unpacklo_epi16: Unpack and interleave 16-bit
-// integers from the low half of "a" and "b", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_UNPACKLO_EPI16 does the same as the intrinsic _mm_mask_unpacklo_epi16
+// (vpunpcklwd xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_UNPACKLO_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -2378,9 +2248,8 @@ func AVX512BW_MM_MASK_UNPACKLO_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_UNPACKLO_EPI16 is _mm_maskz_unpacklo_epi16: Unpack and interleave
-// 16-bit integers from the low half of "a" and "b", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_UNPACKLO_EPI16 does the same as the intrinsic _mm_maskz_unpacklo_epi16
+// (vpunpcklwd xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_UNPACKLO_EPI16(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -2421,10 +2290,8 @@ func AVX512BW_MM_MASKZ_UNPACKLO_EPI16(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_LOADU_EPI16 is _mm256_mask_loadu_epi16: Load packed 16-bit integers
-// from memory into "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM256_MASK_LOADU_EPI16 does the same as the intrinsic _mm256_mask_loadu_epi16
+// (vmovdqu16 ymm {k}, m256).
 func AVX512BW_MM256_MASK_LOADU_EPI16(src M256, k uint16, mem_addr []byte) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -2447,10 +2314,8 @@ func AVX512BW_MM256_MASK_LOADU_EPI16(src M256, k uint16, mem_addr []byte) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_LOADU_EPI16 is _mm256_maskz_loadu_epi16: Load packed 16-bit
-// integers from memory into "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM256_MASKZ_LOADU_EPI16 does the same as the intrinsic _mm256_maskz_loadu_epi16
+// (vmovdqu16 ymm {z}, m256).
 func AVX512BW_MM256_MASKZ_LOADU_EPI16(k uint16, mem_addr []byte) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -2472,10 +2337,8 @@ func AVX512BW_MM256_MASKZ_LOADU_EPI16(k uint16, mem_addr []byte) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_LOADU_EPI16 is _mm_mask_loadu_epi16: Load packed 16-bit integers from
-// memory into "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM_MASK_LOADU_EPI16 does the same as the intrinsic _mm_mask_loadu_epi16
+// (vmovdqu16 xmm {k}, m128).
 func AVX512BW_MM_MASK_LOADU_EPI16(src M128, k uint8, mem_addr []byte) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -2498,9 +2361,8 @@ func AVX512BW_MM_MASK_LOADU_EPI16(src M128, k uint8, mem_addr []byte) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_LOADU_EPI16 is _mm_maskz_loadu_epi16: Load packed 16-bit integers from
-// memory into "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set). "mem_addr" does not need to be aligned on any particular boundary.
+// AVX512BW_MM_MASKZ_LOADU_EPI16 does the same as the intrinsic _mm_maskz_loadu_epi16
+// (vmovdqu16 xmm {z}, m128).
 func AVX512BW_MM_MASKZ_LOADU_EPI16(k uint8, mem_addr []byte) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -2522,10 +2384,8 @@ func AVX512BW_MM_MASKZ_LOADU_EPI16(k uint8, mem_addr []byte) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_LOADU_EPI8 is _mm256_mask_loadu_epi8: Load packed 8-bit integers
-// from memory into "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM256_MASK_LOADU_EPI8 does the same as the intrinsic _mm256_mask_loadu_epi8
+// (vmovdqu8 ymm {k}, m256).
 func AVX512BW_MM256_MASK_LOADU_EPI8(src M256, k uint32, mem_addr []byte) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -2548,10 +2408,8 @@ func AVX512BW_MM256_MASK_LOADU_EPI8(src M256, k uint32, mem_addr []byte) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_LOADU_EPI8 is _mm256_maskz_loadu_epi8: Load packed 8-bit integers
-// from memory into "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM256_MASKZ_LOADU_EPI8 does the same as the intrinsic _mm256_maskz_loadu_epi8
+// (vmovdqu8 ymm {z}, m256).
 func AVX512BW_MM256_MASKZ_LOADU_EPI8(k uint32, mem_addr []byte) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -2573,10 +2431,8 @@ func AVX512BW_MM256_MASKZ_LOADU_EPI8(k uint32, mem_addr []byte) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_LOADU_EPI8 is _mm_mask_loadu_epi8: Load packed 8-bit integers from
-// memory into "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM_MASK_LOADU_EPI8 does the same as the intrinsic _mm_mask_loadu_epi8 (vmovdqu8
+// xmm {k}, m128).
 func AVX512BW_MM_MASK_LOADU_EPI8(src M128, k uint16, mem_addr []byte) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -2599,9 +2455,8 @@ func AVX512BW_MM_MASK_LOADU_EPI8(src M128, k uint16, mem_addr []byte) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_LOADU_EPI8 is _mm_maskz_loadu_epi8: Load packed 8-bit integers from
-// memory into "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set). "mem_addr" does not need to be aligned on any particular boundary.
+// AVX512BW_MM_MASKZ_LOADU_EPI8 does the same as the intrinsic _mm_maskz_loadu_epi8
+// (vmovdqu8 xmm {z}, m128).
 func AVX512BW_MM_MASKZ_LOADU_EPI8(k uint16, mem_addr []byte) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -2623,9 +2478,8 @@ func AVX512BW_MM_MASKZ_LOADU_EPI8(k uint16, mem_addr []byte) M128 {
 	}
 }
 
-// AVX512BW_MM256_LOADU_EPI16 is _mm256_loadu_epi16: Load 256-bits (composed of 16 packed
-// 16-bit integers) from memory into "dst". "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM256_LOADU_EPI16 does the same as the intrinsic _mm256_loadu_epi16 (vmovdqu16
+// ymm, m256).
 func AVX512BW_MM256_LOADU_EPI16(mem_addr []byte) M256 {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -2637,9 +2491,8 @@ func AVX512BW_MM256_LOADU_EPI16(mem_addr []byte) M256 {
 	}
 }
 
-// AVX512BW_MM256_LOADU_EPI8 is _mm256_loadu_epi8: Load 256-bits (composed of 32 packed
-// 8-bit integers) from memory into "dst". "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM256_LOADU_EPI8 does the same as the intrinsic _mm256_loadu_epi8 (vmovdqu8
+// ymm, m256).
 func AVX512BW_MM256_LOADU_EPI8(mem_addr []byte) M256 {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -2651,9 +2504,8 @@ func AVX512BW_MM256_LOADU_EPI8(mem_addr []byte) M256 {
 	}
 }
 
-// AVX512BW_MM_LOADU_EPI16 is _mm_loadu_epi16: Load 128-bits (composed of 8 packed 16-bit
-// integers) from memory into "dst". "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM_LOADU_EPI16 does the same as the intrinsic _mm_loadu_epi16 (vmovdqu16 xmm,
+// m128).
 func AVX512BW_MM_LOADU_EPI16(mem_addr []byte) M128 {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -2665,9 +2517,8 @@ func AVX512BW_MM_LOADU_EPI16(mem_addr []byte) M128 {
 	}
 }
 
-// AVX512BW_MM_LOADU_EPI8 is _mm_loadu_epi8: Load 128-bits (composed of 16 packed 8-bit
-// integers) from memory into "dst". "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM_LOADU_EPI8 does the same as the intrinsic _mm_loadu_epi8 (vmovdqu8 xmm,
+// m128).
 func AVX512BW_MM_LOADU_EPI8(mem_addr []byte) M128 {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -2679,9 +2530,8 @@ func AVX512BW_MM_LOADU_EPI8(mem_addr []byte) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_MOV_EPI16 is _mm256_mask_mov_epi16: Move packed 16-bit integers from
-// "a" into "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_MOV_EPI16 does the same as the intrinsic _mm256_mask_mov_epi16
+// (vmovdqu16 ymm {k}, ymm).
 func AVX512BW_MM256_MASK_MOV_EPI16(src M256, k uint16, a M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -2704,9 +2554,8 @@ func AVX512BW_MM256_MASK_MOV_EPI16(src M256, k uint16, a M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_MOV_EPI16 is _mm256_maskz_mov_epi16: Move packed 16-bit integers
-// from "a" into "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM256_MASKZ_MOV_EPI16 does the same as the intrinsic _mm256_maskz_mov_epi16
+// (vmovdqu16 ymm {z}, ymm).
 func AVX512BW_MM256_MASKZ_MOV_EPI16(k uint16, a M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -2728,9 +2577,8 @@ func AVX512BW_MM256_MASKZ_MOV_EPI16(k uint16, a M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_MOV_EPI16 is _mm_mask_mov_epi16: Move packed 16-bit integers from "a"
-// into "dst" using writemask "k" (elements are copied from "src" when the corresponding
-// mask bit is not set).
+// AVX512BW_MM_MASK_MOV_EPI16 does the same as the intrinsic _mm_mask_mov_epi16 (vmovdqu16
+// xmm {k}, xmm).
 func AVX512BW_MM_MASK_MOV_EPI16(src M128, k uint8, a M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -2753,9 +2601,8 @@ func AVX512BW_MM_MASK_MOV_EPI16(src M128, k uint8, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_MOV_EPI16 is _mm_maskz_mov_epi16: Move packed 16-bit integers from "a"
-// into "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM_MASKZ_MOV_EPI16 does the same as the intrinsic _mm_maskz_mov_epi16
+// (vmovdqu16 xmm {z}, xmm).
 func AVX512BW_MM_MASKZ_MOV_EPI16(k uint8, a M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -2777,9 +2624,8 @@ func AVX512BW_MM_MASKZ_MOV_EPI16(k uint8, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_MOV_EPI8 is _mm256_mask_mov_epi8: Move packed 8-bit integers from
-// "a" into "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_MOV_EPI8 does the same as the intrinsic _mm256_mask_mov_epi8
+// (vmovdqu8 ymm {k}, ymm).
 func AVX512BW_MM256_MASK_MOV_EPI8(src M256, k uint32, a M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -2802,9 +2648,8 @@ func AVX512BW_MM256_MASK_MOV_EPI8(src M256, k uint32, a M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_MOV_EPI8 is _mm256_maskz_mov_epi8: Move packed 8-bit integers from
-// "a" into "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM256_MASKZ_MOV_EPI8 does the same as the intrinsic _mm256_maskz_mov_epi8
+// (vmovdqu8 ymm {z}, ymm).
 func AVX512BW_MM256_MASKZ_MOV_EPI8(k uint32, a M256) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -2826,9 +2671,8 @@ func AVX512BW_MM256_MASKZ_MOV_EPI8(k uint32, a M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_MOV_EPI8 is _mm_mask_mov_epi8: Move packed 8-bit integers from "a" into
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512BW_MM_MASK_MOV_EPI8 does the same as the intrinsic _mm_mask_mov_epi8 (vmovdqu8 xmm
+// {k}, xmm).
 func AVX512BW_MM_MASK_MOV_EPI8(src M128, k uint16, a M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -2851,9 +2695,8 @@ func AVX512BW_MM_MASK_MOV_EPI8(src M128, k uint16, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_MOV_EPI8 is _mm_maskz_mov_epi8: Move packed 8-bit integers from "a"
-// into "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM_MASKZ_MOV_EPI8 does the same as the intrinsic _mm_maskz_mov_epi8 (vmovdqu8
+// xmm {z}, xmm).
 func AVX512BW_MM_MASKZ_MOV_EPI8(k uint16, a M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -2875,9 +2718,8 @@ func AVX512BW_MM_MASKZ_MOV_EPI8(k uint16, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_STOREU_EPI16 is _mm256_mask_storeu_epi16: Store packed 16-bit
-// integers from "a" into memory using writemask "k". "mem_addr" does not need to be
-// aligned on any particular boundary.
+// AVX512BW_MM256_MASK_STOREU_EPI16 does the same as the intrinsic _mm256_mask_storeu_epi16
+// (vmovdqu16 m256 {k}, ymm).
 func AVX512BW_MM256_MASK_STOREU_EPI16(mem_addr []byte, k uint16, a M256) {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -2895,9 +2737,8 @@ func AVX512BW_MM256_MASK_STOREU_EPI16(mem_addr []byte, k uint16, a M256) {
 	}
 }
 
-// AVX512BW_MM_MASK_STOREU_EPI16 is _mm_mask_storeu_epi16: Store packed 16-bit integers
-// from "a" into memory using writemask "k". "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM_MASK_STOREU_EPI16 does the same as the intrinsic _mm_mask_storeu_epi16
+// (vmovdqu16 m128 {k}, xmm).
 func AVX512BW_MM_MASK_STOREU_EPI16(mem_addr []byte, k uint8, a M128) {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -2915,9 +2756,8 @@ func AVX512BW_MM_MASK_STOREU_EPI16(mem_addr []byte, k uint8, a M128) {
 	}
 }
 
-// AVX512BW_MM256_MASK_STOREU_EPI8 is _mm256_mask_storeu_epi8: Store packed 8-bit integers
-// from "a" into memory using writemask "k". "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM256_MASK_STOREU_EPI8 does the same as the intrinsic _mm256_mask_storeu_epi8
+// (vmovdqu8 m256 {k}, ymm).
 func AVX512BW_MM256_MASK_STOREU_EPI8(mem_addr []byte, k uint32, a M256) {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -2935,9 +2775,8 @@ func AVX512BW_MM256_MASK_STOREU_EPI8(mem_addr []byte, k uint32, a M256) {
 	}
 }
 
-// AVX512BW_MM_MASK_STOREU_EPI8 is _mm_mask_storeu_epi8: Store packed 8-bit integers from
-// "a" into memory using writemask "k". "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM_MASK_STOREU_EPI8 does the same as the intrinsic _mm_mask_storeu_epi8
+// (vmovdqu8 m128 {k}, xmm).
 func AVX512BW_MM_MASK_STOREU_EPI8(mem_addr []byte, k uint16, a M128) {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -2955,9 +2794,8 @@ func AVX512BW_MM_MASK_STOREU_EPI8(mem_addr []byte, k uint16, a M128) {
 	}
 }
 
-// AVX512BW_MM256_STOREU_EPI16 is _mm256_storeu_epi16: Store 256-bits (composed of 16
-// packed 16-bit integers) from "a" into memory. "mem_addr" does not need to be aligned on
-// any particular boundary.
+// AVX512BW_MM256_STOREU_EPI16 does the same as the intrinsic _mm256_storeu_epi16
+// (vmovdqu16 m256, ymm).
 func AVX512BW_MM256_STOREU_EPI16(mem_addr []byte, a M256) {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -2967,9 +2805,8 @@ func AVX512BW_MM256_STOREU_EPI16(mem_addr []byte, a M256) {
 	}
 }
 
-// AVX512BW_MM256_STOREU_EPI8 is _mm256_storeu_epi8: Store 256-bits (composed of 32 packed
-// 8-bit integers) from "a" into memory. "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM256_STOREU_EPI8 does the same as the intrinsic _mm256_storeu_epi8 (vmovdqu8
+// m256, ymm).
 func AVX512BW_MM256_STOREU_EPI8(mem_addr []byte, a M256) {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -2979,9 +2816,8 @@ func AVX512BW_MM256_STOREU_EPI8(mem_addr []byte, a M256) {
 	}
 }
 
-// AVX512BW_MM_STOREU_EPI16 is _mm_storeu_epi16: Store 128-bits (composed of 8 packed
-// 16-bit integers) from "a" into memory. "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM_STOREU_EPI16 does the same as the intrinsic _mm_storeu_epi16 (vmovdqu16
+// m128, xmm).
 func AVX512BW_MM_STOREU_EPI16(mem_addr []byte, a M128) {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -2991,9 +2827,8 @@ func AVX512BW_MM_STOREU_EPI16(mem_addr []byte, a M128) {
 	}
 }
 
-// AVX512BW_MM_STOREU_EPI8 is _mm_storeu_epi8: Store 128-bits (composed of 16 packed 8-bit
-// integers) from "a" into memory. "mem_addr" does not need to be aligned on any particular
-// boundary.
+// AVX512BW_MM_STOREU_EPI8 does the same as the intrinsic _mm_storeu_epi8 (vmovdqu8 m128,
+// xmm).
 func AVX512BW_MM_STOREU_EPI8(mem_addr []byte, a M128) {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -3003,10 +2838,8 @@ func AVX512BW_MM_STOREU_EPI8(mem_addr []byte, a M128) {
 	}
 }
 
-// AVX512BW_MM256_MASK_ABS_EPI8 is _mm256_mask_abs_epi8: Compute the absolute value of
-// packed signed 8-bit integers in "a", and store the unsigned results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM256_MASK_ABS_EPI8 does the same as the intrinsic _mm256_mask_abs_epi8 (vpabsb
+// ymm {k}, ymm).
 func AVX512BW_MM256_MASK_ABS_EPI8(src M256, k uint32, a M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3029,9 +2862,8 @@ func AVX512BW_MM256_MASK_ABS_EPI8(src M256, k uint32, a M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_ABS_EPI8 is _mm256_maskz_abs_epi8: Compute the absolute value of
-// packed signed 8-bit integers in "a", and store the unsigned results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_ABS_EPI8 does the same as the intrinsic _mm256_maskz_abs_epi8
+// (vpabsb ymm {z}, ymm).
 func AVX512BW_MM256_MASKZ_ABS_EPI8(k uint32, a M256) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -3053,9 +2885,8 @@ func AVX512BW_MM256_MASKZ_ABS_EPI8(k uint32, a M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_ABS_EPI8 is _mm_mask_abs_epi8: Compute the absolute value of packed
-// signed 8-bit integers in "a", and store the unsigned results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_ABS_EPI8 does the same as the intrinsic _mm_mask_abs_epi8 (vpabsb xmm
+// {k}, xmm).
 func AVX512BW_MM_MASK_ABS_EPI8(src M128, k uint16, a M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3078,9 +2909,8 @@ func AVX512BW_MM_MASK_ABS_EPI8(src M128, k uint16, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_ABS_EPI8 is _mm_maskz_abs_epi8: Compute the absolute value of packed
-// signed 8-bit integers in "a", and store the unsigned results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_ABS_EPI8 does the same as the intrinsic _mm_maskz_abs_epi8 (vpabsb xmm
+// {z}, xmm).
 func AVX512BW_MM_MASKZ_ABS_EPI8(k uint16, a M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -3102,10 +2932,8 @@ func AVX512BW_MM_MASKZ_ABS_EPI8(k uint16, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_ABS_EPI16 is _mm256_mask_abs_epi16: Compute the absolute value of
-// packed signed 16-bit integers in "a", and store the unsigned results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM256_MASK_ABS_EPI16 does the same as the intrinsic _mm256_mask_abs_epi16
+// (vpabsw ymm {k}, ymm).
 func AVX512BW_MM256_MASK_ABS_EPI16(src M256, k uint16, a M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3128,9 +2956,8 @@ func AVX512BW_MM256_MASK_ABS_EPI16(src M256, k uint16, a M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_ABS_EPI16 is _mm256_maskz_abs_epi16: Compute the absolute value of
-// packed signed 16-bit integers in "a", and store the unsigned results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_ABS_EPI16 does the same as the intrinsic _mm256_maskz_abs_epi16
+// (vpabsw ymm {z}, ymm).
 func AVX512BW_MM256_MASKZ_ABS_EPI16(k uint16, a M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -3152,9 +2979,8 @@ func AVX512BW_MM256_MASKZ_ABS_EPI16(k uint16, a M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_ABS_EPI16 is _mm_mask_abs_epi16: Compute the absolute value of packed
-// signed 16-bit integers in "a", and store the unsigned results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_ABS_EPI16 does the same as the intrinsic _mm_mask_abs_epi16 (vpabsw xmm
+// {k}, xmm).
 func AVX512BW_MM_MASK_ABS_EPI16(src M128, k uint8, a M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3177,9 +3003,8 @@ func AVX512BW_MM_MASK_ABS_EPI16(src M128, k uint8, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_ABS_EPI16 is _mm_maskz_abs_epi16: Compute the absolute value of packed
-// signed 16-bit integers in "a", and store the unsigned results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_ABS_EPI16 does the same as the intrinsic _mm_maskz_abs_epi16 (vpabsw
+// xmm {z}, xmm).
 func AVX512BW_MM_MASKZ_ABS_EPI16(k uint8, a M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -3201,9 +3026,8 @@ func AVX512BW_MM_MASKZ_ABS_EPI16(k uint8, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_ADD_EPI8 is _mm256_mask_add_epi8: Add packed 8-bit integers in "a"
-// and "b", and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_ADD_EPI8 does the same as the intrinsic _mm256_mask_add_epi8 (vpaddb
+// ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_ADD_EPI8(src M256, k uint32, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3227,9 +3051,8 @@ func AVX512BW_MM256_MASK_ADD_EPI8(src M256, k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_ADD_EPI8 is _mm256_maskz_add_epi8: Add packed 8-bit integers in "a"
-// and "b", and store the results in "dst" using zeromask "k" (elements are zeroed out when
-// the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_ADD_EPI8 does the same as the intrinsic _mm256_maskz_add_epi8
+// (vpaddb ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_ADD_EPI8(k uint32, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -3252,9 +3075,8 @@ func AVX512BW_MM256_MASKZ_ADD_EPI8(k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_ADD_EPI8 is _mm_mask_add_epi8: Add packed 8-bit integers in "a" and
-// "b", and store the results in "dst" using writemask "k" (elements are copied from "src"
-// when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_ADD_EPI8 does the same as the intrinsic _mm_mask_add_epi8 (vpaddb xmm
+// {k}, xmm, xmm).
 func AVX512BW_MM_MASK_ADD_EPI8(src M128, k uint16, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3278,9 +3100,8 @@ func AVX512BW_MM_MASK_ADD_EPI8(src M128, k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_ADD_EPI8 is _mm_maskz_add_epi8: Add packed 8-bit integers in "a" and
-// "b", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_ADD_EPI8 does the same as the intrinsic _mm_maskz_add_epi8 (vpaddb xmm
+// {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_ADD_EPI8(k uint16, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -3303,9 +3124,8 @@ func AVX512BW_MM_MASKZ_ADD_EPI8(k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_ADDS_EPI8 is _mm256_mask_adds_epi8: Add packed signed 8-bit integers
-// in "a" and "b" using saturation, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_ADDS_EPI8 does the same as the intrinsic _mm256_mask_adds_epi8
+// (vpaddsb ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_ADDS_EPI8(src M256, k uint32, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3329,9 +3149,8 @@ func AVX512BW_MM256_MASK_ADDS_EPI8(src M256, k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_ADDS_EPI8 is _mm256_maskz_adds_epi8: Add packed signed 8-bit
-// integers in "a" and "b" using saturation, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_ADDS_EPI8 does the same as the intrinsic _mm256_maskz_adds_epi8
+// (vpaddsb ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_ADDS_EPI8(k uint32, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -3354,9 +3173,8 @@ func AVX512BW_MM256_MASKZ_ADDS_EPI8(k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_ADDS_EPI8 is _mm_mask_adds_epi8: Add packed signed 8-bit integers in
-// "a" and "b" using saturation, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_ADDS_EPI8 does the same as the intrinsic _mm_mask_adds_epi8 (vpaddsb
+// xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_ADDS_EPI8(src M128, k uint16, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3380,9 +3198,8 @@ func AVX512BW_MM_MASK_ADDS_EPI8(src M128, k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_ADDS_EPI8 is _mm_maskz_adds_epi8: Add packed signed 8-bit integers in
-// "a" and "b" using saturation, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_ADDS_EPI8 does the same as the intrinsic _mm_maskz_adds_epi8 (vpaddsb
+// xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_ADDS_EPI8(k uint16, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -3405,9 +3222,8 @@ func AVX512BW_MM_MASKZ_ADDS_EPI8(k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_ADDS_EPI16 is _mm256_mask_adds_epi16: Add packed signed 16-bit
-// integers in "a" and "b" using saturation, and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_ADDS_EPI16 does the same as the intrinsic _mm256_mask_adds_epi16
+// (vpaddsw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_ADDS_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3431,9 +3247,8 @@ func AVX512BW_MM256_MASK_ADDS_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_ADDS_EPI16 is _mm256_maskz_adds_epi16: Add packed signed 16-bit
-// integers in "a" and "b" using saturation, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_ADDS_EPI16 does the same as the intrinsic _mm256_maskz_adds_epi16
+// (vpaddsw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_ADDS_EPI16(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -3456,9 +3271,8 @@ func AVX512BW_MM256_MASKZ_ADDS_EPI16(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_ADDS_EPI16 is _mm_mask_adds_epi16: Add packed signed 16-bit integers in
-// "a" and "b" using saturation, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_ADDS_EPI16 does the same as the intrinsic _mm_mask_adds_epi16 (vpaddsw
+// xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_ADDS_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3482,9 +3296,8 @@ func AVX512BW_MM_MASK_ADDS_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_ADDS_EPI16 is _mm_maskz_adds_epi16: Add packed signed 16-bit integers
-// in "a" and "b" using saturation, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_ADDS_EPI16 does the same as the intrinsic _mm_maskz_adds_epi16
+// (vpaddsw xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_ADDS_EPI16(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -3507,9 +3320,8 @@ func AVX512BW_MM_MASKZ_ADDS_EPI16(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_ADDS_EPU8 is _mm256_mask_adds_epu8: Add packed unsigned 8-bit
-// integers in "a" and "b" using saturation, and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_ADDS_EPU8 does the same as the intrinsic _mm256_mask_adds_epu8
+// (vpaddusb ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_ADDS_EPU8(src M256, k uint32, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3533,9 +3345,8 @@ func AVX512BW_MM256_MASK_ADDS_EPU8(src M256, k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_ADDS_EPU8 is _mm256_maskz_adds_epu8: Add packed unsigned 8-bit
-// integers in "a" and "b" using saturation, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_ADDS_EPU8 does the same as the intrinsic _mm256_maskz_adds_epu8
+// (vpaddusb ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_ADDS_EPU8(k uint32, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -3558,9 +3369,8 @@ func AVX512BW_MM256_MASKZ_ADDS_EPU8(k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_ADDS_EPU8 is _mm_mask_adds_epu8: Add packed unsigned 8-bit integers in
-// "a" and "b" using saturation, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_ADDS_EPU8 does the same as the intrinsic _mm_mask_adds_epu8 (vpaddusb
+// xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_ADDS_EPU8(src M128, k uint16, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3584,9 +3394,8 @@ func AVX512BW_MM_MASK_ADDS_EPU8(src M128, k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_ADDS_EPU8 is _mm_maskz_adds_epu8: Add packed unsigned 8-bit integers
-// in "a" and "b" using saturation, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_ADDS_EPU8 does the same as the intrinsic _mm_maskz_adds_epu8 (vpaddusb
+// xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_ADDS_EPU8(k uint16, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -3609,9 +3418,8 @@ func AVX512BW_MM_MASKZ_ADDS_EPU8(k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_ADDS_EPU16 is _mm256_mask_adds_epu16: Add packed unsigned 16-bit
-// integers in "a" and "b" using saturation, and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_ADDS_EPU16 does the same as the intrinsic _mm256_mask_adds_epu16
+// (vpaddusw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_ADDS_EPU16(src M256, k uint16, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3635,9 +3443,8 @@ func AVX512BW_MM256_MASK_ADDS_EPU16(src M256, k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_ADDS_EPU16 is _mm256_maskz_adds_epu16: Add packed unsigned 16-bit
-// integers in "a" and "b" using saturation, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_ADDS_EPU16 does the same as the intrinsic _mm256_maskz_adds_epu16
+// (vpaddusw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_ADDS_EPU16(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -3660,9 +3467,8 @@ func AVX512BW_MM256_MASKZ_ADDS_EPU16(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_ADDS_EPU16 is _mm_mask_adds_epu16: Add packed unsigned 16-bit integers
-// in "a" and "b" using saturation, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_ADDS_EPU16 does the same as the intrinsic _mm_mask_adds_epu16 (vpaddusw
+// xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_ADDS_EPU16(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3686,9 +3492,8 @@ func AVX512BW_MM_MASK_ADDS_EPU16(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_ADDS_EPU16 is _mm_maskz_adds_epu16: Add packed unsigned 16-bit
-// integers in "a" and "b" using saturation, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_ADDS_EPU16 does the same as the intrinsic _mm_maskz_adds_epu16
+// (vpaddusw xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_ADDS_EPU16(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -3711,9 +3516,8 @@ func AVX512BW_MM_MASKZ_ADDS_EPU16(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_ADD_EPI16 is _mm256_mask_add_epi16: Add packed 16-bit integers in
-// "a" and "b", and store the results in "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_ADD_EPI16 does the same as the intrinsic _mm256_mask_add_epi16
+// (vpaddw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_ADD_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3737,9 +3541,8 @@ func AVX512BW_MM256_MASK_ADD_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_ADD_EPI16 is _mm256_maskz_add_epi16: Add packed 16-bit integers in
-// "a" and "b", and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_ADD_EPI16 does the same as the intrinsic _mm256_maskz_add_epi16
+// (vpaddw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_ADD_EPI16(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -3762,9 +3565,8 @@ func AVX512BW_MM256_MASKZ_ADD_EPI16(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_ADD_EPI16 is _mm_mask_add_epi16: Add packed 16-bit integers in "a" and
-// "b", and store the results in "dst" using writemask "k" (elements are copied from "src"
-// when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_ADD_EPI16 does the same as the intrinsic _mm_mask_add_epi16 (vpaddw xmm
+// {k}, xmm, xmm).
 func AVX512BW_MM_MASK_ADD_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3788,9 +3590,8 @@ func AVX512BW_MM_MASK_ADD_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_ADD_EPI16 is _mm_maskz_add_epi16: Add packed 16-bit integers in "a"
-// and "b", and store the results in "dst" using zeromask "k" (elements are zeroed out when
-// the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_ADD_EPI16 does the same as the intrinsic _mm_maskz_add_epi16 (vpaddw
+// xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_ADD_EPI16(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -3813,9 +3614,8 @@ func AVX512BW_MM_MASKZ_ADD_EPI16(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_AVG_EPU8 is _mm256_mask_avg_epu8: Average packed unsigned 8-bit
-// integers in "a" and "b", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_AVG_EPU8 does the same as the intrinsic _mm256_mask_avg_epu8 (vpavgb
+// ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_AVG_EPU8(src M256, k uint32, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3839,9 +3639,8 @@ func AVX512BW_MM256_MASK_AVG_EPU8(src M256, k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_AVG_EPU8 is _mm256_maskz_avg_epu8: Average packed unsigned 8-bit
-// integers in "a" and "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_AVG_EPU8 does the same as the intrinsic _mm256_maskz_avg_epu8
+// (vpavgb ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_AVG_EPU8(k uint32, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -3864,9 +3663,8 @@ func AVX512BW_MM256_MASKZ_AVG_EPU8(k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_AVG_EPU8 is _mm_mask_avg_epu8: Average packed unsigned 8-bit integers
-// in "a" and "b", and store the results in "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_AVG_EPU8 does the same as the intrinsic _mm_mask_avg_epu8 (vpavgb xmm
+// {k}, xmm, xmm).
 func AVX512BW_MM_MASK_AVG_EPU8(src M128, k uint16, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3890,9 +3688,8 @@ func AVX512BW_MM_MASK_AVG_EPU8(src M128, k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_AVG_EPU8 is _mm_maskz_avg_epu8: Average packed unsigned 8-bit integers
-// in "a" and "b", and store the results in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_AVG_EPU8 does the same as the intrinsic _mm_maskz_avg_epu8 (vpavgb xmm
+// {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_AVG_EPU8(k uint16, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -3915,9 +3712,8 @@ func AVX512BW_MM_MASKZ_AVG_EPU8(k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_AVG_EPU16 is _mm256_mask_avg_epu16: Average packed unsigned 16-bit
-// integers in "a" and "b", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_AVG_EPU16 does the same as the intrinsic _mm256_mask_avg_epu16
+// (vpavgw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_AVG_EPU16(src M256, k uint16, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3941,9 +3737,8 @@ func AVX512BW_MM256_MASK_AVG_EPU16(src M256, k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_AVG_EPU16 is _mm256_maskz_avg_epu16: Average packed unsigned 16-bit
-// integers in "a" and "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_AVG_EPU16 does the same as the intrinsic _mm256_maskz_avg_epu16
+// (vpavgw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_AVG_EPU16(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -3966,9 +3761,8 @@ func AVX512BW_MM256_MASKZ_AVG_EPU16(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_AVG_EPU16 is _mm_mask_avg_epu16: Average packed unsigned 16-bit
-// integers in "a" and "b", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_AVG_EPU16 does the same as the intrinsic _mm_mask_avg_epu16 (vpavgw xmm
+// {k}, xmm, xmm).
 func AVX512BW_MM_MASK_AVG_EPU16(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3992,9 +3786,8 @@ func AVX512BW_MM_MASK_AVG_EPU16(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_AVG_EPU16 is _mm_maskz_avg_epu16: Average packed unsigned 16-bit
-// integers in "a" and "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_AVG_EPU16 does the same as the intrinsic _mm_maskz_avg_epu16 (vpavgw
+// xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_AVG_EPU16(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -4017,11 +3810,8 @@ func AVX512BW_MM_MASKZ_AVG_EPU16(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_MADDUBS_EPI16 is _mm256_mask_maddubs_epi16: Multiply packed unsigned
-// 8-bit integers in "a" by packed signed 8-bit integers in "b", producing intermediate
-// signed 16-bit integers. Horizontally add adjacent pairs of intermediate signed 16-bit
-// integers, and pack the saturated results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_MADDUBS_EPI16 does the same as the intrinsic
+// _mm256_mask_maddubs_epi16 (vpmaddubsw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_MADDUBS_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KS16)
@@ -4045,11 +3835,8 @@ func AVX512BW_MM256_MASK_MADDUBS_EPI16(src M256, k uint16, a M256, b M256) M256 
 	}
 }
 
-// AVX512BW_MM256_MASKZ_MADDUBS_EPI16 is _mm256_maskz_maddubs_epi16: Multiply packed
-// unsigned 8-bit integers in "a" by packed signed 8-bit integers in "b", producing
-// intermediate signed 16-bit integers. Horizontally add adjacent pairs of intermediate
-// signed 16-bit integers, and pack the saturated results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_MADDUBS_EPI16 does the same as the intrinsic
+// _mm256_maskz_maddubs_epi16 (vpmaddubsw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_MADDUBS_EPI16(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -4072,11 +3859,8 @@ func AVX512BW_MM256_MASKZ_MADDUBS_EPI16(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_MADDUBS_EPI16 is _mm_mask_maddubs_epi16: Multiply packed unsigned 8-bit
-// integers in "a" by packed signed 8-bit integers in "b", producing intermediate signed
-// 16-bit integers. Horizontally add adjacent pairs of intermediate signed 16-bit integers,
-// and pack the saturated results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_MADDUBS_EPI16 does the same as the intrinsic _mm_mask_maddubs_epi16
+// (vpmaddubsw xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_MADDUBS_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KS16)
@@ -4100,11 +3884,8 @@ func AVX512BW_MM_MASK_MADDUBS_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_MADDUBS_EPI16 is _mm_maskz_maddubs_epi16: Multiply packed unsigned
-// 8-bit integers in "a" by packed signed 8-bit integers in "b", producing intermediate
-// signed 16-bit integers. Horizontally add adjacent pairs of intermediate signed 16-bit
-// integers, and pack the saturated results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_MADDUBS_EPI16 does the same as the intrinsic _mm_maskz_maddubs_epi16
+// (vpmaddubsw xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_MADDUBS_EPI16(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -4127,11 +3908,8 @@ func AVX512BW_MM_MASKZ_MADDUBS_EPI16(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_MADD_EPI16 is _mm256_mask_madd_epi16: Multiply packed signed 16-bit
-// integers in "a" and "b", producing intermediate signed 32-bit integers. Horizontally add
-// adjacent pairs of intermediate 32-bit integers, and pack the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM256_MASK_MADD_EPI16 does the same as the intrinsic _mm256_mask_madd_epi16
+// (vpmaddwd ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_MADD_EPI16(src M256, k uint8, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -4155,11 +3933,8 @@ func AVX512BW_MM256_MASK_MADD_EPI16(src M256, k uint8, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_MADD_EPI16 is _mm256_maskz_madd_epi16: Multiply packed signed
-// 16-bit integers in "a" and "b", producing intermediate signed 32-bit integers.
-// Horizontally add adjacent pairs of intermediate 32-bit integers, and pack the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM256_MASKZ_MADD_EPI16 does the same as the intrinsic _mm256_maskz_madd_epi16
+// (vpmaddwd ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_MADD_EPI16(k uint8, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -4182,11 +3957,8 @@ func AVX512BW_MM256_MASKZ_MADD_EPI16(k uint8, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_MADD_EPI16 is _mm_mask_madd_epi16: Multiply packed signed 16-bit
-// integers in "a" and "b", producing intermediate signed 32-bit integers. Horizontally add
-// adjacent pairs of intermediate 32-bit integers, and pack the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_MADD_EPI16 does the same as the intrinsic _mm_mask_madd_epi16 (vpmaddwd
+// xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_MADD_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -4210,10 +3982,8 @@ func AVX512BW_MM_MASK_MADD_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_MADD_EPI16 is _mm_maskz_madd_epi16: Multiply packed signed 16-bit
-// integers in "a" and "b", producing intermediate signed 32-bit integers. Horizontally add
-// adjacent pairs of intermediate 32-bit integers, and pack the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_MADD_EPI16 does the same as the intrinsic _mm_maskz_madd_epi16
+// (vpmaddwd xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_MADD_EPI16(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -4236,9 +4006,8 @@ func AVX512BW_MM_MASKZ_MADD_EPI16(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_MAX_EPI8 is _mm256_mask_max_epi8: Compare packed signed 8-bit
-// integers in "a" and "b", and store packed maximum values in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_MAX_EPI8 does the same as the intrinsic _mm256_mask_max_epi8
+// (vpmaxsb ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_MAX_EPI8(src M256, k uint32, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -4262,9 +4031,8 @@ func AVX512BW_MM256_MASK_MAX_EPI8(src M256, k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_MAX_EPI8 is _mm256_maskz_max_epi8: Compare packed signed 8-bit
-// integers in "a" and "b", and store packed maximum values in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_MAX_EPI8 does the same as the intrinsic _mm256_maskz_max_epi8
+// (vpmaxsb ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_MAX_EPI8(k uint32, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -4287,9 +4055,8 @@ func AVX512BW_MM256_MASKZ_MAX_EPI8(k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_MAX_EPI8 is _mm_mask_max_epi8: Compare packed signed 8-bit integers in
-// "a" and "b", and store packed maximum values in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_MAX_EPI8 does the same as the intrinsic _mm_mask_max_epi8 (vpmaxsb xmm
+// {k}, xmm, xmm).
 func AVX512BW_MM_MASK_MAX_EPI8(src M128, k uint16, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -4313,9 +4080,8 @@ func AVX512BW_MM_MASK_MAX_EPI8(src M128, k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_MAX_EPI8 is _mm_maskz_max_epi8: Compare packed signed 8-bit integers
-// in "a" and "b", and store packed maximum values in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_MAX_EPI8 does the same as the intrinsic _mm_maskz_max_epi8 (vpmaxsb
+// xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_MAX_EPI8(k uint16, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -4338,9 +4104,8 @@ func AVX512BW_MM_MASKZ_MAX_EPI8(k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_MAX_EPI16 is _mm256_mask_max_epi16: Compare packed signed 16-bit
-// integers in "a" and "b", and store packed maximum values in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_MAX_EPI16 does the same as the intrinsic _mm256_mask_max_epi16
+// (vpmaxsw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_MAX_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -4364,9 +4129,8 @@ func AVX512BW_MM256_MASK_MAX_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_MAX_EPI16 is _mm256_maskz_max_epi16: Compare packed signed 16-bit
-// integers in "a" and "b", and store packed maximum values in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_MAX_EPI16 does the same as the intrinsic _mm256_maskz_max_epi16
+// (vpmaxsw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_MAX_EPI16(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -4389,9 +4153,8 @@ func AVX512BW_MM256_MASKZ_MAX_EPI16(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_MAX_EPI16 is _mm_mask_max_epi16: Compare packed signed 16-bit integers
-// in "a" and "b", and store packed maximum values in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_MAX_EPI16 does the same as the intrinsic _mm_mask_max_epi16 (vpmaxsw
+// xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_MAX_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -4415,9 +4178,8 @@ func AVX512BW_MM_MASK_MAX_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_MAX_EPI16 is _mm_maskz_max_epi16: Compare packed signed 16-bit
-// integers in "a" and "b", and store packed maximum values in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_MAX_EPI16 does the same as the intrinsic _mm_maskz_max_epi16 (vpmaxsw
+// xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_MAX_EPI16(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -4440,9 +4202,8 @@ func AVX512BW_MM_MASKZ_MAX_EPI16(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_MAX_EPU8 is _mm256_mask_max_epu8: Compare packed unsigned 8-bit
-// integers in "a" and "b", and store packed maximum values in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_MAX_EPU8 does the same as the intrinsic _mm256_mask_max_epu8
+// (vpmaxub ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_MAX_EPU8(src M256, k uint32, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -4466,9 +4227,8 @@ func AVX512BW_MM256_MASK_MAX_EPU8(src M256, k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_MAX_EPU8 is _mm256_maskz_max_epu8: Compare packed unsigned 8-bit
-// integers in "a" and "b", and store packed maximum values in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_MAX_EPU8 does the same as the intrinsic _mm256_maskz_max_epu8
+// (vpmaxub ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_MAX_EPU8(k uint32, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -4491,9 +4251,8 @@ func AVX512BW_MM256_MASKZ_MAX_EPU8(k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_MAX_EPU8 is _mm_mask_max_epu8: Compare packed unsigned 8-bit integers
-// in "a" and "b", and store packed maximum values in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_MAX_EPU8 does the same as the intrinsic _mm_mask_max_epu8 (vpmaxub xmm
+// {k}, xmm, xmm).
 func AVX512BW_MM_MASK_MAX_EPU8(src M128, k uint16, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -4517,9 +4276,8 @@ func AVX512BW_MM_MASK_MAX_EPU8(src M128, k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_MAX_EPU8 is _mm_maskz_max_epu8: Compare packed unsigned 8-bit integers
-// in "a" and "b", and store packed maximum values in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_MAX_EPU8 does the same as the intrinsic _mm_maskz_max_epu8 (vpmaxub
+// xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_MAX_EPU8(k uint16, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -4542,9 +4300,8 @@ func AVX512BW_MM_MASKZ_MAX_EPU8(k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_MAX_EPU16 is _mm256_mask_max_epu16: Compare packed unsigned 16-bit
-// integers in "a" and "b", and store packed maximum values in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_MAX_EPU16 does the same as the intrinsic _mm256_mask_max_epu16
+// (vpmaxuw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_MAX_EPU16(src M256, k uint16, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -4568,9 +4325,8 @@ func AVX512BW_MM256_MASK_MAX_EPU16(src M256, k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_MAX_EPU16 is _mm256_maskz_max_epu16: Compare packed unsigned 16-bit
-// integers in "a" and "b", and store packed maximum values in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_MAX_EPU16 does the same as the intrinsic _mm256_maskz_max_epu16
+// (vpmaxuw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_MAX_EPU16(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -4593,9 +4349,8 @@ func AVX512BW_MM256_MASKZ_MAX_EPU16(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_MAX_EPU16 is _mm_mask_max_epu16: Compare packed unsigned 16-bit
-// integers in "a" and "b", and store packed maximum values in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_MAX_EPU16 does the same as the intrinsic _mm_mask_max_epu16 (vpmaxuw
+// xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_MAX_EPU16(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -4619,9 +4374,8 @@ func AVX512BW_MM_MASK_MAX_EPU16(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_MAX_EPU16 is _mm_maskz_max_epu16: Compare packed unsigned 16-bit
-// integers in "a" and "b", and store packed maximum values in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_MAX_EPU16 does the same as the intrinsic _mm_maskz_max_epu16 (vpmaxuw
+// xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_MAX_EPU16(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -4644,9 +4398,8 @@ func AVX512BW_MM_MASKZ_MAX_EPU16(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_MIN_EPI8 is _mm256_mask_min_epi8: Compare packed signed 8-bit
-// integers in "a" and "b", and store packed minimum values in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_MIN_EPI8 does the same as the intrinsic _mm256_mask_min_epi8
+// (vpminsb ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_MIN_EPI8(src M256, k uint32, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -4670,9 +4423,8 @@ func AVX512BW_MM256_MASK_MIN_EPI8(src M256, k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_MIN_EPI8 is _mm256_maskz_min_epi8: Compare packed signed 8-bit
-// integers in "a" and "b", and store packed minimum values in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_MIN_EPI8 does the same as the intrinsic _mm256_maskz_min_epi8
+// (vpminsb ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_MIN_EPI8(k uint32, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -4695,9 +4447,8 @@ func AVX512BW_MM256_MASKZ_MIN_EPI8(k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_MIN_EPI8 is _mm_mask_min_epi8: Compare packed signed 8-bit integers in
-// "a" and "b", and store packed minimum values in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_MIN_EPI8 does the same as the intrinsic _mm_mask_min_epi8 (vpminsb xmm
+// {k}, xmm, xmm).
 func AVX512BW_MM_MASK_MIN_EPI8(src M128, k uint16, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -4721,9 +4472,8 @@ func AVX512BW_MM_MASK_MIN_EPI8(src M128, k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_MIN_EPI8 is _mm_maskz_min_epi8: Compare packed signed 8-bit integers
-// in "a" and "b", and store packed minimum values in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_MIN_EPI8 does the same as the intrinsic _mm_maskz_min_epi8 (vpminsb
+// xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_MIN_EPI8(k uint16, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -4746,9 +4496,8 @@ func AVX512BW_MM_MASKZ_MIN_EPI8(k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_MIN_EPI16 is _mm256_mask_min_epi16: Compare packed signed 16-bit
-// integers in "a" and "b", and store packed minimum values in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_MIN_EPI16 does the same as the intrinsic _mm256_mask_min_epi16
+// (vpminsw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_MIN_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -4772,9 +4521,8 @@ func AVX512BW_MM256_MASK_MIN_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_MIN_EPI16 is _mm256_maskz_min_epi16: Compare packed signed 16-bit
-// integers in "a" and "b", and store packed minimum values in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_MIN_EPI16 does the same as the intrinsic _mm256_maskz_min_epi16
+// (vpminsw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_MIN_EPI16(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -4797,9 +4545,8 @@ func AVX512BW_MM256_MASKZ_MIN_EPI16(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_MIN_EPI16 is _mm_mask_min_epi16: Compare packed signed 16-bit integers
-// in "a" and "b", and store packed minimum values in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_MIN_EPI16 does the same as the intrinsic _mm_mask_min_epi16 (vpminsw
+// xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_MIN_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -4823,9 +4570,8 @@ func AVX512BW_MM_MASK_MIN_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_MIN_EPI16 is _mm_maskz_min_epi16: Compare packed signed 16-bit
-// integers in "a" and "b", and store packed minimum values in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_MIN_EPI16 does the same as the intrinsic _mm_maskz_min_epi16 (vpminsw
+// xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_MIN_EPI16(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -4848,9 +4594,8 @@ func AVX512BW_MM_MASKZ_MIN_EPI16(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_MIN_EPU8 is _mm256_mask_min_epu8: Compare packed unsigned 8-bit
-// integers in "a" and "b", and store packed minimum values in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_MIN_EPU8 does the same as the intrinsic _mm256_mask_min_epu8
+// (vpminub ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_MIN_EPU8(src M256, k uint32, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -4874,9 +4619,8 @@ func AVX512BW_MM256_MASK_MIN_EPU8(src M256, k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_MIN_EPU8 is _mm256_maskz_min_epu8: Compare packed unsigned 8-bit
-// integers in "a" and "b", and store packed minimum values in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_MIN_EPU8 does the same as the intrinsic _mm256_maskz_min_epu8
+// (vpminub ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_MIN_EPU8(k uint32, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -4899,9 +4643,8 @@ func AVX512BW_MM256_MASKZ_MIN_EPU8(k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_MIN_EPU8 is _mm_mask_min_epu8: Compare packed unsigned 8-bit integers
-// in "a" and "b", and store packed minimum values in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_MIN_EPU8 does the same as the intrinsic _mm_mask_min_epu8 (vpminub xmm
+// {k}, xmm, xmm).
 func AVX512BW_MM_MASK_MIN_EPU8(src M128, k uint16, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -4925,9 +4668,8 @@ func AVX512BW_MM_MASK_MIN_EPU8(src M128, k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_MIN_EPU8 is _mm_maskz_min_epu8: Compare packed unsigned 8-bit integers
-// in "a" and "b", and store packed minimum values in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_MIN_EPU8 does the same as the intrinsic _mm_maskz_min_epu8 (vpminub
+// xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_MIN_EPU8(k uint16, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -4950,9 +4692,8 @@ func AVX512BW_MM_MASKZ_MIN_EPU8(k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_MIN_EPU16 is _mm256_mask_min_epu16: Compare packed unsigned 16-bit
-// integers in "a" and "b", and store packed minimum values in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_MIN_EPU16 does the same as the intrinsic _mm256_mask_min_epu16
+// (vpminuw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_MIN_EPU16(src M256, k uint16, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -4976,9 +4717,8 @@ func AVX512BW_MM256_MASK_MIN_EPU16(src M256, k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_MIN_EPU16 is _mm256_maskz_min_epu16: Compare packed unsigned 16-bit
-// integers in "a" and "b", and store packed minimum values in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_MIN_EPU16 does the same as the intrinsic _mm256_maskz_min_epu16
+// (vpminuw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_MIN_EPU16(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -5001,9 +4741,8 @@ func AVX512BW_MM256_MASKZ_MIN_EPU16(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_MIN_EPU16 is _mm_mask_min_epu16: Compare packed unsigned 16-bit
-// integers in "a" and "b", and store packed minimum values in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_MIN_EPU16 does the same as the intrinsic _mm_mask_min_epu16 (vpminuw
+// xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_MIN_EPU16(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -5027,9 +4766,8 @@ func AVX512BW_MM_MASK_MIN_EPU16(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_MIN_EPU16 is _mm_maskz_min_epu16: Compare packed unsigned 16-bit
-// integers in "a" and "b", and store packed minimum values in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_MIN_EPU16 does the same as the intrinsic _mm_maskz_min_epu16 (vpminuw
+// xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_MIN_EPU16(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -5052,11 +4790,8 @@ func AVX512BW_MM_MASKZ_MIN_EPU16(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_MULHRS_EPI16 is _mm256_mask_mulhrs_epi16: Multiply packed signed
-// 16-bit integers in "a" and "b", producing intermediate signed 32-bit integers. Truncate
-// each intermediate integer to the 18 most significant bits, round by adding 1, and store
-// bits [16:1] to "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_MULHRS_EPI16 does the same as the intrinsic _mm256_mask_mulhrs_epi16
+// (vpmulhrsw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_MULHRS_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -5082,11 +4817,8 @@ func AVX512BW_MM256_MASK_MULHRS_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_MULHRS_EPI16 is _mm256_maskz_mulhrs_epi16: Multiply packed signed
-// 16-bit integers in "a" and "b", producing intermediate signed 32-bit integers. Truncate
-// each intermediate integer to the 18 most significant bits, round by adding 1, and store
-// bits [16:1] to "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM256_MASKZ_MULHRS_EPI16 does the same as the intrinsic
+// _mm256_maskz_mulhrs_epi16 (vpmulhrsw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_MULHRS_EPI16(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -5111,11 +4843,8 @@ func AVX512BW_MM256_MASKZ_MULHRS_EPI16(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_MULHRS_EPI16 is _mm_mask_mulhrs_epi16: Multiply packed signed 16-bit
-// integers in "a" and "b", producing intermediate signed 32-bit integers. Truncate each
-// intermediate integer to the 18 most significant bits, round by adding 1, and store bits
-// [16:1] to "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM_MASK_MULHRS_EPI16 does the same as the intrinsic _mm_mask_mulhrs_epi16
+// (vpmulhrsw xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_MULHRS_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -5141,11 +4870,8 @@ func AVX512BW_MM_MASK_MULHRS_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_MULHRS_EPI16 is _mm_maskz_mulhrs_epi16: Multiply packed signed 16-bit
-// integers in "a" and "b", producing intermediate signed 32-bit integers. Truncate each
-// intermediate integer to the 18 most significant bits, round by adding 1, and store bits
-// [16:1] to "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM_MASKZ_MULHRS_EPI16 does the same as the intrinsic _mm_maskz_mulhrs_epi16
+// (vpmulhrsw xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_MULHRS_EPI16(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -5170,10 +4896,8 @@ func AVX512BW_MM_MASKZ_MULHRS_EPI16(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_MULHI_EPU16 is _mm256_mask_mulhi_epu16: Multiply the packed unsigned
-// 16-bit integers in "a" and "b", producing intermediate 32-bit integers, and store the
-// high 16 bits of the intermediate integers in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_MULHI_EPU16 does the same as the intrinsic _mm256_mask_mulhi_epu16
+// (vpmulhuw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_MULHI_EPU16(src M256, k uint16, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -5199,10 +4923,8 @@ func AVX512BW_MM256_MASK_MULHI_EPU16(src M256, k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_MULHI_EPU16 is _mm256_maskz_mulhi_epu16: Multiply the packed
-// unsigned 16-bit integers in "a" and "b", producing intermediate 32-bit integers, and
-// store the high 16 bits of the intermediate integers in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_MULHI_EPU16 does the same as the intrinsic _mm256_maskz_mulhi_epu16
+// (vpmulhuw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_MULHI_EPU16(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -5227,10 +4949,8 @@ func AVX512BW_MM256_MASKZ_MULHI_EPU16(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_MULHI_EPU16 is _mm_mask_mulhi_epu16: Multiply the packed unsigned
-// 16-bit integers in "a" and "b", producing intermediate 32-bit integers, and store the
-// high 16 bits of the intermediate integers in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_MULHI_EPU16 does the same as the intrinsic _mm_mask_mulhi_epu16
+// (vpmulhuw xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_MULHI_EPU16(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -5256,10 +4976,8 @@ func AVX512BW_MM_MASK_MULHI_EPU16(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_MULHI_EPU16 is _mm_maskz_mulhi_epu16: Multiply the packed unsigned
-// 16-bit integers in "a" and "b", producing intermediate 32-bit integers, and store the
-// high 16 bits of the intermediate integers in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_MULHI_EPU16 does the same as the intrinsic _mm_maskz_mulhi_epu16
+// (vpmulhuw xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_MULHI_EPU16(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -5284,10 +5002,8 @@ func AVX512BW_MM_MASKZ_MULHI_EPU16(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_MULHI_EPI16 is _mm256_mask_mulhi_epi16: Multiply the packed signed
-// 16-bit integers in "a" and "b", producing intermediate 32-bit integers, and store the
-// high 16 bits of the intermediate integers in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_MULHI_EPI16 does the same as the intrinsic _mm256_mask_mulhi_epi16
+// (vpmulhw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_MULHI_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -5313,10 +5029,8 @@ func AVX512BW_MM256_MASK_MULHI_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_MULHI_EPI16 is _mm256_maskz_mulhi_epi16: Multiply the packed signed
-// 16-bit integers in "a" and "b", producing intermediate 32-bit integers, and store the
-// high 16 bits of the intermediate integers in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_MULHI_EPI16 does the same as the intrinsic _mm256_maskz_mulhi_epi16
+// (vpmulhw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_MULHI_EPI16(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -5341,10 +5055,8 @@ func AVX512BW_MM256_MASKZ_MULHI_EPI16(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_MULHI_EPI16 is _mm_mask_mulhi_epi16: Multiply the packed signed 16-bit
-// integers in "a" and "b", producing intermediate 32-bit integers, and store the high 16
-// bits of the intermediate integers in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_MULHI_EPI16 does the same as the intrinsic _mm_mask_mulhi_epi16
+// (vpmulhw xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_MULHI_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -5370,10 +5082,8 @@ func AVX512BW_MM_MASK_MULHI_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_MULHI_EPI16 is _mm_maskz_mulhi_epi16: Multiply the packed signed
-// 16-bit integers in "a" and "b", producing intermediate 32-bit integers, and store the
-// high 16 bits of the intermediate integers in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_MULHI_EPI16 does the same as the intrinsic _mm_maskz_mulhi_epi16
+// (vpmulhw xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_MULHI_EPI16(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -5398,10 +5108,8 @@ func AVX512BW_MM_MASKZ_MULHI_EPI16(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_MULLO_EPI16 is _mm256_mask_mullo_epi16: Multiply the packed 16-bit
-// integers in "a" and "b", producing intermediate 32-bit integers, and store the low 16
-// bits of the intermediate integers in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_MULLO_EPI16 does the same as the intrinsic _mm256_mask_mullo_epi16
+// (vpmullw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_MULLO_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -5427,10 +5135,8 @@ func AVX512BW_MM256_MASK_MULLO_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_MULLO_EPI16 is _mm256_maskz_mullo_epi16: Multiply the packed 16-bit
-// integers in "a" and "b", producing intermediate 32-bit integers, and store the low 16
-// bits of the intermediate integers in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_MULLO_EPI16 does the same as the intrinsic _mm256_maskz_mullo_epi16
+// (vpmullw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_MULLO_EPI16(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -5455,10 +5161,8 @@ func AVX512BW_MM256_MASKZ_MULLO_EPI16(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_MULLO_EPI16 is _mm_mask_mullo_epi16: Multiply the packed 16-bit
-// integers in "a" and "b", producing intermediate 32-bit integers, and store the low 16
-// bits of the intermediate integers in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_MULLO_EPI16 does the same as the intrinsic _mm_mask_mullo_epi16
+// (vpmullw xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_MULLO_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -5484,10 +5188,8 @@ func AVX512BW_MM_MASK_MULLO_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_MULLO_EPI16 is _mm_maskz_mullo_epi16: Multiply the packed 16-bit
-// integers in "a" and "b", producing intermediate 32-bit integers, and store the low 16
-// bits of the intermediate integers in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_MULLO_EPI16 does the same as the intrinsic _mm_maskz_mullo_epi16
+// (vpmullw xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_MULLO_EPI16(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -5512,9 +5214,8 @@ func AVX512BW_MM_MASKZ_MULLO_EPI16(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_SUB_EPI8 is _mm256_mask_sub_epi8: Subtract packed 8-bit integers in
-// "b" from packed 8-bit integers in "a", and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_SUB_EPI8 does the same as the intrinsic _mm256_mask_sub_epi8 (vpsubb
+// ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_SUB_EPI8(src M256, k uint32, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -5538,9 +5239,8 @@ func AVX512BW_MM256_MASK_SUB_EPI8(src M256, k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_SUB_EPI8 is _mm256_maskz_sub_epi8: Subtract packed 8-bit integers
-// in "b" from packed 8-bit integers in "a", and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_SUB_EPI8 does the same as the intrinsic _mm256_maskz_sub_epi8
+// (vpsubb ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_SUB_EPI8(k uint32, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -5563,9 +5263,8 @@ func AVX512BW_MM256_MASKZ_SUB_EPI8(k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_SUB_EPI8 is _mm_mask_sub_epi8: Subtract packed 8-bit integers in "b"
-// from packed 8-bit integers in "a", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_SUB_EPI8 does the same as the intrinsic _mm_mask_sub_epi8 (vpsubb xmm
+// {k}, xmm, xmm).
 func AVX512BW_MM_MASK_SUB_EPI8(src M128, k uint16, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -5589,9 +5288,8 @@ func AVX512BW_MM_MASK_SUB_EPI8(src M128, k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_SUB_EPI8 is _mm_maskz_sub_epi8: Subtract packed 8-bit integers in "b"
-// from packed 8-bit integers in "a", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_SUB_EPI8 does the same as the intrinsic _mm_maskz_sub_epi8 (vpsubb xmm
+// {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_SUB_EPI8(k uint16, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -5614,10 +5312,8 @@ func AVX512BW_MM_MASKZ_SUB_EPI8(k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_SUBS_EPI8 is _mm256_mask_subs_epi8: Subtract packed signed 8-bit
-// integers in "b" from packed 8-bit integers in "a" using saturation, and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_SUBS_EPI8 does the same as the intrinsic _mm256_mask_subs_epi8
+// (vpsubsb ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_SUBS_EPI8(src M256, k uint32, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -5641,10 +5337,8 @@ func AVX512BW_MM256_MASK_SUBS_EPI8(src M256, k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_SUBS_EPI8 is _mm256_maskz_subs_epi8: Subtract packed signed 8-bit
-// integers in "b" from packed 8-bit integers in "a" using saturation, and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM256_MASKZ_SUBS_EPI8 does the same as the intrinsic _mm256_maskz_subs_epi8
+// (vpsubsb ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_SUBS_EPI8(k uint32, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -5667,10 +5361,8 @@ func AVX512BW_MM256_MASKZ_SUBS_EPI8(k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_SUBS_EPI8 is _mm_mask_subs_epi8: Subtract packed signed 8-bit integers
-// in "b" from packed 8-bit integers in "a" using saturation, and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512BW_MM_MASK_SUBS_EPI8 does the same as the intrinsic _mm_mask_subs_epi8 (vpsubsb
+// xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_SUBS_EPI8(src M128, k uint16, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -5694,10 +5386,8 @@ func AVX512BW_MM_MASK_SUBS_EPI8(src M128, k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_SUBS_EPI8 is _mm_maskz_subs_epi8: Subtract packed signed 8-bit
-// integers in "b" from packed 8-bit integers in "a" using saturation, and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM_MASKZ_SUBS_EPI8 does the same as the intrinsic _mm_maskz_subs_epi8 (vpsubsb
+// xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_SUBS_EPI8(k uint16, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -5720,10 +5410,8 @@ func AVX512BW_MM_MASKZ_SUBS_EPI8(k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_SUBS_EPI16 is _mm256_mask_subs_epi16: Subtract packed signed 16-bit
-// integers in "b" from packed 16-bit integers in "a" using saturation, and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_SUBS_EPI16 does the same as the intrinsic _mm256_mask_subs_epi16
+// (vpsubsw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_SUBS_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -5747,10 +5435,8 @@ func AVX512BW_MM256_MASK_SUBS_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_SUBS_EPI16 is _mm256_maskz_subs_epi16: Subtract packed signed
-// 16-bit integers in "b" from packed 16-bit integers in "a" using saturation, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM256_MASKZ_SUBS_EPI16 does the same as the intrinsic _mm256_maskz_subs_epi16
+// (vpsubsw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_SUBS_EPI16(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -5773,10 +5459,8 @@ func AVX512BW_MM256_MASKZ_SUBS_EPI16(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_SUBS_EPI16 is _mm_mask_subs_epi16: Subtract packed signed 16-bit
-// integers in "b" from packed 16-bit integers in "a" using saturation, and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM_MASK_SUBS_EPI16 does the same as the intrinsic _mm_mask_subs_epi16 (vpsubsw
+// xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_SUBS_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -5800,10 +5484,8 @@ func AVX512BW_MM_MASK_SUBS_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_SUBS_EPI16 is _mm_maskz_subs_epi16: Subtract packed signed 16-bit
-// integers in "b" from packed 16-bit integers in "a" using saturation, and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM_MASKZ_SUBS_EPI16 does the same as the intrinsic _mm_maskz_subs_epi16
+// (vpsubsw xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_SUBS_EPI16(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -5826,10 +5508,8 @@ func AVX512BW_MM_MASKZ_SUBS_EPI16(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_SUBS_EPU8 is _mm256_mask_subs_epu8: Subtract packed unsigned 8-bit
-// integers in "b" from packed unsigned 8-bit integers in "a" using saturation, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_SUBS_EPU8 does the same as the intrinsic _mm256_mask_subs_epu8
+// (vpsubusb ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_SUBS_EPU8(src M256, k uint32, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -5853,10 +5533,8 @@ func AVX512BW_MM256_MASK_SUBS_EPU8(src M256, k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_SUBS_EPU8 is _mm256_maskz_subs_epu8: Subtract packed unsigned 8-bit
-// integers in "b" from packed unsigned 8-bit integers in "a" using saturation, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM256_MASKZ_SUBS_EPU8 does the same as the intrinsic _mm256_maskz_subs_epu8
+// (vpsubusb ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_SUBS_EPU8(k uint32, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -5879,10 +5557,8 @@ func AVX512BW_MM256_MASKZ_SUBS_EPU8(k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_SUBS_EPU8 is _mm_mask_subs_epu8: Subtract packed unsigned 8-bit
-// integers in "b" from packed unsigned 8-bit integers in "a" using saturation, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM_MASK_SUBS_EPU8 does the same as the intrinsic _mm_mask_subs_epu8 (vpsubusb
+// xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_SUBS_EPU8(src M128, k uint16, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -5906,10 +5582,8 @@ func AVX512BW_MM_MASK_SUBS_EPU8(src M128, k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_SUBS_EPU8 is _mm_maskz_subs_epu8: Subtract packed unsigned 8-bit
-// integers in "b" from packed unsigned 8-bit integers in "a" using saturation, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM_MASKZ_SUBS_EPU8 does the same as the intrinsic _mm_maskz_subs_epu8 (vpsubusb
+// xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_SUBS_EPU8(k uint16, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -5932,10 +5606,8 @@ func AVX512BW_MM_MASKZ_SUBS_EPU8(k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_SUBS_EPU16 is _mm256_mask_subs_epu16: Subtract packed unsigned
-// 16-bit integers in "b" from packed unsigned 16-bit integers in "a" using saturation, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_SUBS_EPU16 does the same as the intrinsic _mm256_mask_subs_epu16
+// (vpsubusw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_SUBS_EPU16(src M256, k uint16, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -5959,10 +5631,8 @@ func AVX512BW_MM256_MASK_SUBS_EPU16(src M256, k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_SUBS_EPU16 is _mm256_maskz_subs_epu16: Subtract packed unsigned
-// 16-bit integers in "b" from packed unsigned 16-bit integers in "a" using saturation, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_SUBS_EPU16 does the same as the intrinsic _mm256_maskz_subs_epu16
+// (vpsubusw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_SUBS_EPU16(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -5985,10 +5655,8 @@ func AVX512BW_MM256_MASKZ_SUBS_EPU16(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_SUBS_EPU16 is _mm_mask_subs_epu16: Subtract packed unsigned 16-bit
-// integers in "b" from packed unsigned 16-bit integers in "a" using saturation, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM_MASK_SUBS_EPU16 does the same as the intrinsic _mm_mask_subs_epu16 (vpsubusw
+// xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_SUBS_EPU16(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -6012,10 +5680,8 @@ func AVX512BW_MM_MASK_SUBS_EPU16(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_SUBS_EPU16 is _mm_maskz_subs_epu16: Subtract packed unsigned 16-bit
-// integers in "b" from packed unsigned 16-bit integers in "a" using saturation, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM_MASKZ_SUBS_EPU16 does the same as the intrinsic _mm_maskz_subs_epu16
+// (vpsubusw xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_SUBS_EPU16(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -6038,10 +5704,8 @@ func AVX512BW_MM_MASKZ_SUBS_EPU16(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_SUB_EPI16 is _mm256_mask_sub_epi16: Subtract packed 16-bit integers
-// in "b" from packed 16-bit integers in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM256_MASK_SUB_EPI16 does the same as the intrinsic _mm256_mask_sub_epi16
+// (vpsubw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_SUB_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -6065,9 +5729,8 @@ func AVX512BW_MM256_MASK_SUB_EPI16(src M256, k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_SUB_EPI16 is _mm256_maskz_sub_epi16: Subtract packed 16-bit
-// integers in "b" from packed 16-bit integers in "a", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_SUB_EPI16 does the same as the intrinsic _mm256_maskz_sub_epi16
+// (vpsubw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_SUB_EPI16(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -6090,9 +5753,8 @@ func AVX512BW_MM256_MASKZ_SUB_EPI16(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_SUB_EPI16 is _mm_mask_sub_epi16: Subtract packed 16-bit integers in "b"
-// from packed 16-bit integers in "a", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_SUB_EPI16 does the same as the intrinsic _mm_mask_sub_epi16 (vpsubw xmm
+// {k}, xmm, xmm).
 func AVX512BW_MM_MASK_SUB_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -6116,9 +5778,8 @@ func AVX512BW_MM_MASK_SUB_EPI16(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_SUB_EPI16 is _mm_maskz_sub_epi16: Subtract packed 16-bit integers in
-// "b" from packed 16-bit integers in "a", and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_SUB_EPI16 does the same as the intrinsic _mm_maskz_sub_epi16 (vpsubw
+// xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_SUB_EPI16(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -6141,10 +5802,8 @@ func AVX512BW_MM_MASKZ_SUB_EPI16(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_PACKS_EPI32 is _mm256_mask_packs_epi32: Convert packed signed 32-bit
-// integers from "a" and "b" to packed 16-bit integers using signed saturation, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_PACKS_EPI32 does the same as the intrinsic _mm256_mask_packs_epi32
+// (vpackssdw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_PACKS_EPI32(src M256, k uint16, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KS16)
@@ -6185,10 +5844,8 @@ func AVX512BW_MM256_MASK_PACKS_EPI32(src M256, k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_PACKS_EPI32 is _mm256_maskz_packs_epi32: Convert packed signed
-// 32-bit integers from "a" and "b" to packed 16-bit integers using signed saturation, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_PACKS_EPI32 does the same as the intrinsic _mm256_maskz_packs_epi32
+// (vpackssdw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_PACKS_EPI32(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -6228,10 +5885,8 @@ func AVX512BW_MM256_MASKZ_PACKS_EPI32(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_PACKS_EPI32 is _mm_mask_packs_epi32: Convert packed signed 32-bit
-// integers from "a" and "b" to packed 16-bit integers using signed saturation, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM_MASK_PACKS_EPI32 does the same as the intrinsic _mm_mask_packs_epi32
+// (vpackssdw xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_PACKS_EPI32(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KS16)
@@ -6264,10 +5919,8 @@ func AVX512BW_MM_MASK_PACKS_EPI32(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_PACKS_EPI32 is _mm_maskz_packs_epi32: Convert packed signed 32-bit
-// integers from "a" and "b" to packed 16-bit integers using signed saturation, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM_MASKZ_PACKS_EPI32 does the same as the intrinsic _mm_maskz_packs_epi32
+// (vpackssdw xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_PACKS_EPI32(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -6299,10 +5952,8 @@ func AVX512BW_MM_MASKZ_PACKS_EPI32(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_PACKS_EPI16 is _mm256_mask_packs_epi16: Convert packed signed 16-bit
-// integers from "a" and "b" to packed 8-bit integers using signed saturation, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_PACKS_EPI16 does the same as the intrinsic _mm256_mask_packs_epi16
+// (vpacksswb ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_PACKS_EPI16(src M256, k uint32, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KS8)
@@ -6359,10 +6010,8 @@ func AVX512BW_MM256_MASK_PACKS_EPI16(src M256, k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_PACKS_EPI16 is _mm256_maskz_packs_epi16: Convert packed signed
-// 16-bit integers from "a" and "b" to packed 8-bit integers using signed saturation, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_PACKS_EPI16 does the same as the intrinsic _mm256_maskz_packs_epi16
+// (vpacksswb ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_PACKS_EPI16(k uint32, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -6418,10 +6067,8 @@ func AVX512BW_MM256_MASKZ_PACKS_EPI16(k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_PACKS_EPI16 is _mm_mask_packs_epi16: Convert packed signed 16-bit
-// integers from "a" and "b" to packed 8-bit integers using signed saturation, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM_MASK_PACKS_EPI16 does the same as the intrinsic _mm_mask_packs_epi16
+// (vpacksswb xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_PACKS_EPI16(src M128, k uint16, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KS8)
@@ -6462,10 +6109,8 @@ func AVX512BW_MM_MASK_PACKS_EPI16(src M128, k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_PACKS_EPI16 is _mm_maskz_packs_epi16: Convert packed signed 16-bit
-// integers from "a" and "b" to packed 8-bit integers using signed saturation, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM_MASKZ_PACKS_EPI16 does the same as the intrinsic _mm_maskz_packs_epi16
+// (vpacksswb xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_PACKS_EPI16(k uint16, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -6505,10 +6150,8 @@ func AVX512BW_MM_MASKZ_PACKS_EPI16(k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_PACKUS_EPI32 is _mm256_mask_packus_epi32: Convert packed signed
-// 32-bit integers from "a" and "b" to packed 16-bit integers using unsigned saturation,
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_PACKUS_EPI32 does the same as the intrinsic _mm256_mask_packus_epi32
+// (vpackusdw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_PACKUS_EPI32(src M256, k uint16, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -6549,10 +6192,8 @@ func AVX512BW_MM256_MASK_PACKUS_EPI32(src M256, k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_PACKUS_EPI32 is _mm256_maskz_packus_epi32: Convert packed signed
-// 32-bit integers from "a" and "b" to packed 16-bit integers using unsigned saturation,
-// and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_PACKUS_EPI32 does the same as the intrinsic
+// _mm256_maskz_packus_epi32 (vpackusdw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_PACKUS_EPI32(k uint16, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -6592,10 +6233,8 @@ func AVX512BW_MM256_MASKZ_PACKUS_EPI32(k uint16, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_PACKUS_EPI32 is _mm_mask_packus_epi32: Convert packed signed 32-bit
-// integers from "a" and "b" to packed 16-bit integers using unsigned saturation, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM_MASK_PACKUS_EPI32 does the same as the intrinsic _mm_mask_packus_epi32
+// (vpackusdw xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_PACKUS_EPI32(src M128, k uint8, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -6628,10 +6267,8 @@ func AVX512BW_MM_MASK_PACKUS_EPI32(src M128, k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_PACKUS_EPI32 is _mm_maskz_packus_epi32: Convert packed signed 32-bit
-// integers from "a" and "b" to packed 16-bit integers using unsigned saturation, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM_MASKZ_PACKUS_EPI32 does the same as the intrinsic _mm_maskz_packus_epi32
+// (vpackusdw xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_PACKUS_EPI32(k uint8, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -6663,10 +6300,8 @@ func AVX512BW_MM_MASKZ_PACKUS_EPI32(k uint8, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_PACKUS_EPI16 is _mm256_mask_packus_epi16: Convert packed signed
-// 16-bit integers from "a" and "b" to packed 8-bit integers using unsigned saturation, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_PACKUS_EPI16 does the same as the intrinsic _mm256_mask_packus_epi16
+// (vpackuswb ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_PACKUS_EPI16(src M256, k uint32, a M256, b M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -6723,10 +6358,8 @@ func AVX512BW_MM256_MASK_PACKUS_EPI16(src M256, k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_PACKUS_EPI16 is _mm256_maskz_packus_epi16: Convert packed signed
-// 16-bit integers from "a" and "b" to packed 8-bit integers using unsigned saturation, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_PACKUS_EPI16 does the same as the intrinsic
+// _mm256_maskz_packus_epi16 (vpackuswb ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_PACKUS_EPI16(k uint32, a M256, b M256) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -6782,10 +6415,8 @@ func AVX512BW_MM256_MASKZ_PACKUS_EPI16(k uint32, a M256, b M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_PACKUS_EPI16 is _mm_mask_packus_epi16: Convert packed signed 16-bit
-// integers from "a" and "b" to packed 8-bit integers using unsigned saturation, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM_MASK_PACKUS_EPI16 does the same as the intrinsic _mm_mask_packus_epi16
+// (vpackuswb xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_PACKUS_EPI16(src M128, k uint16, a M128, b M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -6826,10 +6457,8 @@ func AVX512BW_MM_MASK_PACKUS_EPI16(src M128, k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_PACKUS_EPI16 is _mm_maskz_packus_epi16: Convert packed signed 16-bit
-// integers from "a" and "b" to packed 8-bit integers using unsigned saturation, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM_MASKZ_PACKUS_EPI16 does the same as the intrinsic _mm_maskz_packus_epi16
+// (vpackuswb xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_PACKUS_EPI16(k uint16, a M128, b M128) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -6869,9 +6498,8 @@ func AVX512BW_MM_MASKZ_PACKUS_EPI16(k uint16, a M128, b M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_CVTSEPI16_EPI8 is _mm256_cvtsepi16_epi8: Convert packed signed 16-bit
-// integers in "a" to packed 8-bit integers with signed saturation, and store the results
-// in "dst".
+// AVX512BW_MM256_CVTSEPI16_EPI8 does the same as the intrinsic _mm256_cvtsepi16_epi8
+// (vpmovswb xmm, ymm).
 func AVX512BW_MM256_CVTSEPI16_EPI8(a M256) M128 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -6890,10 +6518,8 @@ func AVX512BW_MM256_CVTSEPI16_EPI8(a M256) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CVTSEPI16_EPI8 is _mm256_mask_cvtsepi16_epi8: Convert packed signed
-// 16-bit integers in "a" to packed 8-bit integers with signed saturation, and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_CVTSEPI16_EPI8 does the same as the intrinsic
+// _mm256_mask_cvtsepi16_epi8 (vpmovswb xmm {k}, ymm).
 func AVX512BW_MM256_MASK_CVTSEPI16_EPI8(src M128, k uint16, a M256) M128 {
 	{
 		src := FromBytes(src[:], KS8)
@@ -6918,10 +6544,8 @@ func AVX512BW_MM256_MASK_CVTSEPI16_EPI8(src M128, k uint16, a M256) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CVTSEPI16_STOREU_EPI8 is _mm256_mask_cvtsepi16_storeu_epi8: Convert
-// packed signed 16-bit integers in "a" to packed 8-bit integers with signed saturation,
-// and store the active results (those with their respective bit set in writemask "k") to
-// unaligned memory at "base_addr".
+// AVX512BW_MM256_MASK_CVTSEPI16_STOREU_EPI8 does the same as the intrinsic
+// _mm256_mask_cvtsepi16_storeu_epi8 (vpmovswb m128 {k}, ymm).
 func AVX512BW_MM256_MASK_CVTSEPI16_STOREU_EPI8(base_addr []byte, k uint16, a M256) {
 	{
 		base_addr := Ptr(base_addr)
@@ -6941,10 +6565,8 @@ func AVX512BW_MM256_MASK_CVTSEPI16_STOREU_EPI8(base_addr []byte, k uint16, a M25
 	}
 }
 
-// AVX512BW_MM256_MASKZ_CVTSEPI16_EPI8 is _mm256_maskz_cvtsepi16_epi8: Convert packed
-// signed 16-bit integers in "a" to packed 8-bit integers with signed saturation, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM256_MASKZ_CVTSEPI16_EPI8 does the same as the intrinsic
+// _mm256_maskz_cvtsepi16_epi8 (vpmovswb xmm {z}, ymm).
 func AVX512BW_MM256_MASKZ_CVTSEPI16_EPI8(k uint16, a M256) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -6968,8 +6590,8 @@ func AVX512BW_MM256_MASKZ_CVTSEPI16_EPI8(k uint16, a M256) M128 {
 	}
 }
 
-// AVX512BW_MM_CVTSEPI16_EPI8 is _mm_cvtsepi16_epi8: Convert packed signed 16-bit integers
-// in "a" to packed 8-bit integers with signed saturation, and store the results in "dst".
+// AVX512BW_MM_CVTSEPI16_EPI8 does the same as the intrinsic _mm_cvtsepi16_epi8 (vpmovswb
+// xmm, xmm).
 func AVX512BW_MM_CVTSEPI16_EPI8(a M128) M128 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -6988,10 +6610,8 @@ func AVX512BW_MM_CVTSEPI16_EPI8(a M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASK_CVTSEPI16_EPI8 is _mm_mask_cvtsepi16_epi8: Convert packed signed 16-bit
-// integers in "a" to packed 8-bit integers with signed saturation, and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512BW_MM_MASK_CVTSEPI16_EPI8 does the same as the intrinsic _mm_mask_cvtsepi16_epi8
+// (vpmovswb xmm {k}, xmm).
 func AVX512BW_MM_MASK_CVTSEPI16_EPI8(src M128, k uint8, a M128) M128 {
 	{
 		src := FromBytes(src[:], KS8)
@@ -7016,10 +6636,8 @@ func AVX512BW_MM_MASK_CVTSEPI16_EPI8(src M128, k uint8, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASK_CVTSEPI16_STOREU_EPI8 is _mm_mask_cvtsepi16_storeu_epi8: Convert packed
-// signed 16-bit integers in "a" to packed 8-bit integers with signed saturation, and store
-// the active results (those with their respective bit set in writemask "k") to unaligned
-// memory at "base_addr".
+// AVX512BW_MM_MASK_CVTSEPI16_STOREU_EPI8 does the same as the intrinsic
+// _mm_mask_cvtsepi16_storeu_epi8 (vpmovswb m64 {k}, xmm).
 func AVX512BW_MM_MASK_CVTSEPI16_STOREU_EPI8(base_addr []byte, k uint8, a M128) {
 	{
 		base_addr := Ptr(base_addr)
@@ -7039,10 +6657,8 @@ func AVX512BW_MM_MASK_CVTSEPI16_STOREU_EPI8(base_addr []byte, k uint8, a M128) {
 	}
 }
 
-// AVX512BW_MM_MASKZ_CVTSEPI16_EPI8 is _mm_maskz_cvtsepi16_epi8: Convert packed signed
-// 16-bit integers in "a" to packed 8-bit integers with signed saturation, and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM_MASKZ_CVTSEPI16_EPI8 does the same as the intrinsic _mm_maskz_cvtsepi16_epi8
+// (vpmovswb xmm {z}, xmm).
 func AVX512BW_MM_MASKZ_CVTSEPI16_EPI8(k uint8, a M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -7066,10 +6682,8 @@ func AVX512BW_MM_MASKZ_CVTSEPI16_EPI8(k uint8, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CVTEPI8_EPI16 is _mm256_mask_cvtepi8_epi16: Sign extend packed 8-bit
-// integers in "a" to packed 16-bit integers, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM256_MASK_CVTEPI8_EPI16 does the same as the intrinsic
+// _mm256_mask_cvtepi8_epi16 (vpmovsxbw ymm {k}, xmm).
 func AVX512BW_MM256_MASK_CVTEPI8_EPI16(src M256, k uint16, a M128) M256 {
 	{
 		src := FromBytes(src[:], KS16)
@@ -7094,9 +6708,8 @@ func AVX512BW_MM256_MASK_CVTEPI8_EPI16(src M256, k uint16, a M128) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_CVTEPI8_EPI16 is _mm256_maskz_cvtepi8_epi16: Sign extend packed
-// 8-bit integers in "a" to packed 16-bit integers, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_CVTEPI8_EPI16 does the same as the intrinsic
+// _mm256_maskz_cvtepi8_epi16 (vpmovsxbw ymm {z}, xmm).
 func AVX512BW_MM256_MASKZ_CVTEPI8_EPI16(k uint16, a M128) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -7120,10 +6733,8 @@ func AVX512BW_MM256_MASKZ_CVTEPI8_EPI16(k uint16, a M128) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_CVTEPI8_EPI16 is _mm_mask_cvtepi8_epi16: Sign extend packed 8-bit
-// integers in "a" to packed 16-bit integers, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_CVTEPI8_EPI16 does the same as the intrinsic _mm_mask_cvtepi8_epi16
+// (vpmovsxbw xmm {k}, xmm).
 func AVX512BW_MM_MASK_CVTEPI8_EPI16(src M128, k uint8, a M128) M128 {
 	{
 		src := FromBytes(src[:], KS16)
@@ -7148,9 +6759,8 @@ func AVX512BW_MM_MASK_CVTEPI8_EPI16(src M128, k uint8, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_CVTEPI8_EPI16 is _mm_maskz_cvtepi8_epi16: Sign extend packed 8-bit
-// integers in "a" to packed 16-bit integers, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_CVTEPI8_EPI16 does the same as the intrinsic _mm_maskz_cvtepi8_epi16
+// (vpmovsxbw xmm {z}, xmm).
 func AVX512BW_MM_MASKZ_CVTEPI8_EPI16(k uint8, a M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -7174,9 +6784,8 @@ func AVX512BW_MM_MASKZ_CVTEPI8_EPI16(k uint8, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_CVTUSEPI16_EPI8 is _mm256_cvtusepi16_epi8: Convert packed unsigned 16-bit
-// integers in "a" to packed unsigned 8-bit integers with unsigned saturation, and store
-// the results in "dst".
+// AVX512BW_MM256_CVTUSEPI16_EPI8 does the same as the intrinsic _mm256_cvtusepi16_epi8
+// (vpmovuswb xmm, ymm).
 func AVX512BW_MM256_CVTUSEPI16_EPI8(a M256) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -7195,10 +6804,8 @@ func AVX512BW_MM256_CVTUSEPI16_EPI8(a M256) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CVTUSEPI16_EPI8 is _mm256_mask_cvtusepi16_epi8: Convert packed
-// unsigned 16-bit integers in "a" to packed unsigned 8-bit integers with unsigned
-// saturation, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_CVTUSEPI16_EPI8 does the same as the intrinsic
+// _mm256_mask_cvtusepi16_epi8 (vpmovuswb xmm {k}, ymm).
 func AVX512BW_MM256_MASK_CVTUSEPI16_EPI8(src M128, k uint16, a M256) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -7223,10 +6830,8 @@ func AVX512BW_MM256_MASK_CVTUSEPI16_EPI8(src M128, k uint16, a M256) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CVTUSEPI16_STOREU_EPI8 is _mm256_mask_cvtusepi16_storeu_epi8:
-// Convert packed unsigned 16-bit integers in "a" to packed unsigned 8-bit integers with
-// unsigned saturation, and store the active results (those with their respective bit set
-// in writemask "k") to unaligned memory at "base_addr".
+// AVX512BW_MM256_MASK_CVTUSEPI16_STOREU_EPI8 does the same as the intrinsic
+// _mm256_mask_cvtusepi16_storeu_epi8 (vpmovuswb m128 {k}, ymm).
 func AVX512BW_MM256_MASK_CVTUSEPI16_STOREU_EPI8(base_addr []byte, k uint16, a M256) {
 	{
 		base_addr := Ptr(base_addr)
@@ -7246,10 +6851,8 @@ func AVX512BW_MM256_MASK_CVTUSEPI16_STOREU_EPI8(base_addr []byte, k uint16, a M2
 	}
 }
 
-// AVX512BW_MM256_MASKZ_CVTUSEPI16_EPI8 is _mm256_maskz_cvtusepi16_epi8: Convert packed
-// unsigned 16-bit integers in "a" to packed unsigned 8-bit integers with unsigned
-// saturation, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_CVTUSEPI16_EPI8 does the same as the intrinsic
+// _mm256_maskz_cvtusepi16_epi8 (vpmovuswb xmm {z}, ymm).
 func AVX512BW_MM256_MASKZ_CVTUSEPI16_EPI8(k uint16, a M256) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -7273,9 +6876,8 @@ func AVX512BW_MM256_MASKZ_CVTUSEPI16_EPI8(k uint16, a M256) M128 {
 	}
 }
 
-// AVX512BW_MM_CVTUSEPI16_EPI8 is _mm_cvtusepi16_epi8: Convert packed unsigned 16-bit
-// integers in "a" to packed unsigned 8-bit integers with unsigned saturation, and store
-// the results in "dst".
+// AVX512BW_MM_CVTUSEPI16_EPI8 does the same as the intrinsic _mm_cvtusepi16_epi8
+// (vpmovuswb xmm, xmm).
 func AVX512BW_MM_CVTUSEPI16_EPI8(a M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -7294,10 +6896,8 @@ func AVX512BW_MM_CVTUSEPI16_EPI8(a M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASK_CVTUSEPI16_EPI8 is _mm_mask_cvtusepi16_epi8: Convert packed unsigned
-// 16-bit integers in "a" to packed unsigned 8-bit integers with unsigned saturation, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM_MASK_CVTUSEPI16_EPI8 does the same as the intrinsic _mm_mask_cvtusepi16_epi8
+// (vpmovuswb xmm {k}, xmm).
 func AVX512BW_MM_MASK_CVTUSEPI16_EPI8(src M128, k uint8, a M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -7322,10 +6922,8 @@ func AVX512BW_MM_MASK_CVTUSEPI16_EPI8(src M128, k uint8, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASK_CVTUSEPI16_STOREU_EPI8 is _mm_mask_cvtusepi16_storeu_epi8: Convert
-// packed unsigned 16-bit integers in "a" to packed unsigned 8-bit integers with unsigned
-// saturation, and store the active results (those with their respective bit set in
-// writemask "k") to unaligned memory at "base_addr".
+// AVX512BW_MM_MASK_CVTUSEPI16_STOREU_EPI8 does the same as the intrinsic
+// _mm_mask_cvtusepi16_storeu_epi8 (vpmovuswb m64 {k}, xmm).
 func AVX512BW_MM_MASK_CVTUSEPI16_STOREU_EPI8(base_addr []byte, k uint8, a M128) {
 	{
 		base_addr := Ptr(base_addr)
@@ -7345,10 +6943,8 @@ func AVX512BW_MM_MASK_CVTUSEPI16_STOREU_EPI8(base_addr []byte, k uint8, a M128) 
 	}
 }
 
-// AVX512BW_MM_MASKZ_CVTUSEPI16_EPI8 is _mm_maskz_cvtusepi16_epi8: Convert packed unsigned
-// 16-bit integers in "a" to packed unsigned 8-bit integers with unsigned saturation, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_CVTUSEPI16_EPI8 does the same as the intrinsic
+// _mm_maskz_cvtusepi16_epi8 (vpmovuswb xmm {z}, xmm).
 func AVX512BW_MM_MASKZ_CVTUSEPI16_EPI8(k uint8, a M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -7372,8 +6968,8 @@ func AVX512BW_MM_MASKZ_CVTUSEPI16_EPI8(k uint8, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_CVTEPI16_EPI8 is _mm256_cvtepi16_epi8: Convert packed 16-bit integers in
-// "a" to packed 8-bit integers with truncation, and store the results in "dst".
+// AVX512BW_MM256_CVTEPI16_EPI8 does the same as the intrinsic _mm256_cvtepi16_epi8
+// (vpmovwb xmm, ymm).
 func AVX512BW_MM256_CVTEPI16_EPI8(a M256) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -7392,10 +6988,8 @@ func AVX512BW_MM256_CVTEPI16_EPI8(a M256) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CVTEPI16_EPI8 is _mm256_mask_cvtepi16_epi8: Convert packed 16-bit
-// integers in "a" to packed 8-bit integers with truncation, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// AVX512BW_MM256_MASK_CVTEPI16_EPI8 does the same as the intrinsic
+// _mm256_mask_cvtepi16_epi8 (vpmovwb xmm {k}, ymm).
 func AVX512BW_MM256_MASK_CVTEPI16_EPI8(src M128, k uint16, a M256) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -7420,10 +7014,8 @@ func AVX512BW_MM256_MASK_CVTEPI16_EPI8(src M128, k uint16, a M256) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CVTEPI16_STOREU_EPI8 is _mm256_mask_cvtepi16_storeu_epi8: Convert
-// packed 16-bit integers in "a" to packed 8-bit integers with truncation, and store the
-// active results (those with their respective bit set in writemask "k") to unaligned
-// memory at "base_addr".
+// AVX512BW_MM256_MASK_CVTEPI16_STOREU_EPI8 does the same as the intrinsic
+// _mm256_mask_cvtepi16_storeu_epi8 (vpmovwb m128 {k}, ymm).
 func AVX512BW_MM256_MASK_CVTEPI16_STOREU_EPI8(base_addr []byte, k uint16, a M256) {
 	{
 		base_addr := Ptr(base_addr)
@@ -7443,9 +7035,8 @@ func AVX512BW_MM256_MASK_CVTEPI16_STOREU_EPI8(base_addr []byte, k uint16, a M256
 	}
 }
 
-// AVX512BW_MM256_MASKZ_CVTEPI16_EPI8 is _mm256_maskz_cvtepi16_epi8: Convert packed 16-bit
-// integers in "a" to packed 8-bit integers with truncation, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_CVTEPI16_EPI8 does the same as the intrinsic
+// _mm256_maskz_cvtepi16_epi8 (vpmovwb xmm {z}, ymm).
 func AVX512BW_MM256_MASKZ_CVTEPI16_EPI8(k uint16, a M256) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -7469,8 +7060,8 @@ func AVX512BW_MM256_MASKZ_CVTEPI16_EPI8(k uint16, a M256) M128 {
 	}
 }
 
-// AVX512BW_MM_CVTEPI16_EPI8 is _mm_cvtepi16_epi8: Convert packed 16-bit integers in "a" to
-// packed 8-bit integers with truncation, and store the results in "dst".
+// AVX512BW_MM_CVTEPI16_EPI8 does the same as the intrinsic _mm_cvtepi16_epi8 (vpmovwb xmm,
+// xmm).
 func AVX512BW_MM_CVTEPI16_EPI8(a M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -7489,10 +7080,8 @@ func AVX512BW_MM_CVTEPI16_EPI8(a M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASK_CVTEPI16_EPI8 is _mm_mask_cvtepi16_epi8: Convert packed 16-bit integers
-// in "a" to packed 8-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_CVTEPI16_EPI8 does the same as the intrinsic _mm_mask_cvtepi16_epi8
+// (vpmovwb xmm {k}, xmm).
 func AVX512BW_MM_MASK_CVTEPI16_EPI8(src M128, k uint8, a M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -7517,10 +7106,8 @@ func AVX512BW_MM_MASK_CVTEPI16_EPI8(src M128, k uint8, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASK_CVTEPI16_STOREU_EPI8 is _mm_mask_cvtepi16_storeu_epi8: Convert packed
-// 16-bit integers in "a" to packed 8-bit integers with truncation, and store the active
-// results (those with their respective bit set in writemask "k") to unaligned memory at
-// "base_addr".
+// AVX512BW_MM_MASK_CVTEPI16_STOREU_EPI8 does the same as the intrinsic
+// _mm_mask_cvtepi16_storeu_epi8 (vpmovwb m64 {k}, xmm).
 func AVX512BW_MM_MASK_CVTEPI16_STOREU_EPI8(base_addr []byte, k uint8, a M128) {
 	{
 		base_addr := Ptr(base_addr)
@@ -7540,9 +7127,8 @@ func AVX512BW_MM_MASK_CVTEPI16_STOREU_EPI8(base_addr []byte, k uint8, a M128) {
 	}
 }
 
-// AVX512BW_MM_MASKZ_CVTEPI16_EPI8 is _mm_maskz_cvtepi16_epi8: Convert packed 16-bit
-// integers in "a" to packed 8-bit integers with truncation, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_CVTEPI16_EPI8 does the same as the intrinsic _mm_maskz_cvtepi16_epi8
+// (vpmovwb xmm {z}, xmm).
 func AVX512BW_MM_MASKZ_CVTEPI16_EPI8(k uint8, a M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -7566,10 +7152,8 @@ func AVX512BW_MM_MASKZ_CVTEPI16_EPI8(k uint8, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CVTEPU8_EPI16 is _mm256_mask_cvtepu8_epi16: Zero extend packed
-// unsigned 8-bit integers in "a" to packed 16-bit integers, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// AVX512BW_MM256_MASK_CVTEPU8_EPI16 does the same as the intrinsic
+// _mm256_mask_cvtepu8_epi16 (vpmovzxbw ymm {k}, xmm).
 func AVX512BW_MM256_MASK_CVTEPU8_EPI16(src M256, k uint16, a M128) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -7594,9 +7178,8 @@ func AVX512BW_MM256_MASK_CVTEPU8_EPI16(src M256, k uint16, a M128) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_CVTEPU8_EPI16 is _mm256_maskz_cvtepu8_epi16: Zero extend packed
-// unsigned 8-bit integers in "a" to packed 16-bit integers, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_CVTEPU8_EPI16 does the same as the intrinsic
+// _mm256_maskz_cvtepu8_epi16 (vpmovzxbw ymm {z}, xmm).
 func AVX512BW_MM256_MASKZ_CVTEPU8_EPI16(k uint16, a M128) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -7620,10 +7203,8 @@ func AVX512BW_MM256_MASKZ_CVTEPU8_EPI16(k uint16, a M128) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_CVTEPU8_EPI16 is _mm_mask_cvtepu8_epi16: Zero extend packed unsigned
-// 8-bit integers in "a" to packed 16-bit integers, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_CVTEPU8_EPI16 does the same as the intrinsic _mm_mask_cvtepu8_epi16
+// (vpmovzxbw xmm {k}, xmm).
 func AVX512BW_MM_MASK_CVTEPU8_EPI16(src M128, k uint8, a M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -7648,9 +7229,8 @@ func AVX512BW_MM_MASK_CVTEPU8_EPI16(src M128, k uint8, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_CVTEPU8_EPI16 is _mm_maskz_cvtepu8_epi16: Zero extend packed unsigned
-// 8-bit integers in "a" to packed 16-bit integers, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_CVTEPU8_EPI16 does the same as the intrinsic _mm_maskz_cvtepu8_epi16
+// (vpmovzxbw xmm {z}, xmm).
 func AVX512BW_MM_MASKZ_CVTEPU8_EPI16(k uint8, a M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -7674,9 +7254,8 @@ func AVX512BW_MM_MASKZ_CVTEPU8_EPI16(k uint8, a M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_SET1_EPI8 is _mm256_mask_set1_epi8: Broadcast 8-bit integer "a" to
-// all elements of "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_SET1_EPI8 does the same as the intrinsic _mm256_mask_set1_epi8
+// (vpbroadcastb ymm {k}, r8).
 func AVX512BW_MM256_MASK_SET1_EPI8(src M256, k uint32, a int8) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -7699,9 +7278,8 @@ func AVX512BW_MM256_MASK_SET1_EPI8(src M256, k uint32, a int8) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_SET1_EPI8 is _mm256_maskz_set1_epi8: Broadcast 8-bit integer "a" to
-// all elements of "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM256_MASKZ_SET1_EPI8 does the same as the intrinsic _mm256_maskz_set1_epi8
+// (vpbroadcastb ymm {z}, r8).
 func AVX512BW_MM256_MASKZ_SET1_EPI8(k uint32, a int8) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -7723,9 +7301,8 @@ func AVX512BW_MM256_MASKZ_SET1_EPI8(k uint32, a int8) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_SET1_EPI8 is _mm_mask_set1_epi8: Broadcast 8-bit integer "a" to all
-// elements of "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM_MASK_SET1_EPI8 does the same as the intrinsic _mm_mask_set1_epi8
+// (vpbroadcastb xmm {k}, r8).
 func AVX512BW_MM_MASK_SET1_EPI8(src M128, k uint16, a int8) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -7748,9 +7325,8 @@ func AVX512BW_MM_MASK_SET1_EPI8(src M128, k uint16, a int8) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_SET1_EPI8 is _mm_maskz_set1_epi8: Broadcast 8-bit integer "a" to all
-// elements of "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM_MASKZ_SET1_EPI8 does the same as the intrinsic _mm_maskz_set1_epi8
+// (vpbroadcastb xmm {z}, r8).
 func AVX512BW_MM_MASKZ_SET1_EPI8(k uint16, a int8) M128 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -7772,9 +7348,8 @@ func AVX512BW_MM_MASKZ_SET1_EPI8(k uint16, a int8) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_SET1_EPI16 is _mm256_mask_set1_epi16: Broadcast the low packed
-// 16-bit integer from "a" to all elements of "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_SET1_EPI16 does the same as the intrinsic _mm256_mask_set1_epi16
+// (vpbroadcastw ymm {k}, r16).
 func AVX512BW_MM256_MASK_SET1_EPI16(src M256, k uint16, a int16) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -7797,9 +7372,8 @@ func AVX512BW_MM256_MASK_SET1_EPI16(src M256, k uint16, a int16) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_SET1_EPI16 is _mm256_maskz_set1_epi16: Broadcast 16-bit integer "a"
-// to all elements of "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_SET1_EPI16 does the same as the intrinsic _mm256_maskz_set1_epi16
+// (vpbroadcastw ymm {z}, r16).
 func AVX512BW_MM256_MASKZ_SET1_EPI16(k uint16, a int16) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -7821,9 +7395,8 @@ func AVX512BW_MM256_MASKZ_SET1_EPI16(k uint16, a int16) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_SET1_EPI16 is _mm_mask_set1_epi16: Broadcast the low packed 16-bit
-// integer from "a" to all elements of "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_SET1_EPI16 does the same as the intrinsic _mm_mask_set1_epi16
+// (vpbroadcastw xmm {k}, r16).
 func AVX512BW_MM_MASK_SET1_EPI16(src M128, k uint8, a int16) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -7846,9 +7419,8 @@ func AVX512BW_MM_MASK_SET1_EPI16(src M128, k uint8, a int16) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_SET1_EPI16 is _mm_maskz_set1_epi16: Broadcast the low packed 16-bit
-// integer from "a" to all elements of "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_SET1_EPI16 does the same as the intrinsic _mm_maskz_set1_epi16
+// (vpbroadcastw xmm {z}, r16).
 func AVX512BW_MM_MASKZ_SET1_EPI16(k uint8, a int16) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -7870,9 +7442,8 @@ func AVX512BW_MM_MASKZ_SET1_EPI16(k uint8, a int16) M128 {
 	}
 }
 
-// AVX512BW_MM256_CMP_EPI8_MASK is _mm256_cmp_epi8_mask: Compare packed signed 8-bit
-// integers in "a" and "b" based on the comparison operand specified by "imm8", and store
-// the results in mask vector "k".
+// AVX512BW_MM256_CMP_EPI8_MASK does the same as the intrinsic _mm256_cmp_epi8_mask (vpcmpb
+// k, ymm, ymm, imm8).
 func AVX512BW_MM256_CMP_EPI8_MASK(a M256, b M256, imm8 int32) uint32 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -7912,8 +7483,8 @@ func AVX512BW_MM256_CMP_EPI8_MASK(a M256, b M256, imm8 int32) uint32 {
 	}
 }
 
-// AVX512BW_MM256_CMPEQ_EPI8_MASK is _mm256_cmpeq_epi8_mask: Compare packed signed 8-bit
-// integers in "a" and "b" for equality, and store the results in mask vector "k".
+// AVX512BW_MM256_CMPEQ_EPI8_MASK does the same as the intrinsic _mm256_cmpeq_epi8_mask
+// (vpcmpb k, ymm, ymm).
 func AVX512BW_MM256_CMPEQ_EPI8_MASK(a M256, b M256) uint32 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -7931,9 +7502,8 @@ func AVX512BW_MM256_CMPEQ_EPI8_MASK(a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_CMPGE_EPI8_MASK is _mm256_cmpge_epi8_mask: Compare packed signed 8-bit
-// integers in "a" and "b" for greater-than-or-equal, and store the results in mask vector
-// "k".
+// AVX512BW_MM256_CMPGE_EPI8_MASK does the same as the intrinsic _mm256_cmpge_epi8_mask
+// (vpcmpb k, ymm, ymm).
 func AVX512BW_MM256_CMPGE_EPI8_MASK(a M256, b M256) uint32 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -7951,8 +7521,8 @@ func AVX512BW_MM256_CMPGE_EPI8_MASK(a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_CMPGT_EPI8_MASK is _mm256_cmpgt_epi8_mask: Compare packed signed 8-bit
-// integers in "a" and "b" for greater-than, and store the results in mask vector "k".
+// AVX512BW_MM256_CMPGT_EPI8_MASK does the same as the intrinsic _mm256_cmpgt_epi8_mask
+// (vpcmpb k, ymm, ymm).
 func AVX512BW_MM256_CMPGT_EPI8_MASK(a M256, b M256) uint32 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -7970,9 +7540,8 @@ func AVX512BW_MM256_CMPGT_EPI8_MASK(a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_CMPLE_EPI8_MASK is _mm256_cmple_epi8_mask: Compare packed signed 8-bit
-// integers in "a" and "b" for less-than-or-equal, and store the results in mask vector
-// "k".
+// AVX512BW_MM256_CMPLE_EPI8_MASK does the same as the intrinsic _mm256_cmple_epi8_mask
+// (vpcmpb k, ymm, ymm).
 func AVX512BW_MM256_CMPLE_EPI8_MASK(a M256, b M256) uint32 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -7990,8 +7559,8 @@ func AVX512BW_MM256_CMPLE_EPI8_MASK(a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_CMPLT_EPI8_MASK is _mm256_cmplt_epi8_mask: Compare packed signed 8-bit
-// integers in "a" and "b" for less-than, and store the results in mask vector "k".
+// AVX512BW_MM256_CMPLT_EPI8_MASK does the same as the intrinsic _mm256_cmplt_epi8_mask
+// (vpcmpb k, ymm, ymm).
 func AVX512BW_MM256_CMPLT_EPI8_MASK(a M256, b M256) uint32 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -8009,8 +7578,8 @@ func AVX512BW_MM256_CMPLT_EPI8_MASK(a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_CMPNEQ_EPI8_MASK is _mm256_cmpneq_epi8_mask: Compare packed signed 8-bit
-// integers in "a" and "b" for not-equal, and store the results in mask vector "k".
+// AVX512BW_MM256_CMPNEQ_EPI8_MASK does the same as the intrinsic _mm256_cmpneq_epi8_mask
+// (vpcmpb k, ymm, ymm).
 func AVX512BW_MM256_CMPNEQ_EPI8_MASK(a M256, b M256) uint32 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -8028,10 +7597,8 @@ func AVX512BW_MM256_CMPNEQ_EPI8_MASK(a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMP_EPI8_MASK is _mm256_mask_cmp_epi8_mask: Compare packed signed
-// 8-bit integers in "a" and "b" based on the comparison operand specified by "imm8", and
-// store the results in mask vector "k" using zeromask "k1" (elements are zeroed out when
-// the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_CMP_EPI8_MASK does the same as the intrinsic
+// _mm256_mask_cmp_epi8_mask (vpcmpb k {k}, ymm, ymm, imm8).
 func AVX512BW_MM256_MASK_CMP_EPI8_MASK(k1 uint32, a M256, b M256, imm8 int32) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -8076,10 +7643,8 @@ func AVX512BW_MM256_MASK_CMP_EPI8_MASK(k1 uint32, a M256, b M256, imm8 int32) ui
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPEQ_EPI8_MASK is _mm256_mask_cmpeq_epi8_mask: Compare packed
-// signed 8-bit integers in "a" and "b" for equality, and store the results in mask vector
-// "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM256_MASK_CMPEQ_EPI8_MASK does the same as the intrinsic
+// _mm256_mask_cmpeq_epi8_mask (vpcmpb k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPEQ_EPI8_MASK(k1 uint32, a M256, b M256) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -8102,10 +7667,8 @@ func AVX512BW_MM256_MASK_CMPEQ_EPI8_MASK(k1 uint32, a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPGE_EPI8_MASK is _mm256_mask_cmpge_epi8_mask: Compare packed
-// signed 8-bit integers in "a" and "b" for greater-than-or-equal, and store the results in
-// mask vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM256_MASK_CMPGE_EPI8_MASK does the same as the intrinsic
+// _mm256_mask_cmpge_epi8_mask (vpcmpb k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPGE_EPI8_MASK(k1 uint32, a M256, b M256) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -8128,10 +7691,8 @@ func AVX512BW_MM256_MASK_CMPGE_EPI8_MASK(k1 uint32, a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPGT_EPI8_MASK is _mm256_mask_cmpgt_epi8_mask: Compare packed
-// signed 8-bit integers in "a" and "b" for greater-than, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM256_MASK_CMPGT_EPI8_MASK does the same as the intrinsic
+// _mm256_mask_cmpgt_epi8_mask (vpcmpb k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPGT_EPI8_MASK(k1 uint32, a M256, b M256) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -8154,10 +7715,8 @@ func AVX512BW_MM256_MASK_CMPGT_EPI8_MASK(k1 uint32, a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPLE_EPI8_MASK is _mm256_mask_cmple_epi8_mask: Compare packed
-// signed 8-bit integers in "a" and "b" for less-than-or-equal, and store the results in
-// mask vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM256_MASK_CMPLE_EPI8_MASK does the same as the intrinsic
+// _mm256_mask_cmple_epi8_mask (vpcmpb k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPLE_EPI8_MASK(k1 uint32, a M256, b M256) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -8180,10 +7739,8 @@ func AVX512BW_MM256_MASK_CMPLE_EPI8_MASK(k1 uint32, a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPLT_EPI8_MASK is _mm256_mask_cmplt_epi8_mask: Compare packed
-// signed 8-bit integers in "a" and "b" for less-than, and store the results in mask vector
-// "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM256_MASK_CMPLT_EPI8_MASK does the same as the intrinsic
+// _mm256_mask_cmplt_epi8_mask (vpcmpb k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPLT_EPI8_MASK(k1 uint32, a M256, b M256) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -8206,10 +7763,8 @@ func AVX512BW_MM256_MASK_CMPLT_EPI8_MASK(k1 uint32, a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPNEQ_EPI8_MASK is _mm256_mask_cmpneq_epi8_mask: Compare packed
-// signed 8-bit integers in "a" and "b" for not-equal, and store the results in mask vector
-// "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM256_MASK_CMPNEQ_EPI8_MASK does the same as the intrinsic
+// _mm256_mask_cmpneq_epi8_mask (vpcmpb k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPNEQ_EPI8_MASK(k1 uint32, a M256, b M256) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -8232,9 +7787,8 @@ func AVX512BW_MM256_MASK_CMPNEQ_EPI8_MASK(k1 uint32, a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM_CMP_EPI8_MASK is _mm_cmp_epi8_mask: Compare packed signed 8-bit integers in
-// "a" and "b" based on the comparison operand specified by "imm8", and store the results
-// in mask vector "k".
+// AVX512BW_MM_CMP_EPI8_MASK does the same as the intrinsic _mm_cmp_epi8_mask (vpcmpb k,
+// xmm, xmm, imm8).
 func AVX512BW_MM_CMP_EPI8_MASK(a M128, b M128, imm8 int32) uint16 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -8274,8 +7828,8 @@ func AVX512BW_MM_CMP_EPI8_MASK(a M128, b M128, imm8 int32) uint16 {
 	}
 }
 
-// AVX512BW_MM_CMPEQ_EPI8_MASK is _mm_cmpeq_epi8_mask: Compare packed signed 8-bit integers
-// in "a" and "b" for equality, and store the results in mask vector "k".
+// AVX512BW_MM_CMPEQ_EPI8_MASK does the same as the intrinsic _mm_cmpeq_epi8_mask (vpcmpb
+// k, xmm, xmm).
 func AVX512BW_MM_CMPEQ_EPI8_MASK(a M128, b M128) uint16 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -8293,8 +7847,8 @@ func AVX512BW_MM_CMPEQ_EPI8_MASK(a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_CMPGE_EPI8_MASK is _mm_cmpge_epi8_mask: Compare packed signed 8-bit integers
-// in "a" and "b" for greater-than-or-equal, and store the results in mask vector "k".
+// AVX512BW_MM_CMPGE_EPI8_MASK does the same as the intrinsic _mm_cmpge_epi8_mask (vpcmpb
+// k, xmm, xmm).
 func AVX512BW_MM_CMPGE_EPI8_MASK(a M128, b M128) uint16 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -8312,8 +7866,8 @@ func AVX512BW_MM_CMPGE_EPI8_MASK(a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_CMPGT_EPI8_MASK is _mm_cmpgt_epi8_mask: Compare packed signed 8-bit integers
-// in "a" and "b" for greater-than, and store the results in mask vector "k".
+// AVX512BW_MM_CMPGT_EPI8_MASK does the same as the intrinsic _mm_cmpgt_epi8_mask (vpcmpb
+// k, xmm, xmm).
 func AVX512BW_MM_CMPGT_EPI8_MASK(a M128, b M128) uint16 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -8331,8 +7885,8 @@ func AVX512BW_MM_CMPGT_EPI8_MASK(a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_CMPLE_EPI8_MASK is _mm_cmple_epi8_mask: Compare packed signed 8-bit integers
-// in "a" and "b" for less-than-or-equal, and store the results in mask vector "k".
+// AVX512BW_MM_CMPLE_EPI8_MASK does the same as the intrinsic _mm_cmple_epi8_mask (vpcmpb
+// k, xmm, xmm).
 func AVX512BW_MM_CMPLE_EPI8_MASK(a M128, b M128) uint16 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -8350,8 +7904,8 @@ func AVX512BW_MM_CMPLE_EPI8_MASK(a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_CMPLT_EPI8_MASK is _mm_cmplt_epi8_mask: Compare packed signed 8-bit integers
-// in "a" and "b" for less-than, and store the results in mask vector "k".
+// AVX512BW_MM_CMPLT_EPI8_MASK does the same as the intrinsic _mm_cmplt_epi8_mask (vpcmpb
+// k, xmm, xmm).
 func AVX512BW_MM_CMPLT_EPI8_MASK(a M128, b M128) uint16 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -8369,8 +7923,8 @@ func AVX512BW_MM_CMPLT_EPI8_MASK(a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_CMPNEQ_EPI8_MASK is _mm_cmpneq_epi8_mask: Compare packed signed 8-bit
-// integers in "a" and "b" for not-equal, and store the results in mask vector "k".
+// AVX512BW_MM_CMPNEQ_EPI8_MASK does the same as the intrinsic _mm_cmpneq_epi8_mask (vpcmpb
+// k, xmm, xmm).
 func AVX512BW_MM_CMPNEQ_EPI8_MASK(a M128, b M128) uint16 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -8388,10 +7942,8 @@ func AVX512BW_MM_CMPNEQ_EPI8_MASK(a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMP_EPI8_MASK is _mm_mask_cmp_epi8_mask: Compare packed signed 8-bit
-// integers in "a" and "b" based on the comparison operand specified by "imm8", and store
-// the results in mask vector "k" using zeromask "k1" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM_MASK_CMP_EPI8_MASK does the same as the intrinsic _mm_mask_cmp_epi8_mask
+// (vpcmpb k {k}, xmm, xmm, imm8).
 func AVX512BW_MM_MASK_CMP_EPI8_MASK(k1 uint16, a M128, b M128, imm8 int32) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -8436,10 +7988,8 @@ func AVX512BW_MM_MASK_CMP_EPI8_MASK(k1 uint16, a M128, b M128, imm8 int32) uint1
 	}
 }
 
-// AVX512BW_MM_MASK_CMPEQ_EPI8_MASK is _mm_mask_cmpeq_epi8_mask: Compare packed signed
-// 8-bit integers in "a" and "b" for equality, and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_CMPEQ_EPI8_MASK does the same as the intrinsic _mm_mask_cmpeq_epi8_mask
+// (vpcmpb k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPEQ_EPI8_MASK(k1 uint16, a M128, b M128) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -8462,10 +8012,8 @@ func AVX512BW_MM_MASK_CMPEQ_EPI8_MASK(k1 uint16, a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMPGE_EPI8_MASK is _mm_mask_cmpge_epi8_mask: Compare packed signed
-// 8-bit integers in "a" and "b" for greater-than-or-equal, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM_MASK_CMPGE_EPI8_MASK does the same as the intrinsic _mm_mask_cmpge_epi8_mask
+// (vpcmpb k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPGE_EPI8_MASK(k1 uint16, a M128, b M128) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -8488,10 +8036,8 @@ func AVX512BW_MM_MASK_CMPGE_EPI8_MASK(k1 uint16, a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMPGT_EPI8_MASK is _mm_mask_cmpgt_epi8_mask: Compare packed signed
-// 8-bit integers in "a" and "b" for greater-than, and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_CMPGT_EPI8_MASK does the same as the intrinsic _mm_mask_cmpgt_epi8_mask
+// (vpcmpb k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPGT_EPI8_MASK(k1 uint16, a M128, b M128) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -8514,10 +8060,8 @@ func AVX512BW_MM_MASK_CMPGT_EPI8_MASK(k1 uint16, a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMPLE_EPI8_MASK is _mm_mask_cmple_epi8_mask: Compare packed signed
-// 8-bit integers in "a" and "b" for less-than-or-equal, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM_MASK_CMPLE_EPI8_MASK does the same as the intrinsic _mm_mask_cmple_epi8_mask
+// (vpcmpb k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPLE_EPI8_MASK(k1 uint16, a M128, b M128) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -8540,10 +8084,8 @@ func AVX512BW_MM_MASK_CMPLE_EPI8_MASK(k1 uint16, a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMPLT_EPI8_MASK is _mm_mask_cmplt_epi8_mask: Compare packed signed
-// 8-bit integers in "a" and "b" for less-than, and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_CMPLT_EPI8_MASK does the same as the intrinsic _mm_mask_cmplt_epi8_mask
+// (vpcmpb k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPLT_EPI8_MASK(k1 uint16, a M128, b M128) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -8566,10 +8108,8 @@ func AVX512BW_MM_MASK_CMPLT_EPI8_MASK(k1 uint16, a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMPNEQ_EPI8_MASK is _mm_mask_cmpneq_epi8_mask: Compare packed signed
-// 8-bit integers in "a" and "b" for not-equal, and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_CMPNEQ_EPI8_MASK does the same as the intrinsic
+// _mm_mask_cmpneq_epi8_mask (vpcmpb k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPNEQ_EPI8_MASK(k1 uint16, a M128, b M128) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -8592,9 +8132,8 @@ func AVX512BW_MM_MASK_CMPNEQ_EPI8_MASK(k1 uint16, a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM256_CMP_EPU8_MASK is _mm256_cmp_epu8_mask: Compare packed unsigned 8-bit
-// integers in "a" and "b" based on the comparison operand specified by "imm8", and store
-// the results in mask vector "k".
+// AVX512BW_MM256_CMP_EPU8_MASK does the same as the intrinsic _mm256_cmp_epu8_mask
+// (vpcmpub k, ymm, ymm, imm8).
 func AVX512BW_MM256_CMP_EPU8_MASK(a M256, b M256, imm8 int32) uint32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -8634,8 +8173,8 @@ func AVX512BW_MM256_CMP_EPU8_MASK(a M256, b M256, imm8 int32) uint32 {
 	}
 }
 
-// AVX512BW_MM256_CMPEQ_EPU8_MASK is _mm256_cmpeq_epu8_mask: Compare packed unsigned 8-bit
-// integers in "a" and "b" for equality, and store the results in mask vector "k".
+// AVX512BW_MM256_CMPEQ_EPU8_MASK does the same as the intrinsic _mm256_cmpeq_epu8_mask
+// (vpcmpub k, ymm, ymm).
 func AVX512BW_MM256_CMPEQ_EPU8_MASK(a M256, b M256) uint32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -8653,9 +8192,8 @@ func AVX512BW_MM256_CMPEQ_EPU8_MASK(a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_CMPGE_EPU8_MASK is _mm256_cmpge_epu8_mask: Compare packed unsigned 8-bit
-// integers in "a" and "b" for greater-than-or-equal, and store the results in mask vector
-// "k".
+// AVX512BW_MM256_CMPGE_EPU8_MASK does the same as the intrinsic _mm256_cmpge_epu8_mask
+// (vpcmpub k, ymm, ymm).
 func AVX512BW_MM256_CMPGE_EPU8_MASK(a M256, b M256) uint32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -8673,8 +8211,8 @@ func AVX512BW_MM256_CMPGE_EPU8_MASK(a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_CMPGT_EPU8_MASK is _mm256_cmpgt_epu8_mask: Compare packed unsigned 8-bit
-// integers in "a" and "b" for greater-than, and store the results in mask vector "k".
+// AVX512BW_MM256_CMPGT_EPU8_MASK does the same as the intrinsic _mm256_cmpgt_epu8_mask
+// (vpcmpub k, ymm, ymm).
 func AVX512BW_MM256_CMPGT_EPU8_MASK(a M256, b M256) uint32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -8692,9 +8230,8 @@ func AVX512BW_MM256_CMPGT_EPU8_MASK(a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_CMPLE_EPU8_MASK is _mm256_cmple_epu8_mask: Compare packed unsigned 8-bit
-// integers in "a" and "b" for less-than-or-equal, and store the results in mask vector
-// "k".
+// AVX512BW_MM256_CMPLE_EPU8_MASK does the same as the intrinsic _mm256_cmple_epu8_mask
+// (vpcmpub k, ymm, ymm).
 func AVX512BW_MM256_CMPLE_EPU8_MASK(a M256, b M256) uint32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -8712,8 +8249,8 @@ func AVX512BW_MM256_CMPLE_EPU8_MASK(a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_CMPLT_EPU8_MASK is _mm256_cmplt_epu8_mask: Compare packed unsigned 8-bit
-// integers in "a" and "b" for less-than, and store the results in mask vector "k".
+// AVX512BW_MM256_CMPLT_EPU8_MASK does the same as the intrinsic _mm256_cmplt_epu8_mask
+// (vpcmpub k, ymm, ymm).
 func AVX512BW_MM256_CMPLT_EPU8_MASK(a M256, b M256) uint32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -8731,8 +8268,8 @@ func AVX512BW_MM256_CMPLT_EPU8_MASK(a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_CMPNEQ_EPU8_MASK is _mm256_cmpneq_epu8_mask: Compare packed unsigned
-// 8-bit integers in "a" and "b" for not-equal, and store the results in mask vector "k".
+// AVX512BW_MM256_CMPNEQ_EPU8_MASK does the same as the intrinsic _mm256_cmpneq_epu8_mask
+// (vpcmpub k, ymm, ymm).
 func AVX512BW_MM256_CMPNEQ_EPU8_MASK(a M256, b M256) uint32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -8750,10 +8287,8 @@ func AVX512BW_MM256_CMPNEQ_EPU8_MASK(a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMP_EPU8_MASK is _mm256_mask_cmp_epu8_mask: Compare packed unsigned
-// 8-bit integers in "a" and "b" based on the comparison operand specified by "imm8", and
-// store the results in mask vector "k" using zeromask "k1" (elements are zeroed out when
-// the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_CMP_EPU8_MASK does the same as the intrinsic
+// _mm256_mask_cmp_epu8_mask (vpcmpub k {k}, ymm, ymm, imm8).
 func AVX512BW_MM256_MASK_CMP_EPU8_MASK(k1 uint32, a M256, b M256, imm8 int32) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -8798,10 +8333,8 @@ func AVX512BW_MM256_MASK_CMP_EPU8_MASK(k1 uint32, a M256, b M256, imm8 int32) ui
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPEQ_EPU8_MASK is _mm256_mask_cmpeq_epu8_mask: Compare packed
-// unsigned 8-bit integers in "a" and "b" for equality, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM256_MASK_CMPEQ_EPU8_MASK does the same as the intrinsic
+// _mm256_mask_cmpeq_epu8_mask (vpcmpub k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPEQ_EPU8_MASK(k1 uint32, a M256, b M256) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -8824,10 +8357,8 @@ func AVX512BW_MM256_MASK_CMPEQ_EPU8_MASK(k1 uint32, a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPGE_EPU8_MASK is _mm256_mask_cmpge_epu8_mask: Compare packed
-// unsigned 8-bit integers in "a" and "b" for greater-than-or-equal, and store the results
-// in mask vector "k" using zeromask "k1" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM256_MASK_CMPGE_EPU8_MASK does the same as the intrinsic
+// _mm256_mask_cmpge_epu8_mask (vpcmpub k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPGE_EPU8_MASK(k1 uint32, a M256, b M256) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -8850,10 +8381,8 @@ func AVX512BW_MM256_MASK_CMPGE_EPU8_MASK(k1 uint32, a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPGT_EPU8_MASK is _mm256_mask_cmpgt_epu8_mask: Compare packed
-// unsigned 8-bit integers in "a" and "b" for greater-than, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM256_MASK_CMPGT_EPU8_MASK does the same as the intrinsic
+// _mm256_mask_cmpgt_epu8_mask (vpcmpub k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPGT_EPU8_MASK(k1 uint32, a M256, b M256) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -8876,10 +8405,8 @@ func AVX512BW_MM256_MASK_CMPGT_EPU8_MASK(k1 uint32, a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPLE_EPU8_MASK is _mm256_mask_cmple_epu8_mask: Compare packed
-// unsigned 8-bit integers in "a" and "b" for less-than-or-equal, and store the results in
-// mask vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM256_MASK_CMPLE_EPU8_MASK does the same as the intrinsic
+// _mm256_mask_cmple_epu8_mask (vpcmpub k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPLE_EPU8_MASK(k1 uint32, a M256, b M256) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -8902,10 +8429,8 @@ func AVX512BW_MM256_MASK_CMPLE_EPU8_MASK(k1 uint32, a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPLT_EPU8_MASK is _mm256_mask_cmplt_epu8_mask: Compare packed
-// unsigned 8-bit integers in "a" and "b" for less-than, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM256_MASK_CMPLT_EPU8_MASK does the same as the intrinsic
+// _mm256_mask_cmplt_epu8_mask (vpcmpub k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPLT_EPU8_MASK(k1 uint32, a M256, b M256) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -8928,10 +8453,8 @@ func AVX512BW_MM256_MASK_CMPLT_EPU8_MASK(k1 uint32, a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPNEQ_EPU8_MASK is _mm256_mask_cmpneq_epu8_mask: Compare packed
-// unsigned 8-bit integers in "a" and "b" for not-equal, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM256_MASK_CMPNEQ_EPU8_MASK does the same as the intrinsic
+// _mm256_mask_cmpneq_epu8_mask (vpcmpub k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPNEQ_EPU8_MASK(k1 uint32, a M256, b M256) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -8954,9 +8477,8 @@ func AVX512BW_MM256_MASK_CMPNEQ_EPU8_MASK(k1 uint32, a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM_CMP_EPU8_MASK is _mm_cmp_epu8_mask: Compare packed unsigned 8-bit integers
-// in "a" and "b" based on the comparison operand specified by "imm8", and store the
-// results in mask vector "k".
+// AVX512BW_MM_CMP_EPU8_MASK does the same as the intrinsic _mm_cmp_epu8_mask (vpcmpub k,
+// xmm, xmm, imm8).
 func AVX512BW_MM_CMP_EPU8_MASK(a M128, b M128, imm8 int32) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -8996,8 +8518,8 @@ func AVX512BW_MM_CMP_EPU8_MASK(a M128, b M128, imm8 int32) uint16 {
 	}
 }
 
-// AVX512BW_MM_CMPEQ_EPU8_MASK is _mm_cmpeq_epu8_mask: Compare packed unsigned 8-bit
-// integers in "a" and "b" for equality, and store the results in mask vector "k".
+// AVX512BW_MM_CMPEQ_EPU8_MASK does the same as the intrinsic _mm_cmpeq_epu8_mask (vpcmpub
+// k, xmm, xmm).
 func AVX512BW_MM_CMPEQ_EPU8_MASK(a M128, b M128) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -9015,9 +8537,8 @@ func AVX512BW_MM_CMPEQ_EPU8_MASK(a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_CMPGE_EPU8_MASK is _mm_cmpge_epu8_mask: Compare packed unsigned 8-bit
-// integers in "a" and "b" for greater-than-or-equal, and store the results in mask vector
-// "k".
+// AVX512BW_MM_CMPGE_EPU8_MASK does the same as the intrinsic _mm_cmpge_epu8_mask (vpcmpub
+// k, xmm, xmm).
 func AVX512BW_MM_CMPGE_EPU8_MASK(a M128, b M128) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -9035,8 +8556,8 @@ func AVX512BW_MM_CMPGE_EPU8_MASK(a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_CMPGT_EPU8_MASK is _mm_cmpgt_epu8_mask: Compare packed unsigned 8-bit
-// integers in "a" and "b" for greater-than, and store the results in mask vector "k".
+// AVX512BW_MM_CMPGT_EPU8_MASK does the same as the intrinsic _mm_cmpgt_epu8_mask (vpcmpub
+// k, xmm, xmm).
 func AVX512BW_MM_CMPGT_EPU8_MASK(a M128, b M128) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -9054,9 +8575,8 @@ func AVX512BW_MM_CMPGT_EPU8_MASK(a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_CMPLE_EPU8_MASK is _mm_cmple_epu8_mask: Compare packed unsigned 8-bit
-// integers in "a" and "b" for less-than-or-equal, and store the results in mask vector
-// "k".
+// AVX512BW_MM_CMPLE_EPU8_MASK does the same as the intrinsic _mm_cmple_epu8_mask (vpcmpub
+// k, xmm, xmm).
 func AVX512BW_MM_CMPLE_EPU8_MASK(a M128, b M128) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -9074,8 +8594,8 @@ func AVX512BW_MM_CMPLE_EPU8_MASK(a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_CMPLT_EPU8_MASK is _mm_cmplt_epu8_mask: Compare packed unsigned 8-bit
-// integers in "a" and "b" for less-than, and store the results in mask vector "k".
+// AVX512BW_MM_CMPLT_EPU8_MASK does the same as the intrinsic _mm_cmplt_epu8_mask (vpcmpub
+// k, xmm, xmm).
 func AVX512BW_MM_CMPLT_EPU8_MASK(a M128, b M128) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -9093,8 +8613,8 @@ func AVX512BW_MM_CMPLT_EPU8_MASK(a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_CMPNEQ_EPU8_MASK is _mm_cmpneq_epu8_mask: Compare packed unsigned 8-bit
-// integers in "a" and "b" for not-equal, and store the results in mask vector "k".
+// AVX512BW_MM_CMPNEQ_EPU8_MASK does the same as the intrinsic _mm_cmpneq_epu8_mask
+// (vpcmpub k, xmm, xmm).
 func AVX512BW_MM_CMPNEQ_EPU8_MASK(a M128, b M128) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -9112,10 +8632,8 @@ func AVX512BW_MM_CMPNEQ_EPU8_MASK(a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMP_EPU8_MASK is _mm_mask_cmp_epu8_mask: Compare packed unsigned 8-bit
-// integers in "a" and "b" based on the comparison operand specified by "imm8", and store
-// the results in mask vector "k" using zeromask "k1" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM_MASK_CMP_EPU8_MASK does the same as the intrinsic _mm_mask_cmp_epu8_mask
+// (vpcmpub k {k}, xmm, xmm, imm8).
 func AVX512BW_MM_MASK_CMP_EPU8_MASK(k1 uint16, a M128, b M128, imm8 int32) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -9160,10 +8678,8 @@ func AVX512BW_MM_MASK_CMP_EPU8_MASK(k1 uint16, a M128, b M128, imm8 int32) uint1
 	}
 }
 
-// AVX512BW_MM_MASK_CMPEQ_EPU8_MASK is _mm_mask_cmpeq_epu8_mask: Compare packed unsigned
-// 8-bit integers in "a" and "b" for equality, and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_CMPEQ_EPU8_MASK does the same as the intrinsic _mm_mask_cmpeq_epu8_mask
+// (vpcmpub k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPEQ_EPU8_MASK(k1 uint16, a M128, b M128) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -9186,10 +8702,8 @@ func AVX512BW_MM_MASK_CMPEQ_EPU8_MASK(k1 uint16, a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMPGE_EPU8_MASK is _mm_mask_cmpge_epu8_mask: Compare packed unsigned
-// 8-bit integers in "a" and "b" for greater-than-or-equal, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM_MASK_CMPGE_EPU8_MASK does the same as the intrinsic _mm_mask_cmpge_epu8_mask
+// (vpcmpub k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPGE_EPU8_MASK(k1 uint16, a M128, b M128) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -9212,10 +8726,8 @@ func AVX512BW_MM_MASK_CMPGE_EPU8_MASK(k1 uint16, a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMPGT_EPU8_MASK is _mm_mask_cmpgt_epu8_mask: Compare packed unsigned
-// 8-bit integers in "a" and "b" for greater-than, and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_CMPGT_EPU8_MASK does the same as the intrinsic _mm_mask_cmpgt_epu8_mask
+// (vpcmpub k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPGT_EPU8_MASK(k1 uint16, a M128, b M128) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -9238,10 +8750,8 @@ func AVX512BW_MM_MASK_CMPGT_EPU8_MASK(k1 uint16, a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMPLE_EPU8_MASK is _mm_mask_cmple_epu8_mask: Compare packed unsigned
-// 8-bit integers in "a" and "b" for less-than-or-equal, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM_MASK_CMPLE_EPU8_MASK does the same as the intrinsic _mm_mask_cmple_epu8_mask
+// (vpcmpub k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPLE_EPU8_MASK(k1 uint16, a M128, b M128) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -9264,10 +8774,8 @@ func AVX512BW_MM_MASK_CMPLE_EPU8_MASK(k1 uint16, a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMPLT_EPU8_MASK is _mm_mask_cmplt_epu8_mask: Compare packed unsigned
-// 8-bit integers in "a" and "b" for less-than, and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_CMPLT_EPU8_MASK does the same as the intrinsic _mm_mask_cmplt_epu8_mask
+// (vpcmpub k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPLT_EPU8_MASK(k1 uint16, a M128, b M128) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -9290,10 +8798,8 @@ func AVX512BW_MM_MASK_CMPLT_EPU8_MASK(k1 uint16, a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMPNEQ_EPU8_MASK is _mm_mask_cmpneq_epu8_mask: Compare packed unsigned
-// 8-bit integers in "a" and "b" for not-equal, and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_CMPNEQ_EPU8_MASK does the same as the intrinsic
+// _mm_mask_cmpneq_epu8_mask (vpcmpub k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPNEQ_EPU8_MASK(k1 uint16, a M128, b M128) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -9316,9 +8822,8 @@ func AVX512BW_MM_MASK_CMPNEQ_EPU8_MASK(k1 uint16, a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM256_CMP_EPU16_MASK is _mm256_cmp_epu16_mask: Compare packed unsigned 16-bit
-// integers in "a" and "b" based on the comparison operand specified by "imm8", and store
-// the results in mask vector "k".
+// AVX512BW_MM256_CMP_EPU16_MASK does the same as the intrinsic _mm256_cmp_epu16_mask
+// (vpcmpuw k, ymm, ymm, imm8).
 func AVX512BW_MM256_CMP_EPU16_MASK(a M256, b M256, imm8 int32) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -9358,8 +8863,8 @@ func AVX512BW_MM256_CMP_EPU16_MASK(a M256, b M256, imm8 int32) uint16 {
 	}
 }
 
-// AVX512BW_MM256_CMPEQ_EPU16_MASK is _mm256_cmpeq_epu16_mask: Compare packed unsigned
-// 16-bit integers in "a" and "b" for equality, and store the results in mask vector "k".
+// AVX512BW_MM256_CMPEQ_EPU16_MASK does the same as the intrinsic _mm256_cmpeq_epu16_mask
+// (vpcmpuw k, ymm, ymm).
 func AVX512BW_MM256_CMPEQ_EPU16_MASK(a M256, b M256) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -9377,9 +8882,8 @@ func AVX512BW_MM256_CMPEQ_EPU16_MASK(a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_CMPGE_EPU16_MASK is _mm256_cmpge_epu16_mask: Compare packed unsigned
-// 16-bit integers in "a" and "b" for greater-than-or-equal, and store the results in mask
-// vector "k".
+// AVX512BW_MM256_CMPGE_EPU16_MASK does the same as the intrinsic _mm256_cmpge_epu16_mask
+// (vpcmpuw k, ymm, ymm).
 func AVX512BW_MM256_CMPGE_EPU16_MASK(a M256, b M256) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -9397,9 +8901,8 @@ func AVX512BW_MM256_CMPGE_EPU16_MASK(a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_CMPGT_EPU16_MASK is _mm256_cmpgt_epu16_mask: Compare packed unsigned
-// 16-bit integers in "a" and "b" for greater-than, and store the results in mask vector
-// "k".
+// AVX512BW_MM256_CMPGT_EPU16_MASK does the same as the intrinsic _mm256_cmpgt_epu16_mask
+// (vpcmpuw k, ymm, ymm).
 func AVX512BW_MM256_CMPGT_EPU16_MASK(a M256, b M256) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -9417,9 +8920,8 @@ func AVX512BW_MM256_CMPGT_EPU16_MASK(a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_CMPLE_EPU16_MASK is _mm256_cmple_epu16_mask: Compare packed unsigned
-// 16-bit integers in "a" and "b" for less-than-or-equal, and store the results in mask
-// vector "k".
+// AVX512BW_MM256_CMPLE_EPU16_MASK does the same as the intrinsic _mm256_cmple_epu16_mask
+// (vpcmpuw k, ymm, ymm).
 func AVX512BW_MM256_CMPLE_EPU16_MASK(a M256, b M256) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -9437,8 +8939,8 @@ func AVX512BW_MM256_CMPLE_EPU16_MASK(a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_CMPLT_EPU16_MASK is _mm256_cmplt_epu16_mask: Compare packed unsigned
-// 16-bit integers in "a" and "b" for less-than, and store the results in mask vector "k".
+// AVX512BW_MM256_CMPLT_EPU16_MASK does the same as the intrinsic _mm256_cmplt_epu16_mask
+// (vpcmpuw k, ymm, ymm).
 func AVX512BW_MM256_CMPLT_EPU16_MASK(a M256, b M256) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -9456,8 +8958,8 @@ func AVX512BW_MM256_CMPLT_EPU16_MASK(a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_CMPNEQ_EPU16_MASK is _mm256_cmpneq_epu16_mask: Compare packed unsigned
-// 16-bit integers in "a" and "b" for not-equal, and store the results in mask vector "k".
+// AVX512BW_MM256_CMPNEQ_EPU16_MASK does the same as the intrinsic _mm256_cmpneq_epu16_mask
+// (vpcmpuw k, ymm, ymm).
 func AVX512BW_MM256_CMPNEQ_EPU16_MASK(a M256, b M256) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -9475,10 +8977,8 @@ func AVX512BW_MM256_CMPNEQ_EPU16_MASK(a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMP_EPU16_MASK is _mm256_mask_cmp_epu16_mask: Compare packed
-// unsigned 16-bit integers in "a" and "b" based on the comparison operand specified by
-// "imm8", and store the results in mask vector "k" using zeromask "k1" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_CMP_EPU16_MASK does the same as the intrinsic
+// _mm256_mask_cmp_epu16_mask (vpcmpuw k {k}, ymm, ymm, imm8).
 func AVX512BW_MM256_MASK_CMP_EPU16_MASK(k1 uint16, a M256, b M256, imm8 int32) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -9523,10 +9023,8 @@ func AVX512BW_MM256_MASK_CMP_EPU16_MASK(k1 uint16, a M256, b M256, imm8 int32) u
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPEQ_EPU16_MASK is _mm256_mask_cmpeq_epu16_mask: Compare packed
-// unsigned 16-bit integers in "a" and "b" for equality, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM256_MASK_CMPEQ_EPU16_MASK does the same as the intrinsic
+// _mm256_mask_cmpeq_epu16_mask (vpcmpuw k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPEQ_EPU16_MASK(k1 uint16, a M256, b M256) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -9549,10 +9047,8 @@ func AVX512BW_MM256_MASK_CMPEQ_EPU16_MASK(k1 uint16, a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPGE_EPU16_MASK is _mm256_mask_cmpge_epu16_mask: Compare packed
-// unsigned 16-bit integers in "a" and "b" for greater-than-or-equal, and store the results
-// in mask vector "k" using zeromask "k1" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM256_MASK_CMPGE_EPU16_MASK does the same as the intrinsic
+// _mm256_mask_cmpge_epu16_mask (vpcmpuw k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPGE_EPU16_MASK(k1 uint16, a M256, b M256) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -9575,10 +9071,8 @@ func AVX512BW_MM256_MASK_CMPGE_EPU16_MASK(k1 uint16, a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPGT_EPU16_MASK is _mm256_mask_cmpgt_epu16_mask: Compare packed
-// unsigned 16-bit integers in "a" and "b" for greater-than, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM256_MASK_CMPGT_EPU16_MASK does the same as the intrinsic
+// _mm256_mask_cmpgt_epu16_mask (vpcmpuw k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPGT_EPU16_MASK(k1 uint16, a M256, b M256) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -9601,10 +9095,8 @@ func AVX512BW_MM256_MASK_CMPGT_EPU16_MASK(k1 uint16, a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPLE_EPU16_MASK is _mm256_mask_cmple_epu16_mask: Compare packed
-// unsigned 16-bit integers in "a" and "b" for less-than-or-equal, and store the results in
-// mask vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM256_MASK_CMPLE_EPU16_MASK does the same as the intrinsic
+// _mm256_mask_cmple_epu16_mask (vpcmpuw k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPLE_EPU16_MASK(k1 uint16, a M256, b M256) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -9627,10 +9119,8 @@ func AVX512BW_MM256_MASK_CMPLE_EPU16_MASK(k1 uint16, a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPLT_EPU16_MASK is _mm256_mask_cmplt_epu16_mask: Compare packed
-// unsigned 16-bit integers in "a" and "b" for less-than, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM256_MASK_CMPLT_EPU16_MASK does the same as the intrinsic
+// _mm256_mask_cmplt_epu16_mask (vpcmpuw k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPLT_EPU16_MASK(k1 uint16, a M256, b M256) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -9653,10 +9143,8 @@ func AVX512BW_MM256_MASK_CMPLT_EPU16_MASK(k1 uint16, a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPNEQ_EPU16_MASK is _mm256_mask_cmpneq_epu16_mask: Compare packed
-// unsigned 16-bit integers in "a" and "b" for not-equal, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM256_MASK_CMPNEQ_EPU16_MASK does the same as the intrinsic
+// _mm256_mask_cmpneq_epu16_mask (vpcmpuw k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPNEQ_EPU16_MASK(k1 uint16, a M256, b M256) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -9679,9 +9167,8 @@ func AVX512BW_MM256_MASK_CMPNEQ_EPU16_MASK(k1 uint16, a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM_CMP_EPU16_MASK is _mm_cmp_epu16_mask: Compare packed unsigned 16-bit
-// integers in "a" and "b" based on the comparison operand specified by "imm8", and store
-// the results in mask vector "k".
+// AVX512BW_MM_CMP_EPU16_MASK does the same as the intrinsic _mm_cmp_epu16_mask (vpcmpuw k,
+// xmm, xmm, imm8).
 func AVX512BW_MM_CMP_EPU16_MASK(a M128, b M128, imm8 int32) uint8 {
 	{
 		a := FromBytes(a[:], KU)
@@ -9721,8 +9208,8 @@ func AVX512BW_MM_CMP_EPU16_MASK(a M128, b M128, imm8 int32) uint8 {
 	}
 }
 
-// AVX512BW_MM_CMPEQ_EPU16_MASK is _mm_cmpeq_epu16_mask: Compare packed unsigned 16-bit
-// integers in "a" and "b" for equality, and store the results in mask vector "k".
+// AVX512BW_MM_CMPEQ_EPU16_MASK does the same as the intrinsic _mm_cmpeq_epu16_mask
+// (vpcmpuw k, xmm, xmm).
 func AVX512BW_MM_CMPEQ_EPU16_MASK(a M128, b M128) uint8 {
 	{
 		a := FromBytes(a[:], KU)
@@ -9740,9 +9227,8 @@ func AVX512BW_MM_CMPEQ_EPU16_MASK(a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_CMPGE_EPU16_MASK is _mm_cmpge_epu16_mask: Compare packed unsigned 16-bit
-// integers in "a" and "b" for greater-than-or-equal, and store the results in mask vector
-// "k".
+// AVX512BW_MM_CMPGE_EPU16_MASK does the same as the intrinsic _mm_cmpge_epu16_mask
+// (vpcmpuw k, xmm, xmm).
 func AVX512BW_MM_CMPGE_EPU16_MASK(a M128, b M128) uint8 {
 	{
 		a := FromBytes(a[:], KU)
@@ -9760,8 +9246,8 @@ func AVX512BW_MM_CMPGE_EPU16_MASK(a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_CMPGT_EPU16_MASK is _mm_cmpgt_epu16_mask: Compare packed unsigned 16-bit
-// integers in "a" and "b" for greater-than, and store the results in mask vector "k".
+// AVX512BW_MM_CMPGT_EPU16_MASK does the same as the intrinsic _mm_cmpgt_epu16_mask
+// (vpcmpuw k, xmm, xmm).
 func AVX512BW_MM_CMPGT_EPU16_MASK(a M128, b M128) uint8 {
 	{
 		a := FromBytes(a[:], KU)
@@ -9779,9 +9265,8 @@ func AVX512BW_MM_CMPGT_EPU16_MASK(a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_CMPLE_EPU16_MASK is _mm_cmple_epu16_mask: Compare packed unsigned 16-bit
-// integers in "a" and "b" for less-than-or-equal, and store the results in mask vector
-// "k".
+// AVX512BW_MM_CMPLE_EPU16_MASK does the same as the intrinsic _mm_cmple_epu16_mask
+// (vpcmpuw k, xmm, xmm).
 func AVX512BW_MM_CMPLE_EPU16_MASK(a M128, b M128) uint8 {
 	{
 		a := FromBytes(a[:], KU)
@@ -9799,8 +9284,8 @@ func AVX512BW_MM_CMPLE_EPU16_MASK(a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_CMPLT_EPU16_MASK is _mm_cmplt_epu16_mask: Compare packed unsigned 16-bit
-// integers in "a" and "b" for less-than, and store the results in mask vector "k".
+// AVX512BW_MM_CMPLT_EPU16_MASK does the same as the intrinsic _mm_cmplt_epu16_mask
+// (vpcmpuw k, xmm, xmm).
 func AVX512BW_MM_CMPLT_EPU16_MASK(a M128, b M128) uint8 {
 	{
 		a := FromBytes(a[:], KU)
@@ -9818,8 +9303,8 @@ func AVX512BW_MM_CMPLT_EPU16_MASK(a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_CMPNEQ_EPU16_MASK is _mm_cmpneq_epu16_mask: Compare packed unsigned 16-bit
-// integers in "a" and "b" for not-equal, and store the results in mask vector "k".
+// AVX512BW_MM_CMPNEQ_EPU16_MASK does the same as the intrinsic _mm_cmpneq_epu16_mask
+// (vpcmpuw k, xmm, xmm).
 func AVX512BW_MM_CMPNEQ_EPU16_MASK(a M128, b M128) uint8 {
 	{
 		a := FromBytes(a[:], KU)
@@ -9837,10 +9322,8 @@ func AVX512BW_MM_CMPNEQ_EPU16_MASK(a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMP_EPU16_MASK is _mm_mask_cmp_epu16_mask: Compare packed unsigned
-// 16-bit integers in "a" and "b" based on the comparison operand specified by "imm8", and
-// store the results in mask vector "k" using zeromask "k1" (elements are zeroed out when
-// the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_CMP_EPU16_MASK does the same as the intrinsic _mm_mask_cmp_epu16_mask
+// (vpcmpuw k {k}, xmm, xmm, imm8).
 func AVX512BW_MM_MASK_CMP_EPU16_MASK(k1 uint8, a M128, b M128, imm8 int32) uint8 {
 	{
 		k1 := FromUint(uint64(k1), 8, KU)
@@ -9885,10 +9368,8 @@ func AVX512BW_MM_MASK_CMP_EPU16_MASK(k1 uint8, a M128, b M128, imm8 int32) uint8
 	}
 }
 
-// AVX512BW_MM_MASK_CMPEQ_EPU16_MASK is _mm_mask_cmpeq_epu16_mask: Compare packed unsigned
-// 16-bit integers in "a" and "b" for equality, and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_CMPEQ_EPU16_MASK does the same as the intrinsic
+// _mm_mask_cmpeq_epu16_mask (vpcmpuw k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPEQ_EPU16_MASK(k1 uint8, a M128, b M128) uint8 {
 	{
 		k1 := FromUint(uint64(k1), 8, KU)
@@ -9911,10 +9392,8 @@ func AVX512BW_MM_MASK_CMPEQ_EPU16_MASK(k1 uint8, a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMPGE_EPU16_MASK is _mm_mask_cmpge_epu16_mask: Compare packed unsigned
-// 16-bit integers in "a" and "b" for greater-than-or-equal, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM_MASK_CMPGE_EPU16_MASK does the same as the intrinsic
+// _mm_mask_cmpge_epu16_mask (vpcmpuw k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPGE_EPU16_MASK(k1 uint8, a M128, b M128) uint8 {
 	{
 		k1 := FromUint(uint64(k1), 8, KU)
@@ -9937,10 +9416,8 @@ func AVX512BW_MM_MASK_CMPGE_EPU16_MASK(k1 uint8, a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMPGT_EPU16_MASK is _mm_mask_cmpgt_epu16_mask: Compare packed unsigned
-// 16-bit integers in "a" and "b" for greater-than, and store the results in mask vector
-// "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_CMPGT_EPU16_MASK does the same as the intrinsic
+// _mm_mask_cmpgt_epu16_mask (vpcmpuw k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPGT_EPU16_MASK(k1 uint8, a M128, b M128) uint8 {
 	{
 		k1 := FromUint(uint64(k1), 8, KU)
@@ -9963,10 +9440,8 @@ func AVX512BW_MM_MASK_CMPGT_EPU16_MASK(k1 uint8, a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMPLE_EPU16_MASK is _mm_mask_cmple_epu16_mask: Compare packed unsigned
-// 16-bit integers in "a" and "b" for less-than-or-equal, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM_MASK_CMPLE_EPU16_MASK does the same as the intrinsic
+// _mm_mask_cmple_epu16_mask (vpcmpuw k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPLE_EPU16_MASK(k1 uint8, a M128, b M128) uint8 {
 	{
 		k1 := FromUint(uint64(k1), 8, KU)
@@ -9989,10 +9464,8 @@ func AVX512BW_MM_MASK_CMPLE_EPU16_MASK(k1 uint8, a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMPLT_EPU16_MASK is _mm_mask_cmplt_epu16_mask: Compare packed unsigned
-// 16-bit integers in "a" and "b" for less-than, and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_CMPLT_EPU16_MASK does the same as the intrinsic
+// _mm_mask_cmplt_epu16_mask (vpcmpuw k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPLT_EPU16_MASK(k1 uint8, a M128, b M128) uint8 {
 	{
 		k1 := FromUint(uint64(k1), 8, KU)
@@ -10015,10 +9488,8 @@ func AVX512BW_MM_MASK_CMPLT_EPU16_MASK(k1 uint8, a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMPNEQ_EPU16_MASK is _mm_mask_cmpneq_epu16_mask: Compare packed
-// unsigned 16-bit integers in "a" and "b" for not-equal, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM_MASK_CMPNEQ_EPU16_MASK does the same as the intrinsic
+// _mm_mask_cmpneq_epu16_mask (vpcmpuw k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPNEQ_EPU16_MASK(k1 uint8, a M128, b M128) uint8 {
 	{
 		k1 := FromUint(uint64(k1), 8, KU)
@@ -10041,9 +9512,8 @@ func AVX512BW_MM_MASK_CMPNEQ_EPU16_MASK(k1 uint8, a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM256_CMP_EPI16_MASK is _mm256_cmp_epi16_mask: Compare packed signed 16-bit
-// integers in "a" and "b" based on the comparison operand specified by "imm8", and store
-// the results in mask vector "k".
+// AVX512BW_MM256_CMP_EPI16_MASK does the same as the intrinsic _mm256_cmp_epi16_mask
+// (vpcmpw k, ymm, ymm, imm8).
 func AVX512BW_MM256_CMP_EPI16_MASK(a M256, b M256, imm8 int32) uint16 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -10083,8 +9553,8 @@ func AVX512BW_MM256_CMP_EPI16_MASK(a M256, b M256, imm8 int32) uint16 {
 	}
 }
 
-// AVX512BW_MM256_CMPEQ_EPI16_MASK is _mm256_cmpeq_epi16_mask: Compare packed signed 16-bit
-// integers in "a" and "b" for equality, and store the results in mask vector "k".
+// AVX512BW_MM256_CMPEQ_EPI16_MASK does the same as the intrinsic _mm256_cmpeq_epi16_mask
+// (vpcmpw k, ymm, ymm).
 func AVX512BW_MM256_CMPEQ_EPI16_MASK(a M256, b M256) uint16 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -10102,9 +9572,8 @@ func AVX512BW_MM256_CMPEQ_EPI16_MASK(a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_CMPGE_EPI16_MASK is _mm256_cmpge_epi16_mask: Compare packed signed 16-bit
-// integers in "a" and "b" for greater-than-or-equal, and store the results in mask vector
-// "k".
+// AVX512BW_MM256_CMPGE_EPI16_MASK does the same as the intrinsic _mm256_cmpge_epi16_mask
+// (vpcmpw k, ymm, ymm).
 func AVX512BW_MM256_CMPGE_EPI16_MASK(a M256, b M256) uint16 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -10122,8 +9591,8 @@ func AVX512BW_MM256_CMPGE_EPI16_MASK(a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_CMPGT_EPI16_MASK is _mm256_cmpgt_epi16_mask: Compare packed signed 16-bit
-// integers in "a" and "b" for greater-than, and store the results in mask vector "k".
+// AVX512BW_MM256_CMPGT_EPI16_MASK does the same as the intrinsic _mm256_cmpgt_epi16_mask
+// (vpcmpw k, ymm, ymm).
 func AVX512BW_MM256_CMPGT_EPI16_MASK(a M256, b M256) uint16 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -10141,9 +9610,8 @@ func AVX512BW_MM256_CMPGT_EPI16_MASK(a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_CMPLE_EPI16_MASK is _mm256_cmple_epi16_mask: Compare packed signed 16-bit
-// integers in "a" and "b" for less-than-or-equal, and store the results in mask vector
-// "k".
+// AVX512BW_MM256_CMPLE_EPI16_MASK does the same as the intrinsic _mm256_cmple_epi16_mask
+// (vpcmpw k, ymm, ymm).
 func AVX512BW_MM256_CMPLE_EPI16_MASK(a M256, b M256) uint16 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -10161,8 +9629,8 @@ func AVX512BW_MM256_CMPLE_EPI16_MASK(a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_CMPLT_EPI16_MASK is _mm256_cmplt_epi16_mask: Compare packed signed 16-bit
-// integers in "a" and "b" for less-than, and store the results in mask vector "k".
+// AVX512BW_MM256_CMPLT_EPI16_MASK does the same as the intrinsic _mm256_cmplt_epi16_mask
+// (vpcmpw k, ymm, ymm).
 func AVX512BW_MM256_CMPLT_EPI16_MASK(a M256, b M256) uint16 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -10180,8 +9648,8 @@ func AVX512BW_MM256_CMPLT_EPI16_MASK(a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_CMPNEQ_EPI16_MASK is _mm256_cmpneq_epi16_mask: Compare packed signed
-// 16-bit integers in "a" and "b" for not-equal, and store the results in mask vector "k".
+// AVX512BW_MM256_CMPNEQ_EPI16_MASK does the same as the intrinsic _mm256_cmpneq_epi16_mask
+// (vpcmpw k, ymm, ymm).
 func AVX512BW_MM256_CMPNEQ_EPI16_MASK(a M256, b M256) uint16 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -10199,10 +9667,8 @@ func AVX512BW_MM256_CMPNEQ_EPI16_MASK(a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMP_EPI16_MASK is _mm256_mask_cmp_epi16_mask: Compare packed signed
-// 16-bit integers in "a" and "b" based on the comparison operand specified by "imm8", and
-// store the results in mask vector "k" using zeromask "k1" (elements are zeroed out when
-// the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_CMP_EPI16_MASK does the same as the intrinsic
+// _mm256_mask_cmp_epi16_mask (vpcmpw k {k}, ymm, ymm, imm8).
 func AVX512BW_MM256_MASK_CMP_EPI16_MASK(k1 uint16, a M256, b M256, imm8 int32) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -10247,10 +9713,8 @@ func AVX512BW_MM256_MASK_CMP_EPI16_MASK(k1 uint16, a M256, b M256, imm8 int32) u
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPEQ_EPI16_MASK is _mm256_mask_cmpeq_epi16_mask: Compare packed
-// signed 16-bit integers in "a" and "b" for equality, and store the results in mask vector
-// "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM256_MASK_CMPEQ_EPI16_MASK does the same as the intrinsic
+// _mm256_mask_cmpeq_epi16_mask (vpcmpw k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPEQ_EPI16_MASK(k1 uint16, a M256, b M256) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -10273,10 +9737,8 @@ func AVX512BW_MM256_MASK_CMPEQ_EPI16_MASK(k1 uint16, a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPGE_EPI16_MASK is _mm256_mask_cmpge_epi16_mask: Compare packed
-// signed 16-bit integers in "a" and "b" for greater-than-or-equal, and store the results
-// in mask vector "k" using zeromask "k1" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM256_MASK_CMPGE_EPI16_MASK does the same as the intrinsic
+// _mm256_mask_cmpge_epi16_mask (vpcmpw k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPGE_EPI16_MASK(k1 uint16, a M256, b M256) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -10299,10 +9761,8 @@ func AVX512BW_MM256_MASK_CMPGE_EPI16_MASK(k1 uint16, a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPGT_EPI16_MASK is _mm256_mask_cmpgt_epi16_mask: Compare packed
-// signed 16-bit integers in "a" and "b" for greater-than, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM256_MASK_CMPGT_EPI16_MASK does the same as the intrinsic
+// _mm256_mask_cmpgt_epi16_mask (vpcmpw k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPGT_EPI16_MASK(k1 uint16, a M256, b M256) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -10325,10 +9785,8 @@ func AVX512BW_MM256_MASK_CMPGT_EPI16_MASK(k1 uint16, a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPLE_EPI16_MASK is _mm256_mask_cmple_epi16_mask: Compare packed
-// signed 16-bit integers in "a" and "b" for less-than-or-equal, and store the results in
-// mask vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM256_MASK_CMPLE_EPI16_MASK does the same as the intrinsic
+// _mm256_mask_cmple_epi16_mask (vpcmpw k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPLE_EPI16_MASK(k1 uint16, a M256, b M256) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -10351,10 +9809,8 @@ func AVX512BW_MM256_MASK_CMPLE_EPI16_MASK(k1 uint16, a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPLT_EPI16_MASK is _mm256_mask_cmplt_epi16_mask: Compare packed
-// signed 16-bit integers in "a" and "b" for less-than, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM256_MASK_CMPLT_EPI16_MASK does the same as the intrinsic
+// _mm256_mask_cmplt_epi16_mask (vpcmpw k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPLT_EPI16_MASK(k1 uint16, a M256, b M256) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -10377,10 +9833,8 @@ func AVX512BW_MM256_MASK_CMPLT_EPI16_MASK(k1 uint16, a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_CMPNEQ_EPI16_MASK is _mm256_mask_cmpneq_epi16_mask: Compare packed
-// signed 16-bit integers in "a" and "b" for not-equal, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM256_MASK_CMPNEQ_EPI16_MASK does the same as the intrinsic
+// _mm256_mask_cmpneq_epi16_mask (vpcmpw k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_CMPNEQ_EPI16_MASK(k1 uint16, a M256, b M256) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -10403,9 +9857,8 @@ func AVX512BW_MM256_MASK_CMPNEQ_EPI16_MASK(k1 uint16, a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM_CMP_EPI16_MASK is _mm_cmp_epi16_mask: Compare packed signed 16-bit integers
-// in "a" and "b" based on the comparison operand specified by "imm8", and store the
-// results in mask vector "k".
+// AVX512BW_MM_CMP_EPI16_MASK does the same as the intrinsic _mm_cmp_epi16_mask (vpcmpw k,
+// xmm, xmm, imm8).
 func AVX512BW_MM_CMP_EPI16_MASK(a M128, b M128, imm8 int32) uint8 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -10445,8 +9898,8 @@ func AVX512BW_MM_CMP_EPI16_MASK(a M128, b M128, imm8 int32) uint8 {
 	}
 }
 
-// AVX512BW_MM_CMPEQ_EPI16_MASK is _mm_cmpeq_epi16_mask: Compare packed signed 16-bit
-// integers in "a" and "b" for equality, and store the results in mask vector "k".
+// AVX512BW_MM_CMPEQ_EPI16_MASK does the same as the intrinsic _mm_cmpeq_epi16_mask (vpcmpw
+// k, xmm, xmm).
 func AVX512BW_MM_CMPEQ_EPI16_MASK(a M128, b M128) uint8 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -10464,9 +9917,8 @@ func AVX512BW_MM_CMPEQ_EPI16_MASK(a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_CMPGE_EPI16_MASK is _mm_cmpge_epi16_mask: Compare packed signed 16-bit
-// integers in "a" and "b" for greater-than-or-equal, and store the results in mask vector
-// "k".
+// AVX512BW_MM_CMPGE_EPI16_MASK does the same as the intrinsic _mm_cmpge_epi16_mask (vpcmpw
+// k, xmm, xmm).
 func AVX512BW_MM_CMPGE_EPI16_MASK(a M128, b M128) uint8 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -10484,8 +9936,8 @@ func AVX512BW_MM_CMPGE_EPI16_MASK(a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_CMPGT_EPI16_MASK is _mm_cmpgt_epi16_mask: Compare packed signed 16-bit
-// integers in "a" and "b" for greater-than, and store the results in mask vector "k".
+// AVX512BW_MM_CMPGT_EPI16_MASK does the same as the intrinsic _mm_cmpgt_epi16_mask (vpcmpw
+// k, xmm, xmm).
 func AVX512BW_MM_CMPGT_EPI16_MASK(a M128, b M128) uint8 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -10503,9 +9955,8 @@ func AVX512BW_MM_CMPGT_EPI16_MASK(a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_CMPLE_EPI16_MASK is _mm_cmple_epi16_mask: Compare packed signed 16-bit
-// integers in "a" and "b" for less-than-or-equal, and store the results in mask vector
-// "k".
+// AVX512BW_MM_CMPLE_EPI16_MASK does the same as the intrinsic _mm_cmple_epi16_mask (vpcmpw
+// k, xmm, xmm).
 func AVX512BW_MM_CMPLE_EPI16_MASK(a M128, b M128) uint8 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -10523,8 +9974,8 @@ func AVX512BW_MM_CMPLE_EPI16_MASK(a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_CMPLT_EPI16_MASK is _mm_cmplt_epi16_mask: Compare packed signed 16-bit
-// integers in "a" and "b" for less-than, and store the results in mask vector "k".
+// AVX512BW_MM_CMPLT_EPI16_MASK does the same as the intrinsic _mm_cmplt_epi16_mask (vpcmpw
+// k, xmm, xmm).
 func AVX512BW_MM_CMPLT_EPI16_MASK(a M128, b M128) uint8 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -10542,8 +9993,8 @@ func AVX512BW_MM_CMPLT_EPI16_MASK(a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_CMPNEQ_EPI16_MASK is _mm_cmpneq_epi16_mask: Compare packed signed 16-bit
-// integers in "a" and "b" for not-equal, and store the results in mask vector "k".
+// AVX512BW_MM_CMPNEQ_EPI16_MASK does the same as the intrinsic _mm_cmpneq_epi16_mask
+// (vpcmpw k, xmm, xmm).
 func AVX512BW_MM_CMPNEQ_EPI16_MASK(a M128, b M128) uint8 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -10561,10 +10012,8 @@ func AVX512BW_MM_CMPNEQ_EPI16_MASK(a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMP_EPI16_MASK is _mm_mask_cmp_epi16_mask: Compare packed signed 16-bit
-// integers in "a" and "b" based on the comparison operand specified by "imm8", and store
-// the results in mask vector "k" using zeromask "k1" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM_MASK_CMP_EPI16_MASK does the same as the intrinsic _mm_mask_cmp_epi16_mask
+// (vpcmpw k {k}, xmm, xmm, imm8).
 func AVX512BW_MM_MASK_CMP_EPI16_MASK(k1 uint8, a M128, b M128, imm8 int32) uint8 {
 	{
 		k1 := FromUint(uint64(k1), 8, KU)
@@ -10609,10 +10058,8 @@ func AVX512BW_MM_MASK_CMP_EPI16_MASK(k1 uint8, a M128, b M128, imm8 int32) uint8
 	}
 }
 
-// AVX512BW_MM_MASK_CMPEQ_EPI16_MASK is _mm_mask_cmpeq_epi16_mask: Compare packed signed
-// 16-bit integers in "a" and "b" for equality, and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_CMPEQ_EPI16_MASK does the same as the intrinsic
+// _mm_mask_cmpeq_epi16_mask (vpcmpw k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPEQ_EPI16_MASK(k1 uint8, a M128, b M128) uint8 {
 	{
 		k1 := FromUint(uint64(k1), 8, KU)
@@ -10635,10 +10082,8 @@ func AVX512BW_MM_MASK_CMPEQ_EPI16_MASK(k1 uint8, a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMPGE_EPI16_MASK is _mm_mask_cmpge_epi16_mask: Compare packed signed
-// 16-bit integers in "a" and "b" for greater-than-or-equal, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM_MASK_CMPGE_EPI16_MASK does the same as the intrinsic
+// _mm_mask_cmpge_epi16_mask (vpcmpw k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPGE_EPI16_MASK(k1 uint8, a M128, b M128) uint8 {
 	{
 		k1 := FromUint(uint64(k1), 8, KU)
@@ -10661,10 +10106,8 @@ func AVX512BW_MM_MASK_CMPGE_EPI16_MASK(k1 uint8, a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMPGT_EPI16_MASK is _mm_mask_cmpgt_epi16_mask: Compare packed signed
-// 16-bit integers in "a" and "b" for greater-than, and store the results in mask vector
-// "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_CMPGT_EPI16_MASK does the same as the intrinsic
+// _mm_mask_cmpgt_epi16_mask (vpcmpw k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPGT_EPI16_MASK(k1 uint8, a M128, b M128) uint8 {
 	{
 		k1 := FromUint(uint64(k1), 8, KU)
@@ -10687,10 +10130,8 @@ func AVX512BW_MM_MASK_CMPGT_EPI16_MASK(k1 uint8, a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMPLE_EPI16_MASK is _mm_mask_cmple_epi16_mask: Compare packed signed
-// 16-bit integers in "a" and "b" for less-than-or-equal, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM_MASK_CMPLE_EPI16_MASK does the same as the intrinsic
+// _mm_mask_cmple_epi16_mask (vpcmpw k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPLE_EPI16_MASK(k1 uint8, a M128, b M128) uint8 {
 	{
 		k1 := FromUint(uint64(k1), 8, KU)
@@ -10713,10 +10154,8 @@ func AVX512BW_MM_MASK_CMPLE_EPI16_MASK(k1 uint8, a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMPLT_EPI16_MASK is _mm_mask_cmplt_epi16_mask: Compare packed signed
-// 16-bit integers in "a" and "b" for less-than, and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_CMPLT_EPI16_MASK does the same as the intrinsic
+// _mm_mask_cmplt_epi16_mask (vpcmpw k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPLT_EPI16_MASK(k1 uint8, a M128, b M128) uint8 {
 	{
 		k1 := FromUint(uint64(k1), 8, KU)
@@ -10739,10 +10178,8 @@ func AVX512BW_MM_MASK_CMPLT_EPI16_MASK(k1 uint8, a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_MASK_CMPNEQ_EPI16_MASK is _mm_mask_cmpneq_epi16_mask: Compare packed signed
-// 16-bit integers in "a" and "b" for not-equal, and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_CMPNEQ_EPI16_MASK does the same as the intrinsic
+// _mm_mask_cmpneq_epi16_mask (vpcmpw k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_CMPNEQ_EPI16_MASK(k1 uint8, a M128, b M128) uint8 {
 	{
 		k1 := FromUint(uint64(k1), 8, KU)
@@ -10765,10 +10202,8 @@ func AVX512BW_MM_MASK_CMPNEQ_EPI16_MASK(k1 uint8, a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM256_MASK_TEST_EPI8_MASK is _mm256_mask_test_epi8_mask: Compute the bitwise
-// AND of packed 8-bit integers in "a" and "b", producing intermediate 8-bit values, and
-// set the corresponding bit in result mask "k" (subject to writemask "k") if the
-// intermediate value is non-zero.
+// AVX512BW_MM256_MASK_TEST_EPI8_MASK does the same as the intrinsic
+// _mm256_mask_test_epi8_mask (vptestmb k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_TEST_EPI8_MASK(k1 uint32, a M256, b M256) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -10791,9 +10226,8 @@ func AVX512BW_MM256_MASK_TEST_EPI8_MASK(k1 uint32, a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_TEST_EPI8_MASK is _mm256_test_epi8_mask: Compute the bitwise AND of
-// packed 8-bit integers in "a" and "b", producing intermediate 8-bit values, and set the
-// corresponding bit in result mask "k" if the intermediate value is non-zero.
+// AVX512BW_MM256_TEST_EPI8_MASK does the same as the intrinsic _mm256_test_epi8_mask
+// (vptestmb k, ymm, ymm).
 func AVX512BW_MM256_TEST_EPI8_MASK(a M256, b M256) uint32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -10811,10 +10245,8 @@ func AVX512BW_MM256_TEST_EPI8_MASK(a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM_MASK_TEST_EPI8_MASK is _mm_mask_test_epi8_mask: Compute the bitwise AND of
-// packed 8-bit integers in "a" and "b", producing intermediate 8-bit values, and set the
-// corresponding bit in result mask "k" (subject to writemask "k") if the intermediate
-// value is non-zero.
+// AVX512BW_MM_MASK_TEST_EPI8_MASK does the same as the intrinsic _mm_mask_test_epi8_mask
+// (vptestmb k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_TEST_EPI8_MASK(k1 uint16, a M128, b M128) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -10837,9 +10269,8 @@ func AVX512BW_MM_MASK_TEST_EPI8_MASK(k1 uint16, a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_TEST_EPI8_MASK is _mm_test_epi8_mask: Compute the bitwise AND of packed
-// 8-bit integers in "a" and "b", producing intermediate 8-bit values, and set the
-// corresponding bit in result mask "k" if the intermediate value is non-zero.
+// AVX512BW_MM_TEST_EPI8_MASK does the same as the intrinsic _mm_test_epi8_mask (vptestmb
+// k, xmm, xmm).
 func AVX512BW_MM_TEST_EPI8_MASK(a M128, b M128) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -10857,10 +10288,8 @@ func AVX512BW_MM_TEST_EPI8_MASK(a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_TEST_EPI16_MASK is _mm256_mask_test_epi16_mask: Compute the bitwise
-// AND of packed 16-bit integers in "a" and "b", producing intermediate 16-bit values, and
-// set the corresponding bit in result mask "k" (subject to writemask "k") if the
-// intermediate value is non-zero.
+// AVX512BW_MM256_MASK_TEST_EPI16_MASK does the same as the intrinsic
+// _mm256_mask_test_epi16_mask (vptestmw k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_TEST_EPI16_MASK(k1 uint16, a M256, b M256) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -10883,9 +10312,8 @@ func AVX512BW_MM256_MASK_TEST_EPI16_MASK(k1 uint16, a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_TEST_EPI16_MASK is _mm256_test_epi16_mask: Compute the bitwise AND of
-// packed 16-bit integers in "a" and "b", producing intermediate 16-bit values, and set the
-// corresponding bit in result mask "k" if the intermediate value is non-zero.
+// AVX512BW_MM256_TEST_EPI16_MASK does the same as the intrinsic _mm256_test_epi16_mask
+// (vptestmw k, ymm, ymm).
 func AVX512BW_MM256_TEST_EPI16_MASK(a M256, b M256) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -10903,10 +10331,8 @@ func AVX512BW_MM256_TEST_EPI16_MASK(a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM_MASK_TEST_EPI16_MASK is _mm_mask_test_epi16_mask: Compute the bitwise AND of
-// packed 16-bit integers in "a" and "b", producing intermediate 16-bit values, and set the
-// corresponding bit in result mask "k" (subject to writemask "k") if the intermediate
-// value is non-zero.
+// AVX512BW_MM_MASK_TEST_EPI16_MASK does the same as the intrinsic _mm_mask_test_epi16_mask
+// (vptestmw k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_TEST_EPI16_MASK(k1 uint8, a M128, b M128) uint8 {
 	{
 		k1 := FromUint(uint64(k1), 8, KU)
@@ -10929,9 +10355,8 @@ func AVX512BW_MM_MASK_TEST_EPI16_MASK(k1 uint8, a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_TEST_EPI16_MASK is _mm_test_epi16_mask: Compute the bitwise AND of packed
-// 16-bit integers in "a" and "b", producing intermediate 16-bit values, and set the
-// corresponding bit in result mask "k" if the intermediate value is non-zero.
+// AVX512BW_MM_TEST_EPI16_MASK does the same as the intrinsic _mm_test_epi16_mask (vptestmw
+// k, xmm, xmm).
 func AVX512BW_MM_TEST_EPI16_MASK(a M128, b M128) uint8 {
 	{
 		a := FromBytes(a[:], KU)
@@ -10949,10 +10374,8 @@ func AVX512BW_MM_TEST_EPI16_MASK(a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM256_MASK_TESTN_EPI8_MASK is _mm256_mask_testn_epi8_mask: Compute the bitwise
-// NAND of packed 8-bit integers in "a" and "b", producing intermediate 8-bit values, and
-// set the corresponding bit in result mask "k" (subject to writemask "k") if the
-// intermediate value is zero.
+// AVX512BW_MM256_MASK_TESTN_EPI8_MASK does the same as the intrinsic
+// _mm256_mask_testn_epi8_mask (vptestnmb k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_TESTN_EPI8_MASK(k1 uint32, a M256, b M256) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -10975,9 +10398,8 @@ func AVX512BW_MM256_MASK_TESTN_EPI8_MASK(k1 uint32, a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM256_TESTN_EPI8_MASK is _mm256_testn_epi8_mask: Compute the bitwise NAND of
-// packed 8-bit integers in "a" and "b", producing intermediate 8-bit values, and set the
-// corresponding bit in result mask "k" if the intermediate value is zero.
+// AVX512BW_MM256_TESTN_EPI8_MASK does the same as the intrinsic _mm256_testn_epi8_mask
+// (vptestnmb k, ymm, ymm).
 func AVX512BW_MM256_TESTN_EPI8_MASK(a M256, b M256) uint32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -10995,10 +10417,8 @@ func AVX512BW_MM256_TESTN_EPI8_MASK(a M256, b M256) uint32 {
 	}
 }
 
-// AVX512BW_MM_MASK_TESTN_EPI8_MASK is _mm_mask_testn_epi8_mask: Compute the bitwise NAND
-// of packed 8-bit integers in "a" and "b", producing intermediate 8-bit values, and set
-// the corresponding bit in result mask "k" (subject to writemask "k") if the intermediate
-// value is zero.
+// AVX512BW_MM_MASK_TESTN_EPI8_MASK does the same as the intrinsic _mm_mask_testn_epi8_mask
+// (vptestnmb k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_TESTN_EPI8_MASK(k1 uint16, a M128, b M128) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -11021,9 +10441,8 @@ func AVX512BW_MM_MASK_TESTN_EPI8_MASK(k1 uint16, a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_TESTN_EPI8_MASK is _mm_testn_epi8_mask: Compute the bitwise NAND of packed
-// 8-bit integers in "a" and "b", producing intermediate 8-bit values, and set the
-// corresponding bit in result mask "k" if the intermediate value is zero.
+// AVX512BW_MM_TESTN_EPI8_MASK does the same as the intrinsic _mm_testn_epi8_mask
+// (vptestnmb k, xmm, xmm).
 func AVX512BW_MM_TESTN_EPI8_MASK(a M128, b M128) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -11041,10 +10460,8 @@ func AVX512BW_MM_TESTN_EPI8_MASK(a M128, b M128) uint16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_TESTN_EPI16_MASK is _mm256_mask_testn_epi16_mask: Compute the
-// bitwise NAND of packed 16-bit integers in "a" and "b", producing intermediate 16-bit
-// values, and set the corresponding bit in result mask "k" (subject to writemask "k") if
-// the intermediate value is zero.
+// AVX512BW_MM256_MASK_TESTN_EPI16_MASK does the same as the intrinsic
+// _mm256_mask_testn_epi16_mask (vptestnmw k {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_TESTN_EPI16_MASK(k1 uint16, a M256, b M256) uint16 {
 	{
 		k1 := FromUint(uint64(k1), 16, KU)
@@ -11067,9 +10484,8 @@ func AVX512BW_MM256_MASK_TESTN_EPI16_MASK(k1 uint16, a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_TESTN_EPI16_MASK is _mm256_testn_epi16_mask: Compute the bitwise NAND of
-// packed 16-bit integers in "a" and "b", producing intermediate 16-bit values, and set the
-// corresponding bit in result mask "k" if the intermediate value is zero.
+// AVX512BW_MM256_TESTN_EPI16_MASK does the same as the intrinsic _mm256_testn_epi16_mask
+// (vptestnmw k, ymm, ymm).
 func AVX512BW_MM256_TESTN_EPI16_MASK(a M256, b M256) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -11087,10 +10503,8 @@ func AVX512BW_MM256_TESTN_EPI16_MASK(a M256, b M256) uint16 {
 	}
 }
 
-// AVX512BW_MM_MASK_TESTN_EPI16_MASK is _mm_mask_testn_epi16_mask: Compute the bitwise NAND
-// of packed 16-bit integers in "a" and "b", producing intermediate 16-bit values, and set
-// the corresponding bit in result mask "k" (subject to writemask "k") if the intermediate
-// value is zero.
+// AVX512BW_MM_MASK_TESTN_EPI16_MASK does the same as the intrinsic
+// _mm_mask_testn_epi16_mask (vptestnmw k {k}, xmm, xmm).
 func AVX512BW_MM_MASK_TESTN_EPI16_MASK(k1 uint8, a M128, b M128) uint8 {
 	{
 		k1 := FromUint(uint64(k1), 8, KU)
@@ -11113,9 +10527,8 @@ func AVX512BW_MM_MASK_TESTN_EPI16_MASK(k1 uint8, a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_TESTN_EPI16_MASK is _mm_testn_epi16_mask: Compute the bitwise NAND of packed
-// 16-bit integers in "a" and "b", producing intermediate 16-bit values, and set the
-// corresponding bit in result mask "k" if the intermediate value is zero.
+// AVX512BW_MM_TESTN_EPI16_MASK does the same as the intrinsic _mm_testn_epi16_mask
+// (vptestnmw k, xmm, xmm).
 func AVX512BW_MM_TESTN_EPI16_MASK(a M128, b M128) uint8 {
 	{
 		a := FromBytes(a[:], KU)
@@ -11133,10 +10546,8 @@ func AVX512BW_MM_TESTN_EPI16_MASK(a M128, b M128) uint8 {
 	}
 }
 
-// AVX512BW_MM256_MASK_SLLV_EPI16 is _mm256_mask_sllv_epi16: Shift packed 16-bit integers
-// in "a" left by the amount specified by the corresponding element in "count" while
-// shifting in zeros, and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_SLLV_EPI16 does the same as the intrinsic _mm256_mask_sllv_epi16
+// (vpsllvw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_SLLV_EPI16(src M256, k uint16, a M256, count M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -11164,10 +10575,8 @@ func AVX512BW_MM256_MASK_SLLV_EPI16(src M256, k uint16, a M256, count M256) M256
 	}
 }
 
-// AVX512BW_MM256_MASKZ_SLLV_EPI16 is _mm256_maskz_sllv_epi16: Shift packed 16-bit integers
-// in "a" left by the amount specified by the corresponding element in "count" while
-// shifting in zeros, and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_SLLV_EPI16 does the same as the intrinsic _mm256_maskz_sllv_epi16
+// (vpsllvw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_SLLV_EPI16(k uint16, a M256, count M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -11194,9 +10603,8 @@ func AVX512BW_MM256_MASKZ_SLLV_EPI16(k uint16, a M256, count M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_SLLV_EPI16 is _mm256_sllv_epi16: Shift packed 16-bit integers in "a" left
-// by the amount specified by the corresponding element in "count" while shifting in zeros,
-// and store the results in "dst".
+// AVX512BW_MM256_SLLV_EPI16 does the same as the intrinsic _mm256_sllv_epi16 (vpsllvw ymm,
+// ymm, ymm).
 func AVX512BW_MM256_SLLV_EPI16(a M256, count M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -11218,10 +10626,8 @@ func AVX512BW_MM256_SLLV_EPI16(a M256, count M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_SLLV_EPI16 is _mm_mask_sllv_epi16: Shift packed 16-bit integers in "a"
-// left by the amount specified by the corresponding element in "count" while shifting in
-// zeros, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_SLLV_EPI16 does the same as the intrinsic _mm_mask_sllv_epi16 (vpsllvw
+// xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_SLLV_EPI16(src M128, k uint8, a M128, count M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -11249,10 +10655,8 @@ func AVX512BW_MM_MASK_SLLV_EPI16(src M128, k uint8, a M128, count M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_SLLV_EPI16 is _mm_maskz_sllv_epi16: Shift packed 16-bit integers in
-// "a" left by the amount specified by the corresponding element in "count" while shifting
-// in zeros, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_SLLV_EPI16 does the same as the intrinsic _mm_maskz_sllv_epi16
+// (vpsllvw xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_SLLV_EPI16(k uint8, a M128, count M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -11279,9 +10683,8 @@ func AVX512BW_MM_MASKZ_SLLV_EPI16(k uint8, a M128, count M128) M128 {
 	}
 }
 
-// AVX512BW_MM_SLLV_EPI16 is _mm_sllv_epi16: Shift packed 16-bit integers in "a" left by
-// the amount specified by the corresponding element in "count" while shifting in zeros,
-// and store the results in "dst".
+// AVX512BW_MM_SLLV_EPI16 does the same as the intrinsic _mm_sllv_epi16 (vpsllvw xmm, xmm,
+// xmm).
 func AVX512BW_MM_SLLV_EPI16(a M128, count M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -11303,10 +10706,8 @@ func AVX512BW_MM_SLLV_EPI16(a M128, count M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_SLL_EPI16 is _mm256_mask_sll_epi16: Shift packed 16-bit integers in
-// "a" left by "count" while shifting in zeros, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM256_MASK_SLL_EPI16 does the same as the intrinsic _mm256_mask_sll_epi16
+// (vpsllw ymm {k}, ymm, xmm).
 func AVX512BW_MM256_MASK_SLL_EPI16(src M256, k uint16, a M256, count M128) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -11334,10 +10735,8 @@ func AVX512BW_MM256_MASK_SLL_EPI16(src M256, k uint16, a M256, count M128) M256 
 	}
 }
 
-// AVX512BW_MM256_MASK_SLLI_EPI16 is _mm256_mask_slli_epi16: Shift packed 16-bit integers
-// in "a" left by "imm8" while shifting in zeros, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM256_MASK_SLLI_EPI16 does the same as the intrinsic _mm256_mask_slli_epi16
+// (vpsllw ymm {k}, ymm, imm8).
 func AVX512BW_MM256_MASK_SLLI_EPI16(src M256, k uint16, a M256, imm8 uint32) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -11365,9 +10764,8 @@ func AVX512BW_MM256_MASK_SLLI_EPI16(src M256, k uint16, a M256, imm8 uint32) M25
 	}
 }
 
-// AVX512BW_MM256_MASKZ_SLL_EPI16 is _mm256_maskz_sll_epi16: Shift packed 16-bit integers
-// in "a" left by "count" while shifting in zeros, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_SLL_EPI16 does the same as the intrinsic _mm256_maskz_sll_epi16
+// (vpsllw ymm {z}, ymm, xmm).
 func AVX512BW_MM256_MASKZ_SLL_EPI16(k uint16, a M256, count M128) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -11394,9 +10792,8 @@ func AVX512BW_MM256_MASKZ_SLL_EPI16(k uint16, a M256, count M128) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_SLLI_EPI16 is _mm256_maskz_slli_epi16: Shift packed 16-bit integers
-// in "a" left by "imm8" while shifting in zeros, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_SLLI_EPI16 does the same as the intrinsic _mm256_maskz_slli_epi16
+// (vpsllw ymm {z}, ymm, imm8).
 func AVX512BW_MM256_MASKZ_SLLI_EPI16(k uint16, a M256, imm8 uint32) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -11423,9 +10820,8 @@ func AVX512BW_MM256_MASKZ_SLLI_EPI16(k uint16, a M256, imm8 uint32) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_SLL_EPI16 is _mm_mask_sll_epi16: Shift packed 16-bit integers in "a"
-// left by "count" while shifting in zeros, and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_SLL_EPI16 does the same as the intrinsic _mm_mask_sll_epi16 (vpsllw xmm
+// {k}, xmm, xmm).
 func AVX512BW_MM_MASK_SLL_EPI16(src M128, k uint8, a M128, count M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -11453,9 +10849,8 @@ func AVX512BW_MM_MASK_SLL_EPI16(src M128, k uint8, a M128, count M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASK_SLLI_EPI16 is _mm_mask_slli_epi16: Shift packed 16-bit integers in "a"
-// left by "imm8" while shifting in zeros, and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_SLLI_EPI16 does the same as the intrinsic _mm_mask_slli_epi16 (vpsllw
+// xmm {k}, xmm, imm8).
 func AVX512BW_MM_MASK_SLLI_EPI16(src M128, k uint8, a M128, imm8 uint32) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -11483,9 +10878,8 @@ func AVX512BW_MM_MASK_SLLI_EPI16(src M128, k uint8, a M128, imm8 uint32) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_SLL_EPI16 is _mm_maskz_sll_epi16: Shift packed 16-bit integers in "a"
-// left by "count" while shifting in zeros, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_SLL_EPI16 does the same as the intrinsic _mm_maskz_sll_epi16 (vpsllw
+// xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_SLL_EPI16(k uint8, a M128, count M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -11512,9 +10906,8 @@ func AVX512BW_MM_MASKZ_SLL_EPI16(k uint8, a M128, count M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_SLLI_EPI16 is _mm_maskz_slli_epi16: Shift packed 16-bit integers in
-// "a" left by "imm8" while shifting in zeros, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_SLLI_EPI16 does the same as the intrinsic _mm_maskz_slli_epi16 (vpsllw
+// xmm {z}, xmm, imm8).
 func AVX512BW_MM_MASKZ_SLLI_EPI16(k uint8, a M128, imm8 uint32) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -11541,10 +10934,8 @@ func AVX512BW_MM_MASKZ_SLLI_EPI16(k uint8, a M128, imm8 uint32) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_SRAV_EPI16 is _mm256_mask_srav_epi16: Shift packed 16-bit integers
-// in "a" right by the amount specified by the corresponding element in "count" while
-// shifting in sign bits, and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_SRAV_EPI16 does the same as the intrinsic _mm256_mask_srav_epi16
+// (vpsravw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_SRAV_EPI16(src M256, k uint16, a M256, count M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -11572,10 +10963,8 @@ func AVX512BW_MM256_MASK_SRAV_EPI16(src M256, k uint16, a M256, count M256) M256
 	}
 }
 
-// AVX512BW_MM256_MASKZ_SRAV_EPI16 is _mm256_maskz_srav_epi16: Shift packed 16-bit integers
-// in "a" right by the amount specified by the corresponding element in "count" while
-// shifting in sign bits, and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_SRAV_EPI16 does the same as the intrinsic _mm256_maskz_srav_epi16
+// (vpsravw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_SRAV_EPI16(k uint16, a M256, count M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -11602,9 +10991,8 @@ func AVX512BW_MM256_MASKZ_SRAV_EPI16(k uint16, a M256, count M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_SRAV_EPI16 is _mm256_srav_epi16: Shift packed 16-bit integers in "a"
-// right by the amount specified by the corresponding element in "count" while shifting in
-// sign bits, and store the results in "dst".
+// AVX512BW_MM256_SRAV_EPI16 does the same as the intrinsic _mm256_srav_epi16 (vpsravw ymm,
+// ymm, ymm).
 func AVX512BW_MM256_SRAV_EPI16(a M256, count M256) M256 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -11626,10 +11014,8 @@ func AVX512BW_MM256_SRAV_EPI16(a M256, count M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_SRAV_EPI16 is _mm_mask_srav_epi16: Shift packed 16-bit integers in "a"
-// right by the amount specified by the corresponding element in "count" while shifting in
-// sign bits, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_SRAV_EPI16 does the same as the intrinsic _mm_mask_srav_epi16 (vpsravw
+// xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_SRAV_EPI16(src M128, k uint8, a M128, count M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -11657,10 +11043,8 @@ func AVX512BW_MM_MASK_SRAV_EPI16(src M128, k uint8, a M128, count M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_SRAV_EPI16 is _mm_maskz_srav_epi16: Shift packed 16-bit integers in
-// "a" right by the amount specified by the corresponding element in "count" while shifting
-// in sign bits, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_SRAV_EPI16 does the same as the intrinsic _mm_maskz_srav_epi16
+// (vpsravw xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_SRAV_EPI16(k uint8, a M128, count M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -11687,9 +11071,8 @@ func AVX512BW_MM_MASKZ_SRAV_EPI16(k uint8, a M128, count M128) M128 {
 	}
 }
 
-// AVX512BW_MM_SRAV_EPI16 is _mm_srav_epi16: Shift packed 16-bit integers in "a" right by
-// the amount specified by the corresponding element in "count" while shifting in sign
-// bits, and store the results in "dst".
+// AVX512BW_MM_SRAV_EPI16 does the same as the intrinsic _mm_srav_epi16 (vpsravw xmm, xmm,
+// xmm).
 func AVX512BW_MM_SRAV_EPI16(a M128, count M128) M128 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -11711,10 +11094,8 @@ func AVX512BW_MM_SRAV_EPI16(a M128, count M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_SRA_EPI16 is _mm256_mask_sra_epi16: Shift packed 16-bit integers in
-// "a" right by "count" while shifting in sign bits, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM256_MASK_SRA_EPI16 does the same as the intrinsic _mm256_mask_sra_epi16
+// (vpsraw ymm {k}, ymm, xmm).
 func AVX512BW_MM256_MASK_SRA_EPI16(src M256, k uint16, a M256, count M128) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -11742,10 +11123,8 @@ func AVX512BW_MM256_MASK_SRA_EPI16(src M256, k uint16, a M256, count M128) M256 
 	}
 }
 
-// AVX512BW_MM256_MASK_SRAI_EPI16 is _mm256_mask_srai_epi16: Shift packed 16-bit integers
-// in "a" right by "imm8" while shifting in sign bits, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM256_MASK_SRAI_EPI16 does the same as the intrinsic _mm256_mask_srai_epi16
+// (vpsraw ymm {k}, ymm, imm8).
 func AVX512BW_MM256_MASK_SRAI_EPI16(src M256, k uint16, a M256, imm8 uint32) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -11773,9 +11152,8 @@ func AVX512BW_MM256_MASK_SRAI_EPI16(src M256, k uint16, a M256, imm8 uint32) M25
 	}
 }
 
-// AVX512BW_MM256_MASKZ_SRA_EPI16 is _mm256_maskz_sra_epi16: Shift packed 16-bit integers
-// in "a" right by "count" while shifting in sign bits, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_SRA_EPI16 does the same as the intrinsic _mm256_maskz_sra_epi16
+// (vpsraw ymm {z}, ymm, xmm).
 func AVX512BW_MM256_MASKZ_SRA_EPI16(k uint16, a M256, count M128) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -11802,9 +11180,8 @@ func AVX512BW_MM256_MASKZ_SRA_EPI16(k uint16, a M256, count M128) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_SRAI_EPI16 is _mm256_maskz_srai_epi16: Shift packed 16-bit integers
-// in "a" right by "imm8" while shifting in sign bits, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_SRAI_EPI16 does the same as the intrinsic _mm256_maskz_srai_epi16
+// (vpsraw ymm {z}, ymm, imm8).
 func AVX512BW_MM256_MASKZ_SRAI_EPI16(k uint16, a M256, imm8 uint32) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -11831,10 +11208,8 @@ func AVX512BW_MM256_MASKZ_SRAI_EPI16(k uint16, a M256, imm8 uint32) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_SRA_EPI16 is _mm_mask_sra_epi16: Shift packed 16-bit integers in "a"
-// right by "count" while shifting in sign bits, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_SRA_EPI16 does the same as the intrinsic _mm_mask_sra_epi16 (vpsraw xmm
+// {k}, xmm, xmm).
 func AVX512BW_MM_MASK_SRA_EPI16(src M128, k uint8, a M128, count M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -11862,10 +11237,8 @@ func AVX512BW_MM_MASK_SRA_EPI16(src M128, k uint8, a M128, count M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASK_SRAI_EPI16 is _mm_mask_srai_epi16: Shift packed 16-bit integers in "a"
-// right by "imm8" while shifting in sign bits, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM_MASK_SRAI_EPI16 does the same as the intrinsic _mm_mask_srai_epi16 (vpsraw
+// xmm {k}, xmm, imm8).
 func AVX512BW_MM_MASK_SRAI_EPI16(src M128, k uint8, a M128, imm8 uint32) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -11893,9 +11266,8 @@ func AVX512BW_MM_MASK_SRAI_EPI16(src M128, k uint8, a M128, imm8 uint32) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_SRA_EPI16 is _mm_maskz_sra_epi16: Shift packed 16-bit integers in "a"
-// right by "count" while shifting in sign bits, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_SRA_EPI16 does the same as the intrinsic _mm_maskz_sra_epi16 (vpsraw
+// xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_SRA_EPI16(k uint8, a M128, count M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -11922,9 +11294,8 @@ func AVX512BW_MM_MASKZ_SRA_EPI16(k uint8, a M128, count M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_SRAI_EPI16 is _mm_maskz_srai_epi16: Shift packed 16-bit integers in
-// "a" right by "imm8" while shifting in sign bits, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_SRAI_EPI16 does the same as the intrinsic _mm_maskz_srai_epi16 (vpsraw
+// xmm {z}, xmm, imm8).
 func AVX512BW_MM_MASKZ_SRAI_EPI16(k uint8, a M128, imm8 uint32) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -11951,10 +11322,8 @@ func AVX512BW_MM_MASKZ_SRAI_EPI16(k uint8, a M128, imm8 uint32) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_SRLV_EPI16 is _mm256_mask_srlv_epi16: Shift packed 16-bit integers
-// in "a" right by the amount specified by the corresponding element in "count" while
-// shifting in zeros, and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASK_SRLV_EPI16 does the same as the intrinsic _mm256_mask_srlv_epi16
+// (vpsrlvw ymm {k}, ymm, ymm).
 func AVX512BW_MM256_MASK_SRLV_EPI16(src M256, k uint16, a M256, count M256) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -11982,10 +11351,8 @@ func AVX512BW_MM256_MASK_SRLV_EPI16(src M256, k uint16, a M256, count M256) M256
 	}
 }
 
-// AVX512BW_MM256_MASKZ_SRLV_EPI16 is _mm256_maskz_srlv_epi16: Shift packed 16-bit integers
-// in "a" right by the amount specified by the corresponding element in "count" while
-// shifting in zeros, and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_SRLV_EPI16 does the same as the intrinsic _mm256_maskz_srlv_epi16
+// (vpsrlvw ymm {z}, ymm, ymm).
 func AVX512BW_MM256_MASKZ_SRLV_EPI16(k uint16, a M256, count M256) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -12012,9 +11379,8 @@ func AVX512BW_MM256_MASKZ_SRLV_EPI16(k uint16, a M256, count M256) M256 {
 	}
 }
 
-// AVX512BW_MM256_SRLV_EPI16 is _mm256_srlv_epi16: Shift packed 16-bit integers in "a"
-// right by the amount specified by the corresponding element in "count" while shifting in
-// zeros, and store the results in "dst".
+// AVX512BW_MM256_SRLV_EPI16 does the same as the intrinsic _mm256_srlv_epi16 (vpsrlvw ymm,
+// ymm, ymm).
 func AVX512BW_MM256_SRLV_EPI16(a M256, count M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -12036,10 +11402,8 @@ func AVX512BW_MM256_SRLV_EPI16(a M256, count M256) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_SRLV_EPI16 is _mm_mask_srlv_epi16: Shift packed 16-bit integers in "a"
-// right by the amount specified by the corresponding element in "count" while shifting in
-// zeros, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_SRLV_EPI16 does the same as the intrinsic _mm_mask_srlv_epi16 (vpsrlvw
+// xmm {k}, xmm, xmm).
 func AVX512BW_MM_MASK_SRLV_EPI16(src M128, k uint8, a M128, count M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -12067,10 +11431,8 @@ func AVX512BW_MM_MASK_SRLV_EPI16(src M128, k uint8, a M128, count M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_SRLV_EPI16 is _mm_maskz_srlv_epi16: Shift packed 16-bit integers in
-// "a" right by the amount specified by the corresponding element in "count" while shifting
-// in zeros, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_SRLV_EPI16 does the same as the intrinsic _mm_maskz_srlv_epi16
+// (vpsrlvw xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_SRLV_EPI16(k uint8, a M128, count M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -12097,9 +11459,8 @@ func AVX512BW_MM_MASKZ_SRLV_EPI16(k uint8, a M128, count M128) M128 {
 	}
 }
 
-// AVX512BW_MM_SRLV_EPI16 is _mm_srlv_epi16: Shift packed 16-bit integers in "a" right by
-// the amount specified by the corresponding element in "count" while shifting in zeros,
-// and store the results in "dst".
+// AVX512BW_MM_SRLV_EPI16 does the same as the intrinsic _mm_srlv_epi16 (vpsrlvw xmm, xmm,
+// xmm).
 func AVX512BW_MM_SRLV_EPI16(a M128, count M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -12121,10 +11482,8 @@ func AVX512BW_MM_SRLV_EPI16(a M128, count M128) M128 {
 	}
 }
 
-// AVX512BW_MM256_MASK_SRL_EPI16 is _mm256_mask_srl_epi16: Shift packed 16-bit integers in
-// "a" right by "count" while shifting in zeros, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM256_MASK_SRL_EPI16 does the same as the intrinsic _mm256_mask_srl_epi16
+// (vpsrlw ymm {k}, ymm, xmm).
 func AVX512BW_MM256_MASK_SRL_EPI16(src M256, k uint16, a M256, count M128) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -12152,10 +11511,8 @@ func AVX512BW_MM256_MASK_SRL_EPI16(src M256, k uint16, a M256, count M128) M256 
 	}
 }
 
-// AVX512BW_MM256_MASK_SRLI_EPI16 is _mm256_mask_srli_epi16: Shift packed 16-bit integers
-// in "a" right by "imm8" while shifting in zeros, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM256_MASK_SRLI_EPI16 does the same as the intrinsic _mm256_mask_srli_epi16
+// (vpsrlw ymm {k}, ymm, imm8).
 func AVX512BW_MM256_MASK_SRLI_EPI16(src M256, k uint16, a M256, imm8 int32) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -12183,9 +11540,8 @@ func AVX512BW_MM256_MASK_SRLI_EPI16(src M256, k uint16, a M256, imm8 int32) M256
 	}
 }
 
-// AVX512BW_MM256_MASKZ_SRL_EPI16 is _mm256_maskz_srl_epi16: Shift packed 16-bit integers
-// in "a" right by "count" while shifting in zeros, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_SRL_EPI16 does the same as the intrinsic _mm256_maskz_srl_epi16
+// (vpsrlw ymm {z}, ymm, xmm).
 func AVX512BW_MM256_MASKZ_SRL_EPI16(k uint16, a M256, count M128) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -12212,9 +11568,8 @@ func AVX512BW_MM256_MASKZ_SRL_EPI16(k uint16, a M256, count M128) M256 {
 	}
 }
 
-// AVX512BW_MM256_MASKZ_SRLI_EPI16 is _mm256_maskz_srli_epi16: Shift packed 16-bit integers
-// in "a" right by "imm8" while shifting in zeros, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM256_MASKZ_SRLI_EPI16 does the same as the intrinsic _mm256_maskz_srli_epi16
+// (vpsrlw ymm {z}, ymm, imm8).
 func AVX512BW_MM256_MASKZ_SRLI_EPI16(k uint16, a M256, imm8 int32) M256 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -12241,9 +11596,8 @@ func AVX512BW_MM256_MASKZ_SRLI_EPI16(k uint16, a M256, imm8 int32) M256 {
 	}
 }
 
-// AVX512BW_MM_MASK_SRL_EPI16 is _mm_mask_srl_epi16: Shift packed 16-bit integers in "a"
-// right by "count" while shifting in zeros, and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_SRL_EPI16 does the same as the intrinsic _mm_mask_srl_epi16 (vpsrlw xmm
+// {k}, xmm, xmm).
 func AVX512BW_MM_MASK_SRL_EPI16(src M128, k uint8, a M128, count M128) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -12271,9 +11625,8 @@ func AVX512BW_MM_MASK_SRL_EPI16(src M128, k uint8, a M128, count M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASK_SRLI_EPI16 is _mm_mask_srli_epi16: Shift packed 16-bit integers in "a"
-// right by "imm8" while shifting in zeros, and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM_MASK_SRLI_EPI16 does the same as the intrinsic _mm_mask_srli_epi16 (vpsrlw
+// xmm {k}, xmm, imm8).
 func AVX512BW_MM_MASK_SRLI_EPI16(src M128, k uint8, a M128, imm8 int32) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -12301,9 +11654,8 @@ func AVX512BW_MM_MASK_SRLI_EPI16(src M128, k uint8, a M128, imm8 int32) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_SRL_EPI16 is _mm_maskz_srl_epi16: Shift packed 16-bit integers in "a"
-// right by "count" while shifting in zeros, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_SRL_EPI16 does the same as the intrinsic _mm_maskz_srl_epi16 (vpsrlw
+// xmm {z}, xmm, xmm).
 func AVX512BW_MM_MASKZ_SRL_EPI16(k uint8, a M128, count M128) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -12330,9 +11682,8 @@ func AVX512BW_MM_MASKZ_SRL_EPI16(k uint8, a M128, count M128) M128 {
 	}
 }
 
-// AVX512BW_MM_MASKZ_SRLI_EPI16 is _mm_maskz_srli_epi16: Shift packed 16-bit integers in
-// "a" right by "imm8" while shifting in zeros, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM_MASKZ_SRLI_EPI16 does the same as the intrinsic _mm_maskz_srli_epi16 (vpsrlw
+// xmm {z}, xmm, imm8).
 func AVX512BW_MM_MASKZ_SRLI_EPI16(k uint8, a M128, imm8 int32) M128 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -12359,8 +11710,8 @@ func AVX512BW_MM_MASKZ_SRLI_EPI16(k uint8, a M128, imm8 int32) M128 {
 	}
 }
 
-// AVX512BW_MM_REDUCE_ADD_EPI16 is _mm_reduce_add_epi16: Reduce the packed 16-bit integers
-// in "a" by addition. Returns the sum of all elements in "a".
+// AVX512BW_MM_REDUCE_ADD_EPI16 does the same as the intrinsic _mm_reduce_add_epi16 (a
+// sequence).
 func AVX512BW_MM_REDUCE_ADD_EPI16(a M128) int16 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -12388,9 +11739,8 @@ func AVX512BW_MM_REDUCE_ADD_EPI16(a M128) int16 {
 	}
 }
 
-// AVX512BW_MM_MASK_REDUCE_ADD_EPI16 is _mm_mask_reduce_add_epi16: Reduce the packed 16-bit
-// integers in "a" by addition using mask "k". Returns the sum of all active elements in
-// "a".
+// AVX512BW_MM_MASK_REDUCE_ADD_EPI16 does the same as the intrinsic
+// _mm_mask_reduce_add_epi16 (a sequence).
 func AVX512BW_MM_MASK_REDUCE_ADD_EPI16(k uint8, a M128) int16 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -12431,8 +11781,8 @@ func AVX512BW_MM_MASK_REDUCE_ADD_EPI16(k uint8, a M128) int16 {
 	}
 }
 
-// AVX512BW_MM256_REDUCE_ADD_EPI16 is _mm256_reduce_add_epi16: Reduce the packed 16-bit
-// integers in "a" by addition. Returns the sum of all elements in "a".
+// AVX512BW_MM256_REDUCE_ADD_EPI16 does the same as the intrinsic _mm256_reduce_add_epi16
+// (a sequence).
 func AVX512BW_MM256_REDUCE_ADD_EPI16(a M256) int16 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -12460,9 +11810,8 @@ func AVX512BW_MM256_REDUCE_ADD_EPI16(a M256) int16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_REDUCE_ADD_EPI16 is _mm256_mask_reduce_add_epi16: Reduce the packed
-// 16-bit integers in "a" by addition using mask "k". Returns the sum of all active
-// elements in "a".
+// AVX512BW_MM256_MASK_REDUCE_ADD_EPI16 does the same as the intrinsic
+// _mm256_mask_reduce_add_epi16 (a sequence).
 func AVX512BW_MM256_MASK_REDUCE_ADD_EPI16(k uint16, a M256) int16 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -12503,8 +11852,8 @@ func AVX512BW_MM256_MASK_REDUCE_ADD_EPI16(k uint16, a M256) int16 {
 	}
 }
 
-// AVX512BW_MM_REDUCE_ADD_EPI8 is _mm_reduce_add_epi8: Reduce the packed 8-bit integers in
-// "a" by addition. Returns the sum of all elements in "a".
+// AVX512BW_MM_REDUCE_ADD_EPI8 does the same as the intrinsic _mm_reduce_add_epi8 (a
+// sequence).
 func AVX512BW_MM_REDUCE_ADD_EPI8(a M128) int8 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -12532,9 +11881,8 @@ func AVX512BW_MM_REDUCE_ADD_EPI8(a M128) int8 {
 	}
 }
 
-// AVX512BW_MM_MASK_REDUCE_ADD_EPI8 is _mm_mask_reduce_add_epi8: Reduce the packed 8-bit
-// integers in "a" by addition using mask "k". Returns the sum of all active elements in
-// "a".
+// AVX512BW_MM_MASK_REDUCE_ADD_EPI8 does the same as the intrinsic _mm_mask_reduce_add_epi8
+// (a sequence).
 func AVX512BW_MM_MASK_REDUCE_ADD_EPI8(k uint16, a M128) int8 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -12575,8 +11923,8 @@ func AVX512BW_MM_MASK_REDUCE_ADD_EPI8(k uint16, a M128) int8 {
 	}
 }
 
-// AVX512BW_MM256_REDUCE_ADD_EPI8 is _mm256_reduce_add_epi8: Reduce the packed 8-bit
-// integers in "a" by addition. Returns the sum of all elements in "a".
+// AVX512BW_MM256_REDUCE_ADD_EPI8 does the same as the intrinsic _mm256_reduce_add_epi8 (a
+// sequence).
 func AVX512BW_MM256_REDUCE_ADD_EPI8(a M256) int8 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -12604,9 +11952,8 @@ func AVX512BW_MM256_REDUCE_ADD_EPI8(a M256) int8 {
 	}
 }
 
-// AVX512BW_MM256_MASK_REDUCE_ADD_EPI8 is _mm256_mask_reduce_add_epi8: Reduce the packed
-// 8-bit integers in "a" by addition using mask "k". Returns the sum of all active elements
-// in "a".
+// AVX512BW_MM256_MASK_REDUCE_ADD_EPI8 does the same as the intrinsic
+// _mm256_mask_reduce_add_epi8 (a sequence).
 func AVX512BW_MM256_MASK_REDUCE_ADD_EPI8(k uint32, a M256) int8 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -12647,8 +11994,8 @@ func AVX512BW_MM256_MASK_REDUCE_ADD_EPI8(k uint32, a M256) int8 {
 	}
 }
 
-// AVX512BW_MM_REDUCE_MUL_EPI16 is _mm_reduce_mul_epi16: Reduce the packed 16-bit integers
-// in "a" by multiplication. Returns the sum of all elements in "a".
+// AVX512BW_MM_REDUCE_MUL_EPI16 does the same as the intrinsic _mm_reduce_mul_epi16 (a
+// sequence).
 func AVX512BW_MM_REDUCE_MUL_EPI16(a M128) int16 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -12676,9 +12023,8 @@ func AVX512BW_MM_REDUCE_MUL_EPI16(a M128) int16 {
 	}
 }
 
-// AVX512BW_MM_MASK_REDUCE_MUL_EPI16 is _mm_mask_reduce_mul_epi16: Reduce the packed 16-bit
-// integers in "a" by multiplication using mask "k". Returns the sum of all active elements
-// in "a".
+// AVX512BW_MM_MASK_REDUCE_MUL_EPI16 does the same as the intrinsic
+// _mm_mask_reduce_mul_epi16 (a sequence).
 func AVX512BW_MM_MASK_REDUCE_MUL_EPI16(k uint8, a M128) int16 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -12719,8 +12065,8 @@ func AVX512BW_MM_MASK_REDUCE_MUL_EPI16(k uint8, a M128) int16 {
 	}
 }
 
-// AVX512BW_MM256_REDUCE_MUL_EPI16 is _mm256_reduce_mul_epi16: Reduce the packed 16-bit
-// integers in "a" by multiplication. Returns the sum of all elements in "a".
+// AVX512BW_MM256_REDUCE_MUL_EPI16 does the same as the intrinsic _mm256_reduce_mul_epi16
+// (a sequence).
 func AVX512BW_MM256_REDUCE_MUL_EPI16(a M256) int16 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -12748,9 +12094,8 @@ func AVX512BW_MM256_REDUCE_MUL_EPI16(a M256) int16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_REDUCE_MUL_EPI16 is _mm256_mask_reduce_mul_epi16: Reduce the packed
-// 16-bit integers in "a" by multiplication using mask "k". Returns the sum of all active
-// elements in "a".
+// AVX512BW_MM256_MASK_REDUCE_MUL_EPI16 does the same as the intrinsic
+// _mm256_mask_reduce_mul_epi16 (a sequence).
 func AVX512BW_MM256_MASK_REDUCE_MUL_EPI16(k uint16, a M256) int16 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -12791,8 +12136,8 @@ func AVX512BW_MM256_MASK_REDUCE_MUL_EPI16(k uint16, a M256) int16 {
 	}
 }
 
-// AVX512BW_MM_REDUCE_MUL_EPI8 is _mm_reduce_mul_epi8: Reduce the packed 8-bit integers in
-// "a" by multiplication. Returns the sum of all elements in "a".
+// AVX512BW_MM_REDUCE_MUL_EPI8 does the same as the intrinsic _mm_reduce_mul_epi8 (a
+// sequence).
 func AVX512BW_MM_REDUCE_MUL_EPI8(a M128) int8 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -12820,9 +12165,8 @@ func AVX512BW_MM_REDUCE_MUL_EPI8(a M128) int8 {
 	}
 }
 
-// AVX512BW_MM_MASK_REDUCE_MUL_EPI8 is _mm_mask_reduce_mul_epi8: Reduce the packed 8-bit
-// integers in "a" by multiplication using mask "k". Returns the sum of all active elements
-// in "a".
+// AVX512BW_MM_MASK_REDUCE_MUL_EPI8 does the same as the intrinsic _mm_mask_reduce_mul_epi8
+// (a sequence).
 func AVX512BW_MM_MASK_REDUCE_MUL_EPI8(k uint16, a M128) int8 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -12863,8 +12207,8 @@ func AVX512BW_MM_MASK_REDUCE_MUL_EPI8(k uint16, a M128) int8 {
 	}
 }
 
-// AVX512BW_MM256_REDUCE_MUL_EPI8 is _mm256_reduce_mul_epi8: Reduce the packed 8-bit
-// integers in "a" by multiplication. Returns the sum of all elements in "a".
+// AVX512BW_MM256_REDUCE_MUL_EPI8 does the same as the intrinsic _mm256_reduce_mul_epi8 (a
+// sequence).
 func AVX512BW_MM256_REDUCE_MUL_EPI8(a M256) int8 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -12892,9 +12236,8 @@ func AVX512BW_MM256_REDUCE_MUL_EPI8(a M256) int8 {
 	}
 }
 
-// AVX512BW_MM256_MASK_REDUCE_MUL_EPI8 is _mm256_mask_reduce_mul_epi8: Reduce the packed
-// 8-bit integers in "a" by multiplication using mask "k". Returns the sum of all active
-// elements in "a".
+// AVX512BW_MM256_MASK_REDUCE_MUL_EPI8 does the same as the intrinsic
+// _mm256_mask_reduce_mul_epi8 (a sequence).
 func AVX512BW_MM256_MASK_REDUCE_MUL_EPI8(k uint32, a M256) int8 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -12935,8 +12278,8 @@ func AVX512BW_MM256_MASK_REDUCE_MUL_EPI8(k uint32, a M256) int8 {
 	}
 }
 
-// AVX512BW_MM_REDUCE_OR_EPI16 is _mm_reduce_or_epi16: Reduce the packed 16-bit integers in
-// "a" by multiplication. Returns the sum of all elements in "a".
+// AVX512BW_MM_REDUCE_OR_EPI16 does the same as the intrinsic _mm_reduce_or_epi16 (a
+// sequence).
 func AVX512BW_MM_REDUCE_OR_EPI16(a M128) int16 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -12964,9 +12307,8 @@ func AVX512BW_MM_REDUCE_OR_EPI16(a M128) int16 {
 	}
 }
 
-// AVX512BW_MM_MASK_REDUCE_OR_EPI16 is _mm_mask_reduce_or_epi16: Reduce the packed 16-bit
-// integers in "a" by multiplication using mask "k". Returns the sum of all active elements
-// in "a".
+// AVX512BW_MM_MASK_REDUCE_OR_EPI16 does the same as the intrinsic _mm_mask_reduce_or_epi16
+// (a sequence).
 func AVX512BW_MM_MASK_REDUCE_OR_EPI16(k uint8, a M128) int16 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -13007,8 +12349,8 @@ func AVX512BW_MM_MASK_REDUCE_OR_EPI16(k uint8, a M128) int16 {
 	}
 }
 
-// AVX512BW_MM256_REDUCE_OR_EPI16 is _mm256_reduce_or_epi16: Reduce the packed 16-bit
-// integers in "a" by multiplication. Returns the sum of all elements in "a".
+// AVX512BW_MM256_REDUCE_OR_EPI16 does the same as the intrinsic _mm256_reduce_or_epi16 (a
+// sequence).
 func AVX512BW_MM256_REDUCE_OR_EPI16(a M256) int16 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -13036,9 +12378,8 @@ func AVX512BW_MM256_REDUCE_OR_EPI16(a M256) int16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_REDUCE_OR_EPI16 is _mm256_mask_reduce_or_epi16: Reduce the packed
-// 16-bit integers in "a" by multiplication using mask "k". Returns the sum of all active
-// elements in "a".
+// AVX512BW_MM256_MASK_REDUCE_OR_EPI16 does the same as the intrinsic
+// _mm256_mask_reduce_or_epi16 (a sequence).
 func AVX512BW_MM256_MASK_REDUCE_OR_EPI16(k uint16, a M256) int16 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -13079,8 +12420,8 @@ func AVX512BW_MM256_MASK_REDUCE_OR_EPI16(k uint16, a M256) int16 {
 	}
 }
 
-// AVX512BW_MM_REDUCE_OR_EPI8 is _mm_reduce_or_epi8: Reduce the packed 8-bit integers in
-// "a" by multiplication. Returns the sum of all elements in "a".
+// AVX512BW_MM_REDUCE_OR_EPI8 does the same as the intrinsic _mm_reduce_or_epi8 (a
+// sequence).
 func AVX512BW_MM_REDUCE_OR_EPI8(a M128) int8 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -13108,9 +12449,8 @@ func AVX512BW_MM_REDUCE_OR_EPI8(a M128) int8 {
 	}
 }
 
-// AVX512BW_MM_MASK_REDUCE_OR_EPI8 is _mm_mask_reduce_or_epi8: Reduce the packed 8-bit
-// integers in "a" by multiplication using mask "k". Returns the sum of all active elements
-// in "a".
+// AVX512BW_MM_MASK_REDUCE_OR_EPI8 does the same as the intrinsic _mm_mask_reduce_or_epi8
+// (a sequence).
 func AVX512BW_MM_MASK_REDUCE_OR_EPI8(k uint16, a M128) int8 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -13151,8 +12491,8 @@ func AVX512BW_MM_MASK_REDUCE_OR_EPI8(k uint16, a M128) int8 {
 	}
 }
 
-// AVX512BW_MM256_REDUCE_OR_EPI8 is _mm256_reduce_or_epi8: Reduce the packed 8-bit integers
-// in "a" by multiplication. Returns the sum of all elements in "a".
+// AVX512BW_MM256_REDUCE_OR_EPI8 does the same as the intrinsic _mm256_reduce_or_epi8 (a
+// sequence).
 func AVX512BW_MM256_REDUCE_OR_EPI8(a M256) int8 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -13180,9 +12520,8 @@ func AVX512BW_MM256_REDUCE_OR_EPI8(a M256) int8 {
 	}
 }
 
-// AVX512BW_MM256_MASK_REDUCE_OR_EPI8 is _mm256_mask_reduce_or_epi8: Reduce the packed
-// 8-bit integers in "a" by multiplication using mask "k". Returns the sum of all active
-// elements in "a".
+// AVX512BW_MM256_MASK_REDUCE_OR_EPI8 does the same as the intrinsic
+// _mm256_mask_reduce_or_epi8 (a sequence).
 func AVX512BW_MM256_MASK_REDUCE_OR_EPI8(k uint32, a M256) int8 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -13223,8 +12562,8 @@ func AVX512BW_MM256_MASK_REDUCE_OR_EPI8(k uint32, a M256) int8 {
 	}
 }
 
-// AVX512BW_MM_REDUCE_AND_EPI16 is _mm_reduce_and_epi16: Reduce the packed 16-bit integers
-// in "a" by multiplication. Returns the sum of all elements in "a".
+// AVX512BW_MM_REDUCE_AND_EPI16 does the same as the intrinsic _mm_reduce_and_epi16 (a
+// sequence).
 func AVX512BW_MM_REDUCE_AND_EPI16(a M128) int16 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -13252,9 +12591,8 @@ func AVX512BW_MM_REDUCE_AND_EPI16(a M128) int16 {
 	}
 }
 
-// AVX512BW_MM_MASK_REDUCE_AND_EPI16 is _mm_mask_reduce_and_epi16: Reduce the packed 16-bit
-// integers in "a" by multiplication using mask "k". Returns the sum of all active elements
-// in "a".
+// AVX512BW_MM_MASK_REDUCE_AND_EPI16 does the same as the intrinsic
+// _mm_mask_reduce_and_epi16 (a sequence).
 func AVX512BW_MM_MASK_REDUCE_AND_EPI16(k uint8, a M128) int16 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -13295,8 +12633,8 @@ func AVX512BW_MM_MASK_REDUCE_AND_EPI16(k uint8, a M128) int16 {
 	}
 }
 
-// AVX512BW_MM256_REDUCE_AND_EPI16 is _mm256_reduce_and_epi16: Reduce the packed 16-bit
-// integers in "a" by multiplication. Returns the sum of all elements in "a".
+// AVX512BW_MM256_REDUCE_AND_EPI16 does the same as the intrinsic _mm256_reduce_and_epi16
+// (a sequence).
 func AVX512BW_MM256_REDUCE_AND_EPI16(a M256) int16 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -13324,9 +12662,8 @@ func AVX512BW_MM256_REDUCE_AND_EPI16(a M256) int16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_REDUCE_AND_EPI16 is _mm256_mask_reduce_and_epi16: Reduce the packed
-// 16-bit integers in "a" by multiplication using mask "k". Returns the sum of all active
-// elements in "a".
+// AVX512BW_MM256_MASK_REDUCE_AND_EPI16 does the same as the intrinsic
+// _mm256_mask_reduce_and_epi16 (a sequence).
 func AVX512BW_MM256_MASK_REDUCE_AND_EPI16(k uint16, a M256) int16 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -13367,8 +12704,8 @@ func AVX512BW_MM256_MASK_REDUCE_AND_EPI16(k uint16, a M256) int16 {
 	}
 }
 
-// AVX512BW_MM_REDUCE_AND_EPI8 is _mm_reduce_and_epi8: Reduce the packed 8-bit integers in
-// "a" by multiplication. Returns the sum of all elements in "a".
+// AVX512BW_MM_REDUCE_AND_EPI8 does the same as the intrinsic _mm_reduce_and_epi8 (a
+// sequence).
 func AVX512BW_MM_REDUCE_AND_EPI8(a M128) int8 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -13396,9 +12733,8 @@ func AVX512BW_MM_REDUCE_AND_EPI8(a M128) int8 {
 	}
 }
 
-// AVX512BW_MM_MASK_REDUCE_AND_EPI8 is _mm_mask_reduce_and_epi8: Reduce the packed 8-bit
-// integers in "a" by multiplication using mask "k". Returns the sum of all active elements
-// in "a".
+// AVX512BW_MM_MASK_REDUCE_AND_EPI8 does the same as the intrinsic _mm_mask_reduce_and_epi8
+// (a sequence).
 func AVX512BW_MM_MASK_REDUCE_AND_EPI8(k uint16, a M128) int8 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -13439,8 +12775,8 @@ func AVX512BW_MM_MASK_REDUCE_AND_EPI8(k uint16, a M128) int8 {
 	}
 }
 
-// AVX512BW_MM256_REDUCE_AND_EPI8 is _mm256_reduce_and_epi8: Reduce the packed 8-bit
-// integers in "a" by multiplication. Returns the sum of all elements in "a".
+// AVX512BW_MM256_REDUCE_AND_EPI8 does the same as the intrinsic _mm256_reduce_and_epi8 (a
+// sequence).
 func AVX512BW_MM256_REDUCE_AND_EPI8(a M256) int8 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -13468,9 +12804,8 @@ func AVX512BW_MM256_REDUCE_AND_EPI8(a M256) int8 {
 	}
 }
 
-// AVX512BW_MM256_MASK_REDUCE_AND_EPI8 is _mm256_mask_reduce_and_epi8: Reduce the packed
-// 8-bit integers in "a" by multiplication using mask "k". Returns the sum of all active
-// elements in "a".
+// AVX512BW_MM256_MASK_REDUCE_AND_EPI8 does the same as the intrinsic
+// _mm256_mask_reduce_and_epi8 (a sequence).
 func AVX512BW_MM256_MASK_REDUCE_AND_EPI8(k uint32, a M256) int8 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -13511,8 +12846,8 @@ func AVX512BW_MM256_MASK_REDUCE_AND_EPI8(k uint32, a M256) int8 {
 	}
 }
 
-// AVX512BW_MM_REDUCE_MAX_EPI16 is _mm_reduce_max_epi16: Reduce the packed signed 16-bit
-// integers in "a" by maximum. Returns the maximum of all active elements in "a".
+// AVX512BW_MM_REDUCE_MAX_EPI16 does the same as the intrinsic _mm_reduce_max_epi16 (a
+// sequence).
 func AVX512BW_MM_REDUCE_MAX_EPI16(a M128) int16 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -13540,9 +12875,8 @@ func AVX512BW_MM_REDUCE_MAX_EPI16(a M128) int16 {
 	}
 }
 
-// AVX512BW_MM_MASK_REDUCE_MAX_EPI16 is _mm_mask_reduce_max_epi16: Reduce the packed signed
-// 16-bit integers in "a" by maximum using mask "k". Returns the maximum of all active
-// elements in "a".
+// AVX512BW_MM_MASK_REDUCE_MAX_EPI16 does the same as the intrinsic
+// _mm_mask_reduce_max_epi16 (a sequence).
 func AVX512BW_MM_MASK_REDUCE_MAX_EPI16(k uint8, a M128) int16 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -13583,8 +12917,8 @@ func AVX512BW_MM_MASK_REDUCE_MAX_EPI16(k uint8, a M128) int16 {
 	}
 }
 
-// AVX512BW_MM256_REDUCE_MAX_EPI16 is _mm256_reduce_max_epi16: Reduce the packed signed
-// 16-bit integers in "a" by maximum. Returns the maximum of all active elements in "a".
+// AVX512BW_MM256_REDUCE_MAX_EPI16 does the same as the intrinsic _mm256_reduce_max_epi16
+// (a sequence).
 func AVX512BW_MM256_REDUCE_MAX_EPI16(a M256) int16 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -13612,9 +12946,8 @@ func AVX512BW_MM256_REDUCE_MAX_EPI16(a M256) int16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_REDUCE_MAX_EPI16 is _mm256_mask_reduce_max_epi16: Reduce the packed
-// signed 16-bit integers in "a" by maximum using mask "k". Returns the maximum of all
-// active elements in "a".
+// AVX512BW_MM256_MASK_REDUCE_MAX_EPI16 does the same as the intrinsic
+// _mm256_mask_reduce_max_epi16 (a sequence).
 func AVX512BW_MM256_MASK_REDUCE_MAX_EPI16(k uint16, a M256) int16 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -13655,8 +12988,8 @@ func AVX512BW_MM256_MASK_REDUCE_MAX_EPI16(k uint16, a M256) int16 {
 	}
 }
 
-// AVX512BW_MM_REDUCE_MAX_EPI8 is _mm_reduce_max_epi8: Reduce the packed signed 8-bit
-// integers in "a" by maximum. Returns the maximum of all active elements in "a".
+// AVX512BW_MM_REDUCE_MAX_EPI8 does the same as the intrinsic _mm_reduce_max_epi8 (a
+// sequence).
 func AVX512BW_MM_REDUCE_MAX_EPI8(a M128) int8 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -13684,9 +13017,8 @@ func AVX512BW_MM_REDUCE_MAX_EPI8(a M128) int8 {
 	}
 }
 
-// AVX512BW_MM_MASK_REDUCE_MAX_EPI8 is _mm_mask_reduce_max_epi8: Reduce the packed signed
-// 8-bit integers in "a" by maximum using mask "k". Returns the maximum of all active
-// elements in "a".
+// AVX512BW_MM_MASK_REDUCE_MAX_EPI8 does the same as the intrinsic _mm_mask_reduce_max_epi8
+// (a sequence).
 func AVX512BW_MM_MASK_REDUCE_MAX_EPI8(k uint16, a M128) int8 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -13727,8 +13059,8 @@ func AVX512BW_MM_MASK_REDUCE_MAX_EPI8(k uint16, a M128) int8 {
 	}
 }
 
-// AVX512BW_MM256_REDUCE_MAX_EPI8 is _mm256_reduce_max_epi8: Reduce the packed signed 8-bit
-// integers in "a" by maximum. Returns the maximum of all active elements in "a".
+// AVX512BW_MM256_REDUCE_MAX_EPI8 does the same as the intrinsic _mm256_reduce_max_epi8 (a
+// sequence).
 func AVX512BW_MM256_REDUCE_MAX_EPI8(a M256) int8 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -13756,9 +13088,8 @@ func AVX512BW_MM256_REDUCE_MAX_EPI8(a M256) int8 {
 	}
 }
 
-// AVX512BW_MM256_MASK_REDUCE_MAX_EPI8 is _mm256_mask_reduce_max_epi8: Reduce the packed
-// signed 8-bit integers in "a" by maximum using mask "k". Returns the maximum of all
-// active elements in "a".
+// AVX512BW_MM256_MASK_REDUCE_MAX_EPI8 does the same as the intrinsic
+// _mm256_mask_reduce_max_epi8 (a sequence).
 func AVX512BW_MM256_MASK_REDUCE_MAX_EPI8(k uint32, a M256) int8 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -13799,8 +13130,8 @@ func AVX512BW_MM256_MASK_REDUCE_MAX_EPI8(k uint32, a M256) int8 {
 	}
 }
 
-// AVX512BW_MM_REDUCE_MAX_EPU16 is _mm_reduce_max_epu16: Reduce the packed unsigned 16-bit
-// integers in "a" by maximum. Returns the maximum of all active elements in "a".
+// AVX512BW_MM_REDUCE_MAX_EPU16 does the same as the intrinsic _mm_reduce_max_epu16 (a
+// sequence).
 func AVX512BW_MM_REDUCE_MAX_EPU16(a M128) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -13828,9 +13159,8 @@ func AVX512BW_MM_REDUCE_MAX_EPU16(a M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_MASK_REDUCE_MAX_EPU16 is _mm_mask_reduce_max_epu16: Reduce the packed
-// unsigned 16-bit integers in "a" by maximum using mask "k". Returns the maximum of all
-// active elements in "a".
+// AVX512BW_MM_MASK_REDUCE_MAX_EPU16 does the same as the intrinsic
+// _mm_mask_reduce_max_epu16 (a sequence).
 func AVX512BW_MM_MASK_REDUCE_MAX_EPU16(k uint8, a M128) uint16 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -13871,8 +13201,8 @@ func AVX512BW_MM_MASK_REDUCE_MAX_EPU16(k uint8, a M128) uint16 {
 	}
 }
 
-// AVX512BW_MM256_REDUCE_MAX_EPU16 is _mm256_reduce_max_epu16: Reduce the packed unsigned
-// 16-bit integers in "a" by maximum. Returns the maximum of all active elements in "a".
+// AVX512BW_MM256_REDUCE_MAX_EPU16 does the same as the intrinsic _mm256_reduce_max_epu16
+// (a sequence).
 func AVX512BW_MM256_REDUCE_MAX_EPU16(a M256) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -13900,9 +13230,8 @@ func AVX512BW_MM256_REDUCE_MAX_EPU16(a M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_REDUCE_MAX_EPU16 is _mm256_mask_reduce_max_epu16: Reduce the packed
-// unsigned 16-bit integers in "a" by maximum using mask "k". Returns the maximum of all
-// active elements in "a".
+// AVX512BW_MM256_MASK_REDUCE_MAX_EPU16 does the same as the intrinsic
+// _mm256_mask_reduce_max_epu16 (a sequence).
 func AVX512BW_MM256_MASK_REDUCE_MAX_EPU16(k uint16, a M256) uint16 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -13943,8 +13272,8 @@ func AVX512BW_MM256_MASK_REDUCE_MAX_EPU16(k uint16, a M256) uint16 {
 	}
 }
 
-// AVX512BW_MM_REDUCE_MAX_EPU8 is _mm_reduce_max_epu8: Reduce the packed unsigned 8-bit
-// integers in "a" by maximum. Returns the maximum of all active elements in "a".
+// AVX512BW_MM_REDUCE_MAX_EPU8 does the same as the intrinsic _mm_reduce_max_epu8 (a
+// sequence).
 func AVX512BW_MM_REDUCE_MAX_EPU8(a M128) uint8 {
 	{
 		a := FromBytes(a[:], KU)
@@ -13972,9 +13301,8 @@ func AVX512BW_MM_REDUCE_MAX_EPU8(a M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_MASK_REDUCE_MAX_EPU8 is _mm_mask_reduce_max_epu8: Reduce the packed unsigned
-// 8-bit integers in "a" by maximum using mask "k". Returns the maximum of all active
-// elements in "a".
+// AVX512BW_MM_MASK_REDUCE_MAX_EPU8 does the same as the intrinsic _mm_mask_reduce_max_epu8
+// (a sequence).
 func AVX512BW_MM_MASK_REDUCE_MAX_EPU8(k uint16, a M128) uint8 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -14015,8 +13343,8 @@ func AVX512BW_MM_MASK_REDUCE_MAX_EPU8(k uint16, a M128) uint8 {
 	}
 }
 
-// AVX512BW_MM256_REDUCE_MAX_EPU8 is _mm256_reduce_max_epu8: Reduce the packed unsigned
-// 8-bit integers in "a" by maximum. Returns the maximum of all active elements in "a".
+// AVX512BW_MM256_REDUCE_MAX_EPU8 does the same as the intrinsic _mm256_reduce_max_epu8 (a
+// sequence).
 func AVX512BW_MM256_REDUCE_MAX_EPU8(a M256) uint8 {
 	{
 		a := FromBytes(a[:], KU)
@@ -14044,9 +13372,8 @@ func AVX512BW_MM256_REDUCE_MAX_EPU8(a M256) uint8 {
 	}
 }
 
-// AVX512BW_MM256_MASK_REDUCE_MAX_EPU8 is _mm256_mask_reduce_max_epu8: Reduce the packed
-// unsigned 8-bit integers in "a" by maximum using mask "k". Returns the maximum of all
-// active elements in "a".
+// AVX512BW_MM256_MASK_REDUCE_MAX_EPU8 does the same as the intrinsic
+// _mm256_mask_reduce_max_epu8 (a sequence).
 func AVX512BW_MM256_MASK_REDUCE_MAX_EPU8(k uint32, a M256) uint8 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -14087,8 +13414,8 @@ func AVX512BW_MM256_MASK_REDUCE_MAX_EPU8(k uint32, a M256) uint8 {
 	}
 }
 
-// AVX512BW_MM_REDUCE_MIN_EPI16 is _mm_reduce_min_epi16: Reduce the packed signed 16-bit
-// integers in "a" by minimum. Returns the minimum of all active elements in "a".
+// AVX512BW_MM_REDUCE_MIN_EPI16 does the same as the intrinsic _mm_reduce_min_epi16 (a
+// sequence).
 func AVX512BW_MM_REDUCE_MIN_EPI16(a M128) int16 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -14116,9 +13443,8 @@ func AVX512BW_MM_REDUCE_MIN_EPI16(a M128) int16 {
 	}
 }
 
-// AVX512BW_MM_MASK_REDUCE_MIN_EPI16 is _mm_mask_reduce_min_epi16: Reduce the packed signed
-// 16-bit integers in "a" by minimum using mask "k". Returns the minimum of all active
-// elements in "a".
+// AVX512BW_MM_MASK_REDUCE_MIN_EPI16 does the same as the intrinsic
+// _mm_mask_reduce_min_epi16 (a sequence).
 func AVX512BW_MM_MASK_REDUCE_MIN_EPI16(k uint8, a M128) int16 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -14159,8 +13485,8 @@ func AVX512BW_MM_MASK_REDUCE_MIN_EPI16(k uint8, a M128) int16 {
 	}
 }
 
-// AVX512BW_MM256_REDUCE_MIN_EPI16 is _mm256_reduce_min_epi16: Reduce the packed signed
-// 16-bit integers in "a" by minimum. Returns the minimum of all active elements in "a".
+// AVX512BW_MM256_REDUCE_MIN_EPI16 does the same as the intrinsic _mm256_reduce_min_epi16
+// (a sequence).
 func AVX512BW_MM256_REDUCE_MIN_EPI16(a M256) int16 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -14188,9 +13514,8 @@ func AVX512BW_MM256_REDUCE_MIN_EPI16(a M256) int16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_REDUCE_MIN_EPI16 is _mm256_mask_reduce_min_epi16: Reduce the packed
-// signed 16-bit integers in "a" by minimum using mask "k". Returns the minimum of all
-// active elements in "a".
+// AVX512BW_MM256_MASK_REDUCE_MIN_EPI16 does the same as the intrinsic
+// _mm256_mask_reduce_min_epi16 (a sequence).
 func AVX512BW_MM256_MASK_REDUCE_MIN_EPI16(k uint16, a M256) int16 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -14231,8 +13556,8 @@ func AVX512BW_MM256_MASK_REDUCE_MIN_EPI16(k uint16, a M256) int16 {
 	}
 }
 
-// AVX512BW_MM_REDUCE_MIN_EPI8 is _mm_reduce_min_epi8: Reduce the packed signed 8-bit
-// integers in "a" by minimum. Returns the minimum of all active elements in "a".
+// AVX512BW_MM_REDUCE_MIN_EPI8 does the same as the intrinsic _mm_reduce_min_epi8 (a
+// sequence).
 func AVX512BW_MM_REDUCE_MIN_EPI8(a M128) int8 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -14260,9 +13585,8 @@ func AVX512BW_MM_REDUCE_MIN_EPI8(a M128) int8 {
 	}
 }
 
-// AVX512BW_MM_MASK_REDUCE_MIN_EPI8 is _mm_mask_reduce_min_epi8: Reduce the packed signed
-// 8-bit integers in "a" by minimum using mask "k". Returns the minimum of all active
-// elements in "a".
+// AVX512BW_MM_MASK_REDUCE_MIN_EPI8 does the same as the intrinsic _mm_mask_reduce_min_epi8
+// (a sequence).
 func AVX512BW_MM_MASK_REDUCE_MIN_EPI8(k uint16, a M128) int8 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -14303,8 +13627,8 @@ func AVX512BW_MM_MASK_REDUCE_MIN_EPI8(k uint16, a M128) int8 {
 	}
 }
 
-// AVX512BW_MM256_REDUCE_MIN_EPI8 is _mm256_reduce_min_epi8: Reduce the packed signed 8-bit
-// integers in "a" by minimum. Returns the minimum of all active elements in "a".
+// AVX512BW_MM256_REDUCE_MIN_EPI8 does the same as the intrinsic _mm256_reduce_min_epi8 (a
+// sequence).
 func AVX512BW_MM256_REDUCE_MIN_EPI8(a M256) int8 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -14332,9 +13656,8 @@ func AVX512BW_MM256_REDUCE_MIN_EPI8(a M256) int8 {
 	}
 }
 
-// AVX512BW_MM256_MASK_REDUCE_MIN_EPI8 is _mm256_mask_reduce_min_epi8: Reduce the packed
-// signed 8-bit integers in "a" by minimum using mask "k". Returns the minimum of all
-// active elements in "a".
+// AVX512BW_MM256_MASK_REDUCE_MIN_EPI8 does the same as the intrinsic
+// _mm256_mask_reduce_min_epi8 (a sequence).
 func AVX512BW_MM256_MASK_REDUCE_MIN_EPI8(k uint32, a M256) int8 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -14375,8 +13698,8 @@ func AVX512BW_MM256_MASK_REDUCE_MIN_EPI8(k uint32, a M256) int8 {
 	}
 }
 
-// AVX512BW_MM_REDUCE_MIN_EPU16 is _mm_reduce_min_epu16: Reduce the packed unsigned 16-bit
-// integers in "a" by minimum. Returns the minimum of all active elements in "a".
+// AVX512BW_MM_REDUCE_MIN_EPU16 does the same as the intrinsic _mm_reduce_min_epu16 (a
+// sequence).
 func AVX512BW_MM_REDUCE_MIN_EPU16(a M128) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -14404,9 +13727,8 @@ func AVX512BW_MM_REDUCE_MIN_EPU16(a M128) uint16 {
 	}
 }
 
-// AVX512BW_MM_MASK_REDUCE_MIN_EPU16 is _mm_mask_reduce_min_epu16: Reduce the packed
-// unsigned 16-bit integers in "a" by minimum using mask "k". Returns the minimum of all
-// active elements in "a".
+// AVX512BW_MM_MASK_REDUCE_MIN_EPU16 does the same as the intrinsic
+// _mm_mask_reduce_min_epu16 (a sequence).
 func AVX512BW_MM_MASK_REDUCE_MIN_EPU16(k uint8, a M128) uint16 {
 	{
 		k := FromUint(uint64(k), 8, KU)
@@ -14447,8 +13769,8 @@ func AVX512BW_MM_MASK_REDUCE_MIN_EPU16(k uint8, a M128) uint16 {
 	}
 }
 
-// AVX512BW_MM256_REDUCE_MIN_EPU16 is _mm256_reduce_min_epu16: Reduce the packed unsigned
-// 16-bit integers in "a" by minimum. Returns the minimum of all active elements in "a".
+// AVX512BW_MM256_REDUCE_MIN_EPU16 does the same as the intrinsic _mm256_reduce_min_epu16
+// (a sequence).
 func AVX512BW_MM256_REDUCE_MIN_EPU16(a M256) uint16 {
 	{
 		a := FromBytes(a[:], KU)
@@ -14476,9 +13798,8 @@ func AVX512BW_MM256_REDUCE_MIN_EPU16(a M256) uint16 {
 	}
 }
 
-// AVX512BW_MM256_MASK_REDUCE_MIN_EPU16 is _mm256_mask_reduce_min_epu16: Reduce the packed
-// unsigned 16-bit integers in "a" by minimum using mask "k". Returns the minimum of all
-// active elements in "a".
+// AVX512BW_MM256_MASK_REDUCE_MIN_EPU16 does the same as the intrinsic
+// _mm256_mask_reduce_min_epu16 (a sequence).
 func AVX512BW_MM256_MASK_REDUCE_MIN_EPU16(k uint16, a M256) uint16 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -14519,8 +13840,8 @@ func AVX512BW_MM256_MASK_REDUCE_MIN_EPU16(k uint16, a M256) uint16 {
 	}
 }
 
-// AVX512BW_MM_REDUCE_MIN_EPU8 is _mm_reduce_min_epu8: Reduce the packed unsigned 8-bit
-// integers in "a" by minimum. Returns the minimum of all active elements in "a".
+// AVX512BW_MM_REDUCE_MIN_EPU8 does the same as the intrinsic _mm_reduce_min_epu8 (a
+// sequence).
 func AVX512BW_MM_REDUCE_MIN_EPU8(a M128) uint8 {
 	{
 		a := FromBytes(a[:], KU)
@@ -14548,9 +13869,8 @@ func AVX512BW_MM_REDUCE_MIN_EPU8(a M128) uint8 {
 	}
 }
 
-// AVX512BW_MM_MASK_REDUCE_MIN_EPU8 is _mm_mask_reduce_min_epu8: Reduce the packed unsigned
-// 8-bit integers in "a" by minimum using mask "k". Returns the minimum of all active
-// elements in "a".
+// AVX512BW_MM_MASK_REDUCE_MIN_EPU8 does the same as the intrinsic _mm_mask_reduce_min_epu8
+// (a sequence).
 func AVX512BW_MM_MASK_REDUCE_MIN_EPU8(k uint16, a M128) uint8 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -14591,8 +13911,8 @@ func AVX512BW_MM_MASK_REDUCE_MIN_EPU8(k uint16, a M128) uint8 {
 	}
 }
 
-// AVX512BW_MM256_REDUCE_MIN_EPU8 is _mm256_reduce_min_epu8: Reduce the packed unsigned
-// 8-bit integers in "a" by minimum. Returns the minimum of all active elements in "a".
+// AVX512BW_MM256_REDUCE_MIN_EPU8 does the same as the intrinsic _mm256_reduce_min_epu8 (a
+// sequence).
 func AVX512BW_MM256_REDUCE_MIN_EPU8(a M256) uint8 {
 	{
 		a := FromBytes(a[:], KU)
@@ -14620,9 +13940,8 @@ func AVX512BW_MM256_REDUCE_MIN_EPU8(a M256) uint8 {
 	}
 }
 
-// AVX512BW_MM256_MASK_REDUCE_MIN_EPU8 is _mm256_mask_reduce_min_epu8: Reduce the packed
-// unsigned 8-bit integers in "a" by minimum using mask "k". Returns the minimum of all
-// active elements in "a".
+// AVX512BW_MM256_MASK_REDUCE_MIN_EPU8 does the same as the intrinsic
+// _mm256_mask_reduce_min_epu8 (a sequence).
 func AVX512BW_MM256_MASK_REDUCE_MIN_EPU8(k uint32, a M256) uint8 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -14663,8 +13982,8 @@ func AVX512BW_MM256_MASK_REDUCE_MIN_EPU8(k uint32, a M256) uint8 {
 	}
 }
 
-// AVX512BW_MM512_KUNPACKD is _mm512_kunpackd: Unpack and interleave 32 bits from masks "a"
-// and "b", and store the 64-bit result in "dst".
+// AVX512BW_MM512_KUNPACKD does the same as the intrinsic _mm512_kunpackd (kunpckdq k, k,
+// k).
 func AVX512BW_MM512_KUNPACKD(a uint64, b uint64) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -14678,8 +13997,8 @@ func AVX512BW_MM512_KUNPACKD(a uint64, b uint64) uint64 {
 	}
 }
 
-// AVX512BW_MM512_KUNPACKW is _mm512_kunpackw: Unpack and interleave 16 bits from masks "a"
-// and "b", and store the 32-bit result in "dst".
+// AVX512BW_MM512_KUNPACKW does the same as the intrinsic _mm512_kunpackw (kunpckwd k, k,
+// k).
 func AVX512BW_MM512_KUNPACKW(a uint32, b uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -14693,13 +14012,8 @@ func AVX512BW_MM512_KUNPACKW(a uint32, b uint32) uint32 {
 	}
 }
 
-// AVX512BW_MM512_DBSAD_EPU8 is _mm512_dbsad_epu8: Compute the sum of absolute differences
-// (SADs) of quadruplets of unsigned 8-bit integers in "a" compared to those in "b", and
-// store the 16-bit results in "dst". Four SADs are performed on four 8-bit quadruplets for
-// each 64-bit lane. The first two SADs use the lower 8-bit quadruplet of the lane from
-// "a", and the last two SADs use the uppper 8-bit quadruplet of the lane from "a".
-// Quadruplets from "b" are selected from within 128-bit lanes according to the control in
-// "imm8", and each SAD in each 64-bit lane uses the selected quadruplet at 8-bit offsets.
+// AVX512BW_MM512_DBSAD_EPU8 does the same as the intrinsic _mm512_dbsad_epu8 (vdbpsadbw
+// zmm, zmm, zmm, imm8).
 func AVX512BW_MM512_DBSAD_EPU8(a M512, b M512, imm8 int32) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -14728,15 +14042,8 @@ func AVX512BW_MM512_DBSAD_EPU8(a M512, b M512, imm8 int32) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_DBSAD_EPU8 is _mm512_mask_dbsad_epu8: Compute the sum of absolute
-// differences (SADs) of quadruplets of unsigned 8-bit integers in "a" compared to those in
-// "b", and store the 16-bit results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set). Four SADs are performed on four 8-bit
-// quadruplets for each 64-bit lane. The first two SADs use the lower 8-bit quadruplet of
-// the lane from "a", and the last two SADs use the uppper 8-bit quadruplet of the lane
-// from "a". Quadruplets from "b" are selected from within 128-bit lanes according to the
-// control in "imm8", and each SAD in each 64-bit lane uses the selected quadruplet at
-// 8-bit offsets.
+// AVX512BW_MM512_MASK_DBSAD_EPU8 does the same as the intrinsic _mm512_mask_dbsad_epu8
+// (vdbpsadbw zmm {k}, zmm, zmm, imm8).
 func AVX512BW_MM512_MASK_DBSAD_EPU8(src M512, k uint32, a M512, b M512, imm8 int32) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -14776,15 +14083,8 @@ func AVX512BW_MM512_MASK_DBSAD_EPU8(src M512, k uint32, a M512, b M512, imm8 int
 	}
 }
 
-// AVX512BW_MM512_MASKZ_DBSAD_EPU8 is _mm512_maskz_dbsad_epu8: Compute the sum of absolute
-// differences (SADs) of quadruplets of unsigned 8-bit integers in "a" compared to those in
-// "b", and store the 16-bit results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set). Four SADs are performed on four 8-bit
-// quadruplets for each 64-bit lane. The first two SADs use the lower 8-bit quadruplet of
-// the lane from "a", and the last two SADs use the uppper 8-bit quadruplet of the lane
-// from "a". Quadruplets from "b" are selected from within 128-bit lanes according to the
-// control in "imm8", and each SAD in each 64-bit lane uses the selected quadruplet at
-// 8-bit offsets.
+// AVX512BW_MM512_MASKZ_DBSAD_EPU8 does the same as the intrinsic _mm512_maskz_dbsad_epu8
+// (vdbpsadbw zmm {z}, zmm, zmm, imm8).
 func AVX512BW_MM512_MASKZ_DBSAD_EPU8(k uint32, a M512, b M512, imm8 int32) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -14823,9 +14123,8 @@ func AVX512BW_MM512_MASKZ_DBSAD_EPU8(k uint32, a M512, b M512, imm8 int32) M512 
 	}
 }
 
-// AVX512BW_MM512_ALIGNR_EPI8 is _mm512_alignr_epi8: Concatenate pairs of 16-byte blocks in
-// "a" and "b" into a 32-byte temporary result, shift the result right by "imm8" bytes, and
-// store the low 16 bytes in "dst".
+// AVX512BW_MM512_ALIGNR_EPI8 does the same as the intrinsic _mm512_alignr_epi8 (vpalignr
+// zmm, zmm, zmm, imm8).
 func AVX512BW_MM512_ALIGNR_EPI8(a M512, b M512, imm8 int32) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -14846,10 +14145,8 @@ func AVX512BW_MM512_ALIGNR_EPI8(a M512, b M512, imm8 int32) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_ALIGNR_EPI8 is _mm512_mask_alignr_epi8: Concatenate pairs of 16-byte
-// blocks in "a" and "b" into a 32-byte temporary result, shift the result right by "imm8"
-// bytes, and store the low 16 bytes in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_ALIGNR_EPI8 does the same as the intrinsic _mm512_mask_alignr_epi8
+// (vpalignr zmm {k}, zmm, zmm, imm8).
 func AVX512BW_MM512_MASK_ALIGNR_EPI8(src M512, k uint64, a M512, b M512, imm8 int32) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -14881,10 +14178,8 @@ func AVX512BW_MM512_MASK_ALIGNR_EPI8(src M512, k uint64, a M512, b M512, imm8 in
 	}
 }
 
-// AVX512BW_MM512_MASKZ_ALIGNR_EPI8 is _mm512_maskz_alignr_epi8: Concatenate pairs of
-// 16-byte blocks in "a" and "b" into a 32-byte temporary result, shift the result right by
-// "imm8" bytes, and store the low 16 bytes in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_ALIGNR_EPI8 does the same as the intrinsic _mm512_maskz_alignr_epi8
+// (vpalignr zmm {z}, zmm, zmm, imm8).
 func AVX512BW_MM512_MASKZ_ALIGNR_EPI8(k uint64, a M512, b M512, imm8 int32) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -14915,8 +14210,8 @@ func AVX512BW_MM512_MASKZ_ALIGNR_EPI8(k uint64, a M512, b M512, imm8 int32) M512
 	}
 }
 
-// AVX512BW_MM512_MASK_BLEND_EPI8 is _mm512_mask_blend_epi8: Blend packed 8-bit integers
-// from "a" and "b" using control mask "k", and store the results in "dst".
+// AVX512BW_MM512_MASK_BLEND_EPI8 does the same as the intrinsic _mm512_mask_blend_epi8
+// (vpblendmb zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_BLEND_EPI8(k uint64, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -14939,8 +14234,8 @@ func AVX512BW_MM512_MASK_BLEND_EPI8(k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_BLEND_EPI16 is _mm512_mask_blend_epi16: Blend packed 16-bit integers
-// from "a" and "b" using control mask "k", and store the results in "dst".
+// AVX512BW_MM512_MASK_BLEND_EPI16 does the same as the intrinsic _mm512_mask_blend_epi16
+// (vpblendmw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_BLEND_EPI16(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -14963,8 +14258,8 @@ func AVX512BW_MM512_MASK_BLEND_EPI16(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_BROADCASTB_EPI8 is _mm512_broadcastb_epi8: Broadcast the low packed 8-bit
-// integer from "a" to all elements of "dst".
+// AVX512BW_MM512_BROADCASTB_EPI8 does the same as the intrinsic _mm512_broadcastb_epi8
+// (vpbroadcastb zmm, xmm).
 func AVX512BW_MM512_BROADCASTB_EPI8(a M128) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -14981,9 +14276,8 @@ func AVX512BW_MM512_BROADCASTB_EPI8(a M128) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_BROADCASTB_EPI8 is _mm512_mask_broadcastb_epi8: Broadcast the low
-// packed 8-bit integer from "a" to all elements of "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_BROADCASTB_EPI8 does the same as the intrinsic
+// _mm512_mask_broadcastb_epi8 (vpbroadcastb zmm {k}, xmm).
 func AVX512BW_MM512_MASK_BROADCASTB_EPI8(src M512, k uint64, a M128) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -15006,9 +14300,8 @@ func AVX512BW_MM512_MASK_BROADCASTB_EPI8(src M512, k uint64, a M128) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_BROADCASTB_EPI8 is _mm512_maskz_broadcastb_epi8: Broadcast the low
-// packed 8-bit integer from "a" to all elements of "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_BROADCASTB_EPI8 does the same as the intrinsic
+// _mm512_maskz_broadcastb_epi8 (vpbroadcastb zmm {z}, xmm).
 func AVX512BW_MM512_MASKZ_BROADCASTB_EPI8(k uint64, a M128) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -15030,8 +14323,8 @@ func AVX512BW_MM512_MASKZ_BROADCASTB_EPI8(k uint64, a M128) M512 {
 	}
 }
 
-// AVX512BW_MM512_BROADCASTW_EPI16 is _mm512_broadcastw_epi16: Broadcast the low packed
-// 16-bit integer from "a" to all elements of "dst".
+// AVX512BW_MM512_BROADCASTW_EPI16 does the same as the intrinsic _mm512_broadcastw_epi16
+// (vpbroadcastw zmm, xmm).
 func AVX512BW_MM512_BROADCASTW_EPI16(a M128) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -15048,9 +14341,8 @@ func AVX512BW_MM512_BROADCASTW_EPI16(a M128) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_BROADCASTW_EPI16 is _mm512_mask_broadcastw_epi16: Broadcast the low
-// packed 16-bit integer from "a" to all elements of "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_BROADCASTW_EPI16 does the same as the intrinsic
+// _mm512_mask_broadcastw_epi16 (vpbroadcastw zmm {k}, xmm).
 func AVX512BW_MM512_MASK_BROADCASTW_EPI16(src M512, k uint32, a M128) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -15073,9 +14365,8 @@ func AVX512BW_MM512_MASK_BROADCASTW_EPI16(src M512, k uint32, a M128) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_BROADCASTW_EPI16 is _mm512_maskz_broadcastw_epi16: Broadcast the
-// low packed 16-bit integer from "a" to all elements of "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_BROADCASTW_EPI16 does the same as the intrinsic
+// _mm512_maskz_broadcastw_epi16 (vpbroadcastw zmm {z}, xmm).
 func AVX512BW_MM512_MASKZ_BROADCASTW_EPI16(k uint32, a M128) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -15097,10 +14388,8 @@ func AVX512BW_MM512_MASKZ_BROADCASTW_EPI16(k uint32, a M128) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK2_PERMUTEX2VAR_EPI16 is _mm512_mask2_permutex2var_epi16: Shuffle
-// 16-bit integers in "a" and "b" across lanes using the corresponding selector and index
-// in "idx", and store the results in "dst" using writemask "k" (elements are copied from
-// "idx" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK2_PERMUTEX2VAR_EPI16 does the same as the intrinsic
+// _mm512_mask2_permutex2var_epi16 (vpermi2w zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK2_PERMUTEX2VAR_EPI16(a M512, idx M512, k uint32, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -15126,10 +14415,8 @@ func AVX512BW_MM512_MASK2_PERMUTEX2VAR_EPI16(a M512, idx M512, k uint32, b M512)
 	}
 }
 
-// AVX512BW_MM512_MASK_PERMUTEX2VAR_EPI16 is _mm512_mask_permutex2var_epi16: Shuffle 16-bit
-// integers in "a" and "b" across lanes using the corresponding selector and index in
-// "idx", and store the results in "dst" using writemask "k" (elements are copied from "a"
-// when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_PERMUTEX2VAR_EPI16 does the same as the intrinsic
+// _mm512_mask_permutex2var_epi16 (vpermt2w zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_PERMUTEX2VAR_EPI16(a M512, k uint32, idx M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -15155,10 +14442,9 @@ func AVX512BW_MM512_MASK_PERMUTEX2VAR_EPI16(a M512, k uint32, idx M512, b M512) 
 	}
 }
 
-// AVX512BW_MM512_MASKZ_PERMUTEX2VAR_EPI16 is _mm512_maskz_permutex2var_epi16: Shuffle
-// 16-bit integers in "a" and "b" across lanes using the corresponding selector and index
-// in "idx", and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_PERMUTEX2VAR_EPI16 does the same as the intrinsic
+// _mm512_maskz_permutex2var_epi16 (vpermi2w zmm {z}, zmm, zmm; vpermt2w zmm {z}, zmm,
+// zmm).
 func AVX512BW_MM512_MASKZ_PERMUTEX2VAR_EPI16(k uint32, a M512, idx M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -15184,9 +14470,8 @@ func AVX512BW_MM512_MASKZ_PERMUTEX2VAR_EPI16(k uint32, a M512, idx M512, b M512)
 	}
 }
 
-// AVX512BW_MM512_PERMUTEX2VAR_EPI16 is _mm512_permutex2var_epi16: Shuffle 16-bit integers
-// in "a" and "b" across lanes using the corresponding selector and index in "idx", and
-// store the results in "dst".
+// AVX512BW_MM512_PERMUTEX2VAR_EPI16 does the same as the intrinsic
+// _mm512_permutex2var_epi16 (vpermi2w zmm, zmm, zmm; vpermt2w zmm, zmm, zmm).
 func AVX512BW_MM512_PERMUTEX2VAR_EPI16(a M512, idx M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -15207,10 +14492,8 @@ func AVX512BW_MM512_PERMUTEX2VAR_EPI16(a M512, idx M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_PERMUTEXVAR_EPI16 is _mm512_mask_permutexvar_epi16: Shuffle 16-bit
-// integers in "a" across lanes using the corresponding index in "idx", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_PERMUTEXVAR_EPI16 does the same as the intrinsic
+// _mm512_mask_permutexvar_epi16 (vpermw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_PERMUTEXVAR_EPI16(src M512, k uint32, idx M512, a M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -15236,10 +14519,8 @@ func AVX512BW_MM512_MASK_PERMUTEXVAR_EPI16(src M512, k uint32, idx M512, a M512)
 	}
 }
 
-// AVX512BW_MM512_MASKZ_PERMUTEXVAR_EPI16 is _mm512_maskz_permutexvar_epi16: Shuffle 16-bit
-// integers in "a" across lanes using the corresponding index in "idx", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM512_MASKZ_PERMUTEXVAR_EPI16 does the same as the intrinsic
+// _mm512_maskz_permutexvar_epi16 (vpermw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_PERMUTEXVAR_EPI16(k uint32, idx M512, a M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -15264,8 +14545,8 @@ func AVX512BW_MM512_MASKZ_PERMUTEXVAR_EPI16(k uint32, idx M512, a M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_PERMUTEXVAR_EPI16 is _mm512_permutexvar_epi16: Shuffle 16-bit integers in
-// "a" across lanes using the corresponding index in "idx", and store the results in "dst".
+// AVX512BW_MM512_PERMUTEXVAR_EPI16 does the same as the intrinsic _mm512_permutexvar_epi16
+// (vpermw zmm, zmm, zmm).
 func AVX512BW_MM512_PERMUTEXVAR_EPI16(idx M512, a M512) M512 {
 	{
 		idx := FromBytes(idx[:], KU)
@@ -15285,8 +14566,8 @@ func AVX512BW_MM512_PERMUTEXVAR_EPI16(idx M512, a M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MOVEPI8_MASK is _mm512_movepi8_mask: Set each bit of mask register "k"
-// based on the most significant bit of the corresponding packed 8-bit integer in "a".
+// AVX512BW_MM512_MOVEPI8_MASK does the same as the intrinsic _mm512_movepi8_mask (vpmovb2m
+// k, zmm).
 func AVX512BW_MM512_MOVEPI8_MASK(a M512) uint64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -15307,8 +14588,7 @@ func AVX512BW_MM512_MOVEPI8_MASK(a M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_MOVM_EPI8 is _mm512_movm_epi8: Set each packed 8-bit integer in "dst" to
-// all ones or all zeros based on the value of the corresponding bit in "k".
+// AVX512BW_MM512_MOVM_EPI8 does the same as the intrinsic _mm512_movm_epi8 (vpmovm2b zmm).
 func AVX512BW_MM512_MOVM_EPI8(k uint64) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -15329,8 +14609,8 @@ func AVX512BW_MM512_MOVM_EPI8(k uint64) M512 {
 	}
 }
 
-// AVX512BW_MM512_MOVM_EPI16 is _mm512_movm_epi16: Set each packed 16-bit integer in "dst"
-// to all ones or all zeros based on the value of the corresponding bit in "k".
+// AVX512BW_MM512_MOVM_EPI16 does the same as the intrinsic _mm512_movm_epi16 (vpmovm2w
+// zmm).
 func AVX512BW_MM512_MOVM_EPI16(k uint32) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -15351,8 +14631,8 @@ func AVX512BW_MM512_MOVM_EPI16(k uint32) M512 {
 	}
 }
 
-// AVX512BW_MM512_MOVEPI16_MASK is _mm512_movepi16_mask: Set each bit of mask register "k"
-// based on the most significant bit of the corresponding packed 16-bit integer in "a".
+// AVX512BW_MM512_MOVEPI16_MASK does the same as the intrinsic _mm512_movepi16_mask
+// (vpmovw2m k, zmm).
 func AVX512BW_MM512_MOVEPI16_MASK(a M512) uint32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -15373,10 +14653,8 @@ func AVX512BW_MM512_MOVEPI16_MASK(a M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_SAD_EPU8 is _mm512_sad_epu8: Compute the absolute differences of packed
-// unsigned 8-bit integers in "a" and "b", then horizontally sum each consecutive 8
-// differences to produce eight unsigned 16-bit integers, and pack these unsigned 16-bit
-// integers in the low 16 bits of 64-bit elements in "dst".
+// AVX512BW_MM512_SAD_EPU8 does the same as the intrinsic _mm512_sad_epu8 (vpsadbw zmm,
+// zmm, zmm).
 func AVX512BW_MM512_SAD_EPU8(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -15400,10 +14678,8 @@ func AVX512BW_MM512_SAD_EPU8(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_SHUFFLE_EPI8 is _mm512_mask_shuffle_epi8: Shuffle 8-bit integers in
-// "a" within 128-bit lanes using the control in the corresponding 8-bit element of "b",
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_SHUFFLE_EPI8 does the same as the intrinsic _mm512_mask_shuffle_epi8
+// (vpshufb zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_SHUFFLE_EPI8(src M512, k uint64, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -15433,10 +14709,8 @@ func AVX512BW_MM512_MASK_SHUFFLE_EPI8(src M512, k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_SHUFFLE_EPI8 is _mm512_maskz_shuffle_epi8: Shuffle packed 8-bit
-// integers in "a" according to shuffle control mask in the corresponding 8-bit element of
-// "b", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_SHUFFLE_EPI8 does the same as the intrinsic
+// _mm512_maskz_shuffle_epi8 (vpshufb zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_SHUFFLE_EPI8(k uint64, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -15465,9 +14739,8 @@ func AVX512BW_MM512_MASKZ_SHUFFLE_EPI8(k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_SHUFFLE_EPI8 is _mm512_shuffle_epi8: Shuffle packed 8-bit integers in "a"
-// according to shuffle control mask in the corresponding 8-bit element of "b", and store
-// the results in "dst".
+// AVX512BW_MM512_SHUFFLE_EPI8 does the same as the intrinsic _mm512_shuffle_epi8 (vpshufb
+// zmm, zmm, zmm).
 func AVX512BW_MM512_SHUFFLE_EPI8(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -15491,11 +14764,8 @@ func AVX512BW_MM512_SHUFFLE_EPI8(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_SHUFFLEHI_EPI16 is _mm512_mask_shufflehi_epi16: Shuffle 16-bit
-// integers in the high 64 bits of 128-bit lanes of "a" using the control in "imm8". Store
-// the results in the high 64 bits of 128-bit lanes of "dst", with the low 64 bits of
-// 128-bit lanes being copied from from "a" to "dst", using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_SHUFFLEHI_EPI16 does the same as the intrinsic
+// _mm512_mask_shufflehi_epi16 (vpshufhw zmm {k}, zmm, imm8).
 func AVX512BW_MM512_MASK_SHUFFLEHI_EPI16(src M512, k uint32, a M512, imm8 int32) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -15540,11 +14810,8 @@ func AVX512BW_MM512_MASK_SHUFFLEHI_EPI16(src M512, k uint32, a M512, imm8 int32)
 	}
 }
 
-// AVX512BW_MM512_MASKZ_SHUFFLEHI_EPI16 is _mm512_maskz_shufflehi_epi16: Shuffle 16-bit
-// integers in the high 64 bits of 128-bit lanes of "a" using the control in "imm8". Store
-// the results in the high 64 bits of 128-bit lanes of "dst", with the low 64 bits of
-// 128-bit lanes being copied from from "a" to "dst", using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_SHUFFLEHI_EPI16 does the same as the intrinsic
+// _mm512_maskz_shufflehi_epi16 (vpshufhw zmm {z}, zmm, imm8).
 func AVX512BW_MM512_MASKZ_SHUFFLEHI_EPI16(k uint32, a M512, imm8 int32) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -15588,10 +14855,8 @@ func AVX512BW_MM512_MASKZ_SHUFFLEHI_EPI16(k uint32, a M512, imm8 int32) M512 {
 	}
 }
 
-// AVX512BW_MM512_SHUFFLEHI_EPI16 is _mm512_shufflehi_epi16: Shuffle 16-bit integers in the
-// high 64 bits of 128-bit lanes of "a" using the control in "imm8". Store the results in
-// the high 64 bits of 128-bit lanes of "dst", with the low 64 bits of 128-bit lanes being
-// copied from from "a" to "dst".
+// AVX512BW_MM512_SHUFFLEHI_EPI16 does the same as the intrinsic _mm512_shufflehi_epi16
+// (vpshufhw zmm, zmm, imm8).
 func AVX512BW_MM512_SHUFFLEHI_EPI16(a M512, imm8 int32) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -15623,11 +14888,8 @@ func AVX512BW_MM512_SHUFFLEHI_EPI16(a M512, imm8 int32) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_SHUFFLELO_EPI16 is _mm512_mask_shufflelo_epi16: Shuffle 16-bit
-// integers in the low 64 bits of 128-bit lanes of "a" using the control in "imm8". Store
-// the results in the low 64 bits of 128-bit lanes of "dst", with the high 64 bits of
-// 128-bit lanes being copied from from "a" to "dst", using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_SHUFFLELO_EPI16 does the same as the intrinsic
+// _mm512_mask_shufflelo_epi16 (vpshuflw zmm {k}, zmm, imm8).
 func AVX512BW_MM512_MASK_SHUFFLELO_EPI16(src M512, k uint32, a M512, imm8 int32) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -15672,11 +14934,8 @@ func AVX512BW_MM512_MASK_SHUFFLELO_EPI16(src M512, k uint32, a M512, imm8 int32)
 	}
 }
 
-// AVX512BW_MM512_MASKZ_SHUFFLELO_EPI16 is _mm512_maskz_shufflelo_epi16: Shuffle 16-bit
-// integers in the low 64 bits of 128-bit lanes of "a" using the control in "imm8". Store
-// the results in the low 64 bits of 128-bit lanes of "dst", with the high 64 bits of
-// 128-bit lanes being copied from from "a" to "dst", using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_SHUFFLELO_EPI16 does the same as the intrinsic
+// _mm512_maskz_shufflelo_epi16 (vpshuflw zmm {z}, zmm, imm8).
 func AVX512BW_MM512_MASKZ_SHUFFLELO_EPI16(k uint32, a M512, imm8 int32) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -15720,10 +14979,8 @@ func AVX512BW_MM512_MASKZ_SHUFFLELO_EPI16(k uint32, a M512, imm8 int32) M512 {
 	}
 }
 
-// AVX512BW_MM512_SHUFFLELO_EPI16 is _mm512_shufflelo_epi16: Shuffle 16-bit integers in the
-// low 64 bits of 128-bit lanes of "a" using the control in "imm8". Store the results in
-// the low 64 bits of 128-bit lanes of "dst", with the high 64 bits of 128-bit lanes being
-// copied from from "a" to "dst".
+// AVX512BW_MM512_SHUFFLELO_EPI16 does the same as the intrinsic _mm512_shufflelo_epi16
+// (vpshuflw zmm, zmm, imm8).
 func AVX512BW_MM512_SHUFFLELO_EPI16(a M512, imm8 int32) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -15755,10 +15012,8 @@ func AVX512BW_MM512_SHUFFLELO_EPI16(a M512, imm8 int32) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_UNPACKHI_EPI8 is _mm512_mask_unpackhi_epi8: Unpack and interleave
-// 8-bit integers from the high half of each 128-bit lane in "a" and "b", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_UNPACKHI_EPI8 does the same as the intrinsic
+// _mm512_mask_unpackhi_epi8 (vpunpckhbw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_UNPACKHI_EPI8(src M512, k uint64, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -15811,10 +15066,8 @@ func AVX512BW_MM512_MASK_UNPACKHI_EPI8(src M512, k uint64, a M512, b M512) M512 
 	}
 }
 
-// AVX512BW_MM512_MASKZ_UNPACKHI_EPI8 is _mm512_maskz_unpackhi_epi8: Unpack and interleave
-// 8-bit integers from the high half of each 128-bit lane in "a" and "b", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM512_MASKZ_UNPACKHI_EPI8 does the same as the intrinsic
+// _mm512_maskz_unpackhi_epi8 (vpunpckhbw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_UNPACKHI_EPI8(k uint64, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -15866,9 +15119,8 @@ func AVX512BW_MM512_MASKZ_UNPACKHI_EPI8(k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_UNPACKHI_EPI8 is _mm512_unpackhi_epi8: Unpack and interleave 8-bit
-// integers from the high half of each 128-bit lane in "a" and "b", and store the results
-// in "dst".
+// AVX512BW_MM512_UNPACKHI_EPI8 does the same as the intrinsic _mm512_unpackhi_epi8
+// (vpunpckhbw zmm, zmm, zmm).
 func AVX512BW_MM512_UNPACKHI_EPI8(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -15908,10 +15160,8 @@ func AVX512BW_MM512_UNPACKHI_EPI8(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_UNPACKHI_EPI16 is _mm512_mask_unpackhi_epi16: Unpack and interleave
-// 16-bit integers from the high half of each 128-bit lane in "a" and "b", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_UNPACKHI_EPI16 does the same as the intrinsic
+// _mm512_mask_unpackhi_epi16 (vpunpckhwd zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_UNPACKHI_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -15956,10 +15206,8 @@ func AVX512BW_MM512_MASK_UNPACKHI_EPI16(src M512, k uint32, a M512, b M512) M512
 	}
 }
 
-// AVX512BW_MM512_MASKZ_UNPACKHI_EPI16 is _mm512_maskz_unpackhi_epi16: Unpack and
-// interleave 16-bit integers from the high half of each 128-bit lane in "a" and "b", and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_UNPACKHI_EPI16 does the same as the intrinsic
+// _mm512_maskz_unpackhi_epi16 (vpunpckhwd zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_UNPACKHI_EPI16(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -16003,9 +15251,8 @@ func AVX512BW_MM512_MASKZ_UNPACKHI_EPI16(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_UNPACKHI_EPI16 is _mm512_unpackhi_epi16: Unpack and interleave 16-bit
-// integers from the high half of each 128-bit lane in "a" and "b", and store the results
-// in "dst".
+// AVX512BW_MM512_UNPACKHI_EPI16 does the same as the intrinsic _mm512_unpackhi_epi16
+// (vpunpckhwd zmm, zmm, zmm).
 func AVX512BW_MM512_UNPACKHI_EPI16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -16037,10 +15284,8 @@ func AVX512BW_MM512_UNPACKHI_EPI16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_UNPACKLO_EPI8 is _mm512_mask_unpacklo_epi8: Unpack and interleave
-// 8-bit integers from the low half of each 128-bit lane in "a" and "b", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_UNPACKLO_EPI8 does the same as the intrinsic
+// _mm512_mask_unpacklo_epi8 (vpunpcklbw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_UNPACKLO_EPI8(src M512, k uint64, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -16093,10 +15338,8 @@ func AVX512BW_MM512_MASK_UNPACKLO_EPI8(src M512, k uint64, a M512, b M512) M512 
 	}
 }
 
-// AVX512BW_MM512_MASKZ_UNPACKLO_EPI8 is _mm512_maskz_unpacklo_epi8: Unpack and interleave
-// 8-bit integers from the low half of each 128-bit lane in "a" and "b", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM512_MASKZ_UNPACKLO_EPI8 does the same as the intrinsic
+// _mm512_maskz_unpacklo_epi8 (vpunpcklbw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_UNPACKLO_EPI8(k uint64, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -16148,9 +15391,8 @@ func AVX512BW_MM512_MASKZ_UNPACKLO_EPI8(k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_UNPACKLO_EPI8 is _mm512_unpacklo_epi8: Unpack and interleave 8-bit
-// integers from the low half of each 128-bit lane in "a" and "b", and store the results in
-// "dst".
+// AVX512BW_MM512_UNPACKLO_EPI8 does the same as the intrinsic _mm512_unpacklo_epi8
+// (vpunpcklbw zmm, zmm, zmm).
 func AVX512BW_MM512_UNPACKLO_EPI8(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -16190,10 +15432,8 @@ func AVX512BW_MM512_UNPACKLO_EPI8(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_UNPACKLO_EPI16 is _mm512_mask_unpacklo_epi16: Unpack and interleave
-// 16-bit integers from the low half of each 128-bit lane in "a" and "b", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_UNPACKLO_EPI16 does the same as the intrinsic
+// _mm512_mask_unpacklo_epi16 (vpunpcklwd zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_UNPACKLO_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -16238,10 +15478,8 @@ func AVX512BW_MM512_MASK_UNPACKLO_EPI16(src M512, k uint32, a M512, b M512) M512
 	}
 }
 
-// AVX512BW_MM512_MASKZ_UNPACKLO_EPI16 is _mm512_maskz_unpacklo_epi16: Unpack and
-// interleave 16-bit integers from the low half of each 128-bit lane in "a" and "b", and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_UNPACKLO_EPI16 does the same as the intrinsic
+// _mm512_maskz_unpacklo_epi16 (vpunpcklwd zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_UNPACKLO_EPI16(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -16285,9 +15523,8 @@ func AVX512BW_MM512_MASKZ_UNPACKLO_EPI16(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_UNPACKLO_EPI16 is _mm512_unpacklo_epi16: Unpack and interleave 16-bit
-// integers from the low half of each 128-bit lane in "a" and "b", and store the results in
-// "dst".
+// AVX512BW_MM512_UNPACKLO_EPI16 does the same as the intrinsic _mm512_unpacklo_epi16
+// (vpunpcklwd zmm, zmm, zmm).
 func AVX512BW_MM512_UNPACKLO_EPI16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -16319,10 +15556,8 @@ func AVX512BW_MM512_UNPACKLO_EPI16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_LOADU_EPI16 is _mm512_mask_loadu_epi16: Load packed 16-bit integers
-// from memory into "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM512_MASK_LOADU_EPI16 does the same as the intrinsic _mm512_mask_loadu_epi16
+// (vmovdqu16 zmm {k}, m512).
 func AVX512BW_MM512_MASK_LOADU_EPI16(src M512, k uint32, mem_addr []byte) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -16345,10 +15580,8 @@ func AVX512BW_MM512_MASK_LOADU_EPI16(src M512, k uint32, mem_addr []byte) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_LOADU_EPI16 is _mm512_maskz_loadu_epi16: Load packed 16-bit
-// integers from memory into "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM512_MASKZ_LOADU_EPI16 does the same as the intrinsic _mm512_maskz_loadu_epi16
+// (vmovdqu16 zmm {z}, m512).
 func AVX512BW_MM512_MASKZ_LOADU_EPI16(k uint32, mem_addr []byte) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -16370,10 +15603,8 @@ func AVX512BW_MM512_MASKZ_LOADU_EPI16(k uint32, mem_addr []byte) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_LOADU_EPI8 is _mm512_mask_loadu_epi8: Load packed 8-bit integers
-// from memory into "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM512_MASK_LOADU_EPI8 does the same as the intrinsic _mm512_mask_loadu_epi8
+// (vmovdqu8 zmm {k}, m512).
 func AVX512BW_MM512_MASK_LOADU_EPI8(src M512, k uint64, mem_addr []byte) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -16396,10 +15627,8 @@ func AVX512BW_MM512_MASK_LOADU_EPI8(src M512, k uint64, mem_addr []byte) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_LOADU_EPI8 is _mm512_maskz_loadu_epi8: Load packed 8-bit integers
-// from memory into "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM512_MASKZ_LOADU_EPI8 does the same as the intrinsic _mm512_maskz_loadu_epi8
+// (vmovdqu8 zmm {z}, m512).
 func AVX512BW_MM512_MASKZ_LOADU_EPI8(k uint64, mem_addr []byte) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -16421,9 +15650,8 @@ func AVX512BW_MM512_MASKZ_LOADU_EPI8(k uint64, mem_addr []byte) M512 {
 	}
 }
 
-// AVX512BW_MM512_LOADU_EPI16 is _mm512_loadu_epi16: Load 512-bits (composed of 32 packed
-// 16-bit integers) from memory into "dst". "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM512_LOADU_EPI16 does the same as the intrinsic _mm512_loadu_epi16 (vmovdqu16
+// zmm, m512).
 func AVX512BW_MM512_LOADU_EPI16(mem_addr []byte) M512 {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -16435,9 +15663,8 @@ func AVX512BW_MM512_LOADU_EPI16(mem_addr []byte) M512 {
 	}
 }
 
-// AVX512BW_MM512_LOADU_EPI8 is _mm512_loadu_epi8: Load 512-bits (composed of 64 packed
-// 8-bit integers) from memory into "dst". "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM512_LOADU_EPI8 does the same as the intrinsic _mm512_loadu_epi8 (vmovdqu8
+// zmm, m512).
 func AVX512BW_MM512_LOADU_EPI8(mem_addr []byte) M512 {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -16449,7 +15676,7 @@ func AVX512BW_MM512_LOADU_EPI8(mem_addr []byte) M512 {
 	}
 }
 
-// AVX512BW_LOAD_MASK32 is _load_mask32: Load 32-bit mask from memory into "k".
+// AVX512BW_LOAD_MASK32 does the same as the intrinsic _load_mask32 (kmovd k, m32).
 func AVX512BW_LOAD_MASK32(mem_addr []byte) uint32 {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -16460,7 +15687,7 @@ func AVX512BW_LOAD_MASK32(mem_addr []byte) uint32 {
 	}
 }
 
-// AVX512BW_LOAD_MASK64 is _load_mask64: Load 64-bit mask from memory into "k".
+// AVX512BW_LOAD_MASK64 does the same as the intrinsic _load_mask64 (kmovq k, m64).
 func AVX512BW_LOAD_MASK64(mem_addr []byte) uint64 {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -16471,9 +15698,8 @@ func AVX512BW_LOAD_MASK64(mem_addr []byte) uint64 {
 	}
 }
 
-// AVX512BW_MM512_MASK_MOV_EPI16 is _mm512_mask_mov_epi16: Move packed 16-bit integers from
-// "a" into "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_MOV_EPI16 does the same as the intrinsic _mm512_mask_mov_epi16
+// (vmovdqu16 zmm {k}, zmm).
 func AVX512BW_MM512_MASK_MOV_EPI16(src M512, k uint32, a M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -16496,9 +15722,8 @@ func AVX512BW_MM512_MASK_MOV_EPI16(src M512, k uint32, a M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_MOV_EPI16 is _mm512_maskz_mov_epi16: Move packed 16-bit integers
-// from "a" into "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM512_MASKZ_MOV_EPI16 does the same as the intrinsic _mm512_maskz_mov_epi16
+// (vmovdqu16 zmm {z}, zmm).
 func AVX512BW_MM512_MASKZ_MOV_EPI16(k uint32, a M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -16520,9 +15745,8 @@ func AVX512BW_MM512_MASKZ_MOV_EPI16(k uint32, a M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_MOV_EPI8 is _mm512_mask_mov_epi8: Move packed 8-bit integers from
-// "a" into "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_MOV_EPI8 does the same as the intrinsic _mm512_mask_mov_epi8
+// (vmovdqu8 zmm {k}, zmm).
 func AVX512BW_MM512_MASK_MOV_EPI8(src M512, k uint64, a M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -16545,9 +15769,8 @@ func AVX512BW_MM512_MASK_MOV_EPI8(src M512, k uint64, a M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_MOV_EPI8 is _mm512_maskz_mov_epi8: Move packed 8-bit integers from
-// "a" into "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM512_MASKZ_MOV_EPI8 does the same as the intrinsic _mm512_maskz_mov_epi8
+// (vmovdqu8 zmm {z}, zmm).
 func AVX512BW_MM512_MASKZ_MOV_EPI8(k uint64, a M512) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -16569,9 +15792,8 @@ func AVX512BW_MM512_MASKZ_MOV_EPI8(k uint64, a M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_STOREU_EPI16 is _mm512_mask_storeu_epi16: Store packed 16-bit
-// integers from "a" into memory using writemask "k". "mem_addr" does not need to be
-// aligned on any particular boundary.
+// AVX512BW_MM512_MASK_STOREU_EPI16 does the same as the intrinsic _mm512_mask_storeu_epi16
+// (vmovdqu16 m512 {k}, zmm).
 func AVX512BW_MM512_MASK_STOREU_EPI16(mem_addr []byte, k uint32, a M512) {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -16589,9 +15811,8 @@ func AVX512BW_MM512_MASK_STOREU_EPI16(mem_addr []byte, k uint32, a M512) {
 	}
 }
 
-// AVX512BW_MM512_MASK_STOREU_EPI8 is _mm512_mask_storeu_epi8: Store packed 8-bit integers
-// from "a" into memory using writemask "k". "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM512_MASK_STOREU_EPI8 does the same as the intrinsic _mm512_mask_storeu_epi8
+// (vmovdqu8 m512 {k}, zmm).
 func AVX512BW_MM512_MASK_STOREU_EPI8(mem_addr []byte, k uint64, a M512) {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -16609,9 +15830,8 @@ func AVX512BW_MM512_MASK_STOREU_EPI8(mem_addr []byte, k uint64, a M512) {
 	}
 }
 
-// AVX512BW_MM512_STOREU_EPI16 is _mm512_storeu_epi16: Store 512-bits (composed of 32
-// packed 16-bit integers) from "a" into memory. "mem_addr" does not need to be aligned on
-// any particular boundary.
+// AVX512BW_MM512_STOREU_EPI16 does the same as the intrinsic _mm512_storeu_epi16
+// (vmovdqu16 m512, zmm).
 func AVX512BW_MM512_STOREU_EPI16(mem_addr []byte, a M512) {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -16621,9 +15841,8 @@ func AVX512BW_MM512_STOREU_EPI16(mem_addr []byte, a M512) {
 	}
 }
 
-// AVX512BW_MM512_STOREU_EPI8 is _mm512_storeu_epi8: Store 512-bits (composed of 64 packed
-// 8-bit integers) from "a" into memory. "mem_addr" does not need to be aligned on any
-// particular boundary.
+// AVX512BW_MM512_STOREU_EPI8 does the same as the intrinsic _mm512_storeu_epi8 (vmovdqu8
+// m512, zmm).
 func AVX512BW_MM512_STOREU_EPI8(mem_addr []byte, a M512) {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -16633,7 +15852,7 @@ func AVX512BW_MM512_STOREU_EPI8(mem_addr []byte, a M512) {
 	}
 }
 
-// AVX512BW_STORE_MASK32 is _store_mask32: Store 32-bit mask from "a" into memory.
+// AVX512BW_STORE_MASK32 does the same as the intrinsic _store_mask32 (kmovd m32, k).
 func AVX512BW_STORE_MASK32(mem_addr []byte, a uint32) {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -16643,7 +15862,7 @@ func AVX512BW_STORE_MASK32(mem_addr []byte, a uint32) {
 	}
 }
 
-// AVX512BW_STORE_MASK64 is _store_mask64: Store 64-bit mask from "a" into memory.
+// AVX512BW_STORE_MASK64 does the same as the intrinsic _store_mask64 (kmovq m64, k).
 func AVX512BW_STORE_MASK64(mem_addr []byte, a uint64) {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -16653,8 +15872,8 @@ func AVX512BW_STORE_MASK64(mem_addr []byte, a uint64) {
 	}
 }
 
-// AVX512BW_MM512_ABS_EPI8 is _mm512_abs_epi8: Compute the absolute value of packed signed
-// 8-bit integers in "a", and store the unsigned results in "dst".
+// AVX512BW_MM512_ABS_EPI8 does the same as the intrinsic _mm512_abs_epi8 (vpabsb zmm,
+// zmm).
 func AVX512BW_MM512_ABS_EPI8(a M512) M512 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -16671,10 +15890,8 @@ func AVX512BW_MM512_ABS_EPI8(a M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_ABS_EPI8 is _mm512_mask_abs_epi8: Compute the absolute value of
-// packed signed 8-bit integers in "a", and store the unsigned results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM512_MASK_ABS_EPI8 does the same as the intrinsic _mm512_mask_abs_epi8 (vpabsb
+// zmm {k}, zmm).
 func AVX512BW_MM512_MASK_ABS_EPI8(src M512, k uint64, a M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -16697,9 +15914,8 @@ func AVX512BW_MM512_MASK_ABS_EPI8(src M512, k uint64, a M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_ABS_EPI8 is _mm512_maskz_abs_epi8: Compute the absolute value of
-// packed signed 8-bit integers in "a", and store the unsigned results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_ABS_EPI8 does the same as the intrinsic _mm512_maskz_abs_epi8
+// (vpabsb zmm {z}, zmm).
 func AVX512BW_MM512_MASKZ_ABS_EPI8(k uint64, a M512) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -16721,8 +15937,8 @@ func AVX512BW_MM512_MASKZ_ABS_EPI8(k uint64, a M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_ABS_EPI16 is _mm512_abs_epi16: Compute the absolute value of packed
-// signed 16-bit integers in "a", and store the unsigned results in "dst".
+// AVX512BW_MM512_ABS_EPI16 does the same as the intrinsic _mm512_abs_epi16 (vpabsw zmm,
+// zmm).
 func AVX512BW_MM512_ABS_EPI16(a M512) M512 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -16739,10 +15955,8 @@ func AVX512BW_MM512_ABS_EPI16(a M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_ABS_EPI16 is _mm512_mask_abs_epi16: Compute the absolute value of
-// packed signed 16-bit integers in "a", and store the unsigned results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM512_MASK_ABS_EPI16 does the same as the intrinsic _mm512_mask_abs_epi16
+// (vpabsw zmm {k}, zmm).
 func AVX512BW_MM512_MASK_ABS_EPI16(src M512, k uint32, a M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -16765,9 +15979,8 @@ func AVX512BW_MM512_MASK_ABS_EPI16(src M512, k uint32, a M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_ABS_EPI16 is _mm512_maskz_abs_epi16: Compute the absolute value of
-// packed signed 16-bit integers in "a", and store the unsigned results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_ABS_EPI16 does the same as the intrinsic _mm512_maskz_abs_epi16
+// (vpabsw zmm {z}, zmm).
 func AVX512BW_MM512_MASKZ_ABS_EPI16(k uint32, a M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -16789,8 +16002,8 @@ func AVX512BW_MM512_MASKZ_ABS_EPI16(k uint32, a M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_ADD_EPI8 is _mm512_add_epi8: Add packed 8-bit integers in "a" and "b",
-// and store the results in "dst".
+// AVX512BW_MM512_ADD_EPI8 does the same as the intrinsic _mm512_add_epi8 (vpaddb zmm, zmm,
+// zmm).
 func AVX512BW_MM512_ADD_EPI8(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -16808,9 +16021,8 @@ func AVX512BW_MM512_ADD_EPI8(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_ADD_EPI8 is _mm512_mask_add_epi8: Add packed 8-bit integers in "a"
-// and "b", and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_ADD_EPI8 does the same as the intrinsic _mm512_mask_add_epi8 (vpaddb
+// zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_ADD_EPI8(src M512, k uint64, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -16834,9 +16046,8 @@ func AVX512BW_MM512_MASK_ADD_EPI8(src M512, k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_ADD_EPI8 is _mm512_maskz_add_epi8: Add packed 8-bit integers in "a"
-// and "b", and store the results in "dst" using zeromask "k" (elements are zeroed out when
-// the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_ADD_EPI8 does the same as the intrinsic _mm512_maskz_add_epi8
+// (vpaddb zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_ADD_EPI8(k uint64, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -16859,8 +16070,8 @@ func AVX512BW_MM512_MASKZ_ADD_EPI8(k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_ADDS_EPI8 is _mm512_adds_epi8: Add packed signed 8-bit integers in "a"
-// and "b" using saturation, and store the results in "dst".
+// AVX512BW_MM512_ADDS_EPI8 does the same as the intrinsic _mm512_adds_epi8 (vpaddsb zmm,
+// zmm, zmm).
 func AVX512BW_MM512_ADDS_EPI8(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -16878,9 +16089,8 @@ func AVX512BW_MM512_ADDS_EPI8(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_ADDS_EPI8 is _mm512_mask_adds_epi8: Add packed signed 8-bit integers
-// in "a" and "b" using saturation, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_ADDS_EPI8 does the same as the intrinsic _mm512_mask_adds_epi8
+// (vpaddsb zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_ADDS_EPI8(src M512, k uint64, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -16904,9 +16114,8 @@ func AVX512BW_MM512_MASK_ADDS_EPI8(src M512, k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_ADDS_EPI8 is _mm512_maskz_adds_epi8: Add packed signed 8-bit
-// integers in "a" and "b" using saturation, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_ADDS_EPI8 does the same as the intrinsic _mm512_maskz_adds_epi8
+// (vpaddsb zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_ADDS_EPI8(k uint64, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -16929,8 +16138,8 @@ func AVX512BW_MM512_MASKZ_ADDS_EPI8(k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_ADDS_EPI16 is _mm512_adds_epi16: Add packed signed 16-bit integers in "a"
-// and "b" using saturation, and store the results in "dst".
+// AVX512BW_MM512_ADDS_EPI16 does the same as the intrinsic _mm512_adds_epi16 (vpaddsw zmm,
+// zmm, zmm).
 func AVX512BW_MM512_ADDS_EPI16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -16948,9 +16157,8 @@ func AVX512BW_MM512_ADDS_EPI16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_ADDS_EPI16 is _mm512_mask_adds_epi16: Add packed signed 16-bit
-// integers in "a" and "b" using saturation, and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_ADDS_EPI16 does the same as the intrinsic _mm512_mask_adds_epi16
+// (vpaddsw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_ADDS_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -16974,9 +16182,8 @@ func AVX512BW_MM512_MASK_ADDS_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_ADDS_EPI16 is _mm512_maskz_adds_epi16: Add packed signed 16-bit
-// integers in "a" and "b" using saturation, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_ADDS_EPI16 does the same as the intrinsic _mm512_maskz_adds_epi16
+// (vpaddsw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_ADDS_EPI16(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -16999,8 +16206,8 @@ func AVX512BW_MM512_MASKZ_ADDS_EPI16(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_ADDS_EPU8 is _mm512_adds_epu8: Add packed unsigned 8-bit integers in "a"
-// and "b" using saturation, and store the results in "dst".
+// AVX512BW_MM512_ADDS_EPU8 does the same as the intrinsic _mm512_adds_epu8 (vpaddusb zmm,
+// zmm, zmm).
 func AVX512BW_MM512_ADDS_EPU8(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -17018,9 +16225,8 @@ func AVX512BW_MM512_ADDS_EPU8(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_ADDS_EPU8 is _mm512_mask_adds_epu8: Add packed unsigned 8-bit
-// integers in "a" and "b" using saturation, and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_ADDS_EPU8 does the same as the intrinsic _mm512_mask_adds_epu8
+// (vpaddusb zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_ADDS_EPU8(src M512, k uint64, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -17044,9 +16250,8 @@ func AVX512BW_MM512_MASK_ADDS_EPU8(src M512, k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_ADDS_EPU8 is _mm512_maskz_adds_epu8: Add packed unsigned 8-bit
-// integers in "a" and "b" using saturation, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_ADDS_EPU8 does the same as the intrinsic _mm512_maskz_adds_epu8
+// (vpaddusb zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_ADDS_EPU8(k uint64, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -17069,8 +16274,8 @@ func AVX512BW_MM512_MASKZ_ADDS_EPU8(k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_ADDS_EPU16 is _mm512_adds_epu16: Add packed unsigned 16-bit integers in
-// "a" and "b" using saturation, and store the results in "dst".
+// AVX512BW_MM512_ADDS_EPU16 does the same as the intrinsic _mm512_adds_epu16 (vpaddusw
+// zmm, zmm, zmm).
 func AVX512BW_MM512_ADDS_EPU16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -17088,9 +16293,8 @@ func AVX512BW_MM512_ADDS_EPU16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_ADDS_EPU16 is _mm512_mask_adds_epu16: Add packed unsigned 16-bit
-// integers in "a" and "b" using saturation, and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_ADDS_EPU16 does the same as the intrinsic _mm512_mask_adds_epu16
+// (vpaddusw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_ADDS_EPU16(src M512, k uint32, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -17114,9 +16318,8 @@ func AVX512BW_MM512_MASK_ADDS_EPU16(src M512, k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_ADDS_EPU16 is _mm512_maskz_adds_epu16: Add packed unsigned 16-bit
-// integers in "a" and "b" using saturation, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_ADDS_EPU16 does the same as the intrinsic _mm512_maskz_adds_epu16
+// (vpaddusw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_ADDS_EPU16(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -17139,8 +16342,8 @@ func AVX512BW_MM512_MASKZ_ADDS_EPU16(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_ADD_EPI16 is _mm512_add_epi16: Add packed 16-bit integers in "a" and "b",
-// and store the results in "dst".
+// AVX512BW_MM512_ADD_EPI16 does the same as the intrinsic _mm512_add_epi16 (vpaddw zmm,
+// zmm, zmm).
 func AVX512BW_MM512_ADD_EPI16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -17158,9 +16361,8 @@ func AVX512BW_MM512_ADD_EPI16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_ADD_EPI16 is _mm512_mask_add_epi16: Add packed 16-bit integers in
-// "a" and "b", and store the results in "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_ADD_EPI16 does the same as the intrinsic _mm512_mask_add_epi16
+// (vpaddw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_ADD_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -17184,9 +16386,8 @@ func AVX512BW_MM512_MASK_ADD_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_ADD_EPI16 is _mm512_maskz_add_epi16: Add packed 16-bit integers in
-// "a" and "b", and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_ADD_EPI16 does the same as the intrinsic _mm512_maskz_add_epi16
+// (vpaddw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_ADD_EPI16(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -17209,8 +16410,8 @@ func AVX512BW_MM512_MASKZ_ADD_EPI16(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_AVG_EPU8 is _mm512_avg_epu8: Average packed unsigned 8-bit integers in
-// "a" and "b", and store the results in "dst".
+// AVX512BW_MM512_AVG_EPU8 does the same as the intrinsic _mm512_avg_epu8 (vpavgb zmm, zmm,
+// zmm).
 func AVX512BW_MM512_AVG_EPU8(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -17228,9 +16429,8 @@ func AVX512BW_MM512_AVG_EPU8(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_AVG_EPU8 is _mm512_mask_avg_epu8: Average packed unsigned 8-bit
-// integers in "a" and "b", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_AVG_EPU8 does the same as the intrinsic _mm512_mask_avg_epu8 (vpavgb
+// zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_AVG_EPU8(src M512, k uint64, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -17254,9 +16454,8 @@ func AVX512BW_MM512_MASK_AVG_EPU8(src M512, k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_AVG_EPU8 is _mm512_maskz_avg_epu8: Average packed unsigned 8-bit
-// integers in "a" and "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_AVG_EPU8 does the same as the intrinsic _mm512_maskz_avg_epu8
+// (vpavgb zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_AVG_EPU8(k uint64, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -17279,8 +16478,8 @@ func AVX512BW_MM512_MASKZ_AVG_EPU8(k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_AVG_EPU16 is _mm512_avg_epu16: Average packed unsigned 16-bit integers in
-// "a" and "b", and store the results in "dst".
+// AVX512BW_MM512_AVG_EPU16 does the same as the intrinsic _mm512_avg_epu16 (vpavgw zmm,
+// zmm, zmm).
 func AVX512BW_MM512_AVG_EPU16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -17298,9 +16497,8 @@ func AVX512BW_MM512_AVG_EPU16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_AVG_EPU16 is _mm512_mask_avg_epu16: Average packed unsigned 16-bit
-// integers in "a" and "b", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_AVG_EPU16 does the same as the intrinsic _mm512_mask_avg_epu16
+// (vpavgw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_AVG_EPU16(src M512, k uint32, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -17324,9 +16522,8 @@ func AVX512BW_MM512_MASK_AVG_EPU16(src M512, k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_AVG_EPU16 is _mm512_maskz_avg_epu16: Average packed unsigned 16-bit
-// integers in "a" and "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_AVG_EPU16 does the same as the intrinsic _mm512_maskz_avg_epu16
+// (vpavgw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_AVG_EPU16(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -17349,10 +16546,8 @@ func AVX512BW_MM512_MASKZ_AVG_EPU16(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MADDUBS_EPI16 is _mm512_maddubs_epi16: Vertically multiply each unsigned
-// 8-bit integer from "a" with the corresponding signed 8-bit integer from "b", producing
-// intermediate signed 16-bit integers. Horizontally add adjacent pairs of intermediate
-// signed 16-bit integers, and pack the saturated results in "dst".
+// AVX512BW_MM512_MADDUBS_EPI16 does the same as the intrinsic _mm512_maddubs_epi16
+// (vpmaddubsw zmm, zmm, zmm).
 func AVX512BW_MM512_MADDUBS_EPI16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -17370,11 +16565,8 @@ func AVX512BW_MM512_MADDUBS_EPI16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_MADDUBS_EPI16 is _mm512_mask_maddubs_epi16: Multiply packed unsigned
-// 8-bit integers in "a" by packed signed 8-bit integers in "b", producing intermediate
-// signed 16-bit integers. Horizontally add adjacent pairs of intermediate signed 16-bit
-// integers, and pack the saturated results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_MADDUBS_EPI16 does the same as the intrinsic
+// _mm512_mask_maddubs_epi16 (vpmaddubsw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_MADDUBS_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KS16)
@@ -17398,11 +16590,8 @@ func AVX512BW_MM512_MASK_MADDUBS_EPI16(src M512, k uint32, a M512, b M512) M512 
 	}
 }
 
-// AVX512BW_MM512_MASKZ_MADDUBS_EPI16 is _mm512_maskz_maddubs_epi16: Multiply packed
-// unsigned 8-bit integers in "a" by packed signed 8-bit integers in "b", producing
-// intermediate signed 16-bit integers. Horizontally add adjacent pairs of intermediate
-// signed 16-bit integers, and pack the saturated results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_MADDUBS_EPI16 does the same as the intrinsic
+// _mm512_maskz_maddubs_epi16 (vpmaddubsw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_MADDUBS_EPI16(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -17425,9 +16614,8 @@ func AVX512BW_MM512_MASKZ_MADDUBS_EPI16(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MADD_EPI16 is _mm512_madd_epi16: Multiply packed signed 16-bit integers
-// in "a" and "b", producing intermediate signed 32-bit integers. Horizontally add adjacent
-// pairs of intermediate 32-bit integers, and pack the results in "dst".
+// AVX512BW_MM512_MADD_EPI16 does the same as the intrinsic _mm512_madd_epi16 (vpmaddwd
+// zmm, zmm, zmm).
 func AVX512BW_MM512_MADD_EPI16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -17445,11 +16633,8 @@ func AVX512BW_MM512_MADD_EPI16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_MADD_EPI16 is _mm512_mask_madd_epi16: Multiply packed signed 16-bit
-// integers in "a" and "b", producing intermediate signed 32-bit integers. Horizontally add
-// adjacent pairs of intermediate 32-bit integers, and pack the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM512_MASK_MADD_EPI16 does the same as the intrinsic _mm512_mask_madd_epi16
+// (vpmaddwd zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_MADD_EPI16(src M512, k uint16, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KS32)
@@ -17473,11 +16658,8 @@ func AVX512BW_MM512_MASK_MADD_EPI16(src M512, k uint16, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_MADD_EPI16 is _mm512_maskz_madd_epi16: Multiply packed signed
-// 16-bit integers in "a" and "b", producing intermediate signed 32-bit integers.
-// Horizontally add adjacent pairs of intermediate 32-bit integers, and pack the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM512_MASKZ_MADD_EPI16 does the same as the intrinsic _mm512_maskz_madd_epi16
+// (vpmaddwd zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_MADD_EPI16(k uint16, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 16, KU)
@@ -17500,9 +16682,8 @@ func AVX512BW_MM512_MASKZ_MADD_EPI16(k uint16, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_MAX_EPI8 is _mm512_mask_max_epi8: Compare packed signed 8-bit
-// integers in "a" and "b", and store packed maximum values in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_MAX_EPI8 does the same as the intrinsic _mm512_mask_max_epi8
+// (vpmaxsb zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_MAX_EPI8(src M512, k uint64, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -17526,9 +16707,8 @@ func AVX512BW_MM512_MASK_MAX_EPI8(src M512, k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_MAX_EPI8 is _mm512_maskz_max_epi8: Compare packed signed 8-bit
-// integers in "a" and "b", and store packed maximum values in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_MAX_EPI8 does the same as the intrinsic _mm512_maskz_max_epi8
+// (vpmaxsb zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_MAX_EPI8(k uint64, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -17551,8 +16731,8 @@ func AVX512BW_MM512_MASKZ_MAX_EPI8(k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MAX_EPI8 is _mm512_max_epi8: Compare packed signed 8-bit integers in "a"
-// and "b", and store packed maximum values in "dst".
+// AVX512BW_MM512_MAX_EPI8 does the same as the intrinsic _mm512_max_epi8 (vpmaxsb zmm,
+// zmm, zmm).
 func AVX512BW_MM512_MAX_EPI8(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -17570,9 +16750,8 @@ func AVX512BW_MM512_MAX_EPI8(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_MAX_EPI16 is _mm512_mask_max_epi16: Compare packed signed 16-bit
-// integers in "a" and "b", and store packed maximum values in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_MAX_EPI16 does the same as the intrinsic _mm512_mask_max_epi16
+// (vpmaxsw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_MAX_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -17596,9 +16775,8 @@ func AVX512BW_MM512_MASK_MAX_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_MAX_EPI16 is _mm512_maskz_max_epi16: Compare packed signed 16-bit
-// integers in "a" and "b", and store packed maximum values in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_MAX_EPI16 does the same as the intrinsic _mm512_maskz_max_epi16
+// (vpmaxsw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_MAX_EPI16(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -17621,8 +16799,8 @@ func AVX512BW_MM512_MASKZ_MAX_EPI16(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MAX_EPI16 is _mm512_max_epi16: Compare packed signed 16-bit integers in
-// "a" and "b", and store packed maximum values in "dst".
+// AVX512BW_MM512_MAX_EPI16 does the same as the intrinsic _mm512_max_epi16 (vpmaxsw zmm,
+// zmm, zmm).
 func AVX512BW_MM512_MAX_EPI16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -17640,9 +16818,8 @@ func AVX512BW_MM512_MAX_EPI16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_MAX_EPU8 is _mm512_mask_max_epu8: Compare packed unsigned 8-bit
-// integers in "a" and "b", and store packed maximum values in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_MAX_EPU8 does the same as the intrinsic _mm512_mask_max_epu8
+// (vpmaxub zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_MAX_EPU8(src M512, k uint64, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -17666,9 +16843,8 @@ func AVX512BW_MM512_MASK_MAX_EPU8(src M512, k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_MAX_EPU8 is _mm512_maskz_max_epu8: Compare packed unsigned 8-bit
-// integers in "a" and "b", and store packed maximum values in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_MAX_EPU8 does the same as the intrinsic _mm512_maskz_max_epu8
+// (vpmaxub zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_MAX_EPU8(k uint64, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -17691,8 +16867,8 @@ func AVX512BW_MM512_MASKZ_MAX_EPU8(k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MAX_EPU8 is _mm512_max_epu8: Compare packed unsigned 8-bit integers in
-// "a" and "b", and store packed maximum values in "dst".
+// AVX512BW_MM512_MAX_EPU8 does the same as the intrinsic _mm512_max_epu8 (vpmaxub zmm,
+// zmm, zmm).
 func AVX512BW_MM512_MAX_EPU8(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -17710,9 +16886,8 @@ func AVX512BW_MM512_MAX_EPU8(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_MAX_EPU16 is _mm512_mask_max_epu16: Compare packed unsigned 16-bit
-// integers in "a" and "b", and store packed maximum values in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_MAX_EPU16 does the same as the intrinsic _mm512_mask_max_epu16
+// (vpmaxuw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_MAX_EPU16(src M512, k uint32, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -17736,9 +16911,8 @@ func AVX512BW_MM512_MASK_MAX_EPU16(src M512, k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_MAX_EPU16 is _mm512_maskz_max_epu16: Compare packed unsigned 16-bit
-// integers in "a" and "b", and store packed maximum values in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_MAX_EPU16 does the same as the intrinsic _mm512_maskz_max_epu16
+// (vpmaxuw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_MAX_EPU16(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -17761,8 +16935,8 @@ func AVX512BW_MM512_MASKZ_MAX_EPU16(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MAX_EPU16 is _mm512_max_epu16: Compare packed unsigned 16-bit integers in
-// "a" and "b", and store packed maximum values in "dst".
+// AVX512BW_MM512_MAX_EPU16 does the same as the intrinsic _mm512_max_epu16 (vpmaxuw zmm,
+// zmm, zmm).
 func AVX512BW_MM512_MAX_EPU16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -17780,9 +16954,8 @@ func AVX512BW_MM512_MAX_EPU16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_MIN_EPI8 is _mm512_mask_min_epi8: Compare packed signed 8-bit
-// integers in "a" and "b", and store packed minimum values in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_MIN_EPI8 does the same as the intrinsic _mm512_mask_min_epi8
+// (vpminsb zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_MIN_EPI8(src M512, k uint64, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -17806,9 +16979,8 @@ func AVX512BW_MM512_MASK_MIN_EPI8(src M512, k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_MIN_EPI8 is _mm512_maskz_min_epi8: Compare packed signed 8-bit
-// integers in "a" and "b", and store packed minimum values in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_MIN_EPI8 does the same as the intrinsic _mm512_maskz_min_epi8
+// (vpminsb zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_MIN_EPI8(k uint64, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -17831,8 +17003,8 @@ func AVX512BW_MM512_MASKZ_MIN_EPI8(k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MIN_EPI8 is _mm512_min_epi8: Compare packed signed 8-bit integers in "a"
-// and "b", and store packed minimum values in "dst".
+// AVX512BW_MM512_MIN_EPI8 does the same as the intrinsic _mm512_min_epi8 (vpminsb zmm,
+// zmm, zmm).
 func AVX512BW_MM512_MIN_EPI8(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -17850,9 +17022,8 @@ func AVX512BW_MM512_MIN_EPI8(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_MIN_EPI16 is _mm512_mask_min_epi16: Compare packed signed 16-bit
-// integers in "a" and "b", and store packed minimum values in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_MIN_EPI16 does the same as the intrinsic _mm512_mask_min_epi16
+// (vpminsw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_MIN_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -17876,9 +17047,8 @@ func AVX512BW_MM512_MASK_MIN_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_MIN_EPI16 is _mm512_maskz_min_epi16: Compare packed signed 16-bit
-// integers in "a" and "b", and store packed minimum values in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_MIN_EPI16 does the same as the intrinsic _mm512_maskz_min_epi16
+// (vpminsw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_MIN_EPI16(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -17901,8 +17071,8 @@ func AVX512BW_MM512_MASKZ_MIN_EPI16(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MIN_EPI16 is _mm512_min_epi16: Compare packed signed 16-bit integers in
-// "a" and "b", and store packed minimum values in "dst".
+// AVX512BW_MM512_MIN_EPI16 does the same as the intrinsic _mm512_min_epi16 (vpminsw zmm,
+// zmm, zmm).
 func AVX512BW_MM512_MIN_EPI16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -17920,9 +17090,8 @@ func AVX512BW_MM512_MIN_EPI16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_MIN_EPU8 is _mm512_mask_min_epu8: Compare packed unsigned 8-bit
-// integers in "a" and "b", and store packed minimum values in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_MIN_EPU8 does the same as the intrinsic _mm512_mask_min_epu8
+// (vpminub zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_MIN_EPU8(src M512, k uint64, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -17946,9 +17115,8 @@ func AVX512BW_MM512_MASK_MIN_EPU8(src M512, k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_MIN_EPU8 is _mm512_maskz_min_epu8: Compare packed unsigned 8-bit
-// integers in "a" and "b", and store packed minimum values in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_MIN_EPU8 does the same as the intrinsic _mm512_maskz_min_epu8
+// (vpminub zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_MIN_EPU8(k uint64, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -17971,8 +17139,8 @@ func AVX512BW_MM512_MASKZ_MIN_EPU8(k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MIN_EPU8 is _mm512_min_epu8: Compare packed unsigned 8-bit integers in
-// "a" and "b", and store packed minimum values in "dst".
+// AVX512BW_MM512_MIN_EPU8 does the same as the intrinsic _mm512_min_epu8 (vpminub zmm,
+// zmm, zmm).
 func AVX512BW_MM512_MIN_EPU8(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -17990,9 +17158,8 @@ func AVX512BW_MM512_MIN_EPU8(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_MIN_EPU16 is _mm512_mask_min_epu16: Compare packed unsigned 16-bit
-// integers in "a" and "b", and store packed minimum values in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_MIN_EPU16 does the same as the intrinsic _mm512_mask_min_epu16
+// (vpminuw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_MIN_EPU16(src M512, k uint32, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -18016,9 +17183,8 @@ func AVX512BW_MM512_MASK_MIN_EPU16(src M512, k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_MIN_EPU16 is _mm512_maskz_min_epu16: Compare packed unsigned 16-bit
-// integers in "a" and "b", and store packed minimum values in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_MIN_EPU16 does the same as the intrinsic _mm512_maskz_min_epu16
+// (vpminuw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_MIN_EPU16(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -18041,8 +17207,8 @@ func AVX512BW_MM512_MASKZ_MIN_EPU16(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MIN_EPU16 is _mm512_min_epu16: Compare packed unsigned 16-bit integers in
-// "a" and "b", and store packed minimum values in "dst".
+// AVX512BW_MM512_MIN_EPU16 does the same as the intrinsic _mm512_min_epu16 (vpminuw zmm,
+// zmm, zmm).
 func AVX512BW_MM512_MIN_EPU16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -18060,11 +17226,8 @@ func AVX512BW_MM512_MIN_EPU16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_MULHRS_EPI16 is _mm512_mask_mulhrs_epi16: Multiply packed signed
-// 16-bit integers in "a" and "b", producing intermediate signed 32-bit integers. Truncate
-// each intermediate integer to the 18 most significant bits, round by adding 1, and store
-// bits [16:1] to "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_MULHRS_EPI16 does the same as the intrinsic _mm512_mask_mulhrs_epi16
+// (vpmulhrsw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_MULHRS_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -18090,11 +17253,8 @@ func AVX512BW_MM512_MASK_MULHRS_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_MULHRS_EPI16 is _mm512_maskz_mulhrs_epi16: Multiply packed signed
-// 16-bit integers in "a" and "b", producing intermediate signed 32-bit integers. Truncate
-// each intermediate integer to the 18 most significant bits, round by adding 1, and store
-// bits [16:1] to "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM512_MASKZ_MULHRS_EPI16 does the same as the intrinsic
+// _mm512_maskz_mulhrs_epi16 (vpmulhrsw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_MULHRS_EPI16(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -18119,10 +17279,8 @@ func AVX512BW_MM512_MASKZ_MULHRS_EPI16(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MULHRS_EPI16 is _mm512_mulhrs_epi16: Multiply packed signed 16-bit
-// integers in "a" and "b", producing intermediate signed 32-bit integers. Truncate each
-// intermediate integer to the 18 most significant bits, round by adding 1, and store bits
-// [16:1] to "dst".
+// AVX512BW_MM512_MULHRS_EPI16 does the same as the intrinsic _mm512_mulhrs_epi16
+// (vpmulhrsw zmm, zmm, zmm).
 func AVX512BW_MM512_MULHRS_EPI16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -18142,10 +17300,8 @@ func AVX512BW_MM512_MULHRS_EPI16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_MULHI_EPU16 is _mm512_mask_mulhi_epu16: Multiply the packed unsigned
-// 16-bit integers in "a" and "b", producing intermediate 32-bit integers, and store the
-// high 16 bits of the intermediate integers in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_MULHI_EPU16 does the same as the intrinsic _mm512_mask_mulhi_epu16
+// (vpmulhuw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_MULHI_EPU16(src M512, k uint32, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -18171,10 +17327,8 @@ func AVX512BW_MM512_MASK_MULHI_EPU16(src M512, k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_MULHI_EPU16 is _mm512_maskz_mulhi_epu16: Multiply the packed
-// unsigned 16-bit integers in "a" and "b", producing intermediate 32-bit integers, and
-// store the high 16 bits of the intermediate integers in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_MULHI_EPU16 does the same as the intrinsic _mm512_maskz_mulhi_epu16
+// (vpmulhuw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_MULHI_EPU16(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -18199,9 +17353,8 @@ func AVX512BW_MM512_MASKZ_MULHI_EPU16(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MULHI_EPU16 is _mm512_mulhi_epu16: Multiply the packed unsigned 16-bit
-// integers in "a" and "b", producing intermediate 32-bit integers, and store the high 16
-// bits of the intermediate integers in "dst".
+// AVX512BW_MM512_MULHI_EPU16 does the same as the intrinsic _mm512_mulhi_epu16 (vpmulhuw
+// zmm, zmm, zmm).
 func AVX512BW_MM512_MULHI_EPU16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -18221,10 +17374,8 @@ func AVX512BW_MM512_MULHI_EPU16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_MULHI_EPI16 is _mm512_mask_mulhi_epi16: Multiply the packed signed
-// 16-bit integers in "a" and "b", producing intermediate 32-bit integers, and store the
-// high 16 bits of the intermediate integers in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_MULHI_EPI16 does the same as the intrinsic _mm512_mask_mulhi_epi16
+// (vpmulhw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_MULHI_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -18250,10 +17401,8 @@ func AVX512BW_MM512_MASK_MULHI_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_MULHI_EPI16 is _mm512_maskz_mulhi_epi16: Multiply the packed signed
-// 16-bit integers in "a" and "b", producing intermediate 32-bit integers, and store the
-// high 16 bits of the intermediate integers in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_MULHI_EPI16 does the same as the intrinsic _mm512_maskz_mulhi_epi16
+// (vpmulhw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_MULHI_EPI16(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -18278,9 +17427,8 @@ func AVX512BW_MM512_MASKZ_MULHI_EPI16(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MULHI_EPI16 is _mm512_mulhi_epi16: Multiply the packed signed 16-bit
-// integers in "a" and "b", producing intermediate 32-bit integers, and store the high 16
-// bits of the intermediate integers in "dst".
+// AVX512BW_MM512_MULHI_EPI16 does the same as the intrinsic _mm512_mulhi_epi16 (vpmulhw
+// zmm, zmm, zmm).
 func AVX512BW_MM512_MULHI_EPI16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -18300,10 +17448,8 @@ func AVX512BW_MM512_MULHI_EPI16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_MULLO_EPI16 is _mm512_mask_mullo_epi16: Multiply the packed 16-bit
-// integers in "a" and "b", producing intermediate 32-bit integers, and store the low 16
-// bits of the intermediate integers in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_MULLO_EPI16 does the same as the intrinsic _mm512_mask_mullo_epi16
+// (vpmullw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_MULLO_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -18329,10 +17475,8 @@ func AVX512BW_MM512_MASK_MULLO_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_MULLO_EPI16 is _mm512_maskz_mullo_epi16: Multiply the packed 16-bit
-// integers in "a" and "b", producing intermediate 32-bit integers, and store the low 16
-// bits of the intermediate integers in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_MULLO_EPI16 does the same as the intrinsic _mm512_maskz_mullo_epi16
+// (vpmullw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_MULLO_EPI16(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -18357,9 +17501,8 @@ func AVX512BW_MM512_MASKZ_MULLO_EPI16(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MULLO_EPI16 is _mm512_mullo_epi16: Multiply the packed 16-bit integers in
-// "a" and "b", producing intermediate 32-bit integers, and store the low 16 bits of the
-// intermediate integers in "dst".
+// AVX512BW_MM512_MULLO_EPI16 does the same as the intrinsic _mm512_mullo_epi16 (vpmullw
+// zmm, zmm, zmm).
 func AVX512BW_MM512_MULLO_EPI16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -18379,9 +17522,8 @@ func AVX512BW_MM512_MULLO_EPI16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_SUB_EPI8 is _mm512_mask_sub_epi8: Subtract packed 8-bit integers in
-// "b" from packed 8-bit integers in "a", and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_SUB_EPI8 does the same as the intrinsic _mm512_mask_sub_epi8 (vpsubb
+// zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_SUB_EPI8(src M512, k uint64, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -18405,9 +17547,8 @@ func AVX512BW_MM512_MASK_SUB_EPI8(src M512, k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_SUB_EPI8 is _mm512_maskz_sub_epi8: Subtract packed 8-bit integers
-// in "b" from packed 8-bit integers in "a", and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_SUB_EPI8 does the same as the intrinsic _mm512_maskz_sub_epi8
+// (vpsubb zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_SUB_EPI8(k uint64, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -18430,8 +17571,8 @@ func AVX512BW_MM512_MASKZ_SUB_EPI8(k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_SUB_EPI8 is _mm512_sub_epi8: Subtract packed 8-bit integers in "b" from
-// packed 8-bit integers in "a", and store the results in "dst".
+// AVX512BW_MM512_SUB_EPI8 does the same as the intrinsic _mm512_sub_epi8 (vpsubb zmm, zmm,
+// zmm).
 func AVX512BW_MM512_SUB_EPI8(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -18449,10 +17590,8 @@ func AVX512BW_MM512_SUB_EPI8(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_SUBS_EPI8 is _mm512_mask_subs_epi8: Subtract packed signed 8-bit
-// integers in "b" from packed 8-bit integers in "a" using saturation, and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_SUBS_EPI8 does the same as the intrinsic _mm512_mask_subs_epi8
+// (vpsubsb zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_SUBS_EPI8(src M512, k uint64, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -18476,10 +17615,8 @@ func AVX512BW_MM512_MASK_SUBS_EPI8(src M512, k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_SUBS_EPI8 is _mm512_maskz_subs_epi8: Subtract packed signed 8-bit
-// integers in "b" from packed 8-bit integers in "a" using saturation, and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM512_MASKZ_SUBS_EPI8 does the same as the intrinsic _mm512_maskz_subs_epi8
+// (vpsubsb zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_SUBS_EPI8(k uint64, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -18502,8 +17639,8 @@ func AVX512BW_MM512_MASKZ_SUBS_EPI8(k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_SUBS_EPI8 is _mm512_subs_epi8: Subtract packed signed 8-bit integers in
-// "b" from packed 8-bit integers in "a" using saturation, and store the results in "dst".
+// AVX512BW_MM512_SUBS_EPI8 does the same as the intrinsic _mm512_subs_epi8 (vpsubsb zmm,
+// zmm, zmm).
 func AVX512BW_MM512_SUBS_EPI8(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -18521,10 +17658,8 @@ func AVX512BW_MM512_SUBS_EPI8(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_SUBS_EPI16 is _mm512_mask_subs_epi16: Subtract packed signed 16-bit
-// integers in "b" from packed 16-bit integers in "a" using saturation, and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_SUBS_EPI16 does the same as the intrinsic _mm512_mask_subs_epi16
+// (vpsubsw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_SUBS_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -18548,10 +17683,8 @@ func AVX512BW_MM512_MASK_SUBS_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_SUBS_EPI16 is _mm512_maskz_subs_epi16: Subtract packed signed
-// 16-bit integers in "b" from packed 16-bit integers in "a" using saturation, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM512_MASKZ_SUBS_EPI16 does the same as the intrinsic _mm512_maskz_subs_epi16
+// (vpsubsw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_SUBS_EPI16(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -18574,9 +17707,8 @@ func AVX512BW_MM512_MASKZ_SUBS_EPI16(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_SUBS_EPI16 is _mm512_subs_epi16: Subtract packed signed 16-bit integers
-// in "b" from packed 16-bit integers in "a" using saturation, and store the results in
-// "dst".
+// AVX512BW_MM512_SUBS_EPI16 does the same as the intrinsic _mm512_subs_epi16 (vpsubsw zmm,
+// zmm, zmm).
 func AVX512BW_MM512_SUBS_EPI16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -18594,10 +17726,8 @@ func AVX512BW_MM512_SUBS_EPI16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_SUBS_EPU8 is _mm512_mask_subs_epu8: Subtract packed unsigned 8-bit
-// integers in "b" from packed unsigned 8-bit integers in "a" using saturation, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_SUBS_EPU8 does the same as the intrinsic _mm512_mask_subs_epu8
+// (vpsubusb zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_SUBS_EPU8(src M512, k uint64, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -18621,10 +17751,8 @@ func AVX512BW_MM512_MASK_SUBS_EPU8(src M512, k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_SUBS_EPU8 is _mm512_maskz_subs_epu8: Subtract packed unsigned 8-bit
-// integers in "b" from packed unsigned 8-bit integers in "a" using saturation, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM512_MASKZ_SUBS_EPU8 does the same as the intrinsic _mm512_maskz_subs_epu8
+// (vpsubusb zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_SUBS_EPU8(k uint64, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -18647,9 +17775,8 @@ func AVX512BW_MM512_MASKZ_SUBS_EPU8(k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_SUBS_EPU8 is _mm512_subs_epu8: Subtract packed unsigned 8-bit integers in
-// "b" from packed unsigned 8-bit integers in "a" using saturation, and store the results
-// in "dst".
+// AVX512BW_MM512_SUBS_EPU8 does the same as the intrinsic _mm512_subs_epu8 (vpsubusb zmm,
+// zmm, zmm).
 func AVX512BW_MM512_SUBS_EPU8(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -18667,10 +17794,8 @@ func AVX512BW_MM512_SUBS_EPU8(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_SUBS_EPU16 is _mm512_mask_subs_epu16: Subtract packed unsigned
-// 16-bit integers in "b" from packed unsigned 16-bit integers in "a" using saturation, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_SUBS_EPU16 does the same as the intrinsic _mm512_mask_subs_epu16
+// (vpsubusw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_SUBS_EPU16(src M512, k uint32, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -18694,10 +17819,8 @@ func AVX512BW_MM512_MASK_SUBS_EPU16(src M512, k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_SUBS_EPU16 is _mm512_maskz_subs_epu16: Subtract packed unsigned
-// 16-bit integers in "b" from packed unsigned 16-bit integers in "a" using saturation, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_SUBS_EPU16 does the same as the intrinsic _mm512_maskz_subs_epu16
+// (vpsubusw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_SUBS_EPU16(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -18720,9 +17843,8 @@ func AVX512BW_MM512_MASKZ_SUBS_EPU16(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_SUBS_EPU16 is _mm512_subs_epu16: Subtract packed unsigned 16-bit integers
-// in "b" from packed unsigned 16-bit integers in "a" using saturation, and store the
-// results in "dst".
+// AVX512BW_MM512_SUBS_EPU16 does the same as the intrinsic _mm512_subs_epu16 (vpsubusw
+// zmm, zmm, zmm).
 func AVX512BW_MM512_SUBS_EPU16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -18740,10 +17862,8 @@ func AVX512BW_MM512_SUBS_EPU16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_SUB_EPI16 is _mm512_mask_sub_epi16: Subtract packed 16-bit integers
-// in "b" from packed 16-bit integers in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM512_MASK_SUB_EPI16 does the same as the intrinsic _mm512_mask_sub_epi16
+// (vpsubw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_SUB_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -18767,9 +17887,8 @@ func AVX512BW_MM512_MASK_SUB_EPI16(src M512, k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_SUB_EPI16 is _mm512_maskz_sub_epi16: Subtract packed 16-bit
-// integers in "b" from packed 16-bit integers in "a", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_SUB_EPI16 does the same as the intrinsic _mm512_maskz_sub_epi16
+// (vpsubw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_SUB_EPI16(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -18792,8 +17911,8 @@ func AVX512BW_MM512_MASKZ_SUB_EPI16(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_SUB_EPI16 is _mm512_sub_epi16: Subtract packed 16-bit integers in "b"
-// from packed 16-bit integers in "a", and store the results in "dst".
+// AVX512BW_MM512_SUB_EPI16 does the same as the intrinsic _mm512_sub_epi16 (vpsubw zmm,
+// zmm, zmm).
 func AVX512BW_MM512_SUB_EPI16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -18811,10 +17930,8 @@ func AVX512BW_MM512_SUB_EPI16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_PACKS_EPI32 is _mm512_mask_packs_epi32: Convert packed signed 32-bit
-// integers from "a" and "b" to packed 16-bit integers using signed saturation, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_PACKS_EPI32 does the same as the intrinsic _mm512_mask_packs_epi32
+// (vpackssdw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_PACKS_EPI32(src M512, k uint32, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KS16)
@@ -18871,10 +17988,8 @@ func AVX512BW_MM512_MASK_PACKS_EPI32(src M512, k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_PACKS_EPI32 is _mm512_maskz_packs_epi32: Convert packed signed
-// 32-bit integers from "a" and "b" to packed 16-bit integers using signed saturation, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_PACKS_EPI32 does the same as the intrinsic _mm512_maskz_packs_epi32
+// (vpackssdw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_PACKS_EPI32(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -18930,9 +18045,8 @@ func AVX512BW_MM512_MASKZ_PACKS_EPI32(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_PACKS_EPI32 is _mm512_packs_epi32: Convert packed signed 32-bit integers
-// from "a" and "b" to packed 16-bit integers using signed saturation, and store the
-// results in "dst".
+// AVX512BW_MM512_PACKS_EPI32 does the same as the intrinsic _mm512_packs_epi32 (vpackssdw
+// zmm, zmm, zmm).
 func AVX512BW_MM512_PACKS_EPI32(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -18976,10 +18090,8 @@ func AVX512BW_MM512_PACKS_EPI32(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_PACKS_EPI16 is _mm512_mask_packs_epi16: Convert packed signed 16-bit
-// integers from "a" and "b" to packed 8-bit integers using signed saturation, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_PACKS_EPI16 does the same as the intrinsic _mm512_mask_packs_epi16
+// (vpacksswb zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_PACKS_EPI16(src M512, k uint64, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KS8)
@@ -19068,10 +18180,8 @@ func AVX512BW_MM512_MASK_PACKS_EPI16(src M512, k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_PACKS_EPI16 is _mm512_maskz_packs_epi16: Convert packed signed
-// 16-bit integers from "a" and "b" to packed 8-bit integers using signed saturation, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_PACKS_EPI16 does the same as the intrinsic _mm512_maskz_packs_epi16
+// (vpacksswb zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_PACKS_EPI16(k uint64, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -19159,9 +18269,8 @@ func AVX512BW_MM512_MASKZ_PACKS_EPI16(k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_PACKS_EPI16 is _mm512_packs_epi16: Convert packed signed 16-bit integers
-// from "a" and "b" to packed 8-bit integers using signed saturation, and store the results
-// in "dst".
+// AVX512BW_MM512_PACKS_EPI16 does the same as the intrinsic _mm512_packs_epi16 (vpacksswb
+// zmm, zmm, zmm).
 func AVX512BW_MM512_PACKS_EPI16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -19237,10 +18346,8 @@ func AVX512BW_MM512_PACKS_EPI16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_PACKUS_EPI32 is _mm512_mask_packus_epi32: Convert packed signed
-// 32-bit integers from "a" and "b" to packed 16-bit integers using unsigned saturation,
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_PACKUS_EPI32 does the same as the intrinsic _mm512_mask_packus_epi32
+// (vpackusdw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_PACKUS_EPI32(src M512, k uint32, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -19297,10 +18404,8 @@ func AVX512BW_MM512_MASK_PACKUS_EPI32(src M512, k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_PACKUS_EPI32 is _mm512_maskz_packus_epi32: Convert packed signed
-// 32-bit integers from "a" and "b" to packed 16-bit integers using unsigned saturation,
-// and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_PACKUS_EPI32 does the same as the intrinsic
+// _mm512_maskz_packus_epi32 (vpackusdw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_PACKUS_EPI32(k uint32, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -19356,9 +18461,8 @@ func AVX512BW_MM512_MASKZ_PACKUS_EPI32(k uint32, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_PACKUS_EPI32 is _mm512_packus_epi32: Convert packed signed 32-bit
-// integers from "a" and "b" to packed 16-bit integers using unsigned saturation, and store
-// the results in "dst".
+// AVX512BW_MM512_PACKUS_EPI32 does the same as the intrinsic _mm512_packus_epi32
+// (vpackusdw zmm, zmm, zmm).
 func AVX512BW_MM512_PACKUS_EPI32(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -19402,10 +18506,8 @@ func AVX512BW_MM512_PACKUS_EPI32(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_PACKUS_EPI16 is _mm512_mask_packus_epi16: Convert packed signed
-// 16-bit integers from "a" and "b" to packed 8-bit integers using unsigned saturation, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_PACKUS_EPI16 does the same as the intrinsic _mm512_mask_packus_epi16
+// (vpackuswb zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_PACKUS_EPI16(src M512, k uint64, a M512, b M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -19494,10 +18596,8 @@ func AVX512BW_MM512_MASK_PACKUS_EPI16(src M512, k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_PACKUS_EPI16 is _mm512_maskz_packus_epi16: Convert packed signed
-// 16-bit integers from "a" and "b" to packed 8-bit integers using unsigned saturation, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_PACKUS_EPI16 does the same as the intrinsic
+// _mm512_maskz_packus_epi16 (vpackuswb zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_PACKUS_EPI16(k uint64, a M512, b M512) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -19585,9 +18685,8 @@ func AVX512BW_MM512_MASKZ_PACKUS_EPI16(k uint64, a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_PACKUS_EPI16 is _mm512_packus_epi16: Convert packed signed 16-bit
-// integers from "a" and "b" to packed 8-bit integers using unsigned saturation, and store
-// the results in "dst".
+// AVX512BW_MM512_PACKUS_EPI16 does the same as the intrinsic _mm512_packus_epi16
+// (vpackuswb zmm, zmm, zmm).
 func AVX512BW_MM512_PACKUS_EPI16(a M512, b M512) M512 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -19663,9 +18762,8 @@ func AVX512BW_MM512_PACKUS_EPI16(a M512, b M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_CVTSEPI16_EPI8 is _mm512_cvtsepi16_epi8: Convert packed signed 16-bit
-// integers in "a" to packed 8-bit integers with signed saturation, and store the results
-// in "dst".
+// AVX512BW_MM512_CVTSEPI16_EPI8 does the same as the intrinsic _mm512_cvtsepi16_epi8
+// (vpmovswb ymm, zmm).
 func AVX512BW_MM512_CVTSEPI16_EPI8(a M512) M256 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -19684,10 +18782,8 @@ func AVX512BW_MM512_CVTSEPI16_EPI8(a M512) M256 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CVTSEPI16_EPI8 is _mm512_mask_cvtsepi16_epi8: Convert packed signed
-// 16-bit integers in "a" to packed 8-bit integers with signed saturation, and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_CVTSEPI16_EPI8 does the same as the intrinsic
+// _mm512_mask_cvtsepi16_epi8 (vpmovswb ymm {k}, zmm).
 func AVX512BW_MM512_MASK_CVTSEPI16_EPI8(src M256, k uint32, a M512) M256 {
 	{
 		src := FromBytes(src[:], KS8)
@@ -19712,10 +18808,8 @@ func AVX512BW_MM512_MASK_CVTSEPI16_EPI8(src M256, k uint32, a M512) M256 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CVTSEPI16_STOREU_EPI8 is _mm512_mask_cvtsepi16_storeu_epi8: Convert
-// packed signed 16-bit integers in "a" to packed 8-bit integers with signed saturation,
-// and store the active results (those with their respective bit set in writemask "k") to
-// unaligned memory at "base_addr".
+// AVX512BW_MM512_MASK_CVTSEPI16_STOREU_EPI8 does the same as the intrinsic
+// _mm512_mask_cvtsepi16_storeu_epi8 (vpmovswb m256 {k}, zmm).
 func AVX512BW_MM512_MASK_CVTSEPI16_STOREU_EPI8(base_addr []byte, k uint32, a M512) {
 	{
 		base_addr := Ptr(base_addr)
@@ -19735,10 +18829,8 @@ func AVX512BW_MM512_MASK_CVTSEPI16_STOREU_EPI8(base_addr []byte, k uint32, a M51
 	}
 }
 
-// AVX512BW_MM512_MASKZ_CVTSEPI16_EPI8 is _mm512_maskz_cvtsepi16_epi8: Convert packed
-// signed 16-bit integers in "a" to packed 8-bit integers with signed saturation, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM512_MASKZ_CVTSEPI16_EPI8 does the same as the intrinsic
+// _mm512_maskz_cvtsepi16_epi8 (vpmovswb ymm {z}, zmm).
 func AVX512BW_MM512_MASKZ_CVTSEPI16_EPI8(k uint32, a M512) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -19762,8 +18854,8 @@ func AVX512BW_MM512_MASKZ_CVTSEPI16_EPI8(k uint32, a M512) M256 {
 	}
 }
 
-// AVX512BW_MM512_CVTEPI8_EPI16 is _mm512_cvtepi8_epi16: Sign extend packed 8-bit integers
-// in "a" to packed 16-bit integers, and store the results in "dst".
+// AVX512BW_MM512_CVTEPI8_EPI16 does the same as the intrinsic _mm512_cvtepi8_epi16
+// (vpmovsxbw zmm, ymm).
 func AVX512BW_MM512_CVTEPI8_EPI16(a M256) M512 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -19782,10 +18874,8 @@ func AVX512BW_MM512_CVTEPI8_EPI16(a M256) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CVTEPI8_EPI16 is _mm512_mask_cvtepi8_epi16: Sign extend packed 8-bit
-// integers in "a" to packed 16-bit integers, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM512_MASK_CVTEPI8_EPI16 does the same as the intrinsic
+// _mm512_mask_cvtepi8_epi16 (vpmovsxbw zmm {k}, ymm).
 func AVX512BW_MM512_MASK_CVTEPI8_EPI16(src M512, k uint32, a M256) M512 {
 	{
 		src := FromBytes(src[:], KS16)
@@ -19810,9 +18900,8 @@ func AVX512BW_MM512_MASK_CVTEPI8_EPI16(src M512, k uint32, a M256) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_CVTEPI8_EPI16 is _mm512_maskz_cvtepi8_epi16: Sign extend packed
-// 8-bit integers in "a" to packed 16-bit integers, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_CVTEPI8_EPI16 does the same as the intrinsic
+// _mm512_maskz_cvtepi8_epi16 (vpmovsxbw zmm {z}, ymm).
 func AVX512BW_MM512_MASKZ_CVTEPI8_EPI16(k uint32, a M256) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -19836,9 +18925,8 @@ func AVX512BW_MM512_MASKZ_CVTEPI8_EPI16(k uint32, a M256) M512 {
 	}
 }
 
-// AVX512BW_MM512_CVTUSEPI16_EPI8 is _mm512_cvtusepi16_epi8: Convert packed unsigned 16-bit
-// integers in "a" to packed unsigned 8-bit integers with unsigned saturation, and store
-// the results in "dst".
+// AVX512BW_MM512_CVTUSEPI16_EPI8 does the same as the intrinsic _mm512_cvtusepi16_epi8
+// (vpmovuswb ymm, zmm).
 func AVX512BW_MM512_CVTUSEPI16_EPI8(a M512) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -19857,10 +18945,8 @@ func AVX512BW_MM512_CVTUSEPI16_EPI8(a M512) M256 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CVTUSEPI16_EPI8 is _mm512_mask_cvtusepi16_epi8: Convert packed
-// unsigned 16-bit integers in "a" to packed unsigned 8-bit integers with unsigned
-// saturation, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_CVTUSEPI16_EPI8 does the same as the intrinsic
+// _mm512_mask_cvtusepi16_epi8 (vpmovuswb ymm {k}, zmm).
 func AVX512BW_MM512_MASK_CVTUSEPI16_EPI8(src M256, k uint32, a M512) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -19885,10 +18971,8 @@ func AVX512BW_MM512_MASK_CVTUSEPI16_EPI8(src M256, k uint32, a M512) M256 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CVTUSEPI16_STOREU_EPI8 is _mm512_mask_cvtusepi16_storeu_epi8:
-// Convert packed unsigned 16-bit integers in "a" to packed unsigned 8-bit integers with
-// unsigned saturation, and store the active results (those with their respective bit set
-// in writemask "k") to unaligned memory at "base_addr".
+// AVX512BW_MM512_MASK_CVTUSEPI16_STOREU_EPI8 does the same as the intrinsic
+// _mm512_mask_cvtusepi16_storeu_epi8 (vpmovuswb m256 {k}, zmm).
 func AVX512BW_MM512_MASK_CVTUSEPI16_STOREU_EPI8(base_addr []byte, k uint32, a M512) {
 	{
 		base_addr := Ptr(base_addr)
@@ -19908,10 +18992,8 @@ func AVX512BW_MM512_MASK_CVTUSEPI16_STOREU_EPI8(base_addr []byte, k uint32, a M5
 	}
 }
 
-// AVX512BW_MM512_MASKZ_CVTUSEPI16_EPI8 is _mm512_maskz_cvtusepi16_epi8: Convert packed
-// unsigned 16-bit integers in "a" to packed unsigned 8-bit integers with unsigned
-// saturation, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_CVTUSEPI16_EPI8 does the same as the intrinsic
+// _mm512_maskz_cvtusepi16_epi8 (vpmovuswb ymm {z}, zmm).
 func AVX512BW_MM512_MASKZ_CVTUSEPI16_EPI8(k uint32, a M512) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -19935,8 +19017,8 @@ func AVX512BW_MM512_MASKZ_CVTUSEPI16_EPI8(k uint32, a M512) M256 {
 	}
 }
 
-// AVX512BW_MM512_CVTEPI16_EPI8 is _mm512_cvtepi16_epi8: Convert packed 16-bit integers in
-// "a" to packed 8-bit integers with truncation, and store the results in "dst".
+// AVX512BW_MM512_CVTEPI16_EPI8 does the same as the intrinsic _mm512_cvtepi16_epi8
+// (vpmovwb ymm, zmm).
 func AVX512BW_MM512_CVTEPI16_EPI8(a M512) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -19955,10 +19037,8 @@ func AVX512BW_MM512_CVTEPI16_EPI8(a M512) M256 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CVTEPI16_EPI8 is _mm512_mask_cvtepi16_epi8: Convert packed 16-bit
-// integers in "a" to packed 8-bit integers with truncation, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// AVX512BW_MM512_MASK_CVTEPI16_EPI8 does the same as the intrinsic
+// _mm512_mask_cvtepi16_epi8 (vpmovwb ymm {k}, zmm).
 func AVX512BW_MM512_MASK_CVTEPI16_EPI8(src M256, k uint32, a M512) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -19983,10 +19063,8 @@ func AVX512BW_MM512_MASK_CVTEPI16_EPI8(src M256, k uint32, a M512) M256 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CVTEPI16_STOREU_EPI8 is _mm512_mask_cvtepi16_storeu_epi8: Convert
-// packed 16-bit integers in "a" to packed 8-bit integers with truncation, and store the
-// active results (those with their respective bit set in writemask "k") to unaligned
-// memory at "base_addr".
+// AVX512BW_MM512_MASK_CVTEPI16_STOREU_EPI8 does the same as the intrinsic
+// _mm512_mask_cvtepi16_storeu_epi8 (vpmovwb m256 {k}, zmm).
 func AVX512BW_MM512_MASK_CVTEPI16_STOREU_EPI8(base_addr []byte, k uint32, a M512) {
 	{
 		base_addr := Ptr(base_addr)
@@ -20006,9 +19084,8 @@ func AVX512BW_MM512_MASK_CVTEPI16_STOREU_EPI8(base_addr []byte, k uint32, a M512
 	}
 }
 
-// AVX512BW_MM512_MASKZ_CVTEPI16_EPI8 is _mm512_maskz_cvtepi16_epi8: Convert packed 16-bit
-// integers in "a" to packed 8-bit integers with truncation, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_CVTEPI16_EPI8 does the same as the intrinsic
+// _mm512_maskz_cvtepi16_epi8 (vpmovwb ymm {z}, zmm).
 func AVX512BW_MM512_MASKZ_CVTEPI16_EPI8(k uint32, a M512) M256 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -20032,8 +19109,8 @@ func AVX512BW_MM512_MASKZ_CVTEPI16_EPI8(k uint32, a M512) M256 {
 	}
 }
 
-// AVX512BW_MM512_CVTEPU8_EPI16 is _mm512_cvtepu8_epi16: Zero extend packed unsigned 8-bit
-// integers in "a" to packed 16-bit integers, and store the results in "dst".
+// AVX512BW_MM512_CVTEPU8_EPI16 does the same as the intrinsic _mm512_cvtepu8_epi16
+// (vpmovzxbw zmm, ymm).
 func AVX512BW_MM512_CVTEPU8_EPI16(a M256) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -20052,10 +19129,8 @@ func AVX512BW_MM512_CVTEPU8_EPI16(a M256) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CVTEPU8_EPI16 is _mm512_mask_cvtepu8_epi16: Zero extend packed
-// unsigned 8-bit integers in "a" to packed 16-bit integers, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// AVX512BW_MM512_MASK_CVTEPU8_EPI16 does the same as the intrinsic
+// _mm512_mask_cvtepu8_epi16 (vpmovzxbw zmm {k}, ymm).
 func AVX512BW_MM512_MASK_CVTEPU8_EPI16(src M512, k uint32, a M256) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -20080,9 +19155,8 @@ func AVX512BW_MM512_MASK_CVTEPU8_EPI16(src M512, k uint32, a M256) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_CVTEPU8_EPI16 is _mm512_maskz_cvtepu8_epi16: Zero extend packed
-// unsigned 8-bit integers in "a" to packed 16-bit integers, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_CVTEPU8_EPI16 does the same as the intrinsic
+// _mm512_maskz_cvtepu8_epi16 (vpmovzxbw zmm {z}, ymm).
 func AVX512BW_MM512_MASKZ_CVTEPU8_EPI16(k uint32, a M256) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -20106,9 +19180,8 @@ func AVX512BW_MM512_MASKZ_CVTEPU8_EPI16(k uint32, a M256) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_SET1_EPI8 is _mm512_mask_set1_epi8: Broadcast 8-bit integer "a" to
-// all elements of "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_SET1_EPI8 does the same as the intrinsic _mm512_mask_set1_epi8
+// (vpbroadcastb zmm {k}, r8).
 func AVX512BW_MM512_MASK_SET1_EPI8(src M512, k uint64, a int8) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -20131,9 +19204,8 @@ func AVX512BW_MM512_MASK_SET1_EPI8(src M512, k uint64, a int8) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_SET1_EPI8 is _mm512_maskz_set1_epi8: Broadcast 8-bit integer "a" to
-// all elements of "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM512_MASKZ_SET1_EPI8 does the same as the intrinsic _mm512_maskz_set1_epi8
+// (vpbroadcastb zmm {z}, r8).
 func AVX512BW_MM512_MASKZ_SET1_EPI8(k uint64, a int8) M512 {
 	{
 		k := FromUint(uint64(k), 64, KU)
@@ -20155,9 +19227,8 @@ func AVX512BW_MM512_MASKZ_SET1_EPI8(k uint64, a int8) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_SET1_EPI16 is _mm512_mask_set1_epi16: Broadcast 16-bit integer "a"
-// to all elements of "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_SET1_EPI16 does the same as the intrinsic _mm512_mask_set1_epi16
+// (vpbroadcastw zmm {k}, r16).
 func AVX512BW_MM512_MASK_SET1_EPI16(src M512, k uint32, a int16) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -20180,9 +19251,8 @@ func AVX512BW_MM512_MASK_SET1_EPI16(src M512, k uint32, a int16) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_SET1_EPI16 is _mm512_maskz_set1_epi16: Broadcast the low packed
-// 16-bit integer from "a" to all elements of "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_SET1_EPI16 does the same as the intrinsic _mm512_maskz_set1_epi16
+// (vpbroadcastw zmm {z}, r16).
 func AVX512BW_MM512_MASKZ_SET1_EPI16(k uint32, a int16) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -20204,9 +19274,8 @@ func AVX512BW_MM512_MASKZ_SET1_EPI16(k uint32, a int16) M512 {
 	}
 }
 
-// AVX512BW_MM512_CMP_EPI8_MASK is _mm512_cmp_epi8_mask: Compare packed signed 8-bit
-// integers in "a" and "b" based on the comparison operand specified by "imm8", and store
-// the results in mask vector "k".
+// AVX512BW_MM512_CMP_EPI8_MASK does the same as the intrinsic _mm512_cmp_epi8_mask (vpcmpb
+// k, zmm, zmm, imm8).
 func AVX512BW_MM512_CMP_EPI8_MASK(a M512, b M512, imm8 int32) uint64 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -20246,8 +19315,8 @@ func AVX512BW_MM512_CMP_EPI8_MASK(a M512, b M512, imm8 int32) uint64 {
 	}
 }
 
-// AVX512BW_MM512_CMPEQ_EPI8_MASK is _mm512_cmpeq_epi8_mask: Compare packed signed 8-bit
-// integers in "a" and "b" for equality, and store the results in mask vector "k".
+// AVX512BW_MM512_CMPEQ_EPI8_MASK does the same as the intrinsic _mm512_cmpeq_epi8_mask
+// (vpcmpb k, zmm, zmm).
 func AVX512BW_MM512_CMPEQ_EPI8_MASK(a M512, b M512) uint64 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -20265,9 +19334,8 @@ func AVX512BW_MM512_CMPEQ_EPI8_MASK(a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_CMPGE_EPI8_MASK is _mm512_cmpge_epi8_mask: Compare packed signed 8-bit
-// integers in "a" and "b" for greater-than-or-equal, and store the results in mask vector
-// "k".
+// AVX512BW_MM512_CMPGE_EPI8_MASK does the same as the intrinsic _mm512_cmpge_epi8_mask
+// (vpcmpb k, zmm, zmm).
 func AVX512BW_MM512_CMPGE_EPI8_MASK(a M512, b M512) uint64 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -20285,8 +19353,8 @@ func AVX512BW_MM512_CMPGE_EPI8_MASK(a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_CMPGT_EPI8_MASK is _mm512_cmpgt_epi8_mask: Compare packed signed 8-bit
-// integers in "a" and "b" for greater-than, and store the results in mask vector "k".
+// AVX512BW_MM512_CMPGT_EPI8_MASK does the same as the intrinsic _mm512_cmpgt_epi8_mask
+// (vpcmpb k, zmm, zmm).
 func AVX512BW_MM512_CMPGT_EPI8_MASK(a M512, b M512) uint64 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -20304,9 +19372,8 @@ func AVX512BW_MM512_CMPGT_EPI8_MASK(a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_CMPLE_EPI8_MASK is _mm512_cmple_epi8_mask: Compare packed signed 8-bit
-// integers in "a" and "b" for less-than-or-equal, and store the results in mask vector
-// "k".
+// AVX512BW_MM512_CMPLE_EPI8_MASK does the same as the intrinsic _mm512_cmple_epi8_mask
+// (vpcmpb k, zmm, zmm).
 func AVX512BW_MM512_CMPLE_EPI8_MASK(a M512, b M512) uint64 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -20324,8 +19391,8 @@ func AVX512BW_MM512_CMPLE_EPI8_MASK(a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_CMPLT_EPI8_MASK is _mm512_cmplt_epi8_mask: Compare packed signed 8-bit
-// integers in "a" and "b" for less-than, and store the results in mask vector "k".
+// AVX512BW_MM512_CMPLT_EPI8_MASK does the same as the intrinsic _mm512_cmplt_epi8_mask
+// (vpcmpb k, zmm, zmm).
 func AVX512BW_MM512_CMPLT_EPI8_MASK(a M512, b M512) uint64 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -20343,8 +19410,8 @@ func AVX512BW_MM512_CMPLT_EPI8_MASK(a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_CMPNEQ_EPI8_MASK is _mm512_cmpneq_epi8_mask: Compare packed signed 8-bit
-// integers in "a" and "b" for not-equal, and store the results in mask vector "k".
+// AVX512BW_MM512_CMPNEQ_EPI8_MASK does the same as the intrinsic _mm512_cmpneq_epi8_mask
+// (vpcmpb k, zmm, zmm).
 func AVX512BW_MM512_CMPNEQ_EPI8_MASK(a M512, b M512) uint64 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -20362,10 +19429,8 @@ func AVX512BW_MM512_CMPNEQ_EPI8_MASK(a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMP_EPI8_MASK is _mm512_mask_cmp_epi8_mask: Compare packed signed
-// 8-bit integers in "a" and "b" based on the comparison operand specified by "imm8", and
-// store the results in mask vector "k" using zeromask "k1" (elements are zeroed out when
-// the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_CMP_EPI8_MASK does the same as the intrinsic
+// _mm512_mask_cmp_epi8_mask (vpcmpb k {k}, zmm, zmm, imm8).
 func AVX512BW_MM512_MASK_CMP_EPI8_MASK(k1 uint64, a M512, b M512, imm8 int32) uint64 {
 	{
 		k1 := FromUint(uint64(k1), 64, KU)
@@ -20410,10 +19475,8 @@ func AVX512BW_MM512_MASK_CMP_EPI8_MASK(k1 uint64, a M512, b M512, imm8 int32) ui
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPEQ_EPI8_MASK is _mm512_mask_cmpeq_epi8_mask: Compare packed
-// signed 8-bit integers in "a" and "b" for equality, and store the results in mask vector
-// "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM512_MASK_CMPEQ_EPI8_MASK does the same as the intrinsic
+// _mm512_mask_cmpeq_epi8_mask (vpcmpb k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPEQ_EPI8_MASK(k1 uint64, a M512, b M512) uint64 {
 	{
 		k1 := FromUint(uint64(k1), 64, KU)
@@ -20436,10 +19499,8 @@ func AVX512BW_MM512_MASK_CMPEQ_EPI8_MASK(k1 uint64, a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPGE_EPI8_MASK is _mm512_mask_cmpge_epi8_mask: Compare packed
-// signed 8-bit integers in "a" and "b" for greater-than-or-equal, and store the results in
-// mask vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM512_MASK_CMPGE_EPI8_MASK does the same as the intrinsic
+// _mm512_mask_cmpge_epi8_mask (vpcmpb k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPGE_EPI8_MASK(k1 uint64, a M512, b M512) uint64 {
 	{
 		k1 := FromUint(uint64(k1), 64, KU)
@@ -20462,10 +19523,8 @@ func AVX512BW_MM512_MASK_CMPGE_EPI8_MASK(k1 uint64, a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPGT_EPI8_MASK is _mm512_mask_cmpgt_epi8_mask: Compare packed
-// signed 8-bit integers in "a" and "b" for greater-than, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM512_MASK_CMPGT_EPI8_MASK does the same as the intrinsic
+// _mm512_mask_cmpgt_epi8_mask (vpcmpb k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPGT_EPI8_MASK(k1 uint64, a M512, b M512) uint64 {
 	{
 		k1 := FromUint(uint64(k1), 64, KU)
@@ -20488,10 +19547,8 @@ func AVX512BW_MM512_MASK_CMPGT_EPI8_MASK(k1 uint64, a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPLE_EPI8_MASK is _mm512_mask_cmple_epi8_mask: Compare packed
-// signed 8-bit integers in "a" and "b" for less-than-or-equal, and store the results in
-// mask vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM512_MASK_CMPLE_EPI8_MASK does the same as the intrinsic
+// _mm512_mask_cmple_epi8_mask (vpcmpb k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPLE_EPI8_MASK(k1 uint64, a M512, b M512) uint64 {
 	{
 		k1 := FromUint(uint64(k1), 64, KU)
@@ -20514,10 +19571,8 @@ func AVX512BW_MM512_MASK_CMPLE_EPI8_MASK(k1 uint64, a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPLT_EPI8_MASK is _mm512_mask_cmplt_epi8_mask: Compare packed
-// signed 8-bit integers in "a" and "b" for less-than, and store the results in mask vector
-// "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM512_MASK_CMPLT_EPI8_MASK does the same as the intrinsic
+// _mm512_mask_cmplt_epi8_mask (vpcmpb k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPLT_EPI8_MASK(k1 uint64, a M512, b M512) uint64 {
 	{
 		k1 := FromUint(uint64(k1), 64, KU)
@@ -20540,10 +19595,8 @@ func AVX512BW_MM512_MASK_CMPLT_EPI8_MASK(k1 uint64, a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPNEQ_EPI8_MASK is _mm512_mask_cmpneq_epi8_mask: Compare packed
-// signed 8-bit integers in "a" and "b" for not-equal, and store the results in mask vector
-// "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM512_MASK_CMPNEQ_EPI8_MASK does the same as the intrinsic
+// _mm512_mask_cmpneq_epi8_mask (vpcmpb k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPNEQ_EPI8_MASK(k1 uint64, a M512, b M512) uint64 {
 	{
 		k1 := FromUint(uint64(k1), 64, KU)
@@ -20566,9 +19619,8 @@ func AVX512BW_MM512_MASK_CMPNEQ_EPI8_MASK(k1 uint64, a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_CMP_EPU8_MASK is _mm512_cmp_epu8_mask: Compare packed unsigned 8-bit
-// integers in "a" and "b" based on the comparison operand specified by "imm8", and store
-// the results in mask vector "k".
+// AVX512BW_MM512_CMP_EPU8_MASK does the same as the intrinsic _mm512_cmp_epu8_mask
+// (vpcmpub k, zmm, zmm, imm8).
 func AVX512BW_MM512_CMP_EPU8_MASK(a M512, b M512, imm8 int32) uint64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -20608,8 +19660,8 @@ func AVX512BW_MM512_CMP_EPU8_MASK(a M512, b M512, imm8 int32) uint64 {
 	}
 }
 
-// AVX512BW_MM512_CMPEQ_EPU8_MASK is _mm512_cmpeq_epu8_mask: Compare packed unsigned 8-bit
-// integers in "a" and "b" for equality, and store the results in mask vector "k".
+// AVX512BW_MM512_CMPEQ_EPU8_MASK does the same as the intrinsic _mm512_cmpeq_epu8_mask
+// (vpcmpub k, zmm, zmm).
 func AVX512BW_MM512_CMPEQ_EPU8_MASK(a M512, b M512) uint64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -20627,9 +19679,8 @@ func AVX512BW_MM512_CMPEQ_EPU8_MASK(a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_CMPGE_EPU8_MASK is _mm512_cmpge_epu8_mask: Compare packed unsigned 8-bit
-// integers in "a" and "b" for greater-than-or-equal, and store the results in mask vector
-// "k".
+// AVX512BW_MM512_CMPGE_EPU8_MASK does the same as the intrinsic _mm512_cmpge_epu8_mask
+// (vpcmpub k, zmm, zmm).
 func AVX512BW_MM512_CMPGE_EPU8_MASK(a M512, b M512) uint64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -20647,8 +19698,8 @@ func AVX512BW_MM512_CMPGE_EPU8_MASK(a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_CMPGT_EPU8_MASK is _mm512_cmpgt_epu8_mask: Compare packed unsigned 8-bit
-// integers in "a" and "b" for greater-than, and store the results in mask vector "k".
+// AVX512BW_MM512_CMPGT_EPU8_MASK does the same as the intrinsic _mm512_cmpgt_epu8_mask
+// (vpcmpub k, zmm, zmm).
 func AVX512BW_MM512_CMPGT_EPU8_MASK(a M512, b M512) uint64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -20666,9 +19717,8 @@ func AVX512BW_MM512_CMPGT_EPU8_MASK(a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_CMPLE_EPU8_MASK is _mm512_cmple_epu8_mask: Compare packed unsigned 8-bit
-// integers in "a" and "b" for less-than-or-equal, and store the results in mask vector
-// "k".
+// AVX512BW_MM512_CMPLE_EPU8_MASK does the same as the intrinsic _mm512_cmple_epu8_mask
+// (vpcmpub k, zmm, zmm).
 func AVX512BW_MM512_CMPLE_EPU8_MASK(a M512, b M512) uint64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -20686,8 +19736,8 @@ func AVX512BW_MM512_CMPLE_EPU8_MASK(a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_CMPLT_EPU8_MASK is _mm512_cmplt_epu8_mask: Compare packed unsigned 8-bit
-// integers in "a" and "b" for less-than, and store the results in mask vector "k".
+// AVX512BW_MM512_CMPLT_EPU8_MASK does the same as the intrinsic _mm512_cmplt_epu8_mask
+// (vpcmpub k, zmm, zmm).
 func AVX512BW_MM512_CMPLT_EPU8_MASK(a M512, b M512) uint64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -20705,8 +19755,8 @@ func AVX512BW_MM512_CMPLT_EPU8_MASK(a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_CMPNEQ_EPU8_MASK is _mm512_cmpneq_epu8_mask: Compare packed unsigned
-// 8-bit integers in "a" and "b" for not-equal, and store the results in mask vector "k".
+// AVX512BW_MM512_CMPNEQ_EPU8_MASK does the same as the intrinsic _mm512_cmpneq_epu8_mask
+// (vpcmpub k, zmm, zmm).
 func AVX512BW_MM512_CMPNEQ_EPU8_MASK(a M512, b M512) uint64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -20724,10 +19774,8 @@ func AVX512BW_MM512_CMPNEQ_EPU8_MASK(a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMP_EPU8_MASK is _mm512_mask_cmp_epu8_mask: Compare packed unsigned
-// 8-bit integers in "a" and "b" based on the comparison operand specified by "imm8", and
-// store the results in mask vector "k" using zeromask "k1" (elements are zeroed out when
-// the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_CMP_EPU8_MASK does the same as the intrinsic
+// _mm512_mask_cmp_epu8_mask (vpcmpub k {k}, zmm, zmm, imm8).
 func AVX512BW_MM512_MASK_CMP_EPU8_MASK(k1 uint64, a M512, b M512, imm8 int32) uint64 {
 	{
 		k1 := FromUint(uint64(k1), 64, KU)
@@ -20772,10 +19820,8 @@ func AVX512BW_MM512_MASK_CMP_EPU8_MASK(k1 uint64, a M512, b M512, imm8 int32) ui
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPEQ_EPU8_MASK is _mm512_mask_cmpeq_epu8_mask: Compare packed
-// unsigned 8-bit integers in "a" and "b" for equality, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM512_MASK_CMPEQ_EPU8_MASK does the same as the intrinsic
+// _mm512_mask_cmpeq_epu8_mask (vpcmpub k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPEQ_EPU8_MASK(k1 uint64, a M512, b M512) uint64 {
 	{
 		k1 := FromUint(uint64(k1), 64, KU)
@@ -20798,10 +19844,8 @@ func AVX512BW_MM512_MASK_CMPEQ_EPU8_MASK(k1 uint64, a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPGE_EPU8_MASK is _mm512_mask_cmpge_epu8_mask: Compare packed
-// unsigned 8-bit integers in "a" and "b" for greater-than-or-equal, and store the results
-// in mask vector "k" using zeromask "k1" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM512_MASK_CMPGE_EPU8_MASK does the same as the intrinsic
+// _mm512_mask_cmpge_epu8_mask (vpcmpub k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPGE_EPU8_MASK(k1 uint64, a M512, b M512) uint64 {
 	{
 		k1 := FromUint(uint64(k1), 64, KU)
@@ -20824,10 +19868,8 @@ func AVX512BW_MM512_MASK_CMPGE_EPU8_MASK(k1 uint64, a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPGT_EPU8_MASK is _mm512_mask_cmpgt_epu8_mask: Compare packed
-// unsigned 8-bit integers in "a" and "b" for greater-than, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM512_MASK_CMPGT_EPU8_MASK does the same as the intrinsic
+// _mm512_mask_cmpgt_epu8_mask (vpcmpub k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPGT_EPU8_MASK(k1 uint64, a M512, b M512) uint64 {
 	{
 		k1 := FromUint(uint64(k1), 64, KU)
@@ -20850,10 +19892,8 @@ func AVX512BW_MM512_MASK_CMPGT_EPU8_MASK(k1 uint64, a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPLE_EPU8_MASK is _mm512_mask_cmple_epu8_mask: Compare packed
-// unsigned 8-bit integers in "a" and "b" for less-than-or-equal, and store the results in
-// mask vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM512_MASK_CMPLE_EPU8_MASK does the same as the intrinsic
+// _mm512_mask_cmple_epu8_mask (vpcmpub k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPLE_EPU8_MASK(k1 uint64, a M512, b M512) uint64 {
 	{
 		k1 := FromUint(uint64(k1), 64, KU)
@@ -20876,10 +19916,8 @@ func AVX512BW_MM512_MASK_CMPLE_EPU8_MASK(k1 uint64, a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPLT_EPU8_MASK is _mm512_mask_cmplt_epu8_mask: Compare packed
-// unsigned 8-bit integers in "a" and "b" for less-than, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM512_MASK_CMPLT_EPU8_MASK does the same as the intrinsic
+// _mm512_mask_cmplt_epu8_mask (vpcmpub k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPLT_EPU8_MASK(k1 uint64, a M512, b M512) uint64 {
 	{
 		k1 := FromUint(uint64(k1), 64, KU)
@@ -20902,10 +19940,8 @@ func AVX512BW_MM512_MASK_CMPLT_EPU8_MASK(k1 uint64, a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPNEQ_EPU8_MASK is _mm512_mask_cmpneq_epu8_mask: Compare packed
-// unsigned 8-bit integers in "a" and "b" for not-equal, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM512_MASK_CMPNEQ_EPU8_MASK does the same as the intrinsic
+// _mm512_mask_cmpneq_epu8_mask (vpcmpub k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPNEQ_EPU8_MASK(k1 uint64, a M512, b M512) uint64 {
 	{
 		k1 := FromUint(uint64(k1), 64, KU)
@@ -20928,9 +19964,8 @@ func AVX512BW_MM512_MASK_CMPNEQ_EPU8_MASK(k1 uint64, a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_CMP_EPU16_MASK is _mm512_cmp_epu16_mask: Compare packed unsigned 16-bit
-// integers in "a" and "b" based on the comparison operand specified by "imm8", and store
-// the results in mask vector "k".
+// AVX512BW_MM512_CMP_EPU16_MASK does the same as the intrinsic _mm512_cmp_epu16_mask
+// (vpcmpuw k, zmm, zmm, imm8).
 func AVX512BW_MM512_CMP_EPU16_MASK(a M512, b M512, imm8 int32) uint32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -20970,8 +20005,8 @@ func AVX512BW_MM512_CMP_EPU16_MASK(a M512, b M512, imm8 int32) uint32 {
 	}
 }
 
-// AVX512BW_MM512_CMPEQ_EPU16_MASK is _mm512_cmpeq_epu16_mask: Compare packed unsigned
-// 16-bit integers in "a" and "b" for equality, and store the results in mask vector "k".
+// AVX512BW_MM512_CMPEQ_EPU16_MASK does the same as the intrinsic _mm512_cmpeq_epu16_mask
+// (vpcmpuw k, zmm, zmm).
 func AVX512BW_MM512_CMPEQ_EPU16_MASK(a M512, b M512) uint32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -20989,9 +20024,8 @@ func AVX512BW_MM512_CMPEQ_EPU16_MASK(a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_CMPGE_EPU16_MASK is _mm512_cmpge_epu16_mask: Compare packed unsigned
-// 16-bit integers in "a" and "b" for greater-than-or-equal, and store the results in mask
-// vector "k".
+// AVX512BW_MM512_CMPGE_EPU16_MASK does the same as the intrinsic _mm512_cmpge_epu16_mask
+// (vpcmpuw k, zmm, zmm).
 func AVX512BW_MM512_CMPGE_EPU16_MASK(a M512, b M512) uint32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -21009,9 +20043,8 @@ func AVX512BW_MM512_CMPGE_EPU16_MASK(a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_CMPGT_EPU16_MASK is _mm512_cmpgt_epu16_mask: Compare packed unsigned
-// 16-bit integers in "a" and "b" for greater-than, and store the results in mask vector
-// "k".
+// AVX512BW_MM512_CMPGT_EPU16_MASK does the same as the intrinsic _mm512_cmpgt_epu16_mask
+// (vpcmpuw k, zmm, zmm).
 func AVX512BW_MM512_CMPGT_EPU16_MASK(a M512, b M512) uint32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -21029,9 +20062,8 @@ func AVX512BW_MM512_CMPGT_EPU16_MASK(a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_CMPLE_EPU16_MASK is _mm512_cmple_epu16_mask: Compare packed unsigned
-// 16-bit integers in "a" and "b" for less-than-or-equal, and store the results in mask
-// vector "k".
+// AVX512BW_MM512_CMPLE_EPU16_MASK does the same as the intrinsic _mm512_cmple_epu16_mask
+// (vpcmpuw k, zmm, zmm).
 func AVX512BW_MM512_CMPLE_EPU16_MASK(a M512, b M512) uint32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -21049,8 +20081,8 @@ func AVX512BW_MM512_CMPLE_EPU16_MASK(a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_CMPLT_EPU16_MASK is _mm512_cmplt_epu16_mask: Compare packed unsigned
-// 16-bit integers in "a" and "b" for less-than, and store the results in mask vector "k".
+// AVX512BW_MM512_CMPLT_EPU16_MASK does the same as the intrinsic _mm512_cmplt_epu16_mask
+// (vpcmpuw k, zmm, zmm).
 func AVX512BW_MM512_CMPLT_EPU16_MASK(a M512, b M512) uint32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -21068,8 +20100,8 @@ func AVX512BW_MM512_CMPLT_EPU16_MASK(a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_CMPNEQ_EPU16_MASK is _mm512_cmpneq_epu16_mask: Compare packed unsigned
-// 16-bit integers in "a" and "b" for not-equal, and store the results in mask vector "k".
+// AVX512BW_MM512_CMPNEQ_EPU16_MASK does the same as the intrinsic _mm512_cmpneq_epu16_mask
+// (vpcmpuw k, zmm, zmm).
 func AVX512BW_MM512_CMPNEQ_EPU16_MASK(a M512, b M512) uint32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -21087,10 +20119,8 @@ func AVX512BW_MM512_CMPNEQ_EPU16_MASK(a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMP_EPU16_MASK is _mm512_mask_cmp_epu16_mask: Compare packed
-// unsigned 16-bit integers in "a" and "b" based on the comparison operand specified by
-// "imm8", and store the results in mask vector "k" using zeromask "k1" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_CMP_EPU16_MASK does the same as the intrinsic
+// _mm512_mask_cmp_epu16_mask (vpcmpuw k {k}, zmm, zmm, imm8).
 func AVX512BW_MM512_MASK_CMP_EPU16_MASK(k1 uint32, a M512, b M512, imm8 int32) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -21135,10 +20165,8 @@ func AVX512BW_MM512_MASK_CMP_EPU16_MASK(k1 uint32, a M512, b M512, imm8 int32) u
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPEQ_EPU16_MASK is _mm512_mask_cmpeq_epu16_mask: Compare packed
-// unsigned 16-bit integers in "a" and "b" for equality, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM512_MASK_CMPEQ_EPU16_MASK does the same as the intrinsic
+// _mm512_mask_cmpeq_epu16_mask (vpcmpuw k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPEQ_EPU16_MASK(k1 uint32, a M512, b M512) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -21161,10 +20189,8 @@ func AVX512BW_MM512_MASK_CMPEQ_EPU16_MASK(k1 uint32, a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPGE_EPU16_MASK is _mm512_mask_cmpge_epu16_mask: Compare packed
-// unsigned 16-bit integers in "a" and "b" for greater-than-or-equal, and store the results
-// in mask vector "k" using zeromask "k1" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM512_MASK_CMPGE_EPU16_MASK does the same as the intrinsic
+// _mm512_mask_cmpge_epu16_mask (vpcmpuw k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPGE_EPU16_MASK(k1 uint32, a M512, b M512) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -21187,10 +20213,8 @@ func AVX512BW_MM512_MASK_CMPGE_EPU16_MASK(k1 uint32, a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPGT_EPU16_MASK is _mm512_mask_cmpgt_epu16_mask: Compare packed
-// unsigned 16-bit integers in "a" and "b" for greater-than, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM512_MASK_CMPGT_EPU16_MASK does the same as the intrinsic
+// _mm512_mask_cmpgt_epu16_mask (vpcmpuw k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPGT_EPU16_MASK(k1 uint32, a M512, b M512) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -21213,10 +20237,8 @@ func AVX512BW_MM512_MASK_CMPGT_EPU16_MASK(k1 uint32, a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPLE_EPU16_MASK is _mm512_mask_cmple_epu16_mask: Compare packed
-// unsigned 16-bit integers in "a" and "b" for less-than-or-equal, and store the results in
-// mask vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM512_MASK_CMPLE_EPU16_MASK does the same as the intrinsic
+// _mm512_mask_cmple_epu16_mask (vpcmpuw k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPLE_EPU16_MASK(k1 uint32, a M512, b M512) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -21239,10 +20261,8 @@ func AVX512BW_MM512_MASK_CMPLE_EPU16_MASK(k1 uint32, a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPLT_EPU16_MASK is _mm512_mask_cmplt_epu16_mask: Compare packed
-// unsigned 16-bit integers in "a" and "b" for less-than, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM512_MASK_CMPLT_EPU16_MASK does the same as the intrinsic
+// _mm512_mask_cmplt_epu16_mask (vpcmpuw k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPLT_EPU16_MASK(k1 uint32, a M512, b M512) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -21265,10 +20285,8 @@ func AVX512BW_MM512_MASK_CMPLT_EPU16_MASK(k1 uint32, a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPNEQ_EPU16_MASK is _mm512_mask_cmpneq_epu16_mask: Compare packed
-// unsigned 16-bit integers in "a" and "b" for not-equal, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM512_MASK_CMPNEQ_EPU16_MASK does the same as the intrinsic
+// _mm512_mask_cmpneq_epu16_mask (vpcmpuw k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPNEQ_EPU16_MASK(k1 uint32, a M512, b M512) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -21291,9 +20309,8 @@ func AVX512BW_MM512_MASK_CMPNEQ_EPU16_MASK(k1 uint32, a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_CMP_EPI16_MASK is _mm512_cmp_epi16_mask: Compare packed signed 16-bit
-// integers in "a" and "b" based on the comparison operand specified by "imm8", and store
-// the results in mask vector "k".
+// AVX512BW_MM512_CMP_EPI16_MASK does the same as the intrinsic _mm512_cmp_epi16_mask
+// (vpcmpw k, zmm, zmm, imm8).
 func AVX512BW_MM512_CMP_EPI16_MASK(a M512, b M512, imm8 int32) uint32 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -21333,8 +20350,8 @@ func AVX512BW_MM512_CMP_EPI16_MASK(a M512, b M512, imm8 int32) uint32 {
 	}
 }
 
-// AVX512BW_MM512_CMPEQ_EPI16_MASK is _mm512_cmpeq_epi16_mask: Compare packed signed 16-bit
-// integers in "a" and "b" for equality, and store the results in mask vector "k".
+// AVX512BW_MM512_CMPEQ_EPI16_MASK does the same as the intrinsic _mm512_cmpeq_epi16_mask
+// (vpcmpw k, zmm, zmm).
 func AVX512BW_MM512_CMPEQ_EPI16_MASK(a M512, b M512) uint32 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -21352,9 +20369,8 @@ func AVX512BW_MM512_CMPEQ_EPI16_MASK(a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_CMPGE_EPI16_MASK is _mm512_cmpge_epi16_mask: Compare packed signed 16-bit
-// integers in "a" and "b" for greater-than-or-equal, and store the results in mask vector
-// "k".
+// AVX512BW_MM512_CMPGE_EPI16_MASK does the same as the intrinsic _mm512_cmpge_epi16_mask
+// (vpcmpw k, zmm, zmm).
 func AVX512BW_MM512_CMPGE_EPI16_MASK(a M512, b M512) uint32 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -21372,8 +20388,8 @@ func AVX512BW_MM512_CMPGE_EPI16_MASK(a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_CMPGT_EPI16_MASK is _mm512_cmpgt_epi16_mask: Compare packed signed 16-bit
-// integers in "a" and "b" for greater-than, and store the results in mask vector "k".
+// AVX512BW_MM512_CMPGT_EPI16_MASK does the same as the intrinsic _mm512_cmpgt_epi16_mask
+// (vpcmpw k, zmm, zmm).
 func AVX512BW_MM512_CMPGT_EPI16_MASK(a M512, b M512) uint32 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -21391,9 +20407,8 @@ func AVX512BW_MM512_CMPGT_EPI16_MASK(a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_CMPLE_EPI16_MASK is _mm512_cmple_epi16_mask: Compare packed signed 16-bit
-// integers in "a" and "b" for less-than-or-equal, and store the results in mask vector
-// "k".
+// AVX512BW_MM512_CMPLE_EPI16_MASK does the same as the intrinsic _mm512_cmple_epi16_mask
+// (vpcmpw k, zmm, zmm).
 func AVX512BW_MM512_CMPLE_EPI16_MASK(a M512, b M512) uint32 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -21411,8 +20426,8 @@ func AVX512BW_MM512_CMPLE_EPI16_MASK(a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_CMPLT_EPI16_MASK is _mm512_cmplt_epi16_mask: Compare packed signed 16-bit
-// integers in "a" and "b" for less-than, and store the results in mask vector "k".
+// AVX512BW_MM512_CMPLT_EPI16_MASK does the same as the intrinsic _mm512_cmplt_epi16_mask
+// (vpcmpw k, zmm, zmm).
 func AVX512BW_MM512_CMPLT_EPI16_MASK(a M512, b M512) uint32 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -21430,8 +20445,8 @@ func AVX512BW_MM512_CMPLT_EPI16_MASK(a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_CMPNEQ_EPI16_MASK is _mm512_cmpneq_epi16_mask: Compare packed signed
-// 16-bit integers in "a" and "b" for not-equal, and store the results in mask vector "k".
+// AVX512BW_MM512_CMPNEQ_EPI16_MASK does the same as the intrinsic _mm512_cmpneq_epi16_mask
+// (vpcmpw k, zmm, zmm).
 func AVX512BW_MM512_CMPNEQ_EPI16_MASK(a M512, b M512) uint32 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -21449,10 +20464,8 @@ func AVX512BW_MM512_CMPNEQ_EPI16_MASK(a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMP_EPI16_MASK is _mm512_mask_cmp_epi16_mask: Compare packed signed
-// 16-bit integers in "a" and "b" based on the comparison operand specified by "imm8", and
-// store the results in mask vector "k" using zeromask "k1" (elements are zeroed out when
-// the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_CMP_EPI16_MASK does the same as the intrinsic
+// _mm512_mask_cmp_epi16_mask (vpcmpw k {k}, zmm, zmm, imm8).
 func AVX512BW_MM512_MASK_CMP_EPI16_MASK(k1 uint32, a M512, b M512, imm8 int32) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -21497,10 +20510,8 @@ func AVX512BW_MM512_MASK_CMP_EPI16_MASK(k1 uint32, a M512, b M512, imm8 int32) u
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPEQ_EPI16_MASK is _mm512_mask_cmpeq_epi16_mask: Compare packed
-// signed 16-bit integers in "a" and "b" for equality, and store the results in mask vector
-// "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512BW_MM512_MASK_CMPEQ_EPI16_MASK does the same as the intrinsic
+// _mm512_mask_cmpeq_epi16_mask (vpcmpw k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPEQ_EPI16_MASK(k1 uint32, a M512, b M512) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -21523,10 +20534,8 @@ func AVX512BW_MM512_MASK_CMPEQ_EPI16_MASK(k1 uint32, a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPGE_EPI16_MASK is _mm512_mask_cmpge_epi16_mask: Compare packed
-// signed 16-bit integers in "a" and "b" for greater-than-or-equal, and store the results
-// in mask vector "k" using zeromask "k1" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512BW_MM512_MASK_CMPGE_EPI16_MASK does the same as the intrinsic
+// _mm512_mask_cmpge_epi16_mask (vpcmpw k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPGE_EPI16_MASK(k1 uint32, a M512, b M512) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -21549,10 +20558,8 @@ func AVX512BW_MM512_MASK_CMPGE_EPI16_MASK(k1 uint32, a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPGT_EPI16_MASK is _mm512_mask_cmpgt_epi16_mask: Compare packed
-// signed 16-bit integers in "a" and "b" for greater-than, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM512_MASK_CMPGT_EPI16_MASK does the same as the intrinsic
+// _mm512_mask_cmpgt_epi16_mask (vpcmpw k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPGT_EPI16_MASK(k1 uint32, a M512, b M512) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -21575,10 +20582,8 @@ func AVX512BW_MM512_MASK_CMPGT_EPI16_MASK(k1 uint32, a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPLE_EPI16_MASK is _mm512_mask_cmple_epi16_mask: Compare packed
-// signed 16-bit integers in "a" and "b" for less-than-or-equal, and store the results in
-// mask vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512BW_MM512_MASK_CMPLE_EPI16_MASK does the same as the intrinsic
+// _mm512_mask_cmple_epi16_mask (vpcmpw k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPLE_EPI16_MASK(k1 uint32, a M512, b M512) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -21601,10 +20606,8 @@ func AVX512BW_MM512_MASK_CMPLE_EPI16_MASK(k1 uint32, a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPLT_EPI16_MASK is _mm512_mask_cmplt_epi16_mask: Compare packed
-// signed 16-bit integers in "a" and "b" for less-than, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM512_MASK_CMPLT_EPI16_MASK does the same as the intrinsic
+// _mm512_mask_cmplt_epi16_mask (vpcmpw k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPLT_EPI16_MASK(k1 uint32, a M512, b M512) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -21627,10 +20630,8 @@ func AVX512BW_MM512_MASK_CMPLT_EPI16_MASK(k1 uint32, a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_MASK_CMPNEQ_EPI16_MASK is _mm512_mask_cmpneq_epi16_mask: Compare packed
-// signed 16-bit integers in "a" and "b" for not-equal, and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// AVX512BW_MM512_MASK_CMPNEQ_EPI16_MASK does the same as the intrinsic
+// _mm512_mask_cmpneq_epi16_mask (vpcmpw k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_CMPNEQ_EPI16_MASK(k1 uint32, a M512, b M512) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -21653,10 +20654,8 @@ func AVX512BW_MM512_MASK_CMPNEQ_EPI16_MASK(k1 uint32, a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_MASK_TEST_EPI8_MASK is _mm512_mask_test_epi8_mask: Compute the bitwise
-// AND of packed 8-bit integers in "a" and "b", producing intermediate 8-bit values, and
-// set the corresponding bit in result mask "k" (subject to writemask "k") if the
-// intermediate value is non-zero.
+// AVX512BW_MM512_MASK_TEST_EPI8_MASK does the same as the intrinsic
+// _mm512_mask_test_epi8_mask (vptestmb k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_TEST_EPI8_MASK(k1 uint64, a M512, b M512) uint64 {
 	{
 		k1 := FromUint(uint64(k1), 64, KU)
@@ -21679,9 +20678,8 @@ func AVX512BW_MM512_MASK_TEST_EPI8_MASK(k1 uint64, a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_TEST_EPI8_MASK is _mm512_test_epi8_mask: Compute the bitwise AND of
-// packed 8-bit integers in "a" and "b", producing intermediate 8-bit values, and set the
-// corresponding bit in result mask "k" if the intermediate value is non-zero.
+// AVX512BW_MM512_TEST_EPI8_MASK does the same as the intrinsic _mm512_test_epi8_mask
+// (vptestmb k, zmm, zmm).
 func AVX512BW_MM512_TEST_EPI8_MASK(a M512, b M512) uint64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -21699,10 +20697,8 @@ func AVX512BW_MM512_TEST_EPI8_MASK(a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_MASK_TEST_EPI16_MASK is _mm512_mask_test_epi16_mask: Compute the bitwise
-// AND of packed 16-bit integers in "a" and "b", producing intermediate 16-bit values, and
-// set the corresponding bit in result mask "k" (subject to writemask "k") if the
-// intermediate value is non-zero.
+// AVX512BW_MM512_MASK_TEST_EPI16_MASK does the same as the intrinsic
+// _mm512_mask_test_epi16_mask (vptestmw k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_TEST_EPI16_MASK(k1 uint32, a M512, b M512) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -21725,9 +20721,8 @@ func AVX512BW_MM512_MASK_TEST_EPI16_MASK(k1 uint32, a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_TEST_EPI16_MASK is _mm512_test_epi16_mask: Compute the bitwise AND of
-// packed 16-bit integers in "a" and "b", producing intermediate 16-bit values, and set the
-// corresponding bit in result mask "k" if the intermediate value is non-zero.
+// AVX512BW_MM512_TEST_EPI16_MASK does the same as the intrinsic _mm512_test_epi16_mask
+// (vptestmw k, zmm, zmm).
 func AVX512BW_MM512_TEST_EPI16_MASK(a M512, b M512) uint32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -21745,10 +20740,8 @@ func AVX512BW_MM512_TEST_EPI16_MASK(a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_MASK_TESTN_EPI8_MASK is _mm512_mask_testn_epi8_mask: Compute the bitwise
-// NAND of packed 8-bit integers in "a" and "b", producing intermediate 8-bit values, and
-// set the corresponding bit in result mask "k" (subject to writemask "k") if the
-// intermediate value is zero.
+// AVX512BW_MM512_MASK_TESTN_EPI8_MASK does the same as the intrinsic
+// _mm512_mask_testn_epi8_mask (vptestnmb k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_TESTN_EPI8_MASK(k1 uint64, a M512, b M512) uint64 {
 	{
 		k1 := FromUint(uint64(k1), 64, KU)
@@ -21771,9 +20764,8 @@ func AVX512BW_MM512_MASK_TESTN_EPI8_MASK(k1 uint64, a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_TESTN_EPI8_MASK is _mm512_testn_epi8_mask: Compute the bitwise NAND of
-// packed 8-bit integers in "a" and "b", producing intermediate 8-bit values, and set the
-// corresponding bit in result mask "k" if the intermediate value is zero.
+// AVX512BW_MM512_TESTN_EPI8_MASK does the same as the intrinsic _mm512_testn_epi8_mask
+// (vptestnmb k, zmm, zmm).
 func AVX512BW_MM512_TESTN_EPI8_MASK(a M512, b M512) uint64 {
 	{
 		a := FromBytes(a[:], KU)
@@ -21791,10 +20783,8 @@ func AVX512BW_MM512_TESTN_EPI8_MASK(a M512, b M512) uint64 {
 	}
 }
 
-// AVX512BW_MM512_MASK_TESTN_EPI16_MASK is _mm512_mask_testn_epi16_mask: Compute the
-// bitwise NAND of packed 16-bit integers in "a" and "b", producing intermediate 16-bit
-// values, and set the corresponding bit in result mask "k" (subject to writemask "k") if
-// the intermediate value is zero.
+// AVX512BW_MM512_MASK_TESTN_EPI16_MASK does the same as the intrinsic
+// _mm512_mask_testn_epi16_mask (vptestnmw k {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_TESTN_EPI16_MASK(k1 uint32, a M512, b M512) uint32 {
 	{
 		k1 := FromUint(uint64(k1), 32, KU)
@@ -21817,9 +20807,8 @@ func AVX512BW_MM512_MASK_TESTN_EPI16_MASK(k1 uint32, a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_TESTN_EPI16_MASK is _mm512_testn_epi16_mask: Compute the bitwise NAND of
-// packed 16-bit integers in "a" and "b", producing intermediate 16-bit values, and set the
-// corresponding bit in result mask "k" if the intermediate value is zero.
+// AVX512BW_MM512_TESTN_EPI16_MASK does the same as the intrinsic _mm512_testn_epi16_mask
+// (vptestnmw k, zmm, zmm).
 func AVX512BW_MM512_TESTN_EPI16_MASK(a M512, b M512) uint32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -21837,8 +20826,8 @@ func AVX512BW_MM512_TESTN_EPI16_MASK(a M512, b M512) uint32 {
 	}
 }
 
-// AVX512BW_MM512_BSLLI_EPI128 is _mm512_bslli_epi128: Shift 128-bit lanes in "a" left by
-// "imm8" bytes while shifting in zeros, and store the results in "dst".
+// AVX512BW_MM512_BSLLI_EPI128 does the same as the intrinsic _mm512_bslli_epi128 (vpslldq
+// zmm, zmm, imm8).
 func AVX512BW_MM512_BSLLI_EPI128(a M512, imm8 int32) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -21859,10 +20848,8 @@ func AVX512BW_MM512_BSLLI_EPI128(a M512, imm8 int32) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_SLLV_EPI16 is _mm512_mask_sllv_epi16: Shift packed 16-bit integers
-// in "a" left by the amount specified by the corresponding element in "count" while
-// shifting in zeros, and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_SLLV_EPI16 does the same as the intrinsic _mm512_mask_sllv_epi16
+// (vpsllvw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_SLLV_EPI16(src M512, k uint32, a M512, count M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -21890,10 +20877,8 @@ func AVX512BW_MM512_MASK_SLLV_EPI16(src M512, k uint32, a M512, count M512) M512
 	}
 }
 
-// AVX512BW_MM512_MASKZ_SLLV_EPI16 is _mm512_maskz_sllv_epi16: Shift packed 16-bit integers
-// in "a" left by the amount specified by the corresponding element in "count" while
-// shifting in zeros, and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_SLLV_EPI16 does the same as the intrinsic _mm512_maskz_sllv_epi16
+// (vpsllvw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_SLLV_EPI16(k uint32, a M512, count M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -21920,9 +20905,8 @@ func AVX512BW_MM512_MASKZ_SLLV_EPI16(k uint32, a M512, count M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_SLLV_EPI16 is _mm512_sllv_epi16: Shift packed 16-bit integers in "a" left
-// by the amount specified by the corresponding element in "count" while shifting in zeros,
-// and store the results in "dst".
+// AVX512BW_MM512_SLLV_EPI16 does the same as the intrinsic _mm512_sllv_epi16 (vpsllvw zmm,
+// zmm, zmm).
 func AVX512BW_MM512_SLLV_EPI16(a M512, count M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -21944,10 +20928,8 @@ func AVX512BW_MM512_SLLV_EPI16(a M512, count M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_SLL_EPI16 is _mm512_mask_sll_epi16: Shift packed 16-bit integers in
-// "a" left by "count" while shifting in zeros, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM512_MASK_SLL_EPI16 does the same as the intrinsic _mm512_mask_sll_epi16
+// (vpsllw zmm {k}, zmm, xmm).
 func AVX512BW_MM512_MASK_SLL_EPI16(src M512, k uint32, a M512, count M128) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -21975,10 +20957,8 @@ func AVX512BW_MM512_MASK_SLL_EPI16(src M512, k uint32, a M512, count M128) M512 
 	}
 }
 
-// AVX512BW_MM512_MASK_SLLI_EPI16 is _mm512_mask_slli_epi16: Shift packed 16-bit integers
-// in "a" left by "imm8" while shifting in zeros, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM512_MASK_SLLI_EPI16 does the same as the intrinsic _mm512_mask_slli_epi16
+// (vpsllw zmm {k}, zmm, imm8).
 func AVX512BW_MM512_MASK_SLLI_EPI16(src M512, k uint32, a M512, imm8 uint32) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -22006,9 +20986,8 @@ func AVX512BW_MM512_MASK_SLLI_EPI16(src M512, k uint32, a M512, imm8 uint32) M51
 	}
 }
 
-// AVX512BW_MM512_MASKZ_SLL_EPI16 is _mm512_maskz_sll_epi16: Shift packed 16-bit integers
-// in "a" left by "count" while shifting in zeros, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_SLL_EPI16 does the same as the intrinsic _mm512_maskz_sll_epi16
+// (vpsllw zmm {z}, zmm, xmm).
 func AVX512BW_MM512_MASKZ_SLL_EPI16(k uint32, a M512, count M128) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -22035,9 +21014,8 @@ func AVX512BW_MM512_MASKZ_SLL_EPI16(k uint32, a M512, count M128) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_SLLI_EPI16 is _mm512_maskz_slli_epi16: Shift packed 16-bit integers
-// in "a" left by "imm8" while shifting in zeros, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_SLLI_EPI16 does the same as the intrinsic _mm512_maskz_slli_epi16
+// (vpsllw zmm {z}, zmm, imm8).
 func AVX512BW_MM512_MASKZ_SLLI_EPI16(k uint32, a M512, imm8 uint32) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -22064,8 +21042,8 @@ func AVX512BW_MM512_MASKZ_SLLI_EPI16(k uint32, a M512, imm8 uint32) M512 {
 	}
 }
 
-// AVX512BW_MM512_SLL_EPI16 is _mm512_sll_epi16: Shift packed 16-bit integers in "a" left
-// by "count" while shifting in zeros, and store the results in "dst".
+// AVX512BW_MM512_SLL_EPI16 does the same as the intrinsic _mm512_sll_epi16 (vpsllw zmm,
+// zmm, xmm).
 func AVX512BW_MM512_SLL_EPI16(a M512, count M128) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -22087,8 +21065,8 @@ func AVX512BW_MM512_SLL_EPI16(a M512, count M128) M512 {
 	}
 }
 
-// AVX512BW_MM512_SLLI_EPI16 is _mm512_slli_epi16: Shift packed 16-bit integers in "a" left
-// by "imm8" while shifting in zeros, and store the results in "dst".
+// AVX512BW_MM512_SLLI_EPI16 does the same as the intrinsic _mm512_slli_epi16 (vpsllw zmm,
+// zmm, imm8).
 func AVX512BW_MM512_SLLI_EPI16(a M512, imm8 uint32) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -22110,10 +21088,8 @@ func AVX512BW_MM512_SLLI_EPI16(a M512, imm8 uint32) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_SRAV_EPI16 is _mm512_mask_srav_epi16: Shift packed 16-bit integers
-// in "a" right by the amount specified by the corresponding element in "count" while
-// shifting in sign bits, and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_SRAV_EPI16 does the same as the intrinsic _mm512_mask_srav_epi16
+// (vpsravw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_SRAV_EPI16(src M512, k uint32, a M512, count M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -22141,10 +21117,8 @@ func AVX512BW_MM512_MASK_SRAV_EPI16(src M512, k uint32, a M512, count M512) M512
 	}
 }
 
-// AVX512BW_MM512_MASKZ_SRAV_EPI16 is _mm512_maskz_srav_epi16: Shift packed 16-bit integers
-// in "a" right by the amount specified by the corresponding element in "count" while
-// shifting in sign bits, and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_SRAV_EPI16 does the same as the intrinsic _mm512_maskz_srav_epi16
+// (vpsravw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_SRAV_EPI16(k uint32, a M512, count M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -22171,9 +21145,8 @@ func AVX512BW_MM512_MASKZ_SRAV_EPI16(k uint32, a M512, count M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_SRAV_EPI16 is _mm512_srav_epi16: Shift packed 16-bit integers in "a"
-// right by the amount specified by the corresponding element in "count" while shifting in
-// sign bits, and store the results in "dst".
+// AVX512BW_MM512_SRAV_EPI16 does the same as the intrinsic _mm512_srav_epi16 (vpsravw zmm,
+// zmm, zmm).
 func AVX512BW_MM512_SRAV_EPI16(a M512, count M512) M512 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -22195,10 +21168,8 @@ func AVX512BW_MM512_SRAV_EPI16(a M512, count M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_SRA_EPI16 is _mm512_mask_sra_epi16: Shift packed 16-bit integers in
-// "a" right by "count" while shifting in sign bits, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM512_MASK_SRA_EPI16 does the same as the intrinsic _mm512_mask_sra_epi16
+// (vpsraw zmm {k}, zmm, xmm).
 func AVX512BW_MM512_MASK_SRA_EPI16(src M512, k uint32, a M512, count M128) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -22226,10 +21197,8 @@ func AVX512BW_MM512_MASK_SRA_EPI16(src M512, k uint32, a M512, count M128) M512 
 	}
 }
 
-// AVX512BW_MM512_MASK_SRAI_EPI16 is _mm512_mask_srai_epi16: Shift packed 16-bit integers
-// in "a" right by "imm8" while shifting in sign bits, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM512_MASK_SRAI_EPI16 does the same as the intrinsic _mm512_mask_srai_epi16
+// (vpsraw zmm {k}, zmm, imm8).
 func AVX512BW_MM512_MASK_SRAI_EPI16(src M512, k uint32, a M512, imm8 uint32) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -22257,9 +21226,8 @@ func AVX512BW_MM512_MASK_SRAI_EPI16(src M512, k uint32, a M512, imm8 uint32) M51
 	}
 }
 
-// AVX512BW_MM512_MASKZ_SRA_EPI16 is _mm512_maskz_sra_epi16: Shift packed 16-bit integers
-// in "a" right by "count" while shifting in sign bits, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_SRA_EPI16 does the same as the intrinsic _mm512_maskz_sra_epi16
+// (vpsraw zmm {z}, zmm, xmm).
 func AVX512BW_MM512_MASKZ_SRA_EPI16(k uint32, a M512, count M128) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -22286,9 +21254,8 @@ func AVX512BW_MM512_MASKZ_SRA_EPI16(k uint32, a M512, count M128) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_SRAI_EPI16 is _mm512_maskz_srai_epi16: Shift packed 16-bit integers
-// in "a" right by "imm8" while shifting in sign bits, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_SRAI_EPI16 does the same as the intrinsic _mm512_maskz_srai_epi16
+// (vpsraw zmm {z}, zmm, imm8).
 func AVX512BW_MM512_MASKZ_SRAI_EPI16(k uint32, a M512, imm8 uint32) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -22315,8 +21282,8 @@ func AVX512BW_MM512_MASKZ_SRAI_EPI16(k uint32, a M512, imm8 uint32) M512 {
 	}
 }
 
-// AVX512BW_MM512_SRA_EPI16 is _mm512_sra_epi16: Shift packed 16-bit integers in "a" right
-// by "count" while shifting in sign bits, and store the results in "dst".
+// AVX512BW_MM512_SRA_EPI16 does the same as the intrinsic _mm512_sra_epi16 (vpsraw zmm,
+// zmm, xmm).
 func AVX512BW_MM512_SRA_EPI16(a M512, count M128) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -22338,8 +21305,8 @@ func AVX512BW_MM512_SRA_EPI16(a M512, count M128) M512 {
 	}
 }
 
-// AVX512BW_MM512_SRAI_EPI16 is _mm512_srai_epi16: Shift packed 16-bit integers in "a"
-// right by "imm8" while shifting in sign bits, and store the results in "dst".
+// AVX512BW_MM512_SRAI_EPI16 does the same as the intrinsic _mm512_srai_epi16 (vpsraw zmm,
+// zmm, imm8).
 func AVX512BW_MM512_SRAI_EPI16(a M512, imm8 uint32) M512 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -22361,8 +21328,8 @@ func AVX512BW_MM512_SRAI_EPI16(a M512, imm8 uint32) M512 {
 	}
 }
 
-// AVX512BW_MM512_BSRLI_EPI128 is _mm512_bsrli_epi128: Shift 128-bit lanes in "a" right by
-// "imm8" bytes while shifting in zeros, and store the results in "dst".
+// AVX512BW_MM512_BSRLI_EPI128 does the same as the intrinsic _mm512_bsrli_epi128 (vpsrldq
+// zmm, zmm, imm8).
 func AVX512BW_MM512_BSRLI_EPI128(a M512, imm8 int32) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -22383,10 +21350,8 @@ func AVX512BW_MM512_BSRLI_EPI128(a M512, imm8 int32) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_SRLV_EPI16 is _mm512_mask_srlv_epi16: Shift packed 16-bit integers
-// in "a" right by the amount specified by the corresponding element in "count" while
-// shifting in zeros, and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASK_SRLV_EPI16 does the same as the intrinsic _mm512_mask_srlv_epi16
+// (vpsrlvw zmm {k}, zmm, zmm).
 func AVX512BW_MM512_MASK_SRLV_EPI16(src M512, k uint32, a M512, count M512) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -22414,10 +21379,8 @@ func AVX512BW_MM512_MASK_SRLV_EPI16(src M512, k uint32, a M512, count M512) M512
 	}
 }
 
-// AVX512BW_MM512_MASKZ_SRLV_EPI16 is _mm512_maskz_srlv_epi16: Shift packed 16-bit integers
-// in "a" right by the amount specified by the corresponding element in "count" while
-// shifting in zeros, and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_SRLV_EPI16 does the same as the intrinsic _mm512_maskz_srlv_epi16
+// (vpsrlvw zmm {z}, zmm, zmm).
 func AVX512BW_MM512_MASKZ_SRLV_EPI16(k uint32, a M512, count M512) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -22444,9 +21407,8 @@ func AVX512BW_MM512_MASKZ_SRLV_EPI16(k uint32, a M512, count M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_SRLV_EPI16 is _mm512_srlv_epi16: Shift packed 16-bit integers in "a"
-// right by the amount specified by the corresponding element in "count" while shifting in
-// zeros, and store the results in "dst".
+// AVX512BW_MM512_SRLV_EPI16 does the same as the intrinsic _mm512_srlv_epi16 (vpsrlvw zmm,
+// zmm, zmm).
 func AVX512BW_MM512_SRLV_EPI16(a M512, count M512) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -22468,10 +21430,8 @@ func AVX512BW_MM512_SRLV_EPI16(a M512, count M512) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASK_SRL_EPI16 is _mm512_mask_srl_epi16: Shift packed 16-bit integers in
-// "a" right by "count" while shifting in zeros, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM512_MASK_SRL_EPI16 does the same as the intrinsic _mm512_mask_srl_epi16
+// (vpsrlw zmm {k}, zmm, xmm).
 func AVX512BW_MM512_MASK_SRL_EPI16(src M512, k uint32, a M512, count M128) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -22499,10 +21459,8 @@ func AVX512BW_MM512_MASK_SRL_EPI16(src M512, k uint32, a M512, count M128) M512 
 	}
 }
 
-// AVX512BW_MM512_MASK_SRLI_EPI16 is _mm512_mask_srli_epi16: Shift packed 16-bit integers
-// in "a" right by "imm8" while shifting in zeros, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512BW_MM512_MASK_SRLI_EPI16 does the same as the intrinsic _mm512_mask_srli_epi16
+// (vpsrlw zmm {k}, zmm, imm8).
 func AVX512BW_MM512_MASK_SRLI_EPI16(src M512, k uint32, a M512, imm8 uint32) M512 {
 	{
 		src := FromBytes(src[:], KU)
@@ -22530,9 +21488,8 @@ func AVX512BW_MM512_MASK_SRLI_EPI16(src M512, k uint32, a M512, imm8 uint32) M51
 	}
 }
 
-// AVX512BW_MM512_MASKZ_SRL_EPI16 is _mm512_maskz_srl_epi16: Shift packed 16-bit integers
-// in "a" right by "count" while shifting in zeros, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_SRL_EPI16 does the same as the intrinsic _mm512_maskz_srl_epi16
+// (vpsrlw zmm {z}, zmm, xmm).
 func AVX512BW_MM512_MASKZ_SRL_EPI16(k uint32, a M512, count M128) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -22559,9 +21516,8 @@ func AVX512BW_MM512_MASKZ_SRL_EPI16(k uint32, a M512, count M128) M512 {
 	}
 }
 
-// AVX512BW_MM512_MASKZ_SRLI_EPI16 is _mm512_maskz_srli_epi16: Shift packed 16-bit integers
-// in "a" right by "imm8" while shifting in zeros, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512BW_MM512_MASKZ_SRLI_EPI16 does the same as the intrinsic _mm512_maskz_srli_epi16
+// (vpsrlw zmm {z}, zmm, imm8).
 func AVX512BW_MM512_MASKZ_SRLI_EPI16(k uint32, a M512, imm8 int32) M512 {
 	{
 		k := FromUint(uint64(k), 32, KU)
@@ -22588,8 +21544,8 @@ func AVX512BW_MM512_MASKZ_SRLI_EPI16(k uint32, a M512, imm8 int32) M512 {
 	}
 }
 
-// AVX512BW_MM512_SRL_EPI16 is _mm512_srl_epi16: Shift packed 16-bit integers in "a" right
-// by "count" while shifting in zeros, and store the results in "dst".
+// AVX512BW_MM512_SRL_EPI16 does the same as the intrinsic _mm512_srl_epi16 (vpsrlw zmm,
+// zmm, xmm).
 func AVX512BW_MM512_SRL_EPI16(a M512, count M128) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -22611,8 +21567,8 @@ func AVX512BW_MM512_SRL_EPI16(a M512, count M128) M512 {
 	}
 }
 
-// AVX512BW_MM512_SRLI_EPI16 is _mm512_srli_epi16: Shift packed 16-bit integers in "a"
-// right by "imm8" while shifting in zeros, and store the results in "dst".
+// AVX512BW_MM512_SRLI_EPI16 does the same as the intrinsic _mm512_srli_epi16 (vpsrlw zmm,
+// zmm, imm8).
 func AVX512BW_MM512_SRLI_EPI16(a M512, imm8 uint32) M512 {
 	{
 		a := FromBytes(a[:], KU)
@@ -22634,8 +21590,7 @@ func AVX512BW_MM512_SRLI_EPI16(a M512, imm8 uint32) M512 {
 	}
 }
 
-// AVX512BW_KADD_MASK32 is _kadd_mask32: Add 32-bit masks in "a" and "b", and store the
-// result in "k".
+// AVX512BW_KADD_MASK32 does the same as the intrinsic _kadd_mask32 (kaddd k, k, k).
 func AVX512BW_KADD_MASK32(a uint32, b uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -22648,8 +21603,7 @@ func AVX512BW_KADD_MASK32(a uint32, b uint32) uint32 {
 	}
 }
 
-// AVX512BW_KADD_MASK64 is _kadd_mask64: Add 64-bit masks in "a" and "b", and store the
-// result in "k".
+// AVX512BW_KADD_MASK64 does the same as the intrinsic _kadd_mask64 (kaddq k, k, k).
 func AVX512BW_KADD_MASK64(a uint64, b uint64) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -22662,8 +21616,7 @@ func AVX512BW_KADD_MASK64(a uint64, b uint64) uint64 {
 	}
 }
 
-// AVX512BW_KAND_MASK32 is _kand_mask32: Compute the bitwise AND of 32-bit masks "a" and
-// "b", and store the result in "k".
+// AVX512BW_KAND_MASK32 does the same as the intrinsic _kand_mask32 (kandd k, k, k).
 func AVX512BW_KAND_MASK32(a uint32, b uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -22676,8 +21629,7 @@ func AVX512BW_KAND_MASK32(a uint32, b uint32) uint32 {
 	}
 }
 
-// AVX512BW_KAND_MASK64 is _kand_mask64: Compute the bitwise AND of 64-bit masks "a" and
-// "b", and store the result in "k".
+// AVX512BW_KAND_MASK64 does the same as the intrinsic _kand_mask64 (kandq k, k, k).
 func AVX512BW_KAND_MASK64(a uint64, b uint64) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -22690,8 +21642,7 @@ func AVX512BW_KAND_MASK64(a uint64, b uint64) uint64 {
 	}
 }
 
-// AVX512BW_KANDN_MASK32 is _kandn_mask32: Compute the bitwise NOT of 32-bit masks "a" and
-// then AND with "b", and store the result in "k".
+// AVX512BW_KANDN_MASK32 does the same as the intrinsic _kandn_mask32 (kandnd k, k, k).
 func AVX512BW_KANDN_MASK32(a uint32, b uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -22704,8 +21655,7 @@ func AVX512BW_KANDN_MASK32(a uint32, b uint32) uint32 {
 	}
 }
 
-// AVX512BW_KANDN_MASK64 is _kandn_mask64: Compute the bitwise NOT of 64-bit masks "a" and
-// then AND with "b", and store the result in "k".
+// AVX512BW_KANDN_MASK64 does the same as the intrinsic _kandn_mask64 (kandnq k, k, k).
 func AVX512BW_KANDN_MASK64(a uint64, b uint64) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -22718,8 +21668,7 @@ func AVX512BW_KANDN_MASK64(a uint64, b uint64) uint64 {
 	}
 }
 
-// AVX512BW_KNOT_MASK32 is _knot_mask32: Compute the bitwise NOT of 32-bit mask "a", and
-// store the result in "k".
+// AVX512BW_KNOT_MASK32 does the same as the intrinsic _knot_mask32 (knotd k, k).
 func AVX512BW_KNOT_MASK32(a uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -22731,8 +21680,7 @@ func AVX512BW_KNOT_MASK32(a uint32) uint32 {
 	}
 }
 
-// AVX512BW_KNOT_MASK64 is _knot_mask64: Compute the bitwise NOT of 64-bit mask "a", and
-// store the result in "k".
+// AVX512BW_KNOT_MASK64 does the same as the intrinsic _knot_mask64 (knotq k, k).
 func AVX512BW_KNOT_MASK64(a uint64) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -22744,8 +21692,7 @@ func AVX512BW_KNOT_MASK64(a uint64) uint64 {
 	}
 }
 
-// AVX512BW_KOR_MASK32 is _kor_mask32: Compute the bitwise OR of 32-bit masks "a" and "b",
-// and store the result in "k".
+// AVX512BW_KOR_MASK32 does the same as the intrinsic _kor_mask32 (kord k, k, k).
 func AVX512BW_KOR_MASK32(a uint32, b uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -22758,8 +21705,7 @@ func AVX512BW_KOR_MASK32(a uint32, b uint32) uint32 {
 	}
 }
 
-// AVX512BW_KOR_MASK64 is _kor_mask64: Compute the bitwise OR of 64-bit masks "a" and "b",
-// and store the result in "k".
+// AVX512BW_KOR_MASK64 does the same as the intrinsic _kor_mask64 (korq k, k, k).
 func AVX512BW_KOR_MASK64(a uint64, b uint64) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -22772,8 +21718,7 @@ func AVX512BW_KOR_MASK64(a uint64, b uint64) uint64 {
 	}
 }
 
-// AVX512BW_KXNOR_MASK32 is _kxnor_mask32: Compute the bitwise XNOR of 32-bit masks "a" and
-// "b", and store the result in "k".
+// AVX512BW_KXNOR_MASK32 does the same as the intrinsic _kxnor_mask32 (kxnord k, k, k).
 func AVX512BW_KXNOR_MASK32(a uint32, b uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -22786,8 +21731,7 @@ func AVX512BW_KXNOR_MASK32(a uint32, b uint32) uint32 {
 	}
 }
 
-// AVX512BW_KXNOR_MASK64 is _kxnor_mask64: Compute the bitwise XNOR of 64-bit masks "a" and
-// "b", and store the result in "k".
+// AVX512BW_KXNOR_MASK64 does the same as the intrinsic _kxnor_mask64 (kxnorq k, k, k).
 func AVX512BW_KXNOR_MASK64(a uint64, b uint64) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -22800,8 +21744,7 @@ func AVX512BW_KXNOR_MASK64(a uint64, b uint64) uint64 {
 	}
 }
 
-// AVX512BW_KXOR_MASK32 is _kxor_mask32: Compute the bitwise XOR of 32-bit masks "a" and
-// "b", and store the result in "k".
+// AVX512BW_KXOR_MASK32 does the same as the intrinsic _kxor_mask32 (kxord k, k, k).
 func AVX512BW_KXOR_MASK32(a uint32, b uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -22814,8 +21757,7 @@ func AVX512BW_KXOR_MASK32(a uint32, b uint32) uint32 {
 	}
 }
 
-// AVX512BW_KXOR_MASK64 is _kxor_mask64: Compute the bitwise XOR of 64-bit masks "a" and
-// "b", and store the result in "k".
+// AVX512BW_KXOR_MASK64 does the same as the intrinsic _kxor_mask64 (kxorq k, k, k).
 func AVX512BW_KXOR_MASK64(a uint64, b uint64) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -22828,9 +21770,8 @@ func AVX512BW_KXOR_MASK64(a uint64, b uint64) uint64 {
 	}
 }
 
-// AVX512BW_KSHIFTLI_MASK32 is _kshiftli_mask32: Shift the bits of 32-bit mask "a" left by
-// "count" while shifting in zeros, and store the least significant 32 bits of the result
-// in "k".
+// AVX512BW_KSHIFTLI_MASK32 does the same as the intrinsic _kshiftli_mask32 (kshiftld k, k,
+// imm8).
 func AVX512BW_KSHIFTLI_MASK32(a uint32, count uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -22845,9 +21786,8 @@ func AVX512BW_KSHIFTLI_MASK32(a uint32, count uint32) uint32 {
 	}
 }
 
-// AVX512BW_KSHIFTLI_MASK64 is _kshiftli_mask64: Shift the bits of 64-bit mask "a" left by
-// "count" while shifting in zeros, and store the least significant 64 bits of the result
-// in "k".
+// AVX512BW_KSHIFTLI_MASK64 does the same as the intrinsic _kshiftli_mask64 (kshiftlq k, k,
+// imm8).
 func AVX512BW_KSHIFTLI_MASK64(a uint64, count uint32) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -22862,9 +21802,8 @@ func AVX512BW_KSHIFTLI_MASK64(a uint64, count uint32) uint64 {
 	}
 }
 
-// AVX512BW_KSHIFTRI_MASK32 is _kshiftri_mask32: Shift the bits of 32-bit mask "a" right by
-// "count" while shifting in zeros, and store the least significant 32 bits of the result
-// in "k".
+// AVX512BW_KSHIFTRI_MASK32 does the same as the intrinsic _kshiftri_mask32 (kshiftrd k, k,
+// imm8).
 func AVX512BW_KSHIFTRI_MASK32(a uint32, count uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -22879,9 +21818,8 @@ func AVX512BW_KSHIFTRI_MASK32(a uint32, count uint32) uint32 {
 	}
 }
 
-// AVX512BW_KSHIFTRI_MASK64 is _kshiftri_mask64: Shift the bits of 64-bit mask "a" right by
-// "count" while shifting in zeros, and store the least significant 64 bits of the result
-// in "k".
+// AVX512BW_KSHIFTRI_MASK64 does the same as the intrinsic _kshiftri_mask64 (kshiftrq k, k,
+// imm8).
 func AVX512BW_KSHIFTRI_MASK64(a uint64, count uint32) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -22896,9 +21834,8 @@ func AVX512BW_KSHIFTRI_MASK64(a uint64, count uint32) uint64 {
 	}
 }
 
-// AVX512BW_KORTEST_MASK32_U8 is _kortest_mask32_u8: Compute the bitwise OR of 32-bit masks
-// "a" and "b". If the result is all zeros, store 1 in "dst", otherwise store 0 in "dst".
-// If the result is all ones, store 1 in "all_ones", otherwise store 0 in "all_ones".
+// AVX512BW_KORTEST_MASK32_U8 does the same as the intrinsic _kortest_mask32_u8 (kortestd
+// k, k).
 func AVX512BW_KORTEST_MASK32_U8(a uint32, b uint32, all_ones []byte) uint8 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -22922,9 +21859,8 @@ func AVX512BW_KORTEST_MASK32_U8(a uint32, b uint32, all_ones []byte) uint8 {
 	}
 }
 
-// AVX512BW_KORTESTZ_MASK32_U8 is _kortestz_mask32_u8: Compute the bitwise OR of 32-bit
-// masks "a" and "b". If the result is all zeroes, store 1 in "dst", otherwise store 0 in
-// "dst".
+// AVX512BW_KORTESTZ_MASK32_U8 does the same as the intrinsic _kortestz_mask32_u8 (kortestd
+// k, k).
 func AVX512BW_KORTESTZ_MASK32_U8(a uint32, b uint32) uint8 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -22942,9 +21878,8 @@ func AVX512BW_KORTESTZ_MASK32_U8(a uint32, b uint32) uint8 {
 	}
 }
 
-// AVX512BW_KORTESTC_MASK32_U8 is _kortestc_mask32_u8: Compute the bitwise OR of 32-bit
-// masks "a" and "b". If the result is all ones, store 1 in "dst", otherwise store 0 in
-// "dst".
+// AVX512BW_KORTESTC_MASK32_U8 does the same as the intrinsic _kortestc_mask32_u8 (kortestd
+// k, k).
 func AVX512BW_KORTESTC_MASK32_U8(a uint32, b uint32) uint8 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -22962,9 +21897,8 @@ func AVX512BW_KORTESTC_MASK32_U8(a uint32, b uint32) uint8 {
 	}
 }
 
-// AVX512BW_KORTEST_MASK64_U8 is _kortest_mask64_u8: Compute the bitwise OR of 64-bit masks
-// "a" and "b". If the result is all zeros, store 1 in "dst", otherwise store 0 in "dst".
-// If the result is all ones, store 1 in "all_ones", otherwise store 0 in "all_ones".
+// AVX512BW_KORTEST_MASK64_U8 does the same as the intrinsic _kortest_mask64_u8 (kortestq
+// k, k).
 func AVX512BW_KORTEST_MASK64_U8(a uint64, b uint64, all_ones []byte) uint8 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -22988,9 +21922,8 @@ func AVX512BW_KORTEST_MASK64_U8(a uint64, b uint64, all_ones []byte) uint8 {
 	}
 }
 
-// AVX512BW_KORTESTZ_MASK64_U8 is _kortestz_mask64_u8: Compute the bitwise OR of 64-bit
-// masks "a" and "b". If the result is all zeroes, store 1 in "dst", otherwise store 0 in
-// "dst".
+// AVX512BW_KORTESTZ_MASK64_U8 does the same as the intrinsic _kortestz_mask64_u8 (kortestq
+// k, k).
 func AVX512BW_KORTESTZ_MASK64_U8(a uint64, b uint64) uint8 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -23008,9 +21941,8 @@ func AVX512BW_KORTESTZ_MASK64_U8(a uint64, b uint64) uint8 {
 	}
 }
 
-// AVX512BW_KORTESTC_MASK64_U8 is _kortestc_mask64_u8: Compute the bitwise OR of 64-bit
-// masks "a" and "b". If the result is all ones, store 1 in "dst", otherwise store 0 in
-// "dst".
+// AVX512BW_KORTESTC_MASK64_U8 does the same as the intrinsic _kortestc_mask64_u8 (kortestq
+// k, k).
 func AVX512BW_KORTESTC_MASK64_U8(a uint64, b uint64) uint8 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -23028,10 +21960,7 @@ func AVX512BW_KORTESTC_MASK64_U8(a uint64, b uint64) uint8 {
 	}
 }
 
-// AVX512BW_KTEST_MASK32_U8 is _ktest_mask32_u8: Compute the bitwise AND of 32-bit masks
-// "a" and "b", and if the result is all zeros, store 1 in "dst", otherwise store 0 in
-// "dst". Compute the bitwise NOT of "a" and then AND with "b", if the result is all zeros,
-// store 1 in "and_not", otherwise store 0 in "and_not".
+// AVX512BW_KTEST_MASK32_U8 does the same as the intrinsic _ktest_mask32_u8 (ktestd k, k).
 func AVX512BW_KTEST_MASK32_U8(a uint32, b uint32, and_not []byte) uint8 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -23057,9 +21986,8 @@ func AVX512BW_KTEST_MASK32_U8(a uint32, b uint32, and_not []byte) uint8 {
 	}
 }
 
-// AVX512BW_KTESTZ_MASK32_U8 is _ktestz_mask32_u8: Compute the bitwise AND of 32-bit masks
-// "a" and "b", and if the result is all zeros, store 1 in "dst", otherwise store 0 in
-// "dst".
+// AVX512BW_KTESTZ_MASK32_U8 does the same as the intrinsic _ktestz_mask32_u8 (ktestd k,
+// k).
 func AVX512BW_KTESTZ_MASK32_U8(a uint32, b uint32) uint8 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -23077,9 +22005,8 @@ func AVX512BW_KTESTZ_MASK32_U8(a uint32, b uint32) uint8 {
 	}
 }
 
-// AVX512BW_KTESTC_MASK32_U8 is _ktestc_mask32_u8: Compute the bitwise NOT of 32-bit mask
-// "a" and then AND with "b", if the result is all zeroes, store 1 in "dst", otherwise
-// store 0 in "dst".
+// AVX512BW_KTESTC_MASK32_U8 does the same as the intrinsic _ktestc_mask32_u8 (ktestd k,
+// k).
 func AVX512BW_KTESTC_MASK32_U8(a uint32, b uint32) uint8 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -23097,10 +22024,7 @@ func AVX512BW_KTESTC_MASK32_U8(a uint32, b uint32) uint8 {
 	}
 }
 
-// AVX512BW_KTEST_MASK64_U8 is _ktest_mask64_u8: Compute the bitwise AND of 64-bit masks
-// "a" and "b", and if the result is all zeros, store 1 in "dst", otherwise store 0 in
-// "dst". Compute the bitwise NOT of "a" and then AND with "b", if the result is all zeros,
-// store 1 in "and_not", otherwise store 0 in "and_not".
+// AVX512BW_KTEST_MASK64_U8 does the same as the intrinsic _ktest_mask64_u8 (ktestq k, k).
 func AVX512BW_KTEST_MASK64_U8(a uint64, b uint64, and_not []byte) uint8 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -23126,9 +22050,8 @@ func AVX512BW_KTEST_MASK64_U8(a uint64, b uint64, and_not []byte) uint8 {
 	}
 }
 
-// AVX512BW_KTESTZ_MASK64_U8 is _ktestz_mask64_u8: Compute the bitwise AND of 64-bit masks
-// "a" and "b", and if the result is all zeros, store 1 in "dst", otherwise store 0 in
-// "dst".
+// AVX512BW_KTESTZ_MASK64_U8 does the same as the intrinsic _ktestz_mask64_u8 (ktestq k,
+// k).
 func AVX512BW_KTESTZ_MASK64_U8(a uint64, b uint64) uint8 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -23146,9 +22069,8 @@ func AVX512BW_KTESTZ_MASK64_U8(a uint64, b uint64) uint8 {
 	}
 }
 
-// AVX512BW_KTESTC_MASK64_U8 is _ktestc_mask64_u8: Compute the bitwise NOT of 64-bit mask
-// "a" and then AND with "b", if the result is all zeroes, store 1 in "dst", otherwise
-// store 0 in "dst".
+// AVX512BW_KTESTC_MASK64_U8 does the same as the intrinsic _ktestc_mask64_u8 (ktestq k,
+// k).
 func AVX512BW_KTESTC_MASK64_U8(a uint64, b uint64) uint8 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -23166,8 +22088,7 @@ func AVX512BW_KTESTC_MASK64_U8(a uint64, b uint64) uint8 {
 	}
 }
 
-// AVX512BW_CVTMASK32_U32 is _cvtmask32_u32: Convert 32-bit mask "a" into an integer value,
-// and store the result in "dst".
+// AVX512BW_CVTMASK32_U32 does the same as the intrinsic _cvtmask32_u32 (kmovd r32, k).
 func AVX512BW_CVTMASK32_U32(a uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -23178,8 +22099,7 @@ func AVX512BW_CVTMASK32_U32(a uint32) uint32 {
 	}
 }
 
-// AVX512BW_CVTMASK64_U64 is _cvtmask64_u64: Convert 64-bit mask "a" into an integer value,
-// and store the result in "dst".
+// AVX512BW_CVTMASK64_U64 does the same as the intrinsic _cvtmask64_u64 (kmovq r64, k).
 func AVX512BW_CVTMASK64_U64(a uint64) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -23190,8 +22110,7 @@ func AVX512BW_CVTMASK64_U64(a uint64) uint64 {
 	}
 }
 
-// AVX512BW_CVTU32_MASK32 is _cvtu32_mask32: Convert integer value "a" into an 32-bit mask,
-// and store the result in "k".
+// AVX512BW_CVTU32_MASK32 does the same as the intrinsic _cvtu32_mask32 (kmovd k, r32).
 func AVX512BW_CVTU32_MASK32(a uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -23202,8 +22121,7 @@ func AVX512BW_CVTU32_MASK32(a uint32) uint32 {
 	}
 }
 
-// AVX512BW_CVTU64_MASK64 is _cvtu64_mask64: Convert integer value "a" into an 64-bit mask,
-// and store the result in "k".
+// AVX512BW_CVTU64_MASK64 does the same as the intrinsic _cvtu64_mask64 (kmovq k, r64).
 func AVX512BW_CVTU64_MASK64(a uint64) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)

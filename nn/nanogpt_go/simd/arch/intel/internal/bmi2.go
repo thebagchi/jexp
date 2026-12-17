@@ -4,8 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// BMI2_BZHI_U32 is _bzhi_u32: Copy all bits from unsigned 32-bit integer "a" to "dst", and
-// reset (set to 0) the high bits in "dst" starting at "index".
+// BMI2_BZHI_U32 does the same as the intrinsic _bzhi_u32 (bzhi r32, r32, r32).
 func BMI2_BZHI_U32(a uint32, index uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -22,8 +21,7 @@ func BMI2_BZHI_U32(a uint32, index uint32) uint32 {
 	}
 }
 
-// BMI2_BZHI_U64 is _bzhi_u64: Copy all bits from unsigned 64-bit integer "a" to "dst", and
-// reset (set to 0) the high bits in "dst" starting at "index".
+// BMI2_BZHI_U64 does the same as the intrinsic _bzhi_u64 (bzhi r64, r64, r64).
 func BMI2_BZHI_U64(a uint64, index uint32) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -40,9 +38,7 @@ func BMI2_BZHI_U64(a uint64, index uint32) uint64 {
 	}
 }
 
-// BMI2_PDEP_U32 is _pdep_u32: Deposit contiguous low bits from unsigned 32-bit integer "a"
-// to "dst" at the corresponding bit locations specified by "mask"; all other bits in "dst"
-// are set to zero.
+// BMI2_PDEP_U32 does the same as the intrinsic _pdep_u32 (pdep r32, r32, r32).
 func BMI2_PDEP_U32(a uint32, mask uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -67,9 +63,7 @@ func BMI2_PDEP_U32(a uint32, mask uint32) uint32 {
 	}
 }
 
-// BMI2_PDEP_U64 is _pdep_u64: Deposit contiguous low bits from unsigned 64-bit integer "a"
-// to "dst" at the corresponding bit locations specified by "mask"; all other bits in "dst"
-// are set to zero.
+// BMI2_PDEP_U64 does the same as the intrinsic _pdep_u64 (pdep r64, r64, r64).
 func BMI2_PDEP_U64(a uint64, mask uint64) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -94,9 +88,7 @@ func BMI2_PDEP_U64(a uint64, mask uint64) uint64 {
 	}
 }
 
-// BMI2_PEXT_U32 is _pext_u32: Extract bits from unsigned 32-bit integer "a" at the
-// corresponding bit locations specified by "mask" to contiguous low bits in "dst"; the
-// remaining upper bits in "dst" are set to zero.
+// BMI2_PEXT_U32 does the same as the intrinsic _pext_u32 (pext r32, r32, r32).
 func BMI2_PEXT_U32(a uint32, mask uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -121,9 +113,7 @@ func BMI2_PEXT_U32(a uint32, mask uint32) uint32 {
 	}
 }
 
-// BMI2_PEXT_U64 is _pext_u64: Extract bits from unsigned 64-bit integer "a" at the
-// corresponding bit locations specified by "mask" to contiguous low bits in "dst"; the
-// remaining upper bits in "dst" are set to zero.
+// BMI2_PEXT_U64 does the same as the intrinsic _pext_u64 (pext r64, r64, r64).
 func BMI2_PEXT_U64(a uint64, mask uint64) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -148,9 +138,7 @@ func BMI2_PEXT_U64(a uint64, mask uint64) uint64 {
 	}
 }
 
-// BMI2_MULX_U32 is _mulx_u32: Multiply unsigned 32-bit integers "a" and "b", store the low
-// 32-bits of the result in "dst", and store the high 32-bits in "hi". This does not read
-// or write arithmetic flags.
+// BMI2_MULX_U32 does the same as the intrinsic _mulx_u32 (mulx r32, r32, m32).
 func BMI2_MULX_U32(a uint32, b uint32, hi []byte) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -164,9 +152,7 @@ func BMI2_MULX_U32(a uint32, b uint32, hi []byte) uint32 {
 	}
 }
 
-// BMI2_MULX_U64 is _mulx_u64: Multiply unsigned 64-bit integers "a" and "b", store the low
-// 64-bits of the result in "dst", and store the high 64-bits in "hi". This does not read
-// or write arithmetic flags.
+// BMI2_MULX_U64 does the same as the intrinsic _mulx_u64 (mulx r64, r64, m64).
 func BMI2_MULX_U64(a uint64, b uint64, hi []byte) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)

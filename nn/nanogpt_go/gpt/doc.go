@@ -608,6 +608,17 @@
 //     2 MB of OpenWebText: GPT-4 41.9 MB/s (tiktoken 7.2), Qwen 3 40.4 MB/s (tokenizers
 //     0.9), GPT-2 46.2 MB/s. o200k_base (GPT-4o) has a different pattern: not done.
 //
+//   - [x] The generator of simd/arch (2026-12-17): no text of Intel and Arm in the output;
+//     the moves of masks use KMOV and K registers (18 macros had MOV); the compiler gets
+//     only the CPU features of the Intel data (about 120 macros needed a feature that their
+//     header does not name, for example AVX2 in avx.h; 9 are left, with a CAUTION line);
+//     23 new macros (512-bit GFNI and CLMUL, masked loads of scalars). The code of the
+//     kernels in simd/algo is the same. Open, only if a kernel needs it: macros with a
+//     broadcast from memory (.BCST); a hardware test of the AVX-512 macros (Intel SDE); a
+//     tool that copies only the used macros for a module outside this one (go build does
+//     not see a change of a header in a different directory; the hash line in arch_*.h
+//     solves this here).
+//
 //   - [ ] Train a small model with each tokenizer, and compare the loss per byte.
 //
 //   - [ ] Less memory in the attention: recalculate the weights in the backward pass

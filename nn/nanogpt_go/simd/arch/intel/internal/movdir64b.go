@@ -4,8 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// MOVDIR64B_MOVDIR64B is _movdir64b: Move 64-byte (512-bit) value using direct store from
-// source memory address "src" to destination memory address "dst".
+// MOVDIR64B_MOVDIR64B does the same as the intrinsic _movdir64b (movdir64b r64, m512).
 func MOVDIR64B_MOVDIR64B(dst []byte, src []byte) {
 	{
 		dst := Ptr(dst)

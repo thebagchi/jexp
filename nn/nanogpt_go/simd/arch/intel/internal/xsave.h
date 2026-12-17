@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,10 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _xsavec: Perform a full or partial save of the enabled processor states to memory at
-// "mem_addr"; xsavec differs from xsave in that it uses compaction and that it may use init
-// optimization. State is saved based on bits [62:0] in "save_mask" and "XCR0". "mem_addr" must
-// be aligned on a 64-byte boundary.
+// _xsavec
 //
 //	void _xsavec(void * mem_addr, unsigned __int64 save_mask)
 //	XSAVE, XSAVEC: xsavec m8
@@ -40,10 +51,7 @@
 	XSAVEC (DI)
 
 
-// _xsavec64: Perform a full or partial save of the enabled processor states to memory at
-// "mem_addr"; xsavec differs from xsave in that it uses compaction and that it may use init
-// optimization. State is saved based on bits [62:0] in "save_mask" and "XCR0". "mem_addr" must
-// be aligned on a 64-byte boundary.
+// _xsavec64
 //
 //	void _xsavec64(void * mem_addr, unsigned __int64 save_mask)
 //	XSAVE, XSAVEC: xsavec64 m8
@@ -55,11 +63,7 @@
 	XSAVEC64 (DI)
 
 
-// _xsaveopt: Perform a full or partial save of the enabled processor states to memory at
-// "mem_addr". State is saved based on bits [62:0] in "save_mask" and "XCR0". "mem_addr" must
-// be aligned on a 64-byte boundary. The hardware may optimize the manner in which data is
-// saved. The performance of this instruction will be equal to or better than using the XSAVE
-// instruction.
+// _xsaveopt
 //
 //	void _xsaveopt(void * mem_addr, unsigned __int64 save_mask)
 //	XSAVE, XSAVEOPT: xsaveopt m8
@@ -71,11 +75,7 @@
 	XSAVEOPT (DI)
 
 
-// _xsaveopt64: Perform a full or partial save of the enabled processor states to memory at
-// "mem_addr". State is saved based on bits [62:0] in "save_mask" and "XCR0". "mem_addr" must
-// be aligned on a 64-byte boundary. The hardware may optimize the manner in which data is
-// saved. The performance of this instruction will be equal to or better than using the XSAVE64
-// instruction.
+// _xsaveopt64
 //
 //	void _xsaveopt64(void * mem_addr, unsigned __int64 save_mask)
 //	XSAVE, XSAVEOPT: xsaveopt64 m8
@@ -87,10 +87,7 @@
 	XSAVEOPT64 (DI)
 
 
-// _xsaves: Perform a full or partial save of the enabled processor states to memory at
-// "mem_addr"; xsaves differs from xsave in that it can save state components corresponding to
-// bits set in IA32_XSS MSR and that it may use the modified optimization. State is saved based
-// on bits [62:0] in "save_mask" and "XCR0". "mem_addr" must be aligned on a 64-byte boundary.
+// _xsaves
 //
 //	void _xsaves(void * mem_addr, unsigned __int64 save_mask)
 //	XSAVE, XSS: xsaves m8
@@ -102,10 +99,7 @@
 	XSAVES (DI)
 
 
-// _xsaves64: Perform a full or partial save of the enabled processor states to memory at
-// "mem_addr"; xsaves differs from xsave in that it can save state components corresponding to
-// bits set in IA32_XSS MSR and that it may use the modified optimization. State is saved based
-// on bits [62:0] in "save_mask" and "XCR0". "mem_addr" must be aligned on a 64-byte boundary.
+// _xsaves64
 //
 //	void _xsaves64(void * mem_addr, unsigned __int64 save_mask)
 //	XSAVE, XSS: xsavec64 m8
@@ -117,12 +111,7 @@
 	XSAVES64 (DI)
 
 
-// _xrstors: Perform a full or partial restore of the enabled processor states using the state
-// information stored in memory at "mem_addr". xrstors differs from xrstor in that it can
-// restore state components corresponding to bits set in the IA32_XSS MSR; xrstors cannot
-// restore from an xsave area in which the extended region is in the standard form. State is
-// restored based on bits [62:0] in "rs_mask", "XCR0", and "mem_addr.HEADER.XSTATE_BV".
-// "mem_addr" must be aligned on a 64-byte boundary.
+// _xrstors
 //
 //	void _xrstors(const void * mem_addr, unsigned __int64 rs_mask)
 //	XSAVE, XSS: xrstors m8
@@ -134,12 +123,7 @@
 	XRSTORS (DI)
 
 
-// _xrstors64: Perform a full or partial restore of the enabled processor states using the
-// state information stored in memory at "mem_addr". xrstors differs from xrstor in that it can
-// restore state components corresponding to bits set in the IA32_XSS MSR; xrstors cannot
-// restore from an xsave area in which the extended region is in the standard form. State is
-// restored based on bits [62:0] in "rs_mask", "XCR0", and "mem_addr.HEADER.XSTATE_BV".
-// "mem_addr" must be aligned on a 64-byte boundary.
+// _xrstors64
 //
 //	void _xrstors64(const void * mem_addr, unsigned __int64 rs_mask)
 //	XSAVE, XSS: xrstors64 m8
@@ -151,8 +135,7 @@
 	XRSTORS64 (DI)
 
 
-// _xgetbv: Copy up to 64-bits from the value of the extended control register (XCR) specified
-// by "a" into "dst". Currently only XFEATURE_ENABLED_MASK XCR is supported.
+// _xgetbv
 //
 //	unsigned __int64 _xgetbv(unsigned int a)
 //	XSAVE: xgetbv 
@@ -165,10 +148,7 @@
 	ORQ DX, AX
 
 
-// _xrstor: Perform a full or partial restore of the enabled processor states using the state
-// information stored in memory at "mem_addr". State is restored based on bits [62:0] in
-// "rs_mask", "XCR0", and "mem_addr.HEADER.XSTATE_BV". "mem_addr" must be aligned on a 64-byte
-// boundary.
+// _xrstor
 //
 //	void _xrstor(void * mem_addr, unsigned __int64 rs_mask)
 //	XSAVE: xrstor m8
@@ -180,10 +160,7 @@
 	XRSTOR (DI)
 
 
-// _xrstor64: Perform a full or partial restore of the enabled processor states using the state
-// information stored in memory at "mem_addr". State is restored based on bits [62:0] in
-// "rs_mask", "XCR0", and "mem_addr.HEADER.XSTATE_BV". "mem_addr" must be aligned on a 64-byte
-// boundary.
+// _xrstor64
 //
 //	void _xrstor64(void * mem_addr, unsigned __int64 rs_mask)
 //	XSAVE: xrstor64 m8
@@ -195,9 +172,7 @@
 	XRSTOR64 (DI)
 
 
-// _xsave: Perform a full or partial save of the enabled processor states to memory at
-// "mem_addr". State is saved based on bits [62:0] in "save_mask" and "XCR0". "mem_addr" must
-// be aligned on a 64-byte boundary.
+// _xsave
 //
 //	void _xsave(void * mem_addr, unsigned __int64 save_mask)
 //	XSAVE: xsave m8
@@ -209,9 +184,7 @@
 	XSAVE (DI)
 
 
-// _xsave64: Perform a full or partial save of the enabled processor states to memory at
-// "mem_addr". State is saved based on bits [62:0] in "save_mask" and "XCR0". "mem_addr" must
-// be aligned on a 64-byte boundary.
+// _xsave64
 //
 //	void _xsave64(void * mem_addr, unsigned __int64 save_mask)
 //	XSAVE: xsave64 m8
@@ -223,8 +196,7 @@
 	XSAVE64 (DI)
 
 
-// _xsetbv: Copy 64-bits from "val" to the extended control register (XCR) specified by "a".
-// Currently only XFEATURE_ENABLED_MASK XCR is supported.
+// _xsetbv
 //
 //	void _xsetbv(unsigned int a, unsigned __int64 val)
 //	XSAVE: xsetbv 

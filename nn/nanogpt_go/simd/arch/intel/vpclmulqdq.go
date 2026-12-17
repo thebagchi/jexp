@@ -4,18 +4,14 @@ package intel
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
-// VPCLMULQDQ_MM256_CLMULEPI64_EPI128 is _mm256_clmulepi64_epi128: Carry-less
-// multiplication of one quadword of 'b' by one quadword of 'c', stores the 128-bit result
-// in 'dst'. The immediate 'Imm8' is used to determine which quadwords of 'b' and 'c'
-// should be used.
+// VPCLMULQDQ_MM256_CLMULEPI64_EPI128 does the same as the intrinsic
+// _mm256_clmulepi64_epi128 (vpclmulqdq ymm, ymm, ymm, imm8).
 func VPCLMULQDQ_MM256_CLMULEPI64_EPI128(b M256, c M256, Imm8 int32) M256 {
 	return internal.VPCLMULQDQ_MM256_CLMULEPI64_EPI128(b, c, Imm8)
 }
 
-// VPCLMULQDQ_MM512_CLMULEPI64_EPI128 is _mm512_clmulepi64_epi128: Carry-less
-// multiplication of one quadword of 'b' by one quadword of 'c', stores the 128-bit result
-// in 'dst'. The immediate 'Imm8' is used to determine which quadwords of 'b' and 'c'
-// should be used.
+// VPCLMULQDQ_MM512_CLMULEPI64_EPI128 does the same as the intrinsic
+// _mm512_clmulepi64_epi128 (vpclmulqdq zmm, zmm, zmm, imm8).
 func VPCLMULQDQ_MM512_CLMULEPI64_EPI128(b M512, c M512, Imm8 int32) M512 {
 	return internal.VPCLMULQDQ_MM512_CLMULEPI64_EPI128(b, c, Imm8)
 }

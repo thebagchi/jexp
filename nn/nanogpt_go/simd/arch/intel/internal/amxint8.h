@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,11 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _tile_dpbsud: Compute dot-product of bytes in tiles with a source/destination accumulator.
-// Multiply groups of 4 adjacent pairs of signed 8-bit integers in "a" with corresponding
-// unsigned 8-bit integers in "b", producing 4 intermediate 32-bit results. Sum these 4 results
-// with the corresponding 32-bit integer in "dst", and store the 32-bit result back to tile
-// "dst".
+// _tile_dpbsud
 //
 //	void _tile_dpbsud(constexpr int dst, constexpr int a, constexpr int b)
 //	AMX-INT8: tdpbsud tmm, tmm, tmm
@@ -46,11 +56,7 @@
 	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))
 
 
-// _tile_dpbusd: Compute dot-product of bytes in tiles with a source/destination accumulator.
-// Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in "a" with corresponding
-// signed 8-bit integers in "b", producing 4 intermediate 32-bit results. Sum these 4 results
-// with the corresponding 32-bit integer in "dst", and store the 32-bit result back to tile
-// "dst".
+// _tile_dpbusd
 //
 //	void _tile_dpbusd(constexpr int dst, constexpr int a, constexpr int b)
 //	AMX-INT8: tdpbusd tmm, tmm, tmm
@@ -67,11 +73,7 @@
 	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))
 
 
-// _tile_dpbuud: Compute dot-product of bytes in tiles with a source/destination accumulator.
-// Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in "a" with corresponding
-// unsigned 8-bit integers in "b", producing 4 intermediate 32-bit results. Sum these 4 results
-// with the corresponding 32-bit integer in "dst", and store the 32-bit result back to tile
-// "dst".
+// _tile_dpbuud
 //
 //	void _tile_dpbuud(constexpr int dst, constexpr int a, constexpr int b)
 //	AMX-INT8: tdpbuud tmm, tmm, tmm
@@ -88,11 +90,7 @@
 	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))
 
 
-// _tile_dpbssd: Compute dot-product of bytes in tiles with a source/destination accumulator.
-// Multiply groups of 4 adjacent pairs of signed 8-bit integers in "a" with corresponding
-// signed 8-bit integers in "b", producing 4 intermediate 32-bit results. Sum these 4 results
-// with the corresponding 32-bit integer in "dst", and store the 32-bit result back to tile
-// "dst".
+// _tile_dpbssd
 //
 //	void _tile_dpbssd(constexpr int dst, constexpr int a, constexpr int b)
 //	AMX-INT8: tdpbssd tmm, tmm, tmm

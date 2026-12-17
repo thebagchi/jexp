@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,9 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm256_multishift_epi64_epi8: For each 64-bit element in "b", select 8 unaligned bytes using
-// a byte-granular shift control within the corresponding 64-bit element of "a", and store the
-// 8 assembled bytes to the corresponding 64-bit element of "dst".
+// _mm256_multishift_epi64_epi8
 //
 //	__m256i _mm256_multishift_epi64_epi8(__m256i a, __m256i b)
 //	AVX512_VBMI, AVX512VL: vpmultishiftqb ymm, ymm, ymm
@@ -37,10 +49,7 @@
 #define AVX512VBMI_MM256_MULTISHIFT_EPI64_EPI8(dst, a, b) VPMULTISHIFTQB b, a, dst
 
 
-// _mm256_mask_multishift_epi64_epi8: For each 64-bit element in "b", select 8 unaligned bytes
-// using a byte-granular shift control within the corresponding 64-bit element of "a", and
-// store the 8 assembled bytes to the corresponding 64-bit element of "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_multishift_epi64_epi8
 //
 //	__m256i _mm256_mask_multishift_epi64_epi8(__m256i src, __mmask32 k, __m256i a, __m256i b)
 //	AVX512_VBMI, AVX512VL: vpmultishiftqb ymm {k}, ymm, ymm
@@ -51,10 +60,7 @@
 #define AVX512VBMI_MM256_MASK_MULTISHIFT_EPI64_EPI8(src, k, a, b) VPMULTISHIFTQB b, a, k, src
 
 
-// _mm256_maskz_multishift_epi64_epi8: For each 64-bit element in "b", select 8 unaligned bytes
-// using a byte-granular shift control within the corresponding 64-bit element of "a", and
-// store the 8 assembled bytes to the corresponding 64-bit element of "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_multishift_epi64_epi8
 //
 //	__m256i _mm256_maskz_multishift_epi64_epi8(__mmask32 k, __m256i a, __m256i b)
 //	AVX512_VBMI, AVX512VL: vpmultishiftqb ymm {z}, ymm, ymm
@@ -65,9 +71,7 @@
 #define AVX512VBMI_MM256_MASKZ_MULTISHIFT_EPI64_EPI8(dst, k, a, b) VPMULTISHIFTQB.Z b, a, k, dst
 
 
-// _mm_multishift_epi64_epi8: For each 64-bit element in "b", select 8 unaligned bytes using a
-// byte-granular shift control within the corresponding 64-bit element of "a", and store the 8
-// assembled bytes to the corresponding 64-bit element of "dst".
+// _mm_multishift_epi64_epi8
 //
 //	__m128i _mm_multishift_epi64_epi8(__m128i a, __m128i b)
 //	AVX512_VBMI, AVX512VL: vpmultishiftqb xmm, xmm, xmm
@@ -77,10 +81,7 @@
 #define AVX512VBMI_MM_MULTISHIFT_EPI64_EPI8(dst, a, b) VPMULTISHIFTQB b, a, dst
 
 
-// _mm_mask_multishift_epi64_epi8: For each 64-bit element in "b", select 8 unaligned bytes
-// using a byte-granular shift control within the corresponding 64-bit element of "a", and
-// store the 8 assembled bytes to the corresponding 64-bit element of "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_multishift_epi64_epi8
 //
 //	__m128i _mm_mask_multishift_epi64_epi8(__m128i src, __mmask16 k, __m128i a, __m128i b)
 //	AVX512_VBMI, AVX512VL: vpmultishiftqb xmm {k}, xmm, xmm
@@ -91,10 +92,7 @@
 #define AVX512VBMI_MM_MASK_MULTISHIFT_EPI64_EPI8(src, k, a, b) VPMULTISHIFTQB b, a, k, src
 
 
-// _mm_maskz_multishift_epi64_epi8: For each 64-bit element in "b", select 8 unaligned bytes
-// using a byte-granular shift control within the corresponding 64-bit element of "a", and
-// store the 8 assembled bytes to the corresponding 64-bit element of "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_multishift_epi64_epi8
 //
 //	__m128i _mm_maskz_multishift_epi64_epi8(__mmask16 k, __m128i a, __m128i b)
 //	AVX512_VBMI, AVX512VL: vpmultishiftqb xmm {z}, xmm, xmm
@@ -105,8 +103,7 @@
 #define AVX512VBMI_MM_MASKZ_MULTISHIFT_EPI64_EPI8(dst, k, a, b) VPMULTISHIFTQB.Z b, a, k, dst
 
 
-// _mm256_permutexvar_epi8: Shuffle 8-bit integers in "a" across lanes using the corresponding
-// index in "idx", and store the results in "dst".
+// _mm256_permutexvar_epi8
 //
 //	__m256i _mm256_permutexvar_epi8(__m256i idx, __m256i a)
 //	AVX512_VBMI, AVX512VL: vpermb ymm, ymm, ymm
@@ -116,9 +113,7 @@
 #define AVX512VBMI_MM256_PERMUTEXVAR_EPI8(dst, idx, a) VPERMB a, idx, dst
 
 
-// _mm256_mask_permutexvar_epi8: Shuffle 8-bit integers in "a" across lanes using the
-// corresponding index in "idx", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_permutexvar_epi8
 //
 //	__m256i _mm256_mask_permutexvar_epi8(__m256i src, __mmask32 k, __m256i idx, __m256i a)
 //	AVX512_VBMI, AVX512VL: vpermb ymm {k}, ymm, ymm
@@ -129,9 +124,7 @@
 #define AVX512VBMI_MM256_MASK_PERMUTEXVAR_EPI8(src, k, idx, a) VPERMB a, idx, k, src
 
 
-// _mm256_maskz_permutexvar_epi8: Shuffle 8-bit integers in "a" across lanes using the
-// corresponding index in "idx", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_permutexvar_epi8
 //
 //	__m256i _mm256_maskz_permutexvar_epi8(__mmask32 k, __m256i idx, __m256i a)
 //	AVX512_VBMI, AVX512VL: vpermb ymm {z}, ymm, ymm
@@ -142,8 +135,7 @@
 #define AVX512VBMI_MM256_MASKZ_PERMUTEXVAR_EPI8(dst, k, idx, a) VPERMB.Z a, idx, k, dst
 
 
-// _mm_permutexvar_epi8: Shuffle 8-bit integers in "a" using the corresponding index in "idx",
-// and store the results in "dst".
+// _mm_permutexvar_epi8
 //
 //	__m128i _mm_permutexvar_epi8(__m128i idx, __m128i a)
 //	AVX512_VBMI, AVX512VL: vpermb xmm, xmm, xmm
@@ -153,9 +145,7 @@
 #define AVX512VBMI_MM_PERMUTEXVAR_EPI8(dst, idx, a) VPERMB a, idx, dst
 
 
-// _mm_mask_permutexvar_epi8: Shuffle 8-bit integers in "a" using the corresponding index in
-// "idx", and store the results in "dst" using writemask "k" (elements are copied from "src"
-// when the corresponding mask bit is not set).
+// _mm_mask_permutexvar_epi8
 //
 //	__m128i _mm_mask_permutexvar_epi8(__m128i src, __mmask16 k, __m128i idx, __m128i a)
 //	AVX512_VBMI, AVX512VL: vpermb xmm {k}, xmm, xmm
@@ -166,9 +156,7 @@
 #define AVX512VBMI_MM_MASK_PERMUTEXVAR_EPI8(src, k, idx, a) VPERMB a, idx, k, src
 
 
-// _mm_maskz_permutexvar_epi8: Shuffle 8-bit integers in "a" using the corresponding index in
-// "idx", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm_maskz_permutexvar_epi8
 //
 //	__m128i _mm_maskz_permutexvar_epi8(__mmask16 k, __m128i idx, __m128i a)
 //	AVX512_VBMI, AVX512VL: vpermb xmm {z}, xmm, xmm
@@ -179,8 +167,7 @@
 #define AVX512VBMI_MM_MASKZ_PERMUTEXVAR_EPI8(dst, k, idx, a) VPERMB.Z a, idx, k, dst
 
 
-// _mm256_permutex2var_epi8: Shuffle 8-bit integers in "a" and "b" across lanes using the
-// corresponding selector and index in "idx", and store the results in "dst".
+// _mm256_permutex2var_epi8
 //
 //	__m256i _mm256_permutex2var_epi8(__m256i a, __m256i idx, __m256i b)
 //	AVX512_VBMI, AVX512VL: vpermi2b ymm, ymm, ymm
@@ -190,9 +177,7 @@
 #define AVX512VBMI_MM256_PERMUTEX2VAR_EPI8(a, idx, b) VPERMT2B b, idx, a
 
 
-// _mm256_mask_permutex2var_epi8: Shuffle 8-bit integers in "a" and "b" across lanes using the
-// corresponding selector and index in "idx", and store the results in "dst" using writemask
-// "k" (elements are copied from "a" when the corresponding mask bit is not set).
+// _mm256_mask_permutex2var_epi8
 //
 //	__m256i _mm256_mask_permutex2var_epi8(__m256i a, __mmask32 k, __m256i idx, __m256i b)
 //	AVX512_VBMI, AVX512VL: vpermt2b ymm {k}, ymm, ymm
@@ -203,9 +188,7 @@
 #define AVX512VBMI_MM256_MASK_PERMUTEX2VAR_EPI8(a, k, idx, b) VPERMT2B b, idx, k, a
 
 
-// _mm256_mask2_permutex2var_epi8: Shuffle 8-bit integers in "a" and "b" across lanes using the
-// corresponding selector and index in "idx", and store the results in "dst" using writemask
-// "k" (elements are copied from "a" when the corresponding mask bit is not set).
+// _mm256_mask2_permutex2var_epi8
 //
 //	__m256i _mm256_mask2_permutex2var_epi8(__m256i a, __m256i idx, __mmask32 k, __m256i b)
 //	AVX512_VBMI, AVX512VL: vpermi2b ymm {k}, ymm, ymm
@@ -216,9 +199,7 @@
 #define AVX512VBMI_MM256_MASK2_PERMUTEX2VAR_EPI8(a, idx, k, b) VPERMI2B b, a, k, idx
 
 
-// _mm256_maskz_permutex2var_epi8: Shuffle 8-bit integers in "a" and "b" across lanes using the
-// corresponding selector and index in "idx", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_permutex2var_epi8
 //
 //	__m256i _mm256_maskz_permutex2var_epi8(__mmask32 k, __m256i a, __m256i idx, __m256i b)
 //	AVX512_VBMI, AVX512VL: vpermi2b ymm {z}, ymm, ymm; vpermt2b ymm {z}, ymm, ymm
@@ -229,8 +210,7 @@
 #define AVX512VBMI_MM256_MASKZ_PERMUTEX2VAR_EPI8(k, a, idx, b) VPERMT2B.Z b, idx, k, a
 
 
-// _mm_permutex2var_epi8: Shuffle 8-bit integers in "a" and "b" using the corresponding
-// selector and index in "idx", and store the results in "dst".
+// _mm_permutex2var_epi8
 //
 //	__m128i _mm_permutex2var_epi8(__m128i a, __m128i idx, __m128i b)
 //	AVX512_VBMI, AVX512VL: vpermi2b xmm, xmm, xmm
@@ -240,9 +220,7 @@
 #define AVX512VBMI_MM_PERMUTEX2VAR_EPI8(a, idx, b) VPERMT2B b, idx, a
 
 
-// _mm_mask_permutex2var_epi8: Shuffle 8-bit integers in "a" and "b" using the corresponding
-// selector and index in "idx", and store the results in "dst" using writemask "k" (elements
-// are copied from "a" when the corresponding mask bit is not set).
+// _mm_mask_permutex2var_epi8
 //
 //	__m128i _mm_mask_permutex2var_epi8(__m128i a, __mmask16 k, __m128i idx, __m128i b)
 //	AVX512_VBMI, AVX512VL: vpermt2b xmm {k}, xmm, xmm
@@ -253,9 +231,7 @@
 #define AVX512VBMI_MM_MASK_PERMUTEX2VAR_EPI8(a, k, idx, b) VPERMT2B b, idx, k, a
 
 
-// _mm_mask2_permutex2var_epi8: Shuffle 8-bit integers in "a" and "b" using the corresponding
-// selector and index in "idx", and store the results in "dst" using writemask "k" (elements
-// are copied from "a" when the corresponding mask bit is not set).
+// _mm_mask2_permutex2var_epi8
 //
 //	__m128i _mm_mask2_permutex2var_epi8(__m128i a, __m128i idx, __mmask16 k, __m128i b)
 //	AVX512_VBMI, AVX512VL: vpermi2b xmm {k}, xmm, xmm
@@ -266,9 +242,7 @@
 #define AVX512VBMI_MM_MASK2_PERMUTEX2VAR_EPI8(a, idx, k, b) VPERMI2B b, a, k, idx
 
 
-// _mm_maskz_permutex2var_epi8: Shuffle 8-bit integers in "a" and "b" using the corresponding
-// selector and index in "idx", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_permutex2var_epi8
 //
 //	__m128i _mm_maskz_permutex2var_epi8(__mmask16 k, __m128i a, __m128i idx, __m128i b)
 //	AVX512_VBMI, AVX512VL: vpermi2b xmm {z}, xmm, xmm; vpermt2b xmm {z}, xmm, xmm
@@ -279,9 +253,7 @@
 #define AVX512VBMI_MM_MASKZ_PERMUTEX2VAR_EPI8(k, a, idx, b) VPERMT2B.Z b, idx, k, a
 
 
-// _mm512_multishift_epi64_epi8: For each 64-bit element in "b", select 8 unaligned bytes using
-// a byte-granular shift control within the corresponding 64-bit element of "a", and store the
-// 8 assembled bytes to the corresponding 64-bit element of "dst".
+// _mm512_multishift_epi64_epi8
 //
 //	__m512i _mm512_multishift_epi64_epi8(__m512i a, __m512i b)
 //	AVX512_VBMI: vpmultishiftqb zmm, zmm, zmm
@@ -291,10 +263,7 @@
 #define AVX512VBMI_MM512_MULTISHIFT_EPI64_EPI8(dst, a, b) VPMULTISHIFTQB b, a, dst
 
 
-// _mm512_mask_multishift_epi64_epi8: For each 64-bit element in "b", select 8 unaligned bytes
-// using a byte-granular shift control within the corresponding 64-bit element of "a", and
-// store the 8 assembled bytes to the corresponding 64-bit element of "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_multishift_epi64_epi8
 //
 //	__m512i _mm512_mask_multishift_epi64_epi8(__m512i src, __mmask64 k, __m512i a, __m512i b)
 //	AVX512_VBMI: vpmultishiftqb zmm {k}, zmm, zmm
@@ -305,10 +274,7 @@
 #define AVX512VBMI_MM512_MASK_MULTISHIFT_EPI64_EPI8(src, k, a, b) VPMULTISHIFTQB b, a, k, src
 
 
-// _mm512_maskz_multishift_epi64_epi8: For each 64-bit element in "b", select 8 unaligned bytes
-// using a byte-granular shift control within the corresponding 64-bit element of "a", and
-// store the 8 assembled bytes to the corresponding 64-bit element of "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_multishift_epi64_epi8
 //
 //	__m512i _mm512_maskz_multishift_epi64_epi8(__mmask64 k, __m512i a, __m512i b)
 //	AVX512_VBMI: vpmultishiftqb zmm {z}, zmm, zmm
@@ -319,8 +285,7 @@
 #define AVX512VBMI_MM512_MASKZ_MULTISHIFT_EPI64_EPI8(dst, k, a, b) VPMULTISHIFTQB.Z b, a, k, dst
 
 
-// _mm512_permutexvar_epi8: Shuffle 8-bit integers in "a" across lanes using the corresponding
-// index in "idx", and store the results in "dst".
+// _mm512_permutexvar_epi8
 //
 //	__m512i _mm512_permutexvar_epi8(__m512i idx, __m512i a)
 //	AVX512_VBMI: vpermb zmm, zmm, zmm
@@ -330,9 +295,7 @@
 #define AVX512VBMI_MM512_PERMUTEXVAR_EPI8(dst, idx, a) VPERMB a, idx, dst
 
 
-// _mm512_mask_permutexvar_epi8: Shuffle 8-bit integers in "a" across lanes using the
-// corresponding index in "idx", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_permutexvar_epi8
 //
 //	__m512i _mm512_mask_permutexvar_epi8(__m512i src, __mmask64 k, __m512i idx, __m512i a)
 //	AVX512_VBMI: vpermb zmm {k}, zmm, zmm
@@ -343,9 +306,7 @@
 #define AVX512VBMI_MM512_MASK_PERMUTEXVAR_EPI8(src, k, idx, a) VPERMB a, idx, k, src
 
 
-// _mm512_maskz_permutexvar_epi8: Shuffle 8-bit integers in "a" across lanes using the
-// corresponding index in "idx", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_permutexvar_epi8
 //
 //	__m512i _mm512_maskz_permutexvar_epi8(__mmask64 k, __m512i idx, __m512i a)
 //	AVX512_VBMI: vpermb zmm {z}, zmm, zmm
@@ -356,8 +317,7 @@
 #define AVX512VBMI_MM512_MASKZ_PERMUTEXVAR_EPI8(dst, k, idx, a) VPERMB.Z a, idx, k, dst
 
 
-// _mm512_permutex2var_epi8: Shuffle 8-bit integers in "a" and "b" across lanes using the
-// corresponding selector and index in "idx", and store the results in "dst".
+// _mm512_permutex2var_epi8
 //
 //	__m512i _mm512_permutex2var_epi8(__m512i a, __m512i idx, __m512i b)
 //	AVX512_VBMI: vpermi2b zmm, zmm, zmm
@@ -367,9 +327,7 @@
 #define AVX512VBMI_MM512_PERMUTEX2VAR_EPI8(a, idx, b) VPERMT2B b, idx, a
 
 
-// _mm512_mask_permutex2var_epi8: Shuffle 8-bit integers in "a" and "b" across lanes using the
-// corresponding selector and index in "idx", and store the results in "dst" using writemask
-// "k" (elements are copied from "a" when the corresponding mask bit is not set).
+// _mm512_mask_permutex2var_epi8
 //
 //	__m512i _mm512_mask_permutex2var_epi8(__m512i a, __mmask64 k, __m512i idx, __m512i b)
 //	AVX512_VBMI: vpermt2b zmm {k}, zmm, zmm
@@ -380,9 +338,7 @@
 #define AVX512VBMI_MM512_MASK_PERMUTEX2VAR_EPI8(a, k, idx, b) VPERMT2B b, idx, k, a
 
 
-// _mm512_mask2_permutex2var_epi8: Shuffle 8-bit integers in "a" and "b" across lanes using the
-// corresponding selector and index in "idx", and store the results in "dst" using writemask
-// "k" (elements are copied from "a" when the corresponding mask bit is not set).
+// _mm512_mask2_permutex2var_epi8
 //
 //	__m512i _mm512_mask2_permutex2var_epi8(__m512i a, __m512i idx, __mmask64 k, __m512i b)
 //	AVX512_VBMI: vpermi2b zmm {k}, zmm, zmm
@@ -393,9 +349,7 @@
 #define AVX512VBMI_MM512_MASK2_PERMUTEX2VAR_EPI8(a, idx, k, b) VPERMI2B b, a, k, idx
 
 
-// _mm512_maskz_permutex2var_epi8: Shuffle 8-bit integers in "a" and "b" across lanes using the
-// corresponding selector and index in "idx", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_permutex2var_epi8
 //
 //	__m512i _mm512_maskz_permutex2var_epi8(__mmask64 k, __m512i a, __m512i idx, __m512i b)
 //	AVX512_VBMI: vpermi2b zmm {z}, zmm, zmm; vpermt2b zmm {z}, zmm, zmm

@@ -4,215 +4,167 @@ package intel
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
-// SSSE3_MM_ABS_PI8 is _mm_abs_pi8: Compute the absolute value of packed signed 8-bit
-// integers in "a", and store the unsigned results in "dst".
+// SSSE3_MM_ABS_PI8 does the same as the intrinsic _mm_abs_pi8 (pabsb mm, mm).
 func SSSE3_MM_ABS_PI8(a M64) M64 {
 	return internal.SSSE3_MM_ABS_PI8(a)
 }
 
-// SSSE3_MM_ABS_EPI8 is _mm_abs_epi8: Compute the absolute value of packed signed 8-bit
-// integers in "a", and store the unsigned results in "dst".
+// SSSE3_MM_ABS_EPI8 does the same as the intrinsic _mm_abs_epi8 (pabsb xmm, xmm).
 func SSSE3_MM_ABS_EPI8(a M128) M128 {
 	return internal.SSSE3_MM_ABS_EPI8(a)
 }
 
-// SSSE3_MM_ABS_PI16 is _mm_abs_pi16: Compute the absolute value of packed signed 16-bit
-// integers in "a", and store the unsigned results in "dst".
+// SSSE3_MM_ABS_PI16 does the same as the intrinsic _mm_abs_pi16 (pabsw mm, mm).
 func SSSE3_MM_ABS_PI16(a M64) M64 {
 	return internal.SSSE3_MM_ABS_PI16(a)
 }
 
-// SSSE3_MM_ABS_EPI16 is _mm_abs_epi16: Compute the absolute value of packed signed 16-bit
-// integers in "a", and store the unsigned results in "dst".
+// SSSE3_MM_ABS_EPI16 does the same as the intrinsic _mm_abs_epi16 (pabsw xmm, xmm).
 func SSSE3_MM_ABS_EPI16(a M128) M128 {
 	return internal.SSSE3_MM_ABS_EPI16(a)
 }
 
-// SSSE3_MM_ABS_PI32 is _mm_abs_pi32: Compute the absolute value of packed signed 32-bit
-// integers in "a", and store the unsigned results in "dst".
+// SSSE3_MM_ABS_PI32 does the same as the intrinsic _mm_abs_pi32 (pabsd mm, mm).
 func SSSE3_MM_ABS_PI32(a M64) M64 {
 	return internal.SSSE3_MM_ABS_PI32(a)
 }
 
-// SSSE3_MM_ABS_EPI32 is _mm_abs_epi32: Compute the absolute value of packed signed 32-bit
-// integers in "a", and store the unsigned results in "dst".
+// SSSE3_MM_ABS_EPI32 does the same as the intrinsic _mm_abs_epi32 (pabsd xmm, xmm).
 func SSSE3_MM_ABS_EPI32(a M128) M128 {
 	return internal.SSSE3_MM_ABS_EPI32(a)
 }
 
-// SSSE3_MM_SHUFFLE_EPI8 is _mm_shuffle_epi8: Shuffle packed 8-bit integers in "a"
-// according to shuffle control mask in the corresponding 8-bit element of "b", and store
-// the results in "dst".
+// SSSE3_MM_SHUFFLE_EPI8 does the same as the intrinsic _mm_shuffle_epi8 (pshufb xmm, xmm).
 func SSSE3_MM_SHUFFLE_EPI8(a M128, b M128) M128 {
 	return internal.SSSE3_MM_SHUFFLE_EPI8(a, b)
 }
 
-// SSSE3_MM_SHUFFLE_PI8 is _mm_shuffle_pi8: Shuffle packed 8-bit integers in "a" according
-// to shuffle control mask in the corresponding 8-bit element of "b", and store the results
-// in "dst".
+// SSSE3_MM_SHUFFLE_PI8 does the same as the intrinsic _mm_shuffle_pi8 (pshufb mm, mm).
 func SSSE3_MM_SHUFFLE_PI8(a M64, b M64) M64 {
 	return internal.SSSE3_MM_SHUFFLE_PI8(a, b)
 }
 
-// SSSE3_MM_ALIGNR_EPI8 is _mm_alignr_epi8: Concatenate 16-byte blocks in "a" and "b" into
-// a 32-byte temporary result, shift the result right by "imm8" bytes, and store the low 16
-// bytes in "dst".
+// SSSE3_MM_ALIGNR_EPI8 does the same as the intrinsic _mm_alignr_epi8 (palignr xmm, xmm,
+// imm8).
 func SSSE3_MM_ALIGNR_EPI8(a M128, b M128, imm8 int32) M128 {
 	return internal.SSSE3_MM_ALIGNR_EPI8(a, b, imm8)
 }
 
-// SSSE3_MM_ALIGNR_PI8 is _mm_alignr_pi8: Concatenate 8-byte blocks in "a" and "b" into a
-// 16-byte temporary result, shift the result right by "imm8" bytes, and store the low 16
-// bytes in "dst".
+// SSSE3_MM_ALIGNR_PI8 does the same as the intrinsic _mm_alignr_pi8 (palignr mm, mm,
+// imm8).
 func SSSE3_MM_ALIGNR_PI8(a M64, b M64, imm8 int32) M64 {
 	return internal.SSSE3_MM_ALIGNR_PI8(a, b, imm8)
 }
 
-// SSSE3_MM_HADD_EPI16 is _mm_hadd_epi16: Horizontally add adjacent pairs of 16-bit
-// integers in "a" and "b", and pack the signed 16-bit results in "dst".
+// SSSE3_MM_HADD_EPI16 does the same as the intrinsic _mm_hadd_epi16 (phaddw xmm, xmm).
 func SSSE3_MM_HADD_EPI16(a M128, b M128) M128 {
 	return internal.SSSE3_MM_HADD_EPI16(a, b)
 }
 
-// SSSE3_MM_HADDS_EPI16 is _mm_hadds_epi16: Horizontally add adjacent pairs of signed
-// 16-bit integers in "a" and "b" using saturation, and pack the signed 16-bit results in
-// "dst".
+// SSSE3_MM_HADDS_EPI16 does the same as the intrinsic _mm_hadds_epi16 (phaddsw xmm, xmm).
 func SSSE3_MM_HADDS_EPI16(a M128, b M128) M128 {
 	return internal.SSSE3_MM_HADDS_EPI16(a, b)
 }
 
-// SSSE3_MM_HADD_EPI32 is _mm_hadd_epi32: Horizontally add adjacent pairs of 32-bit
-// integers in "a" and "b", and pack the signed 32-bit results in "dst".
+// SSSE3_MM_HADD_EPI32 does the same as the intrinsic _mm_hadd_epi32 (phaddd xmm, xmm).
 func SSSE3_MM_HADD_EPI32(a M128, b M128) M128 {
 	return internal.SSSE3_MM_HADD_EPI32(a, b)
 }
 
-// SSSE3_MM_HADD_PI16 is _mm_hadd_pi16: Horizontally add adjacent pairs of 16-bit integers
-// in "a" and "b", and pack the signed 16-bit results in "dst".
+// SSSE3_MM_HADD_PI16 does the same as the intrinsic _mm_hadd_pi16 (phaddw mm, mm).
 func SSSE3_MM_HADD_PI16(a M64, b M64) M64 {
 	return internal.SSSE3_MM_HADD_PI16(a, b)
 }
 
-// SSSE3_MM_HADD_PI32 is _mm_hadd_pi32: Horizontally add adjacent pairs of 32-bit integers
-// in "a" and "b", and pack the signed 32-bit results in "dst".
+// SSSE3_MM_HADD_PI32 does the same as the intrinsic _mm_hadd_pi32 (phaddw mm, mm).
 func SSSE3_MM_HADD_PI32(a M64, b M64) M64 {
 	return internal.SSSE3_MM_HADD_PI32(a, b)
 }
 
-// SSSE3_MM_HADDS_PI16 is _mm_hadds_pi16: Horizontally add adjacent pairs of signed 16-bit
-// integers in "a" and "b" using saturation, and pack the signed 16-bit results in "dst".
+// SSSE3_MM_HADDS_PI16 does the same as the intrinsic _mm_hadds_pi16 (phaddsw mm, mm).
 func SSSE3_MM_HADDS_PI16(a M64, b M64) M64 {
 	return internal.SSSE3_MM_HADDS_PI16(a, b)
 }
 
-// SSSE3_MM_HSUB_EPI16 is _mm_hsub_epi16: Horizontally subtract adjacent pairs of 16-bit
-// integers in "a" and "b", and pack the signed 16-bit results in "dst".
+// SSSE3_MM_HSUB_EPI16 does the same as the intrinsic _mm_hsub_epi16 (phsubw xmm, xmm).
 func SSSE3_MM_HSUB_EPI16(a M128, b M128) M128 {
 	return internal.SSSE3_MM_HSUB_EPI16(a, b)
 }
 
-// SSSE3_MM_HSUBS_EPI16 is _mm_hsubs_epi16: Horizontally subtract adjacent pairs of signed
-// 16-bit integers in "a" and "b" using saturation, and pack the signed 16-bit results in
-// "dst".
+// SSSE3_MM_HSUBS_EPI16 does the same as the intrinsic _mm_hsubs_epi16 (phsubsw xmm, xmm).
 func SSSE3_MM_HSUBS_EPI16(a M128, b M128) M128 {
 	return internal.SSSE3_MM_HSUBS_EPI16(a, b)
 }
 
-// SSSE3_MM_HSUB_EPI32 is _mm_hsub_epi32: Horizontally subtract adjacent pairs of 32-bit
-// integers in "a" and "b", and pack the signed 32-bit results in "dst".
+// SSSE3_MM_HSUB_EPI32 does the same as the intrinsic _mm_hsub_epi32 (phsubd xmm, xmm).
 func SSSE3_MM_HSUB_EPI32(a M128, b M128) M128 {
 	return internal.SSSE3_MM_HSUB_EPI32(a, b)
 }
 
-// SSSE3_MM_HSUB_PI16 is _mm_hsub_pi16: Horizontally subtract adjacent pairs of 16-bit
-// integers in "a" and "b", and pack the signed 16-bit results in "dst".
+// SSSE3_MM_HSUB_PI16 does the same as the intrinsic _mm_hsub_pi16 (phsubw mm, mm).
 func SSSE3_MM_HSUB_PI16(a M64, b M64) M64 {
 	return internal.SSSE3_MM_HSUB_PI16(a, b)
 }
 
-// SSSE3_MM_HSUB_PI32 is _mm_hsub_pi32: Horizontally subtract adjacent pairs of 32-bit
-// integers in "a" and "b", and pack the signed 32-bit results in "dst".
+// SSSE3_MM_HSUB_PI32 does the same as the intrinsic _mm_hsub_pi32 (phsubd mm, mm).
 func SSSE3_MM_HSUB_PI32(a M64, b M64) M64 {
 	return internal.SSSE3_MM_HSUB_PI32(a, b)
 }
 
-// SSSE3_MM_HSUBS_PI16 is _mm_hsubs_pi16: Horizontally subtract adjacent pairs of signed
-// 16-bit integers in "a" and "b" using saturation, and pack the signed 16-bit results in
-// "dst".
+// SSSE3_MM_HSUBS_PI16 does the same as the intrinsic _mm_hsubs_pi16 (phsubsw mm, mm).
 func SSSE3_MM_HSUBS_PI16(a M64, b M64) M64 {
 	return internal.SSSE3_MM_HSUBS_PI16(a, b)
 }
 
-// SSSE3_MM_MADDUBS_EPI16 is _mm_maddubs_epi16: Vertically multiply each unsigned 8-bit
-// integer from "a" with the corresponding signed 8-bit integer from "b", producing
-// intermediate signed 16-bit integers. Horizontally add adjacent pairs of intermediate
-// signed 16-bit integers, and pack the saturated results in "dst".
+// SSSE3_MM_MADDUBS_EPI16 does the same as the intrinsic _mm_maddubs_epi16 (pmaddubsw xmm,
+// xmm).
 func SSSE3_MM_MADDUBS_EPI16(a M128, b M128) M128 {
 	return internal.SSSE3_MM_MADDUBS_EPI16(a, b)
 }
 
-// SSSE3_MM_MADDUBS_PI16 is _mm_maddubs_pi16: Vertically multiply each unsigned 8-bit
-// integer from "a" with the corresponding signed 8-bit integer from "b", producing
-// intermediate signed 16-bit integers. Horizontally add adjacent pairs of intermediate
-// signed 16-bit integers, and pack the saturated results in "dst".
+// SSSE3_MM_MADDUBS_PI16 does the same as the intrinsic _mm_maddubs_pi16 (pmaddubsw mm,
+// mm).
 func SSSE3_MM_MADDUBS_PI16(a M64, b M64) M64 {
 	return internal.SSSE3_MM_MADDUBS_PI16(a, b)
 }
 
-// SSSE3_MM_MULHRS_EPI16 is _mm_mulhrs_epi16: Multiply packed signed 16-bit integers in "a"
-// and "b", producing intermediate signed 32-bit integers. Truncate each intermediate
-// integer to the 18 most significant bits, round by adding 1, and store bits [16:1] to
-// "dst".
+// SSSE3_MM_MULHRS_EPI16 does the same as the intrinsic _mm_mulhrs_epi16 (pmulhrsw xmm,
+// xmm).
 func SSSE3_MM_MULHRS_EPI16(a M128, b M128) M128 {
 	return internal.SSSE3_MM_MULHRS_EPI16(a, b)
 }
 
-// SSSE3_MM_MULHRS_PI16 is _mm_mulhrs_pi16: Multiply packed signed 16-bit integers in "a"
-// and "b", producing intermediate signed 32-bit integers. Truncate each intermediate
-// integer to the 18 most significant bits, round by adding 1, and store bits [16:1] to
-// "dst".
+// SSSE3_MM_MULHRS_PI16 does the same as the intrinsic _mm_mulhrs_pi16 (pmulhrsw mm, mm).
 func SSSE3_MM_MULHRS_PI16(a M64, b M64) M64 {
 	return internal.SSSE3_MM_MULHRS_PI16(a, b)
 }
 
-// SSSE3_MM_SIGN_EPI8 is _mm_sign_epi8: Negate packed 8-bit integers in "a" when the
-// corresponding signed 8-bit integer in "b" is negative, and store the results in "dst".
-// Element in "dst" are zeroed out when the corresponding element in "b" is zero.
+// SSSE3_MM_SIGN_EPI8 does the same as the intrinsic _mm_sign_epi8 (psignb xmm, xmm).
 func SSSE3_MM_SIGN_EPI8(a M128, b M128) M128 {
 	return internal.SSSE3_MM_SIGN_EPI8(a, b)
 }
 
-// SSSE3_MM_SIGN_EPI16 is _mm_sign_epi16: Negate packed 16-bit integers in "a" when the
-// corresponding signed 16-bit integer in "b" is negative, and store the results in "dst".
-// Element in "dst" are zeroed out when the corresponding element in "b" is zero.
+// SSSE3_MM_SIGN_EPI16 does the same as the intrinsic _mm_sign_epi16 (psignw xmm, xmm).
 func SSSE3_MM_SIGN_EPI16(a M128, b M128) M128 {
 	return internal.SSSE3_MM_SIGN_EPI16(a, b)
 }
 
-// SSSE3_MM_SIGN_EPI32 is _mm_sign_epi32: Negate packed 32-bit integers in "a" when the
-// corresponding signed 32-bit integer in "b" is negative, and store the results in "dst".
-// Element in "dst" are zeroed out when the corresponding element in "b" is zero.
+// SSSE3_MM_SIGN_EPI32 does the same as the intrinsic _mm_sign_epi32 (psignd xmm, xmm).
 func SSSE3_MM_SIGN_EPI32(a M128, b M128) M128 {
 	return internal.SSSE3_MM_SIGN_EPI32(a, b)
 }
 
-// SSSE3_MM_SIGN_PI8 is _mm_sign_pi8: Negate packed 8-bit integers in "a" when the
-// corresponding signed 8-bit integer in "b" is negative, and store the results in "dst".
-// Element in "dst" are zeroed out when the corresponding element in "b" is zero.
+// SSSE3_MM_SIGN_PI8 does the same as the intrinsic _mm_sign_pi8 (psignb mm, mm).
 func SSSE3_MM_SIGN_PI8(a M64, b M64) M64 {
 	return internal.SSSE3_MM_SIGN_PI8(a, b)
 }
 
-// SSSE3_MM_SIGN_PI16 is _mm_sign_pi16: Negate packed 16-bit integers in "a" when the
-// corresponding signed 16-bit integer in "b" is negative, and store the results in "dst".
-// Element in "dst" are zeroed out when the corresponding element in "b" is zero.
+// SSSE3_MM_SIGN_PI16 does the same as the intrinsic _mm_sign_pi16 (psignw mm, mm).
 func SSSE3_MM_SIGN_PI16(a M64, b M64) M64 {
 	return internal.SSSE3_MM_SIGN_PI16(a, b)
 }
 
-// SSSE3_MM_SIGN_PI32 is _mm_sign_pi32: Negate packed 32-bit integers in "a" when the
-// corresponding signed 32-bit integer in "b" is negative, and store the results in "dst".
-// Element in "dst" are zeroed out when the corresponding element in "b" is zero.
+// SSSE3_MM_SIGN_PI32 does the same as the intrinsic _mm_sign_pi32 (psignd mm, mm).
 func SSSE3_MM_SIGN_PI32(a M64, b M64) M64 {
 	return internal.SSSE3_MM_SIGN_PI32(a, b)
 }

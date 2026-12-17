@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,9 +39,8 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm_cmpistrm: Compare packed strings with implicit lengths in "a" and "b" using the control
-// in "imm8", and store the generated mask in "dst". imm8 selects the data format, the compare,
-// the polarity and the output (the _SIDD_ constants).
+// _mm_cmpistrm: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	__m128i _mm_cmpistrm(__m128i a, __m128i b, const int imm8)
 //	SSE4.2: pcmpistrm xmm, xmm, imm8
@@ -37,9 +50,8 @@
 #define SSE42_MM_CMPISTRM(imm8) PCMPISTRM $(imm8), X1, X0
 
 
-// _mm_cmpistrm: Compare packed strings with implicit lengths in "a" and "b" using the control
-// in "imm8", and store the generated mask in "dst". imm8 selects the data format, the compare,
-// the polarity and the output (the _SIDD_ constants).
+// _mm_cmpistrm: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	__m128i _mm_cmpistrm(__m128i a, __m128i b, const int imm8)
 //	SSE4.2: pcmpistrm xmm, xmm, imm8
@@ -49,9 +61,8 @@
 #define SSE42_MM_CMPISTRM_VEX(imm8) VPCMPISTRM $(imm8), X1, X0
 
 
-// _mm_cmpistri: Compare packed strings with implicit lengths in "a" and "b" using the control
-// in "imm8", and store the generated index in "dst". imm8 selects the data format, the
-// compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpistri: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpistri(__m128i a, __m128i b, const int imm8)
 //	SSE4.2: pcmpistri xmm, xmm, imm8
@@ -63,9 +74,8 @@
 	MOVL CX, AX
 
 
-// _mm_cmpistri: Compare packed strings with implicit lengths in "a" and "b" using the control
-// in "imm8", and store the generated index in "dst". imm8 selects the data format, the
-// compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpistri: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpistri(__m128i a, __m128i b, const int imm8)
 //	SSE4.2: pcmpistri xmm, xmm, imm8
@@ -77,9 +87,8 @@
 	MOVL CX, AX
 
 
-// _mm_cmpistrz: Compare packed strings with implicit lengths in "a" and "b" using the control
-// in "imm8", and returns 1 if any character in "b" was null, and 0 otherwise. imm8 selects the
-// data format, the compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpistrz: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpistrz(__m128i a, __m128i b, const int imm8)
 //	SSE4.2: pcmpistri xmm, xmm, imm8
@@ -92,9 +101,8 @@
 	SETEQ AL
 
 
-// _mm_cmpistrz: Compare packed strings with implicit lengths in "a" and "b" using the control
-// in "imm8", and returns 1 if any character in "b" was null, and 0 otherwise. imm8 selects the
-// data format, the compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpistrz: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpistrz(__m128i a, __m128i b, const int imm8)
 //	SSE4.2: pcmpistri xmm, xmm, imm8
@@ -107,9 +115,8 @@
 	SETEQ AL
 
 
-// _mm_cmpistrc: Compare packed strings with implicit lengths in "a" and "b" using the control
-// in "imm8", and returns 1 if the resulting mask was non-zero, and 0 otherwise. imm8 selects
-// the data format, the compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpistrc: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpistrc(__m128i a, __m128i b, const int imm8)
 //	SSE4.2: pcmpistri xmm, xmm, imm8
@@ -122,9 +129,8 @@
 	SETCS AL
 
 
-// _mm_cmpistrc: Compare packed strings with implicit lengths in "a" and "b" using the control
-// in "imm8", and returns 1 if the resulting mask was non-zero, and 0 otherwise. imm8 selects
-// the data format, the compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpistrc: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpistrc(__m128i a, __m128i b, const int imm8)
 //	SSE4.2: pcmpistri xmm, xmm, imm8
@@ -137,9 +143,8 @@
 	SETCS AL
 
 
-// _mm_cmpistrs: Compare packed strings with implicit lengths in "a" and "b" using the control
-// in "imm8", and returns 1 if any character in "a" was null, and 0 otherwise. imm8 selects the
-// data format, the compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpistrs: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpistrs(__m128i a, __m128i b, const int imm8)
 //	SSE4.2: pcmpistri xmm, xmm, imm8
@@ -152,9 +157,8 @@
 	SETMI AL
 
 
-// _mm_cmpistrs: Compare packed strings with implicit lengths in "a" and "b" using the control
-// in "imm8", and returns 1 if any character in "a" was null, and 0 otherwise. imm8 selects the
-// data format, the compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpistrs: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpistrs(__m128i a, __m128i b, const int imm8)
 //	SSE4.2: pcmpistri xmm, xmm, imm8
@@ -167,9 +171,8 @@
 	SETMI AL
 
 
-// _mm_cmpistro: Compare packed strings with implicit lengths in "a" and "b" using the control
-// in "imm8", and returns bit 0 of the resulting bit mask. imm8 selects the data format, the
-// compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpistro: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpistro(__m128i a, __m128i b, const int imm8)
 //	SSE4.2: pcmpistri xmm, xmm, imm8
@@ -182,9 +185,8 @@
 	SETOS AL
 
 
-// _mm_cmpistro: Compare packed strings with implicit lengths in "a" and "b" using the control
-// in "imm8", and returns bit 0 of the resulting bit mask. imm8 selects the data format, the
-// compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpistro: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpistro(__m128i a, __m128i b, const int imm8)
 //	SSE4.2: pcmpistri xmm, xmm, imm8
@@ -197,10 +199,8 @@
 	SETOS AL
 
 
-// _mm_cmpistra: Compare packed strings with implicit lengths in "a" and "b" using the control
-// in "imm8", and returns 1 if "b" did not contain a null character and the resulting mask was
-// zero, and 0 otherwise. imm8 selects the data format, the compare, the polarity and the
-// output (the _SIDD_ constants).
+// _mm_cmpistra: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpistra(__m128i a, __m128i b, const int imm8)
 //	SSE4.2: pcmpistri xmm, xmm, imm8
@@ -213,10 +213,8 @@
 	SETHI AL
 
 
-// _mm_cmpistra: Compare packed strings with implicit lengths in "a" and "b" using the control
-// in "imm8", and returns 1 if "b" did not contain a null character and the resulting mask was
-// zero, and 0 otherwise. imm8 selects the data format, the compare, the polarity and the
-// output (the _SIDD_ constants).
+// _mm_cmpistra: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpistra(__m128i a, __m128i b, const int imm8)
 //	SSE4.2: pcmpistri xmm, xmm, imm8
@@ -229,9 +227,8 @@
 	SETHI AL
 
 
-// _mm_cmpestrm: Compare packed strings in "a" and "b" with lengths "la" and "lb" using the
-// control in "imm8", and store the generated mask in "dst". imm8 selects the data format, the
-// compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpestrm: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	__m128i _mm_cmpestrm(__m128i a, int la, __m128i b, int lb, const int imm8)
 //	SSE4.2: pcmpestrm xmm, xmm, imm8
@@ -244,9 +241,8 @@
 	PCMPESTRM $(imm8), X1, X0
 
 
-// _mm_cmpestrm: Compare packed strings in "a" and "b" with lengths "la" and "lb" using the
-// control in "imm8", and store the generated mask in "dst". imm8 selects the data format, the
-// compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpestrm: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	__m128i _mm_cmpestrm(__m128i a, int la, __m128i b, int lb, const int imm8)
 //	SSE4.2: pcmpestrm xmm, xmm, imm8
@@ -259,9 +255,8 @@
 	VPCMPESTRM $(imm8), X1, X0
 
 
-// _mm_cmpestri: Compare packed strings in "a" and "b" with lengths "la" and "lb" using the
-// control in "imm8", and store the generated index in "dst". imm8 selects the data format, the
-// compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpestri: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpestri(__m128i a, int la, __m128i b, int lb, const int imm8)
 //	SSE4.2: pcmpestri xmm, xmm, imm8
@@ -275,9 +270,8 @@
 	MOVL CX, AX
 
 
-// _mm_cmpestri: Compare packed strings in "a" and "b" with lengths "la" and "lb" using the
-// control in "imm8", and store the generated index in "dst". imm8 selects the data format, the
-// compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpestri: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpestri(__m128i a, int la, __m128i b, int lb, const int imm8)
 //	SSE4.2: pcmpestri xmm, xmm, imm8
@@ -291,9 +285,8 @@
 	MOVL CX, AX
 
 
-// _mm_cmpestrz: Compare packed strings in "a" and "b" with lengths "la" and "lb" using the
-// control in "imm8", and returns 1 if any character in "b" was null, and 0 otherwise. imm8
-// selects the data format, the compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpestrz: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpestrz(__m128i a, int la, __m128i b, int lb, const int imm8)
 //	SSE4.2: pcmpestri xmm, xmm, imm8
@@ -308,9 +301,8 @@
 	SETEQ AL
 
 
-// _mm_cmpestrz: Compare packed strings in "a" and "b" with lengths "la" and "lb" using the
-// control in "imm8", and returns 1 if any character in "b" was null, and 0 otherwise. imm8
-// selects the data format, the compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpestrz: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpestrz(__m128i a, int la, __m128i b, int lb, const int imm8)
 //	SSE4.2: pcmpestri xmm, xmm, imm8
@@ -325,9 +317,8 @@
 	SETEQ AL
 
 
-// _mm_cmpestrc: Compare packed strings in "a" and "b" with lengths "la" and "lb" using the
-// control in "imm8", and returns 1 if the resulting mask was non-zero, and 0 otherwise. imm8
-// selects the data format, the compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpestrc: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpestrc(__m128i a, int la, __m128i b, int lb, const int imm8)
 //	SSE4.2: pcmpestri xmm, xmm, imm8
@@ -342,9 +333,8 @@
 	SETCS AL
 
 
-// _mm_cmpestrc: Compare packed strings in "a" and "b" with lengths "la" and "lb" using the
-// control in "imm8", and returns 1 if the resulting mask was non-zero, and 0 otherwise. imm8
-// selects the data format, the compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpestrc: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpestrc(__m128i a, int la, __m128i b, int lb, const int imm8)
 //	SSE4.2: pcmpestri xmm, xmm, imm8
@@ -359,9 +349,8 @@
 	SETCS AL
 
 
-// _mm_cmpestrs: Compare packed strings in "a" and "b" with lengths "la" and "lb" using the
-// control in "imm8", and returns 1 if any character in "a" was null, and 0 otherwise. imm8
-// selects the data format, the compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpestrs: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpestrs(__m128i a, int la, __m128i b, int lb, const int imm8)
 //	SSE4.2: pcmpestri xmm, xmm, imm8
@@ -376,9 +365,8 @@
 	SETMI AL
 
 
-// _mm_cmpestrs: Compare packed strings in "a" and "b" with lengths "la" and "lb" using the
-// control in "imm8", and returns 1 if any character in "a" was null, and 0 otherwise. imm8
-// selects the data format, the compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpestrs: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpestrs(__m128i a, int la, __m128i b, int lb, const int imm8)
 //	SSE4.2: pcmpestri xmm, xmm, imm8
@@ -393,9 +381,8 @@
 	SETMI AL
 
 
-// _mm_cmpestro: Compare packed strings in "a" and "b" with lengths "la" and "lb" using the
-// control in "imm8", and returns bit 0 of the resulting bit mask. imm8 selects the data
-// format, the compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpestro: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpestro(__m128i a, int la, __m128i b, int lb, const int imm8)
 //	SSE4.2: pcmpestri xmm, xmm, imm8
@@ -410,9 +397,8 @@
 	SETOS AL
 
 
-// _mm_cmpestro: Compare packed strings in "a" and "b" with lengths "la" and "lb" using the
-// control in "imm8", and returns bit 0 of the resulting bit mask. imm8 selects the data
-// format, the compare, the polarity and the output (the _SIDD_ constants).
+// _mm_cmpestro: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpestro(__m128i a, int la, __m128i b, int lb, const int imm8)
 //	SSE4.2: pcmpestri xmm, xmm, imm8
@@ -427,10 +413,8 @@
 	SETOS AL
 
 
-// _mm_cmpestra: Compare packed strings in "a" and "b" with lengths "la" and "lb" using the
-// control in "imm8", and returns 1 if "b" did not contain a null character and the resulting
-// mask was zero, and 0 otherwise. imm8 selects the data format, the compare, the polarity and
-// the output (the _SIDD_ constants).
+// _mm_cmpestra: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpestra(__m128i a, int la, __m128i b, int lb, const int imm8)
 //	SSE4.2: pcmpestri xmm, xmm, imm8
@@ -445,10 +429,8 @@
 	SETHI AL
 
 
-// _mm_cmpestra: Compare packed strings in "a" and "b" with lengths "la" and "lb" using the
-// control in "imm8", and returns 1 if "b" did not contain a null character and the resulting
-// mask was zero, and 0 otherwise. imm8 selects the data format, the compare, the polarity and
-// the output (the _SIDD_ constants).
+// _mm_cmpestra: imm8 selects the data format, the compare, the polarity and the output (the
+// _SIDD_ constants).
 //
 //	int _mm_cmpestra(__m128i a, int la, __m128i b, int lb, const int imm8)
 //	SSE4.2: pcmpestri xmm, xmm, imm8
@@ -463,8 +445,7 @@
 	SETHI AL
 
 
-// _mm_cmpgt_epi64: Compare packed signed 64-bit integers in "a" and "b" for greater-than, and
-// store the results in "dst".
+// _mm_cmpgt_epi64
 //
 //	__m128i _mm_cmpgt_epi64(__m128i a, __m128i b)
 //	SSE4.2: pcmpgtq xmm, xmm
@@ -473,8 +454,7 @@
 #define SSE42_MM_CMPGT_EPI64(a, b) PCMPGTQ b, a
 
 
-// _mm_cmpgt_epi64: Compare packed signed 64-bit integers in "a" and "b" for greater-than, and
-// store the results in "dst".
+// _mm_cmpgt_epi64
 //
 //	__m128i _mm_cmpgt_epi64(__m128i a, __m128i b)
 //	SSE4.2: pcmpgtq xmm, xmm
@@ -484,8 +464,7 @@
 #define SSE42_MM_CMPGT_EPI64_VEX(dst, a, b) VPCMPGTQ b, a, dst
 
 
-// _mm_crc32_u8: Starting with the initial value in "crc", accumulates a CRC32 value for
-// unsigned 8-bit integer "v", and stores the result in "dst".
+// _mm_crc32_u8
 //
 //	unsigned int _mm_crc32_u8(unsigned int crc, unsigned char v)
 //	SSE4.2: crc32 r32, r8
@@ -494,8 +473,7 @@
 #define SSE42_MM_CRC32_U8(crc, v_b) CRC32B v_b, crc
 
 
-// _mm_crc32_u16: Starting with the initial value in "crc", accumulates a CRC32 value for
-// unsigned 16-bit integer "v", and stores the result in "dst".
+// _mm_crc32_u16
 //
 //	unsigned int _mm_crc32_u16(unsigned int crc, unsigned short v)
 //	SSE4.2: crc32 r32, r16
@@ -504,8 +482,7 @@
 #define SSE42_MM_CRC32_U16(crc, v) CRC32W v, crc
 
 
-// _mm_crc32_u32: Starting with the initial value in "crc", accumulates a CRC32 value for
-// unsigned 32-bit integer "v", and stores the result in "dst".
+// _mm_crc32_u32
 //
 //	unsigned int _mm_crc32_u32(unsigned int crc, unsigned int v)
 //	SSE4.2: crc32 r32, r32
@@ -514,8 +491,7 @@
 #define SSE42_MM_CRC32_U32(crc, v) CRC32L v, crc
 
 
-// _mm_crc32_u64: Starting with the initial value in "crc", accumulates a CRC32 value for
-// unsigned 64-bit integer "v", and stores the result in "dst".
+// _mm_crc32_u64
 //
 //	unsigned __int64 _mm_crc32_u64(unsigned __int64 crc, unsigned __int64 v)
 //	SSE4.2: crc32 r64, r64

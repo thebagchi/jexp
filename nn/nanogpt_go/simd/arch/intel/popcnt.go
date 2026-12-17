@@ -4,26 +4,22 @@ package intel
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
-// POPCNT_MM_POPCNT_U32 is _mm_popcnt_u32: Count the number of bits set to 1 in unsigned
-// 32-bit integer "a", and return that count in "dst".
+// POPCNT_MM_POPCNT_U32 does the same as the intrinsic _mm_popcnt_u32 (popcnt r32, r32).
 func POPCNT_MM_POPCNT_U32(a uint32) int32 {
 	return internal.POPCNT_MM_POPCNT_U32(a)
 }
 
-// POPCNT_MM_POPCNT_U64 is _mm_popcnt_u64: Count the number of bits set to 1 in unsigned
-// 64-bit integer "a", and return that count in "dst".
+// POPCNT_MM_POPCNT_U64 does the same as the intrinsic _mm_popcnt_u64 (popcnt r64, r64).
 func POPCNT_MM_POPCNT_U64(a uint64) int64 {
 	return internal.POPCNT_MM_POPCNT_U64(a)
 }
 
-// POPCNT_POPCNT32 is _popcnt32: Count the number of bits set to 1 in 32-bit integer "a",
-// and return that count in "dst".
+// POPCNT_POPCNT32 does the same as the intrinsic _popcnt32 (popcnt r32, r32).
 func POPCNT_POPCNT32(a int32) int32 {
 	return internal.POPCNT_POPCNT32(a)
 }
 
-// POPCNT_POPCNT64 is _popcnt64: Count the number of bits set to 1 in 64-bit integer "a",
-// and return that count in "dst".
+// POPCNT_POPCNT64 does the same as the intrinsic _popcnt64 (popcnt r64, r64).
 func POPCNT_POPCNT64(a int64) int32 {
 	return internal.POPCNT_POPCNT64(a)
 }

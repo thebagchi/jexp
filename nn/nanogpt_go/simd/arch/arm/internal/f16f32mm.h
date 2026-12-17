@@ -13,6 +13,10 @@
 // int16x4x2_t) has a parameter for each register: result0, result1, ...; the registers
 // of a list follow one another (V4, V5).
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instruction, but
+// not what it does. For this, refer to the Arm documentation:
+// https://developer.arm.com/architectures/instruction-sets/intrinsics
+//
 // The Go assembler has no form of some instructions. Their macros write the machine word
 // with WORD and take register numbers, not names: 3 for V3, F3 or R3. The first note of
 // such a macro says so.
@@ -22,14 +26,7 @@
 // zig cc for the same instruction.
 
 
-// vmmlaq_f32_f16: Half-precision matrix multiply-accumulate to single-precision. This
-// instruction multiplies the 2×4 matrix of half-precision values held in the first source
-// vector by the 4×2 matrix of half-precision values in the second source vector. The
-// intermediate single-precision results are calculated as a sum of two fused sum-of-products
-// using two pairs of adjacent half-precision values from each of the source vectors, and
-// rounded before accumulation into the 2×2 matrix of single-precision results in the
-// destination vector. This is equivalent to performing a 4-way dot product per destination
-// element.
+// vmmlaq_f32_f16
 //
 //	float32x4_t vmmlaq_f32_f16(float32x4_t r, float16x8_t a, float16x8_t b)
 //	f16f32mm: fmmla Vd.4S,Vn.8H,Vm.8H

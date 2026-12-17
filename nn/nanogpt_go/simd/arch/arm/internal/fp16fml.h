@@ -13,6 +13,10 @@
 // int16x4x2_t) has a parameter for each register: result0, result1, ...; the registers
 // of a list follow one another (V4, V5).
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instruction, but
+// not what it does. For this, refer to the Arm documentation:
+// https://developer.arm.com/architectures/instruction-sets/intrinsics
+//
 // The Go assembler has no form of some instructions. Their macros write the machine word
 // with WORD and take register numbers, not names: 3 for V3, F3 or R3. The first note of
 // such a macro says so.
@@ -22,11 +26,7 @@
 // zig cc for the same instruction.
 
 
-// vfmlal_low_f16: Floating-point fused Multiply-Add Long to accumulator (vector). This
-// instruction multiplies corresponding half-precision floating-point values in the vectors in
-// the two source SIMD&FP registers, and accumulates the product to the corresponding vector
-// element of the destination SIMD&FP register. The instruction does not round the result of
-// the multiply before the accumulation.
+// vfmlal_low_f16
 //
 //	float32x2_t vfmlal_low_f16(float32x2_t r, float16x4_t a, float16x4_t b)
 //	fp16fml: fmlal Vd.2S,Vn.2H,Vm.2H
@@ -38,11 +38,7 @@
 #define FP16FML_VFMLAL_LOW_F16(r, a, b) WORD $(0x0e20ec00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vfmlsl_low_f16: Floating-point fused Multiply-Subtract Long from accumulator (vector). This
-// instruction negates the values in the vector of one SIMD&FP register, multiplies these with
-// the corresponding values in another vector, and accumulates the product to the corresponding
-// vector element of the destination SIMD&FP register. The instruction does not round the
-// result of the multiply before the accumulation.
+// vfmlsl_low_f16
 //
 //	float32x2_t vfmlsl_low_f16(float32x2_t r, float16x4_t a, float16x4_t b)
 //	fp16fml: fmlsl Vd.2S,Vn.2H,Vm.2H
@@ -54,11 +50,7 @@
 #define FP16FML_VFMLSL_LOW_F16(r, a, b) WORD $(0x0ea0ec00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vfmlalq_low_f16: Floating-point fused Multiply-Add Long to accumulator (vector). This
-// instruction multiplies corresponding half-precision floating-point values in the vectors in
-// the two source SIMD&FP registers, and accumulates the product to the corresponding vector
-// element of the destination SIMD&FP register. The instruction does not round the result of
-// the multiply before the accumulation.
+// vfmlalq_low_f16
 //
 //	float32x4_t vfmlalq_low_f16(float32x4_t r, float16x8_t a, float16x8_t b)
 //	fp16fml: fmlal Vd.4S,Vn.4H,Vm.4H
@@ -70,11 +62,7 @@
 #define FP16FML_VFMLALQ_LOW_F16(r, a, b) WORD $(0x4e20ec00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vfmlslq_low_f16: Floating-point fused Multiply-Subtract Long from accumulator (vector). This
-// instruction negates the values in the vector of one SIMD&FP register, multiplies these with
-// the corresponding values in another vector, and accumulates the product to the corresponding
-// vector element of the destination SIMD&FP register. The instruction does not round the
-// result of the multiply before the accumulation.
+// vfmlslq_low_f16
 //
 //	float32x4_t vfmlslq_low_f16(float32x4_t r, float16x8_t a, float16x8_t b)
 //	fp16fml: fmlsl Vd.4S,Vn.4H,Vm.4H
@@ -86,11 +74,7 @@
 #define FP16FML_VFMLSLQ_LOW_F16(r, a, b) WORD $(0x4ea0ec00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vfmlal_high_f16: Floating-point fused Multiply-Add Long to accumulator (vector). This
-// instruction multiplies corresponding half-precision floating-point values in the vectors in
-// the two source SIMD&FP registers, and accumulates the product to the corresponding vector
-// element of the destination SIMD&FP register. The instruction does not round the result of
-// the multiply before the accumulation.
+// vfmlal_high_f16
 //
 //	float32x2_t vfmlal_high_f16(float32x2_t r, float16x4_t a, float16x4_t b)
 //	fp16fml: fmlal2 Vd.2S,Vn.2H,Vm.2H
@@ -102,11 +86,7 @@
 #define FP16FML_VFMLAL_HIGH_F16(r, a, b) WORD $(0x2e20cc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vfmlsl_high_f16: Floating-point fused Multiply-Subtract Long from accumulator (vector). This
-// instruction negates the values in the vector of one SIMD&FP register, multiplies these with
-// the corresponding values in another vector, and accumulates the product to the corresponding
-// vector element of the destination SIMD&FP register. The instruction does not round the
-// result of the multiply before the accumulation.
+// vfmlsl_high_f16
 //
 //	float32x2_t vfmlsl_high_f16(float32x2_t r, float16x4_t a, float16x4_t b)
 //	fp16fml: fmlsl2 Vd.2S,Vn.2H,Vm.2H
@@ -118,11 +98,7 @@
 #define FP16FML_VFMLSL_HIGH_F16(r, a, b) WORD $(0x2ea0cc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vfmlalq_high_f16: Floating-point fused Multiply-Add Long to accumulator (vector). This
-// instruction multiplies corresponding half-precision floating-point values in the vectors in
-// the two source SIMD&FP registers, and accumulates the product to the corresponding vector
-// element of the destination SIMD&FP register. The instruction does not round the result of
-// the multiply before the accumulation.
+// vfmlalq_high_f16
 //
 //	float32x4_t vfmlalq_high_f16(float32x4_t r, float16x8_t a, float16x8_t b)
 //	fp16fml: fmlal2 Vd.4S,Vn.4H,Vm.4H
@@ -134,11 +110,7 @@
 #define FP16FML_VFMLALQ_HIGH_F16(r, a, b) WORD $(0x6e20cc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vfmlslq_high_f16: Floating-point fused Multiply-Subtract Long from accumulator (vector).
-// This instruction negates the values in the vector of one SIMD&FP register, multiplies these
-// with the corresponding values in another vector, and accumulates the product to the
-// corresponding vector element of the destination SIMD&FP register. The instruction does not
-// round the result of the multiply before the accumulation.
+// vfmlslq_high_f16
 //
 //	float32x4_t vfmlslq_high_f16(float32x4_t r, float16x8_t a, float16x8_t b)
 //	fp16fml: fmlsl2 Vd.4S,Vn.4H,Vm.4H
@@ -150,11 +122,7 @@
 #define FP16FML_VFMLSLQ_HIGH_F16(r, a, b) WORD $(0x6ea0cc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vfmlal_lane_low_f16: Floating-point fused Multiply-Add Long to accumulator (by element).
-// This instruction multiplies the vector elements in the first source SIMD&FP register by the
-// specified value in the second source SIMD&FP register, and accumulates the product to the
-// corresponding vector element of the destination SIMD&FP register. The instruction does not
-// round the result of the multiply before the accumulation.
+// vfmlal_lane_low_f16
 //
 //	float32x2_t vfmlal_lane_low_f16(float32x2_t r, float16x4_t a, float16x4_t b, const int lane)
 //	fp16fml: fmlal Vd.2S,Vn.2H,Vm.H[lane]
@@ -167,11 +135,7 @@
 #define FP16FML_VFMLAL_LANE_LOW_F16(r, a, b, lane) WORD $(0x0f800000|((r)&31)|(((a)&31)<<5)|(((b)&15)<<16)|(((lane)&3)<<20))
 
 
-// vfmlal_laneq_low_f16: Floating-point fused Multiply-Add Long to accumulator (by element).
-// This instruction multiplies the vector elements in the first source SIMD&FP register by the
-// specified value in the second source SIMD&FP register, and accumulates the product to the
-// corresponding vector element of the destination SIMD&FP register. The instruction does not
-// round the result of the multiply before the accumulation.
+// vfmlal_laneq_low_f16
 //
 //	float32x2_t vfmlal_laneq_low_f16(float32x2_t r, float16x4_t a, float16x8_t b, const int lane)
 //	fp16fml: fmlal Vd.2S,Vn.2H,Vm.H[lane]
@@ -184,11 +148,7 @@
 #define FP16FML_VFMLAL_LANEQ_LOW_F16(r, a, b, lane) WORD $(0x0f800000|((r)&31)|(((a)&31)<<5)|(((b)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vfmlalq_lane_low_f16: Floating-point fused Multiply-Add Long to accumulator (by element).
-// This instruction multiplies the vector elements in the first source SIMD&FP register by the
-// specified value in the second source SIMD&FP register, and accumulates the product to the
-// corresponding vector element of the destination SIMD&FP register. The instruction does not
-// round the result of the multiply before the accumulation.
+// vfmlalq_lane_low_f16
 //
 //	float32x4_t vfmlalq_lane_low_f16(float32x4_t r, float16x8_t a, float16x4_t b, const int lane)
 //	fp16fml: fmlal Vd.4S,Vn.4H,Vm.H[lane]
@@ -201,11 +161,7 @@
 #define FP16FML_VFMLALQ_LANE_LOW_F16(r, a, b, lane) WORD $(0x4f800000|((r)&31)|(((a)&31)<<5)|(((b)&15)<<16)|(((lane)&3)<<20))
 
 
-// vfmlalq_laneq_low_f16: Floating-point fused Multiply-Add Long to accumulator (by element).
-// This instruction multiplies the vector elements in the first source SIMD&FP register by the
-// specified value in the second source SIMD&FP register, and accumulates the product to the
-// corresponding vector element of the destination SIMD&FP register. The instruction does not
-// round the result of the multiply before the accumulation.
+// vfmlalq_laneq_low_f16
 //
 //	float32x4_t vfmlalq_laneq_low_f16(float32x4_t r, float16x8_t a, float16x8_t b, const int lane)
 //	fp16fml: fmlal Vd.4S,Vn.4H,Vm.H[lane]
@@ -218,10 +174,7 @@
 #define FP16FML_VFMLALQ_LANEQ_LOW_F16(r, a, b, lane) WORD $(0x4f800000|((r)&31)|(((a)&31)<<5)|(((b)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vfmlsl_lane_low_f16: Floating-point Multiply (by element). This instruction multiplies the
-// vector elements in the first source SIMD&FP register by the specified value in the second
-// source SIMD&FP register, places the results in a vector, and writes the vector to the
-// destination SIMD&FP register.
+// vfmlsl_lane_low_f16
 //
 //	float32x2_t vfmlsl_lane_low_f16(float32x2_t r, float16x4_t a, float16x4_t b, const int lane)
 //	fp16fml: fmlsl Vd.2S,Vn.2H,Vm.H[lane]
@@ -234,10 +187,7 @@
 #define FP16FML_VFMLSL_LANE_LOW_F16(r, a, b, lane) WORD $(0x0f804000|((r)&31)|(((a)&31)<<5)|(((b)&15)<<16)|(((lane)&3)<<20))
 
 
-// vfmlsl_laneq_low_f16: Floating-point Multiply (by element). This instruction multiplies the
-// vector elements in the first source SIMD&FP register by the specified value in the second
-// source SIMD&FP register, places the results in a vector, and writes the vector to the
-// destination SIMD&FP register.
+// vfmlsl_laneq_low_f16
 //
 //	float32x2_t vfmlsl_laneq_low_f16(float32x2_t r, float16x4_t a, float16x8_t b, const int lane)
 //	fp16fml: fmlsl Vd.2S,Vn.2H,Vm.H[lane]
@@ -250,10 +200,7 @@
 #define FP16FML_VFMLSL_LANEQ_LOW_F16(r, a, b, lane) WORD $(0x0f804000|((r)&31)|(((a)&31)<<5)|(((b)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vfmlslq_lane_low_f16: Floating-point Multiply (by element). This instruction multiplies the
-// vector elements in the first source SIMD&FP register by the specified value in the second
-// source SIMD&FP register, places the results in a vector, and writes the vector to the
-// destination SIMD&FP register.
+// vfmlslq_lane_low_f16
 //
 //	float32x4_t vfmlslq_lane_low_f16(float32x4_t r, float16x8_t a, float16x4_t b, const int lane)
 //	fp16fml: fmlsl Vd.4S,Vn.4H,Vm.H[lane]
@@ -266,10 +213,7 @@
 #define FP16FML_VFMLSLQ_LANE_LOW_F16(r, a, b, lane) WORD $(0x4f804000|((r)&31)|(((a)&31)<<5)|(((b)&15)<<16)|(((lane)&3)<<20))
 
 
-// vfmlslq_laneq_low_f16: Floating-point Multiply (by element). This instruction multiplies the
-// vector elements in the first source SIMD&FP register by the specified value in the second
-// source SIMD&FP register, places the results in a vector, and writes the vector to the
-// destination SIMD&FP register.
+// vfmlslq_laneq_low_f16
 //
 //	float32x4_t vfmlslq_laneq_low_f16(float32x4_t r, float16x8_t a, float16x8_t b, const int lane)
 //	fp16fml: fmlsl Vd.4S,Vn.4H,Vm.H[lane]
@@ -282,11 +226,7 @@
 #define FP16FML_VFMLSLQ_LANEQ_LOW_F16(r, a, b, lane) WORD $(0x4f804000|((r)&31)|(((a)&31)<<5)|(((b)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vfmlal_lane_high_f16: Floating-point fused Multiply-Add Long to accumulator (by element).
-// This instruction multiplies the vector elements in the first source SIMD&FP register by the
-// specified value in the second source SIMD&FP register, and accumulates the product to the
-// corresponding vector element of the destination SIMD&FP register. The instruction does not
-// round the result of the multiply before the accumulation.
+// vfmlal_lane_high_f16
 //
 //	float32x2_t vfmlal_lane_high_f16(float32x2_t r, float16x4_t a, float16x4_t b, const int lane)
 //	fp16fml: fmlal2 Vd.2S,Vn.2H,Vm.H[lane]
@@ -299,10 +239,7 @@
 #define FP16FML_VFMLAL_LANE_HIGH_F16(r, a, b, lane) WORD $(0x2f808000|((r)&31)|(((a)&31)<<5)|(((b)&15)<<16)|(((lane)&3)<<20))
 
 
-// vfmlsl_lane_high_f16: Floating-point Multiply (by element). This instruction multiplies the
-// vector elements in the first source SIMD&FP register by the specified value in the second
-// source SIMD&FP register, places the results in a vector, and writes the vector to the
-// destination SIMD&FP register.
+// vfmlsl_lane_high_f16
 //
 //	float32x2_t vfmlsl_lane_high_f16(float32x2_t r, float16x4_t a, float16x4_t b, const int lane)
 //	fp16fml: fmlsl2 Vd.2S,Vn.2H,Vm.H[lane]
@@ -315,11 +252,7 @@
 #define FP16FML_VFMLSL_LANE_HIGH_F16(r, a, b, lane) WORD $(0x2f80c000|((r)&31)|(((a)&31)<<5)|(((b)&15)<<16)|(((lane)&3)<<20))
 
 
-// vfmlalq_lane_high_f16: Floating-point fused Multiply-Add Long to accumulator (by element).
-// This instruction multiplies the vector elements in the first source SIMD&FP register by the
-// specified value in the second source SIMD&FP register, and accumulates the product to the
-// corresponding vector element of the destination SIMD&FP register. The instruction does not
-// round the result of the multiply before the accumulation.
+// vfmlalq_lane_high_f16
 //
 //	float32x4_t vfmlalq_lane_high_f16(float32x4_t r, float16x8_t a, float16x4_t b, const int lane)
 //	fp16fml: fmlal2 Vd.4S,Vn.4H,Vm.H[lane]
@@ -332,10 +265,7 @@
 #define FP16FML_VFMLALQ_LANE_HIGH_F16(r, a, b, lane) WORD $(0x6f808000|((r)&31)|(((a)&31)<<5)|(((b)&15)<<16)|(((lane)&3)<<20))
 
 
-// vfmlslq_lane_high_f16: Floating-point Multiply (by element). This instruction multiplies the
-// vector elements in the first source SIMD&FP register by the specified value in the second
-// source SIMD&FP register, places the results in a vector, and writes the vector to the
-// destination SIMD&FP register.
+// vfmlslq_lane_high_f16
 //
 //	float32x4_t vfmlslq_lane_high_f16(float32x4_t r, float16x8_t a, float16x4_t b, const int lane)
 //	fp16fml: fmlsl2 Vd.4S,Vn.4H,Vm.H[lane]
@@ -348,11 +278,7 @@
 #define FP16FML_VFMLSLQ_LANE_HIGH_F16(r, a, b, lane) WORD $(0x6f80c000|((r)&31)|(((a)&31)<<5)|(((b)&15)<<16)|(((lane)&3)<<20))
 
 
-// vfmlal_laneq_high_f16: Floating-point fused Multiply-Add Long to accumulator (by element).
-// This instruction multiplies the vector elements in the first source SIMD&FP register by the
-// specified value in the second source SIMD&FP register, and accumulates the product to the
-// corresponding vector element of the destination SIMD&FP register. The instruction does not
-// round the result of the multiply before the accumulation.
+// vfmlal_laneq_high_f16
 //
 //	float32x2_t vfmlal_laneq_high_f16(float32x2_t r, float16x4_t a, float16x8_t b, const int lane)
 //	fp16fml: fmlal2 Vd.2S,Vn.2H,Vm.H[lane]
@@ -365,10 +291,7 @@
 #define FP16FML_VFMLAL_LANEQ_HIGH_F16(r, a, b, lane) WORD $(0x2f808000|((r)&31)|(((a)&31)<<5)|(((b)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vfmlsl_laneq_high_f16: Floating-point Multiply (by element). This instruction multiplies the
-// vector elements in the first source SIMD&FP register by the specified value in the second
-// source SIMD&FP register, places the results in a vector, and writes the vector to the
-// destination SIMD&FP register.
+// vfmlsl_laneq_high_f16
 //
 //	float32x2_t vfmlsl_laneq_high_f16(float32x2_t r, float16x4_t a, float16x8_t b, const int lane)
 //	fp16fml: fmlsl2 Vd.2S,Vn.2H,Vm.H[lane]
@@ -381,11 +304,7 @@
 #define FP16FML_VFMLSL_LANEQ_HIGH_F16(r, a, b, lane) WORD $(0x2f80c000|((r)&31)|(((a)&31)<<5)|(((b)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vfmlalq_laneq_high_f16: Floating-point fused Multiply-Add Long to accumulator (by element).
-// This instruction multiplies the vector elements in the first source SIMD&FP register by the
-// specified value in the second source SIMD&FP register, and accumulates the product to the
-// corresponding vector element of the destination SIMD&FP register. The instruction does not
-// round the result of the multiply before the accumulation.
+// vfmlalq_laneq_high_f16
 //
 //	float32x4_t vfmlalq_laneq_high_f16(float32x4_t r, float16x8_t a, float16x8_t b, const int lane)
 //	fp16fml: fmlal2 Vd.4S,Vn.4H,Vm.H[lane]
@@ -398,10 +317,7 @@
 #define FP16FML_VFMLALQ_LANEQ_HIGH_F16(r, a, b, lane) WORD $(0x6f808000|((r)&31)|(((a)&31)<<5)|(((b)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
-// vfmlslq_laneq_high_f16: Floating-point Multiply (by element). This instruction multiplies
-// the vector elements in the first source SIMD&FP register by the specified value in the
-// second source SIMD&FP register, places the results in a vector, and writes the vector to the
-// destination SIMD&FP register.
+// vfmlslq_laneq_high_f16
 //
 //	float32x4_t vfmlslq_laneq_high_f16(float32x4_t r, float16x8_t a, float16x8_t b, const int lane)
 //	fp16fml: fmlsl2 Vd.4S,Vn.4H,Vm.H[lane]

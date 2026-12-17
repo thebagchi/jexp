@@ -81,9 +81,9 @@ func Key(r Reg) Reg {
 
 // ShapeOf gives the macro shape of the compiled code of a unit.
 func ShapeOf(u *Unit, c *Compiled) Shape {
-	sh := Shape{
-		core: nil, code: nil, holders: map[Reg]int{}, result: NoReg(),
-		void: u.in.ret.IsVoid(), literal: false, zig: false, why: "",
+	sh, isMove := KMovShape(u.in)
+	if isMove {
+		return sh
 	}
 
 	for i, r := range ArgRegs(u) {
@@ -106,6 +106,7 @@ func ShapeOf(u *Unit, c *Compiled) Shape {
 		sh.result = ReturnReg(u.in)
 	} else {
 		StripMoves(u, &sh)
+		HoistMasks(u, &sh)
 	}
 
 	if len(sh.core) == 0 {

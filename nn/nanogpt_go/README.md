@@ -362,6 +362,12 @@ With one thread and the `schedutil` governor, the program needs up to 24% more t
 `simd/gen` writes the packages in `simd/arch`: one Go assembler macro for each intrinsic of Intel and of Arm NEON.
 The repository has the output of the generator.
 You need the generator only to write `simd/arch` again.
+The comment of a macro gives the C declaration and the instructions, but it does not tell what the intrinsic does.
+For the descriptions, refer to the Intel Intrinsics Guide and to the Arm documentation.
+`simd/arch/intel/skipped.txt` lists the Intel intrinsics that have no macro, with the reason.
+
+The comment of each Intel macro lists the CPU features of the intrinsic.
+If the code of the macro needs one more feature, the comment has a line with the word CAUTION.
 
 The generator reads 3 data files in `simd/gen/data/`.
 The repository does not have these files, because the terms of Intel and Arm do not allow copies.
@@ -376,7 +382,7 @@ When a data file is not there, the generator downloads it.
 It checks the SHA-256 of `intel.xml` and the JSON format of the Arm files.
 If the download fails, the generator stops and shows the URL and the path of the file.
 
-CAUTION: In 2026, Arm moved its intrinsics site to support.arm.com. The two Arm URLs now give "404 Not Found". If you do not have a copy of the Arm files, use `-isa intel`.
+CAUTION: In 2026, Arm moved its intrinsics site to support.arm.com. The two Arm URLs now give "404 Not Found". If you do not have a copy of the Arm files, use `-isa intel`. If you have a copy, keep a backup.
 
 The generator also needs `gcc-13`, `clang-14` and `objdump` for the Intel intrinsics.
 It downloads zig 0.17.1 when the `PATH` does not have it.

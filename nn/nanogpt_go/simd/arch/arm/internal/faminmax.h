@@ -13,6 +13,10 @@
 // int16x4x2_t) has a parameter for each register: result0, result1, ...; the registers
 // of a list follow one another (V4, V5).
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instruction, but
+// not what it does. For this, refer to the Arm documentation:
+// https://developer.arm.com/architectures/instruction-sets/intrinsics
+//
 // The Go assembler has no form of some instructions. Their macros write the machine word
 // with WORD and take register numbers, not names: 3 for V3, F3 or R3. The first note of
 // such a macro says so.
@@ -22,10 +26,7 @@
 // zig cc for the same instruction.
 
 
-// vamax_f16: Floating-point absolute maximum. This instruction determines the maximum absolute
-// value from floating-point elements of the first source vector and the corresponding
-// floating-point elements of the second source vector, and places the results in the
-// corresponding elements of the destination vector.
+// vamax_f16
 //
 //	float16x4_t vamax_f16(float16x4_t vn, float16x4_t vm)
 //	faminmax: famax Vd.4H,Vn.4H,Vm.4H
@@ -37,10 +38,7 @@
 #define FAMINMAX_VAMAX_F16(result, vn, vm) WORD $(0x0ec01c00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
-// vamaxq_f16: Floating-point absolute maximum. This instruction determines the maximum
-// absolute value from floating-point elements of the first source vector and the corresponding
-// floating-point elements of the second source vector, and places the results in the
-// corresponding elements of the destination vector.
+// vamaxq_f16
 //
 //	float16x8_t vamaxq_f16(float16x8_t vn, float16x8_t vm)
 //	faminmax: famax Vd.8H,Vn.8H,Vm.8H
@@ -52,10 +50,7 @@
 #define FAMINMAX_VAMAXQ_F16(result, vn, vm) WORD $(0x4ec01c00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
-// vamax_f32: Floating-point absolute maximum. This instruction determines the maximum absolute
-// value from floating-point elements of the first source vector and the corresponding
-// floating-point elements of the second source vector, and places the results in the
-// corresponding elements of the destination vector.
+// vamax_f32
 //
 //	float32x2_t vamax_f32(float32x2_t vn, float32x2_t vm)
 //	faminmax: famax Vd.2S,Vn.2S,Vm.2S
@@ -67,10 +62,7 @@
 #define FAMINMAX_VAMAX_F32(result, vn, vm) WORD $(0x0ea0dc00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
-// vamaxq_f32: Floating-point absolute maximum. This instruction determines the maximum
-// absolute value from floating-point elements of the first source vector and the corresponding
-// floating-point elements of the second source vector, and places the results in the
-// corresponding elements of the destination vector.
+// vamaxq_f32
 //
 //	float32x4_t vamaxq_f32(float32x4_t vn, float32x4_t vm)
 //	faminmax: famax Vd.4S,Vn.4S,Vm.4S
@@ -82,10 +74,7 @@
 #define FAMINMAX_VAMAXQ_F32(result, vn, vm) WORD $(0x4ea0dc00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
-// vamaxq_f64: Floating-point absolute maximum. This instruction determines the maximum
-// absolute value from floating-point elements of the first source vector and the corresponding
-// floating-point elements of the second source vector, and places the results in the
-// corresponding elements of the destination vector.
+// vamaxq_f64
 //
 //	float64x2_t vamaxq_f64(float64x2_t vn, float64x2_t vm)
 //	faminmax: famax Vd.2D,Vn.2D,Vm.2D
@@ -97,10 +86,7 @@
 #define FAMINMAX_VAMAXQ_F64(result, vn, vm) WORD $(0x4ee0dc00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
-// vamin_f16: Floating-point absolute minimum. This instruction determines the minimum absolute
-// value from floating-point elements of the first source vector and the corresponding
-// floating-point elements of the second source vector, and places the results in the
-// corresponding elements of the destination vector.
+// vamin_f16
 //
 //	float16x4_t vamin_f16(float16x4_t vn, float16x4_t vm)
 //	faminmax: famin Vd.4H,Vn.4H,Vm.4H
@@ -112,10 +98,7 @@
 #define FAMINMAX_VAMIN_F16(result, vn, vm) WORD $(0x2ec01c00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
-// vaminq_f16: Floating-point absolute minimum. This instruction determines the minimum
-// absolute value from floating-point elements of the first source vector and the corresponding
-// floating-point elements of the second source vector, and places the results in the
-// corresponding elements of the destination vector.
+// vaminq_f16
 //
 //	float16x8_t vaminq_f16(float16x8_t vn, float16x8_t vm)
 //	faminmax: famin Vd.8H,Vn.8H,Vm.8H
@@ -127,10 +110,7 @@
 #define FAMINMAX_VAMINQ_F16(result, vn, vm) WORD $(0x6ec01c00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
-// vamin_f32: Floating-point absolute minimum. This instruction determines the minimum absolute
-// value from floating-point elements of the first source vector and the corresponding
-// floating-point elements of the second source vector, and places the results in the
-// corresponding elements of the destination vector.
+// vamin_f32
 //
 //	float32x2_t vamin_f32(float32x2_t vn, float32x2_t vm)
 //	faminmax: famin Vd.2S,Vn.2S,Vm.2S
@@ -142,10 +122,7 @@
 #define FAMINMAX_VAMIN_F32(result, vn, vm) WORD $(0x2ea0dc00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
-// vaminq_f32: Floating-point absolute minimum. This instruction determines the minimum
-// absolute value from floating-point elements of the first source vector and the corresponding
-// floating-point elements of the second source vector, and places the results in the
-// corresponding elements of the destination vector.
+// vaminq_f32
 //
 //	float32x4_t vaminq_f32(float32x4_t vn, float32x4_t vm)
 //	faminmax: famin Vd.4S,Vn.4S,Vm.4S
@@ -157,10 +134,7 @@
 #define FAMINMAX_VAMINQ_F32(result, vn, vm) WORD $(0x6ea0dc00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
-// vaminq_f64: Floating-point absolute minimum. This instruction determines the minimum
-// absolute value from floating-point elements of the first source vector and the corresponding
-// floating-point elements of the second source vector, and places the results in the
-// corresponding elements of the destination vector.
+// vaminq_f64
 //
 //	float64x2_t vaminq_f64(float64x2_t vn, float64x2_t vm)
 //	faminmax: famin Vd.2D,Vn.2D,Vm.2D

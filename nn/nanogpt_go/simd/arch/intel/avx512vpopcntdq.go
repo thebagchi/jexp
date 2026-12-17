@@ -4,128 +4,110 @@ package intel
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
-// AVX512VPOPCNTDQ_MM256_MASKZ_POPCNT_EPI64 is _mm256_maskz_popcnt_epi64: Count the number
-// of logical 1 bits in packed 64-bit integers in "a", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512VPOPCNTDQ_MM256_MASKZ_POPCNT_EPI64 does the same as the intrinsic
+// _mm256_maskz_popcnt_epi64 (vpopcntq ymm {z}, ymm).
 func AVX512VPOPCNTDQ_MM256_MASKZ_POPCNT_EPI64(k uint8, a M256) M256 {
 	return internal.AVX512VPOPCNTDQ_MM256_MASKZ_POPCNT_EPI64(k, a)
 }
 
-// AVX512VPOPCNTDQ_MM256_MASK_POPCNT_EPI64 is _mm256_mask_popcnt_epi64: Count the number of
-// logical 1 bits in packed 64-bit integers in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512VPOPCNTDQ_MM256_MASK_POPCNT_EPI64 does the same as the intrinsic
+// _mm256_mask_popcnt_epi64 (vpopcntq ymm {k}, ymm).
 func AVX512VPOPCNTDQ_MM256_MASK_POPCNT_EPI64(src M256, k uint8, a M256) M256 {
 	return internal.AVX512VPOPCNTDQ_MM256_MASK_POPCNT_EPI64(src, k, a)
 }
 
-// AVX512VPOPCNTDQ_MM256_POPCNT_EPI64 is _mm256_popcnt_epi64: Count the number of logical 1
-// bits in packed 64-bit integers in "a", and store the results in "dst".
+// AVX512VPOPCNTDQ_MM256_POPCNT_EPI64 does the same as the intrinsic _mm256_popcnt_epi64
+// (vpopcntq ymm, ymm).
 func AVX512VPOPCNTDQ_MM256_POPCNT_EPI64(a M256) M256 {
 	return internal.AVX512VPOPCNTDQ_MM256_POPCNT_EPI64(a)
 }
 
-// AVX512VPOPCNTDQ_MM_MASKZ_POPCNT_EPI64 is _mm_maskz_popcnt_epi64: Count the number of
-// logical 1 bits in packed 64-bit integers in "a", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512VPOPCNTDQ_MM_MASKZ_POPCNT_EPI64 does the same as the intrinsic
+// _mm_maskz_popcnt_epi64 (vpopcntq xmm {z}, xmm).
 func AVX512VPOPCNTDQ_MM_MASKZ_POPCNT_EPI64(k uint8, a M128) M128 {
 	return internal.AVX512VPOPCNTDQ_MM_MASKZ_POPCNT_EPI64(k, a)
 }
 
-// AVX512VPOPCNTDQ_MM_MASK_POPCNT_EPI64 is _mm_mask_popcnt_epi64: Count the number of
-// logical 1 bits in packed 64-bit integers in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512VPOPCNTDQ_MM_MASK_POPCNT_EPI64 does the same as the intrinsic
+// _mm_mask_popcnt_epi64 (vpopcntq xmm {k}, xmm).
 func AVX512VPOPCNTDQ_MM_MASK_POPCNT_EPI64(src M128, k uint8, a M128) M128 {
 	return internal.AVX512VPOPCNTDQ_MM_MASK_POPCNT_EPI64(src, k, a)
 }
 
-// AVX512VPOPCNTDQ_MM_POPCNT_EPI64 is _mm_popcnt_epi64: Count the number of logical 1 bits
-// in packed 64-bit integers in "a", and store the results in "dst".
+// AVX512VPOPCNTDQ_MM_POPCNT_EPI64 does the same as the intrinsic _mm_popcnt_epi64
+// (vpopcntq xmm, xmm).
 func AVX512VPOPCNTDQ_MM_POPCNT_EPI64(a M128) M128 {
 	return internal.AVX512VPOPCNTDQ_MM_POPCNT_EPI64(a)
 }
 
-// AVX512VPOPCNTDQ_MM256_POPCNT_EPI32 is _mm256_popcnt_epi32: Count the number of logical 1
-// bits in packed 32-bit integers in "a", and store the results in "dst".
+// AVX512VPOPCNTDQ_MM256_POPCNT_EPI32 does the same as the intrinsic _mm256_popcnt_epi32
+// (vpopcntd ymm, ymm).
 func AVX512VPOPCNTDQ_MM256_POPCNT_EPI32(a M256) M256 {
 	return internal.AVX512VPOPCNTDQ_MM256_POPCNT_EPI32(a)
 }
 
-// AVX512VPOPCNTDQ_MM256_MASK_POPCNT_EPI32 is _mm256_mask_popcnt_epi32: Count the number of
-// logical 1 bits in packed 32-bit integers in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512VPOPCNTDQ_MM256_MASK_POPCNT_EPI32 does the same as the intrinsic
+// _mm256_mask_popcnt_epi32 (vpopcntd ymm {k}, ymm).
 func AVX512VPOPCNTDQ_MM256_MASK_POPCNT_EPI32(src M256, k uint8, a M256) M256 {
 	return internal.AVX512VPOPCNTDQ_MM256_MASK_POPCNT_EPI32(src, k, a)
 }
 
-// AVX512VPOPCNTDQ_MM256_MASKZ_POPCNT_EPI32 is _mm256_maskz_popcnt_epi32: Count the number
-// of logical 1 bits in packed 32-bit integers in "a", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512VPOPCNTDQ_MM256_MASKZ_POPCNT_EPI32 does the same as the intrinsic
+// _mm256_maskz_popcnt_epi32 (vpopcntd ymm {z}, ymm).
 func AVX512VPOPCNTDQ_MM256_MASKZ_POPCNT_EPI32(k uint8, a M256) M256 {
 	return internal.AVX512VPOPCNTDQ_MM256_MASKZ_POPCNT_EPI32(k, a)
 }
 
-// AVX512VPOPCNTDQ_MM_POPCNT_EPI32 is _mm_popcnt_epi32: Count the number of logical 1 bits
-// in packed 32-bit integers in "a", and store the results in "dst".
+// AVX512VPOPCNTDQ_MM_POPCNT_EPI32 does the same as the intrinsic _mm_popcnt_epi32
+// (vpopcntd xmm, xmm).
 func AVX512VPOPCNTDQ_MM_POPCNT_EPI32(a M128) M128 {
 	return internal.AVX512VPOPCNTDQ_MM_POPCNT_EPI32(a)
 }
 
-// AVX512VPOPCNTDQ_MM_MASK_POPCNT_EPI32 is _mm_mask_popcnt_epi32: Count the number of
-// logical 1 bits in packed 32-bit integers in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512VPOPCNTDQ_MM_MASK_POPCNT_EPI32 does the same as the intrinsic
+// _mm_mask_popcnt_epi32 (vpopcntd xmm {k}, xmm).
 func AVX512VPOPCNTDQ_MM_MASK_POPCNT_EPI32(src M128, k uint8, a M128) M128 {
 	return internal.AVX512VPOPCNTDQ_MM_MASK_POPCNT_EPI32(src, k, a)
 }
 
-// AVX512VPOPCNTDQ_MM_MASKZ_POPCNT_EPI32 is _mm_maskz_popcnt_epi32: Count the number of
-// logical 1 bits in packed 32-bit integers in "a", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512VPOPCNTDQ_MM_MASKZ_POPCNT_EPI32 does the same as the intrinsic
+// _mm_maskz_popcnt_epi32 (vpopcntd xmm {z}, xmm).
 func AVX512VPOPCNTDQ_MM_MASKZ_POPCNT_EPI32(k uint8, a M128) M128 {
 	return internal.AVX512VPOPCNTDQ_MM_MASKZ_POPCNT_EPI32(k, a)
 }
 
-// AVX512VPOPCNTDQ_MM512_POPCNT_EPI32 is _mm512_popcnt_epi32: Count the number of logical 1
-// bits in packed 32-bit integers in "a", and store the results in "dst".
+// AVX512VPOPCNTDQ_MM512_POPCNT_EPI32 does the same as the intrinsic _mm512_popcnt_epi32
+// (vpopcntd zmm, zmm).
 func AVX512VPOPCNTDQ_MM512_POPCNT_EPI32(a M512) M512 {
 	return internal.AVX512VPOPCNTDQ_MM512_POPCNT_EPI32(a)
 }
 
-// AVX512VPOPCNTDQ_MM512_MASK_POPCNT_EPI32 is _mm512_mask_popcnt_epi32: Count the number of
-// logical 1 bits in packed 32-bit integers in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512VPOPCNTDQ_MM512_MASK_POPCNT_EPI32 does the same as the intrinsic
+// _mm512_mask_popcnt_epi32 (vpopcntd zmm {k}, zmm).
 func AVX512VPOPCNTDQ_MM512_MASK_POPCNT_EPI32(src M512, k uint16, a M512) M512 {
 	return internal.AVX512VPOPCNTDQ_MM512_MASK_POPCNT_EPI32(src, k, a)
 }
 
-// AVX512VPOPCNTDQ_MM512_MASKZ_POPCNT_EPI32 is _mm512_maskz_popcnt_epi32: Count the number
-// of logical 1 bits in packed 32-bit integers in "a", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512VPOPCNTDQ_MM512_MASKZ_POPCNT_EPI32 does the same as the intrinsic
+// _mm512_maskz_popcnt_epi32 (vpopcntd zmm {z}, zmm).
 func AVX512VPOPCNTDQ_MM512_MASKZ_POPCNT_EPI32(k uint16, a M512) M512 {
 	return internal.AVX512VPOPCNTDQ_MM512_MASKZ_POPCNT_EPI32(k, a)
 }
 
-// AVX512VPOPCNTDQ_MM512_POPCNT_EPI64 is _mm512_popcnt_epi64: Count the number of logical 1
-// bits in packed 64-bit integers in "a", and store the results in "dst".
+// AVX512VPOPCNTDQ_MM512_POPCNT_EPI64 does the same as the intrinsic _mm512_popcnt_epi64
+// (vpopcntq zmm, zmm).
 func AVX512VPOPCNTDQ_MM512_POPCNT_EPI64(a M512) M512 {
 	return internal.AVX512VPOPCNTDQ_MM512_POPCNT_EPI64(a)
 }
 
-// AVX512VPOPCNTDQ_MM512_MASK_POPCNT_EPI64 is _mm512_mask_popcnt_epi64: Count the number of
-// logical 1 bits in packed 64-bit integers in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512VPOPCNTDQ_MM512_MASK_POPCNT_EPI64 does the same as the intrinsic
+// _mm512_mask_popcnt_epi64 (vpopcntq zmm {k}, zmm).
 func AVX512VPOPCNTDQ_MM512_MASK_POPCNT_EPI64(src M512, k uint8, a M512) M512 {
 	return internal.AVX512VPOPCNTDQ_MM512_MASK_POPCNT_EPI64(src, k, a)
 }
 
-// AVX512VPOPCNTDQ_MM512_MASKZ_POPCNT_EPI64 is _mm512_maskz_popcnt_epi64: Count the number
-// of logical 1 bits in packed 64-bit integers in "a", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512VPOPCNTDQ_MM512_MASKZ_POPCNT_EPI64 does the same as the intrinsic
+// _mm512_maskz_popcnt_epi64 (vpopcntq zmm {z}, zmm).
 func AVX512VPOPCNTDQ_MM512_MASKZ_POPCNT_EPI64(k uint8, a M512) M512 {
 	return internal.AVX512VPOPCNTDQ_MM512_MASKZ_POPCNT_EPI64(k, a)
 }

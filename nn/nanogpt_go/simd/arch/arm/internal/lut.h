@@ -13,6 +13,10 @@
 // int16x4x2_t) has a parameter for each register: result0, result1, ...; the registers
 // of a list follow one another (V4, V5).
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instruction, but
+// not what it does. For this, refer to the Arm documentation:
+// https://developer.arm.com/architectures/instruction-sets/intrinsics
+//
 // The Go assembler has no form of some instructions. Their macros write the machine word
 // with WORD and take register numbers, not names: 3 for V3, F3 or R3. The first note of
 // such a macro says so.
@@ -22,11 +26,7 @@
 // zig cc for the same instruction.
 
 
-// vluti2q_lane_u8: Lookup table read with 2-bit indices. This instruction copies indexed 8-bit
-// or 16-bit elements from the table vector to the destination vector using packed 2-bit
-// indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti2q_lane_u8
 //
 //	uint8x16_t vluti2q_lane_u8(uint8x16_t vn, uint8x8_t vm, const int index)
 //	lut: luti2 Vd.16B,{Vn.16B},Vm[index]
@@ -39,11 +39,7 @@
 #define LUT_VLUTI2Q_LANE_U8(result, vn, vm, index) WORD $(0x4e801000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<13))
 
 
-// vluti2q_laneq_u8: Lookup table read with 2-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the table vector to the destination vector using packed 2-bit
-// indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti2q_laneq_u8
 //
 //	uint8x16_t vluti2q_laneq_u8(uint8x16_t vn, uint8x16_t vm, const int index)
 //	lut: luti2 Vd.16B,{Vn.16B},Vm[index]
@@ -56,11 +52,7 @@
 #define LUT_VLUTI2Q_LANEQ_U8(result, vn, vm, index) WORD $(0x4e801000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<13))
 
 
-// vluti2q_lane_s8: Lookup table read with 2-bit indices. This instruction copies indexed 8-bit
-// or 16-bit elements from the table vector to the destination vector using packed 2-bit
-// indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti2q_lane_s8
 //
 //	int8x16_t vluti2q_lane_s8(int8x16_t vn, uint8x8_t vm, const int index)
 //	lut: luti2 Vd.16B,{Vn.16B},Vm[index]
@@ -73,11 +65,7 @@
 #define LUT_VLUTI2Q_LANE_S8(result, vn, vm, index) WORD $(0x4e801000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<13))
 
 
-// vluti2q_laneq_s8: Lookup table read with 2-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the table vector to the destination vector using packed 2-bit
-// indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti2q_laneq_s8
 //
 //	int8x16_t vluti2q_laneq_s8(int8x16_t vn, uint8x16_t vm, const int index)
 //	lut: luti2 Vd.16B,{Vn.16B},Vm[index]
@@ -90,11 +78,7 @@
 #define LUT_VLUTI2Q_LANEQ_S8(result, vn, vm, index) WORD $(0x4e801000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<13))
 
 
-// vluti2q_lane_p8: Lookup table read with 2-bit indices. This instruction copies indexed 8-bit
-// or 16-bit elements from the table vector to the destination vector using packed 2-bit
-// indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti2q_lane_p8
 //
 //	poly8x16_t vluti2q_lane_p8(poly8x16_t vn, uint8x8_t vm, const int index)
 //	lut: luti2 Vd.16B,{Vn.16B},Vm[index]
@@ -107,11 +91,7 @@
 #define LUT_VLUTI2Q_LANE_P8(result, vn, vm, index) WORD $(0x4e801000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<13))
 
 
-// vluti2q_laneq_p8: Lookup table read with 2-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the table vector to the destination vector using packed 2-bit
-// indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti2q_laneq_p8
 //
 //	poly8x16_t vluti2q_laneq_p8(poly8x16_t vn, uint8x16_t vm, const int index)
 //	lut: luti2 Vd.16B,{Vn.16B},Vm[index]
@@ -124,11 +104,7 @@
 #define LUT_VLUTI2Q_LANEQ_P8(result, vn, vm, index) WORD $(0x4e801000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<13))
 
 
-// vluti2q_lane_mf8: Lookup table read with 2-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the table vector to the destination vector using packed 2-bit
-// indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti2q_lane_mf8
 //
 //	mfloat8x16_t vluti2q_lane_mf8(mfloat8x16_t vn, uint8x8_t vm, const int index)
 //	lut: luti2 Vd.16B,{Vn.16B},Vm[index]
@@ -141,11 +117,7 @@
 #define LUT_VLUTI2Q_LANE_MF8(result, vn, vm, index) WORD $(0x4e801000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<13))
 
 
-// vluti2q_laneq_mf8: Lookup table read with 2-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the table vector to the destination vector using packed 2-bit
-// indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti2q_laneq_mf8
 //
 //	mfloat8x16_t vluti2q_laneq_mf8(mfloat8x16_t vn, uint8x16_t vm, const int index)
 //	lut: luti2 Vd.16B,{Vn.16B},Vm[index]
@@ -158,11 +130,7 @@
 #define LUT_VLUTI2Q_LANEQ_MF8(result, vn, vm, index) WORD $(0x4e801000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<13))
 
 
-// vluti2q_lane_u16: Lookup table read with 2-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the table vector to the destination vector using packed 2-bit
-// indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti2q_lane_u16
 //
 //	uint16x8_t vluti2q_lane_u16(uint16x8_t vn, uint8x8_t vm, const int index)
 //	lut: luti2 Vd.8H,{Vn.8H},Vm[index]
@@ -175,11 +143,7 @@
 #define LUT_VLUTI2Q_LANE_U16(result, vn, vm, index) WORD $(0x4ec00000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<12))
 
 
-// vluti2q_laneq_u16: Lookup table read with 2-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the table vector to the destination vector using packed 2-bit
-// indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti2q_laneq_u16
 //
 //	uint16x8_t vluti2q_laneq_u16(uint16x8_t vn, uint8x16_t vm, const int index)
 //	lut: luti2 Vd.8H,{Vn.8H},Vm[index]
@@ -192,11 +156,7 @@
 #define LUT_VLUTI2Q_LANEQ_U16(result, vn, vm, index) WORD $(0x4ec00000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&7)<<12))
 
 
-// vluti2q_lane_s16: Lookup table read with 2-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the table vector to the destination vector using packed 2-bit
-// indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti2q_lane_s16
 //
 //	int16x8_t vluti2q_lane_s16(int16x8_t vn, uint8x8_t vm, const int index)
 //	lut: luti2 Vd.8H,{Vn.8H},Vm[index]
@@ -209,11 +169,7 @@
 #define LUT_VLUTI2Q_LANE_S16(result, vn, vm, index) WORD $(0x4ec00000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<12))
 
 
-// vluti2q_laneq_s16: Lookup table read with 2-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the table vector to the destination vector using packed 2-bit
-// indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti2q_laneq_s16
 //
 //	int16x8_t vluti2q_laneq_s16(int16x8_t vn, uint8x16_t vm, const int index)
 //	lut: luti2 Vd.8H,{Vn.8H},Vm[index]
@@ -226,11 +182,7 @@
 #define LUT_VLUTI2Q_LANEQ_S16(result, vn, vm, index) WORD $(0x4ec00000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&7)<<12))
 
 
-// vluti2q_lane_f16: Lookup table read with 2-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the table vector to the destination vector using packed 2-bit
-// indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti2q_lane_f16
 //
 //	float16x8_t vluti2q_lane_f16(float16x8_t vn, uint8x8_t vm, const int index)
 //	lut: luti2 Vd.8H,{Vn.8H},Vm[index]
@@ -243,11 +195,7 @@
 #define LUT_VLUTI2Q_LANE_F16(result, vn, vm, index) WORD $(0x4ec00000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<12))
 
 
-// vluti2q_laneq_f16: Lookup table read with 2-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the table vector to the destination vector using packed 2-bit
-// indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti2q_laneq_f16
 //
 //	float16x8_t vluti2q_laneq_f16(float16x8_t vn, uint8x16_t vm, const int index)
 //	lut: luti2 Vd.8H,{Vn.8H},Vm[index]
@@ -260,11 +208,7 @@
 #define LUT_VLUTI2Q_LANEQ_F16(result, vn, vm, index) WORD $(0x4ec00000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&7)<<12))
 
 
-// vluti2q_lane_bf16: Lookup table read with 2-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the table vector to the destination vector using packed 2-bit
-// indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti2q_lane_bf16
 //
 //	bfloat16x8_t vluti2q_lane_bf16(bfloat16x8_t vn, uint8x8_t vm, const int index)
 //	lut: luti2 Vd.8H,{Vn.8H},Vm[index]
@@ -277,11 +221,7 @@
 #define LUT_VLUTI2Q_LANE_BF16(result, vn, vm, index) WORD $(0x4ec00000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<12))
 
 
-// vluti2q_laneq_bf16: Lookup table read with 2-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the table vector to the destination vector using packed 2-bit
-// indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti2q_laneq_bf16
 //
 //	bfloat16x8_t vluti2q_laneq_bf16(bfloat16x8_t vn, uint8x16_t vm, const int index)
 //	lut: luti2 Vd.8H,{Vn.8H},Vm[index]
@@ -294,11 +234,7 @@
 #define LUT_VLUTI2Q_LANEQ_BF16(result, vn, vm, index) WORD $(0x4ec00000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&7)<<12))
 
 
-// vluti2q_lane_p16: Lookup table read with 2-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the table vector to the destination vector using packed 2-bit
-// indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti2q_lane_p16
 //
 //	poly16x8_t vluti2q_lane_p16(poly16x8_t vn, uint8x8_t vm, const int index)
 //	lut: luti2 Vd.8H,{Vn.8H},Vm[index]
@@ -311,11 +247,7 @@
 #define LUT_VLUTI2Q_LANE_P16(result, vn, vm, index) WORD $(0x4ec00000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<12))
 
 
-// vluti2q_laneq_p16: Lookup table read with 2-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the table vector to the destination vector using packed 2-bit
-// indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti2q_laneq_p16
 //
 //	poly16x8_t vluti2q_laneq_p16(poly16x8_t vn, uint8x16_t vm, const int index)
 //	lut: luti2 Vd.8H,{Vn.8H},Vm[index]
@@ -328,11 +260,7 @@
 #define LUT_VLUTI2Q_LANEQ_P16(result, vn, vm, index) WORD $(0x4ec00000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&7)<<12))
 
 
-// vluti4q_lane_u8: Lookup table read with 4-bit indices. This instruction copies indexed 8-bit
-// or 16-bit elements from the one or two table vectors to the destination vector using packed
-// 4-bit indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti4q_lane_u8
 //
 //	uint8x16_t vluti4q_lane_u8(uint8x16_t vn, uint8x8_t vm, const int index)
 //	lut: luti4 Vd.16B,{Vn.16B},Vm[index]
@@ -345,11 +273,7 @@
 #define LUT_VLUTI4Q_LANE_U8(result, vn, vm, index) WORD $(0x4e402000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
-// vluti4q_laneq_u8: Lookup table read with 4-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the one or two table vectors to the destination vector using
-// packed 4-bit indices from a segment of the source vector. A segment corresponds to a portion
-// of the source vector that is consumed in order to fill the destination vector. The segment
-// is selected by the vector segment index.
+// vluti4q_laneq_u8
 //
 //	uint8x16_t vluti4q_laneq_u8(uint8x16_t vn, uint8x16_t vm, const int index)
 //	lut: luti4 Vd.16B,{Vn.16B},Vm[index]
@@ -362,11 +286,7 @@
 #define LUT_VLUTI4Q_LANEQ_U8(result, vn, vm, index) WORD $(0x4e402000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<14))
 
 
-// vluti4q_lane_s8: Lookup table read with 4-bit indices. This instruction copies indexed 8-bit
-// or 16-bit elements from the one or two table vectors to the destination vector using packed
-// 4-bit indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti4q_lane_s8
 //
 //	int8x16_t vluti4q_lane_s8(int8x16_t vn, uint8x8_t vm, const int index)
 //	lut: luti4 Vd.16B,{Vn.16B},Vm[index]
@@ -379,11 +299,7 @@
 #define LUT_VLUTI4Q_LANE_S8(result, vn, vm, index) WORD $(0x4e402000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
-// vluti4q_laneq_s8: Lookup table read with 4-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the one or two table vectors to the destination vector using
-// packed 4-bit indices from a segment of the source vector. A segment corresponds to a portion
-// of the source vector that is consumed in order to fill the destination vector. The segment
-// is selected by the vector segment index.
+// vluti4q_laneq_s8
 //
 //	int8x16_t vluti4q_laneq_s8(int8x16_t vn, uint8x16_t vm, const int index)
 //	lut: luti4 Vd.16B,{Vn.16B},Vm[index]
@@ -396,11 +312,7 @@
 #define LUT_VLUTI4Q_LANEQ_S8(result, vn, vm, index) WORD $(0x4e402000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<14))
 
 
-// vluti4q_lane_p8: Lookup table read with 4-bit indices. This instruction copies indexed 8-bit
-// or 16-bit elements from the one or two table vectors to the destination vector using packed
-// 4-bit indices from a segment of the source vector. A segment corresponds to a portion of the
-// source vector that is consumed in order to fill the destination vector. The segment is
-// selected by the vector segment index.
+// vluti4q_lane_p8
 //
 //	poly8x16_t vluti4q_lane_p8(poly8x16_t vn, uint8x8_t vm, const int index)
 //	lut: luti4 Vd.16B,{Vn.16B},Vm[index]
@@ -413,11 +325,7 @@
 #define LUT_VLUTI4Q_LANE_P8(result, vn, vm, index) WORD $(0x4e402000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
-// vluti4q_laneq_p8: Lookup table read with 4-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the one or two table vectors to the destination vector using
-// packed 4-bit indices from a segment of the source vector. A segment corresponds to a portion
-// of the source vector that is consumed in order to fill the destination vector. The segment
-// is selected by the vector segment index.
+// vluti4q_laneq_p8
 //
 //	poly8x16_t vluti4q_laneq_p8(poly8x16_t vn, uint8x16_t vm, const int index)
 //	lut: luti4 Vd.16B,{Vn.16B},Vm[index]
@@ -430,11 +338,7 @@
 #define LUT_VLUTI4Q_LANEQ_P8(result, vn, vm, index) WORD $(0x4e402000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<14))
 
 
-// vluti4q_lane_mf8: Lookup table read with 4-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the one or two table vectors to the destination vector using
-// packed 4-bit indices from a segment of the source vector. A segment corresponds to a portion
-// of the source vector that is consumed in order to fill the destination vector. The segment
-// is selected by the vector segment index.
+// vluti4q_lane_mf8
 //
 //	mfloat8x16_t vluti4q_lane_mf8(mfloat8x16_t vn, uint8x8_t vm, const int index)
 //	lut: luti4 Vd.16B,{Vn.16B},Vm[index]
@@ -447,11 +351,7 @@
 #define LUT_VLUTI4Q_LANE_MF8(result, vn, vm, index) WORD $(0x4e402000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
-// vluti4q_laneq_mf8: Lookup table read with 4-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the one or two table vectors to the destination vector using
-// packed 4-bit indices from a segment of the source vector. A segment corresponds to a portion
-// of the source vector that is consumed in order to fill the destination vector. The segment
-// is selected by the vector segment index.
+// vluti4q_laneq_mf8
 //
 //	mfloat8x16_t vluti4q_laneq_mf8(mfloat8x16_t vn, uint8x16_t vm, const int index)
 //	lut: luti4 Vd.16B,{Vn.16B},Vm[index]
@@ -464,11 +364,7 @@
 #define LUT_VLUTI4Q_LANEQ_MF8(result, vn, vm, index) WORD $(0x4e402000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<14))
 
 
-// vluti4q_lane_u16_x2: Lookup table read with 4-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the one or two table vectors to the destination vector using
-// packed 4-bit indices from a segment of the source vector. A segment corresponds to a portion
-// of the source vector that is consumed in order to fill the destination vector. The segment
-// is selected by the vector segment index.
+// vluti4q_lane_u16_x2
 //
 //	uint16x8_t vluti4q_lane_u16_x2(uint16x8x2_t vn, uint8x8_t vm, const int index)
 //	lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
@@ -482,11 +378,7 @@
 #define LUT_VLUTI4Q_LANE_U16_X2(result, vn0, vn1, vm, index) WORD $(0x4e401000|((result)&31)|(((vn0)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<13))
 
 
-// vluti4q_laneq_u16_x2: Lookup table read with 4-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the one or two table vectors to the destination vector using
-// packed 4-bit indices from a segment of the source vector. A segment corresponds to a portion
-// of the source vector that is consumed in order to fill the destination vector. The segment
-// is selected by the vector segment index.
+// vluti4q_laneq_u16_x2
 //
 //	uint16x8_t vluti4q_laneq_u16_x2(uint16x8x2_t vn, uint8x16_t vm, const int index)
 //	lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
@@ -500,11 +392,7 @@
 #define LUT_VLUTI4Q_LANEQ_U16_X2(result, vn0, vn1, vm, index) WORD $(0x4e401000|((result)&31)|(((vn0)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<13))
 
 
-// vluti4q_lane_s16_x2: Lookup table read with 4-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the one or two table vectors to the destination vector using
-// packed 4-bit indices from a segment of the source vector. A segment corresponds to a portion
-// of the source vector that is consumed in order to fill the destination vector. The segment
-// is selected by the vector segment index.
+// vluti4q_lane_s16_x2
 //
 //	int16x8_t vluti4q_lane_s16_x2(int16x8x2_t vn, uint8x8_t vm, const int index)
 //	lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
@@ -518,11 +406,7 @@
 #define LUT_VLUTI4Q_LANE_S16_X2(result, vn0, vn1, vm, index) WORD $(0x4e401000|((result)&31)|(((vn0)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<13))
 
 
-// vluti4q_laneq_s16_x2: Lookup table read with 4-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the one or two table vectors to the destination vector using
-// packed 4-bit indices from a segment of the source vector. A segment corresponds to a portion
-// of the source vector that is consumed in order to fill the destination vector. The segment
-// is selected by the vector segment index.
+// vluti4q_laneq_s16_x2
 //
 //	int16x8_t vluti4q_laneq_s16_x2(int16x8x2_t vn, uint8x16_t vm, const int index)
 //	lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
@@ -536,11 +420,7 @@
 #define LUT_VLUTI4Q_LANEQ_S16_X2(result, vn0, vn1, vm, index) WORD $(0x4e401000|((result)&31)|(((vn0)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<13))
 
 
-// vluti4q_lane_f16_x2: Lookup table read with 4-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the one or two table vectors to the destination vector using
-// packed 4-bit indices from a segment of the source vector. A segment corresponds to a portion
-// of the source vector that is consumed in order to fill the destination vector. The segment
-// is selected by the vector segment index.
+// vluti4q_lane_f16_x2
 //
 //	float16x8_t vluti4q_lane_f16_x2(float16x8x2_t vn, uint8x8_t vm, const int index)
 //	lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
@@ -554,11 +434,7 @@
 #define LUT_VLUTI4Q_LANE_F16_X2(result, vn0, vn1, vm, index) WORD $(0x4e401000|((result)&31)|(((vn0)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<13))
 
 
-// vluti4q_laneq_f16_x2: Lookup table read with 4-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the one or two table vectors to the destination vector using
-// packed 4-bit indices from a segment of the source vector. A segment corresponds to a portion
-// of the source vector that is consumed in order to fill the destination vector. The segment
-// is selected by the vector segment index.
+// vluti4q_laneq_f16_x2
 //
 //	float16x8_t vluti4q_laneq_f16_x2(float16x8x2_t vn, uint8x16_t vm, const int index)
 //	lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
@@ -572,11 +448,7 @@
 #define LUT_VLUTI4Q_LANEQ_F16_X2(result, vn0, vn1, vm, index) WORD $(0x4e401000|((result)&31)|(((vn0)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<13))
 
 
-// vluti4q_lane_bf16_x2: Lookup table read with 4-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the one or two table vectors to the destination vector using
-// packed 4-bit indices from a segment of the source vector. A segment corresponds to a portion
-// of the source vector that is consumed in order to fill the destination vector. The segment
-// is selected by the vector segment index.
+// vluti4q_lane_bf16_x2
 //
 //	bfloat16x8_t vluti4q_lane_bf16_x2(bfloat16x8x2_t vn, uint8x8_t vm, const int index)
 //	lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
@@ -590,11 +462,7 @@
 #define LUT_VLUTI4Q_LANE_BF16_X2(result, vn0, vn1, vm, index) WORD $(0x4e401000|((result)&31)|(((vn0)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<13))
 
 
-// vluti4q_laneq_bf16_x2: Lookup table read with 4-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the one or two table vectors to the destination vector using
-// packed 4-bit indices from a segment of the source vector. A segment corresponds to a portion
-// of the source vector that is consumed in order to fill the destination vector. The segment
-// is selected by the vector segment index.
+// vluti4q_laneq_bf16_x2
 //
 //	bfloat16x8_t vluti4q_laneq_bf16_x2(bfloat16x8x2_t vn, uint8x16_t vm, const int index)
 //	lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
@@ -608,11 +476,7 @@
 #define LUT_VLUTI4Q_LANEQ_BF16_X2(result, vn0, vn1, vm, index) WORD $(0x4e401000|((result)&31)|(((vn0)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<13))
 
 
-// vluti4q_lane_p16_x2: Lookup table read with 4-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the one or two table vectors to the destination vector using
-// packed 4-bit indices from a segment of the source vector. A segment corresponds to a portion
-// of the source vector that is consumed in order to fill the destination vector. The segment
-// is selected by the vector segment index.
+// vluti4q_lane_p16_x2
 //
 //	poly16x8_t vluti4q_lane_p16_x2(poly16x8x2_t vn, uint8x8_t vm, const int index)
 //	lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
@@ -626,11 +490,7 @@
 #define LUT_VLUTI4Q_LANE_P16_X2(result, vn0, vn1, vm, index) WORD $(0x4e401000|((result)&31)|(((vn0)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<13))
 
 
-// vluti4q_laneq_p16_x2: Lookup table read with 4-bit indices. This instruction copies indexed
-// 8-bit or 16-bit elements from the one or two table vectors to the destination vector using
-// packed 4-bit indices from a segment of the source vector. A segment corresponds to a portion
-// of the source vector that is consumed in order to fill the destination vector. The segment
-// is selected by the vector segment index.
+// vluti4q_laneq_p16_x2
 //
 //	poly16x8_t vluti4q_laneq_p16_x2(poly16x8x2_t vn, uint8x16_t vm, const int index)
 //	lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]

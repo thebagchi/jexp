@@ -4,32 +4,32 @@ package arm
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/arm/internal"
 
-// AES_VAESEQ_U8 is vaeseq_u8: AES single round encryption.
+// AES_VAESEQ_U8 does the same as the intrinsic vaeseq_u8 (aese Vd.16B,Vn.16B).
 func AES_VAESEQ_U8(data Uint8x16, key Uint8x16) Uint8x16 {
 	return internal.AES_VAESEQ_U8(data, key)
 }
 
-// AES_VAESDQ_U8 is vaesdq_u8: AES single round decryption.
+// AES_VAESDQ_U8 does the same as the intrinsic vaesdq_u8 (aesd Vd.16B,Vn.16B).
 func AES_VAESDQ_U8(data Uint8x16, key Uint8x16) Uint8x16 {
 	return internal.AES_VAESDQ_U8(data, key)
 }
 
-// AES_VAESMCQ_U8 is vaesmcq_u8: AES mix columns.
+// AES_VAESMCQ_U8 does the same as the intrinsic vaesmcq_u8 (aesmc Vd.16B,Vn.16B).
 func AES_VAESMCQ_U8(data Uint8x16) Uint8x16 {
 	return internal.AES_VAESMCQ_U8(data)
 }
 
-// AES_VAESIMCQ_U8 is vaesimcq_u8: AES inverse mix columns.
+// AES_VAESIMCQ_U8 does the same as the intrinsic vaesimcq_u8 (aesimc Vd.16B,Vn.16B).
 func AES_VAESIMCQ_U8(data Uint8x16) Uint8x16 {
 	return internal.AES_VAESIMCQ_U8(data)
 }
 
-// AES_VMULL_P64 is vmull_p64: Polynomial Multiply Long. This instruction multiplies corresponding elements in the lower or upper half of the vectors of the two source SIMD&FP registers, places the results in a vector, and writes the vector to the destination SIMD&FP register. The destination vector elements are twice as long as the elements that are multiplied.
+// AES_VMULL_P64 does the same as the intrinsic vmull_p64 (pmull Vd.1Q,Vn.1D,Vm.1D).
 func AES_VMULL_P64(a Poly64, b Poly64) Poly128 {
 	return internal.AES_VMULL_P64(a, b)
 }
 
-// AES_VMULL_HIGH_P64 is vmull_high_p64: Polynomial Multiply Long. This instruction multiplies corresponding elements in the lower or upper half of the vectors of the two source SIMD&FP registers, places the results in a vector, and writes the vector to the destination SIMD&FP register. The destination vector elements are twice as long as the elements that are multiplied.
+// AES_VMULL_HIGH_P64 does the same as the intrinsic vmull_high_p64 (pmull2 Vd.1Q,Vn.2D,Vm.2D).
 func AES_VMULL_HIGH_P64(a Poly64x2, b Poly64x2) Poly128 {
 	return internal.AES_VMULL_HIGH_P64(a, b)
 }

@@ -4,257 +4,164 @@ package intel
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
-// GFNI_MM512_MASKZ_GF2P8MUL_EPI8 is _mm512_maskz_gf2p8mul_epi8: Multiply the packed 8-bit
-// integers in "a" and "b" in the finite field GF(2^8), and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
-// The field GF(2^8) is represented in polynomial representation with the reduction
-// polynomial x^8 + x^4 + x^3 + x + 1.
+// GFNI_MM512_MASKZ_GF2P8MUL_EPI8 does the same as the intrinsic _mm512_maskz_gf2p8mul_epi8
+// (vgf2p8mulb zmm {z}, zmm, zmm).
 func GFNI_MM512_MASKZ_GF2P8MUL_EPI8(k uint64, a M512, b M512) M512 {
 	return internal.GFNI_MM512_MASKZ_GF2P8MUL_EPI8(k, a, b)
 }
 
-// GFNI_MM512_MASK_GF2P8MUL_EPI8 is _mm512_mask_gf2p8mul_epi8: Multiply the packed 8-bit
-// integers in "a" and "b" in the finite field GF(2^8), and store the results in "dst"
-// using writemask "k" (elements are copied from "src"" when the corresponding mask bit is
-// not set). The field GF(2^8) is represented in polynomial representation with the
-// reduction polynomial x^8 + x^4 + x^3 + x + 1.
+// GFNI_MM512_MASK_GF2P8MUL_EPI8 does the same as the intrinsic _mm512_mask_gf2p8mul_epi8
+// (vgf2p8mulb zmm {k}, zmm, zmm).
 func GFNI_MM512_MASK_GF2P8MUL_EPI8(src M512, k uint64, a M512, b M512) M512 {
 	return internal.GFNI_MM512_MASK_GF2P8MUL_EPI8(src, k, a, b)
 }
 
-// GFNI_MM512_GF2P8MUL_EPI8 is _mm512_gf2p8mul_epi8: Multiply the packed 8-bit integers in
-// "a" and "b" in the finite field GF(2^8), and store the results in "dst". The field
-// GF(2^8) is represented in polynomial representation with the reduction polynomial x^8 +
-// x^4 + x^3 + x + 1.
+// GFNI_MM512_GF2P8MUL_EPI8 does the same as the intrinsic _mm512_gf2p8mul_epi8 (vgf2p8mulb
+// zmm, zmm, zmm).
 func GFNI_MM512_GF2P8MUL_EPI8(a M512, b M512) M512 {
 	return internal.GFNI_MM512_GF2P8MUL_EPI8(a, b)
 }
 
-// GFNI_MM512_MASKZ_GF2P8AFFINE_EPI64_EPI8 is _mm512_maskz_gf2p8affine_epi64_epi8: Compute
-// an affine transformation in the Galois Field 2^8. An affine transformation is defined by
-// "A" * "x" + "b", where "A" represents an 8 by 8 bit matrix, "x" represents an 8-bit
-// vector, and "b" is a constant immediate byte. Store the packed 8-bit results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// GFNI_MM512_MASKZ_GF2P8AFFINE_EPI64_EPI8 does the same as the intrinsic
+// _mm512_maskz_gf2p8affine_epi64_epi8 (vgf2p8affineqb zmm {z}, zmm, zmm, imm8).
 func GFNI_MM512_MASKZ_GF2P8AFFINE_EPI64_EPI8(k uint64, x M512, A M512, b int32) M512 {
 	return internal.GFNI_MM512_MASKZ_GF2P8AFFINE_EPI64_EPI8(k, x, A, b)
 }
 
-// GFNI_MM512_MASK_GF2P8AFFINE_EPI64_EPI8 is _mm512_mask_gf2p8affine_epi64_epi8: Compute an
-// affine transformation in the Galois Field 2^8. An affine transformation is defined by
-// "A" * "x" + "b", where "A" represents an 8 by 8 bit matrix, "x" represents an 8-bit
-// vector, and "b" is a constant immediate byte. Store the packed 8-bit results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// GFNI_MM512_MASK_GF2P8AFFINE_EPI64_EPI8 does the same as the intrinsic
+// _mm512_mask_gf2p8affine_epi64_epi8 (vgf2p8affineqb zmm {k}, zmm, zmm, imm8).
 func GFNI_MM512_MASK_GF2P8AFFINE_EPI64_EPI8(src M512, k uint64, x M512, A M512, b int32) M512 {
 	return internal.GFNI_MM512_MASK_GF2P8AFFINE_EPI64_EPI8(src, k, x, A, b)
 }
 
-// GFNI_MM512_GF2P8AFFINE_EPI64_EPI8 is _mm512_gf2p8affine_epi64_epi8: Compute an affine
-// transformation in the Galois Field 2^8. An affine transformation is defined by "A" * "x"
-// + "b", where "A" represents an 8 by 8 bit matrix, "x" represents an 8-bit vector, and
-// "b" is a constant immediate byte. Store the packed 8-bit results in "dst".
+// GFNI_MM512_GF2P8AFFINE_EPI64_EPI8 does the same as the intrinsic
+// _mm512_gf2p8affine_epi64_epi8 (vgf2p8affineqb zmm, zmm, zmm, imm8).
 func GFNI_MM512_GF2P8AFFINE_EPI64_EPI8(x M512, A M512, b int32) M512 {
 	return internal.GFNI_MM512_GF2P8AFFINE_EPI64_EPI8(x, A, b)
 }
 
-// GFNI_MM512_MASKZ_GF2P8AFFINEINV_EPI64_EPI8 is _mm512_maskz_gf2p8affineinv_epi64_epi8:
-// Compute an inverse affine transformation in the Galois Field 2^8. An affine
-// transformation is defined by "A" * "x" + "b", where "A" represents an 8 by 8 bit matrix,
-// "x" represents an 8-bit vector, and "b" is a constant immediate byte. The inverse of the
-// 8-bit values in "x" is defined with respect to the reduction polynomial x^8 + x^4 + x^3
-// + x + 1. Store the packed 8-bit results in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set).
+// GFNI_MM512_MASKZ_GF2P8AFFINEINV_EPI64_EPI8 does the same as the intrinsic
+// _mm512_maskz_gf2p8affineinv_epi64_epi8 (vgf2p8affineinvqb zmm {z}, zmm, zmm, imm8).
 func GFNI_MM512_MASKZ_GF2P8AFFINEINV_EPI64_EPI8(k uint64, x M512, A M512, b int32) M512 {
 	return internal.GFNI_MM512_MASKZ_GF2P8AFFINEINV_EPI64_EPI8(k, x, A, b)
 }
 
-// GFNI_MM512_MASK_GF2P8AFFINEINV_EPI64_EPI8 is _mm512_mask_gf2p8affineinv_epi64_epi8:
-// Compute an inverse affine transformation in the Galois Field 2^8. An affine
-// transformation is defined by "A" * "x" + "b", where "A" represents an 8 by 8 bit matrix,
-// "x" represents an 8-bit vector, and "b" is a constant immediate byte. The inverse of the
-// 8-bit values in "x" is defined with respect to the reduction polynomial x^8 + x^4 + x^3
-// + x + 1. Store the packed 8-bit results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// GFNI_MM512_MASK_GF2P8AFFINEINV_EPI64_EPI8 does the same as the intrinsic
+// _mm512_mask_gf2p8affineinv_epi64_epi8 (vgf2p8affineinvqb zmm {k}, zmm, zmm, imm8).
 func GFNI_MM512_MASK_GF2P8AFFINEINV_EPI64_EPI8(src M512, k uint64, x M512, A M512, b int32) M512 {
 	return internal.GFNI_MM512_MASK_GF2P8AFFINEINV_EPI64_EPI8(src, k, x, A, b)
 }
 
-// GFNI_MM512_GF2P8AFFINEINV_EPI64_EPI8 is _mm512_gf2p8affineinv_epi64_epi8: Compute an
-// inverse affine transformation in the Galois Field 2^8. An affine transformation is
-// defined by "A" * "x" + "b", where "A" represents an 8 by 8 bit matrix, "x" represents an
-// 8-bit vector, and "b" is a constant immediate byte. The inverse of the 8-bit values in
-// "x" is defined with respect to the reduction polynomial x^8 + x^4 + x^3 + x + 1. Store
-// the packed 8-bit results in "dst".
+// GFNI_MM512_GF2P8AFFINEINV_EPI64_EPI8 does the same as the intrinsic
+// _mm512_gf2p8affineinv_epi64_epi8 (vgf2p8affineinvqb zmm, zmm, zmm, imm8).
 func GFNI_MM512_GF2P8AFFINEINV_EPI64_EPI8(x M512, A M512, b int32) M512 {
 	return internal.GFNI_MM512_GF2P8AFFINEINV_EPI64_EPI8(x, A, b)
 }
 
-// GFNI_MM256_MASKZ_GF2P8MUL_EPI8 is _mm256_maskz_gf2p8mul_epi8: Multiply the packed 8-bit
-// integers in "a" and "b" in the finite field GF(2^8), and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
-// The field GF(2^8) is represented in polynomial representation with the reduction
-// polynomial x^8 + x^4 + x^3 + x + 1.
+// GFNI_MM256_MASKZ_GF2P8MUL_EPI8 does the same as the intrinsic _mm256_maskz_gf2p8mul_epi8
+// (vgf2p8mulb ymm {z}, ymm, ymm).
 func GFNI_MM256_MASKZ_GF2P8MUL_EPI8(k uint32, a M256, b M256) M256 {
 	return internal.GFNI_MM256_MASKZ_GF2P8MUL_EPI8(k, a, b)
 }
 
-// GFNI_MM256_MASK_GF2P8MUL_EPI8 is _mm256_mask_gf2p8mul_epi8: Multiply the packed 8-bit
-// integers in "a" and "b" in the finite field GF(2^8), and store the results in "dst"
-// using writemask "k" (elements are copied from "src"" when the corresponding mask bit is
-// not set). The field GF(2^8) is represented in polynomial representation with the
-// reduction polynomial x^8 + x^4 + x^3 + x + 1.
+// GFNI_MM256_MASK_GF2P8MUL_EPI8 does the same as the intrinsic _mm256_mask_gf2p8mul_epi8
+// (vgf2p8mulb ymm {k}, ymm, ymm).
 func GFNI_MM256_MASK_GF2P8MUL_EPI8(src M256, k uint32, a M256, b M256) M256 {
 	return internal.GFNI_MM256_MASK_GF2P8MUL_EPI8(src, k, a, b)
 }
 
-// GFNI_MM256_GF2P8MUL_EPI8 is _mm256_gf2p8mul_epi8: Multiply the packed 8-bit integers in
-// "a" and "b" in the finite field GF(2^8), and store the results in "dst". The field
-// GF(2^8) is represented in polynomial representation with the reduction polynomial x^8 +
-// x^4 + x^3 + x + 1.
+// GFNI_MM256_GF2P8MUL_EPI8 does the same as the intrinsic _mm256_gf2p8mul_epi8 (vgf2p8mulb
+// ymm, ymm, ymm).
 func GFNI_MM256_GF2P8MUL_EPI8(a M256, b M256) M256 {
 	return internal.GFNI_MM256_GF2P8MUL_EPI8(a, b)
 }
 
-// GFNI_MM_MASKZ_GF2P8MUL_EPI8 is _mm_maskz_gf2p8mul_epi8: Multiply the packed 8-bit
-// integers in "a" and "b" in the finite field GF(2^8), and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
-// The field GF(2^8) is represented in polynomial representation with the reduction
-// polynomial x^8 + x^4 + x^3 + x + 1.
+// GFNI_MM_MASKZ_GF2P8MUL_EPI8 does the same as the intrinsic _mm_maskz_gf2p8mul_epi8
+// (vgf2p8mulb xmm {z}, xmm, xmm).
 func GFNI_MM_MASKZ_GF2P8MUL_EPI8(k uint16, a M128, b M128) M128 {
 	return internal.GFNI_MM_MASKZ_GF2P8MUL_EPI8(k, a, b)
 }
 
-// GFNI_MM_MASK_GF2P8MUL_EPI8 is _mm_mask_gf2p8mul_epi8: Multiply the packed 8-bit integers
-// in "a" and "b" in the finite field GF(2^8), and store the results in "dst" using
-// writemask "k" (elements are copied from "src"" when the corresponding mask bit is not
-// set). The field GF(2^8) is represented in polynomial representation with the reduction
-// polynomial x^8 + x^4 + x^3 + x + 1.
+// GFNI_MM_MASK_GF2P8MUL_EPI8 does the same as the intrinsic _mm_mask_gf2p8mul_epi8
+// (vgf2p8mulb xmm {k}, xmm, xmm).
 func GFNI_MM_MASK_GF2P8MUL_EPI8(src M128, k uint16, a M128, b M128) M128 {
 	return internal.GFNI_MM_MASK_GF2P8MUL_EPI8(src, k, a, b)
 }
 
-// GFNI_MM_GF2P8MUL_EPI8 is _mm_gf2p8mul_epi8: Multiply the packed 8-bit integers in "a"
-// and "b" in the finite field GF(2^8), and store the results in "dst". The field GF(2^8)
-// is represented in polynomial representation with the reduction polynomial x^8 + x^4 +
-// x^3 + x + 1.
+// GFNI_MM_GF2P8MUL_EPI8 does the same as the intrinsic _mm_gf2p8mul_epi8 (vgf2p8mulb xmm,
+// xmm, xmm).
 func GFNI_MM_GF2P8MUL_EPI8(a M128, b M128) M128 {
 	return internal.GFNI_MM_GF2P8MUL_EPI8(a, b)
 }
 
-// GFNI_MM256_MASKZ_GF2P8AFFINE_EPI64_EPI8 is _mm256_maskz_gf2p8affine_epi64_epi8: Compute
-// an affine transformation in the Galois Field 2^8. An affine transformation is defined by
-// "A" * "x" + "b", where "A" represents an 8 by 8 bit matrix, "x" represents an 8-bit
-// vector, and "b" is a constant immediate byte. Store the packed 8-bit results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// GFNI_MM256_MASKZ_GF2P8AFFINE_EPI64_EPI8 does the same as the intrinsic
+// _mm256_maskz_gf2p8affine_epi64_epi8 (vgf2p8affineqb ymm {z}, ymm, ymm, imm8).
 func GFNI_MM256_MASKZ_GF2P8AFFINE_EPI64_EPI8(k uint32, x M256, A M256, b int32) M256 {
 	return internal.GFNI_MM256_MASKZ_GF2P8AFFINE_EPI64_EPI8(k, x, A, b)
 }
 
-// GFNI_MM256_MASK_GF2P8AFFINE_EPI64_EPI8 is _mm256_mask_gf2p8affine_epi64_epi8: Compute an
-// affine transformation in the Galois Field 2^8. An affine transformation is defined by
-// "A" * "x" + "b", where "A" represents an 8 by 8 bit matrix, "x" represents an 8-bit
-// vector, and "b" is a constant immediate byte. Store the packed 8-bit results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// GFNI_MM256_MASK_GF2P8AFFINE_EPI64_EPI8 does the same as the intrinsic
+// _mm256_mask_gf2p8affine_epi64_epi8 (vgf2p8affineqb ymm {k}, ymm, ymm, imm8).
 func GFNI_MM256_MASK_GF2P8AFFINE_EPI64_EPI8(src M256, k uint32, x M256, A M256, b int32) M256 {
 	return internal.GFNI_MM256_MASK_GF2P8AFFINE_EPI64_EPI8(src, k, x, A, b)
 }
 
-// GFNI_MM256_GF2P8AFFINE_EPI64_EPI8 is _mm256_gf2p8affine_epi64_epi8: Compute an affine
-// transformation in the Galois Field 2^8. An affine transformation is defined by "A" * "x"
-// + "b", where "A" represents an 8 by 8 bit matrix, "x" represents an 8-bit vector, and
-// "b" is a constant immediate byte. Store the packed 8-bit results in "dst".
+// GFNI_MM256_GF2P8AFFINE_EPI64_EPI8 does the same as the intrinsic
+// _mm256_gf2p8affine_epi64_epi8 (vgf2p8affineqb ymm, ymm, ymm, imm8).
 func GFNI_MM256_GF2P8AFFINE_EPI64_EPI8(x M256, A M256, b int32) M256 {
 	return internal.GFNI_MM256_GF2P8AFFINE_EPI64_EPI8(x, A, b)
 }
 
-// GFNI_MM_MASKZ_GF2P8AFFINE_EPI64_EPI8 is _mm_maskz_gf2p8affine_epi64_epi8: Compute an
-// affine transformation in the Galois Field 2^8. An affine transformation is defined by
-// "A" * "x" + "b", where "A" represents an 8 by 8 bit matrix, "x" represents an 8-bit
-// vector, and "b" is a constant immediate byte. Store the packed 8-bit results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// GFNI_MM_MASKZ_GF2P8AFFINE_EPI64_EPI8 does the same as the intrinsic
+// _mm_maskz_gf2p8affine_epi64_epi8 (vgf2p8affineqb xmm {z}, xmm, xmm, imm8).
 func GFNI_MM_MASKZ_GF2P8AFFINE_EPI64_EPI8(k uint16, x M128, A M128, b int32) M128 {
 	return internal.GFNI_MM_MASKZ_GF2P8AFFINE_EPI64_EPI8(k, x, A, b)
 }
 
-// GFNI_MM_MASK_GF2P8AFFINE_EPI64_EPI8 is _mm_mask_gf2p8affine_epi64_epi8: Compute an
-// affine transformation in the Galois Field 2^8. An affine transformation is defined by
-// "A" * "x" + "b", where "A" represents an 8 by 8 bit matrix, "x" represents an 8-bit
-// vector, and "b" is a constant immediate byte. Store the packed 8-bit results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// GFNI_MM_MASK_GF2P8AFFINE_EPI64_EPI8 does the same as the intrinsic
+// _mm_mask_gf2p8affine_epi64_epi8 (vgf2p8affineqb xmm {k}, xmm, xmm, imm8).
 func GFNI_MM_MASK_GF2P8AFFINE_EPI64_EPI8(src M128, k uint16, x M128, A M128, b int32) M128 {
 	return internal.GFNI_MM_MASK_GF2P8AFFINE_EPI64_EPI8(src, k, x, A, b)
 }
 
-// GFNI_MM_GF2P8AFFINE_EPI64_EPI8 is _mm_gf2p8affine_epi64_epi8: Compute an affine
-// transformation in the Galois Field 2^8. An affine transformation is defined by "A" * "x"
-// + "b", where "A" represents an 8 by 8 bit matrix, "x" represents an 8-bit vector, and
-// "b" is a constant immediate byte. Store the packed 8-bit results in "dst".
+// GFNI_MM_GF2P8AFFINE_EPI64_EPI8 does the same as the intrinsic _mm_gf2p8affine_epi64_epi8
+// (vgf2p8affineqb xmm, xmm, xmm, imm8).
 func GFNI_MM_GF2P8AFFINE_EPI64_EPI8(x M128, A M128, b int32) M128 {
 	return internal.GFNI_MM_GF2P8AFFINE_EPI64_EPI8(x, A, b)
 }
 
-// GFNI_MM256_MASKZ_GF2P8AFFINEINV_EPI64_EPI8 is _mm256_maskz_gf2p8affineinv_epi64_epi8:
-// Compute an inverse affine transformation in the Galois Field 2^8. An affine
-// transformation is defined by "A" * "x" + "b", where "A" represents an 8 by 8 bit matrix,
-// "x" represents an 8-bit vector, and "b" is a constant immediate byte. The inverse of the
-// 8-bit values in "x" is defined with respect to the reduction polynomial x^8 + x^4 + x^3
-// + x + 1. Store the packed 8-bit results in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set).
+// GFNI_MM256_MASKZ_GF2P8AFFINEINV_EPI64_EPI8 does the same as the intrinsic
+// _mm256_maskz_gf2p8affineinv_epi64_epi8 (vgf2p8affineinvqb ymm {z}, ymm, ymm, imm8).
 func GFNI_MM256_MASKZ_GF2P8AFFINEINV_EPI64_EPI8(k uint32, x M256, A M256, b int32) M256 {
 	return internal.GFNI_MM256_MASKZ_GF2P8AFFINEINV_EPI64_EPI8(k, x, A, b)
 }
 
-// GFNI_MM256_MASK_GF2P8AFFINEINV_EPI64_EPI8 is _mm256_mask_gf2p8affineinv_epi64_epi8:
-// Compute an inverse affine transformation in the Galois Field 2^8. An affine
-// transformation is defined by "A" * "x" + "b", where "A" represents an 8 by 8 bit matrix,
-// "x" represents an 8-bit vector, and "b" is a constant immediate byte. The inverse of the
-// 8-bit values in "x" is defined with respect to the reduction polynomial x^8 + x^4 + x^3
-// + x + 1. Store the packed 8-bit results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// GFNI_MM256_MASK_GF2P8AFFINEINV_EPI64_EPI8 does the same as the intrinsic
+// _mm256_mask_gf2p8affineinv_epi64_epi8 (vgf2p8affineinvqb ymm {k}, ymm, ymm, imm8).
 func GFNI_MM256_MASK_GF2P8AFFINEINV_EPI64_EPI8(src M256, k uint32, x M256, A M256, b int32) M256 {
 	return internal.GFNI_MM256_MASK_GF2P8AFFINEINV_EPI64_EPI8(src, k, x, A, b)
 }
 
-// GFNI_MM256_GF2P8AFFINEINV_EPI64_EPI8 is _mm256_gf2p8affineinv_epi64_epi8: Compute an
-// inverse affine transformation in the Galois Field 2^8. An affine transformation is
-// defined by "A" * "x" + "b", where "A" represents an 8 by 8 bit matrix, "x" represents an
-// 8-bit vector, and "b" is a constant immediate byte. The inverse of the 8-bit values in
-// "x" is defined with respect to the reduction polynomial x^8 + x^4 + x^3 + x + 1. Store
-// the packed 8-bit results in "dst".
+// GFNI_MM256_GF2P8AFFINEINV_EPI64_EPI8 does the same as the intrinsic
+// _mm256_gf2p8affineinv_epi64_epi8 (vgf2p8affineinvqb ymm, ymm, ymm, imm8).
 func GFNI_MM256_GF2P8AFFINEINV_EPI64_EPI8(x M256, A M256, b int32) M256 {
 	return internal.GFNI_MM256_GF2P8AFFINEINV_EPI64_EPI8(x, A, b)
 }
 
-// GFNI_MM_MASKZ_GF2P8AFFINEINV_EPI64_EPI8 is _mm_maskz_gf2p8affineinv_epi64_epi8: Compute
-// an inverse affine transformation in the Galois Field 2^8. An affine transformation is
-// defined by "A" * "x" + "b", where "A" represents an 8 by 8 bit matrix, "x" represents an
-// 8-bit vector, and "b" is a constant immediate byte. The inverse of the 8-bit values in
-// "x" is defined with respect to the reduction polynomial x^8 + x^4 + x^3 + x + 1. Store
-// the packed 8-bit results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// GFNI_MM_MASKZ_GF2P8AFFINEINV_EPI64_EPI8 does the same as the intrinsic
+// _mm_maskz_gf2p8affineinv_epi64_epi8 (vgf2p8affineinvqb xmm {z}, xmm, xmm, imm8).
 func GFNI_MM_MASKZ_GF2P8AFFINEINV_EPI64_EPI8(k uint16, x M128, A M128, b int32) M128 {
 	return internal.GFNI_MM_MASKZ_GF2P8AFFINEINV_EPI64_EPI8(k, x, A, b)
 }
 
-// GFNI_MM_MASK_GF2P8AFFINEINV_EPI64_EPI8 is _mm_mask_gf2p8affineinv_epi64_epi8: Compute an
-// inverse affine transformation in the Galois Field 2^8. An affine transformation is
-// defined by "A" * "x" + "b", where "A" represents an 8 by 8 bit matrix, "x" represents an
-// 8-bit vector, and "b" is a constant immediate byte. The inverse of the 8-bit values in
-// "x" is defined with respect to the reduction polynomial x^8 + x^4 + x^3 + x + 1. Store
-// the packed 8-bit results in "dst" using writemask "k" (elements are copied from "src"
-// when the corresponding mask bit is not set).
+// GFNI_MM_MASK_GF2P8AFFINEINV_EPI64_EPI8 does the same as the intrinsic
+// _mm_mask_gf2p8affineinv_epi64_epi8 (vgf2p8affineinvqb xmm {k}, xmm, xmm, imm8).
 func GFNI_MM_MASK_GF2P8AFFINEINV_EPI64_EPI8(src M128, k uint16, x M128, A M128, b int32) M128 {
 	return internal.GFNI_MM_MASK_GF2P8AFFINEINV_EPI64_EPI8(src, k, x, A, b)
 }
 
-// GFNI_MM_GF2P8AFFINEINV_EPI64_EPI8 is _mm_gf2p8affineinv_epi64_epi8: Compute an inverse
-// affine transformation in the Galois Field 2^8. An affine transformation is defined by
-// "A" * "x" + "b", where "A" represents an 8 by 8 bit matrix, "x" represents an 8-bit
-// vector, and "b" is a constant immediate byte. The inverse of the 8-bit values in "x" is
-// defined with respect to the reduction polynomial x^8 + x^4 + x^3 + x + 1. Store the
-// packed 8-bit results in "dst".
+// GFNI_MM_GF2P8AFFINEINV_EPI64_EPI8 does the same as the intrinsic
+// _mm_gf2p8affineinv_epi64_epi8 (vgf2p8affineinvqb xmm, xmm, xmm, imm8).
 func GFNI_MM_GF2P8AFFINEINV_EPI64_EPI8(x M128, A M128, b int32) M128 {
 	return internal.GFNI_MM_GF2P8AFFINEINV_EPI64_EPI8(x, A, b)
 }

@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,8 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm256_cvtph_ps: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed single-precision (32-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtph_ps
 //
 //	__m256 _mm256_cvtph_ps(__m128i a)
 //	F16C: vcvtph2ps ymm, xmm
@@ -35,10 +48,8 @@
 #define F16C_MM256_CVTPH_PS(dst, a) VCVTPH2PS a, dst
 
 
-// _mm256_cvtps_ph: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed half-precision (16-bit) floating-point elements, and store the results in "dst". The
-// rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses MXCSR
-// instead; bit 3 suppresses exceptions.
+// _mm256_cvtps_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128i _mm256_cvtps_ph(__m256 a, int imm8)
 //	F16C: vcvtps2ph xmm, ymm, imm8
@@ -48,8 +59,7 @@
 #define F16C_MM256_CVTPS_PH(dst, a, imm8) VCVTPS2PH $(imm8), a, dst
 
 
-// _mm_cvtph_ps: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed single-precision (32-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtph_ps
 //
 //	__m128 _mm_cvtph_ps(__m128i a)
 //	F16C: vcvtph2ps xmm, xmm
@@ -58,10 +68,8 @@
 #define F16C_MM_CVTPH_PS(dst, a) VCVTPH2PS a, dst
 
 
-// _mm_cvtps_ph: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed half-precision (16-bit) floating-point elements, and store the results in "dst". The
-// rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses MXCSR
-// instead; bit 3 suppresses exceptions.
+// _mm_cvtps_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero);
+// bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128i _mm_cvtps_ph(__m128 a, int imm8)
 //	F16C: vcvtps2ph xmm, xmm, imm8

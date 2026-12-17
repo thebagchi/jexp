@@ -4,11 +4,8 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// AVX512VP2INTERSECT_MM512_2INTERSECT_EPI32 is _mm512_2intersect_epi32: Compute
-// intersection of packed 32-bit integer vectors "a" and "b", and store indication of match
-// in the corresponding bit of two mask registers specified by "k1" and "k2". A match in
-// corresponding elements of "a" and "b" is indicated by a set bit in the corresponding bit
-// of the mask registers.
+// AVX512VP2INTERSECT_MM512_2INTERSECT_EPI32 does the same as the intrinsic
+// _mm512_2intersect_epi32 (vp2intersectd k, zmm, zmm).
 func AVX512VP2INTERSECT_MM512_2INTERSECT_EPI32(a M512, b M512, k1 []byte, k2 []byte) {
 	{
 		a := FromBytes(a[:], KU)
@@ -31,11 +28,8 @@ func AVX512VP2INTERSECT_MM512_2INTERSECT_EPI32(a M512, b M512, k1 []byte, k2 []b
 	}
 }
 
-// AVX512VP2INTERSECT_MM512_2INTERSECT_EPI64 is _mm512_2intersect_epi64: Compute
-// intersection of packed 64-bit integer vectors "a" and "b", and store indication of match
-// in the corresponding bit of two mask registers specified by "k1" and "k2". A match in
-// corresponding elements of "a" and "b" is indicated by a set bit in the corresponding bit
-// of the mask registers.
+// AVX512VP2INTERSECT_MM512_2INTERSECT_EPI64 does the same as the intrinsic
+// _mm512_2intersect_epi64 (vp2intersectq k, zmm, zmm).
 func AVX512VP2INTERSECT_MM512_2INTERSECT_EPI64(a M512, b M512, k1 []byte, k2 []byte) {
 	{
 		a := FromBytes(a[:], KU)
@@ -58,11 +52,8 @@ func AVX512VP2INTERSECT_MM512_2INTERSECT_EPI64(a M512, b M512, k1 []byte, k2 []b
 	}
 }
 
-// AVX512VP2INTERSECT_MM_2INTERSECT_EPI32 is _mm_2intersect_epi32: Compute intersection of
-// packed 32-bit integer vectors "a" and "b", and store indication of match in the
-// corresponding bit of two mask registers specified by "k1" and "k2". A match in
-// corresponding elements of "a" and "b" is indicated by a set bit in the corresponding bit
-// of the mask registers.
+// AVX512VP2INTERSECT_MM_2INTERSECT_EPI32 does the same as the intrinsic
+// _mm_2intersect_epi32 (vp2intersectd k, xmm, xmm).
 func AVX512VP2INTERSECT_MM_2INTERSECT_EPI32(a M128, b M128, k1 []byte, k2 []byte) {
 	{
 		a := FromBytes(a[:], KU)
@@ -85,11 +76,8 @@ func AVX512VP2INTERSECT_MM_2INTERSECT_EPI32(a M128, b M128, k1 []byte, k2 []byte
 	}
 }
 
-// AVX512VP2INTERSECT_MM256_2INTERSECT_EPI32 is _mm256_2intersect_epi32: Compute
-// intersection of packed 32-bit integer vectors "a" and "b", and store indication of match
-// in the corresponding bit of two mask registers specified by "k1" and "k2". A match in
-// corresponding elements of "a" and "b" is indicated by a set bit in the corresponding bit
-// of the mask registers.
+// AVX512VP2INTERSECT_MM256_2INTERSECT_EPI32 does the same as the intrinsic
+// _mm256_2intersect_epi32 (vp2intersectd k, ymm, ymm).
 func AVX512VP2INTERSECT_MM256_2INTERSECT_EPI32(a M256, b M256, k1 []byte, k2 []byte) {
 	{
 		a := FromBytes(a[:], KU)
@@ -112,11 +100,8 @@ func AVX512VP2INTERSECT_MM256_2INTERSECT_EPI32(a M256, b M256, k1 []byte, k2 []b
 	}
 }
 
-// AVX512VP2INTERSECT_MM_2INTERSECT_EPI64 is _mm_2intersect_epi64: Compute intersection of
-// packed 64-bit integer vectors "a" and "b", and store indication of match in the
-// corresponding bit of two mask registers specified by "k1" and "k2". A match in
-// corresponding elements of "a" and "b" is indicated by a set bit in the corresponding bit
-// of the mask registers.
+// AVX512VP2INTERSECT_MM_2INTERSECT_EPI64 does the same as the intrinsic
+// _mm_2intersect_epi64 (vp2intersectq k, xmm, xmm).
 func AVX512VP2INTERSECT_MM_2INTERSECT_EPI64(a M128, b M128, k1 []byte, k2 []byte) {
 	{
 		a := FromBytes(a[:], KU)
@@ -139,11 +124,8 @@ func AVX512VP2INTERSECT_MM_2INTERSECT_EPI64(a M128, b M128, k1 []byte, k2 []byte
 	}
 }
 
-// AVX512VP2INTERSECT_MM256_2INTERSECT_EPI64 is _mm256_2intersect_epi64: Compute
-// intersection of packed 64-bit integer vectors "a" and "b", and store indication of match
-// in the corresponding bit of two mask registers specified by "k1" and "k2". A match in
-// corresponding elements of "a" and "b" is indicated by a set bit in the corresponding bit
-// of the mask registers.
+// AVX512VP2INTERSECT_MM256_2INTERSECT_EPI64 does the same as the intrinsic
+// _mm256_2intersect_epi64 (vp2intersectq k, ymm, ymm).
 func AVX512VP2INTERSECT_MM256_2INTERSECT_EPI64(a M256, b M256, k1 []byte, k2 []byte) {
 	{
 		a := FromBytes(a[:], KU)

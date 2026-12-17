@@ -4,126 +4,98 @@ package intel
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
-// AVXNECONVERT_MM256_BCSTNEBF16_PS is _mm256_bcstnebf16_ps: Convert scalar BF16 (16-bit)
-// floating-point element stored at memory locations starting at location "__A" to a
-// single-precision (32-bit) floating-point, broadcast it to packed single-precision
-// (32-bit) floating-point elements, and store the results in "dst".
+// AVXNECONVERT_MM256_BCSTNEBF16_PS does the same as the intrinsic _mm256_bcstnebf16_ps
+// (vbcstnebf162ps ymm, m16).
 func AVXNECONVERT_MM256_BCSTNEBF16_PS(__A []byte) M256 {
 	return internal.AVXNECONVERT_MM256_BCSTNEBF16_PS(__A)
 }
 
-// AVXNECONVERT_MM256_BCSTNESH_PS is _mm256_bcstnesh_ps: Convert scalar half-precision
-// (16-bit) floating-point element stored at memory locations starting at location "__A" to
-// a single-precision (32-bit) floating-point, broadcast it to packed single-precision
-// (32-bit) floating-point elements, and store the results in "dst".
+// AVXNECONVERT_MM256_BCSTNESH_PS does the same as the intrinsic _mm256_bcstnesh_ps
+// (vbcstnesh2ps ymm, m16).
 func AVXNECONVERT_MM256_BCSTNESH_PS(__A []byte) M256 {
 	return internal.AVXNECONVERT_MM256_BCSTNESH_PS(__A)
 }
 
-// AVXNECONVERT_MM256_CVTNEEBF16_PS is _mm256_cvtneebf16_ps: Convert packed BF16 (16-bit)
-// floating-point even-indexed elements stored at memory locations starting at location
-// "__A" to packed single-precision (32-bit) floating-point elements, and store the results
-// in "dst".
+// AVXNECONVERT_MM256_CVTNEEBF16_PS does the same as the intrinsic _mm256_cvtneebf16_ps
+// (vcvtneebf162ps ymm, m256).
 func AVXNECONVERT_MM256_CVTNEEBF16_PS(__A []byte) M256 {
 	return internal.AVXNECONVERT_MM256_CVTNEEBF16_PS(__A)
 }
 
-// AVXNECONVERT_MM256_CVTNEEPH_PS is _mm256_cvtneeph_ps: Convert packed half-precision
-// (16-bit) floating-point even-indexed elements stored at memory locations starting at
-// location "__A" to packed single-precision (32-bit) floating-point elements, and store
-// the results in "dst".
+// AVXNECONVERT_MM256_CVTNEEPH_PS does the same as the intrinsic _mm256_cvtneeph_ps
+// (vcvtneeph2ps ymm, m256).
 func AVXNECONVERT_MM256_CVTNEEPH_PS(__A []byte) M256 {
 	return internal.AVXNECONVERT_MM256_CVTNEEPH_PS(__A)
 }
 
-// AVXNECONVERT_MM256_CVTNEOBF16_PS is _mm256_cvtneobf16_ps: Convert packed BF16 (16-bit)
-// floating-point odd-indexed elements stored at memory locations starting at location
-// "__A" to packed single-precision (32-bit) floating-point elements, and store the results
-// in "dst".
+// AVXNECONVERT_MM256_CVTNEOBF16_PS does the same as the intrinsic _mm256_cvtneobf16_ps
+// (vcvtneobf162ps ymm, m256).
 func AVXNECONVERT_MM256_CVTNEOBF16_PS(__A []byte) M256 {
 	return internal.AVXNECONVERT_MM256_CVTNEOBF16_PS(__A)
 }
 
-// AVXNECONVERT_MM256_CVTNEOPH_PS is _mm256_cvtneoph_ps: Convert packed half-precision
-// (16-bit) floating-point odd-indexed elements stored at memory locations starting at
-// location "__A" to packed single-precision (32-bit) floating-point elements, and store
-// the results in "dst".
+// AVXNECONVERT_MM256_CVTNEOPH_PS does the same as the intrinsic _mm256_cvtneoph_ps
+// (vcvtneoph2ps ymm, m256).
 func AVXNECONVERT_MM256_CVTNEOPH_PS(__A []byte) M256 {
 	return internal.AVXNECONVERT_MM256_CVTNEOPH_PS(__A)
 }
 
-// AVXNECONVERT_MM256_CVTNEPS_AVX_PBH is _mm256_cvtneps_avx_pbh: Convert packed
-// single-precision (32-bit) floating-point elements in "__A" to packed BF16 (16-bit)
-// floating-point elements, and store the results in "dst".
+// AVXNECONVERT_MM256_CVTNEPS_AVX_PBH does the same as the intrinsic _mm256_cvtneps_avx_pbh
+// (vcvtneps2bf16 xmm, ymm).
 func AVXNECONVERT_MM256_CVTNEPS_AVX_PBH(__A M256) M128 {
 	return internal.AVXNECONVERT_MM256_CVTNEPS_AVX_PBH(__A)
 }
 
-// AVXNECONVERT_MM_BCSTNEBF16_PS is _mm_bcstnebf16_ps: Convert scalar BF16 (16-bit)
-// floating-point element stored at memory locations starting at location "__A" to a
-// single-precision (32-bit) floating-point, broadcast it to packed single-precision
-// (32-bit) floating-point elements, and store the results in "dst".
+// AVXNECONVERT_MM_BCSTNEBF16_PS does the same as the intrinsic _mm_bcstnebf16_ps
+// (vbcstnebf162ps xmm, m16).
 func AVXNECONVERT_MM_BCSTNEBF16_PS(__A []byte) M128 {
 	return internal.AVXNECONVERT_MM_BCSTNEBF16_PS(__A)
 }
 
-// AVXNECONVERT_MM_BCSTNESH_PS is _mm_bcstnesh_ps: Convert scalar half-precision (16-bit)
-// floating-point element stored at memory locations starting at location "__A" to a
-// single-precision (32-bit) floating-point, broadcast it to packed single-precision
-// (32-bit) floating-point elements, and store the results in "dst".
+// AVXNECONVERT_MM_BCSTNESH_PS does the same as the intrinsic _mm_bcstnesh_ps (vbcstnesh2ps
+// xmm, m16).
 func AVXNECONVERT_MM_BCSTNESH_PS(__A []byte) M128 {
 	return internal.AVXNECONVERT_MM_BCSTNESH_PS(__A)
 }
 
-// AVXNECONVERT_MM_CVTNEEBF16_PS is _mm_cvtneebf16_ps: Convert packed BF16 (16-bit)
-// floating-point even-indexed elements stored at memory locations starting at location
-// "__A" to packed single-precision (32-bit) floating-point elements, and store the results
-// in "dst".
+// AVXNECONVERT_MM_CVTNEEBF16_PS does the same as the intrinsic _mm_cvtneebf16_ps
+// (vcvtneebf162ps xmm, m128).
 func AVXNECONVERT_MM_CVTNEEBF16_PS(__A []byte) M128 {
 	return internal.AVXNECONVERT_MM_CVTNEEBF16_PS(__A)
 }
 
-// AVXNECONVERT_MM_CVTNEEPH_PS is _mm_cvtneeph_ps: Convert packed half-precision (16-bit)
-// floating-point even-indexed elements stored at memory locations starting at location
-// "__A" to packed single-precision (32-bit) floating-point elements, and store the results
-// in "dst".
+// AVXNECONVERT_MM_CVTNEEPH_PS does the same as the intrinsic _mm_cvtneeph_ps (vcvtneeph2ps
+// xmm, m128).
 func AVXNECONVERT_MM_CVTNEEPH_PS(__A []byte) M128 {
 	return internal.AVXNECONVERT_MM_CVTNEEPH_PS(__A)
 }
 
-// AVXNECONVERT_MM_CVTNEOBF16_PS is _mm_cvtneobf16_ps: Convert packed BF16 (16-bit)
-// floating-point odd-indexed elements stored at memory locations starting at location
-// "__A" to packed single-precision (32-bit) floating-point elements, and store the results
-// in "dst".
+// AVXNECONVERT_MM_CVTNEOBF16_PS does the same as the intrinsic _mm_cvtneobf16_ps
+// (vcvtneobf162ps xmm, m128).
 func AVXNECONVERT_MM_CVTNEOBF16_PS(__A []byte) M128 {
 	return internal.AVXNECONVERT_MM_CVTNEOBF16_PS(__A)
 }
 
-// AVXNECONVERT_MM_CVTNEOPH_PS is _mm_cvtneoph_ps: Convert packed half-precision (16-bit)
-// floating-point odd-indexed elements stored at memory locations starting at location
-// "__A" to packed single-precision (32-bit) floating-point elements, and store the results
-// in "dst".
+// AVXNECONVERT_MM_CVTNEOPH_PS does the same as the intrinsic _mm_cvtneoph_ps (vcvtneoph2ps
+// xmm, m128).
 func AVXNECONVERT_MM_CVTNEOPH_PS(__A []byte) M128 {
 	return internal.AVXNECONVERT_MM_CVTNEOPH_PS(__A)
 }
 
-// AVXNECONVERT_MM_CVTNEPS_AVX_PBH is _mm_cvtneps_avx_pbh: Convert packed single-precision
-// (32-bit) floating-point elements in "__A" to packed BF16 (16-bit) floating-point
-// elements, and store the results in "dst".
+// AVXNECONVERT_MM_CVTNEPS_AVX_PBH does the same as the intrinsic _mm_cvtneps_avx_pbh
+// (vcvtneps2bf16 xmm, xmm).
 func AVXNECONVERT_MM_CVTNEPS_AVX_PBH(__A M128) M128 {
 	return internal.AVXNECONVERT_MM_CVTNEPS_AVX_PBH(__A)
 }
 
-// AVXNECONVERT_MM256_CVTNEPS_PBH is _mm256_cvtneps_pbh: Convert packed single-precision
-// (32-bit) floating-point elements in "__A" to packed BF16 (16-bit) floating-point
-// elements, and store the results in "dst".
+// AVXNECONVERT_MM256_CVTNEPS_PBH does the same as the intrinsic _mm256_cvtneps_pbh
+// (vcvtneps2bf16 xmm, ymm).
 func AVXNECONVERT_MM256_CVTNEPS_PBH(__A M256) M128 {
 	return internal.AVXNECONVERT_MM256_CVTNEPS_PBH(__A)
 }
 
-// AVXNECONVERT_MM_CVTNEPS_PBH is _mm_cvtneps_pbh: Convert packed single-precision (32-bit)
-// floating-point elements in "__A" to packed BF16 (16-bit) floating-point elements, and
-// store the results in "dst".
+// AVXNECONVERT_MM_CVTNEPS_PBH does the same as the intrinsic _mm_cvtneps_pbh
+// (vcvtneps2bf16 xmm, xmm).
 func AVXNECONVERT_MM_CVTNEPS_PBH(__A M128) M128 {
 	return internal.AVXNECONVERT_MM_CVTNEPS_PBH(__A)
 }

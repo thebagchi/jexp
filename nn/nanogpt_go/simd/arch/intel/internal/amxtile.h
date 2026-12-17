@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,11 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _tile_loadconfig: Load tile configuration from a 64-byte memory location specified by
-// "mem_addr". The tile configuration format is specified below, and includes the tile type
-// pallette, the number of bytes per row, and the number of rows. If the specified pallette_id
-// is zero, that signifies the init state for both the tile config and the tile data, and the
-// tiles are zeroed. Any invalid configurations will result in #GP fault.
+// _tile_loadconfig
 //
 //	void _tile_loadconfig(const void * mem_addr)
 //	AMX-TILE: ldtilecfg m512
@@ -44,10 +54,7 @@
 	BYTE $(0x00 ^ ((mem_addr)&7))
 
 
-// _tile_storeconfig: Stores the current tile configuration to a 64-byte memory location
-// specified by "mem_addr". The tile configuration format is specified below, and includes the
-// tile type pallette, the number of bytes per row, and the number of rows. If tiles are not
-// configured, all zeroes will be stored to memory.
+// _tile_storeconfig
 //
 //	void _tile_storeconfig(void * mem_addr)
 //	AMX-TILE: sttilecfg m512
@@ -62,9 +69,7 @@
 	BYTE $(0x00 ^ ((mem_addr)&7))
 
 
-// _tile_loadd: Load tile rows from memory specifieid by "base" address and "stride" into
-// destination tile "dst" using the tile configuration previously configured via
-// "_tile_loadconfig".
+// _tile_loadd
 //
 //	void _tile_loadd(constexpr int dst, const void * base, size_t stride)
 //	AMX-TILE: tileloadd tmm, sibmem
@@ -82,10 +87,7 @@
 	BYTE $(0x00 ^ ((base)&7) ^ (((stride)&7)<<3))
 
 
-// _tile_stream_loadd: Load tile rows from memory specifieid by "base" address and "stride"
-// into destination tile "dst" using the tile configuration previously configured via
-// "_tile_loadconfig". This intrinsic provides a hint to the implementation that the data will
-// likely not be reused in the near future and the data caching can be optimized accordingly.
+// _tile_stream_loadd
 //
 //	void _tile_stream_loadd(constexpr int dst, const void * base, size_t stride)
 //	AMX-TILE: tileloaddt1 tmm, sibmem
@@ -103,8 +105,7 @@
 	BYTE $(0x00 ^ ((base)&7) ^ (((stride)&7)<<3))
 
 
-// _tile_release: Release the tile configuration to return to the init state, which releases
-// all storage it currently holds.
+// _tile_release
 //
 //	void _tile_release()
 //	AMX-TILE: tilerelease 
@@ -118,8 +119,7 @@
 	BYTE $0xc0
 
 
-// _tile_stored: Store the tile specified by "src" to memory specifieid by "base" address and
-// "stride" using the tile configuration previously configured via "_tile_loadconfig".
+// _tile_stored
 //
 //	void _tile_stored(constexpr int src, void * base, size_t stride)
 //	AMX-TILE: tilestored sibmem, tmm
@@ -137,7 +137,7 @@
 	BYTE $(0x00 ^ ((base)&7) ^ (((stride)&7)<<3))
 
 
-// _tile_zero: Zero the tile specified by "tdest".
+// _tile_zero
 //
 //	void _tile_zero(constexpr int tdest)
 //	AMX-TILE: tilezero tmm

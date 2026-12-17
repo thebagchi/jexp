@@ -4,29 +4,22 @@ package intel
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
-// CRC32_MM_CRC32_U8 is _mm_crc32_u8: Starting with the initial value in "crc", accumulates
-// a CRC32 value for unsigned 8-bit integer "v", and stores the result in "dst".
+// CRC32_MM_CRC32_U8 does the same as the intrinsic _mm_crc32_u8 (crc32 r32, r8).
 func CRC32_MM_CRC32_U8(crc uint32, v uint8) uint32 {
 	return internal.CRC32_MM_CRC32_U8(crc, v)
 }
 
-// CRC32_MM_CRC32_U16 is _mm_crc32_u16: Starting with the initial value in "crc",
-// accumulates a CRC32 value for unsigned 16-bit integer "v", and stores the result in
-// "dst".
+// CRC32_MM_CRC32_U16 does the same as the intrinsic _mm_crc32_u16 (crc32 r32, r16).
 func CRC32_MM_CRC32_U16(crc uint32, v uint16) uint32 {
 	return internal.CRC32_MM_CRC32_U16(crc, v)
 }
 
-// CRC32_MM_CRC32_U32 is _mm_crc32_u32: Starting with the initial value in "crc",
-// accumulates a CRC32 value for unsigned 32-bit integer "v", and stores the result in
-// "dst".
+// CRC32_MM_CRC32_U32 does the same as the intrinsic _mm_crc32_u32 (crc32 r32, r32).
 func CRC32_MM_CRC32_U32(crc uint32, v uint32) uint32 {
 	return internal.CRC32_MM_CRC32_U32(crc, v)
 }
 
-// CRC32_MM_CRC32_U64 is _mm_crc32_u64: Starting with the initial value in "crc",
-// accumulates a CRC32 value for unsigned 64-bit integer "v", and stores the result in
-// "dst".
+// CRC32_MM_CRC32_U64 does the same as the intrinsic _mm_crc32_u64 (crc32 r64, r64).
 func CRC32_MM_CRC32_U64(crc uint64, v uint64) uint64 {
 	return internal.CRC32_MM_CRC32_U64(crc, v)
 }

@@ -13,6 +13,10 @@
 // int16x4x2_t) has a parameter for each register: result0, result1, ...; the registers
 // of a list follow one another (V4, V5).
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instruction, but
+// not what it does. For this, refer to the Arm documentation:
+// https://developer.arm.com/architectures/instruction-sets/intrinsics
+//
 // The Go assembler has no form of some instructions. Their macros write the machine word
 // with WORD and take register numbers, not names: 3 for V3, F3 or R3. The first note of
 // such a macro says so.
@@ -22,12 +26,7 @@
 // zig cc for the same instruction.
 
 
-// vsm3ss1q_u32: SM3SS1 rotates the top 32 bits of the 128-bit vector in the first source
-// SIMD&FP register by 12, and adds that 32-bit value to the two other 32-bit values held in
-// the top 32 bits of each of the 128-bit vectors in the second and third source SIMD&FP
-// registers, rotating this result left by 7 and writing the final result into the top 32 bits
-// of the vector in the destination SIMD&FP register, with the bottom 96 bits of the vector
-// being written to 0.
+// vsm3ss1q_u32
 //
 //	uint32x4_t vsm3ss1q_u32(uint32x4_t a, uint32x4_t b, uint32x4_t c)
 //	sm4: sm3ss1 Vd.4S,Vn.4S,Vm.4S,Va.4S
@@ -40,10 +39,7 @@
 #define SM4_VSM3SS1Q_U32(result, a, b, c) WORD $(0xce400000|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((c)&31)<<10))
 
 
-// vsm3partw1q_u32: SM3PARTW1 takes three 128-bit vectors from the three source SIMD&FP
-// registers and returns a 128-bit result in the destination SIMD&FP register. The result is
-// obtained by a three-way exclusive OR of the elements within the input vectors with some
-// fixed rotations, see the Operation pseudocode for more information.
+// vsm3partw1q_u32
 //
 //	uint32x4_t vsm3partw1q_u32(uint32x4_t a, uint32x4_t b, uint32x4_t c)
 //	sm4: sm3partw1 Vd.4S,Vn.4S,Vm.4S
@@ -55,10 +51,7 @@
 #define SM4_VSM3PARTW1Q_U32(a, b, c) WORD $(0xce60c000|((a)&31)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
-// vsm3partw2q_u32: SM3PARTW2 takes three 128-bit vectors from three source SIMD&FP registers
-// and returns a 128-bit result in the destination SIMD&FP register. The result is obtained by
-// a three-way exclusive OR of the elements within the input vectors with some fixed rotations,
-// see the Operation pseudocode for more information.
+// vsm3partw2q_u32
 //
 //	uint32x4_t vsm3partw2q_u32(uint32x4_t a, uint32x4_t b, uint32x4_t c)
 //	sm4: sm3partw2 Vd.4S,Vn.4S,Vm.4S
@@ -70,10 +63,7 @@
 #define SM4_VSM3PARTW2Q_U32(a, b, c) WORD $(0xce60c400|((a)&31)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
-// vsm4eq_u32: SM4 Encode takes input data as a 128-bit vector from the first source SIMD&FP
-// register, and four iterations of the round key held as the elements of the 128-bit vector in
-// the second source SIMD&FP register. It encrypts the data by four rounds, in accordance with
-// the SM4 standard, returning the 128-bit result to the destination SIMD&FP register.
+// vsm4eq_u32
 //
 //	uint32x4_t vsm4eq_u32(uint32x4_t a, uint32x4_t b)
 //	sm4: sm4e Vd.4S,Vn.4S
@@ -84,10 +74,7 @@
 #define SM4_VSM4EQ_U32(a, b) WORD $(0xcec08400|((a)&31)|(((b)&31)<<5))
 
 
-// vsm4ekeyq_u32: SM4 Key takes an input as a 128-bit vector from the first source SIMD&FP
-// register and a 128-bit constant from the second SIMD&FP register. It derives four iterations
-// of the output key, in accordance with the SM4 standard, returning the 128-bit result to the
-// destination SIMD&FP register.
+// vsm4ekeyq_u32
 //
 //	uint32x4_t vsm4ekeyq_u32(uint32x4_t a, uint32x4_t b)
 //	sm4: sm4ekey Vd.4S,Vn.4S,Vm.4S

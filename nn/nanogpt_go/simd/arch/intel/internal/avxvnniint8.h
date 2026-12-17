@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,10 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm256_dpbssd_epi32: Multiply groups of 4 adjacent pairs of signed 8-bit integers in "__A"
-// with corresponding signed 8-bit integers in "__B", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "__W", and store the
-// packed 32-bit results in "dst".
+// _mm256_dpbssd_epi32
 //
 //	__m256i _mm256_dpbssd_epi32(__m256i __W, __m256i __A, __m256i __B)
 //	AVX_VNNI_INT8: vpdpbssd ymm, ymm, ymm
@@ -45,10 +56,7 @@
 	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
-// _mm256_dpbssds_epi32: Multiply groups of 4 adjacent pairs of signed 8-bit integers in "__A"
-// with corresponding signed 8-bit integers in "__B", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "__W" with signed
-// saturation, and store the packed 32-bit results in "dst".
+// _mm256_dpbssds_epi32
 //
 //	__m256i _mm256_dpbssds_epi32(__m256i __W, __m256i __A, __m256i __B)
 //	AVX_VNNI_INT8: vpdpbssds ymm, ymm, ymm
@@ -65,10 +73,7 @@
 	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
-// _mm256_dpbsud_epi32: Multiply groups of 4 adjacent pairs of signed 8-bit integers in "__A"
-// with corresponding unsigned 8-bit integers in "__B", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "__W", and store the
-// packed 32-bit results in "dst".
+// _mm256_dpbsud_epi32
 //
 //	__m256i _mm256_dpbsud_epi32(__m256i __W, __m256i __A, __m256i __B)
 //	AVX_VNNI_INT8: vpdpbsud ymm, ymm, ymm
@@ -85,10 +90,7 @@
 	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
-// _mm256_dpbsuds_epi32: Multiply groups of 4 adjacent pairs of signed 8-bit integers in "__A"
-// with corresponding unsigned 8-bit integers in "__B", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "__W" with signed
-// saturation, and store the packed 32-bit results in "dst".
+// _mm256_dpbsuds_epi32
 //
 //	__m256i _mm256_dpbsuds_epi32(__m256i __W, __m256i __A, __m256i __B)
 //	AVX_VNNI_INT8: vpdpbsuds ymm, ymm, ymm
@@ -105,10 +107,7 @@
 	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
-// _mm256_dpbuud_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in "__A"
-// with corresponding unsigned 8-bit integers in "__B", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "__W", and store the
-// packed 32-bit results in "dst".
+// _mm256_dpbuud_epi32
 //
 //	__m256i _mm256_dpbuud_epi32(__m256i __W, __m256i __A, __m256i __B)
 //	AVX_VNNI_INT8: vpdpbuud ymm, ymm, ymm
@@ -125,10 +124,7 @@
 	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
-// _mm256_dpbuuds_epi32: Multiply groups of 4 adjacent pairs of signed 8-bit integers in "__A"
-// with corresponding unsigned 8-bit integers in "__B", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "__W" with unsigned
-// saturation, and store the packed 32-bit results in "dst".
+// _mm256_dpbuuds_epi32
 //
 //	__m256i _mm256_dpbuuds_epi32(__m256i __W, __m256i __A, __m256i __B)
 //	AVX_VNNI_INT8: vpdpbuuds ymm, ymm, ymm
@@ -145,10 +141,7 @@
 	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
-// _mm_dpbssd_epi32: Multiply groups of 4 adjacent pairs of signed 8-bit integers in "__A" with
-// corresponding signed 8-bit integers in "__B", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "__W", and store the
-// packed 32-bit results in "dst".
+// _mm_dpbssd_epi32
 //
 //	__m128i _mm_dpbssd_epi32(__m128i __W, __m128i __A, __m128i __B)
 //	AVX_VNNI_INT8: vpdpbssd xmm, xmm, xmm
@@ -165,10 +158,7 @@
 	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
-// _mm_dpbssds_epi32: Multiply groups of 4 adjacent pairs of signed 8-bit integers in "__A"
-// with corresponding signed 8-bit integers in "__B", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "__W" with signed
-// saturation, and store the packed 32-bit results in "dst".
+// _mm_dpbssds_epi32
 //
 //	__m128i _mm_dpbssds_epi32(__m128i __W, __m128i __A, __m128i __B)
 //	AVX_VNNI_INT8: vpdpbssds xmm, xmm, xmm
@@ -185,10 +175,7 @@
 	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
-// _mm_dpbsud_epi32: Multiply groups of 4 adjacent pairs of signed 8-bit integers in "__A" with
-// corresponding unsigned 8-bit integers in "__B", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "__W", and store the
-// packed 32-bit results in "dst".
+// _mm_dpbsud_epi32
 //
 //	__m128i _mm_dpbsud_epi32(__m128i __W, __m128i __A, __m128i __B)
 //	AVX_VNNI_INT8: vpdpbsud xmm, xmm, xmm
@@ -205,10 +192,7 @@
 	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
-// _mm_dpbsuds_epi32: Multiply groups of 4 adjacent pairs of signed 8-bit integers in "__A"
-// with corresponding unsigned 8-bit integers in "__B", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "__W" with signed
-// saturation, and store the packed 32-bit results in "dst".
+// _mm_dpbsuds_epi32
 //
 //	__m128i _mm_dpbsuds_epi32(__m128i __W, __m128i __A, __m128i __B)
 //	AVX_VNNI_INT8: vpdpbsuds xmm, xmm, xmm
@@ -225,10 +209,7 @@
 	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
-// _mm_dpbuud_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in "__A"
-// with corresponding unsigned 8-bit integers in "__B", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "__W", and store the
-// packed 32-bit results in "dst".
+// _mm_dpbuud_epi32
 //
 //	__m128i _mm_dpbuud_epi32(__m128i __W, __m128i __A, __m128i __B)
 //	AVX_VNNI_INT8: vpdpbuud xmm, xmm, xmm
@@ -245,10 +226,7 @@
 	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
-// _mm_dpbuuds_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in "__A"
-// with corresponding unsigned 8-bit integers in "__B", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "__W" with unsigned
-// saturation, and store the packed 32-bit results in "dst".
+// _mm_dpbuuds_epi32
 //
 //	__m128i _mm_dpbuuds_epi32(__m128i __W, __m128i __A, __m128i __B)
 //	AVX_VNNI_INT8: vpdpbuuds xmm, xmm, xmm

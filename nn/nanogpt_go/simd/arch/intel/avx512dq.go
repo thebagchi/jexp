@@ -4,3122 +4,2376 @@ package intel
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
-// AVX512DQ_MM256_MASK_ANDNOT_PD is _mm256_mask_andnot_pd: Compute the bitwise NOT of
-// packed double-precision (64-bit) floating-point elements in "a" and then AND with "b",
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_ANDNOT_PD does the same as the intrinsic _mm256_mask_andnot_pd
+// (vandnpd ymm {k}, ymm, ymm).
 func AVX512DQ_MM256_MASK_ANDNOT_PD(src M256, k uint8, a M256, b M256) M256 {
 	return internal.AVX512DQ_MM256_MASK_ANDNOT_PD(src, k, a, b)
 }
 
-// AVX512DQ_MM256_MASKZ_ANDNOT_PD is _mm256_maskz_andnot_pd: Compute the bitwise NOT of
-// packed double-precision (64-bit) floating-point elements in "a" and then AND with "b",
-// and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_ANDNOT_PD does the same as the intrinsic _mm256_maskz_andnot_pd
+// (vandnpd ymm {z}, ymm, ymm).
 func AVX512DQ_MM256_MASKZ_ANDNOT_PD(k uint8, a M256, b M256) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_ANDNOT_PD(k, a, b)
 }
 
-// AVX512DQ_MM_MASK_ANDNOT_PD is _mm_mask_andnot_pd: Compute the bitwise NOT of packed
-// double-precision (64-bit) floating-point elements in "a" and then AND with "b", and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM_MASK_ANDNOT_PD does the same as the intrinsic _mm_mask_andnot_pd (vandnpd
+// xmm {k}, xmm, xmm).
 func AVX512DQ_MM_MASK_ANDNOT_PD(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512DQ_MM_MASK_ANDNOT_PD(src, k, a, b)
 }
 
-// AVX512DQ_MM_MASKZ_ANDNOT_PD is _mm_maskz_andnot_pd: Compute the bitwise NOT of packed
-// double-precision (64-bit) floating-point elements in "a" and then AND with "b", and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM_MASKZ_ANDNOT_PD does the same as the intrinsic _mm_maskz_andnot_pd (vandnpd
+// xmm {z}, xmm, xmm).
 func AVX512DQ_MM_MASKZ_ANDNOT_PD(k uint8, a M128, b M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_ANDNOT_PD(k, a, b)
 }
 
-// AVX512DQ_MM256_MASK_ANDNOT_PS is _mm256_mask_andnot_ps: Compute the bitwise NOT of
-// packed single-precision (32-bit) floating-point elements in "a" and then AND with "b",
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_ANDNOT_PS does the same as the intrinsic _mm256_mask_andnot_ps
+// (vandnps ymm {k}, ymm, ymm).
 func AVX512DQ_MM256_MASK_ANDNOT_PS(src M256, k uint8, a M256, b M256) M256 {
 	return internal.AVX512DQ_MM256_MASK_ANDNOT_PS(src, k, a, b)
 }
 
-// AVX512DQ_MM256_MASKZ_ANDNOT_PS is _mm256_maskz_andnot_ps: Compute the bitwise NOT of
-// packed single-precision (32-bit) floating-point elements in "a" and then AND with "b",
-// and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_ANDNOT_PS does the same as the intrinsic _mm256_maskz_andnot_ps
+// (vandnps ymm {z}, ymm, ymm).
 func AVX512DQ_MM256_MASKZ_ANDNOT_PS(k uint8, a M256, b M256) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_ANDNOT_PS(k, a, b)
 }
 
-// AVX512DQ_MM_MASK_ANDNOT_PS is _mm_mask_andnot_ps: Compute the bitwise NOT of packed
-// single-precision (32-bit) floating-point elements in "a" and then AND with "b", and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM_MASK_ANDNOT_PS does the same as the intrinsic _mm_mask_andnot_ps (vandnps
+// xmm {k}, xmm, xmm).
 func AVX512DQ_MM_MASK_ANDNOT_PS(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512DQ_MM_MASK_ANDNOT_PS(src, k, a, b)
 }
 
-// AVX512DQ_MM_MASKZ_ANDNOT_PS is _mm_maskz_andnot_ps: Compute the bitwise NOT of packed
-// single-precision (32-bit) floating-point elements in "a" and then AND with "b", and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM_MASKZ_ANDNOT_PS does the same as the intrinsic _mm_maskz_andnot_ps (vandnps
+// xmm {z}, xmm, xmm).
 func AVX512DQ_MM_MASKZ_ANDNOT_PS(k uint8, a M128, b M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_ANDNOT_PS(k, a, b)
 }
 
-// AVX512DQ_MM256_MASK_AND_PD is _mm256_mask_and_pd: Compute the bitwise AND of packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM256_MASK_AND_PD does the same as the intrinsic _mm256_mask_and_pd (vandpd ymm
+// {k}, ymm, ymm).
 func AVX512DQ_MM256_MASK_AND_PD(src M256, k uint8, a M256, b M256) M256 {
 	return internal.AVX512DQ_MM256_MASK_AND_PD(src, k, a, b)
 }
 
-// AVX512DQ_MM256_MASKZ_AND_PD is _mm256_maskz_and_pd: Compute the bitwise AND of packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512DQ_MM256_MASKZ_AND_PD does the same as the intrinsic _mm256_maskz_and_pd (vandpd
+// ymm {z}, ymm, ymm).
 func AVX512DQ_MM256_MASKZ_AND_PD(k uint8, a M256, b M256) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_AND_PD(k, a, b)
 }
 
-// AVX512DQ_MM_MASK_AND_PD is _mm_mask_and_pd: Compute the bitwise AND of packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM_MASK_AND_PD does the same as the intrinsic _mm_mask_and_pd (vandpd xmm {k},
+// xmm, xmm).
 func AVX512DQ_MM_MASK_AND_PD(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512DQ_MM_MASK_AND_PD(src, k, a, b)
 }
 
-// AVX512DQ_MM_MASKZ_AND_PD is _mm_maskz_and_pd: Compute the bitwise AND of packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512DQ_MM_MASKZ_AND_PD does the same as the intrinsic _mm_maskz_and_pd (vandpd xmm
+// {z}, xmm, xmm).
 func AVX512DQ_MM_MASKZ_AND_PD(k uint8, a M128, b M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_AND_PD(k, a, b)
 }
 
-// AVX512DQ_MM256_MASK_AND_PS is _mm256_mask_and_ps: Compute the bitwise AND of packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM256_MASK_AND_PS does the same as the intrinsic _mm256_mask_and_ps (vandps ymm
+// {k}, ymm, ymm).
 func AVX512DQ_MM256_MASK_AND_PS(src M256, k uint8, a M256, b M256) M256 {
 	return internal.AVX512DQ_MM256_MASK_AND_PS(src, k, a, b)
 }
 
-// AVX512DQ_MM256_MASKZ_AND_PS is _mm256_maskz_and_ps: Compute the bitwise AND of packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512DQ_MM256_MASKZ_AND_PS does the same as the intrinsic _mm256_maskz_and_ps (vandps
+// ymm {z}, ymm, ymm).
 func AVX512DQ_MM256_MASKZ_AND_PS(k uint8, a M256, b M256) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_AND_PS(k, a, b)
 }
 
-// AVX512DQ_MM_MASK_AND_PS is _mm_mask_and_ps: Compute the bitwise AND of packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM_MASK_AND_PS does the same as the intrinsic _mm_mask_and_ps (vandps xmm {k},
+// xmm, xmm).
 func AVX512DQ_MM_MASK_AND_PS(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512DQ_MM_MASK_AND_PS(src, k, a, b)
 }
 
-// AVX512DQ_MM_MASKZ_AND_PS is _mm_maskz_and_ps: Compute the bitwise AND of packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512DQ_MM_MASKZ_AND_PS does the same as the intrinsic _mm_maskz_and_ps (vandps xmm
+// {z}, xmm, xmm).
 func AVX512DQ_MM_MASKZ_AND_PS(k uint8, a M128, b M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_AND_PS(k, a, b)
 }
 
-// AVX512DQ_MM256_MASK_OR_PD is _mm256_mask_or_pd: Compute the bitwise OR of packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM256_MASK_OR_PD does the same as the intrinsic _mm256_mask_or_pd (vorpd ymm
+// {k}, ymm, ymm).
 func AVX512DQ_MM256_MASK_OR_PD(src M256, k uint8, a M256, b M256) M256 {
 	return internal.AVX512DQ_MM256_MASK_OR_PD(src, k, a, b)
 }
 
-// AVX512DQ_MM256_MASKZ_OR_PD is _mm256_maskz_or_pd: Compute the bitwise OR of packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512DQ_MM256_MASKZ_OR_PD does the same as the intrinsic _mm256_maskz_or_pd (vorpd ymm
+// {z}, ymm, ymm).
 func AVX512DQ_MM256_MASKZ_OR_PD(k uint8, a M256, b M256) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_OR_PD(k, a, b)
 }
 
-// AVX512DQ_MM_MASK_OR_PD is _mm_mask_or_pd: Compute the bitwise OR of packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM_MASK_OR_PD does the same as the intrinsic _mm_mask_or_pd (vorpd xmm {k},
+// xmm, xmm).
 func AVX512DQ_MM_MASK_OR_PD(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512DQ_MM_MASK_OR_PD(src, k, a, b)
 }
 
-// AVX512DQ_MM_MASKZ_OR_PD is _mm_maskz_or_pd: Compute the bitwise OR of packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512DQ_MM_MASKZ_OR_PD does the same as the intrinsic _mm_maskz_or_pd (vorpd xmm {z},
+// xmm, xmm).
 func AVX512DQ_MM_MASKZ_OR_PD(k uint8, a M128, b M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_OR_PD(k, a, b)
 }
 
-// AVX512DQ_MM256_MASK_OR_PS is _mm256_mask_or_ps: Compute the bitwise OR of packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM256_MASK_OR_PS does the same as the intrinsic _mm256_mask_or_ps (vorps ymm
+// {k}, ymm, ymm).
 func AVX512DQ_MM256_MASK_OR_PS(src M256, k uint8, a M256, b M256) M256 {
 	return internal.AVX512DQ_MM256_MASK_OR_PS(src, k, a, b)
 }
 
-// AVX512DQ_MM256_MASKZ_OR_PS is _mm256_maskz_or_ps: Compute the bitwise OR of packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512DQ_MM256_MASKZ_OR_PS does the same as the intrinsic _mm256_maskz_or_ps (vorps ymm
+// {z}, ymm, ymm).
 func AVX512DQ_MM256_MASKZ_OR_PS(k uint8, a M256, b M256) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_OR_PS(k, a, b)
 }
 
-// AVX512DQ_MM_MASK_OR_PS is _mm_mask_or_ps: Compute the bitwise OR of packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM_MASK_OR_PS does the same as the intrinsic _mm_mask_or_ps (vorps xmm {k},
+// xmm, xmm).
 func AVX512DQ_MM_MASK_OR_PS(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512DQ_MM_MASK_OR_PS(src, k, a, b)
 }
 
-// AVX512DQ_MM_MASKZ_OR_PS is _mm_maskz_or_ps: Compute the bitwise OR of packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512DQ_MM_MASKZ_OR_PS does the same as the intrinsic _mm_maskz_or_ps (vorps xmm {z},
+// xmm, xmm).
 func AVX512DQ_MM_MASKZ_OR_PS(k uint8, a M128, b M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_OR_PS(k, a, b)
 }
 
-// AVX512DQ_MM256_MASK_XOR_PD is _mm256_mask_xor_pd: Compute the bitwise XOR of packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM256_MASK_XOR_PD does the same as the intrinsic _mm256_mask_xor_pd (vxorpd ymm
+// {k}, ymm, ymm).
 func AVX512DQ_MM256_MASK_XOR_PD(src M256, k uint8, a M256, b M256) M256 {
 	return internal.AVX512DQ_MM256_MASK_XOR_PD(src, k, a, b)
 }
 
-// AVX512DQ_MM256_MASKZ_XOR_PD is _mm256_maskz_xor_pd: Compute the bitwise XOR of packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512DQ_MM256_MASKZ_XOR_PD does the same as the intrinsic _mm256_maskz_xor_pd (vxorpd
+// ymm {z}, ymm, ymm).
 func AVX512DQ_MM256_MASKZ_XOR_PD(k uint8, a M256, b M256) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_XOR_PD(k, a, b)
 }
 
-// AVX512DQ_MM_MASK_XOR_PD is _mm_mask_xor_pd: Compute the bitwise XOR of packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM_MASK_XOR_PD does the same as the intrinsic _mm_mask_xor_pd (vxorpd xmm {k},
+// xmm, xmm).
 func AVX512DQ_MM_MASK_XOR_PD(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512DQ_MM_MASK_XOR_PD(src, k, a, b)
 }
 
-// AVX512DQ_MM_MASKZ_XOR_PD is _mm_maskz_xor_pd: Compute the bitwise XOR of packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512DQ_MM_MASKZ_XOR_PD does the same as the intrinsic _mm_maskz_xor_pd (vxorpd xmm
+// {z}, xmm, xmm).
 func AVX512DQ_MM_MASKZ_XOR_PD(k uint8, a M128, b M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_XOR_PD(k, a, b)
 }
 
-// AVX512DQ_MM256_MASK_XOR_PS is _mm256_mask_xor_ps: Compute the bitwise XOR of packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM256_MASK_XOR_PS does the same as the intrinsic _mm256_mask_xor_ps (vxorps ymm
+// {k}, ymm, ymm).
 func AVX512DQ_MM256_MASK_XOR_PS(src M256, k uint8, a M256, b M256) M256 {
 	return internal.AVX512DQ_MM256_MASK_XOR_PS(src, k, a, b)
 }
 
-// AVX512DQ_MM256_MASKZ_XOR_PS is _mm256_maskz_xor_ps: Compute the bitwise XOR of packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512DQ_MM256_MASKZ_XOR_PS does the same as the intrinsic _mm256_maskz_xor_ps (vxorps
+// ymm {z}, ymm, ymm).
 func AVX512DQ_MM256_MASKZ_XOR_PS(k uint8, a M256, b M256) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_XOR_PS(k, a, b)
 }
 
-// AVX512DQ_MM_MASK_XOR_PS is _mm_mask_xor_ps: Compute the bitwise XOR of packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM_MASK_XOR_PS does the same as the intrinsic _mm_mask_xor_ps (vxorps xmm {k},
+// xmm, xmm).
 func AVX512DQ_MM_MASK_XOR_PS(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512DQ_MM_MASK_XOR_PS(src, k, a, b)
 }
 
-// AVX512DQ_MM_MASKZ_XOR_PS is _mm_maskz_xor_ps: Compute the bitwise XOR of packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512DQ_MM_MASKZ_XOR_PS does the same as the intrinsic _mm_maskz_xor_ps (vxorps xmm
+// {z}, xmm, xmm).
 func AVX512DQ_MM_MASKZ_XOR_PS(k uint8, a M128, b M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_XOR_PS(k, a, b)
 }
 
-// AVX512DQ_MM256_BROADCAST_F32X2 is _mm256_broadcast_f32x2: Broadcast the lower 2 packed
-// single-precision (32-bit) floating-point elements from "a" to all elements of "dst".
+// AVX512DQ_MM256_BROADCAST_F32X2 does the same as the intrinsic _mm256_broadcast_f32x2
+// (vbroadcastf32x2 ymm, xmm).
 func AVX512DQ_MM256_BROADCAST_F32X2(a M128) M256 {
 	return internal.AVX512DQ_MM256_BROADCAST_F32X2(a)
 }
 
-// AVX512DQ_MM256_MASK_BROADCAST_F32X2 is _mm256_mask_broadcast_f32x2: Broadcast the lower
-// 2 packed single-precision (32-bit) floating-point elements from "a" to all elements of
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM256_MASK_BROADCAST_F32X2 does the same as the intrinsic
+// _mm256_mask_broadcast_f32x2 (vbroadcastf32x2 ymm {k}, xmm).
 func AVX512DQ_MM256_MASK_BROADCAST_F32X2(src M256, k uint8, a M128) M256 {
 	return internal.AVX512DQ_MM256_MASK_BROADCAST_F32X2(src, k, a)
 }
 
-// AVX512DQ_MM256_MASKZ_BROADCAST_F32X2 is _mm256_maskz_broadcast_f32x2: Broadcast the
-// lower 2 packed single-precision (32-bit) floating-point elements from "a" to all
-// elements of "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512DQ_MM256_MASKZ_BROADCAST_F32X2 does the same as the intrinsic
+// _mm256_maskz_broadcast_f32x2 (vbroadcastf32x2 ymm {z}, xmm).
 func AVX512DQ_MM256_MASKZ_BROADCAST_F32X2(k uint8, a M128) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_BROADCAST_F32X2(k, a)
 }
 
-// AVX512DQ_MM256_BROADCAST_F64X2 is _mm256_broadcast_f64x2: Broadcast the 2 packed
-// double-precision (64-bit) floating-point elements from "a" to all elements of "dst".
+// AVX512DQ_MM256_BROADCAST_F64X2 does the same as the intrinsic _mm256_broadcast_f64x2
+// (vbroadcastf64x2 ymm, m128).
 func AVX512DQ_MM256_BROADCAST_F64X2(a M128) M256 {
 	return internal.AVX512DQ_MM256_BROADCAST_F64X2(a)
 }
 
-// AVX512DQ_MM256_MASK_BROADCAST_F64X2 is _mm256_mask_broadcast_f64x2: Broadcast the 2
-// packed double-precision (64-bit) floating-point elements from "a" to all elements of
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM256_MASK_BROADCAST_F64X2 does the same as the intrinsic
+// _mm256_mask_broadcast_f64x2 (vbroadcastf64x2 ymm {k}, m128).
 func AVX512DQ_MM256_MASK_BROADCAST_F64X2(src M256, k uint8, a M128) M256 {
 	return internal.AVX512DQ_MM256_MASK_BROADCAST_F64X2(src, k, a)
 }
 
-// AVX512DQ_MM256_MASKZ_BROADCAST_F64X2 is _mm256_maskz_broadcast_f64x2: Broadcast the 2
-// packed double-precision (64-bit) floating-point elements from "a" to all elements of
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512DQ_MM256_MASKZ_BROADCAST_F64X2 does the same as the intrinsic
+// _mm256_maskz_broadcast_f64x2 (vbroadcastf64x2 ymm {z}, m128).
 func AVX512DQ_MM256_MASKZ_BROADCAST_F64X2(k uint8, a M128) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_BROADCAST_F64X2(k, a)
 }
 
-// AVX512DQ_MM256_BROADCAST_I32X2 is _mm256_broadcast_i32x2: Broadcast the lower 2 packed
-// 32-bit integers from "a" to all elements of "dst.
+// AVX512DQ_MM256_BROADCAST_I32X2 does the same as the intrinsic _mm256_broadcast_i32x2
+// (vbroadcasti32x2 ymm, xmm).
 func AVX512DQ_MM256_BROADCAST_I32X2(a M128) M256 {
 	return internal.AVX512DQ_MM256_BROADCAST_I32X2(a)
 }
 
-// AVX512DQ_MM256_MASK_BROADCAST_I32X2 is _mm256_mask_broadcast_i32x2: Broadcast the lower
-// 2 packed 32-bit integers from "a" to all elements of "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_BROADCAST_I32X2 does the same as the intrinsic
+// _mm256_mask_broadcast_i32x2 (vbroadcasti32x2 ymm {k}, xmm).
 func AVX512DQ_MM256_MASK_BROADCAST_I32X2(src M256, k uint8, a M128) M256 {
 	return internal.AVX512DQ_MM256_MASK_BROADCAST_I32X2(src, k, a)
 }
 
-// AVX512DQ_MM256_MASKZ_BROADCAST_I32X2 is _mm256_maskz_broadcast_i32x2: Broadcast the
-// lower 2 packed 32-bit integers from "a" to all elements of "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_BROADCAST_I32X2 does the same as the intrinsic
+// _mm256_maskz_broadcast_i32x2 (vbroadcasti32x2 ymm {z}, xmm).
 func AVX512DQ_MM256_MASKZ_BROADCAST_I32X2(k uint8, a M128) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_BROADCAST_I32X2(k, a)
 }
 
-// AVX512DQ_MM_BROADCAST_I32X2 is _mm_broadcast_i32x2: Broadcast the lower 2 packed 32-bit
-// integers from "a" to all elements of "dst.
+// AVX512DQ_MM_BROADCAST_I32X2 does the same as the intrinsic _mm_broadcast_i32x2
+// (vbroadcasti32x2 xmm, xmm).
 func AVX512DQ_MM_BROADCAST_I32X2(a M128) M128 {
 	return internal.AVX512DQ_MM_BROADCAST_I32X2(a)
 }
 
-// AVX512DQ_MM_MASK_BROADCAST_I32X2 is _mm_mask_broadcast_i32x2: Broadcast the lower 2
-// packed 32-bit integers from "a" to all elements of "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM_MASK_BROADCAST_I32X2 does the same as the intrinsic _mm_mask_broadcast_i32x2
+// (vbroadcasti32x2 xmm {k}, xmm).
 func AVX512DQ_MM_MASK_BROADCAST_I32X2(src M128, k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASK_BROADCAST_I32X2(src, k, a)
 }
 
-// AVX512DQ_MM_MASKZ_BROADCAST_I32X2 is _mm_maskz_broadcast_i32x2: Broadcast the lower 2
-// packed 32-bit integers from "a" to all elements of "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM_MASKZ_BROADCAST_I32X2 does the same as the intrinsic
+// _mm_maskz_broadcast_i32x2 (vbroadcasti32x2 xmm {z}, xmm).
 func AVX512DQ_MM_MASKZ_BROADCAST_I32X2(k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_BROADCAST_I32X2(k, a)
 }
 
-// AVX512DQ_MM256_BROADCAST_I64X2 is _mm256_broadcast_i64x2: Broadcast the 2 packed 64-bit
-// integers from "a" to all elements of "dst".
+// AVX512DQ_MM256_BROADCAST_I64X2 does the same as the intrinsic _mm256_broadcast_i64x2
+// (vbroadcasti64x2 ymm, m128).
 func AVX512DQ_MM256_BROADCAST_I64X2(a M128) M256 {
 	return internal.AVX512DQ_MM256_BROADCAST_I64X2(a)
 }
 
-// AVX512DQ_MM256_MASK_BROADCAST_I64X2 is _mm256_mask_broadcast_i64x2: Broadcast the 2
-// packed 64-bit integers from "a" to all elements of "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_BROADCAST_I64X2 does the same as the intrinsic
+// _mm256_mask_broadcast_i64x2 (vbroadcasti64x2 ymm {k}, m128).
 func AVX512DQ_MM256_MASK_BROADCAST_I64X2(src M256, k uint8, a M128) M256 {
 	return internal.AVX512DQ_MM256_MASK_BROADCAST_I64X2(src, k, a)
 }
 
-// AVX512DQ_MM256_MASKZ_BROADCAST_I64X2 is _mm256_maskz_broadcast_i64x2: Broadcast the 2
-// packed 64-bit integers from "a" to all elements of "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_BROADCAST_I64X2 does the same as the intrinsic
+// _mm256_maskz_broadcast_i64x2 (vbroadcasti64x2 ymm {z}, m128).
 func AVX512DQ_MM256_MASKZ_BROADCAST_I64X2(k uint8, a M128) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_BROADCAST_I64X2(k, a)
 }
 
-// AVX512DQ_MM256_EXTRACTF64X2_PD is _mm256_extractf64x2_pd: Extract 128 bits (composed of
-// 2 packed double-precision (64-bit) floating-point elements) from "a", selected with
-// "imm8", and store the result in "dst".
+// AVX512DQ_MM256_EXTRACTF64X2_PD does the same as the intrinsic _mm256_extractf64x2_pd
+// (vextractf64x2 xmm, ymm, imm8).
 func AVX512DQ_MM256_EXTRACTF64X2_PD(a M256, imm8 int32) M128 {
 	return internal.AVX512DQ_MM256_EXTRACTF64X2_PD(a, imm8)
 }
 
-// AVX512DQ_MM256_MASK_EXTRACTF64X2_PD is _mm256_mask_extractf64x2_pd: Extract 128 bits
-// (composed of 2 packed double-precision (64-bit) floating-point elements) from "a",
-// selected with "imm8", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_EXTRACTF64X2_PD does the same as the intrinsic
+// _mm256_mask_extractf64x2_pd (vextractf64x2 xmm {k}, ymm, imm8).
 func AVX512DQ_MM256_MASK_EXTRACTF64X2_PD(src M128, k uint8, a M256, imm8 int32) M128 {
 	return internal.AVX512DQ_MM256_MASK_EXTRACTF64X2_PD(src, k, a, imm8)
 }
 
-// AVX512DQ_MM256_MASKZ_EXTRACTF64X2_PD is _mm256_maskz_extractf64x2_pd: Extract 128 bits
-// (composed of 2 packed double-precision (64-bit) floating-point elements) from "a",
-// selected with "imm8", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_EXTRACTF64X2_PD does the same as the intrinsic
+// _mm256_maskz_extractf64x2_pd (vextractf64x2 xmm {z}, ymm, imm8).
 func AVX512DQ_MM256_MASKZ_EXTRACTF64X2_PD(k uint8, a M256, imm8 int32) M128 {
 	return internal.AVX512DQ_MM256_MASKZ_EXTRACTF64X2_PD(k, a, imm8)
 }
 
-// AVX512DQ_MM256_EXTRACTI64X2_EPI64 is _mm256_extracti64x2_epi64: Extract 128 bits
-// (composed of 2 packed 64-bit integers) from "a", selected with "imm8", and store the
-// result in "dst".
+// AVX512DQ_MM256_EXTRACTI64X2_EPI64 does the same as the intrinsic
+// _mm256_extracti64x2_epi64 (vextracti64x2 xmm, ymm, imm8).
 func AVX512DQ_MM256_EXTRACTI64X2_EPI64(a M256, imm8 int32) M128 {
 	return internal.AVX512DQ_MM256_EXTRACTI64X2_EPI64(a, imm8)
 }
 
-// AVX512DQ_MM256_MASK_EXTRACTI64X2_EPI64 is _mm256_mask_extracti64x2_epi64: Extract 128
-// bits (composed of 2 packed 64-bit integers) from "a", selected with "imm8", and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_EXTRACTI64X2_EPI64 does the same as the intrinsic
+// _mm256_mask_extracti64x2_epi64 (vextracti64x2 xmm {k}, ymm, imm8).
 func AVX512DQ_MM256_MASK_EXTRACTI64X2_EPI64(src M128, k uint8, a M256, imm8 int32) M128 {
 	return internal.AVX512DQ_MM256_MASK_EXTRACTI64X2_EPI64(src, k, a, imm8)
 }
 
-// AVX512DQ_MM256_MASKZ_EXTRACTI64X2_EPI64 is _mm256_maskz_extracti64x2_epi64: Extract 128
-// bits (composed of 2 packed 64-bit integers) from "a", selected with "imm8", and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512DQ_MM256_MASKZ_EXTRACTI64X2_EPI64 does the same as the intrinsic
+// _mm256_maskz_extracti64x2_epi64 (vextracti64x2 xmm {z}, ymm, imm8).
 func AVX512DQ_MM256_MASKZ_EXTRACTI64X2_EPI64(k uint8, a M256, imm8 int32) M128 {
 	return internal.AVX512DQ_MM256_MASKZ_EXTRACTI64X2_EPI64(k, a, imm8)
 }
 
-// AVX512DQ_MM256_FPCLASS_PD_MASK is _mm256_fpclass_pd_mask: Test packed double-precision
-// (64-bit) floating-point elements in "a" for special categories specified by "imm8", and
-// store the results in mask vector "k".
+// AVX512DQ_MM256_FPCLASS_PD_MASK does the same as the intrinsic _mm256_fpclass_pd_mask
+// (vfpclasspd k, ymm, imm8).
 func AVX512DQ_MM256_FPCLASS_PD_MASK(a M256, imm8 int32) uint8 {
 	return internal.AVX512DQ_MM256_FPCLASS_PD_MASK(a, imm8)
 }
 
-// AVX512DQ_MM256_MASK_FPCLASS_PD_MASK is _mm256_mask_fpclass_pd_mask: Test packed
-// double-precision (64-bit) floating-point elements in "a" for special categories
-// specified by "imm8", and store the results in mask vector "k" using zeromask "k1"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_FPCLASS_PD_MASK does the same as the intrinsic
+// _mm256_mask_fpclass_pd_mask (vfpclasspd k {k}, ymm, imm8).
 func AVX512DQ_MM256_MASK_FPCLASS_PD_MASK(k1 uint8, a M256, imm8 int32) uint8 {
 	return internal.AVX512DQ_MM256_MASK_FPCLASS_PD_MASK(k1, a, imm8)
 }
 
-// AVX512DQ_MM_FPCLASS_PD_MASK is _mm_fpclass_pd_mask: Test packed double-precision
-// (64-bit) floating-point elements in "a" for special categories specified by "imm8", and
-// store the results in mask vector "k".
+// AVX512DQ_MM_FPCLASS_PD_MASK does the same as the intrinsic _mm_fpclass_pd_mask
+// (vfpclasspd k, xmm, imm8).
 func AVX512DQ_MM_FPCLASS_PD_MASK(a M128, imm8 int32) uint8 {
 	return internal.AVX512DQ_MM_FPCLASS_PD_MASK(a, imm8)
 }
 
-// AVX512DQ_MM_MASK_FPCLASS_PD_MASK is _mm_mask_fpclass_pd_mask: Test packed
-// double-precision (64-bit) floating-point elements in "a" for special categories
-// specified by "imm8", and store the results in mask vector "k" using zeromask "k1"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM_MASK_FPCLASS_PD_MASK does the same as the intrinsic _mm_mask_fpclass_pd_mask
+// (vfpclasspd k {k}, xmm, imm8).
 func AVX512DQ_MM_MASK_FPCLASS_PD_MASK(k1 uint8, a M128, imm8 int32) uint8 {
 	return internal.AVX512DQ_MM_MASK_FPCLASS_PD_MASK(k1, a, imm8)
 }
 
-// AVX512DQ_MM256_FPCLASS_PS_MASK is _mm256_fpclass_ps_mask: Test packed single-precision
-// (32-bit) floating-point elements in "a" for special categories specified by "imm8", and
-// store the results in mask vector "k".
+// AVX512DQ_MM256_FPCLASS_PS_MASK does the same as the intrinsic _mm256_fpclass_ps_mask
+// (vfpclassps k, ymm, imm8).
 func AVX512DQ_MM256_FPCLASS_PS_MASK(a M256, imm8 int32) uint8 {
 	return internal.AVX512DQ_MM256_FPCLASS_PS_MASK(a, imm8)
 }
 
-// AVX512DQ_MM256_MASK_FPCLASS_PS_MASK is _mm256_mask_fpclass_ps_mask: Test packed
-// single-precision (32-bit) floating-point elements in "a" for special categories
-// specified by "imm8", and store the results in mask vector "k" using zeromask "k1"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_FPCLASS_PS_MASK does the same as the intrinsic
+// _mm256_mask_fpclass_ps_mask (vfpclassps k {k}, ymm, imm8).
 func AVX512DQ_MM256_MASK_FPCLASS_PS_MASK(k1 uint8, a M256, imm8 int32) uint8 {
 	return internal.AVX512DQ_MM256_MASK_FPCLASS_PS_MASK(k1, a, imm8)
 }
 
-// AVX512DQ_MM_FPCLASS_PS_MASK is _mm_fpclass_ps_mask: Test packed single-precision
-// (32-bit) floating-point elements in "a" for special categories specified by "imm8", and
-// store the results in mask vector "k".
+// AVX512DQ_MM_FPCLASS_PS_MASK does the same as the intrinsic _mm_fpclass_ps_mask
+// (vfpclassps k, xmm, imm8).
 func AVX512DQ_MM_FPCLASS_PS_MASK(a M128, imm8 int32) uint8 {
 	return internal.AVX512DQ_MM_FPCLASS_PS_MASK(a, imm8)
 }
 
-// AVX512DQ_MM_MASK_FPCLASS_PS_MASK is _mm_mask_fpclass_ps_mask: Test packed
-// single-precision (32-bit) floating-point elements in "a" for special categories
-// specified by "imm8", and store the results in mask vector "k" using zeromask "k1"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM_MASK_FPCLASS_PS_MASK does the same as the intrinsic _mm_mask_fpclass_ps_mask
+// (vfpclassps k {k}, xmm, imm8).
 func AVX512DQ_MM_MASK_FPCLASS_PS_MASK(k1 uint8, a M128, imm8 int32) uint8 {
 	return internal.AVX512DQ_MM_MASK_FPCLASS_PS_MASK(k1, a, imm8)
 }
 
-// AVX512DQ_MM256_INSERTF64X2 is _mm256_insertf64x2: Copy "a" to "dst", then insert 128
-// bits (composed of 2 packed double-precision (64-bit) floating-point elements) from "b"
-// into "dst" at the location specified by "imm8".
+// AVX512DQ_MM256_INSERTF64X2 does the same as the intrinsic _mm256_insertf64x2
+// (vinsertf64x2 ymm, ymm, xmm, imm8).
 func AVX512DQ_MM256_INSERTF64X2(a M256, b M128, imm8 int32) M256 {
 	return internal.AVX512DQ_MM256_INSERTF64X2(a, b, imm8)
 }
 
-// AVX512DQ_MM256_MASK_INSERTF64X2 is _mm256_mask_insertf64x2: Copy "a" to "tmp", then
-// insert 128 bits (composed of 2 packed double-precision (64-bit) floating-point elements)
-// from "b" into "tmp" at the location specified by "imm8". Store "tmp" to "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512DQ_MM256_MASK_INSERTF64X2 does the same as the intrinsic _mm256_mask_insertf64x2
+// (vinsertf64x2 ymm {k}, ymm, xmm, imm8).
 func AVX512DQ_MM256_MASK_INSERTF64X2(src M256, k uint8, a M256, b M128, imm8 int32) M256 {
 	return internal.AVX512DQ_MM256_MASK_INSERTF64X2(src, k, a, b, imm8)
 }
 
-// AVX512DQ_MM256_MASKZ_INSERTF64X2 is _mm256_maskz_insertf64x2: Copy "a" to "tmp", then
-// insert 128 bits (composed of 2 packed double-precision (64-bit) floating-point elements)
-// from "b" into "tmp" at the location specified by "imm8". Store "tmp" to "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_INSERTF64X2 does the same as the intrinsic _mm256_maskz_insertf64x2
+// (vinsertf64x2 ymm {z}, ymm, xmm, imm8).
 func AVX512DQ_MM256_MASKZ_INSERTF64X2(k uint8, a M256, b M128, imm8 int32) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_INSERTF64X2(k, a, b, imm8)
 }
 
-// AVX512DQ_MM256_INSERTI64X2 is _mm256_inserti64x2: Copy "a" to "dst", then insert 128
-// bits (composed of 2 packed 64-bit integers) from "b" into "dst" at the location
-// specified by "imm8".
+// AVX512DQ_MM256_INSERTI64X2 does the same as the intrinsic _mm256_inserti64x2
+// (vinserti64x2 ymm, ymm, xmm, imm8).
 func AVX512DQ_MM256_INSERTI64X2(a M256, b M128, imm8 int32) M256 {
 	return internal.AVX512DQ_MM256_INSERTI64X2(a, b, imm8)
 }
 
-// AVX512DQ_MM256_MASK_INSERTI64X2 is _mm256_mask_inserti64x2: Copy "a" to "tmp", then
-// insert 128 bits (composed of 2 packed 64-bit integers) from "b" into "tmp" at the
-// location specified by "imm8". Store "tmp" to "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_INSERTI64X2 does the same as the intrinsic _mm256_mask_inserti64x2
+// (vinserti64x2 ymm {k}, ymm, xmm, imm8).
 func AVX512DQ_MM256_MASK_INSERTI64X2(src M256, k uint8, a M256, b M128, imm8 int32) M256 {
 	return internal.AVX512DQ_MM256_MASK_INSERTI64X2(src, k, a, b, imm8)
 }
 
-// AVX512DQ_MM256_MASKZ_INSERTI64X2 is _mm256_maskz_inserti64x2: Copy "a" to "tmp", then
-// insert 128 bits (composed of 2 packed 64-bit integers) from "b" into "tmp" at the
-// location specified by "imm8". Store "tmp" to "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_INSERTI64X2 does the same as the intrinsic _mm256_maskz_inserti64x2
+// (vinserti64x2 ymm {z}, ymm, xmm, imm8).
 func AVX512DQ_MM256_MASKZ_INSERTI64X2(k uint8, a M256, b M128, imm8 int32) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_INSERTI64X2(k, a, b, imm8)
 }
 
-// AVX512DQ_MM256_MOVEPI32_MASK is _mm256_movepi32_mask: Set each bit of mask register "k"
-// based on the most significant bit of the corresponding packed 32-bit integer in "a".
+// AVX512DQ_MM256_MOVEPI32_MASK does the same as the intrinsic _mm256_movepi32_mask
+// (vpmovd2m k, ymm).
 func AVX512DQ_MM256_MOVEPI32_MASK(a M256) uint8 {
 	return internal.AVX512DQ_MM256_MOVEPI32_MASK(a)
 }
 
-// AVX512DQ_MM_MOVEPI32_MASK is _mm_movepi32_mask: Set each bit of mask register "k" based
-// on the most significant bit of the corresponding packed 32-bit integer in "a".
+// AVX512DQ_MM_MOVEPI32_MASK does the same as the intrinsic _mm_movepi32_mask (vpmovd2m k,
+// xmm).
 func AVX512DQ_MM_MOVEPI32_MASK(a M128) uint8 {
 	return internal.AVX512DQ_MM_MOVEPI32_MASK(a)
 }
 
-// AVX512DQ_MM256_MOVM_EPI32 is _mm256_movm_epi32: Set each packed 32-bit integer in "dst"
-// to all ones or all zeros based on the value of the corresponding bit in "k".
+// AVX512DQ_MM256_MOVM_EPI32 does the same as the intrinsic _mm256_movm_epi32 (vpmovm2d
+// ymm).
 func AVX512DQ_MM256_MOVM_EPI32(k uint8) M256 {
 	return internal.AVX512DQ_MM256_MOVM_EPI32(k)
 }
 
-// AVX512DQ_MM_MOVM_EPI32 is _mm_movm_epi32: Set each packed 32-bit integer in "dst" to all
-// ones or all zeros based on the value of the corresponding bit in "k".
+// AVX512DQ_MM_MOVM_EPI32 does the same as the intrinsic _mm_movm_epi32 (vpmovm2d xmm).
 func AVX512DQ_MM_MOVM_EPI32(k uint8) M128 {
 	return internal.AVX512DQ_MM_MOVM_EPI32(k)
 }
 
-// AVX512DQ_MM256_MOVM_EPI64 is _mm256_movm_epi64: Set each packed 64-bit integer in "dst"
-// to all ones or all zeros based on the value of the corresponding bit in "k".
+// AVX512DQ_MM256_MOVM_EPI64 does the same as the intrinsic _mm256_movm_epi64 (vpmovm2q
+// ymm).
 func AVX512DQ_MM256_MOVM_EPI64(k uint8) M256 {
 	return internal.AVX512DQ_MM256_MOVM_EPI64(k)
 }
 
-// AVX512DQ_MM_MOVM_EPI64 is _mm_movm_epi64: Set each packed 64-bit integer in "dst" to all
-// ones or all zeros based on the value of the corresponding bit in "k".
+// AVX512DQ_MM_MOVM_EPI64 does the same as the intrinsic _mm_movm_epi64 (vpmovm2q xmm).
 func AVX512DQ_MM_MOVM_EPI64(k uint8) M128 {
 	return internal.AVX512DQ_MM_MOVM_EPI64(k)
 }
 
-// AVX512DQ_MM256_MOVEPI64_MASK is _mm256_movepi64_mask: Set each bit of mask register "k"
-// based on the most significant bit of the corresponding packed 64-bit integer in "a".
+// AVX512DQ_MM256_MOVEPI64_MASK does the same as the intrinsic _mm256_movepi64_mask
+// (vpmovq2m k, ymm).
 func AVX512DQ_MM256_MOVEPI64_MASK(a M256) uint8 {
 	return internal.AVX512DQ_MM256_MOVEPI64_MASK(a)
 }
 
-// AVX512DQ_MM_MOVEPI64_MASK is _mm_movepi64_mask: Set each bit of mask register "k" based
-// on the most significant bit of the corresponding packed 64-bit integer in "a".
+// AVX512DQ_MM_MOVEPI64_MASK does the same as the intrinsic _mm_movepi64_mask (vpmovq2m k,
+// xmm).
 func AVX512DQ_MM_MOVEPI64_MASK(a M128) uint8 {
 	return internal.AVX512DQ_MM_MOVEPI64_MASK(a)
 }
 
-// AVX512DQ_MM256_MASK_RANGE_PD is _mm256_mask_range_pd: Calculate the max, min, absolute
-// max, or absolute min (depending on control in "imm8") for packed double-precision
-// (64-bit) floating-point elements in "a" and "b", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set). imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 = absolute min,
-// 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign
-// from compare result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM256_MASK_RANGE_PD does the same as the intrinsic _mm256_mask_range_pd
+// (vrangepd ymm {k}, ymm, ymm, imm8).
 func AVX512DQ_MM256_MASK_RANGE_PD(src M256, k uint8, a M256, b M256, imm8 int32) M256 {
 	return internal.AVX512DQ_MM256_MASK_RANGE_PD(src, k, a, b, imm8)
 }
 
-// AVX512DQ_MM256_MASKZ_RANGE_PD is _mm256_maskz_range_pd: Calculate the max, min, absolute
-// max, or absolute min (depending on control in "imm8") for packed double-precision
-// (64-bit) floating-point elements in "a" and "b", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
-// imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 = absolute min, 11 =
-// absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign from
-// compare result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM256_MASKZ_RANGE_PD does the same as the intrinsic _mm256_maskz_range_pd
+// (vrangepd ymm {z}, ymm, ymm, imm8).
 func AVX512DQ_MM256_MASKZ_RANGE_PD(k uint8, a M256, b M256, imm8 int32) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_RANGE_PD(k, a, b, imm8)
 }
 
-// AVX512DQ_MM256_RANGE_PD is _mm256_range_pd: Calculate the max, min, absolute max, or
-// absolute min (depending on control in "imm8") for packed double-precision (64-bit)
-// floating-point elements in "a" and "b", and store the results in "dst". imm8[1:0]
-// specifies the operation control: 00 = min, 01 = max, 10 = absolute min, 11 = absolute
-// max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign from compare
-// result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM256_RANGE_PD does the same as the intrinsic _mm256_range_pd (vrangepd ymm,
+// ymm, ymm, imm8).
 func AVX512DQ_MM256_RANGE_PD(a M256, b M256, imm8 int32) M256 {
 	return internal.AVX512DQ_MM256_RANGE_PD(a, b, imm8)
 }
 
-// AVX512DQ_MM_MASK_RANGE_PD is _mm_mask_range_pd: Calculate the max, min, absolute max, or
-// absolute min (depending on control in "imm8") for packed double-precision (64-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 = absolute min, 11 =
-// absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign from
-// compare result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM_MASK_RANGE_PD does the same as the intrinsic _mm_mask_range_pd (vrangepd xmm
+// {k}, xmm, xmm, imm8).
 func AVX512DQ_MM_MASK_RANGE_PD(src M128, k uint8, a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_MASK_RANGE_PD(src, k, a, b, imm8)
 }
 
-// AVX512DQ_MM_MASKZ_RANGE_PD is _mm_maskz_range_pd: Calculate the max, min, absolute max,
-// or absolute min (depending on control in "imm8") for packed double-precision (64-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set). imm8[1:0]
-// specifies the operation control: 00 = min, 01 = max, 10 = absolute min, 11 = absolute
-// max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign from compare
-// result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM_MASKZ_RANGE_PD does the same as the intrinsic _mm_maskz_range_pd (vrangepd
+// xmm {z}, xmm, xmm, imm8).
 func AVX512DQ_MM_MASKZ_RANGE_PD(k uint8, a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_MASKZ_RANGE_PD(k, a, b, imm8)
 }
 
-// AVX512DQ_MM_RANGE_PD is _mm_range_pd: Calculate the max, min, absolute max, or absolute
-// min (depending on control in "imm8") for packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst". imm8[1:0] specifies the
-// operation control: 00 = min, 01 = max, 10 = absolute min, 11 = absolute max. imm8[3:2]
-// specifies the sign control: 00 = sign from a, 01 = sign from compare result, 10 = clear
-// sign bit, 11 = set sign bit.
+// AVX512DQ_MM_RANGE_PD does the same as the intrinsic _mm_range_pd (vrangepd xmm, xmm,
+// xmm, imm8).
 func AVX512DQ_MM_RANGE_PD(a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_RANGE_PD(a, b, imm8)
 }
 
-// AVX512DQ_MM256_MASK_RANGE_PS is _mm256_mask_range_ps: Calculate the max, min, absolute
-// max, or absolute min (depending on control in "imm8") for packed single-precision
-// (32-bit) floating-point elements in "a" and "b", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set). imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 = absolute min,
-// 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign
-// from compare result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM256_MASK_RANGE_PS does the same as the intrinsic _mm256_mask_range_ps
+// (vrangeps ymm {k}, ymm, ymm, imm8).
 func AVX512DQ_MM256_MASK_RANGE_PS(src M256, k uint8, a M256, b M256, imm8 int32) M256 {
 	return internal.AVX512DQ_MM256_MASK_RANGE_PS(src, k, a, b, imm8)
 }
 
-// AVX512DQ_MM256_MASKZ_RANGE_PS is _mm256_maskz_range_ps: Calculate the max, min, absolute
-// max, or absolute min (depending on control in "imm8") for packed single-precision
-// (32-bit) floating-point elements in "a" and "b", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
-// imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 = absolute min, 11 =
-// absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign from
-// compare result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM256_MASKZ_RANGE_PS does the same as the intrinsic _mm256_maskz_range_ps
+// (vrangeps ymm {z}, ymm, ymm, imm8).
 func AVX512DQ_MM256_MASKZ_RANGE_PS(k uint8, a M256, b M256, imm8 int32) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_RANGE_PS(k, a, b, imm8)
 }
 
-// AVX512DQ_MM256_RANGE_PS is _mm256_range_ps: Calculate the max, min, absolute max, or
-// absolute min (depending on control in "imm8") for packed single-precision (32-bit)
-// floating-point elements in "a" and "b", and store the results in "dst". imm8[1:0]
-// specifies the operation control: 00 = min, 01 = max, 10 = absolute min, 11 = absolute
-// max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign from compare
-// result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM256_RANGE_PS does the same as the intrinsic _mm256_range_ps (vrangeps ymm,
+// ymm, ymm, imm8).
 func AVX512DQ_MM256_RANGE_PS(a M256, b M256, imm8 int32) M256 {
 	return internal.AVX512DQ_MM256_RANGE_PS(a, b, imm8)
 }
 
-// AVX512DQ_MM_MASK_RANGE_PS is _mm_mask_range_ps: Calculate the max, min, absolute max, or
-// absolute min (depending on control in "imm8") for packed single-precision (32-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 = absolute min, 11 =
-// absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign from
-// compare result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM_MASK_RANGE_PS does the same as the intrinsic _mm_mask_range_ps (vrangeps xmm
+// {k}, xmm, xmm, imm8).
 func AVX512DQ_MM_MASK_RANGE_PS(src M128, k uint8, a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_MASK_RANGE_PS(src, k, a, b, imm8)
 }
 
-// AVX512DQ_MM_MASKZ_RANGE_PS is _mm_maskz_range_ps: Calculate the max, min, absolute max,
-// or absolute min (depending on control in "imm8") for packed single-precision (32-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set). imm8[1:0]
-// specifies the operation control: 00 = min, 01 = max, 10 = absolute min, 11 = absolute
-// max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign from compare
-// result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM_MASKZ_RANGE_PS does the same as the intrinsic _mm_maskz_range_ps (vrangeps
+// xmm {z}, xmm, xmm, imm8).
 func AVX512DQ_MM_MASKZ_RANGE_PS(k uint8, a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_MASKZ_RANGE_PS(k, a, b, imm8)
 }
 
-// AVX512DQ_MM_RANGE_PS is _mm_range_ps: Calculate the max, min, absolute max, or absolute
-// min (depending on control in "imm8") for packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst". imm8[1:0] specifies the
-// operation control: 00 = min, 01 = max, 10 = absolute min, 11 = absolute max. imm8[3:2]
-// specifies the sign control: 00 = sign from a, 01 = sign from compare result, 10 = clear
-// sign bit, 11 = set sign bit.
+// AVX512DQ_MM_RANGE_PS does the same as the intrinsic _mm_range_ps (vrangeps xmm, xmm,
+// xmm, imm8).
 func AVX512DQ_MM_RANGE_PS(a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_RANGE_PS(a, b, imm8)
 }
 
-// AVX512DQ_MM256_MASK_REDUCE_PD is _mm256_mask_reduce_pd: Extract the reduced argument of
-// packed double-precision (64-bit) floating-point elements in "a" by the number of bits
-// specified by "imm8", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_REDUCE_PD does the same as the intrinsic _mm256_mask_reduce_pd
+// (vreducepd ymm {k}, ymm, imm8).
 func AVX512DQ_MM256_MASK_REDUCE_PD(src M256, k uint8, a M256, imm8 int32) M256 {
 	return internal.AVX512DQ_MM256_MASK_REDUCE_PD(src, k, a, imm8)
 }
 
-// AVX512DQ_MM256_MASKZ_REDUCE_PD is _mm256_maskz_reduce_pd: Extract the reduced argument
-// of packed double-precision (64-bit) floating-point elements in "a" by the number of bits
-// specified by "imm8", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_REDUCE_PD does the same as the intrinsic _mm256_maskz_reduce_pd
+// (vreducepd ymm {z}, ymm, imm8).
 func AVX512DQ_MM256_MASKZ_REDUCE_PD(k uint8, a M256, imm8 int32) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_REDUCE_PD(k, a, imm8)
 }
 
-// AVX512DQ_MM256_REDUCE_PD is _mm256_reduce_pd: Extract the reduced argument of packed
-// double-precision (64-bit) floating-point elements in "a" by the number of bits specified
-// by "imm8", and store the results in "dst".
+// AVX512DQ_MM256_REDUCE_PD does the same as the intrinsic _mm256_reduce_pd (vreducepd ymm,
+// ymm, imm8).
 func AVX512DQ_MM256_REDUCE_PD(a M256, imm8 int32) M256 {
 	return internal.AVX512DQ_MM256_REDUCE_PD(a, imm8)
 }
 
-// AVX512DQ_MM_MASK_REDUCE_PD is _mm_mask_reduce_pd: Extract the reduced argument of packed
-// double-precision (64-bit) floating-point elements in "a" by the number of bits specified
-// by "imm8", and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM_MASK_REDUCE_PD does the same as the intrinsic _mm_mask_reduce_pd (vreducepd
+// xmm {k}, xmm, imm8).
 func AVX512DQ_MM_MASK_REDUCE_PD(src M128, k uint8, a M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_MASK_REDUCE_PD(src, k, a, imm8)
 }
 
-// AVX512DQ_MM_MASKZ_REDUCE_PD is _mm_maskz_reduce_pd: Extract the reduced argument of
-// packed double-precision (64-bit) floating-point elements in "a" by the number of bits
-// specified by "imm8", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM_MASKZ_REDUCE_PD does the same as the intrinsic _mm_maskz_reduce_pd
+// (vreducepd xmm {z}, xmm, imm8).
 func AVX512DQ_MM_MASKZ_REDUCE_PD(k uint8, a M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_MASKZ_REDUCE_PD(k, a, imm8)
 }
 
-// AVX512DQ_MM_REDUCE_PD is _mm_reduce_pd: Extract the reduced argument of packed
-// double-precision (64-bit) floating-point elements in "a" by the number of bits specified
-// by "imm8", and store the results in "dst".
+// AVX512DQ_MM_REDUCE_PD does the same as the intrinsic _mm_reduce_pd (vreducepd xmm, xmm,
+// imm8).
 func AVX512DQ_MM_REDUCE_PD(a M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_REDUCE_PD(a, imm8)
 }
 
-// AVX512DQ_MM256_MASK_REDUCE_PS is _mm256_mask_reduce_ps: Extract the reduced argument of
-// packed single-precision (32-bit) floating-point elements in "a" by the number of bits
-// specified by "imm8", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_REDUCE_PS does the same as the intrinsic _mm256_mask_reduce_ps
+// (vreduceps ymm {k}, ymm, imm8).
 func AVX512DQ_MM256_MASK_REDUCE_PS(src M256, k uint8, a M256, imm8 int32) M256 {
 	return internal.AVX512DQ_MM256_MASK_REDUCE_PS(src, k, a, imm8)
 }
 
-// AVX512DQ_MM256_MASKZ_REDUCE_PS is _mm256_maskz_reduce_ps: Extract the reduced argument
-// of packed single-precision (32-bit) floating-point elements in "a" by the number of bits
-// specified by "imm8", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_REDUCE_PS does the same as the intrinsic _mm256_maskz_reduce_ps
+// (vreduceps ymm {z}, ymm, imm8).
 func AVX512DQ_MM256_MASKZ_REDUCE_PS(k uint8, a M256, imm8 int32) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_REDUCE_PS(k, a, imm8)
 }
 
-// AVX512DQ_MM256_REDUCE_PS is _mm256_reduce_ps: Extract the reduced argument of packed
-// single-precision (32-bit) floating-point elements in "a" by the number of bits specified
-// by "imm8", and store the results in "dst".
+// AVX512DQ_MM256_REDUCE_PS does the same as the intrinsic _mm256_reduce_ps (vreduceps ymm,
+// ymm, imm8).
 func AVX512DQ_MM256_REDUCE_PS(a M256, imm8 int32) M256 {
 	return internal.AVX512DQ_MM256_REDUCE_PS(a, imm8)
 }
 
-// AVX512DQ_MM_MASK_REDUCE_PS is _mm_mask_reduce_ps: Extract the reduced argument of packed
-// single-precision (32-bit) floating-point elements in "a" by the number of bits specified
-// by "imm8", and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM_MASK_REDUCE_PS does the same as the intrinsic _mm_mask_reduce_ps (vreduceps
+// xmm {k}, xmm, imm8).
 func AVX512DQ_MM_MASK_REDUCE_PS(src M128, k uint8, a M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_MASK_REDUCE_PS(src, k, a, imm8)
 }
 
-// AVX512DQ_MM_MASKZ_REDUCE_PS is _mm_maskz_reduce_ps: Extract the reduced argument of
-// packed single-precision (32-bit) floating-point elements in "a" by the number of bits
-// specified by "imm8", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM_MASKZ_REDUCE_PS does the same as the intrinsic _mm_maskz_reduce_ps
+// (vreduceps xmm {z}, xmm, imm8).
 func AVX512DQ_MM_MASKZ_REDUCE_PS(k uint8, a M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_MASKZ_REDUCE_PS(k, a, imm8)
 }
 
-// AVX512DQ_MM_REDUCE_PS is _mm_reduce_ps: Extract the reduced argument of packed
-// single-precision (32-bit) floating-point elements in "a" by the number of bits specified
-// by "imm8", and store the results in "dst".
+// AVX512DQ_MM_REDUCE_PS does the same as the intrinsic _mm_reduce_ps (vreduceps xmm, xmm,
+// imm8).
 func AVX512DQ_MM_REDUCE_PS(a M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_REDUCE_PS(a, imm8)
 }
 
-// AVX512DQ_MM256_CVTPD_EPI64 is _mm256_cvtpd_epi64: Convert packed double-precision
-// (64-bit) floating-point elements in "a" to packed 64-bit integers, and store the results
-// in "dst".
+// AVX512DQ_MM256_CVTPD_EPI64 does the same as the intrinsic _mm256_cvtpd_epi64 (vcvtpd2qq
+// ymm, ymm).
 func AVX512DQ_MM256_CVTPD_EPI64(a M256) M256 {
 	return internal.AVX512DQ_MM256_CVTPD_EPI64(a)
 }
 
-// AVX512DQ_MM256_MASK_CVTPD_EPI64 is _mm256_mask_cvtpd_epi64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed 64-bit integers, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_CVTPD_EPI64 does the same as the intrinsic _mm256_mask_cvtpd_epi64
+// (vcvtpd2qq ymm {k}, ymm).
 func AVX512DQ_MM256_MASK_CVTPD_EPI64(src M256, k uint8, a M256) M256 {
 	return internal.AVX512DQ_MM256_MASK_CVTPD_EPI64(src, k, a)
 }
 
-// AVX512DQ_MM256_MASKZ_CVTPD_EPI64 is _mm256_maskz_cvtpd_epi64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed 64-bit integers, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_CVTPD_EPI64 does the same as the intrinsic _mm256_maskz_cvtpd_epi64
+// (vcvtpd2qq ymm {z}, ymm).
 func AVX512DQ_MM256_MASKZ_CVTPD_EPI64(k uint8, a M256) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_CVTPD_EPI64(k, a)
 }
 
-// AVX512DQ_MM_CVTPD_EPI64 is _mm_cvtpd_epi64: Convert packed double-precision (64-bit)
-// floating-point elements in "a" to packed 64-bit integers, and store the results in
-// "dst".
+// AVX512DQ_MM_CVTPD_EPI64 does the same as the intrinsic _mm_cvtpd_epi64 (vcvtpd2qq xmm,
+// xmm).
 func AVX512DQ_MM_CVTPD_EPI64(a M128) M128 {
 	return internal.AVX512DQ_MM_CVTPD_EPI64(a)
 }
 
-// AVX512DQ_MM_MASK_CVTPD_EPI64 is _mm_mask_cvtpd_epi64: Convert packed double-precision
-// (64-bit) floating-point elements in "a" to packed 64-bit integers, and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM_MASK_CVTPD_EPI64 does the same as the intrinsic _mm_mask_cvtpd_epi64
+// (vcvtpd2qq xmm {k}, xmm).
 func AVX512DQ_MM_MASK_CVTPD_EPI64(src M128, k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASK_CVTPD_EPI64(src, k, a)
 }
 
-// AVX512DQ_MM_MASKZ_CVTPD_EPI64 is _mm_maskz_cvtpd_epi64: Convert packed double-precision
-// (64-bit) floating-point elements in "a" to packed 64-bit integers, and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512DQ_MM_MASKZ_CVTPD_EPI64 does the same as the intrinsic _mm_maskz_cvtpd_epi64
+// (vcvtpd2qq xmm {z}, xmm).
 func AVX512DQ_MM_MASKZ_CVTPD_EPI64(k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_CVTPD_EPI64(k, a)
 }
 
-// AVX512DQ_MM256_CVTPD_EPU64 is _mm256_cvtpd_epu64: Convert packed double-precision
-// (64-bit) floating-point elements in "a" to packed unsigned 64-bit integers, and store
-// the results in "dst".
+// AVX512DQ_MM256_CVTPD_EPU64 does the same as the intrinsic _mm256_cvtpd_epu64 (vcvtpd2uqq
+// ymm, ymm).
 func AVX512DQ_MM256_CVTPD_EPU64(a M256) M256 {
 	return internal.AVX512DQ_MM256_CVTPD_EPU64(a)
 }
 
-// AVX512DQ_MM256_MASK_CVTPD_EPU64 is _mm256_mask_cvtpd_epu64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_CVTPD_EPU64 does the same as the intrinsic _mm256_mask_cvtpd_epu64
+// (vcvtpd2uqq ymm {k}, ymm).
 func AVX512DQ_MM256_MASK_CVTPD_EPU64(src M256, k uint8, a M256) M256 {
 	return internal.AVX512DQ_MM256_MASK_CVTPD_EPU64(src, k, a)
 }
 
-// AVX512DQ_MM256_MASKZ_CVTPD_EPU64 is _mm256_maskz_cvtpd_epu64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_CVTPD_EPU64 does the same as the intrinsic _mm256_maskz_cvtpd_epu64
+// (vcvtpd2uqq ymm {z}, ymm).
 func AVX512DQ_MM256_MASKZ_CVTPD_EPU64(k uint8, a M256) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_CVTPD_EPU64(k, a)
 }
 
-// AVX512DQ_MM_CVTPD_EPU64 is _mm_cvtpd_epu64: Convert packed double-precision (64-bit)
-// floating-point elements in "a" to packed unsigned 64-bit integers, and store the results
-// in "dst".
+// AVX512DQ_MM_CVTPD_EPU64 does the same as the intrinsic _mm_cvtpd_epu64 (vcvtpd2uqq xmm,
+// xmm).
 func AVX512DQ_MM_CVTPD_EPU64(a M128) M128 {
 	return internal.AVX512DQ_MM_CVTPD_EPU64(a)
 }
 
-// AVX512DQ_MM_MASK_CVTPD_EPU64 is _mm_mask_cvtpd_epu64: Convert packed double-precision
-// (64-bit) floating-point elements in "a" to packed unsigned 64-bit integers, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM_MASK_CVTPD_EPU64 does the same as the intrinsic _mm_mask_cvtpd_epu64
+// (vcvtpd2uqq xmm {k}, xmm).
 func AVX512DQ_MM_MASK_CVTPD_EPU64(src M128, k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASK_CVTPD_EPU64(src, k, a)
 }
 
-// AVX512DQ_MM_MASKZ_CVTPD_EPU64 is _mm_maskz_cvtpd_epu64: Convert packed double-precision
-// (64-bit) floating-point elements in "a" to packed unsigned 64-bit integers, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512DQ_MM_MASKZ_CVTPD_EPU64 does the same as the intrinsic _mm_maskz_cvtpd_epu64
+// (vcvtpd2uqq xmm {z}, xmm).
 func AVX512DQ_MM_MASKZ_CVTPD_EPU64(k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_CVTPD_EPU64(k, a)
 }
 
-// AVX512DQ_MM256_CVTPS_EPI64 is _mm256_cvtps_epi64: Convert packed single-precision
-// (32-bit) floating-point elements in "a" to packed 64-bit integers, and store the results
-// in "dst".
+// AVX512DQ_MM256_CVTPS_EPI64 does the same as the intrinsic _mm256_cvtps_epi64 (vcvtps2qq
+// ymm, xmm).
 func AVX512DQ_MM256_CVTPS_EPI64(a M128) M256 {
 	return internal.AVX512DQ_MM256_CVTPS_EPI64(a)
 }
 
-// AVX512DQ_MM256_MASK_CVTPS_EPI64 is _mm256_mask_cvtps_epi64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed 64-bit integers, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_CVTPS_EPI64 does the same as the intrinsic _mm256_mask_cvtps_epi64
+// (vcvtps2qq ymm {k}, xmm).
 func AVX512DQ_MM256_MASK_CVTPS_EPI64(src M256, k uint8, a M128) M256 {
 	return internal.AVX512DQ_MM256_MASK_CVTPS_EPI64(src, k, a)
 }
 
-// AVX512DQ_MM256_MASKZ_CVTPS_EPI64 is _mm256_maskz_cvtps_epi64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed 64-bit integers, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_CVTPS_EPI64 does the same as the intrinsic _mm256_maskz_cvtps_epi64
+// (vcvtps2qq ymm {z}, xmm).
 func AVX512DQ_MM256_MASKZ_CVTPS_EPI64(k uint8, a M128) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_CVTPS_EPI64(k, a)
 }
 
-// AVX512DQ_MM_CVTPS_EPI64 is _mm_cvtps_epi64: Convert packed single-precision (32-bit)
-// floating-point elements in "a" to packed 64-bit integers, and store the results in
-// "dst".
+// AVX512DQ_MM_CVTPS_EPI64 does the same as the intrinsic _mm_cvtps_epi64 (vcvtps2qq xmm,
+// xmm).
 func AVX512DQ_MM_CVTPS_EPI64(a M128) M128 {
 	return internal.AVX512DQ_MM_CVTPS_EPI64(a)
 }
 
-// AVX512DQ_MM_MASK_CVTPS_EPI64 is _mm_mask_cvtps_epi64: Convert packed single-precision
-// (32-bit) floating-point elements in "a" to packed 64-bit integers, and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM_MASK_CVTPS_EPI64 does the same as the intrinsic _mm_mask_cvtps_epi64
+// (vcvtps2qq xmm {k}, xmm).
 func AVX512DQ_MM_MASK_CVTPS_EPI64(src M128, k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASK_CVTPS_EPI64(src, k, a)
 }
 
-// AVX512DQ_MM_MASKZ_CVTPS_EPI64 is _mm_maskz_cvtps_epi64: Convert packed single-precision
-// (32-bit) floating-point elements in "a" to packed 64-bit integers, and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512DQ_MM_MASKZ_CVTPS_EPI64 does the same as the intrinsic _mm_maskz_cvtps_epi64
+// (vcvtps2qq xmm {z}, xmm).
 func AVX512DQ_MM_MASKZ_CVTPS_EPI64(k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_CVTPS_EPI64(k, a)
 }
 
-// AVX512DQ_MM256_CVTPS_EPU64 is _mm256_cvtps_epu64: Convert packed single-precision
-// (32-bit) floating-point elements in "a" to packed unsigned 64-bit integers, and store
-// the results in "dst".
+// AVX512DQ_MM256_CVTPS_EPU64 does the same as the intrinsic _mm256_cvtps_epu64 (vcvtps2uqq
+// ymm, xmm).
 func AVX512DQ_MM256_CVTPS_EPU64(a M128) M256 {
 	return internal.AVX512DQ_MM256_CVTPS_EPU64(a)
 }
 
-// AVX512DQ_MM256_MASK_CVTPS_EPU64 is _mm256_mask_cvtps_epu64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_CVTPS_EPU64 does the same as the intrinsic _mm256_mask_cvtps_epu64
+// (vcvtps2uqq ymm {k}, xmm).
 func AVX512DQ_MM256_MASK_CVTPS_EPU64(src M256, k uint8, a M128) M256 {
 	return internal.AVX512DQ_MM256_MASK_CVTPS_EPU64(src, k, a)
 }
 
-// AVX512DQ_MM256_MASKZ_CVTPS_EPU64 is _mm256_maskz_cvtps_epu64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_CVTPS_EPU64 does the same as the intrinsic _mm256_maskz_cvtps_epu64
+// (vcvtps2uqq ymm {z}, xmm).
 func AVX512DQ_MM256_MASKZ_CVTPS_EPU64(k uint8, a M128) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_CVTPS_EPU64(k, a)
 }
 
-// AVX512DQ_MM_CVTPS_EPU64 is _mm_cvtps_epu64: Convert packed single-precision (32-bit)
-// floating-point elements in "a" to packed unsigned 64-bit integers, and store the results
-// in "dst".
+// AVX512DQ_MM_CVTPS_EPU64 does the same as the intrinsic _mm_cvtps_epu64 (vcvtps2uqq xmm,
+// xmm).
 func AVX512DQ_MM_CVTPS_EPU64(a M128) M128 {
 	return internal.AVX512DQ_MM_CVTPS_EPU64(a)
 }
 
-// AVX512DQ_MM_MASK_CVTPS_EPU64 is _mm_mask_cvtps_epu64: Convert packed single-precision
-// (32-bit) floating-point elements in "a" to packed unsigned 64-bit integers, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM_MASK_CVTPS_EPU64 does the same as the intrinsic _mm_mask_cvtps_epu64
+// (vcvtps2uqq xmm {k}, xmm).
 func AVX512DQ_MM_MASK_CVTPS_EPU64(src M128, k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASK_CVTPS_EPU64(src, k, a)
 }
 
-// AVX512DQ_MM_MASKZ_CVTPS_EPU64 is _mm_maskz_cvtps_epu64: Convert packed single-precision
-// (32-bit) floating-point elements in "a" to packed unsigned 64-bit integers, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512DQ_MM_MASKZ_CVTPS_EPU64 does the same as the intrinsic _mm_maskz_cvtps_epu64
+// (vcvtps2uqq xmm {z}, xmm).
 func AVX512DQ_MM_MASKZ_CVTPS_EPU64(k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_CVTPS_EPU64(k, a)
 }
 
-// AVX512DQ_MM256_CVTEPI64_PD is _mm256_cvtepi64_pd: Convert packed signed 64-bit integers
-// in "a" to packed double-precision (64-bit) floating-point elements, and store the
-// results in "dst".
+// AVX512DQ_MM256_CVTEPI64_PD does the same as the intrinsic _mm256_cvtepi64_pd (vcvtqq2pd
+// ymm, ymm).
 func AVX512DQ_MM256_CVTEPI64_PD(a M256) M256 {
 	return internal.AVX512DQ_MM256_CVTEPI64_PD(a)
 }
 
-// AVX512DQ_MM256_MASK_CVTEPI64_PD is _mm256_mask_cvtepi64_pd: Convert packed signed 64-bit
-// integers in "a" to packed double-precision (64-bit) floating-point elements, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_CVTEPI64_PD does the same as the intrinsic _mm256_mask_cvtepi64_pd
+// (vcvtqq2pd ymm {k}, ymm).
 func AVX512DQ_MM256_MASK_CVTEPI64_PD(src M256, k uint8, a M256) M256 {
 	return internal.AVX512DQ_MM256_MASK_CVTEPI64_PD(src, k, a)
 }
 
-// AVX512DQ_MM256_MASKZ_CVTEPI64_PD is _mm256_maskz_cvtepi64_pd: Convert packed signed
-// 64-bit integers in "a" to packed double-precision (64-bit) floating-point elements, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_CVTEPI64_PD does the same as the intrinsic _mm256_maskz_cvtepi64_pd
+// (vcvtqq2pd ymm {z}, ymm).
 func AVX512DQ_MM256_MASKZ_CVTEPI64_PD(k uint8, a M256) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_CVTEPI64_PD(k, a)
 }
 
-// AVX512DQ_MM_CVTEPI64_PD is _mm_cvtepi64_pd: Convert packed signed 64-bit integers in "a"
-// to packed double-precision (64-bit) floating-point elements, and store the results in
-// "dst".
+// AVX512DQ_MM_CVTEPI64_PD does the same as the intrinsic _mm_cvtepi64_pd (vcvtqq2pd xmm,
+// xmm).
 func AVX512DQ_MM_CVTEPI64_PD(a M128) M128 {
 	return internal.AVX512DQ_MM_CVTEPI64_PD(a)
 }
 
-// AVX512DQ_MM_MASK_CVTEPI64_PD is _mm_mask_cvtepi64_pd: Convert packed signed 64-bit
-// integers in "a" to packed double-precision (64-bit) floating-point elements, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM_MASK_CVTEPI64_PD does the same as the intrinsic _mm_mask_cvtepi64_pd
+// (vcvtqq2pd xmm {k}, xmm).
 func AVX512DQ_MM_MASK_CVTEPI64_PD(src M128, k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASK_CVTEPI64_PD(src, k, a)
 }
 
-// AVX512DQ_MM_MASKZ_CVTEPI64_PD is _mm_maskz_cvtepi64_pd: Convert packed signed 64-bit
-// integers in "a" to packed double-precision (64-bit) floating-point elements, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512DQ_MM_MASKZ_CVTEPI64_PD does the same as the intrinsic _mm_maskz_cvtepi64_pd
+// (vcvtqq2pd xmm {z}, xmm).
 func AVX512DQ_MM_MASKZ_CVTEPI64_PD(k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_CVTEPI64_PD(k, a)
 }
 
-// AVX512DQ_MM256_CVTEPI64_PS is _mm256_cvtepi64_ps: Convert packed signed 64-bit integers
-// in "a" to packed single-precision (32-bit) floating-point elements, and store the
-// results in "dst".
+// AVX512DQ_MM256_CVTEPI64_PS does the same as the intrinsic _mm256_cvtepi64_ps (vcvtqq2ps
+// xmm, ymm).
 func AVX512DQ_MM256_CVTEPI64_PS(a M256) M128 {
 	return internal.AVX512DQ_MM256_CVTEPI64_PS(a)
 }
 
-// AVX512DQ_MM256_MASK_CVTEPI64_PS is _mm256_mask_cvtepi64_ps: Convert packed signed 64-bit
-// integers in "a" to packed single-precision (32-bit) floating-point elements, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_CVTEPI64_PS does the same as the intrinsic _mm256_mask_cvtepi64_ps
+// (vcvtqq2ps xmm {k}, ymm).
 func AVX512DQ_MM256_MASK_CVTEPI64_PS(src M128, k uint8, a M256) M128 {
 	return internal.AVX512DQ_MM256_MASK_CVTEPI64_PS(src, k, a)
 }
 
-// AVX512DQ_MM256_MASKZ_CVTEPI64_PS is _mm256_maskz_cvtepi64_ps: Convert packed signed
-// 64-bit integers in "a" to packed single-precision (32-bit) floating-point elements, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_CVTEPI64_PS does the same as the intrinsic _mm256_maskz_cvtepi64_ps
+// (vcvtqq2ps xmm {z}, ymm).
 func AVX512DQ_MM256_MASKZ_CVTEPI64_PS(k uint8, a M256) M128 {
 	return internal.AVX512DQ_MM256_MASKZ_CVTEPI64_PS(k, a)
 }
 
-// AVX512DQ_MM_CVTEPI64_PS is _mm_cvtepi64_ps: Convert packed signed 64-bit integers in "a"
-// to packed single-precision (32-bit) floating-point elements, and store the results in
-// "dst".
+// AVX512DQ_MM_CVTEPI64_PS does the same as the intrinsic _mm_cvtepi64_ps (vcvtqq2ps xmm,
+// xmm).
 func AVX512DQ_MM_CVTEPI64_PS(a M128) M128 {
 	return internal.AVX512DQ_MM_CVTEPI64_PS(a)
 }
 
-// AVX512DQ_MM_MASK_CVTEPI64_PS is _mm_mask_cvtepi64_ps: Convert packed signed 64-bit
-// integers in "a" to packed single-precision (32-bit) floating-point elements, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM_MASK_CVTEPI64_PS does the same as the intrinsic _mm_mask_cvtepi64_ps
+// (vcvtqq2ps xmm {k}, xmm).
 func AVX512DQ_MM_MASK_CVTEPI64_PS(src M128, k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASK_CVTEPI64_PS(src, k, a)
 }
 
-// AVX512DQ_MM_MASKZ_CVTEPI64_PS is _mm_maskz_cvtepi64_ps: Convert packed signed 64-bit
-// integers in "a" to packed single-precision (32-bit) floating-point elements, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512DQ_MM_MASKZ_CVTEPI64_PS does the same as the intrinsic _mm_maskz_cvtepi64_ps
+// (vcvtqq2ps xmm {z}, xmm).
 func AVX512DQ_MM_MASKZ_CVTEPI64_PS(k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_CVTEPI64_PS(k, a)
 }
 
-// AVX512DQ_MM256_CVTTPD_EPI64 is _mm256_cvttpd_epi64: Convert packed double-precision
-// (64-bit) floating-point elements in "a" to packed 64-bit integers with truncation, and
-// store the results in "dst".
+// AVX512DQ_MM256_CVTTPD_EPI64 does the same as the intrinsic _mm256_cvttpd_epi64
+// (vcvttpd2qq ymm, ymm).
 func AVX512DQ_MM256_CVTTPD_EPI64(a M256) M256 {
 	return internal.AVX512DQ_MM256_CVTTPD_EPI64(a)
 }
 
-// AVX512DQ_MM256_MASK_CVTTPD_EPI64 is _mm256_mask_cvttpd_epi64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed 64-bit integers with
-// truncation, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_CVTTPD_EPI64 does the same as the intrinsic _mm256_mask_cvttpd_epi64
+// (vcvttpd2qq ymm {k}, ymm).
 func AVX512DQ_MM256_MASK_CVTTPD_EPI64(src M256, k uint8, a M256) M256 {
 	return internal.AVX512DQ_MM256_MASK_CVTTPD_EPI64(src, k, a)
 }
 
-// AVX512DQ_MM256_MASKZ_CVTTPD_EPI64 is _mm256_maskz_cvttpd_epi64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed 64-bit integers with
-// truncation, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_CVTTPD_EPI64 does the same as the intrinsic
+// _mm256_maskz_cvttpd_epi64 (vcvttpd2qq ymm {z}, ymm).
 func AVX512DQ_MM256_MASKZ_CVTTPD_EPI64(k uint8, a M256) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_CVTTPD_EPI64(k, a)
 }
 
-// AVX512DQ_MM_CVTTPD_EPI64 is _mm_cvttpd_epi64: Convert packed double-precision (64-bit)
-// floating-point elements in "a" to packed 64-bit integers with truncation, and store the
-// results in "dst".
+// AVX512DQ_MM_CVTTPD_EPI64 does the same as the intrinsic _mm_cvttpd_epi64 (vcvttpd2qq
+// xmm, xmm).
 func AVX512DQ_MM_CVTTPD_EPI64(a M128) M128 {
 	return internal.AVX512DQ_MM_CVTTPD_EPI64(a)
 }
 
-// AVX512DQ_MM_MASK_CVTTPD_EPI64 is _mm_mask_cvttpd_epi64: Convert packed double-precision
-// (64-bit) floating-point elements in "a" to packed 64-bit integers with truncation, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM_MASK_CVTTPD_EPI64 does the same as the intrinsic _mm_mask_cvttpd_epi64
+// (vcvttpd2qq xmm {k}, xmm).
 func AVX512DQ_MM_MASK_CVTTPD_EPI64(src M128, k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASK_CVTTPD_EPI64(src, k, a)
 }
 
-// AVX512DQ_MM_MASKZ_CVTTPD_EPI64 is _mm_maskz_cvttpd_epi64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed 64-bit integers with
-// truncation, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512DQ_MM_MASKZ_CVTTPD_EPI64 does the same as the intrinsic _mm_maskz_cvttpd_epi64
+// (vcvttpd2qq xmm {z}, xmm).
 func AVX512DQ_MM_MASKZ_CVTTPD_EPI64(k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_CVTTPD_EPI64(k, a)
 }
 
-// AVX512DQ_MM256_CVTTPD_EPU64 is _mm256_cvttpd_epu64: Convert packed double-precision
-// (64-bit) floating-point elements in "a" to packed unsigned 64-bit integers with
-// truncation, and store the results in "dst".
+// AVX512DQ_MM256_CVTTPD_EPU64 does the same as the intrinsic _mm256_cvttpd_epu64
+// (vcvttpd2uqq ymm, ymm).
 func AVX512DQ_MM256_CVTTPD_EPU64(a M256) M256 {
 	return internal.AVX512DQ_MM256_CVTTPD_EPU64(a)
 }
 
-// AVX512DQ_MM256_MASK_CVTTPD_EPU64 is _mm256_mask_cvttpd_epu64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_CVTTPD_EPU64 does the same as the intrinsic _mm256_mask_cvttpd_epu64
+// (vcvttpd2uqq ymm {k}, ymm).
 func AVX512DQ_MM256_MASK_CVTTPD_EPU64(src M256, k uint8, a M256) M256 {
 	return internal.AVX512DQ_MM256_MASK_CVTTPD_EPU64(src, k, a)
 }
 
-// AVX512DQ_MM256_MASKZ_CVTTPD_EPU64 is _mm256_maskz_cvttpd_epu64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_CVTTPD_EPU64 does the same as the intrinsic
+// _mm256_maskz_cvttpd_epu64 (vcvttpd2uqq ymm {z}, ymm).
 func AVX512DQ_MM256_MASKZ_CVTTPD_EPU64(k uint8, a M256) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_CVTTPD_EPU64(k, a)
 }
 
-// AVX512DQ_MM_CVTTPD_EPU64 is _mm_cvttpd_epu64: Convert packed double-precision (64-bit)
-// floating-point elements in "a" to packed unsigned 64-bit integers with truncation, and
-// store the results in "dst".
+// AVX512DQ_MM_CVTTPD_EPU64 does the same as the intrinsic _mm_cvttpd_epu64 (vcvttpd2uqq
+// xmm, xmm).
 func AVX512DQ_MM_CVTTPD_EPU64(a M128) M128 {
 	return internal.AVX512DQ_MM_CVTTPD_EPU64(a)
 }
 
-// AVX512DQ_MM_MASK_CVTTPD_EPU64 is _mm_mask_cvttpd_epu64: Convert packed double-precision
-// (64-bit) floating-point elements in "a" to packed unsigned 64-bit integers with
-// truncation, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM_MASK_CVTTPD_EPU64 does the same as the intrinsic _mm_mask_cvttpd_epu64
+// (vcvttpd2uqq xmm {k}, xmm).
 func AVX512DQ_MM_MASK_CVTTPD_EPU64(src M128, k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASK_CVTTPD_EPU64(src, k, a)
 }
 
-// AVX512DQ_MM_MASKZ_CVTTPD_EPU64 is _mm_maskz_cvttpd_epu64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM_MASKZ_CVTTPD_EPU64 does the same as the intrinsic _mm_maskz_cvttpd_epu64
+// (vcvttpd2uqq xmm {z}, xmm).
 func AVX512DQ_MM_MASKZ_CVTTPD_EPU64(k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_CVTTPD_EPU64(k, a)
 }
 
-// AVX512DQ_MM256_CVTTPS_EPI64 is _mm256_cvttps_epi64: Convert packed single-precision
-// (32-bit) floating-point elements in "a" to packed 64-bit integers with truncation, and
-// store the results in "dst".
+// AVX512DQ_MM256_CVTTPS_EPI64 does the same as the intrinsic _mm256_cvttps_epi64
+// (vcvttps2qq ymm, xmm).
 func AVX512DQ_MM256_CVTTPS_EPI64(a M128) M256 {
 	return internal.AVX512DQ_MM256_CVTTPS_EPI64(a)
 }
 
-// AVX512DQ_MM256_MASK_CVTTPS_EPI64 is _mm256_mask_cvttps_epi64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed 64-bit integers with
-// truncation, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_CVTTPS_EPI64 does the same as the intrinsic _mm256_mask_cvttps_epi64
+// (vcvttps2qq ymm {k}, xmm).
 func AVX512DQ_MM256_MASK_CVTTPS_EPI64(src M256, k uint8, a M128) M256 {
 	return internal.AVX512DQ_MM256_MASK_CVTTPS_EPI64(src, k, a)
 }
 
-// AVX512DQ_MM256_MASKZ_CVTTPS_EPI64 is _mm256_maskz_cvttps_epi64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed 64-bit integers with
-// truncation, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_CVTTPS_EPI64 does the same as the intrinsic
+// _mm256_maskz_cvttps_epi64 (vcvttps2qq ymm {z}, xmm).
 func AVX512DQ_MM256_MASKZ_CVTTPS_EPI64(k uint8, a M128) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_CVTTPS_EPI64(k, a)
 }
 
-// AVX512DQ_MM_CVTTPS_EPI64 is _mm_cvttps_epi64: Convert packed single-precision (32-bit)
-// floating-point elements in "a" to packed 64-bit integers with truncation, and store the
-// results in "dst".
+// AVX512DQ_MM_CVTTPS_EPI64 does the same as the intrinsic _mm_cvttps_epi64 (vcvttps2qq
+// xmm, xmm).
 func AVX512DQ_MM_CVTTPS_EPI64(a M128) M128 {
 	return internal.AVX512DQ_MM_CVTTPS_EPI64(a)
 }
 
-// AVX512DQ_MM_MASK_CVTTPS_EPI64 is _mm_mask_cvttps_epi64: Convert packed single-precision
-// (32-bit) floating-point elements in "a" to packed 64-bit integers with truncation, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM_MASK_CVTTPS_EPI64 does the same as the intrinsic _mm_mask_cvttps_epi64
+// (vcvttps2qq xmm {k}, xmm).
 func AVX512DQ_MM_MASK_CVTTPS_EPI64(src M128, k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASK_CVTTPS_EPI64(src, k, a)
 }
 
-// AVX512DQ_MM_MASKZ_CVTTPS_EPI64 is _mm_maskz_cvttps_epi64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed 64-bit integers with
-// truncation, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512DQ_MM_MASKZ_CVTTPS_EPI64 does the same as the intrinsic _mm_maskz_cvttps_epi64
+// (vcvttps2qq xmm {z}, xmm).
 func AVX512DQ_MM_MASKZ_CVTTPS_EPI64(k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_CVTTPS_EPI64(k, a)
 }
 
-// AVX512DQ_MM256_CVTTPS_EPU64 is _mm256_cvttps_epu64: Convert packed single-precision
-// (32-bit) floating-point elements in "a" to packed unsigned 64-bit integers with
-// truncation, and store the results in "dst".
+// AVX512DQ_MM256_CVTTPS_EPU64 does the same as the intrinsic _mm256_cvttps_epu64
+// (vcvttps2uqq ymm, xmm).
 func AVX512DQ_MM256_CVTTPS_EPU64(a M128) M256 {
 	return internal.AVX512DQ_MM256_CVTTPS_EPU64(a)
 }
 
-// AVX512DQ_MM256_MASK_CVTTPS_EPU64 is _mm256_mask_cvttps_epu64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_CVTTPS_EPU64 does the same as the intrinsic _mm256_mask_cvttps_epu64
+// (vcvttps2uqq ymm {k}, xmm).
 func AVX512DQ_MM256_MASK_CVTTPS_EPU64(src M256, k uint8, a M128) M256 {
 	return internal.AVX512DQ_MM256_MASK_CVTTPS_EPU64(src, k, a)
 }
 
-// AVX512DQ_MM256_MASKZ_CVTTPS_EPU64 is _mm256_maskz_cvttps_epu64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_CVTTPS_EPU64 does the same as the intrinsic
+// _mm256_maskz_cvttps_epu64 (vcvttps2uqq ymm {z}, xmm).
 func AVX512DQ_MM256_MASKZ_CVTTPS_EPU64(k uint8, a M128) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_CVTTPS_EPU64(k, a)
 }
 
-// AVX512DQ_MM_CVTTPS_EPU64 is _mm_cvttps_epu64: Convert packed single-precision (32-bit)
-// floating-point elements in "a" to packed unsigned 64-bit integers with truncation, and
-// store the results in "dst".
+// AVX512DQ_MM_CVTTPS_EPU64 does the same as the intrinsic _mm_cvttps_epu64 (vcvttps2uqq
+// xmm, xmm).
 func AVX512DQ_MM_CVTTPS_EPU64(a M128) M128 {
 	return internal.AVX512DQ_MM_CVTTPS_EPU64(a)
 }
 
-// AVX512DQ_MM_MASK_CVTTPS_EPU64 is _mm_mask_cvttps_epu64: Convert packed single-precision
-// (32-bit) floating-point elements in "a" to packed unsigned 64-bit integers with
-// truncation, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM_MASK_CVTTPS_EPU64 does the same as the intrinsic _mm_mask_cvttps_epu64
+// (vcvttps2uqq xmm {k}, xmm).
 func AVX512DQ_MM_MASK_CVTTPS_EPU64(src M128, k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASK_CVTTPS_EPU64(src, k, a)
 }
 
-// AVX512DQ_MM_MASKZ_CVTTPS_EPU64 is _mm_maskz_cvttps_epu64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM_MASKZ_CVTTPS_EPU64 does the same as the intrinsic _mm_maskz_cvttps_epu64
+// (vcvttps2uqq xmm {z}, xmm).
 func AVX512DQ_MM_MASKZ_CVTTPS_EPU64(k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_CVTTPS_EPU64(k, a)
 }
 
-// AVX512DQ_MM256_CVTEPU64_PD is _mm256_cvtepu64_pd: Convert packed unsigned 64-bit
-// integers in "a" to packed double-precision (64-bit) floating-point elements, and store
-// the results in "dst".
+// AVX512DQ_MM256_CVTEPU64_PD does the same as the intrinsic _mm256_cvtepu64_pd (vcvtuqq2pd
+// ymm, ymm).
 func AVX512DQ_MM256_CVTEPU64_PD(a M256) M256 {
 	return internal.AVX512DQ_MM256_CVTEPU64_PD(a)
 }
 
-// AVX512DQ_MM256_MASK_CVTEPU64_PD is _mm256_mask_cvtepu64_pd: Convert packed unsigned
-// 64-bit integers in "a" to packed double-precision (64-bit) floating-point elements, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_CVTEPU64_PD does the same as the intrinsic _mm256_mask_cvtepu64_pd
+// (vcvtuqq2pd ymm {k}, ymm).
 func AVX512DQ_MM256_MASK_CVTEPU64_PD(src M256, k uint8, a M256) M256 {
 	return internal.AVX512DQ_MM256_MASK_CVTEPU64_PD(src, k, a)
 }
 
-// AVX512DQ_MM256_MASKZ_CVTEPU64_PD is _mm256_maskz_cvtepu64_pd: Convert packed unsigned
-// 64-bit integers in "a" to packed double-precision (64-bit) floating-point elements, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_CVTEPU64_PD does the same as the intrinsic _mm256_maskz_cvtepu64_pd
+// (vcvtuqq2pd ymm {z}, ymm).
 func AVX512DQ_MM256_MASKZ_CVTEPU64_PD(k uint8, a M256) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_CVTEPU64_PD(k, a)
 }
 
-// AVX512DQ_MM_CVTEPU64_PD is _mm_cvtepu64_pd: Convert packed unsigned 64-bit integers in
-// "a" to packed double-precision (64-bit) floating-point elements, and store the results
-// in "dst".
+// AVX512DQ_MM_CVTEPU64_PD does the same as the intrinsic _mm_cvtepu64_pd (vcvtuqq2pd xmm,
+// xmm).
 func AVX512DQ_MM_CVTEPU64_PD(a M128) M128 {
 	return internal.AVX512DQ_MM_CVTEPU64_PD(a)
 }
 
-// AVX512DQ_MM_MASK_CVTEPU64_PD is _mm_mask_cvtepu64_pd: Convert packed unsigned 64-bit
-// integers in "a" to packed double-precision (64-bit) floating-point elements, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM_MASK_CVTEPU64_PD does the same as the intrinsic _mm_mask_cvtepu64_pd
+// (vcvtuqq2pd xmm {k}, xmm).
 func AVX512DQ_MM_MASK_CVTEPU64_PD(src M128, k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASK_CVTEPU64_PD(src, k, a)
 }
 
-// AVX512DQ_MM_MASKZ_CVTEPU64_PD is _mm_maskz_cvtepu64_pd: Convert packed unsigned 64-bit
-// integers in "a" to packed double-precision (64-bit) floating-point elements, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512DQ_MM_MASKZ_CVTEPU64_PD does the same as the intrinsic _mm_maskz_cvtepu64_pd
+// (vcvtuqq2pd xmm {z}, xmm).
 func AVX512DQ_MM_MASKZ_CVTEPU64_PD(k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_CVTEPU64_PD(k, a)
 }
 
-// AVX512DQ_MM256_CVTEPU64_PS is _mm256_cvtepu64_ps: Convert packed unsigned 64-bit
-// integers in "a" to packed single-precision (32-bit) floating-point elements, and store
-// the results in "dst".
+// AVX512DQ_MM256_CVTEPU64_PS does the same as the intrinsic _mm256_cvtepu64_ps (vcvtuqq2ps
+// xmm, ymm).
 func AVX512DQ_MM256_CVTEPU64_PS(a M256) M128 {
 	return internal.AVX512DQ_MM256_CVTEPU64_PS(a)
 }
 
-// AVX512DQ_MM256_MASK_CVTEPU64_PS is _mm256_mask_cvtepu64_ps: Convert packed unsigned
-// 64-bit integers in "a" to packed single-precision (32-bit) floating-point elements, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_CVTEPU64_PS does the same as the intrinsic _mm256_mask_cvtepu64_ps
+// (vcvtuqq2ps xmm {k}, ymm).
 func AVX512DQ_MM256_MASK_CVTEPU64_PS(src M128, k uint8, a M256) M128 {
 	return internal.AVX512DQ_MM256_MASK_CVTEPU64_PS(src, k, a)
 }
 
-// AVX512DQ_MM256_MASKZ_CVTEPU64_PS is _mm256_maskz_cvtepu64_ps: Convert packed unsigned
-// 64-bit integers in "a" to packed single-precision (32-bit) floating-point elements, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_CVTEPU64_PS does the same as the intrinsic _mm256_maskz_cvtepu64_ps
+// (vcvtuqq2ps xmm {z}, ymm).
 func AVX512DQ_MM256_MASKZ_CVTEPU64_PS(k uint8, a M256) M128 {
 	return internal.AVX512DQ_MM256_MASKZ_CVTEPU64_PS(k, a)
 }
 
-// AVX512DQ_MM_CVTEPU64_PS is _mm_cvtepu64_ps: Convert packed unsigned 64-bit integers in
-// "a" to packed single-precision (32-bit) floating-point elements, and store the results
-// in "dst".
+// AVX512DQ_MM_CVTEPU64_PS does the same as the intrinsic _mm_cvtepu64_ps (vcvtuqq2ps xmm,
+// xmm).
 func AVX512DQ_MM_CVTEPU64_PS(a M128) M128 {
 	return internal.AVX512DQ_MM_CVTEPU64_PS(a)
 }
 
-// AVX512DQ_MM_MASK_CVTEPU64_PS is _mm_mask_cvtepu64_ps: Convert packed unsigned 64-bit
-// integers in "a" to packed single-precision (32-bit) floating-point elements, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM_MASK_CVTEPU64_PS does the same as the intrinsic _mm_mask_cvtepu64_ps
+// (vcvtuqq2ps xmm {k}, xmm).
 func AVX512DQ_MM_MASK_CVTEPU64_PS(src M128, k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASK_CVTEPU64_PS(src, k, a)
 }
 
-// AVX512DQ_MM_MASKZ_CVTEPU64_PS is _mm_maskz_cvtepu64_ps: Convert packed unsigned 64-bit
-// integers in "a" to packed single-precision (32-bit) floating-point elements, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512DQ_MM_MASKZ_CVTEPU64_PS does the same as the intrinsic _mm_maskz_cvtepu64_ps
+// (vcvtuqq2ps xmm {z}, xmm).
 func AVX512DQ_MM_MASKZ_CVTEPU64_PS(k uint8, a M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_CVTEPU64_PS(k, a)
 }
 
-// AVX512DQ_MM256_MASK_MULLO_EPI64 is _mm256_mask_mullo_epi64: Multiply the packed 64-bit
-// integers in "a" and "b", producing intermediate 128-bit integers, and store the low 64
-// bits of the intermediate integers in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASK_MULLO_EPI64 does the same as the intrinsic _mm256_mask_mullo_epi64
+// (vpmullq ymm {k}, ymm, ymm).
 func AVX512DQ_MM256_MASK_MULLO_EPI64(src M256, k uint8, a M256, b M256) M256 {
 	return internal.AVX512DQ_MM256_MASK_MULLO_EPI64(src, k, a, b)
 }
 
-// AVX512DQ_MM256_MASKZ_MULLO_EPI64 is _mm256_maskz_mullo_epi64: Multiply the packed 64-bit
-// integers in "a" and "b", producing intermediate 128-bit integers, and store the low 64
-// bits of the intermediate integers in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512DQ_MM256_MASKZ_MULLO_EPI64 does the same as the intrinsic _mm256_maskz_mullo_epi64
+// (vpmullq ymm {z}, ymm, ymm).
 func AVX512DQ_MM256_MASKZ_MULLO_EPI64(k uint8, a M256, b M256) M256 {
 	return internal.AVX512DQ_MM256_MASKZ_MULLO_EPI64(k, a, b)
 }
 
-// AVX512DQ_MM256_MULLO_EPI64 is _mm256_mullo_epi64: Multiply the packed 64-bit integers in
-// "a" and "b", producing intermediate 128-bit integers, and store the low 64 bits of the
-// intermediate integers in "dst".
+// AVX512DQ_MM256_MULLO_EPI64 does the same as the intrinsic _mm256_mullo_epi64 (vpmullq
+// ymm, ymm, ymm).
 func AVX512DQ_MM256_MULLO_EPI64(a M256, b M256) M256 {
 	return internal.AVX512DQ_MM256_MULLO_EPI64(a, b)
 }
 
-// AVX512DQ_MM_MASK_MULLO_EPI64 is _mm_mask_mullo_epi64: Multiply the packed 64-bit
-// integers in "a" and "b", producing intermediate 128-bit integers, and store the low 64
-// bits of the intermediate integers in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM_MASK_MULLO_EPI64 does the same as the intrinsic _mm_mask_mullo_epi64
+// (vpmullq xmm {k}, xmm, xmm).
 func AVX512DQ_MM_MASK_MULLO_EPI64(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512DQ_MM_MASK_MULLO_EPI64(src, k, a, b)
 }
 
-// AVX512DQ_MM_MASKZ_MULLO_EPI64 is _mm_maskz_mullo_epi64: Multiply the packed 64-bit
-// integers in "a" and "b", producing intermediate 128-bit integers, and store the low 64
-// bits of the intermediate integers in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512DQ_MM_MASKZ_MULLO_EPI64 does the same as the intrinsic _mm_maskz_mullo_epi64
+// (vpmullq xmm {z}, xmm, xmm).
 func AVX512DQ_MM_MASKZ_MULLO_EPI64(k uint8, a M128, b M128) M128 {
 	return internal.AVX512DQ_MM_MASKZ_MULLO_EPI64(k, a, b)
 }
 
-// AVX512DQ_MM_MULLO_EPI64 is _mm_mullo_epi64: Multiply the packed 64-bit integers in "a"
-// and "b", producing intermediate 128-bit integers, and store the low 64 bits of the
-// intermediate integers in "dst".
+// AVX512DQ_MM_MULLO_EPI64 does the same as the intrinsic _mm_mullo_epi64 (vpmullq xmm,
+// xmm, xmm).
 func AVX512DQ_MM_MULLO_EPI64(a M128, b M128) M128 {
 	return internal.AVX512DQ_MM_MULLO_EPI64(a, b)
 }
 
-// AVX512DQ_MM512_ANDNOT_PD is _mm512_andnot_pd: Compute the bitwise NOT of packed
-// double-precision (64-bit) floating-point elements in "a" and then AND with "b", and
-// store the results in "dst".
+// AVX512DQ_MM512_ANDNOT_PD does the same as the intrinsic _mm512_andnot_pd (vandnpd zmm,
+// zmm, zmm).
 func AVX512DQ_MM512_ANDNOT_PD(a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_ANDNOT_PD(a, b)
 }
 
-// AVX512DQ_MM512_MASK_ANDNOT_PD is _mm512_mask_andnot_pd: Compute the bitwise NOT of
-// packed double-precision (64-bit) floating-point elements in "a" and then AND with "b",
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_ANDNOT_PD does the same as the intrinsic _mm512_mask_andnot_pd
+// (vandnpd zmm {k}, zmm, zmm).
 func AVX512DQ_MM512_MASK_ANDNOT_PD(src M512, k uint8, a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_MASK_ANDNOT_PD(src, k, a, b)
 }
 
-// AVX512DQ_MM512_MASKZ_ANDNOT_PD is _mm512_maskz_andnot_pd: Compute the bitwise NOT of
-// packed double-precision (64-bit) floating-point elements in "a" and then AND with "b",
-// and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_ANDNOT_PD does the same as the intrinsic _mm512_maskz_andnot_pd
+// (vandnpd zmm {z}, zmm, zmm).
 func AVX512DQ_MM512_MASKZ_ANDNOT_PD(k uint8, a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_ANDNOT_PD(k, a, b)
 }
 
-// AVX512DQ_MM512_ANDNOT_PS is _mm512_andnot_ps: Compute the bitwise NOT of packed
-// single-precision (32-bit) floating-point elements in "a" and then AND with "b", and
-// store the results in "dst".
+// AVX512DQ_MM512_ANDNOT_PS does the same as the intrinsic _mm512_andnot_ps (vandnps zmm,
+// zmm, zmm).
 func AVX512DQ_MM512_ANDNOT_PS(a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_ANDNOT_PS(a, b)
 }
 
-// AVX512DQ_MM512_MASK_ANDNOT_PS is _mm512_mask_andnot_ps: Compute the bitwise NOT of
-// packed single-precision (32-bit) floating-point elements in "a" and then AND with "b",
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_ANDNOT_PS does the same as the intrinsic _mm512_mask_andnot_ps
+// (vandnps zmm {k}, zmm, zmm).
 func AVX512DQ_MM512_MASK_ANDNOT_PS(src M512, k uint16, a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_MASK_ANDNOT_PS(src, k, a, b)
 }
 
-// AVX512DQ_MM512_MASKZ_ANDNOT_PS is _mm512_maskz_andnot_ps: Compute the bitwise NOT of
-// packed single-precision (32-bit) floating-point elements in "a" and then AND with "b",
-// and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_ANDNOT_PS does the same as the intrinsic _mm512_maskz_andnot_ps
+// (vandnps zmm {z}, zmm, zmm).
 func AVX512DQ_MM512_MASKZ_ANDNOT_PS(k uint16, a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_ANDNOT_PS(k, a, b)
 }
 
-// AVX512DQ_MM512_AND_PD is _mm512_and_pd: Compute the bitwise AND of packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst".
+// AVX512DQ_MM512_AND_PD does the same as the intrinsic _mm512_and_pd (vandpd zmm, zmm,
+// zmm).
 func AVX512DQ_MM512_AND_PD(a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_AND_PD(a, b)
 }
 
-// AVX512DQ_MM512_MASK_AND_PD is _mm512_mask_and_pd: Compute the bitwise AND of packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM512_MASK_AND_PD does the same as the intrinsic _mm512_mask_and_pd (vandpd zmm
+// {k}, zmm, zmm).
 func AVX512DQ_MM512_MASK_AND_PD(src M512, k uint8, a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_MASK_AND_PD(src, k, a, b)
 }
 
-// AVX512DQ_MM512_MASKZ_AND_PD is _mm512_maskz_and_pd: Compute the bitwise AND of packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512DQ_MM512_MASKZ_AND_PD does the same as the intrinsic _mm512_maskz_and_pd (vandpd
+// zmm {z}, zmm, zmm).
 func AVX512DQ_MM512_MASKZ_AND_PD(k uint8, a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_AND_PD(k, a, b)
 }
 
-// AVX512DQ_MM512_AND_PS is _mm512_and_ps: Compute the bitwise AND of packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst".
+// AVX512DQ_MM512_AND_PS does the same as the intrinsic _mm512_and_ps (vandps zmm, zmm,
+// zmm).
 func AVX512DQ_MM512_AND_PS(a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_AND_PS(a, b)
 }
 
-// AVX512DQ_MM512_MASK_AND_PS is _mm512_mask_and_ps: Compute the bitwise AND of packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM512_MASK_AND_PS does the same as the intrinsic _mm512_mask_and_ps (vandps zmm
+// {k}, zmm, zmm).
 func AVX512DQ_MM512_MASK_AND_PS(src M512, k uint16, a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_MASK_AND_PS(src, k, a, b)
 }
 
-// AVX512DQ_MM512_MASKZ_AND_PS is _mm512_maskz_and_ps: Compute the bitwise AND of packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512DQ_MM512_MASKZ_AND_PS does the same as the intrinsic _mm512_maskz_and_ps (vandps
+// zmm {z}, zmm, zmm).
 func AVX512DQ_MM512_MASKZ_AND_PS(k uint16, a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_AND_PS(k, a, b)
 }
 
-// AVX512DQ_MM512_MASK_OR_PD is _mm512_mask_or_pd: Compute the bitwise OR of packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM512_MASK_OR_PD does the same as the intrinsic _mm512_mask_or_pd (vorpd zmm
+// {k}, zmm, zmm).
 func AVX512DQ_MM512_MASK_OR_PD(src M512, k uint8, a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_MASK_OR_PD(src, k, a, b)
 }
 
-// AVX512DQ_MM512_MASKZ_OR_PD is _mm512_maskz_or_pd: Compute the bitwise OR of packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512DQ_MM512_MASKZ_OR_PD does the same as the intrinsic _mm512_maskz_or_pd (vorpd zmm
+// {z}, zmm, zmm).
 func AVX512DQ_MM512_MASKZ_OR_PD(k uint8, a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_OR_PD(k, a, b)
 }
 
-// AVX512DQ_MM512_OR_PD is _mm512_or_pd: Compute the bitwise OR of packed double-precision
-// (64-bit) floating-point elements in "a" and "b", and store the results in "dst".
+// AVX512DQ_MM512_OR_PD does the same as the intrinsic _mm512_or_pd (vorpd zmm, zmm, zmm).
 func AVX512DQ_MM512_OR_PD(a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_OR_PD(a, b)
 }
 
-// AVX512DQ_MM512_MASK_OR_PS is _mm512_mask_or_ps: Compute the bitwise OR of packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM512_MASK_OR_PS does the same as the intrinsic _mm512_mask_or_ps (vorps zmm
+// {k}, zmm, zmm).
 func AVX512DQ_MM512_MASK_OR_PS(src M512, k uint16, a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_MASK_OR_PS(src, k, a, b)
 }
 
-// AVX512DQ_MM512_MASKZ_OR_PS is _mm512_maskz_or_ps: Compute the bitwise OR of packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512DQ_MM512_MASKZ_OR_PS does the same as the intrinsic _mm512_maskz_or_ps (vorps zmm
+// {z}, zmm, zmm).
 func AVX512DQ_MM512_MASKZ_OR_PS(k uint16, a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_OR_PS(k, a, b)
 }
 
-// AVX512DQ_MM512_OR_PS is _mm512_or_ps: Compute the bitwise OR of packed single-precision
-// (32-bit) floating-point elements in "a" and "b", and store the results in "dst".
+// AVX512DQ_MM512_OR_PS does the same as the intrinsic _mm512_or_ps (vorps zmm, zmm, zmm).
 func AVX512DQ_MM512_OR_PS(a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_OR_PS(a, b)
 }
 
-// AVX512DQ_MM512_MASK_XOR_PD is _mm512_mask_xor_pd: Compute the bitwise XOR of packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM512_MASK_XOR_PD does the same as the intrinsic _mm512_mask_xor_pd (vxorpd zmm
+// {k}, zmm, zmm).
 func AVX512DQ_MM512_MASK_XOR_PD(src M512, k uint8, a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_MASK_XOR_PD(src, k, a, b)
 }
 
-// AVX512DQ_MM512_MASKZ_XOR_PD is _mm512_maskz_xor_pd: Compute the bitwise XOR of packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512DQ_MM512_MASKZ_XOR_PD does the same as the intrinsic _mm512_maskz_xor_pd (vxorpd
+// zmm {z}, zmm, zmm).
 func AVX512DQ_MM512_MASKZ_XOR_PD(k uint8, a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_XOR_PD(k, a, b)
 }
 
-// AVX512DQ_MM512_XOR_PD is _mm512_xor_pd: Compute the bitwise XOR of packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst".
+// AVX512DQ_MM512_XOR_PD does the same as the intrinsic _mm512_xor_pd (vxorpd zmm, zmm,
+// zmm).
 func AVX512DQ_MM512_XOR_PD(a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_XOR_PD(a, b)
 }
 
-// AVX512DQ_MM512_MASK_XOR_PS is _mm512_mask_xor_ps: Compute the bitwise XOR of packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM512_MASK_XOR_PS does the same as the intrinsic _mm512_mask_xor_ps (vxorps zmm
+// {k}, zmm, zmm).
 func AVX512DQ_MM512_MASK_XOR_PS(src M512, k uint16, a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_MASK_XOR_PS(src, k, a, b)
 }
 
-// AVX512DQ_MM512_MASKZ_XOR_PS is _mm512_maskz_xor_ps: Compute the bitwise XOR of packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512DQ_MM512_MASKZ_XOR_PS does the same as the intrinsic _mm512_maskz_xor_ps (vxorps
+// zmm {z}, zmm, zmm).
 func AVX512DQ_MM512_MASKZ_XOR_PS(k uint16, a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_XOR_PS(k, a, b)
 }
 
-// AVX512DQ_MM512_XOR_PS is _mm512_xor_ps: Compute the bitwise XOR of packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst".
+// AVX512DQ_MM512_XOR_PS does the same as the intrinsic _mm512_xor_ps (vxorps zmm, zmm,
+// zmm).
 func AVX512DQ_MM512_XOR_PS(a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_XOR_PS(a, b)
 }
 
-// AVX512DQ_MM512_BROADCAST_F32X2 is _mm512_broadcast_f32x2: Broadcast the lower 2 packed
-// single-precision (32-bit) floating-point elements from "a" to all elements of "dst".
+// AVX512DQ_MM512_BROADCAST_F32X2 does the same as the intrinsic _mm512_broadcast_f32x2
+// (vbroadcastf32x2 zmm, xmm).
 func AVX512DQ_MM512_BROADCAST_F32X2(a M128) M512 {
 	return internal.AVX512DQ_MM512_BROADCAST_F32X2(a)
 }
 
-// AVX512DQ_MM512_MASK_BROADCAST_F32X2 is _mm512_mask_broadcast_f32x2: Broadcast the lower
-// 2 packed single-precision (32-bit) floating-point elements from "a" to all elements of
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM512_MASK_BROADCAST_F32X2 does the same as the intrinsic
+// _mm512_mask_broadcast_f32x2 (vbroadcastf32x2 zmm {k}, xmm).
 func AVX512DQ_MM512_MASK_BROADCAST_F32X2(src M512, k uint16, a M128) M512 {
 	return internal.AVX512DQ_MM512_MASK_BROADCAST_F32X2(src, k, a)
 }
 
-// AVX512DQ_MM512_MASKZ_BROADCAST_F32X2 is _mm512_maskz_broadcast_f32x2: Broadcast the
-// lower 2 packed single-precision (32-bit) floating-point elements from "a" to all
-// elements of "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512DQ_MM512_MASKZ_BROADCAST_F32X2 does the same as the intrinsic
+// _mm512_maskz_broadcast_f32x2 (vbroadcastf32x2 zmm {z}, xmm).
 func AVX512DQ_MM512_MASKZ_BROADCAST_F32X2(k uint16, a M128) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_BROADCAST_F32X2(k, a)
 }
 
-// AVX512DQ_MM512_BROADCAST_F32X8 is _mm512_broadcast_f32x8: Broadcast the 8 packed
-// single-precision (32-bit) floating-point elements from "a" to all elements of "dst".
+// AVX512DQ_MM512_BROADCAST_F32X8 does the same as the intrinsic _mm512_broadcast_f32x8
+// (vbroadcastf32x8 zmm, m256).
 func AVX512DQ_MM512_BROADCAST_F32X8(a M256) M512 {
 	return internal.AVX512DQ_MM512_BROADCAST_F32X8(a)
 }
 
-// AVX512DQ_MM512_MASK_BROADCAST_F32X8 is _mm512_mask_broadcast_f32x8: Broadcast the 8
-// packed single-precision (32-bit) floating-point elements from "a" to all elements of
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM512_MASK_BROADCAST_F32X8 does the same as the intrinsic
+// _mm512_mask_broadcast_f32x8 (vbroadcastf32x8 zmm {k}, m256).
 func AVX512DQ_MM512_MASK_BROADCAST_F32X8(src M512, k uint16, a M256) M512 {
 	return internal.AVX512DQ_MM512_MASK_BROADCAST_F32X8(src, k, a)
 }
 
-// AVX512DQ_MM512_MASKZ_BROADCAST_F32X8 is _mm512_maskz_broadcast_f32x8: Broadcast the 8
-// packed single-precision (32-bit) floating-point elements from "a" to all elements of
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512DQ_MM512_MASKZ_BROADCAST_F32X8 does the same as the intrinsic
+// _mm512_maskz_broadcast_f32x8 (vbroadcastf32x8 zmm {z}, m256).
 func AVX512DQ_MM512_MASKZ_BROADCAST_F32X8(k uint16, a M256) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_BROADCAST_F32X8(k, a)
 }
 
-// AVX512DQ_MM512_BROADCAST_F64X2 is _mm512_broadcast_f64x2: Broadcast the 2 packed
-// double-precision (64-bit) floating-point elements from "a" to all elements of "dst".
+// AVX512DQ_MM512_BROADCAST_F64X2 does the same as the intrinsic _mm512_broadcast_f64x2
+// (vbroadcastf64x2 zmm, m128).
 func AVX512DQ_MM512_BROADCAST_F64X2(a M128) M512 {
 	return internal.AVX512DQ_MM512_BROADCAST_F64X2(a)
 }
 
-// AVX512DQ_MM512_MASK_BROADCAST_F64X2 is _mm512_mask_broadcast_f64x2: Broadcast the 2
-// packed double-precision (64-bit) floating-point elements from "a" to all elements of
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512DQ_MM512_MASK_BROADCAST_F64X2 does the same as the intrinsic
+// _mm512_mask_broadcast_f64x2 (vbroadcastf64x2 zmm {k}, m128).
 func AVX512DQ_MM512_MASK_BROADCAST_F64X2(src M512, k uint8, a M128) M512 {
 	return internal.AVX512DQ_MM512_MASK_BROADCAST_F64X2(src, k, a)
 }
 
-// AVX512DQ_MM512_MASKZ_BROADCAST_F64X2 is _mm512_maskz_broadcast_f64x2: Broadcast the 2
-// packed double-precision (64-bit) floating-point elements from "a" to all elements of
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512DQ_MM512_MASKZ_BROADCAST_F64X2 does the same as the intrinsic
+// _mm512_maskz_broadcast_f64x2 (vbroadcastf64x2 zmm {z}, m128).
 func AVX512DQ_MM512_MASKZ_BROADCAST_F64X2(k uint8, a M128) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_BROADCAST_F64X2(k, a)
 }
 
-// AVX512DQ_MM512_BROADCAST_I32X2 is _mm512_broadcast_i32x2: Broadcast the lower 2 packed
-// 32-bit integers from "a" to all elements of "dst.
+// AVX512DQ_MM512_BROADCAST_I32X2 does the same as the intrinsic _mm512_broadcast_i32x2
+// (vbroadcasti32x2 zmm, xmm).
 func AVX512DQ_MM512_BROADCAST_I32X2(a M128) M512 {
 	return internal.AVX512DQ_MM512_BROADCAST_I32X2(a)
 }
 
-// AVX512DQ_MM512_MASK_BROADCAST_I32X2 is _mm512_mask_broadcast_i32x2: Broadcast the lower
-// 2 packed 32-bit integers from "a" to all elements of "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_BROADCAST_I32X2 does the same as the intrinsic
+// _mm512_mask_broadcast_i32x2 (vbroadcasti32x2 zmm {k}, xmm).
 func AVX512DQ_MM512_MASK_BROADCAST_I32X2(src M512, k uint16, a M128) M512 {
 	return internal.AVX512DQ_MM512_MASK_BROADCAST_I32X2(src, k, a)
 }
 
-// AVX512DQ_MM512_MASKZ_BROADCAST_I32X2 is _mm512_maskz_broadcast_i32x2: Broadcast the
-// lower 2 packed 32-bit integers from "a" to all elements of "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_BROADCAST_I32X2 does the same as the intrinsic
+// _mm512_maskz_broadcast_i32x2 (vbroadcasti32x2 zmm {z}, xmm).
 func AVX512DQ_MM512_MASKZ_BROADCAST_I32X2(k uint16, a M128) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_BROADCAST_I32X2(k, a)
 }
 
-// AVX512DQ_MM512_BROADCAST_I32X8 is _mm512_broadcast_i32x8: Broadcast the 8 packed 32-bit
-// integers from "a" to all elements of "dst".
+// AVX512DQ_MM512_BROADCAST_I32X8 does the same as the intrinsic _mm512_broadcast_i32x8
+// (vbroadcasti32x8 zmm, m256).
 func AVX512DQ_MM512_BROADCAST_I32X8(a M256) M512 {
 	return internal.AVX512DQ_MM512_BROADCAST_I32X8(a)
 }
 
-// AVX512DQ_MM512_MASK_BROADCAST_I32X8 is _mm512_mask_broadcast_i32x8: Broadcast the 8
-// packed 32-bit integers from "a" to all elements of "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_BROADCAST_I32X8 does the same as the intrinsic
+// _mm512_mask_broadcast_i32x8 (vbroadcasti32x8 zmm {k}, m256).
 func AVX512DQ_MM512_MASK_BROADCAST_I32X8(src M512, k uint16, a M256) M512 {
 	return internal.AVX512DQ_MM512_MASK_BROADCAST_I32X8(src, k, a)
 }
 
-// AVX512DQ_MM512_MASKZ_BROADCAST_I32X8 is _mm512_maskz_broadcast_i32x8: Broadcast the 8
-// packed 32-bit integers from "a" to all elements of "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_BROADCAST_I32X8 does the same as the intrinsic
+// _mm512_maskz_broadcast_i32x8 (vbroadcasti32x8 zmm {z}, m256).
 func AVX512DQ_MM512_MASKZ_BROADCAST_I32X8(k uint16, a M256) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_BROADCAST_I32X8(k, a)
 }
 
-// AVX512DQ_MM512_BROADCAST_I64X2 is _mm512_broadcast_i64x2: Broadcast the 2 packed 64-bit
-// integers from "a" to all elements of "dst".
+// AVX512DQ_MM512_BROADCAST_I64X2 does the same as the intrinsic _mm512_broadcast_i64x2
+// (vbroadcasti64x2 zmm, m128).
 func AVX512DQ_MM512_BROADCAST_I64X2(a M128) M512 {
 	return internal.AVX512DQ_MM512_BROADCAST_I64X2(a)
 }
 
-// AVX512DQ_MM512_MASK_BROADCAST_I64X2 is _mm512_mask_broadcast_i64x2: Broadcast the 2
-// packed 64-bit integers from "a" to all elements of "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_BROADCAST_I64X2 does the same as the intrinsic
+// _mm512_mask_broadcast_i64x2 (vbroadcasti64x2 zmm {k}, m128).
 func AVX512DQ_MM512_MASK_BROADCAST_I64X2(src M512, k uint8, a M128) M512 {
 	return internal.AVX512DQ_MM512_MASK_BROADCAST_I64X2(src, k, a)
 }
 
-// AVX512DQ_MM512_MASKZ_BROADCAST_I64X2 is _mm512_maskz_broadcast_i64x2: Broadcast the 2
-// packed 64-bit integers from "a" to all elements of "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_BROADCAST_I64X2 does the same as the intrinsic
+// _mm512_maskz_broadcast_i64x2 (vbroadcasti64x2 zmm {z}, m128).
 func AVX512DQ_MM512_MASKZ_BROADCAST_I64X2(k uint8, a M128) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_BROADCAST_I64X2(k, a)
 }
 
-// AVX512DQ_MM512_EXTRACTF32X8_PS is _mm512_extractf32x8_ps: Extract 256 bits (composed of
-// 8 packed single-precision (32-bit) floating-point elements) from "a", selected with
-// "imm8", and store the result in "dst".
+// AVX512DQ_MM512_EXTRACTF32X8_PS does the same as the intrinsic _mm512_extractf32x8_ps
+// (vextractf32x8 ymm, zmm, imm8).
 func AVX512DQ_MM512_EXTRACTF32X8_PS(a M512, imm8 int32) M256 {
 	return internal.AVX512DQ_MM512_EXTRACTF32X8_PS(a, imm8)
 }
 
-// AVX512DQ_MM512_MASK_EXTRACTF32X8_PS is _mm512_mask_extractf32x8_ps: Extract 256 bits
-// (composed of 8 packed single-precision (32-bit) floating-point elements) from "a",
-// selected with "imm8", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_EXTRACTF32X8_PS does the same as the intrinsic
+// _mm512_mask_extractf32x8_ps (vextractf32x8 ymm {k}, zmm, imm8).
 func AVX512DQ_MM512_MASK_EXTRACTF32X8_PS(src M256, k uint8, a M512, imm8 int32) M256 {
 	return internal.AVX512DQ_MM512_MASK_EXTRACTF32X8_PS(src, k, a, imm8)
 }
 
-// AVX512DQ_MM512_MASKZ_EXTRACTF32X8_PS is _mm512_maskz_extractf32x8_ps: Extract 256 bits
-// (composed of 8 packed single-precision (32-bit) floating-point elements) from "a",
-// selected with "imm8", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_EXTRACTF32X8_PS does the same as the intrinsic
+// _mm512_maskz_extractf32x8_ps (vextractf32x8 ymm {z}, zmm, imm8).
 func AVX512DQ_MM512_MASKZ_EXTRACTF32X8_PS(k uint8, a M512, imm8 int32) M256 {
 	return internal.AVX512DQ_MM512_MASKZ_EXTRACTF32X8_PS(k, a, imm8)
 }
 
-// AVX512DQ_MM512_EXTRACTF64X2_PD is _mm512_extractf64x2_pd: Extract 128 bits (composed of
-// 2 packed double-precision (64-bit) floating-point elements) from "a", selected with
-// "imm8", and store the result in "dst".
+// AVX512DQ_MM512_EXTRACTF64X2_PD does the same as the intrinsic _mm512_extractf64x2_pd
+// (vextractf64x2 xmm, zmm, imm8).
 func AVX512DQ_MM512_EXTRACTF64X2_PD(a M512, imm8 int32) M128 {
 	return internal.AVX512DQ_MM512_EXTRACTF64X2_PD(a, imm8)
 }
 
-// AVX512DQ_MM512_MASK_EXTRACTF64X2_PD is _mm512_mask_extractf64x2_pd: Extract 128 bits
-// (composed of 2 packed double-precision (64-bit) floating-point elements) from "a",
-// selected with "imm8", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_EXTRACTF64X2_PD does the same as the intrinsic
+// _mm512_mask_extractf64x2_pd (vextractf64x2 xmm {k}, zmm, imm8).
 func AVX512DQ_MM512_MASK_EXTRACTF64X2_PD(src M128, k uint8, a M512, imm8 int32) M128 {
 	return internal.AVX512DQ_MM512_MASK_EXTRACTF64X2_PD(src, k, a, imm8)
 }
 
-// AVX512DQ_MM512_MASKZ_EXTRACTF64X2_PD is _mm512_maskz_extractf64x2_pd: Extract 128 bits
-// (composed of 2 packed double-precision (64-bit) floating-point elements) from "a",
-// selected with "imm8", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_EXTRACTF64X2_PD does the same as the intrinsic
+// _mm512_maskz_extractf64x2_pd (vextractf64x2 xmm {z}, zmm, imm8).
 func AVX512DQ_MM512_MASKZ_EXTRACTF64X2_PD(k uint8, a M512, imm8 int32) M128 {
 	return internal.AVX512DQ_MM512_MASKZ_EXTRACTF64X2_PD(k, a, imm8)
 }
 
-// AVX512DQ_MM512_EXTRACTI32X8_EPI32 is _mm512_extracti32x8_epi32: Extract 256 bits
-// (composed of 8 packed 32-bit integers) from "a", selected with "imm8", and store the
-// result in "dst".
+// AVX512DQ_MM512_EXTRACTI32X8_EPI32 does the same as the intrinsic
+// _mm512_extracti32x8_epi32 (vextracti32x8 ymm, zmm, imm8).
 func AVX512DQ_MM512_EXTRACTI32X8_EPI32(a M512, imm8 int32) M256 {
 	return internal.AVX512DQ_MM512_EXTRACTI32X8_EPI32(a, imm8)
 }
 
-// AVX512DQ_MM512_MASK_EXTRACTI32X8_EPI32 is _mm512_mask_extracti32x8_epi32: Extract 256
-// bits (composed of 8 packed 32-bit integers) from "a", selected with "imm8", and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_EXTRACTI32X8_EPI32 does the same as the intrinsic
+// _mm512_mask_extracti32x8_epi32 (vextracti32x8 ymm {k}, zmm, imm8).
 func AVX512DQ_MM512_MASK_EXTRACTI32X8_EPI32(src M256, k uint8, a M512, imm8 int32) M256 {
 	return internal.AVX512DQ_MM512_MASK_EXTRACTI32X8_EPI32(src, k, a, imm8)
 }
 
-// AVX512DQ_MM512_MASKZ_EXTRACTI32X8_EPI32 is _mm512_maskz_extracti32x8_epi32: Extract 256
-// bits (composed of 8 packed 32-bit integers) from "a", selected with "imm8", and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512DQ_MM512_MASKZ_EXTRACTI32X8_EPI32 does the same as the intrinsic
+// _mm512_maskz_extracti32x8_epi32 (vextracti32x8 ymm {z}, zmm, imm8).
 func AVX512DQ_MM512_MASKZ_EXTRACTI32X8_EPI32(k uint8, a M512, imm8 int32) M256 {
 	return internal.AVX512DQ_MM512_MASKZ_EXTRACTI32X8_EPI32(k, a, imm8)
 }
 
-// AVX512DQ_MM512_EXTRACTI64X2_EPI64 is _mm512_extracti64x2_epi64: Extract 128 bits
-// (composed of 2 packed 64-bit integers) from "a", selected with "imm8", and store the
-// result in "dst".
+// AVX512DQ_MM512_EXTRACTI64X2_EPI64 does the same as the intrinsic
+// _mm512_extracti64x2_epi64 (vextracti64x2 xmm, zmm, imm8).
 func AVX512DQ_MM512_EXTRACTI64X2_EPI64(a M512, imm8 int32) M128 {
 	return internal.AVX512DQ_MM512_EXTRACTI64X2_EPI64(a, imm8)
 }
 
-// AVX512DQ_MM512_MASK_EXTRACTI64X2_EPI64 is _mm512_mask_extracti64x2_epi64: Extract 128
-// bits (composed of 2 packed 64-bit integers) from "a", selected with "imm8", and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_EXTRACTI64X2_EPI64 does the same as the intrinsic
+// _mm512_mask_extracti64x2_epi64 (vextracti64x2 xmm {k}, zmm, imm8).
 func AVX512DQ_MM512_MASK_EXTRACTI64X2_EPI64(src M128, k uint8, a M512, imm8 int32) M128 {
 	return internal.AVX512DQ_MM512_MASK_EXTRACTI64X2_EPI64(src, k, a, imm8)
 }
 
-// AVX512DQ_MM512_MASKZ_EXTRACTI64X2_EPI64 is _mm512_maskz_extracti64x2_epi64: Extract 128
-// bits (composed of 2 packed 64-bit integers) from "a", selected with "imm8", and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512DQ_MM512_MASKZ_EXTRACTI64X2_EPI64 does the same as the intrinsic
+// _mm512_maskz_extracti64x2_epi64 (vextracti64x2 xmm {z}, zmm, imm8).
 func AVX512DQ_MM512_MASKZ_EXTRACTI64X2_EPI64(k uint8, a M512, imm8 int32) M128 {
 	return internal.AVX512DQ_MM512_MASKZ_EXTRACTI64X2_EPI64(k, a, imm8)
 }
 
-// AVX512DQ_MM512_FPCLASS_PD_MASK is _mm512_fpclass_pd_mask: Test packed double-precision
-// (64-bit) floating-point elements in "a" for special categories specified by "imm8", and
-// store the results in mask vector "k".
+// AVX512DQ_MM512_FPCLASS_PD_MASK does the same as the intrinsic _mm512_fpclass_pd_mask
+// (vfpclasspd k, zmm, imm8).
 func AVX512DQ_MM512_FPCLASS_PD_MASK(a M512, imm8 int32) uint8 {
 	return internal.AVX512DQ_MM512_FPCLASS_PD_MASK(a, imm8)
 }
 
-// AVX512DQ_MM512_MASK_FPCLASS_PD_MASK is _mm512_mask_fpclass_pd_mask: Test packed
-// double-precision (64-bit) floating-point elements in "a" for special categories
-// specified by "imm8", and store the results in mask vector "k" using zeromask "k1"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_FPCLASS_PD_MASK does the same as the intrinsic
+// _mm512_mask_fpclass_pd_mask (vfpclasspd k {k}, zmm, imm8).
 func AVX512DQ_MM512_MASK_FPCLASS_PD_MASK(k1 uint8, a M512, imm8 int32) uint8 {
 	return internal.AVX512DQ_MM512_MASK_FPCLASS_PD_MASK(k1, a, imm8)
 }
 
-// AVX512DQ_MM512_FPCLASS_PS_MASK is _mm512_fpclass_ps_mask: Test packed single-precision
-// (32-bit) floating-point elements in "a" for special categories specified by "imm8", and
-// store the results in mask vector "k".
+// AVX512DQ_MM512_FPCLASS_PS_MASK does the same as the intrinsic _mm512_fpclass_ps_mask
+// (vfpclassps k, zmm, imm8).
 func AVX512DQ_MM512_FPCLASS_PS_MASK(a M512, imm8 int32) uint16 {
 	return internal.AVX512DQ_MM512_FPCLASS_PS_MASK(a, imm8)
 }
 
-// AVX512DQ_MM512_MASK_FPCLASS_PS_MASK is _mm512_mask_fpclass_ps_mask: Test packed
-// single-precision (32-bit) floating-point elements in "a" for special categories
-// specified by "imm8", and store the results in mask vector "k" using zeromask "k1"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_FPCLASS_PS_MASK does the same as the intrinsic
+// _mm512_mask_fpclass_ps_mask (vfpclassps k {k}, zmm, imm8).
 func AVX512DQ_MM512_MASK_FPCLASS_PS_MASK(k1 uint16, a M512, imm8 int32) uint16 {
 	return internal.AVX512DQ_MM512_MASK_FPCLASS_PS_MASK(k1, a, imm8)
 }
 
-// AVX512DQ_MM_FPCLASS_SD_MASK is _mm_fpclass_sd_mask: Test the lower double-precision
-// (64-bit) floating-point element in "a" for special categories specified by "imm8", and
-// store the result in mask vector "k".
+// AVX512DQ_MM_FPCLASS_SD_MASK does the same as the intrinsic _mm_fpclass_sd_mask
+// (vfpclasssd k, xmm, imm8).
 func AVX512DQ_MM_FPCLASS_SD_MASK(a M128, imm8 int32) uint8 {
 	return internal.AVX512DQ_MM_FPCLASS_SD_MASK(a, imm8)
 }
 
-// AVX512DQ_MM_MASK_FPCLASS_SD_MASK is _mm_mask_fpclass_sd_mask: Test the lower
-// double-precision (64-bit) floating-point element in "a" for special categories specified
-// by "imm8", and store the result in mask vector "k" using zeromask "k1" (the element is
-// zeroed out when mask bit 0 is not set).
+// AVX512DQ_MM_MASK_FPCLASS_SD_MASK does the same as the intrinsic _mm_mask_fpclass_sd_mask
+// (vfpclasssd k {k}, xmm, imm8).
 func AVX512DQ_MM_MASK_FPCLASS_SD_MASK(k1 uint8, a M128, imm8 int32) uint8 {
 	return internal.AVX512DQ_MM_MASK_FPCLASS_SD_MASK(k1, a, imm8)
 }
 
-// AVX512DQ_MM_FPCLASS_SS_MASK is _mm_fpclass_ss_mask: Test the lower single-precision
-// (32-bit) floating-point element in "a" for special categories specified by "imm8", and
-// store the result in mask vector "k.
+// AVX512DQ_MM_FPCLASS_SS_MASK does the same as the intrinsic _mm_fpclass_ss_mask
+// (vfpclassss k, xmm, imm8).
 func AVX512DQ_MM_FPCLASS_SS_MASK(a M128, imm8 int32) uint8 {
 	return internal.AVX512DQ_MM_FPCLASS_SS_MASK(a, imm8)
 }
 
-// AVX512DQ_MM_MASK_FPCLASS_SS_MASK is _mm_mask_fpclass_ss_mask: Test the lower
-// single-precision (32-bit) floating-point element in "a" for special categories specified
-// by "imm8", and store the result in mask vector "k" using zeromask "k1" (the element is
-// zeroed out when mask bit 0 is not set).
+// AVX512DQ_MM_MASK_FPCLASS_SS_MASK does the same as the intrinsic _mm_mask_fpclass_ss_mask
+// (vfpclassss k {k}, xmm, imm8).
 func AVX512DQ_MM_MASK_FPCLASS_SS_MASK(k1 uint8, a M128, imm8 int32) uint8 {
 	return internal.AVX512DQ_MM_MASK_FPCLASS_SS_MASK(k1, a, imm8)
 }
 
-// AVX512DQ_MM512_INSERTF32X8 is _mm512_insertf32x8: Copy "a" to "dst", then insert 256
-// bits (composed of 8 packed single-precision (32-bit) floating-point elements) from "b"
-// into "dst" at the location specified by "imm8".
+// AVX512DQ_MM512_INSERTF32X8 does the same as the intrinsic _mm512_insertf32x8
+// (vinsertf32x8 zmm, zmm, ymm, imm8).
 func AVX512DQ_MM512_INSERTF32X8(a M512, b M256, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_INSERTF32X8(a, b, imm8)
 }
 
-// AVX512DQ_MM512_MASK_INSERTF32X8 is _mm512_mask_insertf32x8: Copy "a" to "tmp", then
-// insert 256 bits (composed of 8 packed single-precision (32-bit) floating-point elements)
-// from "b" into "tmp" at the location specified by "imm8". Store "tmp" to "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512DQ_MM512_MASK_INSERTF32X8 does the same as the intrinsic _mm512_mask_insertf32x8
+// (vinsertf32x8 zmm {k}, zmm, ymm, imm8).
 func AVX512DQ_MM512_MASK_INSERTF32X8(src M512, k uint16, a M512, b M256, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_INSERTF32X8(src, k, a, b, imm8)
 }
 
-// AVX512DQ_MM512_MASKZ_INSERTF32X8 is _mm512_maskz_insertf32x8: Copy "a" to "tmp", then
-// insert 256 bits (composed of 8 packed single-precision (32-bit) floating-point elements)
-// from "b" into "tmp" at the location specified by "imm8". Store "tmp" to "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_INSERTF32X8 does the same as the intrinsic _mm512_maskz_insertf32x8
+// (vinsertf32x8 zmm {z}, zmm, ymm, imm8).
 func AVX512DQ_MM512_MASKZ_INSERTF32X8(k uint16, a M512, b M256, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_INSERTF32X8(k, a, b, imm8)
 }
 
-// AVX512DQ_MM512_INSERTF64X2 is _mm512_insertf64x2: Copy "a" to "dst", then insert 128
-// bits (composed of 2 packed double-precision (64-bit) floating-point elements) from "b"
-// into "dst" at the location specified by "imm8".
+// AVX512DQ_MM512_INSERTF64X2 does the same as the intrinsic _mm512_insertf64x2
+// (vinsertf64x2 zmm, zmm, xmm, imm8).
 func AVX512DQ_MM512_INSERTF64X2(a M512, b M128, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_INSERTF64X2(a, b, imm8)
 }
 
-// AVX512DQ_MM512_MASK_INSERTF64X2 is _mm512_mask_insertf64x2: Copy "a" to "tmp", then
-// insert 128 bits (composed of 2 packed double-precision (64-bit) floating-point elements)
-// from "b" into "tmp" at the location specified by "imm8". Store "tmp" to "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512DQ_MM512_MASK_INSERTF64X2 does the same as the intrinsic _mm512_mask_insertf64x2
+// (vinsertf64x2 zmm {k}, zmm, xmm, imm8).
 func AVX512DQ_MM512_MASK_INSERTF64X2(src M512, k uint8, a M512, b M128, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_INSERTF64X2(src, k, a, b, imm8)
 }
 
-// AVX512DQ_MM512_MASKZ_INSERTF64X2 is _mm512_maskz_insertf64x2: Copy "a" to "tmp", then
-// insert 128 bits (composed of 2 packed double-precision (64-bit) floating-point elements)
-// from "b" into "tmp" at the location specified by "imm8". Store "tmp" to "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_INSERTF64X2 does the same as the intrinsic _mm512_maskz_insertf64x2
+// (vinsertf64x2 zmm {z}, zmm, xmm, imm8).
 func AVX512DQ_MM512_MASKZ_INSERTF64X2(k uint8, a M512, b M128, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_INSERTF64X2(k, a, b, imm8)
 }
 
-// AVX512DQ_MM512_INSERTI32X8 is _mm512_inserti32x8: Copy "a" to "dst", then insert 256
-// bits (composed of 8 packed 32-bit integers) from "b" into "dst" at the location
-// specified by "imm8".
+// AVX512DQ_MM512_INSERTI32X8 does the same as the intrinsic _mm512_inserti32x8
+// (vinserti32x8 zmm, zmm, ymm, imm8).
 func AVX512DQ_MM512_INSERTI32X8(a M512, b M256, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_INSERTI32X8(a, b, imm8)
 }
 
-// AVX512DQ_MM512_MASK_INSERTI32X8 is _mm512_mask_inserti32x8: Copy "a" to "tmp", then
-// insert 256 bits (composed of 8 packed 32-bit integers) from "b" into "tmp" at the
-// location specified by "imm8". Store "tmp" to "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_INSERTI32X8 does the same as the intrinsic _mm512_mask_inserti32x8
+// (vinserti32x8 zmm {k}, zmm, ymm, imm8).
 func AVX512DQ_MM512_MASK_INSERTI32X8(src M512, k uint16, a M512, b M256, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_INSERTI32X8(src, k, a, b, imm8)
 }
 
-// AVX512DQ_MM512_MASKZ_INSERTI32X8 is _mm512_maskz_inserti32x8: Copy "a" to "tmp", then
-// insert 256 bits (composed of 8 packed 32-bit integers) from "b" into "tmp" at the
-// location specified by "imm8". Store "tmp" to "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_INSERTI32X8 does the same as the intrinsic _mm512_maskz_inserti32x8
+// (vinserti32x8 zmm {z}, zmm, ymm, imm8).
 func AVX512DQ_MM512_MASKZ_INSERTI32X8(k uint16, a M512, b M256, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_INSERTI32X8(k, a, b, imm8)
 }
 
-// AVX512DQ_MM512_INSERTI64X2 is _mm512_inserti64x2: Copy "a" to "dst", then insert 128
-// bits (composed of 2 packed 64-bit integers) from "b" into "dst" at the location
-// specified by "imm8".
+// AVX512DQ_MM512_INSERTI64X2 does the same as the intrinsic _mm512_inserti64x2
+// (vinserti64x2 zmm, zmm, xmm, imm8).
 func AVX512DQ_MM512_INSERTI64X2(a M512, b M128, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_INSERTI64X2(a, b, imm8)
 }
 
-// AVX512DQ_MM512_MASK_INSERTI64X2 is _mm512_mask_inserti64x2: Copy "a" to "tmp", then
-// insert 128 bits (composed of 2 packed 64-bit integers) from "b" into "tmp" at the
-// location specified by "imm8". Store "tmp" to "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_INSERTI64X2 does the same as the intrinsic _mm512_mask_inserti64x2
+// (vinserti64x2 zmm {k}, zmm, xmm, imm8).
 func AVX512DQ_MM512_MASK_INSERTI64X2(src M512, k uint8, a M512, b M128, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_INSERTI64X2(src, k, a, b, imm8)
 }
 
-// AVX512DQ_MM512_MASKZ_INSERTI64X2 is _mm512_maskz_inserti64x2: Copy "a" to "tmp", then
-// insert 128 bits (composed of 2 packed 64-bit integers) from "b" into "tmp" at the
-// location specified by "imm8". Store "tmp" to "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_INSERTI64X2 does the same as the intrinsic _mm512_maskz_inserti64x2
+// (vinserti64x2 zmm {z}, zmm, xmm, imm8).
 func AVX512DQ_MM512_MASKZ_INSERTI64X2(k uint8, a M512, b M128, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_INSERTI64X2(k, a, b, imm8)
 }
 
-// AVX512DQ_MM512_MOVEPI32_MASK is _mm512_movepi32_mask: Set each bit of mask register "k"
-// based on the most significant bit of the corresponding packed 32-bit integer in "a".
+// AVX512DQ_MM512_MOVEPI32_MASK does the same as the intrinsic _mm512_movepi32_mask
+// (vpmovd2m k, zmm).
 func AVX512DQ_MM512_MOVEPI32_MASK(a M512) uint16 {
 	return internal.AVX512DQ_MM512_MOVEPI32_MASK(a)
 }
 
-// AVX512DQ_MM512_MOVM_EPI32 is _mm512_movm_epi32: Set each packed 32-bit integer in "dst"
-// to all ones or all zeros based on the value of the corresponding bit in "k".
+// AVX512DQ_MM512_MOVM_EPI32 does the same as the intrinsic _mm512_movm_epi32 (vpmovm2d
+// zmm).
 func AVX512DQ_MM512_MOVM_EPI32(k uint16) M512 {
 	return internal.AVX512DQ_MM512_MOVM_EPI32(k)
 }
 
-// AVX512DQ_MM512_MOVM_EPI64 is _mm512_movm_epi64: Set each packed 64-bit integer in "dst"
-// to all ones or all zeros based on the value of the corresponding bit in "k".
+// AVX512DQ_MM512_MOVM_EPI64 does the same as the intrinsic _mm512_movm_epi64 (vpmovm2q
+// zmm).
 func AVX512DQ_MM512_MOVM_EPI64(k uint8) M512 {
 	return internal.AVX512DQ_MM512_MOVM_EPI64(k)
 }
 
-// AVX512DQ_MM512_MOVEPI64_MASK is _mm512_movepi64_mask: Set each bit of mask register "k"
-// based on the most significant bit of the corresponding packed 64-bit integer in "a".
+// AVX512DQ_MM512_MOVEPI64_MASK does the same as the intrinsic _mm512_movepi64_mask
+// (vpmovq2m k, zmm).
 func AVX512DQ_MM512_MOVEPI64_MASK(a M512) uint8 {
 	return internal.AVX512DQ_MM512_MOVEPI64_MASK(a)
 }
 
-// AVX512DQ_MM512_MASK_RANGE_PD is _mm512_mask_range_pd: Calculate the max, min, absolute
-// max, or absolute min (depending on control in "imm8") for packed double-precision
-// (64-bit) floating-point elements in "a" and "b", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set). imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 = absolute min,
-// 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign
-// from compare result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM512_MASK_RANGE_PD does the same as the intrinsic _mm512_mask_range_pd
+// (vrangepd zmm {k}, zmm, zmm, imm8).
 func AVX512DQ_MM512_MASK_RANGE_PD(src M512, k uint8, a M512, b M512, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_RANGE_PD(src, k, a, b, imm8)
 }
 
-// AVX512DQ_MM512_MASK_RANGE_ROUND_PD is _mm512_mask_range_round_pd: Calculate the max,
-// min, absolute max, or absolute min (depending on control in "imm8") for packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set). imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 =
-// absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from a,
-// 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM512_MASK_RANGE_ROUND_PD does the same as the intrinsic
+// _mm512_mask_range_round_pd (vrangepd zmm {k}, zmm, zmm {sae}, imm8).
 func AVX512DQ_MM512_MASK_RANGE_ROUND_PD(src M512, k uint8, a M512, b M512, imm8 int32, sae int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_RANGE_ROUND_PD(src, k, a, b, imm8, sae)
 }
 
-// AVX512DQ_MM512_MASKZ_RANGE_PD is _mm512_maskz_range_pd: Calculate the max, min, absolute
-// max, or absolute min (depending on control in "imm8") for packed double-precision
-// (64-bit) floating-point elements in "a" and "b", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
-// imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 = absolute min, 11 =
-// absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign from
-// compare result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM512_MASKZ_RANGE_PD does the same as the intrinsic _mm512_maskz_range_pd
+// (vrangepd zmm {z}, zmm, zmm, imm8).
 func AVX512DQ_MM512_MASKZ_RANGE_PD(k uint8, a M512, b M512, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_RANGE_PD(k, a, b, imm8)
 }
 
-// AVX512DQ_MM512_MASKZ_RANGE_ROUND_PD is _mm512_maskz_range_round_pd: Calculate the max,
-// min, absolute max, or absolute min (depending on control in "imm8") for packed
-// double-precision (64-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set). imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 = absolute
-// min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 =
-// sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM512_MASKZ_RANGE_ROUND_PD does the same as the intrinsic
+// _mm512_maskz_range_round_pd (vrangepd zmm {z}, zmm, zmm {sae}, imm8).
 func AVX512DQ_MM512_MASKZ_RANGE_ROUND_PD(k uint8, a M512, b M512, imm8 int32, sae int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_RANGE_ROUND_PD(k, a, b, imm8, sae)
 }
 
-// AVX512DQ_MM512_RANGE_PD is _mm512_range_pd: Calculate the max, min, absolute max, or
-// absolute min (depending on control in "imm8") for packed double-precision (64-bit)
-// floating-point elements in "a" and "b", and store the results in "dst". imm8[1:0]
-// specifies the operation control: 00 = min, 01 = max, 10 = absolute min, 11 = absolute
-// max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign from compare
-// result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM512_RANGE_PD does the same as the intrinsic _mm512_range_pd (vrangepd zmm,
+// zmm, zmm, imm8).
 func AVX512DQ_MM512_RANGE_PD(a M512, b M512, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_RANGE_PD(a, b, imm8)
 }
 
-// AVX512DQ_MM512_RANGE_ROUND_PD is _mm512_range_round_pd: Calculate the max, min, absolute
-// max, or absolute min (depending on control in "imm8") for packed double-precision
-// (64-bit) floating-point elements in "a" and "b", and store the results in "dst".
-// imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 = absolute min, 11 =
-// absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign from
-// compare result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM512_RANGE_ROUND_PD does the same as the intrinsic _mm512_range_round_pd
+// (vrangepd zmm, zmm, zmm {sae}, imm8).
 func AVX512DQ_MM512_RANGE_ROUND_PD(a M512, b M512, imm8 int32, sae int32) M512 {
 	return internal.AVX512DQ_MM512_RANGE_ROUND_PD(a, b, imm8, sae)
 }
 
-// AVX512DQ_MM512_MASK_RANGE_PS is _mm512_mask_range_ps: Calculate the max, min, absolute
-// max, or absolute min (depending on control in "imm8") for packed single-precision
-// (32-bit) floating-point elements in "a" and "b", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set). imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 = absolute min,
-// 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign
-// from compare result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM512_MASK_RANGE_PS does the same as the intrinsic _mm512_mask_range_ps
+// (vrangeps zmm {k}, zmm, zmm, imm8).
 func AVX512DQ_MM512_MASK_RANGE_PS(src M512, k uint16, a M512, b M512, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_RANGE_PS(src, k, a, b, imm8)
 }
 
-// AVX512DQ_MM512_MASK_RANGE_ROUND_PS is _mm512_mask_range_round_ps: Calculate the max,
-// min, absolute max, or absolute min (depending on control in "imm8") for packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set). imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 =
-// absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from a,
-// 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM512_MASK_RANGE_ROUND_PS does the same as the intrinsic
+// _mm512_mask_range_round_ps (vrangeps zmm {k}, zmm, zmm {sae}, imm8).
 func AVX512DQ_MM512_MASK_RANGE_ROUND_PS(src M512, k uint16, a M512, b M512, imm8 int32, sae int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_RANGE_ROUND_PS(src, k, a, b, imm8, sae)
 }
 
-// AVX512DQ_MM512_MASKZ_RANGE_PS is _mm512_maskz_range_ps: Calculate the max, min, absolute
-// max, or absolute min (depending on control in "imm8") for packed single-precision
-// (32-bit) floating-point elements in "a" and "b", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
-// imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 = absolute min, 11 =
-// absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign from
-// compare result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM512_MASKZ_RANGE_PS does the same as the intrinsic _mm512_maskz_range_ps
+// (vrangeps zmm {z}, zmm, zmm, imm8).
 func AVX512DQ_MM512_MASKZ_RANGE_PS(k uint16, a M512, b M512, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_RANGE_PS(k, a, b, imm8)
 }
 
-// AVX512DQ_MM512_MASKZ_RANGE_ROUND_PS is _mm512_maskz_range_round_ps: Calculate the max,
-// min, absolute max, or absolute min (depending on control in "imm8") for packed
-// single-precision (32-bit) floating-point elements in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set). imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 = absolute
-// min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 =
-// sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM512_MASKZ_RANGE_ROUND_PS does the same as the intrinsic
+// _mm512_maskz_range_round_ps (vrangeps zmm {z}, zmm, zmm {sae}, imm8).
 func AVX512DQ_MM512_MASKZ_RANGE_ROUND_PS(k uint16, a M512, b M512, imm8 int32, sae int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_RANGE_ROUND_PS(k, a, b, imm8, sae)
 }
 
-// AVX512DQ_MM512_RANGE_PS is _mm512_range_ps: Calculate the max, min, absolute max, or
-// absolute min (depending on control in "imm8") for packed single-precision (32-bit)
-// floating-point elements in "a" and "b", and store the results in "dst". imm8[1:0]
-// specifies the operation control: 00 = min, 01 = max, 10 = absolute min, 11 = absolute
-// max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign from compare
-// result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM512_RANGE_PS does the same as the intrinsic _mm512_range_ps (vrangeps zmm,
+// zmm, zmm, imm8).
 func AVX512DQ_MM512_RANGE_PS(a M512, b M512, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_RANGE_PS(a, b, imm8)
 }
 
-// AVX512DQ_MM512_RANGE_ROUND_PS is _mm512_range_round_ps: Calculate the max, min, absolute
-// max, or absolute min (depending on control in "imm8") for packed single-precision
-// (32-bit) floating-point elements in "a" and "b", and store the results in "dst".
-// imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 = absolute min, 11 =
-// absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign from
-// compare result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM512_RANGE_ROUND_PS does the same as the intrinsic _mm512_range_round_ps
+// (vrangeps zmm, zmm, zmm {sae}, imm8).
 func AVX512DQ_MM512_RANGE_ROUND_PS(a M512, b M512, imm8 int32, sae int32) M512 {
 	return internal.AVX512DQ_MM512_RANGE_ROUND_PS(a, b, imm8, sae)
 }
 
-// AVX512DQ_MM_MASK_RANGE_ROUND_SD is _mm_mask_range_round_sd: Calculate the max, min,
-// absolute max, or absolute min (depending on control in "imm8") for the lower
-// double-precision (64-bit) floating-point element in "a" and "b", store the result in the
-// lower element of "dst" using writemask "k" (the element is copied from "src" when mask
-// bit 0 is not set), and copy the upper element from "a" to the upper element of "dst".
-// imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 = absolute min, 11 =
-// absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign from
-// compare result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM_MASK_RANGE_ROUND_SD does the same as the intrinsic _mm_mask_range_round_sd
+// (vrangesd xmm {k}, xmm, xmm {sae}, imm8).
 func AVX512DQ_MM_MASK_RANGE_ROUND_SD(src M128, k uint8, a M128, b M128, imm8 int32, sae int32) M128 {
 	return internal.AVX512DQ_MM_MASK_RANGE_ROUND_SD(src, k, a, b, imm8, sae)
 }
 
-// AVX512DQ_MM_MASK_RANGE_SD is _mm_mask_range_sd: Calculate the max, min, absolute max, or
-// absolute min (depending on control in "imm8") for the lower double-precision (64-bit)
-// floating-point element in "a" and "b", store the result in the lower element of "dst"
-// using writemask "k" (the element is copied from "src" when mask bit 0 is not set), and
-// copy the upper element from "a" to the upper element of "dst". imm8[1:0] specifies the
-// operation control: 00 = min, 01 = max, 10 = absolute min, 11 = absolute max. imm8[3:2]
-// specifies the sign control: 00 = sign from a, 01 = sign from compare result, 10 = clear
-// sign bit, 11 = set sign bit.
+// AVX512DQ_MM_MASK_RANGE_SD does the same as the intrinsic _mm_mask_range_sd (vrangesd xmm
+// {k}, xmm, xmm, imm8).
 func AVX512DQ_MM_MASK_RANGE_SD(src M128, k uint8, a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_MASK_RANGE_SD(src, k, a, b, imm8)
 }
 
-// AVX512DQ_MM_MASKZ_RANGE_ROUND_SD is _mm_maskz_range_round_sd: Calculate the max, min,
-// absolute max, or absolute min (depending on control in "imm8") for the lower
-// double-precision (64-bit) floating-point element in "a" and "b", store the result in the
-// lower element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is
-// not set), and copy the upper element from "a" to the upper element of "dst". imm8[1:0]
-// specifies the operation control: 00 = min, 01 = max, 10 = absolute min, 11 = absolute
-// max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign from compare
-// result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM_MASKZ_RANGE_ROUND_SD does the same as the intrinsic _mm_maskz_range_round_sd
+// (vrangesd xmm {z}, xmm, xmm {sae}, imm8).
 func AVX512DQ_MM_MASKZ_RANGE_ROUND_SD(k uint8, a M128, b M128, imm8 int32, sae int32) M128 {
 	return internal.AVX512DQ_MM_MASKZ_RANGE_ROUND_SD(k, a, b, imm8, sae)
 }
 
-// AVX512DQ_MM_MASKZ_RANGE_SD is _mm_maskz_range_sd: Calculate the max, min, absolute max,
-// or absolute min (depending on control in "imm8") for the lower double-precision (64-bit)
-// floating-point element in "a" and "b", store the result in the lower element of "dst"
-// using zeromask "k" (the element is zeroed out when mask bit 0 is not set), and copy the
-// upper element from "a" to the upper element of "dst". imm8[1:0] specifies the operation
-// control: 00 = min, 01 = max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies
-// the sign control: 00 = sign from a, 01 = sign from compare result, 10 = clear sign bit,
-// 11 = set sign bit.
+// AVX512DQ_MM_MASKZ_RANGE_SD does the same as the intrinsic _mm_maskz_range_sd (vrangesd
+// xmm {z}, xmm, xmm, imm8).
 func AVX512DQ_MM_MASKZ_RANGE_SD(k uint8, a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_MASKZ_RANGE_SD(k, a, b, imm8)
 }
 
-// AVX512DQ_MM_RANGE_ROUND_SD is _mm_range_round_sd: Calculate the max, min, absolute max,
-// or absolute min (depending on control in "imm8") for the lower double-precision (64-bit)
-// floating-point element in "a" and "b", store the result in the lower element of "dst",
-// and copy the upper element from "a" to the upper element of "dst". imm8[1:0] specifies
-// the operation control: 00 = min, 01 = max, 10 = absolute min, 11 = absolute max.
-// imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign from compare result,
-// 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM_RANGE_ROUND_SD does the same as the intrinsic _mm_range_round_sd (vrangesd
+// xmm, xmm, xmm {sae}, imm8).
 func AVX512DQ_MM_RANGE_ROUND_SD(a M128, b M128, imm8 int32, sae int32) M128 {
 	return internal.AVX512DQ_MM_RANGE_ROUND_SD(a, b, imm8, sae)
 }
 
-// AVX512DQ_MM_MASK_RANGE_ROUND_SS is _mm_mask_range_round_ss: Calculate the max, min,
-// absolute max, or absolute min (depending on control in "imm8") for the lower
-// single-precision (32-bit) floating-point element in "a" and "b", store the result in the
-// lower element of "dst" using writemask "k" (the element is copied from "src" when mask
-// bit 0 is not set), and copy the upper 3 packed elements from "a" to the upper elements
-// of "dst". imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 = absolute
-// min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 =
-// sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM_MASK_RANGE_ROUND_SS does the same as the intrinsic _mm_mask_range_round_ss
+// (vrangess xmm {k}, xmm, xmm {sae}, imm8).
 func AVX512DQ_MM_MASK_RANGE_ROUND_SS(src M128, k uint8, a M128, b M128, imm8 int32, sae int32) M128 {
 	return internal.AVX512DQ_MM_MASK_RANGE_ROUND_SS(src, k, a, b, imm8, sae)
 }
 
-// AVX512DQ_MM_MASK_RANGE_SS is _mm_mask_range_ss: Calculate the max, min, absolute max, or
-// absolute min (depending on control in "imm8") for the lower single-precision (32-bit)
-// floating-point element in "a" and "b", store the result in the lower element of "dst"
-// using writemask "k" (the element is copied from "src" when mask bit 0 is not set), and
-// copy the upper 3 packed elements from "a" to the upper elements of "dst". imm8[1:0]
-// specifies the operation control: 00 = min, 01 = max, 10 = absolute min, 11 = absolute
-// max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign from compare
-// result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM_MASK_RANGE_SS does the same as the intrinsic _mm_mask_range_ss (vrangess xmm
+// {k}, xmm, xmm, imm8).
 func AVX512DQ_MM_MASK_RANGE_SS(src M128, k uint8, a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_MASK_RANGE_SS(src, k, a, b, imm8)
 }
 
-// AVX512DQ_MM_MASKZ_RANGE_ROUND_SS is _mm_maskz_range_round_ss: Calculate the max, min,
-// absolute max, or absolute min (depending on control in "imm8") for the lower
-// single-precision (32-bit) floating-point element in "a" and "b", store the result in the
-// lower element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is
-// not set), and copy the upper 3 packed elements from "a" to the upper elements of "dst".
-// imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 = absolute min, 11 =
-// absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign from
-// compare result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM_MASKZ_RANGE_ROUND_SS does the same as the intrinsic _mm_maskz_range_round_ss
+// (vrangess xmm {z}, xmm, xmm {sae}, imm8).
 func AVX512DQ_MM_MASKZ_RANGE_ROUND_SS(k uint8, a M128, b M128, imm8 int32, sae int32) M128 {
 	return internal.AVX512DQ_MM_MASKZ_RANGE_ROUND_SS(k, a, b, imm8, sae)
 }
 
-// AVX512DQ_MM_MASKZ_RANGE_SS is _mm_maskz_range_ss: Calculate the max, min, absolute max,
-// or absolute min (depending on control in "imm8") for the lower single-precision (32-bit)
-// floating-point element in "a" and "b", store the result in the lower element of "dst"
-// using zeromask "k" (the element is zeroed out when mask bit 0 is not set), and copy the
-// upper 3 packed elements from "a" to the upper elements of "dst". imm8[1:0] specifies the
-// operation control: 00 = min, 01 = max, 10 = absolute min, 11 = absolute max. imm8[3:2]
-// specifies the sign control: 00 = sign from a, 01 = sign from compare result, 10 = clear
-// sign bit, 11 = set sign bit.
+// AVX512DQ_MM_MASKZ_RANGE_SS does the same as the intrinsic _mm_maskz_range_ss (vrangess
+// xmm {z}, xmm, xmm, imm8).
 func AVX512DQ_MM_MASKZ_RANGE_SS(k uint8, a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_MASKZ_RANGE_SS(k, a, b, imm8)
 }
 
-// AVX512DQ_MM_RANGE_ROUND_SS is _mm_range_round_ss: Calculate the max, min, absolute max,
-// or absolute min (depending on control in "imm8") for the lower single-precision (32-bit)
-// floating-point element in "a" and "b", store the result in the lower element of "dst",
-// and copy the upper 3 packed elements from "a" to the upper elements of "dst". imm8[1:0]
-// specifies the operation control: 00 = min, 01 = max, 10 = absolute min, 11 = absolute
-// max. imm8[3:2] specifies the sign control: 00 = sign from a, 01 = sign from compare
-// result, 10 = clear sign bit, 11 = set sign bit.
+// AVX512DQ_MM_RANGE_ROUND_SS does the same as the intrinsic _mm_range_round_ss (vrangess
+// xmm, xmm, xmm {sae}, imm8).
 func AVX512DQ_MM_RANGE_ROUND_SS(a M128, b M128, imm8 int32, sae int32) M128 {
 	return internal.AVX512DQ_MM_RANGE_ROUND_SS(a, b, imm8, sae)
 }
 
-// AVX512DQ_MM512_MASK_REDUCE_PD is _mm512_mask_reduce_pd: Extract the reduced argument of
-// packed double-precision (64-bit) floating-point elements in "a" by the number of bits
-// specified by "imm8", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_REDUCE_PD does the same as the intrinsic _mm512_mask_reduce_pd
+// (vreducepd zmm {k}, zmm, imm8).
 func AVX512DQ_MM512_MASK_REDUCE_PD(src M512, k uint8, a M512, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_REDUCE_PD(src, k, a, imm8)
 }
 
-// AVX512DQ_MM512_MASK_REDUCE_ROUND_PD is _mm512_mask_reduce_round_pd: Extract the reduced
-// argument of packed double-precision (64-bit) floating-point elements in "a" by the
-// number of bits specified by "imm8", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_REDUCE_ROUND_PD does the same as the intrinsic
+// _mm512_mask_reduce_round_pd (vreducepd zmm {k}, zmm {sae}, imm8).
 func AVX512DQ_MM512_MASK_REDUCE_ROUND_PD(src M512, k uint8, a M512, imm8 int32, sae int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_REDUCE_ROUND_PD(src, k, a, imm8, sae)
 }
 
-// AVX512DQ_MM512_MASKZ_REDUCE_PD is _mm512_maskz_reduce_pd: Extract the reduced argument
-// of packed double-precision (64-bit) floating-point elements in "a" by the number of bits
-// specified by "imm8", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_REDUCE_PD does the same as the intrinsic _mm512_maskz_reduce_pd
+// (vreducepd zmm {z}, zmm, imm8).
 func AVX512DQ_MM512_MASKZ_REDUCE_PD(k uint8, a M512, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_REDUCE_PD(k, a, imm8)
 }
 
-// AVX512DQ_MM512_MASKZ_REDUCE_ROUND_PD is _mm512_maskz_reduce_round_pd: Extract the
-// reduced argument of packed double-precision (64-bit) floating-point elements in "a" by
-// the number of bits specified by "imm8", and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_REDUCE_ROUND_PD does the same as the intrinsic
+// _mm512_maskz_reduce_round_pd (vreducepd zmm {z}, zmm {sae}, imm8).
 func AVX512DQ_MM512_MASKZ_REDUCE_ROUND_PD(k uint8, a M512, imm8 int32, sae int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_REDUCE_ROUND_PD(k, a, imm8, sae)
 }
 
-// AVX512DQ_MM512_REDUCE_PD is _mm512_reduce_pd: Extract the reduced argument of packed
-// double-precision (64-bit) floating-point elements in "a" by the number of bits specified
-// by "imm8", and store the results in "dst".
+// AVX512DQ_MM512_REDUCE_PD does the same as the intrinsic _mm512_reduce_pd (vreducepd zmm,
+// zmm, imm8).
 func AVX512DQ_MM512_REDUCE_PD(a M512, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_REDUCE_PD(a, imm8)
 }
 
-// AVX512DQ_MM512_REDUCE_ROUND_PD is _mm512_reduce_round_pd: Extract the reduced argument
-// of packed double-precision (64-bit) floating-point elements in "a" by the number of bits
-// specified by "imm8", and store the results in "dst".
+// AVX512DQ_MM512_REDUCE_ROUND_PD does the same as the intrinsic _mm512_reduce_round_pd
+// (vreducepd zmm, zmm {sae}, imm8).
 func AVX512DQ_MM512_REDUCE_ROUND_PD(a M512, imm8 int32, sae int32) M512 {
 	return internal.AVX512DQ_MM512_REDUCE_ROUND_PD(a, imm8, sae)
 }
 
-// AVX512DQ_MM512_MASK_REDUCE_PS is _mm512_mask_reduce_ps: Extract the reduced argument of
-// packed single-precision (32-bit) floating-point elements in "a" by the number of bits
-// specified by "imm8", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_REDUCE_PS does the same as the intrinsic _mm512_mask_reduce_ps
+// (vreduceps zmm {k}, zmm, imm8).
 func AVX512DQ_MM512_MASK_REDUCE_PS(src M512, k uint16, a M512, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_REDUCE_PS(src, k, a, imm8)
 }
 
-// AVX512DQ_MM512_MASK_REDUCE_ROUND_PS is _mm512_mask_reduce_round_ps: Extract the reduced
-// argument of packed single-precision (32-bit) floating-point elements in "a" by the
-// number of bits specified by "imm8", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_REDUCE_ROUND_PS does the same as the intrinsic
+// _mm512_mask_reduce_round_ps (vreduceps zmm {k}, zmm {sae}, imm8).
 func AVX512DQ_MM512_MASK_REDUCE_ROUND_PS(src M512, k uint16, a M512, imm8 int32, sae int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_REDUCE_ROUND_PS(src, k, a, imm8, sae)
 }
 
-// AVX512DQ_MM512_MASKZ_REDUCE_PS is _mm512_maskz_reduce_ps: Extract the reduced argument
-// of packed single-precision (32-bit) floating-point elements in "a" by the number of bits
-// specified by "imm8", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_REDUCE_PS does the same as the intrinsic _mm512_maskz_reduce_ps
+// (vreduceps zmm {z}, zmm, imm8).
 func AVX512DQ_MM512_MASKZ_REDUCE_PS(k uint16, a M512, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_REDUCE_PS(k, a, imm8)
 }
 
-// AVX512DQ_MM512_MASKZ_REDUCE_ROUND_PS is _mm512_maskz_reduce_round_ps: Extract the
-// reduced argument of packed single-precision (32-bit) floating-point elements in "a" by
-// the number of bits specified by "imm8", and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_REDUCE_ROUND_PS does the same as the intrinsic
+// _mm512_maskz_reduce_round_ps (vreduceps zmm {z}, zmm {sae}, imm8).
 func AVX512DQ_MM512_MASKZ_REDUCE_ROUND_PS(k uint16, a M512, imm8 int32, sae int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_REDUCE_ROUND_PS(k, a, imm8, sae)
 }
 
-// AVX512DQ_MM512_REDUCE_PS is _mm512_reduce_ps: Extract the reduced argument of packed
-// single-precision (32-bit) floating-point elements in "a" by the number of bits specified
-// by "imm8", and store the results in "dst".
+// AVX512DQ_MM512_REDUCE_PS does the same as the intrinsic _mm512_reduce_ps (vreduceps zmm,
+// zmm, imm8).
 func AVX512DQ_MM512_REDUCE_PS(a M512, imm8 int32) M512 {
 	return internal.AVX512DQ_MM512_REDUCE_PS(a, imm8)
 }
 
-// AVX512DQ_MM512_REDUCE_ROUND_PS is _mm512_reduce_round_ps: Extract the reduced argument
-// of packed single-precision (32-bit) floating-point elements in "a" by the number of bits
-// specified by "imm8", and store the results in "dst".
+// AVX512DQ_MM512_REDUCE_ROUND_PS does the same as the intrinsic _mm512_reduce_round_ps
+// (vreduceps zmm, zmm {sae}, imm8).
 func AVX512DQ_MM512_REDUCE_ROUND_PS(a M512, imm8 int32, sae int32) M512 {
 	return internal.AVX512DQ_MM512_REDUCE_ROUND_PS(a, imm8, sae)
 }
 
-// AVX512DQ_MM_MASK_REDUCE_SD is _mm_mask_reduce_sd: Extract the reduced argument of the
-// lower double-precision (64-bit) floating-point element in "b" by the number of bits
-// specified by "imm8", store the result in the lower element of "dst" using writemask "k"
-// (the element is copied from "src" when mask bit 0 is not set), and copy the upper
-// element from "a" to the upper element of "dst".
+// AVX512DQ_MM_MASK_REDUCE_SD does the same as the intrinsic _mm_mask_reduce_sd (vreducesd
+// xmm {k}, xmm, xmm, imm8).
 func AVX512DQ_MM_MASK_REDUCE_SD(src M128, k uint8, a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_MASK_REDUCE_SD(src, k, a, b, imm8)
 }
 
-// AVX512DQ_MM_MASK_REDUCE_ROUND_SD is _mm_mask_reduce_round_sd: Extract the reduced
-// argument of the lower double-precision (64-bit) floating-point element in "b" by the
-// number of bits specified by "imm8", store the result in the lower element of "dst" using
-// writemask "k" (the element is copied from "src" when mask bit 0 is not set), and copy
-// the upper element from "a" to the upper element of "dst".
+// AVX512DQ_MM_MASK_REDUCE_ROUND_SD does the same as the intrinsic _mm_mask_reduce_round_sd
+// (vreducesd xmm {k}, xmm, xmm {sae}, imm8).
 func AVX512DQ_MM_MASK_REDUCE_ROUND_SD(src M128, k uint8, a M128, b M128, imm8 int32, sae int32) M128 {
 	return internal.AVX512DQ_MM_MASK_REDUCE_ROUND_SD(src, k, a, b, imm8, sae)
 }
 
-// AVX512DQ_MM_MASKZ_REDUCE_SD is _mm_maskz_reduce_sd: Extract the reduced argument of the
-// lower double-precision (64-bit) floating-point element in "b" by the number of bits
-// specified by "imm8", store the result in the lower element of "dst" using zeromask "k"
-// (the element is zeroed out when mask bit 0 is not set), and copy the upper element from
-// "a" to the upper element of "dst".
+// AVX512DQ_MM_MASKZ_REDUCE_SD does the same as the intrinsic _mm_maskz_reduce_sd
+// (vreducesd xmm {z}, xmm, xmm, imm8).
 func AVX512DQ_MM_MASKZ_REDUCE_SD(k uint8, a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_MASKZ_REDUCE_SD(k, a, b, imm8)
 }
 
-// AVX512DQ_MM_MASKZ_REDUCE_ROUND_SD is _mm_maskz_reduce_round_sd: Extract the reduced
-// argument of the lower double-precision (64-bit) floating-point element in "b" by the
-// number of bits specified by "imm8", store the result in the lower element of "dst" using
-// zeromask "k" (the element is zeroed out when mask bit 0 is not set), and copy the upper
-// element from "a" to the upper element of "dst".
+// AVX512DQ_MM_MASKZ_REDUCE_ROUND_SD does the same as the intrinsic
+// _mm_maskz_reduce_round_sd (vreducesd xmm {z}, xmm, xmm {sae}, imm8).
 func AVX512DQ_MM_MASKZ_REDUCE_ROUND_SD(k uint8, a M128, b M128, imm8 int32, sae int32) M128 {
 	return internal.AVX512DQ_MM_MASKZ_REDUCE_ROUND_SD(k, a, b, imm8, sae)
 }
 
-// AVX512DQ_MM_REDUCE_SD is _mm_reduce_sd: Extract the reduced argument of the lower
-// double-precision (64-bit) floating-point element in "b" by the number of bits specified
-// by "imm8", store the result in the lower element of "dst", and copy the upper element
-// from "a" to the upper element of "dst".
+// AVX512DQ_MM_REDUCE_SD does the same as the intrinsic _mm_reduce_sd (vreducesd xmm, xmm,
+// xmm, imm8).
 func AVX512DQ_MM_REDUCE_SD(a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_REDUCE_SD(a, b, imm8)
 }
 
-// AVX512DQ_MM_REDUCE_ROUND_SD is _mm_reduce_round_sd: Extract the reduced argument of the
-// lower double-precision (64-bit) floating-point element in "b" by the number of bits
-// specified by "imm8", store the result in the lower element of "dst", and copy the upper
-// element from "a" to the upper element of "dst".
+// AVX512DQ_MM_REDUCE_ROUND_SD does the same as the intrinsic _mm_reduce_round_sd
+// (vreducesd xmm, xmm, xmm {sae}, imm8).
 func AVX512DQ_MM_REDUCE_ROUND_SD(a M128, b M128, imm8 int32, sae int32) M128 {
 	return internal.AVX512DQ_MM_REDUCE_ROUND_SD(a, b, imm8, sae)
 }
 
-// AVX512DQ_MM_MASK_REDUCE_SS is _mm_mask_reduce_ss: Extract the reduced argument of the
-// lower single-precision (32-bit) floating-point element in "b" by the number of bits
-// specified by "imm8", store the result in the lower element of "dst" using writemask "k"
-// (the element is copied from "src" when mask bit 0 is not set), and copy the upper 3
-// packed elements from "a" to the upper elements of "dst".
+// AVX512DQ_MM_MASK_REDUCE_SS does the same as the intrinsic _mm_mask_reduce_ss (vreducess
+// xmm {k}, xmm, xmm, imm8).
 func AVX512DQ_MM_MASK_REDUCE_SS(src M128, k uint8, a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_MASK_REDUCE_SS(src, k, a, b, imm8)
 }
 
-// AVX512DQ_MM_MASK_REDUCE_ROUND_SS is _mm_mask_reduce_round_ss: Extract the reduced
-// argument of the lower single-precision (32-bit) floating-point element in "b" by the
-// number of bits specified by "imm8", store the result in the lower element of "dst" using
-// writemask "k" (the element is copied from "src" when mask bit 0 is not set), and copy
-// the upper 3 packed elements from "a" to the upper elements of "dst".
+// AVX512DQ_MM_MASK_REDUCE_ROUND_SS does the same as the intrinsic _mm_mask_reduce_round_ss
+// (vreducess xmm {k}, xmm, xmm {sae}, imm8).
 func AVX512DQ_MM_MASK_REDUCE_ROUND_SS(src M128, k uint8, a M128, b M128, imm8 int32, sae int32) M128 {
 	return internal.AVX512DQ_MM_MASK_REDUCE_ROUND_SS(src, k, a, b, imm8, sae)
 }
 
-// AVX512DQ_MM_MASKZ_REDUCE_SS is _mm_maskz_reduce_ss: Extract the reduced argument of the
-// lower single-precision (32-bit) floating-point element in "b" by the number of bits
-// specified by "imm8", store the result in the lower element of "dst" using zeromask "k"
-// (the element is zeroed out when mask bit 0 is not set), and copy the upper 3 packed
-// elements from "a" to the upper elements of "dst".
+// AVX512DQ_MM_MASKZ_REDUCE_SS does the same as the intrinsic _mm_maskz_reduce_ss
+// (vreducess xmm {z}, xmm, xmm, imm8).
 func AVX512DQ_MM_MASKZ_REDUCE_SS(k uint8, a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_MASKZ_REDUCE_SS(k, a, b, imm8)
 }
 
-// AVX512DQ_MM_MASKZ_REDUCE_ROUND_SS is _mm_maskz_reduce_round_ss: Extract the reduced
-// argument of the lower single-precision (32-bit) floating-point element in "b" by the
-// number of bits specified by "imm8", store the result in the lower element of "dst" using
-// zeromask "k" (the element is zeroed out when mask bit 0 is not set), and copy the upper
-// 3 packed elements from "a" to the upper elements of "dst".
+// AVX512DQ_MM_MASKZ_REDUCE_ROUND_SS does the same as the intrinsic
+// _mm_maskz_reduce_round_ss (vreducess xmm {z}, xmm, xmm {sae}, imm8).
 func AVX512DQ_MM_MASKZ_REDUCE_ROUND_SS(k uint8, a M128, b M128, imm8 int32, sae int32) M128 {
 	return internal.AVX512DQ_MM_MASKZ_REDUCE_ROUND_SS(k, a, b, imm8, sae)
 }
 
-// AVX512DQ_MM_REDUCE_SS is _mm_reduce_ss: Extract the reduced argument of the lower
-// single-precision (32-bit) floating-point element in "b" by the number of bits specified
-// by "imm8", store the result in the lower element of "dst", and copy the upper 3 packed
-// elements from "a" to the upper elements of "dst".
+// AVX512DQ_MM_REDUCE_SS does the same as the intrinsic _mm_reduce_ss (vreducess xmm, xmm,
+// xmm, imm8).
 func AVX512DQ_MM_REDUCE_SS(a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512DQ_MM_REDUCE_SS(a, b, imm8)
 }
 
-// AVX512DQ_MM_REDUCE_ROUND_SS is _mm_reduce_round_ss: Extract the reduced argument of the
-// lower single-precision (32-bit) floating-point element in "b" by the number of bits
-// specified by "imm8", store the result in the lower element of "dst", and copy the upper
-// 3 packed elements from "a" to the upper elements of "dst".
+// AVX512DQ_MM_REDUCE_ROUND_SS does the same as the intrinsic _mm_reduce_round_ss
+// (vreducess xmm, xmm, xmm {sae}, imm8).
 func AVX512DQ_MM_REDUCE_ROUND_SS(a M128, b M128, imm8 int32, sae int32) M128 {
 	return internal.AVX512DQ_MM_REDUCE_ROUND_SS(a, b, imm8, sae)
 }
 
-// AVX512DQ_MM512_CVT_ROUNDPD_EPI64 is _mm512_cvt_roundpd_epi64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed 64-bit integers, and
-// store the results in "dst".
+// AVX512DQ_MM512_CVT_ROUNDPD_EPI64 does the same as the intrinsic _mm512_cvt_roundpd_epi64
+// (vcvtpd2qq zmm, zmm {er}).
 func AVX512DQ_MM512_CVT_ROUNDPD_EPI64(a M512, rounding int32) M512 {
 	return internal.AVX512DQ_MM512_CVT_ROUNDPD_EPI64(a, rounding)
 }
 
-// AVX512DQ_MM512_CVTPD_EPI64 is _mm512_cvtpd_epi64: Convert packed double-precision
-// (64-bit) floating-point elements in "a" to packed 64-bit integers, and store the results
-// in "dst".
+// AVX512DQ_MM512_CVTPD_EPI64 does the same as the intrinsic _mm512_cvtpd_epi64 (vcvtpd2qq
+// zmm, zmm).
 func AVX512DQ_MM512_CVTPD_EPI64(a M512) M512 {
 	return internal.AVX512DQ_MM512_CVTPD_EPI64(a)
 }
 
-// AVX512DQ_MM512_MASK_CVT_ROUNDPD_EPI64 is _mm512_mask_cvt_roundpd_epi64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed 64-bit integers, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVT_ROUNDPD_EPI64 does the same as the intrinsic
+// _mm512_mask_cvt_roundpd_epi64 (vcvtpd2qq zmm {k}, zmm {er}).
 func AVX512DQ_MM512_MASK_CVT_ROUNDPD_EPI64(src M512, k uint8, a M512, rounding int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_CVT_ROUNDPD_EPI64(src, k, a, rounding)
 }
 
-// AVX512DQ_MM512_MASK_CVTPD_EPI64 is _mm512_mask_cvtpd_epi64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed 64-bit integers, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVTPD_EPI64 does the same as the intrinsic _mm512_mask_cvtpd_epi64
+// (vcvtpd2qq zmm {k}, zmm).
 func AVX512DQ_MM512_MASK_CVTPD_EPI64(src M512, k uint8, a M512) M512 {
 	return internal.AVX512DQ_MM512_MASK_CVTPD_EPI64(src, k, a)
 }
 
-// AVX512DQ_MM512_MASKZ_CVT_ROUNDPD_EPI64 is _mm512_maskz_cvt_roundpd_epi64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed 64-bit integers, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVT_ROUNDPD_EPI64 does the same as the intrinsic
+// _mm512_maskz_cvt_roundpd_epi64 (vcvtpd2qq zmm {z}, zmm {er}).
 func AVX512DQ_MM512_MASKZ_CVT_ROUNDPD_EPI64(k uint8, a M512, rounding int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_CVT_ROUNDPD_EPI64(k, a, rounding)
 }
 
-// AVX512DQ_MM512_MASKZ_CVTPD_EPI64 is _mm512_maskz_cvtpd_epi64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed 64-bit integers, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVTPD_EPI64 does the same as the intrinsic _mm512_maskz_cvtpd_epi64
+// (vcvtpd2qq zmm {z}, zmm).
 func AVX512DQ_MM512_MASKZ_CVTPD_EPI64(k uint8, a M512) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_CVTPD_EPI64(k, a)
 }
 
-// AVX512DQ_MM512_CVT_ROUNDPD_EPU64 is _mm512_cvt_roundpd_epu64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst".
+// AVX512DQ_MM512_CVT_ROUNDPD_EPU64 does the same as the intrinsic _mm512_cvt_roundpd_epu64
+// (vcvtpd2uqq zmm, zmm {er}).
 func AVX512DQ_MM512_CVT_ROUNDPD_EPU64(a M512, rounding int32) M512 {
 	return internal.AVX512DQ_MM512_CVT_ROUNDPD_EPU64(a, rounding)
 }
 
-// AVX512DQ_MM512_CVTPD_EPU64 is _mm512_cvtpd_epu64: Convert packed double-precision
-// (64-bit) floating-point elements in "a" to packed unsigned 64-bit integers, and store
-// the results in "dst".
+// AVX512DQ_MM512_CVTPD_EPU64 does the same as the intrinsic _mm512_cvtpd_epu64 (vcvtpd2uqq
+// zmm, zmm).
 func AVX512DQ_MM512_CVTPD_EPU64(a M512) M512 {
 	return internal.AVX512DQ_MM512_CVTPD_EPU64(a)
 }
 
-// AVX512DQ_MM512_MASK_CVT_ROUNDPD_EPU64 is _mm512_mask_cvt_roundpd_epu64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVT_ROUNDPD_EPU64 does the same as the intrinsic
+// _mm512_mask_cvt_roundpd_epu64 (vcvtpd2uqq zmm {k}, zmm {er}).
 func AVX512DQ_MM512_MASK_CVT_ROUNDPD_EPU64(src M512, k uint8, a M512, rounding int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_CVT_ROUNDPD_EPU64(src, k, a, rounding)
 }
 
-// AVX512DQ_MM512_MASK_CVTPD_EPU64 is _mm512_mask_cvtpd_epu64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVTPD_EPU64 does the same as the intrinsic _mm512_mask_cvtpd_epu64
+// (vcvtpd2uqq zmm {k}, zmm).
 func AVX512DQ_MM512_MASK_CVTPD_EPU64(src M512, k uint8, a M512) M512 {
 	return internal.AVX512DQ_MM512_MASK_CVTPD_EPU64(src, k, a)
 }
 
-// AVX512DQ_MM512_MASKZ_CVT_ROUNDPD_EPU64 is _mm512_maskz_cvt_roundpd_epu64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVT_ROUNDPD_EPU64 does the same as the intrinsic
+// _mm512_maskz_cvt_roundpd_epu64 (vcvtpd2uqq zmm {z}, zmm {er}).
 func AVX512DQ_MM512_MASKZ_CVT_ROUNDPD_EPU64(k uint8, a M512, rounding int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_CVT_ROUNDPD_EPU64(k, a, rounding)
 }
 
-// AVX512DQ_MM512_MASKZ_CVTPD_EPU64 is _mm512_maskz_cvtpd_epu64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVTPD_EPU64 does the same as the intrinsic _mm512_maskz_cvtpd_epu64
+// (vcvtpd2uqq zmm {z}, zmm).
 func AVX512DQ_MM512_MASKZ_CVTPD_EPU64(k uint8, a M512) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_CVTPD_EPU64(k, a)
 }
 
-// AVX512DQ_MM512_CVT_ROUNDPS_EPI64 is _mm512_cvt_roundps_epi64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed 64-bit integers, and
-// store the results in "dst".
+// AVX512DQ_MM512_CVT_ROUNDPS_EPI64 does the same as the intrinsic _mm512_cvt_roundps_epi64
+// (vcvtps2qq zmm, ymm {er}).
 func AVX512DQ_MM512_CVT_ROUNDPS_EPI64(a M256, rounding int32) M512 {
 	return internal.AVX512DQ_MM512_CVT_ROUNDPS_EPI64(a, rounding)
 }
 
-// AVX512DQ_MM512_CVTPS_EPI64 is _mm512_cvtps_epi64: Convert packed single-precision
-// (32-bit) floating-point elements in "a" to packed 64-bit integers, and store the results
-// in "dst".
+// AVX512DQ_MM512_CVTPS_EPI64 does the same as the intrinsic _mm512_cvtps_epi64 (vcvtps2qq
+// zmm, ymm).
 func AVX512DQ_MM512_CVTPS_EPI64(a M256) M512 {
 	return internal.AVX512DQ_MM512_CVTPS_EPI64(a)
 }
 
-// AVX512DQ_MM512_MASK_CVT_ROUNDPS_EPI64 is _mm512_mask_cvt_roundps_epi64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed 64-bit integers, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVT_ROUNDPS_EPI64 does the same as the intrinsic
+// _mm512_mask_cvt_roundps_epi64 (vcvtps2qq zmm {k}, ymm {er}).
 func AVX512DQ_MM512_MASK_CVT_ROUNDPS_EPI64(src M512, k uint8, a M256, rounding int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_CVT_ROUNDPS_EPI64(src, k, a, rounding)
 }
 
-// AVX512DQ_MM512_MASK_CVTPS_EPI64 is _mm512_mask_cvtps_epi64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed 64-bit integers, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVTPS_EPI64 does the same as the intrinsic _mm512_mask_cvtps_epi64
+// (vcvtps2qq zmm {k}, ymm).
 func AVX512DQ_MM512_MASK_CVTPS_EPI64(src M512, k uint8, a M256) M512 {
 	return internal.AVX512DQ_MM512_MASK_CVTPS_EPI64(src, k, a)
 }
 
-// AVX512DQ_MM512_MASKZ_CVT_ROUNDPS_EPI64 is _mm512_maskz_cvt_roundps_epi64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed 64-bit integers, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVT_ROUNDPS_EPI64 does the same as the intrinsic
+// _mm512_maskz_cvt_roundps_epi64 (vcvtps2qq zmm {z}, ymm {er}).
 func AVX512DQ_MM512_MASKZ_CVT_ROUNDPS_EPI64(k uint8, a M256, rounding int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_CVT_ROUNDPS_EPI64(k, a, rounding)
 }
 
-// AVX512DQ_MM512_MASKZ_CVTPS_EPI64 is _mm512_maskz_cvtps_epi64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed 64-bit integers, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVTPS_EPI64 does the same as the intrinsic _mm512_maskz_cvtps_epi64
+// (vcvtps2qq zmm {z}, ymm).
 func AVX512DQ_MM512_MASKZ_CVTPS_EPI64(k uint8, a M256) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_CVTPS_EPI64(k, a)
 }
 
-// AVX512DQ_MM512_CVT_ROUNDPS_EPU64 is _mm512_cvt_roundps_epu64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst".
+// AVX512DQ_MM512_CVT_ROUNDPS_EPU64 does the same as the intrinsic _mm512_cvt_roundps_epu64
+// (vcvtps2uqq zmm, ymm {er}).
 func AVX512DQ_MM512_CVT_ROUNDPS_EPU64(a M256, rounding int32) M512 {
 	return internal.AVX512DQ_MM512_CVT_ROUNDPS_EPU64(a, rounding)
 }
 
-// AVX512DQ_MM512_CVTPS_EPU64 is _mm512_cvtps_epu64: Convert packed single-precision
-// (32-bit) floating-point elements in "a" to packed unsigned 64-bit integers, and store
-// the results in "dst".
+// AVX512DQ_MM512_CVTPS_EPU64 does the same as the intrinsic _mm512_cvtps_epu64 (vcvtps2uqq
+// zmm, ymm).
 func AVX512DQ_MM512_CVTPS_EPU64(a M256) M512 {
 	return internal.AVX512DQ_MM512_CVTPS_EPU64(a)
 }
 
-// AVX512DQ_MM512_MASK_CVT_ROUNDPS_EPU64 is _mm512_mask_cvt_roundps_epu64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVT_ROUNDPS_EPU64 does the same as the intrinsic
+// _mm512_mask_cvt_roundps_epu64 (vcvtps2uqq zmm {k}, ymm {er}).
 func AVX512DQ_MM512_MASK_CVT_ROUNDPS_EPU64(src M512, k uint8, a M256, rounding int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_CVT_ROUNDPS_EPU64(src, k, a, rounding)
 }
 
-// AVX512DQ_MM512_MASK_CVTPS_EPU64 is _mm512_mask_cvtps_epu64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVTPS_EPU64 does the same as the intrinsic _mm512_mask_cvtps_epu64
+// (vcvtps2uqq zmm {k}, ymm).
 func AVX512DQ_MM512_MASK_CVTPS_EPU64(src M512, k uint8, a M256) M512 {
 	return internal.AVX512DQ_MM512_MASK_CVTPS_EPU64(src, k, a)
 }
 
-// AVX512DQ_MM512_MASKZ_CVT_ROUNDPS_EPU64 is _mm512_maskz_cvt_roundps_epu64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVT_ROUNDPS_EPU64 does the same as the intrinsic
+// _mm512_maskz_cvt_roundps_epu64 (vcvtps2uqq zmm {z}, ymm {er}).
 func AVX512DQ_MM512_MASKZ_CVT_ROUNDPS_EPU64(k uint8, a M256, rounding int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_CVT_ROUNDPS_EPU64(k, a, rounding)
 }
 
-// AVX512DQ_MM512_MASKZ_CVTPS_EPU64 is _mm512_maskz_cvtps_epu64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVTPS_EPU64 does the same as the intrinsic _mm512_maskz_cvtps_epu64
+// (vcvtps2uqq zmm {z}, ymm).
 func AVX512DQ_MM512_MASKZ_CVTPS_EPU64(k uint8, a M256) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_CVTPS_EPU64(k, a)
 }
 
-// AVX512DQ_MM512_CVT_ROUNDEPI64_PD is _mm512_cvt_roundepi64_pd: Convert packed signed
-// 64-bit integers in "a" to packed double-precision (64-bit) floating-point elements, and
-// store the results in "dst".
+// AVX512DQ_MM512_CVT_ROUNDEPI64_PD does the same as the intrinsic _mm512_cvt_roundepi64_pd
+// (vcvtqq2pd zmm, zmm {er}).
 func AVX512DQ_MM512_CVT_ROUNDEPI64_PD(a M512, rounding int32) M512 {
 	return internal.AVX512DQ_MM512_CVT_ROUNDEPI64_PD(a, rounding)
 }
 
-// AVX512DQ_MM512_CVTEPI64_PD is _mm512_cvtepi64_pd: Convert packed signed 64-bit integers
-// in "a" to packed double-precision (64-bit) floating-point elements, and store the
-// results in "dst".
+// AVX512DQ_MM512_CVTEPI64_PD does the same as the intrinsic _mm512_cvtepi64_pd (vcvtqq2pd
+// zmm, zmm).
 func AVX512DQ_MM512_CVTEPI64_PD(a M512) M512 {
 	return internal.AVX512DQ_MM512_CVTEPI64_PD(a)
 }
 
-// AVX512DQ_MM512_MASK_CVT_ROUNDEPI64_PD is _mm512_mask_cvt_roundepi64_pd: Convert packed
-// signed 64-bit integers in "a" to packed double-precision (64-bit) floating-point
-// elements, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVT_ROUNDEPI64_PD does the same as the intrinsic
+// _mm512_mask_cvt_roundepi64_pd (vcvtqq2pd zmm {k}, zmm {er}).
 func AVX512DQ_MM512_MASK_CVT_ROUNDEPI64_PD(src M512, k uint8, a M512, rounding int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_CVT_ROUNDEPI64_PD(src, k, a, rounding)
 }
 
-// AVX512DQ_MM512_MASK_CVTEPI64_PD is _mm512_mask_cvtepi64_pd: Convert packed signed 64-bit
-// integers in "a" to packed double-precision (64-bit) floating-point elements, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVTEPI64_PD does the same as the intrinsic _mm512_mask_cvtepi64_pd
+// (vcvtqq2pd zmm {k}, zmm).
 func AVX512DQ_MM512_MASK_CVTEPI64_PD(src M512, k uint8, a M512) M512 {
 	return internal.AVX512DQ_MM512_MASK_CVTEPI64_PD(src, k, a)
 }
 
-// AVX512DQ_MM512_MASKZ_CVT_ROUNDEPI64_PD is _mm512_maskz_cvt_roundepi64_pd: Convert packed
-// signed 64-bit integers in "a" to packed double-precision (64-bit) floating-point
-// elements, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVT_ROUNDEPI64_PD does the same as the intrinsic
+// _mm512_maskz_cvt_roundepi64_pd (vcvtqq2pd zmm {z}, zmm {er}).
 func AVX512DQ_MM512_MASKZ_CVT_ROUNDEPI64_PD(k uint8, a M512, rounding int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_CVT_ROUNDEPI64_PD(k, a, rounding)
 }
 
-// AVX512DQ_MM512_MASKZ_CVTEPI64_PD is _mm512_maskz_cvtepi64_pd: Convert packed signed
-// 64-bit integers in "a" to packed double-precision (64-bit) floating-point elements, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVTEPI64_PD does the same as the intrinsic _mm512_maskz_cvtepi64_pd
+// (vcvtqq2pd zmm {z}, zmm).
 func AVX512DQ_MM512_MASKZ_CVTEPI64_PD(k uint8, a M512) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_CVTEPI64_PD(k, a)
 }
 
-// AVX512DQ_MM512_CVT_ROUNDEPI64_PS is _mm512_cvt_roundepi64_ps: Convert packed signed
-// 64-bit integers in "a" to packed single-precision (32-bit) floating-point elements, and
-// store the results in "dst".
+// AVX512DQ_MM512_CVT_ROUNDEPI64_PS does the same as the intrinsic _mm512_cvt_roundepi64_ps
+// (vcvtqq2ps ymm, zmm {er}).
 func AVX512DQ_MM512_CVT_ROUNDEPI64_PS(a M512, rounding int32) M256 {
 	return internal.AVX512DQ_MM512_CVT_ROUNDEPI64_PS(a, rounding)
 }
 
-// AVX512DQ_MM512_CVTEPI64_PS is _mm512_cvtepi64_ps: Convert packed signed 64-bit integers
-// in "a" to packed single-precision (32-bit) floating-point elements, and store the
-// results in "dst".
+// AVX512DQ_MM512_CVTEPI64_PS does the same as the intrinsic _mm512_cvtepi64_ps (vcvtqq2ps
+// ymm, zmm).
 func AVX512DQ_MM512_CVTEPI64_PS(a M512) M256 {
 	return internal.AVX512DQ_MM512_CVTEPI64_PS(a)
 }
 
-// AVX512DQ_MM512_MASK_CVT_ROUNDEPI64_PS is _mm512_mask_cvt_roundepi64_ps: Convert packed
-// signed 64-bit integers in "a" to packed single-precision (32-bit) floating-point
-// elements, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVT_ROUNDEPI64_PS does the same as the intrinsic
+// _mm512_mask_cvt_roundepi64_ps (vcvtqq2ps ymm {k}, zmm {er}).
 func AVX512DQ_MM512_MASK_CVT_ROUNDEPI64_PS(src M256, k uint8, a M512, rounding int32) M256 {
 	return internal.AVX512DQ_MM512_MASK_CVT_ROUNDEPI64_PS(src, k, a, rounding)
 }
 
-// AVX512DQ_MM512_MASK_CVTEPI64_PS is _mm512_mask_cvtepi64_ps: Convert packed signed 64-bit
-// integers in "a" to packed single-precision (32-bit) floating-point elements, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVTEPI64_PS does the same as the intrinsic _mm512_mask_cvtepi64_ps
+// (vcvtqq2ps ymm {k}, zmm).
 func AVX512DQ_MM512_MASK_CVTEPI64_PS(src M256, k uint8, a M512) M256 {
 	return internal.AVX512DQ_MM512_MASK_CVTEPI64_PS(src, k, a)
 }
 
-// AVX512DQ_MM512_MASKZ_CVT_ROUNDEPI64_PS is _mm512_maskz_cvt_roundepi64_ps: Convert packed
-// signed 64-bit integers in "a" to packed single-precision (32-bit) floating-point
-// elements, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVT_ROUNDEPI64_PS does the same as the intrinsic
+// _mm512_maskz_cvt_roundepi64_ps (vcvtqq2ps ymm {z}, zmm {er}).
 func AVX512DQ_MM512_MASKZ_CVT_ROUNDEPI64_PS(k uint8, a M512, rounding int32) M256 {
 	return internal.AVX512DQ_MM512_MASKZ_CVT_ROUNDEPI64_PS(k, a, rounding)
 }
 
-// AVX512DQ_MM512_MASKZ_CVTEPI64_PS is _mm512_maskz_cvtepi64_ps: Convert packed signed
-// 64-bit integers in "a" to packed single-precision (32-bit) floating-point elements, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVTEPI64_PS does the same as the intrinsic _mm512_maskz_cvtepi64_ps
+// (vcvtqq2ps ymm {z}, zmm).
 func AVX512DQ_MM512_MASKZ_CVTEPI64_PS(k uint8, a M512) M256 {
 	return internal.AVX512DQ_MM512_MASKZ_CVTEPI64_PS(k, a)
 }
 
-// AVX512DQ_MM512_CVTT_ROUNDPD_EPI64 is _mm512_cvtt_roundpd_epi64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed 64-bit integers with
-// truncation, and store the results in "dst".
+// AVX512DQ_MM512_CVTT_ROUNDPD_EPI64 does the same as the intrinsic
+// _mm512_cvtt_roundpd_epi64 (vcvttpd2qq zmm, zmm {sae}).
 func AVX512DQ_MM512_CVTT_ROUNDPD_EPI64(a M512, sae int32) M512 {
 	return internal.AVX512DQ_MM512_CVTT_ROUNDPD_EPI64(a, sae)
 }
 
-// AVX512DQ_MM512_CVTTPD_EPI64 is _mm512_cvttpd_epi64: Convert packed double-precision
-// (64-bit) floating-point elements in "a" to packed 64-bit integers with truncation, and
-// store the results in "dst".
+// AVX512DQ_MM512_CVTTPD_EPI64 does the same as the intrinsic _mm512_cvttpd_epi64
+// (vcvttpd2qq zmm, zmm).
 func AVX512DQ_MM512_CVTTPD_EPI64(a M512) M512 {
 	return internal.AVX512DQ_MM512_CVTTPD_EPI64(a)
 }
 
-// AVX512DQ_MM512_MASK_CVTT_ROUNDPD_EPI64 is _mm512_mask_cvtt_roundpd_epi64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed 64-bit integers with
-// truncation, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVTT_ROUNDPD_EPI64 does the same as the intrinsic
+// _mm512_mask_cvtt_roundpd_epi64 (vcvttpd2qq zmm {k}, zmm {sae}).
 func AVX512DQ_MM512_MASK_CVTT_ROUNDPD_EPI64(src M512, k uint8, a M512, sae int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_CVTT_ROUNDPD_EPI64(src, k, a, sae)
 }
 
-// AVX512DQ_MM512_MASK_CVTTPD_EPI64 is _mm512_mask_cvttpd_epi64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed 64-bit integers with
-// truncation, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVTTPD_EPI64 does the same as the intrinsic _mm512_mask_cvttpd_epi64
+// (vcvttpd2qq zmm {k}, zmm).
 func AVX512DQ_MM512_MASK_CVTTPD_EPI64(src M512, k uint8, a M512) M512 {
 	return internal.AVX512DQ_MM512_MASK_CVTTPD_EPI64(src, k, a)
 }
 
-// AVX512DQ_MM512_MASKZ_CVTT_ROUNDPD_EPI64 is _mm512_maskz_cvtt_roundpd_epi64: Convert
-// packed double-precision (64-bit) floating-point elements in "a" to packed 64-bit
-// integers with truncation, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVTT_ROUNDPD_EPI64 does the same as the intrinsic
+// _mm512_maskz_cvtt_roundpd_epi64 (vcvttpd2qq zmm {z}, zmm {sae}).
 func AVX512DQ_MM512_MASKZ_CVTT_ROUNDPD_EPI64(k uint8, a M512, sae int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_CVTT_ROUNDPD_EPI64(k, a, sae)
 }
 
-// AVX512DQ_MM512_MASKZ_CVTTPD_EPI64 is _mm512_maskz_cvttpd_epi64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed 64-bit integers with
-// truncation, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVTTPD_EPI64 does the same as the intrinsic
+// _mm512_maskz_cvttpd_epi64 (vcvttpd2qq zmm {z}, zmm).
 func AVX512DQ_MM512_MASKZ_CVTTPD_EPI64(k uint8, a M512) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_CVTTPD_EPI64(k, a)
 }
 
-// AVX512DQ_MM512_CVTT_ROUNDPD_EPU64 is _mm512_cvtt_roundpd_epu64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst".
+// AVX512DQ_MM512_CVTT_ROUNDPD_EPU64 does the same as the intrinsic
+// _mm512_cvtt_roundpd_epu64 (vcvttpd2uqq zmm, zmm {sae}).
 func AVX512DQ_MM512_CVTT_ROUNDPD_EPU64(a M512, sae int32) M512 {
 	return internal.AVX512DQ_MM512_CVTT_ROUNDPD_EPU64(a, sae)
 }
 
-// AVX512DQ_MM512_CVTTPD_EPU64 is _mm512_cvttpd_epu64: Convert packed double-precision
-// (64-bit) floating-point elements in "a" to packed unsigned 64-bit integers with
-// truncation, and store the results in "dst".
+// AVX512DQ_MM512_CVTTPD_EPU64 does the same as the intrinsic _mm512_cvttpd_epu64
+// (vcvttpd2uqq zmm, zmm).
 func AVX512DQ_MM512_CVTTPD_EPU64(a M512) M512 {
 	return internal.AVX512DQ_MM512_CVTTPD_EPU64(a)
 }
 
-// AVX512DQ_MM512_MASK_CVTT_ROUNDPD_EPU64 is _mm512_mask_cvtt_roundpd_epu64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVTT_ROUNDPD_EPU64 does the same as the intrinsic
+// _mm512_mask_cvtt_roundpd_epu64 (vcvttpd2uqq zmm {k}, zmm {sae}).
 func AVX512DQ_MM512_MASK_CVTT_ROUNDPD_EPU64(src M512, k uint8, a M512, sae int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_CVTT_ROUNDPD_EPU64(src, k, a, sae)
 }
 
-// AVX512DQ_MM512_MASK_CVTTPD_EPU64 is _mm512_mask_cvttpd_epu64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVTTPD_EPU64 does the same as the intrinsic _mm512_mask_cvttpd_epu64
+// (vcvttpd2uqq zmm {k}, zmm).
 func AVX512DQ_MM512_MASK_CVTTPD_EPU64(src M512, k uint8, a M512) M512 {
 	return internal.AVX512DQ_MM512_MASK_CVTTPD_EPU64(src, k, a)
 }
 
-// AVX512DQ_MM512_MASKZ_CVTT_ROUNDPD_EPU64 is _mm512_maskz_cvtt_roundpd_epu64: Convert
-// packed double-precision (64-bit) floating-point elements in "a" to packed unsigned
-// 64-bit integers with truncation, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVTT_ROUNDPD_EPU64 does the same as the intrinsic
+// _mm512_maskz_cvtt_roundpd_epu64 (vcvttpd2uqq zmm {z}, zmm {sae}).
 func AVX512DQ_MM512_MASKZ_CVTT_ROUNDPD_EPU64(k uint8, a M512, sae int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_CVTT_ROUNDPD_EPU64(k, a, sae)
 }
 
-// AVX512DQ_MM512_MASKZ_CVTTPD_EPU64 is _mm512_maskz_cvttpd_epu64: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVTTPD_EPU64 does the same as the intrinsic
+// _mm512_maskz_cvttpd_epu64 (vcvttpd2uqq zmm {z}, zmm).
 func AVX512DQ_MM512_MASKZ_CVTTPD_EPU64(k uint8, a M512) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_CVTTPD_EPU64(k, a)
 }
 
-// AVX512DQ_MM512_CVTT_ROUNDPS_EPI64 is _mm512_cvtt_roundps_epi64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed 64-bit integers with
-// truncation, and store the results in "dst".
+// AVX512DQ_MM512_CVTT_ROUNDPS_EPI64 does the same as the intrinsic
+// _mm512_cvtt_roundps_epi64 (vcvttps2qq zmm, ymm {sae}).
 func AVX512DQ_MM512_CVTT_ROUNDPS_EPI64(a M256, sae int32) M512 {
 	return internal.AVX512DQ_MM512_CVTT_ROUNDPS_EPI64(a, sae)
 }
 
-// AVX512DQ_MM512_CVTTPS_EPI64 is _mm512_cvttps_epi64: Convert packed single-precision
-// (32-bit) floating-point elements in "a" to packed 64-bit integers with truncation, and
-// store the results in "dst".
+// AVX512DQ_MM512_CVTTPS_EPI64 does the same as the intrinsic _mm512_cvttps_epi64
+// (vcvttps2qq zmm, ymm).
 func AVX512DQ_MM512_CVTTPS_EPI64(a M256) M512 {
 	return internal.AVX512DQ_MM512_CVTTPS_EPI64(a)
 }
 
-// AVX512DQ_MM512_MASK_CVTT_ROUNDPS_EPI64 is _mm512_mask_cvtt_roundps_epi64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed 64-bit integers with
-// truncation, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVTT_ROUNDPS_EPI64 does the same as the intrinsic
+// _mm512_mask_cvtt_roundps_epi64 (vcvttps2qq zmm {k}, ymm {sae}).
 func AVX512DQ_MM512_MASK_CVTT_ROUNDPS_EPI64(src M512, k uint8, a M256, sae int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_CVTT_ROUNDPS_EPI64(src, k, a, sae)
 }
 
-// AVX512DQ_MM512_MASK_CVTTPS_EPI64 is _mm512_mask_cvttps_epi64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed 64-bit integers with
-// truncation, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVTTPS_EPI64 does the same as the intrinsic _mm512_mask_cvttps_epi64
+// (vcvttps2qq zmm {k}, ymm).
 func AVX512DQ_MM512_MASK_CVTTPS_EPI64(src M512, k uint8, a M256) M512 {
 	return internal.AVX512DQ_MM512_MASK_CVTTPS_EPI64(src, k, a)
 }
 
-// AVX512DQ_MM512_MASKZ_CVTT_ROUNDPS_EPI64 is _mm512_maskz_cvtt_roundps_epi64: Convert
-// packed single-precision (32-bit) floating-point elements in "a" to packed 64-bit
-// integers with truncation, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVTT_ROUNDPS_EPI64 does the same as the intrinsic
+// _mm512_maskz_cvtt_roundps_epi64 (vcvttps2qq zmm {z}, ymm {sae}).
 func AVX512DQ_MM512_MASKZ_CVTT_ROUNDPS_EPI64(k uint8, a M256, sae int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_CVTT_ROUNDPS_EPI64(k, a, sae)
 }
 
-// AVX512DQ_MM512_MASKZ_CVTTPS_EPI64 is _mm512_maskz_cvttps_epi64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed 64-bit integers with
-// truncation, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVTTPS_EPI64 does the same as the intrinsic
+// _mm512_maskz_cvttps_epi64 (vcvttps2qq zmm {z}, ymm).
 func AVX512DQ_MM512_MASKZ_CVTTPS_EPI64(k uint8, a M256) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_CVTTPS_EPI64(k, a)
 }
 
-// AVX512DQ_MM512_CVTT_ROUNDPS_EPU64 is _mm512_cvtt_roundps_epu64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst".
+// AVX512DQ_MM512_CVTT_ROUNDPS_EPU64 does the same as the intrinsic
+// _mm512_cvtt_roundps_epu64 (vcvttps2uqq zmm, ymm {sae}).
 func AVX512DQ_MM512_CVTT_ROUNDPS_EPU64(a M256, sae int32) M512 {
 	return internal.AVX512DQ_MM512_CVTT_ROUNDPS_EPU64(a, sae)
 }
 
-// AVX512DQ_MM512_CVTTPS_EPU64 is _mm512_cvttps_epu64: Convert packed single-precision
-// (32-bit) floating-point elements in "a" to packed unsigned 64-bit integers with
-// truncation, and store the results in "dst".
+// AVX512DQ_MM512_CVTTPS_EPU64 does the same as the intrinsic _mm512_cvttps_epu64
+// (vcvttps2uqq zmm, ymm).
 func AVX512DQ_MM512_CVTTPS_EPU64(a M256) M512 {
 	return internal.AVX512DQ_MM512_CVTTPS_EPU64(a)
 }
 
-// AVX512DQ_MM512_MASK_CVTT_ROUNDPS_EPU64 is _mm512_mask_cvtt_roundps_epu64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVTT_ROUNDPS_EPU64 does the same as the intrinsic
+// _mm512_mask_cvtt_roundps_epu64 (vcvttps2uqq zmm {k}, ymm {sae}).
 func AVX512DQ_MM512_MASK_CVTT_ROUNDPS_EPU64(src M512, k uint8, a M256, sae int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_CVTT_ROUNDPS_EPU64(src, k, a, sae)
 }
 
-// AVX512DQ_MM512_MASK_CVTTPS_EPU64 is _mm512_mask_cvttps_epu64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVTTPS_EPU64 does the same as the intrinsic _mm512_mask_cvttps_epu64
+// (vcvttps2uqq zmm {k}, ymm).
 func AVX512DQ_MM512_MASK_CVTTPS_EPU64(src M512, k uint8, a M256) M512 {
 	return internal.AVX512DQ_MM512_MASK_CVTTPS_EPU64(src, k, a)
 }
 
-// AVX512DQ_MM512_MASKZ_CVTT_ROUNDPS_EPU64 is _mm512_maskz_cvtt_roundps_epu64: Convert
-// packed single-precision (32-bit) floating-point elements in "a" to packed unsigned
-// 64-bit integers with truncation, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVTT_ROUNDPS_EPU64 does the same as the intrinsic
+// _mm512_maskz_cvtt_roundps_epu64 (vcvttps2uqq zmm {z}, ymm {sae}).
 func AVX512DQ_MM512_MASKZ_CVTT_ROUNDPS_EPU64(k uint8, a M256, sae int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_CVTT_ROUNDPS_EPU64(k, a, sae)
 }
 
-// AVX512DQ_MM512_MASKZ_CVTTPS_EPU64 is _mm512_maskz_cvttps_epu64: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVTTPS_EPU64 does the same as the intrinsic
+// _mm512_maskz_cvttps_epu64 (vcvttps2uqq zmm {z}, ymm).
 func AVX512DQ_MM512_MASKZ_CVTTPS_EPU64(k uint8, a M256) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_CVTTPS_EPU64(k, a)
 }
 
-// AVX512DQ_MM512_CVT_ROUNDEPU64_PD is _mm512_cvt_roundepu64_pd: Convert packed unsigned
-// 64-bit integers in "a" to packed double-precision (64-bit) floating-point elements, and
-// store the results in "dst".
+// AVX512DQ_MM512_CVT_ROUNDEPU64_PD does the same as the intrinsic _mm512_cvt_roundepu64_pd
+// (vcvtuqq2pd zmm, zmm {er}).
 func AVX512DQ_MM512_CVT_ROUNDEPU64_PD(a M512, rounding int32) M512 {
 	return internal.AVX512DQ_MM512_CVT_ROUNDEPU64_PD(a, rounding)
 }
 
-// AVX512DQ_MM512_CVTEPU64_PD is _mm512_cvtepu64_pd: Convert packed unsigned 64-bit
-// integers in "a" to packed double-precision (64-bit) floating-point elements, and store
-// the results in "dst".
+// AVX512DQ_MM512_CVTEPU64_PD does the same as the intrinsic _mm512_cvtepu64_pd (vcvtuqq2pd
+// zmm, zmm).
 func AVX512DQ_MM512_CVTEPU64_PD(a M512) M512 {
 	return internal.AVX512DQ_MM512_CVTEPU64_PD(a)
 }
 
-// AVX512DQ_MM512_MASK_CVT_ROUNDEPU64_PD is _mm512_mask_cvt_roundepu64_pd: Convert packed
-// unsigned 64-bit integers in "a" to packed double-precision (64-bit) floating-point
-// elements, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVT_ROUNDEPU64_PD does the same as the intrinsic
+// _mm512_mask_cvt_roundepu64_pd (vcvtuqq2pd zmm {k}, zmm {er}).
 func AVX512DQ_MM512_MASK_CVT_ROUNDEPU64_PD(src M512, k uint8, a M512, rounding int32) M512 {
 	return internal.AVX512DQ_MM512_MASK_CVT_ROUNDEPU64_PD(src, k, a, rounding)
 }
 
-// AVX512DQ_MM512_MASK_CVTEPU64_PD is _mm512_mask_cvtepu64_pd: Convert packed unsigned
-// 64-bit integers in "a" to packed double-precision (64-bit) floating-point elements, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVTEPU64_PD does the same as the intrinsic _mm512_mask_cvtepu64_pd
+// (vcvtuqq2pd zmm {k}, zmm).
 func AVX512DQ_MM512_MASK_CVTEPU64_PD(src M512, k uint8, a M512) M512 {
 	return internal.AVX512DQ_MM512_MASK_CVTEPU64_PD(src, k, a)
 }
 
-// AVX512DQ_MM512_MASKZ_CVT_ROUNDEPU64_PD is _mm512_maskz_cvt_roundepu64_pd: Convert packed
-// unsigned 64-bit integers in "a" to packed double-precision (64-bit) floating-point
-// elements, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVT_ROUNDEPU64_PD does the same as the intrinsic
+// _mm512_maskz_cvt_roundepu64_pd (vcvtuqq2pd zmm {z}, zmm {er}).
 func AVX512DQ_MM512_MASKZ_CVT_ROUNDEPU64_PD(k uint8, a M512, rounding int32) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_CVT_ROUNDEPU64_PD(k, a, rounding)
 }
 
-// AVX512DQ_MM512_MASKZ_CVTEPU64_PD is _mm512_maskz_cvtepu64_pd: Convert packed unsigned
-// 64-bit integers in "a" to packed double-precision (64-bit) floating-point elements, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVTEPU64_PD does the same as the intrinsic _mm512_maskz_cvtepu64_pd
+// (vcvtuqq2pd zmm {z}, zmm).
 func AVX512DQ_MM512_MASKZ_CVTEPU64_PD(k uint8, a M512) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_CVTEPU64_PD(k, a)
 }
 
-// AVX512DQ_MM512_CVT_ROUNDEPU64_PS is _mm512_cvt_roundepu64_ps: Convert packed unsigned
-// 64-bit integers in "a" to packed single-precision (32-bit) floating-point elements, and
-// store the results in "dst".
+// AVX512DQ_MM512_CVT_ROUNDEPU64_PS does the same as the intrinsic _mm512_cvt_roundepu64_ps
+// (vcvtuqq2ps ymm, zmm {er}).
 func AVX512DQ_MM512_CVT_ROUNDEPU64_PS(a M512, rounding int32) M256 {
 	return internal.AVX512DQ_MM512_CVT_ROUNDEPU64_PS(a, rounding)
 }
 
-// AVX512DQ_MM512_CVTEPU64_PS is _mm512_cvtepu64_ps: Convert packed unsigned 64-bit
-// integers in "a" to packed single-precision (32-bit) floating-point elements, and store
-// the results in "dst".
+// AVX512DQ_MM512_CVTEPU64_PS does the same as the intrinsic _mm512_cvtepu64_ps (vcvtuqq2ps
+// ymm, zmm).
 func AVX512DQ_MM512_CVTEPU64_PS(a M512) M256 {
 	return internal.AVX512DQ_MM512_CVTEPU64_PS(a)
 }
 
-// AVX512DQ_MM512_MASK_CVT_ROUNDEPU64_PS is _mm512_mask_cvt_roundepu64_ps: Convert packed
-// unsigned 64-bit integers in "a" to packed single-precision (32-bit) floating-point
-// elements, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVT_ROUNDEPU64_PS does the same as the intrinsic
+// _mm512_mask_cvt_roundepu64_ps (vcvtuqq2ps ymm {k}, zmm {er}).
 func AVX512DQ_MM512_MASK_CVT_ROUNDEPU64_PS(src M256, k uint8, a M512, rounding int32) M256 {
 	return internal.AVX512DQ_MM512_MASK_CVT_ROUNDEPU64_PS(src, k, a, rounding)
 }
 
-// AVX512DQ_MM512_MASK_CVTEPU64_PS is _mm512_mask_cvtepu64_ps: Convert packed unsigned
-// 64-bit integers in "a" to packed single-precision (32-bit) floating-point elements, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_CVTEPU64_PS does the same as the intrinsic _mm512_mask_cvtepu64_ps
+// (vcvtuqq2ps ymm {k}, zmm).
 func AVX512DQ_MM512_MASK_CVTEPU64_PS(src M256, k uint8, a M512) M256 {
 	return internal.AVX512DQ_MM512_MASK_CVTEPU64_PS(src, k, a)
 }
 
-// AVX512DQ_MM512_MASKZ_CVT_ROUNDEPU64_PS is _mm512_maskz_cvt_roundepu64_ps: Convert packed
-// unsigned 64-bit integers in "a" to packed single-precision (32-bit) floating-point
-// elements, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVT_ROUNDEPU64_PS does the same as the intrinsic
+// _mm512_maskz_cvt_roundepu64_ps (vcvtuqq2ps ymm {z}, zmm {er}).
 func AVX512DQ_MM512_MASKZ_CVT_ROUNDEPU64_PS(k uint8, a M512, rounding int32) M256 {
 	return internal.AVX512DQ_MM512_MASKZ_CVT_ROUNDEPU64_PS(k, a, rounding)
 }
 
-// AVX512DQ_MM512_MASKZ_CVTEPU64_PS is _mm512_maskz_cvtepu64_ps: Convert packed unsigned
-// 64-bit integers in "a" to packed single-precision (32-bit) floating-point elements, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_CVTEPU64_PS does the same as the intrinsic _mm512_maskz_cvtepu64_ps
+// (vcvtuqq2ps ymm {z}, zmm).
 func AVX512DQ_MM512_MASKZ_CVTEPU64_PS(k uint8, a M512) M256 {
 	return internal.AVX512DQ_MM512_MASKZ_CVTEPU64_PS(k, a)
 }
 
-// AVX512DQ_MM512_MASK_MULLO_EPI64 is _mm512_mask_mullo_epi64: Multiply the packed 64-bit
-// integers in "a" and "b", producing intermediate 128-bit integers, and store the low 64
-// bits of the intermediate integers in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASK_MULLO_EPI64 does the same as the intrinsic _mm512_mask_mullo_epi64
+// (vpmullq zmm {k}, zmm, zmm).
 func AVX512DQ_MM512_MASK_MULLO_EPI64(src M512, k uint8, a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_MASK_MULLO_EPI64(src, k, a, b)
 }
 
-// AVX512DQ_MM512_MASKZ_MULLO_EPI64 is _mm512_maskz_mullo_epi64: Multiply the packed 64-bit
-// integers in "a" and "b", producing intermediate 128-bit integers, and store the low 64
-// bits of the intermediate integers in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512DQ_MM512_MASKZ_MULLO_EPI64 does the same as the intrinsic _mm512_maskz_mullo_epi64
+// (vpmullq zmm {z}, zmm, zmm).
 func AVX512DQ_MM512_MASKZ_MULLO_EPI64(k uint8, a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_MASKZ_MULLO_EPI64(k, a, b)
 }
 
-// AVX512DQ_MM512_MULLO_EPI64 is _mm512_mullo_epi64: Multiply the packed 64-bit integers in
-// "a" and "b", producing intermediate 128-bit integers, and store the low 64 bits of the
-// intermediate integers in "dst".
+// AVX512DQ_MM512_MULLO_EPI64 does the same as the intrinsic _mm512_mullo_epi64 (vpmullq
+// zmm, zmm, zmm).
 func AVX512DQ_MM512_MULLO_EPI64(a M512, b M512) M512 {
 	return internal.AVX512DQ_MM512_MULLO_EPI64(a, b)
 }
 
-// AVX512DQ_KADD_MASK8 is _kadd_mask8: Add 8-bit masks in "a" and "b", and store the result
-// in "k".
+// AVX512DQ_KADD_MASK8 does the same as the intrinsic _kadd_mask8 (kaddb k, k, k).
 func AVX512DQ_KADD_MASK8(a uint8, b uint8) uint8 {
 	return internal.AVX512DQ_KADD_MASK8(a, b)
 }
 
-// AVX512DQ_KADD_MASK16 is _kadd_mask16: Add 16-bit masks in "a" and "b", and store the
-// result in "k".
+// AVX512DQ_KADD_MASK16 does the same as the intrinsic _kadd_mask16 (kaddw k, k, k).
 func AVX512DQ_KADD_MASK16(a uint16, b uint16) uint16 {
 	return internal.AVX512DQ_KADD_MASK16(a, b)
 }
 
-// AVX512DQ_KAND_MASK8 is _kand_mask8: Compute the bitwise AND of 8-bit masks "a" and "b",
-// and store the result in "k".
+// AVX512DQ_KAND_MASK8 does the same as the intrinsic _kand_mask8 (kandb k, k, k).
 func AVX512DQ_KAND_MASK8(a uint8, b uint8) uint8 {
 	return internal.AVX512DQ_KAND_MASK8(a, b)
 }
 
-// AVX512DQ_KANDN_MASK8 is _kandn_mask8: Compute the bitwise NOT of 8-bit masks "a" and
-// then AND with "b", and store the result in "k".
+// AVX512DQ_KANDN_MASK8 does the same as the intrinsic _kandn_mask8 (kandnb k, k, k).
 func AVX512DQ_KANDN_MASK8(a uint8, b uint8) uint8 {
 	return internal.AVX512DQ_KANDN_MASK8(a, b)
 }
 
-// AVX512DQ_KNOT_MASK8 is _knot_mask8: Compute the bitwise NOT of 8-bit mask "a", and store
-// the result in "k".
+// AVX512DQ_KNOT_MASK8 does the same as the intrinsic _knot_mask8 (knotb k, k).
 func AVX512DQ_KNOT_MASK8(a uint8) uint8 {
 	return internal.AVX512DQ_KNOT_MASK8(a)
 }
 
-// AVX512DQ_KOR_MASK8 is _kor_mask8: Compute the bitwise OR of 8-bit masks "a" and "b", and
-// store the result in "k".
+// AVX512DQ_KOR_MASK8 does the same as the intrinsic _kor_mask8 (korb k, k, k).
 func AVX512DQ_KOR_MASK8(a uint8, b uint8) uint8 {
 	return internal.AVX512DQ_KOR_MASK8(a, b)
 }
 
-// AVX512DQ_KXNOR_MASK8 is _kxnor_mask8: Compute the bitwise XNOR of 8-bit masks "a" and
-// "b", and store the result in "k".
+// AVX512DQ_KXNOR_MASK8 does the same as the intrinsic _kxnor_mask8 (kxnorb k, k, k).
 func AVX512DQ_KXNOR_MASK8(a uint8, b uint8) uint8 {
 	return internal.AVX512DQ_KXNOR_MASK8(a, b)
 }
 
-// AVX512DQ_KXOR_MASK8 is _kxor_mask8: Compute the bitwise XOR of 8-bit masks "a" and "b",
-// and store the result in "k".
+// AVX512DQ_KXOR_MASK8 does the same as the intrinsic _kxor_mask8 (kxorb k, k, k).
 func AVX512DQ_KXOR_MASK8(a uint8, b uint8) uint8 {
 	return internal.AVX512DQ_KXOR_MASK8(a, b)
 }
 
-// AVX512DQ_KSHIFTLI_MASK8 is _kshiftli_mask8: Shift the bits of 8-bit mask "a" left by
-// "count" while shifting in zeros, and store the least significant 8 bits of the result in
-// "k".
+// AVX512DQ_KSHIFTLI_MASK8 does the same as the intrinsic _kshiftli_mask8 (kshiftlb k, k,
+// imm8).
 func AVX512DQ_KSHIFTLI_MASK8(a uint8, count uint32) uint8 {
 	return internal.AVX512DQ_KSHIFTLI_MASK8(a, count)
 }
 
-// AVX512DQ_KSHIFTRI_MASK8 is _kshiftri_mask8: Shift the bits of 8-bit mask "a" right by
-// "count" while shifting in zeros, and store the least significant 8 bits of the result in
-// "k".
+// AVX512DQ_KSHIFTRI_MASK8 does the same as the intrinsic _kshiftri_mask8 (kshiftrb k, k,
+// imm8).
 func AVX512DQ_KSHIFTRI_MASK8(a uint8, count uint32) uint8 {
 	return internal.AVX512DQ_KSHIFTRI_MASK8(a, count)
 }
 
-// AVX512DQ_KORTEST_MASK8_U8 is _kortest_mask8_u8: Compute the bitwise OR of 8-bit masks
-// "a" and "b". If the result is all zeros, store 1 in "dst", otherwise store 0 in "dst".
-// If the result is all ones, store 1 in "all_ones", otherwise store 0 in "all_ones".
+// AVX512DQ_KORTEST_MASK8_U8 does the same as the intrinsic _kortest_mask8_u8 (kortestb k,
+// k).
 func AVX512DQ_KORTEST_MASK8_U8(a uint8, b uint8, all_ones []byte) uint8 {
 	return internal.AVX512DQ_KORTEST_MASK8_U8(a, b, all_ones)
 }
 
-// AVX512DQ_KORTESTZ_MASK8_U8 is _kortestz_mask8_u8: Compute the bitwise OR of 8-bit masks
-// "a" and "b". If the result is all zeroes, store 1 in "dst", otherwise store 0 in "dst".
+// AVX512DQ_KORTESTZ_MASK8_U8 does the same as the intrinsic _kortestz_mask8_u8 (kortestb
+// k, k).
 func AVX512DQ_KORTESTZ_MASK8_U8(a uint8, b uint8) uint8 {
 	return internal.AVX512DQ_KORTESTZ_MASK8_U8(a, b)
 }
 
-// AVX512DQ_KORTESTC_MASK8_U8 is _kortestc_mask8_u8: Compute the bitwise OR of 8-bit masks
-// "a" and "b". If the result is all ones, store 1 in "dst", otherwise store 0 in "dst".
+// AVX512DQ_KORTESTC_MASK8_U8 does the same as the intrinsic _kortestc_mask8_u8 (kortestb
+// k, k).
 func AVX512DQ_KORTESTC_MASK8_U8(a uint8, b uint8) uint8 {
 	return internal.AVX512DQ_KORTESTC_MASK8_U8(a, b)
 }
 
-// AVX512DQ_KTEST_MASK8_U8 is _ktest_mask8_u8: Compute the bitwise AND of 8-bit masks "a"
-// and "b", and if the result is all zeros, store 1 in "dst", otherwise store 0 in "dst".
-// Compute the bitwise NOT of "a" and then AND with "b", if the result is all zeros, store
-// 1 in "and_not", otherwise store 0 in "and_not".
+// AVX512DQ_KTEST_MASK8_U8 does the same as the intrinsic _ktest_mask8_u8 (ktestb k, k).
 func AVX512DQ_KTEST_MASK8_U8(a uint8, b uint8, and_not []byte) uint8 {
 	return internal.AVX512DQ_KTEST_MASK8_U8(a, b, and_not)
 }
 
-// AVX512DQ_KTESTZ_MASK8_U8 is _ktestz_mask8_u8: Compute the bitwise AND of 8-bit masks "a"
-// and "b", and if the result is all zeros, store 1 in "dst", otherwise store 0 in "dst".
+// AVX512DQ_KTESTZ_MASK8_U8 does the same as the intrinsic _ktestz_mask8_u8 (ktestb k, k).
 func AVX512DQ_KTESTZ_MASK8_U8(a uint8, b uint8) uint8 {
 	return internal.AVX512DQ_KTESTZ_MASK8_U8(a, b)
 }
 
-// AVX512DQ_KTESTC_MASK8_U8 is _ktestc_mask8_u8: Compute the bitwise NOT of 8-bit mask "a"
-// and then AND with "b", if the result is all zeroes, store 1 in "dst", otherwise store 0
-// in "dst".
+// AVX512DQ_KTESTC_MASK8_U8 does the same as the intrinsic _ktestc_mask8_u8 (ktestb k, k).
 func AVX512DQ_KTESTC_MASK8_U8(a uint8, b uint8) uint8 {
 	return internal.AVX512DQ_KTESTC_MASK8_U8(a, b)
 }
 
-// AVX512DQ_KTEST_MASK16_U8 is _ktest_mask16_u8: Compute the bitwise AND of 16-bit masks
-// "a" and "b", and if the result is all zeros, store 1 in "dst", otherwise store 0 in
-// "dst". Compute the bitwise NOT of "a" and then AND with "b", if the result is all zeros,
-// store 1 in "and_not", otherwise store 0 in "and_not".
+// AVX512DQ_KTEST_MASK16_U8 does the same as the intrinsic _ktest_mask16_u8 (ktestw k, k).
 func AVX512DQ_KTEST_MASK16_U8(a uint16, b uint16, and_not []byte) uint8 {
 	return internal.AVX512DQ_KTEST_MASK16_U8(a, b, and_not)
 }
 
-// AVX512DQ_KTESTZ_MASK16_U8 is _ktestz_mask16_u8: Compute the bitwise AND of 16-bit masks
-// "a" and "b", and if the result is all zeros, store 1 in "dst", otherwise store 0 in
-// "dst".
+// AVX512DQ_KTESTZ_MASK16_U8 does the same as the intrinsic _ktestz_mask16_u8 (ktestw k,
+// k).
 func AVX512DQ_KTESTZ_MASK16_U8(a uint16, b uint16) uint8 {
 	return internal.AVX512DQ_KTESTZ_MASK16_U8(a, b)
 }
 
-// AVX512DQ_KTESTC_MASK16_U8 is _ktestc_mask16_u8: Compute the bitwise NOT of 16-bit mask
-// "a" and then AND with "b", if the result is all zeroes, store 1 in "dst", otherwise
-// store 0 in "dst".
+// AVX512DQ_KTESTC_MASK16_U8 does the same as the intrinsic _ktestc_mask16_u8 (ktestw k,
+// k).
 func AVX512DQ_KTESTC_MASK16_U8(a uint16, b uint16) uint8 {
 	return internal.AVX512DQ_KTESTC_MASK16_U8(a, b)
 }
 
-// AVX512DQ_CVTMASK8_U32 is _cvtmask8_u32: Convert 8-bit mask "a" into an integer value,
-// and store the result in "dst".
+// AVX512DQ_CVTMASK8_U32 does the same as the intrinsic _cvtmask8_u32 (kmovb r32, k).
 func AVX512DQ_CVTMASK8_U32(a uint8) uint32 {
 	return internal.AVX512DQ_CVTMASK8_U32(a)
 }
 
-// AVX512DQ_CVTU32_MASK8 is _cvtu32_mask8: Convert integer value "a" into an 8-bit mask,
-// and store the result in "k".
+// AVX512DQ_CVTU32_MASK8 does the same as the intrinsic _cvtu32_mask8 (kmovb k, r32).
 func AVX512DQ_CVTU32_MASK8(a uint32) uint8 {
 	return internal.AVX512DQ_CVTU32_MASK8(a)
 }
 
-// AVX512DQ_LOAD_MASK8 is _load_mask8: Load 8-bit mask from memory into "k".
+// AVX512DQ_LOAD_MASK8 does the same as the intrinsic _load_mask8 (kmovb k, m8).
 func AVX512DQ_LOAD_MASK8(mem_addr []byte) uint8 {
 	return internal.AVX512DQ_LOAD_MASK8(mem_addr)
 }
 
-// AVX512DQ_STORE_MASK8 is _store_mask8: Store 8-bit mask from "a" into memory.
+// AVX512DQ_STORE_MASK8 does the same as the intrinsic _store_mask8 (kmovb m8, k).
 func AVX512DQ_STORE_MASK8(mem_addr []byte, a uint8) {
 	internal.AVX512DQ_STORE_MASK8(mem_addr, a)
 }

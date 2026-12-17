@@ -4,9 +4,8 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// SHA_MM_SHA1MSG1_EPU32 is _mm_sha1msg1_epu32: Perform an intermediate calculation for the
-// next four SHA1 message values (unsigned 32-bit integers) using previous message values
-// from "a" and "b", and store the result in "dst".
+// SHA_MM_SHA1MSG1_EPU32 does the same as the intrinsic _mm_sha1msg1_epu32 (sha1msg1 xmm,
+// xmm).
 func SHA_MM_SHA1MSG1_EPU32(a M128, b M128) M128 {
 	{
 		a := FromBytes(a[:], KU)

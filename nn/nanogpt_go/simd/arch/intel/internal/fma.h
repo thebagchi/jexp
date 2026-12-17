@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,8 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm_fmadd_pd: Multiply packed double-precision (64-bit) floating-point elements in "a" and
-// "b", add the intermediate result to packed elements in "c", and store the results in "dst".
+// _mm_fmadd_pd
 //
 //	__m128d _mm_fmadd_pd(__m128d a, __m128d b, __m128d c)
 //	FMA: vfmadd132pd xmm, xmm, xmm; vfmadd213pd xmm, xmm, xmm; vfmadd231pd xmm, xmm, xmm
@@ -36,9 +49,7 @@
 #define FMA_MM_FMADD_PD(a, b, c) VFMADD231PD b, a, c
 
 
-// _mm256_fmadd_pd: Multiply packed double-precision (64-bit) floating-point elements in "a"
-// and "b", add the intermediate result to packed elements in "c", and store the results in
-// "dst".
+// _mm256_fmadd_pd
 //
 //	__m256d _mm256_fmadd_pd(__m256d a, __m256d b, __m256d c)
 //	FMA: vfmadd132pd ymm, ymm, ymm; vfmadd213pd ymm, ymm, ymm; vfmadd231pd ymm, ymm, ymm
@@ -48,8 +59,7 @@
 #define FMA_MM256_FMADD_PD(a, b, c) VFMADD231PD b, a, c
 
 
-// _mm_fmadd_ps: Multiply packed single-precision (32-bit) floating-point elements in "a" and
-// "b", add the intermediate result to packed elements in "c", and store the results in "dst".
+// _mm_fmadd_ps
 //
 //	__m128 _mm_fmadd_ps(__m128 a, __m128 b, __m128 c)
 //	FMA: vfmadd132ps xmm, xmm, xmm; vfmadd213ps xmm, xmm, xmm; vfmadd231ps xmm, xmm, xmm
@@ -59,9 +69,7 @@
 #define FMA_MM_FMADD_PS(a, b, c) VFMADD231PS b, a, c
 
 
-// _mm256_fmadd_ps: Multiply packed single-precision (32-bit) floating-point elements in "a"
-// and "b", add the intermediate result to packed elements in "c", and store the results in
-// "dst".
+// _mm256_fmadd_ps
 //
 //	__m256 _mm256_fmadd_ps(__m256 a, __m256 b, __m256 c)
 //	FMA: vfmadd132ps ymm, ymm, ymm; vfmadd213ps ymm, ymm, ymm; vfmadd231ps ymm, ymm, ymm
@@ -71,10 +79,7 @@
 #define FMA_MM256_FMADD_PS(a, b, c) VFMADD231PS b, a, c
 
 
-// _mm_fmadd_sd: Multiply the lower double-precision (64-bit) floating-point elements in "a"
-// and "b", and add the intermediate result to the lower element in "c". Store the result in
-// the lower element of "dst", and copy the upper element from "a" to the upper element of
-// "dst".
+// _mm_fmadd_sd
 //
 //	__m128d _mm_fmadd_sd(__m128d a, __m128d b, __m128d c)
 //	FMA: vfmadd132sd xmm, xmm, xmm; vfmadd213sd xmm, xmm, xmm; vfmadd231sd xmm, xmm, xmm
@@ -84,10 +89,7 @@
 #define FMA_MM_FMADD_SD(a, b, c) VFMADD132SD b, c, a
 
 
-// _mm_fmadd_ss: Multiply the lower single-precision (32-bit) floating-point elements in "a"
-// and "b", and add the intermediate result to the lower element in "c". Store the result in
-// the lower element of "dst", and copy the upper 3 packed elements from "a" to the upper
-// elements of "dst".
+// _mm_fmadd_ss
 //
 //	__m128 _mm_fmadd_ss(__m128 a, __m128 b, __m128 c)
 //	FMA: vfmadd132ss xmm, xmm, xmm; vfmadd213ss xmm, xmm, xmm; vfmadd231ss xmm, xmm, xmm
@@ -97,9 +99,7 @@
 #define FMA_MM_FMADD_SS(a, b, c) VFMADD132SS b, c, a
 
 
-// _mm_fmaddsub_pd: Multiply packed double-precision (64-bit) floating-point elements in "a"
-// and "b", alternatively add and subtract packed elements in "c" to/from the intermediate
-// result, and store the results in "dst".
+// _mm_fmaddsub_pd
 //
 //	__m128d _mm_fmaddsub_pd(__m128d a, __m128d b, __m128d c)
 //	FMA: vfmaddsub132pd xmm, xmm, xmm; vfmaddsub213pd xmm, xmm, xmm; vfmaddsub231pd xmm, xmm, xmm
@@ -109,9 +109,7 @@
 #define FMA_MM_FMADDSUB_PD(a, b, c) VFMADDSUB231PD b, a, c
 
 
-// _mm256_fmaddsub_pd: Multiply packed double-precision (64-bit) floating-point elements in "a"
-// and "b", alternatively add and subtract packed elements in "c" to/from the intermediate
-// result, and store the results in "dst".
+// _mm256_fmaddsub_pd
 //
 //	__m256d _mm256_fmaddsub_pd(__m256d a, __m256d b, __m256d c)
 //	FMA: vfmaddsub132pd ymm, ymm, ymm; vfmaddsub213pd ymm, ymm, ymm; vfmaddsub231pd ymm, ymm, ymm
@@ -121,9 +119,7 @@
 #define FMA_MM256_FMADDSUB_PD(a, b, c) VFMADDSUB231PD b, a, c
 
 
-// _mm_fmaddsub_ps: Multiply packed single-precision (32-bit) floating-point elements in "a"
-// and "b", alternatively add and subtract packed elements in "c" to/from the intermediate
-// result, and store the results in "dst".
+// _mm_fmaddsub_ps
 //
 //	__m128 _mm_fmaddsub_ps(__m128 a, __m128 b, __m128 c)
 //	FMA: vfmaddsub132ps xmm, xmm, xmm; vfmaddsub213ps xmm, xmm, xmm; vfmaddsub231ps xmm, xmm, xmm
@@ -133,9 +129,7 @@
 #define FMA_MM_FMADDSUB_PS(a, b, c) VFMADDSUB231PS b, a, c
 
 
-// _mm256_fmaddsub_ps: Multiply packed single-precision (32-bit) floating-point elements in "a"
-// and "b", alternatively add and subtract packed elements in "c" to/from the intermediate
-// result, and store the results in "dst".
+// _mm256_fmaddsub_ps
 //
 //	__m256 _mm256_fmaddsub_ps(__m256 a, __m256 b, __m256 c)
 //	FMA: vfmaddsub132ps ymm, ymm, ymm; vfmaddsub213ps ymm, ymm, ymm; vfmaddsub231ps ymm, ymm, ymm
@@ -145,9 +139,7 @@
 #define FMA_MM256_FMADDSUB_PS(a, b, c) VFMADDSUB231PS b, a, c
 
 
-// _mm_fmsub_pd: Multiply packed double-precision (64-bit) floating-point elements in "a" and
-// "b", subtract packed elements in "c" from the intermediate result, and store the results in
-// "dst".
+// _mm_fmsub_pd
 //
 //	__m128d _mm_fmsub_pd(__m128d a, __m128d b, __m128d c)
 //	FMA: vfmsub132pd xmm, xmm, xmm; vfmsub213pd xmm, xmm, xmm; vfmsub231pd xmm, xmm, xmm
@@ -157,9 +149,7 @@
 #define FMA_MM_FMSUB_PD(a, b, c) VFMSUB231PD b, a, c
 
 
-// _mm256_fmsub_pd: Multiply packed double-precision (64-bit) floating-point elements in "a"
-// and "b", subtract packed elements in "c" from the intermediate result, and store the results
-// in "dst".
+// _mm256_fmsub_pd
 //
 //	__m256d _mm256_fmsub_pd(__m256d a, __m256d b, __m256d c)
 //	FMA: vfmsub132pd ymm, ymm, ymm; vfmsub213pd ymm, ymm, ymm; vfmsub231pd ymm, ymm, ymm
@@ -169,9 +159,7 @@
 #define FMA_MM256_FMSUB_PD(a, b, c) VFMSUB231PD b, a, c
 
 
-// _mm_fmsub_ps: Multiply packed single-precision (32-bit) floating-point elements in "a" and
-// "b", subtract packed elements in "c" from the intermediate result, and store the results in
-// "dst".
+// _mm_fmsub_ps
 //
 //	__m128 _mm_fmsub_ps(__m128 a, __m128 b, __m128 c)
 //	FMA: vfmsub132ps xmm, xmm, xmm; vfmsub213ps xmm, xmm, xmm; vfmsub231ps xmm, xmm, xmm
@@ -181,9 +169,7 @@
 #define FMA_MM_FMSUB_PS(a, b, c) VFMSUB231PS b, a, c
 
 
-// _mm256_fmsub_ps: Multiply packed single-precision (32-bit) floating-point elements in "a"
-// and "b", subtract packed elements in "c" from the intermediate result, and store the results
-// in "dst".
+// _mm256_fmsub_ps
 //
 //	__m256 _mm256_fmsub_ps(__m256 a, __m256 b, __m256 c)
 //	FMA: vfmsub132ps ymm, ymm, ymm; vfmsub213ps ymm, ymm, ymm; vfmsub231ps ymm, ymm, ymm
@@ -193,10 +179,7 @@
 #define FMA_MM256_FMSUB_PS(a, b, c) VFMSUB231PS b, a, c
 
 
-// _mm_fmsub_sd: Multiply the lower double-precision (64-bit) floating-point elements in "a"
-// and "b", and subtract the lower element in "c" from the intermediate result. Store the
-// result in the lower element of "dst", and copy the upper element from "a" to the upper
-// element of "dst".
+// _mm_fmsub_sd
 //
 //	__m128d _mm_fmsub_sd(__m128d a, __m128d b, __m128d c)
 //	FMA: vfmsub132sd xmm, xmm, xmm; vfmsub213sd xmm, xmm, xmm; vfmsub231sd xmm, xmm, xmm
@@ -206,10 +189,7 @@
 #define FMA_MM_FMSUB_SD(a, b, c) VFMSUB132SD b, c, a
 
 
-// _mm_fmsub_ss: Multiply the lower single-precision (32-bit) floating-point elements in "a"
-// and "b", and subtract the lower element in "c" from the intermediate result. Store the
-// result in the lower element of "dst", and copy the upper 3 packed elements from "a" to the
-// upper elements of "dst".
+// _mm_fmsub_ss
 //
 //	__m128 _mm_fmsub_ss(__m128 a, __m128 b, __m128 c)
 //	FMA: vfmsub132ss xmm, xmm, xmm; vfmsub213ss xmm, xmm, xmm; vfmsub231ss xmm, xmm, xmm
@@ -219,9 +199,7 @@
 #define FMA_MM_FMSUB_SS(a, b, c) VFMSUB132SS b, c, a
 
 
-// _mm_fmsubadd_pd: Multiply packed double-precision (64-bit) floating-point elements in "a"
-// and "b", alternatively subtract and add packed elements in "c" from/to the intermediate
-// result, and store the results in "dst".
+// _mm_fmsubadd_pd
 //
 //	__m128d _mm_fmsubadd_pd(__m128d a, __m128d b, __m128d c)
 //	FMA: vfmsubadd132pd xmm, xmm, xmm; vfmsubadd213pd xmm, xmm, xmm; vfmsubadd231pd xmm, xmm, xmm
@@ -231,9 +209,7 @@
 #define FMA_MM_FMSUBADD_PD(a, b, c) VFMSUBADD231PD b, a, c
 
 
-// _mm256_fmsubadd_pd: Multiply packed double-precision (64-bit) floating-point elements in "a"
-// and "b", alternatively subtract and add packed elements in "c" from/to the intermediate
-// result, and store the results in "dst".
+// _mm256_fmsubadd_pd
 //
 //	__m256d _mm256_fmsubadd_pd(__m256d a, __m256d b, __m256d c)
 //	FMA: vfmsubadd132pd ymm, ymm, ymm; vfmsubadd213pd ymm, ymm, ymm; vfmsubadd231pd ymm, ymm, ymm
@@ -243,9 +219,7 @@
 #define FMA_MM256_FMSUBADD_PD(a, b, c) VFMSUBADD231PD b, a, c
 
 
-// _mm_fmsubadd_ps: Multiply packed single-precision (32-bit) floating-point elements in "a"
-// and "b", alternatively subtract and add packed elements in "c" from/to the intermediate
-// result, and store the results in "dst".
+// _mm_fmsubadd_ps
 //
 //	__m128 _mm_fmsubadd_ps(__m128 a, __m128 b, __m128 c)
 //	FMA: vfmsubadd132ps xmm, xmm, xmm; vfmsubadd213ps xmm, xmm, xmm; vfmsubadd231ps xmm, xmm, xmm
@@ -255,9 +229,7 @@
 #define FMA_MM_FMSUBADD_PS(a, b, c) VFMSUBADD231PS b, a, c
 
 
-// _mm256_fmsubadd_ps: Multiply packed single-precision (32-bit) floating-point elements in "a"
-// and "b", alternatively subtract and add packed elements in "c" from/to the intermediate
-// result, and store the results in "dst".
+// _mm256_fmsubadd_ps
 //
 //	__m256 _mm256_fmsubadd_ps(__m256 a, __m256 b, __m256 c)
 //	FMA: vfmsubadd132ps ymm, ymm, ymm; vfmsubadd213ps ymm, ymm, ymm; vfmsubadd231ps ymm, ymm, ymm
@@ -267,9 +239,7 @@
 #define FMA_MM256_FMSUBADD_PS(a, b, c) VFMSUBADD231PS b, a, c
 
 
-// _mm_fnmadd_pd: Multiply packed double-precision (64-bit) floating-point elements in "a" and
-// "b", add the negated intermediate result to packed elements in "c", and store the results in
-// "dst".
+// _mm_fnmadd_pd
 //
 //	__m128d _mm_fnmadd_pd(__m128d a, __m128d b, __m128d c)
 //	FMA: vfnmadd132pd xmm, xmm, xmm; vfnmadd213pd xmm, xmm, xmm; vfnmadd231pd xmm, xmm, xmm
@@ -279,9 +249,7 @@
 #define FMA_MM_FNMADD_PD(a, b, c) VFNMADD231PD b, a, c
 
 
-// _mm256_fnmadd_pd: Multiply packed double-precision (64-bit) floating-point elements in "a"
-// and "b", add the negated intermediate result to packed elements in "c", and store the
-// results in "dst".
+// _mm256_fnmadd_pd
 //
 //	__m256d _mm256_fnmadd_pd(__m256d a, __m256d b, __m256d c)
 //	FMA: vfnmadd132pd ymm, ymm, ymm; vfnmadd213pd ymm, ymm, ymm; vfnmadd231pd ymm, ymm, ymm
@@ -291,9 +259,7 @@
 #define FMA_MM256_FNMADD_PD(a, b, c) VFNMADD231PD b, a, c
 
 
-// _mm_fnmadd_ps: Multiply packed single-precision (32-bit) floating-point elements in "a" and
-// "b", add the negated intermediate result to packed elements in "c", and store the results in
-// "dst".
+// _mm_fnmadd_ps
 //
 //	__m128 _mm_fnmadd_ps(__m128 a, __m128 b, __m128 c)
 //	FMA: vfnmadd132ps xmm, xmm, xmm; vfnmadd213ps xmm, xmm, xmm; vfnmadd231ps xmm, xmm, xmm
@@ -303,9 +269,7 @@
 #define FMA_MM_FNMADD_PS(a, b, c) VFNMADD231PS b, a, c
 
 
-// _mm256_fnmadd_ps: Multiply packed single-precision (32-bit) floating-point elements in "a"
-// and "b", add the negated intermediate result to packed elements in "c", and store the
-// results in "dst".
+// _mm256_fnmadd_ps
 //
 //	__m256 _mm256_fnmadd_ps(__m256 a, __m256 b, __m256 c)
 //	FMA: vfnmadd132ps ymm, ymm, ymm; vfnmadd213ps ymm, ymm, ymm; vfnmadd231ps ymm, ymm, ymm
@@ -315,10 +279,7 @@
 #define FMA_MM256_FNMADD_PS(a, b, c) VFNMADD231PS b, a, c
 
 
-// _mm_fnmadd_sd: Multiply the lower double-precision (64-bit) floating-point elements in "a"
-// and "b", and add the negated intermediate result to the lower element in "c". Store the
-// result in the lower element of "dst", and copy the upper element from "a" to the upper
-// element of "dst".
+// _mm_fnmadd_sd
 //
 //	__m128d _mm_fnmadd_sd(__m128d a, __m128d b, __m128d c)
 //	FMA: vfnmadd132sd xmm, xmm, xmm; vfnmadd213sd xmm, xmm, xmm; vfnmadd231sd xmm, xmm, xmm
@@ -328,10 +289,7 @@
 #define FMA_MM_FNMADD_SD(a, b, c) VFNMADD132SD b, c, a
 
 
-// _mm_fnmadd_ss: Multiply the lower single-precision (32-bit) floating-point elements in "a"
-// and "b", and add the negated intermediate result to the lower element in "c". Store the
-// result in the lower element of "dst", and copy the upper 3 packed elements from "a" to the
-// upper elements of "dst".
+// _mm_fnmadd_ss
 //
 //	__m128 _mm_fnmadd_ss(__m128 a, __m128 b, __m128 c)
 //	FMA: vfnmadd132ss xmm, xmm, xmm; vfnmadd213ss xmm, xmm, xmm; vfnmadd231ss xmm, xmm, xmm
@@ -341,9 +299,7 @@
 #define FMA_MM_FNMADD_SS(a, b, c) VFNMADD132SS b, c, a
 
 
-// _mm_fnmsub_pd: Multiply packed double-precision (64-bit) floating-point elements in "a" and
-// "b", subtract packed elements in "c" from the negated intermediate result, and store the
-// results in "dst".
+// _mm_fnmsub_pd
 //
 //	__m128d _mm_fnmsub_pd(__m128d a, __m128d b, __m128d c)
 //	FMA: vfnmsub132pd xmm, xmm, xmm; vfnmsub213pd xmm, xmm, xmm; vfnmsub231pd xmm, xmm, xmm
@@ -353,9 +309,7 @@
 #define FMA_MM_FNMSUB_PD(a, b, c) VFNMSUB231PD b, a, c
 
 
-// _mm256_fnmsub_pd: Multiply packed double-precision (64-bit) floating-point elements in "a"
-// and "b", subtract packed elements in "c" from the negated intermediate result, and store the
-// results in "dst".
+// _mm256_fnmsub_pd
 //
 //	__m256d _mm256_fnmsub_pd(__m256d a, __m256d b, __m256d c)
 //	FMA: vfnmsub132pd ymm, ymm, ymm; vfnmsub213pd ymm, ymm, ymm; vfnmsub231pd ymm, ymm, ymm
@@ -365,9 +319,7 @@
 #define FMA_MM256_FNMSUB_PD(a, b, c) VFNMSUB231PD b, a, c
 
 
-// _mm_fnmsub_ps: Multiply packed single-precision (32-bit) floating-point elements in "a" and
-// "b", subtract packed elements in "c" from the negated intermediate result, and store the
-// results in "dst".
+// _mm_fnmsub_ps
 //
 //	__m128 _mm_fnmsub_ps(__m128 a, __m128 b, __m128 c)
 //	FMA: vfnmsub132ps xmm, xmm, xmm; vfnmsub213ps xmm, xmm, xmm; vfnmsub231ps xmm, xmm, xmm
@@ -377,9 +329,7 @@
 #define FMA_MM_FNMSUB_PS(a, b, c) VFNMSUB231PS b, a, c
 
 
-// _mm256_fnmsub_ps: Multiply packed single-precision (32-bit) floating-point elements in "a"
-// and "b", subtract packed elements in "c" from the negated intermediate result, and store the
-// results in "dst".
+// _mm256_fnmsub_ps
 //
 //	__m256 _mm256_fnmsub_ps(__m256 a, __m256 b, __m256 c)
 //	FMA: vfnmsub132ps ymm, ymm, ymm; vfnmsub213ps ymm, ymm, ymm; vfnmsub231ps ymm, ymm, ymm
@@ -389,10 +339,7 @@
 #define FMA_MM256_FNMSUB_PS(a, b, c) VFNMSUB231PS b, a, c
 
 
-// _mm_fnmsub_sd: Multiply the lower double-precision (64-bit) floating-point elements in "a"
-// and "b", and subtract the lower element in "c" from the negated intermediate result. Store
-// the result in the lower element of "dst", and copy the upper element from "a" to the upper
-// element of "dst".
+// _mm_fnmsub_sd
 //
 //	__m128d _mm_fnmsub_sd(__m128d a, __m128d b, __m128d c)
 //	FMA: vfnmsub132sd xmm, xmm, xmm; vfnmsub213sd xmm, xmm, xmm; vfnmsub231sd xmm, xmm, xmm
@@ -402,10 +349,7 @@
 #define FMA_MM_FNMSUB_SD(a, b, c) VFNMSUB132SD b, c, a
 
 
-// _mm_fnmsub_ss: Multiply the lower single-precision (32-bit) floating-point elements in "a"
-// and "b", and subtract the lower element in "c" from the negated intermediate result. Store
-// the result in the lower element of "dst", and copy the upper 3 packed elements from "a" to
-// the upper elements of "dst".
+// _mm_fnmsub_ss
 //
 //	__m128 _mm_fnmsub_ss(__m128 a, __m128 b, __m128 c)
 //	FMA: vfnmsub132ss xmm, xmm, xmm; vfnmsub213ss xmm, xmm, xmm; vfnmsub231ss xmm, xmm, xmm

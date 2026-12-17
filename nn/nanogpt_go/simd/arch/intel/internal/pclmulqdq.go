@@ -4,9 +4,8 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// PCLMULQDQ_MM_CLMULEPI64_SI128 is _mm_clmulepi64_si128: Perform a carry-less
-// multiplication of two 64-bit integers, selected from "a" and "b" according to "imm8",
-// and store the results in "dst".
+// PCLMULQDQ_MM_CLMULEPI64_SI128 does the same as the intrinsic _mm_clmulepi64_si128
+// (pclmulqdq xmm, xmm, imm8).
 func PCLMULQDQ_MM_CLMULEPI64_SI128(a M128, b M128, imm8 int32) M128 {
 	{
 		a := FromBytes(a[:], KU)

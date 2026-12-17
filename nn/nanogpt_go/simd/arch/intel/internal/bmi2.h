@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,8 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _bzhi_u32: Copy all bits from unsigned 32-bit integer "a" to "dst", and reset (set to 0) the
-// high bits in "dst" starting at "index".
+// _bzhi_u32
 //
 //	unsigned int _bzhi_u32(unsigned int a, unsigned int index)
 //	BMI2: bzhi r32, r32, r32
@@ -36,8 +49,7 @@
 #define BMI2_BZHI_U32(dst, a, index) BZHIL index, a, dst
 
 
-// _bzhi_u64: Copy all bits from unsigned 64-bit integer "a" to "dst", and reset (set to 0) the
-// high bits in "dst" starting at "index".
+// _bzhi_u64
 //
 //	unsigned __int64 _bzhi_u64(unsigned __int64 a, unsigned int index)
 //	BMI2: bzhi r64, r64, r64
@@ -47,8 +59,7 @@
 #define BMI2_BZHI_U64(dst, a, index) BZHIQ index, a, dst
 
 
-// _pdep_u32: Deposit contiguous low bits from unsigned 32-bit integer "a" to "dst" at the
-// corresponding bit locations specified by "mask"; all other bits in "dst" are set to zero.
+// _pdep_u32
 //
 //	unsigned int _pdep_u32(unsigned int a, unsigned int mask)
 //	BMI2: pdep r32, r32, r32
@@ -58,8 +69,7 @@
 #define BMI2_PDEP_U32(dst, a, mask) PDEPL mask, a, dst
 
 
-// _pdep_u64: Deposit contiguous low bits from unsigned 64-bit integer "a" to "dst" at the
-// corresponding bit locations specified by "mask"; all other bits in "dst" are set to zero.
+// _pdep_u64
 //
 //	unsigned __int64 _pdep_u64(unsigned __int64 a, unsigned __int64 mask)
 //	BMI2: pdep r64, r64, r64
@@ -69,9 +79,7 @@
 #define BMI2_PDEP_U64(dst, a, mask) PDEPQ mask, a, dst
 
 
-// _pext_u32: Extract bits from unsigned 32-bit integer "a" at the corresponding bit locations
-// specified by "mask" to contiguous low bits in "dst"; the remaining upper bits in "dst" are
-// set to zero.
+// _pext_u32
 //
 //	unsigned int _pext_u32(unsigned int a, unsigned int mask)
 //	BMI2: pext r32, r32, r32
@@ -81,9 +89,7 @@
 #define BMI2_PEXT_U32(dst, a, mask) PEXTL mask, a, dst
 
 
-// _pext_u64: Extract bits from unsigned 64-bit integer "a" at the corresponding bit locations
-// specified by "mask" to contiguous low bits in "dst"; the remaining upper bits in "dst" are
-// set to zero.
+// _pext_u64
 //
 //	unsigned __int64 _pext_u64(unsigned __int64 a, unsigned __int64 mask)
 //	BMI2: pext r64, r64, r64
@@ -93,9 +99,7 @@
 #define BMI2_PEXT_U64(dst, a, mask) PEXTQ mask, a, dst
 
 
-// _mulx_u64: Multiply unsigned 64-bit integers "a" and "b", store the low 64-bits of the
-// result in "dst", and store the high 64-bits in "hi". This does not read or write arithmetic
-// flags.
+// _mulx_u64
 //
 //	unsigned __int64 _mulx_u64(unsigned __int64 a, unsigned __int64 b, unsigned __int64* hi)
 //	BMI2: mulx r64, r64, m64

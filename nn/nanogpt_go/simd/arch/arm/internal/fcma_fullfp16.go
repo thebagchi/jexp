@@ -4,7 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// FCMA_FULLFP16_VCADD_ROT90_F16 is vcadd_rot90_f16: Floating-point Complex Add.
+// FCMA_FULLFP16_VCADD_ROT90_F16 does the same as the intrinsic vcadd_rot90_f16 (fcadd Vd.4H,Vn.4H,Vm.4H,#90).
 func FCMA_FULLFP16_VCADD_ROT90_F16(a Float16x4, b Float16x4) Float16x4 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -15,7 +15,7 @@ func FCMA_FULLFP16_VCADD_ROT90_F16(a Float16x4, b Float16x4) Float16x4 {
 	return ret
 }
 
-// FCMA_FULLFP16_VCADDQ_ROT90_F16 is vcaddq_rot90_f16: Floating-point Complex Add.
+// FCMA_FULLFP16_VCADDQ_ROT90_F16 does the same as the intrinsic vcaddq_rot90_f16 (fcadd Vd.8H,Vn.8H,Vm.8H,#90).
 func FCMA_FULLFP16_VCADDQ_ROT90_F16(a Float16x8, b Float16x8) Float16x8 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -26,7 +26,7 @@ func FCMA_FULLFP16_VCADDQ_ROT90_F16(a Float16x8, b Float16x8) Float16x8 {
 	return ret
 }
 
-// FCMA_FULLFP16_VCADD_ROT270_F16 is vcadd_rot270_f16: Floating-point Complex Add.
+// FCMA_FULLFP16_VCADD_ROT270_F16 does the same as the intrinsic vcadd_rot270_f16 (fcadd Vd.4H,Vn.4H,Vm.4H,#270).
 func FCMA_FULLFP16_VCADD_ROT270_F16(a Float16x4, b Float16x4) Float16x4 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -37,7 +37,7 @@ func FCMA_FULLFP16_VCADD_ROT270_F16(a Float16x4, b Float16x4) Float16x4 {
 	return ret
 }
 
-// FCMA_FULLFP16_VCADDQ_ROT270_F16 is vcaddq_rot270_f16: Floating-point Complex Add.
+// FCMA_FULLFP16_VCADDQ_ROT270_F16 does the same as the intrinsic vcaddq_rot270_f16 (fcadd Vd.8H,Vn.8H,Vm.8H,#270).
 func FCMA_FULLFP16_VCADDQ_ROT270_F16(a Float16x8, b Float16x8) Float16x8 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -48,7 +48,7 @@ func FCMA_FULLFP16_VCADDQ_ROT270_F16(a Float16x8, b Float16x8) Float16x8 {
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLA_F16 is vcmla_f16: Floating-point Complex Multiply Accumulate.
+// FCMA_FULLFP16_VCMLA_F16 does the same as the intrinsic vcmla_f16 (fcmla Vd.4H,Vn.4H,Vm.4H,#0).
 func FCMA_FULLFP16_VCMLA_F16(r Float16x4, a Float16x4, b Float16x4) Float16x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -60,7 +60,7 @@ func FCMA_FULLFP16_VCMLA_F16(r Float16x4, a Float16x4, b Float16x4) Float16x4 {
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLA_LANE_F16 is vcmla_lane_f16: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_FULLFP16_VCMLA_LANE_F16 does the same as the intrinsic vcmla_lane_f16 (fcmla Vd.4H,Vn.4H,Vm.H[lane],#0).
 func FCMA_FULLFP16_VCMLA_LANE_F16(r Float16x4, a Float16x4, b Float16x4, lane int) Float16x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -72,7 +72,7 @@ func FCMA_FULLFP16_VCMLA_LANE_F16(r Float16x4, a Float16x4, b Float16x4, lane in
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLA_LANEQ_F16 is vcmla_laneq_f16: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_FULLFP16_VCMLA_LANEQ_F16 does the same as the intrinsic vcmla_laneq_f16 (fcmla Vd.4H,Vn.4H,Vm.H[lane],#0).
 func FCMA_FULLFP16_VCMLA_LANEQ_F16(r Float16x4, a Float16x4, b Float16x8, lane int) Float16x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -84,7 +84,7 @@ func FCMA_FULLFP16_VCMLA_LANEQ_F16(r Float16x4, a Float16x4, b Float16x8, lane i
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLAQ_F16 is vcmlaq_f16: Floating-point Complex Multiply Accumulate.
+// FCMA_FULLFP16_VCMLAQ_F16 does the same as the intrinsic vcmlaq_f16 (fcmla Vd.8H,Vn.8H,Vm.8H,#0).
 func FCMA_FULLFP16_VCMLAQ_F16(r Float16x8, a Float16x8, b Float16x8) Float16x8 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -96,7 +96,7 @@ func FCMA_FULLFP16_VCMLAQ_F16(r Float16x8, a Float16x8, b Float16x8) Float16x8 {
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLAQ_LANE_F16 is vcmlaq_lane_f16: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_FULLFP16_VCMLAQ_LANE_F16 does the same as the intrinsic vcmlaq_lane_f16 (fcmla Vd.8H,Vn.8H,Vm.H[lane],#0).
 func FCMA_FULLFP16_VCMLAQ_LANE_F16(r Float16x8, a Float16x8, b Float16x4, lane int) Float16x8 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -108,7 +108,7 @@ func FCMA_FULLFP16_VCMLAQ_LANE_F16(r Float16x8, a Float16x8, b Float16x4, lane i
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLAQ_LANEQ_F16 is vcmlaq_laneq_f16: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_FULLFP16_VCMLAQ_LANEQ_F16 does the same as the intrinsic vcmlaq_laneq_f16 (fcmla Vd.8H,Vn.8H,Vm.H[lane],#0).
 func FCMA_FULLFP16_VCMLAQ_LANEQ_F16(r Float16x8, a Float16x8, b Float16x8, lane int) Float16x8 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -120,7 +120,7 @@ func FCMA_FULLFP16_VCMLAQ_LANEQ_F16(r Float16x8, a Float16x8, b Float16x8, lane 
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLA_ROT90_F16 is vcmla_rot90_f16: Floating-point Complex Multiply Accumulate.
+// FCMA_FULLFP16_VCMLA_ROT90_F16 does the same as the intrinsic vcmla_rot90_f16 (fcmla Vd.4H,Vn.4H,Vm.4H,#90).
 func FCMA_FULLFP16_VCMLA_ROT90_F16(r Float16x4, a Float16x4, b Float16x4) Float16x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -132,7 +132,7 @@ func FCMA_FULLFP16_VCMLA_ROT90_F16(r Float16x4, a Float16x4, b Float16x4) Float1
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLA_ROT90_LANE_F16 is vcmla_rot90_lane_f16: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_FULLFP16_VCMLA_ROT90_LANE_F16 does the same as the intrinsic vcmla_rot90_lane_f16 (fcmla Vd.4H,Vn.4H,Vm.H[lane],#90).
 func FCMA_FULLFP16_VCMLA_ROT90_LANE_F16(r Float16x4, a Float16x4, b Float16x4, lane int) Float16x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -144,7 +144,7 @@ func FCMA_FULLFP16_VCMLA_ROT90_LANE_F16(r Float16x4, a Float16x4, b Float16x4, l
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLA_ROT90_LANEQ_F16 is vcmla_rot90_laneq_f16: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_FULLFP16_VCMLA_ROT90_LANEQ_F16 does the same as the intrinsic vcmla_rot90_laneq_f16 (fcmla Vd.4H,Vn.4H,Vm.H[lane],#90).
 func FCMA_FULLFP16_VCMLA_ROT90_LANEQ_F16(r Float16x4, a Float16x4, b Float16x8, lane int) Float16x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -156,7 +156,7 @@ func FCMA_FULLFP16_VCMLA_ROT90_LANEQ_F16(r Float16x4, a Float16x4, b Float16x8, 
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLAQ_ROT90_F16 is vcmlaq_rot90_f16: Floating-point Complex Multiply Accumulate.
+// FCMA_FULLFP16_VCMLAQ_ROT90_F16 does the same as the intrinsic vcmlaq_rot90_f16 (fcmla Vd.8H,Vn.8H,Vm.8H,#90).
 func FCMA_FULLFP16_VCMLAQ_ROT90_F16(r Float16x8, a Float16x8, b Float16x8) Float16x8 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -168,7 +168,7 @@ func FCMA_FULLFP16_VCMLAQ_ROT90_F16(r Float16x8, a Float16x8, b Float16x8) Float
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLAQ_ROT90_LANE_F16 is vcmlaq_rot90_lane_f16: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_FULLFP16_VCMLAQ_ROT90_LANE_F16 does the same as the intrinsic vcmlaq_rot90_lane_f16 (fcmla Vd.8H,Vn.8H,Vm.H[lane],#90).
 func FCMA_FULLFP16_VCMLAQ_ROT90_LANE_F16(r Float16x8, a Float16x8, b Float16x4, lane int) Float16x8 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -180,7 +180,7 @@ func FCMA_FULLFP16_VCMLAQ_ROT90_LANE_F16(r Float16x8, a Float16x8, b Float16x4, 
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLAQ_ROT90_LANEQ_F16 is vcmlaq_rot90_laneq_f16: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_FULLFP16_VCMLAQ_ROT90_LANEQ_F16 does the same as the intrinsic vcmlaq_rot90_laneq_f16 (fcmla Vd.8H,Vn.8H,Vm.H[lane],#90).
 func FCMA_FULLFP16_VCMLAQ_ROT90_LANEQ_F16(r Float16x8, a Float16x8, b Float16x8, lane int) Float16x8 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -192,7 +192,7 @@ func FCMA_FULLFP16_VCMLAQ_ROT90_LANEQ_F16(r Float16x8, a Float16x8, b Float16x8,
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLA_ROT180_F16 is vcmla_rot180_f16: Floating-point Complex Multiply Accumulate.
+// FCMA_FULLFP16_VCMLA_ROT180_F16 does the same as the intrinsic vcmla_rot180_f16 (fcmla Vd.4H,Vn.4H,Vm.4H,#180).
 func FCMA_FULLFP16_VCMLA_ROT180_F16(r Float16x4, a Float16x4, b Float16x4) Float16x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -204,7 +204,7 @@ func FCMA_FULLFP16_VCMLA_ROT180_F16(r Float16x4, a Float16x4, b Float16x4) Float
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLA_ROT180_LANE_F16 is vcmla_rot180_lane_f16: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_FULLFP16_VCMLA_ROT180_LANE_F16 does the same as the intrinsic vcmla_rot180_lane_f16 (fcmla Vd.4H,Vn.4H,Vm.H[lane],#180).
 func FCMA_FULLFP16_VCMLA_ROT180_LANE_F16(r Float16x4, a Float16x4, b Float16x4, lane int) Float16x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -216,7 +216,7 @@ func FCMA_FULLFP16_VCMLA_ROT180_LANE_F16(r Float16x4, a Float16x4, b Float16x4, 
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLA_ROT180_LANEQ_F16 is vcmla_rot180_laneq_f16: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_FULLFP16_VCMLA_ROT180_LANEQ_F16 does the same as the intrinsic vcmla_rot180_laneq_f16 (fcmla Vd.4H,Vn.4H,Vm.H[lane],#180).
 func FCMA_FULLFP16_VCMLA_ROT180_LANEQ_F16(r Float16x4, a Float16x4, b Float16x8, lane int) Float16x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -228,7 +228,7 @@ func FCMA_FULLFP16_VCMLA_ROT180_LANEQ_F16(r Float16x4, a Float16x4, b Float16x8,
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLAQ_ROT180_F16 is vcmlaq_rot180_f16: Floating-point Complex Multiply Accumulate.
+// FCMA_FULLFP16_VCMLAQ_ROT180_F16 does the same as the intrinsic vcmlaq_rot180_f16 (fcmla Vd.8H,Vn.8H,Vm.8H,#180).
 func FCMA_FULLFP16_VCMLAQ_ROT180_F16(r Float16x8, a Float16x8, b Float16x8) Float16x8 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -240,7 +240,7 @@ func FCMA_FULLFP16_VCMLAQ_ROT180_F16(r Float16x8, a Float16x8, b Float16x8) Floa
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLAQ_ROT180_LANE_F16 is vcmlaq_rot180_lane_f16: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_FULLFP16_VCMLAQ_ROT180_LANE_F16 does the same as the intrinsic vcmlaq_rot180_lane_f16 (fcmla Vd.8H,Vn.8H,Vm.H[lane],#180).
 func FCMA_FULLFP16_VCMLAQ_ROT180_LANE_F16(r Float16x8, a Float16x8, b Float16x4, lane int) Float16x8 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -252,7 +252,7 @@ func FCMA_FULLFP16_VCMLAQ_ROT180_LANE_F16(r Float16x8, a Float16x8, b Float16x4,
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLAQ_ROT180_LANEQ_F16 is vcmlaq_rot180_laneq_f16: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_FULLFP16_VCMLAQ_ROT180_LANEQ_F16 does the same as the intrinsic vcmlaq_rot180_laneq_f16 (fcmla Vd.8H,Vn.8H,Vm.H[lane],#180).
 func FCMA_FULLFP16_VCMLAQ_ROT180_LANEQ_F16(r Float16x8, a Float16x8, b Float16x8, lane int) Float16x8 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -264,7 +264,7 @@ func FCMA_FULLFP16_VCMLAQ_ROT180_LANEQ_F16(r Float16x8, a Float16x8, b Float16x8
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLA_ROT270_F16 is vcmla_rot270_f16: Floating-point Complex Multiply Accumulate.
+// FCMA_FULLFP16_VCMLA_ROT270_F16 does the same as the intrinsic vcmla_rot270_f16 (fcmla Vd.4H,Vn.4H,Vm.4H,#270).
 func FCMA_FULLFP16_VCMLA_ROT270_F16(r Float16x4, a Float16x4, b Float16x4) Float16x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -276,7 +276,7 @@ func FCMA_FULLFP16_VCMLA_ROT270_F16(r Float16x4, a Float16x4, b Float16x4) Float
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLA_ROT270_LANE_F16 is vcmla_rot270_lane_f16: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_FULLFP16_VCMLA_ROT270_LANE_F16 does the same as the intrinsic vcmla_rot270_lane_f16 (fcmla Vd.4H,Vn.4H,Vm.H[lane],#270).
 func FCMA_FULLFP16_VCMLA_ROT270_LANE_F16(r Float16x4, a Float16x4, b Float16x4, lane int) Float16x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -288,7 +288,7 @@ func FCMA_FULLFP16_VCMLA_ROT270_LANE_F16(r Float16x4, a Float16x4, b Float16x4, 
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLA_ROT270_LANEQ_F16 is vcmla_rot270_laneq_f16: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_FULLFP16_VCMLA_ROT270_LANEQ_F16 does the same as the intrinsic vcmla_rot270_laneq_f16 (fcmla Vd.4H,Vn.4H,Vm.H[lane],#270).
 func FCMA_FULLFP16_VCMLA_ROT270_LANEQ_F16(r Float16x4, a Float16x4, b Float16x8, lane int) Float16x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -300,7 +300,7 @@ func FCMA_FULLFP16_VCMLA_ROT270_LANEQ_F16(r Float16x4, a Float16x4, b Float16x8,
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLAQ_ROT270_F16 is vcmlaq_rot270_f16: Floating-point Complex Multiply Accumulate.
+// FCMA_FULLFP16_VCMLAQ_ROT270_F16 does the same as the intrinsic vcmlaq_rot270_f16 (fcmla Vd.8H,Vn.8H,Vm.8H,#270).
 func FCMA_FULLFP16_VCMLAQ_ROT270_F16(r Float16x8, a Float16x8, b Float16x8) Float16x8 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -312,7 +312,7 @@ func FCMA_FULLFP16_VCMLAQ_ROT270_F16(r Float16x8, a Float16x8, b Float16x8) Floa
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLAQ_ROT270_LANE_F16 is vcmlaq_rot270_lane_f16: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_FULLFP16_VCMLAQ_ROT270_LANE_F16 does the same as the intrinsic vcmlaq_rot270_lane_f16 (fcmla Vd.8H,Vn.8H,Vm.H[lane],#270).
 func FCMA_FULLFP16_VCMLAQ_ROT270_LANE_F16(r Float16x8, a Float16x8, b Float16x4, lane int) Float16x8 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -324,7 +324,7 @@ func FCMA_FULLFP16_VCMLAQ_ROT270_LANE_F16(r Float16x8, a Float16x8, b Float16x4,
 	return ret
 }
 
-// FCMA_FULLFP16_VCMLAQ_ROT270_LANEQ_F16 is vcmlaq_rot270_laneq_f16: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_FULLFP16_VCMLAQ_ROT270_LANEQ_F16 does the same as the intrinsic vcmlaq_rot270_laneq_f16 (fcmla Vd.8H,Vn.8H,Vm.H[lane],#270).
 func FCMA_FULLFP16_VCMLAQ_ROT270_LANEQ_F16(r Float16x8, a Float16x8, b Float16x8, lane int) Float16x8 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))

@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,7 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _m_from_int64: Copy 64-bit integer "a" to "dst".
+// _m_from_int64
 //
 //	__m64 _m_from_int64(__int64 a)
 //	MMX: movq mm, r64
@@ -34,7 +48,7 @@
 #define MMX_M_FROM_INT64(dst, a) MOVQ a, dst
 
 
-// _m_to_int64: Copy 64-bit integer "a" to "dst".
+// _m_to_int64
 //
 //	__int64 _m_to_int64(__m64 a)
 //	MMX: movq r64, mm
@@ -43,73 +57,43 @@
 #define MMX_M_TO_INT64(dst, a) MOVQ a, dst
 
 
-// _m_from_int: Copy 32-bit integer "a" to the lower elements of "dst", and zero the upper
-// element of "dst".
+// _m_from_int
 //
 //	__m64 _m_from_int(int a)
 //	MMX: movd mm, r32
-//	The Go assembler has no form of movd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	a: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-#define MMX_M_FROM_INT(dst, a) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x6e; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
+//	dst: an X register; it gets the result
+//	a: a general register
+#define MMX_M_FROM_INT(dst, a) MOVL a, dst
 
 
-// _m_to_int: Copy the lower 32-bit integer in "a" to "dst".
+// _m_to_int
 //
 //	int _m_to_int(__m64 a)
 //	MMX: movd r32, mm
-//	The Go assembler has no form of movd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define MMX_M_TO_INT(dst, a) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>3) ^ (((a)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x7e; \
-	BYTE $(0xc0 ^ ((dst)&7) ^ (((a)&7)<<3))
+//	dst: a general register; it gets the result
+//	a: an X register
+#define MMX_M_TO_INT(dst, a) MOVL a, dst
 
 
-// _mm_cvtsi32_si64: Copy 32-bit integer "a" to the lower elements of "dst", and zero the upper
-// element of "dst".
+// _mm_cvtsi32_si64
 //
 //	__m64 _mm_cvtsi32_si64(int a)
 //	MMX: movd mm, r32
-//	The Go assembler has no form of movd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	a: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-#define MMX_MM_CVTSI32_SI64(dst, a) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x6e; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
+//	dst: an X register; it gets the result
+//	a: a general register
+#define MMX_MM_CVTSI32_SI64(dst, a) MOVL a, dst
 
 
-// _mm_cvtsi64_si32: Copy the lower 32-bit integer in "a" to "dst".
+// _mm_cvtsi64_si32
 //
 //	int _mm_cvtsi64_si32(__m64 a)
 //	MMX: movd r32, mm
-//	The Go assembler has no form of movd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define MMX_MM_CVTSI64_SI32(dst, a) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>3) ^ (((a)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x7e; \
-	BYTE $(0xc0 ^ ((dst)&7) ^ (((a)&7)<<3))
+//	dst: a general register; it gets the result
+//	a: an X register
+#define MMX_MM_CVTSI64_SI32(dst, a) MOVL a, dst
 
 
-// _mm_cvtm64_si64: Copy 64-bit integer "a" to "dst".
+// _mm_cvtm64_si64
 //
 //	__int64 _mm_cvtm64_si64(__m64 a)
 //	MMX: movq r64, mm
@@ -118,7 +102,7 @@
 #define MMX_MM_CVTM64_SI64(dst, a) MOVQ a, dst
 
 
-// _mm_cvtsi64_m64: Copy 64-bit integer "a" to "dst".
+// _mm_cvtsi64_m64
 //
 //	__m64 _mm_cvtsi64_m64(__int64 a)
 //	MMX: movq mm, r64
@@ -127,24 +111,21 @@
 #define MMX_MM_CVTSI64_M64(dst, a) MOVQ a, dst
 
 
-// _m_empty: Empty the MMX state, which marks the x87 FPU registers as available for use by x87
-// instructions. This instruction must be used at the end of all MMX technology procedures.
+// _m_empty
 //
 //	void _m_empty()
 //	MMX: emms 
 #define MMX_M_EMPTY() EMMS
 
 
-// _mm_empty: Empty the MMX state, which marks the x87 FPU registers as available for use by
-// x87 instructions. This instruction must be used at the end of all MMX technology procedures.
+// _mm_empty
 //
 //	void _mm_empty()
 //	MMX: emms 
 #define MMX_MM_EMPTY() EMMS
 
 
-// _m_packsswb: Convert packed signed 16-bit integers from "a" and "b" to packed 8-bit integers
-// using signed saturation, and store the results in "dst".
+// _m_packsswb
 //
 //	__m64 _m_packsswb(__m64 a, __m64 b)
 //	MMX: packsswb mm, mm
@@ -158,8 +139,7 @@
 	PACKSSWB t0, dst
 
 
-// _m_packssdw: Convert packed signed 32-bit integers from "a" and "b" to packed 16-bit
-// integers using signed saturation, and store the results in "dst".
+// _m_packssdw
 //
 //	__m64 _m_packssdw(__m64 a, __m64 b)
 //	MMX: packssdw mm, mm
@@ -173,8 +153,7 @@
 	PACKSSLW t0, dst
 
 
-// _m_packuswb: Convert packed signed 16-bit integers from "a" and "b" to packed 8-bit integers
-// using unsigned saturation, and store the results in "dst".
+// _m_packuswb
 //
 //	__m64 _m_packuswb(__m64 a, __m64 b)
 //	MMX: packuswb mm, mm
@@ -188,8 +167,7 @@
 	PACKUSWB t0, dst
 
 
-// _mm_packs_pi16: Convert packed signed 16-bit integers from "a" and "b" to packed 8-bit
-// integers using signed saturation, and store the results in "dst".
+// _mm_packs_pi16
 //
 //	__m64 _mm_packs_pi16(__m64 a, __m64 b)
 //	MMX: packsswb mm, mm
@@ -203,8 +181,7 @@
 	PACKSSWB t0, dst
 
 
-// _mm_packs_pi32: Convert packed signed 32-bit integers from "a" and "b" to packed 16-bit
-// integers using signed saturation, and store the results in "dst".
+// _mm_packs_pi32
 //
 //	__m64 _mm_packs_pi32(__m64 a, __m64 b)
 //	MMX: packssdw mm, mm
@@ -218,8 +195,7 @@
 	PACKSSLW t0, dst
 
 
-// _mm_packs_pu16: Convert packed signed 16-bit integers from "a" and "b" to packed 8-bit
-// integers using unsigned saturation, and store the results in "dst".
+// _mm_packs_pu16
 //
 //	__m64 _mm_packs_pu16(__m64 a, __m64 b)
 //	MMX: packuswb mm, mm
@@ -233,8 +209,7 @@
 	PACKUSWB t0, dst
 
 
-// _m_punpckhbw: Unpack and interleave 8-bit integers from the high half of "a" and "b", and
-// store the results in "dst".
+// _m_punpckhbw
 //
 //	__m64 _m_punpckhbw(__m64 a, __m64 b)
 //	MMX: punpckhbw mm, mm
@@ -248,8 +223,7 @@
 	PUNPCKHBW t0, dst
 
 
-// _m_punpckhwd: Unpack and interleave 16-bit integers from the high half of "a" and "b", and
-// store the results in "dst".
+// _m_punpckhwd
 //
 //	__m64 _m_punpckhwd(__m64 a, __m64 b)
 //	MMX: punpcklbw mm, mm
@@ -263,8 +237,7 @@
 	PUNPCKHWL t0, dst
 
 
-// _m_punpckhdq: Unpack and interleave 32-bit integers from the high half of "a" and "b", and
-// store the results in "dst".
+// _m_punpckhdq
 //
 //	__m64 _m_punpckhdq(__m64 a, __m64 b)
 //	MMX: punpckhdq mm, mm
@@ -278,8 +251,7 @@
 	PUNPCKHLQ t0, dst
 
 
-// _m_punpcklbw: Unpack and interleave 8-bit integers from the low half of "a" and "b", and
-// store the results in "dst".
+// _m_punpcklbw
 //
 //	__m64 _m_punpcklbw(__m64 a, __m64 b)
 //	MMX: punpcklbw mm, mm
@@ -293,8 +265,7 @@
 	PUNPCKLBW t0, dst
 
 
-// _m_punpcklwd: Unpack and interleave 16-bit integers from the low half of "a" and "b", and
-// store the results in "dst".
+// _m_punpcklwd
 //
 //	__m64 _m_punpcklwd(__m64 a, __m64 b)
 //	MMX: punpcklwd mm, mm
@@ -308,8 +279,7 @@
 	PUNPCKLWL t0, dst
 
 
-// _m_punpckldq: Unpack and interleave 32-bit integers from the low half of "a" and "b", and
-// store the results in "dst".
+// _m_punpckldq
 //
 //	__m64 _m_punpckldq(__m64 a, __m64 b)
 //	MMX: punpckldq mm, mm
@@ -323,8 +293,7 @@
 	PUNPCKLLQ t0, dst
 
 
-// _mm_unpackhi_pi8: Unpack and interleave 8-bit integers from the high half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpackhi_pi8
 //
 //	__m64 _mm_unpackhi_pi8(__m64 a, __m64 b)
 //	MMX: punpckhbw mm, mm
@@ -338,8 +307,7 @@
 	PUNPCKHBW t0, dst
 
 
-// _mm_unpackhi_pi16: Unpack and interleave 16-bit integers from the high half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpackhi_pi16
 //
 //	__m64 _mm_unpackhi_pi16(__m64 a, __m64 b)
 //	MMX: punpcklbw mm, mm
@@ -353,8 +321,7 @@
 	PUNPCKHWL t0, dst
 
 
-// _mm_unpackhi_pi32: Unpack and interleave 32-bit integers from the high half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpackhi_pi32
 //
 //	__m64 _mm_unpackhi_pi32(__m64 a, __m64 b)
 //	MMX: punpckhdq mm, mm
@@ -368,8 +335,7 @@
 	PUNPCKHLQ t0, dst
 
 
-// _mm_unpacklo_pi8: Unpack and interleave 8-bit integers from the low half of "a" and "b", and
-// store the results in "dst".
+// _mm_unpacklo_pi8
 //
 //	__m64 _mm_unpacklo_pi8(__m64 a, __m64 b)
 //	MMX: punpcklbw mm, mm
@@ -383,8 +349,7 @@
 	PUNPCKLBW t0, dst
 
 
-// _mm_unpacklo_pi16: Unpack and interleave 16-bit integers from the low half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpacklo_pi16
 //
 //	__m64 _mm_unpacklo_pi16(__m64 a, __m64 b)
 //	MMX: punpcklwd mm, mm
@@ -398,8 +363,7 @@
 	PUNPCKLWL t0, dst
 
 
-// _mm_unpacklo_pi32: Unpack and interleave 32-bit integers from the low half of "a" and "b",
-// and store the results in "dst".
+// _mm_unpacklo_pi32
 //
 //	__m64 _mm_unpacklo_pi32(__m64 a, __m64 b)
 //	MMX: punpckldq mm, mm
@@ -413,7 +377,7 @@
 	PUNPCKLLQ t0, dst
 
 
-// _m_paddb: Add packed 8-bit integers in "a" and "b", and store the results in "dst".
+// _m_paddb
 //
 //	__m64 _m_paddb(__m64 a, __m64 b)
 //	MMX: paddb mm, mm
@@ -427,7 +391,7 @@
 	PADDB t0, dst
 
 
-// _m_paddw: Add packed 16-bit integers in "a" and "b", and store the results in "dst".
+// _m_paddw
 //
 //	__m64 _m_paddw(__m64 a, __m64 b)
 //	MMX: paddw mm, mm
@@ -441,7 +405,7 @@
 	PADDW t0, dst
 
 
-// _m_paddd: Add packed 32-bit integers in "a" and "b", and store the results in "dst".
+// _m_paddd
 //
 //	__m64 _m_paddd(__m64 a, __m64 b)
 //	MMX: paddd mm, mm
@@ -455,8 +419,7 @@
 	PADDL t0, dst
 
 
-// _m_paddsb: Add packed signed 8-bit integers in "a" and "b" using saturation, and store the
-// results in "dst".
+// _m_paddsb
 //
 //	__m64 _m_paddsb(__m64 a, __m64 b)
 //	MMX: paddsb mm, mm
@@ -470,8 +433,7 @@
 	PADDSB t0, dst
 
 
-// _m_paddsw: Add packed signed 16-bit integers in "a" and "b" using saturation, and store the
-// results in "dst".
+// _m_paddsw
 //
 //	__m64 _m_paddsw(__m64 a, __m64 b)
 //	MMX: paddsw mm, mm
@@ -485,8 +447,7 @@
 	PADDSW t0, dst
 
 
-// _m_paddusb: Add packed unsigned 8-bit integers in "a" and "b" using saturation, and store
-// the results in "dst".
+// _m_paddusb
 //
 //	__m64 _m_paddusb(__m64 a, __m64 b)
 //	MMX: paddusb mm, mm
@@ -500,8 +461,7 @@
 	PADDUSB t0, dst
 
 
-// _m_paddusw: Add packed unsigned 16-bit integers in "a" and "b" using saturation, and store
-// the results in "dst".
+// _m_paddusw
 //
 //	__m64 _m_paddusw(__m64 a, __m64 b)
 //	MMX: paddusw mm, mm
@@ -515,8 +475,7 @@
 	PADDUSW t0, dst
 
 
-// _m_psubb: Subtract packed 8-bit integers in "b" from packed 8-bit integers in "a", and store
-// the results in "dst".
+// _m_psubb
 //
 //	__m64 _m_psubb(__m64 a, __m64 b)
 //	MMX: psubb mm, mm
@@ -543,8 +502,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _m_psubw: Subtract packed 16-bit integers in "b" from packed 16-bit integers in "a", and
-// store the results in "dst".
+// _m_psubw
 //
 //	__m64 _m_psubw(__m64 a, __m64 b)
 //	MMX: psubw mm, mm
@@ -571,8 +529,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _m_psubd: Subtract packed 32-bit integers in "b" from packed 32-bit integers in "a", and
-// store the results in "dst".
+// _m_psubd
 //
 //	__m64 _m_psubd(__m64 a, __m64 b)
 //	MMX: psubd mm, mm
@@ -599,8 +556,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _m_psubsb: Subtract packed signed 8-bit integers in "b" from packed 8-bit integers in "a"
-// using saturation, and store the results in "dst".
+// _m_psubsb
 //
 //	__m64 _m_psubsb(__m64 a, __m64 b)
 //	MMX: psubsb mm, mm
@@ -627,8 +583,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _m_psubsw: Subtract packed signed 16-bit integers in "b" from packed 16-bit integers in "a"
-// using saturation, and store the results in "dst".
+// _m_psubsw
 //
 //	__m64 _m_psubsw(__m64 a, __m64 b)
 //	MMX: psubsw mm, mm
@@ -655,8 +610,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _m_psubusb: Subtract packed unsigned 8-bit integers in "b" from packed unsigned 8-bit
-// integers in "a" using saturation, and store the results in "dst".
+// _m_psubusb
 //
 //	__m64 _m_psubusb(__m64 a, __m64 b)
 //	MMX: psubusb mm, mm
@@ -683,8 +637,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _m_psubusw: Subtract packed unsigned 16-bit integers in "b" from packed unsigned 16-bit
-// integers in "a" using saturation, and store the results in "dst".
+// _m_psubusw
 //
 //	__m64 _m_psubusw(__m64 a, __m64 b)
 //	MMX: psubusw mm, mm
@@ -711,9 +664,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _m_pmaddwd: Multiply packed signed 16-bit integers in "a" and "b", producing intermediate
-// signed 32-bit integers. Horizontally add adjacent pairs of intermediate 32-bit integers, and
-// pack the results in "dst".
+// _m_pmaddwd
 //
 //	__m64 _m_pmaddwd(__m64 a, __m64 b)
 //	MMX: pmaddwd mm, mm
@@ -727,8 +678,7 @@
 	PMADDWL t0, dst
 
 
-// _m_pmulhw: Multiply the packed signed 16-bit integers in "a" and "b", producing intermediate
-// 32-bit integers, and store the high 16 bits of the intermediate integers in "dst".
+// _m_pmulhw
 //
 //	__m64 _m_pmulhw(__m64 a, __m64 b)
 //	MMX: pmulhw mm, mm
@@ -742,8 +692,7 @@
 	PMULHW t0, dst
 
 
-// _m_pmullw: Multiply the packed 16-bit integers in "a" and "b", producing intermediate 32-bit
-// integers, and store the low 16 bits of the intermediate integers in "dst".
+// _m_pmullw
 //
 //	__m64 _m_pmullw(__m64 a, __m64 b)
 //	MMX: pmullw mm, mm
@@ -757,7 +706,7 @@
 	PMULLW t0, dst
 
 
-// _mm_add_pi8: Add packed 8-bit integers in "a" and "b", and store the results in "dst".
+// _mm_add_pi8
 //
 //	__m64 _mm_add_pi8(__m64 a, __m64 b)
 //	MMX: paddb mm, mm
@@ -771,7 +720,7 @@
 	PADDB t0, dst
 
 
-// _mm_add_pi16: Add packed 16-bit integers in "a" and "b", and store the results in "dst".
+// _mm_add_pi16
 //
 //	__m64 _mm_add_pi16(__m64 a, __m64 b)
 //	MMX: paddw mm, mm
@@ -785,7 +734,7 @@
 	PADDW t0, dst
 
 
-// _mm_add_pi32: Add packed 32-bit integers in "a" and "b", and store the results in "dst".
+// _mm_add_pi32
 //
 //	__m64 _mm_add_pi32(__m64 a, __m64 b)
 //	MMX: paddd mm, mm
@@ -799,8 +748,7 @@
 	PADDL t0, dst
 
 
-// _mm_adds_pi8: Add packed signed 8-bit integers in "a" and "b" using saturation, and store
-// the results in "dst".
+// _mm_adds_pi8
 //
 //	__m64 _mm_adds_pi8(__m64 a, __m64 b)
 //	MMX: paddsb mm, mm
@@ -814,8 +762,7 @@
 	PADDSB t0, dst
 
 
-// _mm_adds_pi16: Add packed signed 16-bit integers in "a" and "b" using saturation, and store
-// the results in "dst".
+// _mm_adds_pi16
 //
 //	__m64 _mm_adds_pi16(__m64 a, __m64 b)
 //	MMX: paddsw mm, mm
@@ -829,8 +776,7 @@
 	PADDSW t0, dst
 
 
-// _mm_adds_pu8: Add packed unsigned 8-bit integers in "a" and "b" using saturation, and store
-// the results in "dst".
+// _mm_adds_pu8
 //
 //	__m64 _mm_adds_pu8(__m64 a, __m64 b)
 //	MMX: paddusb mm, mm
@@ -844,8 +790,7 @@
 	PADDUSB t0, dst
 
 
-// _mm_adds_pu16: Add packed unsigned 16-bit integers in "a" and "b" using saturation, and
-// store the results in "dst".
+// _mm_adds_pu16
 //
 //	__m64 _mm_adds_pu16(__m64 a, __m64 b)
 //	MMX: paddusw mm, mm
@@ -859,8 +804,7 @@
 	PADDUSW t0, dst
 
 
-// _mm_sub_pi8: Subtract packed 8-bit integers in "b" from packed 8-bit integers in "a", and
-// store the results in "dst".
+// _mm_sub_pi8
 //
 //	__m64 _mm_sub_pi8(__m64 a, __m64 b)
 //	MMX: psubb mm, mm
@@ -887,8 +831,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_sub_pi16: Subtract packed 16-bit integers in "b" from packed 16-bit integers in "a", and
-// store the results in "dst".
+// _mm_sub_pi16
 //
 //	__m64 _mm_sub_pi16(__m64 a, __m64 b)
 //	MMX: psubw mm, mm
@@ -915,8 +858,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_sub_pi32: Subtract packed 32-bit integers in "b" from packed 32-bit integers in "a", and
-// store the results in "dst".
+// _mm_sub_pi32
 //
 //	__m64 _mm_sub_pi32(__m64 a, __m64 b)
 //	MMX: psubd mm, mm
@@ -943,8 +885,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_subs_pi8: Subtract packed signed 8-bit integers in "b" from packed 8-bit integers in "a"
-// using saturation, and store the results in "dst".
+// _mm_subs_pi8
 //
 //	__m64 _mm_subs_pi8(__m64 a, __m64 b)
 //	MMX: psubsb mm, mm
@@ -971,8 +912,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_subs_pi16: Subtract packed signed 16-bit integers in "b" from packed 16-bit integers in
-// "a" using saturation, and store the results in "dst".
+// _mm_subs_pi16
 //
 //	__m64 _mm_subs_pi16(__m64 a, __m64 b)
 //	MMX: psubsw mm, mm
@@ -999,8 +939,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_subs_pu8: Subtract packed unsigned 8-bit integers in "b" from packed unsigned 8-bit
-// integers in "a" using saturation, and store the results in "dst".
+// _mm_subs_pu8
 //
 //	__m64 _mm_subs_pu8(__m64 a, __m64 b)
 //	MMX: psubusb mm, mm
@@ -1027,8 +966,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_subs_pu16: Subtract packed unsigned 16-bit integers in "b" from packed unsigned 16-bit
-// integers in "a" using saturation, and store the results in "dst".
+// _mm_subs_pu16
 //
 //	__m64 _mm_subs_pu16(__m64 a, __m64 b)
 //	MMX: psubusw mm, mm
@@ -1055,9 +993,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_madd_pi16: Multiply packed signed 16-bit integers in "a" and "b", producing intermediate
-// signed 32-bit integers. Horizontally add adjacent pairs of intermediate 32-bit integers, and
-// pack the results in "dst".
+// _mm_madd_pi16
 //
 //	__m64 _mm_madd_pi16(__m64 a, __m64 b)
 //	MMX: pmaddwd mm, mm
@@ -1071,9 +1007,7 @@
 	PMADDWL t0, dst
 
 
-// _mm_mulhi_pi16: Multiply the packed signed 16-bit integers in "a" and "b", producing
-// intermediate 32-bit integers, and store the high 16 bits of the intermediate integers in
-// "dst".
+// _mm_mulhi_pi16
 //
 //	__m64 _mm_mulhi_pi16(__m64 a, __m64 b)
 //	MMX: pmulhw mm, mm
@@ -1087,8 +1021,7 @@
 	PMULHW t0, dst
 
 
-// _mm_mullo_pi16: Multiply the packed 16-bit integers in "a" and "b", producing intermediate
-// 32-bit integers, and store the low 16 bits of the intermediate integers in "dst".
+// _mm_mullo_pi16
 //
 //	__m64 _mm_mullo_pi16(__m64 a, __m64 b)
 //	MMX: pmullw mm, mm
@@ -1102,8 +1035,7 @@
 	PMULLW t0, dst
 
 
-// _m_psllw: Shift packed 16-bit integers in "a" left by "count" while shifting in zeros, and
-// store the results in "dst".
+// _m_psllw
 //
 //	__m64 _m_psllw(__m64 a, __m64 count)
 //	MMX: psllw mm, mm
@@ -1115,8 +1047,7 @@
 	PSLLW count, dst
 
 
-// _m_psllwi: Shift packed 16-bit integers in "a" left by "imm8" while shifting in zeros, and
-// store the results in "dst".
+// _m_psllwi
 //
 //	__m64 _m_psllwi(__m64 a, int imm8)
 //	MMX: psllw mm, imm8
@@ -1128,8 +1059,7 @@
 	PSLLW $(imm8), dst
 
 
-// _m_pslld: Shift packed 32-bit integers in "a" left by "count" while shifting in zeros, and
-// store the results in "dst".
+// _m_pslld
 //
 //	__m64 _m_pslld(__m64 a, __m64 count)
 //	MMX: pslld mm, mm
@@ -1141,8 +1071,7 @@
 	PSLLL count, dst
 
 
-// _m_pslldi: Shift packed 32-bit integers in "a" left by "imm8" while shifting in zeros, and
-// store the results in "dst".
+// _m_pslldi
 //
 //	__m64 _m_pslldi(__m64 a, int imm8)
 //	MMX: pslld mm, imm8
@@ -1154,8 +1083,7 @@
 	PSLLL $(imm8), dst
 
 
-// _m_psllq: Shift 64-bit integer "a" left by "count" while shifting in zeros, and store the
-// result in "dst".
+// _m_psllq
 //
 //	__m64 _m_psllq(__m64 a, __m64 count)
 //	MMX: psllq mm, mm
@@ -1167,8 +1095,7 @@
 	PSLLQ count, dst
 
 
-// _m_psllqi: Shift 64-bit integer "a" left by "imm8" while shifting in zeros, and store the
-// result in "dst".
+// _m_psllqi
 //
 //	__m64 _m_psllqi(__m64 a, int imm8)
 //	MMX: psllq mm, imm8
@@ -1180,8 +1107,7 @@
 	PSLLQ $(imm8), dst
 
 
-// _m_psraw: Shift packed 16-bit integers in "a" right by "count" while shifting in sign bits,
-// and store the results in "dst".
+// _m_psraw
 //
 //	__m64 _m_psraw(__m64 a, __m64 count)
 //	MMX: psraw mm, mm
@@ -1193,8 +1119,7 @@
 	PSRAW count, dst
 
 
-// _m_psrawi: Shift packed 16-bit integers in "a" right by "imm8" while shifting in sign bits,
-// and store the results in "dst".
+// _m_psrawi
 //
 //	__m64 _m_psrawi(__m64 a, int imm8)
 //	MMX: psraw mm, imm8
@@ -1206,8 +1131,7 @@
 	PSRAW $(imm8), dst
 
 
-// _m_psrad: Shift packed 32-bit integers in "a" right by "count" while shifting in sign bits,
-// and store the results in "dst".
+// _m_psrad
 //
 //	__m64 _m_psrad(__m64 a, __m64 count)
 //	MMX: psrad mm, mm
@@ -1219,8 +1143,7 @@
 	PSRAL count, dst
 
 
-// _m_psradi: Shift packed 32-bit integers in "a" right by "imm8" while shifting in sign bits,
-// and store the results in "dst".
+// _m_psradi
 //
 //	__m64 _m_psradi(__m64 a, int imm8)
 //	MMX: psrad mm, imm8
@@ -1232,8 +1155,7 @@
 	PSRAL $(imm8), dst
 
 
-// _m_psrlw: Shift packed 16-bit integers in "a" right by "count" while shifting in zeros, and
-// store the results in "dst".
+// _m_psrlw
 //
 //	__m64 _m_psrlw(__m64 a, __m64 count)
 //	MMX: psrlw mm, mm
@@ -1245,8 +1167,7 @@
 	PSRLW count, dst
 
 
-// _m_psrlwi: Shift packed 16-bit integers in "a" right by "imm8" while shifting in zeros, and
-// store the results in "dst".
+// _m_psrlwi
 //
 //	__m64 _m_psrlwi(__m64 a, int imm8)
 //	MMX: psrlw mm, imm8
@@ -1258,8 +1179,7 @@
 	PSRLW $(imm8), dst
 
 
-// _m_psrld: Shift packed 32-bit integers in "a" right by "count" while shifting in zeros, and
-// store the results in "dst".
+// _m_psrld
 //
 //	__m64 _m_psrld(__m64 a, __m64 count)
 //	MMX: psrld mm, mm
@@ -1271,8 +1191,7 @@
 	PSRLL count, dst
 
 
-// _m_psrldi: Shift packed 32-bit integers in "a" right by "imm8" while shifting in zeros, and
-// store the results in "dst".
+// _m_psrldi
 //
 //	__m64 _m_psrldi(__m64 a, int imm8)
 //	MMX: psrld mm, imm8
@@ -1284,8 +1203,7 @@
 	PSRLL $(imm8), dst
 
 
-// _m_psrlq: Shift 64-bit integer "a" right by "count" while shifting in zeros, and store the
-// result in "dst".
+// _m_psrlq
 //
 //	__m64 _m_psrlq(__m64 a, __m64 count)
 //	MMX: psrlq mm, mm
@@ -1297,8 +1215,7 @@
 	PSRLQ count, dst
 
 
-// _m_psrlqi: Shift 64-bit integer "a" right by "imm8" while shifting in zeros, and store the
-// result in "dst".
+// _m_psrlqi
 //
 //	__m64 _m_psrlqi(__m64 a, int imm8)
 //	MMX: psrlq mm, imm8
@@ -1310,8 +1227,7 @@
 	PSRLQ $(imm8), dst
 
 
-// _mm_sll_pi16: Shift packed 16-bit integers in "a" left by "count" while shifting in zeros,
-// and store the results in "dst".
+// _mm_sll_pi16
 //
 //	__m64 _mm_sll_pi16(__m64 a, __m64 count)
 //	MMX: psllw mm, mm
@@ -1323,8 +1239,7 @@
 	PSLLW count, dst
 
 
-// _mm_slli_pi16: Shift packed 16-bit integers in "a" left by "imm8" while shifting in zeros,
-// and store the results in "dst".
+// _mm_slli_pi16
 //
 //	__m64 _mm_slli_pi16(__m64 a, int imm8)
 //	MMX: psllw mm, imm8
@@ -1336,8 +1251,7 @@
 	PSLLW $(imm8), dst
 
 
-// _mm_sll_pi32: Shift packed 32-bit integers in "a" left by "count" while shifting in zeros,
-// and store the results in "dst".
+// _mm_sll_pi32
 //
 //	__m64 _mm_sll_pi32(__m64 a, __m64 count)
 //	MMX: pslld mm, mm
@@ -1349,8 +1263,7 @@
 	PSLLL count, dst
 
 
-// _mm_slli_pi32: Shift packed 32-bit integers in "a" left by "imm8" while shifting in zeros,
-// and store the results in "dst".
+// _mm_slli_pi32
 //
 //	__m64 _mm_slli_pi32(__m64 a, int imm8)
 //	MMX: pslld mm, imm8
@@ -1362,8 +1275,7 @@
 	PSLLL $(imm8), dst
 
 
-// _mm_sll_si64: Shift 64-bit integer "a" left by "count" while shifting in zeros, and store
-// the result in "dst".
+// _mm_sll_si64
 //
 //	__m64 _mm_sll_si64(__m64 a, __m64 count)
 //	MMX: psllq mm, mm
@@ -1375,8 +1287,7 @@
 	PSLLQ count, dst
 
 
-// _mm_slli_si64: Shift 64-bit integer "a" left by "imm8" while shifting in zeros, and store
-// the result in "dst".
+// _mm_slli_si64
 //
 //	__m64 _mm_slli_si64(__m64 a, int imm8)
 //	MMX: psllq mm, imm8
@@ -1388,8 +1299,7 @@
 	PSLLQ $(imm8), dst
 
 
-// _mm_sra_pi16: Shift packed 16-bit integers in "a" right by "count" while shifting in sign
-// bits, and store the results in "dst".
+// _mm_sra_pi16
 //
 //	__m64 _mm_sra_pi16(__m64 a, __m64 count)
 //	MMX: psraw mm, mm
@@ -1401,8 +1311,7 @@
 	PSRAW count, dst
 
 
-// _mm_srai_pi16: Shift packed 16-bit integers in "a" right by "imm8" while shifting in sign
-// bits, and store the results in "dst".
+// _mm_srai_pi16
 //
 //	__m64 _mm_srai_pi16(__m64 a, int imm8)
 //	MMX: psraw mm, imm8
@@ -1414,8 +1323,7 @@
 	PSRAW $(imm8), dst
 
 
-// _mm_sra_pi32: Shift packed 32-bit integers in "a" right by "count" while shifting in sign
-// bits, and store the results in "dst".
+// _mm_sra_pi32
 //
 //	__m64 _mm_sra_pi32(__m64 a, __m64 count)
 //	MMX: psrad mm, mm
@@ -1427,8 +1335,7 @@
 	PSRAL count, dst
 
 
-// _mm_srai_pi32: Shift packed 32-bit integers in "a" right by "imm8" while shifting in sign
-// bits, and store the results in "dst".
+// _mm_srai_pi32
 //
 //	__m64 _mm_srai_pi32(__m64 a, int imm8)
 //	MMX: psrad mm, imm8
@@ -1440,8 +1347,7 @@
 	PSRAL $(imm8), dst
 
 
-// _mm_srl_pi16: Shift packed 16-bit integers in "a" right by "count" while shifting in zeros,
-// and store the results in "dst".
+// _mm_srl_pi16
 //
 //	__m64 _mm_srl_pi16(__m64 a, __m64 count)
 //	MMX: psrlw mm, mm
@@ -1453,8 +1359,7 @@
 	PSRLW count, dst
 
 
-// _mm_srli_pi16: Shift packed 16-bit integers in "a" right by "imm8" while shifting in zeros,
-// and store the results in "dst".
+// _mm_srli_pi16
 //
 //	__m64 _mm_srli_pi16(__m64 a, int imm8)
 //	MMX: psrlw mm, imm8
@@ -1466,8 +1371,7 @@
 	PSRLW $(imm8), dst
 
 
-// _mm_srl_pi32: Shift packed 32-bit integers in "a" right by "count" while shifting in zeros,
-// and store the results in "dst".
+// _mm_srl_pi32
 //
 //	__m64 _mm_srl_pi32(__m64 a, __m64 count)
 //	MMX: psrld mm, mm
@@ -1479,8 +1383,7 @@
 	PSRLL count, dst
 
 
-// _mm_srli_pi32: Shift packed 32-bit integers in "a" right by "imm8" while shifting in zeros,
-// and store the results in "dst".
+// _mm_srli_pi32
 //
 //	__m64 _mm_srli_pi32(__m64 a, int imm8)
 //	MMX: psrld mm, imm8
@@ -1492,8 +1395,7 @@
 	PSRLL $(imm8), dst
 
 
-// _mm_srl_si64: Shift 64-bit integer "a" right by "count" while shifting in zeros, and store
-// the result in "dst".
+// _mm_srl_si64
 //
 //	__m64 _mm_srl_si64(__m64 a, __m64 count)
 //	MMX: psrlq mm, mm
@@ -1505,8 +1407,7 @@
 	PSRLQ count, dst
 
 
-// _mm_srli_si64: Shift 64-bit integer "a" right by "imm8" while shifting in zeros, and store
-// the result in "dst".
+// _mm_srli_si64
 //
 //	__m64 _mm_srli_si64(__m64 a, int imm8)
 //	MMX: psrlq mm, imm8
@@ -1518,8 +1419,7 @@
 	PSRLQ $(imm8), dst
 
 
-// _m_pand: Compute the bitwise AND of 64 bits (representing integer data) in "a" and "b", and
-// store the result in "dst".
+// _m_pand
 //
 //	__m64 _m_pand(__m64 a, __m64 b)
 //	MMX: pand mm, mm
@@ -1531,8 +1431,7 @@
 	PAND b, dst
 
 
-// _m_pandn: Compute the bitwise NOT of 64 bits (representing integer data) in "a" and then AND
-// with "b", and store the result in "dst".
+// _m_pandn
 //
 //	__m64 _m_pandn(__m64 a, __m64 b)
 //	MMX: pandn mm, mm
@@ -1544,8 +1443,7 @@
 	PANDN b, dst
 
 
-// _m_por: Compute the bitwise OR of 64 bits (representing integer data) in "a" and "b", and
-// store the result in "dst".
+// _m_por
 //
 //	__m64 _m_por(__m64 a, __m64 b)
 //	MMX: por mm, mm
@@ -1557,8 +1455,7 @@
 	POR b, dst
 
 
-// _m_pxor: Compute the bitwise XOR of 64 bits (representing integer data) in "a" and "b", and
-// store the result in "dst".
+// _m_pxor
 //
 //	__m64 _m_pxor(__m64 a, __m64 b)
 //	MMX: pxor mm, mm
@@ -1570,8 +1467,7 @@
 	PXOR b, dst
 
 
-// _mm_and_si64: Compute the bitwise AND of 64 bits (representing integer data) in "a" and "b",
-// and store the result in "dst".
+// _mm_and_si64
 //
 //	__m64 _mm_and_si64(__m64 a, __m64 b)
 //	MMX: pand mm, mm
@@ -1583,8 +1479,7 @@
 	PAND b, dst
 
 
-// _mm_andnot_si64: Compute the bitwise NOT of 64 bits (representing integer data) in "a" and
-// then AND with "b", and store the result in "dst".
+// _mm_andnot_si64
 //
 //	__m64 _mm_andnot_si64(__m64 a, __m64 b)
 //	MMX: pandn mm, mm
@@ -1596,8 +1491,7 @@
 	PANDN b, dst
 
 
-// _mm_or_si64: Compute the bitwise OR of 64 bits (representing integer data) in "a" and "b",
-// and store the result in "dst".
+// _mm_or_si64
 //
 //	__m64 _mm_or_si64(__m64 a, __m64 b)
 //	MMX: por mm, mm
@@ -1609,8 +1503,7 @@
 	POR b, dst
 
 
-// _mm_xor_si64: Compute the bitwise XOR of 64 bits (representing integer data) in "a" and "b",
-// and store the result in "dst".
+// _mm_xor_si64
 //
 //	__m64 _mm_xor_si64(__m64 a, __m64 b)
 //	MMX: pxor mm, mm
@@ -1622,8 +1515,7 @@
 	PXOR b, dst
 
 
-// _m_pcmpeqb: Compare packed 8-bit integers in "a" and "b" for equality, and store the results
-// in "dst".
+// _m_pcmpeqb
 //
 //	__m64 _m_pcmpeqb(__m64 a, __m64 b)
 //	MMX: pcmpeqb mm, mm
@@ -1637,8 +1529,7 @@
 	PCMPEQB t0, dst
 
 
-// _m_pcmpeqw: Compare packed 16-bit integers in "a" and "b" for equality, and store the
-// results in "dst".
+// _m_pcmpeqw
 //
 //	__m64 _m_pcmpeqw(__m64 a, __m64 b)
 //	MMX: pcmpeqw mm, mm
@@ -1652,8 +1543,7 @@
 	PCMPEQW t0, dst
 
 
-// _m_pcmpeqd: Compare packed 32-bit integers in "a" and "b" for equality, and store the
-// results in "dst".
+// _m_pcmpeqd
 //
 //	__m64 _m_pcmpeqd(__m64 a, __m64 b)
 //	MMX: pcmpeqd mm, mm
@@ -1667,8 +1557,7 @@
 	PCMPEQL t0, dst
 
 
-// _m_pcmpgtb: Compare packed 8-bit integers in "a" and "b" for greater-than, and store the
-// results in "dst".
+// _m_pcmpgtb
 //
 //	__m64 _m_pcmpgtb(__m64 a, __m64 b)
 //	MMX: pcmpgtb mm, mm
@@ -1682,8 +1571,7 @@
 	PCMPGTB t0, dst
 
 
-// _m_pcmpgtw: Compare packed 16-bit integers in "a" and "b" for greater-than, and store the
-// results in "dst".
+// _m_pcmpgtw
 //
 //	__m64 _m_pcmpgtw(__m64 a, __m64 b)
 //	MMX: pcmpgtw mm, mm
@@ -1697,8 +1585,7 @@
 	PCMPGTW t0, dst
 
 
-// _m_pcmpgtd: Compare packed 32-bit integers in "a" and "b" for greater-than, and store the
-// results in "dst".
+// _m_pcmpgtd
 //
 //	__m64 _m_pcmpgtd(__m64 a, __m64 b)
 //	MMX: pcmpgtd mm, mm
@@ -1712,8 +1599,7 @@
 	PCMPGTL t0, dst
 
 
-// _mm_cmpeq_pi8: Compare packed 8-bit integers in "a" and "b" for equality, and store the
-// results in "dst".
+// _mm_cmpeq_pi8
 //
 //	__m64 _mm_cmpeq_pi8(__m64 a, __m64 b)
 //	MMX: pcmpeqb mm, mm
@@ -1727,8 +1613,7 @@
 	PCMPEQB t0, dst
 
 
-// _mm_cmpeq_pi16: Compare packed 16-bit integers in "a" and "b" for equality, and store the
-// results in "dst".
+// _mm_cmpeq_pi16
 //
 //	__m64 _mm_cmpeq_pi16(__m64 a, __m64 b)
 //	MMX: pcmpeqw mm, mm
@@ -1742,8 +1627,7 @@
 	PCMPEQW t0, dst
 
 
-// _mm_cmpeq_pi32: Compare packed 32-bit integers in "a" and "b" for equality, and store the
-// results in "dst".
+// _mm_cmpeq_pi32
 //
 //	__m64 _mm_cmpeq_pi32(__m64 a, __m64 b)
 //	MMX: pcmpeqd mm, mm
@@ -1757,8 +1641,7 @@
 	PCMPEQL t0, dst
 
 
-// _mm_cmpgt_pi8: Compare packed signed 8-bit integers in "a" and "b" for greater-than, and
-// store the results in "dst".
+// _mm_cmpgt_pi8
 //
 //	__m64 _mm_cmpgt_pi8(__m64 a, __m64 b)
 //	MMX: pcmpgtb mm, mm
@@ -1772,8 +1655,7 @@
 	PCMPGTB t0, dst
 
 
-// _mm_cmpgt_pi16: Compare packed signed 16-bit integers in "a" and "b" for greater-than, and
-// store the results in "dst".
+// _mm_cmpgt_pi16
 //
 //	__m64 _mm_cmpgt_pi16(__m64 a, __m64 b)
 //	MMX: pcmpgtw mm, mm
@@ -1787,8 +1669,7 @@
 	PCMPGTW t0, dst
 
 
-// _mm_cmpgt_pi32: Compare packed signed 32-bit integers in "a" and "b" for greater-than, and
-// store the results in "dst".
+// _mm_cmpgt_pi32
 //
 //	__m64 _mm_cmpgt_pi32(__m64 a, __m64 b)
 //	MMX: pcmpgtd mm, mm
@@ -1802,7 +1683,7 @@
 	PCMPGTL t0, dst
 
 
-// _mm_setzero_si64: Return vector of type __m64 with all elements set to zero.
+// _mm_setzero_si64
 //
 //	__m64 _mm_setzero_si64()
 //	MMX: pxor mm, mm
@@ -1810,197 +1691,96 @@
 #define MMX_MM_SETZERO_SI64(dst) XORPS dst, dst
 
 
-// _mm_set_pi32: Set packed 32-bit integers in "dst" with the supplied values.
+// _mm_set_pi32
 //
 //	__m64 _mm_set_pi32(int e1, int e0)
 //	MMX: a sequence
-//	The Go assembler has no form of movd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	e1: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	e0: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-#define MMX_MM_SET_PI32(dst, e1, e0) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((e0)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x6e; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((e0)&7)); \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((e1)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x3a; \
-	BYTE $0x22; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((e1)&7)); \
-	BYTE $0x01
+//	dst: an X register; it gets the result
+//	e1: a general register
+//	e0: a general register
+//	t0: an X register
+#define MMX_MM_SET_PI32(dst, e1, e0, t0) \
+	MOVL e1, t0; \
+	MOVL e0, dst; \
+	PUNPCKLLQ t0, dst
 
 
-// _mm_set_pi16: Set packed 16-bit integers in "dst" with the supplied values.
+// _mm_set_pi16
 //
 //	__m64 _mm_set_pi16(short e3, short e2, short e1, short e0)
 //	MMX: a sequence
-//	The Go assembler has no form of movd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	e3: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	e2: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	e1: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	e0: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+//	dst: an X register; it gets the result
+//	e3: a general register
+//	e2: a general register
+//	e1: a general register
+//	e0: a general register
 #define MMX_MM_SET_PI16(dst, e3, e2, e1, e0) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((e0)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x6e; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((e0)&7)); \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((e1)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xc4; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((e1)&7)); \
-	BYTE $0x01; \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((e2)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xc4; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((e2)&7)); \
-	BYTE $0x02; \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((e3)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xc4; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((e3)&7)); \
-	BYTE $0x03
+	MOVL e0, dst; \
+	PINSRW $1, e1, dst; \
+	PINSRW $2, e2, dst; \
+	PINSRW $3, e3, dst
 
 
-// _mm_set1_pi32: Broadcast 32-bit integer "a" to all elements of "dst".
+// _mm_set1_pi32
 //
 //	__m64 _mm_set1_pi32(int a)
 //	MMX: a sequence
-//	The Go assembler has no form of movd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	a: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+//	dst: an X register; it gets the result
+//	a: a general register
 #define MMX_MM_SET1_PI32(dst, a) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x6e; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ ((((dst)>>3)&1)*0x05)); \
-	BYTE $0x0f; \
-	BYTE $0x70; \
-	BYTE $(0xc0 ^ ((((dst)>>0)&1)*0x09) ^ ((((dst)>>1)&1)*0x12) ^ ((((dst)>>2)&1)*0x24)); \
-	BYTE $0x50
+	MOVL a, dst; \
+	PSHUFD $80, dst, dst
 
 
-// _mm_set1_pi16: Broadcast 16-bit integer "a" to all all elements of "dst".
+// _mm_set1_pi16
 //
 //	__m64 _mm_set1_pi16(short a)
 //	MMX: a sequence
-//	The Go assembler has no form of movd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	a: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+//	dst: an X register; it gets the result
+//	a: a general register
 #define MMX_MM_SET1_PI16(dst, a) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x6e; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ ((((dst)>>3)&1)*0x05)); \
-	BYTE $0x0f; \
-	BYTE $0x70; \
-	BYTE $(0xc0 ^ ((((dst)>>0)&1)*0x09) ^ ((((dst)>>1)&1)*0x12) ^ ((((dst)>>2)&1)*0x24)); \
-	BYTE $0x00
+	MOVL a, dst; \
+	PSHUFLW $0, dst, dst
 
 
-// _mm_set1_pi8: Broadcast 8-bit integer "a" to all elements of "dst".
+// _mm_set1_pi8
 //
 //	__m64 _mm_set1_pi8(char a)
 //	MMX: a sequence
-//	The Go assembler has no form of movd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	a: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+//	dst: an X register; it gets the result
+//	a: a general register
 #define MMX_MM_SET1_PI8(dst, a) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x6e; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ ((((dst)>>3)&1)*0x05)); \
-	BYTE $0x0f; \
-	BYTE $0x60; \
-	BYTE $(0xc0 ^ ((((dst)>>0)&1)*0x09) ^ ((((dst)>>1)&1)*0x12) ^ ((((dst)>>2)&1)*0x24)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ ((((dst)>>3)&1)*0x05)); \
-	BYTE $0x0f; \
-	BYTE $0x70; \
-	BYTE $(0xc0 ^ ((((dst)>>0)&1)*0x09) ^ ((((dst)>>1)&1)*0x12) ^ ((((dst)>>2)&1)*0x24)); \
-	BYTE $0x00
+	MOVL a, dst; \
+	PUNPCKLBW dst, dst; \
+	PSHUFLW $0, dst, dst
 
 
-// _mm_setr_pi32: Set packed 32-bit integers in "dst" with the supplied values in reverse
-// order.
+// _mm_setr_pi32
 //
 //	__m64 _mm_setr_pi32(int e1, int e0)
 //	MMX: a sequence
-//	The Go assembler has no form of movd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	e1: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	e0: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-#define MMX_MM_SETR_PI32(dst, e1, e0) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((e1)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x6e; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((e1)&7)); \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((e0)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x3a; \
-	BYTE $0x22; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((e0)&7)); \
-	BYTE $0x01
+//	dst: an X register; it gets the result
+//	e1: a general register
+//	e0: a general register
+//	t0: an X register
+#define MMX_MM_SETR_PI32(dst, e1, e0, t0) \
+	MOVL e0, t0; \
+	MOVL e1, dst; \
+	PUNPCKLLQ t0, dst
 
 
-// _mm_setr_pi16: Set packed 16-bit integers in "dst" with the supplied values in reverse
-// order.
+// _mm_setr_pi16
 //
 //	__m64 _mm_setr_pi16(short e3, short e2, short e1, short e0)
 //	MMX: a sequence
-//	The Go assembler has no form of movd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	e3: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	e2: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	e1: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	e0: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+//	dst: an X register; it gets the result
+//	e3: a general register
+//	e2: a general register
+//	e1: a general register
+//	e0: a general register
 #define MMX_MM_SETR_PI16(dst, e3, e2, e1, e0) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((e3)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x6e; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((e3)&7)); \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((e2)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xc4; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((e2)&7)); \
-	BYTE $0x01; \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((e1)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xc4; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((e1)&7)); \
-	BYTE $0x02; \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((e0)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xc4; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((e0)&7)); \
-	BYTE $0x03
+	MOVL e3, dst; \
+	PINSRW $1, e2, dst; \
+	PINSRW $2, e1, dst; \
+	PINSRW $3, e0, dst
 

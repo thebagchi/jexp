@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,9 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm_addsub_ps: Alternatively add and subtract packed single-precision (32-bit)
-// floating-point elements in "a" to/from packed elements in "b", and store the results in
-// "dst".
+// _mm_addsub_ps
 //
 //	__m128 _mm_addsub_ps(__m128 a, __m128 b)
 //	SSE3: addsubps xmm, xmm
@@ -36,9 +48,7 @@
 #define SSE3_MM_ADDSUB_PS(a, b) ADDSUBPS b, a
 
 
-// _mm_addsub_ps: Alternatively add and subtract packed single-precision (32-bit)
-// floating-point elements in "a" to/from packed elements in "b", and store the results in
-// "dst".
+// _mm_addsub_ps
 //
 //	__m128 _mm_addsub_ps(__m128 a, __m128 b)
 //	SSE3: addsubps xmm, xmm
@@ -48,9 +58,7 @@
 #define SSE3_MM_ADDSUB_PS_VEX(dst, a, b) VADDSUBPS b, a, dst
 
 
-// _mm_addsub_pd: Alternatively add and subtract packed double-precision (64-bit)
-// floating-point elements in "a" to/from packed elements in "b", and store the results in
-// "dst".
+// _mm_addsub_pd
 //
 //	__m128d _mm_addsub_pd(__m128d a, __m128d b)
 //	SSE3: addsubpd xmm, xmm
@@ -59,9 +67,7 @@
 #define SSE3_MM_ADDSUB_PD(a, b) ADDSUBPD b, a
 
 
-// _mm_addsub_pd: Alternatively add and subtract packed double-precision (64-bit)
-// floating-point elements in "a" to/from packed elements in "b", and store the results in
-// "dst".
+// _mm_addsub_pd
 //
 //	__m128d _mm_addsub_pd(__m128d a, __m128d b)
 //	SSE3: addsubpd xmm, xmm
@@ -71,8 +77,7 @@
 #define SSE3_MM_ADDSUB_PD_VEX(dst, a, b) VADDSUBPD b, a, dst
 
 
-// _mm_hadd_pd: Horizontally add adjacent pairs of double-precision (64-bit) floating-point
-// elements in "a" and "b", and pack the results in "dst".
+// _mm_hadd_pd
 //
 //	__m128d _mm_hadd_pd(__m128d a, __m128d b)
 //	SSE3: haddpd xmm, xmm
@@ -81,8 +86,7 @@
 #define SSE3_MM_HADD_PD(a, b) HADDPD b, a
 
 
-// _mm_hadd_pd: Horizontally add adjacent pairs of double-precision (64-bit) floating-point
-// elements in "a" and "b", and pack the results in "dst".
+// _mm_hadd_pd
 //
 //	__m128d _mm_hadd_pd(__m128d a, __m128d b)
 //	SSE3: haddpd xmm, xmm
@@ -92,8 +96,7 @@
 #define SSE3_MM_HADD_PD_VEX(dst, a, b) VHADDPD b, a, dst
 
 
-// _mm_hadd_ps: Horizontally add adjacent pairs of single-precision (32-bit) floating-point
-// elements in "a" and "b", and pack the results in "dst".
+// _mm_hadd_ps
 //
 //	__m128 _mm_hadd_ps(__m128 a, __m128 b)
 //	SSE3: haddps xmm, xmm
@@ -102,8 +105,7 @@
 #define SSE3_MM_HADD_PS(a, b) HADDPS b, a
 
 
-// _mm_hadd_ps: Horizontally add adjacent pairs of single-precision (32-bit) floating-point
-// elements in "a" and "b", and pack the results in "dst".
+// _mm_hadd_ps
 //
 //	__m128 _mm_hadd_ps(__m128 a, __m128 b)
 //	SSE3: haddps xmm, xmm
@@ -113,8 +115,7 @@
 #define SSE3_MM_HADD_PS_VEX(dst, a, b) VHADDPS b, a, dst
 
 
-// _mm_hsub_pd: Horizontally subtract adjacent pairs of double-precision (64-bit)
-// floating-point elements in "a" and "b", and pack the results in "dst".
+// _mm_hsub_pd
 //
 //	__m128d _mm_hsub_pd(__m128d a, __m128d b)
 //	SSE3: hsubpd xmm, xmm
@@ -123,8 +124,7 @@
 #define SSE3_MM_HSUB_PD(a, b) HSUBPD b, a
 
 
-// _mm_hsub_pd: Horizontally subtract adjacent pairs of double-precision (64-bit)
-// floating-point elements in "a" and "b", and pack the results in "dst".
+// _mm_hsub_pd
 //
 //	__m128d _mm_hsub_pd(__m128d a, __m128d b)
 //	SSE3: hsubpd xmm, xmm
@@ -134,8 +134,7 @@
 #define SSE3_MM_HSUB_PD_VEX(dst, a, b) VHSUBPD b, a, dst
 
 
-// _mm_hsub_ps: Horizontally add adjacent pairs of single-precision (32-bit) floating-point
-// elements in "a" and "b", and pack the results in "dst".
+// _mm_hsub_ps
 //
 //	__m128 _mm_hsub_ps(__m128 a, __m128 b)
 //	SSE3: hsubps xmm, xmm
@@ -144,8 +143,7 @@
 #define SSE3_MM_HSUB_PS(a, b) HSUBPS b, a
 
 
-// _mm_hsub_ps: Horizontally add adjacent pairs of single-precision (32-bit) floating-point
-// elements in "a" and "b", and pack the results in "dst".
+// _mm_hsub_ps
 //
 //	__m128 _mm_hsub_ps(__m128 a, __m128 b)
 //	SSE3: hsubps xmm, xmm
@@ -155,9 +153,7 @@
 #define SSE3_MM_HSUB_PS_VEX(dst, a, b) VHSUBPS b, a, dst
 
 
-// _mm_lddqu_si128: Load 128-bits of integer data from unaligned memory into "dst". This
-// intrinsic may perform better than "_mm_loadu_si128" when the data crosses a cache line
-// boundary.
+// _mm_lddqu_si128
 //
 //	__m128i _mm_lddqu_si128(__m128i const* mem_addr)
 //	SSE3: lddqu xmm, m128
@@ -166,9 +162,7 @@
 #define SSE3_MM_LDDQU_SI128(dst, mem_addr) LDDQU mem_addr, dst
 
 
-// _mm_lddqu_si128: Load 128-bits of integer data from unaligned memory into "dst". This
-// intrinsic may perform better than "_mm_loadu_si128" when the data crosses a cache line
-// boundary.
+// _mm_lddqu_si128
 //
 //	__m128i _mm_lddqu_si128(__m128i const* mem_addr)
 //	SSE3: lddqu xmm, m128
@@ -177,8 +171,7 @@
 #define SSE3_MM_LDDQU_SI128_VEX(dst, mem_addr) VLDDQU mem_addr, dst
 
 
-// _mm_loaddup_pd: Load a double-precision (64-bit) floating-point element from memory into
-// both elements of "dst".
+// _mm_loaddup_pd
 //
 //	__m128d _mm_loaddup_pd(double const* mem_addr)
 //	SSE3: movddup xmm, m64
@@ -187,8 +180,7 @@
 #define SSE3_MM_LOADDUP_PD(dst, mem_addr) MOVDDUP mem_addr, dst
 
 
-// _mm_loaddup_pd: Load a double-precision (64-bit) floating-point element from memory into
-// both elements of "dst".
+// _mm_loaddup_pd
 //
 //	__m128d _mm_loaddup_pd(double const* mem_addr)
 //	SSE3: movddup xmm, m64
@@ -197,8 +189,7 @@
 #define SSE3_MM_LOADDUP_PD_VEX(dst, mem_addr) VMOVDDUP mem_addr, dst
 
 
-// _mm_movedup_pd: Duplicate the low double-precision (64-bit) floating-point element from "a",
-// and store the results in "dst".
+// _mm_movedup_pd
 //
 //	__m128d _mm_movedup_pd(__m128d a)
 //	SSE3: movddup xmm, xmm
@@ -206,8 +197,7 @@
 #define SSE3_MM_MOVEDUP_PD(a) UNPCKLPD a, a
 
 
-// _mm_movedup_pd: Duplicate the low double-precision (64-bit) floating-point element from "a",
-// and store the results in "dst".
+// _mm_movedup_pd
 //
 //	__m128d _mm_movedup_pd(__m128d a)
 //	SSE3: movddup xmm, xmm
@@ -216,8 +206,7 @@
 #define SSE3_MM_MOVEDUP_PD_VEX(dst, a) VPERMILPD $0, a, dst
 
 
-// _mm_movehdup_ps: Duplicate odd-indexed single-precision (32-bit) floating-point elements
-// from "a", and store the results in "dst".
+// _mm_movehdup_ps
 //
 //	__m128 _mm_movehdup_ps(__m128 a)
 //	SSE3: movshdup xmm, xmm
@@ -226,8 +215,7 @@
 #define SSE3_MM_MOVEHDUP_PS(dst, a) MOVSHDUP a, dst
 
 
-// _mm_movehdup_ps: Duplicate odd-indexed single-precision (32-bit) floating-point elements
-// from "a", and store the results in "dst".
+// _mm_movehdup_ps
 //
 //	__m128 _mm_movehdup_ps(__m128 a)
 //	SSE3: movshdup xmm, xmm
@@ -236,8 +224,7 @@
 #define SSE3_MM_MOVEHDUP_PS_VEX(dst, a) VMOVSHDUP a, dst
 
 
-// _mm_moveldup_ps: Duplicate even-indexed single-precision (32-bit) floating-point elements
-// from "a", and store the results in "dst".
+// _mm_moveldup_ps
 //
 //	__m128 _mm_moveldup_ps(__m128 a)
 //	SSE3: movsldup xmm, xmm
@@ -246,8 +233,7 @@
 #define SSE3_MM_MOVELDUP_PS(dst, a) MOVSLDUP a, dst
 
 
-// _mm_moveldup_ps: Duplicate even-indexed single-precision (32-bit) floating-point elements
-// from "a", and store the results in "dst".
+// _mm_moveldup_ps
 //
 //	__m128 _mm_moveldup_ps(__m128 a)
 //	SSE3: movsldup xmm, xmm

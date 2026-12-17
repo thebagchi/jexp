@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,8 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm256_broadcastmb_epi64: Broadcast the low 8-bits from input mask "k" to all 64-bit
-// elements of "dst".
+// _mm256_broadcastmb_epi64
 //
 //	__m256i _mm256_broadcastmb_epi64(__mmask8 k)
 //	AVX512CD, AVX512VL: vpbroadcastmb2q ymm
@@ -35,8 +48,7 @@
 #define AVX512CD_MM256_BROADCASTMB_EPI64(dst, k) VPBROADCASTMB2Q k, dst
 
 
-// _mm_broadcastmb_epi64: Broadcast the low 8-bits from input mask "k" to all 64-bit elements
-// of "dst".
+// _mm_broadcastmb_epi64
 //
 //	__m128i _mm_broadcastmb_epi64(__mmask8 k)
 //	AVX512CD, AVX512VL: vpbroadcastmb2q xmm
@@ -45,8 +57,7 @@
 #define AVX512CD_MM_BROADCASTMB_EPI64(dst, k) VPBROADCASTMB2Q k, dst
 
 
-// _mm256_broadcastmw_epi32: Broadcast the low 16-bits from input mask "k" to all 32-bit
-// elements of "dst".
+// _mm256_broadcastmw_epi32
 //
 //	__m256i _mm256_broadcastmw_epi32(__mmask16 k)
 //	AVX512CD, AVX512VL: vpbroadcastmw2d ymm
@@ -55,8 +66,7 @@
 #define AVX512CD_MM256_BROADCASTMW_EPI32(dst, k) VPBROADCASTMW2D k, dst
 
 
-// _mm_broadcastmw_epi32: Broadcast the low 16-bits from input mask "k" to all 32-bit elements
-// of "dst".
+// _mm_broadcastmw_epi32
 //
 //	__m128i _mm_broadcastmw_epi32(__mmask16 k)
 //	AVX512CD, AVX512VL: vpbroadcastmw2d xmm
@@ -65,9 +75,7 @@
 #define AVX512CD_MM_BROADCASTMW_EPI32(dst, k) VPBROADCASTMW2D k, dst
 
 
-// _mm256_conflict_epi32: Test each 32-bit element of "a" for equality with all other elements
-// in "a" closer to the least significant bit. Each element's comparison forms a zero extended
-// bit vector in "dst".
+// _mm256_conflict_epi32
 //
 //	__m256i _mm256_conflict_epi32(__m256i a)
 //	AVX512CD, AVX512VL: vpconflictd ymm, ymm
@@ -76,10 +84,7 @@
 #define AVX512CD_MM256_CONFLICT_EPI32(dst, a) VPCONFLICTD a, dst
 
 
-// _mm256_mask_conflict_epi32: Test each 32-bit element of "a" for equality with all other
-// elements in "a" closer to the least significant bit using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set). Each element's comparison forms a
-// zero extended bit vector in "dst".
+// _mm256_mask_conflict_epi32
 //
 //	__m256i _mm256_mask_conflict_epi32(__m256i src, __mmask8 k, __m256i a)
 //	AVX512CD, AVX512VL: vpconflictd ymm {k}, ymm
@@ -89,10 +94,7 @@
 #define AVX512CD_MM256_MASK_CONFLICT_EPI32(src, k, a) VPCONFLICTD a, k, src
 
 
-// _mm256_maskz_conflict_epi32: Test each 32-bit element of "a" for equality with all other
-// elements in "a" closer to the least significant bit using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set). Each element's comparison forms a zero
-// extended bit vector in "dst".
+// _mm256_maskz_conflict_epi32
 //
 //	__m256i _mm256_maskz_conflict_epi32(__mmask8 k, __m256i a)
 //	AVX512CD, AVX512VL: vpconflictd ymm {z}, ymm
@@ -102,9 +104,7 @@
 #define AVX512CD_MM256_MASKZ_CONFLICT_EPI32(dst, k, a) VPCONFLICTD.Z a, k, dst
 
 
-// _mm_conflict_epi32: Test each 32-bit element of "a" for equality with all other elements in
-// "a" closer to the least significant bit. Each element's comparison forms a zero extended bit
-// vector in "dst".
+// _mm_conflict_epi32
 //
 //	__m128i _mm_conflict_epi32(__m128i a)
 //	AVX512CD, AVX512VL: vpconflictd xmm, xmm
@@ -113,10 +113,7 @@
 #define AVX512CD_MM_CONFLICT_EPI32(dst, a) VPCONFLICTD a, dst
 
 
-// _mm_mask_conflict_epi32: Test each 32-bit element of "a" for equality with all other
-// elements in "a" closer to the least significant bit using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set). Each element's comparison forms a
-// zero extended bit vector in "dst".
+// _mm_mask_conflict_epi32
 //
 //	__m128i _mm_mask_conflict_epi32(__m128i src, __mmask8 k, __m128i a)
 //	AVX512CD, AVX512VL: vpconflictd xmm {k}, xmm
@@ -126,10 +123,7 @@
 #define AVX512CD_MM_MASK_CONFLICT_EPI32(src, k, a) VPCONFLICTD a, k, src
 
 
-// _mm_maskz_conflict_epi32: Test each 32-bit element of "a" for equality with all other
-// elements in "a" closer to the least significant bit using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set). Each element's comparison forms a zero
-// extended bit vector in "dst".
+// _mm_maskz_conflict_epi32
 //
 //	__m128i _mm_maskz_conflict_epi32(__mmask8 k, __m128i a)
 //	AVX512CD, AVX512VL: vpconflictd xmm {z}, xmm
@@ -139,9 +133,7 @@
 #define AVX512CD_MM_MASKZ_CONFLICT_EPI32(dst, k, a) VPCONFLICTD.Z a, k, dst
 
 
-// _mm256_conflict_epi64: Test each 64-bit element of "a" for equality with all other elements
-// in "a" closer to the least significant bit. Each element's comparison forms a zero extended
-// bit vector in "dst".
+// _mm256_conflict_epi64
 //
 //	__m256i _mm256_conflict_epi64(__m256i a)
 //	AVX512CD, AVX512VL: vpconflictq ymm, ymm
@@ -150,10 +142,7 @@
 #define AVX512CD_MM256_CONFLICT_EPI64(dst, a) VPCONFLICTQ a, dst
 
 
-// _mm256_mask_conflict_epi64: Test each 64-bit element of "a" for equality with all other
-// elements in "a" closer to the least significant bit using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set). Each element's comparison forms a
-// zero extended bit vector in "dst".
+// _mm256_mask_conflict_epi64
 //
 //	__m256i _mm256_mask_conflict_epi64(__m256i src, __mmask8 k, __m256i a)
 //	AVX512CD, AVX512VL: vpconflictq ymm {k}, ymm
@@ -163,10 +152,7 @@
 #define AVX512CD_MM256_MASK_CONFLICT_EPI64(src, k, a) VPCONFLICTQ a, k, src
 
 
-// _mm256_maskz_conflict_epi64: Test each 64-bit element of "a" for equality with all other
-// elements in "a" closer to the least significant bit using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set). Each element's comparison forms a zero
-// extended bit vector in "dst".
+// _mm256_maskz_conflict_epi64
 //
 //	__m256i _mm256_maskz_conflict_epi64(__mmask8 k, __m256i a)
 //	AVX512CD, AVX512VL: vpconflictq ymm {z}, ymm
@@ -176,9 +162,7 @@
 #define AVX512CD_MM256_MASKZ_CONFLICT_EPI64(dst, k, a) VPCONFLICTQ.Z a, k, dst
 
 
-// _mm_conflict_epi64: Test each 64-bit element of "a" for equality with all other elements in
-// "a" closer to the least significant bit. Each element's comparison forms a zero extended bit
-// vector in "dst".
+// _mm_conflict_epi64
 //
 //	__m128i _mm_conflict_epi64(__m128i a)
 //	AVX512CD, AVX512VL: vpconflictq xmm, xmm
@@ -187,10 +171,7 @@
 #define AVX512CD_MM_CONFLICT_EPI64(dst, a) VPCONFLICTQ a, dst
 
 
-// _mm_mask_conflict_epi64: Test each 64-bit element of "a" for equality with all other
-// elements in "a" closer to the least significant bit using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set). Each element's comparison forms a
-// zero extended bit vector in "dst".
+// _mm_mask_conflict_epi64
 //
 //	__m128i _mm_mask_conflict_epi64(__m128i src, __mmask8 k, __m128i a)
 //	AVX512CD, AVX512VL: vpconflictq xmm {k}, xmm
@@ -200,10 +181,7 @@
 #define AVX512CD_MM_MASK_CONFLICT_EPI64(src, k, a) VPCONFLICTQ a, k, src
 
 
-// _mm_maskz_conflict_epi64: Test each 64-bit element of "a" for equality with all other
-// elements in "a" closer to the least significant bit using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set). Each element's comparison forms a zero
-// extended bit vector in "dst".
+// _mm_maskz_conflict_epi64
 //
 //	__m128i _mm_maskz_conflict_epi64(__mmask8 k, __m128i a)
 //	AVX512CD, AVX512VL: vpconflictq xmm {z}, xmm
@@ -213,8 +191,7 @@
 #define AVX512CD_MM_MASKZ_CONFLICT_EPI64(dst, k, a) VPCONFLICTQ.Z a, k, dst
 
 
-// _mm256_lzcnt_epi32: Counts the number of leading zero bits in each packed 32-bit integer in
-// "a", and store the results in "dst".
+// _mm256_lzcnt_epi32
 //
 //	__m256i _mm256_lzcnt_epi32(__m256i a)
 //	AVX512CD, AVX512VL: vplzcntd ymm, ymm
@@ -223,9 +200,7 @@
 #define AVX512CD_MM256_LZCNT_EPI32(dst, a) VPLZCNTD a, dst
 
 
-// _mm256_mask_lzcnt_epi32: Counts the number of leading zero bits in each packed 32-bit
-// integer in "a", and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// _mm256_mask_lzcnt_epi32
 //
 //	__m256i _mm256_mask_lzcnt_epi32(__m256i src, __mmask8 k, __m256i a)
 //	AVX512CD, AVX512VL: vplzcntd ymm {k}, ymm
@@ -235,9 +210,7 @@
 #define AVX512CD_MM256_MASK_LZCNT_EPI32(src, k, a) VPLZCNTD a, k, src
 
 
-// _mm256_maskz_lzcnt_epi32: Counts the number of leading zero bits in each packed 32-bit
-// integer in "a", and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// _mm256_maskz_lzcnt_epi32
 //
 //	__m256i _mm256_maskz_lzcnt_epi32(__mmask8 k, __m256i a)
 //	AVX512CD, AVX512VL: vplzcntd ymm {z}, ymm
@@ -247,8 +220,7 @@
 #define AVX512CD_MM256_MASKZ_LZCNT_EPI32(dst, k, a) VPLZCNTD.Z a, k, dst
 
 
-// _mm_lzcnt_epi32: Counts the number of leading zero bits in each packed 32-bit integer in
-// "a", and store the results in "dst".
+// _mm_lzcnt_epi32
 //
 //	__m128i _mm_lzcnt_epi32(__m128i a)
 //	AVX512CD, AVX512VL: vplzcntd xmm, xmm
@@ -257,9 +229,7 @@
 #define AVX512CD_MM_LZCNT_EPI32(dst, a) VPLZCNTD a, dst
 
 
-// _mm_mask_lzcnt_epi32: Counts the number of leading zero bits in each packed 32-bit integer
-// in "a", and store the results in "dst" using writemask "k" (elements are copied from "src"
-// when the corresponding mask bit is not set).
+// _mm_mask_lzcnt_epi32
 //
 //	__m128i _mm_mask_lzcnt_epi32(__m128i src, __mmask8 k, __m128i a)
 //	AVX512CD, AVX512VL: vplzcntd xmm {k}, xmm
@@ -269,9 +239,7 @@
 #define AVX512CD_MM_MASK_LZCNT_EPI32(src, k, a) VPLZCNTD a, k, src
 
 
-// _mm_maskz_lzcnt_epi32: Counts the number of leading zero bits in each packed 32-bit integer
-// in "a", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm_maskz_lzcnt_epi32
 //
 //	__m128i _mm_maskz_lzcnt_epi32(__mmask8 k, __m128i a)
 //	AVX512CD, AVX512VL: vplzcntd xmm {z}, xmm
@@ -281,8 +249,7 @@
 #define AVX512CD_MM_MASKZ_LZCNT_EPI32(dst, k, a) VPLZCNTD.Z a, k, dst
 
 
-// _mm256_lzcnt_epi64: Counts the number of leading zero bits in each packed 64-bit integer in
-// "a", and store the results in "dst".
+// _mm256_lzcnt_epi64
 //
 //	__m256i _mm256_lzcnt_epi64(__m256i a)
 //	AVX512CD, AVX512VL: vplzcntq ymm, ymm
@@ -291,9 +258,7 @@
 #define AVX512CD_MM256_LZCNT_EPI64(dst, a) VPLZCNTQ a, dst
 
 
-// _mm256_mask_lzcnt_epi64: Counts the number of leading zero bits in each packed 64-bit
-// integer in "a", and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// _mm256_mask_lzcnt_epi64
 //
 //	__m256i _mm256_mask_lzcnt_epi64(__m256i src, __mmask8 k, __m256i a)
 //	AVX512CD, AVX512VL: vplzcntq ymm {k}, ymm
@@ -303,9 +268,7 @@
 #define AVX512CD_MM256_MASK_LZCNT_EPI64(src, k, a) VPLZCNTQ a, k, src
 
 
-// _mm256_maskz_lzcnt_epi64: Counts the number of leading zero bits in each packed 64-bit
-// integer in "a", and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// _mm256_maskz_lzcnt_epi64
 //
 //	__m256i _mm256_maskz_lzcnt_epi64(__mmask8 k, __m256i a)
 //	AVX512CD, AVX512VL: vplzcntq ymm {z}, ymm
@@ -315,8 +278,7 @@
 #define AVX512CD_MM256_MASKZ_LZCNT_EPI64(dst, k, a) VPLZCNTQ.Z a, k, dst
 
 
-// _mm_lzcnt_epi64: Counts the number of leading zero bits in each packed 64-bit integer in
-// "a", and store the results in "dst".
+// _mm_lzcnt_epi64
 //
 //	__m128i _mm_lzcnt_epi64(__m128i a)
 //	AVX512CD, AVX512VL: vplzcntq xmm, xmm
@@ -325,9 +287,7 @@
 #define AVX512CD_MM_LZCNT_EPI64(dst, a) VPLZCNTQ a, dst
 
 
-// _mm_mask_lzcnt_epi64: Counts the number of leading zero bits in each packed 64-bit integer
-// in "a", and store the results in "dst" using writemask "k" (elements are copied from "src"
-// when the corresponding mask bit is not set).
+// _mm_mask_lzcnt_epi64
 //
 //	__m128i _mm_mask_lzcnt_epi64(__m128i src, __mmask8 k, __m128i a)
 //	AVX512CD, AVX512VL: vplzcntq xmm {k}, xmm
@@ -337,9 +297,7 @@
 #define AVX512CD_MM_MASK_LZCNT_EPI64(src, k, a) VPLZCNTQ a, k, src
 
 
-// _mm_maskz_lzcnt_epi64: Counts the number of leading zero bits in each packed 64-bit integer
-// in "a", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm_maskz_lzcnt_epi64
 //
 //	__m128i _mm_maskz_lzcnt_epi64(__mmask8 k, __m128i a)
 //	AVX512CD, AVX512VL: vplzcntq xmm {z}, xmm
@@ -349,8 +307,7 @@
 #define AVX512CD_MM_MASKZ_LZCNT_EPI64(dst, k, a) VPLZCNTQ.Z a, k, dst
 
 
-// _mm512_broadcastmb_epi64: Broadcast the low 8-bits from input mask "k" to all 64-bit
-// elements of "dst".
+// _mm512_broadcastmb_epi64
 //
 //	__m512i _mm512_broadcastmb_epi64(__mmask8 k)
 //	AVX512CD: vpbroadcastmb2q zmm
@@ -359,8 +316,7 @@
 #define AVX512CD_MM512_BROADCASTMB_EPI64(dst, k) VPBROADCASTMB2Q k, dst
 
 
-// _mm512_broadcastmw_epi32: Broadcast the low 16-bits from input mask "k" to all 32-bit
-// elements of "dst".
+// _mm512_broadcastmw_epi32
 //
 //	__m512i _mm512_broadcastmw_epi32(__mmask16 k)
 //	AVX512CD: vpbroadcastmw2d zmm
@@ -369,9 +325,7 @@
 #define AVX512CD_MM512_BROADCASTMW_EPI32(dst, k) VPBROADCASTMW2D k, dst
 
 
-// _mm512_conflict_epi32: Test each 32-bit element of "a" for equality with all other elements
-// in "a" closer to the least significant bit. Each element's comparison forms a zero extended
-// bit vector in "dst".
+// _mm512_conflict_epi32
 //
 //	__m512i _mm512_conflict_epi32(__m512i a)
 //	AVX512CD: vpconflictd zmm, zmm
@@ -380,10 +334,7 @@
 #define AVX512CD_MM512_CONFLICT_EPI32(dst, a) VPCONFLICTD a, dst
 
 
-// _mm512_mask_conflict_epi32: Test each 32-bit element of "a" for equality with all other
-// elements in "a" closer to the least significant bit using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set). Each element's comparison forms a
-// zero extended bit vector in "dst".
+// _mm512_mask_conflict_epi32
 //
 //	__m512i _mm512_mask_conflict_epi32(__m512i src, __mmask16 k, __m512i a)
 //	AVX512CD: vpconflictd zmm {k}, zmm
@@ -393,10 +344,7 @@
 #define AVX512CD_MM512_MASK_CONFLICT_EPI32(src, k, a) VPCONFLICTD a, k, src
 
 
-// _mm512_maskz_conflict_epi32: Test each 32-bit element of "a" for equality with all other
-// elements in "a" closer to the least significant bit using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set). Each element's comparison forms a zero
-// extended bit vector in "dst".
+// _mm512_maskz_conflict_epi32
 //
 //	__m512i _mm512_maskz_conflict_epi32(__mmask16 k, __m512i a)
 //	AVX512CD: vpconflictd zmm {z}, zmm
@@ -406,9 +354,7 @@
 #define AVX512CD_MM512_MASKZ_CONFLICT_EPI32(dst, k, a) VPCONFLICTD.Z a, k, dst
 
 
-// _mm512_conflict_epi64: Test each 64-bit element of "a" for equality with all other elements
-// in "a" closer to the least significant bit. Each element's comparison forms a zero extended
-// bit vector in "dst".
+// _mm512_conflict_epi64
 //
 //	__m512i _mm512_conflict_epi64(__m512i a)
 //	AVX512CD: vpconflictq zmm, zmm
@@ -417,10 +363,7 @@
 #define AVX512CD_MM512_CONFLICT_EPI64(dst, a) VPCONFLICTQ a, dst
 
 
-// _mm512_mask_conflict_epi64: Test each 64-bit element of "a" for equality with all other
-// elements in "a" closer to the least significant bit using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set). Each element's comparison forms a
-// zero extended bit vector in "dst".
+// _mm512_mask_conflict_epi64
 //
 //	__m512i _mm512_mask_conflict_epi64(__m512i src, __mmask8 k, __m512i a)
 //	AVX512CD: vpconflictq zmm {k}, zmm
@@ -430,10 +373,7 @@
 #define AVX512CD_MM512_MASK_CONFLICT_EPI64(src, k, a) VPCONFLICTQ a, k, src
 
 
-// _mm512_maskz_conflict_epi64: Test each 64-bit element of "a" for equality with all other
-// elements in "a" closer to the least significant bit using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set). Each element's comparison forms a zero
-// extended bit vector in "dst".
+// _mm512_maskz_conflict_epi64
 //
 //	__m512i _mm512_maskz_conflict_epi64(__mmask8 k, __m512i a)
 //	AVX512CD: vpconflictq zmm {z}, zmm
@@ -443,8 +383,7 @@
 #define AVX512CD_MM512_MASKZ_CONFLICT_EPI64(dst, k, a) VPCONFLICTQ.Z a, k, dst
 
 
-// _mm512_lzcnt_epi32: Counts the number of leading zero bits in each packed 32-bit integer in
-// "a", and store the results in "dst".
+// _mm512_lzcnt_epi32
 //
 //	__m512i _mm512_lzcnt_epi32(__m512i a)
 //	AVX512CD: vplzcntd zmm, zmm
@@ -453,9 +392,7 @@
 #define AVX512CD_MM512_LZCNT_EPI32(dst, a) VPLZCNTD a, dst
 
 
-// _mm512_mask_lzcnt_epi32: Counts the number of leading zero bits in each packed 32-bit
-// integer in "a", and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// _mm512_mask_lzcnt_epi32
 //
 //	__m512i _mm512_mask_lzcnt_epi32(__m512i src, __mmask16 k, __m512i a)
 //	AVX512CD: vplzcntd zmm {k}, zmm
@@ -465,9 +402,7 @@
 #define AVX512CD_MM512_MASK_LZCNT_EPI32(src, k, a) VPLZCNTD a, k, src
 
 
-// _mm512_maskz_lzcnt_epi32: Counts the number of leading zero bits in each packed 32-bit
-// integer in "a", and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// _mm512_maskz_lzcnt_epi32
 //
 //	__m512i _mm512_maskz_lzcnt_epi32(__mmask16 k, __m512i a)
 //	AVX512CD: vplzcntd zmm {z}, zmm
@@ -477,8 +412,7 @@
 #define AVX512CD_MM512_MASKZ_LZCNT_EPI32(dst, k, a) VPLZCNTD.Z a, k, dst
 
 
-// _mm512_lzcnt_epi64: Counts the number of leading zero bits in each packed 64-bit integer in
-// "a", and store the results in "dst".
+// _mm512_lzcnt_epi64
 //
 //	__m512i _mm512_lzcnt_epi64(__m512i a)
 //	AVX512CD: vplzcntq zmm, zmm
@@ -487,9 +421,7 @@
 #define AVX512CD_MM512_LZCNT_EPI64(dst, a) VPLZCNTQ a, dst
 
 
-// _mm512_mask_lzcnt_epi64: Counts the number of leading zero bits in each packed 64-bit
-// integer in "a", and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// _mm512_mask_lzcnt_epi64
 //
 //	__m512i _mm512_mask_lzcnt_epi64(__m512i src, __mmask8 k, __m512i a)
 //	AVX512CD: vplzcntq zmm {k}, zmm
@@ -499,9 +431,7 @@
 #define AVX512CD_MM512_MASK_LZCNT_EPI64(src, k, a) VPLZCNTQ a, k, src
 
 
-// _mm512_maskz_lzcnt_epi64: Counts the number of leading zero bits in each packed 64-bit
-// integer in "a", and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// _mm512_maskz_lzcnt_epi64
 //
 //	__m512i _mm512_maskz_lzcnt_epi64(__mmask8 k, __m512i a)
 //	AVX512CD: vplzcntq zmm {z}, zmm

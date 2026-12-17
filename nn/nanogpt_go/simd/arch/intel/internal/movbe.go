@@ -4,8 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// MOVBE_LOADBE_I16 is _loadbe_i16: Load 16 bits from memory, perform a byte swap
-// operation, and store the result in "dst".
+// MOVBE_LOADBE_I16 does the same as the intrinsic _loadbe_i16 (movbe r16, m16).
 func MOVBE_LOADBE_I16(ptr []byte) int16 {
 	{
 		ptr := Ptr(ptr)
@@ -21,8 +20,7 @@ func MOVBE_LOADBE_I16(ptr []byte) int16 {
 	}
 }
 
-// MOVBE_LOADBE_I32 is _loadbe_i32: Load 32 bits from memory, perform a byte swap
-// operation, and store the result in "dst".
+// MOVBE_LOADBE_I32 does the same as the intrinsic _loadbe_i32 (movbe r32, m32).
 func MOVBE_LOADBE_I32(ptr []byte) int32 {
 	{
 		ptr := Ptr(ptr)
@@ -38,8 +36,7 @@ func MOVBE_LOADBE_I32(ptr []byte) int32 {
 	}
 }
 
-// MOVBE_LOADBE_I64 is _loadbe_i64: Load 64 bits from memory, perform a byte swap
-// operation, and store the result in "dst".
+// MOVBE_LOADBE_I64 does the same as the intrinsic _loadbe_i64 (movbe r64, m64).
 func MOVBE_LOADBE_I64(ptr []byte) int64 {
 	{
 		ptr := Ptr(ptr)
@@ -55,8 +52,7 @@ func MOVBE_LOADBE_I64(ptr []byte) int64 {
 	}
 }
 
-// MOVBE_STOREBE_I16 is _storebe_i16: Perform a bit swap operation of the 16 bits in
-// "data", and store the results to memory.
+// MOVBE_STOREBE_I16 does the same as the intrinsic _storebe_i16 (movbe m16, r16).
 func MOVBE_STOREBE_I16(ptr []byte, data int16) {
 	{
 		ptr := Ptr(ptr)
@@ -71,8 +67,7 @@ func MOVBE_STOREBE_I16(ptr []byte, data int16) {
 	}
 }
 
-// MOVBE_STOREBE_I32 is _storebe_i32: Perform a bit swap operation of the 32 bits in
-// "data", and store the results to memory.
+// MOVBE_STOREBE_I32 does the same as the intrinsic _storebe_i32 (movbe m32, r32).
 func MOVBE_STOREBE_I32(ptr []byte, data int32) {
 	{
 		ptr := Ptr(ptr)
@@ -89,8 +84,7 @@ func MOVBE_STOREBE_I32(ptr []byte, data int32) {
 	}
 }
 
-// MOVBE_STOREBE_I64 is _storebe_i64: Perform a bit swap operation of the 64 bits in
-// "data", and store the results to memory.
+// MOVBE_STOREBE_I64 does the same as the intrinsic _storebe_i64 (movbe m64, r64).
 func MOVBE_STOREBE_I64(ptr []byte, data int64) {
 	{
 		ptr := Ptr(ptr)

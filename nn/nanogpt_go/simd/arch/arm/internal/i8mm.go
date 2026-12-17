@@ -4,7 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// I8MM_VMMLAQ_S32 is vmmlaq_s32: Signed 8-bit integer matrix multiply-accumulate. This instruction multiplies the 2x8 matrix of signed 8-bit integer values in the first source vector by the 8x2 matrix of signed 8-bit integer values in the second source vector. The resulting 2x2 32-bit integer matrix product is destructively added to the 32-bit integer matrix accumulator in the destination vector. This is equivalent to performing an 8-way dot product per destination element.
+// I8MM_VMMLAQ_S32 does the same as the intrinsic vmmlaq_s32 (smmla Vd.4S,Vn.16B,Vm.16B).
 func I8MM_VMMLAQ_S32(r Int32x4, a Int8x16, b Int8x16) Int32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -16,7 +16,7 @@ func I8MM_VMMLAQ_S32(r Int32x4, a Int8x16, b Int8x16) Int32x4 {
 	return ret
 }
 
-// I8MM_VMMLAQ_U32 is vmmlaq_u32: Unsigned 8-bit integer matrix multiply-accumulate. This instruction multiplies the 2x8 matrix of unsigned 8-bit integer values in the first source vector by the 8x2 matrix of unsigned 8-bit integer values in the second source vector. The resulting 2x2 32-bit integer matrix product is destructively added to the 32-bit integer matrix accumulator in the destination vector. This is equivalent to performing an 8-way dot product per destination element.
+// I8MM_VMMLAQ_U32 does the same as the intrinsic vmmlaq_u32 (ummla Vd.4S,Vn.16B,Vm.16B).
 func I8MM_VMMLAQ_U32(r Uint32x4, a Uint8x16, b Uint8x16) Uint32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -28,7 +28,7 @@ func I8MM_VMMLAQ_U32(r Uint32x4, a Uint8x16, b Uint8x16) Uint32x4 {
 	return ret
 }
 
-// I8MM_VUSMMLAQ_S32 is vusmmlaq_s32: Unsigned and signed 8-bit integer matrix multiply-accumulate. This instruction multiplies the 2x8 matrix of unsigned 8-bit integer values in the first source vector by the 8x2 matrix of signed 8-bit integer values in the second source vector. The resulting 2x2 32-bit integer matrix product is destructively added to the 32-bit integer matrix accumulator in the destination vector. This is equivalent to performing an 8-way dot product per destination element.
+// I8MM_VUSMMLAQ_S32 does the same as the intrinsic vusmmlaq_s32 (usmmla Vd.4S,Vn.16B,Vm.16B).
 func I8MM_VUSMMLAQ_S32(r Int32x4, a Uint8x16, b Int8x16) Int32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -40,7 +40,7 @@ func I8MM_VUSMMLAQ_S32(r Int32x4, a Uint8x16, b Int8x16) Int32x4 {
 	return ret
 }
 
-// I8MM_VUSDOT_S32 is vusdot_s32: Dot Product vector form with unsigned and signed integers. This instruction performs the dot product of the four unsigned 8-bit integer values in each 32-bit element of the first source register with the four signed 8-bit integer values in the corresponding 32-bit element of the second source register, accumulating the result into the corresponding 32-bit element of the destination register.
+// I8MM_VUSDOT_S32 does the same as the intrinsic vusdot_s32 (usdot Vd.2S,Vn.8B,Vm.8B).
 func I8MM_VUSDOT_S32(r Int32x2, a Uint8x8, b Int8x8) Int32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -52,7 +52,7 @@ func I8MM_VUSDOT_S32(r Int32x2, a Uint8x8, b Int8x8) Int32x2 {
 	return ret
 }
 
-// I8MM_VUSDOT_LANE_S32 is vusdot_lane_s32: Dot Product index form with unsigned and signed integers. This instruction performs the dot product of the four unsigned 8-bit integer values in each 32-bit element of the first source register with the four signed 8-bit integer values in an indexed 32-bit element of the second source register, accumulating the result into the corresponding 32-bit element of the destination register.
+// I8MM_VUSDOT_LANE_S32 does the same as the intrinsic vusdot_lane_s32 (usdot Vd.2S,Vn.8B,Vm.4B[lane]).
 func I8MM_VUSDOT_LANE_S32(r Int32x2, a Uint8x8, b Int8x8, lane int) Int32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -64,7 +64,7 @@ func I8MM_VUSDOT_LANE_S32(r Int32x2, a Uint8x8, b Int8x8, lane int) Int32x2 {
 	return ret
 }
 
-// I8MM_VSUDOT_LANE_S32 is vsudot_lane_s32: Dot product index form with signed and unsigned integers. This instruction performs the dot product of the four signed 8-bit integer values in each 32-bit element of the first source register with the four unsigned 8-bit integer values in an indexed 32-bit element of the second source register, accumulating the result into the corresponding 32-bit element of the destination vector.
+// I8MM_VSUDOT_LANE_S32 does the same as the intrinsic vsudot_lane_s32 (sudot Vd.2S,Vn.8B,Vm.4B[lane]).
 func I8MM_VSUDOT_LANE_S32(r Int32x2, a Int8x8, b Uint8x8, lane int) Int32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -76,7 +76,7 @@ func I8MM_VSUDOT_LANE_S32(r Int32x2, a Int8x8, b Uint8x8, lane int) Int32x2 {
 	return ret
 }
 
-// I8MM_VUSDOT_LANEQ_S32 is vusdot_laneq_s32: Dot Product index form with unsigned and signed integers. This instruction performs the dot product of the four unsigned 8-bit integer values in each 32-bit element of the first source register with the four signed 8-bit integer values in an indexed 32-bit element of the second source register, accumulating the result into the corresponding 32-bit element of the destination register.
+// I8MM_VUSDOT_LANEQ_S32 does the same as the intrinsic vusdot_laneq_s32 (usdot Vd.2S,Vn.8B,Vm.4B[lane]).
 func I8MM_VUSDOT_LANEQ_S32(r Int32x2, a Uint8x8, b Int8x16, lane int) Int32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -88,7 +88,7 @@ func I8MM_VUSDOT_LANEQ_S32(r Int32x2, a Uint8x8, b Int8x16, lane int) Int32x2 {
 	return ret
 }
 
-// I8MM_VSUDOT_LANEQ_S32 is vsudot_laneq_s32: Dot product index form with signed and unsigned integers. This instruction performs the dot product of the four signed 8-bit integer values in each 32-bit element of the first source register with the four unsigned 8-bit integer values in an indexed 32-bit element of the second source register, accumulating the result into the corresponding 32-bit element of the destination vector.
+// I8MM_VSUDOT_LANEQ_S32 does the same as the intrinsic vsudot_laneq_s32 (sudot Vd.2S,Vn.8B,Vm.4B[lane]).
 func I8MM_VSUDOT_LANEQ_S32(r Int32x2, a Int8x8, b Uint8x16, lane int) Int32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -100,7 +100,7 @@ func I8MM_VSUDOT_LANEQ_S32(r Int32x2, a Int8x8, b Uint8x16, lane int) Int32x2 {
 	return ret
 }
 
-// I8MM_VUSDOTQ_S32 is vusdotq_s32: Dot Product vector form with unsigned and signed integers. This instruction performs the dot product of the four unsigned 8-bit integer values in each 32-bit element of the first source register with the four signed 8-bit integer values in the corresponding 32-bit element of the second source register, accumulating the result into the corresponding 32-bit element of the destination register.
+// I8MM_VUSDOTQ_S32 does the same as the intrinsic vusdotq_s32 (usdot Vd.4S,Vn.16B,Vm.16B).
 func I8MM_VUSDOTQ_S32(r Int32x4, a Uint8x16, b Int8x16) Int32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -112,7 +112,7 @@ func I8MM_VUSDOTQ_S32(r Int32x4, a Uint8x16, b Int8x16) Int32x4 {
 	return ret
 }
 
-// I8MM_VUSDOTQ_LANE_S32 is vusdotq_lane_s32: Dot Product index form with unsigned and signed integers. This instruction performs the dot product of the four unsigned 8-bit integer values in each 32-bit element of the first source register with the four signed 8-bit integer values in an indexed 32-bit element of the second source register, accumulating the result into the corresponding 32-bit element of the destination register.
+// I8MM_VUSDOTQ_LANE_S32 does the same as the intrinsic vusdotq_lane_s32 (usdot Vd.4S,Vn.16B,Vm.4B[lane]).
 func I8MM_VUSDOTQ_LANE_S32(r Int32x4, a Uint8x16, b Int8x8, lane int) Int32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -124,7 +124,7 @@ func I8MM_VUSDOTQ_LANE_S32(r Int32x4, a Uint8x16, b Int8x8, lane int) Int32x4 {
 	return ret
 }
 
-// I8MM_VSUDOTQ_LANE_S32 is vsudotq_lane_s32: Dot product index form with signed and unsigned integers. This instruction performs the dot product of the four signed 8-bit integer values in each 32-bit element of the first source register with the four unsigned 8-bit integer values in an indexed 32-bit element of the second source register, accumulating the result into the corresponding 32-bit element of the destination vector.
+// I8MM_VSUDOTQ_LANE_S32 does the same as the intrinsic vsudotq_lane_s32 (sudot Vd.4S,Vn.16B,Vm.4B[lane]).
 func I8MM_VSUDOTQ_LANE_S32(r Int32x4, a Int8x16, b Uint8x8, lane int) Int32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -136,7 +136,7 @@ func I8MM_VSUDOTQ_LANE_S32(r Int32x4, a Int8x16, b Uint8x8, lane int) Int32x4 {
 	return ret
 }
 
-// I8MM_VUSDOTQ_LANEQ_S32 is vusdotq_laneq_s32: Dot Product index form with unsigned and signed integers. This instruction performs the dot product of the four unsigned 8-bit integer values in each 32-bit element of the first source register with the four signed 8-bit integer values in an indexed 32-bit element of the second source register, accumulating the result into the corresponding 32-bit element of the destination register.
+// I8MM_VUSDOTQ_LANEQ_S32 does the same as the intrinsic vusdotq_laneq_s32 (usdot Vd.4S,Vn.16B,Vm.4B[lane]).
 func I8MM_VUSDOTQ_LANEQ_S32(r Int32x4, a Uint8x16, b Int8x16, lane int) Int32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -148,7 +148,7 @@ func I8MM_VUSDOTQ_LANEQ_S32(r Int32x4, a Uint8x16, b Int8x16, lane int) Int32x4 
 	return ret
 }
 
-// I8MM_VSUDOTQ_LANEQ_S32 is vsudotq_laneq_s32: Dot product index form with signed and unsigned integers. This instruction performs the dot product of the four signed 8-bit integer values in each 32-bit element of the first source register with the four unsigned 8-bit integer values in an indexed 32-bit element of the second source register, accumulating the result into the corresponding 32-bit element of the destination vector.
+// I8MM_VSUDOTQ_LANEQ_S32 does the same as the intrinsic vsudotq_laneq_s32 (sudot Vd.4S,Vn.16B,Vm.4B[lane]).
 func I8MM_VSUDOTQ_LANEQ_S32(r Int32x4, a Int8x16, b Uint8x16, lane int) Int32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))

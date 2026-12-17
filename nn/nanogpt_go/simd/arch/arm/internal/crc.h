@@ -13,6 +13,10 @@
 // int16x4x2_t) has a parameter for each register: result0, result1, ...; the registers
 // of a list follow one another (V4, V5).
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instruction, but
+// not what it does. For this, refer to the Arm documentation:
+// https://developer.arm.com/architectures/instruction-sets/intrinsics
+//
 // The Go assembler has no form of some instructions. Their macros write the machine word
 // with WORD and take register numbers, not names: 3 for V3, F3 or R3. The first note of
 // such a macro says so.
@@ -22,12 +26,7 @@
 // zig cc for the same instruction.
 
 
-// __crc32b: CRC32 checksum performs a cyclic redundancy check (CRC) calculation on a value
-// held in a general-purpose register. It takes an input CRC value in the first source operand,
-// performs a CRC on the input value in the second source operand, and returns the output CRC
-// value. The second source operand can be 8, 16, 32, or 64 bits. To align with common usage,
-// the bit order of the values is reversed as part of the operation, and the polynomial
-// 0x04C11DB7 is used for the CRC calculation.
+// __crc32b
 //
 //	uint32_t __crc32b(uint32_t a, uint8_t b)
 //	crc: crc32b Wd,Wn,Wm
@@ -37,12 +36,7 @@
 #define CRC_CRC32B(result, a, b) CRC32B b, a, result
 
 
-// __crc32h: CRC32 checksum performs a cyclic redundancy check (CRC) calculation on a value
-// held in a general-purpose register. It takes an input CRC value in the first source operand,
-// performs a CRC on the input value in the second source operand, and returns the output CRC
-// value. The second source operand can be 8, 16, 32, or 64 bits. To align with common usage,
-// the bit order of the values is reversed as part of the operation, and the polynomial
-// 0x04C11DB7 is used for the CRC calculation.
+// __crc32h
 //
 //	uint32_t __crc32h(uint32_t a, uint16_t b)
 //	crc: crc32h Wd,Wn,Wm
@@ -52,12 +46,7 @@
 #define CRC_CRC32H(result, a, b) CRC32H b, a, result
 
 
-// __crc32w: CRC32 checksum performs a cyclic redundancy check (CRC) calculation on a value
-// held in a general-purpose register. It takes an input CRC value in the first source operand,
-// performs a CRC on the input value in the second source operand, and returns the output CRC
-// value. The second source operand can be 8, 16, 32, or 64 bits. To align with common usage,
-// the bit order of the values is reversed as part of the operation, and the polynomial
-// 0x04C11DB7 is used for the CRC calculation.
+// __crc32w
 //
 //	uint32_t __crc32w(uint32_t a, uint32_t b)
 //	crc: crc32w Wd,Wn,Wm
@@ -67,12 +56,7 @@
 #define CRC_CRC32W(result, a, b) CRC32W b, a, result
 
 
-// __crc32d: CRC32 checksum performs a cyclic redundancy check (CRC) calculation on a value
-// held in a general-purpose register. It takes an input CRC value in the first source operand,
-// performs a CRC on the input value in the second source operand, and returns the output CRC
-// value. The second source operand can be 8, 16, 32, or 64 bits. To align with common usage,
-// the bit order of the values is reversed as part of the operation, and the polynomial
-// 0x04C11DB7 is used for the CRC calculation.
+// __crc32d
 //
 //	uint32_t __crc32d(uint32_t a, uint64_t b)
 //	crc: crc32x Wd,Wn,Xm
@@ -82,12 +66,7 @@
 #define CRC_CRC32D(result, a, b) CRC32X b, a, result
 
 
-// __crc32cb: CRC32 checksum performs a cyclic redundancy check (CRC) calculation on a value
-// held in a general-purpose register. It takes an input CRC value in the first source operand,
-// performs a CRC on the input value in the second source operand, and returns the output CRC
-// value. The second source operand can be 8, 16, 32, or 64 bits. To align with common usage,
-// the bit order of the values is reversed as part of the operation, and the polynomial
-// 0x1EDC6F41 is used for the CRC calculation.
+// __crc32cb
 //
 //	uint32_t __crc32cb(uint32_t a, uint8_t b)
 //	crc: crc32cb Wd,Wn,Wm
@@ -97,12 +76,7 @@
 #define CRC_CRC32CB(result, a, b) CRC32CB b, a, result
 
 
-// __crc32ch: CRC32 checksum performs a cyclic redundancy check (CRC) calculation on a value
-// held in a general-purpose register. It takes an input CRC value in the first source operand,
-// performs a CRC on the input value in the second source operand, and returns the output CRC
-// value. The second source operand can be 8, 16, 32, or 64 bits. To align with common usage,
-// the bit order of the values is reversed as part of the operation, and the polynomial
-// 0x1EDC6F41 is used for the CRC calculation.
+// __crc32ch
 //
 //	uint32_t __crc32ch(uint32_t a, uint16_t b)
 //	crc: crc32ch Wd,Wn,Wm
@@ -112,12 +86,7 @@
 #define CRC_CRC32CH(result, a, b) CRC32CH b, a, result
 
 
-// __crc32cw: CRC32 checksum performs a cyclic redundancy check (CRC) calculation on a value
-// held in a general-purpose register. It takes an input CRC value in the first source operand,
-// performs a CRC on the input value in the second source operand, and returns the output CRC
-// value. The second source operand can be 8, 16, 32, or 64 bits. To align with common usage,
-// the bit order of the values is reversed as part of the operation, and the polynomial
-// 0x1EDC6F41 is used for the CRC calculation.
+// __crc32cw
 //
 //	uint32_t __crc32cw(uint32_t a, uint32_t b)
 //	crc: crc32cw Wd,Wn,Wm
@@ -127,12 +96,7 @@
 #define CRC_CRC32CW(result, a, b) CRC32CW b, a, result
 
 
-// __crc32cd: CRC32 checksum performs a cyclic redundancy check (CRC) calculation on a value
-// held in a general-purpose register. It takes an input CRC value in the first source operand,
-// performs a CRC on the input value in the second source operand, and returns the output CRC
-// value. The second source operand can be 8, 16, 32, or 64 bits. To align with common usage,
-// the bit order of the values is reversed as part of the operation, and the polynomial
-// 0x1EDC6F41 is used for the CRC calculation.
+// __crc32cd
 //
 //	uint32_t __crc32cd(uint32_t a, uint64_t b)
 //	crc: crc32cx Wd,Wn,Xm

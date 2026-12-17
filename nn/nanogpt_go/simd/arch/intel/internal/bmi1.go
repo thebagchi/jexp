@@ -4,9 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// BMI1_BEXTR_U32 is _bextr_u32: Extract contiguous bits from unsigned 32-bit integer "a",
-// and store the result in "dst". Extract the number of bits specified by "len", starting
-// at the bit specified by "start".
+// BMI1_BEXTR_U32 does the same as the intrinsic _bextr_u32 (bextr r32, r32, r32).
 func BMI1_BEXTR_U32(a uint32, start uint32, len_ uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -21,9 +19,7 @@ func BMI1_BEXTR_U32(a uint32, start uint32, len_ uint32) uint32 {
 	}
 }
 
-// BMI1_BEXTR2_U32 is _bextr2_u32: Extract contiguous bits from unsigned 32-bit integer
-// "a", and store the result in "dst". Extract the number of bits specified by bits 15:8 of
-// "control", starting at the bit specified by bits 0:7 of "control".
+// BMI1_BEXTR2_U32 does the same as the intrinsic _bextr2_u32 (bextr r32, r32, r32).
 func BMI1_BEXTR2_U32(a uint32, control uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -41,9 +37,7 @@ func BMI1_BEXTR2_U32(a uint32, control uint32) uint32 {
 	}
 }
 
-// BMI1_BEXTR_U64 is _bextr_u64: Extract contiguous bits from unsigned 64-bit integer "a",
-// and store the result in "dst". Extract the number of bits specified by "len", starting
-// at the bit specified by "start".
+// BMI1_BEXTR_U64 does the same as the intrinsic _bextr_u64 (bextr r64, r64, r64).
 func BMI1_BEXTR_U64(a uint64, start uint32, len_ uint32) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -58,9 +52,7 @@ func BMI1_BEXTR_U64(a uint64, start uint32, len_ uint32) uint64 {
 	}
 }
 
-// BMI1_BEXTR2_U64 is _bextr2_u64: Extract contiguous bits from unsigned 64-bit integer
-// "a", and store the result in "dst". Extract the number of bits specified by bits 15:8 of
-// "control", starting at the bit specified by bits 0:7 of "control"..
+// BMI1_BEXTR2_U64 does the same as the intrinsic _bextr2_u64 (bextr r64, r64, r64).
 func BMI1_BEXTR2_U64(a uint64, control uint64) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -78,9 +70,7 @@ func BMI1_BEXTR2_U64(a uint64, control uint64) uint64 {
 	}
 }
 
-// BMI1_BLSI_U32 is _blsi_u32: Extract the lowest set bit from unsigned 32-bit integer "a"
-// and set the corresponding bit in "dst". All other bits in "dst" are zeroed, and all bits
-// are zeroed if no bits are set in "a".
+// BMI1_BLSI_U32 does the same as the intrinsic _blsi_u32 (blsi r32, r32).
 func BMI1_BLSI_U32(a uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -91,9 +81,7 @@ func BMI1_BLSI_U32(a uint32) uint32 {
 	}
 }
 
-// BMI1_BLSI_U64 is _blsi_u64: Extract the lowest set bit from unsigned 64-bit integer "a"
-// and set the corresponding bit in "dst". All other bits in "dst" are zeroed, and all bits
-// are zeroed if no bits are set in "a".
+// BMI1_BLSI_U64 does the same as the intrinsic _blsi_u64 (blsi r64, r64).
 func BMI1_BLSI_U64(a uint64) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -104,8 +92,7 @@ func BMI1_BLSI_U64(a uint64) uint64 {
 	}
 }
 
-// BMI1_BLSMSK_U32 is _blsmsk_u32: Set all the lower bits of "dst" up to and including the
-// lowest set bit in unsigned 32-bit integer "a".
+// BMI1_BLSMSK_U32 does the same as the intrinsic _blsmsk_u32 (blsmsk r32, r32).
 func BMI1_BLSMSK_U32(a uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -116,8 +103,7 @@ func BMI1_BLSMSK_U32(a uint32) uint32 {
 	}
 }
 
-// BMI1_BLSMSK_U64 is _blsmsk_u64: Set all the lower bits of "dst" up to and including the
-// lowest set bit in unsigned 64-bit integer "a".
+// BMI1_BLSMSK_U64 does the same as the intrinsic _blsmsk_u64 (blsmsk r64, r64).
 func BMI1_BLSMSK_U64(a uint64) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -128,8 +114,7 @@ func BMI1_BLSMSK_U64(a uint64) uint64 {
 	}
 }
 
-// BMI1_BLSR_U32 is _blsr_u32: Copy all bits from unsigned 32-bit integer "a" to "dst", and
-// reset (set to 0) the bit in "dst" that corresponds to the lowest set bit in "a".
+// BMI1_BLSR_U32 does the same as the intrinsic _blsr_u32 (blsr r32, r32).
 func BMI1_BLSR_U32(a uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -140,8 +125,7 @@ func BMI1_BLSR_U32(a uint32) uint32 {
 	}
 }
 
-// BMI1_BLSR_U64 is _blsr_u64: Copy all bits from unsigned 64-bit integer "a" to "dst", and
-// reset (set to 0) the bit in "dst" that corresponds to the lowest set bit in "a".
+// BMI1_BLSR_U64 does the same as the intrinsic _blsr_u64 (blsr r64, r64).
 func BMI1_BLSR_U64(a uint64) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -152,8 +136,7 @@ func BMI1_BLSR_U64(a uint64) uint64 {
 	}
 }
 
-// BMI1_ANDN_U32 is _andn_u32: Compute the bitwise NOT of 32-bit integer "a" and then AND
-// with b, and store the results in dst.
+// BMI1_ANDN_U32 does the same as the intrinsic _andn_u32 (andn r32, r32, r32).
 func BMI1_ANDN_U32(a uint32, b uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -165,8 +148,7 @@ func BMI1_ANDN_U32(a uint32, b uint32) uint32 {
 	}
 }
 
-// BMI1_ANDN_U64 is _andn_u64: Compute the bitwise NOT of 64-bit integer "a" and then AND
-// with b, and store the results in dst.
+// BMI1_ANDN_U64 does the same as the intrinsic _andn_u64 (andn r64, r64, r64).
 func BMI1_ANDN_U64(a uint64, b uint64) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -178,8 +160,7 @@ func BMI1_ANDN_U64(a uint64, b uint64) uint64 {
 	}
 }
 
-// BMI1_TZCNT_U16 is _tzcnt_u16: Count the number of trailing zero bits in unsigned 16-bit
-// integer "a", and return that count in "dst".
+// BMI1_TZCNT_U16 does the same as the intrinsic _tzcnt_u16 (tzcnt r16, r16).
 func BMI1_TZCNT_U16(a uint16) uint16 {
 	{
 		a := FromUint(uint64(a), 16, KU)
@@ -196,8 +177,7 @@ func BMI1_TZCNT_U16(a uint16) uint16 {
 	}
 }
 
-// BMI1_TZCNT_U32 is _tzcnt_u32: Count the number of trailing zero bits in unsigned 32-bit
-// integer "a", and return that count in "dst".
+// BMI1_TZCNT_U32 does the same as the intrinsic _tzcnt_u32 (tzcnt r32, r32).
 func BMI1_TZCNT_U32(a uint32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -214,8 +194,7 @@ func BMI1_TZCNT_U32(a uint32) uint32 {
 	}
 }
 
-// BMI1_TZCNT_U64 is _tzcnt_u64: Count the number of trailing zero bits in unsigned 64-bit
-// integer "a", and return that count in "dst".
+// BMI1_TZCNT_U64 does the same as the intrinsic _tzcnt_u64 (tzcnt r64, r64).
 func BMI1_TZCNT_U64(a uint64) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -232,8 +211,7 @@ func BMI1_TZCNT_U64(a uint64) uint64 {
 	}
 }
 
-// BMI1_MM_TZCNT_32 is _mm_tzcnt_32: Count the number of trailing zero bits in unsigned
-// 32-bit integer "a", and return that count in "dst".
+// BMI1_MM_TZCNT_32 does the same as the intrinsic _mm_tzcnt_32 (tzcnt r32, r32).
 func BMI1_MM_TZCNT_32(a uint32) int32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -250,8 +228,7 @@ func BMI1_MM_TZCNT_32(a uint32) int32 {
 	}
 }
 
-// BMI1_MM_TZCNT_64 is _mm_tzcnt_64: Count the number of trailing zero bits in unsigned
-// 64-bit integer "a", and return that count in "dst".
+// BMI1_MM_TZCNT_64 does the same as the intrinsic _mm_tzcnt_64 (tzcnt r64, r64).
 func BMI1_MM_TZCNT_64(a uint64) int64 {
 	{
 		a := FromUint(uint64(a), 64, KU)

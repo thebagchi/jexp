@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,10 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _fxrstor: Reload the x87 FPU, MMX technology, XMM, and MXCSR registers from the 512-byte
-// memory image at "mem_addr". This data should have been written to memory previously using
-// the FXSAVE instruction, and in the same format as required by the operating mode. "mem_addr"
-// must be aligned on a 16-byte boundary.
+// _fxrstor
 //
 //	void _fxrstor(void * mem_addr)
 //	FXSR: fxrstor m512
@@ -36,10 +47,7 @@
 #define FXSR_FXRSTOR(mem_addr) FXRSTOR mem_addr
 
 
-// _fxrstor64: Reload the x87 FPU, MMX technology, XMM, and MXCSR registers from the 512-byte
-// memory image at "mem_addr". This data should have been written to memory previously using
-// the FXSAVE64 instruction, and in the same format as required by the operating mode.
-// "mem_addr" must be aligned on a 16-byte boundary.
+// _fxrstor64
 //
 //	void _fxrstor64(void * mem_addr)
 //	FXSR: fxrstor64 m512
@@ -47,10 +55,7 @@
 #define FXSR_FXRSTOR64(mem_addr) FXRSTOR64 mem_addr
 
 
-// _fxsave: Save the current state of the x87 FPU, MMX technology, XMM, and MXCSR registers to
-// a 512-byte memory location at "mem_addr". The layout of the 512-byte region depends on the
-// operating mode. Bytes [511:464] are available for software use and will not be overwritten
-// by the processor.
+// _fxsave
 //
 //	void _fxsave(void * mem_addr)
 //	FXSR: fxsave m512
@@ -58,10 +63,7 @@
 #define FXSR_FXSAVE(mem_addr) FXSAVE mem_addr
 
 
-// _fxsave64: Save the current state of the x87 FPU, MMX technology, XMM, and MXCSR registers
-// to a 512-byte memory location at "mem_addr". The layout of the 512-byte region depends on
-// the operating mode. Bytes [511:464] are available for software use and will not be
-// overwritten by the processor.
+// _fxsave64
 //
 //	void _fxsave64(void * mem_addr)
 //	FXSR: fxsave64 m512

@@ -4,107 +4,107 @@ package arm
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/arm/internal"
 
-// SHA3_VSHA512HQ_U64 is vsha512hq_u64: SHA512 Hash update part 1 takes the values from the three 128-bit source SIMD&FP registers and produces a 128-bit output value that combines the sigma1 and chi functions of two iterations of the SHA512 computation. It returns this value to the destination SIMD&FP register.
+// SHA3_VSHA512HQ_U64 does the same as the intrinsic vsha512hq_u64 (sha512h Qd,Qn,Vm.2D).
 func SHA3_VSHA512HQ_U64(hash_ed Uint64x2, hash_gf Uint64x2, kwh_kwh2 Uint64x2) Uint64x2 {
 	return internal.SHA3_VSHA512HQ_U64(hash_ed, hash_gf, kwh_kwh2)
 }
 
-// SHA3_VSHA512H2Q_U64 is vsha512h2q_u64: SHA512 Hash update part 2 takes the values from the three 128-bit source SIMD&FP registers and produces a 128-bit output value that combines the sigma0 and majority functions of two iterations of the SHA512 computation. It returns this value to the destination SIMD&FP register.
+// SHA3_VSHA512H2Q_U64 does the same as the intrinsic vsha512h2q_u64 (sha512h2 Qd,Qn,Vm.2D).
 func SHA3_VSHA512H2Q_U64(sum_ab Uint64x2, hash_c_ Uint64x2, hash_ab Uint64x2) Uint64x2 {
 	return internal.SHA3_VSHA512H2Q_U64(sum_ab, hash_c_, hash_ab)
 }
 
-// SHA3_VSHA512SU0Q_U64 is vsha512su0q_u64: SHA512 Schedule Update 0 takes the values from the two 128-bit source SIMD&FP registers and produces a 128-bit output value that combines the gamma0 functions of two iterations of the SHA512 schedule update that are performed after the first 16 iterations within a block. It returns this value to the destination SIMD&FP register.
+// SHA3_VSHA512SU0Q_U64 does the same as the intrinsic vsha512su0q_u64 (sha512su0 Vd.2D,Vn.2D).
 func SHA3_VSHA512SU0Q_U64(w0_1 Uint64x2, w2_ Uint64x2) Uint64x2 {
 	return internal.SHA3_VSHA512SU0Q_U64(w0_1, w2_)
 }
 
-// SHA3_VSHA512SU1Q_U64 is vsha512su1q_u64: SHA512 Schedule Update 1 takes the values from the three source SIMD&FP registers and produces a 128-bit output value that combines the gamma1 functions of two iterations of the SHA512 schedule update that are performed after the first 16 iterations within a block. It returns this value to the destination SIMD&FP register.
+// SHA3_VSHA512SU1Q_U64 does the same as the intrinsic vsha512su1q_u64 (sha512su1 Vd.2D,Vn.2D,Vm.2D).
 func SHA3_VSHA512SU1Q_U64(s01_s02 Uint64x2, w14_15 Uint64x2, w9_10 Uint64x2) Uint64x2 {
 	return internal.SHA3_VSHA512SU1Q_U64(s01_s02, w14_15, w9_10)
 }
 
-// SHA3_VEOR3Q_U8 is veor3q_u8: Three-way Exclusive OR performs a three-way exclusive OR of the values in the three source SIMD&FP registers, and writes the result to the destination SIMD&FP register.
+// SHA3_VEOR3Q_U8 does the same as the intrinsic veor3q_u8 (eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B).
 func SHA3_VEOR3Q_U8(a Uint8x16, b Uint8x16, c Uint8x16) Uint8x16 {
 	return internal.SHA3_VEOR3Q_U8(a, b, c)
 }
 
-// SHA3_VEOR3Q_U16 is veor3q_u16: Three-way Exclusive OR performs a three-way exclusive OR of the values in the three source SIMD&FP registers, and writes the result to the destination SIMD&FP register.
+// SHA3_VEOR3Q_U16 does the same as the intrinsic veor3q_u16 (eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B).
 func SHA3_VEOR3Q_U16(a Uint16x8, b Uint16x8, c Uint16x8) Uint16x8 {
 	return internal.SHA3_VEOR3Q_U16(a, b, c)
 }
 
-// SHA3_VEOR3Q_U32 is veor3q_u32: Three-way Exclusive OR performs a three-way exclusive OR of the values in the three source SIMD&FP registers, and writes the result to the destination SIMD&FP register.
+// SHA3_VEOR3Q_U32 does the same as the intrinsic veor3q_u32 (eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B).
 func SHA3_VEOR3Q_U32(a Uint32x4, b Uint32x4, c Uint32x4) Uint32x4 {
 	return internal.SHA3_VEOR3Q_U32(a, b, c)
 }
 
-// SHA3_VEOR3Q_U64 is veor3q_u64: Three-way Exclusive OR performs a three-way exclusive OR of the values in the three source SIMD&FP registers, and writes the result to the destination SIMD&FP register.
+// SHA3_VEOR3Q_U64 does the same as the intrinsic veor3q_u64 (eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B).
 func SHA3_VEOR3Q_U64(a Uint64x2, b Uint64x2, c Uint64x2) Uint64x2 {
 	return internal.SHA3_VEOR3Q_U64(a, b, c)
 }
 
-// SHA3_VEOR3Q_S8 is veor3q_s8: Three-way Exclusive OR performs a three-way exclusive OR of the values in the three source SIMD&FP registers, and writes the result to the destination SIMD&FP register.
+// SHA3_VEOR3Q_S8 does the same as the intrinsic veor3q_s8 (eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B).
 func SHA3_VEOR3Q_S8(a Int8x16, b Int8x16, c Int8x16) Int8x16 {
 	return internal.SHA3_VEOR3Q_S8(a, b, c)
 }
 
-// SHA3_VEOR3Q_S16 is veor3q_s16: Three-way Exclusive OR performs a three-way exclusive OR of the values in the three source SIMD&FP registers, and writes the result to the destination SIMD&FP register.
+// SHA3_VEOR3Q_S16 does the same as the intrinsic veor3q_s16 (eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B).
 func SHA3_VEOR3Q_S16(a Int16x8, b Int16x8, c Int16x8) Int16x8 {
 	return internal.SHA3_VEOR3Q_S16(a, b, c)
 }
 
-// SHA3_VEOR3Q_S32 is veor3q_s32: Three-way Exclusive OR performs a three-way exclusive OR of the values in the three source SIMD&FP registers, and writes the result to the destination SIMD&FP register.
+// SHA3_VEOR3Q_S32 does the same as the intrinsic veor3q_s32 (eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B).
 func SHA3_VEOR3Q_S32(a Int32x4, b Int32x4, c Int32x4) Int32x4 {
 	return internal.SHA3_VEOR3Q_S32(a, b, c)
 }
 
-// SHA3_VEOR3Q_S64 is veor3q_s64: Three-way Exclusive OR performs a three-way exclusive OR of the values in the three source SIMD&FP registers, and writes the result to the destination SIMD&FP register.
+// SHA3_VEOR3Q_S64 does the same as the intrinsic veor3q_s64 (eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B).
 func SHA3_VEOR3Q_S64(a Int64x2, b Int64x2, c Int64x2) Int64x2 {
 	return internal.SHA3_VEOR3Q_S64(a, b, c)
 }
 
-// SHA3_VRAX1Q_U64 is vrax1q_u64: Rotate and Exclusive OR rotates each 64-bit element of the 128-bit vector in a source SIMD&FP register left by 1, performs a bitwise exclusive OR of the resulting 128-bit vector and the vector in another source SIMD&FP register, and writes the result to the destination SIMD&FP register.
+// SHA3_VRAX1Q_U64 does the same as the intrinsic vrax1q_u64 (rax1 Vd.2D,Vn.2D,Vm.2D).
 func SHA3_VRAX1Q_U64(a Uint64x2, b Uint64x2) Uint64x2 {
 	return internal.SHA3_VRAX1Q_U64(a, b)
 }
 
-// SHA3_VBCAXQ_U8 is vbcaxq_u8: Bit Clear and Exclusive OR performs a bitwise AND of the 128-bit vector in a source SIMD&FP register and the complement of the vector in another source SIMD&FP register, then performs a bitwise exclusive OR of the resulting vector and the vector in a third source SIMD&FP register, and writes the result to the destination SIMD&FP register.
+// SHA3_VBCAXQ_U8 does the same as the intrinsic vbcaxq_u8 (bcax Vd.16B,Vn.16B,Vm.16B,Va.16B).
 func SHA3_VBCAXQ_U8(a Uint8x16, b Uint8x16, c Uint8x16) Uint8x16 {
 	return internal.SHA3_VBCAXQ_U8(a, b, c)
 }
 
-// SHA3_VBCAXQ_U16 is vbcaxq_u16: Bit Clear and Exclusive OR performs a bitwise AND of the 128-bit vector in a source SIMD&FP register and the complement of the vector in another source SIMD&FP register, then performs a bitwise exclusive OR of the resulting vector and the vector in a third source SIMD&FP register, and writes the result to the destination SIMD&FP register.
+// SHA3_VBCAXQ_U16 does the same as the intrinsic vbcaxq_u16 (bcax Vd.16B,Vn.16B,Vm.16B,Va.16B).
 func SHA3_VBCAXQ_U16(a Uint16x8, b Uint16x8, c Uint16x8) Uint16x8 {
 	return internal.SHA3_VBCAXQ_U16(a, b, c)
 }
 
-// SHA3_VBCAXQ_U32 is vbcaxq_u32: Bit Clear and Exclusive OR performs a bitwise AND of the 128-bit vector in a source SIMD&FP register and the complement of the vector in another source SIMD&FP register, then performs a bitwise exclusive OR of the resulting vector and the vector in a third source SIMD&FP register, and writes the result to the destination SIMD&FP register.
+// SHA3_VBCAXQ_U32 does the same as the intrinsic vbcaxq_u32 (bcax Vd.16B,Vn.16B,Vm.16B,Va.16B).
 func SHA3_VBCAXQ_U32(a Uint32x4, b Uint32x4, c Uint32x4) Uint32x4 {
 	return internal.SHA3_VBCAXQ_U32(a, b, c)
 }
 
-// SHA3_VBCAXQ_U64 is vbcaxq_u64: Bit Clear and Exclusive OR performs a bitwise AND of the 128-bit vector in a source SIMD&FP register and the complement of the vector in another source SIMD&FP register, then performs a bitwise exclusive OR of the resulting vector and the vector in a third source SIMD&FP register, and writes the result to the destination SIMD&FP register.
+// SHA3_VBCAXQ_U64 does the same as the intrinsic vbcaxq_u64 (bcax Vd.16B,Vn.16B,Vm.16B,Va.16B).
 func SHA3_VBCAXQ_U64(a Uint64x2, b Uint64x2, c Uint64x2) Uint64x2 {
 	return internal.SHA3_VBCAXQ_U64(a, b, c)
 }
 
-// SHA3_VBCAXQ_S8 is vbcaxq_s8: Bit Clear and Exclusive OR performs a bitwise AND of the 128-bit vector in a source SIMD&FP register and the complement of the vector in another source SIMD&FP register, then performs a bitwise exclusive OR of the resulting vector and the vector in a third source SIMD&FP register, and writes the result to the destination SIMD&FP register.
+// SHA3_VBCAXQ_S8 does the same as the intrinsic vbcaxq_s8 (bcax Vd.16B,Vn.16B,Vm.16B,Va.16B).
 func SHA3_VBCAXQ_S8(a Int8x16, b Int8x16, c Int8x16) Int8x16 {
 	return internal.SHA3_VBCAXQ_S8(a, b, c)
 }
 
-// SHA3_VBCAXQ_S16 is vbcaxq_s16: Bit Clear and Exclusive OR performs a bitwise AND of the 128-bit vector in a source SIMD&FP register and the complement of the vector in another source SIMD&FP register, then performs a bitwise exclusive OR of the resulting vector and the vector in a third source SIMD&FP register, and writes the result to the destination SIMD&FP register.
+// SHA3_VBCAXQ_S16 does the same as the intrinsic vbcaxq_s16 (bcax Vd.16B,Vn.16B,Vm.16B,Va.16B).
 func SHA3_VBCAXQ_S16(a Int16x8, b Int16x8, c Int16x8) Int16x8 {
 	return internal.SHA3_VBCAXQ_S16(a, b, c)
 }
 
-// SHA3_VBCAXQ_S32 is vbcaxq_s32: Bit Clear and Exclusive OR performs a bitwise AND of the 128-bit vector in a source SIMD&FP register and the complement of the vector in another source SIMD&FP register, then performs a bitwise exclusive OR of the resulting vector and the vector in a third source SIMD&FP register, and writes the result to the destination SIMD&FP register.
+// SHA3_VBCAXQ_S32 does the same as the intrinsic vbcaxq_s32 (bcax Vd.16B,Vn.16B,Vm.16B,Va.16B).
 func SHA3_VBCAXQ_S32(a Int32x4, b Int32x4, c Int32x4) Int32x4 {
 	return internal.SHA3_VBCAXQ_S32(a, b, c)
 }
 
-// SHA3_VBCAXQ_S64 is vbcaxq_s64: Bit Clear and Exclusive OR performs a bitwise AND of the 128-bit vector in a source SIMD&FP register and the complement of the vector in another source SIMD&FP register, then performs a bitwise exclusive OR of the resulting vector and the vector in a third source SIMD&FP register, and writes the result to the destination SIMD&FP register.
+// SHA3_VBCAXQ_S64 does the same as the intrinsic vbcaxq_s64 (bcax Vd.16B,Vn.16B,Vm.16B,Va.16B).
 func SHA3_VBCAXQ_S64(a Int64x2, b Int64x2, c Int64x2) Int64x2 {
 	return internal.SHA3_VBCAXQ_S64(a, b, c)
 }

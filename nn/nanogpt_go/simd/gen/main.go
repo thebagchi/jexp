@@ -29,7 +29,10 @@
 //	  |                      VEX form of each SSE intrinsic            oracle.go
 //	  |                      -> 6,973 units, one C function each
 //	  |
-//	  +-3-- CompileAll       ORACLE, in parallel by CPU feature:       x86/compile.go
+//	  +-3-- Compile          ORACLE, in parallel by CPU feature. It    x86/compile.go
+//	  |                      uses only the features of the Intel data;
+//	  |                      a unit without a macro gets a second try
+//	  |                      with the features of its family (Widen)
 //	  |                        oracle.c.tmpl -> x.c
 //	  |                        gcc-13 or clang-14 -O2 -S -> x.s
 //	  |                        on errors: drop the failed functions,
@@ -43,7 +46,8 @@
 //	  |                      convention -> core instructions, the
 //	  |                      register of each parameter and of the
 //	  |                      result; or fixed registers (mulx,
-//	  |                      pcmpestri, ...); or why there is no macro
+//	  |                      pcmpestri, ...); or why there is no macro.
+//	  |                      A mask is always in a K register          x86/kmov.go
 //	  |
 //	  +-6-- FillCode         code of zig cc for the shapes whose       x86/bytemacro.go
 //	  |                      instructions the compiler's assembler
@@ -56,6 +60,10 @@
 //	  |                        go tool asm -e, drop the rejected lines
 //	  |                        go tool asm -S -> hex of each function
 //	  |                        keep the candidate with the same code
+//	  |
+//	  |     CheckFeatures    GNU as with .arch: a macro that needs a   x86/features.go
+//	  |                      feature that the Intel data does not name
+//	  |                      gets a CAUTION line
 //	  |
 //	  +-8-- MacroOf          all core instructions have a Go form:     x86/macro.go
 //	  |                      registers become parameters (a, b, k,
@@ -88,6 +96,11 @@
 //	        WriteCalls       out/intel/internal/calls_amd64.s, .go:    x86/install.go
 //	                         one Check<NAME> function for each macro,
 //	                         so that go build checks every header again
+//	        WriteSkipped     out/intel/skipped.txt: the intrinsics     x86/skipped.go
+//	                         without a macro, and why
+//
+// The generator does not copy the descriptions of the data files into its output, because
+// the terms of Intel and Arm do not allow copies.
 //
 // For NEON (-isa arm), the macros come from the instruction of each intrinsic in the Arm
 // data (arm/gen.go). The Go equivalents come from the ASL of the operations in armops.json:

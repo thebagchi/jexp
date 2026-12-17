@@ -4,52 +4,52 @@ package arm
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/arm/internal"
 
-// SHA2_VSHA1CQ_U32 is vsha1cq_u32: SHA1 hash update (choose).
+// SHA2_VSHA1CQ_U32 does the same as the intrinsic vsha1cq_u32 (sha1c Qd,Sn,Vm.4S).
 func SHA2_VSHA1CQ_U32(hash_abcd Uint32x4, hash_e uint32, wk Uint32x4) Uint32x4 {
 	return internal.SHA2_VSHA1CQ_U32(hash_abcd, hash_e, wk)
 }
 
-// SHA2_VSHA1PQ_U32 is vsha1pq_u32: SHA1 hash update (parity).
+// SHA2_VSHA1PQ_U32 does the same as the intrinsic vsha1pq_u32 (sha1p Qd,Sn,Vm.4S).
 func SHA2_VSHA1PQ_U32(hash_abcd Uint32x4, hash_e uint32, wk Uint32x4) Uint32x4 {
 	return internal.SHA2_VSHA1PQ_U32(hash_abcd, hash_e, wk)
 }
 
-// SHA2_VSHA1MQ_U32 is vsha1mq_u32: SHA1 hash update (majority).
+// SHA2_VSHA1MQ_U32 does the same as the intrinsic vsha1mq_u32 (sha1m Qd,Sn,Vm.4S).
 func SHA2_VSHA1MQ_U32(hash_abcd Uint32x4, hash_e uint32, wk Uint32x4) Uint32x4 {
 	return internal.SHA2_VSHA1MQ_U32(hash_abcd, hash_e, wk)
 }
 
-// SHA2_VSHA1H_U32 is vsha1h_u32: SHA1 fixed rotate.
+// SHA2_VSHA1H_U32 does the same as the intrinsic vsha1h_u32 (sha1h Sd,Sn).
 func SHA2_VSHA1H_U32(hash_e uint32) uint32 {
 	return internal.SHA2_VSHA1H_U32(hash_e)
 }
 
-// SHA2_VSHA1SU0Q_U32 is vsha1su0q_u32: SHA1 schedule update 0.
+// SHA2_VSHA1SU0Q_U32 does the same as the intrinsic vsha1su0q_u32 (sha1su0 Vd.4S,Vn.4S,Vm.4S).
 func SHA2_VSHA1SU0Q_U32(w0_3 Uint32x4, w4_7 Uint32x4, w8_11 Uint32x4) Uint32x4 {
 	return internal.SHA2_VSHA1SU0Q_U32(w0_3, w4_7, w8_11)
 }
 
-// SHA2_VSHA1SU1Q_U32 is vsha1su1q_u32: SHA1 schedule update 1.
+// SHA2_VSHA1SU1Q_U32 does the same as the intrinsic vsha1su1q_u32 (sha1su1 Vd.4S,Vn.4S).
 func SHA2_VSHA1SU1Q_U32(tw0_3 Uint32x4, w12_15 Uint32x4) Uint32x4 {
 	return internal.SHA2_VSHA1SU1Q_U32(tw0_3, w12_15)
 }
 
-// SHA2_VSHA256HQ_U32 is vsha256hq_u32: SHA256 hash update (part 1).
+// SHA2_VSHA256HQ_U32 does the same as the intrinsic vsha256hq_u32 (sha256h Qd,Qn,Vm.4S).
 func SHA2_VSHA256HQ_U32(hash_abcd Uint32x4, hash_efgh Uint32x4, wk Uint32x4) Uint32x4 {
 	return internal.SHA2_VSHA256HQ_U32(hash_abcd, hash_efgh, wk)
 }
 
-// SHA2_VSHA256H2Q_U32 is vsha256h2q_u32: SHA256 hash update (part 2).
+// SHA2_VSHA256H2Q_U32 does the same as the intrinsic vsha256h2q_u32 (sha256h2 Qd,Qn,Vm.4S).
 func SHA2_VSHA256H2Q_U32(hash_efgh Uint32x4, hash_abcd Uint32x4, wk Uint32x4) Uint32x4 {
 	return internal.SHA2_VSHA256H2Q_U32(hash_efgh, hash_abcd, wk)
 }
 
-// SHA2_VSHA256SU0Q_U32 is vsha256su0q_u32: SHA256 schedule update 0.
+// SHA2_VSHA256SU0Q_U32 does the same as the intrinsic vsha256su0q_u32 (sha256su0 Vd.4S,Vn.4S).
 func SHA2_VSHA256SU0Q_U32(w0_3 Uint32x4, w4_7 Uint32x4) Uint32x4 {
 	return internal.SHA2_VSHA256SU0Q_U32(w0_3, w4_7)
 }
 
-// SHA2_VSHA256SU1Q_U32 is vsha256su1q_u32: SHA256 schedule update 1.
+// SHA2_VSHA256SU1Q_U32 does the same as the intrinsic vsha256su1q_u32 (sha256su1 Vd.4S,Vn.4S,Vm.4S).
 func SHA2_VSHA256SU1Q_U32(tw0_3 Uint32x4, w8_11 Uint32x4, w12_15 Uint32x4) Uint32x4 {
 	return internal.SHA2_VSHA256SU1Q_U32(tw0_3, w8_11, w12_15)
 }

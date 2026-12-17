@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,8 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm_extract_pi16: Extract a 16-bit integer from "a", selected with "imm8", and store the
-// result in the lower element of "dst".
+// _mm_extract_pi16
 //
 //	int _mm_extract_pi16(__m64 a, int imm8)
 //	SSE: pextrw r32, mm, imm8
@@ -43,8 +56,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _m_pextrw: Extract a 16-bit integer from "a", selected with "imm8", and store the result in
-// the lower element of "dst".
+// _m_pextrw
 //
 //	int _m_pextrw(__m64 a, int imm8)
 //	SSE: pextrw r32, mm, imm8
@@ -61,8 +73,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_insert_pi16: Copy "a" to "dst", and insert the 16-bit integer "i" into "dst" at the
-// location specified by "imm8".
+// _mm_insert_pi16
 //
 //	__m64 _mm_insert_pi16(__m64 a, int i, int imm8)
 //	SSE: pinsrw mm, r32, imm8
@@ -85,8 +96,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _m_pinsrw: Copy "a" to "dst", and insert the 16-bit integer "i" into "dst" at the location
-// specified by "imm8".
+// _m_pinsrw
 //
 //	__m64 _m_pinsrw(__m64 a, int i, int imm8)
 //	SSE: pinsrw mm, r32, imm8
@@ -109,8 +119,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_shuffle_pi16: Shuffle 16-bit integers in "a" using the control in "imm8", and store the
-// results in "dst".
+// _mm_shuffle_pi16
 //
 //	__m64 _mm_shuffle_pi16(__m64 a, int imm8)
 //	SSE: pshufw mm, mm, imm8
@@ -122,8 +131,7 @@
 	PSHUFW $(imm8), dst, dst
 
 
-// _m_pshufw: Shuffle 16-bit integers in "a" using the control in "imm8", and store the results
-// in "dst".
+// _m_pshufw
 //
 //	__m64 _m_pshufw(__m64 a, int imm8)
 //	SSE: pshufw mm, mm, imm8
@@ -135,8 +143,7 @@
 	PSHUFW $(imm8), dst, dst
 
 
-// _mm_shuffle_ps: Shuffle single-precision (32-bit) floating-point elements in "a" using the
-// control in "imm8", and store the results in "dst".
+// _mm_shuffle_ps
 //
 //	__m128 _mm_shuffle_ps(__m128 a, __m128 b, unsigned int imm8)
 //	SSE: shufps xmm, xmm, imm8
@@ -146,8 +153,7 @@
 #define SSE_MM_SHUFFLE_PS(a, b, imm8) SHUFPS $(imm8), b, a
 
 
-// _mm_shuffle_ps: Shuffle single-precision (32-bit) floating-point elements in "a" using the
-// control in "imm8", and store the results in "dst".
+// _mm_shuffle_ps
 //
 //	__m128 _mm_shuffle_ps(__m128 a, __m128 b, unsigned int imm8)
 //	SSE: shufps xmm, xmm, imm8
@@ -158,8 +164,7 @@
 #define SSE_MM_SHUFFLE_PS_VEX(dst, a, b, imm8) VSHUFPS $(imm8), b, a, dst
 
 
-// _mm_unpackhi_ps: Unpack and interleave single-precision (32-bit) floating-point elements
-// from the high half "a" and "b", and store the results in "dst".
+// _mm_unpackhi_ps
 //
 //	__m128 _mm_unpackhi_ps(__m128 a, __m128 b)
 //	SSE: unpckhps xmm, xmm
@@ -168,8 +173,7 @@
 #define SSE_MM_UNPACKHI_PS(a, b) UNPCKHPS b, a
 
 
-// _mm_unpackhi_ps: Unpack and interleave single-precision (32-bit) floating-point elements
-// from the high half "a" and "b", and store the results in "dst".
+// _mm_unpackhi_ps
 //
 //	__m128 _mm_unpackhi_ps(__m128 a, __m128 b)
 //	SSE: unpckhps xmm, xmm
@@ -179,8 +183,7 @@
 #define SSE_MM_UNPACKHI_PS_VEX(dst, a, b) VUNPCKHPS b, a, dst
 
 
-// _mm_unpacklo_ps: Unpack and interleave single-precision (32-bit) floating-point elements
-// from the low half of "a" and "b", and store the results in "dst".
+// _mm_unpacklo_ps
 //
 //	__m128 _mm_unpacklo_ps(__m128 a, __m128 b)
 //	SSE: unpcklps xmm, xmm
@@ -189,8 +192,7 @@
 #define SSE_MM_UNPACKLO_PS(a, b) UNPCKLPS b, a
 
 
-// _mm_unpacklo_ps: Unpack and interleave single-precision (32-bit) floating-point elements
-// from the low half of "a" and "b", and store the results in "dst".
+// _mm_unpacklo_ps
 //
 //	__m128 _mm_unpacklo_ps(__m128 a, __m128 b)
 //	SSE: unpcklps xmm, xmm
@@ -200,13 +202,7 @@
 #define SSE_MM_UNPACKLO_PS_VEX(dst, a, b) VUNPCKLPS b, a, dst
 
 
-// _mm_prefetch: Fetch the line of data from memory that contains address "p" to a location in
-// the cache hierarchy specified by the locality hint "i", which can be one of:<ul>
-// <li>_MM_HINT_T0 // 3, move data using the T0 hint. The PREFETCHT0 instruction will be
-// generated.</li> <li>_MM_HINT_T1 // 2, move data using the T1 hint. The PREFETCHT1
-// instruction will be generated.</li> <li>_MM_HINT_T2 // 1, move data using the T2 hint. The
-// PREFETCHT2 instruction will be generated.</li> <li>_MM_HINT_NTA // 0, move data using the
-// non-temporal access (NTA) hint. The PREFETCHNTA instruction will be generated.</li>
+// _mm_prefetch
 //
 //	void _mm_prefetch(char const* p, int i)
 //	SSE: prefetchnta m8; prefetcht0 m8; prefetcht1 m8; prefetcht2 m8
@@ -214,17 +210,14 @@
 #define SSE_MM_PREFETCH(p) PREFETCHT0 p
 
 
-// _mm_sfence: Perform a serializing operation on all store-to-memory instructions that were
-// issued prior to this instruction. Guarantees that every store instruction that precedes, in
-// program order, is globally visible before any store instruction which follows the fence in
-// program order.
+// _mm_sfence
 //
 //	void _mm_sfence()
 //	SSE: sfence 
 #define SSE_MM_SFENCE() SFENCE
 
 
-// _mm_undefined_ps: Return vector of type __m128 with undefined elements.
+// _mm_undefined_ps
 //
 //	__m128 _mm_undefined_ps()
 //	SSE: a sequence
@@ -232,8 +225,7 @@
 #define SSE_MM_UNDEFINED_PS(dst) PXOR dst, dst
 
 
-// _mm_max_pi16: Compare packed signed 16-bit integers in "a" and "b", and store packed maximum
-// values in "dst".
+// _mm_max_pi16
 //
 //	__m64 _mm_max_pi16(__m64 a, __m64 b)
 //	SSE: pmaxsw mm, mm
@@ -260,8 +252,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _m_pmaxsw: Compare packed signed 16-bit integers in "a" and "b", and store packed maximum
-// values in "dst".
+// _m_pmaxsw
 //
 //	__m64 _m_pmaxsw(__m64 a, __m64 b)
 //	SSE: pmaxsw mm, mm
@@ -288,8 +279,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_max_pu8: Compare packed unsigned 8-bit integers in "a" and "b", and store packed maximum
-// values in "dst".
+// _mm_max_pu8
 //
 //	__m64 _mm_max_pu8(__m64 a, __m64 b)
 //	SSE: pmaxub mm, mm
@@ -316,8 +306,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _m_pmaxub: Compare packed unsigned 8-bit integers in "a" and "b", and store packed maximum
-// values in "dst".
+// _m_pmaxub
 //
 //	__m64 _m_pmaxub(__m64 a, __m64 b)
 //	SSE: pmaxub mm, mm
@@ -344,8 +333,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_min_pi16: Compare packed signed 16-bit integers in "a" and "b", and store packed minimum
-// values in "dst".
+// _mm_min_pi16
 //
 //	__m64 _mm_min_pi16(__m64 a, __m64 b)
 //	SSE: pminsw mm, mm
@@ -372,8 +360,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _m_pminsw: Compare packed signed 16-bit integers in "a" and "b", and store packed minimum
-// values in "dst".
+// _m_pminsw
 //
 //	__m64 _m_pminsw(__m64 a, __m64 b)
 //	SSE: pminsw mm, mm
@@ -400,8 +387,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_min_pu8: Compare packed unsigned 8-bit integers in "a" and "b", and store packed minimum
-// values in "dst".
+// _mm_min_pu8
 //
 //	__m64 _mm_min_pu8(__m64 a, __m64 b)
 //	SSE: pminub mm, mm
@@ -428,8 +414,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _m_pminub: Compare packed unsigned 8-bit integers in "a" and "b", and store packed minimum
-// values in "dst".
+// _m_pminub
 //
 //	__m64 _m_pminub(__m64 a, __m64 b)
 //	SSE: pminub mm, mm
@@ -456,10 +441,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_min_ss: Compare the lower single-precision (32-bit) floating-point elements in "a" and
-// "b", store the minimum value in the lower element of "dst", and copy the upper 3 packed
-// elements from "a" to the upper element of "dst". When both values are zero, or one is a NaN,
-// the result is the second value.
+// _mm_min_ss: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128 _mm_min_ss(__m128 a, __m128 b)
 //	SSE: minss xmm, xmm
@@ -468,10 +450,7 @@
 #define SSE_MM_MIN_SS(a, b) MINSS b, a
 
 
-// _mm_min_ss: Compare the lower single-precision (32-bit) floating-point elements in "a" and
-// "b", store the minimum value in the lower element of "dst", and copy the upper 3 packed
-// elements from "a" to the upper element of "dst". When both values are zero, or one is a NaN,
-// the result is the second value.
+// _mm_min_ss: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128 _mm_min_ss(__m128 a, __m128 b)
 //	SSE: minss xmm, xmm
@@ -481,9 +460,7 @@
 #define SSE_MM_MIN_SS_VEX(dst, a, b) VMINSS b, a, dst
 
 
-// _mm_min_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and "b",
-// and store packed minimum values in "dst". When both values are zero, or one is a NaN, the
-// result is the second value.
+// _mm_min_ps: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128 _mm_min_ps(__m128 a, __m128 b)
 //	SSE: minps xmm, xmm
@@ -492,9 +469,7 @@
 #define SSE_MM_MIN_PS(a, b) MINPS b, a
 
 
-// _mm_min_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and "b",
-// and store packed minimum values in "dst". When both values are zero, or one is a NaN, the
-// result is the second value.
+// _mm_min_ps: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128 _mm_min_ps(__m128 a, __m128 b)
 //	SSE: minps xmm, xmm
@@ -504,10 +479,7 @@
 #define SSE_MM_MIN_PS_VEX(dst, a, b) VMINPS b, a, dst
 
 
-// _mm_max_ss: Compare the lower single-precision (32-bit) floating-point elements in "a" and
-// "b", store the maximum value in the lower element of "dst", and copy the upper 3 packed
-// elements from "a" to the upper element of "dst". When both values are zero, or one is a NaN,
-// the result is the second value.
+// _mm_max_ss: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128 _mm_max_ss(__m128 a, __m128 b)
 //	SSE: maxss xmm, xmm
@@ -516,10 +488,7 @@
 #define SSE_MM_MAX_SS(a, b) MAXSS b, a
 
 
-// _mm_max_ss: Compare the lower single-precision (32-bit) floating-point elements in "a" and
-// "b", store the maximum value in the lower element of "dst", and copy the upper 3 packed
-// elements from "a" to the upper element of "dst". When both values are zero, or one is a NaN,
-// the result is the second value.
+// _mm_max_ss: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128 _mm_max_ss(__m128 a, __m128 b)
 //	SSE: maxss xmm, xmm
@@ -529,9 +498,7 @@
 #define SSE_MM_MAX_SS_VEX(dst, a, b) VMAXSS b, a, dst
 
 
-// _mm_max_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and "b",
-// and store packed maximum values in "dst". When both values are zero, or one is a NaN, the
-// result is the second value.
+// _mm_max_ps: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128 _mm_max_ps(__m128 a, __m128 b)
 //	SSE: maxps xmm, xmm
@@ -540,9 +507,7 @@
 #define SSE_MM_MAX_PS(a, b) MAXPS b, a
 
 
-// _mm_max_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and "b",
-// and store packed maximum values in "dst". When both values are zero, or one is a NaN, the
-// result is the second value.
+// _mm_max_ps: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128 _mm_max_ps(__m128 a, __m128 b)
 //	SSE: maxps xmm, xmm
@@ -552,9 +517,7 @@
 #define SSE_MM_MAX_PS_VEX(dst, a, b) VMAXPS b, a, dst
 
 
-// _mm_mulhi_pu16: Multiply the packed unsigned 16-bit integers in "a" and "b", producing
-// intermediate 32-bit integers, and store the high 16 bits of the intermediate integers in
-// "dst".
+// _mm_mulhi_pu16
 //
 //	__m64 _mm_mulhi_pu16(__m64 a, __m64 b)
 //	SSE: pmulhuw mm, mm
@@ -568,9 +531,7 @@
 	PMULHUW t0, dst
 
 
-// _m_pmulhuw: Multiply the packed unsigned 16-bit integers in "a" and "b", producing
-// intermediate 32-bit integers, and store the high 16 bits of the intermediate integers in
-// "dst".
+// _m_pmulhuw
 //
 //	__m64 _m_pmulhuw(__m64 a, __m64 b)
 //	SSE: pmulhuw mm, mm
@@ -584,9 +545,7 @@
 	PMULHUW t0, dst
 
 
-// _mm_sad_pu8: Compute the absolute differences of packed unsigned 8-bit integers in "a" and
-// "b", then horizontally sum each consecutive 8 differences to produce four unsigned 16-bit
-// integers, and pack these unsigned 16-bit integers in the low 16 bits of "dst".
+// _mm_sad_pu8
 //
 //	__m64 _mm_sad_pu8(__m64 a, __m64 b)
 //	SSE: psadbw mm, mm
@@ -613,9 +572,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _m_psadbw: Compute the absolute differences of packed unsigned 8-bit integers in "a" and
-// "b", then horizontally sum each consecutive 8 differences to produce four unsigned 16-bit
-// integers, and pack these unsigned 16-bit integers in the low 16 bits of "dst".
+// _m_psadbw
 //
 //	__m64 _m_psadbw(__m64 a, __m64 b)
 //	SSE: psadbw mm, mm
@@ -642,9 +599,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_add_ss: Add the lower single-precision (32-bit) floating-point element in "a" and "b",
-// store the result in the lower element of "dst", and copy the upper 3 packed elements from
-// "a" to the upper elements of "dst".
+// _mm_add_ss
 //
 //	__m128 _mm_add_ss(__m128 a, __m128 b)
 //	SSE: addss xmm, xmm
@@ -653,9 +608,7 @@
 #define SSE_MM_ADD_SS(a, b) ADDSS b, a
 
 
-// _mm_add_ss: Add the lower single-precision (32-bit) floating-point element in "a" and "b",
-// store the result in the lower element of "dst", and copy the upper 3 packed elements from
-// "a" to the upper elements of "dst".
+// _mm_add_ss
 //
 //	__m128 _mm_add_ss(__m128 a, __m128 b)
 //	SSE: addss xmm, xmm
@@ -665,8 +618,7 @@
 #define SSE_MM_ADD_SS_VEX(dst, a, b) VADDSS b, a, dst
 
 
-// _mm_add_ps: Add packed single-precision (32-bit) floating-point elements in "a" and "b", and
-// store the results in "dst".
+// _mm_add_ps
 //
 //	__m128 _mm_add_ps(__m128 a, __m128 b)
 //	SSE: addps xmm, xmm
@@ -675,8 +627,7 @@
 #define SSE_MM_ADD_PS(a, b) ADDPS b, a
 
 
-// _mm_add_ps: Add packed single-precision (32-bit) floating-point elements in "a" and "b", and
-// store the results in "dst".
+// _mm_add_ps
 //
 //	__m128 _mm_add_ps(__m128 a, __m128 b)
 //	SSE: addps xmm, xmm
@@ -686,10 +637,7 @@
 #define SSE_MM_ADD_PS_VEX(dst, a, b) VADDPS b, a, dst
 
 
-// _mm_sub_ss: Subtract the lower single-precision (32-bit) floating-point element in "b" from
-// the lower single-precision (32-bit) floating-point element in "a", store the result in the
-// lower element of "dst", and copy the upper 3 packed elements from "a" to the upper elements
-// of "dst".
+// _mm_sub_ss
 //
 //	__m128 _mm_sub_ss(__m128 a, __m128 b)
 //	SSE: subss xmm, xmm
@@ -698,10 +646,7 @@
 #define SSE_MM_SUB_SS(a, b) SUBSS b, a
 
 
-// _mm_sub_ss: Subtract the lower single-precision (32-bit) floating-point element in "b" from
-// the lower single-precision (32-bit) floating-point element in "a", store the result in the
-// lower element of "dst", and copy the upper 3 packed elements from "a" to the upper elements
-// of "dst".
+// _mm_sub_ss
 //
 //	__m128 _mm_sub_ss(__m128 a, __m128 b)
 //	SSE: subss xmm, xmm
@@ -711,9 +656,7 @@
 #define SSE_MM_SUB_SS_VEX(dst, a, b) VSUBSS b, a, dst
 
 
-// _mm_sub_ps: Subtract packed single-precision (32-bit) floating-point elements in "b" from
-// packed single-precision (32-bit) floating-point elements in "a", and store the results in
-// "dst".
+// _mm_sub_ps
 //
 //	__m128 _mm_sub_ps(__m128 a, __m128 b)
 //	SSE: subps xmm, xmm
@@ -722,9 +665,7 @@
 #define SSE_MM_SUB_PS(a, b) SUBPS b, a
 
 
-// _mm_sub_ps: Subtract packed single-precision (32-bit) floating-point elements in "b" from
-// packed single-precision (32-bit) floating-point elements in "a", and store the results in
-// "dst".
+// _mm_sub_ps
 //
 //	__m128 _mm_sub_ps(__m128 a, __m128 b)
 //	SSE: subps xmm, xmm
@@ -734,9 +675,7 @@
 #define SSE_MM_SUB_PS_VEX(dst, a, b) VSUBPS b, a, dst
 
 
-// _mm_mul_ss: Multiply the lower single-precision (32-bit) floating-point element in "a" and
-// "b", store the result in the lower element of "dst", and copy the upper 3 packed elements
-// from "a" to the upper elements of "dst".
+// _mm_mul_ss
 //
 //	__m128 _mm_mul_ss(__m128 a, __m128 b)
 //	SSE: mulss xmm, xmm
@@ -745,9 +684,7 @@
 #define SSE_MM_MUL_SS(a, b) MULSS b, a
 
 
-// _mm_mul_ss: Multiply the lower single-precision (32-bit) floating-point element in "a" and
-// "b", store the result in the lower element of "dst", and copy the upper 3 packed elements
-// from "a" to the upper elements of "dst".
+// _mm_mul_ss
 //
 //	__m128 _mm_mul_ss(__m128 a, __m128 b)
 //	SSE: mulss xmm, xmm
@@ -757,8 +694,7 @@
 #define SSE_MM_MUL_SS_VEX(dst, a, b) VMULSS b, a, dst
 
 
-// _mm_mul_ps: Multiply packed single-precision (32-bit) floating-point elements in "a" and
-// "b", and store the results in "dst".
+// _mm_mul_ps
 //
 //	__m128 _mm_mul_ps(__m128 a, __m128 b)
 //	SSE: mulps xmm, xmm
@@ -767,8 +703,7 @@
 #define SSE_MM_MUL_PS(a, b) MULPS b, a
 
 
-// _mm_mul_ps: Multiply packed single-precision (32-bit) floating-point elements in "a" and
-// "b", and store the results in "dst".
+// _mm_mul_ps
 //
 //	__m128 _mm_mul_ps(__m128 a, __m128 b)
 //	SSE: mulps xmm, xmm
@@ -778,10 +713,7 @@
 #define SSE_MM_MUL_PS_VEX(dst, a, b) VMULPS b, a, dst
 
 
-// _mm_div_ss: Divide the lower single-precision (32-bit) floating-point element in "a" by the
-// lower single-precision (32-bit) floating-point element in "b", store the result in the lower
-// element of "dst", and copy the upper 3 packed elements from "a" to the upper elements of
-// "dst".
+// _mm_div_ss
 //
 //	__m128 _mm_div_ss(__m128 a, __m128 b)
 //	SSE: divss xmm, xmm
@@ -790,10 +722,7 @@
 #define SSE_MM_DIV_SS(a, b) DIVSS b, a
 
 
-// _mm_div_ss: Divide the lower single-precision (32-bit) floating-point element in "a" by the
-// lower single-precision (32-bit) floating-point element in "b", store the result in the lower
-// element of "dst", and copy the upper 3 packed elements from "a" to the upper elements of
-// "dst".
+// _mm_div_ss
 //
 //	__m128 _mm_div_ss(__m128 a, __m128 b)
 //	SSE: divss xmm, xmm
@@ -803,8 +732,7 @@
 #define SSE_MM_DIV_SS_VEX(dst, a, b) VDIVSS b, a, dst
 
 
-// _mm_div_ps: Divide packed single-precision (32-bit) floating-point elements in "a" by packed
-// elements in "b", and store the results in "dst".
+// _mm_div_ps
 //
 //	__m128 _mm_div_ps(__m128 a, __m128 b)
 //	SSE: divps xmm, xmm
@@ -813,8 +741,7 @@
 #define SSE_MM_DIV_PS(a, b) DIVPS b, a
 
 
-// _mm_div_ps: Divide packed single-precision (32-bit) floating-point elements in "a" by packed
-// elements in "b", and store the results in "dst".
+// _mm_div_ps
 //
 //	__m128 _mm_div_ps(__m128 a, __m128 b)
 //	SSE: divps xmm, xmm
@@ -824,8 +751,7 @@
 #define SSE_MM_DIV_PS_VEX(dst, a, b) VDIVPS b, a, dst
 
 
-// _mm_avg_pu8: Average packed unsigned 8-bit integers in "a" and "b", and store the results in
-// "dst".
+// _mm_avg_pu8
 //
 //	__m64 _mm_avg_pu8(__m64 a, __m64 b)
 //	SSE: pavgb mm, mm
@@ -839,8 +765,7 @@
 	PAVGB t0, dst
 
 
-// _m_pavgb: Average packed unsigned 8-bit integers in "a" and "b", and store the results in
-// "dst".
+// _m_pavgb
 //
 //	__m64 _m_pavgb(__m64 a, __m64 b)
 //	SSE: pavgb mm, mm
@@ -854,8 +779,7 @@
 	PAVGB t0, dst
 
 
-// _mm_avg_pu16: Average packed unsigned 16-bit integers in "a" and "b", and store the results
-// in "dst".
+// _mm_avg_pu16
 //
 //	__m64 _mm_avg_pu16(__m64 a, __m64 b)
 //	SSE: pavgw mm, mm
@@ -869,8 +793,7 @@
 	PAVGW t0, dst
 
 
-// _m_pavgw: Average packed unsigned 16-bit integers in "a" and "b", and store the results in
-// "dst".
+// _m_pavgw
 //
 //	__m64 _m_pavgw(__m64 a, __m64 b)
 //	SSE: pavgw mm, mm
@@ -884,9 +807,7 @@
 	PAVGW t0, dst
 
 
-// _mm_cvtsi32_ss: Convert the signed 32-bit integer "b" to a single-precision (32-bit)
-// floating-point element, store the result in the lower element of "dst", and copy the upper 3
-// packed elements from "a" to the upper elements of "dst".
+// _mm_cvtsi32_ss
 //
 //	__m128 _mm_cvtsi32_ss(__m128 a, int b)
 //	SSE: cvtsi2ss xmm, r32
@@ -895,9 +816,7 @@
 #define SSE_MM_CVTSI32_SS(a, b) CVTSL2SS b, a
 
 
-// _mm_cvtsi32_ss: Convert the signed 32-bit integer "b" to a single-precision (32-bit)
-// floating-point element, store the result in the lower element of "dst", and copy the upper 3
-// packed elements from "a" to the upper elements of "dst".
+// _mm_cvtsi32_ss
 //
 //	__m128 _mm_cvtsi32_ss(__m128 a, int b)
 //	SSE: cvtsi2ss xmm, r32
@@ -907,9 +826,7 @@
 #define SSE_MM_CVTSI32_SS_VEX(dst, a, b) VCVTSI2SSL b, a, dst
 
 
-// _mm_cvt_si2ss: Convert the signed 32-bit integer "b" to a single-precision (32-bit)
-// floating-point element, store the result in the lower element of "dst", and copy the upper 3
-// packed elements from "a" to the upper elements of "dst".
+// _mm_cvt_si2ss
 //
 //	__m128 _mm_cvt_si2ss(__m128 a, int b)
 //	SSE: cvtsi2ss xmm, r32
@@ -918,9 +835,7 @@
 #define SSE_MM_CVT_SI2SS(a, b) CVTSL2SS b, a
 
 
-// _mm_cvt_si2ss: Convert the signed 32-bit integer "b" to a single-precision (32-bit)
-// floating-point element, store the result in the lower element of "dst", and copy the upper 3
-// packed elements from "a" to the upper elements of "dst".
+// _mm_cvt_si2ss
 //
 //	__m128 _mm_cvt_si2ss(__m128 a, int b)
 //	SSE: cvtsi2ss xmm, r32
@@ -930,9 +845,7 @@
 #define SSE_MM_CVT_SI2SS_VEX(dst, a, b) VCVTSI2SSL b, a, dst
 
 
-// _mm_cvtsi64_ss: Convert the signed 64-bit integer "b" to a single-precision (32-bit)
-// floating-point element, store the result in the lower element of "dst", and copy the upper 3
-// packed elements from "a" to the upper elements of "dst".
+// _mm_cvtsi64_ss
 //
 //	__m128 _mm_cvtsi64_ss(__m128 a, __int64 b)
 //	SSE: cvtsi2ss xmm, r64
@@ -941,9 +854,7 @@
 #define SSE_MM_CVTSI64_SS(a, b) CVTSQ2SS b, a
 
 
-// _mm_cvtpi32_ps: Convert packed 32-bit integers in "b" to packed single-precision (32-bit)
-// floating-point elements, store the results in the lower 2 elements of "dst", and copy the
-// upper 2 packed elements from "a" to the upper elements of "dst".
+// _mm_cvtpi32_ps
 //
 //	__m128 _mm_cvtpi32_ps(__m128 a, __m64 b)
 //	SSE: cvtpi2ps xmm, mm
@@ -958,9 +869,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cvt_pi2ps: Convert packed signed 32-bit integers in "b" to packed single-precision
-// (32-bit) floating-point elements, store the results in the lower 2 elements of "dst", and
-// copy the upper 2 packed elements from "a" to the upper elements of "dst".
+// _mm_cvt_pi2ps
 //
 //	__m128 _mm_cvt_pi2ps(__m128 a, __m64 b)
 //	SSE: cvtpi2ps xmm, mm
@@ -975,8 +884,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cvtpi16_ps: Convert packed 16-bit integers in "a" to packed single-precision (32-bit)
-// floating-point elements, and store the results in "dst".
+// _mm_cvtpi16_ps
 //
 //	__m128 _mm_cvtpi16_ps(__m64 a)
 //	SSE: a sequence
@@ -1016,10 +924,9 @@
 	BYTE $0x0f; \
 	BYTE $0x2a; \
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t2)&7)); \
-	BYTE $0xf2; \
 	BYTE $(0x40 ^ ((((a)>>3)&1)*0x05)); \
 	BYTE $0x0f; \
-	BYTE $0x12; \
+	BYTE $0x16; \
 	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)); \
 	BYTE $0x40; \
 	BYTE $0x0f; \
@@ -1031,8 +938,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_cvtpu16_ps: Convert packed unsigned 16-bit integers in "a" to packed single-precision
-// (32-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtpu16_ps
 //
 //	__m128 _mm_cvtpu16_ps(__m64 a)
 //	SSE: a sequence
@@ -1068,10 +974,9 @@
 	BYTE $0x0f; \
 	BYTE $0x2a; \
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t2)&7)); \
-	BYTE $0xf2; \
 	BYTE $(0x40 ^ ((((a)>>3)&1)*0x05)); \
 	BYTE $0x0f; \
-	BYTE $0x12; \
+	BYTE $0x16; \
 	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)); \
 	BYTE $0x40; \
 	BYTE $0x0f; \
@@ -1083,8 +988,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_cvtpi8_ps: Convert the lower packed 8-bit integers in "a" to packed single-precision
-// (32-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtpi8_ps
 //
 //	__m128 _mm_cvtpi8_ps(__m64 a)
 //	SSE: a sequence
@@ -1136,10 +1040,9 @@
 	BYTE $0x0f; \
 	BYTE $0x2a; \
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t2)&7)); \
-	BYTE $0xf2; \
 	BYTE $(0x40 ^ ((((a)>>3)&1)*0x05)); \
 	BYTE $0x0f; \
-	BYTE $0x12; \
+	BYTE $0x16; \
 	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)); \
 	BYTE $0x40; \
 	BYTE $0x0f; \
@@ -1151,8 +1054,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_cvtpu8_ps: Convert the lower packed unsigned 8-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtpu8_ps
 //
 //	__m128 _mm_cvtpu8_ps(__m64 a)
 //	SSE: a sequence
@@ -1196,10 +1098,9 @@
 	BYTE $0x0f; \
 	BYTE $0x2a; \
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t2)&7)); \
-	BYTE $0xf2; \
 	BYTE $(0x40 ^ ((((a)>>3)&1)*0x05)); \
 	BYTE $0x0f; \
-	BYTE $0x12; \
+	BYTE $0x16; \
 	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)); \
 	BYTE $0x40; \
 	BYTE $0x0f; \
@@ -1211,10 +1112,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_cvtpi32x2_ps: Convert packed signed 32-bit integers in "a" to packed single-precision
-// (32-bit) floating-point elements, store the results in the lower 2 elements of "dst", then
-// covert the packed signed 32-bit integers in "b" to single-precision (32-bit) floating-point
-// element, and store the results in the upper 2 elements of "dst".
+// _mm_cvtpi32x2_ps
 //
 //	__m128 _mm_cvtpi32x2_ps(__m64 a, __m64 b)
 //	SSE: a sequence
@@ -1237,10 +1135,9 @@
 	BYTE $0x0f; \
 	BYTE $0x2a; \
 	BYTE $(0xc0 ^ (((b)&7)<<3) ^ ((t0)&7)); \
-	BYTE $0xf2; \
 	BYTE $(0x40 ^ ((((b)>>3)&1)*0x05)); \
 	BYTE $0x0f; \
-	BYTE $0x12; \
+	BYTE $0x16; \
 	BYTE $(0xc0 ^ ((((b)>>0)&1)*0x09) ^ ((((b)>>1)&1)*0x12) ^ ((((b)>>2)&1)*0x24)); \
 	BYTE $0xf2; \
 	BYTE $(0x40 ^ (((a)&8)>>3)); \
@@ -1253,8 +1150,7 @@
 	BYTE $(0xc0 ^ (((b)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_cvtss_si32: Convert the lower single-precision (32-bit) floating-point element in "a" to
-// a 32-bit integer, and store the result in "dst".
+// _mm_cvtss_si32
 //
 //	int _mm_cvtss_si32(__m128 a)
 //	SSE: cvtss2si r32, xmm
@@ -1270,8 +1166,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtss_si32: Convert the lower single-precision (32-bit) floating-point element in "a" to
-// a 32-bit integer, and store the result in "dst".
+// _mm_cvtss_si32
 //
 //	int _mm_cvtss_si32(__m128 a)
 //	SSE: cvtss2si r32, xmm
@@ -1280,8 +1175,7 @@
 #define SSE_MM_CVTSS_SI32_VEX(dst, a) VCVTSS2SI a, dst
 
 
-// _mm_cvt_ss2si: Convert the lower single-precision (32-bit) floating-point element in "a" to
-// a 32-bit integer, and store the result in "dst".
+// _mm_cvt_ss2si
 //
 //	int _mm_cvt_ss2si(__m128 a)
 //	SSE: cvtss2si r32, xmm
@@ -1297,8 +1191,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvt_ss2si: Convert the lower single-precision (32-bit) floating-point element in "a" to
-// a 32-bit integer, and store the result in "dst".
+// _mm_cvt_ss2si
 //
 //	int _mm_cvt_ss2si(__m128 a)
 //	SSE: cvtss2si r32, xmm
@@ -1307,8 +1200,7 @@
 #define SSE_MM_CVT_SS2SI_VEX(dst, a) VCVTSS2SI a, dst
 
 
-// _mm_cvtss_si64: Convert the lower single-precision (32-bit) floating-point element in "a" to
-// a 64-bit integer, and store the result in "dst".
+// _mm_cvtss_si64
 //
 //	__int64 _mm_cvtss_si64(__m128 a)
 //	SSE: cvtss2si r64, xmm
@@ -1324,8 +1216,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtps_pi32: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed 32-bit integers, and store the results in "dst".
+// _mm_cvtps_pi32
 //
 //	__m64 _mm_cvtps_pi32(__m128 a)
 //	SSE: cvtps2pi mm, xmm
@@ -1340,8 +1231,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvt_ps2pi: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed 32-bit integers, and store the results in "dst".
+// _mm_cvt_ps2pi
 //
 //	__m64 _mm_cvt_ps2pi(__m128 a)
 //	SSE: cvtps2pi mm, xmm
@@ -1356,8 +1246,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvttss_si32: Convert the lower single-precision (32-bit) floating-point element in "a"
-// to a 32-bit integer with truncation, and store the result in "dst".
+// _mm_cvttss_si32
 //
 //	int _mm_cvttss_si32(__m128 a)
 //	SSE: cvttss2si r32, xmm
@@ -1373,8 +1262,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvttss_si32: Convert the lower single-precision (32-bit) floating-point element in "a"
-// to a 32-bit integer with truncation, and store the result in "dst".
+// _mm_cvttss_si32
 //
 //	int _mm_cvttss_si32(__m128 a)
 //	SSE: cvttss2si r32, xmm
@@ -1383,8 +1271,7 @@
 #define SSE_MM_CVTTSS_SI32_VEX(dst, a) VCVTTSS2SI a, dst
 
 
-// _mm_cvtt_ss2si: Convert the lower single-precision (32-bit) floating-point element in "a" to
-// a 32-bit integer with truncation, and store the result in "dst".
+// _mm_cvtt_ss2si
 //
 //	int _mm_cvtt_ss2si(__m128 a)
 //	SSE: cvttss2si r32, xmm
@@ -1400,8 +1287,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtt_ss2si: Convert the lower single-precision (32-bit) floating-point element in "a" to
-// a 32-bit integer with truncation, and store the result in "dst".
+// _mm_cvtt_ss2si
 //
 //	int _mm_cvtt_ss2si(__m128 a)
 //	SSE: cvttss2si r32, xmm
@@ -1410,8 +1296,7 @@
 #define SSE_MM_CVTT_SS2SI_VEX(dst, a) VCVTTSS2SI a, dst
 
 
-// _mm_cvttss_si64: Convert the lower single-precision (32-bit) floating-point element in "a"
-// to a 64-bit integer with truncation, and store the result in "dst".
+// _mm_cvttss_si64
 //
 //	__int64 _mm_cvttss_si64(__m128 a)
 //	SSE: cvttss2si r64, xmm
@@ -1427,8 +1312,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvttps_pi32: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed 32-bit integers with truncation, and store the results in "dst".
+// _mm_cvttps_pi32
 //
 //	__m64 _mm_cvttps_pi32(__m128 a)
 //	SSE: cvttps2pi mm, xmm
@@ -1443,8 +1327,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtt_ps2pi: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed 32-bit integers with truncation, and store the results in "dst".
+// _mm_cvtt_ps2pi
 //
 //	__m64 _mm_cvtt_ps2pi(__m128 a)
 //	SSE: cvttps2pi mm, xmm
@@ -1459,9 +1342,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtps_pi16: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed 16-bit integers, and store the results in "dst". Note: this intrinsic will generate
-// 0x7FFF, rather than 0x8000, for input values between 0x7FFF and 0x7FFFFFFF.
+// _mm_cvtps_pi16
 //
 //	__m64 _mm_cvtps_pi16(__m128 a)
 //	SSE: a sequence
@@ -1489,10 +1370,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_cvtps_pi8: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed 8-bit integers, and store the results in lower 4 elements of "dst". Note: this
-// intrinsic will generate 0x7F, rather than 0x80, for input values between 0x7F and
-// 0x7FFFFFFF.
+// _mm_cvtps_pi8
 //
 //	__m64 _mm_cvtps_pi8(__m128 a)
 //	SSE: a sequence
@@ -1528,8 +1406,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_stream_pi: Store 64-bits of integer data from "a" into memory using a non-temporal
-// memory hint.
+// _mm_stream_pi
 //
 //	void _mm_stream_pi(void* mem_addr, __m64 a)
 //	SSE: movntq m64, mm
@@ -1538,9 +1415,7 @@
 #define SSE_MM_STREAM_PI(mem_addr, a) MOVNTQ a, mem_addr
 
 
-// _mm_maskmove_si64: Conditionally store 8-bit integer elements from "a" into memory using
-// "mask" (elements are not stored when the highest bit is not set in the corresponding
-// element) and a non-temporal memory hint.
+// _mm_maskmove_si64
 //
 //	void _mm_maskmove_si64(__m64 a, __m64 mask, char* mem_addr)
 //	SSE: maskmovq mm, mm
@@ -1551,8 +1426,7 @@
 	MASKMOVQ M1, M0
 
 
-// _m_maskmovq: Conditionally store 8-bit integer elements from "a" into memory using "mask"
-// (elements are not stored when the highest bit is not set in the corresponding element).
+// _m_maskmovq
 //
 //	void _m_maskmovq(__m64 a, __m64 mask, char* mem_addr)
 //	SSE: maskmovq mm, mm
@@ -1563,9 +1437,7 @@
 	MASKMOVQ M1, M0
 
 
-// _mm_stream_ps: Store 128-bits (composed of 4 packed single-precision (32-bit) floating-point
-// elements) from "a" into memory using a non-temporal memory hint. "mem_addr" must be aligned
-// on a 16-byte boundary or a general-protection exception may be generated.
+// _mm_stream_ps
 //
 //	void _mm_stream_ps(void* mem_addr, __m128 a)
 //	SSE: movntps m128, xmm
@@ -1574,9 +1446,7 @@
 #define SSE_MM_STREAM_PS(mem_addr, a) MOVNTPS a, mem_addr
 
 
-// _mm_stream_ps: Store 128-bits (composed of 4 packed single-precision (32-bit) floating-point
-// elements) from "a" into memory using a non-temporal memory hint. "mem_addr" must be aligned
-// on a 16-byte boundary or a general-protection exception may be generated.
+// _mm_stream_ps
 //
 //	void _mm_stream_ps(void* mem_addr, __m128 a)
 //	SSE: movntps m128, xmm
@@ -1585,8 +1455,7 @@
 #define SSE_MM_STREAM_PS_VEX(mem_addr, a) VMOVNTPS a, mem_addr
 
 
-// _mm_storeh_pi: Store the upper 2 single-precision (32-bit) floating-point elements from "a"
-// into memory.
+// _mm_storeh_pi
 //
 //	void _mm_storeh_pi(__m64* mem_addr, __m128 a)
 //	SSE: movhps m64, xmm
@@ -1595,8 +1464,7 @@
 #define SSE_MM_STOREH_PI(mem_addr, a) MOVHPS a, mem_addr
 
 
-// _mm_storeh_pi: Store the upper 2 single-precision (32-bit) floating-point elements from "a"
-// into memory.
+// _mm_storeh_pi
 //
 //	void _mm_storeh_pi(__m64* mem_addr, __m128 a)
 //	SSE: movhps m64, xmm
@@ -1605,8 +1473,7 @@
 #define SSE_MM_STOREH_PI_VEX(mem_addr, a) VMOVHPS a, mem_addr
 
 
-// _mm_storel_pi: Store the lower 2 single-precision (32-bit) floating-point elements from "a"
-// into memory.
+// _mm_storel_pi
 //
 //	void _mm_storel_pi(__m64* mem_addr, __m128 a)
 //	SSE: movlps m64, xmm
@@ -1615,8 +1482,7 @@
 #define SSE_MM_STOREL_PI(mem_addr, a) MOVLPS a, mem_addr
 
 
-// _mm_storel_pi: Store the lower 2 single-precision (32-bit) floating-point elements from "a"
-// into memory.
+// _mm_storel_pi
 //
 //	void _mm_storel_pi(__m64* mem_addr, __m128 a)
 //	SSE: movlps m64, xmm
@@ -1625,8 +1491,7 @@
 #define SSE_MM_STOREL_PI_VEX(mem_addr, a) VMOVLPS a, mem_addr
 
 
-// _mm_store_ss: Store the lower single-precision (32-bit) floating-point element from "a" into
-// memory. "mem_addr" does not need to be aligned on any particular boundary.
+// _mm_store_ss
 //
 //	void _mm_store_ss(float* mem_addr, __m128 a)
 //	SSE: movss m32, xmm
@@ -1635,8 +1500,7 @@
 #define SSE_MM_STORE_SS(mem_addr, a) MOVSS a, mem_addr
 
 
-// _mm_store_ss: Store the lower single-precision (32-bit) floating-point element from "a" into
-// memory. "mem_addr" does not need to be aligned on any particular boundary.
+// _mm_store_ss
 //
 //	void _mm_store_ss(float* mem_addr, __m128 a)
 //	SSE: movss m32, xmm
@@ -1645,9 +1509,7 @@
 #define SSE_MM_STORE_SS_VEX(mem_addr, a) VMOVSS a, mem_addr
 
 
-// _mm_store1_ps: Store the lower single-precision (32-bit) floating-point element from "a"
-// into 4 contiguous elements in memory. "mem_addr" must be aligned on a 16-byte boundary or a
-// general-protection exception may be generated.
+// _mm_store1_ps
 //
 //	void _mm_store1_ps(float* mem_addr, __m128 a)
 //	SSE: a sequence
@@ -1658,9 +1520,7 @@
 	MOVUPS a, mem_addr
 
 
-// _mm_store_ps1: Store the lower single-precision (32-bit) floating-point element from "a"
-// into 4 contiguous elements in memory. "mem_addr" must be aligned on a 16-byte boundary or a
-// general-protection exception may be generated.
+// _mm_store_ps1
 //
 //	void _mm_store_ps1(float* mem_addr, __m128 a)
 //	SSE: a sequence
@@ -1671,9 +1531,7 @@
 	MOVUPS a, mem_addr
 
 
-// _mm_store_ps: Store 128-bits (composed of 4 packed single-precision (32-bit) floating-point
-// elements) from "a" into memory. "mem_addr" must be aligned on a 16-byte boundary or a
-// general-protection exception may be generated.
+// _mm_store_ps
 //
 //	void _mm_store_ps(float* mem_addr, __m128 a)
 //	SSE: movaps m128, xmm
@@ -1682,9 +1540,7 @@
 #define SSE_MM_STORE_PS(mem_addr, a) MOVAPS a, mem_addr
 
 
-// _mm_storeu_ps: Store 128-bits (composed of 4 packed single-precision (32-bit) floating-point
-// elements) from "a" into memory. "mem_addr" does not need to be aligned on any particular
-// boundary.
+// _mm_storeu_ps
 //
 //	void _mm_storeu_ps(float* mem_addr, __m128 a)
 //	SSE: movups m128, xmm
@@ -1693,9 +1549,7 @@
 #define SSE_MM_STOREU_PS(mem_addr, a) MOVUPS a, mem_addr
 
 
-// _mm_storeu_ps: Store 128-bits (composed of 4 packed single-precision (32-bit) floating-point
-// elements) from "a" into memory. "mem_addr" does not need to be aligned on any particular
-// boundary.
+// _mm_storeu_ps
 //
 //	void _mm_storeu_ps(float* mem_addr, __m128 a)
 //	SSE: movups m128, xmm
@@ -1704,9 +1558,7 @@
 #define SSE_MM_STOREU_PS_VEX(mem_addr, a) VMOVUPS a, mem_addr
 
 
-// _mm_storer_ps: Store 4 single-precision (32-bit) floating-point elements from "a" into
-// memory in reverse order. "mem_addr" must be aligned on a 16-byte boundary or a
-// general-protection exception may be generated.
+// _mm_storer_ps
 //
 //	void _mm_storer_ps(float* mem_addr, __m128 a)
 //	SSE: movups m128, xmm
@@ -1717,8 +1569,7 @@
 	MOVAPS a, mem_addr
 
 
-// _mm_movemask_pi8: Create mask from the most significant bit of each 8-bit element in "a",
-// and store the result in "dst".
+// _mm_movemask_pi8
 //
 //	int _mm_movemask_pi8(__m64 a)
 //	SSE: pmovmskb r32, mm
@@ -1727,8 +1578,7 @@
 #define SSE_MM_MOVEMASK_PI8(dst, a) PMOVMSKB a, dst
 
 
-// _m_pmovmskb: Create mask from the most significant bit of each 8-bit element in "a", and
-// store the result in "dst".
+// _m_pmovmskb
 //
 //	int _m_pmovmskb(__m64 a)
 //	SSE: pmovmskb r32, mm
@@ -1737,8 +1587,7 @@
 #define SSE_M_PMOVMSKB(dst, a) PMOVMSKB a, dst
 
 
-// _mm_movemask_ps: Set each bit of mask "dst" based on the most significant bit of the
-// corresponding packed single-precision (32-bit) floating-point element in "a".
+// _mm_movemask_ps
 //
 //	int _mm_movemask_ps(__m128 a)
 //	SSE: movmskps r32, xmm
@@ -1747,8 +1596,7 @@
 #define SSE_MM_MOVEMASK_PS(dst, a) MOVMSKPS a, dst
 
 
-// _mm_movemask_ps: Set each bit of mask "dst" based on the most significant bit of the
-// corresponding packed single-precision (32-bit) floating-point element in "a".
+// _mm_movemask_ps
 //
 //	int _mm_movemask_ps(__m128 a)
 //	SSE: movmskps r32, xmm
@@ -1757,9 +1605,7 @@
 #define SSE_MM_MOVEMASK_PS_VEX(dst, a) VMOVMSKPS a, dst
 
 
-// _mm_sqrt_ss: Compute the square root of the lower single-precision (32-bit) floating-point
-// element in "a", store the result in the lower element of "dst", and copy the upper 3 packed
-// elements from "a" to the upper elements of "dst".
+// _mm_sqrt_ss
 //
 //	__m128 _mm_sqrt_ss(__m128 a)
 //	SSE: sqrtss xmm, xmm
@@ -1767,9 +1613,7 @@
 #define SSE_MM_SQRT_SS(a) SQRTSS a, a
 
 
-// _mm_sqrt_ss: Compute the square root of the lower single-precision (32-bit) floating-point
-// element in "a", store the result in the lower element of "dst", and copy the upper 3 packed
-// elements from "a" to the upper elements of "dst".
+// _mm_sqrt_ss
 //
 //	__m128 _mm_sqrt_ss(__m128 a)
 //	SSE: sqrtss xmm, xmm
@@ -1778,8 +1622,7 @@
 #define SSE_MM_SQRT_SS_VEX(dst, a) VSQRTSS a, a, dst
 
 
-// _mm_sqrt_ps: Compute the square root of packed single-precision (32-bit) floating-point
-// elements in "a", and store the results in "dst".
+// _mm_sqrt_ps
 //
 //	__m128 _mm_sqrt_ps(__m128 a)
 //	SSE: sqrtps xmm, xmm
@@ -1788,8 +1631,7 @@
 #define SSE_MM_SQRT_PS(dst, a) SQRTPS a, dst
 
 
-// _mm_sqrt_ps: Compute the square root of packed single-precision (32-bit) floating-point
-// elements in "a", and store the results in "dst".
+// _mm_sqrt_ps
 //
 //	__m128 _mm_sqrt_ps(__m128 a)
 //	SSE: sqrtps xmm, xmm
@@ -1798,10 +1640,7 @@
 #define SSE_MM_SQRT_PS_VEX(dst, a) VSQRTPS a, dst
 
 
-// _mm_rcp_ss: Compute the approximate reciprocal of the lower single-precision (32-bit)
-// floating-point element in "a", store the result in the lower element of "dst", and copy the
-// upper 3 packed elements from "a" to the upper elements of "dst". The maximum relative error
-// for this approximation is less than 1.5*2^-12.
+// _mm_rcp_ss
 //
 //	__m128 _mm_rcp_ss(__m128 a)
 //	SSE: rcpss xmm, xmm
@@ -1809,10 +1648,7 @@
 #define SSE_MM_RCP_SS(a) RCPSS a, a
 
 
-// _mm_rcp_ss: Compute the approximate reciprocal of the lower single-precision (32-bit)
-// floating-point element in "a", store the result in the lower element of "dst", and copy the
-// upper 3 packed elements from "a" to the upper elements of "dst". The maximum relative error
-// for this approximation is less than 1.5*2^-12.
+// _mm_rcp_ss
 //
 //	__m128 _mm_rcp_ss(__m128 a)
 //	SSE: rcpss xmm, xmm
@@ -1821,9 +1657,7 @@
 #define SSE_MM_RCP_SS_VEX(dst, a) VRCPSS a, a, dst
 
 
-// _mm_rcp_ps: Compute the approximate reciprocal of packed single-precision (32-bit)
-// floating-point elements in "a", and store the results in "dst". The maximum relative error
-// for this approximation is less than 1.5*2^-12.
+// _mm_rcp_ps
 //
 //	__m128 _mm_rcp_ps(__m128 a)
 //	SSE: rcpps xmm, xmm
@@ -1832,9 +1666,7 @@
 #define SSE_MM_RCP_PS(dst, a) RCPPS a, dst
 
 
-// _mm_rcp_ps: Compute the approximate reciprocal of packed single-precision (32-bit)
-// floating-point elements in "a", and store the results in "dst". The maximum relative error
-// for this approximation is less than 1.5*2^-12.
+// _mm_rcp_ps
 //
 //	__m128 _mm_rcp_ps(__m128 a)
 //	SSE: rcpps xmm, xmm
@@ -1843,10 +1675,7 @@
 #define SSE_MM_RCP_PS_VEX(dst, a) VRCPPS a, dst
 
 
-// _mm_rsqrt_ss: Compute the approximate reciprocal square root of the lower single-precision
-// (32-bit) floating-point element in "a", store the result in the lower element of "dst", and
-// copy the upper 3 packed elements from "a" to the upper elements of "dst". The maximum
-// relative error for this approximation is less than 1.5*2^-12.
+// _mm_rsqrt_ss
 //
 //	__m128 _mm_rsqrt_ss(__m128 a)
 //	SSE: rsqrtss xmm, xmm
@@ -1854,10 +1683,7 @@
 #define SSE_MM_RSQRT_SS(a) RSQRTSS a, a
 
 
-// _mm_rsqrt_ss: Compute the approximate reciprocal square root of the lower single-precision
-// (32-bit) floating-point element in "a", store the result in the lower element of "dst", and
-// copy the upper 3 packed elements from "a" to the upper elements of "dst". The maximum
-// relative error for this approximation is less than 1.5*2^-12.
+// _mm_rsqrt_ss
 //
 //	__m128 _mm_rsqrt_ss(__m128 a)
 //	SSE: rsqrtss xmm, xmm
@@ -1866,9 +1692,7 @@
 #define SSE_MM_RSQRT_SS_VEX(dst, a) VRSQRTSS a, a, dst
 
 
-// _mm_rsqrt_ps: Compute the approximate reciprocal square root of packed single-precision
-// (32-bit) floating-point elements in "a", and store the results in "dst". The maximum
-// relative error for this approximation is less than 1.5*2^-12.
+// _mm_rsqrt_ps
 //
 //	__m128 _mm_rsqrt_ps(__m128 a)
 //	SSE: rsqrtps xmm, xmm
@@ -1877,9 +1701,7 @@
 #define SSE_MM_RSQRT_PS(dst, a) RSQRTPS a, dst
 
 
-// _mm_rsqrt_ps: Compute the approximate reciprocal square root of packed single-precision
-// (32-bit) floating-point elements in "a", and store the results in "dst". The maximum
-// relative error for this approximation is less than 1.5*2^-12.
+// _mm_rsqrt_ps
 //
 //	__m128 _mm_rsqrt_ps(__m128 a)
 //	SSE: rsqrtps xmm, xmm
@@ -1888,8 +1710,7 @@
 #define SSE_MM_RSQRT_PS_VEX(dst, a) VRSQRTPS a, dst
 
 
-// _mm_and_ps: Compute the bitwise AND of packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm_and_ps
 //
 //	__m128 _mm_and_ps(__m128 a, __m128 b)
 //	SSE: andps xmm, xmm
@@ -1898,8 +1719,7 @@
 #define SSE_MM_AND_PS(a, b) ANDPS b, a
 
 
-// _mm_and_ps: Compute the bitwise AND of packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm_and_ps
 //
 //	__m128 _mm_and_ps(__m128 a, __m128 b)
 //	SSE: andps xmm, xmm
@@ -1909,8 +1729,7 @@
 #define SSE_MM_AND_PS_VEX(dst, a, b) VANDPS b, a, dst
 
 
-// _mm_andnot_ps: Compute the bitwise NOT of packed single-precision (32-bit) floating-point
-// elements in "a" and then AND with "b", and store the results in "dst".
+// _mm_andnot_ps
 //
 //	__m128 _mm_andnot_ps(__m128 a, __m128 b)
 //	SSE: andnps xmm, xmm
@@ -1919,8 +1738,7 @@
 #define SSE_MM_ANDNOT_PS(a, b) ANDNPS b, a
 
 
-// _mm_andnot_ps: Compute the bitwise NOT of packed single-precision (32-bit) floating-point
-// elements in "a" and then AND with "b", and store the results in "dst".
+// _mm_andnot_ps
 //
 //	__m128 _mm_andnot_ps(__m128 a, __m128 b)
 //	SSE: andnps xmm, xmm
@@ -1930,8 +1748,7 @@
 #define SSE_MM_ANDNOT_PS_VEX(dst, a, b) VANDNPS b, a, dst
 
 
-// _mm_or_ps: Compute the bitwise OR of packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm_or_ps
 //
 //	__m128 _mm_or_ps(__m128 a, __m128 b)
 //	SSE: orps xmm, xmm
@@ -1940,8 +1757,7 @@
 #define SSE_MM_OR_PS(a, b) ORPS b, a
 
 
-// _mm_or_ps: Compute the bitwise OR of packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm_or_ps
 //
 //	__m128 _mm_or_ps(__m128 a, __m128 b)
 //	SSE: orps xmm, xmm
@@ -1951,8 +1767,7 @@
 #define SSE_MM_OR_PS_VEX(dst, a, b) VORPS b, a, dst
 
 
-// _mm_xor_ps: Compute the bitwise XOR of packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm_xor_ps
 //
 //	__m128 _mm_xor_ps(__m128 a, __m128 b)
 //	SSE: xorps xmm, xmm
@@ -1961,8 +1776,7 @@
 #define SSE_MM_XOR_PS(a, b) XORPS b, a
 
 
-// _mm_xor_ps: Compute the bitwise XOR of packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm_xor_ps
 //
 //	__m128 _mm_xor_ps(__m128 a, __m128 b)
 //	SSE: xorps xmm, xmm
@@ -1972,9 +1786,7 @@
 #define SSE_MM_XOR_PS_VEX(dst, a, b) VXORPS b, a, dst
 
 
-// _mm_cmpeq_ss: Compare the lower single-precision (32-bit) floating-point elements in "a" and
-// "b" for equality, store the result in the lower element of "dst", and copy the upper 3
-// packed elements from "a" to the upper elements of "dst".
+// _mm_cmpeq_ss
 //
 //	__m128 _mm_cmpeq_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -1983,9 +1795,7 @@
 #define SSE_MM_CMPEQ_SS(a, b) CMPSS b, a, $0
 
 
-// _mm_cmpeq_ss: Compare the lower single-precision (32-bit) floating-point elements in "a" and
-// "b" for equality, store the result in the lower element of "dst", and copy the upper 3
-// packed elements from "a" to the upper elements of "dst".
+// _mm_cmpeq_ss
 //
 //	__m128 _mm_cmpeq_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -1995,8 +1805,7 @@
 #define SSE_MM_CMPEQ_SS_VEX(dst, a, b) VCMPSS $0, b, a, dst
 
 
-// _mm_cmpeq_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" for equality, and store the results in "dst".
+// _mm_cmpeq_ps
 //
 //	__m128 _mm_cmpeq_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2005,8 +1814,7 @@
 #define SSE_MM_CMPEQ_PS(a, b) CMPPS b, a, $0
 
 
-// _mm_cmpeq_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" for equality, and store the results in "dst".
+// _mm_cmpeq_ps
 //
 //	__m128 _mm_cmpeq_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2016,9 +1824,7 @@
 #define SSE_MM_CMPEQ_PS_VEX(dst, a, b) VCMPPS $0, b, a, dst
 
 
-// _mm_cmplt_ss: Compare the lower single-precision (32-bit) floating-point elements in "a" and
-// "b" for less-than, store the result in the lower element of "dst", and copy the upper 3
-// packed elements from "a" to the upper elements of "dst".
+// _mm_cmplt_ss
 //
 //	__m128 _mm_cmplt_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2027,9 +1833,7 @@
 #define SSE_MM_CMPLT_SS(a, b) CMPSS b, a, $1
 
 
-// _mm_cmplt_ss: Compare the lower single-precision (32-bit) floating-point elements in "a" and
-// "b" for less-than, store the result in the lower element of "dst", and copy the upper 3
-// packed elements from "a" to the upper elements of "dst".
+// _mm_cmplt_ss
 //
 //	__m128 _mm_cmplt_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2039,8 +1843,7 @@
 #define SSE_MM_CMPLT_SS_VEX(dst, a, b) VCMPSS $1, b, a, dst
 
 
-// _mm_cmplt_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" for less-than, and store the results in "dst".
+// _mm_cmplt_ps
 //
 //	__m128 _mm_cmplt_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2049,8 +1852,7 @@
 #define SSE_MM_CMPLT_PS(a, b) CMPPS b, a, $1
 
 
-// _mm_cmplt_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" for less-than, and store the results in "dst".
+// _mm_cmplt_ps
 //
 //	__m128 _mm_cmplt_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2060,9 +1862,7 @@
 #define SSE_MM_CMPLT_PS_VEX(dst, a, b) VCMPPS $1, b, a, dst
 
 
-// _mm_cmple_ss: Compare the lower single-precision (32-bit) floating-point elements in "a" and
-// "b" for less-than-or-equal, store the result in the lower element of "dst", and copy the
-// upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_cmple_ss
 //
 //	__m128 _mm_cmple_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2071,9 +1871,7 @@
 #define SSE_MM_CMPLE_SS(a, b) CMPSS b, a, $2
 
 
-// _mm_cmple_ss: Compare the lower single-precision (32-bit) floating-point elements in "a" and
-// "b" for less-than-or-equal, store the result in the lower element of "dst", and copy the
-// upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_cmple_ss
 //
 //	__m128 _mm_cmple_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2083,8 +1881,7 @@
 #define SSE_MM_CMPLE_SS_VEX(dst, a, b) VCMPSS $2, b, a, dst
 
 
-// _mm_cmple_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" for less-than-or-equal, and store the results in "dst".
+// _mm_cmple_ps
 //
 //	__m128 _mm_cmple_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2093,8 +1890,7 @@
 #define SSE_MM_CMPLE_PS(a, b) CMPPS b, a, $2
 
 
-// _mm_cmple_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" for less-than-or-equal, and store the results in "dst".
+// _mm_cmple_ps
 //
 //	__m128 _mm_cmple_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2104,9 +1900,7 @@
 #define SSE_MM_CMPLE_PS_VEX(dst, a, b) VCMPPS $2, b, a, dst
 
 
-// _mm_cmpgt_ss: Compare the lower single-precision (32-bit) floating-point elements in "a" and
-// "b" for greater-than, store the result in the lower element of "dst", and copy the upper 3
-// packed elements from "a" to the upper elements of "dst".
+// _mm_cmpgt_ss
 //
 //	__m128 _mm_cmpgt_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2117,9 +1911,7 @@
 	MOVSS b, a
 
 
-// _mm_cmpgt_ss: Compare the lower single-precision (32-bit) floating-point elements in "a" and
-// "b" for greater-than, store the result in the lower element of "dst", and copy the upper 3
-// packed elements from "a" to the upper elements of "dst".
+// _mm_cmpgt_ss
 //
 //	__m128 _mm_cmpgt_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2130,8 +1922,7 @@
 	VMOVSS b, a, a
 
 
-// _mm_cmpgt_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" for greater-than, and store the results in "dst".
+// _mm_cmpgt_ps
 //
 //	__m128 _mm_cmpgt_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2140,8 +1931,7 @@
 #define SSE_MM_CMPGT_PS(a, b) CMPPS a, b, $1
 
 
-// _mm_cmpgt_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" for greater-than, and store the results in "dst".
+// _mm_cmpgt_ps
 //
 //	__m128 _mm_cmpgt_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2151,9 +1941,7 @@
 #define SSE_MM_CMPGT_PS_VEX(dst, a, b) VCMPPS $1, a, b, dst
 
 
-// _mm_cmpge_ss: Compare the lower single-precision (32-bit) floating-point elements in "a" and
-// "b" for greater-than-or-equal, store the result in the lower element of "dst", and copy the
-// upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_cmpge_ss
 //
 //	__m128 _mm_cmpge_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2164,9 +1952,7 @@
 	MOVSS b, a
 
 
-// _mm_cmpge_ss: Compare the lower single-precision (32-bit) floating-point elements in "a" and
-// "b" for greater-than-or-equal, store the result in the lower element of "dst", and copy the
-// upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_cmpge_ss
 //
 //	__m128 _mm_cmpge_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2177,8 +1963,7 @@
 	VMOVSS b, a, a
 
 
-// _mm_cmpge_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" for greater-than-or-equal, and store the results in "dst".
+// _mm_cmpge_ps
 //
 //	__m128 _mm_cmpge_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2187,8 +1972,7 @@
 #define SSE_MM_CMPGE_PS(a, b) CMPPS a, b, $2
 
 
-// _mm_cmpge_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" for greater-than-or-equal, and store the results in "dst".
+// _mm_cmpge_ps
 //
 //	__m128 _mm_cmpge_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2198,9 +1982,7 @@
 #define SSE_MM_CMPGE_PS_VEX(dst, a, b) VCMPPS $2, a, b, dst
 
 
-// _mm_cmpneq_ss: Compare the lower single-precision (32-bit) floating-point elements in "a"
-// and "b" for not-equal, store the result in the lower element of "dst", and copy the upper 3
-// packed elements from "a" to the upper elements of "dst".
+// _mm_cmpneq_ss
 //
 //	__m128 _mm_cmpneq_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2209,9 +1991,7 @@
 #define SSE_MM_CMPNEQ_SS(a, b) CMPSS b, a, $4
 
 
-// _mm_cmpneq_ss: Compare the lower single-precision (32-bit) floating-point elements in "a"
-// and "b" for not-equal, store the result in the lower element of "dst", and copy the upper 3
-// packed elements from "a" to the upper elements of "dst".
+// _mm_cmpneq_ss
 //
 //	__m128 _mm_cmpneq_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2221,8 +2001,7 @@
 #define SSE_MM_CMPNEQ_SS_VEX(dst, a, b) VCMPSS $4, b, a, dst
 
 
-// _mm_cmpneq_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" for not-equal, and store the results in "dst".
+// _mm_cmpneq_ps
 //
 //	__m128 _mm_cmpneq_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2231,8 +2010,7 @@
 #define SSE_MM_CMPNEQ_PS(a, b) CMPPS b, a, $4
 
 
-// _mm_cmpneq_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" for not-equal, and store the results in "dst".
+// _mm_cmpneq_ps
 //
 //	__m128 _mm_cmpneq_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2242,9 +2020,7 @@
 #define SSE_MM_CMPNEQ_PS_VEX(dst, a, b) VCMPPS $4, b, a, dst
 
 
-// _mm_cmpnlt_ss: Compare the lower single-precision (32-bit) floating-point elements in "a"
-// and "b" for not-less-than, store the result in the lower element of "dst", and copy the
-// upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_cmpnlt_ss
 //
 //	__m128 _mm_cmpnlt_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2253,9 +2029,7 @@
 #define SSE_MM_CMPNLT_SS(a, b) CMPSS b, a, $5
 
 
-// _mm_cmpnlt_ss: Compare the lower single-precision (32-bit) floating-point elements in "a"
-// and "b" for not-less-than, store the result in the lower element of "dst", and copy the
-// upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_cmpnlt_ss
 //
 //	__m128 _mm_cmpnlt_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2265,8 +2039,7 @@
 #define SSE_MM_CMPNLT_SS_VEX(dst, a, b) VCMPSS $5, b, a, dst
 
 
-// _mm_cmpnlt_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" for not-less-than, and store the results in "dst".
+// _mm_cmpnlt_ps
 //
 //	__m128 _mm_cmpnlt_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2275,8 +2048,7 @@
 #define SSE_MM_CMPNLT_PS(a, b) CMPPS b, a, $5
 
 
-// _mm_cmpnlt_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" for not-less-than, and store the results in "dst".
+// _mm_cmpnlt_ps
 //
 //	__m128 _mm_cmpnlt_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2286,9 +2058,7 @@
 #define SSE_MM_CMPNLT_PS_VEX(dst, a, b) VCMPPS $5, b, a, dst
 
 
-// _mm_cmpnle_ss: Compare the lower single-precision (32-bit) floating-point elements in "a"
-// and "b" for not-less-than-or-equal, store the result in the lower element of "dst", and copy
-// the upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_cmpnle_ss
 //
 //	__m128 _mm_cmpnle_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2297,9 +2067,7 @@
 #define SSE_MM_CMPNLE_SS(a, b) CMPSS b, a, $6
 
 
-// _mm_cmpnle_ss: Compare the lower single-precision (32-bit) floating-point elements in "a"
-// and "b" for not-less-than-or-equal, store the result in the lower element of "dst", and copy
-// the upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_cmpnle_ss
 //
 //	__m128 _mm_cmpnle_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2309,8 +2077,7 @@
 #define SSE_MM_CMPNLE_SS_VEX(dst, a, b) VCMPSS $6, b, a, dst
 
 
-// _mm_cmpnle_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" for not-less-than-or-equal, and store the results in "dst".
+// _mm_cmpnle_ps
 //
 //	__m128 _mm_cmpnle_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2319,8 +2086,7 @@
 #define SSE_MM_CMPNLE_PS(a, b) CMPPS b, a, $6
 
 
-// _mm_cmpnle_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" for not-less-than-or-equal, and store the results in "dst".
+// _mm_cmpnle_ps
 //
 //	__m128 _mm_cmpnle_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2330,9 +2096,7 @@
 #define SSE_MM_CMPNLE_PS_VEX(dst, a, b) VCMPPS $6, b, a, dst
 
 
-// _mm_cmpngt_ss: Compare the lower single-precision (32-bit) floating-point elements in "a"
-// and "b" for not-greater-than, store the result in the lower element of "dst", and copy the
-// upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_cmpngt_ss
 //
 //	__m128 _mm_cmpngt_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2343,9 +2107,7 @@
 	MOVSS b, a
 
 
-// _mm_cmpngt_ss: Compare the lower single-precision (32-bit) floating-point elements in "a"
-// and "b" for not-greater-than, store the result in the lower element of "dst", and copy the
-// upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_cmpngt_ss
 //
 //	__m128 _mm_cmpngt_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2356,8 +2118,7 @@
 	VMOVSS b, a, a
 
 
-// _mm_cmpngt_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" for not-greater-than, and store the results in "dst".
+// _mm_cmpngt_ps
 //
 //	__m128 _mm_cmpngt_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2366,8 +2127,7 @@
 #define SSE_MM_CMPNGT_PS(a, b) CMPPS a, b, $5
 
 
-// _mm_cmpngt_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" for not-greater-than, and store the results in "dst".
+// _mm_cmpngt_ps
 //
 //	__m128 _mm_cmpngt_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2377,9 +2137,7 @@
 #define SSE_MM_CMPNGT_PS_VEX(dst, a, b) VCMPPS $5, a, b, dst
 
 
-// _mm_cmpnge_ss: Compare the lower single-precision (32-bit) floating-point elements in "a"
-// and "b" for not-greater-than-or-equal, store the result in the lower element of "dst", and
-// copy the upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_cmpnge_ss
 //
 //	__m128 _mm_cmpnge_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2390,9 +2148,7 @@
 	MOVSS b, a
 
 
-// _mm_cmpnge_ss: Compare the lower single-precision (32-bit) floating-point elements in "a"
-// and "b" for not-greater-than-or-equal, store the result in the lower element of "dst", and
-// copy the upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_cmpnge_ss
 //
 //	__m128 _mm_cmpnge_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2403,8 +2159,7 @@
 	VMOVSS b, a, a
 
 
-// _mm_cmpnge_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" for not-greater-than-or-equal, and store the results in "dst".
+// _mm_cmpnge_ps
 //
 //	__m128 _mm_cmpnge_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2413,8 +2168,7 @@
 #define SSE_MM_CMPNGE_PS(a, b) CMPPS a, b, $6
 
 
-// _mm_cmpnge_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" for not-greater-than-or-equal, and store the results in "dst".
+// _mm_cmpnge_ps
 //
 //	__m128 _mm_cmpnge_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2424,9 +2178,7 @@
 #define SSE_MM_CMPNGE_PS_VEX(dst, a, b) VCMPPS $6, a, b, dst
 
 
-// _mm_cmpord_ss: Compare the lower single-precision (32-bit) floating-point elements in "a"
-// and "b" to see if neither is NaN, store the result in the lower element of "dst", and copy
-// the upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_cmpord_ss
 //
 //	__m128 _mm_cmpord_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2435,9 +2187,7 @@
 #define SSE_MM_CMPORD_SS(a, b) CMPSS b, a, $7
 
 
-// _mm_cmpord_ss: Compare the lower single-precision (32-bit) floating-point elements in "a"
-// and "b" to see if neither is NaN, store the result in the lower element of "dst", and copy
-// the upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_cmpord_ss
 //
 //	__m128 _mm_cmpord_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2447,8 +2197,7 @@
 #define SSE_MM_CMPORD_SS_VEX(dst, a, b) VCMPSS $7, b, a, dst
 
 
-// _mm_cmpord_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" to see if neither is NaN, and store the results in "dst".
+// _mm_cmpord_ps
 //
 //	__m128 _mm_cmpord_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2457,8 +2206,7 @@
 #define SSE_MM_CMPORD_PS(a, b) CMPPS b, a, $7
 
 
-// _mm_cmpord_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" to see if neither is NaN, and store the results in "dst".
+// _mm_cmpord_ps
 //
 //	__m128 _mm_cmpord_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2468,9 +2216,7 @@
 #define SSE_MM_CMPORD_PS_VEX(dst, a, b) VCMPPS $7, b, a, dst
 
 
-// _mm_cmpunord_ss: Compare the lower single-precision (32-bit) floating-point elements in "a"
-// and "b" to see if either is NaN, store the result in the lower element of "dst", and copy
-// the upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_cmpunord_ss
 //
 //	__m128 _mm_cmpunord_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2479,9 +2225,7 @@
 #define SSE_MM_CMPUNORD_SS(a, b) CMPSS b, a, $3
 
 
-// _mm_cmpunord_ss: Compare the lower single-precision (32-bit) floating-point elements in "a"
-// and "b" to see if either is NaN, store the result in the lower element of "dst", and copy
-// the upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_cmpunord_ss
 //
 //	__m128 _mm_cmpunord_ss(__m128 a, __m128 b)
 //	SSE: cmpss xmm, xmm, imm8
@@ -2491,8 +2235,7 @@
 #define SSE_MM_CMPUNORD_SS_VEX(dst, a, b) VCMPSS $3, b, a, dst
 
 
-// _mm_cmpunord_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" to see if either is NaN, and store the results in "dst".
+// _mm_cmpunord_ps
 //
 //	__m128 _mm_cmpunord_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2501,8 +2244,7 @@
 #define SSE_MM_CMPUNORD_PS(a, b) CMPPS b, a, $3
 
 
-// _mm_cmpunord_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" to see if either is NaN, and store the results in "dst".
+// _mm_cmpunord_ps
 //
 //	__m128 _mm_cmpunord_ps(__m128 a, __m128 b)
 //	SSE: cmpps xmm, xmm, imm8
@@ -2512,8 +2254,7 @@
 #define SSE_MM_CMPUNORD_PS_VEX(dst, a, b) VCMPPS $3, b, a, dst
 
 
-// _mm_comilt_ss: Compare the lower single-precision (32-bit) floating-point element in "a" and
-// "b" for less-than, and return the boolean result (0 or 1).
+// _mm_comilt_ss
 //
 //	int _mm_comilt_ss(__m128 a, __m128 b)
 //	SSE: comiss xmm, xmm
@@ -2527,8 +2268,7 @@
 	SETHI k_b
 
 
-// _mm_comile_ss: Compare the lower single-precision (32-bit) floating-point element in "a" and
-// "b" for less-than-or-equal, and return the boolean result (0 or 1).
+// _mm_comile_ss
 //
 //	int _mm_comile_ss(__m128 a, __m128 b)
 //	SSE: comiss xmm, xmm
@@ -2542,8 +2282,7 @@
 	SETCC k_b
 
 
-// _mm_comigt_ss: Compare the lower single-precision (32-bit) floating-point element in "a" and
-// "b" for greater-than, and return the boolean result (0 or 1).
+// _mm_comigt_ss
 //
 //	int _mm_comigt_ss(__m128 a, __m128 b)
 //	SSE: comiss xmm, xmm
@@ -2557,8 +2296,7 @@
 	SETHI k_b
 
 
-// _mm_comige_ss: Compare the lower single-precision (32-bit) floating-point element in "a" and
-// "b" for greater-than-or-equal, and return the boolean result (0 or 1).
+// _mm_comige_ss
 //
 //	int _mm_comige_ss(__m128 a, __m128 b)
 //	SSE: comiss xmm, xmm
@@ -2572,9 +2310,7 @@
 	SETCC k_b
 
 
-// _mm_ucomilt_ss: Compare the lower single-precision (32-bit) floating-point element in "a"
-// and "b" for less-than, and return the boolean result (0 or 1). This instruction will not
-// signal an exception for QNaNs.
+// _mm_ucomilt_ss
 //
 //	int _mm_ucomilt_ss(__m128 a, __m128 b)
 //	SSE: ucomiss xmm, xmm
@@ -2588,9 +2324,7 @@
 	SETHI k_b
 
 
-// _mm_ucomilt_ss: Compare the lower single-precision (32-bit) floating-point element in "a"
-// and "b" for less-than, and return the boolean result (0 or 1). This instruction will not
-// signal an exception for QNaNs.
+// _mm_ucomilt_ss
 //
 //	int _mm_ucomilt_ss(__m128 a, __m128 b)
 //	SSE: ucomiss xmm, xmm
@@ -2604,9 +2338,7 @@
 	SETHI k_b
 
 
-// _mm_ucomile_ss: Compare the lower single-precision (32-bit) floating-point element in "a"
-// and "b" for less-than-or-equal, and return the boolean result (0 or 1). This instruction
-// will not signal an exception for QNaNs.
+// _mm_ucomile_ss
 //
 //	int _mm_ucomile_ss(__m128 a, __m128 b)
 //	SSE: ucomiss xmm, xmm
@@ -2620,9 +2352,7 @@
 	SETCC k_b
 
 
-// _mm_ucomile_ss: Compare the lower single-precision (32-bit) floating-point element in "a"
-// and "b" for less-than-or-equal, and return the boolean result (0 or 1). This instruction
-// will not signal an exception for QNaNs.
+// _mm_ucomile_ss
 //
 //	int _mm_ucomile_ss(__m128 a, __m128 b)
 //	SSE: ucomiss xmm, xmm
@@ -2636,9 +2366,7 @@
 	SETCC k_b
 
 
-// _mm_ucomigt_ss: Compare the lower single-precision (32-bit) floating-point element in "a"
-// and "b" for greater-than, and return the boolean result (0 or 1). This instruction will not
-// signal an exception for QNaNs.
+// _mm_ucomigt_ss
 //
 //	int _mm_ucomigt_ss(__m128 a, __m128 b)
 //	SSE: ucomiss xmm, xmm
@@ -2652,9 +2380,7 @@
 	SETHI k_b
 
 
-// _mm_ucomigt_ss: Compare the lower single-precision (32-bit) floating-point element in "a"
-// and "b" for greater-than, and return the boolean result (0 or 1). This instruction will not
-// signal an exception for QNaNs.
+// _mm_ucomigt_ss
 //
 //	int _mm_ucomigt_ss(__m128 a, __m128 b)
 //	SSE: ucomiss xmm, xmm
@@ -2668,9 +2394,7 @@
 	SETHI k_b
 
 
-// _mm_ucomige_ss: Compare the lower single-precision (32-bit) floating-point element in "a"
-// and "b" for greater-than-or-equal, and return the boolean result (0 or 1). This instruction
-// will not signal an exception for QNaNs.
+// _mm_ucomige_ss
 //
 //	int _mm_ucomige_ss(__m128 a, __m128 b)
 //	SSE: ucomiss xmm, xmm
@@ -2684,9 +2408,7 @@
 	SETCC k_b
 
 
-// _mm_ucomige_ss: Compare the lower single-precision (32-bit) floating-point element in "a"
-// and "b" for greater-than-or-equal, and return the boolean result (0 or 1). This instruction
-// will not signal an exception for QNaNs.
+// _mm_ucomige_ss
 //
 //	int _mm_ucomige_ss(__m128 a, __m128 b)
 //	SSE: ucomiss xmm, xmm
@@ -2700,18 +2422,18 @@
 	SETCC k_b
 
 
-// _mm_set_ss: Copy single-precision (32-bit) floating-point element "a" to the lower element
-// of "dst", and zero the upper 3 elements.
+// _mm_set_ss
 //
 //	__m128 _mm_set_ss(float a)
 //	SSE: a sequence
-//	dst: an X register; it gets the result
-//	a: an X register
-#define SSE_MM_SET_SS(dst, a) INSERTPS $14, a, dst
+//	a: an X register; it gets the result
+//	t0: a general register
+#define SSE_MM_SET_SS(a, t0) \
+	MOVL a, t0; \
+	MOVL t0, a
 
 
-// _mm_set1_ps: Broadcast single-precision (32-bit) floating-point value "a" to all elements of
-// "dst".
+// _mm_set1_ps
 //
 //	__m128 _mm_set1_ps(float a)
 //	SSE: a sequence
@@ -2719,8 +2441,7 @@
 #define SSE_MM_SET1_PS(a) SHUFPS $0, a, a
 
 
-// _mm_set_ps1: Broadcast single-precision (32-bit) floating-point value "a" to all elements of
-// "dst".
+// _mm_set_ps1
 //
 //	__m128 _mm_set_ps1(float a)
 //	SSE: a sequence
@@ -2728,8 +2449,7 @@
 #define SSE_MM_SET_PS1(a) SHUFPS $0, a, a
 
 
-// _mm_set_ps: Set packed single-precision (32-bit) floating-point elements in "dst" with the
-// supplied values.
+// _mm_set_ps
 //
 //	__m128 _mm_set_ps(float e3, float e2, float e1, float e0)
 //	SSE: a sequence
@@ -2744,8 +2464,7 @@
 	MOVLHPS e2, e3
 
 
-// _mm_setr_ps: Set packed single-precision (32-bit) floating-point elements in "dst" with the
-// supplied values in reverse order.
+// _mm_setr_ps
 //
 //	__m128 _mm_setr_ps(float e3, float e2, float e1, float e0)
 //	SSE: a sequence
@@ -2759,7 +2478,7 @@
 	MOVLHPS e1, e3
 
 
-// _mm_setzero_ps: Return vector of type __m128 with all elements set to zero.
+// _mm_setzero_ps
 //
 //	__m128 _mm_setzero_ps()
 //	SSE: xorps xmm, xmm
@@ -2767,9 +2486,7 @@
 #define SSE_MM_SETZERO_PS(dst) PXOR dst, dst
 
 
-// _mm_loadh_pi: Load 2 single-precision (32-bit) floating-point elements from memory into the
-// upper 2 elements of "dst", and copy the lower 2 elements from "a" to "dst". "mem_addr" does
-// not need to be aligned on any particular boundary.
+// _mm_loadh_pi
 //
 //	__m128 _mm_loadh_pi(__m128 a, __m64 const* mem_addr)
 //	SSE: movhps xmm, m64
@@ -2778,9 +2495,7 @@
 #define SSE_MM_LOADH_PI(a, mem_addr) MOVHPS mem_addr, a
 
 
-// _mm_loadh_pi: Load 2 single-precision (32-bit) floating-point elements from memory into the
-// upper 2 elements of "dst", and copy the lower 2 elements from "a" to "dst". "mem_addr" does
-// not need to be aligned on any particular boundary.
+// _mm_loadh_pi
 //
 //	__m128 _mm_loadh_pi(__m128 a, __m64 const* mem_addr)
 //	SSE: movhps xmm, m64
@@ -2790,9 +2505,7 @@
 #define SSE_MM_LOADH_PI_VEX(dst, a, mem_addr) VMOVHPS mem_addr, a, dst
 
 
-// _mm_loadl_pi: Load 2 single-precision (32-bit) floating-point elements from memory into the
-// lower 2 elements of "dst", and copy the upper 2 elements from "a" to "dst". "mem_addr" does
-// not need to be aligned on any particular boundary.
+// _mm_loadl_pi
 //
 //	__m128 _mm_loadl_pi(__m128 a, __m64 const* mem_addr)
 //	SSE: movlps xmm, m64
@@ -2801,9 +2514,7 @@
 #define SSE_MM_LOADL_PI(a, mem_addr) MOVLPS mem_addr, a
 
 
-// _mm_loadl_pi: Load 2 single-precision (32-bit) floating-point elements from memory into the
-// lower 2 elements of "dst", and copy the upper 2 elements from "a" to "dst". "mem_addr" does
-// not need to be aligned on any particular boundary.
+// _mm_loadl_pi
 //
 //	__m128 _mm_loadl_pi(__m128 a, __m64 const* mem_addr)
 //	SSE: movlps xmm, m64
@@ -2813,9 +2524,7 @@
 #define SSE_MM_LOADL_PI_VEX(dst, a, mem_addr) VMOVLPS mem_addr, a, dst
 
 
-// _mm_load_ss: Load a single-precision (32-bit) floating-point element from memory into the
-// lower of "dst", and zero the upper 3 elements. "mem_addr" does not need to be aligned on any
-// particular boundary.
+// _mm_load_ss
 //
 //	__m128 _mm_load_ss(float const* mem_addr)
 //	SSE: movss xmm, m32
@@ -2824,9 +2533,7 @@
 #define SSE_MM_LOAD_SS(dst, mem_addr) MOVSS mem_addr, dst
 
 
-// _mm_load_ss: Load a single-precision (32-bit) floating-point element from memory into the
-// lower of "dst", and zero the upper 3 elements. "mem_addr" does not need to be aligned on any
-// particular boundary.
+// _mm_load_ss
 //
 //	__m128 _mm_load_ss(float const* mem_addr)
 //	SSE: movss xmm, m32
@@ -2835,8 +2542,7 @@
 #define SSE_MM_LOAD_SS_VEX(dst, mem_addr) VMOVSS mem_addr, dst
 
 
-// _mm_load1_ps: Load a single-precision (32-bit) floating-point element from memory into all
-// elements of "dst".
+// _mm_load1_ps
 //
 //	__m128 _mm_load1_ps(float const* mem_addr)
 //	SSE: a sequence
@@ -2847,8 +2553,7 @@
 	SHUFPS $0, dst, dst
 
 
-// _mm_load_ps1: Load a single-precision (32-bit) floating-point element from memory into all
-// elements of "dst".
+// _mm_load_ps1
 //
 //	__m128 _mm_load_ps1(float const* mem_addr)
 //	SSE: a sequence
@@ -2859,9 +2564,7 @@
 	SHUFPS $0, dst, dst
 
 
-// _mm_load_ps: Load 128-bits (composed of 4 packed single-precision (32-bit) floating-point
-// elements) from memory into "dst". "mem_addr" must be aligned on a 16-byte boundary or a
-// general-protection exception may be generated.
+// _mm_load_ps
 //
 //	__m128 _mm_load_ps(float const* mem_addr)
 //	SSE: movaps xmm, m128
@@ -2870,9 +2573,7 @@
 #define SSE_MM_LOAD_PS(dst, mem_addr) MOVAPS mem_addr, dst
 
 
-// _mm_load_ps: Load 128-bits (composed of 4 packed single-precision (32-bit) floating-point
-// elements) from memory into "dst". "mem_addr" must be aligned on a 16-byte boundary or a
-// general-protection exception may be generated.
+// _mm_load_ps
 //
 //	__m128 _mm_load_ps(float const* mem_addr)
 //	SSE: movaps xmm, m128
@@ -2881,9 +2582,7 @@
 #define SSE_MM_LOAD_PS_VEX(dst, mem_addr) VMOVAPS mem_addr, dst
 
 
-// _mm_loadu_ps: Load 128-bits (composed of 4 packed single-precision (32-bit) floating-point
-// elements) from memory into "dst". "mem_addr" does not need to be aligned on any particular
-// boundary.
+// _mm_loadu_ps
 //
 //	__m128 _mm_loadu_ps(float const* mem_addr)
 //	SSE: movups xmm, m128
@@ -2892,9 +2591,7 @@
 #define SSE_MM_LOADU_PS(dst, mem_addr) MOVUPS mem_addr, dst
 
 
-// _mm_loadu_ps: Load 128-bits (composed of 4 packed single-precision (32-bit) floating-point
-// elements) from memory into "dst". "mem_addr" does not need to be aligned on any particular
-// boundary.
+// _mm_loadu_ps
 //
 //	__m128 _mm_loadu_ps(float const* mem_addr)
 //	SSE: movups xmm, m128
@@ -2903,9 +2600,7 @@
 #define SSE_MM_LOADU_PS_VEX(dst, mem_addr) VMOVUPS mem_addr, dst
 
 
-// _mm_loadr_ps: Load 4 single-precision (32-bit) floating-point elements from memory into
-// "dst" in reverse order. mem_addr must be aligned on a 16-byte boundary or a
-// general-protection exception may be generated.
+// _mm_loadr_ps
 //
 //	__m128 _mm_loadr_ps(float const* mem_addr)
 //	SSE: a sequence
@@ -2916,20 +2611,16 @@
 	SHUFPS $27, dst, dst
 
 
-// _mm_move_ss: Move the lower single-precision (32-bit) floating-point element from "b" to the
-// lower element of "dst", and copy the upper 3 packed elements from "a" to the upper elements
-// of "dst".
+// _mm_move_ss
 //
 //	__m128 _mm_move_ss(__m128 a, __m128 b)
 //	SSE: movss xmm, xmm
-//	a: an X register
-//	b: an X register; it gets the result
-#define SSE_MM_MOVE_SS(a, b) BLENDPS $14, a, b
+//	a: an X register; it gets the result
+//	b: an X register
+#define SSE_MM_MOVE_SS(a, b) MOVSS b, a
 
 
-// _mm_move_ss: Move the lower single-precision (32-bit) floating-point element from "b" to the
-// lower element of "dst", and copy the upper 3 packed elements from "a" to the upper elements
-// of "dst".
+// _mm_move_ss
 //
 //	__m128 _mm_move_ss(__m128 a, __m128 b)
 //	SSE: movss xmm, xmm
@@ -2939,9 +2630,7 @@
 #define SSE_MM_MOVE_SS_VEX(dst, a, b) VBLENDPS $14, a, b, dst
 
 
-// _mm_movehl_ps: Move the upper 2 single-precision (32-bit) floating-point elements from "b"
-// to the lower 2 elements of "dst", and copy the upper 2 elements from "a" to the upper 2
-// elements of "dst".
+// _mm_movehl_ps
 //
 //	__m128 _mm_movehl_ps(__m128 a, __m128 b)
 //	SSE: movhlps xmm, xmm
@@ -2950,9 +2639,7 @@
 #define SSE_MM_MOVEHL_PS(a, b) MOVHLPS b, a
 
 
-// _mm_movehl_ps: Move the upper 2 single-precision (32-bit) floating-point elements from "b"
-// to the lower 2 elements of "dst", and copy the upper 2 elements from "a" to the upper 2
-// elements of "dst".
+// _mm_movehl_ps
 //
 //	__m128 _mm_movehl_ps(__m128 a, __m128 b)
 //	SSE: movhlps xmm, xmm
@@ -2962,9 +2649,7 @@
 #define SSE_MM_MOVEHL_PS_VEX(dst, a, b) VMOVHLPS b, a, dst
 
 
-// _mm_movelh_ps: Move the lower 2 single-precision (32-bit) floating-point elements from "b"
-// to the upper 2 elements of "dst", and copy the lower 2 elements from "a" to the lower 2
-// elements of "dst".
+// _mm_movelh_ps
 //
 //	__m128 _mm_movelh_ps(__m128 a, __m128 b)
 //	SSE: movlhps xmm, xmm
@@ -2973,9 +2658,7 @@
 #define SSE_MM_MOVELH_PS(a, b) MOVLHPS b, a
 
 
-// _mm_movelh_ps: Move the lower 2 single-precision (32-bit) floating-point elements from "b"
-// to the upper 2 elements of "dst", and copy the lower 2 elements from "a" to the lower 2
-// elements of "dst".
+// _mm_movelh_ps
 //
 //	__m128 _mm_movelh_ps(__m128 a, __m128 b)
 //	SSE: movlhps xmm, xmm

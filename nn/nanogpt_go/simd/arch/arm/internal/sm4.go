@@ -4,7 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// SM4_VSM3SS1Q_U32 is vsm3ss1q_u32: SM3SS1 rotates the top 32 bits of the 128-bit vector in the first source SIMD&FP register by 12, and adds that 32-bit value to the two other 32-bit values held in the top 32 bits of each of the 128-bit vectors in the second and third source SIMD&FP registers, rotating this result left by 7 and writing the final result into the top 32 bits of the vector in the destination SIMD&FP register, with the bottom 96 bits of the vector being written to 0.
+// SM4_VSM3SS1Q_U32 does the same as the intrinsic vsm3ss1q_u32 (sm3ss1 Vd.4S,Vn.4S,Vm.4S,Va.4S).
 func SM4_VSM3SS1Q_U32(a Uint32x4, b Uint32x4, c Uint32x4) Uint32x4 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -16,7 +16,7 @@ func SM4_VSM3SS1Q_U32(a Uint32x4, b Uint32x4, c Uint32x4) Uint32x4 {
 	return ret
 }
 
-// SM4_VSM3PARTW1Q_U32 is vsm3partw1q_u32: SM3PARTW1 takes three 128-bit vectors from the three source SIMD&FP registers and returns a 128-bit result in the destination SIMD&FP register. The result is obtained by a three-way exclusive OR of the elements within the input vectors with some fixed rotations, see the Operation pseudocode for more information.
+// SM4_VSM3PARTW1Q_U32 does the same as the intrinsic vsm3partw1q_u32 (sm3partw1 Vd.4S,Vn.4S,Vm.4S).
 func SM4_VSM3PARTW1Q_U32(a Uint32x4, b Uint32x4, c Uint32x4) Uint32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -28,7 +28,7 @@ func SM4_VSM3PARTW1Q_U32(a Uint32x4, b Uint32x4, c Uint32x4) Uint32x4 {
 	return ret
 }
 
-// SM4_VSM3PARTW2Q_U32 is vsm3partw2q_u32: SM3PARTW2 takes three 128-bit vectors from three source SIMD&FP registers and returns a 128-bit result in the destination SIMD&FP register. The result is obtained by a three-way exclusive OR of the elements within the input vectors with some fixed rotations, see the Operation pseudocode for more information.
+// SM4_VSM3PARTW2Q_U32 does the same as the intrinsic vsm3partw2q_u32 (sm3partw2 Vd.4S,Vn.4S,Vm.4S).
 func SM4_VSM3PARTW2Q_U32(a Uint32x4, b Uint32x4, c Uint32x4) Uint32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -40,7 +40,7 @@ func SM4_VSM3PARTW2Q_U32(a Uint32x4, b Uint32x4, c Uint32x4) Uint32x4 {
 	return ret
 }
 
-// SM4_VSM4EQ_U32 is vsm4eq_u32: SM4 Encode takes input data as a 128-bit vector from the first source SIMD&FP register, and four iterations of the round key held as the elements of the 128-bit vector in the second source SIMD&FP register. It encrypts the data by four rounds, in accordance with the SM4 standard, returning the 128-bit result to the destination SIMD&FP register.
+// SM4_VSM4EQ_U32 does the same as the intrinsic vsm4eq_u32 (sm4e Vd.4S,Vn.4S).
 func SM4_VSM4EQ_U32(a Uint32x4, b Uint32x4) Uint32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(a))
@@ -51,7 +51,7 @@ func SM4_VSM4EQ_U32(a Uint32x4, b Uint32x4) Uint32x4 {
 	return ret
 }
 
-// SM4_VSM4EKEYQ_U32 is vsm4ekeyq_u32: SM4 Key takes an input as a 128-bit vector from the first source SIMD&FP register and a 128-bit constant from the second SIMD&FP register. It derives four iterations of the output key, in accordance with the SM4 standard, returning the 128-bit result to the destination SIMD&FP register.
+// SM4_VSM4EKEYQ_U32 does the same as the intrinsic vsm4ekeyq_u32 (sm4ekey Vd.4S,Vn.4S,Vm.4S).
 func SM4_VSM4EKEYQ_U32(a Uint32x4, b Uint32x4) Uint32x4 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))

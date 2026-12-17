@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,9 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _bextr_u32: Extract contiguous bits from unsigned 32-bit integer "a", and store the result
-// in "dst". Extract the number of bits specified by "len", starting at the bit specified by
-// "start".
+// _bextr_u32
 //
 //	unsigned int _bextr_u32(unsigned int a, unsigned int start, unsigned int len)
 //	BMI1: bextr r32, r32, r32
@@ -44,9 +56,7 @@
 	BEXTRL len, a, dst
 
 
-// _bextr_u64: Extract contiguous bits from unsigned 64-bit integer "a", and store the result
-// in "dst". Extract the number of bits specified by "len", starting at the bit specified by
-// "start".
+// _bextr_u64
 //
 //	unsigned __int64 _bextr_u64(unsigned __int64 a, unsigned int start, unsigned int len)
 //	BMI1: bextr r64, r64, r64
@@ -63,9 +73,7 @@
 	BEXTRQ len, a, dst
 
 
-// _blsi_u32: Extract the lowest set bit from unsigned 32-bit integer "a" and set the
-// corresponding bit in "dst". All other bits in "dst" are zeroed, and all bits are zeroed if
-// no bits are set in "a".
+// _blsi_u32
 //
 //	unsigned int _blsi_u32(unsigned int a)
 //	BMI1: blsi r32, r32
@@ -74,9 +82,7 @@
 #define BMI1_BLSI_U32(dst, a) BLSIL a, dst
 
 
-// _blsi_u64: Extract the lowest set bit from unsigned 64-bit integer "a" and set the
-// corresponding bit in "dst". All other bits in "dst" are zeroed, and all bits are zeroed if
-// no bits are set in "a".
+// _blsi_u64
 //
 //	unsigned __int64 _blsi_u64(unsigned __int64 a)
 //	BMI1: blsi r64, r64
@@ -85,8 +91,7 @@
 #define BMI1_BLSI_U64(dst, a) BLSIQ a, dst
 
 
-// _blsmsk_u32: Set all the lower bits of "dst" up to and including the lowest set bit in
-// unsigned 32-bit integer "a".
+// _blsmsk_u32
 //
 //	unsigned int _blsmsk_u32(unsigned int a)
 //	BMI1: blsmsk r32, r32
@@ -95,8 +100,7 @@
 #define BMI1_BLSMSK_U32(dst, a) BLSMSKL a, dst
 
 
-// _blsmsk_u64: Set all the lower bits of "dst" up to and including the lowest set bit in
-// unsigned 64-bit integer "a".
+// _blsmsk_u64
 //
 //	unsigned __int64 _blsmsk_u64(unsigned __int64 a)
 //	BMI1: blsmsk r64, r64
@@ -105,8 +109,7 @@
 #define BMI1_BLSMSK_U64(dst, a) BLSMSKQ a, dst
 
 
-// _blsr_u32: Copy all bits from unsigned 32-bit integer "a" to "dst", and reset (set to 0) the
-// bit in "dst" that corresponds to the lowest set bit in "a".
+// _blsr_u32
 //
 //	unsigned int _blsr_u32(unsigned int a)
 //	BMI1: blsr r32, r32
@@ -115,8 +118,7 @@
 #define BMI1_BLSR_U32(dst, a) BLSRL a, dst
 
 
-// _blsr_u64: Copy all bits from unsigned 64-bit integer "a" to "dst", and reset (set to 0) the
-// bit in "dst" that corresponds to the lowest set bit in "a".
+// _blsr_u64
 //
 //	unsigned __int64 _blsr_u64(unsigned __int64 a)
 //	BMI1: blsr r64, r64
@@ -125,8 +127,7 @@
 #define BMI1_BLSR_U64(dst, a) BLSRQ a, dst
 
 
-// _andn_u32: Compute the bitwise NOT of 32-bit integer "a" and then AND with b, and store the
-// results in dst.
+// _andn_u32
 //
 //	unsigned int _andn_u32(unsigned int a, unsigned int b)
 //	BMI1: andn r32, r32, r32
@@ -136,8 +137,7 @@
 #define BMI1_ANDN_U32(dst, a, b) ANDNL b, a, dst
 
 
-// _andn_u64: Compute the bitwise NOT of 64-bit integer "a" and then AND with b, and store the
-// results in dst.
+// _andn_u64
 //
 //	unsigned __int64 _andn_u64(unsigned __int64 a, unsigned __int64 b)
 //	BMI1: andn r64, r64, r64
@@ -147,8 +147,7 @@
 #define BMI1_ANDN_U64(dst, a, b) ANDNQ b, a, dst
 
 
-// _tzcnt_u16: Count the number of trailing zero bits in unsigned 16-bit integer "a", and
-// return that count in "dst".
+// _tzcnt_u16
 //
 //	unsigned short _tzcnt_u16(unsigned short a)
 //	BMI1: tzcnt r16, r16
@@ -157,8 +156,7 @@
 #define BMI1_TZCNT_U16(dst, a) TZCNTW a, dst
 
 
-// _tzcnt_u32: Count the number of trailing zero bits in unsigned 32-bit integer "a", and
-// return that count in "dst".
+// _tzcnt_u32
 //
 //	unsigned int _tzcnt_u32(unsigned int a)
 //	BMI1: tzcnt r32, r32
@@ -169,8 +167,7 @@
 	TZCNTL a, dst
 
 
-// _tzcnt_u64: Count the number of trailing zero bits in unsigned 64-bit integer "a", and
-// return that count in "dst".
+// _tzcnt_u64
 //
 //	unsigned __int64 _tzcnt_u64(unsigned __int64 a)
 //	BMI1: tzcnt r64, r64

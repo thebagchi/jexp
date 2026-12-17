@@ -4,26 +4,22 @@ package intel
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
-// FSGSBASE_WRITEFSBASE_U32 is _writefsbase_u32: Write the unsigned 32-bit integer "a" to
-// the FS segment base register.
+// FSGSBASE_WRITEFSBASE_U32 does the same as the intrinsic _writefsbase_u32 (wrfsbase r32).
 func FSGSBASE_WRITEFSBASE_U32(a uint32) {
 	internal.FSGSBASE_WRITEFSBASE_U32(a)
 }
 
-// FSGSBASE_WRITEFSBASE_U64 is _writefsbase_u64: Write the unsigned 64-bit integer "a" to
-// the FS segment base register.
+// FSGSBASE_WRITEFSBASE_U64 does the same as the intrinsic _writefsbase_u64 (wrfsbase r64).
 func FSGSBASE_WRITEFSBASE_U64(a uint64) {
 	internal.FSGSBASE_WRITEFSBASE_U64(a)
 }
 
-// FSGSBASE_WRITEGSBASE_U32 is _writegsbase_u32: Write the unsigned 32-bit integer "a" to
-// the GS segment base register.
+// FSGSBASE_WRITEGSBASE_U32 does the same as the intrinsic _writegsbase_u32 (wrgsbase r32).
 func FSGSBASE_WRITEGSBASE_U32(a uint32) {
 	internal.FSGSBASE_WRITEGSBASE_U32(a)
 }
 
-// FSGSBASE_WRITEGSBASE_U64 is _writegsbase_u64: Write the unsigned 64-bit integer "a" to
-// the GS segment base register.
+// FSGSBASE_WRITEGSBASE_U64 does the same as the intrinsic _writegsbase_u64 (wrgsbase r64).
 func FSGSBASE_WRITEGSBASE_U64(a uint64) {
 	internal.FSGSBASE_WRITEGSBASE_U64(a)
 }

@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,8 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm_add_ph: Add packed half-precision (16-bit) floating-point elements in "a" and "b", and
-// store the results in "dst".
+// _mm_add_ph
 //
 //	__m128h _mm_add_ph(__m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vaddph xmm, xmm, xmm
@@ -44,9 +57,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_add_ph: Add packed half-precision (16-bit) floating-point elements in "a" and "b",
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// _mm_mask_add_ph
 //
 //	__m128h _mm_mask_add_ph(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vaddph xmm {k}, xmm, xmm
@@ -65,9 +76,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_add_ph: Add packed half-precision (16-bit) floating-point elements in "a" and "b",
-// and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm_maskz_add_ph
 //
 //	__m128h _mm_maskz_add_ph(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vaddph xmm {z}, xmm, xmm
@@ -86,8 +95,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_add_ph: Add packed half-precision (16-bit) floating-point elements in "a" and "b",
-// and store the results in "dst".
+// _mm256_add_ph
 //
 //	__m256h _mm256_add_ph(__m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vaddph ymm, ymm, ymm
@@ -105,9 +113,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_add_ph: Add packed half-precision (16-bit) floating-point elements in "a" and
-// "b", and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// _mm256_mask_add_ph
 //
 //	__m256h _mm256_mask_add_ph(__m256h src, __mmask16 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vaddph ymm {k}, ymm, ymm
@@ -126,9 +132,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_add_ph: Add packed half-precision (16-bit) floating-point elements in "a" and
-// "b", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm256_maskz_add_ph
 //
 //	__m256h _mm256_maskz_add_ph(__mmask16 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vaddph ymm {z}, ymm, ymm
@@ -147,8 +151,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_div_ph: Divide packed half-precision (16-bit) floating-point elements in "a" by packed
-// elements in "b", and store the results in "dst".
+// _mm_div_ph
 //
 //	__m128h _mm_div_ph(__m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vdivph xmm, xmm, xmm
@@ -166,9 +169,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_div_ph: Divide packed half-precision (16-bit) floating-point elements in "a" by
-// packed elements in "b", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_div_ph
 //
 //	__m128h _mm_mask_div_ph(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vdivph xmm {k}, xmm, xmm
@@ -187,9 +188,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_div_ph: Divide packed half-precision (16-bit) floating-point elements in "a" by
-// packed elements in "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_div_ph
 //
 //	__m128h _mm_maskz_div_ph(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vdivph xmm {z}, xmm, xmm
@@ -208,8 +207,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_div_ph: Divide packed half-precision (16-bit) floating-point elements in "a" by
-// packed elements in "b", and store the results in "dst".
+// _mm256_div_ph
 //
 //	__m256h _mm256_div_ph(__m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vdivph ymm, ymm, ymm
@@ -227,9 +225,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_div_ph: Divide packed half-precision (16-bit) floating-point elements in "a" by
-// packed elements in "b", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_div_ph
 //
 //	__m256h _mm256_mask_div_ph(__m256h src, __mmask16 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vdivph ymm {k}, ymm, ymm
@@ -248,9 +244,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_div_ph: Divide packed half-precision (16-bit) floating-point elements in "a" by
-// packed elements in "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_div_ph
 //
 //	__m256h _mm256_maskz_div_ph(__mmask16 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vdivph ymm {z}, ymm, ymm
@@ -269,8 +263,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in "a" and
-// "b", add the intermediate result to packed elements in "c", and store the results in "dst".
+// _mm_fmadd_ph
 //
 //	__m128h _mm_fmadd_ph(__m128h a, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfmadd132ph xmm, xmm, xmm; vfmadd213ph xmm, xmm, xmm; vfmadd231ph xmm, xmm, xmm
@@ -288,10 +281,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", add the intermediate result to packed elements in "c", and store the results in
-// "dst" using writemask "k" (elements are copied from "a" when the corresponding mask bit is
-// not set).
+// _mm_mask_fmadd_ph
 //
 //	__m128h _mm_mask_fmadd_ph(__m128h a, __mmask8 k, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfmadd132ph xmm {k}, xmm, xmm; vfmadd213ph xmm {k}, xmm, xmm; vfmadd231ph xmm {k}, xmm, xmm
@@ -310,10 +300,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask3_fmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", add the intermediate result to packed elements in "c", and store the results in
-// "dst" using writemask "k" (elements are copied from "c" when the corresponding mask bit is
-// not set).
+// _mm_mask3_fmadd_ph
 //
 //	__m128h _mm_mask3_fmadd_ph(__m128h a, __m128h b, __m128h c, __mmask8 k)
 //	AVX512_FP16, AVX512VL: vfmadd132ph xmm {k}, xmm, xmm; vfmadd213ph xmm {k}, xmm, xmm; vfmadd231ph xmm {k}, xmm, xmm
@@ -332,10 +319,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", add the intermediate result to packed elements in "c", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm_maskz_fmadd_ph
 //
 //	__m128h _mm_maskz_fmadd_ph(__mmask8 k, __m128h a, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfmadd132ph xmm {z}, xmm, xmm; vfmadd213ph xmm {z}, xmm, xmm; vfmadd231ph xmm {z}, xmm, xmm
@@ -354,8 +338,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_fmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in "a" and
-// "b", add the intermediate result to packed elements in "c", and store the results in "dst".
+// _mm256_fmadd_ph
 //
 //	__m256h _mm256_fmadd_ph(__m256h a, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfmadd132ph ymm, ymm, ymm; vfmadd213ph ymm, ymm, ymm; vfmadd231ph ymm, ymm, ymm
@@ -373,10 +356,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_fmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", add the intermediate result to packed elements in "c", and store the results in
-// "dst" using writemask "k" (elements are copied from "a" when the corresponding mask bit is
-// not set).
+// _mm256_mask_fmadd_ph
 //
 //	__m256h _mm256_mask_fmadd_ph(__m256h a, __mmask16 k, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfmadd132ph ymm {k}, ymm, ymm; vfmadd213ph ymm {k}, ymm, ymm; vfmadd231ph ymm {k}, ymm, ymm
@@ -395,10 +375,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask3_fmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", add the intermediate result to packed elements in "c", and store the results in
-// "dst" using writemask "k" (elements are copied from "c" when the corresponding mask bit is
-// not set).
+// _mm256_mask3_fmadd_ph
 //
 //	__m256h _mm256_mask3_fmadd_ph(__m256h a, __m256h b, __m256h c, __mmask16 k)
 //	AVX512_FP16, AVX512VL: vfmadd132ph ymm {k}, ymm, ymm; vfmadd213ph ymm {k}, ymm, ymm; vfmadd231ph ymm {k}, ymm, ymm
@@ -417,10 +394,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_fmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", add the intermediate result to packed elements in "c", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm256_maskz_fmadd_ph
 //
 //	__m256h _mm256_maskz_fmadd_ph(__mmask16 k, __m256h a, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfmadd132ph ymm {z}, ymm, ymm; vfmadd213ph ymm {z}, ymm, ymm; vfmadd231ph ymm {z}, ymm, ymm
@@ -439,9 +413,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fnmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in "a" and
-// "b", add the negated intermediate result to packed elements in "c", and store the results in
-// "dst".
+// _mm_fnmadd_ph
 //
 //	__m128h _mm_fnmadd_ph(__m128h a, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfnmadd132ph xmm, xmm, xmm; vfnmadd213ph xmm, xmm, xmm; vfnmadd231ph xmm, xmm, xmm
@@ -459,10 +431,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fnmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", add the negated intermediate result to packed elements in "c", and store the
-// results in "dst" using writemask "k" (elements are copied from "a" when the corresponding
-// mask bit is not set).
+// _mm_mask_fnmadd_ph
 //
 //	__m128h _mm_mask_fnmadd_ph(__m128h a, __mmask8 k, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfnmadd132ph xmm {k}, xmm, xmm; vfnmadd213ph xmm {k}, xmm, xmm; vfnmadd231ph xmm {k}, xmm, xmm
@@ -481,10 +450,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask3_fnmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", add the negated intermediate result to packed elements in "c", and store the
-// results in "dst" using writemask "k" (elements are copied from "c" when the corresponding
-// mask bit is not set).
+// _mm_mask3_fnmadd_ph
 //
 //	__m128h _mm_mask3_fnmadd_ph(__m128h a, __m128h b, __m128h c, __mmask8 k)
 //	AVX512_FP16, AVX512VL: vfnmadd132ph xmm {k}, xmm, xmm; vfnmadd213ph xmm {k}, xmm, xmm; vfnmadd231ph xmm {k}, xmm, xmm
@@ -503,10 +469,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fnmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", add the negated intermediate result to packed elements in "c", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// _mm_maskz_fnmadd_ph
 //
 //	__m128h _mm_maskz_fnmadd_ph(__mmask8 k, __m128h a, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfnmadd132ph xmm {z}, xmm, xmm; vfnmadd213ph xmm {z}, xmm, xmm; vfnmadd231ph xmm {z}, xmm, xmm
@@ -525,9 +488,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_fnmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in "a" and
-// "b", add the negated intermediate result to packed elements in "c", and store the results in
-// "dst".
+// _mm256_fnmadd_ph
 //
 //	__m256h _mm256_fnmadd_ph(__m256h a, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfnmadd132ph ymm, ymm, ymm; vfnmadd213ph ymm, ymm, ymm; vfnmadd231ph ymm, ymm, ymm
@@ -545,10 +506,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_fnmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", add the negated intermediate result to packed elements in "c", and store the
-// results in "dst" using writemask "k" (elements are copied from "a" when the corresponding
-// mask bit is not set).
+// _mm256_mask_fnmadd_ph
 //
 //	__m256h _mm256_mask_fnmadd_ph(__m256h a, __mmask16 k, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfnmadd132ph ymm {k}, ymm, ymm; vfnmadd213ph ymm {k}, ymm, ymm; vfnmadd231ph ymm {k}, ymm, ymm
@@ -567,10 +525,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask3_fnmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", add the negated intermediate result to packed elements in "c", and store the
-// results in "dst" using writemask "k" (elements are copied from "c" when the corresponding
-// mask bit is not set).
+// _mm256_mask3_fnmadd_ph
 //
 //	__m256h _mm256_mask3_fnmadd_ph(__m256h a, __m256h b, __m256h c, __mmask16 k)
 //	AVX512_FP16, AVX512VL: vfnmadd132ph ymm {k}, ymm, ymm; vfnmadd213ph ymm {k}, ymm, ymm; vfnmadd231ph ymm {k}, ymm, ymm
@@ -589,10 +544,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_fnmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", add the negated intermediate result to packed elements in "c", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// _mm256_maskz_fnmadd_ph
 //
 //	__m256h _mm256_maskz_fnmadd_ph(__mmask16 k, __m256h a, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfnmadd132ph ymm {z}, ymm, ymm; vfnmadd213ph ymm {z}, ymm, ymm; vfnmadd231ph ymm {z}, ymm, ymm
@@ -611,9 +563,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in "a" and
-// "b", subtract packed elements in "c" from the intermediate result, and store the results in
-// "dst".
+// _mm_fmsub_ph
 //
 //	__m128h _mm_fmsub_ph(__m128h a, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfmsub132ph xmm, xmm, xmm; vfmsub213ph xmm, xmm, xmm; vfmsub231ph xmm, xmm, xmm
@@ -631,10 +581,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", subtract packed elements in "c" from the intermediate result, and store the results
-// in "dst" using writemask "k" (elements are copied from "a" when the corresponding mask bit
-// is not set).
+// _mm_mask_fmsub_ph
 //
 //	__m128h _mm_mask_fmsub_ph(__m128h a, __mmask8 k, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfmsub132ph xmm {k}, xmm, xmm; vfmsub213ph xmm {k}, xmm, xmm; vfmsub231ph xmm {k}, xmm, xmm
@@ -653,10 +600,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask3_fmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", subtract packed elements in "c" from the intermediate result, and store the results
-// in "dst" using writemask "k" (elements are copied from "c" when the corresponding mask bit
-// is not set).
+// _mm_mask3_fmsub_ph
 //
 //	__m128h _mm_mask3_fmsub_ph(__m128h a, __m128h b, __m128h c, __mmask8 k)
 //	AVX512_FP16, AVX512VL: vfmsub132ph xmm {k}, xmm, xmm; vfmsub213ph xmm {k}, xmm, xmm; vfmsub231ph xmm {k}, xmm, xmm
@@ -675,10 +619,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", subtract packed elements in "c" from the intermediate result, and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm_maskz_fmsub_ph
 //
 //	__m128h _mm_maskz_fmsub_ph(__mmask8 k, __m128h a, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfmsub132ph xmm {z}, xmm, xmm; vfmsub213ph xmm {z}, xmm, xmm; vfmsub231ph xmm {z}, xmm, xmm
@@ -697,9 +638,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_fmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in "a" and
-// "b", subtract packed elements in "c" from the intermediate result, and store the results in
-// "dst".
+// _mm256_fmsub_ph
 //
 //	__m256h _mm256_fmsub_ph(__m256h a, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfmsub132ph ymm, ymm, ymm; vfmsub213ph ymm, ymm, ymm; vfmsub231ph ymm, ymm, ymm
@@ -717,10 +656,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_fmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", subtract packed elements in "c" from the intermediate result, and store the results
-// in "dst" using writemask "k" (elements are copied from "a" when the corresponding mask bit
-// is not set).
+// _mm256_mask_fmsub_ph
 //
 //	__m256h _mm256_mask_fmsub_ph(__m256h a, __mmask16 k, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfmsub132ph ymm {k}, ymm, ymm; vfmsub213ph ymm {k}, ymm, ymm; vfmsub231ph ymm {k}, ymm, ymm
@@ -739,10 +675,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask3_fmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", subtract packed elements in "c" from the intermediate result, and store the
-// results in "dst" using writemask "k" (elements are copied from "c" when the corresponding
-// mask bit is not set).
+// _mm256_mask3_fmsub_ph
 //
 //	__m256h _mm256_mask3_fmsub_ph(__m256h a, __m256h b, __m256h c, __mmask16 k)
 //	AVX512_FP16, AVX512VL: vfmsub132ph ymm {k}, ymm, ymm; vfmsub213ph ymm {k}, ymm, ymm; vfmsub231ph ymm {k}, ymm, ymm
@@ -761,10 +694,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_fmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", subtract packed elements in "c" from the intermediate result, and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// _mm256_maskz_fmsub_ph
 //
 //	__m256h _mm256_maskz_fmsub_ph(__mmask16 k, __m256h a, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfmsub132ph ymm {z}, ymm, ymm; vfmsub213ph ymm {z}, ymm, ymm; vfmsub231ph ymm {z}, ymm, ymm
@@ -783,9 +713,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fnmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in "a" and
-// "b", subtract packed elements in "c" from the negated intermediate result, and store the
-// results in "dst".
+// _mm_fnmsub_ph
 //
 //	__m128h _mm_fnmsub_ph(__m128h a, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfnmsub132ph xmm, xmm, xmm; vfnmsub213ph xmm, xmm, xmm; vfnmsub231ph xmm, xmm, xmm
@@ -803,10 +731,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fnmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", subtract packed elements in "c" from the negated intermediate result, and store the
-// results in "dst" using writemask "k" (elements are copied from "a" when the corresponding
-// mask bit is not set).
+// _mm_mask_fnmsub_ph
 //
 //	__m128h _mm_mask_fnmsub_ph(__m128h a, __mmask8 k, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfnmsub132ph xmm {k}, xmm, xmm; vfnmsub213ph xmm {k}, xmm, xmm; vfnmsub231ph xmm {k}, xmm, xmm
@@ -825,10 +750,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask3_fnmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", subtract packed elements in "c" from the negated intermediate result, and store the
-// results in "dst" using writemask "k" (elements are copied from "c" when the corresponding
-// mask bit is not set).
+// _mm_mask3_fnmsub_ph
 //
 //	__m128h _mm_mask3_fnmsub_ph(__m128h a, __m128h b, __m128h c, __mmask8 k)
 //	AVX512_FP16, AVX512VL: vfnmsub132ph xmm {k}, xmm, xmm; vfnmsub213ph xmm {k}, xmm, xmm; vfnmsub231ph xmm {k}, xmm, xmm
@@ -847,10 +769,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fnmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", subtract packed elements in "c" from the negated intermediate result, and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// _mm_maskz_fnmsub_ph
 //
 //	__m128h _mm_maskz_fnmsub_ph(__mmask8 k, __m128h a, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfnmsub132ph xmm {z}, xmm, xmm; vfnmsub213ph xmm {z}, xmm, xmm; vfnmsub231ph xmm {z}, xmm, xmm
@@ -869,9 +788,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_fnmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in "a" and
-// "b", subtract packed elements in "c" from the negated intermediate result, and store the
-// results in "dst".
+// _mm256_fnmsub_ph
 //
 //	__m256h _mm256_fnmsub_ph(__m256h a, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfnmsub132ph ymm, ymm, ymm; vfnmsub213ph ymm, ymm, ymm; vfnmsub231ph ymm, ymm, ymm
@@ -889,10 +806,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_fnmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", subtract packed elements in "c" from the negated intermediate result, and store
-// the results in "dst" using writemask "k" (elements are copied from "a" when the
-// corresponding mask bit is not set).
+// _mm256_mask_fnmsub_ph
 //
 //	__m256h _mm256_mask_fnmsub_ph(__m256h a, __mmask16 k, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfnmsub132ph ymm {k}, ymm, ymm; vfnmsub213ph ymm {k}, ymm, ymm; vfnmsub231ph ymm {k}, ymm, ymm
@@ -911,10 +825,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask3_fnmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", subtract packed elements in "c" from the negated intermediate result, and store
-// the results in "dst" using writemask "k" (elements are copied from "c" when the
-// corresponding mask bit is not set).
+// _mm256_mask3_fnmsub_ph
 //
 //	__m256h _mm256_mask3_fnmsub_ph(__m256h a, __m256h b, __m256h c, __mmask16 k)
 //	AVX512_FP16, AVX512VL: vfnmsub132ph ymm {k}, ymm, ymm; vfnmsub213ph ymm {k}, ymm, ymm; vfnmsub231ph ymm {k}, ymm, ymm
@@ -933,10 +844,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_fnmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", subtract packed elements in "c" from the negated intermediate result, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// _mm256_maskz_fnmsub_ph
 //
 //	__m256h _mm256_maskz_fnmsub_ph(__mmask16 k, __m256h a, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfnmsub132ph ymm {z}, ymm, ymm; vfnmsub213ph ymm {z}, ymm, ymm; vfnmsub231ph ymm {z}, ymm, ymm
@@ -955,9 +863,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fmaddsub_ph: Multiply packed half-precision (16-bit) floating-point elements in "a" and
-// "b", alternatively add and subtract packed elements in "c" to/from the intermediate result,
-// and store the results in "dst".
+// _mm_fmaddsub_ph
 //
 //	__m128h _mm_fmaddsub_ph(__m128h a, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfmaddsub132ph xmm, xmm, xmm; vfmaddsub213ph xmm, xmm, xmm; vfmaddsub231ph xmm, xmm, xmm
@@ -975,10 +881,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fmaddsub_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", alternatively add and subtract packed elements in "c" to/from the intermediate
-// result, and store the results in "dst" using writemask "k" (elements are copied from "a"
-// when the corresponding mask bit is not set).
+// _mm_mask_fmaddsub_ph
 //
 //	__m128h _mm_mask_fmaddsub_ph(__m128h a, __mmask8 k, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfmaddsub132ph xmm {k}, xmm, xmm; vfmaddsub213ph xmm {k}, xmm, xmm; vfmaddsub231ph xmm {k}, xmm, xmm
@@ -997,10 +900,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask3_fmaddsub_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", alternatively add and subtract packed elements in "c" to/from the intermediate
-// result, and store the results in "dst" using writemask "k" (elements are copied from "c"
-// when the corresponding mask bit is not set).
+// _mm_mask3_fmaddsub_ph
 //
 //	__m128h _mm_mask3_fmaddsub_ph(__m128h a, __m128h b, __m128h c, __mmask8 k)
 //	AVX512_FP16, AVX512VL: vfmaddsub132ph xmm {k}, xmm, xmm; vfmaddsub213ph xmm {k}, xmm, xmm; vfmaddsub231ph xmm {k}, xmm, xmm
@@ -1019,10 +919,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fmaddsub_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", alternatively add and subtract packed elements in "c" to/from the intermediate
-// result, and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm_maskz_fmaddsub_ph
 //
 //	__m128h _mm_maskz_fmaddsub_ph(__mmask8 k, __m128h a, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfmaddsub132ph xmm {z}, xmm, xmm; vfmaddsub213ph xmm {z}, xmm, xmm; vfmaddsub231ph xmm {z}, xmm, xmm
@@ -1041,9 +938,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_fmaddsub_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", alternatively add and subtract packed elements in "c" to/from the intermediate
-// result, and store the results in "dst".
+// _mm256_fmaddsub_ph
 //
 //	__m256h _mm256_fmaddsub_ph(__m256h a, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfmaddsub132ph ymm, ymm, ymm; vfmaddsub213ph ymm, ymm, ymm; vfmaddsub231ph ymm, ymm, ymm
@@ -1061,10 +956,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_fmaddsub_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", alternatively add and subtract packed elements in "c" to/from the intermediate
-// result, and store the results in "dst" using writemask "k" (elements are copied from "a"
-// when the corresponding mask bit is not set).
+// _mm256_mask_fmaddsub_ph
 //
 //	__m256h _mm256_mask_fmaddsub_ph(__m256h a, __mmask16 k, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfmaddsub132ph ymm {k}, ymm, ymm; vfmaddsub213ph ymm {k}, ymm, ymm; vfmaddsub231ph ymm {k}, ymm, ymm
@@ -1083,10 +975,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask3_fmaddsub_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", alternatively add and subtract packed elements in "c" to/from the intermediate
-// result, and store the results in "dst" using writemask "k" (elements are copied from "c"
-// when the corresponding mask bit is not set).
+// _mm256_mask3_fmaddsub_ph
 //
 //	__m256h _mm256_mask3_fmaddsub_ph(__m256h a, __m256h b, __m256h c, __mmask16 k)
 //	AVX512_FP16, AVX512VL: vfmaddsub132ph ymm {k}, ymm, ymm; vfmaddsub213ph ymm {k}, ymm, ymm; vfmaddsub231ph ymm {k}, ymm, ymm
@@ -1105,10 +994,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_fmaddsub_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", alternatively add and subtract packed elements in "c" to/from the intermediate
-// result, and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm256_maskz_fmaddsub_ph
 //
 //	__m256h _mm256_maskz_fmaddsub_ph(__mmask16 k, __m256h a, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfmaddsub132ph ymm {z}, ymm, ymm; vfmaddsub213ph ymm {z}, ymm, ymm; vfmaddsub231ph ymm {z}, ymm, ymm
@@ -1127,9 +1013,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fmsubadd_ph: Multiply packed half-precision (16-bit) floating-point elements in "a" and
-// "b", alternatively subtract and add packed elements in "c" to/from the intermediate result,
-// and store the results in "dst".
+// _mm_fmsubadd_ph
 //
 //	__m128h _mm_fmsubadd_ph(__m128h a, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfmsubadd132ph xmm, xmm, xmm; vfmsubadd213ph xmm, xmm, xmm; vfmsubadd231ph xmm, xmm, xmm
@@ -1147,10 +1031,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fmsubadd_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", alternatively subtract and add packed elements in "c" to/from the intermediate
-// result, and store the results in "dst" using writemask "k" (elements are copied from "a"
-// when the corresponding mask bit is not set).
+// _mm_mask_fmsubadd_ph
 //
 //	__m128h _mm_mask_fmsubadd_ph(__m128h a, __mmask8 k, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfmsubadd132ph xmm {k}, xmm, xmm; vfmsubadd213ph xmm {k}, xmm, xmm; vfmsubadd231ph xmm {k}, xmm, xmm
@@ -1169,10 +1050,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask3_fmsubadd_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", alternatively subtract and add packed elements in "c" to/from the intermediate
-// result, and store the results in "dst" using writemask "k" (elements are copied from "c"
-// when the corresponding mask bit is not set).
+// _mm_mask3_fmsubadd_ph
 //
 //	__m128h _mm_mask3_fmsubadd_ph(__m128h a, __m128h b, __m128h c, __mmask8 k)
 //	AVX512_FP16, AVX512VL: vfmsubadd132ph xmm {k}, xmm, xmm; vfmsubadd213ph xmm {k}, xmm, xmm; vfmsubadd231ph xmm {k}, xmm, xmm
@@ -1191,10 +1069,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fmsubadd_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", alternatively subtract and add packed elements in "c" to/from the intermediate
-// result, and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm_maskz_fmsubadd_ph
 //
 //	__m128h _mm_maskz_fmsubadd_ph(__mmask8 k, __m128h a, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfmsubadd132ph xmm {z}, xmm, xmm; vfmsubadd213ph xmm {z}, xmm, xmm; vfmsubadd231ph xmm {z}, xmm, xmm
@@ -1213,9 +1088,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_fmsubadd_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", alternatively subtract and add packed elements in "c" to/from the intermediate
-// result, and store the results in "dst".
+// _mm256_fmsubadd_ph
 //
 //	__m256h _mm256_fmsubadd_ph(__m256h a, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfmsubadd132ph ymm, ymm, ymm; vfmsubadd213ph ymm, ymm, ymm; vfmsubadd231ph ymm, ymm, ymm
@@ -1233,10 +1106,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_fmsubadd_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", alternatively subtract and add packed elements in "c" to/from the intermediate
-// result, and store the results in "dst" using writemask "k" (elements are copied from "a"
-// when the corresponding mask bit is not set).
+// _mm256_mask_fmsubadd_ph
 //
 //	__m256h _mm256_mask_fmsubadd_ph(__m256h a, __mmask16 k, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfmsubadd132ph ymm {k}, ymm, ymm; vfmsubadd213ph ymm {k}, ymm, ymm; vfmsubadd231ph ymm {k}, ymm, ymm
@@ -1255,10 +1125,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask3_fmsubadd_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", alternatively subtract and add packed elements in "c" to/from the intermediate
-// result, and store the results in "dst" using writemask "k" (elements are copied from "c"
-// when the corresponding mask bit is not set).
+// _mm256_mask3_fmsubadd_ph
 //
 //	__m256h _mm256_mask3_fmsubadd_ph(__m256h a, __m256h b, __m256h c, __mmask16 k)
 //	AVX512_FP16, AVX512VL: vfmsubadd132ph ymm {k}, ymm, ymm; vfmsubadd213ph ymm {k}, ymm, ymm; vfmsubadd231ph ymm {k}, ymm, ymm
@@ -1277,10 +1144,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_fmsubadd_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", alternatively subtract and add packed elements in "c" to/from the intermediate
-// result, and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm256_maskz_fmsubadd_ph
 //
 //	__m256h _mm256_maskz_fmsubadd_ph(__mmask16 k, __m256h a, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfmsubadd132ph ymm {z}, ymm, ymm; vfmsubadd213ph ymm {z}, ymm, ymm; vfmsubadd231ph ymm {z}, ymm, ymm
@@ -1299,9 +1163,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_sub_ph: Subtract packed half-precision (16-bit) floating-point elements in "b" from
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst".
+// _mm_sub_ph
 //
 //	__m128h _mm_sub_ph(__m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vsubph xmm, xmm, xmm
@@ -1319,10 +1181,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_sub_ph: Subtract packed half-precision (16-bit) floating-point elements in "b" from
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// _mm_mask_sub_ph
 //
 //	__m128h _mm_mask_sub_ph(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vsubph xmm {k}, xmm, xmm
@@ -1341,10 +1200,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_sub_ph: Subtract packed half-precision (16-bit) floating-point elements in "b"
-// from packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm_maskz_sub_ph
 //
 //	__m128h _mm_maskz_sub_ph(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vsubph xmm {z}, xmm, xmm
@@ -1363,9 +1219,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_sub_ph: Subtract packed half-precision (16-bit) floating-point elements in "b" from
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst".
+// _mm256_sub_ph
 //
 //	__m256h _mm256_sub_ph(__m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vsubph ymm, ymm, ymm
@@ -1383,10 +1237,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_sub_ph: Subtract packed half-precision (16-bit) floating-point elements in "b"
-// from packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// _mm256_mask_sub_ph
 //
 //	__m256h _mm256_mask_sub_ph(__m256h src, __mmask16 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vsubph ymm {k}, ymm, ymm
@@ -1405,10 +1256,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_sub_ph: Subtract packed half-precision (16-bit) floating-point elements in "b"
-// from packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm256_maskz_sub_ph
 //
 //	__m256h _mm256_maskz_sub_ph(__mmask16 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vsubph ymm {z}, ymm, ymm
@@ -1427,8 +1275,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mul_ph: Multiply packed half-precision (16-bit) floating-point elements in "a" and "b",
-// and store the results in "dst".
+// _mm_mul_ph
 //
 //	__m128h _mm_mul_ph(__m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vmulph xmm, xmm, xmm
@@ -1446,9 +1293,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_mul_ph: Multiply packed half-precision (16-bit) floating-point elements in "a" and
-// "b", and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// _mm_mask_mul_ph
 //
 //	__m128h _mm_mask_mul_ph(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vmulph xmm {k}, xmm, xmm
@@ -1467,9 +1312,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_mul_ph: Multiply packed half-precision (16-bit) floating-point elements in "a" and
-// "b", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm_maskz_mul_ph
 //
 //	__m128h _mm_maskz_mul_ph(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vmulph xmm {z}, xmm, xmm
@@ -1488,8 +1331,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mul_ph: Multiply packed half-precision (16-bit) floating-point elements in "a" and
-// "b", and store the results in "dst".
+// _mm256_mul_ph
 //
 //	__m256h _mm256_mul_ph(__m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vmulph ymm, ymm, ymm
@@ -1507,9 +1349,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_mul_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", and store the results in "dst" using writemask "k" (elements are copied from "src"
-// when the corresponding mask bit is not set).
+// _mm256_mask_mul_ph
 //
 //	__m256h _mm256_mask_mul_ph(__m256h src, __mmask16 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vmulph ymm {k}, ymm, ymm
@@ -1528,9 +1368,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_mul_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm256_maskz_mul_ph
 //
 //	__m256h _mm256_maskz_mul_ph(__mmask16 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vmulph ymm {z}, ymm, ymm
@@ -1549,10 +1387,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fmul_pch: Multiply packed complex numbers in "a" and "b", and store the results in
-// "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// _mm_fmul_pch
 //
 //	__m128h _mm_fmul_pch(__m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vfmulcph xmm, xmm, xmm
@@ -1570,9 +1405,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mul_pch: Multiply packed complex numbers in "a" and "b", and store the results in "dst".
-// Each complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm_mul_pch
 //
 //	__m128h _mm_mul_pch(__m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vfmulcph xmm, xmm, xmm
@@ -1590,11 +1423,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fmul_pch: Multiply packed complex numbers in "a" and "b", and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// _mm_mask_fmul_pch
 //
 //	__m128h _mm_mask_fmul_pch(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vfmulcph xmm {k}, xmm, xmm
@@ -1613,11 +1442,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_mul_pch: Multiply packed complex numbers in "a" and "b", and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// _mm_mask_mul_pch
 //
 //	__m128h _mm_mask_mul_pch(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vfmulcph xmm {k}, xmm, xmm
@@ -1636,10 +1461,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fmul_pch: Multiply packed complex numbers in "a" and "b", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). Each complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm_maskz_fmul_pch
 //
 //	__m128h _mm_maskz_fmul_pch(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vfmulcph xmm {z}, xmm, xmm
@@ -1658,10 +1480,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_mul_pch: Multiply packed complex numbers in "a" and "b", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). Each complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm_maskz_mul_pch
 //
 //	__m128h _mm_maskz_mul_pch(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vfmulcph xmm {z}, xmm, xmm
@@ -1680,10 +1499,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_fmul_pch: Multiply packed complex numbers in "a" and "b", and store the results in
-// "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// _mm256_fmul_pch
 //
 //	__m256h _mm256_fmul_pch(__m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vfmulcph ymm, ymm, ymm
@@ -1701,10 +1517,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mul_pch: Multiply packed complex numbers in "a" and "b", and store the results in
-// "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// _mm256_mul_pch
 //
 //	__m256h _mm256_mul_pch(__m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vfmulcph ymm, ymm, ymm
@@ -1722,11 +1535,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_fmul_pch: Multiply packed complex numbers in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit
-// is not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// _mm256_mask_fmul_pch
 //
 //	__m256h _mm256_mask_fmul_pch(__m256h src, __mmask8 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vfmulcph ymm {k}, ymm, ymm
@@ -1745,11 +1554,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_mul_pch: Multiply packed complex numbers in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit
-// is not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// _mm256_mask_mul_pch
 //
 //	__m256h _mm256_mask_mul_pch(__m256h src, __mmask8 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vfmulcph ymm {k}, ymm, ymm
@@ -1768,10 +1573,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_fmul_pch: Multiply packed complex numbers in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). Each complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm256_maskz_fmul_pch
 //
 //	__m256h _mm256_maskz_fmul_pch(__mmask8 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vfmulcph ymm {z}, ymm, ymm
@@ -1790,10 +1592,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_mul_pch: Multiply packed complex numbers in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). Each complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm256_maskz_mul_pch
 //
 //	__m256h _mm256_maskz_mul_pch(__mmask8 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vfmulcph ymm {z}, ymm, ymm
@@ -1812,11 +1611,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fcmul_pch: Multiply packed complex numbers in "a" by the complex conjugates of packed
-// complex numbers in "b", and store the results in "dst". Each complex number is composed of
-// two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// _mm_fcmul_pch
 //
 //	__m128h _mm_fcmul_pch(__m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vfcmulcph xmm, xmm, xmm
@@ -1834,11 +1629,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cmul_pch: Multiply packed complex numbers in "a" by the complex conjugates of packed
-// complex numbers in "b", and store the results in "dst". Each complex number is composed of
-// two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// _mm_cmul_pch
 //
 //	__m128h _mm_cmul_pch(__m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vfcmulcph xmm, xmm, xmm
@@ -1856,12 +1647,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fcmul_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set). Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm_mask_fcmul_pch
 //
 //	__m128h _mm_mask_fcmul_pch(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vfcmulcph xmm {k}, xmm, xmm
@@ -1880,12 +1666,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_cmul_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set). Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm_mask_cmul_pch
 //
 //	__m128h _mm_mask_cmul_pch(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vfcmulcph xmm {k}, xmm, xmm
@@ -1904,12 +1685,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fcmul_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set). Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// _mm_maskz_fcmul_pch
 //
 //	__m128h _mm_maskz_fcmul_pch(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vfcmulcph xmm {z}, xmm, xmm
@@ -1928,12 +1704,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_cmul_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set). Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// _mm_maskz_cmul_pch
 //
 //	__m128h _mm_maskz_cmul_pch(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vfcmulcph xmm {z}, xmm, xmm
@@ -1952,11 +1723,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_fcmul_pch: Multiply packed complex numbers in "a" by the complex conjugates of packed
-// complex numbers in "b", and store the results in "dst". Each complex number is composed of
-// two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// _mm256_fcmul_pch
 //
 //	__m256h _mm256_fcmul_pch(__m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vfcmulcph ymm, ymm, ymm
@@ -1974,11 +1741,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_cmul_pch: Multiply packed complex numbers in "a" by the complex conjugates of packed
-// complex numbers in "b", and store the results in "dst". Each complex number is composed of
-// two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// _mm256_cmul_pch
 //
 //	__m256h _mm256_cmul_pch(__m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vfcmulcph ymm, ymm, ymm
@@ -1996,12 +1759,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_fcmul_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set). Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm256_mask_fcmul_pch
 //
 //	__m256h _mm256_mask_fcmul_pch(__m256h src, __mmask8 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vfcmulcph ymm {k}, ymm, ymm
@@ -2020,12 +1778,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_cmul_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set). Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm256_mask_cmul_pch
 //
 //	__m256h _mm256_mask_cmul_pch(__m256h src, __mmask8 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vfcmulcph ymm {k}, ymm, ymm
@@ -2044,12 +1797,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_fcmul_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set). Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// _mm256_maskz_fcmul_pch
 //
 //	__m256h _mm256_maskz_fcmul_pch(__mmask8 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vfcmulcph ymm {z}, ymm, ymm
@@ -2068,12 +1816,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_cmul_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set). Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// _mm256_maskz_cmul_pch
 //
 //	__m256h _mm256_maskz_cmul_pch(__mmask8 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vfcmulcph ymm {z}, ymm, ymm
@@ -2092,10 +1835,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fmadd_pch: Multiply packed complex numbers in "a" and "b", accumulate to the
-// corresponding complex numbers in "c", and store the results in "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm_fmadd_pch
 //
 //	__m128h _mm_fmadd_pch(__m128h a, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfmaddcph xmm, xmm, xmm
@@ -2113,11 +1853,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fmadd_pch: Multiply packed complex numbers in "a" and "b", accumulate to the
-// corresponding complex numbers in "c", and store the results in "dst" using writemask "k"
-// (elements are copied from "a" when the corresponding mask bit is not set). Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements, which
-// defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm_mask_fmadd_pch
 //
 //	__m128h _mm_mask_fmadd_pch(__m128h a, __mmask8 k, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfmaddcph xmm {k}, xmm, xmm
@@ -2142,11 +1878,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((c)&7))
 
 
-// _mm_mask3_fmadd_pch: Multiply packed complex numbers in "a" and "b", accumulate to the
-// corresponding complex numbers in "c", and store the results in "dst" using writemask "k"
-// (elements are copied from "c" when the corresponding mask bit is not set). Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements, which
-// defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm_mask3_fmadd_pch
 //
 //	__m128h _mm_mask3_fmadd_pch(__m128h a, __m128h b, __m128h c, __mmask8 k)
 //	AVX512_FP16, AVX512VL: vfmaddcph xmm {k}, xmm, xmm
@@ -2165,11 +1897,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fmadd_pch: Multiply packed complex numbers in "a" and "b", accumulate to the
-// corresponding complex numbers in "c", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm_maskz_fmadd_pch
 //
 //	__m128h _mm_maskz_fmadd_pch(__mmask8 k, __m128h a, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfmaddcph xmm {z}, xmm, xmm
@@ -2188,10 +1916,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_fmadd_pch: Multiply packed complex numbers in "a" and "b", accumulate to the
-// corresponding complex numbers in "c", and store the results in "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm256_fmadd_pch
 //
 //	__m256h _mm256_fmadd_pch(__m256h a, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfmaddcph ymm, ymm, ymm
@@ -2209,11 +1934,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_fmadd_pch: Multiply packed complex numbers in "a" and "b", accumulate to the
-// corresponding complex numbers in "c", and store the results in "dst" using writemask "k"
-// (elements are copied from "a" when the corresponding mask bit is not set). Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements, which
-// defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm256_mask_fmadd_pch
 //
 //	__m256h _mm256_mask_fmadd_pch(__m256h a, __mmask8 k, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfmaddcph ymm {k}, ymm, ymm
@@ -2238,11 +1959,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((c)&7))
 
 
-// _mm256_mask3_fmadd_pch: Multiply packed complex numbers in "a" and "b", accumulate to the
-// corresponding complex numbers in "c", and store the results in "dst" using writemask "k"
-// (elements are copied from "c" when the corresponding mask bit is not set). Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements, which
-// defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm256_mask3_fmadd_pch
 //
 //	__m256h _mm256_mask3_fmadd_pch(__m256h a, __m256h b, __m256h c, __mmask8 k)
 //	AVX512_FP16, AVX512VL: vfmaddcph ymm {k}, ymm, ymm
@@ -2261,11 +1978,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_fmadd_pch: Multiply packed complex numbers in "a" and "b", accumulate to the
-// corresponding complex numbers in "c", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm256_maskz_fmadd_pch
 //
 //	__m256h _mm256_maskz_fmadd_pch(__mmask8 k, __m256h a, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfmaddcph ymm {z}, ymm, ymm
@@ -2284,11 +1997,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fcmadd_pch: Multiply packed complex numbers in "a" by the complex conjugates of packed
-// complex numbers in "b", accumulate to the corresponding complex numbers in "c", and store
-// the results in "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex = vec.fp16[0] +
-// i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm_fcmadd_pch
 //
 //	__m128h _mm_fcmadd_pch(__m128h a, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfcmaddcph xmm, xmm, xmm
@@ -2306,13 +2015,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fcmadd_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", accumulate to the corresponding complex numbers in "c", and
-// store the results in "dst" using writemask "k" (elements are copied from "a" when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// _mm_mask_fcmadd_pch
 //
 //	__m128h _mm_mask_fcmadd_pch(__m128h a, __mmask8 k, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfcmaddcph xmm {k}, xmm, xmm
@@ -2337,13 +2040,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((c)&7))
 
 
-// _mm_mask3_fcmadd_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", accumulate to the corresponding complex numbers in "c", and
-// store the results in "dst" using writemask "k" (elements are copied from "c" when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// _mm_mask3_fcmadd_pch
 //
 //	__m128h _mm_mask3_fcmadd_pch(__m128h a, __m128h b, __m128h c, __mmask8 k)
 //	AVX512_FP16, AVX512VL: vfcmaddcph xmm {k}, xmm, xmm
@@ -2362,13 +2059,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fcmadd_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", accumulate to the corresponding complex numbers in "c", and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// _mm_maskz_fcmadd_pch
 //
 //	__m128h _mm_maskz_fcmadd_pch(__mmask8 k, __m128h a, __m128h b, __m128h c)
 //	AVX512_FP16, AVX512VL: vfcmaddcph xmm {z}, xmm, xmm
@@ -2387,11 +2078,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_fcmadd_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", accumulate to the corresponding complex numbers in "c", and
-// store the results in "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex = vec.fp16[0] +
-// i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm256_fcmadd_pch
 //
 //	__m256h _mm256_fcmadd_pch(__m256h a, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfcmaddcph ymm, ymm, ymm
@@ -2409,13 +2096,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_fcmadd_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", accumulate to the corresponding complex numbers in "c", and
-// store the results in "dst" using writemask "k" (elements are copied from "a" when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// _mm256_mask_fcmadd_pch
 //
 //	__m256h _mm256_mask_fcmadd_pch(__m256h a, __mmask8 k, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfcmaddcph ymm {k}, ymm, ymm
@@ -2440,13 +2121,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((c)&7))
 
 
-// _mm256_mask3_fcmadd_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", accumulate to the corresponding complex numbers in "c", and
-// store the results in "dst" using writemask "k" (elements are copied from "c" when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// _mm256_mask3_fcmadd_pch
 //
 //	__m256h _mm256_mask3_fcmadd_pch(__m256h a, __m256h b, __m256h c, __mmask8 k)
 //	AVX512_FP16, AVX512VL: vfcmaddcph ymm {k}, ymm, ymm
@@ -2465,13 +2140,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_fcmadd_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", accumulate to the corresponding complex numbers in "c", and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// _mm256_maskz_fcmadd_pch
 //
 //	__m256h _mm256_maskz_fcmadd_pch(__mmask8 k, __m256h a, __m256h b, __m256h c)
 //	AVX512_FP16, AVX512VL: vfcmaddcph ymm {z}, ymm, ymm
@@ -2490,8 +2159,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_reduce_add_ph: Reduce the packed half-precision (16-bit) floating-point elements in
-// "a" by addition. Returns the sum of all elements in "a".
+// _mm256_reduce_add_ph
 //
 //	_Float16 _mm256_reduce_add_ph(__m256h a)
 //	AVX512_FP16, AVX512VL: a sequence
@@ -2507,7 +2175,7 @@
 	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
 	BYTE $0x62; \
 	BYTE $(0xf3 ^ ((((a)>>3)&1)*0xa0) ^ ((((a)>>4)&1)*0x50)); \
-	BYTE $0xfd; \
+	BYTE $0x7d; \
 	BYTE $0x28; \
 	BYTE $0x19; \
 	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)); \
@@ -2562,8 +2230,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t0)&7))
 
 
-// _mm256_reduce_mul_ph: Reduce the packed half-precision (316-bit) floating-point elements in
-// "a" by multiplication. Returns the product of all elements in "a".
+// _mm256_reduce_mul_ph
 //
 //	_Float16 _mm256_reduce_mul_ph(__m256h a)
 //	AVX512_FP16, AVX512VL: a sequence
@@ -2579,7 +2246,7 @@
 	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
 	BYTE $0x62; \
 	BYTE $(0xf3 ^ ((((a)>>3)&1)*0xa0) ^ ((((a)>>4)&1)*0x50)); \
-	BYTE $0xfd; \
+	BYTE $0x7d; \
 	BYTE $0x28; \
 	BYTE $0x19; \
 	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)); \
@@ -2634,8 +2301,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_reduce_add_ph: Reduce the packed half-precision (16-bit) floating-point elements in "a"
-// by addition. Returns the sum of all elements in "a".
+// _mm_reduce_add_ph
 //
 //	_Float16 _mm_reduce_add_ph(__m128h a)
 //	AVX512_FP16, AVX512VL: a sequence
@@ -2693,8 +2359,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_reduce_mul_ph: Reduce the packed half-precision (16-bit) floating-point elements in "a"
-// by multiplication. Returns the product of all elements in "a".
+// _mm_reduce_mul_ph
 //
 //	_Float16 _mm_reduce_mul_ph(__m128h a)
 //	AVX512_FP16, AVX512VL: a sequence
@@ -2752,8 +2417,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t0)&7))
 
 
-// _mm256_abs_ph: Finds the absolute value of each packed half-precision (16-bit)
-// floating-point element in "v2", storing the results in "dst".
+// _mm256_abs_ph
 //
 //	__m256h _mm256_abs_ph(__m256h v2)
 //	AVX512_FP16, AVX512VL: a sequence
@@ -2767,8 +2431,7 @@
 	VPAND t1, v2, v2
 
 
-// _mm_abs_ph: Finds the absolute value of each packed half-precision (16-bit) floating-point
-// element in "v2", storing the results in "dst".
+// _mm_abs_ph
 //
 //	__m128h _mm_abs_ph(__m128h v2)
 //	AVX512_FP16, AVX512VL: a sequence
@@ -2782,10 +2445,7 @@
 	VPAND t1, v2, v2
 
 
-// _mm256_conj_pch: Compute the complex conjugates of complex numbers in "a", and store the
-// results in "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm256_conj_pch
 //
 //	__m256h _mm256_conj_pch(__m256h a)
 //	AVX512_FP16, AVX512VL: a sequence
@@ -2799,10 +2459,7 @@
 	VPXOR t1, a, a
 
 
-// _mm_conj_pch: Compute the complex conjugates of complex numbers in "a", and store the
-// results in "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm_conj_pch
 //
 //	__m128h _mm_conj_pch(__m128h a)
 //	AVX512_FP16, AVX512VL: a sequence
@@ -2816,98 +2473,71 @@
 	VPXOR t1, a, a
 
 
-// _mm256_mask_conj_pch: Compute the complex conjugates of complex numbers in "a", and store
-// the results in "dst" using writemask "k" (elements are copied from "a" when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// _mm256_mask_conj_pch
 //
 //	__m256h _mm256_mask_conj_pch(__m256h src, __mmask8 k, __m256h a)
 //	AVX512_FP16, AVX512VL: a sequence
 //	src: a Y register; it gets the result
-//	k: a general register
+//	k: a K register
 //	a: a Y register
 //	t0: a general register
-//	t1: a K register
-//	t2: a Y register
-#define AVX512FP16_MM256_MASK_CONJ_PCH(src, k, a, t0, t1, t2) \
+//	t1: a Y register
+#define AVX512FP16_MM256_MASK_CONJ_PCH(src, k, a, t0, t1) \
 	MOVL $-2147483648, t0; \
-	KMOVB k, t1; \
-	VPBROADCASTD t0, t2; \
-	VPXOR a, t2, t2; \
-	VMOVAPS t2, t1, src
+	VPBROADCASTD t0, t1; \
+	VPXOR a, t1, t1; \
+	VMOVAPS t1, k, src
 
 
-// _mm_mask_conj_pch: Compute the complex conjugates of complex numbers in "a", and store the
-// results in "dst" using writemask "k" (elements are copied from "a" when the corresponding
-// mask bit is not set). Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex = vec.fp16[0] +
-// i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm_mask_conj_pch
 //
 //	__m128h _mm_mask_conj_pch(__m128h src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: a sequence
 //	src: an X register; it gets the result
-//	k: a general register
+//	k: a K register
 //	a: an X register
 //	t0: a general register
-//	t1: a K register
-//	t2: an X register
-#define AVX512FP16_MM_MASK_CONJ_PCH(src, k, a, t0, t1, t2) \
+//	t1: an X register
+#define AVX512FP16_MM_MASK_CONJ_PCH(src, k, a, t0, t1) \
 	MOVL $-2147483648, t0; \
-	KMOVB k, t1; \
-	VPBROADCASTD t0, t2; \
-	VPXOR a, t2, t2; \
-	VMOVAPS t2, t1, src
+	VPBROADCASTD t0, t1; \
+	VPXOR a, t1, t1; \
+	VMOVAPS t1, k, src
 
 
-// _mm256_maskz_conj_pch: Compute the complex conjugates of complex numbers in "a", and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm256_maskz_conj_pch
 //
 //	__m256h _mm256_maskz_conj_pch(__mmask8 k, __m256h a)
 //	AVX512_FP16, AVX512VL: a sequence
 //	dst: a Y register; it gets the result
-//	k: a general register
+//	k: a K register
 //	a: a Y register; the macro overwrites it
 //	t0: a general register
-//	t1: a K register
-#define AVX512FP16_MM256_MASKZ_CONJ_PCH(dst, k, a, t0, t1) \
+#define AVX512FP16_MM256_MASKZ_CONJ_PCH(dst, k, a, t0) \
 	MOVL $-2147483648, t0; \
 	VMOVDQA a, dst; \
-	KMOVB k, t1; \
 	VPBROADCASTD t0, a; \
 	VPXOR dst, a, a; \
-	VMOVAPS.Z a, t1, dst
+	VMOVAPS.Z a, k, dst
 
 
-// _mm_maskz_conj_pch: Compute the complex conjugates of complex numbers in "a", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm_maskz_conj_pch
 //
 //	__m128h _mm_maskz_conj_pch(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: a sequence
 //	dst: an X register; it gets the result
-//	k: a general register
+//	k: a K register
 //	a: an X register; the macro overwrites it
 //	t0: a general register
-//	t1: a K register
-#define AVX512FP16_MM_MASKZ_CONJ_PCH(dst, k, a, t0, t1) \
+#define AVX512FP16_MM_MASKZ_CONJ_PCH(dst, k, a, t0) \
 	MOVL $-2147483648, t0; \
 	VMOVDQA a, dst; \
-	KMOVB k, t1; \
 	VPBROADCASTD t0, a; \
 	VPXOR dst, a, a; \
-	VMOVAPS.Z a, t1, dst
+	VMOVAPS.Z a, k, dst
 
 
-// _mm_cmp_ph_mask: Compare packed half-precision (16-bit) floating-point elements in "a" and
-// "b" based on the comparison operand specified by "imm8", and store the results in mask
-// vector "k".
+// _mm_cmp_ph_mask
 //
 //	__mmask8 _mm_cmp_ph_mask(__m128h a, __m128h b, const int imm8)
 //	AVX512_FP16, AVX512VL: vcmpph k, xmm, xmm, imm8
@@ -2927,10 +2557,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_mask_cmp_ph_mask: Compare packed half-precision (16-bit) floating-point elements in "a"
-// and "b" based on the comparison operand specified by "imm8", and store the results in mask
-// vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// _mm_mask_cmp_ph_mask
 //
 //	__mmask8 _mm_mask_cmp_ph_mask(__mmask8 k1, __m128h a, __m128h b, const int imm8)
 //	AVX512_FP16, AVX512VL: vcmpph k {k}, xmm, xmm, imm8
@@ -2951,9 +2578,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm256_cmp_ph_mask: Compare packed half-precision (16-bit) floating-point elements in "a"
-// and "b" based on the comparison operand specified by "imm8", and store the results in mask
-// vector "k".
+// _mm256_cmp_ph_mask
 //
 //	__mmask16 _mm256_cmp_ph_mask(__m256h a, __m256h b, const int imm8)
 //	AVX512_FP16, AVX512VL: vcmpph k, ymm, ymm, imm8
@@ -2973,10 +2598,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm256_mask_cmp_ph_mask: Compare packed half-precision (16-bit) floating-point elements in
-// "a" and "b" based on the comparison operand specified by "imm8", and store the results in
-// mask vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// _mm256_mask_cmp_ph_mask
 //
 //	__mmask16 _mm256_mask_cmp_ph_mask(__mmask16 k1, __m256h a, __m256h b, const int imm8)
 //	AVX512_FP16, AVX512VL: vcmpph k {k}, ymm, ymm, imm8
@@ -2997,8 +2619,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_cvtepi16_ph: Convert packed signed 16-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtepi16_ph
 //
 //	__m128h _mm_cvtepi16_ph(__m128i a)
 //	AVX512_FP16, AVX512VL: vcvtw2ph xmm, xmm
@@ -3015,9 +2636,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvtepi16_ph: Convert packed signed 16-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvtepi16_ph
 //
 //	__m128h _mm_mask_cvtepi16_ph(__m128h src, __mmask8 k, __m128i a)
 //	AVX512_FP16, AVX512VL: vcvtw2ph xmm {k}, xmm
@@ -3035,9 +2654,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvtepi16_ph: Convert packed signed 16-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvtepi16_ph
 //
 //	__m128h _mm_maskz_cvtepi16_ph(__mmask8 k, __m128i a)
 //	AVX512_FP16, AVX512VL: vcvtw2ph xmm {z}, xmm
@@ -3055,8 +2672,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvtepi16_ph: Convert packed signed 16-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtepi16_ph
 //
 //	__m256h _mm256_cvtepi16_ph(__m256i a)
 //	AVX512_FP16, AVX512VL: vcvtw2ph ymm, ymm
@@ -3073,9 +2689,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvtepi16_ph: Convert packed signed 16-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvtepi16_ph
 //
 //	__m256h _mm256_mask_cvtepi16_ph(__m256h src, __mmask16 k, __m256i a)
 //	AVX512_FP16, AVX512VL: vcvtw2ph ymm {k}, ymm
@@ -3093,9 +2707,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvtepi16_ph: Convert packed signed 16-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvtepi16_ph
 //
 //	__m256h _mm256_maskz_cvtepi16_ph(__mmask16 k, __m256i a)
 //	AVX512_FP16, AVX512VL: vcvtw2ph ymm {z}, ymm
@@ -3113,8 +2725,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtepu16_ph: Convert packed unsigned 16-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtepu16_ph
 //
 //	__m128h _mm_cvtepu16_ph(__m128i a)
 //	AVX512_FP16, AVX512VL: vcvtuw2ph xmm, xmm
@@ -3131,9 +2742,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvtepu16_ph: Convert packed unsigned 16-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvtepu16_ph
 //
 //	__m128h _mm_mask_cvtepu16_ph(__m128h src, __mmask8 k, __m128i a)
 //	AVX512_FP16, AVX512VL: vcvtuw2ph xmm {k}, xmm
@@ -3151,9 +2760,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvtepu16_ph: Convert packed unsigned 16-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvtepu16_ph
 //
 //	__m128h _mm_maskz_cvtepu16_ph(__mmask8 k, __m128i a)
 //	AVX512_FP16, AVX512VL: vcvtuw2ph xmm {z}, xmm
@@ -3171,8 +2778,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvtepu16_ph: Convert packed unsigned 16-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtepu16_ph
 //
 //	__m256h _mm256_cvtepu16_ph(__m256i a)
 //	AVX512_FP16, AVX512VL: vcvtuw2ph ymm, ymm
@@ -3189,9 +2795,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvtepu16_ph: Convert packed unsigned 16-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvtepu16_ph
 //
 //	__m256h _mm256_mask_cvtepu16_ph(__m256h src, __mmask16 k, __m256i a)
 //	AVX512_FP16, AVX512VL: vcvtuw2ph ymm {k}, ymm
@@ -3209,9 +2813,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvtepu16_ph: Convert packed unsigned 16-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvtepu16_ph
 //
 //	__m256h _mm256_maskz_cvtepu16_ph(__mmask16 k, __m256i a)
 //	AVX512_FP16, AVX512VL: vcvtuw2ph ymm {z}, ymm
@@ -3229,9 +2831,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtepi32_ph: Convert packed signed 32-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst". The upper 64 bits of "dst"
-// are zeroed out.
+// _mm_cvtepi32_ph
 //
 //	__m128h _mm_cvtepi32_ph(__m128i a)
 //	AVX512_FP16, AVX512VL: vcvtdq2ph xmm, xmm
@@ -3248,10 +2848,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvtepi32_ph: Convert packed signed 32-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set). The upper 64
-// bits of "dst" are zeroed out.
+// _mm_mask_cvtepi32_ph
 //
 //	__m128h _mm_mask_cvtepi32_ph(__m128h src, __mmask8 k, __m128i a)
 //	AVX512_FP16, AVX512VL: vcvtdq2ph xmm {k}, xmm
@@ -3269,10 +2866,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvtepi32_ph: Convert packed signed 32-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). The upper 64 bits of
-// "dst" are zeroed out.
+// _mm_maskz_cvtepi32_ph
 //
 //	__m128h _mm_maskz_cvtepi32_ph(__mmask8 k, __m128i a)
 //	AVX512_FP16, AVX512VL: vcvtdq2ph xmm {z}, xmm
@@ -3290,8 +2884,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvtepi32_ph: Convert packed signed 32-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtepi32_ph
 //
 //	__m128h _mm256_cvtepi32_ph(__m256i a)
 //	AVX512_FP16, AVX512VL: vcvtdq2ph xmm, ymm
@@ -3308,9 +2901,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvtepi32_ph: Convert packed signed 32-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvtepi32_ph
 //
 //	__m128h _mm256_mask_cvtepi32_ph(__m128h src, __mmask8 k, __m256i a)
 //	AVX512_FP16, AVX512VL: vcvtdq2ph xmm {k}, ymm
@@ -3328,9 +2919,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvtepi32_ph: Convert packed signed 32-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvtepi32_ph
 //
 //	__m128h _mm256_maskz_cvtepi32_ph(__mmask8 k, __m256i a)
 //	AVX512_FP16, AVX512VL: vcvtdq2ph xmm {z}, ymm
@@ -3348,9 +2937,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtepu32_ph: Convert packed unsigned 32-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst". The upper 64 bits of "dst"
-// are zeroed out.
+// _mm_cvtepu32_ph
 //
 //	__m128h _mm_cvtepu32_ph(__m128i a)
 //	AVX512_FP16, AVX512VL: vcvtudq2ph xmm, xmm
@@ -3367,10 +2954,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvtepu32_ph: Convert packed unsigned 32-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The upper 64 bits of "dst" are zeroed out.
+// _mm_mask_cvtepu32_ph
 //
 //	__m128h _mm_mask_cvtepu32_ph(__m128h src, __mmask8 k, __m128i a)
 //	AVX512_FP16, AVX512VL: vcvtudq2ph xmm {k}, xmm
@@ -3388,10 +2972,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvtepu32_ph: Convert packed unsigned 32-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The upper
-// 64 bits of "dst" are zeroed out.
+// _mm_maskz_cvtepu32_ph
 //
 //	__m128h _mm_maskz_cvtepu32_ph(__mmask8 k, __m128i a)
 //	AVX512_FP16, AVX512VL: vcvtudq2ph xmm {z}, xmm
@@ -3409,8 +2990,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvtepu32_ph: Convert packed unsigned 32-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtepu32_ph
 //
 //	__m128h _mm256_cvtepu32_ph(__m256i a)
 //	AVX512_FP16, AVX512VL: vcvtudq2ph xmm, ymm
@@ -3427,9 +3007,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvtepu32_ph: Convert packed unsigned 32-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvtepu32_ph
 //
 //	__m128h _mm256_mask_cvtepu32_ph(__m128h src, __mmask8 k, __m256i a)
 //	AVX512_FP16, AVX512VL: vcvtudq2ph xmm {k}, ymm
@@ -3447,9 +3025,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvtepu32_ph: Convert packed unsigned 32-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvtepu32_ph
 //
 //	__m128h _mm256_maskz_cvtepu32_ph(__mmask8 k, __m256i a)
 //	AVX512_FP16, AVX512VL: vcvtudq2ph xmm {z}, ymm
@@ -3467,9 +3043,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtepi64_ph: Convert packed signed 64-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst". The upper 96 bits of "dst"
-// are zeroed out.
+// _mm_cvtepi64_ph
 //
 //	__m128h _mm_cvtepi64_ph(__m128i a)
 //	AVX512_FP16, AVX512VL: vcvtqq2ph xmm, xmm
@@ -3486,10 +3060,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvtepi64_ph: Convert packed signed 64-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set). The upper 96
-// bits of "dst" are zeroed out.
+// _mm_mask_cvtepi64_ph
 //
 //	__m128h _mm_mask_cvtepi64_ph(__m128h src, __mmask8 k, __m128i a)
 //	AVX512_FP16, AVX512VL: vcvtqq2ph xmm {k}, xmm
@@ -3507,10 +3078,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvtepi64_ph: Convert packed signed 64-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). The upper 96 bits of
-// "dst" are zeroed out.
+// _mm_maskz_cvtepi64_ph
 //
 //	__m128h _mm_maskz_cvtepi64_ph(__mmask8 k, __m128i a)
 //	AVX512_FP16, AVX512VL: vcvtqq2ph xmm {z}, xmm
@@ -3528,9 +3096,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvtepi64_ph: Convert packed signed 64-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst". The upper 64 bits of "dst"
-// are zeroed out.
+// _mm256_cvtepi64_ph
 //
 //	__m128h _mm256_cvtepi64_ph(__m256i a)
 //	AVX512_FP16, AVX512VL: vcvtqq2ph xmm, ymm
@@ -3547,10 +3113,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvtepi64_ph: Convert packed signed 64-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The upper 64 bits of "dst" are zeroed out.
+// _mm256_mask_cvtepi64_ph
 //
 //	__m128h _mm256_mask_cvtepi64_ph(__m128h src, __mmask8 k, __m256i a)
 //	AVX512_FP16, AVX512VL: vcvtqq2ph xmm {k}, ymm
@@ -3568,10 +3131,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvtepi64_ph: Convert packed signed 64-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The upper
-// 64 bits of "dst" are zeroed out.
+// _mm256_maskz_cvtepi64_ph
 //
 //	__m128h _mm256_maskz_cvtepi64_ph(__mmask8 k, __m256i a)
 //	AVX512_FP16, AVX512VL: vcvtqq2ph xmm {z}, ymm
@@ -3589,9 +3149,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtepu64_ph: Convert packed unsigned 64-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst". The upper 96 bits of "dst"
-// are zeroed out.
+// _mm_cvtepu64_ph
 //
 //	__m128h _mm_cvtepu64_ph(__m128i a)
 //	AVX512_FP16, AVX512VL: vcvtuqq2ph xmm, xmm
@@ -3608,10 +3166,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvtepu64_ph: Convert packed unsigned 64-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The upper 96 bits of "dst" are zeroed out.
+// _mm_mask_cvtepu64_ph
 //
 //	__m128h _mm_mask_cvtepu64_ph(__m128h src, __mmask8 k, __m128i a)
 //	AVX512_FP16, AVX512VL: vcvtuqq2ph xmm {k}, xmm
@@ -3629,10 +3184,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvtepu64_ph: Convert packed unsigned 64-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The upper
-// 96 bits of "dst" are zeroed out.
+// _mm_maskz_cvtepu64_ph
 //
 //	__m128h _mm_maskz_cvtepu64_ph(__mmask8 k, __m128i a)
 //	AVX512_FP16, AVX512VL: vcvtuqq2ph xmm {z}, xmm
@@ -3650,9 +3202,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvtepu64_ph: Convert packed unsigned 64-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst". The upper 64 bits of "dst"
-// are zeroed out.
+// _mm256_cvtepu64_ph
 //
 //	__m128h _mm256_cvtepu64_ph(__m256i a)
 //	AVX512_FP16, AVX512VL: vcvtuqq2ph xmm, ymm
@@ -3669,10 +3219,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvtepu64_ph: Convert packed unsigned 64-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The upper 64 bits of "dst" are zeroed out.
+// _mm256_mask_cvtepu64_ph
 //
 //	__m128h _mm256_mask_cvtepu64_ph(__m128h src, __mmask8 k, __m256i a)
 //	AVX512_FP16, AVX512VL: vcvtuqq2ph xmm {k}, ymm
@@ -3690,10 +3237,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvtepu64_ph: Convert packed unsigned 64-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The upper
-// 64 bits of "dst" are zeroed out.
+// _mm256_maskz_cvtepu64_ph
 //
 //	__m128h _mm256_maskz_cvtepu64_ph(__mmask8 k, __m256i a)
 //	AVX512_FP16, AVX512VL: vcvtuqq2ph xmm {z}, ymm
@@ -3711,9 +3255,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtpd_ph: Convert packed double-precision (64-bit) floating-point elements in "a" to
-// packed half-precision (16-bit) floating-point elements, and store the results in "dst". The
-// upper 96 bits of "dst" are zeroed out.
+// _mm_cvtpd_ph
 //
 //	__m128h _mm_cvtpd_ph(__m128d a)
 //	AVX512_FP16, AVX512VL: vcvtpd2ph xmm, xmm
@@ -3730,10 +3272,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvtpd_ph: Convert packed double-precision (64-bit) floating-point elements in "a"
-// to packed half-precision (16-bit) floating-point elements, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set). The upper 96 bits of "dst" are zeroed out.
+// _mm_mask_cvtpd_ph
 //
 //	__m128h _mm_mask_cvtpd_ph(__m128h src, __mmask8 k, __m128d a)
 //	AVX512_FP16, AVX512VL: vcvtpd2ph xmm {k}, xmm
@@ -3751,10 +3290,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvtpd_ph: Convert packed double-precision (64-bit) floating-point elements in "a"
-// to packed half-precision (16-bit) floating-point elements, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// upper 96 bits of "dst" are zeroed out.
+// _mm_maskz_cvtpd_ph
 //
 //	__m128h _mm_maskz_cvtpd_ph(__mmask8 k, __m128d a)
 //	AVX512_FP16, AVX512VL: vcvtpd2ph xmm {z}, xmm
@@ -3772,9 +3308,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvtpd_ph: Convert packed double-precision (64-bit) floating-point elements in "a" to
-// packed half-precision (16-bit) floating-point elements, and store the results in "dst". The
-// upper 64 bits of "dst" are zeroed out.
+// _mm256_cvtpd_ph
 //
 //	__m128h _mm256_cvtpd_ph(__m256d a)
 //	AVX512_FP16, AVX512VL: vcvtpd2ph xmm, ymm
@@ -3791,10 +3325,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvtpd_ph: Convert packed double-precision (64-bit) floating-point elements in
-// "a" to packed half-precision (16-bit) floating-point elements, and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set). The upper 64 bits of "dst" are zeroed out.
+// _mm256_mask_cvtpd_ph
 //
 //	__m128h _mm256_mask_cvtpd_ph(__m128h src, __mmask8 k, __m256d a)
 //	AVX512_FP16, AVX512VL: vcvtpd2ph xmm {k}, ymm
@@ -3812,10 +3343,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvtpd_ph: Convert packed double-precision (64-bit) floating-point elements in
-// "a" to packed half-precision (16-bit) floating-point elements, and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). The upper 64 bits of "dst" are zeroed out.
+// _mm256_maskz_cvtpd_ph
 //
 //	__m128h _mm256_maskz_cvtpd_ph(__mmask8 k, __m256d a)
 //	AVX512_FP16, AVX512VL: vcvtpd2ph xmm {z}, ymm
@@ -3833,9 +3361,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtxps_ph: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed half-precision (16-bit) floating-point elements, and store the results in "dst". The
-// upper 64 bits of "dst" are zeroed out.
+// _mm_cvtxps_ph
 //
 //	__m128h _mm_cvtxps_ph(__m128 a)
 //	AVX512_FP16, AVX512VL: vcvtps2phx xmm, xmm
@@ -3852,10 +3378,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvtxps_ph: Convert packed single-precision (32-bit) floating-point elements in "a"
-// to packed half-precision (16-bit) floating-point elements, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set). The upper 64 bits of "dst" are zeroed out.
+// _mm_mask_cvtxps_ph
 //
 //	__m128h _mm_mask_cvtxps_ph(__m128h src, __mmask8 k, __m128 a)
 //	AVX512_FP16, AVX512VL: vcvtps2phx xmm {k}, xmm
@@ -3873,10 +3396,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvtxps_ph: Convert packed single-precision (32-bit) floating-point elements in "a"
-// to packed half-precision (16-bit) floating-point elements, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// upper 64 bits of "dst" are zeroed out.
+// _mm_maskz_cvtxps_ph
 //
 //	__m128h _mm_maskz_cvtxps_ph(__mmask8 k, __m128 a)
 //	AVX512_FP16, AVX512VL: vcvtps2phx xmm {z}, xmm
@@ -3894,8 +3414,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvtxps_ph: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed half-precision (16-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtxps_ph
 //
 //	__m128h _mm256_cvtxps_ph(__m256 a)
 //	AVX512_FP16, AVX512VL: vcvtps2phx xmm, ymm
@@ -3912,10 +3431,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvtxps_ph: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed half-precision (16-bit) floating-point elements, and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// _mm256_mask_cvtxps_ph
 //
 //	__m128h _mm256_mask_cvtxps_ph(__m128h src, __mmask8 k, __m256 a)
 //	AVX512_FP16, AVX512VL: vcvtps2phx xmm {k}, ymm
@@ -3933,10 +3449,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvtxps_ph: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed half-precision (16-bit) floating-point elements, and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm256_maskz_cvtxps_ph
 //
 //	__m128h _mm256_maskz_cvtxps_ph(__mmask8 k, __m256 a)
 //	AVX512_FP16, AVX512VL: vcvtps2phx xmm {z}, ymm
@@ -3954,8 +3467,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtph_epi32: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed 32-bit integers, and store the results in "dst".
+// _mm_cvtph_epi32
 //
 //	__m128i _mm_cvtph_epi32(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2dq xmm, xmm
@@ -3972,9 +3484,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvtph_epi32: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed 32-bit integers, and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvtph_epi32
 //
 //	__m128i _mm_mask_cvtph_epi32(__m128i src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2dq xmm {k}, xmm
@@ -3992,9 +3502,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvtph_epi32: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed 32-bit integers, and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvtph_epi32
 //
 //	__m128i _mm_maskz_cvtph_epi32(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2dq xmm {z}, xmm
@@ -4012,8 +3520,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvtph_epi32: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed 32-bit integers, and store the results in "dst".
+// _mm256_cvtph_epi32
 //
 //	__m256i _mm256_cvtph_epi32(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2dq ymm, xmm
@@ -4030,9 +3537,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvtph_epi32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 32-bit integers, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvtph_epi32
 //
 //	__m256i _mm256_mask_cvtph_epi32(__m256i src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2dq ymm {k}, xmm
@@ -4050,9 +3555,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvtph_epi32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 32-bit integers, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvtph_epi32
 //
 //	__m256i _mm256_maskz_cvtph_epi32(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2dq ymm {z}, xmm
@@ -4070,8 +3573,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvttph_epi32: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed 32-bit integers with truncation, and store the results in "dst".
+// _mm_cvttph_epi32
 //
 //	__m128i _mm_cvttph_epi32(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2dq xmm, xmm
@@ -4088,9 +3590,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvttph_epi32: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed 32-bit integers with truncation, and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvttph_epi32
 //
 //	__m128i _mm_mask_cvttph_epi32(__m128i src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2dq xmm {k}, xmm
@@ -4108,9 +3608,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvttph_epi32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 32-bit integers with truncation, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvttph_epi32
 //
 //	__m128i _mm_maskz_cvttph_epi32(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2dq xmm {z}, xmm
@@ -4128,8 +3626,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvttph_epi32: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed 32-bit integers with truncation, and store the results in "dst".
+// _mm256_cvttph_epi32
 //
 //	__m256i _mm256_cvttph_epi32(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2dq ymm, xmm
@@ -4146,9 +3643,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvttph_epi32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 32-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvttph_epi32
 //
 //	__m256i _mm256_mask_cvttph_epi32(__m256i src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2dq ymm {k}, xmm
@@ -4166,9 +3661,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvttph_epi32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 32-bit integers with truncation, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvttph_epi32
 //
 //	__m256i _mm256_maskz_cvttph_epi32(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2dq ymm {z}, xmm
@@ -4186,8 +3679,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtph_epu32: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed unsigned 32-bit integers, and store the results in "dst".
+// _mm_cvtph_epu32
 //
 //	__m128i _mm_cvtph_epu32(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2udq xmm, xmm
@@ -4204,9 +3696,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvtph_epu32: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed unsigned 32-bit integers, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvtph_epu32
 //
 //	__m128i _mm_mask_cvtph_epu32(__m128i src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2udq xmm {k}, xmm
@@ -4224,9 +3714,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvtph_epu32: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed unsigned 32-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvtph_epu32
 //
 //	__m128i _mm_maskz_cvtph_epu32(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2udq xmm {z}, xmm
@@ -4244,8 +3732,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvtph_epu32: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed unsigned 32-bit integers, and store the results in "dst".
+// _mm256_cvtph_epu32
 //
 //	__m256i _mm256_cvtph_epu32(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2udq ymm, xmm
@@ -4262,9 +3749,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvtph_epu32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 32-bit integers, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvtph_epu32
 //
 //	__m256i _mm256_mask_cvtph_epu32(__m256i src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2udq ymm {k}, xmm
@@ -4282,9 +3767,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvtph_epu32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 32-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvtph_epu32
 //
 //	__m256i _mm256_maskz_cvtph_epu32(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2udq ymm {z}, xmm
@@ -4302,8 +3785,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvttph_epu32: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed unsigned 32-bit integers with truncation, and store the results in "dst".
+// _mm_cvttph_epu32
 //
 //	__m128i _mm_cvttph_epu32(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2udq xmm, xmm
@@ -4320,9 +3802,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvttph_epu32: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed unsigned 32-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvttph_epu32
 //
 //	__m128i _mm_mask_cvttph_epu32(__m128i src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2udq xmm {k}, xmm
@@ -4340,9 +3820,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvttph_epu32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 32-bit integers with truncation, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvttph_epu32
 //
 //	__m128i _mm_maskz_cvttph_epu32(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2udq xmm {z}, xmm
@@ -4360,8 +3838,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvttph_epu32: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed unsigned 32-bit integers with truncation, and store the results in "dst".
+// _mm256_cvttph_epu32
 //
 //	__m256i _mm256_cvttph_epu32(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2udq ymm, xmm
@@ -4378,9 +3855,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvttph_epu32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 32-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvttph_epu32
 //
 //	__m256i _mm256_mask_cvttph_epu32(__m256i src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2udq ymm {k}, xmm
@@ -4398,9 +3873,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvttph_epu32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 32-bit integers with truncation, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvttph_epu32
 //
 //	__m256i _mm256_maskz_cvttph_epu32(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2udq ymm {z}, xmm
@@ -4418,8 +3891,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtph_epi64: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed 64-bit integers, and store the results in "dst".
+// _mm_cvtph_epi64
 //
 //	__m128i _mm_cvtph_epi64(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2qq xmm, xmm
@@ -4436,9 +3908,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvtph_epi64: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed 64-bit integers, and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvtph_epi64
 //
 //	__m128i _mm_mask_cvtph_epi64(__m128i src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2qq xmm {k}, xmm
@@ -4456,9 +3926,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvtph_epi64: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed 64-bit integers, and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvtph_epi64
 //
 //	__m128i _mm_maskz_cvtph_epi64(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2qq xmm {z}, xmm
@@ -4476,8 +3944,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvtph_epi64: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed 64-bit integers, and store the results in "dst".
+// _mm256_cvtph_epi64
 //
 //	__m256i _mm256_cvtph_epi64(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2qq ymm, xmm
@@ -4494,9 +3961,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvtph_epi64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 64-bit integers, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvtph_epi64
 //
 //	__m256i _mm256_mask_cvtph_epi64(__m256i src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2qq ymm {k}, xmm
@@ -4514,9 +3979,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvtph_epi64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 64-bit integers, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvtph_epi64
 //
 //	__m256i _mm256_maskz_cvtph_epi64(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2qq ymm {z}, xmm
@@ -4534,8 +3997,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvttph_epi64: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed 64-bit integers with truncation, and store the results in "dst".
+// _mm_cvttph_epi64
 //
 //	__m128i _mm_cvttph_epi64(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2qq xmm, xmm
@@ -4552,9 +4014,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvttph_epi64: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed 64-bit integers with truncation, and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvttph_epi64
 //
 //	__m128i _mm_mask_cvttph_epi64(__m128i src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2qq xmm {k}, xmm
@@ -4572,9 +4032,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvttph_epi64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 64-bit integers with truncation, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvttph_epi64
 //
 //	__m128i _mm_maskz_cvttph_epi64(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2qq xmm {z}, xmm
@@ -4592,8 +4050,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvttph_epi64: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed 64-bit integers with truncation, and store the results in "dst".
+// _mm256_cvttph_epi64
 //
 //	__m256i _mm256_cvttph_epi64(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2qq ymm, xmm
@@ -4610,9 +4067,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvttph_epi64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 64-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvttph_epi64
 //
 //	__m256i _mm256_mask_cvttph_epi64(__m256i src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2qq ymm {k}, xmm
@@ -4630,9 +4085,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvttph_epi64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 64-bit integers with truncation, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvttph_epi64
 //
 //	__m256i _mm256_maskz_cvttph_epi64(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2qq ymm {z}, xmm
@@ -4650,8 +4103,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtph_epu64: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed unsigned 64-bit integers, and store the results in "dst".
+// _mm_cvtph_epu64
 //
 //	__m128i _mm_cvtph_epu64(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2uqq xmm, xmm
@@ -4668,9 +4120,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvtph_epu64: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed unsigned 64-bit integers, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvtph_epu64
 //
 //	__m128i _mm_mask_cvtph_epu64(__m128i src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2uqq xmm {k}, xmm
@@ -4688,9 +4138,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvtph_epu64: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed unsigned 64-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvtph_epu64
 //
 //	__m128i _mm_maskz_cvtph_epu64(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2uqq xmm {z}, xmm
@@ -4708,8 +4156,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvtph_epu64: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed unsigned 64-bit integers, and store the results in "dst".
+// _mm256_cvtph_epu64
 //
 //	__m256i _mm256_cvtph_epu64(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2uqq ymm, xmm
@@ -4726,9 +4173,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvtph_epu64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvtph_epu64
 //
 //	__m256i _mm256_mask_cvtph_epu64(__m256i src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2uqq ymm {k}, xmm
@@ -4746,9 +4191,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvtph_epu64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvtph_epu64
 //
 //	__m256i _mm256_maskz_cvtph_epu64(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2uqq ymm {z}, xmm
@@ -4766,8 +4209,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvttph_epu64: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed unsigned 64-bit integers with truncation, and store the results in "dst".
+// _mm_cvttph_epu64
 //
 //	__m128i _mm_cvttph_epu64(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2uqq xmm, xmm
@@ -4784,9 +4226,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvttph_epu64: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed unsigned 64-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvttph_epu64
 //
 //	__m128i _mm_mask_cvttph_epu64(__m128i src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2uqq xmm {k}, xmm
@@ -4804,9 +4244,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvttph_epu64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers with truncation, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvttph_epu64
 //
 //	__m128i _mm_maskz_cvttph_epu64(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2uqq xmm {z}, xmm
@@ -4824,8 +4262,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvttph_epu64: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed unsigned 64-bit integers with truncation, and store the results in "dst".
+// _mm256_cvttph_epu64
 //
 //	__m256i _mm256_cvttph_epu64(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2uqq ymm, xmm
@@ -4842,9 +4279,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvttph_epu64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvttph_epu64
 //
 //	__m256i _mm256_mask_cvttph_epu64(__m256i src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2uqq ymm {k}, xmm
@@ -4862,9 +4297,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvttph_epu64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers with truncation, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvttph_epu64
 //
 //	__m256i _mm256_maskz_cvttph_epu64(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2uqq ymm {z}, xmm
@@ -4882,8 +4315,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtph_epi16: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed 16-bit integers, and store the results in "dst".
+// _mm_cvtph_epi16
 //
 //	__m128i _mm_cvtph_epi16(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2w xmm, xmm
@@ -4900,9 +4332,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvtph_epi16: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed 16-bit integers, and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvtph_epi16
 //
 //	__m128i _mm_mask_cvtph_epi16(__m128i src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2w xmm {k}, xmm
@@ -4920,9 +4350,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvtph_epi16: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed 16-bit integers, and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvtph_epi16
 //
 //	__m128i _mm_maskz_cvtph_epi16(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2w xmm {z}, xmm
@@ -4940,8 +4368,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvtph_epi16: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed 16-bit integers, and store the results in "dst".
+// _mm256_cvtph_epi16
 //
 //	__m256i _mm256_cvtph_epi16(__m256h a)
 //	AVX512_FP16, AVX512VL: vcvtph2w ymm, ymm
@@ -4958,9 +4385,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvtph_epi16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 16-bit integers, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvtph_epi16
 //
 //	__m256i _mm256_mask_cvtph_epi16(__m256i src, __mmask16 k, __m256h a)
 //	AVX512_FP16, AVX512VL: vcvtph2w ymm {k}, ymm
@@ -4978,9 +4403,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvtph_epi16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 16-bit integers, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvtph_epi16
 //
 //	__m256i _mm256_maskz_cvtph_epi16(__mmask16 k, __m256h a)
 //	AVX512_FP16, AVX512VL: vcvtph2w ymm {z}, ymm
@@ -4998,8 +4421,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvttph_epi16: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed 16-bit integers with truncation, and store the results in "dst".
+// _mm_cvttph_epi16
 //
 //	__m128i _mm_cvttph_epi16(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2w xmm, xmm
@@ -5016,9 +4438,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvttph_epi16: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed 16-bit integers with truncation, and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvttph_epi16
 //
 //	__m128i _mm_mask_cvttph_epi16(__m128i src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2w xmm {k}, xmm
@@ -5036,9 +4456,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvttph_epi16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 16-bit integers with truncation, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvttph_epi16
 //
 //	__m128i _mm_maskz_cvttph_epi16(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2w xmm {z}, xmm
@@ -5056,8 +4474,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvttph_epi16: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed 16-bit integers with truncation, and store the results in "dst".
+// _mm256_cvttph_epi16
 //
 //	__m256i _mm256_cvttph_epi16(__m256h a)
 //	AVX512_FP16, AVX512VL: vcvttph2w ymm, ymm
@@ -5074,9 +4491,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvttph_epi16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 16-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvttph_epi16
 //
 //	__m256i _mm256_mask_cvttph_epi16(__m256i src, __mmask16 k, __m256h a)
 //	AVX512_FP16, AVX512VL: vcvttph2w ymm {k}, ymm
@@ -5094,9 +4509,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvttph_epi16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 16-bit integers with truncation, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvttph_epi16
 //
 //	__m256i _mm256_maskz_cvttph_epi16(__mmask16 k, __m256h a)
 //	AVX512_FP16, AVX512VL: vcvttph2w ymm {z}, ymm
@@ -5114,8 +4527,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtph_epu16: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed unsigned 16-bit integers, and store the results in "dst".
+// _mm_cvtph_epu16
 //
 //	__m128i _mm_cvtph_epu16(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2uw xmm, xmm
@@ -5132,9 +4544,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvtph_epu16: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed unsigned 16-bit integers, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvtph_epu16
 //
 //	__m128i _mm_mask_cvtph_epu16(__m128i src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2uw xmm {k}, xmm
@@ -5152,9 +4562,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvtph_epu16: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed unsigned 16-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvtph_epu16
 //
 //	__m128i _mm_maskz_cvtph_epu16(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2uw xmm {z}, xmm
@@ -5172,8 +4580,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvtph_epu16: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed unsigned 16-bit integers, and store the results in "dst".
+// _mm256_cvtph_epu16
 //
 //	__m256i _mm256_cvtph_epu16(__m256h a)
 //	AVX512_FP16, AVX512VL: vcvtph2uw ymm, ymm
@@ -5190,9 +4597,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvtph_epu16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 16-bit integers, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvtph_epu16
 //
 //	__m256i _mm256_mask_cvtph_epu16(__m256i src, __mmask16 k, __m256h a)
 //	AVX512_FP16, AVX512VL: vcvtph2uw ymm {k}, ymm
@@ -5210,9 +4615,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvtph_epu16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 16-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvtph_epu16
 //
 //	__m256i _mm256_maskz_cvtph_epu16(__mmask16 k, __m256h a)
 //	AVX512_FP16, AVX512VL: vcvtph2uw ymm {z}, ymm
@@ -5230,8 +4633,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvttph_epu16: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed unsigned 16-bit integers with truncation, and store the results in "dst".
+// _mm_cvttph_epu16
 //
 //	__m128i _mm_cvttph_epu16(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2uw xmm, xmm
@@ -5248,9 +4650,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvttph_epu16: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed unsigned 16-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvttph_epu16
 //
 //	__m128i _mm_mask_cvttph_epu16(__m128i src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2uw xmm {k}, xmm
@@ -5268,9 +4668,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvttph_epu16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 16-bit integers with truncation, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvttph_epu16
 //
 //	__m128i _mm_maskz_cvttph_epu16(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvttph2uw xmm {z}, xmm
@@ -5288,8 +4686,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvttph_epu16: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed unsigned 16-bit integers with truncation, and store the results in "dst".
+// _mm256_cvttph_epu16
 //
 //	__m256i _mm256_cvttph_epu16(__m256h a)
 //	AVX512_FP16, AVX512VL: vcvttph2uw ymm, ymm
@@ -5306,9 +4703,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvttph_epu16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 16-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvttph_epu16
 //
 //	__m256i _mm256_mask_cvttph_epu16(__m256i src, __mmask16 k, __m256h a)
 //	AVX512_FP16, AVX512VL: vcvttph2uw ymm {k}, ymm
@@ -5326,9 +4721,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvttph_epu16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 16-bit integers with truncation, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvttph_epu16
 //
 //	__m256i _mm256_maskz_cvttph_epu16(__mmask16 k, __m256h a)
 //	AVX512_FP16, AVX512VL: vcvttph2uw ymm {z}, ymm
@@ -5346,8 +4739,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtph_pd: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed double-precision (64-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtph_pd
 //
 //	__m128d _mm_cvtph_pd(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2pd xmm, xmm
@@ -5364,10 +4756,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvtph_pd: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed double-precision (64-bit) floating-point elements, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// _mm_mask_cvtph_pd
 //
 //	__m128d _mm_mask_cvtph_pd(__m128d src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2pd xmm {k}, xmm
@@ -5385,9 +4774,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvtph_pd: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed double-precision (64-bit) floating-point elements, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvtph_pd
 //
 //	__m128d _mm_maskz_cvtph_pd(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2pd xmm {z}, xmm
@@ -5405,8 +4792,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvtph_pd: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed double-precision (64-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtph_pd
 //
 //	__m256d _mm256_cvtph_pd(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2pd ymm, xmm
@@ -5423,10 +4809,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvtph_pd: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed double-precision (64-bit) floating-point elements, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// _mm256_mask_cvtph_pd
 //
 //	__m256d _mm256_mask_cvtph_pd(__m256d src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2pd ymm {k}, xmm
@@ -5444,9 +4827,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvtph_pd: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed double-precision (64-bit) floating-point elements, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvtph_pd
 //
 //	__m256d _mm256_maskz_cvtph_pd(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2pd ymm {z}, xmm
@@ -5464,8 +4845,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtxph_ps: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed single-precision (32-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtxph_ps
 //
 //	__m128 _mm_cvtxph_ps(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2psx xmm, xmm
@@ -5482,10 +4862,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_cvtxph_ps: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed single-precision (32-bit) floating-point elements, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// _mm_mask_cvtxph_ps
 //
 //	__m128 _mm_mask_cvtxph_ps(__m128 src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2psx xmm {k}, xmm
@@ -5503,9 +4880,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_cvtxph_ps: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed single-precision (32-bit) floating-point elements, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvtxph_ps
 //
 //	__m128 _mm_maskz_cvtxph_ps(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2psx xmm {z}, xmm
@@ -5523,8 +4898,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_cvtxph_ps: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed single-precision (32-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtxph_ps
 //
 //	__m256 _mm256_cvtxph_ps(__m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2psx ymm, xmm
@@ -5541,10 +4915,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_cvtxph_ps: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed single-precision (32-bit) floating-point elements, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// _mm256_mask_cvtxph_ps
 //
 //	__m256 _mm256_mask_cvtxph_ps(__m256 src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2psx ymm {k}, xmm
@@ -5562,10 +4933,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_cvtxph_ps: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed single-precision (32-bit) floating-point elements, and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm256_maskz_cvtxph_ps
 //
 //	__m256 _mm256_maskz_cvtxph_ps(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vcvtph2psx ymm {z}, xmm
@@ -5583,9 +4951,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_max_ph: Compare packed half-precision (16-bit) floating-point elements in "a" and "b",
-// and store packed maximum values in "dst". When both values are zero, or one is a NaN, the
-// result is the second value.
+// _mm_max_ph: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128h _mm_max_ph(__m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vmaxph xmm, xmm, xmm
@@ -5603,10 +4969,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_max_ph: Compare packed half-precision (16-bit) floating-point elements in "a" and
-// "b", and store packed maximum values in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set). When both values are zero, or one is a
-// NaN, the result is the second value.
+// _mm_mask_max_ph: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128h _mm_mask_max_ph(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vmaxph xmm {k}, xmm, xmm
@@ -5625,10 +4988,8 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_max_ph: Compare packed half-precision (16-bit) floating-point elements in "a" and
-// "b", and store packed maximum values in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set). When both values are zero, or one is a NaN, the
-// result is the second value.
+// _mm_maskz_max_ph: When both values are zero, or one is a NaN, the result is the second
+// value.
 //
 //	__m128h _mm_maskz_max_ph(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vmaxph xmm {z}, xmm, xmm
@@ -5647,9 +5008,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_max_ph: Compare packed half-precision (16-bit) floating-point elements in "a" and
-// "b", and store packed maximum values in "dst". When both values are zero, or one is a NaN,
-// the result is the second value.
+// _mm256_max_ph: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m256h _mm256_max_ph(__m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vmaxph ymm, ymm, ymm
@@ -5667,10 +5026,8 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_max_ph: Compare packed half-precision (16-bit) floating-point elements in "a"
-// and "b", and store packed maximum values in "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set). When both values are zero, or one is
-// a NaN, the result is the second value.
+// _mm256_mask_max_ph: When both values are zero, or one is a NaN, the result is the second
+// value.
 //
 //	__m256h _mm256_mask_max_ph(__m256h src, __mmask16 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vmaxph ymm {k}, ymm, ymm
@@ -5689,10 +5046,8 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_max_ph: Compare packed half-precision (16-bit) floating-point elements in "a"
-// and "b", and store packed maximum values in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set). When both values are zero, or one is a NaN,
-// the result is the second value.
+// _mm256_maskz_max_ph: When both values are zero, or one is a NaN, the result is the second
+// value.
 //
 //	__m256h _mm256_maskz_max_ph(__mmask16 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vmaxph ymm {z}, ymm, ymm
@@ -5711,10 +5066,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_max_sh: Compare the lower half-precision (16-bit) floating-point elements in "a" and
-// "b", store the maximum value in the lower element of "dst", and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst". When both values are zero, or one is a
-// NaN, the result is the second value.
+// _mm_max_sh: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128h _mm_max_sh(__m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vmaxsh xmm, xmm, xmm
@@ -5732,10 +5084,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_max_sh: Compare the lower half-precision (16-bit) floating-point elements in "a"
-// and "b", store the maximum value in the lower element of "dst" using writemask "k" (the
-// element is copied from "src" when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst".
+// _mm_mask_max_sh
 //
 //	__m128h _mm_mask_max_sh(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vmaxsh xmm {k}, xmm, xmm
@@ -5754,10 +5103,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_max_sh: Compare the lower half-precision (16-bit) floating-point elements in "a"
-// and "b", store the maximum value in the lower element of "dst" using zeromask "k" (the
-// element is zeroed out when mask bit 0 is not set), and copy the upper 7 packed elements from
-// "a" to the upper elements of "dst".
+// _mm_maskz_max_sh
 //
 //	__m128h _mm_maskz_max_sh(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vmaxsh xmm {z}, xmm, xmm
@@ -5776,11 +5122,8 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_max_round_sh: Compare the lower half-precision (16-bit) floating-point elements in "a"
-// and "b", store the maximum value in the lower element of "dst", and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst". Pass SAE as sae to suppress all
-// floating-point exceptions.When both values are zero, or one is a NaN, the result is the
-// second value.
+// _mm_max_round_sh: When both values are zero, or one is a NaN, the result is the second
+// value. Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128h _mm_max_round_sh(__m128h a, __m128h b, int sae)
 //	AVX512_FP16, AVX512VL: vmaxsh xmm, xmm, xmm {sae}
@@ -5798,12 +5141,8 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_max_round_sh: Compare the lower half-precision (16-bit) floating-point elements in
-// "a" and "b", store the maximum value in the lower element of "dst" using writemask "k" (the
-// element is copied from "src" when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst". Pass SAE as sae to suppress all
-// floating-point exceptions.When both values are zero, or one is a NaN, the result is the
-// second value.
+// _mm_mask_max_round_sh: When both values are zero, or one is a NaN, the result is the second
+// value. Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128h _mm_mask_max_round_sh(__m128h src, __mmask8 k, __m128h a, __m128h b, int sae)
 //	AVX512_FP16, AVX512VL: vmaxsh xmm {k}, xmm, xmm {sae}
@@ -5822,11 +5161,8 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_max_round_sh: Compare the lower half-precision (16-bit) floating-point elements in
-// "a" and "b", store the maximum value in the lower element of "dst" using zeromask "k" (the
-// element is zeroed out when mask bit 0 is not set), and copy the upper 7 packed elements from
-// "a" to the upper elements of "dst". Pass SAE as sae to suppress all floating-point
-// exceptions.When both values are zero, or one is a NaN, the result is the second value.
+// _mm_maskz_max_round_sh: When both values are zero, or one is a NaN, the result is the second
+// value. Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128h _mm_maskz_max_round_sh(__mmask8 k, __m128h a, __m128h b, int sae)
 //	AVX512_FP16, AVX512VL: vmaxsh xmm {z}, xmm, xmm {sae}
@@ -5845,9 +5181,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_min_ph: Compare packed half-precision (16-bit) floating-point elements in "a" and "b",
-// and store packed minimum values in "dst". When both values are zero, or one is a NaN, the
-// result is the second value.
+// _mm_min_ph: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128h _mm_min_ph(__m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vminph xmm, xmm, xmm
@@ -5865,10 +5199,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_min_ph: Compare packed half-precision (16-bit) floating-point elements in "a" and
-// "b", and store packed minimum values in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set). When both values are zero, or one is a
-// NaN, the result is the second value.
+// _mm_mask_min_ph: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128h _mm_mask_min_ph(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vminph xmm {k}, xmm, xmm
@@ -5887,10 +5218,8 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_min_ph: Compare packed half-precision (16-bit) floating-point elements in "a" and
-// "b", and store packed minimum values in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set). When both values are zero, or one is a NaN, the
-// result is the second value.
+// _mm_maskz_min_ph: When both values are zero, or one is a NaN, the result is the second
+// value.
 //
 //	__m128h _mm_maskz_min_ph(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vminph xmm {z}, xmm, xmm
@@ -5909,9 +5238,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_min_ph: Compare packed half-precision (16-bit) floating-point elements in "a" and
-// "b", and store packed minimum values in "dst". When both values are zero, or one is a NaN,
-// the result is the second value.
+// _mm256_min_ph: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m256h _mm256_min_ph(__m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vminph ymm, ymm, ymm
@@ -5929,10 +5256,8 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_min_ph: Compare packed half-precision (16-bit) floating-point elements in "a"
-// and "b", and store packed minimum values in "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set). When both values are zero, or one is
-// a NaN, the result is the second value.
+// _mm256_mask_min_ph: When both values are zero, or one is a NaN, the result is the second
+// value.
 //
 //	__m256h _mm256_mask_min_ph(__m256h src, __mmask16 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vminph ymm {k}, ymm, ymm
@@ -5951,10 +5276,8 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_min_ph: Compare packed half-precision (16-bit) floating-point elements in "a"
-// and "b", and store packed minimum values in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set). When both values are zero, or one is a NaN,
-// the result is the second value.
+// _mm256_maskz_min_ph: When both values are zero, or one is a NaN, the result is the second
+// value.
 //
 //	__m256h _mm256_maskz_min_ph(__mmask16 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vminph ymm {z}, ymm, ymm
@@ -5973,10 +5296,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_min_sh: Compare the lower half-precision (16-bit) floating-point elements in "a" and
-// "b", store the minimum value in the lower element of "dst", and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst". When both values are zero, or one is a
-// NaN, the result is the second value.
+// _mm_min_sh: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m128h _mm_min_sh(__m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vminsh xmm, xmm, xmm
@@ -5994,10 +5314,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_min_sh: Compare the lower half-precision (16-bit) floating-point elements in "a"
-// and "b", store the minimum value in the lower element of "dst" using writemask "k" (the
-// element is copied from "src" when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst".
+// _mm_mask_min_sh
 //
 //	__m128h _mm_mask_min_sh(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vminsh xmm {k}, xmm, xmm
@@ -6016,10 +5333,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_min_sh: Compare the lower half-precision (16-bit) floating-point elements in "a"
-// and "b", store the minimum value in the lower element of "dst" using zeromask "k" (the
-// element is zeroed out when mask bit 0 is not set), and copy the upper 7 packed elements from
-// "a" to the upper elements of "dst".
+// _mm_maskz_min_sh
 //
 //	__m128h _mm_maskz_min_sh(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vminsh xmm {z}, xmm, xmm
@@ -6038,11 +5352,8 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_min_round_sh: Compare the lower half-precision (16-bit) floating-point elements in "a"
-// and "b", store the minimum value in the lower element of "dst", and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst". Pass SAE as sae to suppress all
-// floating-point exceptions.When both values are zero, or one is a NaN, the result is the
-// second value.
+// _mm_min_round_sh: When both values are zero, or one is a NaN, the result is the second
+// value. Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128h _mm_min_round_sh(__m128h a, __m128h b, int sae)
 //	AVX512_FP16, AVX512VL: vminsh xmm, xmm, xmm {sae}
@@ -6060,12 +5371,8 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_min_round_sh: Compare the lower half-precision (16-bit) floating-point elements in
-// "a" and "b", store the minimum value in the lower element of "dst" using writemask "k" (the
-// element is copied from "src" when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst". Pass SAE as sae to suppress all
-// floating-point exceptions.When both values are zero, or one is a NaN, the result is the
-// second value.
+// _mm_mask_min_round_sh: When both values are zero, or one is a NaN, the result is the second
+// value. Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128h _mm_mask_min_round_sh(__m128h src, __mmask8 k, __m128h a, __m128h b, int sae)
 //	AVX512_FP16, AVX512VL: vminsh xmm {k}, xmm, xmm {sae}
@@ -6084,11 +5391,8 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_min_round_sh: Compare the lower half-precision (16-bit) floating-point elements in
-// "a" and "b", store the minimum value in the lower element of "dst" using zeromask "k" (the
-// element is zeroed out when mask bit 0 is not set), and copy the upper 7 packed elements from
-// "a" to the upper elements of "dst". Pass SAE as sae to suppress all floating-point
-// exceptions.When both values are zero, or one is a NaN, the result is the second value.
+// _mm_maskz_min_round_sh: When both values are zero, or one is a NaN, the result is the second
+// value. Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128h _mm_maskz_min_round_sh(__mmask8 k, __m128h a, __m128h b, int sae)
 //	AVX512_FP16, AVX512VL: vminsh xmm {z}, xmm, xmm {sae}
@@ -6107,10 +5411,8 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_roundscale_ph: Round packed half-precision (16-bit) floating-point elements in "a" to
-// the number of fraction bits specified by "imm8", and store the results in "dst". The
-// rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses MXCSR
-// instead; bit 3 suppresses exceptions.
+// _mm_roundscale_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128h _mm_roundscale_ph(__m128h a, int imm8)
 //	AVX512_FP16, AVX512VL: vrndscaleph xmm, xmm, imm8
@@ -6129,11 +5431,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_mask_roundscale_ph: Round packed half-precision (16-bit) floating-point elements in "a"
-// to the number of fraction bits specified by "imm8", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses
-// MXCSR instead; bit 3 suppresses exceptions.
+// _mm_mask_roundscale_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128h _mm_mask_roundscale_ph(__m128h src, __mmask8 k, __m128h a, int imm8)
 //	AVX512_FP16, AVX512VL: vrndscaleph xmm {k}, xmm, imm8
@@ -6153,11 +5452,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_maskz_roundscale_ph: Round packed half-precision (16-bit) floating-point elements in "a"
-// to the number of fraction bits specified by "imm8", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses MXCSR
-// instead; bit 3 suppresses exceptions.
+// _mm_maskz_roundscale_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128h _mm_maskz_roundscale_ph(__mmask8 k, __m128h a, int imm8)
 //	AVX512_FP16, AVX512VL: vrndscaleph xmm {z}, xmm, imm8
@@ -6177,10 +5473,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm256_roundscale_ph: Round packed half-precision (16-bit) floating-point elements in "a" to
-// the number of fraction bits specified by "imm8", and store the results in "dst". The
-// rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses MXCSR
-// instead; bit 3 suppresses exceptions.
+// _mm256_roundscale_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m256h _mm256_roundscale_ph(__m256h a, int imm8)
 //	AVX512_FP16, AVX512VL: vrndscaleph ymm, ymm, imm8
@@ -6199,11 +5493,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm256_mask_roundscale_ph: Round packed half-precision (16-bit) floating-point elements in
-// "a" to the number of fraction bits specified by "imm8", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses
-// MXCSR instead; bit 3 suppresses exceptions.
+// _mm256_mask_roundscale_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m256h _mm256_mask_roundscale_ph(__m256h src, __mmask16 k, __m256h a, int imm8)
 //	AVX512_FP16, AVX512VL: vrndscaleph ymm {k}, ymm, imm8
@@ -6223,11 +5514,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm256_maskz_roundscale_ph: Round packed half-precision (16-bit) floating-point elements in
-// "a" to the number of fraction bits specified by "imm8", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses MXCSR
-// instead; bit 3 suppresses exceptions.
+// _mm256_maskz_roundscale_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m256h _mm256_maskz_roundscale_ph(__mmask16 k, __m256h a, int imm8)
 //	AVX512_FP16, AVX512VL: vrndscaleph ymm {z}, ymm, imm8
@@ -6247,10 +5535,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_getexp_ph: Convert the exponent of each packed half-precision (16-bit) floating-point
-// element in "a" to a half-precision (16-bit) floating-point number representing the integer
-// exponent, and store the results in "dst". This intrinsic essentially calculates
-// "floor(log2(x))" for each element.
+// _mm_getexp_ph
 //
 //	__m128h _mm_getexp_ph(__m128h a)
 //	AVX512_FP16, AVX512VL: vgetexpph xmm, xmm
@@ -6267,11 +5552,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_getexp_ph: Convert the exponent of each packed half-precision (16-bit)
-// floating-point element in "a" to a half-precision (16-bit) floating-point number
-// representing the integer exponent, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set). This intrinsic
-// essentially calculates "floor(log2(x))" for each element.
+// _mm_mask_getexp_ph
 //
 //	__m128h _mm_mask_getexp_ph(__m128h src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vgetexpph xmm {k}, xmm
@@ -6289,11 +5570,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_getexp_ph: Convert the exponent of each packed half-precision (16-bit)
-// floating-point element in "a" to a half-precision (16-bit) floating-point number
-// representing the integer exponent, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). This intrinsic
-// essentially calculates "floor(log2(x))" for each element.
+// _mm_maskz_getexp_ph
 //
 //	__m128h _mm_maskz_getexp_ph(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vgetexpph xmm {z}, xmm
@@ -6311,10 +5588,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_getexp_ph: Convert the exponent of each packed half-precision (16-bit) floating-point
-// element in "a" to a half-precision (16-bit) floating-point number representing the integer
-// exponent, and store the results in "dst". This intrinsic essentially calculates
-// "floor(log2(x))" for each element.
+// _mm256_getexp_ph
 //
 //	__m256h _mm256_getexp_ph(__m256h a)
 //	AVX512_FP16, AVX512VL: vgetexpph ymm, ymm
@@ -6331,11 +5605,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_getexp_ph: Convert the exponent of each packed half-precision (16-bit)
-// floating-point element in "a" to a half-precision (16-bit) floating-point number
-// representing the integer exponent, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set). This intrinsic
-// essentially calculates "floor(log2(x))" for each element.
+// _mm256_mask_getexp_ph
 //
 //	__m256h _mm256_mask_getexp_ph(__m256h src, __mmask16 k, __m256h a)
 //	AVX512_FP16, AVX512VL: vgetexpph ymm {k}, ymm
@@ -6353,11 +5623,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_getexp_ph: Convert the exponent of each packed half-precision (16-bit)
-// floating-point element in "a" to a half-precision (16-bit) floating-point number
-// representing the integer exponent, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). This intrinsic
-// essentially calculates "floor(log2(x))" for each element.
+// _mm256_maskz_getexp_ph
 //
 //	__m256h _mm256_maskz_getexp_ph(__mmask16 k, __m256h a)
 //	AVX512_FP16, AVX512VL: vgetexpph ymm {z}, ymm
@@ -6375,11 +5641,8 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_getmant_ph: Normalize the mantissas of packed half-precision (16-bit) floating-point
-// elements in "a", and store the results in "dst". This intrinsic essentially calculates
-// "±(2^k)*|x.significand|", where "k" depends on the interval range defined by "norm" and the
-// sign depends on "sign" and the source sign. The result is the mantissa normalized to the
-// interval interv, with the sign chosen by sc.
+// _mm_getmant_ph: The result is the mantissa normalized to the interval interv, with the sign
+// chosen by sc.
 //
 //	__m128h _mm_getmant_ph(__m128h a, _MM_MANTISSA_NORM_ENUM norm, _MM_MANTISSA_SIGN_ENUM sign)
 //	AVX512_FP16, AVX512VL: vgetmantph xmm, xmm, imm8
@@ -6399,12 +5662,8 @@
 	BYTE $(0x00 ^ ((((sign)<<2|(norm)))&255))
 
 
-// _mm_mask_getmant_ph: Normalize the mantissas of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set). This intrinsic
-// essentially calculates "±(2^k)*|x.significand|", where "k" depends on the interval range
-// defined by "norm" and the sign depends on "sign" and the source sign. The result is the
-// mantissa normalized to the interval interv, with the sign chosen by sc.
+// _mm_mask_getmant_ph: The result is the mantissa normalized to the interval interv, with the
+// sign chosen by sc.
 //
 //	__m128h _mm_mask_getmant_ph(__m128h src, __mmask8 k, __m128h a, _MM_MANTISSA_NORM_ENUM norm, _MM_MANTISSA_SIGN_ENUM sign)
 //	AVX512_FP16, AVX512VL: vgetmantph xmm {k}, xmm, imm8
@@ -6425,12 +5684,8 @@
 	BYTE $(0x00 ^ ((((sign)<<2|(norm)))&255))
 
 
-// _mm_maskz_getmant_ph: Normalize the mantissas of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set). This intrinsic essentially
-// calculates "±(2^k)*|x.significand|", where "k" depends on the interval range defined by
-// "norm" and the sign depends on "sign" and the source sign. The result is the mantissa
-// normalized to the interval interv, with the sign chosen by sc.
+// _mm_maskz_getmant_ph: The result is the mantissa normalized to the interval interv, with the
+// sign chosen by sc.
 //
 //	__m128h _mm_maskz_getmant_ph(__mmask8 k, __m128h a, _MM_MANTISSA_NORM_ENUM norm, _MM_MANTISSA_SIGN_ENUM sign)
 //	AVX512_FP16, AVX512VL: vgetmantph xmm {z}, xmm, imm8
@@ -6451,11 +5706,8 @@
 	BYTE $(0x00 ^ ((((sign)<<2|(norm)))&255))
 
 
-// _mm256_getmant_ph: Normalize the mantissas of packed half-precision (16-bit) floating-point
-// elements in "a", and store the results in "dst". This intrinsic essentially calculates
-// "±(2^k)*|x.significand|", where "k" depends on the interval range defined by "norm" and the
-// sign depends on "sign" and the source sign. The result is the mantissa normalized to the
-// interval interv, with the sign chosen by sc.
+// _mm256_getmant_ph: The result is the mantissa normalized to the interval interv, with the
+// sign chosen by sc.
 //
 //	__m256h _mm256_getmant_ph(__m256h a, _MM_MANTISSA_NORM_ENUM norm, _MM_MANTISSA_SIGN_ENUM sign)
 //	AVX512_FP16, AVX512VL: vgetmantph ymm, ymm, imm8
@@ -6475,12 +5727,8 @@
 	BYTE $(0x00 ^ ((((sign)<<2|(norm)))&255))
 
 
-// _mm256_mask_getmant_ph: Normalize the mantissas of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set). This intrinsic
-// essentially calculates "±(2^k)*|x.significand|", where "k" depends on the interval range
-// defined by "norm" and the sign depends on "sign" and the source sign. The result is the
-// mantissa normalized to the interval interv, with the sign chosen by sc.
+// _mm256_mask_getmant_ph: The result is the mantissa normalized to the interval interv, with
+// the sign chosen by sc.
 //
 //	__m256h _mm256_mask_getmant_ph(__m256h src, __mmask16 k, __m256h a, _MM_MANTISSA_NORM_ENUM norm, _MM_MANTISSA_SIGN_ENUM sign)
 //	AVX512_FP16, AVX512VL: vgetmantph ymm {k}, ymm, imm8
@@ -6501,12 +5749,8 @@
 	BYTE $(0x00 ^ ((((sign)<<2|(norm)))&255))
 
 
-// _mm256_maskz_getmant_ph: Normalize the mantissas of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set). This intrinsic essentially
-// calculates "±(2^k)*|x.significand|", where "k" depends on the interval range defined by
-// "norm" and the sign depends on "sign" and the source sign. The result is the mantissa
-// normalized to the interval interv, with the sign chosen by sc.
+// _mm256_maskz_getmant_ph: The result is the mantissa normalized to the interval interv, with
+// the sign chosen by sc.
 //
 //	__m256h _mm256_maskz_getmant_ph(__mmask16 k, __m256h a, _MM_MANTISSA_NORM_ENUM norm, _MM_MANTISSA_SIGN_ENUM sign)
 //	AVX512_FP16, AVX512VL: vgetmantph ymm {z}, ymm, imm8
@@ -6527,10 +5771,8 @@
 	BYTE $(0x00 ^ ((((sign)<<2|(norm)))&255))
 
 
-// _mm_reduce_ph: Extract the reduced argument of packed half-precision (16-bit) floating-point
-// elements in "a" by the number of bits specified by "imm8", and store the results in "dst".
-// The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses
-// MXCSR instead; bit 3 suppresses exceptions.
+// _mm_reduce_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero);
+// bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128h _mm_reduce_ph(__m128h a, int imm8)
 //	AVX512_FP16, AVX512VL: vreduceph xmm, xmm, imm8
@@ -6549,10 +5791,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_mask_reduce_ph: Extract the reduced argument of packed half-precision (16-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the corresponding
-// mask bit is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// _mm_mask_reduce_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
 // zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128h _mm_mask_reduce_ph(__m128h src, __mmask8 k, __m128h a, int imm8)
@@ -6573,11 +5812,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_maskz_reduce_ph: Extract the reduced argument of packed half-precision (16-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero);
-// bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm_maskz_reduce_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128h _mm_maskz_reduce_ph(__mmask8 k, __m128h a, int imm8)
 //	AVX512_FP16, AVX512VL: vreduceph xmm {z}, xmm, imm8
@@ -6597,9 +5833,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm256_reduce_ph: Extract the reduced argument of packed half-precision (16-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// _mm256_reduce_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
 // zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m256h _mm256_reduce_ph(__m256h a, int imm8)
@@ -6619,11 +5853,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm256_mask_reduce_ph: Extract the reduced argument of packed half-precision (16-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the corresponding
-// mask bit is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
-// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm256_mask_reduce_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m256h _mm256_mask_reduce_ph(__m256h src, __mmask16 k, __m256h a, int imm8)
 //	AVX512_FP16, AVX512VL: vreduceph ymm {k}, ymm, imm8
@@ -6643,11 +5874,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm256_maskz_reduce_ph: Extract the reduced argument of packed half-precision (16-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero);
-// bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm256_maskz_reduce_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m256h _mm256_maskz_reduce_ph(__mmask16 k, __m256h a, int imm8)
 //	AVX512_FP16, AVX512VL: vreduceph ymm {z}, ymm, imm8
@@ -6667,8 +5895,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_scalef_ph: Scale the packed half-precision (16-bit) floating-point elements in "a" using
-// values from "b", and store the results in "dst".
+// _mm_scalef_ph
 //
 //	__m128h _mm_scalef_ph(__m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vscalefph xmm, xmm, xmm
@@ -6686,9 +5913,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_scalef_ph: Scale the packed half-precision (16-bit) floating-point elements in "a"
-// using values from "b", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_scalef_ph
 //
 //	__m128h _mm_mask_scalef_ph(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vscalefph xmm {k}, xmm, xmm
@@ -6707,9 +5932,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_scalef_ph: Scale the packed half-precision (16-bit) floating-point elements in "a"
-// using values from "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_scalef_ph
 //
 //	__m128h _mm_maskz_scalef_ph(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vscalefph xmm {z}, xmm, xmm
@@ -6728,8 +5951,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_scalef_ph: Scale the packed half-precision (16-bit) floating-point elements in "a"
-// using values from "b", and store the results in "dst".
+// _mm256_scalef_ph
 //
 //	__m256h _mm256_scalef_ph(__m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vscalefph ymm, ymm, ymm
@@ -6747,9 +5969,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_mask_scalef_ph: Scale the packed half-precision (16-bit) floating-point elements in
-// "a" using values from "b", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_scalef_ph
 //
 //	__m256h _mm256_mask_scalef_ph(__m256h src, __mmask16 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vscalefph ymm {k}, ymm, ymm
@@ -6768,9 +5988,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm256_maskz_scalef_ph: Scale the packed half-precision (16-bit) floating-point elements in
-// "a" using values from "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_scalef_ph
 //
 //	__m256h _mm256_maskz_scalef_ph(__mmask16 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vscalefph ymm {z}, ymm, ymm
@@ -6789,10 +6007,8 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fpclass_ph_mask: Test packed half-precision (16-bit) floating-point elements in "a" for
-// special categories specified by "imm8", and store the results in mask vector "k". The bits
-// of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm_fpclass_ph_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08
+// +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask8 _mm_fpclass_ph_mask(__m128h a, int imm8)
 //	AVX512_FP16, AVX512VL: vfpclassph k, xmm, imm8
@@ -6811,11 +6027,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_mask_fpclass_ph_mask: Test packed half-precision (16-bit) floating-point elements in "a"
-// for special categories specified by "imm8", and store the results in mask vector "k" using
-// zeromask "k1" (elements are zeroed out when the corresponding mask bit is not set). The bits
-// of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm_mask_fpclass_ph_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0,
+// 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask8 _mm_mask_fpclass_ph_mask(__mmask8 k1, __m128h a, int imm8)
 //	AVX512_FP16, AVX512VL: vfpclassph k {k}, xmm, imm8
@@ -6835,10 +6048,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm256_fpclass_ph_mask: Test packed half-precision (16-bit) floating-point elements in "a"
-// for special categories specified by "imm8", and store the results in mask vector "k". The
-// bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm256_fpclass_ph_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0,
+// 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask16 _mm256_fpclass_ph_mask(__m256h a, int imm8)
 //	AVX512_FP16, AVX512VL: vfpclassph k, ymm, imm8
@@ -6857,11 +6068,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm256_mask_fpclass_ph_mask: Test packed half-precision (16-bit) floating-point elements in
-// "a" for special categories specified by "imm8", and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not set).
-// The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm256_mask_fpclass_ph_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04
+// -0, 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask16 _mm256_mask_fpclass_ph_mask(__mmask16 k1, __m256h a, int imm8)
 //	AVX512_FP16, AVX512VL: vfpclassph k {k}, ymm, imm8
@@ -6881,8 +6089,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_permutex2var_ph: Shuffle half-precision (16-bit) floating-point elements in "a" and "b"
-// using the corresponding selector and index in "idx", and store the results in "dst".
+// _mm_permutex2var_ph
 //
 //	__m128h _mm_permutex2var_ph(__m128h a, __m128i idx, __m128h b)
 //	AVX512_FP16, AVX512VL: a sequence
@@ -6892,9 +6099,7 @@
 #define AVX512FP16_MM_PERMUTEX2VAR_PH(a, idx, b) VPERMT2W b, idx, a
 
 
-// _mm256_permutex2var_ph: Shuffle half-precision (16-bit) floating-point elements in "a" and
-// "b" across lanes using the corresponding selector and index in "idx", and store the results
-// in "dst".
+// _mm256_permutex2var_ph
 //
 //	__m256h _mm256_permutex2var_ph(__m256h a, __m256i idx, __m256h b)
 //	AVX512_FP16, AVX512VL: vpermi2w ymm, ymm, ymm; vpermt2w ymm, ymm, ymm
@@ -6904,8 +6109,7 @@
 #define AVX512FP16_MM256_PERMUTEX2VAR_PH(a, idx, b) VPERMT2W b, idx, a
 
 
-// _mm256_mask_blend_ph: Blend packed half-precision (16-bit) floating-point elements from "a"
-// and "b" using control mask "k", and store the results in "dst".
+// _mm256_mask_blend_ph
 //
 //	__m256h _mm256_mask_blend_ph(__mmask16 k, __m256h a, __m256h b)
 //	AVX512_FP16, AVX512VL: vpblendmw ymm {k}, ymm, ymm
@@ -6916,8 +6120,7 @@
 #define AVX512FP16_MM256_MASK_BLEND_PH(dst, k, a, b) VPBLENDMW b, a, k, dst
 
 
-// _mm_mask_blend_ph: Blend packed half-precision (16-bit) floating-point elements from "a" and
-// "b" using control mask "k", and store the results in "dst".
+// _mm_mask_blend_ph
 //
 //	__m128h _mm_mask_blend_ph(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16, AVX512VL: vpblendmw xmm {k}, xmm, xmm
@@ -6928,8 +6131,7 @@
 #define AVX512FP16_MM_MASK_BLEND_PH(dst, k, a, b) VPBLENDMW b, a, k, dst
 
 
-// _mm256_permutexvar_ph: Shuffle half-precision (16-bit) floating-point elements in "a" across
-// lanes using the corresponding index in "idx", and store the results in "dst".
+// _mm256_permutexvar_ph
 //
 //	__m256h _mm256_permutexvar_ph(__m256i idx, __m256h a)
 //	AVX512_FP16, AVX512VL: vpermw ymm, ymm, ymm
@@ -6939,8 +6141,7 @@
 #define AVX512FP16_MM256_PERMUTEXVAR_PH(dst, idx, a) VPERMW a, idx, dst
 
 
-// _mm_permutexvar_ph: Shuffle half-precision (16-bit) floating-point elements in "a" using the
-// corresponding index in "idx", and store the results in "dst".
+// _mm_permutexvar_ph
 //
 //	__m128h _mm_permutexvar_ph(__m128i idx, __m128h a)
 //	AVX512_FP16, AVX512VL: vpermw xmm, xmm, xmm
@@ -6950,9 +6151,7 @@
 #define AVX512FP16_MM_PERMUTEXVAR_PH(dst, idx, a) VPERMW a, idx, dst
 
 
-// _mm_rsqrt_ph: Compute the approximate reciprocal square root of packed half-precision
-// (16-bit) floating-point elements in "a", and store the results in "dst". The maximum
-// relative error for this approximation is less than 1.5*2^-12.
+// _mm_rsqrt_ph
 //
 //	__m128h _mm_rsqrt_ph(__m128h a)
 //	AVX512_FP16, AVX512VL: vrsqrtph xmm, xmm
@@ -6969,10 +6168,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_rsqrt_ph: Compute the approximate reciprocal square root of packed half-precision
-// (16-bit) floating-point elements in "a", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set). The maximum
-// relative error for this approximation is less than 1.5*2^-12.
+// _mm_mask_rsqrt_ph
 //
 //	__m128h _mm_mask_rsqrt_ph(__m128h src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vrsqrtph xmm {k}, xmm
@@ -6990,10 +6186,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_rsqrt_ph: Compute the approximate reciprocal square root of packed half-precision
-// (16-bit) floating-point elements in "a", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). The maximum relative
-// error for this approximation is less than 1.5*2^-12.
+// _mm_maskz_rsqrt_ph
 //
 //	__m128h _mm_maskz_rsqrt_ph(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vrsqrtph xmm {z}, xmm
@@ -7011,9 +6204,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_rsqrt_ph: Compute the approximate reciprocal square root of packed half-precision
-// (16-bit) floating-point elements in "a", and store the results in "dst". The maximum
-// relative error for this approximation is less than 1.5*2^-12.
+// _mm256_rsqrt_ph
 //
 //	__m256h _mm256_rsqrt_ph(__m256h a)
 //	AVX512_FP16, AVX512VL: vrsqrtph ymm, ymm
@@ -7030,10 +6221,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_rsqrt_ph: Compute the approximate reciprocal square root of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The maximum relative error for this approximation is less than 1.5*2^-12.
+// _mm256_mask_rsqrt_ph
 //
 //	__m256h _mm256_mask_rsqrt_ph(__m256h src, __mmask16 k, __m256h a)
 //	AVX512_FP16, AVX512VL: vrsqrtph ymm {k}, ymm
@@ -7051,10 +6239,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_rsqrt_ph: Compute the approximate reciprocal square root of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// maximum relative error for this approximation is less than 1.5*2^-12.
+// _mm256_maskz_rsqrt_ph
 //
 //	__m256h _mm256_maskz_rsqrt_ph(__mmask16 k, __m256h a)
 //	AVX512_FP16, AVX512VL: vrsqrtph ymm {z}, ymm
@@ -7072,8 +6257,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_sqrt_ph: Compute the square root of packed half-precision (16-bit) floating-point
-// elements in "a", and store the results in "dst".
+// _mm_sqrt_ph
 //
 //	__m128h _mm_sqrt_ph(__m128h a)
 //	AVX512_FP16, AVX512VL: vsqrtph xmm, xmm
@@ -7090,9 +6274,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_sqrt_ph: Compute the square root of packed half-precision (16-bit) floating-point
-// elements in "a", and store the results in "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set).
+// _mm_mask_sqrt_ph
 //
 //	__m128h _mm_mask_sqrt_ph(__m128h src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vsqrtph xmm {k}, xmm
@@ -7110,9 +6292,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_sqrt_ph: Compute the square root of packed half-precision (16-bit) floating-point
-// elements in "a", and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// _mm_maskz_sqrt_ph
 //
 //	__m128h _mm_maskz_sqrt_ph(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vsqrtph xmm {z}, xmm
@@ -7130,8 +6310,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_sqrt_ph: Compute the square root of packed half-precision (16-bit) floating-point
-// elements in "a", and store the results in "dst".
+// _mm256_sqrt_ph
 //
 //	__m256h _mm256_sqrt_ph(__m256h a)
 //	AVX512_FP16, AVX512VL: vsqrtph ymm, ymm
@@ -7148,9 +6327,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_sqrt_ph: Compute the square root of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_sqrt_ph
 //
 //	__m256h _mm256_mask_sqrt_ph(__m256h src, __mmask16 k, __m256h a)
 //	AVX512_FP16, AVX512VL: vsqrtph ymm {k}, ymm
@@ -7168,9 +6345,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_sqrt_ph: Compute the square root of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_sqrt_ph
 //
 //	__m256h _mm256_maskz_sqrt_ph(__mmask16 k, __m256h a)
 //	AVX512_FP16, AVX512VL: vsqrtph ymm {z}, ymm
@@ -7188,9 +6363,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_rcp_ph: Compute the approximate reciprocal of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst". The maximum relative error
-// for this approximation is less than 1.5*2^-12.
+// _mm_rcp_ph
 //
 //	__m128h _mm_rcp_ph(__m128h a)
 //	AVX512_FP16, AVX512VL: vrcpph xmm, xmm
@@ -7207,10 +6380,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_mask_rcp_ph: Compute the approximate reciprocal of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set). The maximum relative
-// error for this approximation is less than 1.5*2^-12.
+// _mm_mask_rcp_ph
 //
 //	__m128h _mm_mask_rcp_ph(__m128h src, __mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vrcpph xmm {k}, xmm
@@ -7228,10 +6398,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm_maskz_rcp_ph: Compute the approximate reciprocal of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set). The maximum relative error for
-// this approximation is less than 1.5*2^-12.
+// _mm_maskz_rcp_ph
 //
 //	__m128h _mm_maskz_rcp_ph(__mmask8 k, __m128h a)
 //	AVX512_FP16, AVX512VL: vrcpph xmm {z}, xmm
@@ -7249,9 +6416,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_rcp_ph: Compute the approximate reciprocal of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst". The maximum relative error
-// for this approximation is less than 1.5*2^-12.
+// _mm256_rcp_ph
 //
 //	__m256h _mm256_rcp_ph(__m256h a)
 //	AVX512_FP16, AVX512VL: vrcpph ymm, ymm
@@ -7268,10 +6433,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_mask_rcp_ph: Compute the approximate reciprocal of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set). The maximum relative
-// error for this approximation is less than 1.5*2^-12.
+// _mm256_mask_rcp_ph
 //
 //	__m256h _mm256_mask_rcp_ph(__m256h src, __mmask16 k, __m256h a)
 //	AVX512_FP16, AVX512VL: vrcpph ymm {k}, ymm
@@ -7289,10 +6451,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_maskz_rcp_ph: Compute the approximate reciprocal of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set). The maximum relative error for
-// this approximation is less than 1.5*2^-12.
+// _mm256_maskz_rcp_ph
 //
 //	__m256h _mm256_maskz_rcp_ph(__mmask16 k, __m256h a)
 //	AVX512_FP16, AVX512VL: vrcpph ymm {z}, ymm
@@ -7310,9 +6469,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm256_load_ph: Load 256-bits (composed of 16 packed half-precision (16-bit) floating-point
-// elements) from memory into "dst". "mem_addr" must be aligned on a 32-byte boundary or a
-// general-protection exception may be generated.
+// _mm256_load_ph
 //
 //	__m256h _mm256_load_ph(void const* mem_addr)
 //	AVX512_FP16, AVX512VL: vmovaps ymm, m256
@@ -7321,9 +6478,7 @@
 #define AVX512FP16_MM256_LOAD_PH(dst, mem_addr) VMOVDQA mem_addr, dst
 
 
-// _mm_load_ph: Load 128-bits (composed of 8 packed half-precision (16-bit) floating-point
-// elements) from memory into "dst". "mem_addr" must be aligned on a 16-byte boundary or a
-// general-protection exception may be generated.
+// _mm_load_ph
 //
 //	__m128h _mm_load_ph(void const* mem_addr)
 //	AVX512_FP16, AVX512VL: movaps xmm, m128
@@ -7332,9 +6487,7 @@
 #define AVX512FP16_MM_LOAD_PH(dst, mem_addr) VMOVDQA mem_addr, dst
 
 
-// _mm256_loadu_ph: Load 256-bits (composed of 16 packed half-precision (16-bit) floating-point
-// elements) from memory into "dst". "mem_addr" does not need to be aligned on any particular
-// boundary.
+// _mm256_loadu_ph
 //
 //	__m256h _mm256_loadu_ph(void const* mem_addr)
 //	AVX512_FP16, AVX512VL: vmovups ymm, m256
@@ -7343,9 +6496,7 @@
 #define AVX512FP16_MM256_LOADU_PH(dst, mem_addr) VMOVDQU16 mem_addr, dst
 
 
-// _mm_loadu_ph: Load 128-bits (composed of 8 packed half-precision (16-bit) floating-point
-// elements) from memory into "dst". "mem_addr" does not need to be aligned on any particular
-// boundary.
+// _mm_loadu_ph
 //
 //	__m128h _mm_loadu_ph(void const* mem_addr)
 //	AVX512_FP16, AVX512VL: movups xmm, m128
@@ -7354,9 +6505,7 @@
 #define AVX512FP16_MM_LOADU_PH(dst, mem_addr) VMOVDQU16 mem_addr, dst
 
 
-// _mm256_store_ph: Store 256-bits (composed of 16 packed half-precision (16-bit)
-// floating-point elements) from "a" into memory. "mem_addr" must be aligned on a 32-byte
-// boundary or a general-protection exception may be generated.
+// _mm256_store_ph
 //
 //	void _mm256_store_ph(void * mem_addr, __m256h a)
 //	AVX512_FP16, AVX512VL: vmovaps m256, ymm
@@ -7365,9 +6514,7 @@
 #define AVX512FP16_MM256_STORE_PH(mem_addr, a) VMOVDQA a, mem_addr
 
 
-// _mm_store_ph: Store 128-bits (composed of 8 packed half-precision (16-bit) floating-point
-// elements) from "a" into memory. "mem_addr" must be aligned on a 16-byte boundary or a
-// general-protection exception may be generated.
+// _mm_store_ph
 //
 //	void _mm_store_ph(void * mem_addr, __m128h a)
 //	AVX512_FP16, AVX512VL: movaps m128, xmm
@@ -7376,9 +6523,7 @@
 #define AVX512FP16_MM_STORE_PH(mem_addr, a) VMOVDQA a, mem_addr
 
 
-// _mm256_storeu_ph: Store 256-bits (composed of 16 packed half-precision (16-bit)
-// floating-point elements) from "a" into memory. "mem_addr" does not need to be aligned on any
-// particular boundary.
+// _mm256_storeu_ph
 //
 //	void _mm256_storeu_ph(void * mem_addr, __m256h a)
 //	AVX512_FP16, AVX512VL: vmovups m256, ymm
@@ -7387,9 +6532,7 @@
 #define AVX512FP16_MM256_STOREU_PH(mem_addr, a) VMOVDQU16 a, mem_addr
 
 
-// _mm_storeu_ph: Store 128-bits (composed of 8 packed half-precision (16-bit) floating-point
-// elements) from "a" into memory. "mem_addr" does not need to be aligned on any particular
-// boundary.
+// _mm_storeu_ph
 //
 //	void _mm_storeu_ph(void * mem_addr, __m128h a)
 //	AVX512_FP16, AVX512VL: movups m128, xmm
@@ -7398,7 +6541,7 @@
 #define AVX512FP16_MM_STOREU_PH(mem_addr, a) VMOVDQU16 a, mem_addr
 
 
-// _mm256_undefined_ph: Return vector of type __m256h with undefined elements.
+// _mm256_undefined_ph
 //
 //	__m256h _mm256_undefined_ph()
 //	AVX512_FP16, AVX512VL: a sequence
@@ -7406,7 +6549,7 @@
 #define AVX512FP16_MM256_UNDEFINED_PH(dst) VPXOR dst, dst, dst
 
 
-// _mm_undefined_ph: Return vector of type __m128h with undefined elements.
+// _mm_undefined_ph
 //
 //	__m128h _mm_undefined_ph()
 //	AVX512_FP16, AVX512VL: a sequence
@@ -7414,7 +6557,7 @@
 #define AVX512FP16_MM_UNDEFINED_PH(dst) VPXOR dst, dst, dst
 
 
-// _mm256_setzero_ph: Return vector of type __m256h with all elements set to zero.
+// _mm256_setzero_ph
 //
 //	__m256h _mm256_setzero_ph()
 //	AVX512_FP16, AVX512VL: vxorps ymm, ymm, ymm
@@ -7422,7 +6565,7 @@
 #define AVX512FP16_MM256_SETZERO_PH(dst) VPXOR dst, dst, dst
 
 
-// _mm_setzero_ph: Return vector of type __m128h with all elements set to zero.
+// _mm_setzero_ph
 //
 //	__m128h _mm_setzero_ph()
 //	AVX512_FP16, AVX512VL: xorps xmm, xmm
@@ -7430,8 +6573,7 @@
 #define AVX512FP16_MM_SETZERO_PH(dst) VPXOR dst, dst, dst
 
 
-// _mm512_add_ph: Add packed half-precision (16-bit) floating-point elements in "a" and "b",
-// and store the results in "dst".
+// _mm512_add_ph
 //
 //	__m512h _mm512_add_ph(__m512h a, __m512h b)
 //	AVX512_FP16: vaddph zmm, zmm, zmm
@@ -7449,9 +6591,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_add_ph: Add packed half-precision (16-bit) floating-point elements in "a" and
-// "b", and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// _mm512_mask_add_ph
 //
 //	__m512h _mm512_mask_add_ph(__m512h src, __mmask32 k, __m512h a, __m512h b)
 //	AVX512_FP16: vaddph zmm {k}, zmm, zmm
@@ -7470,9 +6610,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_add_ph: Add packed half-precision (16-bit) floating-point elements in "a" and
-// "b", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm512_maskz_add_ph
 //
 //	__m512h _mm512_maskz_add_ph(__mmask32 k, __m512h a, __m512h b)
 //	AVX512_FP16: vaddph zmm {z}, zmm, zmm
@@ -7491,10 +6629,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_add_round_ph: Add packed half-precision (16-bit) floating-point elements in "a" and
-// "b", and store the results in "dst". The rounding parameter rounds to nearest, down, up or
-// toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without
-// _round rounds as MXCSR says.
+// _mm512_add_round_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_add_round_ph(__m512h a, __m512h b, int rounding)
 //	AVX512_FP16: vaddph zmm, zmm, zmm {er}
@@ -7513,11 +6650,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_add_round_ph: Add packed half-precision (16-bit) floating-point elements in "a"
-// and "b", and store the results in "dst" using writemask "k" (elements are copied from "src"
-// when the corresponding mask bit is not set). The rounding parameter rounds to nearest, down,
-// up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro
-// without _round rounds as MXCSR says.
+// _mm512_mask_add_round_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_mask_add_round_ph(__m512h src, __mmask32 k, __m512h a, __m512h b, int rounding)
 //	AVX512_FP16: vaddph zmm {k}, zmm, zmm {er}
@@ -7537,11 +6672,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_add_round_ph: Add packed half-precision (16-bit) floating-point elements in "a"
-// and "b", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). The rounding parameter rounds to nearest, down, up or
-// toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without
-// _round rounds as MXCSR says.
+// _mm512_maskz_add_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_maskz_add_round_ph(__mmask32 k, __m512h a, __m512h b, int rounding)
 //	AVX512_FP16: vaddph zmm {z}, zmm, zmm {er}
@@ -7561,9 +6694,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_add_sh: Add the lower half-precision (16-bit) floating-point elements in "a" and "b",
-// store the result in the lower element of "dst", and copy the upper 7 packed elements from
-// "a" to the upper elements of "dst".
+// _mm_add_sh
 //
 //	__m128h _mm_add_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vaddsh xmm, xmm, xmm
@@ -7581,11 +6712,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_add_round_sh: Add the lower half-precision (16-bit) floating-point elements in "a" and
-// "b", store the result in the lower element of "dst", and copy the upper 7 packed elements
-// from "a" to the upper elements of "dst". The rounding parameter rounds to nearest, down, up
-// or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without
-// _round rounds as MXCSR says.
+// _mm_add_round_sh: The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
+// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
+// says.
 //
 //	__m128h _mm_add_round_sh(__m128h a, __m128h b, int rounding)
 //	AVX512_FP16: vaddsh xmm, xmm, xmm {er}
@@ -7604,10 +6733,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_add_sh: Add the lower half-precision (16-bit) floating-point elements in "a" and
-// "b", store the result in the lower element of "dst" using writemask "k" (the element is
-// copied from "src" when mask bit 0 is not set), and copy the upper 7 packed elements from "a"
-// to the upper elements of "dst".
+// _mm_mask_add_sh
 //
 //	__m128h _mm_mask_add_sh(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vaddsh xmm {k}, xmm, xmm
@@ -7626,12 +6752,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_add_round_sh: Add the lower half-precision (16-bit) floating-point elements in "a"
-// and "b", store the result in the lower element of "dst" using writemask "k" (the element is
-// copied from "src" when mask bit 0 is not set), and copy the upper 7 packed elements from "a"
-// to the upper elements of "dst". The rounding parameter rounds to nearest, down, up or toward
-// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
-// rounds as MXCSR says.
+// _mm_mask_add_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_mask_add_round_sh(__m128h src, __mmask8 k, __m128h a, __m128h b, int rounding)
 //	AVX512_FP16: vaddsh xmm {k}, xmm, xmm {er}
@@ -7651,10 +6774,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_add_sh: Add the lower half-precision (16-bit) floating-point elements in "a" and
-// "b", store the result in the lower element of "dst" using zeromask "k" (the element is
-// zeroed out when mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the
-// upper elements of "dst".
+// _mm_maskz_add_sh
 //
 //	__m128h _mm_maskz_add_sh(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vaddsh xmm {z}, xmm, xmm
@@ -7673,10 +6793,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_add_round_sh: Add the lower half-precision (16-bit) floating-point elements in "a"
-// and "b", store the result in the lower element of "dst" using zeromask "k" (the element is
-// zeroed out when mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the
-// upper elements of "dst". The rounding parameter rounds to nearest, down, up or toward zero:
+// _mm_maskz_add_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
 // RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
 // as MXCSR says.
 //
@@ -7698,8 +6815,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_div_ph: Divide packed half-precision (16-bit) floating-point elements in "a" by
-// packed elements in "b", and store the results in "dst".
+// _mm512_div_ph
 //
 //	__m512h _mm512_div_ph(__m512h a, __m512h b)
 //	AVX512_FP16: vdivph zmm, zmm, zmm
@@ -7717,9 +6833,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_div_ph: Divide packed half-precision (16-bit) floating-point elements in "a" by
-// packed elements in "b", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_div_ph
 //
 //	__m512h _mm512_mask_div_ph(__m512h src, __mmask32 k, __m512h a, __m512h b)
 //	AVX512_FP16: vdivph zmm {k}, zmm, zmm
@@ -7738,9 +6852,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_div_ph: Divide packed half-precision (16-bit) floating-point elements in "a" by
-// packed elements in "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_div_ph
 //
 //	__m512h _mm512_maskz_div_ph(__mmask32 k, __m512h a, __m512h b)
 //	AVX512_FP16: vdivph zmm {z}, zmm, zmm
@@ -7759,10 +6871,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_div_round_ph: Divide packed half-precision (16-bit) floating-point elements in "a" by
-// packed elements in "b", and store the results in "dst". The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm512_div_round_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_div_round_ph(__m512h a, __m512h b, int rounding)
 //	AVX512_FP16: vdivph zmm, zmm, zmm {er}
@@ -7781,11 +6892,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_div_round_ph: Divide packed half-precision (16-bit) floating-point elements in
-// "a" by packed elements in "b", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set). The rounding parameter
-// rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a
-// BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_div_round_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_mask_div_round_ph(__m512h src, __mmask32 k, __m512h a, __m512h b, int rounding)
 //	AVX512_FP16: vdivph zmm {k}, zmm, zmm {er}
@@ -7805,11 +6914,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_div_round_ph: Divide packed half-precision (16-bit) floating-point elements in
-// "a" by packed elements in "b", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set). The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm512_maskz_div_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_maskz_div_round_ph(__mmask32 k, __m512h a, __m512h b, int rounding)
 //	AVX512_FP16: vdivph zmm {z}, zmm, zmm {er}
@@ -7829,10 +6936,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_div_sh: Divide the lower half-precision (16-bit) floating-point element in "a" by the
-// lower half-precision (16-bit) floating-point element in "b", store the result in the lower
-// element of "dst", and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst".
+// _mm_div_sh
 //
 //	__m128h _mm_div_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vdivsh xmm, xmm, xmm
@@ -7850,10 +6954,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_div_sh: Divide the lower half-precision (16-bit) floating-point element in "a" by
-// the lower half-precision (16-bit) floating-point element in "b", store the result in the
-// lower element of "dst" using writemask "k" (the element is copied from "src" when mask bit 0
-// is not set), and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// _mm_mask_div_sh
 //
 //	__m128h _mm_mask_div_sh(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vdivsh xmm {k}, xmm, xmm
@@ -7872,10 +6973,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_div_sh: Divide the lower half-precision (16-bit) floating-point element in "a" by
-// the lower half-precision (16-bit) floating-point element in "b", store the result in the
-// lower element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not
-// set), and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// _mm_maskz_div_sh
 //
 //	__m128h _mm_maskz_div_sh(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vdivsh xmm {z}, xmm, xmm
@@ -7894,11 +6992,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_div_round_sh: Divide the lower half-precision (16-bit) floating-point element in "a" by
-// the lower half-precision (16-bit) floating-point element in "b", store the result in the
-// lower element of "dst", and copy the upper 7 packed elements from "a" to the upper elements
-// of "dst". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE,
-// RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_div_round_sh: The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
+// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
+// says.
 //
 //	__m128h _mm_div_round_sh(__m128h a, __m128h b, int rounding)
 //	AVX512_FP16: vdivsh xmm, xmm, xmm {er}
@@ -7917,12 +7013,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_div_round_sh: Divide the lower half-precision (16-bit) floating-point element in
-// "a" by the lower half-precision (16-bit) floating-point element in "b", store the result in
-// the lower element of "dst" using writemask "k" (the element is copied from "src" when mask
-// bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE,
-// RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_mask_div_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_mask_div_round_sh(__m128h src, __mmask8 k, __m128h a, __m128h b, int rounding)
 //	AVX512_FP16: vdivsh xmm {k}, xmm, xmm {er}
@@ -7942,12 +7035,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_div_round_sh: Divide the lower half-precision (16-bit) floating-point element in
-// "a" by the lower half-precision (16-bit) floating-point element in "b", store the result in
-// the lower element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is
-// not set), and copy the upper 7 packed elements from "a" to the upper elements of "dst". The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_maskz_div_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_maskz_div_round_sh(__mmask8 k, __m128h a, __m128h b, int rounding)
 //	AVX512_FP16: vdivsh xmm {z}, xmm, xmm {er}
@@ -7967,8 +7057,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in "a" and
-// "b", add the intermediate result to packed elements in "c", and store the results in "dst".
+// _mm512_fmadd_ph
 //
 //	__m512h _mm512_fmadd_ph(__m512h a, __m512h b, __m512h c)
 //	AVX512_FP16: vfmadd132ph zmm, zmm, zmm; vfmadd213ph zmm, zmm, zmm; vfmadd231ph zmm, zmm, zmm
@@ -7986,10 +7075,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_fmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", add the intermediate result to packed elements in "c", and store the results in
-// "dst" using writemask "k" (elements are copied from "a" when the corresponding mask bit is
-// not set).
+// _mm512_mask_fmadd_ph
 //
 //	__m512h _mm512_mask_fmadd_ph(__m512h a, __mmask32 k, __m512h b, __m512h c)
 //	AVX512_FP16: vfmadd132ph zmm {k}, zmm, zmm; vfmadd213ph zmm {k}, zmm, zmm; vfmadd231ph zmm {k}, zmm, zmm
@@ -8008,10 +7094,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask3_fmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", add the intermediate result to packed elements in "c", and store the results in
-// "dst" using writemask "k" (elements are copied from "c" when the corresponding mask bit is
-// not set).
+// _mm512_mask3_fmadd_ph
 //
 //	__m512h _mm512_mask3_fmadd_ph(__m512h a, __m512h b, __m512h c, __mmask32 k)
 //	AVX512_FP16: vfmadd132ph zmm {k}, zmm, zmm; vfmadd213ph zmm {k}, zmm, zmm; vfmadd231ph zmm {k}, zmm, zmm
@@ -8030,10 +7113,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_fmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", add the intermediate result to packed elements in "c", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm512_maskz_fmadd_ph
 //
 //	__m512h _mm512_maskz_fmadd_ph(__mmask32 k, __m512h a, __m512h b, __m512h c)
 //	AVX512_FP16: vfmadd132ph zmm {z}, zmm, zmm; vfmadd213ph zmm {z}, zmm, zmm; vfmadd231ph zmm {z}, zmm, zmm
@@ -8052,10 +7132,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fmadd_round_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", add the intermediate result to packed elements in "c", and store the results in
-// "dst". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE,
-// RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_fmadd_round_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_fmadd_round_ph(__m512h a, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfmadd132ph zmm, zmm, zmm {er}; vfmadd213ph zmm, zmm, zmm {er}; vfmadd231ph zmm, zmm, zmm {er}
@@ -8074,12 +7153,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_fmadd_round_ph: Multiply packed half-precision (16-bit) floating-point elements
-// in "a" and "b", add the intermediate result to packed elements in "c", and store the results
-// in "dst" using writemask "k" (elements are copied from "a" when the corresponding mask bit
-// is not set). The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm512_mask_fmadd_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask_fmadd_round_ph(__m512h a, __mmask32 k, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfmadd132ph zmm {k}, zmm, zmm {er}; vfmadd213ph zmm {k}, zmm, zmm {er}; vfmadd231ph zmm {k}, zmm, zmm {er}
@@ -8099,12 +7175,9 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask3_fmadd_round_ph: Multiply packed half-precision (16-bit) floating-point elements
-// in "a" and "b", add the intermediate result to packed elements in "c", and store the results
-// in "dst" using writemask "k" (elements are copied from "c" when the corresponding mask bit
-// is not set). The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm512_mask3_fmadd_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask3_fmadd_round_ph(__m512h a, __m512h b, __m512h c, __mmask32 k, const int rounding)
 //	AVX512_FP16: vfmadd132ph zmm {k}, zmm, zmm {er}; vfmadd213ph zmm {k}, zmm, zmm {er}; vfmadd231ph zmm {k}, zmm, zmm {er}
@@ -8124,11 +7197,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_fmadd_round_ph: Multiply packed half-precision (16-bit) floating-point elements
-// in "a" and "b", add the intermediate result to packed elements in "c", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE,
-// RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_fmadd_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_maskz_fmadd_round_ph(__mmask32 k, __m512h a, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfmadd132ph zmm {z}, zmm, zmm {er}; vfmadd213ph zmm {z}, zmm, zmm {er}; vfmadd231ph zmm {z}, zmm, zmm {er}
@@ -8148,10 +7219,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fmadd_sh: Multiply the lower half-precision (16-bit) floating-point elements in "a" and
-// "b", and add the intermediate result to the lower element in "c". Store the result in the
-// lower element of "dst", and copy the upper 7 packed elements from "a" to the upper elements
-// of "dst".
+// _mm_fmadd_sh
 //
 //	__m128h _mm_fmadd_sh(__m128h a, __m128h b, __m128h c)
 //	AVX512_FP16: vfmadd132sh xmm, xmm, xmm; vfmadd213sh xmm, xmm, xmm; vfmadd231sh xmm, xmm, xmm
@@ -8169,10 +7237,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fmadd_sh: Multiply the lower half-precision (16-bit) floating-point elements in "a"
-// and "b", and add the intermediate result to the lower element in "c". Store the result in
-// the lower element of "dst" using writemask "k" (the element is copied from "a" when mask bit
-// 0 is not set), and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// _mm_mask_fmadd_sh
 //
 //	__m128h _mm_mask_fmadd_sh(__m128h a, __mmask8 k, __m128h b, __m128h c)
 //	AVX512_FP16: vfmadd132sh xmm {k}, xmm, xmm; vfmadd213sh xmm {k}, xmm, xmm; vfmadd231sh xmm {k}, xmm, xmm
@@ -8191,11 +7256,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask3_fmadd_sh: Multiply the lower half-precision (16-bit) floating-point elements in
-// "a" and "b", and add the intermediate result to the lower element in "c". Store the result
-// in the lower element of "dst" using writemask "k" (the element is copied from "c" when mask
-// bit 0 is not set), and copy the upper 7 packed elements from "c" to the upper elements of
-// "dst".
+// _mm_mask3_fmadd_sh
 //
 //	__m128h _mm_mask3_fmadd_sh(__m128h a, __m128h b, __m128h c, __mmask8 k)
 //	AVX512_FP16: vfmadd132sh xmm {k}, xmm, xmm; vfmadd213sh xmm {k}, xmm, xmm; vfmadd231sh xmm {k}, xmm, xmm
@@ -8213,10 +7274,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fmadd_sh: Multiply the lower half-precision (16-bit) floating-point elements in
-// "a" and "b", and add the intermediate result to the lower element in "c". Store the result
-// in the lower element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0
-// is not set), and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// _mm_maskz_fmadd_sh
 //
 //	__m128h _mm_maskz_fmadd_sh(__mmask8 k, __m128h a, __m128h b, __m128h c)
 //	AVX512_FP16: vfmadd132sh xmm {z}, xmm, xmm; vfmadd213sh xmm {z}, xmm, xmm; vfmadd231sh xmm {z}, xmm, xmm
@@ -8235,10 +7293,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fmadd_round_sh: Multiply the lower half-precision (16-bit) floating-point elements in
-// "a" and "b", and add the intermediate result to the lower element in "c". Store the result
-// in the lower element of "dst", and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst". The rounding parameter rounds to nearest, down, up or toward zero:
+// _mm_fmadd_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
 // RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
 // as MXCSR says.
 //
@@ -8259,11 +7314,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fmadd_round_sh: Multiply the lower half-precision (16-bit) floating-point elements
-// in "a" and "b", and add the intermediate result to the lower element in "c". Store the
-// result in the lower element of "dst" using writemask "k" (the element is copied from "a"
-// when mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst". The rounding parameter rounds to nearest, down, up or toward zero:
+// _mm_mask_fmadd_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
 // RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
 // as MXCSR says.
 //
@@ -8285,11 +7336,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask3_fmadd_round_sh: Multiply the lower half-precision (16-bit) floating-point elements
-// in "a" and "b", and add the intermediate result to the lower element in "c". Store the
-// result in the lower element of "dst" using writemask "k" (the element is copied from "c"
-// when mask bit 0 is not set), and copy the upper 7 packed elements from "c" to the upper
-// elements of "dst". The rounding parameter rounds to nearest, down, up or toward zero:
+// _mm_mask3_fmadd_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
 // RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
 // as MXCSR says.
 //
@@ -8310,12 +7357,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fmadd_round_sh: Multiply the lower half-precision (16-bit) floating-point elements
-// in "a" and "b", and add the intermediate result to the lower element in "c". Store the
-// result in the lower element of "dst" using zeromask "k" (the element is zeroed out when mask
-// bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE,
-// RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_maskz_fmadd_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_maskz_fmadd_round_sh(__mmask8 k, __m128h a, __m128h b, __m128h c, const int rounding)
 //	AVX512_FP16: vfmadd132sh xmm {z}, xmm, xmm {er}; vfmadd213sh xmm {z}, xmm, xmm {er}; vfmadd231sh xmm {z}, xmm, xmm {er}
@@ -8335,9 +7379,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fnmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in "a" and
-// "b", add the negated intermediate result to packed elements in "c", and store the results in
-// "dst".
+// _mm512_fnmadd_ph
 //
 //	__m512h _mm512_fnmadd_ph(__m512h a, __m512h b, __m512h c)
 //	AVX512_FP16: vfnmadd132ph zmm, zmm, zmm; vfnmadd213ph zmm, zmm, zmm; vfnmadd231ph zmm, zmm, zmm
@@ -8355,10 +7397,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_fnmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", add the negated intermediate result to packed elements in "c", and store the
-// results in "dst" using writemask "k" (elements are copied from "a" when the corresponding
-// mask bit is not set).
+// _mm512_mask_fnmadd_ph
 //
 //	__m512h _mm512_mask_fnmadd_ph(__m512h a, __mmask32 k, __m512h b, __m512h c)
 //	AVX512_FP16: vfnmadd132ph zmm {k}, zmm, zmm; vfnmadd213ph zmm {k}, zmm, zmm; vfnmadd231ph zmm {k}, zmm, zmm
@@ -8377,10 +7416,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask3_fnmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", add the negated intermediate result to packed elements in "c", and store the
-// results in "dst" using writemask "k" (elements are copied from "c" when the corresponding
-// mask bit is not set).
+// _mm512_mask3_fnmadd_ph
 //
 //	__m512h _mm512_mask3_fnmadd_ph(__m512h a, __m512h b, __m512h c, __mmask32 k)
 //	AVX512_FP16: vfnmadd132ph zmm {k}, zmm, zmm; vfnmadd213ph zmm {k}, zmm, zmm; vfnmadd231ph zmm {k}, zmm, zmm
@@ -8399,10 +7435,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_fnmadd_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", add the negated intermediate result to packed elements in "c", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// _mm512_maskz_fnmadd_ph
 //
 //	__m512h _mm512_maskz_fnmadd_ph(__mmask32 k, __m512h a, __m512h b, __m512h c)
 //	AVX512_FP16: vfnmadd132ph zmm {z}, zmm, zmm; vfnmadd213ph zmm {z}, zmm, zmm; vfnmadd231ph zmm {z}, zmm, zmm
@@ -8421,11 +7454,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fnmadd_round_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", add the negated intermediate result to packed elements in "c", and store the
-// results in "dst". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm512_fnmadd_round_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_fnmadd_round_ph(__m512h a, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfnmadd132ph zmm, zmm, zmm {er}; vfnmadd213ph zmm, zmm, zmm {er}; vfnmadd231ph zmm, zmm, zmm {er}
@@ -8444,12 +7475,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_fnmadd_round_ph: Multiply packed half-precision (16-bit) floating-point elements
-// in "a" and "b", add the negated intermediate result to packed elements in "c", and store the
-// results in "dst" using writemask "k" (elements are copied from "a" when the corresponding
-// mask bit is not set). The rounding parameter rounds to nearest, down, up or toward zero:
-// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
-// as MXCSR says.
+// _mm512_mask_fnmadd_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask_fnmadd_round_ph(__m512h a, __mmask32 k, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfnmadd132ph zmm {k}, zmm, zmm {er}; vfnmadd213ph zmm {k}, zmm, zmm {er}; vfnmadd231ph zmm {k}, zmm, zmm {er}
@@ -8469,12 +7497,9 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask3_fnmadd_round_ph: Multiply packed half-precision (16-bit) floating-point
-// elements in "a" and "b", add the negated intermediate result to packed elements in "c", and
-// store the results in "dst" using writemask "k" (elements are copied from "c" when the
-// corresponding mask bit is not set). The rounding parameter rounds to nearest, down, up or
-// toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without
-// _round rounds as MXCSR says.
+// _mm512_mask3_fnmadd_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask3_fnmadd_round_ph(__m512h a, __m512h b, __m512h c, __mmask32 k, const int rounding)
 //	AVX512_FP16: vfnmadd132ph zmm {k}, zmm, zmm {er}; vfnmadd213ph zmm {k}, zmm, zmm {er}; vfnmadd231ph zmm {k}, zmm, zmm {er}
@@ -8494,12 +7519,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_fnmadd_round_ph: Multiply packed half-precision (16-bit) floating-point
-// elements in "a" and "b", add the negated intermediate result to packed elements in "c", and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). The rounding parameter rounds to nearest, down, up or
-// toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without
-// _round rounds as MXCSR says.
+// _mm512_maskz_fnmadd_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_maskz_fnmadd_round_ph(__mmask32 k, __m512h a, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfnmadd132ph zmm {z}, zmm, zmm {er}; vfnmadd213ph zmm {z}, zmm, zmm {er}; vfnmadd231ph zmm {z}, zmm, zmm {er}
@@ -8519,10 +7541,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fnmadd_sh: Multiply the lower half-precision (16-bit) floating-point elements in "a" and
-// "b", and add the negated intermediate result to the lower element in "c". Store the result
-// in the lower element of "dst", and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst".
+// _mm_fnmadd_sh
 //
 //	__m128h _mm_fnmadd_sh(__m128h a, __m128h b, __m128h c)
 //	AVX512_FP16: vfnmadd132sh xmm, xmm, xmm; vfnmadd213sh xmm, xmm, xmm; vfnmadd231sh xmm, xmm, xmm
@@ -8540,11 +7559,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fnmadd_sh: Multiply the lower half-precision (16-bit) floating-point elements in
-// "a" and "b", and add the negated intermediate result to the lower element in "c". Store the
-// result in the lower element of "dst" using writemask "k" (the element is copied from "a"
-// when mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst".
+// _mm_mask_fnmadd_sh
 //
 //	__m128h _mm_mask_fnmadd_sh(__m128h a, __mmask8 k, __m128h b, __m128h c)
 //	AVX512_FP16: vfnmadd132sh xmm {k}, xmm, xmm; vfnmadd213sh xmm {k}, xmm, xmm; vfnmadd231sh xmm {k}, xmm, xmm
@@ -8563,11 +7578,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask3_fnmadd_sh: Multiply the lower half-precision (16-bit) floating-point elements in
-// "a" and "b", and add the negated intermediate result to the lower element in "c". Store the
-// result in the lower element of "dst" using writemask "k" (the element is copied from "c"
-// when mask bit 0 is not set), and copy the upper 7 packed elements from "c" to the upper
-// elements of "dst".
+// _mm_mask3_fnmadd_sh
 //
 //	__m128h _mm_mask3_fnmadd_sh(__m128h a, __m128h b, __m128h c, __mmask8 k)
 //	AVX512_FP16: vfnmadd132sh xmm {k}, xmm, xmm; vfnmadd213sh xmm {k}, xmm, xmm; vfnmadd231sh xmm {k}, xmm, xmm
@@ -8585,11 +7596,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fnmadd_sh: Multiply the lower half-precision (16-bit) floating-point elements in
-// "a" and "b", and add the negated intermediate result to the lower element in "c". Store the
-// result in the lower element of "dst" using zeromask "k" (the element is zeroed out when mask
-// bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst".
+// _mm_maskz_fnmadd_sh
 //
 //	__m128h _mm_maskz_fnmadd_sh(__mmask8 k, __m128h a, __m128h b, __m128h c)
 //	AVX512_FP16: vfnmadd132sh xmm {z}, xmm, xmm; vfnmadd213sh xmm {z}, xmm, xmm; vfnmadd231sh xmm {z}, xmm, xmm
@@ -8608,10 +7615,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fnmadd_round_sh: Multiply the lower half-precision (16-bit) floating-point elements in
-// "a" and "b", and add the negated intermediate result to the lower element in "c". Store the
-// result in the lower element of "dst", and copy the upper 7 packed elements from "a" to the
-// upper elements of "dst". The rounding parameter rounds to nearest, down, up or toward zero:
+// _mm_fnmadd_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
 // RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
 // as MXCSR says.
 //
@@ -8632,11 +7636,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fnmadd_round_sh: Multiply the lower half-precision (16-bit) floating-point elements
-// in "a" and "b", and add the negated intermediate result to the lower element in "c". Store
-// the result in the lower element of "dst" using writemask "k" (the element is copied from "a"
-// when mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst". The rounding parameter rounds to nearest, down, up or toward zero:
+// _mm_mask_fnmadd_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
 // RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
 // as MXCSR says.
 //
@@ -8658,11 +7658,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask3_fnmadd_round_sh: Multiply the lower half-precision (16-bit) floating-point
-// elements in "a" and "b", and add the negated intermediate result to the lower element in
-// "c". Store the result in the lower element of "dst" using writemask "k" (the element is
-// copied from "c" when mask bit 0 is not set), and copy the upper 7 packed elements from "c"
-// to the upper elements of "dst". The rounding parameter rounds to nearest, down, up or toward
+// _mm_mask3_fnmadd_round_sh: The rounding parameter rounds to nearest, down, up or toward
 // zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
 // rounds as MXCSR says.
 //
@@ -8683,13 +7679,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fnmadd_round_sh: Multiply the lower half-precision (16-bit) floating-point
-// elements in "a" and "b", and add the negated intermediate result to the lower element in
-// "c". Store the result in the lower element of "dst" using zeromask "k" (the element is
-// zeroed out when mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the
-// upper elements of "dst". The rounding parameter rounds to nearest, down, up or toward zero:
-// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
-// as MXCSR says.
+// _mm_maskz_fnmadd_round_sh: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m128h _mm_maskz_fnmadd_round_sh(__mmask8 k, __m128h a, __m128h b, __m128h c, const int rounding)
 //	AVX512_FP16: vfnmadd132sh xmm {z}, xmm, xmm {er}; vfnmadd213sh xmm {z}, xmm, xmm {er}; vfnmadd231sh xmm {z}, xmm, xmm {er}
@@ -8709,9 +7701,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in "a" and
-// "b", subtract packed elements in "c" from the intermediate result, and store the results in
-// "dst".
+// _mm512_fmsub_ph
 //
 //	__m512h _mm512_fmsub_ph(__m512h a, __m512h b, __m512h c)
 //	AVX512_FP16: vfmsub132ph zmm, zmm, zmm; vfmsub213ph zmm, zmm, zmm; vfmsub231ph zmm, zmm, zmm
@@ -8729,10 +7719,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_fmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", subtract packed elements in "c" from the intermediate result, and store the results
-// in "dst" using writemask "k" (elements are copied from "a" when the corresponding mask bit
-// is not set).
+// _mm512_mask_fmsub_ph
 //
 //	__m512h _mm512_mask_fmsub_ph(__m512h a, __mmask32 k, __m512h b, __m512h c)
 //	AVX512_FP16: vfmsub132ph zmm {k}, zmm, zmm; vfmsub213ph zmm {k}, zmm, zmm; vfmsub231ph zmm {k}, zmm, zmm
@@ -8751,10 +7738,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask3_fmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", subtract packed elements in "c" from the intermediate result, and store the
-// results in "dst" using writemask "k" (elements are copied from "c" when the corresponding
-// mask bit is not set).
+// _mm512_mask3_fmsub_ph
 //
 //	__m512h _mm512_mask3_fmsub_ph(__m512h a, __m512h b, __m512h c, __mmask32 k)
 //	AVX512_FP16: vfmsub132ph zmm {k}, zmm, zmm; vfmsub213ph zmm {k}, zmm, zmm; vfmsub231ph zmm {k}, zmm, zmm
@@ -8773,10 +7757,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_fmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", subtract packed elements in "c" from the intermediate result, and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// _mm512_maskz_fmsub_ph
 //
 //	__m512h _mm512_maskz_fmsub_ph(__mmask32 k, __m512h a, __m512h b, __m512h c)
 //	AVX512_FP16: vfmsub132ph zmm {z}, zmm, zmm; vfmsub213ph zmm {z}, zmm, zmm; vfmsub231ph zmm {z}, zmm, zmm
@@ -8795,11 +7776,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fmsub_round_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", subtract packed elements in "c" from the intermediate result, and store the
-// results in "dst". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm512_fmsub_round_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_fmsub_round_ph(__m512h a, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfmsub132ph zmm, zmm, zmm {er}; vfmsub213ph zmm, zmm, zmm {er}; vfmsub231ph zmm, zmm, zmm {er}
@@ -8818,12 +7797,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_fmsub_round_ph: Multiply packed half-precision (16-bit) floating-point elements
-// in "a" and "b", subtract packed elements in "c" from the intermediate result, and store the
-// results in "dst" using writemask "k" (elements are copied from "a" when the corresponding
-// mask bit is not set). The rounding parameter rounds to nearest, down, up or toward zero:
-// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
-// as MXCSR says.
+// _mm512_mask_fmsub_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask_fmsub_round_ph(__m512h a, __mmask32 k, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfmsub132ph zmm {k}, zmm, zmm {er}; vfmsub213ph zmm {k}, zmm, zmm {er}; vfmsub231ph zmm {k}, zmm, zmm {er}
@@ -8843,12 +7819,9 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask3_fmsub_round_ph: Multiply packed half-precision (16-bit) floating-point elements
-// in "a" and "b", subtract packed elements in "c" from the intermediate result, and store the
-// results in "dst" using writemask "k" (elements are copied from "c" when the corresponding
-// mask bit is not set). The rounding parameter rounds to nearest, down, up or toward zero:
-// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
-// as MXCSR says.
+// _mm512_mask3_fmsub_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask3_fmsub_round_ph(__m512h a, __m512h b, __m512h c, __mmask32 k, const int rounding)
 //	AVX512_FP16: vfmsub132ph zmm {k}, zmm, zmm {er}; vfmsub213ph zmm {k}, zmm, zmm {er}; vfmsub231ph zmm {k}, zmm, zmm {er}
@@ -8868,12 +7841,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_fmsub_round_ph: Multiply packed half-precision (16-bit) floating-point elements
-// in "a" and "b", subtract packed elements in "c" from the intermediate result, and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set). The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm512_maskz_fmsub_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_maskz_fmsub_round_ph(__mmask32 k, __m512h a, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfmsub132ph zmm {z}, zmm, zmm {er}; vfmsub213ph zmm {z}, zmm, zmm {er}; vfmsub231ph zmm {z}, zmm, zmm {er}
@@ -8893,10 +7863,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fmsub_sh: Multiply the lower half-precision (16-bit) floating-point elements in "a" and
-// "b", and subtract the lower element in "c" from the intermediate result. Store the result in
-// the lower element of "dst", and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst".
+// _mm_fmsub_sh
 //
 //	__m128h _mm_fmsub_sh(__m128h a, __m128h b, __m128h c)
 //	AVX512_FP16: vfmsub132sh xmm, xmm, xmm; vfmsub213sh xmm, xmm, xmm; vfmsub231sh xmm, xmm, xmm
@@ -8914,11 +7881,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fmsub_sh: Multiply the lower half-precision (16-bit) floating-point elements in "a"
-// and "b", and subtract the lower element in "c" from the intermediate result. Store the
-// result in the lower element of "dst" using writemask "k" (the element is copied from "a"
-// when mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst".
+// _mm_mask_fmsub_sh
 //
 //	__m128h _mm_mask_fmsub_sh(__m128h a, __mmask8 k, __m128h b, __m128h c)
 //	AVX512_FP16: vfmsub132sh xmm {k}, xmm, xmm; vfmsub213sh xmm {k}, xmm, xmm; vfmsub231sh xmm {k}, xmm, xmm
@@ -8937,11 +7900,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask3_fmsub_sh: Multiply the lower half-precision (16-bit) floating-point elements in
-// "a" and "b", and subtract the lower element in "c" from the intermediate result. Store the
-// result in the lower element of "dst" using writemask "k" (the element is copied from "c"
-// when mask bit 0 is not set), and copy the upper 7 packed elements from "c" to the upper
-// elements of "dst".
+// _mm_mask3_fmsub_sh
 //
 //	__m128h _mm_mask3_fmsub_sh(__m128h a, __m128h b, __m128h c, __mmask8 k)
 //	AVX512_FP16: vfmsub132sh xmm {k}, xmm, xmm; vfmsub213sh xmm {k}, xmm, xmm; vfmsub231sh xmm {k}, xmm, xmm
@@ -8959,11 +7918,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fmsub_sh: Multiply the lower half-precision (16-bit) floating-point elements in
-// "a" and "b", and subtract the lower element in "c" from the intermediate result. Store the
-// result in the lower element of "dst" using zeromask "k" (the element is zeroed out when mask
-// bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst".
+// _mm_maskz_fmsub_sh
 //
 //	__m128h _mm_maskz_fmsub_sh(__mmask8 k, __m128h a, __m128h b, __m128h c)
 //	AVX512_FP16: vfmsub132sh xmm {z}, xmm, xmm; vfmsub213sh xmm {z}, xmm, xmm; vfmsub231sh xmm {z}, xmm, xmm
@@ -8982,10 +7937,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fmsub_round_sh: Multiply the lower half-precision (16-bit) floating-point elements in
-// "a" and "b", and subtract the lower element in "c" from the intermediate result. Store the
-// result in the lower element of "dst", and copy the upper 7 packed elements from "a" to the
-// upper elements of "dst". The rounding parameter rounds to nearest, down, up or toward zero:
+// _mm_fmsub_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
 // RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
 // as MXCSR says.
 //
@@ -9006,11 +7958,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fmsub_round_sh: Multiply the lower half-precision (16-bit) floating-point elements
-// in "a" and "b", and subtract the lower element in "c" from the intermediate result. Store
-// the result in the lower element of "dst" using writemask "k" (the element is copied from "a"
-// when mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst". The rounding parameter rounds to nearest, down, up or toward zero:
+// _mm_mask_fmsub_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
 // RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
 // as MXCSR says.
 //
@@ -9032,11 +7980,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask3_fmsub_round_sh: Multiply the lower half-precision (16-bit) floating-point elements
-// in "a" and "b", and subtract the lower element in "c" from the intermediate result. Store
-// the result in the lower element of "dst" using writemask "k" (the element is copied from "c"
-// when mask bit 0 is not set), and copy the upper 7 packed elements from "c" to the upper
-// elements of "dst". The rounding parameter rounds to nearest, down, up or toward zero:
+// _mm_mask3_fmsub_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
 // RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
 // as MXCSR says.
 //
@@ -9057,12 +8001,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fmsub_round_sh: Multiply the lower half-precision (16-bit) floating-point elements
-// in "a" and "b", and subtract the lower element in "c" from the intermediate result. Store
-// the result in the lower element of "dst" using zeromask "k" (the element is zeroed out when
-// mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper elements
-// of "dst". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE,
-// RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_maskz_fmsub_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_maskz_fmsub_round_sh(__mmask8 k, __m128h a, __m128h b, __m128h c, const int rounding)
 //	AVX512_FP16: vfmsub132sh xmm {z}, xmm, xmm {er}; vfmsub213sh xmm {z}, xmm, xmm {er}; vfmsub231sh xmm {z}, xmm, xmm {er}
@@ -9082,9 +8023,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fnmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in "a" and
-// "b", subtract packed elements in "c" from the negated intermediate result, and store the
-// results in "dst".
+// _mm512_fnmsub_ph
 //
 //	__m512h _mm512_fnmsub_ph(__m512h a, __m512h b, __m512h c)
 //	AVX512_FP16: vfnmsub132ph zmm, zmm, zmm; vfnmsub213ph zmm, zmm, zmm; vfnmsub231ph zmm, zmm, zmm
@@ -9102,10 +8041,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_fnmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", subtract packed elements in "c" from the negated intermediate result, and store
-// the results in "dst" using writemask "k" (elements are copied from "a" when the
-// corresponding mask bit is not set).
+// _mm512_mask_fnmsub_ph
 //
 //	__m512h _mm512_mask_fnmsub_ph(__m512h a, __mmask32 k, __m512h b, __m512h c)
 //	AVX512_FP16: vfnmsub132ph zmm {k}, zmm, zmm; vfnmsub213ph zmm {k}, zmm, zmm; vfnmsub231ph zmm {k}, zmm, zmm
@@ -9124,10 +8060,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask3_fnmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", subtract packed elements in "c" from the negated intermediate result, and store
-// the results in "dst" using writemask "k" (elements are copied from "c" when the
-// corresponding mask bit is not set).
+// _mm512_mask3_fnmsub_ph
 //
 //	__m512h _mm512_mask3_fnmsub_ph(__m512h a, __m512h b, __m512h c, __mmask32 k)
 //	AVX512_FP16: vfnmsub132ph zmm {k}, zmm, zmm; vfnmsub213ph zmm {k}, zmm, zmm; vfnmsub231ph zmm {k}, zmm, zmm
@@ -9146,10 +8079,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_fnmsub_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", subtract packed elements in "c" from the negated intermediate result, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// _mm512_maskz_fnmsub_ph
 //
 //	__m512h _mm512_maskz_fnmsub_ph(__mmask32 k, __m512h a, __m512h b, __m512h c)
 //	AVX512_FP16: vfnmsub132ph zmm {z}, zmm, zmm; vfnmsub213ph zmm {z}, zmm, zmm; vfnmsub231ph zmm {z}, zmm, zmm
@@ -9168,9 +8098,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fnmsub_round_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", subtract packed elements in "c" from the negated intermediate result, and store
-// the results in "dst". The rounding parameter rounds to nearest, down, up or toward zero:
+// _mm512_fnmsub_round_ph: The rounding parameter rounds to nearest, down, up or toward zero:
 // RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
 // as MXCSR says.
 //
@@ -9191,12 +8119,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_fnmsub_round_ph: Multiply packed half-precision (16-bit) floating-point elements
-// in "a" and "b", subtract packed elements in "c" from the negated intermediate result, and
-// store the results in "dst" using writemask "k" (elements are copied from "a" when the
-// corresponding mask bit is not set). The rounding parameter rounds to nearest, down, up or
-// toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without
-// _round rounds as MXCSR says.
+// _mm512_mask_fnmsub_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask_fnmsub_round_ph(__m512h a, __mmask32 k, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfnmsub132ph zmm {k}, zmm, zmm {er}; vfnmsub213ph zmm {k}, zmm, zmm {er}; vfnmsub231ph zmm {k}, zmm, zmm {er}
@@ -9216,12 +8141,9 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask3_fnmsub_round_ph: Multiply packed half-precision (16-bit) floating-point
-// elements in "a" and "b", subtract packed elements in "c" from the negated intermediate
-// result, and store the results in "dst" using writemask "k" (elements are copied from "c"
-// when the corresponding mask bit is not set). The rounding parameter rounds to nearest, down,
-// up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro
-// without _round rounds as MXCSR says.
+// _mm512_mask3_fnmsub_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask3_fnmsub_round_ph(__m512h a, __m512h b, __m512h c, __mmask32 k, const int rounding)
 //	AVX512_FP16: vfnmsub132ph zmm {k}, zmm, zmm {er}; vfnmsub213ph zmm {k}, zmm, zmm {er}; vfnmsub231ph zmm {k}, zmm, zmm {er}
@@ -9241,12 +8163,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_fnmsub_round_ph: Multiply packed half-precision (16-bit) floating-point
-// elements in "a" and "b", subtract packed elements in "c" from the negated intermediate
-// result, and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). The rounding parameter rounds to nearest, down, up or
-// toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without
-// _round rounds as MXCSR says.
+// _mm512_maskz_fnmsub_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_maskz_fnmsub_round_ph(__mmask32 k, __m512h a, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfnmsub132ph zmm {z}, zmm, zmm {er}; vfnmsub213ph zmm {z}, zmm, zmm {er}; vfnmsub231ph zmm {z}, zmm, zmm {er}
@@ -9266,10 +8185,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fnmsub_sh: Multiply the lower half-precision (16-bit) floating-point elements in "a" and
-// "b", and subtract the lower element in "c" from the negated intermediate result. Store the
-// result in the lower element of "dst", and copy the upper 7 packed elements from "a" to the
-// upper elements of "dst".
+// _mm_fnmsub_sh
 //
 //	__m128h _mm_fnmsub_sh(__m128h a, __m128h b, __m128h c)
 //	AVX512_FP16: vfnmsub132sh xmm, xmm, xmm; vfnmsub213sh xmm, xmm, xmm; vfnmsub231sh xmm, xmm, xmm
@@ -9287,11 +8203,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fnmsub_sh: Multiply the lower half-precision (16-bit) floating-point elements in
-// "a" and "b", and subtract the lower element in "c" from the negated intermediate result.
-// Store the result in the lower element of "dst" using writemask "k" (the element is copied
-// from "a" when mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the
-// upper elements of "dst".
+// _mm_mask_fnmsub_sh
 //
 //	__m128h _mm_mask_fnmsub_sh(__m128h a, __mmask8 k, __m128h b, __m128h c)
 //	AVX512_FP16: vfnmsub132sh xmm {k}, xmm, xmm; vfnmsub213sh xmm {k}, xmm, xmm; vfnmsub231sh xmm {k}, xmm, xmm
@@ -9310,11 +8222,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask3_fnmsub_sh: Multiply the lower half-precision (16-bit) floating-point elements in
-// "a" and "b", and subtract the lower element in "c" from the negated intermediate result.
-// Store the result in the lower element of "dst" using writemask "k" (the element is copied
-// from "c" when mask bit 0 is not set), and copy the upper 7 packed elements from "c" to the
-// upper elements of "dst".
+// _mm_mask3_fnmsub_sh
 //
 //	__m128h _mm_mask3_fnmsub_sh(__m128h a, __m128h b, __m128h c, __mmask8 k)
 //	AVX512_FP16: vfnmsub132sh xmm {k}, xmm, xmm; vfnmsub213sh xmm {k}, xmm, xmm; vfnmsub231sh xmm {k}, xmm, xmm
@@ -9332,11 +8240,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fnmsub_sh: Multiply the lower half-precision (16-bit) floating-point elements in
-// "a" and "b", and subtract the lower element in "c" from the negated intermediate result.
-// Store the result in the lower element of "dst" using zeromask "k" (the element is zeroed out
-// when mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst".
+// _mm_maskz_fnmsub_sh
 //
 //	__m128h _mm_maskz_fnmsub_sh(__mmask8 k, __m128h a, __m128h b, __m128h c)
 //	AVX512_FP16: vfnmsub132sh xmm {z}, xmm, xmm; vfnmsub213sh xmm {z}, xmm, xmm; vfnmsub231sh xmm {z}, xmm, xmm
@@ -9355,12 +8259,9 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fnmsub_round_sh: Multiply the lower half-precision (16-bit) floating-point elements in
-// "a" and "b", and subtract the lower element in "c" from the negated intermediate result.
-// Store the result in the lower element of "dst", and copy the upper 7 packed elements from
-// "a" to the upper elements of "dst". The rounding parameter rounds to nearest, down, up or
-// toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without
-// _round rounds as MXCSR says.
+// _mm_fnmsub_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_fnmsub_round_sh(__m128h a, __m128h b, __m128h c, const int rounding)
 //	AVX512_FP16: vfnmsub132sh xmm, xmm, xmm {er}; vfnmsub213sh xmm, xmm, xmm {er}; vfnmsub231sh xmm, xmm, xmm {er}
@@ -9379,11 +8280,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fnmsub_round_sh: Multiply the lower half-precision (16-bit) floating-point elements
-// in "a" and "b", and subtract the lower element in "c" from the negated intermediate result.
-// Store the result in the lower element of "dst" using writemask "k" (the element is copied
-// from "a" when mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the
-// upper elements of "dst". The rounding parameter rounds to nearest, down, up or toward zero:
+// _mm_mask_fnmsub_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
 // RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
 // as MXCSR says.
 //
@@ -9405,11 +8302,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask3_fnmsub_round_sh: Multiply the lower half-precision (16-bit) floating-point
-// elements in "a" and "b", and subtract the lower element in "c" from the negated intermediate
-// result. Store the result in the lower element of "dst" using writemask "k" (the element is
-// copied from "c" when mask bit 0 is not set), and copy the upper 7 packed elements from "c"
-// to the upper elements of "dst". The rounding parameter rounds to nearest, down, up or toward
+// _mm_mask3_fnmsub_round_sh: The rounding parameter rounds to nearest, down, up or toward
 // zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
 // rounds as MXCSR says.
 //
@@ -9430,13 +8323,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fnmsub_round_sh: Multiply the lower half-precision (16-bit) floating-point
-// elements in "a" and "b", and subtract the lower element in "c" from the negated intermediate
-// result. Store the result in the lower element of "dst" using zeromask "k" (the element is
-// zeroed out when mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the
-// upper elements of "dst". The rounding parameter rounds to nearest, down, up or toward zero:
-// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
-// as MXCSR says.
+// _mm_maskz_fnmsub_round_sh: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m128h _mm_maskz_fnmsub_round_sh(__mmask8 k, __m128h a, __m128h b, __m128h c, const int rounding)
 //	AVX512_FP16: vfnmsub132sh xmm {z}, xmm, xmm {er}; vfnmsub213sh xmm {z}, xmm, xmm {er}; vfnmsub231sh xmm {z}, xmm, xmm {er}
@@ -9456,9 +8345,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fmaddsub_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", alternatively add and subtract packed elements in "c" to/from the intermediate
-// result, and store the results in "dst".
+// _mm512_fmaddsub_ph
 //
 //	__m512h _mm512_fmaddsub_ph(__m512h a, __m512h b, __m512h c)
 //	AVX512_FP16: vfmaddsub132ph zmm, zmm, zmm; vfmaddsub213ph zmm, zmm, zmm; vfmaddsub231ph zmm, zmm, zmm
@@ -9476,10 +8363,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_fmaddsub_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", alternatively add and subtract packed elements in "c" to/from the intermediate
-// result, and store the results in "dst" using writemask "k" (elements are copied from "a"
-// when the corresponding mask bit is not set).
+// _mm512_mask_fmaddsub_ph
 //
 //	__m512h _mm512_mask_fmaddsub_ph(__m512h a, __mmask32 k, __m512h b, __m512h c)
 //	AVX512_FP16: vfmaddsub132ph zmm {k}, zmm, zmm; vfmaddsub213ph zmm {k}, zmm, zmm; vfmaddsub231ph zmm {k}, zmm, zmm
@@ -9498,10 +8382,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask3_fmaddsub_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", alternatively add and subtract packed elements in "c" to/from the intermediate
-// result, and store the results in "dst" using writemask "k" (elements are copied from "c"
-// when the corresponding mask bit is not set).
+// _mm512_mask3_fmaddsub_ph
 //
 //	__m512h _mm512_mask3_fmaddsub_ph(__m512h a, __m512h b, __m512h c, __mmask32 k)
 //	AVX512_FP16: vfmaddsub132ph zmm {k}, zmm, zmm; vfmaddsub213ph zmm {k}, zmm, zmm; vfmaddsub231ph zmm {k}, zmm, zmm
@@ -9520,10 +8401,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_fmaddsub_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", alternatively add and subtract packed elements in "c" to/from the intermediate
-// result, and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm512_maskz_fmaddsub_ph
 //
 //	__m512h _mm512_maskz_fmaddsub_ph(__mmask32 k, __m512h a, __m512h b, __m512h c)
 //	AVX512_FP16: vfmaddsub132ph zmm {z}, zmm, zmm; vfmaddsub213ph zmm {z}, zmm, zmm; vfmaddsub231ph zmm {z}, zmm, zmm
@@ -9542,11 +8420,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fmaddsub_round_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", alternatively add and subtract packed elements in "c" to/from the intermediate
-// result, and store the results in "dst". The rounding parameter rounds to nearest, down, up
-// or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without
-// _round rounds as MXCSR says.
+// _mm512_fmaddsub_round_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_fmaddsub_round_ph(__m512h a, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfmaddsub132ph zmm, zmm, zmm {er}; vfmaddsub213ph zmm, zmm, zmm {er}; vfmaddsub231ph zmm, zmm, zmm {er}
@@ -9565,12 +8441,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_fmaddsub_round_ph: Multiply packed half-precision (16-bit) floating-point
-// elements in "a" and "b", alternatively add and subtract packed elements in "c" to/from the
-// intermediate result, and store the results in "dst" using writemask "k" (elements are copied
-// from "a" when the corresponding mask bit is not set). The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm512_mask_fmaddsub_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask_fmaddsub_round_ph(__m512h a, __mmask32 k, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfmaddsub132ph zmm {k}, zmm, zmm {er}; vfmaddsub213ph zmm {k}, zmm, zmm {er}; vfmaddsub231ph zmm {k}, zmm, zmm {er}
@@ -9590,12 +8463,9 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask3_fmaddsub_round_ph: Multiply packed half-precision (16-bit) floating-point
-// elements in "a" and "b", alternatively add and subtract packed elements in "c" to/from the
-// intermediate result, and store the results in "dst" using writemask "k" (elements are copied
-// from "c" when the corresponding mask bit is not set). The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm512_mask3_fmaddsub_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask3_fmaddsub_round_ph(__m512h a, __m512h b, __m512h c, __mmask32 k, const int rounding)
 //	AVX512_FP16: vfmaddsub132ph zmm {k}, zmm, zmm {er}; vfmaddsub213ph zmm {k}, zmm, zmm {er}; vfmaddsub231ph zmm {k}, zmm, zmm {er}
@@ -9615,12 +8485,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_fmaddsub_round_ph: Multiply packed half-precision (16-bit) floating-point
-// elements in "a" and "b", alternatively add and subtract packed elements in "c" to/from the
-// intermediate result, and store the results in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set). The rounding parameter rounds to nearest,
-// down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the
-// macro without _round rounds as MXCSR says.
+// _mm512_maskz_fmaddsub_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_maskz_fmaddsub_round_ph(__mmask32 k, __m512h a, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfmaddsub132ph zmm {z}, zmm, zmm {er}; vfmaddsub213ph zmm {z}, zmm, zmm {er}; vfmaddsub231ph zmm {z}, zmm, zmm {er}
@@ -9640,9 +8507,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fmsubadd_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", alternatively subtract and add packed elements in "c" to/from the intermediate
-// result, and store the results in "dst".
+// _mm512_fmsubadd_ph
 //
 //	__m512h _mm512_fmsubadd_ph(__m512h a, __m512h b, __m512h c)
 //	AVX512_FP16: vfmsubadd132ph zmm, zmm, zmm; vfmsubadd213ph zmm, zmm, zmm; vfmsubadd231ph zmm, zmm, zmm
@@ -9660,10 +8525,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_fmsubadd_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", alternatively subtract and add packed elements in "c" to/from the intermediate
-// result, and store the results in "dst" using writemask "k" (elements are copied from "a"
-// when the corresponding mask bit is not set).
+// _mm512_mask_fmsubadd_ph
 //
 //	__m512h _mm512_mask_fmsubadd_ph(__m512h a, __mmask32 k, __m512h b, __m512h c)
 //	AVX512_FP16: vfmsubadd132ph zmm {k}, zmm, zmm; vfmsubadd213ph zmm {k}, zmm, zmm; vfmsubadd231ph zmm {k}, zmm, zmm
@@ -9682,10 +8544,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask3_fmsubadd_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", alternatively subtract and add packed elements in "c" to/from the intermediate
-// result, and store the results in "dst" using writemask "k" (elements are copied from "c"
-// when the corresponding mask bit is not set).
+// _mm512_mask3_fmsubadd_ph
 //
 //	__m512h _mm512_mask3_fmsubadd_ph(__m512h a, __m512h b, __m512h c, __mmask32 k)
 //	AVX512_FP16: vfmsubadd132ph zmm {k}, zmm, zmm; vfmsubadd213ph zmm {k}, zmm, zmm; vfmsubadd231ph zmm {k}, zmm, zmm
@@ -9704,10 +8563,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_fmsubadd_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", alternatively subtract and add packed elements in "c" to/from the intermediate
-// result, and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm512_maskz_fmsubadd_ph
 //
 //	__m512h _mm512_maskz_fmsubadd_ph(__mmask32 k, __m512h a, __m512h b, __m512h c)
 //	AVX512_FP16: vfmsubadd132ph zmm {z}, zmm, zmm; vfmsubadd213ph zmm {z}, zmm, zmm; vfmsubadd231ph zmm {z}, zmm, zmm
@@ -9726,11 +8582,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fmsubadd_round_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", alternatively subtract and add packed elements in "c" to/from the intermediate
-// result, and store the results in "dst". The rounding parameter rounds to nearest, down, up
-// or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without
-// _round rounds as MXCSR says.
+// _mm512_fmsubadd_round_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_fmsubadd_round_ph(__m512h a, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfmsubadd132ph zmm, zmm, zmm {er}; vfmsubadd213ph zmm, zmm, zmm {er}; vfmsubadd231ph zmm, zmm, zmm {er}
@@ -9749,12 +8603,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_fmsubadd_round_ph: Multiply packed half-precision (16-bit) floating-point
-// elements in "a" and "b", alternatively subtract and add packed elements in "c" to/from the
-// intermediate result, and store the results in "dst" using writemask "k" (elements are copied
-// from "a" when the corresponding mask bit is not set). The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm512_mask_fmsubadd_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask_fmsubadd_round_ph(__m512h a, __mmask32 k, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfmsubadd132ph zmm {k}, zmm, zmm {er}; vfmsubadd213ph zmm {k}, zmm, zmm {er}; vfmsubadd231ph zmm {k}, zmm, zmm {er}
@@ -9774,12 +8625,9 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask3_fmsubadd_round_ph: Multiply packed half-precision (16-bit) floating-point
-// elements in "a" and "b", alternatively subtract and add packed elements in "c" to/from the
-// intermediate result, and store the results in "dst" using writemask "k" (elements are copied
-// from "c" when the corresponding mask bit is not set). The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm512_mask3_fmsubadd_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask3_fmsubadd_round_ph(__m512h a, __m512h b, __m512h c, __mmask32 k, const int rounding)
 //	AVX512_FP16: vfmsubadd132ph zmm {k}, zmm, zmm {er}; vfmsubadd213ph zmm {k}, zmm, zmm {er}; vfmsubadd231ph zmm {k}, zmm, zmm {er}
@@ -9799,12 +8647,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_fmsubadd_round_ph: Multiply packed half-precision (16-bit) floating-point
-// elements in "a" and "b", alternatively subtract and add packed elements in "c" to/from the
-// intermediate result, and store the results in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set). The rounding parameter rounds to nearest,
-// down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the
-// macro without _round rounds as MXCSR says.
+// _mm512_maskz_fmsubadd_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_maskz_fmsubadd_round_ph(__mmask32 k, __m512h a, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfmsubadd132ph zmm {z}, zmm, zmm {er}; vfmsubadd213ph zmm {z}, zmm, zmm {er}; vfmsubadd231ph zmm {z}, zmm, zmm {er}
@@ -9824,9 +8669,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_sub_ph: Subtract packed half-precision (16-bit) floating-point elements in "b" from
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst".
+// _mm512_sub_ph
 //
 //	__m512h _mm512_sub_ph(__m512h a, __m512h b)
 //	AVX512_FP16: vsubph zmm, zmm, zmm
@@ -9844,10 +8687,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_sub_round_ph: Subtract packed half-precision (16-bit) floating-point elements in "b"
-// from packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE,
-// RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_sub_round_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_sub_round_ph(__m512h a, __m512h b, int rounding)
 //	AVX512_FP16: vsubph zmm, zmm, zmm {er}
@@ -9866,10 +8708,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_sub_ph: Subtract packed half-precision (16-bit) floating-point elements in "b"
-// from packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// _mm512_mask_sub_ph
 //
 //	__m512h _mm512_mask_sub_ph(__m512h src, __mmask32 k, __m512h a, __m512h b)
 //	AVX512_FP16: vsubph zmm {k}, zmm, zmm
@@ -9888,10 +8727,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_sub_round_ph: Subtract packed half-precision (16-bit) floating-point elements in
-// "b" from packed half-precision (16-bit) floating-point elements in "a", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the corresponding
-// mask bit is not set). The rounding parameter rounds to nearest, down, up or toward zero:
+// _mm512_mask_sub_round_ph: The rounding parameter rounds to nearest, down, up or toward zero:
 // RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
 // as MXCSR says.
 //
@@ -9913,10 +8749,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_sub_ph: Subtract packed half-precision (16-bit) floating-point elements in "b"
-// from packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm512_maskz_sub_ph
 //
 //	__m512h _mm512_maskz_sub_ph(__mmask32 k, __m512h a, __m512h b)
 //	AVX512_FP16: vsubph zmm {z}, zmm, zmm
@@ -9935,12 +8768,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_sub_round_ph: Subtract packed half-precision (16-bit) floating-point elements
-// in "b" from packed half-precision (16-bit) floating-point elements in "a", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set). The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm512_maskz_sub_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_maskz_sub_round_ph(__mmask32 k, __m512h a, __m512h b, int rounding)
 //	AVX512_FP16: vsubph zmm {z}, zmm, zmm {er}
@@ -9960,10 +8790,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_sub_sh: Subtract the lower half-precision (16-bit) floating-point element in "b" from
-// the lower half-precision (16-bit) floating-point element in "a", store the result in the
-// lower element of "dst", and copy the upper 7 packed elements from "a" to the upper elements
-// of "dst".
+// _mm_sub_sh
 //
 //	__m128h _mm_sub_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vsubsh xmm, xmm, xmm
@@ -9981,12 +8808,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_sub_round_sh: Subtract the lower half-precision (16-bit) floating-point element in "b"
-// from the lower half-precision (16-bit) floating-point element in "a", store the result in
-// the lower element of "dst", and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst". The rounding parameter rounds to nearest, down, up or toward zero:
-// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
-// as MXCSR says.
+// _mm_sub_round_sh: The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
+// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
+// says.
 //
 //	__m128h _mm_sub_round_sh(__m128h a, __m128h b, int rounding)
 //	AVX512_FP16: vsubsh xmm, xmm, xmm {er}
@@ -10005,11 +8829,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_sub_sh: Subtract the lower half-precision (16-bit) floating-point element in "b"
-// from the lower half-precision (16-bit) floating-point element in "a", store the result in
-// the lower element of "dst" using writemask "k" (the element is copied from "src" when mask
-// bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst".
+// _mm_mask_sub_sh
 //
 //	__m128h _mm_mask_sub_sh(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vsubsh xmm {k}, xmm, xmm
@@ -10028,12 +8848,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_sub_round_sh: Subtract the lower half-precision (16-bit) floating-point element in
-// "b" from the lower half-precision (16-bit) floating-point element in "a", store the result
-// in the lower element of "dst" using writemask "k" (the element is copied from "src" when
-// mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper elements
-// of "dst". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE,
-// RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_mask_sub_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_mask_sub_round_sh(__m128h src, __mmask8 k, __m128h a, __m128h b, int rounding)
 //	AVX512_FP16: vsubsh xmm {k}, xmm, xmm {er}
@@ -10053,10 +8870,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_sub_sh: Subtract the lower half-precision (16-bit) floating-point element in "b"
-// from the lower half-precision (16-bit) floating-point element in "a", store the result in
-// the lower element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is
-// not set), and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// _mm_maskz_sub_sh
 //
 //	__m128h _mm_maskz_sub_sh(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vsubsh xmm {z}, xmm, xmm
@@ -10075,12 +8889,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_sub_round_sh: Subtract the lower half-precision (16-bit) floating-point element in
-// "b" from the lower half-precision (16-bit) floating-point element in "a", store the result
-// in the lower element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0
-// is not set), and copy the upper 7 packed elements from "a" to the upper elements of "dst".
-// The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_maskz_sub_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_maskz_sub_round_sh(__mmask8 k, __m128h a, __m128h b, int rounding)
 //	AVX512_FP16: vsubsh xmm {z}, xmm, xmm {er}
@@ -10100,8 +8911,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mul_ph: Multiply packed half-precision (16-bit) floating-point elements in "a" and
-// "b", and store the results in "dst".
+// _mm512_mul_ph
 //
 //	__m512h _mm512_mul_ph(__m512h a, __m512h b)
 //	AVX512_FP16: vmulph zmm, zmm, zmm
@@ -10119,10 +8929,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mul_round_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", and store the results in "dst". The rounding parameter rounds to nearest, down, up
-// or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without
-// _round rounds as MXCSR says.
+// _mm512_mul_round_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_mul_round_ph(__m512h a, __m512h b, int rounding)
 //	AVX512_FP16: vmulph zmm, zmm, zmm {er}
@@ -10141,9 +8950,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_mul_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", and store the results in "dst" using writemask "k" (elements are copied from "src"
-// when the corresponding mask bit is not set).
+// _mm512_mask_mul_ph
 //
 //	__m512h _mm512_mask_mul_ph(__m512h src, __mmask32 k, __m512h a, __m512h b)
 //	AVX512_FP16: vmulph zmm {k}, zmm, zmm
@@ -10162,11 +8969,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_mul_round_ph: Multiply packed half-precision (16-bit) floating-point elements in
-// "a" and "b", and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set). The rounding parameter rounds to nearest,
-// down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the
-// macro without _round rounds as MXCSR says.
+// _mm512_mask_mul_round_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_mask_mul_round_ph(__m512h src, __mmask32 k, __m512h a, __m512h b, int rounding)
 //	AVX512_FP16: vmulph zmm {k}, zmm, zmm {er}
@@ -10186,9 +8991,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_mul_ph: Multiply packed half-precision (16-bit) floating-point elements in "a"
-// and "b", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm512_maskz_mul_ph
 //
 //	__m512h _mm512_maskz_mul_ph(__mmask32 k, __m512h a, __m512h b)
 //	AVX512_FP16: vmulph zmm {z}, zmm, zmm
@@ -10207,11 +9010,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_mul_round_ph: Multiply packed half-precision (16-bit) floating-point elements
-// in "a" and "b", and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set). The rounding parameter rounds to nearest, down,
-// up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro
-// without _round rounds as MXCSR says.
+// _mm512_maskz_mul_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_maskz_mul_round_ph(__mmask32 k, __m512h a, __m512h b, int rounding)
 //	AVX512_FP16: vmulph zmm {z}, zmm, zmm {er}
@@ -10231,9 +9032,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mul_sh: Multiply the lower half-precision (16-bit) floating-point element in "a" and
-// "b", store the result in the lower element of "dst", and copy the upper 7 packed elements
-// from "a" to the upper elements of "dst".
+// _mm_mul_sh
 //
 //	__m128h _mm_mul_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vmulsh xmm, xmm, xmm
@@ -10251,11 +9050,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mul_round_sh: Multiply the lower half-precision (16-bit) floating-point element in "a"
-// and "b", store the result in the lower element of "dst", and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst". The rounding parameter rounds to nearest,
-// down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the
-// macro without _round rounds as MXCSR says.
+// _mm_mul_round_sh: The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
+// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
+// says.
 //
 //	__m128h _mm_mul_round_sh(__m128h a, __m128h b, int rounding)
 //	AVX512_FP16: vmulsh xmm, xmm, xmm {er}
@@ -10274,10 +9071,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_mul_sh: Multiply the lower half-precision (16-bit) floating-point element in "a"
-// and "b", store the result in the lower element of "dst" using writemask "k" (the element is
-// copied from "src" when mask bit 0 is not set), and copy the upper 7 packed elements from "a"
-// to the upper elements of "dst".
+// _mm_mask_mul_sh
 //
 //	__m128h _mm_mask_mul_sh(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vmulsh xmm {k}, xmm, xmm
@@ -10296,12 +9090,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_mul_round_sh: Multiply the lower half-precision (16-bit) floating-point element in
-// "a" and "b", store the result in the lower element of "dst" using writemask "k" (the element
-// is copied from "src" when mask bit 0 is not set), and copy the upper 7 packed elements from
-// "a" to the upper elements of "dst". The rounding parameter rounds to nearest, down, up or
-// toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without
-// _round rounds as MXCSR says.
+// _mm_mask_mul_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_mask_mul_round_sh(__m128h src, __mmask8 k, __m128h a, __m128h b, int rounding)
 //	AVX512_FP16: vmulsh xmm {k}, xmm, xmm {er}
@@ -10321,10 +9112,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_mul_sh: Multiply the lower half-precision (16-bit) floating-point element in "a"
-// and "b", store the result in the lower element of "dst" using zeromask "k" (the element is
-// zeroed out when mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the
-// upper elements of "dst".
+// _mm_maskz_mul_sh
 //
 //	__m128h _mm_maskz_mul_sh(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vmulsh xmm {z}, xmm, xmm
@@ -10343,12 +9131,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_mul_round_sh: Multiply the lower half-precision (16-bit) floating-point element in
-// "a" and "b", store the result in the lower element of "dst" using zeromask "k" (the element
-// is zeroed out when mask bit 0 is not set), and copy the upper 7 packed elements from "a" to
-// the upper elements of "dst". The rounding parameter rounds to nearest, down, up or toward
-// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
-// rounds as MXCSR says.
+// _mm_maskz_mul_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_maskz_mul_round_sh(__mmask8 k, __m128h a, __m128h b, int rounding)
 //	AVX512_FP16: vmulsh xmm {z}, xmm, xmm {er}
@@ -10368,10 +9153,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fmul_pch: Multiply packed complex numbers in "a" and "b", and store the results in
-// "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// _mm512_fmul_pch
 //
 //	__m512h _mm512_fmul_pch(__m512h a, __m512h b)
 //	AVX512_FP16: vfmulcph zmm, zmm, zmm
@@ -10389,10 +9171,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mul_pch: Multiply packed complex numbers in "a" and "b", and store the results in
-// "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// _mm512_mul_pch
 //
 //	__m512h _mm512_mul_pch(__m512h a, __m512h b)
 //	AVX512_FP16: vfmulcph zmm, zmm, zmm
@@ -10410,11 +9189,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_fmul_pch: Multiply packed complex numbers in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit
-// is not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// _mm512_mask_fmul_pch
 //
 //	__m512h _mm512_mask_fmul_pch(__m512h src, __mmask16 k, __m512h a, __m512h b)
 //	AVX512_FP16: vfmulcph zmm {k}, zmm, zmm
@@ -10433,11 +9208,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_mul_pch: Multiply packed complex numbers in "a" and "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit
-// is not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// _mm512_mask_mul_pch
 //
 //	__m512h _mm512_mask_mul_pch(__m512h src, __mmask16 k, __m512h a, __m512h b)
 //	AVX512_FP16: vfmulcph zmm {k}, zmm, zmm
@@ -10456,10 +9227,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_fmul_pch: Multiply packed complex numbers in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). Each complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm512_maskz_fmul_pch
 //
 //	__m512h _mm512_maskz_fmul_pch(__mmask16 k, __m512h a, __m512h b)
 //	AVX512_FP16: vfmulcph zmm {z}, zmm, zmm
@@ -10478,10 +9246,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_mul_pch: Multiply packed complex numbers in "a" and "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). Each complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm512_maskz_mul_pch
 //
 //	__m512h _mm512_maskz_mul_pch(__mmask16 k, __m512h a, __m512h b)
 //	AVX512_FP16: vfmulcph zmm {z}, zmm, zmm
@@ -10500,12 +9265,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fmul_round_pch: Multiply packed complex numbers in "a" and "b", and store the results
-// in "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm512_fmul_round_pch: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_fmul_round_pch(__m512h a, __m512h b, const int rounding)
 //	AVX512_FP16: vfmulcph zmm, zmm, zmm {er}
@@ -10524,12 +9286,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mul_round_pch: Multiply packed complex numbers in "a" and "b", and store the results
-// in "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm512_mul_round_pch: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_mul_round_pch(__m512h a, __m512h b, const int rounding)
 //	AVX512_FP16: vfmulcph zmm, zmm, zmm {er}
@@ -10548,13 +9307,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_fmul_round_pch: Multiply packed complex numbers in "a" and "b", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the corresponding
-// mask bit is not set). Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex = vec.fp16[0] +
-// i * vec.fp16[1]". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm512_mask_fmul_round_pch: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask_fmul_round_pch(__m512h src, __mmask16 k, __m512h a, __m512h b, const int rounding)
 //	AVX512_FP16: vfmulcph zmm {k}, zmm, zmm {er}
@@ -10574,13 +9329,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_mul_round_pch: Multiply packed complex numbers in "a" and "b", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the corresponding
-// mask bit is not set). Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex = vec.fp16[0] +
-// i * vec.fp16[1]". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm512_mask_mul_round_pch: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask_mul_round_pch(__m512h src, __mmask16 k, __m512h a, __m512h b, const int rounding)
 //	AVX512_FP16: vfmulcph zmm {k}, zmm, zmm {er}
@@ -10600,13 +9351,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_fmul_round_pch: Multiply packed complex numbers in "a" and "b", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm512_maskz_fmul_round_pch: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_maskz_fmul_round_pch(__mmask16 k, __m512h a, __m512h b, const int rounding)
 //	AVX512_FP16: vfmulcph zmm {z}, zmm, zmm {er}
@@ -10626,13 +9373,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_mul_round_pch: Multiply packed complex numbers in "a" and "b", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm512_maskz_mul_round_pch: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_maskz_mul_round_pch(__mmask16 k, __m512h a, __m512h b, const int rounding)
 //	AVX512_FP16: vfmulcph zmm {z}, zmm, zmm {er}
@@ -10652,11 +9395,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fmul_sch: Multiply the lower complex numbers in "a" and "b", and store the result in the
-// lower elements of "dst", and copy the upper 6 packed elements from "a" to the upper elements
-// of "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// _mm_fmul_sch
 //
 //	__m128h _mm_fmul_sch(__m128h a, __m128h b)
 //	AVX512_FP16: vfmulcsh xmm, xmm, xmm
@@ -10674,11 +9413,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mul_sch: Multiply the lower complex numbers in "a" and "b", and store the result in the
-// lower elements of "dst", and copy the upper 6 packed elements from "a" to the upper elements
-// of "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// _mm_mul_sch
 //
 //	__m128h _mm_mul_sch(__m128h a, __m128h b)
 //	AVX512_FP16: vfmulcsh xmm, xmm, xmm
@@ -10696,12 +9431,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fmul_sch: Multiply the lower complex numbers in "a" and "b", and store the result
-// in the lower elements of "dst" using writemask "k" (elements are copied from "src" when mask
-// bit 0 is not set), and copy the upper 6 packed elements from "a" to the upper elements of
-// "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// _mm_mask_fmul_sch
 //
 //	__m128h _mm_mask_fmul_sch(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vfmulcsh xmm {k}, xmm, xmm
@@ -10720,12 +9450,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_mul_sch: Multiply the lower complex numbers in "a" and "b", and store the result in
-// the lower elements of "dst" using writemask "k" (elements are copied from "src" when mask
-// bit 0 is not set), and copy the upper 6 packed elements from "a" to the upper elements of
-// "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// _mm_mask_mul_sch
 //
 //	__m128h _mm_mask_mul_sch(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vfmulcsh xmm {k}, xmm, xmm
@@ -10744,11 +9469,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fmul_sch: Multiply the lower complex numbers in "a" and "b", and store the result
-// in the lower elements of "dst" using zeromask "k" (elements are zeroed out when mask bit 0
-// is not set), and copy the upper 6 packed elements from "a" to the upper elements of "dst".
-// Each complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm_maskz_fmul_sch
 //
 //	__m128h _mm_maskz_fmul_sch(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vfmulcsh xmm {z}, xmm, xmm
@@ -10767,11 +9488,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_mul_sch: Multiply the lower complex numbers in "a" and "b", and store the result
-// in the lower elements of "dst" using zeromask "k" (elements are zeroed out when mask bit 0
-// is not set), and copy the upper 6 packed elements from "a" to the upper elements of "dst".
-// Each complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm_maskz_mul_sch
 //
 //	__m128h _mm_maskz_mul_sch(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vfmulcsh xmm {z}, xmm, xmm
@@ -10790,13 +9507,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fmul_round_sch: Multiply the lower complex numbers in "a" and "b", and store the result
-// in the lower elements of "dst", and copy the upper 6 packed elements from "a" to the upper
-// elements of "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm_fmul_round_sch: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_fmul_round_sch(__m128h a, __m128h b, const int rounding)
 //	AVX512_FP16: vfmulcsh xmm, xmm, xmm {er}
@@ -10815,13 +9528,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mul_round_sch: Multiply the lower complex numbers in "a" and "b", and store the result
-// in the lower elements of "dst", and copy the upper 6 packed elements from "a" to the upper
-// elements of "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm_mul_round_sch: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_mul_round_sch(__m128h a, __m128h b, const int rounding)
 //	AVX512_FP16: vfmulcsh xmm, xmm, xmm {er}
@@ -10840,14 +9549,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fmul_round_sch: Multiply the lower complex numbers in "a" and "b", and store the
-// result in the lower elements of "dst" using writemask "k" (elements are copied from "src"
-// when mask bit 0 is not set), and copy the upper 6 packed elements from "a" to the upper
-// elements of "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm_mask_fmul_round_sch: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_mask_fmul_round_sch(__m128h src, __mmask8 k, __m128h a, __m128h b, const int rounding)
 //	AVX512_FP16: vfmulcsh xmm {k}, xmm, xmm {er}
@@ -10867,14 +9571,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_mul_round_sch: Multiply the lower complex numbers in "a" and "b", and store the
-// result in the lower elements of "dst" using writemask "k" (elements are copied from "src"
-// when mask bit 0 is not set), and copy the upper 6 packed elements from "a" to the upper
-// elements of "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm_mask_mul_round_sch: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_mask_mul_round_sch(__m128h src, __mmask8 k, __m128h a, __m128h b, const int rounding)
 //	AVX512_FP16: vfmulcsh xmm {k}, xmm, xmm {er}
@@ -10894,14 +9593,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fmul_round_sch: Multiply the lower complex numbers in "a" and "b", and store the
-// result in the lower elements of "dst" using zeromask "k" (elements are zeroed out when mask
-// bit 0 is not set), and copy the upper 6 packed elements from "a" to the upper elements of
-// "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm_maskz_fmul_round_sch: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_maskz_fmul_round_sch(__mmask8 k, __m128h a, __m128h b, const int rounding)
 //	AVX512_FP16: vfmulcsh xmm {z}, xmm, xmm {er}
@@ -10921,14 +9615,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_mul_round_sch: Multiply the lower complex numbers in "a" and "b", and store the
-// result in the lower elements of "dst" using zeromask "k" (elements are zeroed out when mask
-// bit 0 is not set), and copy the upper 6 packed elements from "a" to the upper elements of
-// "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm_maskz_mul_round_sch: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_maskz_mul_round_sch(__mmask8 k, __m128h a, __m128h b, const int rounding)
 //	AVX512_FP16: vfmulcsh xmm {z}, xmm, xmm {er}
@@ -10948,11 +9637,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fcmul_pch: Multiply packed complex numbers in "a" by the complex conjugates of packed
-// complex numbers in "b", and store the results in "dst". Each complex number is composed of
-// two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// _mm512_fcmul_pch
 //
 //	__m512h _mm512_fcmul_pch(__m512h a, __m512h b)
 //	AVX512_FP16: vfcmulcph zmm, zmm, zmm
@@ -10970,11 +9655,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_cmul_pch: Multiply packed complex numbers in "a" by the complex conjugates of packed
-// complex numbers in "b", and store the results in "dst". Each complex number is composed of
-// two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// _mm512_cmul_pch
 //
 //	__m512h _mm512_cmul_pch(__m512h a, __m512h b)
 //	AVX512_FP16: vfcmulcph zmm, zmm, zmm
@@ -10992,12 +9673,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_fcmul_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set). Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm512_mask_fcmul_pch
 //
 //	__m512h _mm512_mask_fcmul_pch(__m512h src, __mmask16 k, __m512h a, __m512h b)
 //	AVX512_FP16: vfcmulcph zmm {k}, zmm, zmm
@@ -11016,12 +9692,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_cmul_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set). Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm512_mask_cmul_pch
 //
 //	__m512h _mm512_mask_cmul_pch(__m512h src, __mmask16 k, __m512h a, __m512h b)
 //	AVX512_FP16: vfcmulcph zmm {k}, zmm, zmm
@@ -11040,12 +9711,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_fcmul_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set). Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// _mm512_maskz_fcmul_pch
 //
 //	__m512h _mm512_maskz_fcmul_pch(__mmask16 k, __m512h a, __m512h b)
 //	AVX512_FP16: vfcmulcph zmm {z}, zmm, zmm
@@ -11064,12 +9730,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_cmul_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set). Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// _mm512_maskz_cmul_pch
 //
 //	__m512h _mm512_maskz_cmul_pch(__mmask16 k, __m512h a, __m512h b)
 //	AVX512_FP16: vfcmulcph zmm {z}, zmm, zmm
@@ -11088,13 +9749,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fcmul_round_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", and store the results in "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]". The rounding parameter rounds to nearest, down,
-// up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro
-// without _round rounds as MXCSR says.
+// _mm512_fcmul_round_pch: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_fcmul_round_pch(__m512h a, __m512h b, const int rounding)
 //	AVX512_FP16: vfcmulcph zmm, zmm, zmm {er}
@@ -11113,13 +9770,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_cmul_round_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", and store the results in "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]". The rounding parameter rounds to nearest, down,
-// up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro
-// without _round rounds as MXCSR says.
+// _mm512_cmul_round_pch: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_cmul_round_pch(__m512h a, __m512h b, const int rounding)
 //	AVX512_FP16: vfcmulcph zmm, zmm, zmm {er}
@@ -11138,14 +9791,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_fcmul_round_pch: Multiply packed complex numbers in "a" by the complex
-// conjugates of packed complex numbers in "b", and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set). Each
-// complex number is composed of two adjacent half-precision (16-bit) floating-point elements,
-// which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex
-// conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]". The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm512_mask_fcmul_round_pch: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask_fcmul_round_pch(__m512h src, __mmask16 k, __m512h a, __m512h b, const int rounding)
 //	AVX512_FP16: vfcmulcph zmm {k}, zmm, zmm {er}
@@ -11165,14 +9813,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_cmul_round_pch: Multiply packed complex numbers in "a" by the complex conjugates
-// of packed complex numbers in "b", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set). Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements, which
-// defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex
-// conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]". The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm512_mask_cmul_round_pch: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask_cmul_round_pch(__m512h src, __mmask16 k, __m512h a, __m512h b, const int rounding)
 //	AVX512_FP16: vfcmulcph zmm {k}, zmm, zmm {er}
@@ -11192,14 +9835,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_fcmul_round_pch: Multiply packed complex numbers in "a" by the complex
-// conjugates of packed complex numbers in "b", and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set). Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements, which
-// defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex
-// conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]". The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm512_maskz_fcmul_round_pch: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_maskz_fcmul_round_pch(__mmask16 k, __m512h a, __m512h b, const int rounding)
 //	AVX512_FP16: vfcmulcph zmm {z}, zmm, zmm {er}
@@ -11219,14 +9857,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_cmul_round_pch: Multiply packed complex numbers in "a" by the complex
-// conjugates of packed complex numbers in "b", and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set). Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements, which
-// defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex
-// conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]". The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm512_maskz_cmul_round_pch: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_maskz_cmul_round_pch(__mmask16 k, __m512h a, __m512h b, const int rounding)
 //	AVX512_FP16: vfcmulcph zmm {z}, zmm, zmm {er}
@@ -11246,12 +9879,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fcmul_sch: Multiply the lower complex number in "a" by the complex conjugate of the
-// lower complex number in "b", and store the result in the lower elements of "dst", and copy
-// the upper 6 packed elements from "a" to the upper elements of "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm_fcmul_sch
 //
 //	__m128h _mm_fcmul_sch(__m128h a, __m128h b)
 //	AVX512_FP16: vfcmulcsh xmm, xmm, xmm
@@ -11269,12 +9897,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cmul_sch: Multiply the lower complex number in "a" by the complex conjugate of the lower
-// complex number in "b", and store the result in the lower elements of "dst", and copy the
-// upper 6 packed elements from "a" to the upper elements of "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm_cmul_sch
 //
 //	__m128h _mm_cmul_sch(__m128h a, __m128h b)
 //	AVX512_FP16: vfcmulcsh xmm, xmm, xmm
@@ -11292,13 +9915,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fcmul_sch: Multiply the lower complex number in "a" by the complex conjugate of the
-// lower complex number in "b", and store the result in the lower elements of "dst" using
-// writemask "k" (elements are copied from "src" when mask bit 0 is not set), and copy the
-// upper 6 packed elements from "a" to the upper elements of "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm_mask_fcmul_sch
 //
 //	__m128h _mm_mask_fcmul_sch(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vfcmulcsh xmm {k}, xmm, xmm
@@ -11317,13 +9934,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_cmul_sch: Multiply the lower complex number in "a" by the complex conjugate of the
-// lower complex number in "b", and store the result in the lower elements of "dst" using
-// writemask "k" (elements are copied from "src" when mask bit 0 is not set), and copy the
-// upper 6 packed elements from "a" to the upper elements of "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm_mask_cmul_sch
 //
 //	__m128h _mm_mask_cmul_sch(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vfcmulcsh xmm {k}, xmm, xmm
@@ -11342,13 +9953,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fcmul_sch: Multiply the lower complex number in "a" by the complex conjugate of
-// the lower complex number in "b", and store the result in the lower elements of "dst" using
-// zeromask "k" (elements are zeroed out when mask bit 0 is not set), and copy the upper 6
-// packed elements from "a" to the upper elements of "dst". Each complex number is composed of
-// two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// _mm_maskz_fcmul_sch
 //
 //	__m128h _mm_maskz_fcmul_sch(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vfcmulcsh xmm {z}, xmm, xmm
@@ -11367,13 +9972,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_cmul_sch: Multiply the lower complex number in "a" by the complex conjugate of the
-// lower complex number in "b", and store the result in the lower elements of "dst" using
-// zeromask "k" (elements are zeroed out when mask bit 0 is not set), and copy the upper 6
-// packed elements from "a" to the upper elements of "dst". Each complex number is composed of
-// two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// _mm_maskz_cmul_sch
 //
 //	__m128h _mm_maskz_cmul_sch(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vfcmulcsh xmm {z}, xmm, xmm
@@ -11392,14 +9991,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fcmul_round_sch: Multiply the lower complex number in "a" by the complex conjugate of
-// the lower complex number in "b", and store the result in the lower elements of "dst", and
-// copy the upper 6 packed elements from "a" to the upper elements of "dst". Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements, which
-// defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex
-// conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]". The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm_fcmul_round_sch: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_fcmul_round_sch(__m128h a, __m128h b, const int rounding)
 //	AVX512_FP16: vfcmulcsh xmm, xmm, xmm {er}
@@ -11418,14 +10012,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cmul_round_sch: Multiply the lower complex number in "a" by the complex conjugate of the
-// lower complex number in "b", and store the result in the lower elements of "dst", and copy
-// the upper 6 packed elements from "a" to the upper elements of "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]". The rounding parameter rounds to nearest, down,
-// up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro
-// without _round rounds as MXCSR says.
+// _mm_cmul_round_sch: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_cmul_round_sch(__m128h a, __m128h b, const int rounding)
 //	AVX512_FP16: vfcmulcsh xmm, xmm, xmm {er}
@@ -11444,15 +10033,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fcmul_round_sch: Multiply the lower complex number in "a" by the complex conjugate
-// of the lower complex number in "b", and store the result in the lower elements of "dst"
-// using writemask "k" (elements are copied from "src" when mask bit 0 is not set), and copy
-// the upper 6 packed elements from "a" to the upper elements of "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]". The rounding parameter rounds to nearest, down,
-// up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro
-// without _round rounds as MXCSR says.
+// _mm_mask_fcmul_round_sch: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_mask_fcmul_round_sch(__m128h src, __mmask8 k, __m128h a, __m128h b, const int rounding)
 //	AVX512_FP16: vfcmulcsh xmm {k}, xmm, xmm {er}
@@ -11472,15 +10055,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_cmul_round_sch: Multiply the lower complex number in "a" by the complex conjugate
-// of the lower complex number in "b", and store the result in the lower elements of "dst"
-// using writemask "k" (elements are copied from "src" when mask bit 0 is not set), and copy
-// the upper 6 packed elements from "a" to the upper elements of "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]". The rounding parameter rounds to nearest, down,
-// up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro
-// without _round rounds as MXCSR says.
+// _mm_mask_cmul_round_sch: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_mask_cmul_round_sch(__m128h src, __mmask8 k, __m128h a, __m128h b, const int rounding)
 //	AVX512_FP16: vfcmulcsh xmm {k}, xmm, xmm {er}
@@ -11500,13 +10077,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_fcmul_round_sch: Multiply the lower complex number in "a" by the complex conjugate
-// of the lower complex number in "b", and store the result in the lower elements of "dst"
-// using zeromask "k" (elements are zeroed out when mask bit 0 is not set), and copy the upper
-// 6 packed elements from "a" to the upper elements of "dst". Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]". The rounding parameter rounds to nearest, down, up or toward
+// _mm_maskz_fcmul_round_sch: The rounding parameter rounds to nearest, down, up or toward
 // zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
 // rounds as MXCSR says.
 //
@@ -11528,15 +10099,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_cmul_round_sch: Multiply the lower complex number in "a" by the complex conjugate
-// of the lower complex number in "b", and store the result in the lower elements of "dst"
-// using zeromask "k" (elements are zeroed out when mask bit 0 is not set), and copy the upper
-// 6 packed elements from "a" to the upper elements of "dst". Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]". The rounding parameter rounds to nearest, down, up or toward
-// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
-// rounds as MXCSR says.
+// _mm_maskz_cmul_round_sch: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_maskz_cmul_round_sch(__mmask8 k, __m128h a, __m128h b, const int rounding)
 //	AVX512_FP16: vfcmulcsh xmm {z}, xmm, xmm {er}
@@ -11556,10 +10121,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fmadd_pch: Multiply packed complex numbers in "a" and "b", accumulate to the
-// corresponding complex numbers in "c", and store the results in "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm512_fmadd_pch
 //
 //	__m512h _mm512_fmadd_pch(__m512h a, __m512h b, __m512h c)
 //	AVX512_FP16: vfmaddcph zmm, zmm, zmm
@@ -11577,11 +10139,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_fmadd_pch: Multiply packed complex numbers in "a" and "b", accumulate to the
-// corresponding complex numbers in "src", and store the results in "dst" using writemask "k"
-// (elements are copied from "a" when the corresponding mask bit is not set). Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements, which
-// defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm512_mask_fmadd_pch
 //
 //	__m512h _mm512_mask_fmadd_pch(__m512h a, __mmask16 k, __m512h b, __m512h c)
 //	AVX512_FP16: vfmaddcph zmm {k}, zmm, zmm
@@ -11606,11 +10164,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((c)&7))
 
 
-// _mm512_mask3_fmadd_pch: Multiply packed complex numbers in "a" and "b", accumulate to the
-// corresponding complex numbers in "src", and store the results in "dst" using writemask "k"
-// (elements are copied from "c" when the corresponding mask bit is not set). Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements, which
-// defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm512_mask3_fmadd_pch
 //
 //	__m512h _mm512_mask3_fmadd_pch(__m512h a, __m512h b, __m512h c, __mmask16 k)
 //	AVX512_FP16: vfmaddcph zmm {k}, zmm, zmm
@@ -11629,11 +10183,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_fmadd_pch: Multiply packed complex numbers in "a" and "b", accumulate to the
-// corresponding complex numbers in "c", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm512_maskz_fmadd_pch
 //
 //	__m512h _mm512_maskz_fmadd_pch(__mmask16 k, __m512h a, __m512h b, __m512h c)
 //	AVX512_FP16: vfmaddcph zmm {z}, zmm, zmm
@@ -11652,12 +10202,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fmadd_round_pch: Multiply packed complex numbers in "a" and "b", accumulate to the
-// corresponding complex numbers in "c", and store the results in "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]". The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm512_fmadd_round_pch: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_fmadd_round_pch(__m512h a, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfmaddcph zmm, zmm, zmm {er}
@@ -11676,13 +10223,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_fmadd_round_pch: Multiply packed complex numbers in "a" and "b", accumulate to
-// the corresponding complex numbers in "c", and store the results in "dst" using writemask "k"
-// (elements are copied from "a" when the corresponding mask bit is not set). Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements, which
-// defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]". The rounding parameter
-// rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a
-// BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_fmadd_round_pch: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask_fmadd_round_pch(__m512h a, __mmask16 k, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfmaddcph zmm {k}, zmm, zmm {er}
@@ -11708,13 +10251,9 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((c)&7))
 
 
-// _mm512_mask3_fmadd_round_pch: Multiply packed complex numbers in "a" and "b", accumulate to
-// the corresponding complex numbers in "c", and store the results in "dst" using writemask "k"
-// (elements are copied from "c" when the corresponding mask bit is not set). Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements, which
-// defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]". The rounding parameter
-// rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a
-// BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask3_fmadd_round_pch: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask3_fmadd_round_pch(__m512h a, __m512h b, __m512h c, __mmask16 k, const int rounding)
 //	AVX512_FP16: vfmaddcph zmm {k}, zmm, zmm {er}
@@ -11734,13 +10273,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_fmadd_round_pch: Multiply packed complex numbers in "a" and "b", accumulate to
-// the corresponding complex numbers in "c", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]". The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm512_maskz_fmadd_round_pch: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_maskz_fmadd_round_pch(__mmask16 k, __m512h a, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfmaddcph zmm {z}, zmm, zmm {er}
@@ -11760,11 +10295,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fmadd_sch: Multiply the lower complex numbers in "a" and "b", accumulate to the lower
-// complex number in "c", and store the result in the lower elements of "dst", and copy the
-// upper 6 packed elements from "a" to the upper elements of "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm_fmadd_sch
 //
 //	__m128h _mm_fmadd_sch(__m128h a, __m128h b, __m128h c)
 //	AVX512_FP16: vfmaddcsh xmm, xmm, xmm
@@ -11782,12 +10313,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fmadd_sch: Multiply the lower complex numbers in "a" and "b", accumulate to the
-// lower complex number in "c", and store the result in the lower elements of "dst" using
-// writemask "k" (elements are copied from "a" when mask bit 0 is not set), and copy the upper
-// 6 packed elements from "a" to the upper elements of "dst". Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm_mask_fmadd_sch
 //
 //	__m128h _mm_mask_fmadd_sch(__m128h a, __mmask8 k, __m128h b, __m128h c)
 //	AVX512_FP16: vfmaddcsh xmm {k}, xmm, xmm
@@ -11818,12 +10344,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((c)&7))
 
 
-// _mm_mask3_fmadd_sch: Multiply the lower complex number in "a" and "b", accumulate to the
-// lower complex number in "c", and store the result in the lower elements of "dst" using
-// writemask "k" (elements are copied from "c" when mask bit 0 is not set), and copy the upper
-// 6 packed elements from "c" to the upper elements of "dst". Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm_mask3_fmadd_sch
 //
 //	__m128h _mm_mask3_fmadd_sch(__m128h a, __m128h b, __m128h c, __mmask8 k)
 //	AVX512_FP16: vfmaddcsh xmm {k}, xmm, xmm
@@ -11832,10 +10353,9 @@
 //	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
 //	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
 //	c: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	k: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+//	k: the number of a K register, 1 to 7
 //	t0: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t1: the number of a K register, 1 to 7
-#define AVX512FP16_MM_MASK3_FMADD_SCH(a, b, c, k, t0, t1) \
+#define AVX512FP16_MM_MASK3_FMADD_SCH(a, b, c, k, t0) \
 	BYTE $0xc4; \
 	BYTE $(0xe1 ^ (((t0)&8)<<4) ^ (((a)&8)<<2)); \
 	BYTE $0x79; \
@@ -11846,15 +10366,10 @@
 	BYTE $0x79; \
 	BYTE $0x6f; \
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((c)&7)); \
-	BYTE $0xc4; \
-	BYTE $(0xe1 ^ (((k)&8)<<2)); \
-	BYTE $0x79; \
-	BYTE $0x92; \
-	BYTE $(0xc0 ^ (((t1)&7)<<3) ^ ((k)&7)); \
 	BYTE $0x62; \
 	BYTE $(0xf6 ^ ((((a)>>3)&1)*0x80) ^ ((((a)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
 	BYTE $(0x7e ^ (((t0)&15)<<3)); \
-	BYTE $(0x08 ^ ((t1)&7) ^ (((t0)&16)>>1)); \
+	BYTE $(0x08 ^ ((k)&7) ^ (((t0)&16)>>1)); \
 	BYTE $0x57; \
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7)); \
 	BYTE $0xc4; \
@@ -11864,12 +10379,7 @@
 	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24))
 
 
-// _mm_maskz_fmadd_sch: Multiply the lower complex numbers in "a" and "b", accumulate to the
-// lower complex number in "c", and store the result in the lower elements of "dst" using
-// zeromask "k" (elements are zeroed out when mask bit 0 is not set), and copy the upper 6
-// packed elements from "a" to the upper elements of "dst". Each complex number is composed of
-// two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// _mm_maskz_fmadd_sch
 //
 //	__m128h _mm_maskz_fmadd_sch(__mmask8 k, __m128h a, __m128h b, __m128h c)
 //	AVX512_FP16: vfmaddcsh xmm {z}, xmm, xmm
@@ -11888,13 +10398,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fmadd_round_sch: Multiply the lower complex numbers in "a" and "b", accumulate to the
-// lower complex number in "c", and store the result in the lower elements of "dst", and copy
-// the upper 6 packed elements from "a" to the upper elements of "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]". The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm_fmadd_round_sch: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_fmadd_round_sch(__m128h a, __m128h b, __m128h c, const int rounding)
 //	AVX512_FP16: vfmaddcsh xmm, xmm, xmm {er}
@@ -11913,14 +10419,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fmadd_round_sch: Multiply the lower complex numbers in "a" and "b", accumulate to
-// the lower complex number in "c", and store the result in the lower elements of "dst" using
-// writemask "k" (elements are copied from "a" when mask bit 0 is not set), and copy the upper
-// 6 packed elements from "a" to the upper elements of "dst". Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]". The rounding parameter rounds to nearest,
-// down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the
-// macro without _round rounds as MXCSR says.
+// _mm_mask_fmadd_round_sch: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_mask_fmadd_round_sch(__m128h a, __mmask8 k, __m128h b, __m128h c, const int rounding)
 //	AVX512_FP16: vfmaddcsh xmm {k}, xmm, xmm {er}
@@ -11952,14 +10453,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((c)&7))
 
 
-// _mm_mask3_fmadd_round_sch: Multiply the lower complex numbers in "a" and "b", accumulate to
-// the lower complex number in "c", and store the result in the lower elements of "dst" using
-// writemask "k" (elements are copied from "c" when mask bit 0 is not set), and copy the upper
-// 6 packed elements from "c" to the upper elements of "dst". Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]". The rounding parameter rounds to nearest,
-// down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the
-// macro without _round rounds as MXCSR says.
+// _mm_mask3_fmadd_round_sch: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m128h _mm_mask3_fmadd_round_sch(__m128h a, __m128h b, __m128h c, __mmask8 k, const int rounding)
 //	AVX512_FP16: vfmaddcsh xmm {k}, xmm, xmm {er}
@@ -11968,11 +10464,10 @@
 //	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
 //	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
 //	c: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	k: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+//	k: the number of a K register, 1 to 7
 //	rounding: the rounding as a number: 0 to nearest, 1 down, 2 up, 3 toward zero (all with SAE)
 //	t0: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t1: the number of a K register, 1 to 7
-#define AVX512FP16_MM_MASK3_FMADD_ROUND_SCH(a, b, c, k, rounding, t0, t1) \
+#define AVX512FP16_MM_MASK3_FMADD_ROUND_SCH(a, b, c, k, rounding, t0) \
 	BYTE $0xc4; \
 	BYTE $(0xe1 ^ (((t0)&8)<<4) ^ (((a)&8)<<2)); \
 	BYTE $0x79; \
@@ -11983,15 +10478,10 @@
 	BYTE $0x79; \
 	BYTE $0x6f; \
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((c)&7)); \
-	BYTE $0xc4; \
-	BYTE $(0xe1 ^ (((k)&8)<<2)); \
-	BYTE $0x79; \
-	BYTE $0x92; \
-	BYTE $(0xc0 ^ (((t1)&7)<<3) ^ ((k)&7)); \
 	BYTE $0x62; \
 	BYTE $(0xf6 ^ ((((a)>>3)&1)*0x80) ^ ((((a)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
 	BYTE $(0x7e ^ (((t0)&15)<<3)); \
-	BYTE $(0x18 ^ ((t1)&7) ^ (((t0)&16)>>1) ^ (((rounding)&3)<<5)); \
+	BYTE $(0x18 ^ ((k)&7) ^ (((t0)&16)>>1) ^ (((rounding)&3)<<5)); \
 	BYTE $0x57; \
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7)); \
 	BYTE $0xc4; \
@@ -12001,14 +10491,9 @@
 	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24))
 
 
-// _mm_maskz_fmadd_round_sch: Multiply the lower complex numbers in "a" and "b", accumulate to
-// the lower complex number in "c", and store the result in the lower elements of "dst" using
-// zeromask "k" (elements are zeroed out when mask bit 0 is not set), and copy the upper 6
-// packed elements from "a" to the upper elements of "dst". Each complex number is composed of
-// two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]". The rounding parameter rounds to nearest,
-// down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the
-// macro without _round rounds as MXCSR says.
+// _mm_maskz_fmadd_round_sch: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m128h _mm_maskz_fmadd_round_sch(__mmask8 k, __m128h a, __m128h b, __m128h c, const int rounding)
 //	AVX512_FP16: vfmaddcsh xmm {z}, xmm, xmm {er}
@@ -12028,11 +10513,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fcmadd_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", accumulate to the corresponding complex numbers in "c", and
-// store the results in "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex = vec.fp16[0] +
-// i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm512_fcmadd_pch
 //
 //	__m512h _mm512_fcmadd_pch(__m512h a, __m512h b, __m512h c)
 //	AVX512_FP16: vfcmaddcph zmm, zmm, zmm
@@ -12050,13 +10531,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_fcmadd_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", accumulate to the corresponding complex numbers in "c", and
-// store the results in "dst" using writemask "k" (elements are copied from "a" when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// _mm512_mask_fcmadd_pch
 //
 //	__m512h _mm512_mask_fcmadd_pch(__m512h a, __mmask16 k, __m512h b, __m512h c)
 //	AVX512_FP16: vfcmaddcph zmm {k}, zmm, zmm
@@ -12081,13 +10556,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((c)&7))
 
 
-// _mm512_mask3_fcmadd_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", accumulate to the corresponding complex numbers in "c", and
-// store the results in "dst" using writemask "k" (elements are copied from "c" when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// _mm512_mask3_fcmadd_pch
 //
 //	__m512h _mm512_mask3_fcmadd_pch(__m512h a, __m512h b, __m512h c, __mmask16 k)
 //	AVX512_FP16: vfcmaddcph zmm {k}, zmm, zmm
@@ -12106,13 +10575,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_fcmadd_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", accumulate to the corresponding complex numbers in "c", and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// _mm512_maskz_fcmadd_pch
 //
 //	__m512h _mm512_maskz_fcmadd_pch(__mmask16 k, __m512h a, __m512h b, __m512h c)
 //	AVX512_FP16: vfcmaddcph zmm {z}, zmm, zmm
@@ -12131,13 +10594,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fcmadd_round_pch: Multiply packed complex numbers in "a" by the complex conjugates of
-// packed complex numbers in "b", accumulate to the corresponding complex numbers in "c", and
-// store the results in "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex = vec.fp16[0] +
-// i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]". The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_fcmadd_round_pch: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_fcmadd_round_pch(__m512h a, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfcmaddcph zmm, zmm, zmm {er}
@@ -12156,15 +10615,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_fcmadd_round_pch: Multiply packed complex numbers in "a" by the complex
-// conjugates of packed complex numbers in "b", accumulate to the corresponding complex numbers
-// in "c", and store the results in "dst" using writemask "k" (elements are copied from "a"
-// when the corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm512_mask_fcmadd_round_pch: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask_fcmadd_round_pch(__m512h a, __mmask16 k, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfcmaddcph zmm {k}, zmm, zmm {er}
@@ -12190,15 +10643,9 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((c)&7))
 
 
-// _mm512_mask3_fcmadd_round_pch: Multiply packed complex numbers in "a" by the complex
-// conjugates of packed complex numbers in "b", accumulate to the corresponding complex numbers
-// in "c", and store the results in "dst" using writemask "k" (elements are copied from "c"
-// when the corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm512_mask3_fcmadd_round_pch: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask3_fcmadd_round_pch(__m512h a, __m512h b, __m512h c, __mmask16 k, const int rounding)
 //	AVX512_FP16: vfcmaddcph zmm {k}, zmm, zmm {er}
@@ -12218,15 +10665,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_fcmadd_round_pch: Multiply packed complex numbers in "a" by the complex
-// conjugates of packed complex numbers in "b", accumulate to the corresponding complex numbers
-// in "c", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm512_maskz_fcmadd_round_pch: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_maskz_fcmadd_round_pch(__mmask16 k, __m512h a, __m512h b, __m512h c, const int rounding)
 //	AVX512_FP16: vfcmaddcph zmm {z}, zmm, zmm {er}
@@ -12246,12 +10687,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fcmadd_sch: Multiply the lower complex number in "a" by the complex conjugate of the
-// lower complex number in "b", accumulate to the lower complex number in "c", and store the
-// result in the lower elements of "dst", and copy the upper 6 packed elements from "a" to the
-// upper elements of "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex = vec.fp16[0] +
-// i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm_fcmadd_sch
 //
 //	__m128h _mm_fcmadd_sch(__m128h a, __m128h b, __m128h c)
 //	AVX512_FP16: vfcmaddcsh xmm, xmm, xmm
@@ -12269,13 +10705,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fcmadd_sch: Multiply the lower complex number in "a" by the complex conjugate of
-// the lower complex number in "b", accumulate to the lower complex number in "c", and store
-// the result in the lower elements of "dst" using writemask "k" (elements are copied from "a"
-// when mask bit 0 is not set), and copy the upper 6 packed elements from "a" to the upper
-// elements of "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm_mask_fcmadd_sch
 //
 //	__m128h _mm_mask_fcmadd_sch(__m128h a, __mmask8 k, __m128h b, __m128h c)
 //	AVX512_FP16: vfcmaddcsh xmm {k}, xmm, xmm
@@ -12306,13 +10736,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((c)&7))
 
 
-// _mm_mask3_fcmadd_sch: Multiply the lower complex number in "a" by the complex conjugate of
-// the lower complex number in "b", accumulate to the lower complex number in "c", and store
-// the result in the lower elements of "dst" using writemask "k" (elements are copied from "c"
-// when mask bit 0 is not set), and copy the upper 6 packed elements from "c" to the upper
-// elements of "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm_mask3_fcmadd_sch
 //
 //	__m128h _mm_mask3_fcmadd_sch(__m128h a, __m128h b, __m128h c, __mmask8 k)
 //	AVX512_FP16: vfcmaddcsh xmm {k}, xmm, xmm
@@ -12321,10 +10745,9 @@
 //	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
 //	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
 //	c: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	k: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+//	k: the number of a K register, 1 to 7
 //	t0: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t1: the number of a K register, 1 to 7
-#define AVX512FP16_MM_MASK3_FCMADD_SCH(a, b, c, k, t0, t1) \
+#define AVX512FP16_MM_MASK3_FCMADD_SCH(a, b, c, k, t0) \
 	BYTE $0xc4; \
 	BYTE $(0xe1 ^ (((t0)&8)<<4) ^ (((a)&8)<<2)); \
 	BYTE $0x79; \
@@ -12335,15 +10758,10 @@
 	BYTE $0x79; \
 	BYTE $0x6f; \
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((c)&7)); \
-	BYTE $0xc4; \
-	BYTE $(0xe1 ^ (((k)&8)<<2)); \
-	BYTE $0x79; \
-	BYTE $0x92; \
-	BYTE $(0xc0 ^ (((t1)&7)<<3) ^ ((k)&7)); \
 	BYTE $0x62; \
 	BYTE $(0xf6 ^ ((((a)>>3)&1)*0x80) ^ ((((a)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
 	BYTE $(0x7f ^ (((t0)&15)<<3)); \
-	BYTE $(0x08 ^ ((t1)&7) ^ (((t0)&16)>>1)); \
+	BYTE $(0x08 ^ ((k)&7) ^ (((t0)&16)>>1)); \
 	BYTE $0x57; \
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7)); \
 	BYTE $0xc4; \
@@ -12353,13 +10771,7 @@
 	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24))
 
 
-// _mm_maskz_fcmadd_sch: Multiply the lower complex number in "a" by the complex conjugate of
-// the lower complex number in "b", accumulate to the lower complex number in "c", and store
-// the result in the lower elements of "dst" using zeromask "k" (elements are zeroed out when
-// mask bit 0 is not set), and copy the upper 6 packed elements from "a" to the upper elements
-// of "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm_maskz_fcmadd_sch
 //
 //	__m128h _mm_maskz_fcmadd_sch(__mmask8 k, __m128h a, __m128h b, __m128h c)
 //	AVX512_FP16: vfcmaddcsh xmm {z}, xmm, xmm
@@ -12378,14 +10790,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_fcmadd_round_sch: Multiply the lower complex number in "a" by the complex conjugate of
-// the lower complex number in "b", accumulate to the lower complex number in "c", and store
-// the result in the lower elements of "dst", and copy the upper 6 packed elements from "a" to
-// the upper elements of "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex = vec.fp16[0] +
-// i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]". The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_fcmadd_round_sch: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_fcmadd_round_sch(__m128h a, __m128h b, __m128h c, const int rounding)
 //	AVX512_FP16: vfcmaddcsh xmm, xmm, xmm {er}
@@ -12404,15 +10811,9 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_fcmadd_round_sch: Multiply the lower complex number in "a" by the complex conjugate
-// of the lower complex number in "b", accumulate to the lower complex number in "c", and store
-// the result in the lower elements of "dst" using writemask "k" (elements are copied from "a"
-// when mask bit 0 is not set), and copy the upper 6 packed elements from "a" to the upper
-// elements of "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]". The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_mask_fcmadd_round_sch: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m128h _mm_mask_fcmadd_round_sch(__m128h a, __mmask8 k, __m128h b, __m128h c, const int rounding)
 //	AVX512_FP16: vfcmaddcsh xmm {k}, xmm, xmm {er}
@@ -12444,15 +10845,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((c)&7))
 
 
-// _mm_mask3_fcmadd_round_sch: Multiply the lower complex number in "a" by the complex
-// conjugate of the lower complex number in "b", accumulate to the lower complex number in "c",
-// and store the result in the lower elements of "dst" using writemask "k" (elements are copied
-// from "c" when mask bit 0 is not set), and copy the upper 6 packed elements from "c" to the
-// upper elements of "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex = vec.fp16[0] +
-// i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]". The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_mask3_fcmadd_round_sch: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m128h _mm_mask3_fcmadd_round_sch(__m128h a, __m128h b, __m128h c, __mmask8 k, const int rounding)
 //	AVX512_FP16: vfcmaddcsh xmm {k}, xmm, xmm {er}
@@ -12461,11 +10856,10 @@
 //	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
 //	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
 //	c: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	k: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+//	k: the number of a K register, 1 to 7
 //	rounding: the rounding as a number: 0 to nearest, 1 down, 2 up, 3 toward zero (all with SAE)
 //	t0: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t1: the number of a K register, 1 to 7
-#define AVX512FP16_MM_MASK3_FCMADD_ROUND_SCH(a, b, c, k, rounding, t0, t1) \
+#define AVX512FP16_MM_MASK3_FCMADD_ROUND_SCH(a, b, c, k, rounding, t0) \
 	BYTE $0xc4; \
 	BYTE $(0xe1 ^ (((t0)&8)<<4) ^ (((a)&8)<<2)); \
 	BYTE $0x79; \
@@ -12476,15 +10870,10 @@
 	BYTE $0x79; \
 	BYTE $0x6f; \
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((c)&7)); \
-	BYTE $0xc4; \
-	BYTE $(0xe1 ^ (((k)&8)<<2)); \
-	BYTE $0x79; \
-	BYTE $0x92; \
-	BYTE $(0xc0 ^ (((t1)&7)<<3) ^ ((k)&7)); \
 	BYTE $0x62; \
 	BYTE $(0xf6 ^ ((((a)>>3)&1)*0x80) ^ ((((a)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
 	BYTE $(0x7f ^ (((t0)&15)<<3)); \
-	BYTE $(0x18 ^ ((t1)&7) ^ (((t0)&16)>>1) ^ (((rounding)&3)<<5)); \
+	BYTE $(0x18 ^ ((k)&7) ^ (((t0)&16)>>1) ^ (((rounding)&3)<<5)); \
 	BYTE $0x57; \
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7)); \
 	BYTE $0xc4; \
@@ -12494,15 +10883,9 @@
 	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24))
 
 
-// _mm_maskz_fcmadd_round_sch: Multiply the lower complex number in "a" by the complex
-// conjugate of the lower complex number in "b", accumulate to the lower complex number in "c",
-// and store the result in the lower elements of "dst" using zeromask "k" (elements are zeroed
-// out when mask bit 0 is not set), and copy the upper 6 packed elements from "a" to the upper
-// elements of "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]". The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_maskz_fcmadd_round_sch: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m128h _mm_maskz_fcmadd_round_sch(__mmask8 k, __m128h a, __m128h b, __m128h c, const int rounding)
 //	AVX512_FP16: vfcmaddcsh xmm {z}, xmm, xmm {er}
@@ -12522,8 +10905,7 @@
 	BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_reduce_add_ph: Reduce the packed half-precision (16-bit) floating-point elements in
-// "a" by addition. Returns the sum of all elements in "a".
+// _mm512_reduce_add_ph
 //
 //	_Float16 _mm512_reduce_add_ph(__m512h a)
 //	AVX512_FP16: a sequence
@@ -12612,8 +10994,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t0)&7))
 
 
-// _mm512_reduce_mul_ph: Reduce the packed half-precision (16-bit) floating-point elements in
-// "a" by multiplication. Returns the product of all elements in "a".
+// _mm512_reduce_mul_ph
 //
 //	_Float16 _mm512_reduce_mul_ph(__m512h a)
 //	AVX512_FP16: a sequence
@@ -12702,8 +11083,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t0)&7))
 
 
-// _mm512_abs_ph: Finds the absolute value of each packed half-precision (16-bit)
-// floating-point element in "v2", storing the results in "dst".
+// _mm512_abs_ph
 //
 //	__m512h _mm512_abs_ph(__m512h v2)
 //	AVX512_FP16: a sequence
@@ -12717,10 +11097,7 @@
 	VPANDD t1, v2, v2
 
 
-// _mm512_conj_pch: Compute the complex conjugates of complex numbers in "a", and store the
-// results in "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm512_conj_pch
 //
 //	__m512h _mm512_conj_pch(__m512h a)
 //	AVX512_FP16: a sequence
@@ -12734,54 +11111,39 @@
 	VPXORD t1, a, a
 
 
-// _mm512_mask_conj_pch: Compute the complex conjugates of complex numbers in "a", and store
-// the results in "dst" using writemask "k" (elements are copied from "a" when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// _mm512_mask_conj_pch
 //
 //	__m512h _mm512_mask_conj_pch(__m512h src, __mmask16 k, __m512h a)
 //	AVX512_FP16: a sequence
 //	src: a Z register; it gets the result
-//	k: a general register
+//	k: a K register
 //	a: a Z register
 //	t0: a general register
-//	t1: a K register
-//	t2: a Z register
-#define AVX512FP16_MM512_MASK_CONJ_PCH(src, k, a, t0, t1, t2) \
+//	t1: a Z register
+#define AVX512FP16_MM512_MASK_CONJ_PCH(src, k, a, t0, t1) \
 	MOVL $-2147483648, t0; \
-	KMOVW k, t1; \
-	VPBROADCASTD t0, t2; \
-	VPXORD a, t2, t2; \
-	VMOVAPS t2, t1, src
+	VPBROADCASTD t0, t1; \
+	VPXORD a, t1, t1; \
+	VMOVAPS t1, k, src
 
 
-// _mm512_maskz_conj_pch: Compute the complex conjugates of complex numbers in "a", and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// _mm512_maskz_conj_pch
 //
 //	__m512h _mm512_maskz_conj_pch(__mmask16 k, __m512h a)
 //	AVX512_FP16: a sequence
 //	dst: a Z register; it gets the result
-//	k: a general register
+//	k: a K register
 //	a: a Z register; the macro overwrites it
 //	t0: a general register
-//	t1: a K register
-#define AVX512FP16_MM512_MASKZ_CONJ_PCH(dst, k, a, t0, t1) \
+#define AVX512FP16_MM512_MASKZ_CONJ_PCH(dst, k, a, t0) \
 	MOVL $-2147483648, t0; \
 	VMOVDQA64 a, dst; \
-	KMOVW k, t1; \
 	VPBROADCASTD t0, a; \
 	VPXORD dst, a, a; \
-	VMOVAPS.Z a, t1, dst
+	VMOVAPS.Z a, k, dst
 
 
-// _mm512_cmp_ph_mask: Compare packed half-precision (16-bit) floating-point elements in "a"
-// and "b" based on the comparison operand specified by "imm8", and store the results in mask
-// vector "k".
+// _mm512_cmp_ph_mask
 //
 //	__mmask32 _mm512_cmp_ph_mask(__m512h a, __m512h b, const int imm8)
 //	AVX512_FP16: vcmpph k, zmm, zmm, imm8
@@ -12801,10 +11163,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm512_mask_cmp_ph_mask: Compare packed half-precision (16-bit) floating-point elements in
-// "a" and "b" based on the comparison operand specified by "imm8", and store the results in
-// mask vector "k" using zeromask "k1" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// _mm512_mask_cmp_ph_mask
 //
 //	__mmask32 _mm512_mask_cmp_ph_mask(__mmask32 k1, __m512h a, __m512h b, const int imm8)
 //	AVX512_FP16: vcmpph k {k}, zmm, zmm, imm8
@@ -12825,9 +11184,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm512_cmp_round_ph_mask: Compare packed half-precision (16-bit) floating-point elements in
-// "a" and "b" based on the comparison operand specified by "imm8", and store the results in
-// mask vector "k". Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_cmp_round_ph_mask: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__mmask32 _mm512_cmp_round_ph_mask(__m512h a, __m512h b, const int imm8, const int sae)
 //	AVX512_FP16: vcmpph k, zmm, zmm {sae}, imm8
@@ -12847,11 +11204,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm512_mask_cmp_round_ph_mask: Compare packed half-precision (16-bit) floating-point
-// elements in "a" and "b" based on the comparison operand specified by "imm8", and store the
-// results in mask vector "k" using zeromask "k1" (elements are zeroed out when the
-// corresponding mask bit is not set). Pass SAE as sae to suppress all floating-point
-// exceptions.
+// _mm512_mask_cmp_round_ph_mask: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__mmask32 _mm512_mask_cmp_round_ph_mask(__mmask32 k1, __m512h a, __m512h b, const int imm8, const int sae)
 //	AVX512_FP16: vcmpph k {k}, zmm, zmm {sae}, imm8
@@ -12872,9 +11225,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_cmp_sh_mask: Compare packed half-precision (16-bit) floating-point elements in "a" and
-// "b" based on the comparison operand specified by "imm8", and store the results in mask
-// vector "k".
+// _mm_cmp_sh_mask
 //
 //	__mmask8 _mm_cmp_sh_mask(__m128h a, __m128h b, const int imm8)
 //	AVX512_FP16: vcmpsh k, xmm, xmm, imm8
@@ -12894,9 +11245,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_cmp_round_sh_mask: Compare packed half-precision (16-bit) floating-point elements in "a"
-// and "b" based on the comparison operand specified by "imm8", and store the results in mask
-// vector "k". Pass SAE as sae to suppress all floating-point exceptions.
+// _mm_cmp_round_sh_mask: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__mmask8 _mm_cmp_round_sh_mask(__m128h a, __m128h b, const int imm8, const int sae)
 //	AVX512_FP16: vcmpsh k, xmm, xmm {sae}, imm8
@@ -12916,43 +11265,38 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_mask_cmp_sh_mask: Compare packed half-precision (16-bit) floating-point elements in "a"
-// and "b" based on the comparison operand specified by "imm8", and store the results in mask
-// vector "k" using zeromask "k1" (the element is zeroed out when mask bit 0 is not set).
+// _mm_mask_cmp_sh_mask
 //
 //	__mmask8 _mm_mask_cmp_sh_mask(__mmask8 k1, __m128h a, __m128h b, const int imm8)
 //	AVX512_FP16: vcmpsh k {k}, xmm, xmm, imm8
-//	The Go assembler has no form of vcmpph, so the macro writes the
+//	The Go assembler has no form of vcmpsh, so the macro writes the
 //	machine code with BYTE and takes register numbers.
-//	k: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
-//	k1: the number of a K register, 1 to 7
+//	k: the number of a K register, 1 to 7; it gets the result
+//	k1: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); the macro overwrites it
 //	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
 //	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
 //	imm8: a constant
 //	t0: the number of a K register, 1 to 7
 #define AVX512FP16_MM_MASK_CMP_SH_MASK(k, k1, a, b, imm8, t0) \
+	BYTE $(0x40 ^ ((((k1)>>3)&1)*0x05)); \
+	BYTE $0x0f; \
+	BYTE $0xb6; \
+	BYTE $(0xc0 ^ ((((k1)>>0)&1)*0x09) ^ ((((k1)>>1)&1)*0x12) ^ ((((k1)>>2)&1)*0x24)); \
+	BYTE $0xc4; \
+	BYTE $(0xe1 ^ (((k1)&8)<<2)); \
+	BYTE $0x78; \
+	BYTE $0x92; \
+	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((k1)&7)); \
 	BYTE $0x62; \
 	BYTE $(0xf3 ^ (((b)&24)<<2)); \
-	BYTE $(0x7c ^ (((a)&15)<<3)); \
-	BYTE $(0x08 ^ ((k1)&7) ^ (((a)&16)>>1)); \
+	BYTE $(0x7e ^ (((a)&15)<<3)); \
+	BYTE $(0x08 ^ ((t0)&7) ^ (((a)&16)>>1)); \
 	BYTE $0xc2; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $(0x00 ^ (((imm8))&255)); \
-	BYTE $0xc4; \
-	BYTE $(0xe1 ^ (((k)&8)<<4)); \
-	BYTE $0x79; \
-	BYTE $0x93; \
-	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7)); \
-	BYTE $(0x40 ^ (((k)&8)>>3)); \
-	BYTE $0x83; \
-	BYTE $(0xe0 ^ ((k)&7)); \
-	BYTE $0x01
+	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((b)&7)); \
+	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_mask_cmp_round_sh_mask: Compare packed half-precision (16-bit) floating-point elements
-// in "a" and "b" based on the comparison operand specified by "imm8", and store the results in
-// mask vector "k" using zeromask "k1" (the element is zeroed out when mask bit 0 is not set).
-// Pass SAE as sae to suppress all floating-point exceptions.
+// _mm_mask_cmp_round_sh_mask: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__mmask8 _mm_mask_cmp_round_sh_mask(__mmask8 k1, __m128h a, __m128h b, const int imm8, const int sae)
 //	AVX512_FP16: vcmpsh k {k}, xmm, xmm {sae}, imm8
@@ -12971,7 +11315,7 @@
 	BYTE $(0xc0 ^ ((((k1)>>0)&1)*0x09) ^ ((((k1)>>1)&1)*0x12) ^ ((((k1)>>2)&1)*0x24)); \
 	BYTE $0xc4; \
 	BYTE $(0xe1 ^ (((k1)&8)<<2)); \
-	BYTE $0x79; \
+	BYTE $0x78; \
 	BYTE $0x92; \
 	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((k1)&7)); \
 	BYTE $0x62; \
@@ -12983,9 +11327,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_comi_sh: Compare the lower half-precision (16-bit) floating-point elements in "a" and
-// "b" based on the comparison operand specified by "imm8", and return the boolean result (0 or
-// 1).
+// _mm_comi_sh
 //
 //	int _mm_comi_sh(__m128h a, __m128h b, const int imm8)
 //	AVX512_FP16: vcomish xmm, xmm
@@ -13006,14 +11348,16 @@
 	BYTE $(0x00 ^ (((imm8))&255)); \
 	BYTE $0xc4; \
 	BYTE $(0xe1 ^ (((k)&8)<<4)); \
-	BYTE $0x79; \
+	BYTE $0x78; \
 	BYTE $0x93; \
-	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7))
+	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7)); \
+	BYTE $(0x40 ^ ((((k)>>3)&1)*0x05)); \
+	BYTE $0x0f; \
+	BYTE $0xb6; \
+	BYTE $(0xc0 ^ ((((k)>>0)&1)*0x09) ^ ((((k)>>1)&1)*0x12) ^ ((((k)>>2)&1)*0x24))
 
 
-// _mm_comi_round_sh: Compare the lower half-precision (16-bit) floating-point elements in "a"
-// and "b" based on the comparison operand specified by "imm8", and return the boolean result
-// (0 or 1). Pass SAE as sae to suppress all floating-point exceptions.
+// _mm_comi_round_sh: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	int _mm_comi_round_sh(__m128h a, __m128h b, const int imm8, const int sae)
 //	AVX512_FP16: vcomish xmm, xmm {sae}
@@ -13034,13 +11378,16 @@
 	BYTE $(0x00 ^ (((imm8))&255)); \
 	BYTE $0xc4; \
 	BYTE $(0xe1 ^ (((k)&8)<<4)); \
-	BYTE $0x79; \
+	BYTE $0x78; \
 	BYTE $0x93; \
-	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7))
+	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7)); \
+	BYTE $(0x40 ^ ((((k)>>3)&1)*0x05)); \
+	BYTE $0x0f; \
+	BYTE $0xb6; \
+	BYTE $(0xc0 ^ ((((k)>>0)&1)*0x09) ^ ((((k)>>1)&1)*0x12) ^ ((((k)>>2)&1)*0x24))
 
 
-// _mm_comieq_sh: Compare the lower half-precision (16-bit) floating-point elements in "a" and
-// "b" for equality, and return the boolean result (0 or 1).
+// _mm_comieq_sh
 //
 //	int _mm_comieq_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vcomish xmm, xmm
@@ -13060,13 +11407,16 @@
 	BYTE $0x10; \
 	BYTE $0xc4; \
 	BYTE $(0xe1 ^ (((k)&8)<<4)); \
-	BYTE $0x79; \
+	BYTE $0x78; \
 	BYTE $0x93; \
-	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7))
+	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7)); \
+	BYTE $(0x40 ^ ((((k)>>3)&1)*0x05)); \
+	BYTE $0x0f; \
+	BYTE $0xb6; \
+	BYTE $(0xc0 ^ ((((k)>>0)&1)*0x09) ^ ((((k)>>1)&1)*0x12) ^ ((((k)>>2)&1)*0x24))
 
 
-// _mm_comilt_sh: Compare the lower half-precision (16-bit) floating-point elements in "a" and
-// "b" for less-than, and return the boolean result (0 or 1).
+// _mm_comilt_sh
 //
 //	int _mm_comilt_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vcomish xmm, xmm
@@ -13086,13 +11436,16 @@
 	BYTE $0x01; \
 	BYTE $0xc4; \
 	BYTE $(0xe1 ^ (((k)&8)<<4)); \
-	BYTE $0x79; \
+	BYTE $0x78; \
 	BYTE $0x93; \
-	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7))
+	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7)); \
+	BYTE $(0x40 ^ ((((k)>>3)&1)*0x05)); \
+	BYTE $0x0f; \
+	BYTE $0xb6; \
+	BYTE $(0xc0 ^ ((((k)>>0)&1)*0x09) ^ ((((k)>>1)&1)*0x12) ^ ((((k)>>2)&1)*0x24))
 
 
-// _mm_comile_sh: Compare the lower half-precision (16-bit) floating-point elements in "a" and
-// "b" for less-than-or-equal, and return the boolean result (0 or 1).
+// _mm_comile_sh
 //
 //	int _mm_comile_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vcomish xmm, xmm
@@ -13112,13 +11465,16 @@
 	BYTE $0x02; \
 	BYTE $0xc4; \
 	BYTE $(0xe1 ^ (((k)&8)<<4)); \
-	BYTE $0x79; \
+	BYTE $0x78; \
 	BYTE $0x93; \
-	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7))
+	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7)); \
+	BYTE $(0x40 ^ ((((k)>>3)&1)*0x05)); \
+	BYTE $0x0f; \
+	BYTE $0xb6; \
+	BYTE $(0xc0 ^ ((((k)>>0)&1)*0x09) ^ ((((k)>>1)&1)*0x12) ^ ((((k)>>2)&1)*0x24))
 
 
-// _mm_comigt_sh: Compare the lower half-precision (16-bit) floating-point elements in "a" and
-// "b" for greater-than, and return the boolean result (0 or 1).
+// _mm_comigt_sh
 //
 //	int _mm_comigt_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vcomish xmm, xmm
@@ -13138,13 +11494,16 @@
 	BYTE $0x0e; \
 	BYTE $0xc4; \
 	BYTE $(0xe1 ^ (((k)&8)<<4)); \
-	BYTE $0x79; \
+	BYTE $0x78; \
 	BYTE $0x93; \
-	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7))
+	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7)); \
+	BYTE $(0x40 ^ ((((k)>>3)&1)*0x05)); \
+	BYTE $0x0f; \
+	BYTE $0xb6; \
+	BYTE $(0xc0 ^ ((((k)>>0)&1)*0x09) ^ ((((k)>>1)&1)*0x12) ^ ((((k)>>2)&1)*0x24))
 
 
-// _mm_comige_sh: Compare the lower half-precision (16-bit) floating-point elements in "a" and
-// "b" for greater-than-or-equal, and return the boolean result (0 or 1).
+// _mm_comige_sh
 //
 //	int _mm_comige_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vcomish xmm, xmm
@@ -13164,13 +11523,16 @@
 	BYTE $0x0d; \
 	BYTE $0xc4; \
 	BYTE $(0xe1 ^ (((k)&8)<<4)); \
-	BYTE $0x79; \
+	BYTE $0x78; \
 	BYTE $0x93; \
-	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7))
+	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7)); \
+	BYTE $(0x40 ^ ((((k)>>3)&1)*0x05)); \
+	BYTE $0x0f; \
+	BYTE $0xb6; \
+	BYTE $(0xc0 ^ ((((k)>>0)&1)*0x09) ^ ((((k)>>1)&1)*0x12) ^ ((((k)>>2)&1)*0x24))
 
 
-// _mm_comineq_sh: Compare the lower half-precision (16-bit) floating-point elements in "a" and
-// "b" for not-equal, and return the boolean result (0 or 1).
+// _mm_comineq_sh
 //
 //	int _mm_comineq_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vcomish xmm, xmm
@@ -13190,14 +11552,16 @@
 	BYTE $0x14; \
 	BYTE $0xc4; \
 	BYTE $(0xe1 ^ (((k)&8)<<4)); \
-	BYTE $0x79; \
+	BYTE $0x78; \
 	BYTE $0x93; \
-	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7))
+	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7)); \
+	BYTE $(0x40 ^ ((((k)>>3)&1)*0x05)); \
+	BYTE $0x0f; \
+	BYTE $0xb6; \
+	BYTE $(0xc0 ^ ((((k)>>0)&1)*0x09) ^ ((((k)>>1)&1)*0x12) ^ ((((k)>>2)&1)*0x24))
 
 
-// _mm_ucomieq_sh: Compare the lower half-precision (16-bit) floating-point elements in "a" and
-// "b" for equality, and return the boolean result (0 or 1). This instruction will not signal
-// an exception for QNaNs.
+// _mm_ucomieq_sh
 //
 //	int _mm_ucomieq_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vucomish xmm, xmm
@@ -13217,14 +11581,16 @@
 	BYTE $0x00; \
 	BYTE $0xc4; \
 	BYTE $(0xe1 ^ (((k)&8)<<4)); \
-	BYTE $0x79; \
+	BYTE $0x78; \
 	BYTE $0x93; \
-	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7))
+	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7)); \
+	BYTE $(0x40 ^ ((((k)>>3)&1)*0x05)); \
+	BYTE $0x0f; \
+	BYTE $0xb6; \
+	BYTE $(0xc0 ^ ((((k)>>0)&1)*0x09) ^ ((((k)>>1)&1)*0x12) ^ ((((k)>>2)&1)*0x24))
 
 
-// _mm_ucomilt_sh: Compare the lower half-precision (16-bit) floating-point elements in "a" and
-// "b" for less-than, and return the boolean result (0 or 1). This instruction will not signal
-// an exception for QNaNs.
+// _mm_ucomilt_sh
 //
 //	int _mm_ucomilt_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vucomish xmm, xmm
@@ -13244,14 +11610,16 @@
 	BYTE $0x11; \
 	BYTE $0xc4; \
 	BYTE $(0xe1 ^ (((k)&8)<<4)); \
-	BYTE $0x79; \
+	BYTE $0x78; \
 	BYTE $0x93; \
-	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7))
+	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7)); \
+	BYTE $(0x40 ^ ((((k)>>3)&1)*0x05)); \
+	BYTE $0x0f; \
+	BYTE $0xb6; \
+	BYTE $(0xc0 ^ ((((k)>>0)&1)*0x09) ^ ((((k)>>1)&1)*0x12) ^ ((((k)>>2)&1)*0x24))
 
 
-// _mm_ucomile_sh: Compare the lower half-precision (16-bit) floating-point elements in "a" and
-// "b" for less-than-or-equal, and return the boolean result (0 or 1). This instruction will
-// not signal an exception for QNaNs.
+// _mm_ucomile_sh
 //
 //	int _mm_ucomile_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vucomish xmm, xmm
@@ -13271,14 +11639,16 @@
 	BYTE $0x12; \
 	BYTE $0xc4; \
 	BYTE $(0xe1 ^ (((k)&8)<<4)); \
-	BYTE $0x79; \
+	BYTE $0x78; \
 	BYTE $0x93; \
-	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7))
+	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7)); \
+	BYTE $(0x40 ^ ((((k)>>3)&1)*0x05)); \
+	BYTE $0x0f; \
+	BYTE $0xb6; \
+	BYTE $(0xc0 ^ ((((k)>>0)&1)*0x09) ^ ((((k)>>1)&1)*0x12) ^ ((((k)>>2)&1)*0x24))
 
 
-// _mm_ucomigt_sh: Compare the lower half-precision (16-bit) floating-point elements in "a" and
-// "b" for greater-than, and return the boolean result (0 or 1). This instruction will not
-// signal an exception for QNaNs.
+// _mm_ucomigt_sh
 //
 //	int _mm_ucomigt_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vucomish xmm, xmm
@@ -13298,14 +11668,16 @@
 	BYTE $0x1e; \
 	BYTE $0xc4; \
 	BYTE $(0xe1 ^ (((k)&8)<<4)); \
-	BYTE $0x79; \
+	BYTE $0x78; \
 	BYTE $0x93; \
-	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7))
+	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7)); \
+	BYTE $(0x40 ^ ((((k)>>3)&1)*0x05)); \
+	BYTE $0x0f; \
+	BYTE $0xb6; \
+	BYTE $(0xc0 ^ ((((k)>>0)&1)*0x09) ^ ((((k)>>1)&1)*0x12) ^ ((((k)>>2)&1)*0x24))
 
 
-// _mm_ucomige_sh: Compare the lower half-precision (16-bit) floating-point elements in "a" and
-// "b" for greater-than-or-equal, and return the boolean result (0 or 1). This instruction will
-// not signal an exception for QNaNs.
+// _mm_ucomige_sh
 //
 //	int _mm_ucomige_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vucomish xmm, xmm
@@ -13325,14 +11697,16 @@
 	BYTE $0x1d; \
 	BYTE $0xc4; \
 	BYTE $(0xe1 ^ (((k)&8)<<4)); \
-	BYTE $0x79; \
+	BYTE $0x78; \
 	BYTE $0x93; \
-	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7))
+	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7)); \
+	BYTE $(0x40 ^ ((((k)>>3)&1)*0x05)); \
+	BYTE $0x0f; \
+	BYTE $0xb6; \
+	BYTE $(0xc0 ^ ((((k)>>0)&1)*0x09) ^ ((((k)>>1)&1)*0x12) ^ ((((k)>>2)&1)*0x24))
 
 
-// _mm_ucomineq_sh: Compare the lower half-precision (16-bit) floating-point elements in "a"
-// and "b" for not-equal, and return the boolean result (0 or 1). This instruction will not
-// signal an exception for QNaNs.
+// _mm_ucomineq_sh
 //
 //	int _mm_ucomineq_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vucomish xmm, xmm
@@ -13352,13 +11726,16 @@
 	BYTE $0x04; \
 	BYTE $0xc4; \
 	BYTE $(0xe1 ^ (((k)&8)<<4)); \
-	BYTE $0x79; \
+	BYTE $0x78; \
 	BYTE $0x93; \
-	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7))
+	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7)); \
+	BYTE $(0x40 ^ ((((k)>>3)&1)*0x05)); \
+	BYTE $0x0f; \
+	BYTE $0xb6; \
+	BYTE $(0xc0 ^ ((((k)>>0)&1)*0x09) ^ ((((k)>>1)&1)*0x12) ^ ((((k)>>2)&1)*0x24))
 
 
-// _mm512_cvtepi16_ph: Convert packed signed 16-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst".
+// _mm512_cvtepi16_ph
 //
 //	__m512h _mm512_cvtepi16_ph(__m512i a)
 //	AVX512_FP16: vcvtw2ph zmm, zmm
@@ -13375,10 +11752,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvt_roundepi16_ph: Convert packed signed 16-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst". The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvt_roundepi16_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_cvt_roundepi16_ph(__m512i a, int rounding)
 //	AVX512_FP16: vcvtw2ph zmm, zmm {er}
@@ -13396,9 +11772,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtepi16_ph: Convert packed signed 16-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtepi16_ph
 //
 //	__m512h _mm512_mask_cvtepi16_ph(__m512h src, __mmask32 k, __m512i a)
 //	AVX512_FP16: vcvtw2ph zmm {k}, zmm
@@ -13416,11 +11790,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvt_roundepi16_ph: Convert packed signed 16-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_cvt_roundepi16_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask_cvt_roundepi16_ph(__m512h src, __mmask32 k, __m512i a, int rounding)
 //	AVX512_FP16: vcvtw2ph zmm {k}, zmm {er}
@@ -13439,9 +11811,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtepi16_ph: Convert packed signed 16-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtepi16_ph
 //
 //	__m512h _mm512_maskz_cvtepi16_ph(__mmask32 k, __m512i a)
 //	AVX512_FP16: vcvtw2ph zmm {z}, zmm
@@ -13459,11 +11829,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvt_roundepi16_ph: Convert packed signed 16-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_cvt_roundepi16_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_maskz_cvt_roundepi16_ph(__mmask32 k, __m512i a, int rounding)
 //	AVX512_FP16: vcvtw2ph zmm {z}, zmm {er}
@@ -13482,8 +11850,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtepu16_ph: Convert packed unsigned 16-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst".
+// _mm512_cvtepu16_ph
 //
 //	__m512h _mm512_cvtepu16_ph(__m512i a)
 //	AVX512_FP16: vcvtuw2ph zmm, zmm
@@ -13500,10 +11867,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvt_roundepu16_ph: Convert packed unsigned 16-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst". The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvt_roundepu16_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_cvt_roundepu16_ph(__m512i a, int rounding)
 //	AVX512_FP16: vcvtuw2ph zmm, zmm {er}
@@ -13521,9 +11887,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtepu16_ph: Convert packed unsigned 16-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtepu16_ph
 //
 //	__m512h _mm512_mask_cvtepu16_ph(__m512h src, __mmask32 k, __m512i a)
 //	AVX512_FP16: vcvtuw2ph zmm {k}, zmm
@@ -13541,11 +11905,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvt_roundepu16_ph: Convert packed unsigned 16-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_cvt_roundepu16_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask_cvt_roundepu16_ph(__m512h src, __mmask32 k, __m512i a, int rounding)
 //	AVX512_FP16: vcvtuw2ph zmm {k}, zmm {er}
@@ -13564,9 +11926,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtepu16_ph: Convert packed unsigned 16-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtepu16_ph
 //
 //	__m512h _mm512_maskz_cvtepu16_ph(__mmask32 k, __m512i a)
 //	AVX512_FP16: vcvtuw2ph zmm {z}, zmm
@@ -13584,11 +11944,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvt_roundepu16_ph: Convert packed unsigned 16-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_cvt_roundepu16_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_maskz_cvt_roundepu16_ph(__mmask32 k, __m512i a, int rounding)
 //	AVX512_FP16: vcvtuw2ph zmm {z}, zmm {er}
@@ -13607,8 +11965,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtepi32_ph: Convert packed signed 32-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst".
+// _mm512_cvtepi32_ph
 //
 //	__m256h _mm512_cvtepi32_ph(__m512i a)
 //	AVX512_FP16: vcvtdq2ph ymm, zmm
@@ -13625,10 +11982,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvt_roundepi32_ph: Convert packed signed 32-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst". The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvt_roundepi32_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m256h _mm512_cvt_roundepi32_ph(__m512i a, int rounding)
 //	AVX512_FP16: vcvtdq2ph ymm, zmm {er}
@@ -13646,9 +12002,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtepi32_ph: Convert packed signed 32-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtepi32_ph
 //
 //	__m256h _mm512_mask_cvtepi32_ph(__m256h src, __mmask16 k, __m512i a)
 //	AVX512_FP16: vcvtdq2ph ymm {k}, zmm
@@ -13666,11 +12020,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvt_roundepi32_ph: Convert packed signed 32-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_cvt_roundepi32_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m256h _mm512_mask_cvt_roundepi32_ph(__m256h src, __mmask16 k, __m512i a, int rounding)
 //	AVX512_FP16: vcvtdq2ph ymm {k}, zmm {er}
@@ -13689,9 +12041,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtepi32_ph: Convert packed signed 32-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtepi32_ph
 //
 //	__m256h _mm512_maskz_cvtepi32_ph(__mmask16 k, __m512i a)
 //	AVX512_FP16: vcvtdq2ph ymm {z}, zmm
@@ -13709,11 +12059,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvt_roundepi32_ph: Convert packed signed 32-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_cvt_roundepi32_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m256h _mm512_maskz_cvt_roundepi32_ph(__mmask16 k, __m512i a, int rounding)
 //	AVX512_FP16: vcvtdq2ph ymm {z}, zmm {er}
@@ -13732,8 +12080,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtepu32_ph: Convert packed unsigned 32-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst".
+// _mm512_cvtepu32_ph
 //
 //	__m256h _mm512_cvtepu32_ph(__m512i a)
 //	AVX512_FP16: vcvtudq2ph ymm, zmm
@@ -13750,10 +12097,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvt_roundepu32_ph: Convert packed unsigned 32-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst". The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvt_roundepu32_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m256h _mm512_cvt_roundepu32_ph(__m512i a, int rounding)
 //	AVX512_FP16: vcvtudq2ph ymm, zmm {er}
@@ -13771,9 +12117,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtepu32_ph: Convert packed unsigned 32-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtepu32_ph
 //
 //	__m256h _mm512_mask_cvtepu32_ph(__m256h src, __mmask16 k, __m512i a)
 //	AVX512_FP16: vcvtudq2ph ymm {k}, zmm
@@ -13791,11 +12135,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvt_roundepu32_ph: Convert packed unsigned 32-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_cvt_roundepu32_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m256h _mm512_mask_cvt_roundepu32_ph(__m256h src, __mmask16 k, __m512i a, int rounding)
 //	AVX512_FP16: vcvtudq2ph ymm {k}, zmm {er}
@@ -13814,9 +12156,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtepu32_ph: Convert packed unsigned 32-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtepu32_ph
 //
 //	__m256h _mm512_maskz_cvtepu32_ph(__mmask16 k, __m512i a)
 //	AVX512_FP16: vcvtudq2ph ymm {z}, zmm
@@ -13834,11 +12174,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvt_roundepu32_ph: Convert packed unsigned 32-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_cvt_roundepu32_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m256h _mm512_maskz_cvt_roundepu32_ph(__mmask16 k, __m512i a, int rounding)
 //	AVX512_FP16: vcvtudq2ph ymm {z}, zmm {er}
@@ -13857,8 +12195,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtepi64_ph: Convert packed signed 64-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst".
+// _mm512_cvtepi64_ph
 //
 //	__m128h _mm512_cvtepi64_ph(__m512i a)
 //	AVX512_FP16: vcvtqq2ph xmm, zmm
@@ -13875,10 +12212,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvt_roundepi64_ph: Convert packed signed 64-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst". The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvt_roundepi64_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm512_cvt_roundepi64_ph(__m512i a, int rounding)
 //	AVX512_FP16: vcvtqq2ph xmm, zmm {er}
@@ -13896,9 +12232,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtepi64_ph: Convert packed signed 64-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtepi64_ph
 //
 //	__m128h _mm512_mask_cvtepi64_ph(__m128h src, __mmask8 k, __m512i a)
 //	AVX512_FP16: vcvtqq2ph xmm {k}, zmm
@@ -13916,11 +12250,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvt_roundepi64_ph: Convert packed signed 64-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_cvt_roundepi64_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m128h _mm512_mask_cvt_roundepi64_ph(__m128h src, __mmask8 k, __m512i a, int rounding)
 //	AVX512_FP16: vcvtqq2ph xmm {k}, zmm {er}
@@ -13939,9 +12271,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtepi64_ph: Convert packed signed 64-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtepi64_ph
 //
 //	__m128h _mm512_maskz_cvtepi64_ph(__mmask8 k, __m512i a)
 //	AVX512_FP16: vcvtqq2ph xmm {z}, zmm
@@ -13959,11 +12289,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvt_roundepi64_ph: Convert packed signed 64-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_cvt_roundepi64_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m128h _mm512_maskz_cvt_roundepi64_ph(__mmask8 k, __m512i a, int rounding)
 //	AVX512_FP16: vcvtqq2ph xmm {z}, zmm {er}
@@ -13982,8 +12310,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtepu64_ph: Convert packed unsigned 64-bit integers in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst".
+// _mm512_cvtepu64_ph
 //
 //	__m128h _mm512_cvtepu64_ph(__m512i a)
 //	AVX512_FP16: vcvtuqq2ph xmm, zmm
@@ -14000,10 +12327,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvt_roundepu64_ph: Convert packed unsigned 64-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst". The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvt_roundepu64_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm512_cvt_roundepu64_ph(__m512i a, int rounding)
 //	AVX512_FP16: vcvtuqq2ph xmm, zmm {er}
@@ -14021,9 +12347,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtepu64_ph: Convert packed unsigned 64-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtepu64_ph
 //
 //	__m128h _mm512_mask_cvtepu64_ph(__m128h src, __mmask8 k, __m512i a)
 //	AVX512_FP16: vcvtuqq2ph xmm {k}, zmm
@@ -14041,11 +12365,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvt_roundepu64_ph: Convert packed unsigned 64-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_cvt_roundepu64_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m128h _mm512_mask_cvt_roundepu64_ph(__m128h src, __mmask8 k, __m512i a, int rounding)
 //	AVX512_FP16: vcvtuqq2ph xmm {k}, zmm {er}
@@ -14064,9 +12386,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtepu64_ph: Convert packed unsigned 64-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtepu64_ph
 //
 //	__m128h _mm512_maskz_cvtepu64_ph(__mmask8 k, __m512i a)
 //	AVX512_FP16: vcvtuqq2ph xmm {z}, zmm
@@ -14084,11 +12404,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvt_roundepu64_ph: Convert packed unsigned 64-bit integers in "a" to packed
-// half-precision (16-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_cvt_roundepu64_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m128h _mm512_maskz_cvt_roundepu64_ph(__mmask8 k, __m512i a, int rounding)
 //	AVX512_FP16: vcvtuqq2ph xmm {z}, zmm {er}
@@ -14107,8 +12425,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtpd_ph: Convert packed double-precision (64-bit) floating-point elements in "a" to
-// packed half-precision (16-bit) floating-point elements, and store the results in "dst".
+// _mm512_cvtpd_ph
 //
 //	__m128h _mm512_cvtpd_ph(__m512d a)
 //	AVX512_FP16: vcvtpd2ph xmm, zmm
@@ -14125,10 +12442,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvt_roundpd_ph: Convert packed double-precision (64-bit) floating-point elements in
-// "a" to packed half-precision (16-bit) floating-point elements, and store the results in
-// "dst". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE,
-// RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvt_roundpd_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm512_cvt_roundpd_ph(__m512d a, int rounding)
 //	AVX512_FP16: vcvtpd2ph xmm, zmm {er}
@@ -14146,10 +12462,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtpd_ph: Convert packed double-precision (64-bit) floating-point elements in
-// "a" to packed half-precision (16-bit) floating-point elements, and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// _mm512_mask_cvtpd_ph
 //
 //	__m128h _mm512_mask_cvtpd_ph(__m128h src, __mmask8 k, __m512d a)
 //	AVX512_FP16: vcvtpd2ph xmm {k}, zmm
@@ -14167,11 +12480,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvt_roundpd_ph: Convert packed double-precision (64-bit) floating-point elements
-// in "a" to packed half-precision (16-bit) floating-point elements, and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set). The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE,
-// RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_cvt_roundpd_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m128h _mm512_mask_cvt_roundpd_ph(__m128h src, __mmask8 k, __m512d a, int rounding)
 //	AVX512_FP16: vcvtpd2ph xmm {k}, zmm {er}
@@ -14190,10 +12501,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtpd_ph: Convert packed double-precision (64-bit) floating-point elements in
-// "a" to packed half-precision (16-bit) floating-point elements, and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm512_maskz_cvtpd_ph
 //
 //	__m128h _mm512_maskz_cvtpd_ph(__mmask8 k, __m512d a)
 //	AVX512_FP16: vcvtpd2ph xmm {z}, zmm
@@ -14211,12 +12519,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvt_roundpd_ph: Convert packed double-precision (64-bit) floating-point
-// elements in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set). The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm512_maskz_cvt_roundpd_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m128h _mm512_maskz_cvt_roundpd_ph(__mmask8 k, __m512d a, int rounding)
 //	AVX512_FP16: vcvtpd2ph xmm {z}, zmm {er}
@@ -14235,9 +12540,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtsd_sh: Convert the lower double-precision (64-bit) floating-point element in "b" to a
-// half-precision (16-bit) floating-point elements, store the result in the lower element of
-// "dst", and copy the upper 7 packed elements from "a" to the upper element of "dst".
+// _mm_cvtsd_sh
 //
 //	__m128h _mm_cvtsd_sh(__m128h a, __m128d b)
 //	AVX512_FP16: vcvtsd2sh xmm, xmm, xmm
@@ -14255,11 +12558,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cvt_roundsd_sh: Convert the lower double-precision (64-bit) floating-point element in
-// "b" to a half-precision (16-bit) floating-point elements, store the result in the lower
-// element of "dst", and copy the upper 7 packed elements from "a" to the upper element of
-// "dst". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE,
-// RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_cvt_roundsd_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_cvt_roundsd_sh(__m128h a, __m128d b, const int rounding)
 //	AVX512_FP16: vcvtsd2sh xmm, xmm, xmm {er}
@@ -14278,10 +12579,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_cvtsd_sh: Convert the lower double-precision (64-bit) floating-point element in "b"
-// to a half-precision (16-bit) floating-point elements, store the result in the lower element
-// of "dst" using writemask "k" (the element is copied from "src" when mask bit 0 is not set),
-// and copy the upper 7 packed elements from "a" to the upper element of "dst".
+// _mm_mask_cvtsd_sh
 //
 //	__m128h _mm_mask_cvtsd_sh(__m128h src, __mmask8 k, __m128h a, __m128d b)
 //	AVX512_FP16: vcvtsd2sh xmm {k}, xmm, xmm
@@ -14300,12 +12598,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_cvt_roundsd_sh: Convert the lower double-precision (64-bit) floating-point element
-// in "b" to a half-precision (16-bit) floating-point elements, store the result in the lower
-// element of "dst" using writemask "k" (the element is copied from "src" when mask bit 0 is
-// not set), and copy the upper 7 packed elements from "a" to the upper element of "dst". The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_mask_cvt_roundsd_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_mask_cvt_roundsd_sh(__m128h src, __mmask8 k, __m128h a, __m128d b, const int rounding)
 //	AVX512_FP16: vcvtsd2sh xmm {k}, xmm, xmm {er}
@@ -14325,10 +12620,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_cvtsd_sh: Convert the lower double-precision (64-bit) floating-point element in
-// "b" to a half-precision (16-bit) floating-point elements, store the result in the lower
-// element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not set),
-// and copy the upper 7 packed elements from "a" to the upper element of "dst".
+// _mm_maskz_cvtsd_sh
 //
 //	__m128h _mm_maskz_cvtsd_sh(__mmask8 k, __m128h a, __m128d b)
 //	AVX512_FP16: vcvtsd2sh xmm {z}, xmm, xmm
@@ -14347,12 +12639,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_cvt_roundsd_sh: Convert the lower double-precision (64-bit) floating-point element
-// in "b" to a half-precision (16-bit) floating-point elements, store the result in the lower
-// element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not set),
-// and copy the upper 7 packed elements from "a" to the upper element of "dst". The rounding
-// parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to
-// 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_maskz_cvt_roundsd_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_maskz_cvt_roundsd_sh(__mmask8 k, __m128h a, __m128d b, const int rounding)
 //	AVX512_FP16: vcvtsd2sh xmm {z}, xmm, xmm {er}
@@ -14372,8 +12661,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_cvtxps_ph: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed half-precision (16-bit) floating-point elements, and store the results in "dst".
+// _mm512_cvtxps_ph
 //
 //	__m256h _mm512_cvtxps_ph(__m512 a)
 //	AVX512_FP16: vcvtps2phx ymm, zmm
@@ -14390,10 +12678,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtx_roundps_ph: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed half-precision (16-bit) floating-point elements, and store the results in
-// "dst". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE,
-// RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvtx_roundps_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m256h _mm512_cvtx_roundps_ph(__m512 a, int rounding)
 //	AVX512_FP16: vcvtps2phx ymm, zmm {er}
@@ -14411,10 +12698,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtxps_ph: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed half-precision (16-bit) floating-point elements, and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// _mm512_mask_cvtxps_ph
 //
 //	__m256h _mm512_mask_cvtxps_ph(__m256h src, __mmask16 k, __m512 a)
 //	AVX512_FP16: vcvtps2phx ymm {k}, zmm
@@ -14432,12 +12716,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtx_roundps_ph: Convert packed single-precision (32-bit) floating-point
-// elements in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the corresponding
-// mask bit is not set). The rounding parameter rounds to nearest, down, up or toward zero:
-// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
-// as MXCSR says.
+// _mm512_mask_cvtx_roundps_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m256h _mm512_mask_cvtx_roundps_ph(__m256h src, __mmask16 k, __m512 a, int rounding)
 //	AVX512_FP16: vcvtps2phx ymm {k}, zmm {er}
@@ -14456,10 +12737,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtxps_ph: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed half-precision (16-bit) floating-point elements, and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm512_maskz_cvtxps_ph
 //
 //	__m256h _mm512_maskz_cvtxps_ph(__mmask16 k, __m512 a)
 //	AVX512_FP16: vcvtps2phx ymm {z}, zmm
@@ -14477,12 +12755,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtx_roundps_ph: Convert packed single-precision (32-bit) floating-point
-// elements in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set). The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
-// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
-// says.
+// _mm512_maskz_cvtx_roundps_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m256h _mm512_maskz_cvtx_roundps_ph(__mmask16 k, __m512 a, int rounding)
 //	AVX512_FP16: vcvtps2phx ymm {z}, zmm {er}
@@ -14501,9 +12776,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtss_sh: Convert the lower single-precision (32-bit) floating-point element in "b" to a
-// half-precision (16-bit) floating-point elements, store the result in the lower element of
-// "dst", and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// _mm_cvtss_sh
 //
 //	__m128h _mm_cvtss_sh(__m128h a, __m128 b)
 //	AVX512_FP16: vcvtss2sh xmm, xmm, xmm
@@ -14521,11 +12794,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cvt_roundss_sh: Convert the lower single-precision (32-bit) floating-point element in
-// "b" to a half-precision (16-bit) floating-point elements, store the result in the lower
-// element of "dst", and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst". The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE,
-// RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_cvt_roundss_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_cvt_roundss_sh(__m128h a, __m128 b, const int rounding)
 //	AVX512_FP16: vcvtss2sh xmm, xmm, xmm {er}
@@ -14544,10 +12815,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_cvtss_sh: Convert the lower single-precision (32-bit) floating-point element in "b"
-// to a half-precision (16-bit) floating-point elements, store the result in the lower element
-// of "dst" using writemask "k" (the element is copied from "src" when mask bit 0 is not set),
-// and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// _mm_mask_cvtss_sh
 //
 //	__m128h _mm_mask_cvtss_sh(__m128h src, __mmask8 k, __m128h a, __m128 b)
 //	AVX512_FP16: vcvtss2sh xmm {k}, xmm, xmm
@@ -14566,12 +12834,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_cvt_roundss_sh: Convert the lower single-precision (32-bit) floating-point element
-// in "b" to a half-precision (16-bit) floating-point elements, store the result in the lower
-// element of "dst" using writemask "k" (the element is copied from "src" when mask bit 0 is
-// not set), and copy the upper 7 packed elements from "a" to the upper elements of "dst". The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_mask_cvt_roundss_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_mask_cvt_roundss_sh(__m128h src, __mmask8 k, __m128h a, __m128 b, const int rounding)
 //	AVX512_FP16: vcvtss2sh xmm {k}, xmm, xmm {er}
@@ -14591,10 +12856,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_cvtss_sh: Convert the lower single-precision (32-bit) floating-point element in
-// "b" to a half-precision (16-bit) floating-point elements, store the result in the lower
-// element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not set),
-// and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// _mm_maskz_cvtss_sh
 //
 //	__m128h _mm_maskz_cvtss_sh(__mmask8 k, __m128h a, __m128 b)
 //	AVX512_FP16: vcvtss2sh xmm {z}, xmm, xmm
@@ -14613,12 +12875,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_cvt_roundss_sh: Convert the lower single-precision (32-bit) floating-point element
-// in "b" to a half-precision (16-bit) floating-point elements, store the result in the lower
-// element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not set),
-// and copy the upper 7 packed elements from "a" to the upper elements of "dst". The rounding
-// parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to
-// 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_maskz_cvt_roundss_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_maskz_cvt_roundss_sh(__mmask8 k, __m128h a, __m128 b, const int rounding)
 //	AVX512_FP16: vcvtss2sh xmm {z}, xmm, xmm {er}
@@ -14638,8 +12897,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_cvtph_epi32: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed 32-bit integers, and store the results in "dst".
+// _mm512_cvtph_epi32
 //
 //	__m512i _mm512_cvtph_epi32(__m256h a)
 //	AVX512_FP16: vcvtph2dq zmm, ymm
@@ -14656,10 +12914,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvt_roundph_epi32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 32-bit integers, and store the results in "dst". The rounding parameter rounds
-// to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE
-// macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvt_roundph_epi32: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512i _mm512_cvt_roundph_epi32(__m256h a, int rounding)
 //	AVX512_FP16: vcvtph2dq zmm, ymm {er}
@@ -14677,9 +12934,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtph_epi32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 32-bit integers, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtph_epi32
 //
 //	__m512i _mm512_mask_cvtph_epi32(__m512i src, __mmask16 k, __m256h a)
 //	AVX512_FP16: vcvtph2dq zmm {k}, ymm
@@ -14697,11 +12952,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvt_roundph_epi32: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed 32-bit integers, and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set). The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_cvt_roundph_epi32: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512i _mm512_mask_cvt_roundph_epi32(__m512i src, __mmask16 k, __m256h a, int rounding)
 //	AVX512_FP16: vcvtph2dq zmm {k}, ymm {er}
@@ -14720,9 +12973,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtph_epi32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 32-bit integers, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtph_epi32
 //
 //	__m512i _mm512_maskz_cvtph_epi32(__mmask16 k, __m256h a)
 //	AVX512_FP16: vcvtph2dq zmm {z}, ymm
@@ -14740,11 +12991,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvt_roundph_epi32: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed 32-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). The rounding parameter
-// rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a
-// BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_cvt_roundph_epi32: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512i _mm512_maskz_cvt_roundph_epi32(__mmask16 k, __m256h a, int rounding)
 //	AVX512_FP16: vcvtph2dq zmm {z}, ymm {er}
@@ -14763,8 +13012,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvttph_epi32: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed 32-bit integers with truncation, and store the results in "dst".
+// _mm512_cvttph_epi32
 //
 //	__m512i _mm512_cvttph_epi32(__m256h a)
 //	AVX512_FP16: vcvttph2dq zmm, ymm
@@ -14781,9 +13029,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtt_roundph_epi32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 32-bit integers with truncation, and store the results in "dst". Pass SAE as
-// sae to suppress all floating-point exceptions.
+// _mm512_cvtt_roundph_epi32: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_cvtt_roundph_epi32(__m256h a, int sae)
 //	AVX512_FP16: vcvttph2dq zmm, ymm {sae}
@@ -14800,9 +13046,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvttph_epi32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 32-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvttph_epi32
 //
 //	__m512i _mm512_mask_cvttph_epi32(__m512i src, __mmask16 k, __m256h a)
 //	AVX512_FP16: vcvttph2dq zmm {k}, ymm
@@ -14820,10 +13064,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtt_roundph_epi32: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed 32-bit integers with truncation, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set). Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_mask_cvtt_roundph_epi32: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_mask_cvtt_roundph_epi32(__m512i src, __mmask16 k, __m256h a, int sae)
 //	AVX512_FP16: vcvttph2dq zmm {k}, ymm {sae}
@@ -14841,9 +13082,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvttph_epi32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 32-bit integers with truncation, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvttph_epi32
 //
 //	__m512i _mm512_maskz_cvttph_epi32(__mmask16 k, __m256h a)
 //	AVX512_FP16: vcvttph2dq zmm {z}, ymm
@@ -14861,10 +13100,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtt_roundph_epi32: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed 32-bit integers with truncation, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
-// Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_maskz_cvtt_roundph_epi32: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_maskz_cvtt_roundph_epi32(__mmask16 k, __m256h a, int sae)
 //	AVX512_FP16: vcvttph2dq zmm {z}, ymm {sae}
@@ -14882,8 +13118,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtph_epu32: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed unsigned 32-bit integers, and store the results in "dst".
+// _mm512_cvtph_epu32
 //
 //	__m512i _mm512_cvtph_epu32(__m256h a)
 //	AVX512_FP16: vcvtph2udq zmm, ymm
@@ -14900,10 +13135,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvt_roundph_epu32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 32-bit integers, and store the results in "dst". The rounding
-// parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to
-// 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvt_roundph_epu32: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512i _mm512_cvt_roundph_epu32(__m256h a, int rounding)
 //	AVX512_FP16: vcvtph2udq zmm, ymm {er}
@@ -14921,9 +13155,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtph_epu32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 32-bit integers, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtph_epu32
 //
 //	__m512i _mm512_mask_cvtph_epu32(__m512i src, __mmask16 k, __m256h a)
 //	AVX512_FP16: vcvtph2udq zmm {k}, ymm
@@ -14941,11 +13173,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvt_roundph_epu32: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed unsigned 32-bit integers, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_cvt_roundph_epu32: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512i _mm512_mask_cvt_roundph_epu32(__m512i src, __mmask16 k, __m256h a, int rounding)
 //	AVX512_FP16: vcvtph2udq zmm {k}, ymm {er}
@@ -14964,9 +13194,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtph_epu32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 32-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtph_epu32
 //
 //	__m512i _mm512_maskz_cvtph_epu32(__mmask16 k, __m256h a)
 //	AVX512_FP16: vcvtph2udq zmm {z}, ymm
@@ -14984,11 +13212,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvt_roundph_epu32: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed unsigned 32-bit integers, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_cvt_roundph_epu32: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512i _mm512_maskz_cvt_roundph_epu32(__mmask16 k, __m256h a, int rounding)
 //	AVX512_FP16: vcvtph2udq zmm {z}, ymm {er}
@@ -15007,8 +13233,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvttph_epu32: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed unsigned 32-bit integers with truncation, and store the results in "dst".
+// _mm512_cvttph_epu32
 //
 //	__m512i _mm512_cvttph_epu32(__m256h a)
 //	AVX512_FP16: vcvttph2udq zmm, ymm
@@ -15025,9 +13250,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtt_roundph_epu32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 32-bit integers with truncation, and store the results in "dst". Pass
-// SAE as sae to suppress all floating-point exceptions.
+// _mm512_cvtt_roundph_epu32: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_cvtt_roundph_epu32(__m256h a, int sae)
 //	AVX512_FP16: vcvttph2udq zmm, ymm {sae}
@@ -15044,9 +13267,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvttph_epu32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 32-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvttph_epu32
 //
 //	__m512i _mm512_mask_cvttph_epu32(__m512i src, __mmask16 k, __m256h a)
 //	AVX512_FP16: vcvttph2udq zmm {k}, ymm
@@ -15064,10 +13285,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtt_roundph_epu32: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed unsigned 32-bit integers with truncation, and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set). Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_mask_cvtt_roundph_epu32: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_mask_cvtt_roundph_epu32(__m512i src, __mmask16 k, __m256h a, int sae)
 //	AVX512_FP16: vcvttph2udq zmm {k}, ymm {sae}
@@ -15085,9 +13303,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvttph_epu32: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 32-bit integers with truncation, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvttph_epu32
 //
 //	__m512i _mm512_maskz_cvttph_epu32(__mmask16 k, __m256h a)
 //	AVX512_FP16: vcvttph2udq zmm {z}, ymm
@@ -15105,10 +13321,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtt_roundph_epu32: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed unsigned 32-bit integers with truncation, and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_maskz_cvtt_roundph_epu32: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_maskz_cvtt_roundph_epu32(__mmask16 k, __m256h a, int sae)
 //	AVX512_FP16: vcvttph2udq zmm {z}, ymm {sae}
@@ -15126,8 +13339,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtph_epi64: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed 64-bit integers, and store the results in "dst".
+// _mm512_cvtph_epi64
 //
 //	__m512i _mm512_cvtph_epi64(__m128h a)
 //	AVX512_FP16: vcvtph2qq zmm, xmm
@@ -15144,10 +13356,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvt_roundph_epi64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 64-bit integers, and store the results in "dst". The rounding parameter rounds
-// to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE
-// macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvt_roundph_epi64: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512i _mm512_cvt_roundph_epi64(__m128h a, int rounding)
 //	AVX512_FP16: vcvtph2qq zmm, xmm {er}
@@ -15165,9 +13376,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtph_epi64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 64-bit integers, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtph_epi64
 //
 //	__m512i _mm512_mask_cvtph_epi64(__m512i src, __mmask8 k, __m128h a)
 //	AVX512_FP16: vcvtph2qq zmm {k}, xmm
@@ -15185,11 +13394,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvt_roundph_epi64: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed 64-bit integers, and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set). The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_cvt_roundph_epi64: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512i _mm512_mask_cvt_roundph_epi64(__m512i src, __mmask8 k, __m128h a, int rounding)
 //	AVX512_FP16: vcvtph2qq zmm {k}, xmm {er}
@@ -15208,9 +13415,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtph_epi64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 64-bit integers, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtph_epi64
 //
 //	__m512i _mm512_maskz_cvtph_epi64(__mmask8 k, __m128h a)
 //	AVX512_FP16: vcvtph2qq zmm {z}, xmm
@@ -15228,11 +13433,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvt_roundph_epi64: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed 64-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). The rounding parameter
-// rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a
-// BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_cvt_roundph_epi64: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512i _mm512_maskz_cvt_roundph_epi64(__mmask8 k, __m128h a, int rounding)
 //	AVX512_FP16: vcvtph2qq zmm {z}, xmm {er}
@@ -15251,8 +13454,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvttph_epi64: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed 64-bit integers with truncation, and store the results in "dst".
+// _mm512_cvttph_epi64
 //
 //	__m512i _mm512_cvttph_epi64(__m128h a)
 //	AVX512_FP16: vcvttph2qq zmm, xmm
@@ -15269,9 +13471,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtt_roundph_epi64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 64-bit integers with truncation, and store the results in "dst". Pass SAE as
-// sae to suppress all floating-point exceptions.
+// _mm512_cvtt_roundph_epi64: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_cvtt_roundph_epi64(__m128h a, int sae)
 //	AVX512_FP16: vcvttph2qq zmm, xmm {sae}
@@ -15288,9 +13488,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvttph_epi64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 64-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvttph_epi64
 //
 //	__m512i _mm512_mask_cvttph_epi64(__m512i src, __mmask8 k, __m128h a)
 //	AVX512_FP16: vcvttph2qq zmm {k}, xmm
@@ -15308,10 +13506,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtt_roundph_epi64: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed 64-bit integers with truncation, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set). Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_mask_cvtt_roundph_epi64: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_mask_cvtt_roundph_epi64(__m512i src, __mmask8 k, __m128h a, int sae)
 //	AVX512_FP16: vcvttph2qq zmm {k}, xmm {sae}
@@ -15329,9 +13524,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvttph_epi64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 64-bit integers with truncation, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvttph_epi64
 //
 //	__m512i _mm512_maskz_cvttph_epi64(__mmask8 k, __m128h a)
 //	AVX512_FP16: vcvttph2qq zmm {z}, xmm
@@ -15349,10 +13542,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtt_roundph_epi64: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed 64-bit integers with truncation, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
-// Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_maskz_cvtt_roundph_epi64: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_maskz_cvtt_roundph_epi64(__mmask8 k, __m128h a, int sae)
 //	AVX512_FP16: vcvttph2qq zmm {z}, xmm {sae}
@@ -15370,8 +13560,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtph_epu64: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed unsigned 64-bit integers, and store the results in "dst".
+// _mm512_cvtph_epu64
 //
 //	__m512i _mm512_cvtph_epu64(__m128h a)
 //	AVX512_FP16: vcvtph2uqq zmm, xmm
@@ -15388,10 +13577,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvt_roundph_epu64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers, and store the results in "dst". The rounding
-// parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to
-// 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvt_roundph_epu64: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512i _mm512_cvt_roundph_epu64(__m128h a, int rounding)
 //	AVX512_FP16: vcvtph2uqq zmm, xmm {er}
@@ -15409,9 +13597,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtph_epu64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtph_epu64
 //
 //	__m512i _mm512_mask_cvtph_epu64(__m512i src, __mmask8 k, __m128h a)
 //	AVX512_FP16: vcvtph2uqq zmm {k}, xmm
@@ -15429,11 +13615,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvt_roundph_epu64: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed unsigned 64-bit integers, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_cvt_roundph_epu64: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512i _mm512_mask_cvt_roundph_epu64(__m512i src, __mmask8 k, __m128h a, int rounding)
 //	AVX512_FP16: vcvtph2uqq zmm {k}, xmm {er}
@@ -15452,9 +13636,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtph_epu64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtph_epu64
 //
 //	__m512i _mm512_maskz_cvtph_epu64(__mmask8 k, __m128h a)
 //	AVX512_FP16: vcvtph2uqq zmm {z}, xmm
@@ -15472,11 +13654,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvt_roundph_epu64: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed unsigned 64-bit integers, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_cvt_roundph_epu64: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512i _mm512_maskz_cvt_roundph_epu64(__mmask8 k, __m128h a, int rounding)
 //	AVX512_FP16: vcvtph2uqq zmm {z}, xmm  {er}
@@ -15495,8 +13675,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvttph_epu64: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed unsigned 64-bit integers with truncation, and store the results in "dst".
+// _mm512_cvttph_epu64
 //
 //	__m512i _mm512_cvttph_epu64(__m128h a)
 //	AVX512_FP16: vcvttph2uqq zmm, xmm
@@ -15513,9 +13692,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtt_roundph_epu64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers with truncation, and store the results in "dst". Pass
-// SAE as sae to suppress all floating-point exceptions.
+// _mm512_cvtt_roundph_epu64: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_cvtt_roundph_epu64(__m128h a, int sae)
 //	AVX512_FP16: vcvttph2uqq zmm, xmm {sae}
@@ -15532,9 +13709,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvttph_epu64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvttph_epu64
 //
 //	__m512i _mm512_mask_cvttph_epu64(__m512i src, __mmask8 k, __m128h a)
 //	AVX512_FP16: vcvttph2uqq zmm {k}, xmm
@@ -15552,10 +13727,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtt_roundph_epu64: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed unsigned 64-bit integers with truncation, and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set). Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_mask_cvtt_roundph_epu64: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_mask_cvtt_roundph_epu64(__m512i src, __mmask8 k, __m128h a, int sae)
 //	AVX512_FP16: vcvttph2uqq zmm {k}, xmm {sae}
@@ -15573,9 +13745,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvttph_epu64: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers with truncation, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvttph_epu64
 //
 //	__m512i _mm512_maskz_cvttph_epu64(__mmask8 k, __m128h a)
 //	AVX512_FP16: vcvttph2uqq zmm {z}, xmm
@@ -15593,10 +13763,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtt_roundph_epu64: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed unsigned 64-bit integers with truncation, and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_maskz_cvtt_roundph_epu64: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_maskz_cvtt_roundph_epu64(__mmask8 k, __m128h a, int sae)
 //	AVX512_FP16: vcvttph2uqq zmm {z}, xmm {sae}
@@ -15614,8 +13781,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtph_epi16: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed 16-bit integers, and store the results in "dst".
+// _mm512_cvtph_epi16
 //
 //	__m512i _mm512_cvtph_epi16(__m512h a)
 //	AVX512_FP16: vcvtph2w zmm, zmm
@@ -15632,10 +13798,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvt_roundph_epi16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 16-bit integers, and store the results in "dst". The rounding parameter rounds
-// to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE
-// macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvt_roundph_epi16: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512i _mm512_cvt_roundph_epi16(__m512h a, int rounding)
 //	AVX512_FP16: vcvtph2w zmm, zmm {er}
@@ -15653,9 +13818,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtph_epi16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 16-bit integers, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtph_epi16
 //
 //	__m512i _mm512_mask_cvtph_epi16(__m512i src, __mmask32 k, __m512h a)
 //	AVX512_FP16: vcvtph2w zmm {k}, zmm
@@ -15673,11 +13836,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvt_roundph_epi16: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed 16-bit integers, and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set). The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_cvt_roundph_epi16: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512i _mm512_mask_cvt_roundph_epi16(__m512i src, __mmask32 k, __m512h a, int rounding)
 //	AVX512_FP16: vcvtph2w zmm {k}, zmm {er}
@@ -15696,9 +13857,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtph_epi16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 16-bit integers, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtph_epi16
 //
 //	__m512i _mm512_maskz_cvtph_epi16(__mmask32 k, __m512h a)
 //	AVX512_FP16: vcvtph2w zmm {z}, zmm
@@ -15716,11 +13875,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvt_roundph_epi16: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed 16-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). The rounding parameter
-// rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a
-// BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_cvt_roundph_epi16: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512i _mm512_maskz_cvt_roundph_epi16(__mmask32 k, __m512h a, int rounding)
 //	AVX512_FP16: vcvtph2w zmm {z}, zmm {er}
@@ -15739,8 +13896,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvttph_epi16: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed 16-bit integers with truncation, and store the results in "dst".
+// _mm512_cvttph_epi16
 //
 //	__m512i _mm512_cvttph_epi16(__m512h a)
 //	AVX512_FP16: vcvttph2w zmm, zmm
@@ -15757,9 +13913,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtt_roundph_epi16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 16-bit integers with truncation, and store the results in "dst". Pass SAE as
-// sae to suppress all floating-point exceptions.
+// _mm512_cvtt_roundph_epi16: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_cvtt_roundph_epi16(__m512h a, int sae)
 //	AVX512_FP16: vcvttph2w zmm, zmm {sae}
@@ -15776,9 +13930,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvttph_epi16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 16-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvttph_epi16
 //
 //	__m512i _mm512_mask_cvttph_epi16(__m512i src, __mmask32 k, __m512h a)
 //	AVX512_FP16: vcvttph2w zmm {k}, zmm
@@ -15796,10 +13948,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtt_roundph_epi16: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed 16-bit integers with truncation, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set). Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_mask_cvtt_roundph_epi16: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_mask_cvtt_roundph_epi16(__m512i src, __mmask32 k, __m512h a, int sae)
 //	AVX512_FP16: vcvttph2w zmm {k}, zmm {sae}
@@ -15817,9 +13966,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvttph_epi16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed 16-bit integers with truncation, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvttph_epi16
 //
 //	__m512i _mm512_maskz_cvttph_epi16(__mmask32 k, __m512h a)
 //	AVX512_FP16: vcvttph2w zmm {z}, zmm
@@ -15837,10 +13984,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtt_roundph_epi16: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed 16-bit integers with truncation, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
-// Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_maskz_cvtt_roundph_epi16: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_maskz_cvtt_roundph_epi16(__mmask32 k, __m512h a, int sae)
 //	AVX512_FP16: vcvttph2w zmm {z}, zmm {sae}
@@ -15858,8 +14002,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtph_epu16: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed unsigned 16-bit integers, and store the results in "dst".
+// _mm512_cvtph_epu16
 //
 //	__m512i _mm512_cvtph_epu16(__m512h a)
 //	AVX512_FP16: vcvtph2uw zmm, zmm
@@ -15876,9 +14019,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvt_roundph_epu16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 16-bit integers, and store the results in "dst". Pass SAE as sae to
-// suppress all floating-point exceptions.
+// _mm512_cvt_roundph_epu16: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_cvt_roundph_epu16(__m512h a, int sae)
 //	AVX512_FP16: vcvtph2uw zmm, zmm {sae}
@@ -15896,9 +14037,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtph_epu16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 16-bit integers, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtph_epu16
 //
 //	__m512i _mm512_mask_cvtph_epu16(__m512i src, __mmask32 k, __m512h a)
 //	AVX512_FP16: vcvtph2uw zmm {k}, zmm
@@ -15916,10 +14055,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvt_roundph_epu16: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed unsigned 16-bit integers, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_mask_cvt_roundph_epu16: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_mask_cvt_roundph_epu16(__m512i src, __mmask32 k, __m512h a, int sae)
 //	AVX512_FP16: vcvtph2uw zmm {k}, zmm {sae}
@@ -15938,9 +14074,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtph_epu16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 16-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtph_epu16
 //
 //	__m512i _mm512_maskz_cvtph_epu16(__mmask32 k, __m512h a)
 //	AVX512_FP16: vcvtph2uw zmm {z}, zmm
@@ -15958,10 +14092,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvt_roundph_epu16: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed unsigned 16-bit integers, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). Pass SAE
-// as sae to suppress all floating-point exceptions.
+// _mm512_maskz_cvt_roundph_epu16: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_maskz_cvt_roundph_epu16(__mmask32 k, __m512h a, int sae)
 //	AVX512_FP16: vcvtph2uw zmm {z}, zmm {sae}
@@ -15980,8 +14111,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvttph_epu16: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed unsigned 16-bit integers with truncation, and store the results in "dst".
+// _mm512_cvttph_epu16
 //
 //	__m512i _mm512_cvttph_epu16(__m512h a)
 //	AVX512_FP16: vcvttph2uw zmm, zmm
@@ -15998,9 +14128,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtt_roundph_epu16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 16-bit integers with truncation, and store the results in "dst". Pass
-// SAE as sae to suppress all floating-point exceptions.
+// _mm512_cvtt_roundph_epu16: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_cvtt_roundph_epu16(__m512h a, int sae)
 //	AVX512_FP16: vcvttph2uw zmm, zmm {sae}
@@ -16017,9 +14145,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvttph_epu16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 16-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvttph_epu16
 //
 //	__m512i _mm512_mask_cvttph_epu16(__m512i src, __mmask32 k, __m512h a)
 //	AVX512_FP16: vcvttph2uw zmm {k}, zmm
@@ -16037,10 +14163,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtt_roundph_epu16: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed unsigned 16-bit integers with truncation, and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set). Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_mask_cvtt_roundph_epu16: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_mask_cvtt_roundph_epu16(__m512i src, __mmask32 k, __m512h a, int sae)
 //	AVX512_FP16: vcvttph2uw zmm {k}, zmm {sae}
@@ -16058,9 +14181,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvttph_epu16: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed unsigned 16-bit integers with truncation, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvttph_epu16
 //
 //	__m512i _mm512_maskz_cvttph_epu16(__mmask32 k, __m512h a)
 //	AVX512_FP16: vcvttph2uw zmm {z}, zmm
@@ -16078,10 +14199,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtt_roundph_epu16: Convert packed half-precision (16-bit) floating-point
-// elements in "a" to packed unsigned 16-bit integers with truncation, and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_maskz_cvtt_roundph_epu16: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_maskz_cvtt_roundph_epu16(__mmask32 k, __m512h a, int sae)
 //	AVX512_FP16: vcvttph2uw zmm {z}, zmm {sae}
@@ -16099,8 +14217,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtph_pd: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed double-precision (64-bit) floating-point elements, and store the results in "dst".
+// _mm512_cvtph_pd
 //
 //	__m512d _mm512_cvtph_pd(__m128h a)
 //	AVX512_FP16: vcvtph2pd zmm, xmm
@@ -16117,9 +14234,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvt_roundph_pd: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed double-precision (64-bit) floating-point elements, and store the results in "dst".
-// Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_cvt_roundph_pd: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512d _mm512_cvt_roundph_pd(__m128h a, int sae)
 //	AVX512_FP16: vcvtph2pd zmm, xmm {sae}
@@ -16136,10 +14251,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtph_pd: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed double-precision (64-bit) floating-point elements, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// _mm512_mask_cvtph_pd
 //
 //	__m512d _mm512_mask_cvtph_pd(__m512d src, __mmask8 k, __m128h a)
 //	AVX512_FP16: vcvtph2pd zmm {k}, xmm
@@ -16157,10 +14269,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvt_roundph_pd: Convert packed half-precision (16-bit) floating-point elements
-// in "a" to packed double-precision (64-bit) floating-point elements, and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set). Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_mask_cvt_roundph_pd: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512d _mm512_mask_cvt_roundph_pd(__m512d src, __mmask8 k, __m128h a, int sae)
 //	AVX512_FP16: vcvtph2pd zmm {k}, xmm {sae}
@@ -16178,9 +14287,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtph_pd: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed double-precision (64-bit) floating-point elements, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtph_pd
 //
 //	__m512d _mm512_maskz_cvtph_pd(__mmask8 k, __m128h a)
 //	AVX512_FP16: vcvtph2pd zmm {z}, xmm
@@ -16198,10 +14305,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvt_roundph_pd: Convert packed half-precision (16-bit) floating-point elements
-// in "a" to packed double-precision (64-bit) floating-point elements, and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_maskz_cvt_roundph_pd: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512d _mm512_maskz_cvt_roundph_pd(__mmask8 k, __m128h a, int sae)
 //	AVX512_FP16: vcvtph2pd zmm {z}, xmm {sae}
@@ -16219,8 +14323,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtxph_ps: Convert packed half-precision (16-bit) floating-point elements in "a" to
-// packed single-precision (32-bit) floating-point elements, and store the results in "dst".
+// _mm512_cvtxph_ps
 //
 //	__m512 _mm512_cvtxph_ps(__m256h a)
 //	AVX512_FP16: vcvtph2psx zmm, ymm
@@ -16237,9 +14340,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_cvtx_roundph_ps: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed single-precision (32-bit) floating-point elements, and store the results in
-// "dst". Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_cvtx_roundph_ps: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512 _mm512_cvtx_roundph_ps(__m256h a, int sae)
 //	AVX512_FP16: vcvtph2psx zmm, ymm {sae}
@@ -16256,10 +14357,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtxph_ps: Convert packed half-precision (16-bit) floating-point elements in "a"
-// to packed single-precision (32-bit) floating-point elements, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// _mm512_mask_cvtxph_ps
 //
 //	__m512 _mm512_mask_cvtxph_ps(__m512 src, __mmask16 k, __m256h a)
 //	AVX512_FP16: vcvtph2psx zmm {k}, ymm
@@ -16277,10 +14375,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_cvtx_roundph_ps: Convert packed half-precision (16-bit) floating-point elements
-// in "a" to packed single-precision (32-bit) floating-point elements, and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set). Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_mask_cvtx_roundph_ps: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512 _mm512_mask_cvtx_roundph_ps(__m512 src, __mmask16 k, __m256h a, int sae)
 //	AVX512_FP16: vcvtph2psx zmm {k}, ymm {sae}
@@ -16298,10 +14393,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtxph_ps: Convert packed half-precision (16-bit) floating-point elements in
-// "a" to packed single-precision (32-bit) floating-point elements, and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm512_maskz_cvtxph_ps
 //
 //	__m512 _mm512_maskz_cvtxph_ps(__mmask16 k, __m256h a)
 //	AVX512_FP16: vcvtph2psx zmm {z}, ymm
@@ -16319,10 +14411,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_cvtx_roundph_ps: Convert packed half-precision (16-bit) floating-point elements
-// in "a" to packed single-precision (32-bit) floating-point elements, and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_maskz_cvtx_roundph_ps: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512 _mm512_maskz_cvtx_roundph_ps(__mmask16 k, __m256h a, int sae)
 //	AVX512_FP16: vcvtph2psx zmm {z}, ymm {sae}
@@ -16340,9 +14429,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtsh_sd: Convert the lower half-precision (16-bit) floating-point element in "b" to a
-// double-precision (64-bit) floating-point element, store the result in the lower element of
-// "dst", and copy the upper element from "a" to the upper element of "dst".
+// _mm_cvtsh_sd
 //
 //	__m128d _mm_cvtsh_sd(__m128d a, __m128h b)
 //	AVX512_FP16: vcvtsh2sd xmm, xmm, xmm
@@ -16360,10 +14447,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cvt_roundsh_sd: Convert the lower half-precision (16-bit) floating-point element in "b"
-// to a double-precision (64-bit) floating-point element, store the result in the lower element
-// of "dst", and copy the upper element from "a" to the upper element of "dst". Pass SAE as sae
-// to suppress all floating-point exceptions.
+// _mm_cvt_roundsh_sd: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128d _mm_cvt_roundsh_sd(__m128d a, __m128h b, const int sae)
 //	AVX512_FP16: vcvtsh2sd xmm, xmm, xmm {sae}
@@ -16381,10 +14465,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_cvtsh_sd: Convert the lower half-precision (16-bit) floating-point element in "b"
-// to a double-precision (64-bit) floating-point element, store the result in the lower element
-// of "dst" using writemask "k" (the element is copied from "src" when mask bit 0 is not set),
-// and copy the upper element from "a" to the upper element of "dst".
+// _mm_mask_cvtsh_sd
 //
 //	__m128d _mm_mask_cvtsh_sd(__m128d src, __mmask8 k, __m128d a, __m128h b)
 //	AVX512_FP16: vcvtsh2sd xmm {k}, xmm, xmm
@@ -16403,11 +14484,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_cvt_roundsh_sd: Convert the lower half-precision (16-bit) floating-point element in
-// "b" to a double-precision (64-bit) floating-point element, store the result in the lower
-// element of "dst" using writemask "k" (the element is copied from "src" when mask bit 0 is
-// not set), and copy the upper element from "a" to the upper element of "dst". Pass SAE as sae
-// to suppress all floating-point exceptions.
+// _mm_mask_cvt_roundsh_sd: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128d _mm_mask_cvt_roundsh_sd(__m128d src, __mmask8 k, __m128d a, __m128h b, const int sae)
 //	AVX512_FP16: vcvtsh2sd xmm {k}, xmm, xmm {sae}
@@ -16426,10 +14503,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_cvtsh_sd: Convert the lower half-precision (16-bit) floating-point element in "b"
-// to a double-precision (64-bit) floating-point element, store the result in the lower element
-// of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not set), and copy
-// the upper element from "a" to the upper element of "dst".
+// _mm_maskz_cvtsh_sd
 //
 //	__m128d _mm_maskz_cvtsh_sd(__mmask8 k, __m128d a, __m128h b)
 //	AVX512_FP16: vcvtsh2sd xmm {z}, xmm, xmm
@@ -16448,11 +14522,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_cvt_roundsh_sd: Convert the lower half-precision (16-bit) floating-point element
-// in "b" to a double-precision (64-bit) floating-point element, store the result in the lower
-// element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not set),
-// and copy the upper element from "a" to the upper element of "dst". Pass SAE as sae to
-// suppress all floating-point exceptions.
+// _mm_maskz_cvt_roundsh_sd: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128d _mm_maskz_cvt_roundsh_sd(__mmask8 k, __m128d a, __m128h b, const int sae)
 //	AVX512_FP16: vcvtsh2sd xmm {z}, xmm, xmm {sae}
@@ -16471,9 +14541,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cvtsh_ss: Convert the lower half-precision (16-bit) floating-point element in "b" to a
-// single-precision (32-bit) floating-point element, store the result in the lower element of
-// "dst", and copy the upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_cvtsh_ss
 //
 //	__m128 _mm_cvtsh_ss(__m128 a, __m128h b)
 //	AVX512_FP16: vcvtsh2ss xmm, xmm, xmm
@@ -16491,10 +14559,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cvt_roundsh_ss: Convert the lower half-precision (16-bit) floating-point element in "b"
-// to a single-precision (32-bit) floating-point element, store the result in the lower element
-// of "dst", and copy the upper 3 packed elements from "a" to the upper elements of "dst". Pass
-// SAE as sae to suppress all floating-point exceptions.
+// _mm_cvt_roundsh_ss: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128 _mm_cvt_roundsh_ss(__m128 a, __m128h b, const int sae)
 //	AVX512_FP16: vcvtsh2ss xmm, xmm, xmm {sae}
@@ -16512,10 +14577,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_cvtsh_ss: Convert the lower half-precision (16-bit) floating-point element in "b"
-// to a single-precision (32-bit) floating-point element, store the result in the lower element
-// of "dst" using writemask "k" (the element is copied from "src" when mask bit 0 is not set),
-// and copy the upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_mask_cvtsh_ss
 //
 //	__m128 _mm_mask_cvtsh_ss(__m128 src, __mmask8 k, __m128 a, __m128h b)
 //	AVX512_FP16: vcvtsh2ss xmm {k}, xmm, xmm
@@ -16534,11 +14596,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_cvt_roundsh_ss: Convert the lower half-precision (16-bit) floating-point element in
-// "b" to a single-precision (32-bit) floating-point element, store the result in the lower
-// element of "dst" using writemask "k" (the element is copied from "src" when mask bit 0 is
-// not set), and copy the upper 3 packed elements from "a" to the upper elements of "dst". Pass
-// SAE as sae to suppress all floating-point exceptions.
+// _mm_mask_cvt_roundsh_ss: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128 _mm_mask_cvt_roundsh_ss(__m128 src, __mmask8 k, __m128 a, __m128h b, const int sae)
 //	AVX512_FP16: vcvtsh2ss xmm {k}, xmm, xmm {sae}
@@ -16557,10 +14615,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_cvtsh_ss: Convert the lower half-precision (16-bit) floating-point element in "b"
-// to a single-precision (32-bit) floating-point element, store the result in the lower element
-// of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not set), and copy
-// the upper 3 packed elements from "a" to the upper elements of "dst".
+// _mm_maskz_cvtsh_ss
 //
 //	__m128 _mm_maskz_cvtsh_ss(__mmask8 k, __m128 a, __m128h b)
 //	AVX512_FP16: vcvtsh2ss xmm {z}, xmm, xmm
@@ -16579,11 +14634,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_cvt_roundsh_ss: Convert the lower half-precision (16-bit) floating-point element
-// in "b" to a single-precision (32-bit) floating-point element, store the result in the lower
-// element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not set),
-// and copy the upper 3 packed elements from "a" to the upper elements of "dst". Pass SAE as
-// sae to suppress all floating-point exceptions.
+// _mm_maskz_cvt_roundsh_ss: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128 _mm_maskz_cvt_roundsh_ss(__mmask8 k, __m128 a, __m128h b, const int sae)
 //	AVX512_FP16: vcvtsh2ss xmm {z}, xmm, xmm {sae}
@@ -16602,8 +14653,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cvtsh_i32: Convert the lower half-precision (16-bit) floating-point element in "a" to a
-// 32-bit integer, and store the result in "dst".
+// _mm_cvtsh_i32
 //
 //	int _mm_cvtsh_i32(__m128h a)
 //	AVX512_FP16: vcvtsh2si r32, xmm
@@ -16620,10 +14670,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvt_roundsh_i32: Convert the lower half-precision (16-bit) floating-point element in "a"
-// to a 32-bit integer, and store the result in "dst". The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm_cvt_roundsh_i32: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	int _mm_cvt_roundsh_i32(__m128h a, int rounding)
 //	AVX512_FP16: vcvtsh2si r32, xmm {er}
@@ -16641,8 +14690,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtsh_i64: Convert the lower half-precision (16-bit) floating-point element in "a" to a
-// 64-bit integer, and store the result in "dst".
+// _mm_cvtsh_i64
 //
 //	__int64 _mm_cvtsh_i64(__m128h a)
 //	AVX512_FP16: vcvtsh2si r64, xmm
@@ -16659,10 +14707,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvt_roundsh_i64: Convert the lower half-precision (16-bit) floating-point element in "a"
-// to a 64-bit integer, and store the result in "dst". The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm_cvt_roundsh_i64: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__int64 _mm_cvt_roundsh_i64(__m128h a, int rounding)
 //	AVX512_FP16: vcvtsh2si r64, xmm {er}
@@ -16680,8 +14727,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvttsh_i32: Convert the lower half-precision (16-bit) floating-point element in "a" to a
-// 32-bit integer with truncation, and store the result in "dst".
+// _mm_cvttsh_i32
 //
 //	int _mm_cvttsh_i32(__m128h a)
 //	AVX512_FP16: vcvttsh2si r32, xmm
@@ -16698,9 +14744,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtt_roundsh_i32: Convert the lower half-precision (16-bit) floating-point element in
-// "a" to a 32-bit integer with truncation, and store the result in "dst". Pass SAE as sae to
-// suppress all floating-point exceptions.
+// _mm_cvtt_roundsh_i32: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	int _mm_cvtt_roundsh_i32(__m128h a, int sae)
 //	AVX512_FP16: vcvttsh2si r32, xmm {sae}
@@ -16717,8 +14761,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvttsh_i64: Convert the lower half-precision (16-bit) floating-point element in "a" to a
-// 64-bit integer with truncation, and store the result in "dst".
+// _mm_cvttsh_i64
 //
 //	__int64 _mm_cvttsh_i64(__m128h a)
 //	AVX512_FP16: vcvttsh2si r64, xmm
@@ -16735,9 +14778,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtt_roundsh_i64: Convert the lower half-precision (16-bit) floating-point element in
-// "a" to a 64-bit integer with truncation, and store the result in "dst". Pass SAE as sae to
-// suppress all floating-point exceptions.
+// _mm_cvtt_roundsh_i64: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__int64 _mm_cvtt_roundsh_i64(__m128h a, int sae)
 //	AVX512_FP16: vcvttsh2si r64, xmm {sae}
@@ -16754,8 +14795,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtsh_u32: Convert the lower half-precision (16-bit) floating-point element in "a" to an
-// unsigned 32-bit integer, and store the result in "dst".
+// _mm_cvtsh_u32
 //
 //	unsigned int _mm_cvtsh_u32(__m128h a)
 //	AVX512_FP16: vcvtsh2usi r32, xmm
@@ -16772,9 +14812,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvt_roundsh_u32: Convert the lower half-precision (16-bit) floating-point element in "a"
-// to an unsigned 32-bit integer, and store the result in "dst". Pass SAE as sae to suppress
-// all floating-point exceptions.
+// _mm_cvt_roundsh_u32: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	unsigned int _mm_cvt_roundsh_u32(__m128h a, int sae)
 //	AVX512_FP16: vcvtsh2usi r32, xmm {sae}
@@ -16792,8 +14830,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtsh_u64: Convert the lower half-precision (16-bit) floating-point element in "a" to an
-// unsigned 64-bit integer, and store the result in "dst".
+// _mm_cvtsh_u64
 //
 //	unsigned __int64 _mm_cvtsh_u64(__m128h a)
 //	AVX512_FP16: vcvtsh2usi r64, xmm
@@ -16810,10 +14847,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvt_roundsh_u64: Convert the lower half-precision (16-bit) floating-point element in "a"
-// to an unsigned 64-bit integer, and store the result in "dst". The rounding parameter rounds
-// to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE
-// macro); the macro without _round rounds as MXCSR says.
+// _mm_cvt_roundsh_u64: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	unsigned __int64 _mm_cvt_roundsh_u64(__m128h a, int rounding)
 //	AVX512_FP16: vcvtsh2usi r64, xmm {er}
@@ -16831,8 +14867,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvttsh_u32: Convert the lower half-precision (16-bit) floating-point element in "a" to
-// an unsigned 32-bit integer with truncation, and store the result in "dst".
+// _mm_cvttsh_u32
 //
 //	unsigned int _mm_cvttsh_u32(__m128h a)
 //	AVX512_FP16: vcvttsh2usi r32, xmm
@@ -16849,9 +14884,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtt_roundsh_u32: Convert the lower half-precision (16-bit) floating-point element in
-// "a" to an unsigned 32-bit integer with truncation, and store the result in "dst". Pass SAE
-// as sae to suppress all floating-point exceptions.
+// _mm_cvtt_roundsh_u32: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	unsigned int _mm_cvtt_roundsh_u32(__m128h a, int sae)
 //	AVX512_FP16: vcvttsh2usi r32, xmm {sae}
@@ -16868,8 +14901,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvttsh_u64: Convert the lower half-precision (16-bit) floating-point element in "a" to
-// an unsigned 64-bit integer with truncation, and store the result in "dst".
+// _mm_cvttsh_u64
 //
 //	unsigned __int64 _mm_cvttsh_u64(__m128h a)
 //	AVX512_FP16: vcvttsh2usi r64, xmm
@@ -16886,9 +14918,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtt_roundsh_u64: Convert the lower half-precision (16-bit) floating-point element in
-// "a" to an unsigned 64-bit integer with truncation, and store the result in "dst". Pass SAE
-// as sae to suppress all floating-point exceptions.
+// _mm_cvtt_roundsh_u64: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	unsigned __int64 _mm_cvtt_roundsh_u64(__m128h a, int sae)
 //	AVX512_FP16: vcvttsh2usi r64, xmm {sae}
@@ -16905,9 +14935,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvti32_sh: Convert the signed 32-bit integer "b" to a half-precision (16-bit)
-// floating-point element, store the result in the lower element of "dst", and copy the upper 7
-// packed elements from "a" to the upper elements of "dst".
+// _mm_cvti32_sh
 //
 //	__m128h _mm_cvti32_sh(__m128h a, int b)
 //	AVX512_FP16: vcvtsi2sh xmm, xmm, r32
@@ -16925,11 +14953,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cvt_roundi32_sh: Convert the signed 32-bit integer "b" to a half-precision (16-bit)
-// floating-point element, store the result in the lower element of "dst", and copy the upper 7
-// packed elements from "a" to the upper elements of "dst". The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm_cvt_roundi32_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_cvt_roundi32_sh(__m128h a, int b, int rounding)
 //	AVX512_FP16: vcvtsi2sh xmm, xmm, r32 {er}
@@ -16948,9 +14974,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cvtu32_sh: Convert the unsigned 32-bit integer "b" to a half-precision (16-bit)
-// floating-point element, store the result in the lower element of "dst", and copy the upper 7
-// packed elements from "a" to the upper elements of "dst".
+// _mm_cvtu32_sh
 //
 //	__m128h _mm_cvtu32_sh(__m128h a, unsigned int b)
 //	AVX512_FP16: vcvtusi2sh xmm, xmm, r32
@@ -16968,11 +14992,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cvt_roundu32_sh: Convert the unsigned 32-bit integer "b" to a half-precision (16-bit)
-// floating-point element, store the result in the lower element of "dst", and copy the upper 7
-// packed elements from "a" to the upper elements of "dst". The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm_cvt_roundu32_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_cvt_roundu32_sh(__m128h a, unsigned int b, int rounding)
 //	AVX512_FP16: vcvtusi2sh xmm, xmm, r32 {er}
@@ -16991,9 +15013,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cvti64_sh: Convert the signed 64-bit integer "b" to a half-precision (16-bit)
-// floating-point element, store the result in the lower element of "dst", and copy the upper 7
-// packed elements from "a" to the upper elements of "dst".
+// _mm_cvti64_sh
 //
 //	__m128h _mm_cvti64_sh(__m128h a, __int64 b)
 //	AVX512_FP16: vcvtsi2sh xmm, xmm, r64
@@ -17011,11 +15031,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cvt_roundi64_sh: Convert the signed 64-bit integer "b" to a half-precision (16-bit)
-// floating-point element, store the result in the lower element of "dst", and copy the upper 7
-// packed elements from "a" to the upper elements of "dst". The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm_cvt_roundi64_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_cvt_roundi64_sh(__m128h a, __int64 b, int rounding)
 //	AVX512_FP16: vcvtsi2sh xmm, xmm, r64 {er}
@@ -17034,9 +15052,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cvtu64_sh: Convert the unsigned 64-bit integer "b" to a half-precision (16-bit)
-// floating-point element, store the result in the lower element of "dst", and copy the upper 7
-// packed elements from "a" to the upper elements of "dst".
+// _mm_cvtu64_sh
 //
 //	__m128h _mm_cvtu64_sh(__m128h a, unsigned __int64 b)
 //	AVX512_FP16: vcvtusi2sh xmm, xmm, r64
@@ -17054,11 +15070,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cvt_roundu64_sh: Convert the unsigned 64-bit integer "b" to a half-precision (16-bit)
-// floating-point element, store the result in the lower element of "dst", and copy the upper 7
-// packed elements from "a" to the upper elements of "dst". The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm_cvt_roundu64_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_cvt_roundu64_sh(__m128h a, unsigned __int64 b, int rounding)
 //	AVX512_FP16: vcvtusi2sh xmm, xmm, r64 {er}
@@ -17077,8 +15091,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_cvtsi16_si128: Copy 16-bit integer "a" to the lower elements of "dst", and zero the
-// upper elements of "dst".
+// _mm_cvtsi16_si128
 //
 //	__m128i _mm_cvtsi16_si128(short a)
 //	AVX512_FP16: vmovw xmm, r16
@@ -17095,7 +15108,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_cvtsi128_si16: Copy the lower 16-bit integer in "a" to "dst".
+// _mm_cvtsi128_si16
 //
 //	short _mm_cvtsi128_si16(__m128i a)
 //	AVX512_FP16: vmovw r16, xmm
@@ -17104,9 +15117,7 @@
 #define AVX512FP16_MM_CVTSI128_SI16(dst, a) VPEXTRW $0, a, dst
 
 
-// _mm512_max_ph: Compare packed half-precision (16-bit) floating-point elements in "a" and
-// "b", and store packed maximum values in "dst". When both values are zero, or one is a NaN,
-// the result is the second value.
+// _mm512_max_ph: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m512h _mm512_max_ph(__m512h a, __m512h b)
 //	AVX512_FP16: vmaxph zmm, zmm, zmm
@@ -17124,10 +15135,8 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_max_ph: Compare packed half-precision (16-bit) floating-point elements in "a"
-// and "b", and store packed maximum values in "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set). When both values are zero, or one is
-// a NaN, the result is the second value.
+// _mm512_mask_max_ph: When both values are zero, or one is a NaN, the result is the second
+// value.
 //
 //	__m512h _mm512_mask_max_ph(__m512h src, __mmask32 k, __m512h a, __m512h b)
 //	AVX512_FP16: vmaxph zmm {k}, zmm, zmm
@@ -17146,10 +15155,8 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_max_ph: Compare packed half-precision (16-bit) floating-point elements in "a"
-// and "b", and store packed maximum values in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set). When both values are zero, or one is a NaN,
-// the result is the second value.
+// _mm512_maskz_max_ph: When both values are zero, or one is a NaN, the result is the second
+// value.
 //
 //	__m512h _mm512_maskz_max_ph(__mmask32 k, __m512h a, __m512h b)
 //	AVX512_FP16: vmaxph zmm {z}, zmm, zmm
@@ -17168,10 +15175,8 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_max_round_ph: Compare packed half-precision (16-bit) floating-point elements in "a"
-// and "b", and store packed maximum values in "dst". Pass SAE as sae to suppress all
-// floating-point exceptions.When both values are zero, or one is a NaN, the result is the
-// second value.
+// _mm512_max_round_ph: When both values are zero, or one is a NaN, the result is the second
+// value. Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512h _mm512_max_round_ph(__m512h a, __m512h b, int sae)
 //	AVX512_FP16: vmaxph zmm, zmm, zmm {sae}
@@ -17189,11 +15194,8 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_max_round_ph: Compare packed half-precision (16-bit) floating-point elements in
-// "a" and "b", and store packed maximum values in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set). Pass SAE as sae to suppress
-// all floating-point exceptions.When both values are zero, or one is a NaN, the result is the
-// second value.
+// _mm512_mask_max_round_ph: When both values are zero, or one is a NaN, the result is the
+// second value. Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512h _mm512_mask_max_round_ph(__m512h src, __mmask32 k, __m512h a, __m512h b, int sae)
 //	AVX512_FP16: vmaxph zmm {k}, zmm, zmm {sae}
@@ -17212,11 +15214,8 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_max_round_ph: Compare packed half-precision (16-bit) floating-point elements in
-// "a" and "b", and store packed maximum values in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set). Pass SAE as sae to suppress all
-// floating-point exceptions.When both values are zero, or one is a NaN, the result is the
-// second value.
+// _mm512_maskz_max_round_ph: When both values are zero, or one is a NaN, the result is the
+// second value. Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512h _mm512_maskz_max_round_ph(__mmask32 k, __m512h a, __m512h b, int sae)
 //	AVX512_FP16: vmaxph zmm {z}, zmm, zmm {sae}
@@ -17235,9 +15234,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_min_ph: Compare packed half-precision (16-bit) floating-point elements in "a" and
-// "b", and store packed minimum values in "dst". When both values are zero, or one is a NaN,
-// the result is the second value.
+// _mm512_min_ph: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m512h _mm512_min_ph(__m512h a, __m512h b)
 //	AVX512_FP16: vminph zmm, zmm, zmm
@@ -17255,10 +15252,8 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_min_ph: Compare packed half-precision (16-bit) floating-point elements in "a"
-// and "b", and store packed minimum values in "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set). When both values are zero, or one is
-// a NaN, the result is the second value.
+// _mm512_mask_min_ph: When both values are zero, or one is a NaN, the result is the second
+// value.
 //
 //	__m512h _mm512_mask_min_ph(__m512h src, __mmask32 k, __m512h a, __m512h b)
 //	AVX512_FP16: vminph zmm {k}, zmm, zmm
@@ -17277,10 +15272,8 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_min_ph: Compare packed half-precision (16-bit) floating-point elements in "a"
-// and "b", and store packed minimum values in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set). When both values are zero, or one is a NaN,
-// the result is the second value.
+// _mm512_maskz_min_ph: When both values are zero, or one is a NaN, the result is the second
+// value.
 //
 //	__m512h _mm512_maskz_min_ph(__mmask32 k, __m512h a, __m512h b)
 //	AVX512_FP16: vminph zmm {z}, zmm, zmm
@@ -17299,10 +15292,8 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_min_round_ph: Compare packed half-precision (16-bit) floating-point elements in "a"
-// and "b", and store packed minimum values in "dst". Pass SAE as sae to suppress all
-// floating-point exceptions. When both values are zero, or one is a NaN, the result is the
-// second value.
+// _mm512_min_round_ph: When both values are zero, or one is a NaN, the result is the second
+// value. Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512h _mm512_min_round_ph(__m512h a, __m512h b, int sae)
 //	AVX512_FP16: vminph zmm, zmm, zmm {sae}
@@ -17320,11 +15311,8 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_min_round_ph: Compare packed half-precision (16-bit) floating-point elements in
-// "a" and "b", and store packed minimum values in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set). Pass SAE as sae to suppress
-// all floating-point exceptions.When both values are zero, or one is a NaN, the result is the
-// second value.
+// _mm512_mask_min_round_ph: When both values are zero, or one is a NaN, the result is the
+// second value. Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512h _mm512_mask_min_round_ph(__m512h src, __mmask32 k, __m512h a, __m512h b, int sae)
 //	AVX512_FP16: vminph zmm {k}, zmm, zmm {sae}
@@ -17343,11 +15331,8 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_min_round_ph: Compare packed half-precision (16-bit) floating-point elements in
-// "a" and "b", and store packed minimum values in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set). Pass SAE as sae to suppress all
-// floating-point exceptions.When both values are zero, or one is a NaN, the result is the
-// second value.
+// _mm512_maskz_min_round_ph: When both values are zero, or one is a NaN, the result is the
+// second value. Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512h _mm512_maskz_min_round_ph(__mmask32 k, __m512h a, __m512h b, int sae)
 //	AVX512_FP16: vminph zmm {z}, zmm, zmm {sae}
@@ -17366,11 +15351,8 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_reduce_sh: Extract the reduced argument of the lower half-precision (16-bit)
-// floating-point element in "b" by the number of bits specified by "imm8", store the result in
-// the lower element of "dst", and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
-// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm_reduce_sh: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero);
+// bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128h _mm_reduce_sh(__m128h a, __m128h b, int imm8)
 //	AVX512_FP16: vreducesh xmm, xmm, xmm, imm8
@@ -17390,12 +15372,9 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_reduce_round_sh: Extract the reduced argument of the lower half-precision (16-bit)
-// floating-point element in "b" by the number of bits specified by "imm8", store the result in
-// the lower element of "dst", and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
-// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm_reduce_round_sh: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to suppress
+// all floating-point exceptions.
 //
 //	__m128h _mm_reduce_round_sh(__m128h a, __m128h b, int imm8, const int sae)
 //	AVX512_FP16: vreducesh xmm, xmm, xmm {sae}, imm8
@@ -17415,12 +15394,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_mask_reduce_sh: Extract the reduced argument of the lower half-precision (16-bit)
-// floating-point element in "b" by the number of bits specified by "imm8", store the result in
-// the lower element of "dst" using writemask "k" (the element is copied from "src" when mask
-// bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2
-// uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm_mask_reduce_sh: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128h _mm_mask_reduce_sh(__m128h src, __mmask8 k, __m128h a, __m128h b, int imm8)
 //	AVX512_FP16: vreducesh xmm {k}, xmm, xmm, imm8
@@ -17441,13 +15416,9 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_mask_reduce_round_sh: Extract the reduced argument of the lower half-precision (16-bit)
-// floating-point element in "b" by the number of bits specified by "imm8", store the result in
-// the lower element of "dst" using writemask "k" (the element is copied from "src" when mask
-// bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2
-// uses MXCSR instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm_mask_reduce_round_sh: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to
+// suppress all floating-point exceptions.
 //
 //	__m128h _mm_mask_reduce_round_sh(__m128h src, __mmask8 k, __m128h a, __m128h b, int imm8, const int sae)
 //	AVX512_FP16: vreducesh xmm {k}, xmm, xmm {sae}, imm8
@@ -17468,12 +15439,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_maskz_reduce_sh: Extract the reduced argument of the lower half-precision (16-bit)
-// floating-point element in "b" by the number of bits specified by "imm8", store the result in
-// the lower element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is
-// not set), and copy the upper 7 packed elements from "a" to the upper elements of "dst". The
-// rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses MXCSR
-// instead; bit 3 suppresses exceptions.
+// _mm_maskz_reduce_sh: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128h _mm_maskz_reduce_sh(__mmask8 k, __m128h a, __m128h b, int imm8)
 //	AVX512_FP16: vreducesh xmm {z}, xmm, xmm, imm8
@@ -17494,13 +15461,9 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_maskz_reduce_round_sh: Extract the reduced argument of the lower half-precision (16-bit)
-// floating-point element in "b" by the number of bits specified by "imm8", store the result in
-// the lower element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is
-// not set), and copy the upper 7 packed elements from "a" to the upper elements of "dst". The
-// rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses MXCSR
-// instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all floating-point
-// exceptions.
+// _mm_maskz_reduce_round_sh: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to
+// suppress all floating-point exceptions.
 //
 //	__m128h _mm_maskz_reduce_round_sh(__mmask8 k, __m128h a, __m128h b, int imm8, const int sae)
 //	AVX512_FP16: vreducesh xmm {z}, xmm, xmm {sae}, imm8
@@ -17521,8 +15484,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_load_sh: Load a half-precision (16-bit) floating-point element from memory into the
-// lower element of "dst", and zero the upper elements.
+// _mm_load_sh
 //
 //	__m128h _mm_load_sh(void const* mem_addr)
 //	AVX512_FP16: vmovsh xmm, m64
@@ -17539,9 +15501,43 @@
 	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((mem_addr)&7))
 
 
-// _mm512_load_ph: Load 512-bits (composed of 32 packed half-precision (16-bit) floating-point
-// elements) from memory into "dst". "mem_addr" must be aligned on a 64-byte boundary or a
-// general-protection exception may be generated.
+// _mm_mask_load_sh
+//
+//	__m128h _mm_mask_load_sh(__m128h src, __mmask8 k, void const* mem_addr)
+//	AVX512_FP16: vmovsh xmm {k}, m64
+//	The Go assembler has no form of vmovsh, so the macro writes the
+//	machine code with BYTE and takes register numbers.
+//	src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//	k: the number of a K register, 1 to 7
+//	mem_addr: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+#define AVX512FP16_MM_MASK_LOAD_SH(src, k, mem_addr) \
+	BYTE $0x62; \
+	BYTE $(0xf5 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((mem_addr)&8)<<2)); \
+	BYTE $0x7e; \
+	BYTE $(0x08 ^ ((k)&7)); \
+	BYTE $0x10; \
+	BYTE $(0x00 ^ (((src)&7)<<3) ^ ((mem_addr)&7))
+
+
+// _mm_maskz_load_sh
+//
+//	__m128h _mm_maskz_load_sh(__mmask8 k, void const* mem_addr)
+//	AVX512_FP16: vmovsh xmm {z}, m64
+//	The Go assembler has no form of vmovsh, so the macro writes the
+//	machine code with BYTE and takes register numbers.
+//	dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//	k: the number of a K register, 1 to 7
+//	mem_addr: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+#define AVX512FP16_MM_MASKZ_LOAD_SH(dst, k, mem_addr) \
+	BYTE $0x62; \
+	BYTE $(0xf5 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((mem_addr)&8)<<2)); \
+	BYTE $0x7e; \
+	BYTE $(0x88 ^ ((k)&7)); \
+	BYTE $0x10; \
+	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((mem_addr)&7))
+
+
+// _mm512_load_ph
 //
 //	__m512h _mm512_load_ph(void const* mem_addr)
 //	AVX512_FP16: vmovaps zmm, m512
@@ -17550,9 +15546,7 @@
 #define AVX512FP16_MM512_LOAD_PH(dst, mem_addr) VMOVDQA64 mem_addr, dst
 
 
-// _mm512_loadu_ph: Load 512-bits (composed of 32 packed half-precision (16-bit) floating-point
-// elements) from memory into "dst". "mem_addr" does not need to be aligned on any particular
-// boundary.
+// _mm512_loadu_ph
 //
 //	__m512h _mm512_loadu_ph(void const* mem_addr)
 //	AVX512_FP16: vmovups zmm, m512
@@ -17561,8 +15555,7 @@
 #define AVX512FP16_MM512_LOADU_PH(dst, mem_addr) VMOVDQU16 mem_addr, dst
 
 
-// _mm_store_sh: Store the lower half-precision (16-bit) floating-point element from "a" into
-// memory.
+// _mm_store_sh
 //
 //	void _mm_store_sh(void * mem_addr, __m128h a)
 //	AVX512_FP16: vmovsh m16, xmm
@@ -17579,8 +15572,7 @@
 	BYTE $(0x00 ^ ((mem_addr)&7) ^ (((a)&7)<<3))
 
 
-// _mm_mask_store_sh: Store the lower half-precision (16-bit) floating-point element from "a"
-// into memory using writemask "k".
+// _mm_mask_store_sh
 //
 //	void _mm_mask_store_sh(void * mem_addr, __mmask8 k, __m128h a)
 //	AVX512_FP16: vmovsh m16 {k}, xmm
@@ -17598,9 +15590,7 @@
 	BYTE $(0x00 ^ ((mem_addr)&7) ^ (((a)&7)<<3))
 
 
-// _mm512_store_ph: Store 512-bits (composed of 32 packed half-precision (16-bit)
-// floating-point elements) from "a" into memory. "mem_addr" must be aligned on a 64-byte
-// boundary or a general-protection exception may be generated.
+// _mm512_store_ph
 //
 //	void _mm512_store_ph(void * mem_addr, __m512h a)
 //	AVX512_FP16: vmovaps m512, zmm
@@ -17609,9 +15599,7 @@
 #define AVX512FP16_MM512_STORE_PH(mem_addr, a) VMOVDQA64 a, mem_addr
 
 
-// _mm512_storeu_ph: Store 512-bits (composed of 32 packed half-precision (16-bit)
-// floating-point elements) from "a" into memory. "mem_addr" does not need to be aligned on any
-// particular boundary.
+// _mm512_storeu_ph
 //
 //	void _mm512_storeu_ph(void * mem_addr, __m512h a)
 //	AVX512_FP16: vmovups m512, zmm
@@ -17620,9 +15608,7 @@
 #define AVX512FP16_MM512_STOREU_PH(mem_addr, a) VMOVDQU16 a, mem_addr
 
 
-// _mm_move_sh: Move the lower half-precision (16-bit) floating-point element from "b" to the
-// lower element of "dst", and copy the upper 7 packed elements from "a" to the upper elements
-// of "dst".
+// _mm_move_sh
 //
 //	__m128h _mm_move_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vmovsh xmm, xmm, xmm
@@ -17640,10 +15626,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_move_sh: Move the lower half-precision (16-bit) floating-point element from "b" to
-// the lower element of "dst" using writemask "k" (the element is copied from "src" when mask
-// bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst".
+// _mm_mask_move_sh
 //
 //	__m128h _mm_mask_move_sh(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vmovsh xmm {k}, xmm, xmm
@@ -17662,9 +15645,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_move_sh: Move the lower half-precision (16-bit) floating-point element from "b" to
-// the lower element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is
-// not set), and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// _mm_maskz_move_sh
 //
 //	__m128h _mm_maskz_move_sh(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vmovsh xmm {z}, xmm, xmm
@@ -17683,10 +15664,8 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_roundscale_ph: Round packed half-precision (16-bit) floating-point elements in "a" to
-// the number of fraction bits specified by "imm8", and store the results in "dst". The
-// rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses MXCSR
-// instead; bit 3 suppresses exceptions.
+// _mm512_roundscale_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m512h _mm512_roundscale_ph(__m512h a, int imm8)
 //	AVX512_FP16: vrndscaleph zmm, zmm, imm8
@@ -17705,11 +15684,9 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm512_roundscale_round_ph: Round packed half-precision (16-bit) floating-point elements in
-// "a" to the number of fraction bits specified by "imm8", and store the results in "dst". The
-// rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses MXCSR
-// instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all floating-point
-// exceptions.
+// _mm512_roundscale_round_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to
+// suppress all floating-point exceptions.
 //
 //	__m512h _mm512_roundscale_round_ph(__m512h a, int imm8, const int sae)
 //	AVX512_FP16: vrndscaleph zmm, zmm {sae}, imm8
@@ -17728,11 +15705,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm512_mask_roundscale_ph: Round packed half-precision (16-bit) floating-point elements in
-// "a" to the number of fraction bits specified by "imm8", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses
-// MXCSR instead; bit 3 suppresses exceptions.
+// _mm512_mask_roundscale_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m512h _mm512_mask_roundscale_ph(__m512h src, __mmask32 k, __m512h a, int imm8)
 //	AVX512_FP16: vrndscaleph zmm {k}, zmm, imm8
@@ -17752,12 +15726,9 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm512_mask_roundscale_round_ph: Round packed half-precision (16-bit) floating-point
-// elements in "a" to the number of fraction bits specified by "imm8", and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit
-// 2 uses MXCSR instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm512_mask_roundscale_round_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2
+// up, 3 toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae
+// to suppress all floating-point exceptions.
 //
 //	__m512h _mm512_mask_roundscale_round_ph(__m512h src, __mmask32 k, __m512h a, int imm8, const int sae)
 //	AVX512_FP16: vrndscaleph zmm {k}, zmm {sae}, imm8
@@ -17777,11 +15748,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm512_maskz_roundscale_ph: Round packed half-precision (16-bit) floating-point elements in
-// "a" to the number of fraction bits specified by "imm8", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses MXCSR
-// instead; bit 3 suppresses exceptions.
+// _mm512_maskz_roundscale_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m512h _mm512_maskz_roundscale_ph(__mmask32 k, __m512h a, int imm8)
 //	AVX512_FP16: vrndscaleph zmm {z}, zmm, imm8
@@ -17801,12 +15769,9 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm512_maskz_roundscale_round_ph: Round packed half-precision (16-bit) floating-point
-// elements in "a" to the number of fraction bits specified by "imm8", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2
-// uses MXCSR instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm512_maskz_roundscale_round_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2
+// up, 3 toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae
+// to suppress all floating-point exceptions.
 //
 //	__m512h _mm512_maskz_roundscale_round_ph(__mmask32 k, __m512h a, int imm8, const int sae)
 //	AVX512_FP16: vrndscaleph zmm {z}, zmm {sae}, imm8
@@ -17826,11 +15791,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_roundscale_sh: Round the lower half-precision (16-bit) floating-point element in "b" to
-// the number of fraction bits specified by "imm8", store the result in the lower element of
-// "dst", and copy the upper 7 packed elements from "a" to the upper elements of "dst". The
-// rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses MXCSR
-// instead; bit 3 suppresses exceptions.
+// _mm_roundscale_sh: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128h _mm_roundscale_sh(__m128h a, __m128h b, int imm8)
 //	AVX512_FP16: vrndscalesh xmm, xmm, xmm, imm8
@@ -17850,12 +15812,9 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_roundscale_round_sh: Round the lower half-precision (16-bit) floating-point element in
-// "b" to the number of fraction bits specified by "imm8", store the result in the lower
-// element of "dst", and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2
-// uses MXCSR instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm_roundscale_round_sh: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to
+// suppress all floating-point exceptions.
 //
 //	__m128h _mm_roundscale_round_sh(__m128h a, __m128h b, int imm8, const int sae)
 //	AVX512_FP16: vrndscalesh xmm, xmm, xmm {sae}, imm8
@@ -17875,12 +15834,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_mask_roundscale_sh: Round the lower half-precision (16-bit) floating-point element in
-// "b" to the number of fraction bits specified by "imm8", store the result in the lower
-// element of "dst" using writemask "k" (the element is copied from "src" when mask bit 0 is
-// not set), and copy the upper 7 packed elements from "a" to the upper elements of "dst". The
-// rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses MXCSR
-// instead; bit 3 suppresses exceptions.
+// _mm_mask_roundscale_sh: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128h _mm_mask_roundscale_sh(__m128h src, __mmask8 k, __m128h a, __m128h b, int imm8)
 //	AVX512_FP16: vrndscalesh xmm {k}, xmm, xmm, imm8
@@ -17901,13 +15856,9 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_mask_roundscale_round_sh: Round the lower half-precision (16-bit) floating-point element
-// in "b" to the number of fraction bits specified by "imm8", store the result in the lower
-// element of "dst" using writemask "k" (the element is copied from "src" when mask bit 0 is
-// not set), and copy the upper 7 packed elements from "a" to the upper elements of "dst". The
-// rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses MXCSR
-// instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all floating-point
-// exceptions.
+// _mm_mask_roundscale_round_sh: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up,
+// 3 toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to
+// suppress all floating-point exceptions.
 //
 //	__m128h _mm_mask_roundscale_round_sh(__m128h src, __mmask8 k, __m128h a, __m128h b, int imm8, const int sae)
 //	AVX512_FP16: vrndscalesh xmm {k}, xmm, xmm {sae}, imm8
@@ -17928,12 +15879,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_maskz_roundscale_sh: Round the lower half-precision (16-bit) floating-point element in
-// "b" to the number of fraction bits specified by "imm8", store the result in the lower
-// element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not set),
-// and copy the upper 7 packed elements from "a" to the upper elements of "dst". The rounding
-// control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses MXCSR instead;
-// bit 3 suppresses exceptions.
+// _mm_maskz_roundscale_sh: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128h _mm_maskz_roundscale_sh(__mmask8 k, __m128h a, __m128h b, int imm8)
 //	AVX512_FP16: vrndscalesh xmm {z}, xmm, xmm, imm8
@@ -17954,13 +15901,9 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_maskz_roundscale_round_sh: Round the lower half-precision (16-bit) floating-point
-// element in "b" to the number of fraction bits specified by "imm8", store the result in the
-// lower element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not
-// set), and copy the upper 7 packed elements from "a" to the upper elements of "dst". The
-// rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses MXCSR
-// instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all floating-point
-// exceptions.
+// _mm_maskz_roundscale_round_sh: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up,
+// 3 toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to
+// suppress all floating-point exceptions.
 //
 //	__m128h _mm_maskz_roundscale_round_sh(__mmask8 k, __m128h a, __m128h b, int imm8, const int sae)
 //	AVX512_FP16: vrndscalesh xmm {z}, xmm, xmm {sae}, imm8
@@ -17981,10 +15924,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm512_getexp_ph: Convert the exponent of each packed half-precision (16-bit) floating-point
-// element in "a" to a half-precision (16-bit) floating-point number representing the integer
-// exponent, and store the results in "dst". This intrinsic essentially calculates
-// "floor(log2(x))" for each element.
+// _mm512_getexp_ph
 //
 //	__m512h _mm512_getexp_ph(__m512h a)
 //	AVX512_FP16: vgetexpph zmm, zmm
@@ -18001,11 +15941,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_getexp_round_ph: Convert the exponent of each packed half-precision (16-bit)
-// floating-point element in "a" to a half-precision (16-bit) floating-point number
-// representing the integer exponent, and store the results in "dst". This intrinsic
-// essentially calculates "floor(log2(x))" for each element. Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm512_getexp_round_ph: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512h _mm512_getexp_round_ph(__m512h a, const int sae)
 //	AVX512_FP16: vgetexpph zmm, zmm {sae}
@@ -18022,11 +15958,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_getexp_ph: Convert the exponent of each packed half-precision (16-bit)
-// floating-point element in "a" to a half-precision (16-bit) floating-point number
-// representing the integer exponent, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set). This intrinsic
-// essentially calculates "floor(log2(x))" for each element.
+// _mm512_mask_getexp_ph
 //
 //	__m512h _mm512_mask_getexp_ph(__m512h src, __mmask32 k, __m512h a)
 //	AVX512_FP16: vgetexpph zmm {k}, zmm
@@ -18044,12 +15976,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_getexp_round_ph: Convert the exponent of each packed half-precision (16-bit)
-// floating-point element in "a" to a half-precision (16-bit) floating-point number
-// representing the integer exponent, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set). This intrinsic
-// essentially calculates "floor(log2(x))" for each element. Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm512_mask_getexp_round_ph: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512h _mm512_mask_getexp_round_ph(__m512h src, __mmask32 k, __m512h a, const int sae)
 //	AVX512_FP16: vgetexpph zmm {k}, zmm {sae}
@@ -18067,11 +15994,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_getexp_ph: Convert the exponent of each packed half-precision (16-bit)
-// floating-point element in "a" to a half-precision (16-bit) floating-point number
-// representing the integer exponent, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). This intrinsic
-// essentially calculates "floor(log2(x))" for each element.
+// _mm512_maskz_getexp_ph
 //
 //	__m512h _mm512_maskz_getexp_ph(__mmask32 k, __m512h a)
 //	AVX512_FP16: vgetexpph zmm {z}, zmm
@@ -18089,12 +16012,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_getexp_round_ph: Convert the exponent of each packed half-precision (16-bit)
-// floating-point element in "a" to a half-precision (16-bit) floating-point number
-// representing the integer exponent, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). This intrinsic
-// essentially calculates "floor(log2(x))" for each element. Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm512_maskz_getexp_round_ph: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512h _mm512_maskz_getexp_round_ph(__mmask32 k, __m512h a, const int sae)
 //	AVX512_FP16: vgetexpph zmm {z}, zmm {sae}
@@ -18112,11 +16030,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_getexp_sh: Convert the exponent of the lower half-precision (16-bit) floating-point
-// element in "b" to a half-precision (16-bit) floating-point number representing the integer
-// exponent, store the result in the lower element of "dst", and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst". This intrinsic essentially calculates
-// "floor(log2(x))" for the lower element.
+// _mm_getexp_sh
 //
 //	__m128h _mm_getexp_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vgetexpsh xmm, xmm, xmm
@@ -18134,12 +16048,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_getexp_round_sh: Convert the exponent of the lower half-precision (16-bit)
-// floating-point element in "b" to a half-precision (16-bit) floating-point number
-// representing the integer exponent, store the result in the lower element of "dst", and copy
-// the upper 7 packed elements from "a" to the upper elements of "dst". This intrinsic
-// essentially calculates "floor(log2(x))" for the lower element. Pass SAE as sae to suppress
-// all floating-point exceptions.
+// _mm_getexp_round_sh: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128h _mm_getexp_round_sh(__m128h a, __m128h b, const int sae)
 //	AVX512_FP16: vgetexpsh xmm, xmm, xmm {sae}
@@ -18157,12 +16066,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_getexp_sh: Convert the exponent of the lower half-precision (16-bit) floating-point
-// element in "b" to a half-precision (16-bit) floating-point number representing the integer
-// exponent, store the result in the lower element of "dst" using writemask "k" (the element is
-// copied from "src" when mask bit 0 is not set), and copy the upper 7 packed elements from "a"
-// to the upper elements of "dst". This intrinsic essentially calculates "floor(log2(x))" for
-// the lower element.
+// _mm_mask_getexp_sh
 //
 //	__m128h _mm_mask_getexp_sh(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vgetexpsh xmm {k}, xmm, xmm
@@ -18181,13 +16085,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_getexp_round_sh: Convert the exponent of the lower half-precision (16-bit)
-// floating-point element in "b" to a half-precision (16-bit) floating-point number
-// representing the integer exponent, store the result in the lower element of "dst" using
-// writemask "k" (the element is copied from "src" when mask bit 0 is not set), and copy the
-// upper 7 packed elements from "a" to the upper elements of "dst". This intrinsic essentially
-// calculates "floor(log2(x))" for the lower element. Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm_mask_getexp_round_sh: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128h _mm_mask_getexp_round_sh(__m128h src, __mmask8 k, __m128h a, __m128h b, const int sae)
 //	AVX512_FP16: vgetexpsh xmm {k}, xmm, xmm {sae}
@@ -18206,12 +16104,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_getexp_sh: Convert the exponent of the lower half-precision (16-bit)
-// floating-point element in "b" to a half-precision (16-bit) floating-point number
-// representing the integer exponent, store the result in the lower element of "dst" using
-// zeromask "k" (the element is zeroed out when mask bit 0 is not set), and copy the upper 7
-// packed elements from "a" to the upper elements of "dst". This intrinsic essentially
-// calculates "floor(log2(x))" for the lower element.
+// _mm_maskz_getexp_sh
 //
 //	__m128h _mm_maskz_getexp_sh(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vgetexpsh xmm {z}, xmm, xmm
@@ -18230,13 +16123,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_getexp_round_sh: Convert the exponent of the lower half-precision (16-bit)
-// floating-point element in "b" to a half-precision (16-bit) floating-point number
-// representing the integer exponent, store the result in the lower element of "dst" using
-// zeromask "k" (the element is zeroed out when mask bit 0 is not set), and copy the upper 7
-// packed elements from "a" to the upper elements of "dst". This intrinsic essentially
-// calculates "floor(log2(x))" for the lower element. Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm_maskz_getexp_round_sh: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128h _mm_maskz_getexp_round_sh(__mmask8 k, __m128h a, __m128h b, const int sae)
 //	AVX512_FP16: vgetexpsh xmm {z}, xmm, xmm {sae}
@@ -18255,11 +16142,8 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_getmant_ph: Normalize the mantissas of packed half-precision (16-bit) floating-point
-// elements in "a", and store the results in "dst". This intrinsic essentially calculates
-// "±(2^k)*|x.significand|", where "k" depends on the interval range defined by "norm" and the
-// sign depends on "sign" and the source sign. The result is the mantissa normalized to the
-// interval interv, with the sign chosen by sc.
+// _mm512_getmant_ph: The result is the mantissa normalized to the interval interv, with the
+// sign chosen by sc.
 //
 //	__m512h _mm512_getmant_ph(__m512h a, _MM_MANTISSA_NORM_ENUM norm, _MM_MANTISSA_SIGN_ENUM sign)
 //	AVX512_FP16: vgetmantph zmm, zmm, imm8
@@ -18279,12 +16163,8 @@
 	BYTE $(0x00 ^ ((((sign)<<2|(norm)))&255))
 
 
-// _mm512_getmant_round_ph: Normalize the mantissas of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst". This intrinsic essentially
-// calculates "±(2^k)*|x.significand|", where "k" depends on the interval range defined by
-// "norm" and the sign depends on "sign" and the source sign. The result is the mantissa
-// normalized to the interval interv, with the sign chosen by sc.Pass SAE as sae to suppress
-// all floating-point exceptions.
+// _mm512_getmant_round_ph: The result is the mantissa normalized to the interval interv, with
+// the sign chosen by sc. Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512h _mm512_getmant_round_ph(__m512h a, _MM_MANTISSA_NORM_ENUM norm, _MM_MANTISSA_SIGN_ENUM sign, const int sae)
 //	AVX512_FP16: vgetmantph zmm, zmm {sae}, imm8
@@ -18304,12 +16184,8 @@
 	BYTE $(0x00 ^ ((((sign)<<2|(norm)))&255))
 
 
-// _mm512_mask_getmant_ph: Normalize the mantissas of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set). This intrinsic
-// essentially calculates "±(2^k)*|x.significand|", where "k" depends on the interval range
-// defined by "norm" and the sign depends on "sign" and the source sign. The result is the
-// mantissa normalized to the interval interv, with the sign chosen by sc.
+// _mm512_mask_getmant_ph: The result is the mantissa normalized to the interval interv, with
+// the sign chosen by sc.
 //
 //	__m512h _mm512_mask_getmant_ph(__m512h src, __mmask32 k, __m512h a, _MM_MANTISSA_NORM_ENUM norm, _MM_MANTISSA_SIGN_ENUM sign)
 //	AVX512_FP16: vgetmantph zmm {k}, zmm, imm8
@@ -18330,13 +16206,8 @@
 	BYTE $(0x00 ^ ((((sign)<<2|(norm)))&255))
 
 
-// _mm512_mask_getmant_round_ph: Normalize the mantissas of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set). This intrinsic
-// essentially calculates "±(2^k)*|x.significand|", where "k" depends on the interval range
-// defined by "norm" and the sign depends on "sign" and the source sign. The result is the
-// mantissa normalized to the interval interv, with the sign chosen by sc.Pass SAE as sae to
-// suppress all floating-point exceptions.
+// _mm512_mask_getmant_round_ph: The result is the mantissa normalized to the interval interv,
+// with the sign chosen by sc. Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512h _mm512_mask_getmant_round_ph(__m512h src, __mmask32 k, __m512h a, _MM_MANTISSA_NORM_ENUM norm, _MM_MANTISSA_SIGN_ENUM sign, const int sae)
 //	AVX512_FP16: vgetmantph zmm {k}, zmm {sae}, imm8
@@ -18357,12 +16228,8 @@
 	BYTE $(0x00 ^ ((((sign)<<2|(norm)))&255))
 
 
-// _mm512_maskz_getmant_ph: Normalize the mantissas of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set). This intrinsic essentially
-// calculates "±(2^k)*|x.significand|", where "k" depends on the interval range defined by
-// "norm" and the sign depends on "sign" and the source sign. The result is the mantissa
-// normalized to the interval interv, with the sign chosen by sc.
+// _mm512_maskz_getmant_ph: The result is the mantissa normalized to the interval interv, with
+// the sign chosen by sc.
 //
 //	__m512h _mm512_maskz_getmant_ph(__mmask32 k, __m512h a, _MM_MANTISSA_NORM_ENUM norm, _MM_MANTISSA_SIGN_ENUM sign)
 //	AVX512_FP16: vgetmantph zmm {z}, zmm, imm8
@@ -18383,13 +16250,8 @@
 	BYTE $(0x00 ^ ((((sign)<<2|(norm)))&255))
 
 
-// _mm512_maskz_getmant_round_ph: Normalize the mantissas of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set). This intrinsic essentially
-// calculates "±(2^k)*|x.significand|", where "k" depends on the interval range defined by
-// "norm" and the sign depends on "sign" and the source sign. The result is the mantissa
-// normalized to the interval interv, with the sign chosen by sc.Pass SAE as sae to suppress
-// all floating-point exceptions.
+// _mm512_maskz_getmant_round_ph: The result is the mantissa normalized to the interval interv,
+// with the sign chosen by sc. Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512h _mm512_maskz_getmant_round_ph(__mmask32 k, __m512h a, _MM_MANTISSA_NORM_ENUM norm, _MM_MANTISSA_SIGN_ENUM sign, const int sae)
 //	AVX512_FP16: vgetmantph zmm {z}, zmm {sae}, imm8
@@ -18410,12 +16272,8 @@
 	BYTE $(0x00 ^ ((((sign)<<2|(norm)))&255))
 
 
-// _mm_getmant_sh: Normalize the mantissas of the lower half-precision (16-bit) floating-point
-// element in "b", store the result in the lower element of "dst", and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst". This intrinsic essentially calculates
-// "±(2^k)*|x.significand|", where "k" depends on the interval range defined by "norm" and the
-// sign depends on "sign" and the source sign. The result is the mantissa normalized to the
-// interval interv, with the sign chosen by sc.
+// _mm_getmant_sh: The result is the mantissa normalized to the interval interv, with the sign
+// chosen by sc.
 //
 //	__m128h _mm_getmant_sh(__m128h a, __m128h b, _MM_MANTISSA_NORM_ENUM norm, _MM_MANTISSA_SIGN_ENUM sign)
 //	AVX512_FP16: vgetmantsh xmm, xmm, xmm, imm8
@@ -18436,13 +16294,8 @@
 	BYTE $(0x00 ^ ((((sign)<<2|(norm)))&255))
 
 
-// _mm_getmant_round_sh: Normalize the mantissas of the lower half-precision (16-bit)
-// floating-point element in "b", store the result in the lower element of "dst", and copy the
-// upper 7 packed elements from "a" to the upper elements of "dst". This intrinsic essentially
-// calculates "±(2^k)*|x.significand|", where "k" depends on the interval range defined by
-// "norm" and the sign depends on "sign" and the source sign. The result is the mantissa
-// normalized to the interval interv, with the sign chosen by sc.Pass SAE as sae to suppress
-// all floating-point exceptions.
+// _mm_getmant_round_sh: The result is the mantissa normalized to the interval interv, with the
+// sign chosen by sc. Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128h _mm_getmant_round_sh(__m128h a, __m128h b, _MM_MANTISSA_NORM_ENUM norm, _MM_MANTISSA_SIGN_ENUM sign, const int sae)
 //	AVX512_FP16: vgetmantsh xmm, xmm, xmm {sae}, imm8
@@ -18463,13 +16316,8 @@
 	BYTE $(0x00 ^ ((((sign)<<2|(norm)))&255))
 
 
-// _mm_mask_getmant_sh: Normalize the mantissas of the lower half-precision (16-bit)
-// floating-point element in "b", store the result in the lower element of "dst" using
-// writemask "k" (the element is copied from "src" when mask bit 0 is not set), and copy the
-// upper 7 packed elements from "a" to the upper elements of "dst". This intrinsic essentially
-// calculates "±(2^k)*|x.significand|", where "k" depends on the interval range defined by
-// "norm" and the sign depends on "sign" and the source sign. The result is the mantissa
-// normalized to the interval interv, with the sign chosen by sc.
+// _mm_mask_getmant_sh: The result is the mantissa normalized to the interval interv, with the
+// sign chosen by sc.
 //
 //	__m128h _mm_mask_getmant_sh(__m128h src, __mmask8 k, __m128h a, __m128h b, _MM_MANTISSA_NORM_ENUM norm, _MM_MANTISSA_SIGN_ENUM sign)
 //	AVX512_FP16: vgetmantsh xmm {k}, xmm, xmm, imm8
@@ -18491,14 +16339,8 @@
 	BYTE $(0x00 ^ ((((sign)<<2|(norm)))&255))
 
 
-// _mm_mask_getmant_round_sh: Normalize the mantissas of the lower half-precision (16-bit)
-// floating-point element in "b", store the result in the lower element of "dst" using
-// writemask "k" (the element is copied from "src" when mask bit 0 is not set), and copy the
-// upper 7 packed elements from "a" to the upper elements of "dst". This intrinsic essentially
-// calculates "±(2^k)*|x.significand|", where "k" depends on the interval range defined by
-// "norm" and the sign depends on "sign" and the source sign. The result is the mantissa
-// normalized to the interval interv, with the sign chosen by sc.Pass SAE as sae to suppress
-// all floating-point exceptions.
+// _mm_mask_getmant_round_sh: The result is the mantissa normalized to the interval interv,
+// with the sign chosen by sc. Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128h _mm_mask_getmant_round_sh(__m128h src, __mmask8 k, __m128h a, __m128h b, _MM_MANTISSA_NORM_ENUM norm, _MM_MANTISSA_SIGN_ENUM sign, const int sae)
 //	AVX512_FP16: vgetmantsh xmm {k}, xmm, xmm {sae}, imm8
@@ -18520,13 +16362,8 @@
 	BYTE $(0x00 ^ ((((sign)<<2|(norm)))&255))
 
 
-// _mm_maskz_getmant_sh: Normalize the mantissas of the lower half-precision (16-bit)
-// floating-point element in "b", store the result in the lower element of "dst" using zeromask
-// "k" (the element is zeroed out when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst". This intrinsic essentially calculates
-// "±(2^k)*|x.significand|", where "k" depends on the interval range defined by "norm" and the
-// sign depends on "sign" and the source sign. The result is the mantissa normalized to the
-// interval interv, with the sign chosen by sc.
+// _mm_maskz_getmant_sh: The result is the mantissa normalized to the interval interv, with the
+// sign chosen by sc.
 //
 //	__m128h _mm_maskz_getmant_sh(__mmask8 k, __m128h a, __m128h b, _MM_MANTISSA_NORM_ENUM norm, _MM_MANTISSA_SIGN_ENUM sign)
 //	AVX512_FP16: vgetmantsh xmm {z}, xmm, xmm, imm8
@@ -18548,14 +16385,8 @@
 	BYTE $(0x00 ^ ((((sign)<<2|(norm)))&255))
 
 
-// _mm_maskz_getmant_round_sh: Normalize the mantissas of the lower half-precision (16-bit)
-// floating-point element in "b", store the result in the lower element of "dst" using zeromask
-// "k" (the element is zeroed out when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst". This intrinsic essentially calculates
-// "±(2^k)*|x.significand|", where "k" depends on the interval range defined by "norm" and the
-// sign depends on "sign" and the source sign. The result is the mantissa normalized to the
-// interval interv, with the sign chosen by sc.Pass SAE as sae to suppress all floating-point
-// exceptions.
+// _mm_maskz_getmant_round_sh: The result is the mantissa normalized to the interval interv,
+// with the sign chosen by sc. Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128h _mm_maskz_getmant_round_sh(__mmask8 k, __m128h a, __m128h b, _MM_MANTISSA_NORM_ENUM norm, _MM_MANTISSA_SIGN_ENUM sign, const int sae)
 //	AVX512_FP16: vgetmantsh xmm {z}, xmm, xmm {sae}, imm8
@@ -18577,9 +16408,7 @@
 	BYTE $(0x00 ^ ((((sign)<<2|(norm)))&255))
 
 
-// _mm512_reduce_ph: Extract the reduced argument of packed half-precision (16-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// _mm512_reduce_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
 // zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m512h _mm512_reduce_ph(__m512h a, int imm8)
@@ -18599,11 +16428,9 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm512_reduce_round_ph: Extract the reduced argument of packed half-precision (16-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
-// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm512_reduce_round_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to
+// suppress all floating-point exceptions.
 //
 //	__m512h _mm512_reduce_round_ph(__m512h a, int imm8, const int sae)
 //	AVX512_FP16: vreduceph zmm, zmm {sae}, imm8
@@ -18622,11 +16449,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm512_mask_reduce_ph: Extract the reduced argument of packed half-precision (16-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the corresponding
-// mask bit is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
-// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm512_mask_reduce_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m512h _mm512_mask_reduce_ph(__m512h src, __mmask32 k, __m512h a, int imm8)
 //	AVX512_FP16: vreduceph zmm {k}, zmm, imm8
@@ -18646,12 +16470,9 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm512_mask_reduce_round_ph: Extract the reduced argument of packed half-precision (16-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the corresponding
-// mask bit is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
-// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm512_mask_reduce_round_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to
+// suppress all floating-point exceptions.
 //
 //	__m512h _mm512_mask_reduce_round_ph(__m512h src, __mmask32 k, __m512h a, int imm8, const int sae)
 //	AVX512_FP16: vreduceph zmm {k}, zmm {sae}, imm8
@@ -18671,11 +16492,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm512_maskz_reduce_ph: Extract the reduced argument of packed half-precision (16-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero);
-// bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm512_maskz_reduce_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m512h _mm512_maskz_reduce_ph(__mmask32 k, __m512h a, int imm8)
 //	AVX512_FP16: vreduceph zmm {z}, zmm, imm8
@@ -18695,12 +16513,9 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm512_maskz_reduce_round_ph: Extract the reduced argument of packed half-precision (16-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero);
-// bit 2 uses MXCSR instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm512_maskz_reduce_round_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up,
+// 3 toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to
+// suppress all floating-point exceptions.
 //
 //	__m512h _mm512_maskz_reduce_round_ph(__mmask32 k, __m512h a, int imm8, const int sae)
 //	AVX512_FP16: vreduceph zmm {z}, zmm {sae}, imm8
@@ -18720,8 +16535,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm512_scalef_ph: Scale the packed half-precision (16-bit) floating-point elements in "a"
-// using values from "b", and store the results in "dst".
+// _mm512_scalef_ph
 //
 //	__m512h _mm512_scalef_ph(__m512h a, __m512h b)
 //	AVX512_FP16: vscalefph zmm, zmm, zmm
@@ -18739,10 +16553,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_scalef_round_ph: Scale the packed half-precision (16-bit) floating-point elements in
-// "a" using values from "b", and store the results in "dst". The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm512_scalef_round_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_scalef_round_ph(__m512h a, __m512h b, const int rounding)
 //	AVX512_FP16: vscalefph zmm, zmm, zmm {er}
@@ -18761,9 +16574,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_scalef_ph: Scale the packed half-precision (16-bit) floating-point elements in
-// "a" using values from "b", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_scalef_ph
 //
 //	__m512h _mm512_mask_scalef_ph(__m512h src, __mmask32 k, __m512h a, __m512h b)
 //	AVX512_FP16: vscalefph zmm {k}, zmm, zmm
@@ -18782,11 +16593,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_mask_scalef_round_ph: Scale the packed half-precision (16-bit) floating-point
-// elements in "a" using values from "b", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set). The rounding
-// parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to
-// 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_scalef_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask_scalef_round_ph(__m512h src, __mmask32 k, __m512h a, __m512h b, const int rounding)
 //	AVX512_FP16: vscalefph zmm {k}, zmm, zmm {er}
@@ -18806,9 +16615,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_scalef_ph: Scale the packed half-precision (16-bit) floating-point elements in
-// "a" using values from "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_scalef_ph
 //
 //	__m512h _mm512_maskz_scalef_ph(__mmask32 k, __m512h a, __m512h b)
 //	AVX512_FP16: vscalefph zmm {z}, zmm, zmm
@@ -18827,11 +16634,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_maskz_scalef_round_ph: Scale the packed half-precision (16-bit) floating-point
-// elements in "a" using values from "b", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). The rounding parameter
-// rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a
-// BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_scalef_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_maskz_scalef_round_ph(__mmask32 k, __m512h a, __m512h b, const int rounding)
 //	AVX512_FP16: vscalefph zmm {z}, zmm, zmm {er}
@@ -18851,9 +16656,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_scalef_sh: Scale the packed single-precision (32-bit) floating-point elements in "a"
-// using values from "b", store the result in the lower element of "dst", and copy the upper 7
-// packed elements from "a" to the upper elements of "dst".
+// _mm_scalef_sh
 //
 //	__m128h _mm_scalef_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vscalefsh xmm, xmm, xmm
@@ -18871,11 +16674,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_scalef_round_sh: Scale the packed single-precision (32-bit) floating-point elements in
-// "a" using values from "b", store the result in the lower element of "dst", and copy the
-// upper 7 packed elements from "a" to the upper elements of "dst". The rounding parameter
-// rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a
-// BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_scalef_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_scalef_round_sh(__m128h a, __m128h b, const int rounding)
 //	AVX512_FP16: vscalefsh xmm, xmm, xmm {er}
@@ -18894,10 +16695,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_scalef_sh: Scale the packed single-precision (32-bit) floating-point elements in
-// "a" using values from "b", store the result in the lower element of "dst" using writemask
-// "k" (the element is copied from "src" when mask bit 0 is not set), and copy the upper 7
-// packed elements from "a" to the upper elements of "dst".
+// _mm_mask_scalef_sh
 //
 //	__m128h _mm_mask_scalef_sh(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vscalefsh xmm {k}, xmm, xmm
@@ -18916,12 +16714,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_scalef_round_sh: Scale the packed single-precision (32-bit) floating-point elements
-// in "a" using values from "b", store the result in the lower element of "dst" using writemask
-// "k" (the element is copied from "src" when mask bit 0 is not set), and copy the upper 7
-// packed elements from "a" to the upper elements of "dst". The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm_mask_scalef_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_mask_scalef_round_sh(__m128h src, __mmask8 k, __m128h a, __m128h b, const int rounding)
 //	AVX512_FP16: vscalefsh xmm {k}, xmm, xmm {er}
@@ -18941,10 +16736,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_scalef_sh: Scale the packed single-precision (32-bit) floating-point elements in
-// "a" using values from "b", store the result in the lower element of "dst" using zeromask "k"
-// (the element is zeroed out when mask bit 0 is not set), and copy the upper 7 packed elements
-// from "a" to the upper elements of "dst".
+// _mm_maskz_scalef_sh
 //
 //	__m128h _mm_maskz_scalef_sh(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vscalefsh xmm {z}, xmm, xmm
@@ -18963,12 +16755,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_scalef_round_sh: Scale the packed single-precision (32-bit) floating-point
-// elements in "a" using values from "b", store the result in the lower element of "dst" using
-// zeromask "k" (the element is zeroed out when mask bit 0 is not set), and copy the upper 7
-// packed elements from "a" to the upper elements of "dst". The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm_maskz_scalef_round_sh: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m128h _mm_maskz_scalef_round_sh(__mmask8 k, __m128h a, __m128h b, const int rounding)
 //	AVX512_FP16: vscalefsh xmm {z}, xmm, xmm {er}
@@ -18988,10 +16777,8 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_fpclass_ph_mask: Test packed half-precision (16-bit) floating-point elements in "a"
-// for special categories specified by "imm8", and store the results in mask vector "k". The
-// bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm512_fpclass_ph_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0,
+// 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask32 _mm512_fpclass_ph_mask(__m512h a, int imm8)
 //	AVX512_FP16: vfpclassph k, zmm, imm8
@@ -19010,11 +16797,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm512_mask_fpclass_ph_mask: Test packed half-precision (16-bit) floating-point elements in
-// "a" for special categories specified by "imm8", and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not set).
-// The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm512_mask_fpclass_ph_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04
+// -0, 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask32 _mm512_mask_fpclass_ph_mask(__mmask32 k1, __m512h a, int imm8)
 //	AVX512_FP16: vfpclassph k {k}, zmm, imm8
@@ -19034,10 +16818,8 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_fpclass_sh_mask: Test the lower half-precision (16-bit) floating-point element in "a"
-// for special categories specified by "imm8", and store the result in mask vector "k". The
-// bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm_fpclass_sh_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08
+// +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask8 _mm_fpclass_sh_mask(__m128h a, int imm8)
 //	AVX512_FP16: vfpclasssh k, xmm, imm8
@@ -19056,43 +16838,38 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_mask_fpclass_sh_mask: Test the lower half-precision (16-bit) floating-point element in
-// "a" for special categories specified by "imm8", and store the result in mask vector "k"
-// using zeromask "k1" (the element is zeroed out when mask bit 0 is not set). The bits of imm8
-// select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40
-// negative finite, 0x80 SNaN.
+// _mm_mask_fpclass_sh_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0,
+// 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask8 _mm_mask_fpclass_sh_mask(__mmask8 k1, __m128h a, int imm8)
 //	AVX512_FP16: vfpclasssh k {k}, xmm, imm8
-//	The Go assembler has no form of vfpclassph, so the macro writes the
+//	The Go assembler has no form of vfpclasssh, so the macro writes the
 //	machine code with BYTE and takes register numbers.
-//	k: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
-//	k1: the number of a K register, 1 to 7
+//	k: the number of a K register, 1 to 7; it gets the result
+//	k1: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); the macro overwrites it
 //	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
 //	imm8: a constant
 //	t0: the number of a K register, 1 to 7
 #define AVX512FP16_MM_MASK_FPCLASS_SH_MASK(k, k1, a, imm8, t0) \
+	BYTE $(0x40 ^ ((((k1)>>3)&1)*0x05)); \
+	BYTE $0x0f; \
+	BYTE $0xb6; \
+	BYTE $(0xc0 ^ ((((k1)>>0)&1)*0x09) ^ ((((k1)>>1)&1)*0x12) ^ ((((k1)>>2)&1)*0x24)); \
+	BYTE $0xc4; \
+	BYTE $(0xe1 ^ (((k1)&8)<<2)); \
+	BYTE $0x78; \
+	BYTE $0x92; \
+	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((k1)&7)); \
 	BYTE $0x62; \
 	BYTE $(0xf3 ^ (((a)&24)<<2)); \
 	BYTE $0x7c; \
-	BYTE $(0x08 ^ ((k1)&7)); \
-	BYTE $0x66; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
-	BYTE $(0x00 ^ (((imm8))&255)); \
-	BYTE $0xc4; \
-	BYTE $(0xe1 ^ (((k)&8)<<4)); \
-	BYTE $0x79; \
-	BYTE $0x93; \
-	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((t0)&7)); \
-	BYTE $(0x40 ^ (((k)&8)>>3)); \
-	BYTE $0x83; \
-	BYTE $(0xe0 ^ ((k)&7)); \
-	BYTE $0x01
+	BYTE $(0x08 ^ ((t0)&7)); \
+	BYTE $0x67; \
+	BYTE $(0xc0 ^ (((k)&7)<<3) ^ ((a)&7)); \
+	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm512_permutex2var_ph: Shuffle half-precision (16-bit) floating-point elements in "a" and
-// "b" across lanes using the corresponding selector and index in "idx", and store the results
-// in "dst".
+// _mm512_permutex2var_ph
 //
 //	__m512h _mm512_permutex2var_ph(__m512h a, __m512i idx, __m512h b)
 //	AVX512_FP16: vpermi2w zmm, zmm, zmm; vpermt2w zmm, zmm, zmm
@@ -19102,8 +16879,7 @@
 #define AVX512FP16_MM512_PERMUTEX2VAR_PH(a, idx, b) VPERMT2W b, idx, a
 
 
-// _mm512_mask_blend_ph: Blend packed half-precision (16-bit) floating-point elements from "a"
-// and "b" using control mask "k", and store the results in "dst".
+// _mm512_mask_blend_ph
 //
 //	__m512h _mm512_mask_blend_ph(__mmask32 k, __m512h a, __m512h b)
 //	AVX512_FP16: vpblendmw zmm {k}, zmm, zmm
@@ -19114,8 +16890,7 @@
 #define AVX512FP16_MM512_MASK_BLEND_PH(dst, k, a, b) VPBLENDMW b, a, k, dst
 
 
-// _mm512_permutexvar_ph: Shuffle half-precision (16-bit) floating-point elements in "a" across
-// lanes using the corresponding index in "idx", and store the results in "dst".
+// _mm512_permutexvar_ph
 //
 //	__m512h _mm512_permutexvar_ph(__m512i idx, __m512h a)
 //	AVX512_FP16: vpermw zmm, zmm, zmm
@@ -19125,9 +16900,7 @@
 #define AVX512FP16_MM512_PERMUTEXVAR_PH(dst, idx, a) VPERMW a, idx, dst
 
 
-// _mm512_rsqrt_ph: Compute the approximate reciprocal square root of packed half-precision
-// (16-bit) floating-point elements in "a", and store the results in "dst". The maximum
-// relative error for this approximation is less than 1.5*2^-12.
+// _mm512_rsqrt_ph
 //
 //	__m512h _mm512_rsqrt_ph(__m512h a)
 //	AVX512_FP16: vrsqrtph zmm, zmm
@@ -19144,10 +16917,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_rsqrt_ph: Compute the approximate reciprocal square root of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The maximum relative error for this approximation is less than 1.5*2^-12.
+// _mm512_mask_rsqrt_ph
 //
 //	__m512h _mm512_mask_rsqrt_ph(__m512h src, __mmask32 k, __m512h a)
 //	AVX512_FP16: vrsqrtph zmm {k}, zmm
@@ -19165,10 +16935,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_rsqrt_ph: Compute the approximate reciprocal square root of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// maximum relative error for this approximation is less than 1.5*2^-12.
+// _mm512_maskz_rsqrt_ph
 //
 //	__m512h _mm512_maskz_rsqrt_ph(__mmask32 k, __m512h a)
 //	AVX512_FP16: vrsqrtph zmm {z}, zmm
@@ -19186,10 +16953,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_rsqrt_sh: Compute the approximate reciprocal square root of the lower half-precision
-// (16-bit) floating-point element in "b", store the result in the lower element of "dst", and
-// copy the upper 7 packed elements from "a" to the upper elements of "dst". The maximum
-// relative error for this approximation is less than 1.5*2^-12.
+// _mm_rsqrt_sh
 //
 //	__m128h _mm_rsqrt_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vrsqrtsh xmm, xmm, xmm
@@ -19207,11 +16971,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_rsqrt_sh: Compute the approximate reciprocal square root of the lower
-// half-precision (16-bit) floating-point element in "b", store the result in the lower element
-// of "dst" using writemask "k" (the element is copied from "src" when mask bit 0 is not set),
-// and copy the upper 7 packed elements from "a" to the upper elements of "dst". The maximum
-// relative error for this approximation is less than 1.5*2^-12.
+// _mm_mask_rsqrt_sh
 //
 //	__m128h _mm_mask_rsqrt_sh(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vrsqrtsh xmm {k}, xmm, xmm
@@ -19230,11 +16990,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_rsqrt_sh: Compute the approximate reciprocal square root of the lower
-// half-precision (16-bit) floating-point element in "b", store the result in the lower element
-// of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not set), and copy
-// the upper 7 packed elements from "a" to the upper elements of "dst". The maximum relative
-// error for this approximation is less than 1.5*2^-12.
+// _mm_maskz_rsqrt_sh
 //
 //	__m128h _mm_maskz_rsqrt_sh(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vrsqrtsh xmm {z}, xmm, xmm
@@ -19253,8 +17009,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_sqrt_ph: Compute the square root of packed half-precision (16-bit) floating-point
-// elements in "a", and store the results in "dst".
+// _mm512_sqrt_ph
 //
 //	__m512h _mm512_sqrt_ph(__m512h a)
 //	AVX512_FP16: vsqrtph zmm, zmm
@@ -19271,10 +17026,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_sqrt_round_ph: Compute the square root of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst". The rounding parameter
-// rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a
-// BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_sqrt_round_ph: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512h _mm512_sqrt_round_ph(__m512h a, const int rounding)
 //	AVX512_FP16: vsqrtph zmm, zmm {er}
@@ -19292,9 +17046,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_sqrt_ph: Compute the square root of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_sqrt_ph
 //
 //	__m512h _mm512_mask_sqrt_ph(__m512h src, __mmask32 k, __m512h a)
 //	AVX512_FP16: vsqrtph zmm {k}, zmm
@@ -19312,11 +17064,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_sqrt_round_ph: Compute the square root of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set). The rounding parameter
-// rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a
-// BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_sqrt_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_mask_sqrt_round_ph(__m512h src, __mmask32 k, __m512h a, const int rounding)
 //	AVX512_FP16: vsqrtph zmm {k}, zmm {er}
@@ -19335,9 +17085,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_sqrt_ph: Compute the square root of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_sqrt_ph
 //
 //	__m512h _mm512_maskz_sqrt_ph(__mmask32 k, __m512h a)
 //	AVX512_FP16: vsqrtph zmm {z}, zmm
@@ -19355,11 +17103,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_sqrt_round_ph: Compute the square root of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set). The rounding parameter rounds to
-// nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro);
-// the macro without _round rounds as MXCSR says.
+// _mm512_maskz_sqrt_round_ph: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512h _mm512_maskz_sqrt_round_ph(__mmask32 k, __m512h a, const int rounding)
 //	AVX512_FP16: vsqrtph zmm {z}, zmm {er}
@@ -19378,9 +17124,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_sqrt_sh: Compute the square root of the lower half-precision (16-bit) floating-point
-// element in "b", store the result in the lower element of "dst", and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst".
+// _mm_sqrt_sh
 //
 //	__m128h _mm_sqrt_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vsqrtsh xmm, xmm, xmm
@@ -19398,11 +17142,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_sqrt_round_sh: Compute the square root of the lower half-precision (16-bit)
-// floating-point element in "b", store the result in the lower element of "dst", and copy the
-// upper 7 packed elements from "a" to the upper elements of "dst". The rounding parameter
-// rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a
-// BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_sqrt_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_sqrt_round_sh(__m128h a, __m128h b, const int rounding)
 //	AVX512_FP16: vsqrtsh xmm, xmm, xmm {er}
@@ -19421,10 +17163,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_sqrt_sh: Compute the square root of the lower half-precision (16-bit)
-// floating-point element in "b", store the result in the lower element of "dst" using
-// writemask "k" (the element is copied from "src" when mask bit 0 is not set), and copy the
-// upper 7 packed elements from "a" to the upper elements of "dst".
+// _mm_mask_sqrt_sh
 //
 //	__m128h _mm_mask_sqrt_sh(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vsqrtsh xmm {k}, xmm, xmm
@@ -19443,12 +17182,9 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_sqrt_round_sh: Compute the square root of the lower half-precision (16-bit)
-// floating-point element in "b", store the result in the lower element of "dst" using
-// writemask "k" (the element is copied from "src" when mask bit 0 is not set), and copy the
-// upper 7 packed elements from "a" to the upper elements of "dst". The rounding parameter
-// rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a
-// BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm_mask_sqrt_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_mask_sqrt_round_sh(__m128h src, __mmask8 k, __m128h a, __m128h b, const int rounding)
 //	AVX512_FP16: vsqrtsh xmm {k}, xmm, xmm {er}
@@ -19468,10 +17204,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_sqrt_sh: Compute the square root of the lower half-precision (16-bit)
-// floating-point element in "b", store the result in the lower element of "dst" using zeromask
-// "k" (the element is zeroed out when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst".
+// _mm_maskz_sqrt_sh
 //
 //	__m128h _mm_maskz_sqrt_sh(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vsqrtsh xmm {z}, xmm, xmm
@@ -19490,12 +17223,9 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_sqrt_round_sh: Compute the square root of the lower half-precision (16-bit)
-// floating-point element in "b", store the result in the lower element of "dst" using zeromask
-// "k" (the element is zeroed out when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst". The rounding parameter rounds to nearest,
-// down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the
-// macro without _round rounds as MXCSR says.
+// _mm_maskz_sqrt_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m128h _mm_maskz_sqrt_round_sh(__mmask8 k, __m128h a, __m128h b, const int rounding)
 //	AVX512_FP16: vsqrtsh xmm {z}, xmm, xmm {er}
@@ -19515,9 +17245,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm512_rcp_ph: Compute the approximate reciprocal of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst". The maximum relative error
-// for this approximation is less than 1.5*2^-12.
+// _mm512_rcp_ph
 //
 //	__m512h _mm512_rcp_ph(__m512h a)
 //	AVX512_FP16: vrcpph zmm, zmm
@@ -19534,10 +17262,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_mask_rcp_ph: Compute the approximate reciprocal of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set). The maximum relative
-// error for this approximation is less than 1.5*2^-12.
+// _mm512_mask_rcp_ph
 //
 //	__m512h _mm512_mask_rcp_ph(__m512h src, __mmask32 k, __m512h a)
 //	AVX512_FP16: vrcpph zmm {k}, zmm
@@ -19555,10 +17280,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
-// _mm512_maskz_rcp_ph: Compute the approximate reciprocal of packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set). The maximum relative error for
-// this approximation is less than 1.5*2^-12.
+// _mm512_maskz_rcp_ph
 //
 //	__m512h _mm512_maskz_rcp_ph(__mmask32 k, __m512h a)
 //	AVX512_FP16: vrcpph zmm {z}, zmm
@@ -19576,10 +17298,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
-// _mm_rcp_sh: Compute the approximate reciprocal of the lower half-precision (16-bit)
-// floating-point element in "a", store the result in the lower element of "dst", and copy the
-// upper 7 packed elements from "a" to the upper elements of "dst". The maximum relative error
-// for this approximation is less than 1.5*2^-12.
+// _mm_rcp_sh
 //
 //	__m128h _mm_rcp_sh(__m128h a, __m128h b)
 //	AVX512_FP16: vrcpsh xmm, xmm, xmm
@@ -19597,11 +17316,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask_rcp_sh: Compute the approximate reciprocal of the lower half-precision (16-bit)
-// floating-point element in "a", store the result in the lower element of "dst" using
-// writemask "k" (the element is copied from "src" when mask bit 0 is not set), and copy the
-// upper 7 packed elements from "a" to the upper elements of "dst". The maximum relative error
-// for this approximation is less than 1.5*2^-12.
+// _mm_mask_rcp_sh
 //
 //	__m128h _mm_mask_rcp_sh(__m128h src, __mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vrcpsh xmm {k}, xmm, xmm
@@ -19620,11 +17335,7 @@
 	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
-// _mm_maskz_rcp_sh: Compute the approximate reciprocal of the lower half-precision (16-bit)
-// floating-point element in "a", store the result in the lower element of "dst" using zeromask
-// "k" (the element is zeroed out when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst". The maximum relative error for this
-// approximation is less than 1.5*2^-12.
+// _mm_maskz_rcp_sh
 //
 //	__m128h _mm_maskz_rcp_sh(__mmask8 k, __m128h a, __m128h b)
 //	AVX512_FP16: vrcpsh xmm {z}, xmm, xmm
@@ -19643,8 +17354,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
-// _mm_set_ph: Set packed half-precision (16-bit) floating-point elements in "dst" with the
-// supplied values.
+// _mm_set_ph
 //
 //	__m128h _mm_set_ph(_Float16 e7, _Float16 e6, _Float16 e5, _Float16 e4, _Float16 e3, _Float16 e2, _Float16 e1, _Float16 e0)
 //	AVX512_FP16: a sequence
@@ -19666,8 +17376,7 @@
 	VPUNPCKLQDQ e4, e0, e7
 
 
-// _mm_setr_ph: Set packed half-precision (16-bit) floating-point elements in "dst" with the
-// supplied values in reverse order.
+// _mm_setr_ph
 //
 //	__m128h _mm_setr_ph(_Float16 e7, _Float16 e6, _Float16 e5, _Float16 e4, _Float16 e3, _Float16 e2, _Float16 e1, _Float16 e0)
 //	AVX512_FP16: a sequence
@@ -19689,8 +17398,7 @@
 	VPUNPCKLQDQ e3, e7, e7
 
 
-// _mm_set1_ph: Broadcast half-precision (16-bit) floating-point value "a" to all elements of
-// "dst".
+// _mm_set1_ph
 //
 //	__m128h _mm_set1_ph(_Float16 a)
 //	AVX512_FP16: a sequence
@@ -19699,8 +17407,7 @@
 #define AVX512FP16_MM_SET1_PH(dst, a) VPBROADCASTW a, dst
 
 
-// _mm256_set1_ph: Broadcast half-precision (16-bit) floating-point value "a" to all elements
-// of "dst".
+// _mm256_set1_ph
 //
 //	__m256h _mm256_set1_ph(_Float16 a)
 //	AVX512_FP16: a sequence
@@ -19709,8 +17416,7 @@
 #define AVX512FP16_MM256_SET1_PH(dst, a) VPBROADCASTW a, dst
 
 
-// _mm512_set1_ph: Broadcast half-precision (16-bit) floating-point value "a" to all elements
-// of "dst".
+// _mm512_set1_ph
 //
 //	__m512h _mm512_set1_ph(_Float16 a)
 //	AVX512_FP16: a sequence
@@ -19719,8 +17425,7 @@
 #define AVX512FP16_MM512_SET1_PH(dst, a) VPBROADCASTW a, dst
 
 
-// _mm_set_sh: Copy half-precision (16-bit) floating-point element "a" to the lower element of
-// "dst", and zero the upper 7 elements.
+// _mm_set_sh
 //
 //	__m128h _mm_set_sh(_Float16 a)
 //	AVX512_FP16: a sequence
@@ -19743,7 +17448,7 @@
 	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t0)&7))
 
 
-// _mm512_setzero_ph: Return vector of type __m512h with all elements set to zero.
+// _mm512_setzero_ph
 //
 //	__m512h _mm512_setzero_ph()
 //	AVX512_FP16: vpxorq zmm, zmm, zmm
@@ -19751,9 +17456,7 @@
 #define AVX512FP16_MM512_SETZERO_PH(dst) VPXOR dst, dst, dst
 
 
-// _mm256_zextph128_ph256: Cast vector of type "__m128h" to type "__m256h"; the upper 128 bits
-// of the result are zeroed. This intrinsic is only used for compilation and does not generate
-// any instructions, thus it has zero latency.
+// _mm256_zextph128_ph256
 //
 //	__m256h _mm256_zextph128_ph256(__m128h a)
 //	AVX512_FP16: a sequence
@@ -19762,9 +17465,7 @@
 #define AVX512FP16_MM256_ZEXTPH128_PH256(dst, a) VMOVAPS a, dst
 
 
-// _mm512_zextph128_ph512: Cast vector of type "__m128h" to type "__m512h"; the upper 128 bits
-// of the result are zeroed. This intrinsic is only used for compilation and does not generate
-// any instructions, thus it has zero latency.
+// _mm512_zextph128_ph512
 //
 //	__m512h _mm512_zextph128_ph512(__m128h a)
 //	AVX512_FP16: a sequence
@@ -19773,9 +17474,7 @@
 #define AVX512FP16_MM512_ZEXTPH128_PH512(dst, a) VMOVAPS a, dst
 
 
-// _mm512_zextph256_ph512: Cast vector of type "__m256h" to type "__m512h"; the upper 128 bits
-// of the result are zeroed. This intrinsic is only used for compilation and does not generate
-// any instructions, thus it has zero latency.
+// _mm512_zextph256_ph512
 //
 //	__m512h _mm512_zextph256_ph512(__m256h a)
 //	AVX512_FP16: a sequence
@@ -19784,7 +17483,7 @@
 #define AVX512FP16_MM512_ZEXTPH256_PH512(dst, a) VMOVAPD a, dst
 
 
-// _mm512_undefined_ph: Return vector of type __m512h with undefined elements.
+// _mm512_undefined_ph
 //
 //	__m512h _mm512_undefined_ph()
 //	AVX512_FP16: a sequence

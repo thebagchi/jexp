@@ -13,6 +13,10 @@
 // int16x4x2_t) has a parameter for each register: result0, result1, ...; the registers
 // of a list follow one another (V4, V5).
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instruction, but
+// not what it does. For this, refer to the Arm documentation:
+// https://developer.arm.com/architectures/instruction-sets/intrinsics
+//
 // The Go assembler has no form of some instructions. Their macros write the machine word
 // with WORD and take register numbers, not names: 3 for V3, F3 or R3. The first note of
 // such a macro says so.
@@ -22,11 +26,7 @@
 // zig cc for the same instruction.
 
 
-// vdot_f32_f16: Half-precision dot product to single-precision (vector). This instruction
-// calculates the fused sum-of-products of a pair of half-precision values held in each 32-bit
-// element of the first and second source vectors, without intermediate rounding, and then
-// destructively adds the single-precision sum-of-products to the corresponding
-// single-precision element of the destination vector.
+// vdot_f32_f16
 //
 //	float32x2_t vdot_f32_f16(float32x2_t r, float16x4_t a, float16x4_t b)
 //	f16f32dot: fdot Vd.2S,Vn.4H,Vm.4H
@@ -38,11 +38,7 @@
 #define F16F32DOT_VDOT_F32_F16(r, a, b) WORD $(0x0e80fc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vdotq_f32_f16: Half-precision dot product to single-precision (vector). This instruction
-// calculates the fused sum-of-products of a pair of half-precision values held in each 32-bit
-// element of the first and second source vectors, without intermediate rounding, and then
-// destructively adds the single-precision sum-of-products to the corresponding
-// single-precision element of the destination vector.
+// vdotq_f32_f16
 //
 //	float32x4_t vdotq_f32_f16(float32x4_t r, float16x8_t a, float16x8_t b)
 //	f16f32dot: fdot Vd.4S,Vn.8H,Vm.8H
@@ -54,12 +50,7 @@
 #define F16F32DOT_VDOTQ_F32_F16(r, a, b) WORD $(0x4e80fc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vdotq_laneq_f32_f16: Half-precision dot product to single-precision (vector, by element).
-// This instruction calculates the fused sum-of-products of a pair of half-precision values
-// held in each 32-bit element of the first source vector and a pair of half-precision values
-// held in an indexed 32-bit element of the second source vector, without intermediate
-// rounding, and then destructively adds the single-precision sum-of-products to the
-// corresponding single-precision element of the destination vector.
+// vdotq_laneq_f32_f16
 //
 //	float32x4_t vdotq_laneq_f32_f16(float32x4_t r, float16x8_t a, float16x8_t b, const int lane)
 //	f16f32dot: fdot Vd.4S,Vn.8H,Vm.2H[lane]
@@ -72,12 +63,7 @@
 #define F16F32DOT_VDOTQ_LANEQ_F32_F16(r, a, b, lane) WORD $(0x4f409000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
-// vdot_laneq_f32_f16: Half-precision dot product to single-precision (vector, by element).
-// This instruction calculates the fused sum-of-products of a pair of half-precision values
-// held in each 32-bit element of the first source vector and a pair of half-precision values
-// held in an indexed 32-bit element of the second source vector, without intermediate
-// rounding, and then destructively adds the single-precision sum-of-products to the
-// corresponding single-precision element of the destination vector.
+// vdot_laneq_f32_f16
 //
 //	float32x2_t vdot_laneq_f32_f16(float32x2_t r, float16x4_t a, float16x8_t b, const int lane)
 //	f16f32dot: fdot Vd.2S,Vn.4H,Vm.2H[lane]
@@ -90,12 +76,7 @@
 #define F16F32DOT_VDOT_LANEQ_F32_F16(r, a, b, lane) WORD $(0x0f409000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
-// vdot_lane_f32_f16: Half-precision dot product to single-precision (vector, by element). This
-// instruction calculates the fused sum-of-products of a pair of half-precision values held in
-// each 32-bit element of the first source vector and a pair of half-precision values held in
-// an indexed 32-bit element of the second source vector, without intermediate rounding, and
-// then destructively adds the single-precision sum-of-products to the corresponding
-// single-precision element of the destination vector.
+// vdot_lane_f32_f16
 //
 //	float32x2_t vdot_lane_f32_f16(float32x2_t r, float16x4_t a, float16x4_t b, const int lane)
 //	f16f32dot: fdot Vd.2S,Vn.4H,Vm.2H[lane]
@@ -108,12 +89,7 @@
 #define F16F32DOT_VDOT_LANE_F32_F16(r, a, b, lane) WORD $(0x0f409000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
-// vdotq_lane_f32_f16: Half-precision dot product to single-precision (vector, by element).
-// This instruction calculates the fused sum-of-products of a pair of half-precision values
-// held in each 32-bit element of the first source vector and a pair of half-precision values
-// held in an indexed 32-bit element of the second source vector, without intermediate
-// rounding, and then destructively adds the single-precision sum-of-products to the
-// corresponding single-precision element of the destination vector.
+// vdotq_lane_f32_f16
 //
 //	float32x4_t vdotq_lane_f32_f16(float32x4_t r, float16x8_t a, float16x4_t b, const int lane)
 //	f16f32dot: fdot Vd.4S,Vn.8H,Vm.2H[lane]

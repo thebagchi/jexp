@@ -1,0 +1,909 @@
+Intrinsics without a macro, and why (simd/gen writes this file)
+
+__tile_dpbf16ps: the compiler does not have it
+__tile_cmmimfp16ps: the compiler does not have it
+__tile_cmmrlfp16ps: the compiler does not have it
+__tile_dpfp16ps: the compiler does not have it
+__tile_dpbssd: the compiler does not have it
+__tile_dpbsud: the compiler does not have it
+__tile_dpbusd: the compiler does not have it
+__tile_dpbuud: the compiler does not have it
+__tile_loadd: the compiler does not have it
+__tile_stored: the compiler does not have it
+__tile_stream_loadd: the compiler does not have it
+__tile_zero: the compiler does not have it
+_mm256_acos_pd: a function of the SVML library, not an instruction
+_mm256_acos_ps: a function of the SVML library, not an instruction
+_mm256_acosh_pd: a function of the SVML library, not an instruction
+_mm256_acosh_ps: a function of the SVML library, not an instruction
+_mm256_asin_pd: a function of the SVML library, not an instruction
+_mm256_asin_ps: a function of the SVML library, not an instruction
+_mm256_asinh_pd: a function of the SVML library, not an instruction
+_mm256_asinh_ps: a function of the SVML library, not an instruction
+_mm256_atan_pd: a function of the SVML library, not an instruction
+_mm256_atan_ps: a function of the SVML library, not an instruction
+_mm256_atan2_pd: a function of the SVML library, not an instruction
+_mm256_atan2_ps: a function of the SVML library, not an instruction
+_mm256_atanh_pd: a function of the SVML library, not an instruction
+_mm256_atanh_ps: a function of the SVML library, not an instruction
+_mm256_cos_pd: a function of the SVML library, not an instruction
+_mm256_cos_ps: a function of the SVML library, not an instruction
+_mm256_cosd_pd: a function of the SVML library, not an instruction
+_mm256_cosd_ps: a function of the SVML library, not an instruction
+_mm256_cosh_pd: a function of the SVML library, not an instruction
+_mm256_cosh_ps: a function of the SVML library, not an instruction
+_mm256_hypot_pd: a function of the SVML library, not an instruction
+_mm256_hypot_ps: a function of the SVML library, not an instruction
+_mm256_sin_pd: a function of the SVML library, not an instruction
+_mm256_sin_ps: a function of the SVML library, not an instruction
+_mm256_sincos_pd: a function of the SVML library, not an instruction
+_mm256_sincos_ps: a function of the SVML library, not an instruction
+_mm256_sind_pd: a function of the SVML library, not an instruction
+_mm256_sind_ps: a function of the SVML library, not an instruction
+_mm256_sinh_pd: a function of the SVML library, not an instruction
+_mm256_sinh_ps: a function of the SVML library, not an instruction
+_mm256_tan_pd: a function of the SVML library, not an instruction
+_mm256_tan_ps: a function of the SVML library, not an instruction
+_mm256_tand_pd: a function of the SVML library, not an instruction
+_mm256_tand_ps: a function of the SVML library, not an instruction
+_mm256_tanh_pd: a function of the SVML library, not an instruction
+_mm256_tanh_ps: a function of the SVML library, not an instruction
+_mm256_cbrt_pd: a function of the SVML library, not an instruction
+_mm256_cbrt_ps: a function of the SVML library, not an instruction
+_mm256_cexp_ps: a function of the SVML library, not an instruction
+_mm256_clog_ps: a function of the SVML library, not an instruction
+_mm256_csqrt_ps: a function of the SVML library, not an instruction
+_mm256_exp_pd: a function of the SVML library, not an instruction
+_mm256_exp_ps: a function of the SVML library, not an instruction
+_mm256_exp10_pd: a function of the SVML library, not an instruction
+_mm256_exp10_ps: a function of the SVML library, not an instruction
+_mm256_exp2_pd: a function of the SVML library, not an instruction
+_mm256_exp2_ps: a function of the SVML library, not an instruction
+_mm256_expm1_pd: a function of the SVML library, not an instruction
+_mm256_expm1_ps: a function of the SVML library, not an instruction
+_mm256_invcbrt_pd: a function of the SVML library, not an instruction
+_mm256_invcbrt_ps: a function of the SVML library, not an instruction
+_mm256_invsqrt_pd: a function of the SVML library, not an instruction
+_mm256_invsqrt_ps: a function of the SVML library, not an instruction
+_mm256_log_pd: a function of the SVML library, not an instruction
+_mm256_log_ps: a function of the SVML library, not an instruction
+_mm256_log10_pd: a function of the SVML library, not an instruction
+_mm256_log10_ps: a function of the SVML library, not an instruction
+_mm256_log1p_pd: a function of the SVML library, not an instruction
+_mm256_log1p_ps: a function of the SVML library, not an instruction
+_mm256_log2_pd: a function of the SVML library, not an instruction
+_mm256_log2_ps: a function of the SVML library, not an instruction
+_mm256_logb_pd: a function of the SVML library, not an instruction
+_mm256_logb_ps: a function of the SVML library, not an instruction
+_mm256_pow_pd: a function of the SVML library, not an instruction
+_mm256_pow_ps: a function of the SVML library, not an instruction
+_mm256_svml_sqrt_pd: a function of the SVML library, not an instruction
+_mm256_svml_sqrt_ps: a function of the SVML library, not an instruction
+_mm256_cdfnorm_pd: a function of the SVML library, not an instruction
+_mm256_cdfnorm_ps: a function of the SVML library, not an instruction
+_mm256_cdfnorminv_pd: a function of the SVML library, not an instruction
+_mm256_cdfnorminv_ps: a function of the SVML library, not an instruction
+_mm256_erf_pd: a function of the SVML library, not an instruction
+_mm256_erf_ps: a function of the SVML library, not an instruction
+_mm256_erfc_pd: a function of the SVML library, not an instruction
+_mm256_erfc_ps: a function of the SVML library, not an instruction
+_mm256_erfcinv_pd: a function of the SVML library, not an instruction
+_mm256_erfcinv_ps: a function of the SVML library, not an instruction
+_mm256_erfinv_pd: a function of the SVML library, not an instruction
+_mm256_erfinv_ps: a function of the SVML library, not an instruction
+_mm256_div_epi8: a function of the SVML library, not an instruction
+_mm256_div_epi16: a function of the SVML library, not an instruction
+_mm256_div_epi32: a function of the SVML library, not an instruction
+_mm256_div_epi64: a function of the SVML library, not an instruction
+_mm256_div_epu8: a function of the SVML library, not an instruction
+_mm256_div_epu16: a function of the SVML library, not an instruction
+_mm256_div_epu32: a function of the SVML library, not an instruction
+_mm256_div_epu64: a function of the SVML library, not an instruction
+_mm256_idiv_epi32: a function of the SVML library, not an instruction
+_mm256_idivrem_epi32: a function of the SVML library, not an instruction
+_mm256_irem_epi32: a function of the SVML library, not an instruction
+_mm256_rem_epi8: a function of the SVML library, not an instruction
+_mm256_rem_epi16: a function of the SVML library, not an instruction
+_mm256_rem_epi32: a function of the SVML library, not an instruction
+_mm256_rem_epi64: a function of the SVML library, not an instruction
+_mm256_rem_epu8: a function of the SVML library, not an instruction
+_mm256_rem_epu16: a function of the SVML library, not an instruction
+_mm256_rem_epu32: a function of the SVML library, not an instruction
+_mm256_rem_epu64: a function of the SVML library, not an instruction
+_mm256_udiv_epi32: a function of the SVML library, not an instruction
+_mm256_udivrem_epi32: a function of the SVML library, not an instruction
+_mm256_urem_epi32: a function of the SVML library, not an instruction
+_mm256_svml_ceil_pd: a function of the SVML library, not an instruction
+_mm256_svml_ceil_ps: a function of the SVML library, not an instruction
+_mm256_svml_floor_pd: a function of the SVML library, not an instruction
+_mm256_svml_floor_ps: a function of the SVML library, not an instruction
+_mm256_svml_round_pd: a function of the SVML library, not an instruction
+_mm256_svml_round_ps: a function of the SVML library, not an instruction
+_mm256_trunc_pd: a function of the SVML library, not an instruction
+_mm256_trunc_ps: a function of the SVML library, not an instruction
+_mm256_cvtss_f32: no instruction
+_mm256_cvtsd_f64: no instruction
+_mm256_zeroupper: no instruction
+_mm256_movedup_pd: uses the stack
+_mm256_set_epi8: uses the stack
+_mm256_set_epi16: uses the stack
+_mm256_set_epi32: uses the stack
+_mm256_setr_epi8: uses the stack
+_mm256_setr_epi16: uses the stack
+_mm256_setr_epi32: uses the stack
+_mm256_castpd_ps: no instruction
+_mm256_castps_pd: no instruction
+_mm256_castps_si256: no instruction
+_mm256_castpd_si256: no instruction
+_mm256_castsi256_ps: no instruction
+_mm256_castsi256_pd: no instruction
+_mm256_castps256_ps128: no instruction
+_mm256_castpd256_pd128: no instruction
+_mm256_castsi256_si128: no instruction
+_mm256_castps128_ps256: no instruction
+_mm256_castpd128_pd256: no instruction
+_mm256_castsi128_si256: no instruction
+_mm_reduce_add_epi16: the compiler does not have it
+_mm_mask_reduce_add_epi16: the compiler does not have it
+_mm256_reduce_add_epi16: the compiler does not have it
+_mm256_mask_reduce_add_epi16: the compiler does not have it
+_mm_reduce_add_epi8: the compiler does not have it
+_mm_mask_reduce_add_epi8: the compiler does not have it
+_mm256_reduce_add_epi8: the compiler does not have it
+_mm256_mask_reduce_add_epi8: the compiler does not have it
+_mm_reduce_mul_epi16: the compiler does not have it
+_mm_mask_reduce_mul_epi16: the compiler does not have it
+_mm256_reduce_mul_epi16: the compiler does not have it
+_mm256_mask_reduce_mul_epi16: the compiler does not have it
+_mm_reduce_mul_epi8: the compiler does not have it
+_mm_mask_reduce_mul_epi8: the compiler does not have it
+_mm256_reduce_mul_epi8: the compiler does not have it
+_mm256_mask_reduce_mul_epi8: the compiler does not have it
+_mm_reduce_or_epi16: the compiler does not have it
+_mm_mask_reduce_or_epi16: the compiler does not have it
+_mm256_reduce_or_epi16: the compiler does not have it
+_mm256_mask_reduce_or_epi16: the compiler does not have it
+_mm_reduce_or_epi8: the compiler does not have it
+_mm_mask_reduce_or_epi8: the compiler does not have it
+_mm256_reduce_or_epi8: the compiler does not have it
+_mm256_mask_reduce_or_epi8: the compiler does not have it
+_mm_reduce_and_epi16: the compiler does not have it
+_mm_mask_reduce_and_epi16: the compiler does not have it
+_mm256_reduce_and_epi16: the compiler does not have it
+_mm256_mask_reduce_and_epi16: the compiler does not have it
+_mm_reduce_and_epi8: the compiler does not have it
+_mm_mask_reduce_and_epi8: the compiler does not have it
+_mm256_reduce_and_epi8: the compiler does not have it
+_mm256_mask_reduce_and_epi8: the compiler does not have it
+_mm_reduce_max_epi16: the compiler does not have it
+_mm_mask_reduce_max_epi16: the compiler does not have it
+_mm256_reduce_max_epi16: the compiler does not have it
+_mm256_mask_reduce_max_epi16: the compiler does not have it
+_mm_reduce_max_epi8: the compiler does not have it
+_mm_mask_reduce_max_epi8: the compiler does not have it
+_mm256_reduce_max_epi8: the compiler does not have it
+_mm256_mask_reduce_max_epi8: the compiler does not have it
+_mm_reduce_max_epu16: the compiler does not have it
+_mm_mask_reduce_max_epu16: the compiler does not have it
+_mm256_reduce_max_epu16: the compiler does not have it
+_mm256_mask_reduce_max_epu16: the compiler does not have it
+_mm_reduce_max_epu8: the compiler does not have it
+_mm_mask_reduce_max_epu8: the compiler does not have it
+_mm256_reduce_max_epu8: the compiler does not have it
+_mm256_mask_reduce_max_epu8: the compiler does not have it
+_mm_reduce_min_epi16: the compiler does not have it
+_mm_mask_reduce_min_epi16: the compiler does not have it
+_mm256_reduce_min_epi16: the compiler does not have it
+_mm256_mask_reduce_min_epi16: the compiler does not have it
+_mm_reduce_min_epi8: the compiler does not have it
+_mm_mask_reduce_min_epi8: the compiler does not have it
+_mm256_reduce_min_epi8: the compiler does not have it
+_mm256_mask_reduce_min_epi8: the compiler does not have it
+_mm_reduce_min_epu16: the compiler does not have it
+_mm_mask_reduce_min_epu16: the compiler does not have it
+_mm256_reduce_min_epu16: the compiler does not have it
+_mm256_mask_reduce_min_epu16: the compiler does not have it
+_mm_reduce_min_epu8: the compiler does not have it
+_mm_mask_reduce_min_epu8: the compiler does not have it
+_mm256_reduce_min_epu8: the compiler does not have it
+_mm256_mask_reduce_min_epu8: the compiler does not have it
+_mm512_acos_pd: a function of the SVML library, not an instruction
+_mm512_mask_acos_pd: a function of the SVML library, not an instruction
+_mm512_acos_ps: a function of the SVML library, not an instruction
+_mm512_mask_acos_ps: a function of the SVML library, not an instruction
+_mm512_acosh_pd: a function of the SVML library, not an instruction
+_mm512_mask_acosh_pd: a function of the SVML library, not an instruction
+_mm512_acosh_ps: a function of the SVML library, not an instruction
+_mm512_mask_acosh_ps: a function of the SVML library, not an instruction
+_mm512_asin_pd: a function of the SVML library, not an instruction
+_mm512_mask_asin_pd: a function of the SVML library, not an instruction
+_mm512_asin_ps: a function of the SVML library, not an instruction
+_mm512_mask_asin_ps: a function of the SVML library, not an instruction
+_mm512_asinh_pd: a function of the SVML library, not an instruction
+_mm512_mask_asinh_pd: a function of the SVML library, not an instruction
+_mm512_asinh_ps: a function of the SVML library, not an instruction
+_mm512_mask_asinh_ps: a function of the SVML library, not an instruction
+_mm512_atan2_pd: a function of the SVML library, not an instruction
+_mm512_mask_atan2_pd: a function of the SVML library, not an instruction
+_mm512_atan2_ps: a function of the SVML library, not an instruction
+_mm512_mask_atan2_ps: a function of the SVML library, not an instruction
+_mm512_atan_pd: a function of the SVML library, not an instruction
+_mm512_mask_atan_pd: a function of the SVML library, not an instruction
+_mm512_atan_ps: a function of the SVML library, not an instruction
+_mm512_mask_atan_ps: a function of the SVML library, not an instruction
+_mm512_atanh_pd: a function of the SVML library, not an instruction
+_mm512_mask_atanh_pd: a function of the SVML library, not an instruction
+_mm512_atanh_ps: a function of the SVML library, not an instruction
+_mm512_mask_atanh_ps: a function of the SVML library, not an instruction
+_mm512_cos_pd: a function of the SVML library, not an instruction
+_mm512_mask_cos_pd: a function of the SVML library, not an instruction
+_mm512_cos_ps: a function of the SVML library, not an instruction
+_mm512_mask_cos_ps: a function of the SVML library, not an instruction
+_mm512_cosd_pd: a function of the SVML library, not an instruction
+_mm512_mask_cosd_pd: a function of the SVML library, not an instruction
+_mm512_cosd_ps: a function of the SVML library, not an instruction
+_mm512_mask_cosd_ps: a function of the SVML library, not an instruction
+_mm512_cosh_pd: a function of the SVML library, not an instruction
+_mm512_mask_cosh_pd: a function of the SVML library, not an instruction
+_mm512_cosh_ps: a function of the SVML library, not an instruction
+_mm512_mask_cosh_ps: a function of the SVML library, not an instruction
+_mm512_sin_pd: a function of the SVML library, not an instruction
+_mm512_mask_sin_pd: a function of the SVML library, not an instruction
+_mm512_sin_ps: a function of the SVML library, not an instruction
+_mm512_mask_sin_ps: a function of the SVML library, not an instruction
+_mm512_sinh_pd: a function of the SVML library, not an instruction
+_mm512_mask_sinh_pd: a function of the SVML library, not an instruction
+_mm512_sinh_ps: a function of the SVML library, not an instruction
+_mm512_mask_sinh_ps: a function of the SVML library, not an instruction
+_mm512_sind_pd: a function of the SVML library, not an instruction
+_mm512_mask_sind_pd: a function of the SVML library, not an instruction
+_mm512_sind_ps: a function of the SVML library, not an instruction
+_mm512_mask_sind_ps: a function of the SVML library, not an instruction
+_mm512_tan_pd: a function of the SVML library, not an instruction
+_mm512_mask_tan_pd: a function of the SVML library, not an instruction
+_mm512_tan_ps: a function of the SVML library, not an instruction
+_mm512_mask_tan_ps: a function of the SVML library, not an instruction
+_mm512_tand_pd: a function of the SVML library, not an instruction
+_mm512_mask_tand_pd: a function of the SVML library, not an instruction
+_mm512_tand_ps: a function of the SVML library, not an instruction
+_mm512_mask_tand_ps: a function of the SVML library, not an instruction
+_mm512_tanh_pd: a function of the SVML library, not an instruction
+_mm512_mask_tanh_pd: a function of the SVML library, not an instruction
+_mm512_tanh_ps: a function of the SVML library, not an instruction
+_mm512_mask_tanh_ps: a function of the SVML library, not an instruction
+_mm512_sincos_pd: a function of the SVML library, not an instruction
+_mm512_mask_sincos_pd: a function of the SVML library, not an instruction
+_mm512_sincos_ps: a function of the SVML library, not an instruction
+_mm512_mask_sincos_ps: a function of the SVML library, not an instruction
+_mm512_cbrt_pd: a function of the SVML library, not an instruction
+_mm512_mask_cbrt_pd: a function of the SVML library, not an instruction
+_mm512_cbrt_ps: a function of the SVML library, not an instruction
+_mm512_mask_cbrt_ps: a function of the SVML library, not an instruction
+_mm512_exp10_pd: a function of the SVML library, not an instruction
+_mm512_mask_exp10_pd: a function of the SVML library, not an instruction
+_mm512_exp10_ps: a function of the SVML library, not an instruction
+_mm512_mask_exp10_ps: a function of the SVML library, not an instruction
+_mm512_exp2_pd: a function of the SVML library, not an instruction
+_mm512_mask_exp2_pd: a function of the SVML library, not an instruction
+_mm512_exp2_ps: a function of the SVML library, not an instruction
+_mm512_mask_exp2_ps: a function of the SVML library, not an instruction
+_mm512_exp_pd: a function of the SVML library, not an instruction
+_mm512_mask_exp_pd: a function of the SVML library, not an instruction
+_mm512_exp_ps: a function of the SVML library, not an instruction
+_mm512_mask_exp_ps: a function of the SVML library, not an instruction
+_mm512_expm1_pd: a function of the SVML library, not an instruction
+_mm512_mask_expm1_pd: a function of the SVML library, not an instruction
+_mm512_expm1_ps: a function of the SVML library, not an instruction
+_mm512_mask_expm1_ps: a function of the SVML library, not an instruction
+_mm512_hypot_pd: a function of the SVML library, not an instruction
+_mm512_mask_hypot_pd: a function of the SVML library, not an instruction
+_mm512_hypot_ps: a function of the SVML library, not an instruction
+_mm512_mask_hypot_ps: a function of the SVML library, not an instruction
+_mm512_invsqrt_pd: a function of the SVML library, not an instruction
+_mm512_mask_invsqrt_pd: a function of the SVML library, not an instruction
+_mm512_invsqrt_ps: a function of the SVML library, not an instruction
+_mm512_mask_invsqrt_ps: a function of the SVML library, not an instruction
+_mm512_log10_pd: a function of the SVML library, not an instruction
+_mm512_mask_log10_pd: a function of the SVML library, not an instruction
+_mm512_log10_ps: a function of the SVML library, not an instruction
+_mm512_mask_log10_ps: a function of the SVML library, not an instruction
+_mm512_log1p_pd: a function of the SVML library, not an instruction
+_mm512_mask_log1p_pd: a function of the SVML library, not an instruction
+_mm512_log1p_ps: a function of the SVML library, not an instruction
+_mm512_mask_log1p_ps: a function of the SVML library, not an instruction
+_mm512_log2_pd: a function of the SVML library, not an instruction
+_mm512_mask_log2_pd: a function of the SVML library, not an instruction
+_mm512_log_pd: a function of the SVML library, not an instruction
+_mm512_mask_log_pd: a function of the SVML library, not an instruction
+_mm512_log_ps: a function of the SVML library, not an instruction
+_mm512_mask_log_ps: a function of the SVML library, not an instruction
+_mm512_logb_pd: a function of the SVML library, not an instruction
+_mm512_mask_logb_pd: a function of the SVML library, not an instruction
+_mm512_logb_ps: a function of the SVML library, not an instruction
+_mm512_mask_logb_ps: a function of the SVML library, not an instruction
+_mm512_pow_pd: a function of the SVML library, not an instruction
+_mm512_mask_pow_pd: a function of the SVML library, not an instruction
+_mm512_pow_ps: a function of the SVML library, not an instruction
+_mm512_mask_pow_ps: a function of the SVML library, not an instruction
+_mm512_recip_pd: a function of the SVML library, not an instruction
+_mm512_mask_recip_pd: a function of the SVML library, not an instruction
+_mm512_recip_ps: a function of the SVML library, not an instruction
+_mm512_mask_recip_ps: a function of the SVML library, not an instruction
+_mm512_cdfnorm_pd: a function of the SVML library, not an instruction
+_mm512_mask_cdfnorm_pd: a function of the SVML library, not an instruction
+_mm512_cdfnorm_ps: a function of the SVML library, not an instruction
+_mm512_mask_cdfnorm_ps: a function of the SVML library, not an instruction
+_mm512_cdfnorminv_pd: a function of the SVML library, not an instruction
+_mm512_mask_cdfnorminv_pd: a function of the SVML library, not an instruction
+_mm512_cdfnorminv_ps: a function of the SVML library, not an instruction
+_mm512_mask_cdfnorminv_ps: a function of the SVML library, not an instruction
+_mm512_erf_pd: a function of the SVML library, not an instruction
+_mm512_mask_erf_pd: a function of the SVML library, not an instruction
+_mm512_erfc_pd: a function of the SVML library, not an instruction
+_mm512_mask_erfc_pd: a function of the SVML library, not an instruction
+_mm512_erf_ps: a function of the SVML library, not an instruction
+_mm512_mask_erf_ps: a function of the SVML library, not an instruction
+_mm512_erfc_ps: a function of the SVML library, not an instruction
+_mm512_mask_erfc_ps: a function of the SVML library, not an instruction
+_mm512_erfinv_pd: a function of the SVML library, not an instruction
+_mm512_mask_erfinv_pd: a function of the SVML library, not an instruction
+_mm512_erfinv_ps: a function of the SVML library, not an instruction
+_mm512_mask_erfinv_ps: a function of the SVML library, not an instruction
+_mm512_erfcinv_pd: a function of the SVML library, not an instruction
+_mm512_mask_erfcinv_pd: a function of the SVML library, not an instruction
+_mm512_erfcinv_ps: a function of the SVML library, not an instruction
+_mm512_mask_erfcinv_ps: a function of the SVML library, not an instruction
+_mm512_ceil_pd: a function of the SVML library, not an instruction
+_mm512_mask_ceil_pd: a function of the SVML library, not an instruction
+_mm512_ceil_ps: a function of the SVML library, not an instruction
+_mm512_mask_ceil_ps: a function of the SVML library, not an instruction
+_mm512_floor_pd: a function of the SVML library, not an instruction
+_mm512_mask_floor_pd: a function of the SVML library, not an instruction
+_mm512_floor_ps: a function of the SVML library, not an instruction
+_mm512_mask_floor_ps: a function of the SVML library, not an instruction
+_mm512_nearbyint_pd: a function of the SVML library, not an instruction
+_mm512_mask_nearbyint_pd: a function of the SVML library, not an instruction
+_mm512_nearbyint_ps: a function of the SVML library, not an instruction
+_mm512_mask_nearbyint_ps: a function of the SVML library, not an instruction
+_mm512_rint_pd: a function of the SVML library, not an instruction
+_mm512_mask_rint_pd: a function of the SVML library, not an instruction
+_mm512_rint_ps: a function of the SVML library, not an instruction
+_mm512_mask_rint_ps: a function of the SVML library, not an instruction
+_mm512_svml_round_pd: a function of the SVML library, not an instruction
+_mm512_mask_svml_round_pd: a function of the SVML library, not an instruction
+_mm512_trunc_pd: a function of the SVML library, not an instruction
+_mm512_mask_trunc_pd: a function of the SVML library, not an instruction
+_mm512_trunc_ps: a function of the SVML library, not an instruction
+_mm512_mask_trunc_ps: a function of the SVML library, not an instruction
+_mm512_div_epi32: a function of the SVML library, not an instruction
+_mm512_mask_div_epi32: a function of the SVML library, not an instruction
+_mm512_div_epi8: a function of the SVML library, not an instruction
+_mm512_div_epi16: a function of the SVML library, not an instruction
+_mm512_div_epi64: a function of the SVML library, not an instruction
+_mm512_rem_epi32: a function of the SVML library, not an instruction
+_mm512_mask_rem_epi32: a function of the SVML library, not an instruction
+_mm512_rem_epi8: a function of the SVML library, not an instruction
+_mm512_rem_epi16: a function of the SVML library, not an instruction
+_mm512_rem_epi64: a function of the SVML library, not an instruction
+_mm512_div_epu32: a function of the SVML library, not an instruction
+_mm512_mask_div_epu32: a function of the SVML library, not an instruction
+_mm512_div_epu8: a function of the SVML library, not an instruction
+_mm512_div_epu16: a function of the SVML library, not an instruction
+_mm512_div_epu64: a function of the SVML library, not an instruction
+_mm512_rem_epu32: a function of the SVML library, not an instruction
+_mm512_mask_rem_epu32: a function of the SVML library, not an instruction
+_mm512_rem_epu8: a function of the SVML library, not an instruction
+_mm512_rem_epu16: a function of the SVML library, not an instruction
+_mm512_rem_epu64: a function of the SVML library, not an instruction
+_mm512_log2_ps: a function of the SVML library, not an instruction
+_mm512_mask_log2_ps: a function of the SVML library, not an instruction
+_mm256_mask_movedup_pd: uses the stack
+_mm256_maskz_movedup_pd: uses the stack
+_mm512_cvtss_f32: no instruction
+_mm512_cvtsd_f64: no instruction
+_mm512_mask_movedup_pd: uses the stack
+_mm512_maskz_movedup_pd: uses the stack
+_mm512_movedup_pd: uses the stack
+_mm512_set_epi8: uses the stack
+_mm512_set_epi16: uses the stack
+_mm512_set_epi32: uses the stack
+_mm512_set_epi64: uses the stack
+_mm512_set_ps: uses the stack
+_mm512_setr_epi32: uses the stack
+_mm512_setr_epi64: uses the stack
+_mm512_setr_ps: uses the stack
+_mm512_castpd128_pd512: no instruction
+_mm512_castpd256_pd512: no instruction
+_mm512_castpd512_pd128: no instruction
+_mm512_castps512_ps128: no instruction
+_mm512_castpd512_pd256: no instruction
+_mm512_castps128_ps512: no instruction
+_mm512_castps256_ps512: no instruction
+_mm512_castps512_ps256: no instruction
+_mm512_castsi128_si512: no instruction
+_mm512_castsi256_si512: no instruction
+_mm512_castsi512_si128: no instruction
+_mm512_castsi512_si256: no instruction
+_mm512_mask_reduce_mul_pd: operand a macro cannot take: vbroadcastsd zmm1,QWORD PTR .LC1[rip]
+_mm512_mask_reduce_mul_ps: operand a macro cannot take: vbroadcastss zmm1,DWORD PTR .LC3[rip]
+_mm512_abs_ps: operand a macro cannot take: vbroadcastss zmm1,DWORD PTR .LC5[rip]
+_mm512_abs_pd: operand a macro cannot take: vbroadcastsd zmm1,QWORD PTR .LC7[rip]
+_mm512_mask_permutevar_epi32: the compiler does not have it
+_mm512_permutevar_epi32: the compiler does not have it
+_mm512_i32logather_epi64: the compiler does not have it
+_mm512_mask_i32logather_epi64: the compiler does not have it
+_mm512_i32logather_pd: the compiler does not have it
+_mm512_mask_i32logather_pd: the compiler does not have it
+_mm512_i32loscatter_pd: the compiler does not have it
+_mm512_mask_i32loscatter_pd: the compiler does not have it
+_mm512_mask_reduce_max_pd: operand a macro cannot take: vbroadcastsd zmm0,QWORD PTR .LC9[rip]
+_mm512_mask_reduce_max_ps: operand a macro cannot take: vbroadcastss zmm0,DWORD PTR .LC11[rip]
+_mm512_mask_reduce_min_pd: operand a macro cannot take: vbroadcastsd zmm0,QWORD PTR .LC13[rip]
+_mm512_mask_reduce_min_ps: operand a macro cannot take: vbroadcastss zmm0,DWORD PTR .LC15[rip]
+_mm512_castpd_ps: no instruction
+_mm512_castpd_si512: no instruction
+_mm512_castps_pd: no instruction
+_mm512_castps_si512: no instruction
+_mm512_castsi512_pd: no instruction
+_mm512_castsi512_ps: no instruction
+_mm512_cvtpslo_pd: the compiler does not have it
+_mm512_mask_cvtpslo_pd: the compiler does not have it
+_mm512_cvtepi32lo_pd: the compiler does not have it
+_mm512_mask_cvtepi32lo_pd: the compiler does not have it
+_mm512_cvtepu32lo_pd: the compiler does not have it
+_mm512_mask_cvtepu32lo_pd: the compiler does not have it
+_mm512_cvtpd_pslo: the compiler does not have it
+_mm512_mask_cvtpd_pslo: the compiler does not have it
+_mm512_i32loscatter_epi64: the compiler does not have it
+_mm512_mask_i32loscatter_epi64: the compiler does not have it
+_mm256_acos_ph: a function of the SVML library, not an instruction
+_mm256_acosh_ph: a function of the SVML library, not an instruction
+_mm256_asin_ph: a function of the SVML library, not an instruction
+_mm256_asinh_ph: a function of the SVML library, not an instruction
+_mm256_atan2_ph: a function of the SVML library, not an instruction
+_mm256_atan_ph: a function of the SVML library, not an instruction
+_mm256_atanh_ph: a function of the SVML library, not an instruction
+_mm256_cbrt_ph: a function of the SVML library, not an instruction
+_mm256_cdfnorm_ph: a function of the SVML library, not an instruction
+_mm256_cdfnorminv_ph: a function of the SVML library, not an instruction
+_mm256_cos_ph: a function of the SVML library, not an instruction
+_mm256_cosd_ph: a function of the SVML library, not an instruction
+_mm256_cosh_ph: a function of the SVML library, not an instruction
+_mm256_erf_ph: a function of the SVML library, not an instruction
+_mm256_erfc_ph: a function of the SVML library, not an instruction
+_mm256_erfcinv_ph: a function of the SVML library, not an instruction
+_mm256_erfinv_ph: a function of the SVML library, not an instruction
+_mm256_exp10_ph: a function of the SVML library, not an instruction
+_mm256_exp2_ph: a function of the SVML library, not an instruction
+_mm256_exp_ph: a function of the SVML library, not an instruction
+_mm256_expm1_ph: a function of the SVML library, not an instruction
+_mm256_hypot_ph: a function of the SVML library, not an instruction
+_mm256_invcbrt_ph: a function of the SVML library, not an instruction
+_mm256_invsqrt_ph: a function of the SVML library, not an instruction
+_mm256_log10_ph: a function of the SVML library, not an instruction
+_mm256_log1p_ph: a function of the SVML library, not an instruction
+_mm256_log2_ph: a function of the SVML library, not an instruction
+_mm256_log_ph: a function of the SVML library, not an instruction
+_mm256_logb_ph: a function of the SVML library, not an instruction
+_mm256_pow_ph: a function of the SVML library, not an instruction
+_mm256_sin_ph: a function of the SVML library, not an instruction
+_mm256_sincos_ph: a function of the SVML library, not an instruction
+_mm256_sind_ph: a function of the SVML library, not an instruction
+_mm256_sinh_ph: a function of the SVML library, not an instruction
+_mm256_svml_ceil_ph: a function of the SVML library, not an instruction
+_mm256_svml_floor_ph: a function of the SVML library, not an instruction
+_mm256_svml_round_ph: a function of the SVML library, not an instruction
+_mm256_svml_sqrt_ph: a function of the SVML library, not an instruction
+_mm256_tan_ph: a function of the SVML library, not an instruction
+_mm256_tand_ph: a function of the SVML library, not an instruction
+_mm256_tanh_ph: a function of the SVML library, not an instruction
+_mm256_trunc_ph: a function of the SVML library, not an instruction
+_mm512_acos_ph: a function of the SVML library, not an instruction
+_mm512_acosh_ph: a function of the SVML library, not an instruction
+_mm512_asin_ph: a function of the SVML library, not an instruction
+_mm512_asinh_ph: a function of the SVML library, not an instruction
+_mm512_atan2_ph: a function of the SVML library, not an instruction
+_mm512_atan_ph: a function of the SVML library, not an instruction
+_mm512_atanh_ph: a function of the SVML library, not an instruction
+_mm512_cbrt_ph: a function of the SVML library, not an instruction
+_mm512_cdfnorm_ph: a function of the SVML library, not an instruction
+_mm512_cdfnorminv_ph: a function of the SVML library, not an instruction
+_mm512_ceil_ph: a function of the SVML library, not an instruction
+_mm512_cos_ph: a function of the SVML library, not an instruction
+_mm512_cosd_ph: a function of the SVML library, not an instruction
+_mm512_cosh_ph: a function of the SVML library, not an instruction
+_mm512_erf_ph: a function of the SVML library, not an instruction
+_mm512_erfc_ph: a function of the SVML library, not an instruction
+_mm512_erfcinv_ph: a function of the SVML library, not an instruction
+_mm512_erfinv_ph: a function of the SVML library, not an instruction
+_mm512_exp10_ph: a function of the SVML library, not an instruction
+_mm512_exp2_ph: a function of the SVML library, not an instruction
+_mm512_exp_ph: a function of the SVML library, not an instruction
+_mm512_expm1_ph: a function of the SVML library, not an instruction
+_mm512_floor_ph: a function of the SVML library, not an instruction
+_mm512_hypot_ph: a function of the SVML library, not an instruction
+_mm512_invsqrt_ph: a function of the SVML library, not an instruction
+_mm512_log10_ph: a function of the SVML library, not an instruction
+_mm512_log1p_ph: a function of the SVML library, not an instruction
+_mm512_log2_ph: a function of the SVML library, not an instruction
+_mm512_log_ph: a function of the SVML library, not an instruction
+_mm512_logb_ph: a function of the SVML library, not an instruction
+_mm512_mask_acos_ph: a function of the SVML library, not an instruction
+_mm512_mask_acosh_ph: a function of the SVML library, not an instruction
+_mm512_mask_asin_ph: a function of the SVML library, not an instruction
+_mm512_mask_asinh_ph: a function of the SVML library, not an instruction
+_mm512_mask_atan_ph: a function of the SVML library, not an instruction
+_mm512_mask_atanh_ph: a function of the SVML library, not an instruction
+_mm512_mask_cbrt_ph: a function of the SVML library, not an instruction
+_mm512_mask_cdfnorm_ph: a function of the SVML library, not an instruction
+_mm512_mask_cdfnorminv_ph: a function of the SVML library, not an instruction
+_mm512_mask_ceil_ph: a function of the SVML library, not an instruction
+_mm512_mask_cos_ph: a function of the SVML library, not an instruction
+_mm512_mask_cosd_ph: a function of the SVML library, not an instruction
+_mm512_mask_cosh_ph: a function of the SVML library, not an instruction
+_mm512_mask_erf_ph: a function of the SVML library, not an instruction
+_mm512_mask_erfc_ph: a function of the SVML library, not an instruction
+_mm512_mask_erfcinv_ph: a function of the SVML library, not an instruction
+_mm512_mask_erfinv_ph: a function of the SVML library, not an instruction
+_mm512_mask_exp10_ph: a function of the SVML library, not an instruction
+_mm512_mask_exp2_ph: a function of the SVML library, not an instruction
+_mm512_mask_exp_ph: a function of the SVML library, not an instruction
+_mm512_mask_expm1_ph: a function of the SVML library, not an instruction
+_mm512_mask_floor_ph: a function of the SVML library, not an instruction
+_mm512_mask_invsqrt_ph: a function of the SVML library, not an instruction
+_mm512_mask_log10_ph: a function of the SVML library, not an instruction
+_mm512_mask_log1p_ph: a function of the SVML library, not an instruction
+_mm512_mask_log2_ph: a function of the SVML library, not an instruction
+_mm512_mask_log_ph: a function of the SVML library, not an instruction
+_mm512_mask_logb_ph: a function of the SVML library, not an instruction
+_mm512_mask_nearbyint_ph: a function of the SVML library, not an instruction
+_mm512_mask_recip_ph: a function of the SVML library, not an instruction
+_mm512_mask_rint_ph: a function of the SVML library, not an instruction
+_mm512_mask_sin_ph: a function of the SVML library, not an instruction
+_mm512_mask_sincos_ph: a function of the SVML library, not an instruction
+_mm512_mask_sind_ph: a function of the SVML library, not an instruction
+_mm512_mask_sinh_ph: a function of the SVML library, not an instruction
+_mm512_mask_svml_round_ph: a function of the SVML library, not an instruction
+_mm512_mask_tan_ph: a function of the SVML library, not an instruction
+_mm512_mask_tand_ph: a function of the SVML library, not an instruction
+_mm512_mask_tanh_ph: a function of the SVML library, not an instruction
+_mm512_mask_trunc_ph: a function of the SVML library, not an instruction
+_mm512_nearbyint_ph: a function of the SVML library, not an instruction
+_mm512_pow_ph: a function of the SVML library, not an instruction
+_mm512_recip_ph: a function of the SVML library, not an instruction
+_mm512_rint_ph: a function of the SVML library, not an instruction
+_mm512_sin_ph: a function of the SVML library, not an instruction
+_mm512_sincos_ph: a function of the SVML library, not an instruction
+_mm512_sind_ph: a function of the SVML library, not an instruction
+_mm512_sinh_ph: a function of the SVML library, not an instruction
+_mm512_svml_round_ph: a function of the SVML library, not an instruction
+_mm512_tan_ph: a function of the SVML library, not an instruction
+_mm512_tand_ph: a function of the SVML library, not an instruction
+_mm512_tanh_ph: a function of the SVML library, not an instruction
+_mm512_trunc_ph: a function of the SVML library, not an instruction
+_mm_acos_ph: a function of the SVML library, not an instruction
+_mm_acosh_ph: a function of the SVML library, not an instruction
+_mm_asin_ph: a function of the SVML library, not an instruction
+_mm_asinh_ph: a function of the SVML library, not an instruction
+_mm_atan2_ph: a function of the SVML library, not an instruction
+_mm_atan_ph: a function of the SVML library, not an instruction
+_mm_atanh_ph: a function of the SVML library, not an instruction
+_mm_cbrt_ph: a function of the SVML library, not an instruction
+_mm_cdfnorm_ph: a function of the SVML library, not an instruction
+_mm_cdfnorminv_ph: a function of the SVML library, not an instruction
+_mm_cos_ph: a function of the SVML library, not an instruction
+_mm_cosd_ph: a function of the SVML library, not an instruction
+_mm_cosh_ph: a function of the SVML library, not an instruction
+_mm_erf_ph: a function of the SVML library, not an instruction
+_mm_erfc_ph: a function of the SVML library, not an instruction
+_mm_erfcinv_ph: a function of the SVML library, not an instruction
+_mm_erfinv_ph: a function of the SVML library, not an instruction
+_mm_exp10_ph: a function of the SVML library, not an instruction
+_mm_exp2_ph: a function of the SVML library, not an instruction
+_mm_exp_ph: a function of the SVML library, not an instruction
+_mm_expm1_ph: a function of the SVML library, not an instruction
+_mm_hypot_ph: a function of the SVML library, not an instruction
+_mm_invcbrt_ph: a function of the SVML library, not an instruction
+_mm_invsqrt_ph: a function of the SVML library, not an instruction
+_mm_log10_ph: a function of the SVML library, not an instruction
+_mm_log1p_ph: a function of the SVML library, not an instruction
+_mm_log2_ph: a function of the SVML library, not an instruction
+_mm_log_ph: a function of the SVML library, not an instruction
+_mm_logb_ph: a function of the SVML library, not an instruction
+_mm_pow_ph: a function of the SVML library, not an instruction
+_mm_sin_ph: a function of the SVML library, not an instruction
+_mm_sincos_ph: a function of the SVML library, not an instruction
+_mm_sind_ph: a function of the SVML library, not an instruction
+_mm_sinh_ph: a function of the SVML library, not an instruction
+_mm_svml_ceil_ph: a function of the SVML library, not an instruction
+_mm_svml_floor_ph: a function of the SVML library, not an instruction
+_mm_svml_round_ph: a function of the SVML library, not an instruction
+_mm_svml_sqrt_ph: a function of the SVML library, not an instruction
+_mm_tan_ph: a function of the SVML library, not an instruction
+_mm_tand_ph: a function of the SVML library, not an instruction
+_mm_tanh_ph: a function of the SVML library, not an instruction
+_mm_trunc_ph: a function of the SVML library, not an instruction
+_mm256_reduce_max_ph: operand a macro cannot take: vpshufb xmm1,xmm0,XMMWORD PTR .LC0[rip]
+_mm256_reduce_min_ph: operand a macro cannot take: vpshufb xmm1,xmm0,XMMWORD PTR .LC0[rip]
+_mm_reduce_max_ph: operand a macro cannot take: vpshufb xmm1,xmm0,XMMWORD PTR .LC0[rip]
+_mm_reduce_min_ph: operand a macro cannot take: vpshufb xmm1,xmm0,XMMWORD PTR .LC0[rip]
+_mm512_reduce_max_ph: operand a macro cannot take: vpshufb xmm1,xmm0,XMMWORD PTR .LC0[rip]
+_mm512_reduce_min_ph: operand a macro cannot take: vpshufb xmm1,xmm0,XMMWORD PTR .LC0[rip]
+_mm_cvtsh_h: no instruction
+_mm256_cvtsh_h: no instruction
+_mm512_cvtsh_h: no instruction
+_mm256_set_ph: uses the stack
+_mm512_set_ph: uses the stack
+_mm256_setr_ph: uses the stack
+_mm512_setr_ph: uses the stack
+_mm_set1_pch: uses the stack
+_mm256_set1_pch: uses the stack
+_mm512_set1_pch: uses the stack
+_mm_castph_ps: no instruction
+_mm256_castph_ps: no instruction
+_mm512_castph_ps: no instruction
+_mm_castph_pd: no instruction
+_mm256_castph_pd: no instruction
+_mm512_castph_pd: no instruction
+_mm_castph_si128: no instruction
+_mm256_castph_si256: no instruction
+_mm512_castph_si512: no instruction
+_mm_castps_ph: no instruction
+_mm256_castps_ph: no instruction
+_mm512_castps_ph: no instruction
+_mm_castpd_ph: no instruction
+_mm256_castpd_ph: no instruction
+_mm512_castpd_ph: no instruction
+_mm_castsi128_ph: no instruction
+_mm256_castsi256_ph: no instruction
+_mm512_castsi512_ph: no instruction
+_mm256_castph256_ph128: no instruction
+_mm512_castph512_ph128: no instruction
+_mm512_castph512_ph256: no instruction
+_mm256_castph128_ph256: uses the stack
+_mm512_castph128_ph512: uses the stack
+_mm512_castph256_ph512: uses the stack
+_mm256_dpwsud_epi32: the compiler does not have it
+_mm256_dpwsuds_epi32: the compiler does not have it
+_mm256_dpwusd_epi32: the compiler does not have it
+_mm256_dpwusds_epi32: the compiler does not have it
+_mm256_dpwuud_epi32: the compiler does not have it
+_mm256_dpwuuds_epi32: the compiler does not have it
+_mm_dpwsud_epi32: the compiler does not have it
+_mm_dpwsuds_epi32: the compiler does not have it
+_mm_dpwusd_epi32: the compiler does not have it
+_mm_dpwusds_epi32: the compiler does not have it
+_mm_dpwuud_epi32: the compiler does not have it
+_mm_dpwuuds_epi32: the compiler does not have it
+_bextr2_u32: operand a macro cannot take: jmp _bextr2_u32@PLT
+_bextr2_u64: operand a macro cannot take: call _bextr2_u64@PLT
+_mm_tzcnt_32: operand a macro cannot take: jmp _mm_tzcnt_32@PLT
+_mm_tzcnt_64: operand a macro cannot take: call _mm_tzcnt_64@PLT
+_mulx_u32: operand a macro cannot take: jmp _mulx_u32@PLT
+_incsspd: operand a macro cannot take: jmp _incsspd@PLT
+_incsspq: operand a macro cannot take: jmp _incsspq@PLT
+_rdsspd_i32: operand a macro cannot take: jmp _rdsspd_i32@PLT
+_rdsspq_i64: operand a macro cannot take: call _rdsspq_i64@PLT
+_rstorssp: the assemblers do not have an instruction
+_wrssd: the assemblers do not have an instruction
+_wrssq: the assemblers do not have an instruction
+_wrussd: the assemblers do not have an instruction
+_wrussq: the assemblers do not have an instruction
+_clrssbsy: the assemblers do not have an instruction
+_mm_cldemote: operand a macro cannot take: jmp _mm_cldemote@PLT
+_invpcid: the compiler does not have it
+_mm_aesdec128kl_u8: operand a macro cannot take: je .L4
+_mm_aesdec256kl_u8: operand a macro cannot take: je .L7
+_mm_aesenc128kl_u8: operand a macro cannot take: je .L10
+_mm_aesenc256kl_u8: operand a macro cannot take: je .L13
+_mm_aesdecwide128kl_u8: no instruction
+_mm_aesdecwide256kl_u8: no instruction
+_mm_aesencwide128kl_u8: no instruction
+_mm_aesencwide256kl_u8: no instruction
+_mm_set_pi8: operand a macro cannot take: movd xmm0,dword ptr [rsp + 16]
+_mm_setr_pi8: operand a macro cannot take: pinsrb xmm0,byte ptr [rsp + 8],6
+_loadbe_i16: operand a macro cannot take: call _loadbe_i16@PLT
+_loadbe_i32: operand a macro cannot take: jmp _loadbe_i32@PLT
+_loadbe_i64: operand a macro cannot take: call _loadbe_i64@PLT
+_storebe_i16: operand a macro cannot take: jmp _storebe_i16@PLT
+_storebe_i32: operand a macro cannot take: jmp _storebe_i32@PLT
+_storebe_i64: operand a macro cannot take: jmp _storebe_i64@PLT
+_bnd_set_ptr_bounds: the compiler does not have it
+_bnd_narrow_ptr_bounds: the compiler does not have it
+_bnd_copy_ptr_bounds: the compiler does not have it
+_bnd_init_ptr_bounds: the compiler does not have it
+_bnd_store_ptr_bounds: the compiler does not have it
+_bnd_chk_ptr_lbounds: the compiler does not have it
+_bnd_chk_ptr_ubounds: the compiler does not have it
+_bnd_chk_ptr_bounds: the compiler does not have it
+_bnd_get_ptr_lbound: the compiler does not have it
+_bnd_get_ptr_ubound: the compiler does not have it
+_bit_scan_forward: operand a macro cannot take: rep bsf eax,edi
+_BitScanForward: the compiler does not have it
+_BitScanReverse: the compiler does not have it
+_BitScanForward64: the compiler does not have it
+_BitScanReverse64: the compiler does not have it
+_bittest: the compiler does not have it
+_bittestandcomplement: the compiler does not have it
+_bittestandreset: the compiler does not have it
+_bittestandset: the compiler does not have it
+_bittest64: the compiler does not have it
+_bittestandcomplement64: the compiler does not have it
+_bittestandreset64: the compiler does not have it
+_bittestandset64: the compiler does not have it
+_castf32_u32: the compiler does not have it
+_castf64_u64: the compiler does not have it
+_castu32_f32: the compiler does not have it
+_castu64_f64: the compiler does not have it
+_rotl64: the compiler does not have it
+_rotr64: the compiler does not have it
+_allow_cpu_features: the compiler does not have it
+_may_i_use_cpu_feature: the compiler does not have it
+_may_i_use_cpu_feature_ext: the compiler does not have it
+_may_i_use_cpu_feature_str: it has a parameter that a macro cannot take
+_ptwrite32: the compiler does not have it
+_ptwrite64: the compiler does not have it
+_enclu_u32: the compiler does not have it
+_encls_u32: the compiler does not have it
+_enclv_u32: the compiler does not have it
+_cvtsh_ss: the compiler does not have it
+_cvtss_sh: the compiler does not have it
+_m_prefetchit0: no instruction
+_m_prefetchit1: no instruction
+_xbegin: no instruction
+_mm256_sha512msg1_epi64: the compiler does not have it
+_mm256_sha512msg2_epi64: the compiler does not have it
+_mm256_sha512rnds2_epi64: the compiler does not have it
+_mm_sm3msg1_epi32: the compiler does not have it
+_mm_sm3msg2_epi32: the compiler does not have it
+_mm_sm3rnds2_epi32: the compiler does not have it
+_mm256_sm4key4_epi32: the compiler does not have it
+_mm256_sm4rnds4_epi32: the compiler does not have it
+_mm_sm4key4_epi32: the compiler does not have it
+_mm_sm4rnds4_epi32: the compiler does not have it
+_mm_acos_pd: a function of the SVML library, not an instruction
+_mm_acos_ps: a function of the SVML library, not an instruction
+_mm_acosh_pd: a function of the SVML library, not an instruction
+_mm_acosh_ps: a function of the SVML library, not an instruction
+_mm_asin_pd: a function of the SVML library, not an instruction
+_mm_asin_ps: a function of the SVML library, not an instruction
+_mm_asinh_pd: a function of the SVML library, not an instruction
+_mm_asinh_ps: a function of the SVML library, not an instruction
+_mm_atan_pd: a function of the SVML library, not an instruction
+_mm_atan_ps: a function of the SVML library, not an instruction
+_mm_atan2_pd: a function of the SVML library, not an instruction
+_mm_atan2_ps: a function of the SVML library, not an instruction
+_mm_atanh_pd: a function of the SVML library, not an instruction
+_mm_atanh_ps: a function of the SVML library, not an instruction
+_mm_cos_pd: a function of the SVML library, not an instruction
+_mm_cos_ps: a function of the SVML library, not an instruction
+_mm_cosd_pd: a function of the SVML library, not an instruction
+_mm_cosd_ps: a function of the SVML library, not an instruction
+_mm_cosh_pd: a function of the SVML library, not an instruction
+_mm_cosh_ps: a function of the SVML library, not an instruction
+_mm_hypot_pd: a function of the SVML library, not an instruction
+_mm_hypot_ps: a function of the SVML library, not an instruction
+_mm_sin_pd: a function of the SVML library, not an instruction
+_mm_sin_ps: a function of the SVML library, not an instruction
+_mm_sincos_pd: a function of the SVML library, not an instruction
+_mm_sincos_ps: a function of the SVML library, not an instruction
+_mm_sind_pd: a function of the SVML library, not an instruction
+_mm_sind_ps: a function of the SVML library, not an instruction
+_mm_sinh_pd: a function of the SVML library, not an instruction
+_mm_sinh_ps: a function of the SVML library, not an instruction
+_mm_tan_pd: a function of the SVML library, not an instruction
+_mm_tan_ps: a function of the SVML library, not an instruction
+_mm_tand_pd: a function of the SVML library, not an instruction
+_mm_tand_ps: a function of the SVML library, not an instruction
+_mm_tanh_pd: a function of the SVML library, not an instruction
+_mm_tanh_ps: a function of the SVML library, not an instruction
+_mm_cbrt_pd: a function of the SVML library, not an instruction
+_mm_cbrt_ps: a function of the SVML library, not an instruction
+_mm_cexp_ps: a function of the SVML library, not an instruction
+_mm_clog_ps: a function of the SVML library, not an instruction
+_mm_csqrt_ps: a function of the SVML library, not an instruction
+_mm_exp_pd: a function of the SVML library, not an instruction
+_mm_exp_ps: a function of the SVML library, not an instruction
+_mm_exp10_pd: a function of the SVML library, not an instruction
+_mm_exp10_ps: a function of the SVML library, not an instruction
+_mm_exp2_pd: a function of the SVML library, not an instruction
+_mm_exp2_ps: a function of the SVML library, not an instruction
+_mm_expm1_pd: a function of the SVML library, not an instruction
+_mm_expm1_ps: a function of the SVML library, not an instruction
+_mm_invcbrt_pd: a function of the SVML library, not an instruction
+_mm_invcbrt_ps: a function of the SVML library, not an instruction
+_mm_invsqrt_pd: a function of the SVML library, not an instruction
+_mm_invsqrt_ps: a function of the SVML library, not an instruction
+_mm_log_pd: a function of the SVML library, not an instruction
+_mm_log_ps: a function of the SVML library, not an instruction
+_mm_log10_pd: a function of the SVML library, not an instruction
+_mm_log10_ps: a function of the SVML library, not an instruction
+_mm_log1p_pd: a function of the SVML library, not an instruction
+_mm_log1p_ps: a function of the SVML library, not an instruction
+_mm_log2_pd: a function of the SVML library, not an instruction
+_mm_log2_ps: a function of the SVML library, not an instruction
+_mm_logb_pd: a function of the SVML library, not an instruction
+_mm_logb_ps: a function of the SVML library, not an instruction
+_mm_pow_pd: a function of the SVML library, not an instruction
+_mm_pow_ps: a function of the SVML library, not an instruction
+_mm_svml_sqrt_pd: a function of the SVML library, not an instruction
+_mm_svml_sqrt_ps: a function of the SVML library, not an instruction
+_mm_cdfnorm_pd: a function of the SVML library, not an instruction
+_mm_cdfnorm_ps: a function of the SVML library, not an instruction
+_mm_cdfnorminv_pd: a function of the SVML library, not an instruction
+_mm_cdfnorminv_ps: a function of the SVML library, not an instruction
+_mm_erf_ps: a function of the SVML library, not an instruction
+_mm_erfc_pd: a function of the SVML library, not an instruction
+_mm_erfc_ps: a function of the SVML library, not an instruction
+_mm_erfcinv_pd: a function of the SVML library, not an instruction
+_mm_erfcinv_ps: a function of the SVML library, not an instruction
+_mm_erfinv_pd: a function of the SVML library, not an instruction
+_mm_erfinv_ps: a function of the SVML library, not an instruction
+_mm_div_epi8: a function of the SVML library, not an instruction
+_mm_div_epi16: a function of the SVML library, not an instruction
+_mm_div_epi32: a function of the SVML library, not an instruction
+_mm_div_epi64: a function of the SVML library, not an instruction
+_mm_div_epu8: a function of the SVML library, not an instruction
+_mm_div_epu16: a function of the SVML library, not an instruction
+_mm_div_epu32: a function of the SVML library, not an instruction
+_mm_div_epu64: a function of the SVML library, not an instruction
+_mm_erf_pd: a function of the SVML library, not an instruction
+_mm_idiv_epi32: a function of the SVML library, not an instruction
+_mm_idivrem_epi32: a function of the SVML library, not an instruction
+_mm_irem_epi32: a function of the SVML library, not an instruction
+_mm_rem_epi8: a function of the SVML library, not an instruction
+_mm_rem_epi16: a function of the SVML library, not an instruction
+_mm_rem_epi32: a function of the SVML library, not an instruction
+_mm_rem_epi64: a function of the SVML library, not an instruction
+_mm_rem_epu8: a function of the SVML library, not an instruction
+_mm_rem_epu16: a function of the SVML library, not an instruction
+_mm_rem_epu32: a function of the SVML library, not an instruction
+_mm_rem_epu64: a function of the SVML library, not an instruction
+_mm_udiv_epi32: a function of the SVML library, not an instruction
+_mm_udivrem_epi32: a function of the SVML library, not an instruction
+_mm_urem_epi32: a function of the SVML library, not an instruction
+_mm_svml_ceil_pd: a function of the SVML library, not an instruction
+_mm_svml_ceil_ps: a function of the SVML library, not an instruction
+_mm_svml_floor_pd: a function of the SVML library, not an instruction
+_mm_svml_floor_ps: a function of the SVML library, not an instruction
+_mm_svml_round_pd: a function of the SVML library, not an instruction
+_mm_svml_round_ps: a function of the SVML library, not an instruction
+_mm_trunc_pd: a function of the SVML library, not an instruction
+_mm_trunc_ps: a function of the SVML library, not an instruction
+_MM_TRANSPOSE4_PS: no instruction
+_mm_getcsr: uses the stack
+_mm_setcsr: uses the stack
+_MM_GET_EXCEPTION_STATE: uses the stack
+_MM_SET_EXCEPTION_STATE: uses the stack
+_MM_GET_EXCEPTION_MASK: uses the stack
+_MM_SET_EXCEPTION_MASK: uses the stack
+_MM_GET_ROUNDING_MODE: uses the stack
+_MM_SET_ROUNDING_MODE: uses the stack
+_MM_GET_FLUSH_ZERO_MODE: uses the stack
+_MM_SET_FLUSH_ZERO_MODE: uses the stack
+_mm_malloc: no instruction
+_mm_free: operand a macro cannot take: jmp free@PLT
+_mm_cvtss_f32: no instruction
+_mm_comieq_ss: no instruction
+_mm_comineq_ss: no instruction
+_mm_ucomieq_ss: no instruction
+_mm_ucomineq_ss: no instruction
+_mm_pause: operand a macro cannot take: rep nop
+_mm_comieq_sd: no instruction
+_mm_comineq_sd: no instruction
+_mm_ucomieq_sd: no instruction
+_mm_ucomineq_sd: no instruction
+_mm_cvtsd_f64: no instruction
+_mm_set_epi16: uses the stack
+_mm_set_epi8: uses the stack
+_mm_setr_epi16: uses the stack
+_mm_setr_epi8: uses the stack
+_mm_movepi64_pi64: no instruction
+_mm_castpd_ps: no instruction
+_mm_castpd_si128: no instruction
+_mm_castps_pd: no instruction
+_mm_castps_si128: no instruction
+_mm_castsi128_pd: no instruction
+_mm_castsi128_ps: no instruction
+_urdmsr: the compiler does not have it
+_uwrmsr: the compiler does not have it

@@ -4,10 +4,8 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// AVXVNNIINT16_MM256_DPWSUD_EPI32 is _mm256_dpwsud_epi32: Multiply groups of 2 adjacent
-// pairs of signed 16-bit integers in "__A" with corresponding unsigned 16-bit integers in
-// "__B", producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "__W", and store the packed 32-bit results in "dst".
+// AVXVNNIINT16_MM256_DPWSUD_EPI32 does the same as the intrinsic _mm256_dpwsud_epi32
+// (vpdpwsud ymm, ymm, ymm).
 func AVXVNNIINT16_MM256_DPWSUD_EPI32(__W M256, __A M256, __B M256) M256 {
 	{
 		__W := FromBytes(__W[:], KS32)
@@ -28,11 +26,8 @@ func AVXVNNIINT16_MM256_DPWSUD_EPI32(__W M256, __A M256, __B M256) M256 {
 	}
 }
 
-// AVXVNNIINT16_MM256_DPWSUDS_EPI32 is _mm256_dpwsuds_epi32: Multiply groups of 2 adjacent
-// pairs of signed 16-bit integers in "__A" with corresponding unsigned 16-bit integers in
-// "__B", producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "__W" with signed saturation, and store the packed
-// 32-bit results in "dst".
+// AVXVNNIINT16_MM256_DPWSUDS_EPI32 does the same as the intrinsic _mm256_dpwsuds_epi32
+// (vpdpwsuds ymm, ymm, ymm).
 func AVXVNNIINT16_MM256_DPWSUDS_EPI32(__W M256, __A M256, __B M256) M256 {
 	{
 		__W := FromBytes(__W[:], KS32)
@@ -53,10 +48,8 @@ func AVXVNNIINT16_MM256_DPWSUDS_EPI32(__W M256, __A M256, __B M256) M256 {
 	}
 }
 
-// AVXVNNIINT16_MM256_DPWUSD_EPI32 is _mm256_dpwusd_epi32: Multiply groups of 2 adjacent
-// pairs of unsigned 16-bit integers in "__A" with corresponding signed 16-bit integers in
-// "__B", producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "__W", and store the packed 32-bit results in "dst".
+// AVXVNNIINT16_MM256_DPWUSD_EPI32 does the same as the intrinsic _mm256_dpwusd_epi32
+// (vpdpwusd ymm, ymm, ymm).
 func AVXVNNIINT16_MM256_DPWUSD_EPI32(__W M256, __A M256, __B M256) M256 {
 	{
 		__W := FromBytes(__W[:], KS32)
@@ -77,11 +70,8 @@ func AVXVNNIINT16_MM256_DPWUSD_EPI32(__W M256, __A M256, __B M256) M256 {
 	}
 }
 
-// AVXVNNIINT16_MM256_DPWUSDS_EPI32 is _mm256_dpwusds_epi32: Multiply groups of 2 adjacent
-// pairs of unsigned 16-bit integers in "__A" with corresponding signed 16-bit integers in
-// "__B", producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "__W" with signed saturation, and store the packed
-// 32-bit results in "dst".
+// AVXVNNIINT16_MM256_DPWUSDS_EPI32 does the same as the intrinsic _mm256_dpwusds_epi32
+// (vpdpwusds ymm, ymm, ymm).
 func AVXVNNIINT16_MM256_DPWUSDS_EPI32(__W M256, __A M256, __B M256) M256 {
 	{
 		__W := FromBytes(__W[:], KS32)
@@ -102,10 +92,8 @@ func AVXVNNIINT16_MM256_DPWUSDS_EPI32(__W M256, __A M256, __B M256) M256 {
 	}
 }
 
-// AVXVNNIINT16_MM256_DPWUUD_EPI32 is _mm256_dpwuud_epi32: Multiply groups of 2 adjacent
-// pairs of unsigned 16-bit integers in "__A" with corresponding unsigned 16-bit integers
-// in "__B", producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "__W", and store the packed 32-bit results in "dst".
+// AVXVNNIINT16_MM256_DPWUUD_EPI32 does the same as the intrinsic _mm256_dpwuud_epi32
+// (vpdpwuud ymm, ymm, ymm).
 func AVXVNNIINT16_MM256_DPWUUD_EPI32(__W M256, __A M256, __B M256) M256 {
 	{
 		__W := FromBytes(__W[:], KU)
@@ -126,11 +114,8 @@ func AVXVNNIINT16_MM256_DPWUUD_EPI32(__W M256, __A M256, __B M256) M256 {
 	}
 }
 
-// AVXVNNIINT16_MM256_DPWUUDS_EPI32 is _mm256_dpwuuds_epi32: Multiply groups of 2 adjacent
-// pairs of unsigned 16-bit integers in "__A" with corresponding unsigned 16-bit integers
-// in "__B", producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "__W" with signed saturation, and store the packed
-// 32-bit results in "dst".
+// AVXVNNIINT16_MM256_DPWUUDS_EPI32 does the same as the intrinsic _mm256_dpwuuds_epi32
+// (vpdpwuuds ymm, ymm, ymm).
 func AVXVNNIINT16_MM256_DPWUUDS_EPI32(__W M256, __A M256, __B M256) M256 {
 	{
 		__W := FromBytes(__W[:], KU)
@@ -151,10 +136,8 @@ func AVXVNNIINT16_MM256_DPWUUDS_EPI32(__W M256, __A M256, __B M256) M256 {
 	}
 }
 
-// AVXVNNIINT16_MM_DPWSUD_EPI32 is _mm_dpwsud_epi32: Multiply groups of 2 adjacent pairs of
-// signed 16-bit integers in "__A" with corresponding unsigned 16-bit integers in "__B",
-// producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "__W", and store the packed 32-bit results in "dst".
+// AVXVNNIINT16_MM_DPWSUD_EPI32 does the same as the intrinsic _mm_dpwsud_epi32 (vpdpwsud
+// xmm, xmm, xmm).
 func AVXVNNIINT16_MM_DPWSUD_EPI32(__W M128, __A M128, __B M128) M128 {
 	{
 		__W := FromBytes(__W[:], KS32)
@@ -175,11 +158,8 @@ func AVXVNNIINT16_MM_DPWSUD_EPI32(__W M128, __A M128, __B M128) M128 {
 	}
 }
 
-// AVXVNNIINT16_MM_DPWSUDS_EPI32 is _mm_dpwsuds_epi32: Multiply groups of 2 adjacent pairs
-// of signed 16-bit integers in "__A" with corresponding unsigned 16-bit integers in "__B",
-// producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "__W" with signed saturation, and store the packed
-// 32-bit results in "dst".
+// AVXVNNIINT16_MM_DPWSUDS_EPI32 does the same as the intrinsic _mm_dpwsuds_epi32
+// (vpdpwsuds xmm, xmm, xmm).
 func AVXVNNIINT16_MM_DPWSUDS_EPI32(__W M128, __A M128, __B M128) M128 {
 	{
 		__W := FromBytes(__W[:], KS32)
@@ -200,10 +180,8 @@ func AVXVNNIINT16_MM_DPWSUDS_EPI32(__W M128, __A M128, __B M128) M128 {
 	}
 }
 
-// AVXVNNIINT16_MM_DPWUSD_EPI32 is _mm_dpwusd_epi32: Multiply groups of 2 adjacent pairs of
-// unsigned 16-bit integers in "__A" with corresponding signed 16-bit integers in "__B",
-// producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "__W", and store the packed 32-bit results in "dst".
+// AVXVNNIINT16_MM_DPWUSD_EPI32 does the same as the intrinsic _mm_dpwusd_epi32 (vpdpwusd
+// xmm, xmm, xmm).
 func AVXVNNIINT16_MM_DPWUSD_EPI32(__W M128, __A M128, __B M128) M128 {
 	{
 		__W := FromBytes(__W[:], KS32)
@@ -224,11 +202,8 @@ func AVXVNNIINT16_MM_DPWUSD_EPI32(__W M128, __A M128, __B M128) M128 {
 	}
 }
 
-// AVXVNNIINT16_MM_DPWUSDS_EPI32 is _mm_dpwusds_epi32: Multiply groups of 2 adjacent pairs
-// of unsigned 16-bit integers in "__A" with corresponding signed 16-bit integers in "__B",
-// producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "__W" with signed saturation, and store the packed
-// 32-bit results in "dst".
+// AVXVNNIINT16_MM_DPWUSDS_EPI32 does the same as the intrinsic _mm_dpwusds_epi32
+// (vpdpwusds xmm, xmm, xmm).
 func AVXVNNIINT16_MM_DPWUSDS_EPI32(__W M128, __A M128, __B M128) M128 {
 	{
 		__W := FromBytes(__W[:], KS32)
@@ -249,10 +224,8 @@ func AVXVNNIINT16_MM_DPWUSDS_EPI32(__W M128, __A M128, __B M128) M128 {
 	}
 }
 
-// AVXVNNIINT16_MM_DPWUUD_EPI32 is _mm_dpwuud_epi32: Multiply groups of 2 adjacent pairs of
-// unsigned 16-bit integers in "__A" with corresponding unsigned 16-bit integers in "__B",
-// producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "__W", and store the packed 32-bit results in "dst".
+// AVXVNNIINT16_MM_DPWUUD_EPI32 does the same as the intrinsic _mm_dpwuud_epi32 (vpdpwuud
+// xmm, xmm, xmm).
 func AVXVNNIINT16_MM_DPWUUD_EPI32(__W M128, __A M128, __B M128) M128 {
 	{
 		__W := FromBytes(__W[:], KU)
@@ -273,11 +246,8 @@ func AVXVNNIINT16_MM_DPWUUD_EPI32(__W M128, __A M128, __B M128) M128 {
 	}
 }
 
-// AVXVNNIINT16_MM_DPWUUDS_EPI32 is _mm_dpwuuds_epi32: Multiply groups of 2 adjacent pairs
-// of unsigned 16-bit integers in "__A" with corresponding unsigned 16-bit integers in
-// "__B", producing 2 intermediate signed 32-bit results. Sum these 2 results with the
-// corresponding 32-bit integer in "__W" with signed saturation, and store the packed
-// 32-bit results in "dst".
+// AVXVNNIINT16_MM_DPWUUDS_EPI32 does the same as the intrinsic _mm_dpwuuds_epi32
+// (vpdpwuuds xmm, xmm, xmm).
 func AVXVNNIINT16_MM_DPWUUDS_EPI32(__W M128, __A M128, __B M128) M128 {
 	{
 		__W := FromBytes(__W[:], KU)

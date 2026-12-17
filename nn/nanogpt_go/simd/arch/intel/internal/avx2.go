@@ -4,8 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// AVX2_MM256_EXTRACT_EPI8 is _mm256_extract_epi8: Extract an 8-bit integer from "a",
-// selected with "index", and store the result in "dst".
+// AVX2_MM256_EXTRACT_EPI8 does the same as the intrinsic _mm256_extract_epi8 (a sequence).
 func AVX2_MM256_EXTRACT_EPI8(a M256, index int32) int32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -17,8 +16,8 @@ func AVX2_MM256_EXTRACT_EPI8(a M256, index int32) int32 {
 	}
 }
 
-// AVX2_MM256_EXTRACT_EPI16 is _mm256_extract_epi16: Extract a 16-bit integer from "a",
-// selected with "index", and store the result in "dst".
+// AVX2_MM256_EXTRACT_EPI16 does the same as the intrinsic _mm256_extract_epi16 (a
+// sequence).
 func AVX2_MM256_EXTRACT_EPI16(a M256, index int32) int32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -30,8 +29,8 @@ func AVX2_MM256_EXTRACT_EPI16(a M256, index int32) int32 {
 	}
 }
 
-// AVX2_MM256_BLEND_EPI16 is _mm256_blend_epi16: Blend packed 16-bit integers from "a" and
-// "b" within 128-bit lanes using control mask "imm8", and store the results in "dst".
+// AVX2_MM256_BLEND_EPI16 does the same as the intrinsic _mm256_blend_epi16 (vpblendw ymm,
+// ymm, ymm, imm8).
 func AVX2_MM256_BLEND_EPI16(a M256, b M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -54,8 +53,8 @@ func AVX2_MM256_BLEND_EPI16(a M256, b M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM_BLEND_EPI32 is _mm_blend_epi32: Blend packed 32-bit integers from "a" and "b"
-// using control mask "imm8", and store the results in "dst".
+// AVX2_MM_BLEND_EPI32 does the same as the intrinsic _mm_blend_epi32 (vpblendd xmm, xmm,
+// xmm, imm8).
 func AVX2_MM_BLEND_EPI32(a M128, b M128, imm8 int32) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -78,8 +77,8 @@ func AVX2_MM_BLEND_EPI32(a M128, b M128, imm8 int32) M128 {
 	}
 }
 
-// AVX2_MM256_BLEND_EPI32 is _mm256_blend_epi32: Blend packed 32-bit integers from "a" and
-// "b" using control mask "imm8", and store the results in "dst".
+// AVX2_MM256_BLEND_EPI32 does the same as the intrinsic _mm256_blend_epi32 (vpblendd ymm,
+// ymm, ymm, imm8).
 func AVX2_MM256_BLEND_EPI32(a M256, b M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -102,8 +101,8 @@ func AVX2_MM256_BLEND_EPI32(a M256, b M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM256_BLENDV_EPI8 is _mm256_blendv_epi8: Blend packed 8-bit integers from "a" and
-// "b" using "mask", and store the results in "dst".
+// AVX2_MM256_BLENDV_EPI8 does the same as the intrinsic _mm256_blendv_epi8 (vpblendvb ymm,
+// ymm, ymm, ymm).
 func AVX2_MM256_BLENDV_EPI8(a M256, b M256, mask M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -126,8 +125,8 @@ func AVX2_MM256_BLENDV_EPI8(a M256, b M256, mask M256) M256 {
 	}
 }
 
-// AVX2_MM_BROADCASTB_EPI8 is _mm_broadcastb_epi8: Broadcast the low packed 8-bit integer
-// from "a" to all elements of "dst".
+// AVX2_MM_BROADCASTB_EPI8 does the same as the intrinsic _mm_broadcastb_epi8 (vpbroadcastb
+// xmm, xmm).
 func AVX2_MM_BROADCASTB_EPI8(a M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -144,8 +143,8 @@ func AVX2_MM_BROADCASTB_EPI8(a M128) M128 {
 	}
 }
 
-// AVX2_MM256_BROADCASTB_EPI8 is _mm256_broadcastb_epi8: Broadcast the low packed 8-bit
-// integer from "a" to all elements of "dst".
+// AVX2_MM256_BROADCASTB_EPI8 does the same as the intrinsic _mm256_broadcastb_epi8
+// (vpbroadcastb ymm, xmm).
 func AVX2_MM256_BROADCASTB_EPI8(a M128) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -162,8 +161,8 @@ func AVX2_MM256_BROADCASTB_EPI8(a M128) M256 {
 	}
 }
 
-// AVX2_MM_BROADCASTD_EPI32 is _mm_broadcastd_epi32: Broadcast the low packed 32-bit
-// integer from "a" to all elements of "dst".
+// AVX2_MM_BROADCASTD_EPI32 does the same as the intrinsic _mm_broadcastd_epi32
+// (vpbroadcastd xmm, xmm).
 func AVX2_MM_BROADCASTD_EPI32(a M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -180,8 +179,8 @@ func AVX2_MM_BROADCASTD_EPI32(a M128) M128 {
 	}
 }
 
-// AVX2_MM256_BROADCASTD_EPI32 is _mm256_broadcastd_epi32: Broadcast the low packed 32-bit
-// integer from "a" to all elements of "dst".
+// AVX2_MM256_BROADCASTD_EPI32 does the same as the intrinsic _mm256_broadcastd_epi32
+// (vpbroadcastd ymm, xmm).
 func AVX2_MM256_BROADCASTD_EPI32(a M128) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -198,8 +197,8 @@ func AVX2_MM256_BROADCASTD_EPI32(a M128) M256 {
 	}
 }
 
-// AVX2_MM_BROADCASTQ_EPI64 is _mm_broadcastq_epi64: Broadcast the low packed 64-bit
-// integer from "a" to all elements of "dst".
+// AVX2_MM_BROADCASTQ_EPI64 does the same as the intrinsic _mm_broadcastq_epi64
+// (vpbroadcastq xmm, xmm).
 func AVX2_MM_BROADCASTQ_EPI64(a M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -216,8 +215,8 @@ func AVX2_MM_BROADCASTQ_EPI64(a M128) M128 {
 	}
 }
 
-// AVX2_MM256_BROADCASTQ_EPI64 is _mm256_broadcastq_epi64: Broadcast the low packed 64-bit
-// integer from "a" to all elements of "dst".
+// AVX2_MM256_BROADCASTQ_EPI64 does the same as the intrinsic _mm256_broadcastq_epi64
+// (vpbroadcastq ymm, xmm).
 func AVX2_MM256_BROADCASTQ_EPI64(a M128) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -234,8 +233,8 @@ func AVX2_MM256_BROADCASTQ_EPI64(a M128) M256 {
 	}
 }
 
-// AVX2_MM_BROADCASTSD_PD is _mm_broadcastsd_pd: Broadcast the low double-precision
-// (64-bit) floating-point element from "a" to all elements of "dst".
+// AVX2_MM_BROADCASTSD_PD does the same as the intrinsic _mm_broadcastsd_pd (movddup xmm,
+// xmm).
 func AVX2_MM_BROADCASTSD_PD(a M128) M128 {
 	{
 		a := FromBytes(a[:], KF64)
@@ -252,8 +251,8 @@ func AVX2_MM_BROADCASTSD_PD(a M128) M128 {
 	}
 }
 
-// AVX2_MM256_BROADCASTSD_PD is _mm256_broadcastsd_pd: Broadcast the low double-precision
-// (64-bit) floating-point element from "a" to all elements of "dst".
+// AVX2_MM256_BROADCASTSD_PD does the same as the intrinsic _mm256_broadcastsd_pd
+// (vbroadcastsd ymm, xmm).
 func AVX2_MM256_BROADCASTSD_PD(a M128) M256 {
 	{
 		a := FromBytes(a[:], KF64)
@@ -270,8 +269,8 @@ func AVX2_MM256_BROADCASTSD_PD(a M128) M256 {
 	}
 }
 
-// AVX2_MM_BROADCASTSI128_SI256 is _mm_broadcastsi128_si256: Broadcast 128 bits of integer
-// data from "a" to all 128-bit lanes in "dst".
+// AVX2_MM_BROADCASTSI128_SI256 does the same as the intrinsic _mm_broadcastsi128_si256
+// (vbroadcasti128 ymm, m128).
 func AVX2_MM_BROADCASTSI128_SI256(a M128) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -284,8 +283,8 @@ func AVX2_MM_BROADCASTSI128_SI256(a M128) M256 {
 	}
 }
 
-// AVX2_MM256_BROADCASTSI128_SI256 is _mm256_broadcastsi128_si256: Broadcast 128 bits of
-// integer data from "a" to all 128-bit lanes in "dst".
+// AVX2_MM256_BROADCASTSI128_SI256 does the same as the intrinsic
+// _mm256_broadcastsi128_si256 (vbroadcasti128 ymm, m128).
 func AVX2_MM256_BROADCASTSI128_SI256(a M128) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -298,8 +297,8 @@ func AVX2_MM256_BROADCASTSI128_SI256(a M128) M256 {
 	}
 }
 
-// AVX2_MM_BROADCASTSS_PS is _mm_broadcastss_ps: Broadcast the low single-precision
-// (32-bit) floating-point element from "a" to all elements of "dst".
+// AVX2_MM_BROADCASTSS_PS does the same as the intrinsic _mm_broadcastss_ps (vbroadcastss
+// xmm, xmm).
 func AVX2_MM_BROADCASTSS_PS(a M128) M128 {
 	{
 		a := FromBytes(a[:], KF32)
@@ -316,8 +315,8 @@ func AVX2_MM_BROADCASTSS_PS(a M128) M128 {
 	}
 }
 
-// AVX2_MM256_BROADCASTSS_PS is _mm256_broadcastss_ps: Broadcast the low single-precision
-// (32-bit) floating-point element from "a" to all elements of "dst".
+// AVX2_MM256_BROADCASTSS_PS does the same as the intrinsic _mm256_broadcastss_ps
+// (vbroadcastss ymm, xmm).
 func AVX2_MM256_BROADCASTSS_PS(a M128) M256 {
 	{
 		a := FromBytes(a[:], KF32)
@@ -334,8 +333,8 @@ func AVX2_MM256_BROADCASTSS_PS(a M128) M256 {
 	}
 }
 
-// AVX2_MM_BROADCASTW_EPI16 is _mm_broadcastw_epi16: Broadcast the low packed 16-bit
-// integer from "a" to all elements of "dst".
+// AVX2_MM_BROADCASTW_EPI16 does the same as the intrinsic _mm_broadcastw_epi16
+// (vpbroadcastw xmm, xmm).
 func AVX2_MM_BROADCASTW_EPI16(a M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -352,8 +351,8 @@ func AVX2_MM_BROADCASTW_EPI16(a M128) M128 {
 	}
 }
 
-// AVX2_MM256_BROADCASTW_EPI16 is _mm256_broadcastw_epi16: Broadcast the low packed 16-bit
-// integer from "a" to all elements of "dst".
+// AVX2_MM256_BROADCASTW_EPI16 does the same as the intrinsic _mm256_broadcastw_epi16
+// (vpbroadcastw ymm, xmm).
 func AVX2_MM256_BROADCASTW_EPI16(a M128) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -370,8 +369,8 @@ func AVX2_MM256_BROADCASTW_EPI16(a M128) M256 {
 	}
 }
 
-// AVX2_MM256_EXTRACTI128_SI256 is _mm256_extracti128_si256: Extract 128 bits (composed of
-// integer data) from "a", selected with "imm8", and store the result in "dst".
+// AVX2_MM256_EXTRACTI128_SI256 does the same as the intrinsic _mm256_extracti128_si256
+// (vextracti128 xmm, ymm, imm8).
 func AVX2_MM256_EXTRACTI128_SI256(a M256, imm8 int32) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -391,9 +390,8 @@ func AVX2_MM256_EXTRACTI128_SI256(a M256, imm8 int32) M128 {
 	}
 }
 
-// AVX2_MM256_INSERTI128_SI256 is _mm256_inserti128_si256: Copy "a" to "dst", then insert
-// 128 bits (composed of integer data) from "b" into "dst" at the location specified by
-// "imm8".
+// AVX2_MM256_INSERTI128_SI256 does the same as the intrinsic _mm256_inserti128_si256
+// (vinserti128 ymm, ymm, xmm, imm8).
 func AVX2_MM256_INSERTI128_SI256(a M256, b M128, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -415,8 +413,8 @@ func AVX2_MM256_INSERTI128_SI256(a M256, b M128, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM256_PERMUTE2X128_SI256 is _mm256_permute2x128_si256: Shuffle 128-bits (composed
-// of integer data) selected by "imm8" from "a" and "b", and store the results in "dst".
+// AVX2_MM256_PERMUTE2X128_SI256 does the same as the intrinsic _mm256_permute2x128_si256
+// (vperm2i128 ymm, ymm, ymm, imm8).
 func AVX2_MM256_PERMUTE2X128_SI256(a M256, b M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -455,8 +453,8 @@ func AVX2_MM256_PERMUTE2X128_SI256(a M256, b M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM256_PERMUTE4X64_EPI64 is _mm256_permute4x64_epi64: Shuffle 64-bit integers in "a"
-// across lanes using the control in "imm8", and store the results in "dst".
+// AVX2_MM256_PERMUTE4X64_EPI64 does the same as the intrinsic _mm256_permute4x64_epi64
+// (vpermq ymm, ymm, imm8).
 func AVX2_MM256_PERMUTE4X64_EPI64(a M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -492,9 +490,8 @@ func AVX2_MM256_PERMUTE4X64_EPI64(a M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM256_PERMUTE4X64_PD is _mm256_permute4x64_pd: Shuffle double-precision (64-bit)
-// floating-point elements in "a" across lanes using the control in "imm8", and store the
-// results in "dst".
+// AVX2_MM256_PERMUTE4X64_PD does the same as the intrinsic _mm256_permute4x64_pd (vpermpd
+// ymm, ymm, imm8).
 func AVX2_MM256_PERMUTE4X64_PD(a M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KF64)
@@ -530,9 +527,8 @@ func AVX2_MM256_PERMUTE4X64_PD(a M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM256_PERMUTEVAR8X32_EPI32 is _mm256_permutevar8x32_epi32: Shuffle 32-bit integers
-// in "a" across lanes using the corresponding index in "idx", and store the results in
-// "dst".
+// AVX2_MM256_PERMUTEVAR8X32_EPI32 does the same as the intrinsic
+// _mm256_permutevar8x32_epi32 (vpermd ymm, ymm, ymm).
 func AVX2_MM256_PERMUTEVAR8X32_EPI32(a M256, idx M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -552,9 +548,8 @@ func AVX2_MM256_PERMUTEVAR8X32_EPI32(a M256, idx M256) M256 {
 	}
 }
 
-// AVX2_MM256_PERMUTEVAR8X32_PS is _mm256_permutevar8x32_ps: Shuffle single-precision
-// (32-bit) floating-point elements in "a" across lanes using the corresponding index in
-// "idx".
+// AVX2_MM256_PERMUTEVAR8X32_PS does the same as the intrinsic _mm256_permutevar8x32_ps
+// (vpermps ymm, ymm, ymm).
 func AVX2_MM256_PERMUTEVAR8X32_PS(a M256, idx M256) M256 {
 	{
 		a := FromBytes(a[:], KF32)
@@ -574,8 +569,8 @@ func AVX2_MM256_PERMUTEVAR8X32_PS(a M256, idx M256) M256 {
 	}
 }
 
-// AVX2_MM256_SHUFFLE_EPI32 is _mm256_shuffle_epi32: Shuffle 32-bit integers in "a" within
-// 128-bit lanes using the control in "imm8", and store the results in "dst".
+// AVX2_MM256_SHUFFLE_EPI32 does the same as the intrinsic _mm256_shuffle_epi32 (vpshufd
+// ymm, ymm, imm8).
 func AVX2_MM256_SHUFFLE_EPI32(a M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -615,9 +610,8 @@ func AVX2_MM256_SHUFFLE_EPI32(a M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM256_SHUFFLE_EPI8 is _mm256_shuffle_epi8: Shuffle 8-bit integers in "a" within
-// 128-bit lanes according to shuffle control mask in the corresponding 8-bit element of
-// "b", and store the results in "dst".
+// AVX2_MM256_SHUFFLE_EPI8 does the same as the intrinsic _mm256_shuffle_epi8 (vpshufb ymm,
+// ymm, ymm).
 func AVX2_MM256_SHUFFLE_EPI8(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -647,10 +641,8 @@ func AVX2_MM256_SHUFFLE_EPI8(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_SHUFFLEHI_EPI16 is _mm256_shufflehi_epi16: Shuffle 16-bit integers in the
-// high 64 bits of 128-bit lanes of "a" using the control in "imm8". Store the results in
-// the high 64 bits of 128-bit lanes of "dst", with the low 64 bits of 128-bit lanes being
-// copied from from "a" to "dst".
+// AVX2_MM256_SHUFFLEHI_EPI16 does the same as the intrinsic _mm256_shufflehi_epi16
+// (vpshufhw ymm, ymm, imm8).
 func AVX2_MM256_SHUFFLEHI_EPI16(a M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -672,10 +664,8 @@ func AVX2_MM256_SHUFFLEHI_EPI16(a M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM256_SHUFFLELO_EPI16 is _mm256_shufflelo_epi16: Shuffle 16-bit integers in the low
-// 64 bits of 128-bit lanes of "a" using the control in "imm8". Store the results in the
-// low 64 bits of 128-bit lanes of "dst", with the high 64 bits of 128-bit lanes being
-// copied from from "a" to "dst".
+// AVX2_MM256_SHUFFLELO_EPI16 does the same as the intrinsic _mm256_shufflelo_epi16
+// (vpshuflw ymm, ymm, imm8).
 func AVX2_MM256_SHUFFLELO_EPI16(a M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -697,8 +687,8 @@ func AVX2_MM256_SHUFFLELO_EPI16(a M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM256_UNPACKHI_EPI8 is _mm256_unpackhi_epi8: Unpack and interleave 8-bit integers
-// from the high half of each 128-bit lane in "a" and "b", and store the results in "dst".
+// AVX2_MM256_UNPACKHI_EPI8 does the same as the intrinsic _mm256_unpackhi_epi8 (vpunpckhbw
+// ymm, ymm, ymm).
 func AVX2_MM256_UNPACKHI_EPI8(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -736,9 +726,8 @@ func AVX2_MM256_UNPACKHI_EPI8(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_UNPACKHI_EPI16 is _mm256_unpackhi_epi16: Unpack and interleave 16-bit
-// integers from the high half of each 128-bit lane in "a" and "b", and store the results
-// in "dst".
+// AVX2_MM256_UNPACKHI_EPI16 does the same as the intrinsic _mm256_unpackhi_epi16
+// (vpunpckhwd ymm, ymm, ymm).
 func AVX2_MM256_UNPACKHI_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -768,9 +757,8 @@ func AVX2_MM256_UNPACKHI_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_UNPACKHI_EPI32 is _mm256_unpackhi_epi32: Unpack and interleave 32-bit
-// integers from the high half of each 128-bit lane in "a" and "b", and store the results
-// in "dst".
+// AVX2_MM256_UNPACKHI_EPI32 does the same as the intrinsic _mm256_unpackhi_epi32
+// (vpunpckhdq ymm, ymm, ymm).
 func AVX2_MM256_UNPACKHI_EPI32(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -796,9 +784,8 @@ func AVX2_MM256_UNPACKHI_EPI32(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_UNPACKHI_EPI64 is _mm256_unpackhi_epi64: Unpack and interleave 64-bit
-// integers from the high half of each 128-bit lane in "a" and "b", and store the results
-// in "dst".
+// AVX2_MM256_UNPACKHI_EPI64 does the same as the intrinsic _mm256_unpackhi_epi64
+// (vpunpckhqdq ymm, ymm, ymm).
 func AVX2_MM256_UNPACKHI_EPI64(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -822,8 +809,8 @@ func AVX2_MM256_UNPACKHI_EPI64(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_UNPACKLO_EPI8 is _mm256_unpacklo_epi8: Unpack and interleave 8-bit integers
-// from the low half of each 128-bit lane in "a" and "b", and store the results in "dst".
+// AVX2_MM256_UNPACKLO_EPI8 does the same as the intrinsic _mm256_unpacklo_epi8 (vpunpcklbw
+// ymm, ymm, ymm).
 func AVX2_MM256_UNPACKLO_EPI8(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -861,9 +848,8 @@ func AVX2_MM256_UNPACKLO_EPI8(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_UNPACKLO_EPI16 is _mm256_unpacklo_epi16: Unpack and interleave 16-bit
-// integers from the low half of each 128-bit lane in "a" and "b", and store the results in
-// "dst".
+// AVX2_MM256_UNPACKLO_EPI16 does the same as the intrinsic _mm256_unpacklo_epi16
+// (vpunpcklwd ymm, ymm, ymm).
 func AVX2_MM256_UNPACKLO_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -893,9 +879,8 @@ func AVX2_MM256_UNPACKLO_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_UNPACKLO_EPI32 is _mm256_unpacklo_epi32: Unpack and interleave 32-bit
-// integers from the low half of each 128-bit lane in "a" and "b", and store the results in
-// "dst".
+// AVX2_MM256_UNPACKLO_EPI32 does the same as the intrinsic _mm256_unpacklo_epi32
+// (vpunpckldq ymm, ymm, ymm).
 func AVX2_MM256_UNPACKLO_EPI32(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -921,9 +906,8 @@ func AVX2_MM256_UNPACKLO_EPI32(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_UNPACKLO_EPI64 is _mm256_unpacklo_epi64: Unpack and interleave 64-bit
-// integers from the low half of each 128-bit lane in "a" and "b", and store the results in
-// "dst".
+// AVX2_MM256_UNPACKLO_EPI64 does the same as the intrinsic _mm256_unpacklo_epi64
+// (vpunpcklqdq ymm, ymm, ymm).
 func AVX2_MM256_UNPACKLO_EPI64(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -947,8 +931,7 @@ func AVX2_MM256_UNPACKLO_EPI64(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_ABS_EPI8 is _mm256_abs_epi8: Compute the absolute value of packed signed
-// 8-bit integers in "a", and store the unsigned results in "dst".
+// AVX2_MM256_ABS_EPI8 does the same as the intrinsic _mm256_abs_epi8 (vpabsb ymm, ymm).
 func AVX2_MM256_ABS_EPI8(a M256) M256 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -965,8 +948,7 @@ func AVX2_MM256_ABS_EPI8(a M256) M256 {
 	}
 }
 
-// AVX2_MM256_ABS_EPI16 is _mm256_abs_epi16: Compute the absolute value of packed signed
-// 16-bit integers in "a", and store the unsigned results in "dst".
+// AVX2_MM256_ABS_EPI16 does the same as the intrinsic _mm256_abs_epi16 (vpabsw ymm, ymm).
 func AVX2_MM256_ABS_EPI16(a M256) M256 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -983,8 +965,7 @@ func AVX2_MM256_ABS_EPI16(a M256) M256 {
 	}
 }
 
-// AVX2_MM256_ABS_EPI32 is _mm256_abs_epi32: Compute the absolute value of packed signed
-// 32-bit integers in "a", and store the unsigned results in "dst".
+// AVX2_MM256_ABS_EPI32 does the same as the intrinsic _mm256_abs_epi32 (vpabsd ymm, ymm).
 func AVX2_MM256_ABS_EPI32(a M256) M256 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -1001,8 +982,8 @@ func AVX2_MM256_ABS_EPI32(a M256) M256 {
 	}
 }
 
-// AVX2_MM256_MAX_EPI8 is _mm256_max_epi8: Compare packed signed 8-bit integers in "a" and
-// "b", and store packed maximum values in "dst".
+// AVX2_MM256_MAX_EPI8 does the same as the intrinsic _mm256_max_epi8 (vpmaxsb ymm, ymm,
+// ymm).
 func AVX2_MM256_MAX_EPI8(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -1020,8 +1001,8 @@ func AVX2_MM256_MAX_EPI8(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_MAX_EPI16 is _mm256_max_epi16: Compare packed signed 16-bit integers in "a"
-// and "b", and store packed maximum values in "dst".
+// AVX2_MM256_MAX_EPI16 does the same as the intrinsic _mm256_max_epi16 (vpmaxsw ymm, ymm,
+// ymm).
 func AVX2_MM256_MAX_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -1039,8 +1020,8 @@ func AVX2_MM256_MAX_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_MAX_EPI32 is _mm256_max_epi32: Compare packed signed 32-bit integers in "a"
-// and "b", and store packed maximum values in "dst".
+// AVX2_MM256_MAX_EPI32 does the same as the intrinsic _mm256_max_epi32 (vpmaxsd ymm, ymm,
+// ymm).
 func AVX2_MM256_MAX_EPI32(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -1058,8 +1039,8 @@ func AVX2_MM256_MAX_EPI32(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_MAX_EPU8 is _mm256_max_epu8: Compare packed unsigned 8-bit integers in "a"
-// and "b", and store packed maximum values in "dst".
+// AVX2_MM256_MAX_EPU8 does the same as the intrinsic _mm256_max_epu8 (vpmaxub ymm, ymm,
+// ymm).
 func AVX2_MM256_MAX_EPU8(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1077,8 +1058,8 @@ func AVX2_MM256_MAX_EPU8(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_MAX_EPU16 is _mm256_max_epu16: Compare packed unsigned 16-bit integers in "a"
-// and "b", and store packed maximum values in "dst".
+// AVX2_MM256_MAX_EPU16 does the same as the intrinsic _mm256_max_epu16 (vpmaxuw ymm, ymm,
+// ymm).
 func AVX2_MM256_MAX_EPU16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1096,8 +1077,8 @@ func AVX2_MM256_MAX_EPU16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_MAX_EPU32 is _mm256_max_epu32: Compare packed unsigned 32-bit integers in "a"
-// and "b", and store packed maximum values in "dst".
+// AVX2_MM256_MAX_EPU32 does the same as the intrinsic _mm256_max_epu32 (vpmaxud ymm, ymm,
+// ymm).
 func AVX2_MM256_MAX_EPU32(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1115,8 +1096,8 @@ func AVX2_MM256_MAX_EPU32(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_MIN_EPI8 is _mm256_min_epi8: Compare packed signed 8-bit integers in "a" and
-// "b", and store packed minimum values in "dst".
+// AVX2_MM256_MIN_EPI8 does the same as the intrinsic _mm256_min_epi8 (vpminsb ymm, ymm,
+// ymm).
 func AVX2_MM256_MIN_EPI8(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -1134,8 +1115,8 @@ func AVX2_MM256_MIN_EPI8(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_MIN_EPI16 is _mm256_min_epi16: Compare packed signed 16-bit integers in "a"
-// and "b", and store packed minimum values in "dst".
+// AVX2_MM256_MIN_EPI16 does the same as the intrinsic _mm256_min_epi16 (vpminsw ymm, ymm,
+// ymm).
 func AVX2_MM256_MIN_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -1153,8 +1134,8 @@ func AVX2_MM256_MIN_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_MIN_EPI32 is _mm256_min_epi32: Compare packed signed 32-bit integers in "a"
-// and "b", and store packed minimum values in "dst".
+// AVX2_MM256_MIN_EPI32 does the same as the intrinsic _mm256_min_epi32 (vpminsd ymm, ymm,
+// ymm).
 func AVX2_MM256_MIN_EPI32(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -1172,8 +1153,8 @@ func AVX2_MM256_MIN_EPI32(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_MIN_EPU8 is _mm256_min_epu8: Compare packed unsigned 8-bit integers in "a"
-// and "b", and store packed minimum values in "dst".
+// AVX2_MM256_MIN_EPU8 does the same as the intrinsic _mm256_min_epu8 (vpminub ymm, ymm,
+// ymm).
 func AVX2_MM256_MIN_EPU8(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1191,8 +1172,8 @@ func AVX2_MM256_MIN_EPU8(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_MIN_EPU16 is _mm256_min_epu16: Compare packed unsigned 16-bit integers in "a"
-// and "b", and store packed minimum values in "dst".
+// AVX2_MM256_MIN_EPU16 does the same as the intrinsic _mm256_min_epu16 (vpminuw ymm, ymm,
+// ymm).
 func AVX2_MM256_MIN_EPU16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1210,8 +1191,8 @@ func AVX2_MM256_MIN_EPU16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_MIN_EPU32 is _mm256_min_epu32: Compare packed unsigned 32-bit integers in "a"
-// and "b", and store packed minimum values in "dst".
+// AVX2_MM256_MIN_EPU32 does the same as the intrinsic _mm256_min_epu32 (vpminud ymm, ymm,
+// ymm).
 func AVX2_MM256_MIN_EPU32(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1229,8 +1210,8 @@ func AVX2_MM256_MIN_EPU32(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_ADD_EPI8 is _mm256_add_epi8: Add packed 8-bit integers in "a" and "b", and
-// store the results in "dst".
+// AVX2_MM256_ADD_EPI8 does the same as the intrinsic _mm256_add_epi8 (vpaddb ymm, ymm,
+// ymm).
 func AVX2_MM256_ADD_EPI8(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1248,8 +1229,8 @@ func AVX2_MM256_ADD_EPI8(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_ADD_EPI16 is _mm256_add_epi16: Add packed 16-bit integers in "a" and "b", and
-// store the results in "dst".
+// AVX2_MM256_ADD_EPI16 does the same as the intrinsic _mm256_add_epi16 (vpaddw ymm, ymm,
+// ymm).
 func AVX2_MM256_ADD_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1267,8 +1248,8 @@ func AVX2_MM256_ADD_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_ADD_EPI32 is _mm256_add_epi32: Add packed 32-bit integers in "a" and "b", and
-// store the results in "dst".
+// AVX2_MM256_ADD_EPI32 does the same as the intrinsic _mm256_add_epi32 (vpaddd ymm, ymm,
+// ymm).
 func AVX2_MM256_ADD_EPI32(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1286,8 +1267,8 @@ func AVX2_MM256_ADD_EPI32(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_ADD_EPI64 is _mm256_add_epi64: Add packed 64-bit integers in "a" and "b", and
-// store the results in "dst".
+// AVX2_MM256_ADD_EPI64 does the same as the intrinsic _mm256_add_epi64 (vpaddq ymm, ymm,
+// ymm).
 func AVX2_MM256_ADD_EPI64(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1305,8 +1286,8 @@ func AVX2_MM256_ADD_EPI64(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_ADDS_EPI8 is _mm256_adds_epi8: Add packed 8-bit integers in "a" and "b" using
-// saturation, and store the results in "dst".
+// AVX2_MM256_ADDS_EPI8 does the same as the intrinsic _mm256_adds_epi8 (vpaddsb ymm, ymm,
+// ymm).
 func AVX2_MM256_ADDS_EPI8(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -1324,8 +1305,8 @@ func AVX2_MM256_ADDS_EPI8(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_ADDS_EPI16 is _mm256_adds_epi16: Add packed 16-bit integers in "a" and "b"
-// using saturation, and store the results in "dst".
+// AVX2_MM256_ADDS_EPI16 does the same as the intrinsic _mm256_adds_epi16 (vpaddsw ymm,
+// ymm, ymm).
 func AVX2_MM256_ADDS_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -1343,8 +1324,8 @@ func AVX2_MM256_ADDS_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_ADDS_EPU8 is _mm256_adds_epu8: Add packed unsigned 8-bit integers in "a" and
-// "b" using saturation, and store the results in "dst".
+// AVX2_MM256_ADDS_EPU8 does the same as the intrinsic _mm256_adds_epu8 (vpaddusb ymm, ymm,
+// ymm).
 func AVX2_MM256_ADDS_EPU8(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1362,8 +1343,8 @@ func AVX2_MM256_ADDS_EPU8(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_ADDS_EPU16 is _mm256_adds_epu16: Add packed unsigned 16-bit integers in "a"
-// and "b" using saturation, and store the results in "dst".
+// AVX2_MM256_ADDS_EPU16 does the same as the intrinsic _mm256_adds_epu16 (vpaddusw ymm,
+// ymm, ymm).
 func AVX2_MM256_ADDS_EPU16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1381,8 +1362,8 @@ func AVX2_MM256_ADDS_EPU16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_HADD_EPI16 is _mm256_hadd_epi16: Horizontally add adjacent pairs of 16-bit
-// integers in "a" and "b", and pack the signed 16-bit results in "dst".
+// AVX2_MM256_HADD_EPI16 does the same as the intrinsic _mm256_hadd_epi16 (vphaddw ymm,
+// ymm, ymm).
 func AVX2_MM256_HADD_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1410,8 +1391,8 @@ func AVX2_MM256_HADD_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_HADD_EPI32 is _mm256_hadd_epi32: Horizontally add adjacent pairs of 32-bit
-// integers in "a" and "b", and pack the signed 32-bit results in "dst".
+// AVX2_MM256_HADD_EPI32 does the same as the intrinsic _mm256_hadd_epi32 (vphaddd ymm,
+// ymm, ymm).
 func AVX2_MM256_HADD_EPI32(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1431,9 +1412,8 @@ func AVX2_MM256_HADD_EPI32(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_HADDS_EPI16 is _mm256_hadds_epi16: Horizontally add adjacent pairs of signed
-// 16-bit integers in "a" and "b" using saturation, and pack the signed 16-bit results in
-// "dst".
+// AVX2_MM256_HADDS_EPI16 does the same as the intrinsic _mm256_hadds_epi16 (vphaddsw ymm,
+// ymm, ymm).
 func AVX2_MM256_HADDS_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -1461,8 +1441,8 @@ func AVX2_MM256_HADDS_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_HSUB_EPI16 is _mm256_hsub_epi16: Horizontally subtract adjacent pairs of
-// 16-bit integers in "a" and "b", and pack the signed 16-bit results in "dst".
+// AVX2_MM256_HSUB_EPI16 does the same as the intrinsic _mm256_hsub_epi16 (vphsubw ymm,
+// ymm, ymm).
 func AVX2_MM256_HSUB_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1490,8 +1470,8 @@ func AVX2_MM256_HSUB_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_HSUB_EPI32 is _mm256_hsub_epi32: Horizontally subtract adjacent pairs of
-// 32-bit integers in "a" and "b", and pack the signed 32-bit results in "dst".
+// AVX2_MM256_HSUB_EPI32 does the same as the intrinsic _mm256_hsub_epi32 (vphsubd ymm,
+// ymm, ymm).
 func AVX2_MM256_HSUB_EPI32(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1511,9 +1491,8 @@ func AVX2_MM256_HSUB_EPI32(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_HSUBS_EPI16 is _mm256_hsubs_epi16: Horizontally subtract adjacent pairs of
-// signed 16-bit integers in "a" and "b" using saturation, and pack the signed 16-bit
-// results in "dst".
+// AVX2_MM256_HSUBS_EPI16 does the same as the intrinsic _mm256_hsubs_epi16 (vphsubsw ymm,
+// ymm, ymm).
 func AVX2_MM256_HSUBS_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -1541,9 +1520,8 @@ func AVX2_MM256_HSUBS_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_MADD_EPI16 is _mm256_madd_epi16: Multiply packed signed 16-bit integers in
-// "a" and "b", producing intermediate signed 32-bit integers. Horizontally add adjacent
-// pairs of intermediate 32-bit integers, and pack the results in "dst".
+// AVX2_MM256_MADD_EPI16 does the same as the intrinsic _mm256_madd_epi16 (vpmaddwd ymm,
+// ymm, ymm).
 func AVX2_MM256_MADD_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -1561,10 +1539,8 @@ func AVX2_MM256_MADD_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_MADDUBS_EPI16 is _mm256_maddubs_epi16: Vertically multiply each unsigned
-// 8-bit integer from "a" with the corresponding signed 8-bit integer from "b", producing
-// intermediate signed 16-bit integers. Horizontally add adjacent pairs of intermediate
-// signed 16-bit integers, and pack the saturated results in "dst".
+// AVX2_MM256_MADDUBS_EPI16 does the same as the intrinsic _mm256_maddubs_epi16 (vpmaddubsw
+// ymm, ymm, ymm).
 func AVX2_MM256_MADDUBS_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1582,8 +1558,8 @@ func AVX2_MM256_MADDUBS_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_MUL_EPI32 is _mm256_mul_epi32: Multiply the low signed 32-bit integers from
-// each packed 64-bit element in "a" and "b", and store the signed 64-bit results in "dst".
+// AVX2_MM256_MUL_EPI32 does the same as the intrinsic _mm256_mul_epi32 (vpmuldq ymm, ymm,
+// ymm).
 func AVX2_MM256_MUL_EPI32(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -1601,9 +1577,8 @@ func AVX2_MM256_MUL_EPI32(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_MUL_EPU32 is _mm256_mul_epu32: Multiply the low unsigned 32-bit integers from
-// each packed 64-bit element in "a" and "b", and store the unsigned 64-bit results in
-// "dst".
+// AVX2_MM256_MUL_EPU32 does the same as the intrinsic _mm256_mul_epu32 (vpmuludq ymm, ymm,
+// ymm).
 func AVX2_MM256_MUL_EPU32(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1621,9 +1596,8 @@ func AVX2_MM256_MUL_EPU32(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_MULHI_EPI16 is _mm256_mulhi_epi16: Multiply the packed signed 16-bit integers
-// in "a" and "b", producing intermediate 32-bit integers, and store the high 16 bits of
-// the intermediate integers in "dst".
+// AVX2_MM256_MULHI_EPI16 does the same as the intrinsic _mm256_mulhi_epi16 (vpmulhw ymm,
+// ymm, ymm).
 func AVX2_MM256_MULHI_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -1643,9 +1617,8 @@ func AVX2_MM256_MULHI_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_MULHI_EPU16 is _mm256_mulhi_epu16: Multiply the packed unsigned 16-bit
-// integers in "a" and "b", producing intermediate 32-bit integers, and store the high 16
-// bits of the intermediate integers in "dst".
+// AVX2_MM256_MULHI_EPU16 does the same as the intrinsic _mm256_mulhi_epu16 (vpmulhuw ymm,
+// ymm, ymm).
 func AVX2_MM256_MULHI_EPU16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1665,10 +1638,8 @@ func AVX2_MM256_MULHI_EPU16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_MULHRS_EPI16 is _mm256_mulhrs_epi16: Multiply packed signed 16-bit integers
-// in "a" and "b", producing intermediate signed 32-bit integers. Truncate each
-// intermediate integer to the 18 most significant bits, round by adding 1, and store bits
-// [16:1] to "dst".
+// AVX2_MM256_MULHRS_EPI16 does the same as the intrinsic _mm256_mulhrs_epi16 (vpmulhrsw
+// ymm, ymm, ymm).
 func AVX2_MM256_MULHRS_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -1688,9 +1659,8 @@ func AVX2_MM256_MULHRS_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_MULLO_EPI16 is _mm256_mullo_epi16: Multiply the packed signed 16-bit integers
-// in "a" and "b", producing intermediate 32-bit integers, and store the low 16 bits of the
-// intermediate integers in "dst".
+// AVX2_MM256_MULLO_EPI16 does the same as the intrinsic _mm256_mullo_epi16 (vpmullw ymm,
+// ymm, ymm).
 func AVX2_MM256_MULLO_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -1710,9 +1680,8 @@ func AVX2_MM256_MULLO_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_MULLO_EPI32 is _mm256_mullo_epi32: Multiply the packed signed 32-bit integers
-// in "a" and "b", producing intermediate 64-bit integers, and store the low 32 bits of the
-// intermediate integers in "dst".
+// AVX2_MM256_MULLO_EPI32 does the same as the intrinsic _mm256_mullo_epi32 (vpmulld ymm,
+// ymm, ymm).
 func AVX2_MM256_MULLO_EPI32(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -1732,10 +1701,8 @@ func AVX2_MM256_MULLO_EPI32(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_SAD_EPU8 is _mm256_sad_epu8: Compute the absolute differences of packed
-// unsigned 8-bit integers in "a" and "b", then horizontally sum each consecutive 8
-// differences to produce four unsigned 16-bit integers, and pack these unsigned 16-bit
-// integers in the low 16 bits of 64-bit elements in "dst".
+// AVX2_MM256_SAD_EPU8 does the same as the intrinsic _mm256_sad_epu8 (vpsadbw ymm, ymm,
+// ymm).
 func AVX2_MM256_SAD_EPU8(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1759,9 +1726,8 @@ func AVX2_MM256_SAD_EPU8(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_SIGN_EPI8 is _mm256_sign_epi8: Negate packed signed 8-bit integers in "a"
-// when the corresponding signed 8-bit integer in "b" is negative, and store the results in
-// "dst". Element in "dst" are zeroed out when the corresponding element in "b" is zero.
+// AVX2_MM256_SIGN_EPI8 does the same as the intrinsic _mm256_sign_epi8 (vpsignb ymm, ymm,
+// ymm).
 func AVX2_MM256_SIGN_EPI8(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -1785,9 +1751,8 @@ func AVX2_MM256_SIGN_EPI8(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_SIGN_EPI16 is _mm256_sign_epi16: Negate packed signed 16-bit integers in "a"
-// when the corresponding signed 16-bit integer in "b" is negative, and store the results
-// in "dst". Element in "dst" are zeroed out when the corresponding element in "b" is zero.
+// AVX2_MM256_SIGN_EPI16 does the same as the intrinsic _mm256_sign_epi16 (vpsignw ymm,
+// ymm, ymm).
 func AVX2_MM256_SIGN_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -1811,9 +1776,8 @@ func AVX2_MM256_SIGN_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_SIGN_EPI32 is _mm256_sign_epi32: Negate packed signed 32-bit integers in "a"
-// when the corresponding signed 32-bit integer in "b" is negative, and store the results
-// in "dst". Element in "dst" are zeroed out when the corresponding element in "b" is zero.
+// AVX2_MM256_SIGN_EPI32 does the same as the intrinsic _mm256_sign_epi32 (vpsignd ymm,
+// ymm, ymm).
 func AVX2_MM256_SIGN_EPI32(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -1837,8 +1801,8 @@ func AVX2_MM256_SIGN_EPI32(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_SUB_EPI8 is _mm256_sub_epi8: Subtract packed 8-bit integers in "b" from
-// packed 8-bit integers in "a", and store the results in "dst".
+// AVX2_MM256_SUB_EPI8 does the same as the intrinsic _mm256_sub_epi8 (vpsubb ymm, ymm,
+// ymm).
 func AVX2_MM256_SUB_EPI8(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1856,8 +1820,8 @@ func AVX2_MM256_SUB_EPI8(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_SUB_EPI16 is _mm256_sub_epi16: Subtract packed 16-bit integers in "b" from
-// packed 16-bit integers in "a", and store the results in "dst".
+// AVX2_MM256_SUB_EPI16 does the same as the intrinsic _mm256_sub_epi16 (vpsubw ymm, ymm,
+// ymm).
 func AVX2_MM256_SUB_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1875,8 +1839,8 @@ func AVX2_MM256_SUB_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_SUB_EPI32 is _mm256_sub_epi32: Subtract packed 32-bit integers in "b" from
-// packed 32-bit integers in "a", and store the results in "dst".
+// AVX2_MM256_SUB_EPI32 does the same as the intrinsic _mm256_sub_epi32 (vpsubd ymm, ymm,
+// ymm).
 func AVX2_MM256_SUB_EPI32(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1894,8 +1858,8 @@ func AVX2_MM256_SUB_EPI32(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_SUB_EPI64 is _mm256_sub_epi64: Subtract packed 64-bit integers in "b" from
-// packed 64-bit integers in "a", and store the results in "dst".
+// AVX2_MM256_SUB_EPI64 does the same as the intrinsic _mm256_sub_epi64 (vpsubq ymm, ymm,
+// ymm).
 func AVX2_MM256_SUB_EPI64(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1913,8 +1877,8 @@ func AVX2_MM256_SUB_EPI64(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_SUBS_EPI8 is _mm256_subs_epi8: Subtract packed signed 8-bit integers in "b"
-// from packed 8-bit integers in "a" using saturation, and store the results in "dst".
+// AVX2_MM256_SUBS_EPI8 does the same as the intrinsic _mm256_subs_epi8 (vpsubsb ymm, ymm,
+// ymm).
 func AVX2_MM256_SUBS_EPI8(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -1932,8 +1896,8 @@ func AVX2_MM256_SUBS_EPI8(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_SUBS_EPI16 is _mm256_subs_epi16: Subtract packed signed 16-bit integers in
-// "b" from packed 16-bit integers in "a" using saturation, and store the results in "dst".
+// AVX2_MM256_SUBS_EPI16 does the same as the intrinsic _mm256_subs_epi16 (vpsubsw ymm,
+// ymm, ymm).
 func AVX2_MM256_SUBS_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -1951,9 +1915,8 @@ func AVX2_MM256_SUBS_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_SUBS_EPU8 is _mm256_subs_epu8: Subtract packed unsigned 8-bit integers in "b"
-// from packed unsigned 8-bit integers in "a" using saturation, and store the results in
-// "dst".
+// AVX2_MM256_SUBS_EPU8 does the same as the intrinsic _mm256_subs_epu8 (vpsubusb ymm, ymm,
+// ymm).
 func AVX2_MM256_SUBS_EPU8(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1971,9 +1934,8 @@ func AVX2_MM256_SUBS_EPU8(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_SUBS_EPU16 is _mm256_subs_epu16: Subtract packed unsigned 16-bit integers in
-// "b" from packed unsigned 16-bit integers in "a" using saturation, and store the results
-// in "dst".
+// AVX2_MM256_SUBS_EPU16 does the same as the intrinsic _mm256_subs_epu16 (vpsubusw ymm,
+// ymm, ymm).
 func AVX2_MM256_SUBS_EPU16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -1991,9 +1953,8 @@ func AVX2_MM256_SUBS_EPU16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_ALIGNR_EPI8 is _mm256_alignr_epi8: Concatenate pairs of 16-byte blocks in "a"
-// and "b" into a 32-byte temporary result, shift the result right by "imm8" bytes, and
-// store the low 16 bytes in "dst".
+// AVX2_MM256_ALIGNR_EPI8 does the same as the intrinsic _mm256_alignr_epi8 (vpalignr ymm,
+// ymm, ymm, imm8).
 func AVX2_MM256_ALIGNR_EPI8(a M256, b M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2014,8 +1975,8 @@ func AVX2_MM256_ALIGNR_EPI8(a M256, b M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM256_MOVEMASK_EPI8 is _mm256_movemask_epi8: Create mask from the most significant
-// bit of each 8-bit element in "a", and store the result in "dst".
+// AVX2_MM256_MOVEMASK_EPI8 does the same as the intrinsic _mm256_movemask_epi8 (vpmovmskb
+// r32, ymm).
 func AVX2_MM256_MOVEMASK_EPI8(a M256) int32 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2031,12 +1992,8 @@ func AVX2_MM256_MOVEMASK_EPI8(a M256) int32 {
 	}
 }
 
-// AVX2_MM256_MPSADBW_EPU8 is _mm256_mpsadbw_epu8: Compute the sum of absolute differences
-// (SADs) of quadruplets of unsigned 8-bit integers in "a" compared to those in "b", and
-// store the 16-bit results in "dst". Eight SADs are performed for each 128-bit lane using
-// one quadruplet from "b" and eight quadruplets from "a". One quadruplet is selected from
-// "b" starting at on the offset specified in "imm8". Eight quadruplets are formed from
-// sequential 8-bit integers selected from "a" starting at the offset specified in "imm8".
+// AVX2_MM256_MPSADBW_EPU8 does the same as the intrinsic _mm256_mpsadbw_epu8 (vmpsadbw
+// ymm, ymm, ymm, imm8).
 func AVX2_MM256_MPSADBW_EPU8(a M256, b M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2074,9 +2031,8 @@ func AVX2_MM256_MPSADBW_EPU8(a M256, b M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM256_PACKS_EPI16 is _mm256_packs_epi16: Convert packed signed 16-bit integers from
-// "a" and "b" to packed 8-bit integers using signed saturation, and store the results in
-// "dst".
+// AVX2_MM256_PACKS_EPI16 does the same as the intrinsic _mm256_packs_epi16 (vpacksswb ymm,
+// ymm, ymm).
 func AVX2_MM256_PACKS_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -2120,9 +2076,8 @@ func AVX2_MM256_PACKS_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_PACKS_EPI32 is _mm256_packs_epi32: Convert packed signed 32-bit integers from
-// "a" and "b" to packed 16-bit integers using signed saturation, and store the results in
-// "dst".
+// AVX2_MM256_PACKS_EPI32 does the same as the intrinsic _mm256_packs_epi32 (vpackssdw ymm,
+// ymm, ymm).
 func AVX2_MM256_PACKS_EPI32(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -2150,9 +2105,8 @@ func AVX2_MM256_PACKS_EPI32(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_PACKUS_EPI16 is _mm256_packus_epi16: Convert packed signed 16-bit integers
-// from "a" and "b" to packed 8-bit integers using unsigned saturation, and store the
-// results in "dst".
+// AVX2_MM256_PACKUS_EPI16 does the same as the intrinsic _mm256_packus_epi16 (vpackuswb
+// ymm, ymm, ymm).
 func AVX2_MM256_PACKUS_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -2196,9 +2150,8 @@ func AVX2_MM256_PACKUS_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_PACKUS_EPI32 is _mm256_packus_epi32: Convert packed signed 32-bit integers
-// from "a" and "b" to packed 16-bit integers using unsigned saturation, and store the
-// results in "dst".
+// AVX2_MM256_PACKUS_EPI32 does the same as the intrinsic _mm256_packus_epi32 (vpackusdw
+// ymm, ymm, ymm).
 func AVX2_MM256_PACKUS_EPI32(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -2226,8 +2179,8 @@ func AVX2_MM256_PACKUS_EPI32(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_AND_SI256 is _mm256_and_si256: Compute the bitwise AND of 256 bits
-// (representing integer data) in "a" and "b", and store the result in "dst".
+// AVX2_MM256_AND_SI256 does the same as the intrinsic _mm256_and_si256 (vpand ymm, ymm,
+// ymm).
 func AVX2_MM256_AND_SI256(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2240,8 +2193,8 @@ func AVX2_MM256_AND_SI256(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_ANDNOT_SI256 is _mm256_andnot_si256: Compute the bitwise NOT of 256 bits
-// (representing integer data) in "a" and then AND with "b", and store the result in "dst".
+// AVX2_MM256_ANDNOT_SI256 does the same as the intrinsic _mm256_andnot_si256 (vpandn ymm,
+// ymm, ymm).
 func AVX2_MM256_ANDNOT_SI256(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2254,8 +2207,7 @@ func AVX2_MM256_ANDNOT_SI256(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_OR_SI256 is _mm256_or_si256: Compute the bitwise OR of 256 bits (representing
-// integer data) in "a" and "b", and store the result in "dst".
+// AVX2_MM256_OR_SI256 does the same as the intrinsic _mm256_or_si256 (vpor ymm, ymm, ymm).
 func AVX2_MM256_OR_SI256(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2268,8 +2220,8 @@ func AVX2_MM256_OR_SI256(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_XOR_SI256 is _mm256_xor_si256: Compute the bitwise XOR of 256 bits
-// (representing integer data) in "a" and "b", and store the result in "dst".
+// AVX2_MM256_XOR_SI256 does the same as the intrinsic _mm256_xor_si256 (vpxor ymm, ymm,
+// ymm).
 func AVX2_MM256_XOR_SI256(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2282,8 +2234,8 @@ func AVX2_MM256_XOR_SI256(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_AVG_EPU8 is _mm256_avg_epu8: Average packed unsigned 8-bit integers in "a"
-// and "b", and store the results in "dst".
+// AVX2_MM256_AVG_EPU8 does the same as the intrinsic _mm256_avg_epu8 (vpavgb ymm, ymm,
+// ymm).
 func AVX2_MM256_AVG_EPU8(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2301,8 +2253,8 @@ func AVX2_MM256_AVG_EPU8(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_AVG_EPU16 is _mm256_avg_epu16: Average packed unsigned 16-bit integers in "a"
-// and "b", and store the results in "dst".
+// AVX2_MM256_AVG_EPU16 does the same as the intrinsic _mm256_avg_epu16 (vpavgw ymm, ymm,
+// ymm).
 func AVX2_MM256_AVG_EPU16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2320,8 +2272,8 @@ func AVX2_MM256_AVG_EPU16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_CMPEQ_EPI8 is _mm256_cmpeq_epi8: Compare packed 8-bit integers in "a" and "b"
-// for equality, and store the results in "dst".
+// AVX2_MM256_CMPEQ_EPI8 does the same as the intrinsic _mm256_cmpeq_epi8 (vpcmpeqb ymm,
+// ymm, ymm).
 func AVX2_MM256_CMPEQ_EPI8(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2339,8 +2291,8 @@ func AVX2_MM256_CMPEQ_EPI8(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_CMPEQ_EPI16 is _mm256_cmpeq_epi16: Compare packed 16-bit integers in "a" and
-// "b" for equality, and store the results in "dst".
+// AVX2_MM256_CMPEQ_EPI16 does the same as the intrinsic _mm256_cmpeq_epi16 (vpcmpeqw ymm,
+// ymm, ymm).
 func AVX2_MM256_CMPEQ_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2358,8 +2310,8 @@ func AVX2_MM256_CMPEQ_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_CMPEQ_EPI32 is _mm256_cmpeq_epi32: Compare packed 32-bit integers in "a" and
-// "b" for equality, and store the results in "dst".
+// AVX2_MM256_CMPEQ_EPI32 does the same as the intrinsic _mm256_cmpeq_epi32 (vpcmpeqd ymm,
+// ymm, ymm).
 func AVX2_MM256_CMPEQ_EPI32(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2377,8 +2329,8 @@ func AVX2_MM256_CMPEQ_EPI32(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_CMPEQ_EPI64 is _mm256_cmpeq_epi64: Compare packed 64-bit integers in "a" and
-// "b" for equality, and store the results in "dst".
+// AVX2_MM256_CMPEQ_EPI64 does the same as the intrinsic _mm256_cmpeq_epi64 (vpcmpeqq ymm,
+// ymm, ymm).
 func AVX2_MM256_CMPEQ_EPI64(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2396,8 +2348,8 @@ func AVX2_MM256_CMPEQ_EPI64(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_CMPGT_EPI8 is _mm256_cmpgt_epi8: Compare packed signed 8-bit integers in "a"
-// and "b" for greater-than, and store the results in "dst".
+// AVX2_MM256_CMPGT_EPI8 does the same as the intrinsic _mm256_cmpgt_epi8 (vpcmpgtb ymm,
+// ymm, ymm).
 func AVX2_MM256_CMPGT_EPI8(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -2415,8 +2367,8 @@ func AVX2_MM256_CMPGT_EPI8(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_CMPGT_EPI16 is _mm256_cmpgt_epi16: Compare packed signed 16-bit integers in
-// "a" and "b" for greater-than, and store the results in "dst".
+// AVX2_MM256_CMPGT_EPI16 does the same as the intrinsic _mm256_cmpgt_epi16 (vpcmpgtw ymm,
+// ymm, ymm).
 func AVX2_MM256_CMPGT_EPI16(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -2434,8 +2386,8 @@ func AVX2_MM256_CMPGT_EPI16(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_CMPGT_EPI32 is _mm256_cmpgt_epi32: Compare packed signed 32-bit integers in
-// "a" and "b" for greater-than, and store the results in "dst".
+// AVX2_MM256_CMPGT_EPI32 does the same as the intrinsic _mm256_cmpgt_epi32 (vpcmpgtd ymm,
+// ymm, ymm).
 func AVX2_MM256_CMPGT_EPI32(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -2453,8 +2405,8 @@ func AVX2_MM256_CMPGT_EPI32(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_CMPGT_EPI64 is _mm256_cmpgt_epi64: Compare packed signed 64-bit integers in
-// "a" and "b" for greater-than, and store the results in "dst".
+// AVX2_MM256_CMPGT_EPI64 does the same as the intrinsic _mm256_cmpgt_epi64 (vpcmpgtq ymm,
+// ymm, ymm).
 func AVX2_MM256_CMPGT_EPI64(a M256, b M256) M256 {
 	{
 		a := FromBytes(a[:], KS64)
@@ -2472,8 +2424,8 @@ func AVX2_MM256_CMPGT_EPI64(a M256, b M256) M256 {
 	}
 }
 
-// AVX2_MM256_CVTEPI16_EPI32 is _mm256_cvtepi16_epi32: Sign extend packed 16-bit integers
-// in "a" to packed 32-bit integers, and store the results in "dst".
+// AVX2_MM256_CVTEPI16_EPI32 does the same as the intrinsic _mm256_cvtepi16_epi32
+// (vpmovsxwd ymm, xmm).
 func AVX2_MM256_CVTEPI16_EPI32(a M128) M256 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -2492,8 +2444,8 @@ func AVX2_MM256_CVTEPI16_EPI32(a M128) M256 {
 	}
 }
 
-// AVX2_MM256_CVTEPI16_EPI64 is _mm256_cvtepi16_epi64: Sign extend packed 16-bit integers
-// in "a" to packed 64-bit integers, and store the results in "dst".
+// AVX2_MM256_CVTEPI16_EPI64 does the same as the intrinsic _mm256_cvtepi16_epi64
+// (vpmovsxwq ymm, xmm).
 func AVX2_MM256_CVTEPI16_EPI64(a M128) M256 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -2512,8 +2464,8 @@ func AVX2_MM256_CVTEPI16_EPI64(a M128) M256 {
 	}
 }
 
-// AVX2_MM256_CVTEPI32_EPI64 is _mm256_cvtepi32_epi64: Sign extend packed 32-bit integers
-// in "a" to packed 64-bit integers, and store the results in "dst".
+// AVX2_MM256_CVTEPI32_EPI64 does the same as the intrinsic _mm256_cvtepi32_epi64
+// (vpmovsxdq ymm, xmm).
 func AVX2_MM256_CVTEPI32_EPI64(a M128) M256 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -2532,8 +2484,8 @@ func AVX2_MM256_CVTEPI32_EPI64(a M128) M256 {
 	}
 }
 
-// AVX2_MM256_CVTEPI8_EPI16 is _mm256_cvtepi8_epi16: Sign extend packed 8-bit integers in
-// "a" to packed 16-bit integers, and store the results in "dst".
+// AVX2_MM256_CVTEPI8_EPI16 does the same as the intrinsic _mm256_cvtepi8_epi16 (vpmovsxbw
+// ymm, xmm).
 func AVX2_MM256_CVTEPI8_EPI16(a M128) M256 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -2552,8 +2504,8 @@ func AVX2_MM256_CVTEPI8_EPI16(a M128) M256 {
 	}
 }
 
-// AVX2_MM256_CVTEPI8_EPI32 is _mm256_cvtepi8_epi32: Sign extend packed 8-bit integers in
-// "a" to packed 32-bit integers, and store the results in "dst".
+// AVX2_MM256_CVTEPI8_EPI32 does the same as the intrinsic _mm256_cvtepi8_epi32 (vpmovsxbd
+// ymm, xmm).
 func AVX2_MM256_CVTEPI8_EPI32(a M128) M256 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -2572,8 +2524,8 @@ func AVX2_MM256_CVTEPI8_EPI32(a M128) M256 {
 	}
 }
 
-// AVX2_MM256_CVTEPI8_EPI64 is _mm256_cvtepi8_epi64: Sign extend packed 8-bit integers in
-// the low 8 bytes of "a" to packed 64-bit integers, and store the results in "dst".
+// AVX2_MM256_CVTEPI8_EPI64 does the same as the intrinsic _mm256_cvtepi8_epi64 (vpmovsxbq
+// ymm, xmm).
 func AVX2_MM256_CVTEPI8_EPI64(a M128) M256 {
 	{
 		a := FromBytes(a[:], KS8)
@@ -2592,8 +2544,8 @@ func AVX2_MM256_CVTEPI8_EPI64(a M128) M256 {
 	}
 }
 
-// AVX2_MM256_CVTEPU16_EPI32 is _mm256_cvtepu16_epi32: Zero extend packed unsigned 16-bit
-// integers in "a" to packed 32-bit integers, and store the results in "dst".
+// AVX2_MM256_CVTEPU16_EPI32 does the same as the intrinsic _mm256_cvtepu16_epi32
+// (vpmovzxwd ymm, xmm).
 func AVX2_MM256_CVTEPU16_EPI32(a M128) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2612,8 +2564,8 @@ func AVX2_MM256_CVTEPU16_EPI32(a M128) M256 {
 	}
 }
 
-// AVX2_MM256_CVTEPU16_EPI64 is _mm256_cvtepu16_epi64: Zero extend packed unsigned 16-bit
-// integers in "a" to packed 64-bit integers, and store the results in "dst".
+// AVX2_MM256_CVTEPU16_EPI64 does the same as the intrinsic _mm256_cvtepu16_epi64
+// (vpmovzxwq ymm, xmm).
 func AVX2_MM256_CVTEPU16_EPI64(a M128) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2632,8 +2584,8 @@ func AVX2_MM256_CVTEPU16_EPI64(a M128) M256 {
 	}
 }
 
-// AVX2_MM256_CVTEPU32_EPI64 is _mm256_cvtepu32_epi64: Zero extend packed unsigned 32-bit
-// integers in "a" to packed 64-bit integers, and store the results in "dst".
+// AVX2_MM256_CVTEPU32_EPI64 does the same as the intrinsic _mm256_cvtepu32_epi64
+// (vpmovzxdq ymm, xmm).
 func AVX2_MM256_CVTEPU32_EPI64(a M128) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2652,8 +2604,8 @@ func AVX2_MM256_CVTEPU32_EPI64(a M128) M256 {
 	}
 }
 
-// AVX2_MM256_CVTEPU8_EPI16 is _mm256_cvtepu8_epi16: Zero extend packed unsigned 8-bit
-// integers in "a" to packed 16-bit integers, and store the results in "dst".
+// AVX2_MM256_CVTEPU8_EPI16 does the same as the intrinsic _mm256_cvtepu8_epi16 (vpmovzxbw
+// ymm, xmm).
 func AVX2_MM256_CVTEPU8_EPI16(a M128) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2672,8 +2624,8 @@ func AVX2_MM256_CVTEPU8_EPI16(a M128) M256 {
 	}
 }
 
-// AVX2_MM256_CVTEPU8_EPI32 is _mm256_cvtepu8_epi32: Zero extend packed unsigned 8-bit
-// integers in "a" to packed 32-bit integers, and store the results in "dst".
+// AVX2_MM256_CVTEPU8_EPI32 does the same as the intrinsic _mm256_cvtepu8_epi32 (vpmovzxbd
+// ymm, xmm).
 func AVX2_MM256_CVTEPU8_EPI32(a M128) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2692,9 +2644,8 @@ func AVX2_MM256_CVTEPU8_EPI32(a M128) M256 {
 	}
 }
 
-// AVX2_MM256_CVTEPU8_EPI64 is _mm256_cvtepu8_epi64: Zero extend packed unsigned 8-bit
-// integers in the low 8 byte sof "a" to packed 64-bit integers, and store the results in
-// "dst".
+// AVX2_MM256_CVTEPU8_EPI64 does the same as the intrinsic _mm256_cvtepu8_epi64 (vpmovzxbq
+// ymm, xmm).
 func AVX2_MM256_CVTEPU8_EPI64(a M128) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -2713,11 +2664,8 @@ func AVX2_MM256_CVTEPU8_EPI64(a M128) M256 {
 	}
 }
 
-// AVX2_MM_I32GATHER_PD is _mm_i32gather_pd: Gather double-precision (64-bit)
-// floating-point elements from memory using 32-bit indices. 64-bit elements are loaded
-// from addresses starting at "base_addr" and offset by each 32-bit element in "vindex"
-// (each index is scaled by the factor in "scale"). Gathered elements are merged into
-// "dst". "scale" should be 1, 2, 4 or 8.
+// AVX2_MM_I32GATHER_PD does the same as the intrinsic _mm_i32gather_pd (vgatherdpd xmm,
+// vm32x, xmm).
 func AVX2_MM_I32GATHER_PD(base_addr []byte, vindex M128, scale int32) M128 {
 	{
 		base_addr := Ptr(base_addr)
@@ -2740,11 +2688,8 @@ func AVX2_MM_I32GATHER_PD(base_addr []byte, vindex M128, scale int32) M128 {
 	}
 }
 
-// AVX2_MM256_I32GATHER_PD is _mm256_i32gather_pd: Gather double-precision (64-bit)
-// floating-point elements from memory using 32-bit indices. 64-bit elements are loaded
-// from addresses starting at "base_addr" and offset by each 32-bit element in "vindex"
-// (each index is scaled by the factor in "scale"). Gathered elements are merged into
-// "dst". "scale" should be 1, 2, 4 or 8.
+// AVX2_MM256_I32GATHER_PD does the same as the intrinsic _mm256_i32gather_pd (vgatherdpd
+// ymm, vm32x, ymm).
 func AVX2_MM256_I32GATHER_PD(base_addr []byte, vindex M128, scale int32) M256 {
 	{
 		base_addr := Ptr(base_addr)
@@ -2767,11 +2712,8 @@ func AVX2_MM256_I32GATHER_PD(base_addr []byte, vindex M128, scale int32) M256 {
 	}
 }
 
-// AVX2_MM_I32GATHER_PS is _mm_i32gather_ps: Gather single-precision (32-bit)
-// floating-point elements from memory using 32-bit indices. 32-bit elements are loaded
-// from addresses starting at "base_addr" and offset by each 32-bit element in "vindex"
-// (each index is scaled by the factor in "scale"). Gathered elements are merged into
-// "dst". "scale" should be 1, 2, 4 or 8.
+// AVX2_MM_I32GATHER_PS does the same as the intrinsic _mm_i32gather_ps (vgatherdps xmm,
+// vm32x, xmm).
 func AVX2_MM_I32GATHER_PS(base_addr []byte, vindex M128, scale int32) M128 {
 	{
 		base_addr := Ptr(base_addr)
@@ -2794,11 +2736,8 @@ func AVX2_MM_I32GATHER_PS(base_addr []byte, vindex M128, scale int32) M128 {
 	}
 }
 
-// AVX2_MM256_I32GATHER_PS is _mm256_i32gather_ps: Gather single-precision (32-bit)
-// floating-point elements from memory using 32-bit indices. 32-bit elements are loaded
-// from addresses starting at "base_addr" and offset by each 32-bit element in "vindex"
-// (each index is scaled by the factor in "scale"). Gathered elements are merged into
-// "dst". "scale" should be 1, 2, 4 or 8.
+// AVX2_MM256_I32GATHER_PS does the same as the intrinsic _mm256_i32gather_ps (vgatherdps
+// ymm, vm32x, ymm).
 func AVX2_MM256_I32GATHER_PS(base_addr []byte, vindex M256, scale int32) M256 {
 	{
 		base_addr := Ptr(base_addr)
@@ -2821,10 +2760,8 @@ func AVX2_MM256_I32GATHER_PS(base_addr []byte, vindex M256, scale int32) M256 {
 	}
 }
 
-// AVX2_MM_I32GATHER_EPI32 is _mm_i32gather_epi32: Gather 32-bit integers from memory using
-// 32-bit indices. 32-bit elements are loaded from addresses starting at "base_addr" and
-// offset by each 32-bit element in "vindex" (each index is scaled by the factor in
-// "scale"). Gathered elements are merged into "dst". "scale" should be 1, 2, 4 or 8.
+// AVX2_MM_I32GATHER_EPI32 does the same as the intrinsic _mm_i32gather_epi32 (vpgatherdd
+// xmm, vm32x, xmm).
 func AVX2_MM_I32GATHER_EPI32(base_addr []byte, vindex M128, scale int32) M128 {
 	{
 		base_addr := Ptr(base_addr)
@@ -2847,10 +2784,8 @@ func AVX2_MM_I32GATHER_EPI32(base_addr []byte, vindex M128, scale int32) M128 {
 	}
 }
 
-// AVX2_MM256_I32GATHER_EPI32 is _mm256_i32gather_epi32: Gather 32-bit integers from memory
-// using 32-bit indices. 32-bit elements are loaded from addresses starting at "base_addr"
-// and offset by each 32-bit element in "vindex" (each index is scaled by the factor in
-// "scale"). Gathered elements are merged into "dst". "scale" should be 1, 2, 4 or 8.
+// AVX2_MM256_I32GATHER_EPI32 does the same as the intrinsic _mm256_i32gather_epi32
+// (vpgatherdd ymm, vm32x, ymm).
 func AVX2_MM256_I32GATHER_EPI32(base_addr []byte, vindex M256, scale int32) M256 {
 	{
 		base_addr := Ptr(base_addr)
@@ -2873,10 +2808,8 @@ func AVX2_MM256_I32GATHER_EPI32(base_addr []byte, vindex M256, scale int32) M256
 	}
 }
 
-// AVX2_MM_I32GATHER_EPI64 is _mm_i32gather_epi64: Gather 64-bit integers from memory using
-// 32-bit indices. 64-bit elements are loaded from addresses starting at "base_addr" and
-// offset by each 32-bit element in "vindex" (each index is scaled by the factor in
-// "scale"). Gathered elements are merged into "dst". "scale" should be 1, 2, 4 or 8.
+// AVX2_MM_I32GATHER_EPI64 does the same as the intrinsic _mm_i32gather_epi64 (vpgatherdq
+// xmm, vm32x, xmm).
 func AVX2_MM_I32GATHER_EPI64(base_addr []byte, vindex M128, scale int32) M128 {
 	{
 		base_addr := Ptr(base_addr)
@@ -2899,10 +2832,8 @@ func AVX2_MM_I32GATHER_EPI64(base_addr []byte, vindex M128, scale int32) M128 {
 	}
 }
 
-// AVX2_MM256_I32GATHER_EPI64 is _mm256_i32gather_epi64: Gather 64-bit integers from memory
-// using 32-bit indices. 64-bit elements are loaded from addresses starting at "base_addr"
-// and offset by each 32-bit element in "vindex" (each index is scaled by the factor in
-// "scale"). Gathered elements are merged into "dst". "scale" should be 1, 2, 4 or 8.
+// AVX2_MM256_I32GATHER_EPI64 does the same as the intrinsic _mm256_i32gather_epi64
+// (vpgatherdq ymm, vm32x, ymm).
 func AVX2_MM256_I32GATHER_EPI64(base_addr []byte, vindex M128, scale int32) M256 {
 	{
 		base_addr := Ptr(base_addr)
@@ -2925,11 +2856,8 @@ func AVX2_MM256_I32GATHER_EPI64(base_addr []byte, vindex M128, scale int32) M256
 	}
 }
 
-// AVX2_MM_I64GATHER_PD is _mm_i64gather_pd: Gather double-precision (64-bit)
-// floating-point elements from memory using 64-bit indices. 64-bit elements are loaded
-// from addresses starting at "base_addr" and offset by each 64-bit element in "vindex"
-// (each index is scaled by the factor in "scale"). Gathered elements are merged into
-// "dst". "scale" should be 1, 2, 4 or 8.
+// AVX2_MM_I64GATHER_PD does the same as the intrinsic _mm_i64gather_pd (vgatherqpd xmm,
+// vm64x, xmm).
 func AVX2_MM_I64GATHER_PD(base_addr []byte, vindex M128, scale int32) M128 {
 	{
 		base_addr := Ptr(base_addr)
@@ -2952,11 +2880,8 @@ func AVX2_MM_I64GATHER_PD(base_addr []byte, vindex M128, scale int32) M128 {
 	}
 }
 
-// AVX2_MM256_I64GATHER_PD is _mm256_i64gather_pd: Gather double-precision (64-bit)
-// floating-point elements from memory using 64-bit indices. 64-bit elements are loaded
-// from addresses starting at "base_addr" and offset by each 64-bit element in "vindex"
-// (each index is scaled by the factor in "scale"). Gathered elements are merged into
-// "dst". "scale" should be 1, 2, 4 or 8.
+// AVX2_MM256_I64GATHER_PD does the same as the intrinsic _mm256_i64gather_pd (vgatherqpd
+// ymm, vm64x, ymm).
 func AVX2_MM256_I64GATHER_PD(base_addr []byte, vindex M256, scale int32) M256 {
 	{
 		base_addr := Ptr(base_addr)
@@ -2979,11 +2904,8 @@ func AVX2_MM256_I64GATHER_PD(base_addr []byte, vindex M256, scale int32) M256 {
 	}
 }
 
-// AVX2_MM_I64GATHER_PS is _mm_i64gather_ps: Gather single-precision (32-bit)
-// floating-point elements from memory using 64-bit indices. 32-bit elements are loaded
-// from addresses starting at "base_addr" and offset by each 64-bit element in "vindex"
-// (each index is scaled by the factor in "scale"). Gathered elements are merged into
-// "dst". "scale" should be 1, 2, 4 or 8.
+// AVX2_MM_I64GATHER_PS does the same as the intrinsic _mm_i64gather_ps (vgatherqps xmm,
+// vm64x, xmm).
 func AVX2_MM_I64GATHER_PS(base_addr []byte, vindex M128, scale int32) M128 {
 	{
 		base_addr := Ptr(base_addr)
@@ -3006,11 +2928,8 @@ func AVX2_MM_I64GATHER_PS(base_addr []byte, vindex M128, scale int32) M128 {
 	}
 }
 
-// AVX2_MM256_I64GATHER_PS is _mm256_i64gather_ps: Gather single-precision (32-bit)
-// floating-point elements from memory using 64-bit indices. 32-bit elements are loaded
-// from addresses starting at "base_addr" and offset by each 64-bit element in "vindex"
-// (each index is scaled by the factor in "scale"). Gathered elements are merged into
-// "dst". "scale" should be 1, 2, 4 or 8.
+// AVX2_MM256_I64GATHER_PS does the same as the intrinsic _mm256_i64gather_ps (vgatherqps
+// xmm, vm64y, xmm).
 func AVX2_MM256_I64GATHER_PS(base_addr []byte, vindex M256, scale int32) M128 {
 	{
 		base_addr := Ptr(base_addr)
@@ -3033,10 +2952,8 @@ func AVX2_MM256_I64GATHER_PS(base_addr []byte, vindex M256, scale int32) M128 {
 	}
 }
 
-// AVX2_MM_I64GATHER_EPI32 is _mm_i64gather_epi32: Gather 32-bit integers from memory using
-// 64-bit indices. 32-bit elements are loaded from addresses starting at "base_addr" and
-// offset by each 64-bit element in "vindex" (each index is scaled by the factor in
-// "scale"). Gathered elements are merged into "dst". "scale" should be 1, 2, 4 or 8.
+// AVX2_MM_I64GATHER_EPI32 does the same as the intrinsic _mm_i64gather_epi32 (vpgatherqd
+// xmm, vm64x, xmm).
 func AVX2_MM_I64GATHER_EPI32(base_addr []byte, vindex M128, scale int32) M128 {
 	{
 		base_addr := Ptr(base_addr)
@@ -3059,10 +2976,8 @@ func AVX2_MM_I64GATHER_EPI32(base_addr []byte, vindex M128, scale int32) M128 {
 	}
 }
 
-// AVX2_MM256_I64GATHER_EPI32 is _mm256_i64gather_epi32: Gather 32-bit integers from memory
-// using 64-bit indices. 32-bit elements are loaded from addresses starting at "base_addr"
-// and offset by each 64-bit element in "vindex" (each index is scaled by the factor in
-// "scale"). Gathered elements are merged into "dst". "scale" should be 1, 2, 4 or 8.
+// AVX2_MM256_I64GATHER_EPI32 does the same as the intrinsic _mm256_i64gather_epi32
+// (vpgatherqd xmm, vm64y, xmm).
 func AVX2_MM256_I64GATHER_EPI32(base_addr []byte, vindex M256, scale int32) M128 {
 	{
 		base_addr := Ptr(base_addr)
@@ -3085,10 +3000,8 @@ func AVX2_MM256_I64GATHER_EPI32(base_addr []byte, vindex M256, scale int32) M128
 	}
 }
 
-// AVX2_MM_I64GATHER_EPI64 is _mm_i64gather_epi64: Gather 64-bit integers from memory using
-// 64-bit indices. 64-bit elements are loaded from addresses starting at "base_addr" and
-// offset by each 64-bit element in "vindex" (each index is scaled by the factor in
-// "scale"). Gathered elements are merged into "dst". "scale" should be 1, 2, 4 or 8.
+// AVX2_MM_I64GATHER_EPI64 does the same as the intrinsic _mm_i64gather_epi64 (vpgatherqq
+// xmm, vm64x, xmm).
 func AVX2_MM_I64GATHER_EPI64(base_addr []byte, vindex M128, scale int32) M128 {
 	{
 		base_addr := Ptr(base_addr)
@@ -3111,10 +3024,8 @@ func AVX2_MM_I64GATHER_EPI64(base_addr []byte, vindex M128, scale int32) M128 {
 	}
 }
 
-// AVX2_MM256_I64GATHER_EPI64 is _mm256_i64gather_epi64: Gather 64-bit integers from memory
-// using 64-bit indices. 64-bit elements are loaded from addresses starting at "base_addr"
-// and offset by each 64-bit element in "vindex" (each index is scaled by the factor in
-// "scale"). Gathered elements are merged into "dst". "scale" should be 1, 2, 4 or 8.
+// AVX2_MM256_I64GATHER_EPI64 does the same as the intrinsic _mm256_i64gather_epi64
+// (vpgatherqq ymm, vm64x, ymm).
 func AVX2_MM256_I64GATHER_EPI64(base_addr []byte, vindex M256, scale int32) M256 {
 	{
 		base_addr := Ptr(base_addr)
@@ -3137,12 +3048,8 @@ func AVX2_MM256_I64GATHER_EPI64(base_addr []byte, vindex M256, scale int32) M256
 	}
 }
 
-// AVX2_MM_MASK_I32GATHER_PD is _mm_mask_i32gather_pd: Gather double-precision (64-bit)
-// floating-point elements from memory using 32-bit indices. 64-bit elements are loaded
-// from addresses starting at "base_addr" and offset by each 32-bit element in "vindex"
-// (each index is scaled by the factor in "scale"). Gathered elements are merged into "dst"
-// using "mask" (elements are copied from "src" when the highest bit is not set in the
-// corresponding element). "scale" should be 1, 2, 4 or 8.
+// AVX2_MM_MASK_I32GATHER_PD does the same as the intrinsic _mm_mask_i32gather_pd
+// (vgatherdpd xmm, vm32x, xmm).
 func AVX2_MM_MASK_I32GATHER_PD(src M128, base_addr []byte, vindex M128, mask M128, scale int32) M128 {
 	{
 		src := FromBytes(src[:], KF64)
@@ -3172,12 +3079,8 @@ func AVX2_MM_MASK_I32GATHER_PD(src M128, base_addr []byte, vindex M128, mask M12
 	}
 }
 
-// AVX2_MM256_MASK_I32GATHER_PD is _mm256_mask_i32gather_pd: Gather double-precision
-// (64-bit) floating-point elements from memory using 32-bit indices. 64-bit elements are
-// loaded from addresses starting at "base_addr" and offset by each 32-bit element in
-// "vindex" (each index is scaled by the factor in "scale"). Gathered elements are merged
-// into "dst" using "mask" (elements are copied from "src" when the highest bit is not set
-// in the corresponding element). "scale" should be 1, 2, 4 or 8.
+// AVX2_MM256_MASK_I32GATHER_PD does the same as the intrinsic _mm256_mask_i32gather_pd
+// (vgatherdpd ymm, vm32x, ymm).
 func AVX2_MM256_MASK_I32GATHER_PD(src M256, base_addr []byte, vindex M128, mask M256, scale int32) M256 {
 	{
 		src := FromBytes(src[:], KF64)
@@ -3207,12 +3110,8 @@ func AVX2_MM256_MASK_I32GATHER_PD(src M256, base_addr []byte, vindex M128, mask 
 	}
 }
 
-// AVX2_MM_MASK_I32GATHER_PS is _mm_mask_i32gather_ps: Gather single-precision (32-bit)
-// floating-point elements from memory using 32-bit indices. 32-bit elements are loaded
-// from addresses starting at "base_addr" and offset by each 32-bit element in "vindex"
-// (each index is scaled by the factor in "scale"). Gathered elements are merged into "dst"
-// using "mask" (elements are copied from "src" when the highest bit is not set in the
-// corresponding element). "scale" should be 1, 2, 4 or 8.
+// AVX2_MM_MASK_I32GATHER_PS does the same as the intrinsic _mm_mask_i32gather_ps
+// (vgatherdps xmm, vm32x, xmm).
 func AVX2_MM_MASK_I32GATHER_PS(src M128, base_addr []byte, vindex M128, mask M128, scale int32) M128 {
 	{
 		src := FromBytes(src[:], KF32)
@@ -3242,12 +3141,8 @@ func AVX2_MM_MASK_I32GATHER_PS(src M128, base_addr []byte, vindex M128, mask M12
 	}
 }
 
-// AVX2_MM256_MASK_I32GATHER_PS is _mm256_mask_i32gather_ps: Gather single-precision
-// (32-bit) floating-point elements from memory using 32-bit indices. 32-bit elements are
-// loaded from addresses starting at "base_addr" and offset by each 32-bit element in
-// "vindex" (each index is scaled by the factor in "scale"). Gathered elements are merged
-// into "dst" using "mask" (elements are copied from "src" when the highest bit is not set
-// in the corresponding element). "scale" should be 1, 2, 4 or 8.
+// AVX2_MM256_MASK_I32GATHER_PS does the same as the intrinsic _mm256_mask_i32gather_ps
+// (vgatherdps ymm, vm32x, ymm).
 func AVX2_MM256_MASK_I32GATHER_PS(src M256, base_addr []byte, vindex M256, mask M256, scale int32) M256 {
 	{
 		src := FromBytes(src[:], KF32)
@@ -3277,12 +3172,8 @@ func AVX2_MM256_MASK_I32GATHER_PS(src M256, base_addr []byte, vindex M256, mask 
 	}
 }
 
-// AVX2_MM_MASK_I32GATHER_EPI32 is _mm_mask_i32gather_epi32: Gather 32-bit integers from
-// memory using 32-bit indices. 32-bit elements are loaded from addresses starting at
-// "base_addr" and offset by each 32-bit element in "vindex" (each index is scaled by the
-// factor in "scale"). Gathered elements are merged into "dst" using "mask" (elements are
-// copied from "src" when the highest bit is not set in the corresponding element). "scale"
-// should be 1, 2, 4 or 8.
+// AVX2_MM_MASK_I32GATHER_EPI32 does the same as the intrinsic _mm_mask_i32gather_epi32
+// (vpgatherdd xmm, vm32x, xmm).
 func AVX2_MM_MASK_I32GATHER_EPI32(src M128, base_addr []byte, vindex M128, mask M128, scale int32) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3312,12 +3203,8 @@ func AVX2_MM_MASK_I32GATHER_EPI32(src M128, base_addr []byte, vindex M128, mask 
 	}
 }
 
-// AVX2_MM256_MASK_I32GATHER_EPI32 is _mm256_mask_i32gather_epi32: Gather 32-bit integers
-// from memory using 32-bit indices. 32-bit elements are loaded from addresses starting at
-// "base_addr" and offset by each 32-bit element in "vindex" (each index is scaled by the
-// factor in "scale"). Gathered elements are merged into "dst" using "mask" (elements are
-// copied from "src" when the highest bit is not set in the corresponding element). "scale"
-// should be 1, 2, 4 or 8.
+// AVX2_MM256_MASK_I32GATHER_EPI32 does the same as the intrinsic
+// _mm256_mask_i32gather_epi32 (vpgatherdd ymm, vm32x, ymm).
 func AVX2_MM256_MASK_I32GATHER_EPI32(src M256, base_addr []byte, vindex M256, mask M256, scale int32) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3347,12 +3234,8 @@ func AVX2_MM256_MASK_I32GATHER_EPI32(src M256, base_addr []byte, vindex M256, ma
 	}
 }
 
-// AVX2_MM_MASK_I32GATHER_EPI64 is _mm_mask_i32gather_epi64: Gather 64-bit integers from
-// memory using 32-bit indices. 64-bit elements are loaded from addresses starting at
-// "base_addr" and offset by each 32-bit element in "vindex" (each index is scaled by the
-// factor in "scale"). Gathered elements are merged into "dst" using "mask" (elements are
-// copied from "src" when the highest bit is not set in the corresponding element). "scale"
-// should be 1, 2, 4 or 8.
+// AVX2_MM_MASK_I32GATHER_EPI64 does the same as the intrinsic _mm_mask_i32gather_epi64
+// (vpgatherdq xmm, vm32x, xmm).
 func AVX2_MM_MASK_I32GATHER_EPI64(src M128, base_addr []byte, vindex M128, mask M128, scale int32) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3382,12 +3265,8 @@ func AVX2_MM_MASK_I32GATHER_EPI64(src M128, base_addr []byte, vindex M128, mask 
 	}
 }
 
-// AVX2_MM256_MASK_I32GATHER_EPI64 is _mm256_mask_i32gather_epi64: Gather 64-bit integers
-// from memory using 32-bit indices. 64-bit elements are loaded from addresses starting at
-// "base_addr" and offset by each 32-bit element in "vindex" (each index is scaled by the
-// factor in "scale"). Gathered elements are merged into "dst" using "mask" (elements are
-// copied from "src" when the highest bit is not set in the corresponding element). "scale"
-// should be 1, 2, 4 or 8.
+// AVX2_MM256_MASK_I32GATHER_EPI64 does the same as the intrinsic
+// _mm256_mask_i32gather_epi64 (vpgatherdq ymm, vm32x, ymm).
 func AVX2_MM256_MASK_I32GATHER_EPI64(src M256, base_addr []byte, vindex M128, mask M256, scale int32) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3417,12 +3296,8 @@ func AVX2_MM256_MASK_I32GATHER_EPI64(src M256, base_addr []byte, vindex M128, ma
 	}
 }
 
-// AVX2_MM_MASK_I64GATHER_PD is _mm_mask_i64gather_pd: Gather double-precision (64-bit)
-// floating-point elements from memory using 64-bit indices. 64-bit elements are loaded
-// from addresses starting at "base_addr" and offset by each 64-bit element in "vindex"
-// (each index is scaled by the factor in "scale"). Gathered elements are merged into "dst"
-// using "mask" (elements are copied from "src" when the highest bit is not set in the
-// corresponding element). "scale" should be 1, 2, 4 or 8.
+// AVX2_MM_MASK_I64GATHER_PD does the same as the intrinsic _mm_mask_i64gather_pd
+// (vgatherqpd xmm, vm64x, xmm).
 func AVX2_MM_MASK_I64GATHER_PD(src M128, base_addr []byte, vindex M128, mask M128, scale int32) M128 {
 	{
 		src := FromBytes(src[:], KF64)
@@ -3452,12 +3327,8 @@ func AVX2_MM_MASK_I64GATHER_PD(src M128, base_addr []byte, vindex M128, mask M12
 	}
 }
 
-// AVX2_MM256_MASK_I64GATHER_PD is _mm256_mask_i64gather_pd: Gather double-precision
-// (64-bit) floating-point elements from memory using 64-bit indices. 64-bit elements are
-// loaded from addresses starting at "base_addr" and offset by each 64-bit element in
-// "vindex" (each index is scaled by the factor in "scale"). Gathered elements are merged
-// into "dst" using "mask" (elements are copied from "src" when the highest bit is not set
-// in the corresponding element). "scale" should be 1, 2, 4 or 8.
+// AVX2_MM256_MASK_I64GATHER_PD does the same as the intrinsic _mm256_mask_i64gather_pd
+// (vgatherqpd ymm, vm64x, ymm).
 func AVX2_MM256_MASK_I64GATHER_PD(src M256, base_addr []byte, vindex M256, mask M256, scale int32) M256 {
 	{
 		src := FromBytes(src[:], KF64)
@@ -3487,12 +3358,8 @@ func AVX2_MM256_MASK_I64GATHER_PD(src M256, base_addr []byte, vindex M256, mask 
 	}
 }
 
-// AVX2_MM_MASK_I64GATHER_PS is _mm_mask_i64gather_ps: Gather single-precision (32-bit)
-// floating-point elements from memory using 64-bit indices. 32-bit elements are loaded
-// from addresses starting at "base_addr" and offset by each 64-bit element in "vindex"
-// (each index is scaled by the factor in "scale"). Gathered elements are merged into "dst"
-// using "mask" (elements are copied from "src" when the highest bit is not set in the
-// corresponding element). "scale" should be 1, 2, 4 or 8.
+// AVX2_MM_MASK_I64GATHER_PS does the same as the intrinsic _mm_mask_i64gather_ps
+// (vgatherqps xmm, vm64x, xmm).
 func AVX2_MM_MASK_I64GATHER_PS(src M128, base_addr []byte, vindex M128, mask M128, scale int32) M128 {
 	{
 		src := FromBytes(src[:], KF32)
@@ -3522,12 +3389,8 @@ func AVX2_MM_MASK_I64GATHER_PS(src M128, base_addr []byte, vindex M128, mask M12
 	}
 }
 
-// AVX2_MM256_MASK_I64GATHER_PS is _mm256_mask_i64gather_ps: Gather single-precision
-// (32-bit) floating-point elements from memory using 64-bit indices. 32-bit elements are
-// loaded from addresses starting at "base_addr" and offset by each 64-bit element in
-// "vindex" (each index is scaled by the factor in "scale"). Gathered elements are merged
-// into "dst" using "mask" (elements are copied from "src" when the highest bit is not set
-// in the corresponding element). "scale" should be 1, 2, 4 or 8.
+// AVX2_MM256_MASK_I64GATHER_PS does the same as the intrinsic _mm256_mask_i64gather_ps
+// (vgatherqps xmm, vm64y, xmm).
 func AVX2_MM256_MASK_I64GATHER_PS(src M128, base_addr []byte, vindex M256, mask M128, scale int32) M128 {
 	{
 		src := FromBytes(src[:], KF32)
@@ -3557,12 +3420,8 @@ func AVX2_MM256_MASK_I64GATHER_PS(src M128, base_addr []byte, vindex M256, mask 
 	}
 }
 
-// AVX2_MM_MASK_I64GATHER_EPI32 is _mm_mask_i64gather_epi32: Gather 32-bit integers from
-// memory using 64-bit indices. 32-bit elements are loaded from addresses starting at
-// "base_addr" and offset by each 64-bit element in "vindex" (each index is scaled by the
-// factor in "scale"). Gathered elements are merged into "dst" using "mask" (elements are
-// copied from "src" when the highest bit is not set in the corresponding element). "scale"
-// should be 1, 2, 4 or 8.
+// AVX2_MM_MASK_I64GATHER_EPI32 does the same as the intrinsic _mm_mask_i64gather_epi32
+// (vpgatherqd xmm, vm64x, xmm).
 func AVX2_MM_MASK_I64GATHER_EPI32(src M128, base_addr []byte, vindex M128, mask M128, scale int32) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3592,12 +3451,8 @@ func AVX2_MM_MASK_I64GATHER_EPI32(src M128, base_addr []byte, vindex M128, mask 
 	}
 }
 
-// AVX2_MM256_MASK_I64GATHER_EPI32 is _mm256_mask_i64gather_epi32: Gather 32-bit integers
-// from memory using 64-bit indices. 32-bit elements are loaded from addresses starting at
-// "base_addr" and offset by each 64-bit element in "vindex" (each index is scaled by the
-// factor in "scale"). Gathered elements are merged into "dst" using "mask" (elements are
-// copied from "src" when the highest bit is not set in the corresponding element). "scale"
-// should be 1, 2, 4 or 8.
+// AVX2_MM256_MASK_I64GATHER_EPI32 does the same as the intrinsic
+// _mm256_mask_i64gather_epi32 (vpgatherqd xmm, vm64y, xmm).
 func AVX2_MM256_MASK_I64GATHER_EPI32(src M128, base_addr []byte, vindex M256, mask M128, scale int32) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3627,12 +3482,8 @@ func AVX2_MM256_MASK_I64GATHER_EPI32(src M128, base_addr []byte, vindex M256, ma
 	}
 }
 
-// AVX2_MM_MASK_I64GATHER_EPI64 is _mm_mask_i64gather_epi64: Gather 64-bit integers from
-// memory using 64-bit indices. 64-bit elements are loaded from addresses starting at
-// "base_addr" and offset by each 64-bit element in "vindex" (each index is scaled by the
-// factor in "scale"). Gathered elements are merged into "dst" using "mask" (elements are
-// copied from "src" when the highest bit is not set in the corresponding element). "scale"
-// should be 1, 2, 4 or 8.
+// AVX2_MM_MASK_I64GATHER_EPI64 does the same as the intrinsic _mm_mask_i64gather_epi64
+// (vpgatherqq xmm, vm64x, xmm).
 func AVX2_MM_MASK_I64GATHER_EPI64(src M128, base_addr []byte, vindex M128, mask M128, scale int32) M128 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3662,12 +3513,8 @@ func AVX2_MM_MASK_I64GATHER_EPI64(src M128, base_addr []byte, vindex M128, mask 
 	}
 }
 
-// AVX2_MM256_MASK_I64GATHER_EPI64 is _mm256_mask_i64gather_epi64: Gather 64-bit integers
-// from memory using 64-bit indices. 64-bit elements are loaded from addresses starting at
-// "base_addr" and offset by each 64-bit element in "vindex" (each index is scaled by the
-// factor in "scale"). Gathered elements are merged into "dst" using "mask" (elements are
-// copied from "src" when the highest bit is not set in the corresponding element). "scale"
-// should be 1, 2, 4 or 8.
+// AVX2_MM256_MASK_I64GATHER_EPI64 does the same as the intrinsic
+// _mm256_mask_i64gather_epi64 (vpgatherqq ymm, vm64x, ymm).
 func AVX2_MM256_MASK_I64GATHER_EPI64(src M256, base_addr []byte, vindex M256, mask M256, scale int32) M256 {
 	{
 		src := FromBytes(src[:], KU)
@@ -3697,9 +3544,8 @@ func AVX2_MM256_MASK_I64GATHER_EPI64(src M256, base_addr []byte, vindex M256, ma
 	}
 }
 
-// AVX2_MM_MASKLOAD_EPI32 is _mm_maskload_epi32: Load packed 32-bit integers from memory
-// into "dst" using "mask" (elements are zeroed out when the highest bit is not set in the
-// corresponding element).
+// AVX2_MM_MASKLOAD_EPI32 does the same as the intrinsic _mm_maskload_epi32 (vpmaskmovd
+// xmm, xmm, m128).
 func AVX2_MM_MASKLOAD_EPI32(mem_addr []byte, mask M128) M128 {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -3721,9 +3567,8 @@ func AVX2_MM_MASKLOAD_EPI32(mem_addr []byte, mask M128) M128 {
 	}
 }
 
-// AVX2_MM256_MASKLOAD_EPI32 is _mm256_maskload_epi32: Load packed 32-bit integers from
-// memory into "dst" using "mask" (elements are zeroed out when the highest bit is not set
-// in the corresponding element).
+// AVX2_MM256_MASKLOAD_EPI32 does the same as the intrinsic _mm256_maskload_epi32
+// (vpmaskmovd ymm, ymm, m256).
 func AVX2_MM256_MASKLOAD_EPI32(mem_addr []byte, mask M256) M256 {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -3745,9 +3590,8 @@ func AVX2_MM256_MASKLOAD_EPI32(mem_addr []byte, mask M256) M256 {
 	}
 }
 
-// AVX2_MM_MASKLOAD_EPI64 is _mm_maskload_epi64: Load packed 64-bit integers from memory
-// into "dst" using "mask" (elements are zeroed out when the highest bit is not set in the
-// corresponding element).
+// AVX2_MM_MASKLOAD_EPI64 does the same as the intrinsic _mm_maskload_epi64 (vpmaskmovq
+// xmm, xmm, m128).
 func AVX2_MM_MASKLOAD_EPI64(mem_addr []byte, mask M128) M128 {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -3769,9 +3613,8 @@ func AVX2_MM_MASKLOAD_EPI64(mem_addr []byte, mask M128) M128 {
 	}
 }
 
-// AVX2_MM256_MASKLOAD_EPI64 is _mm256_maskload_epi64: Load packed 64-bit integers from
-// memory into "dst" using "mask" (elements are zeroed out when the highest bit is not set
-// in the corresponding element).
+// AVX2_MM256_MASKLOAD_EPI64 does the same as the intrinsic _mm256_maskload_epi64
+// (vpmaskmovq ymm, ymm, m256).
 func AVX2_MM256_MASKLOAD_EPI64(mem_addr []byte, mask M256) M256 {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -3793,9 +3636,8 @@ func AVX2_MM256_MASKLOAD_EPI64(mem_addr []byte, mask M256) M256 {
 	}
 }
 
-// AVX2_MM256_STREAM_LOAD_SI256 is _mm256_stream_load_si256: Load 256-bits of integer data
-// from memory into "dst" using a non-temporal memory hint. "mem_addr" must be aligned on a
-// 32-byte boundary or a general-protection exception may be generated.
+// AVX2_MM256_STREAM_LOAD_SI256 does the same as the intrinsic _mm256_stream_load_si256
+// (vmovntdqa ymm, m256).
 func AVX2_MM256_STREAM_LOAD_SI256(mem_addr []byte) M256 {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -3807,9 +3649,8 @@ func AVX2_MM256_STREAM_LOAD_SI256(mem_addr []byte) M256 {
 	}
 }
 
-// AVX2_MM_MASKSTORE_EPI32 is _mm_maskstore_epi32: Store packed 32-bit integers from "a"
-// into memory using "mask" (elements are not stored when the highest bit is not set in the
-// corresponding element).
+// AVX2_MM_MASKSTORE_EPI32 does the same as the intrinsic _mm_maskstore_epi32 (vpmaskmovd
+// m128, xmm, xmm).
 func AVX2_MM_MASKSTORE_EPI32(mem_addr []byte, mask M128, a M128) {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -3827,9 +3668,8 @@ func AVX2_MM_MASKSTORE_EPI32(mem_addr []byte, mask M128, a M128) {
 	}
 }
 
-// AVX2_MM256_MASKSTORE_EPI32 is _mm256_maskstore_epi32: Store packed 32-bit integers from
-// "a" into memory using "mask" (elements are not stored when the highest bit is not set in
-// the corresponding element).
+// AVX2_MM256_MASKSTORE_EPI32 does the same as the intrinsic _mm256_maskstore_epi32
+// (vpmaskmovd m256, ymm, ymm).
 func AVX2_MM256_MASKSTORE_EPI32(mem_addr []byte, mask M256, a M256) {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -3847,9 +3687,8 @@ func AVX2_MM256_MASKSTORE_EPI32(mem_addr []byte, mask M256, a M256) {
 	}
 }
 
-// AVX2_MM_MASKSTORE_EPI64 is _mm_maskstore_epi64: Store packed 64-bit integers from "a"
-// into memory using "mask" (elements are not stored when the highest bit is not set in the
-// corresponding element).
+// AVX2_MM_MASKSTORE_EPI64 does the same as the intrinsic _mm_maskstore_epi64 (vpmaskmovq
+// m128, xmm, xmm).
 func AVX2_MM_MASKSTORE_EPI64(mem_addr []byte, mask M128, a M128) {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -3867,9 +3706,8 @@ func AVX2_MM_MASKSTORE_EPI64(mem_addr []byte, mask M128, a M128) {
 	}
 }
 
-// AVX2_MM256_MASKSTORE_EPI64 is _mm256_maskstore_epi64: Store packed 64-bit integers from
-// "a" into memory using "mask" (elements are not stored when the highest bit is not set in
-// the corresponding element).
+// AVX2_MM256_MASKSTORE_EPI64 does the same as the intrinsic _mm256_maskstore_epi64
+// (vpmaskmovq m256, ymm, ymm).
 func AVX2_MM256_MASKSTORE_EPI64(mem_addr []byte, mask M256, a M256) {
 	{
 		mem_addr := Ptr(mem_addr)
@@ -3887,8 +3725,8 @@ func AVX2_MM256_MASKSTORE_EPI64(mem_addr []byte, mask M256, a M256) {
 	}
 }
 
-// AVX2_MM256_SLLI_SI256 is _mm256_slli_si256: Shift 128-bit lanes in "a" left by "imm8"
-// bytes while shifting in zeros, and store the results in "dst".
+// AVX2_MM256_SLLI_SI256 does the same as the intrinsic _mm256_slli_si256 (vpslldq ymm,
+// ymm, imm8).
 func AVX2_MM256_SLLI_SI256(a M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -3907,8 +3745,8 @@ func AVX2_MM256_SLLI_SI256(a M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM256_BSLLI_EPI128 is _mm256_bslli_epi128: Shift 128-bit lanes in "a" left by
-// "imm8" bytes while shifting in zeros, and store the results in "dst".
+// AVX2_MM256_BSLLI_EPI128 does the same as the intrinsic _mm256_bslli_epi128 (vpslldq ymm,
+// ymm, imm8).
 func AVX2_MM256_BSLLI_EPI128(a M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -3927,8 +3765,8 @@ func AVX2_MM256_BSLLI_EPI128(a M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM256_SLL_EPI16 is _mm256_sll_epi16: Shift packed 16-bit integers in "a" left by
-// "count" while shifting in zeros, and store the results in "dst".
+// AVX2_MM256_SLL_EPI16 does the same as the intrinsic _mm256_sll_epi16 (vpsllw ymm, ymm,
+// xmm).
 func AVX2_MM256_SLL_EPI16(a M256, count M128) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -3950,8 +3788,8 @@ func AVX2_MM256_SLL_EPI16(a M256, count M128) M256 {
 	}
 }
 
-// AVX2_MM256_SLLI_EPI16 is _mm256_slli_epi16: Shift packed 16-bit integers in "a" left by
-// "imm8" while shifting in zeros, and store the results in "dst".
+// AVX2_MM256_SLLI_EPI16 does the same as the intrinsic _mm256_slli_epi16 (vpsllw ymm, ymm,
+// imm8).
 func AVX2_MM256_SLLI_EPI16(a M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -3973,8 +3811,8 @@ func AVX2_MM256_SLLI_EPI16(a M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM256_SLL_EPI32 is _mm256_sll_epi32: Shift packed 32-bit integers in "a" left by
-// "count" while shifting in zeros, and store the results in "dst".
+// AVX2_MM256_SLL_EPI32 does the same as the intrinsic _mm256_sll_epi32 (vpslld ymm, ymm,
+// xmm).
 func AVX2_MM256_SLL_EPI32(a M256, count M128) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -3996,8 +3834,8 @@ func AVX2_MM256_SLL_EPI32(a M256, count M128) M256 {
 	}
 }
 
-// AVX2_MM256_SLLI_EPI32 is _mm256_slli_epi32: Shift packed 32-bit integers in "a" left by
-// "imm8" while shifting in zeros, and store the results in "dst".
+// AVX2_MM256_SLLI_EPI32 does the same as the intrinsic _mm256_slli_epi32 (vpslld ymm, ymm,
+// imm8).
 func AVX2_MM256_SLLI_EPI32(a M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -4019,8 +3857,8 @@ func AVX2_MM256_SLLI_EPI32(a M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM256_SLL_EPI64 is _mm256_sll_epi64: Shift packed 64-bit integers in "a" left by
-// "count" while shifting in zeros, and store the results in "dst".
+// AVX2_MM256_SLL_EPI64 does the same as the intrinsic _mm256_sll_epi64 (vpsllq ymm, ymm,
+// xmm).
 func AVX2_MM256_SLL_EPI64(a M256, count M128) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -4042,8 +3880,8 @@ func AVX2_MM256_SLL_EPI64(a M256, count M128) M256 {
 	}
 }
 
-// AVX2_MM256_SLLI_EPI64 is _mm256_slli_epi64: Shift packed 64-bit integers in "a" left by
-// "imm8" while shifting in zeros, and store the results in "dst".
+// AVX2_MM256_SLLI_EPI64 does the same as the intrinsic _mm256_slli_epi64 (vpsllq ymm, ymm,
+// imm8).
 func AVX2_MM256_SLLI_EPI64(a M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -4065,9 +3903,8 @@ func AVX2_MM256_SLLI_EPI64(a M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM_SLLV_EPI32 is _mm_sllv_epi32: Shift packed 32-bit integers in "a" left by the
-// amount specified by the corresponding element in "count" while shifting in zeros, and
-// store the results in "dst".
+// AVX2_MM_SLLV_EPI32 does the same as the intrinsic _mm_sllv_epi32 (vpsllvd xmm, xmm,
+// xmm).
 func AVX2_MM_SLLV_EPI32(a M128, count M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -4089,9 +3926,8 @@ func AVX2_MM_SLLV_EPI32(a M128, count M128) M128 {
 	}
 }
 
-// AVX2_MM256_SLLV_EPI32 is _mm256_sllv_epi32: Shift packed 32-bit integers in "a" left by
-// the amount specified by the corresponding element in "count" while shifting in zeros,
-// and store the results in "dst".
+// AVX2_MM256_SLLV_EPI32 does the same as the intrinsic _mm256_sllv_epi32 (vpsllvd ymm,
+// ymm, ymm).
 func AVX2_MM256_SLLV_EPI32(a M256, count M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -4113,9 +3949,8 @@ func AVX2_MM256_SLLV_EPI32(a M256, count M256) M256 {
 	}
 }
 
-// AVX2_MM_SLLV_EPI64 is _mm_sllv_epi64: Shift packed 64-bit integers in "a" left by the
-// amount specified by the corresponding element in "count" while shifting in zeros, and
-// store the results in "dst".
+// AVX2_MM_SLLV_EPI64 does the same as the intrinsic _mm_sllv_epi64 (vpsllvq xmm, xmm,
+// xmm).
 func AVX2_MM_SLLV_EPI64(a M128, count M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -4137,9 +3972,8 @@ func AVX2_MM_SLLV_EPI64(a M128, count M128) M128 {
 	}
 }
 
-// AVX2_MM256_SLLV_EPI64 is _mm256_sllv_epi64: Shift packed 64-bit integers in "a" left by
-// the amount specified by the corresponding element in "count" while shifting in zeros,
-// and store the results in "dst".
+// AVX2_MM256_SLLV_EPI64 does the same as the intrinsic _mm256_sllv_epi64 (vpsllvq ymm,
+// ymm, ymm).
 func AVX2_MM256_SLLV_EPI64(a M256, count M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -4161,8 +3995,8 @@ func AVX2_MM256_SLLV_EPI64(a M256, count M256) M256 {
 	}
 }
 
-// AVX2_MM256_SRA_EPI16 is _mm256_sra_epi16: Shift packed 16-bit integers in "a" right by
-// "count" while shifting in sign bits, and store the results in "dst".
+// AVX2_MM256_SRA_EPI16 does the same as the intrinsic _mm256_sra_epi16 (vpsraw ymm, ymm,
+// xmm).
 func AVX2_MM256_SRA_EPI16(a M256, count M128) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -4184,8 +4018,8 @@ func AVX2_MM256_SRA_EPI16(a M256, count M128) M256 {
 	}
 }
 
-// AVX2_MM256_SRAI_EPI16 is _mm256_srai_epi16: Shift packed 16-bit integers in "a" right by
-// "imm8" while shifting in sign bits, and store the results in "dst".
+// AVX2_MM256_SRAI_EPI16 does the same as the intrinsic _mm256_srai_epi16 (vpsraw ymm, ymm,
+// imm8).
 func AVX2_MM256_SRAI_EPI16(a M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KS16)
@@ -4207,8 +4041,8 @@ func AVX2_MM256_SRAI_EPI16(a M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM256_SRA_EPI32 is _mm256_sra_epi32: Shift packed 32-bit integers in "a" right by
-// "count" while shifting in sign bits, and store the results in "dst".
+// AVX2_MM256_SRA_EPI32 does the same as the intrinsic _mm256_sra_epi32 (vpsrad ymm, ymm,
+// xmm).
 func AVX2_MM256_SRA_EPI32(a M256, count M128) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -4230,8 +4064,8 @@ func AVX2_MM256_SRA_EPI32(a M256, count M128) M256 {
 	}
 }
 
-// AVX2_MM256_SRAI_EPI32 is _mm256_srai_epi32: Shift packed 32-bit integers in "a" right by
-// "imm8" while shifting in sign bits, and store the results in "dst".
+// AVX2_MM256_SRAI_EPI32 does the same as the intrinsic _mm256_srai_epi32 (vpsrad ymm, ymm,
+// imm8).
 func AVX2_MM256_SRAI_EPI32(a M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -4253,9 +4087,8 @@ func AVX2_MM256_SRAI_EPI32(a M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM_SRAV_EPI32 is _mm_srav_epi32: Shift packed 32-bit integers in "a" right by the
-// amount specified by the corresponding element in "count" while shifting in sign bits,
-// and store the results in "dst".
+// AVX2_MM_SRAV_EPI32 does the same as the intrinsic _mm_srav_epi32 (vpsravd xmm, xmm,
+// xmm).
 func AVX2_MM_SRAV_EPI32(a M128, count M128) M128 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -4277,9 +4110,8 @@ func AVX2_MM_SRAV_EPI32(a M128, count M128) M128 {
 	}
 }
 
-// AVX2_MM256_SRAV_EPI32 is _mm256_srav_epi32: Shift packed 32-bit integers in "a" right by
-// the amount specified by the corresponding element in "count" while shifting in sign
-// bits, and store the results in "dst".
+// AVX2_MM256_SRAV_EPI32 does the same as the intrinsic _mm256_srav_epi32 (vpsravd ymm,
+// ymm, ymm).
 func AVX2_MM256_SRAV_EPI32(a M256, count M256) M256 {
 	{
 		a := FromBytes(a[:], KS32)
@@ -4301,8 +4133,8 @@ func AVX2_MM256_SRAV_EPI32(a M256, count M256) M256 {
 	}
 }
 
-// AVX2_MM256_SRLI_SI256 is _mm256_srli_si256: Shift 128-bit lanes in "a" right by "imm8"
-// bytes while shifting in zeros, and store the results in "dst".
+// AVX2_MM256_SRLI_SI256 does the same as the intrinsic _mm256_srli_si256 (vpsrldq ymm,
+// ymm, imm8).
 func AVX2_MM256_SRLI_SI256(a M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -4321,8 +4153,8 @@ func AVX2_MM256_SRLI_SI256(a M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM256_BSRLI_EPI128 is _mm256_bsrli_epi128: Shift 128-bit lanes in "a" right by
-// "imm8" bytes while shifting in zeros, and store the results in "dst".
+// AVX2_MM256_BSRLI_EPI128 does the same as the intrinsic _mm256_bsrli_epi128 (vpsrldq ymm,
+// ymm, imm8).
 func AVX2_MM256_BSRLI_EPI128(a M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -4341,8 +4173,8 @@ func AVX2_MM256_BSRLI_EPI128(a M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM256_SRL_EPI16 is _mm256_srl_epi16: Shift packed 16-bit integers in "a" right by
-// "count" while shifting in zeros, and store the results in "dst".
+// AVX2_MM256_SRL_EPI16 does the same as the intrinsic _mm256_srl_epi16 (vpsrlw ymm, ymm,
+// xmm).
 func AVX2_MM256_SRL_EPI16(a M256, count M128) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -4364,8 +4196,8 @@ func AVX2_MM256_SRL_EPI16(a M256, count M128) M256 {
 	}
 }
 
-// AVX2_MM256_SRLI_EPI16 is _mm256_srli_epi16: Shift packed 16-bit integers in "a" right by
-// "imm8" while shifting in zeros, and store the results in "dst".
+// AVX2_MM256_SRLI_EPI16 does the same as the intrinsic _mm256_srli_epi16 (vpsrlw ymm, ymm,
+// imm8).
 func AVX2_MM256_SRLI_EPI16(a M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -4387,8 +4219,8 @@ func AVX2_MM256_SRLI_EPI16(a M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM256_SRL_EPI32 is _mm256_srl_epi32: Shift packed 32-bit integers in "a" right by
-// "count" while shifting in zeros, and store the results in "dst".
+// AVX2_MM256_SRL_EPI32 does the same as the intrinsic _mm256_srl_epi32 (vpsrld ymm, ymm,
+// xmm).
 func AVX2_MM256_SRL_EPI32(a M256, count M128) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -4410,8 +4242,8 @@ func AVX2_MM256_SRL_EPI32(a M256, count M128) M256 {
 	}
 }
 
-// AVX2_MM256_SRLI_EPI32 is _mm256_srli_epi32: Shift packed 32-bit integers in "a" right by
-// "imm8" while shifting in zeros, and store the results in "dst".
+// AVX2_MM256_SRLI_EPI32 does the same as the intrinsic _mm256_srli_epi32 (vpsrld ymm, ymm,
+// imm8).
 func AVX2_MM256_SRLI_EPI32(a M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -4433,8 +4265,8 @@ func AVX2_MM256_SRLI_EPI32(a M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM256_SRL_EPI64 is _mm256_srl_epi64: Shift packed 64-bit integers in "a" right by
-// "count" while shifting in zeros, and store the results in "dst".
+// AVX2_MM256_SRL_EPI64 does the same as the intrinsic _mm256_srl_epi64 (vpsrlq ymm, ymm,
+// xmm).
 func AVX2_MM256_SRL_EPI64(a M256, count M128) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -4456,8 +4288,8 @@ func AVX2_MM256_SRL_EPI64(a M256, count M128) M256 {
 	}
 }
 
-// AVX2_MM256_SRLI_EPI64 is _mm256_srli_epi64: Shift packed 64-bit integers in "a" right by
-// "imm8" while shifting in zeros, and store the results in "dst".
+// AVX2_MM256_SRLI_EPI64 does the same as the intrinsic _mm256_srli_epi64 (vpsrlq ymm, ymm,
+// imm8).
 func AVX2_MM256_SRLI_EPI64(a M256, imm8 int32) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -4479,9 +4311,8 @@ func AVX2_MM256_SRLI_EPI64(a M256, imm8 int32) M256 {
 	}
 }
 
-// AVX2_MM_SRLV_EPI32 is _mm_srlv_epi32: Shift packed 32-bit integers in "a" right by the
-// amount specified by the corresponding element in "count" while shifting in zeros, and
-// store the results in "dst".
+// AVX2_MM_SRLV_EPI32 does the same as the intrinsic _mm_srlv_epi32 (vpsrlvd xmm, xmm,
+// xmm).
 func AVX2_MM_SRLV_EPI32(a M128, count M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -4503,9 +4334,8 @@ func AVX2_MM_SRLV_EPI32(a M128, count M128) M128 {
 	}
 }
 
-// AVX2_MM256_SRLV_EPI32 is _mm256_srlv_epi32: Shift packed 32-bit integers in "a" right by
-// the amount specified by the corresponding element in "count" while shifting in zeros,
-// and store the results in "dst".
+// AVX2_MM256_SRLV_EPI32 does the same as the intrinsic _mm256_srlv_epi32 (vpsrlvd ymm,
+// ymm, ymm).
 func AVX2_MM256_SRLV_EPI32(a M256, count M256) M256 {
 	{
 		a := FromBytes(a[:], KU)
@@ -4527,9 +4357,8 @@ func AVX2_MM256_SRLV_EPI32(a M256, count M256) M256 {
 	}
 }
 
-// AVX2_MM_SRLV_EPI64 is _mm_srlv_epi64: Shift packed 64-bit integers in "a" right by the
-// amount specified by the corresponding element in "count" while shifting in zeros, and
-// store the results in "dst".
+// AVX2_MM_SRLV_EPI64 does the same as the intrinsic _mm_srlv_epi64 (vpsrlvq xmm, xmm,
+// xmm).
 func AVX2_MM_SRLV_EPI64(a M128, count M128) M128 {
 	{
 		a := FromBytes(a[:], KU)
@@ -4551,9 +4380,8 @@ func AVX2_MM_SRLV_EPI64(a M128, count M128) M128 {
 	}
 }
 
-// AVX2_MM256_SRLV_EPI64 is _mm256_srlv_epi64: Shift packed 64-bit integers in "a" right by
-// the amount specified by the corresponding element in "count" while shifting in zeros,
-// and store the results in "dst".
+// AVX2_MM256_SRLV_EPI64 does the same as the intrinsic _mm256_srlv_epi64 (vpsrlvq ymm,
+// ymm, ymm).
 func AVX2_MM256_SRLV_EPI64(a M256, count M256) M256 {
 	{
 		a := FromBytes(a[:], KU)

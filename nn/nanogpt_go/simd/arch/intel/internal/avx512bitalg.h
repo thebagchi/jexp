@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,11 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm256_mask_bitshuffle_epi64_mask: Gather 64 bits from "b" using selection bits in "c". For
-// each 64-bit element in "b", gather 8 bits from the 64-bit element in "b" at 8 bit position
-// controlled by the 8 corresponding 8-bit elements of "c", and store the result in the
-// corresponding 8-bit element of "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm256_mask_bitshuffle_epi64_mask
 //
 //	__mmask32 _mm256_mask_bitshuffle_epi64_mask(__mmask32 k, __m256i b, __m256i c)
 //	AVX512_BITALG, AVX512VL: vpshufbitqmb k {k}, ymm, ymm
@@ -40,10 +50,7 @@
 #define AVX512BITALG_MM256_MASK_BITSHUFFLE_EPI64_MASK(dst, k, b, c) VPSHUFBITQMB c, b, k, dst
 
 
-// _mm256_bitshuffle_epi64_mask: Gather 64 bits from "b" using selection bits in "c". For each
-// 64-bit element in "b", gather 8 bits from the 64-bit element in "b" at 8 bit position
-// controlled by the 8 corresponding 8-bit elements of "c", and store the result in the
-// corresponding 8-bit element of "dst".
+// _mm256_bitshuffle_epi64_mask
 //
 //	__mmask32 _mm256_bitshuffle_epi64_mask(__m256i b, __m256i c)
 //	AVX512_BITALG, AVX512VL: vpshufbitqmb k, ymm, ymm
@@ -53,11 +60,7 @@
 #define AVX512BITALG_MM256_BITSHUFFLE_EPI64_MASK(dst, b, c) VPSHUFBITQMB c, b, dst
 
 
-// _mm_mask_bitshuffle_epi64_mask: Gather 64 bits from "b" using selection bits in "c". For
-// each 64-bit element in "b", gather 8 bits from the 64-bit element in "b" at 8 bit position
-// controlled by the 8 corresponding 8-bit elements of "c", and store the result in the
-// corresponding 8-bit element of "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm_mask_bitshuffle_epi64_mask
 //
 //	__mmask16 _mm_mask_bitshuffle_epi64_mask(__mmask16 k, __m128i b, __m128i c)
 //	AVX512_BITALG, AVX512VL: vpshufbitqmb k {k}, xmm, xmm
@@ -68,10 +71,7 @@
 #define AVX512BITALG_MM_MASK_BITSHUFFLE_EPI64_MASK(dst, k, b, c) VPSHUFBITQMB c, b, k, dst
 
 
-// _mm_bitshuffle_epi64_mask: Gather 64 bits from "b" using selection bits in "c". For each
-// 64-bit element in "b", gather 8 bits from the 64-bit element in "b" at 8 bit position
-// controlled by the 8 corresponding 8-bit elements of "c", and store the result in the
-// corresponding 8-bit element of "dst".
+// _mm_bitshuffle_epi64_mask
 //
 //	__mmask16 _mm_bitshuffle_epi64_mask(__m128i b, __m128i c)
 //	AVX512_BITALG, AVX512VL: vpshufbitqmb k, xmm, xmm
@@ -81,8 +81,7 @@
 #define AVX512BITALG_MM_BITSHUFFLE_EPI64_MASK(dst, b, c) VPSHUFBITQMB c, b, dst
 
 
-// _mm256_popcnt_epi16: Count the number of logical 1 bits in packed 16-bit integers in "a",
-// and store the results in "dst".
+// _mm256_popcnt_epi16
 //
 //	__m256i _mm256_popcnt_epi16(__m256i a)
 //	AVX512_BITALG, AVX512VL: vpopcntw ymm, ymm
@@ -91,8 +90,7 @@
 #define AVX512BITALG_MM256_POPCNT_EPI16(dst, a) VPOPCNTW a, dst
 
 
-// _mm256_popcnt_epi16: Count the number of logical 1 bits in packed 16-bit integers in "a",
-// and store the results in "dst".
+// _mm256_popcnt_epi16
 //
 //	__m256i _mm256_popcnt_epi16(__m256i a)
 //	AVX512_BITALG, AVX512VL: vpopcntw ymm, ymm
@@ -101,9 +99,7 @@
 #define AVX512BITALG_MM256_POPCNT_EPI16_VEX(dst, a) VPOPCNTW a, dst
 
 
-// _mm256_mask_popcnt_epi16: Count the number of logical 1 bits in packed 16-bit integers in
-// "a", and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// _mm256_mask_popcnt_epi16
 //
 //	__m256i _mm256_mask_popcnt_epi16(__m256i src, __mmask16 k, __m256i a)
 //	AVX512_BITALG, AVX512VL: vpopcntw ymm {k}, ymm
@@ -113,9 +109,7 @@
 #define AVX512BITALG_MM256_MASK_POPCNT_EPI16(src, k, a) VPOPCNTW a, k, src
 
 
-// _mm256_mask_popcnt_epi16: Count the number of logical 1 bits in packed 16-bit integers in
-// "a", and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// _mm256_mask_popcnt_epi16
 //
 //	__m256i _mm256_mask_popcnt_epi16(__m256i src, __mmask16 k, __m256i a)
 //	AVX512_BITALG, AVX512VL: vpopcntw ymm {k}, ymm
@@ -125,9 +119,7 @@
 #define AVX512BITALG_MM256_MASK_POPCNT_EPI16_VEX(src, k, a) VPOPCNTW a, k, src
 
 
-// _mm256_maskz_popcnt_epi16: Count the number of logical 1 bits in packed 16-bit integers in
-// "a", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm256_maskz_popcnt_epi16
 //
 //	__m256i _mm256_maskz_popcnt_epi16(__mmask16 k, __m256i a)
 //	AVX512_BITALG, AVX512VL: vpopcntw ymm {z}, ymm
@@ -137,9 +129,7 @@
 #define AVX512BITALG_MM256_MASKZ_POPCNT_EPI16(dst, k, a) VPOPCNTW.Z a, k, dst
 
 
-// _mm256_maskz_popcnt_epi16: Count the number of logical 1 bits in packed 16-bit integers in
-// "a", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm256_maskz_popcnt_epi16
 //
 //	__m256i _mm256_maskz_popcnt_epi16(__mmask16 k, __m256i a)
 //	AVX512_BITALG, AVX512VL: vpopcntw ymm {z}, ymm
@@ -149,8 +139,7 @@
 #define AVX512BITALG_MM256_MASKZ_POPCNT_EPI16_VEX(dst, k, a) VPOPCNTW.Z a, k, dst
 
 
-// _mm_popcnt_epi16: Count the number of logical 1 bits in packed 16-bit integers in "a", and
-// store the results in "dst".
+// _mm_popcnt_epi16
 //
 //	__m128i _mm_popcnt_epi16(__m128i a)
 //	AVX512_BITALG, AVX512VL: vpopcntw xmm, xmm
@@ -159,8 +148,7 @@
 #define AVX512BITALG_MM_POPCNT_EPI16(dst, a) VPOPCNTW a, dst
 
 
-// _mm_popcnt_epi16: Count the number of logical 1 bits in packed 16-bit integers in "a", and
-// store the results in "dst".
+// _mm_popcnt_epi16
 //
 //	__m128i _mm_popcnt_epi16(__m128i a)
 //	AVX512_BITALG, AVX512VL: vpopcntw xmm, xmm
@@ -169,9 +157,7 @@
 #define AVX512BITALG_MM_POPCNT_EPI16_VEX(dst, a) VPOPCNTW a, dst
 
 
-// _mm_mask_popcnt_epi16: Count the number of logical 1 bits in packed 16-bit integers in "a",
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// _mm_mask_popcnt_epi16
 //
 //	__m128i _mm_mask_popcnt_epi16(__m128i src, __mmask8 k, __m128i a)
 //	AVX512_BITALG, AVX512VL: vpopcntw xmm {k}, xmm
@@ -181,9 +167,7 @@
 #define AVX512BITALG_MM_MASK_POPCNT_EPI16(src, k, a) VPOPCNTW a, k, src
 
 
-// _mm_mask_popcnt_epi16: Count the number of logical 1 bits in packed 16-bit integers in "a",
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// _mm_mask_popcnt_epi16
 //
 //	__m128i _mm_mask_popcnt_epi16(__m128i src, __mmask8 k, __m128i a)
 //	AVX512_BITALG, AVX512VL: vpopcntw xmm {k}, xmm
@@ -193,9 +177,7 @@
 #define AVX512BITALG_MM_MASK_POPCNT_EPI16_VEX(src, k, a) VPOPCNTW a, k, src
 
 
-// _mm_maskz_popcnt_epi16: Count the number of logical 1 bits in packed 16-bit integers in "a",
-// and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm_maskz_popcnt_epi16
 //
 //	__m128i _mm_maskz_popcnt_epi16(__mmask8 k, __m128i a)
 //	AVX512_BITALG, AVX512VL: vpopcntw xmm {z}, xmm
@@ -205,9 +187,7 @@
 #define AVX512BITALG_MM_MASKZ_POPCNT_EPI16(dst, k, a) VPOPCNTW.Z a, k, dst
 
 
-// _mm_maskz_popcnt_epi16: Count the number of logical 1 bits in packed 16-bit integers in "a",
-// and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm_maskz_popcnt_epi16
 //
 //	__m128i _mm_maskz_popcnt_epi16(__mmask8 k, __m128i a)
 //	AVX512_BITALG, AVX512VL: vpopcntw xmm {z}, xmm
@@ -217,8 +197,7 @@
 #define AVX512BITALG_MM_MASKZ_POPCNT_EPI16_VEX(dst, k, a) VPOPCNTW.Z a, k, dst
 
 
-// _mm256_popcnt_epi8: Count the number of logical 1 bits in packed 8-bit integers in "a", and
-// store the results in "dst".
+// _mm256_popcnt_epi8
 //
 //	__m256i _mm256_popcnt_epi8(__m256i a)
 //	AVX512_BITALG, AVX512VL: vpopcntb ymm, ymm
@@ -227,8 +206,7 @@
 #define AVX512BITALG_MM256_POPCNT_EPI8(dst, a) VPOPCNTB a, dst
 
 
-// _mm256_popcnt_epi8: Count the number of logical 1 bits in packed 8-bit integers in "a", and
-// store the results in "dst".
+// _mm256_popcnt_epi8
 //
 //	__m256i _mm256_popcnt_epi8(__m256i a)
 //	AVX512_BITALG, AVX512VL: vpopcntb ymm, ymm
@@ -237,9 +215,7 @@
 #define AVX512BITALG_MM256_POPCNT_EPI8_VEX(dst, a) VPOPCNTB a, dst
 
 
-// _mm256_mask_popcnt_epi8: Count the number of logical 1 bits in packed 8-bit integers in "a",
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// _mm256_mask_popcnt_epi8
 //
 //	__m256i _mm256_mask_popcnt_epi8(__m256i src, __mmask32 k, __m256i a)
 //	AVX512_BITALG, AVX512VL: vpopcntb ymm {k}, ymm
@@ -249,9 +225,7 @@
 #define AVX512BITALG_MM256_MASK_POPCNT_EPI8(src, k, a) VPOPCNTB a, k, src
 
 
-// _mm256_mask_popcnt_epi8: Count the number of logical 1 bits in packed 8-bit integers in "a",
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// _mm256_mask_popcnt_epi8
 //
 //	__m256i _mm256_mask_popcnt_epi8(__m256i src, __mmask32 k, __m256i a)
 //	AVX512_BITALG, AVX512VL: vpopcntb ymm {k}, ymm
@@ -261,9 +235,7 @@
 #define AVX512BITALG_MM256_MASK_POPCNT_EPI8_VEX(src, k, a) VPOPCNTB a, k, src
 
 
-// _mm256_maskz_popcnt_epi8: Count the number of logical 1 bits in packed 8-bit integers in
-// "a", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm256_maskz_popcnt_epi8
 //
 //	__m256i _mm256_maskz_popcnt_epi8(__mmask32 k, __m256i a)
 //	AVX512_BITALG, AVX512VL: vpopcntb ymm {z}, ymm
@@ -273,9 +245,7 @@
 #define AVX512BITALG_MM256_MASKZ_POPCNT_EPI8(dst, k, a) VPOPCNTB.Z a, k, dst
 
 
-// _mm256_maskz_popcnt_epi8: Count the number of logical 1 bits in packed 8-bit integers in
-// "a", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm256_maskz_popcnt_epi8
 //
 //	__m256i _mm256_maskz_popcnt_epi8(__mmask32 k, __m256i a)
 //	AVX512_BITALG, AVX512VL: vpopcntb ymm {z}, ymm
@@ -285,8 +255,7 @@
 #define AVX512BITALG_MM256_MASKZ_POPCNT_EPI8_VEX(dst, k, a) VPOPCNTB.Z a, k, dst
 
 
-// _mm_popcnt_epi8: Count the number of logical 1 bits in packed 8-bit integers in "a", and
-// store the results in "dst".
+// _mm_popcnt_epi8
 //
 //	__m128i _mm_popcnt_epi8(__m128i a)
 //	AVX512_BITALG, AVX512VL: vpopcntb xmm, xmm
@@ -295,8 +264,7 @@
 #define AVX512BITALG_MM_POPCNT_EPI8(dst, a) VPOPCNTB a, dst
 
 
-// _mm_popcnt_epi8: Count the number of logical 1 bits in packed 8-bit integers in "a", and
-// store the results in "dst".
+// _mm_popcnt_epi8
 //
 //	__m128i _mm_popcnt_epi8(__m128i a)
 //	AVX512_BITALG, AVX512VL: vpopcntb xmm, xmm
@@ -305,9 +273,7 @@
 #define AVX512BITALG_MM_POPCNT_EPI8_VEX(dst, a) VPOPCNTB a, dst
 
 
-// _mm_mask_popcnt_epi8: Count the number of logical 1 bits in packed 8-bit integers in "a",
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// _mm_mask_popcnt_epi8
 //
 //	__m128i _mm_mask_popcnt_epi8(__m128i src, __mmask16 k, __m128i a)
 //	AVX512_BITALG, AVX512VL: vpopcntb xmm {k}, xmm
@@ -317,9 +283,7 @@
 #define AVX512BITALG_MM_MASK_POPCNT_EPI8(src, k, a) VPOPCNTB a, k, src
 
 
-// _mm_mask_popcnt_epi8: Count the number of logical 1 bits in packed 8-bit integers in "a",
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// _mm_mask_popcnt_epi8
 //
 //	__m128i _mm_mask_popcnt_epi8(__m128i src, __mmask16 k, __m128i a)
 //	AVX512_BITALG, AVX512VL: vpopcntb xmm {k}, xmm
@@ -329,9 +293,7 @@
 #define AVX512BITALG_MM_MASK_POPCNT_EPI8_VEX(src, k, a) VPOPCNTB a, k, src
 
 
-// _mm_maskz_popcnt_epi8: Count the number of logical 1 bits in packed 8-bit integers in "a",
-// and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm_maskz_popcnt_epi8
 //
 //	__m128i _mm_maskz_popcnt_epi8(__mmask16 k, __m128i a)
 //	AVX512_BITALG, AVX512VL: vpopcntb xmm {z}, xmm
@@ -341,9 +303,7 @@
 #define AVX512BITALG_MM_MASKZ_POPCNT_EPI8(dst, k, a) VPOPCNTB.Z a, k, dst
 
 
-// _mm_maskz_popcnt_epi8: Count the number of logical 1 bits in packed 8-bit integers in "a",
-// and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm_maskz_popcnt_epi8
 //
 //	__m128i _mm_maskz_popcnt_epi8(__mmask16 k, __m128i a)
 //	AVX512_BITALG, AVX512VL: vpopcntb xmm {z}, xmm
@@ -353,11 +313,7 @@
 #define AVX512BITALG_MM_MASKZ_POPCNT_EPI8_VEX(dst, k, a) VPOPCNTB.Z a, k, dst
 
 
-// _mm512_mask_bitshuffle_epi64_mask: Gather 64 bits from "b" using selection bits in "c". For
-// each 64-bit element in "b", gather 8 bits from the 64-bit element in "b" at 8 bit position
-// controlled by the 8 corresponding 8-bit elements of "c", and store the result in the
-// corresponding 8-bit element of "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm512_mask_bitshuffle_epi64_mask
 //
 //	__mmask64 _mm512_mask_bitshuffle_epi64_mask(__mmask64 k, __m512i b, __m512i c)
 //	AVX512_BITALG: vpshufbitqmb k {k}, zmm, zmm
@@ -368,10 +324,7 @@
 #define AVX512BITALG_MM512_MASK_BITSHUFFLE_EPI64_MASK(dst, k, b, c) VPSHUFBITQMB c, b, k, dst
 
 
-// _mm512_bitshuffle_epi64_mask: Gather 64 bits from "b" using selection bits in "c". For each
-// 64-bit element in "b", gather 8 bits from the 64-bit element in "b" at 8 bit position
-// controlled by the 8 corresponding 8-bit elements of "c", and store the result in the
-// corresponding 8-bit element of "dst".
+// _mm512_bitshuffle_epi64_mask
 //
 //	__mmask64 _mm512_bitshuffle_epi64_mask(__m512i b, __m512i c)
 //	AVX512_BITALG: vpshufbitqmb k, zmm, zmm
@@ -381,8 +334,7 @@
 #define AVX512BITALG_MM512_BITSHUFFLE_EPI64_MASK(dst, b, c) VPSHUFBITQMB c, b, dst
 
 
-// _mm512_popcnt_epi16: Count the number of logical 1 bits in packed 16-bit integers in "a",
-// and store the results in "dst".
+// _mm512_popcnt_epi16
 //
 //	__m512i _mm512_popcnt_epi16(__m512i a)
 //	AVX512_BITALG: vpopcntw zmm, zmm
@@ -391,8 +343,7 @@
 #define AVX512BITALG_MM512_POPCNT_EPI16(dst, a) VPOPCNTW a, dst
 
 
-// _mm512_popcnt_epi16: Count the number of logical 1 bits in packed 16-bit integers in "a",
-// and store the results in "dst".
+// _mm512_popcnt_epi16
 //
 //	__m512i _mm512_popcnt_epi16(__m512i a)
 //	AVX512_BITALG: vpopcntw zmm, zmm
@@ -401,9 +352,7 @@
 #define AVX512BITALG_MM512_POPCNT_EPI16_VEX(dst, a) VPOPCNTW a, dst
 
 
-// _mm512_mask_popcnt_epi16: Count the number of logical 1 bits in packed 16-bit integers in
-// "a", and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// _mm512_mask_popcnt_epi16
 //
 //	__m512i _mm512_mask_popcnt_epi16(__m512i src, __mmask32 k, __m512i a)
 //	AVX512_BITALG: vpopcntw zmm {k}, zmm
@@ -413,9 +362,7 @@
 #define AVX512BITALG_MM512_MASK_POPCNT_EPI16(src, k, a) VPOPCNTW a, k, src
 
 
-// _mm512_mask_popcnt_epi16: Count the number of logical 1 bits in packed 16-bit integers in
-// "a", and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// _mm512_mask_popcnt_epi16
 //
 //	__m512i _mm512_mask_popcnt_epi16(__m512i src, __mmask32 k, __m512i a)
 //	AVX512_BITALG: vpopcntw zmm {k}, zmm
@@ -425,9 +372,7 @@
 #define AVX512BITALG_MM512_MASK_POPCNT_EPI16_VEX(src, k, a) VPOPCNTW a, k, src
 
 
-// _mm512_maskz_popcnt_epi16: Count the number of logical 1 bits in packed 16-bit integers in
-// "a", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm512_maskz_popcnt_epi16
 //
 //	__m512i _mm512_maskz_popcnt_epi16(__mmask32 k, __m512i a)
 //	AVX512_BITALG: vpopcntw zmm {z}, zmm
@@ -437,9 +382,7 @@
 #define AVX512BITALG_MM512_MASKZ_POPCNT_EPI16(dst, k, a) VPOPCNTW.Z a, k, dst
 
 
-// _mm512_maskz_popcnt_epi16: Count the number of logical 1 bits in packed 16-bit integers in
-// "a", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm512_maskz_popcnt_epi16
 //
 //	__m512i _mm512_maskz_popcnt_epi16(__mmask32 k, __m512i a)
 //	AVX512_BITALG: vpopcntw zmm {z}, zmm
@@ -449,8 +392,7 @@
 #define AVX512BITALG_MM512_MASKZ_POPCNT_EPI16_VEX(dst, k, a) VPOPCNTW.Z a, k, dst
 
 
-// _mm512_popcnt_epi8: Count the number of logical 1 bits in packed 8-bit integers in "a", and
-// store the results in "dst".
+// _mm512_popcnt_epi8
 //
 //	__m512i _mm512_popcnt_epi8(__m512i a)
 //	AVX512_BITALG: vpopcntb zmm, zmm
@@ -459,8 +401,7 @@
 #define AVX512BITALG_MM512_POPCNT_EPI8(dst, a) VPOPCNTB a, dst
 
 
-// _mm512_popcnt_epi8: Count the number of logical 1 bits in packed 8-bit integers in "a", and
-// store the results in "dst".
+// _mm512_popcnt_epi8
 //
 //	__m512i _mm512_popcnt_epi8(__m512i a)
 //	AVX512_BITALG: vpopcntb zmm, zmm
@@ -469,9 +410,7 @@
 #define AVX512BITALG_MM512_POPCNT_EPI8_VEX(dst, a) VPOPCNTB a, dst
 
 
-// _mm512_mask_popcnt_epi8: Count the number of logical 1 bits in packed 8-bit integers in "a",
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// _mm512_mask_popcnt_epi8
 //
 //	__m512i _mm512_mask_popcnt_epi8(__m512i src, __mmask64 k, __m512i a)
 //	AVX512_BITALG: vpopcntb zmm {k}, zmm
@@ -481,9 +420,7 @@
 #define AVX512BITALG_MM512_MASK_POPCNT_EPI8(src, k, a) VPOPCNTB a, k, src
 
 
-// _mm512_mask_popcnt_epi8: Count the number of logical 1 bits in packed 8-bit integers in "a",
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// _mm512_mask_popcnt_epi8
 //
 //	__m512i _mm512_mask_popcnt_epi8(__m512i src, __mmask64 k, __m512i a)
 //	AVX512_BITALG: vpopcntb zmm {k}, zmm
@@ -493,9 +430,7 @@
 #define AVX512BITALG_MM512_MASK_POPCNT_EPI8_VEX(src, k, a) VPOPCNTB a, k, src
 
 
-// _mm512_maskz_popcnt_epi8: Count the number of logical 1 bits in packed 8-bit integers in
-// "a", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm512_maskz_popcnt_epi8
 //
 //	__m512i _mm512_maskz_popcnt_epi8(__mmask64 k, __m512i a)
 //	AVX512_BITALG: vpopcntb zmm {z}, zmm
@@ -505,9 +440,7 @@
 #define AVX512BITALG_MM512_MASKZ_POPCNT_EPI8(dst, k, a) VPOPCNTB.Z a, k, dst
 
 
-// _mm512_maskz_popcnt_epi8: Count the number of logical 1 bits in packed 8-bit integers in
-// "a", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm512_maskz_popcnt_epi8
 //
 //	__m512i _mm512_maskz_popcnt_epi8(__mmask64 k, __m512i a)
 //	AVX512_BITALG: vpopcntb zmm {z}, zmm

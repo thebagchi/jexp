@@ -4,7 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// FP16FML_VFMLAL_LOW_F16 is vfmlal_low_f16: Floating-point fused Multiply-Add Long to accumulator (vector). This instruction multiplies corresponding half-precision floating-point values in the vectors in the two source SIMD&FP registers, and accumulates the product to the corresponding vector element of the destination SIMD&FP register. The instruction does not round the result of the multiply before the accumulation.
+// FP16FML_VFMLAL_LOW_F16 does the same as the intrinsic vfmlal_low_f16 (fmlal Vd.2S,Vn.2H,Vm.2H).
 func FP16FML_VFMLAL_LOW_F16(r Float32x2, a Float16x4, b Float16x4) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -16,7 +16,7 @@ func FP16FML_VFMLAL_LOW_F16(r Float32x2, a Float16x4, b Float16x4) Float32x2 {
 	return ret
 }
 
-// FP16FML_VFMLSL_LOW_F16 is vfmlsl_low_f16: Floating-point fused Multiply-Subtract Long from accumulator (vector). This instruction negates the values in the vector of one SIMD&FP register, multiplies these with the corresponding values in another vector, and accumulates the product to the corresponding vector element of the destination SIMD&FP register. The instruction does not round the result of the multiply before the accumulation.
+// FP16FML_VFMLSL_LOW_F16 does the same as the intrinsic vfmlsl_low_f16 (fmlsl Vd.2S,Vn.2H,Vm.2H).
 func FP16FML_VFMLSL_LOW_F16(r Float32x2, a Float16x4, b Float16x4) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -28,7 +28,7 @@ func FP16FML_VFMLSL_LOW_F16(r Float32x2, a Float16x4, b Float16x4) Float32x2 {
 	return ret
 }
 
-// FP16FML_VFMLALQ_LOW_F16 is vfmlalq_low_f16: Floating-point fused Multiply-Add Long to accumulator (vector). This instruction multiplies corresponding half-precision floating-point values in the vectors in the two source SIMD&FP registers, and accumulates the product to the corresponding vector element of the destination SIMD&FP register. The instruction does not round the result of the multiply before the accumulation.
+// FP16FML_VFMLALQ_LOW_F16 does the same as the intrinsic vfmlalq_low_f16 (fmlal Vd.4S,Vn.4H,Vm.4H).
 func FP16FML_VFMLALQ_LOW_F16(r Float32x4, a Float16x8, b Float16x8) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -40,7 +40,7 @@ func FP16FML_VFMLALQ_LOW_F16(r Float32x4, a Float16x8, b Float16x8) Float32x4 {
 	return ret
 }
 
-// FP16FML_VFMLSLQ_LOW_F16 is vfmlslq_low_f16: Floating-point fused Multiply-Subtract Long from accumulator (vector). This instruction negates the values in the vector of one SIMD&FP register, multiplies these with the corresponding values in another vector, and accumulates the product to the corresponding vector element of the destination SIMD&FP register. The instruction does not round the result of the multiply before the accumulation.
+// FP16FML_VFMLSLQ_LOW_F16 does the same as the intrinsic vfmlslq_low_f16 (fmlsl Vd.4S,Vn.4H,Vm.4H).
 func FP16FML_VFMLSLQ_LOW_F16(r Float32x4, a Float16x8, b Float16x8) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -52,7 +52,7 @@ func FP16FML_VFMLSLQ_LOW_F16(r Float32x4, a Float16x8, b Float16x8) Float32x4 {
 	return ret
 }
 
-// FP16FML_VFMLAL_HIGH_F16 is vfmlal_high_f16: Floating-point fused Multiply-Add Long to accumulator (vector). This instruction multiplies corresponding half-precision floating-point values in the vectors in the two source SIMD&FP registers, and accumulates the product to the corresponding vector element of the destination SIMD&FP register. The instruction does not round the result of the multiply before the accumulation.
+// FP16FML_VFMLAL_HIGH_F16 does the same as the intrinsic vfmlal_high_f16 (fmlal2 Vd.2S,Vn.2H,Vm.2H).
 func FP16FML_VFMLAL_HIGH_F16(r Float32x2, a Float16x4, b Float16x4) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -64,7 +64,7 @@ func FP16FML_VFMLAL_HIGH_F16(r Float32x2, a Float16x4, b Float16x4) Float32x2 {
 	return ret
 }
 
-// FP16FML_VFMLSL_HIGH_F16 is vfmlsl_high_f16: Floating-point fused Multiply-Subtract Long from accumulator (vector). This instruction negates the values in the vector of one SIMD&FP register, multiplies these with the corresponding values in another vector, and accumulates the product to the corresponding vector element of the destination SIMD&FP register. The instruction does not round the result of the multiply before the accumulation.
+// FP16FML_VFMLSL_HIGH_F16 does the same as the intrinsic vfmlsl_high_f16 (fmlsl2 Vd.2S,Vn.2H,Vm.2H).
 func FP16FML_VFMLSL_HIGH_F16(r Float32x2, a Float16x4, b Float16x4) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -76,7 +76,7 @@ func FP16FML_VFMLSL_HIGH_F16(r Float32x2, a Float16x4, b Float16x4) Float32x2 {
 	return ret
 }
 
-// FP16FML_VFMLALQ_HIGH_F16 is vfmlalq_high_f16: Floating-point fused Multiply-Add Long to accumulator (vector). This instruction multiplies corresponding half-precision floating-point values in the vectors in the two source SIMD&FP registers, and accumulates the product to the corresponding vector element of the destination SIMD&FP register. The instruction does not round the result of the multiply before the accumulation.
+// FP16FML_VFMLALQ_HIGH_F16 does the same as the intrinsic vfmlalq_high_f16 (fmlal2 Vd.4S,Vn.4H,Vm.4H).
 func FP16FML_VFMLALQ_HIGH_F16(r Float32x4, a Float16x8, b Float16x8) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -88,7 +88,7 @@ func FP16FML_VFMLALQ_HIGH_F16(r Float32x4, a Float16x8, b Float16x8) Float32x4 {
 	return ret
 }
 
-// FP16FML_VFMLSLQ_HIGH_F16 is vfmlslq_high_f16: Floating-point fused Multiply-Subtract Long from accumulator (vector). This instruction negates the values in the vector of one SIMD&FP register, multiplies these with the corresponding values in another vector, and accumulates the product to the corresponding vector element of the destination SIMD&FP register. The instruction does not round the result of the multiply before the accumulation.
+// FP16FML_VFMLSLQ_HIGH_F16 does the same as the intrinsic vfmlslq_high_f16 (fmlsl2 Vd.4S,Vn.4H,Vm.4H).
 func FP16FML_VFMLSLQ_HIGH_F16(r Float32x4, a Float16x8, b Float16x8) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -100,7 +100,7 @@ func FP16FML_VFMLSLQ_HIGH_F16(r Float32x4, a Float16x8, b Float16x8) Float32x4 {
 	return ret
 }
 
-// FP16FML_VFMLAL_LANE_LOW_F16 is vfmlal_lane_low_f16: Floating-point fused Multiply-Add Long to accumulator (by element). This instruction multiplies the vector elements in the first source SIMD&FP register by the specified value in the second source SIMD&FP register, and accumulates the product to the corresponding vector element of the destination SIMD&FP register. The instruction does not round the result of the multiply before the accumulation.
+// FP16FML_VFMLAL_LANE_LOW_F16 does the same as the intrinsic vfmlal_lane_low_f16 (fmlal Vd.2S,Vn.2H,Vm.H[lane]).
 func FP16FML_VFMLAL_LANE_LOW_F16(r Float32x2, a Float16x4, b Float16x4, lane int) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -112,7 +112,7 @@ func FP16FML_VFMLAL_LANE_LOW_F16(r Float32x2, a Float16x4, b Float16x4, lane int
 	return ret
 }
 
-// FP16FML_VFMLAL_LANEQ_LOW_F16 is vfmlal_laneq_low_f16: Floating-point fused Multiply-Add Long to accumulator (by element). This instruction multiplies the vector elements in the first source SIMD&FP register by the specified value in the second source SIMD&FP register, and accumulates the product to the corresponding vector element of the destination SIMD&FP register. The instruction does not round the result of the multiply before the accumulation.
+// FP16FML_VFMLAL_LANEQ_LOW_F16 does the same as the intrinsic vfmlal_laneq_low_f16 (fmlal Vd.2S,Vn.2H,Vm.H[lane]).
 func FP16FML_VFMLAL_LANEQ_LOW_F16(r Float32x2, a Float16x4, b Float16x8, lane int) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -124,7 +124,7 @@ func FP16FML_VFMLAL_LANEQ_LOW_F16(r Float32x2, a Float16x4, b Float16x8, lane in
 	return ret
 }
 
-// FP16FML_VFMLALQ_LANE_LOW_F16 is vfmlalq_lane_low_f16: Floating-point fused Multiply-Add Long to accumulator (by element). This instruction multiplies the vector elements in the first source SIMD&FP register by the specified value in the second source SIMD&FP register, and accumulates the product to the corresponding vector element of the destination SIMD&FP register. The instruction does not round the result of the multiply before the accumulation.
+// FP16FML_VFMLALQ_LANE_LOW_F16 does the same as the intrinsic vfmlalq_lane_low_f16 (fmlal Vd.4S,Vn.4H,Vm.H[lane]).
 func FP16FML_VFMLALQ_LANE_LOW_F16(r Float32x4, a Float16x8, b Float16x4, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -136,7 +136,7 @@ func FP16FML_VFMLALQ_LANE_LOW_F16(r Float32x4, a Float16x8, b Float16x4, lane in
 	return ret
 }
 
-// FP16FML_VFMLALQ_LANEQ_LOW_F16 is vfmlalq_laneq_low_f16: Floating-point fused Multiply-Add Long to accumulator (by element). This instruction multiplies the vector elements in the first source SIMD&FP register by the specified value in the second source SIMD&FP register, and accumulates the product to the corresponding vector element of the destination SIMD&FP register. The instruction does not round the result of the multiply before the accumulation.
+// FP16FML_VFMLALQ_LANEQ_LOW_F16 does the same as the intrinsic vfmlalq_laneq_low_f16 (fmlal Vd.4S,Vn.4H,Vm.H[lane]).
 func FP16FML_VFMLALQ_LANEQ_LOW_F16(r Float32x4, a Float16x8, b Float16x8, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -148,7 +148,7 @@ func FP16FML_VFMLALQ_LANEQ_LOW_F16(r Float32x4, a Float16x8, b Float16x8, lane i
 	return ret
 }
 
-// FP16FML_VFMLSL_LANE_LOW_F16 is vfmlsl_lane_low_f16: Floating-point Multiply (by element). This instruction multiplies the vector elements in the first source SIMD&FP register by the specified value in the second source SIMD&FP register, places the results in a vector, and writes the vector to the destination SIMD&FP register.
+// FP16FML_VFMLSL_LANE_LOW_F16 does the same as the intrinsic vfmlsl_lane_low_f16 (fmlsl Vd.2S,Vn.2H,Vm.H[lane]).
 func FP16FML_VFMLSL_LANE_LOW_F16(r Float32x2, a Float16x4, b Float16x4, lane int) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -160,7 +160,7 @@ func FP16FML_VFMLSL_LANE_LOW_F16(r Float32x2, a Float16x4, b Float16x4, lane int
 	return ret
 }
 
-// FP16FML_VFMLSL_LANEQ_LOW_F16 is vfmlsl_laneq_low_f16: Floating-point Multiply (by element). This instruction multiplies the vector elements in the first source SIMD&FP register by the specified value in the second source SIMD&FP register, places the results in a vector, and writes the vector to the destination SIMD&FP register.
+// FP16FML_VFMLSL_LANEQ_LOW_F16 does the same as the intrinsic vfmlsl_laneq_low_f16 (fmlsl Vd.2S,Vn.2H,Vm.H[lane]).
 func FP16FML_VFMLSL_LANEQ_LOW_F16(r Float32x2, a Float16x4, b Float16x8, lane int) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -172,7 +172,7 @@ func FP16FML_VFMLSL_LANEQ_LOW_F16(r Float32x2, a Float16x4, b Float16x8, lane in
 	return ret
 }
 
-// FP16FML_VFMLSLQ_LANE_LOW_F16 is vfmlslq_lane_low_f16: Floating-point Multiply (by element). This instruction multiplies the vector elements in the first source SIMD&FP register by the specified value in the second source SIMD&FP register, places the results in a vector, and writes the vector to the destination SIMD&FP register.
+// FP16FML_VFMLSLQ_LANE_LOW_F16 does the same as the intrinsic vfmlslq_lane_low_f16 (fmlsl Vd.4S,Vn.4H,Vm.H[lane]).
 func FP16FML_VFMLSLQ_LANE_LOW_F16(r Float32x4, a Float16x8, b Float16x4, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -184,7 +184,7 @@ func FP16FML_VFMLSLQ_LANE_LOW_F16(r Float32x4, a Float16x8, b Float16x4, lane in
 	return ret
 }
 
-// FP16FML_VFMLSLQ_LANEQ_LOW_F16 is vfmlslq_laneq_low_f16: Floating-point Multiply (by element). This instruction multiplies the vector elements in the first source SIMD&FP register by the specified value in the second source SIMD&FP register, places the results in a vector, and writes the vector to the destination SIMD&FP register.
+// FP16FML_VFMLSLQ_LANEQ_LOW_F16 does the same as the intrinsic vfmlslq_laneq_low_f16 (fmlsl Vd.4S,Vn.4H,Vm.H[lane]).
 func FP16FML_VFMLSLQ_LANEQ_LOW_F16(r Float32x4, a Float16x8, b Float16x8, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -196,7 +196,7 @@ func FP16FML_VFMLSLQ_LANEQ_LOW_F16(r Float32x4, a Float16x8, b Float16x8, lane i
 	return ret
 }
 
-// FP16FML_VFMLAL_LANE_HIGH_F16 is vfmlal_lane_high_f16: Floating-point fused Multiply-Add Long to accumulator (by element). This instruction multiplies the vector elements in the first source SIMD&FP register by the specified value in the second source SIMD&FP register, and accumulates the product to the corresponding vector element of the destination SIMD&FP register. The instruction does not round the result of the multiply before the accumulation.
+// FP16FML_VFMLAL_LANE_HIGH_F16 does the same as the intrinsic vfmlal_lane_high_f16 (fmlal2 Vd.2S,Vn.2H,Vm.H[lane]).
 func FP16FML_VFMLAL_LANE_HIGH_F16(r Float32x2, a Float16x4, b Float16x4, lane int) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -208,7 +208,7 @@ func FP16FML_VFMLAL_LANE_HIGH_F16(r Float32x2, a Float16x4, b Float16x4, lane in
 	return ret
 }
 
-// FP16FML_VFMLSL_LANE_HIGH_F16 is vfmlsl_lane_high_f16: Floating-point Multiply (by element). This instruction multiplies the vector elements in the first source SIMD&FP register by the specified value in the second source SIMD&FP register, places the results in a vector, and writes the vector to the destination SIMD&FP register.
+// FP16FML_VFMLSL_LANE_HIGH_F16 does the same as the intrinsic vfmlsl_lane_high_f16 (fmlsl2 Vd.2S,Vn.2H,Vm.H[lane]).
 func FP16FML_VFMLSL_LANE_HIGH_F16(r Float32x2, a Float16x4, b Float16x4, lane int) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -220,7 +220,7 @@ func FP16FML_VFMLSL_LANE_HIGH_F16(r Float32x2, a Float16x4, b Float16x4, lane in
 	return ret
 }
 
-// FP16FML_VFMLALQ_LANE_HIGH_F16 is vfmlalq_lane_high_f16: Floating-point fused Multiply-Add Long to accumulator (by element). This instruction multiplies the vector elements in the first source SIMD&FP register by the specified value in the second source SIMD&FP register, and accumulates the product to the corresponding vector element of the destination SIMD&FP register. The instruction does not round the result of the multiply before the accumulation.
+// FP16FML_VFMLALQ_LANE_HIGH_F16 does the same as the intrinsic vfmlalq_lane_high_f16 (fmlal2 Vd.4S,Vn.4H,Vm.H[lane]).
 func FP16FML_VFMLALQ_LANE_HIGH_F16(r Float32x4, a Float16x8, b Float16x4, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -232,7 +232,7 @@ func FP16FML_VFMLALQ_LANE_HIGH_F16(r Float32x4, a Float16x8, b Float16x4, lane i
 	return ret
 }
 
-// FP16FML_VFMLSLQ_LANE_HIGH_F16 is vfmlslq_lane_high_f16: Floating-point Multiply (by element). This instruction multiplies the vector elements in the first source SIMD&FP register by the specified value in the second source SIMD&FP register, places the results in a vector, and writes the vector to the destination SIMD&FP register.
+// FP16FML_VFMLSLQ_LANE_HIGH_F16 does the same as the intrinsic vfmlslq_lane_high_f16 (fmlsl2 Vd.4S,Vn.4H,Vm.H[lane]).
 func FP16FML_VFMLSLQ_LANE_HIGH_F16(r Float32x4, a Float16x8, b Float16x4, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -244,7 +244,7 @@ func FP16FML_VFMLSLQ_LANE_HIGH_F16(r Float32x4, a Float16x8, b Float16x4, lane i
 	return ret
 }
 
-// FP16FML_VFMLAL_LANEQ_HIGH_F16 is vfmlal_laneq_high_f16: Floating-point fused Multiply-Add Long to accumulator (by element). This instruction multiplies the vector elements in the first source SIMD&FP register by the specified value in the second source SIMD&FP register, and accumulates the product to the corresponding vector element of the destination SIMD&FP register. The instruction does not round the result of the multiply before the accumulation.
+// FP16FML_VFMLAL_LANEQ_HIGH_F16 does the same as the intrinsic vfmlal_laneq_high_f16 (fmlal2 Vd.2S,Vn.2H,Vm.H[lane]).
 func FP16FML_VFMLAL_LANEQ_HIGH_F16(r Float32x2, a Float16x4, b Float16x8, lane int) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -256,7 +256,7 @@ func FP16FML_VFMLAL_LANEQ_HIGH_F16(r Float32x2, a Float16x4, b Float16x8, lane i
 	return ret
 }
 
-// FP16FML_VFMLSL_LANEQ_HIGH_F16 is vfmlsl_laneq_high_f16: Floating-point Multiply (by element). This instruction multiplies the vector elements in the first source SIMD&FP register by the specified value in the second source SIMD&FP register, places the results in a vector, and writes the vector to the destination SIMD&FP register.
+// FP16FML_VFMLSL_LANEQ_HIGH_F16 does the same as the intrinsic vfmlsl_laneq_high_f16 (fmlsl2 Vd.2S,Vn.2H,Vm.H[lane]).
 func FP16FML_VFMLSL_LANEQ_HIGH_F16(r Float32x2, a Float16x4, b Float16x8, lane int) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -268,7 +268,7 @@ func FP16FML_VFMLSL_LANEQ_HIGH_F16(r Float32x2, a Float16x4, b Float16x8, lane i
 	return ret
 }
 
-// FP16FML_VFMLALQ_LANEQ_HIGH_F16 is vfmlalq_laneq_high_f16: Floating-point fused Multiply-Add Long to accumulator (by element). This instruction multiplies the vector elements in the first source SIMD&FP register by the specified value in the second source SIMD&FP register, and accumulates the product to the corresponding vector element of the destination SIMD&FP register. The instruction does not round the result of the multiply before the accumulation.
+// FP16FML_VFMLALQ_LANEQ_HIGH_F16 does the same as the intrinsic vfmlalq_laneq_high_f16 (fmlal2 Vd.4S,Vn.4H,Vm.H[lane]).
 func FP16FML_VFMLALQ_LANEQ_HIGH_F16(r Float32x4, a Float16x8, b Float16x8, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -280,7 +280,7 @@ func FP16FML_VFMLALQ_LANEQ_HIGH_F16(r Float32x4, a Float16x8, b Float16x8, lane 
 	return ret
 }
 
-// FP16FML_VFMLSLQ_LANEQ_HIGH_F16 is vfmlslq_laneq_high_f16: Floating-point Multiply (by element). This instruction multiplies the vector elements in the first source SIMD&FP register by the specified value in the second source SIMD&FP register, places the results in a vector, and writes the vector to the destination SIMD&FP register.
+// FP16FML_VFMLSLQ_LANEQ_HIGH_F16 does the same as the intrinsic vfmlslq_laneq_high_f16 (fmlsl2 Vd.4S,Vn.4H,Vm.H[lane]).
 func FP16FML_VFMLSLQ_LANEQ_HIGH_F16(r Float32x4, a Float16x8, b Float16x8, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))

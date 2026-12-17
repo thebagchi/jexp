@@ -8,8 +8,7 @@ import (
 	. "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 )
 
-// OTHER_BIT_SCAN_FORWARD is _bit_scan_forward: Set "dst" to the index of the lowest set
-// bit in 32-bit integer "a". If no bits are set in "a" then "dst" is undefined.
+// OTHER_BIT_SCAN_FORWARD does the same as the intrinsic _bit_scan_forward (bsf r32, r32).
 func OTHER_BIT_SCAN_FORWARD(a int32) int32 {
 	{
 		a := FromUint(uint64(a), 32, KS32)
@@ -28,8 +27,7 @@ func OTHER_BIT_SCAN_FORWARD(a int32) int32 {
 	}
 }
 
-// OTHER_BIT_SCAN_REVERSE is _bit_scan_reverse: Set "dst" to the index of the highest set
-// bit in 32-bit integer "a". If no bits are set in "a" then "dst" is undefined.
+// OTHER_BIT_SCAN_REVERSE does the same as the intrinsic _bit_scan_reverse (bsr r32, r32).
 func OTHER_BIT_SCAN_REVERSE(a int32) int32 {
 	{
 		a := FromUint(uint64(a), 32, KS32)
@@ -48,9 +46,7 @@ func OTHER_BIT_SCAN_REVERSE(a int32) int32 {
 	}
 }
 
-// OTHER_BITSCANFORWARD is _BitScanForward: Set "index" to the index of the lowest set bit
-// in 32-bit integer "mask". If no bits are set in "a", then "index" is undefined and "dst"
-// is set to 0, otherwise "dst" is set to 1.
+// OTHER_BITSCANFORWARD does the same as the intrinsic _BitScanForward (bsf r32, r32).
 func OTHER_BITSCANFORWARD(index []byte, a uint32) uint8 {
 	{
 		index := Ptr(index)
@@ -72,9 +68,7 @@ func OTHER_BITSCANFORWARD(index []byte, a uint32) uint8 {
 	}
 }
 
-// OTHER_BITSCANREVERSE is _BitScanReverse: Set "index" to the index of the highest set bit
-// in 32-bit integer "mask". If no bits are set in "a", then "index" is undefined and "dst"
-// is set to 0, otherwise "dst" is set to 1.
+// OTHER_BITSCANREVERSE does the same as the intrinsic _BitScanReverse (bsr r32, r32).
 func OTHER_BITSCANREVERSE(index []byte, a uint32) uint8 {
 	{
 		index := Ptr(index)
@@ -96,9 +90,7 @@ func OTHER_BITSCANREVERSE(index []byte, a uint32) uint8 {
 	}
 }
 
-// OTHER_BITSCANFORWARD64 is _BitScanForward64: Set "index" to the index of the lowest set
-// bit in 32-bit integer "mask". If no bits are set in "a", then "index" is undefined and
-// "dst" is set to 0, otherwise "dst" is set to 1.
+// OTHER_BITSCANFORWARD64 does the same as the intrinsic _BitScanForward64 (bsf r64, r64).
 func OTHER_BITSCANFORWARD64(index []byte, a uint64) uint8 {
 	{
 		index := Ptr(index)
@@ -120,9 +112,7 @@ func OTHER_BITSCANFORWARD64(index []byte, a uint64) uint8 {
 	}
 }
 
-// OTHER_BITSCANREVERSE64 is _BitScanReverse64: Set "index" to the index of the highest set
-// bit in 32-bit integer "mask". If no bits are set in "a", then "index" is undefined and
-// "dst" is set to 0, otherwise "dst" is set to 1.
+// OTHER_BITSCANREVERSE64 does the same as the intrinsic _BitScanReverse64 (bsr r64, r64).
 func OTHER_BITSCANREVERSE64(index []byte, a uint64) uint8 {
 	{
 		index := Ptr(index)
@@ -144,7 +134,7 @@ func OTHER_BITSCANREVERSE64(index []byte, a uint64) uint8 {
 	}
 }
 
-// OTHER_BITTEST is _bittest: Return the bit at index "b" of 32-bit integer "a".
+// OTHER_BITTEST does the same as the intrinsic _bittest (bt m32, r32).
 func OTHER_BITTEST(a []byte, b int32) uint8 {
 	{
 		a := Ptr(a)
@@ -158,8 +148,8 @@ func OTHER_BITTEST(a []byte, b int32) uint8 {
 	}
 }
 
-// OTHER_BITTESTANDCOMPLEMENT is _bittestandcomplement: Return the bit at index "b" of
-// 32-bit integer "a", and set that bit to its complement.
+// OTHER_BITTESTANDCOMPLEMENT does the same as the intrinsic _bittestandcomplement (btc
+// m32, r32).
 func OTHER_BITTESTANDCOMPLEMENT(a []byte, b int32) uint8 {
 	{
 		a := Ptr(a)
@@ -174,8 +164,7 @@ func OTHER_BITTESTANDCOMPLEMENT(a []byte, b int32) uint8 {
 	}
 }
 
-// OTHER_BITTESTANDRESET is _bittestandreset: Return the bit at index "b" of 32-bit integer
-// "a", and set that bit to zero.
+// OTHER_BITTESTANDRESET does the same as the intrinsic _bittestandreset (btr m32, r32).
 func OTHER_BITTESTANDRESET(a []byte, b int32) uint8 {
 	{
 		a := Ptr(a)
@@ -190,8 +179,7 @@ func OTHER_BITTESTANDRESET(a []byte, b int32) uint8 {
 	}
 }
 
-// OTHER_BITTESTANDSET is _bittestandset: Return the bit at index "b" of 32-bit integer
-// "a", and set that bit to one.
+// OTHER_BITTESTANDSET does the same as the intrinsic _bittestandset (bts m32, r32).
 func OTHER_BITTESTANDSET(a []byte, b int32) uint8 {
 	{
 		a := Ptr(a)
@@ -206,7 +194,7 @@ func OTHER_BITTESTANDSET(a []byte, b int32) uint8 {
 	}
 }
 
-// OTHER_BITTEST64 is _bittest64: Return the bit at index "b" of 64-bit integer "a".
+// OTHER_BITTEST64 does the same as the intrinsic _bittest64 (bt r64, r64).
 func OTHER_BITTEST64(a []byte, b int64) uint8 {
 	{
 		a := Ptr(a)
@@ -220,8 +208,8 @@ func OTHER_BITTEST64(a []byte, b int64) uint8 {
 	}
 }
 
-// OTHER_BITTESTANDCOMPLEMENT64 is _bittestandcomplement64: Return the bit at index "b" of
-// 64-bit integer "a", and set that bit to its complement.
+// OTHER_BITTESTANDCOMPLEMENT64 does the same as the intrinsic _bittestandcomplement64 (btc
+// r64, r64).
 func OTHER_BITTESTANDCOMPLEMENT64(a []byte, b int64) uint8 {
 	{
 		a := Ptr(a)
@@ -236,8 +224,8 @@ func OTHER_BITTESTANDCOMPLEMENT64(a []byte, b int64) uint8 {
 	}
 }
 
-// OTHER_BITTESTANDRESET64 is _bittestandreset64: Return the bit at index "b" of 64-bit
-// integer "a", and set that bit to zero.
+// OTHER_BITTESTANDRESET64 does the same as the intrinsic _bittestandreset64 (btr r64,
+// r64).
 func OTHER_BITTESTANDRESET64(a []byte, b int64) uint8 {
 	{
 		a := Ptr(a)
@@ -252,8 +240,7 @@ func OTHER_BITTESTANDRESET64(a []byte, b int64) uint8 {
 	}
 }
 
-// OTHER_BITTESTANDSET64 is _bittestandset64: Return the bit at index "b" of 64-bit integer
-// "a", and set that bit to one.
+// OTHER_BITTESTANDSET64 does the same as the intrinsic _bittestandset64 (bts r64, r64).
 func OTHER_BITTESTANDSET64(a []byte, b int64) uint8 {
 	{
 		a := Ptr(a)
@@ -268,9 +255,7 @@ func OTHER_BITTESTANDSET64(a []byte, b int64) uint8 {
 	}
 }
 
-// OTHER_BSWAP is _bswap: Reverse the byte order of 32-bit integer "a", and store the
-// result in "dst". This intrinsic is provided for conversion between little and big endian
-// values.
+// OTHER_BSWAP does the same as the intrinsic _bswap (bswap r32).
 func OTHER_BSWAP(a int32) int32 {
 	{
 		a := FromUint(uint64(a), 32, KS32)
@@ -284,9 +269,7 @@ func OTHER_BSWAP(a int32) int32 {
 	}
 }
 
-// OTHER_BSWAP64 is _bswap64: Reverse the byte order of 64-bit integer "a", and store the
-// result in "dst". This intrinsic is provided for conversion between little and big endian
-// values.
+// OTHER_BSWAP64 does the same as the intrinsic _bswap64 (bswap r64).
 func OTHER_BSWAP64(a int64) int64 {
 	{
 		a := FromUint(uint64(a), 64, KS64)
@@ -304,9 +287,7 @@ func OTHER_BSWAP64(a int64) int64 {
 	}
 }
 
-// OTHER_ROTL is _rotl: Shift the bits of unsigned 32-bit integer "a" left by the number of
-// bits specified in "shift", rotating the most-significant bit to the least-significant
-// bit location, and store the unsigned result in "dst".
+// OTHER_ROTL does the same as the intrinsic _rotl (rol r32, imm8).
 func OTHER_ROTL(a uint32, shift int32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -326,9 +307,7 @@ func OTHER_ROTL(a uint32, shift int32) uint32 {
 	}
 }
 
-// OTHER_ROTR is _rotr: Shift the bits of unsigned 32-bit integer "a" right by the number
-// of bits specified in "shift", rotating the least-significant bit to the most-significant
-// bit location, and store the unsigned result in "dst".
+// OTHER_ROTR does the same as the intrinsic _rotr (ror r32, imm8).
 func OTHER_ROTR(a uint32, shift int32) uint32 {
 	{
 		a := FromUint(uint64(a), 32, KU)
@@ -348,9 +327,7 @@ func OTHER_ROTR(a uint32, shift int32) uint32 {
 	}
 }
 
-// OTHER_ROTWL is _rotwl: Shift the bits of unsigned 16-bit integer "a" left by the number
-// of bits specified in "shift", rotating the most-significant bit to the least-significant
-// bit location, and store the unsigned result in "dst".
+// OTHER_ROTWL does the same as the intrinsic _rotwl (rol r16, imm8).
 func OTHER_ROTWL(a uint16, shift int32) uint16 {
 	{
 		a := FromUint(uint64(a), 16, KU)
@@ -370,9 +347,7 @@ func OTHER_ROTWL(a uint16, shift int32) uint16 {
 	}
 }
 
-// OTHER_ROTWR is _rotwr: Shift the bits of unsigned 16-bit integer "a" right by the number
-// of bits specified in "shift", rotating the least-significant bit to the most-significant
-// bit location, and store the unsigned result in "dst".
+// OTHER_ROTWR does the same as the intrinsic _rotwr (ror r16, imm8).
 func OTHER_ROTWR(a uint16, shift int32) uint16 {
 	{
 		a := FromUint(uint64(a), 16, KU)
@@ -392,9 +367,7 @@ func OTHER_ROTWR(a uint16, shift int32) uint16 {
 	}
 }
 
-// OTHER_ROTL64 is _rotl64: Shift the bits of unsigned 64-bit integer "a" left by the
-// number of bits specified in "shift", rotating the most-significant bit to the
-// least-significant bit location, and store the unsigned result in "dst".
+// OTHER_ROTL64 does the same as the intrinsic _rotl64 (rol r64, imm8).
 func OTHER_ROTL64(a uint64, shift int32) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -414,9 +387,7 @@ func OTHER_ROTL64(a uint64, shift int32) uint64 {
 	}
 }
 
-// OTHER_ROTR64 is _rotr64: Shift the bits of unsigned 64-bit integer "a" right by the
-// number of bits specified in "shift", rotating the least-significant bit to the
-// most-significant bit location, and store the unsigned result in "dst".
+// OTHER_ROTR64 does the same as the intrinsic _rotr64 (ror r64, imm8).
 func OTHER_ROTR64(a uint64, shift int32) uint64 {
 	{
 		a := FromUint(uint64(a), 64, KU)
@@ -436,9 +407,7 @@ func OTHER_ROTR64(a uint64, shift int32) uint64 {
 	}
 }
 
-// OTHER_ADDCARRY_U32 is _addcarry_u32: Add unsigned 32-bit integers "a" and "b" with
-// unsigned 8-bit carry-in "c_in" (carry flag), and store the unsigned 32-bit result in
-// "out", and the carry-out in "dst" (carry or overflow flag).
+// OTHER_ADDCARRY_U32 does the same as the intrinsic _addcarry_u32 (adc r32, r32).
 func OTHER_ADDCARRY_U32(c_in uint8, a uint32, b uint32, out []byte) uint8 {
 	{
 		c_in := FromUint(uint64(c_in), 8, KU)
@@ -456,9 +425,7 @@ func OTHER_ADDCARRY_U32(c_in uint8, a uint32, b uint32, out []byte) uint8 {
 	}
 }
 
-// OTHER_ADDCARRY_U64 is _addcarry_u64: Add unsigned 64-bit integers "a" and "b" with
-// unsigned 8-bit carry-in "c_in" (carry flag), and store the unsigned 64-bit result in
-// "out", and the carry-out in "dst" (carry or overflow flag).
+// OTHER_ADDCARRY_U64 does the same as the intrinsic _addcarry_u64 (adc r64, r64).
 func OTHER_ADDCARRY_U64(c_in uint8, a uint64, b uint64, out []byte) uint8 {
 	{
 		c_in := FromUint(uint64(c_in), 8, KU)
@@ -476,10 +443,7 @@ func OTHER_ADDCARRY_U64(c_in uint8, a uint64, b uint64, out []byte) uint8 {
 	}
 }
 
-// OTHER_SUBBORROW_U32 is _subborrow_u32: Add unsigned 8-bit borrow "c_in" (carry flag) to
-// unsigned 32-bit integer "b", and subtract the result from unsigned 32-bit integer "a".
-// Store the unsigned 32-bit result in "out", and the carry-out in "dst" (carry or overflow
-// flag).
+// OTHER_SUBBORROW_U32 does the same as the intrinsic _subborrow_u32 (sbb r32, r32).
 func OTHER_SUBBORROW_U32(c_in uint8, a uint32, b uint32, out []byte) uint8 {
 	{
 		c_in := FromUint(uint64(c_in), 8, KU)
@@ -497,10 +461,7 @@ func OTHER_SUBBORROW_U32(c_in uint8, a uint32, b uint32, out []byte) uint8 {
 	}
 }
 
-// OTHER_SUBBORROW_U64 is _subborrow_u64: Add unsigned 8-bit borrow "c_in" (carry flag) to
-// unsigned 64-bit integer "b", and subtract the result from unsigned 64-bit integer "a".
-// Store the unsigned 64-bit result in "out", and the carry-out in "dst" (carry or overflow
-// flag).
+// OTHER_SUBBORROW_U64 does the same as the intrinsic _subborrow_u64 (sbb r64, r64).
 func OTHER_SUBBORROW_U64(c_in uint8, a uint64, b uint64, out []byte) uint8 {
 	{
 		c_in := FromUint(uint64(c_in), 8, KU)
@@ -518,8 +479,7 @@ func OTHER_SUBBORROW_U64(c_in uint8, a uint64, b uint64, out []byte) uint8 {
 	}
 }
 
-// OTHER_CVTSH_SS is _cvtsh_ss: Convert the half-precision (16-bit) floating-point value
-// "a" to a single-precision (32-bit) floating-point value, and store the result in "dst".
+// OTHER_CVTSH_SS does the same as the intrinsic _cvtsh_ss (a sequence).
 func OTHER_CVTSH_SS(a uint16) float32 {
 	{
 		a := FromUint(uint64(a), 16, KU)
@@ -530,8 +490,7 @@ func OTHER_CVTSH_SS(a uint16) float32 {
 	}
 }
 
-// OTHER_CVTSS_SH is _cvtss_sh: Convert the single-precision (32-bit) floating-point value
-// "a" to a half-precision (16-bit) floating-point value, and store the result in "dst".
+// OTHER_CVTSS_SH does the same as the intrinsic _cvtss_sh (a sequence).
 func OTHER_CVTSS_SH(a float32, rounding int32) uint16 {
 	{
 		a := FromUint(uint64(math.Float32bits(a)), 32, KF32)

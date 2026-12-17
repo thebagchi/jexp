@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,8 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm_abs_pi8: Compute the absolute value of packed signed 8-bit integers in "a", and store
-// the unsigned results in "dst".
+// _mm_abs_pi8
 //
 //	__m64 _mm_abs_pi8(__m64 a)
 //	SSSE3: pabsb mm, mm
@@ -47,8 +60,7 @@
 	BYTE $(0xc0 ^ ((((dst)>>0)&1)*0x09) ^ ((((dst)>>1)&1)*0x12) ^ ((((dst)>>2)&1)*0x24))
 
 
-// _mm_abs_epi8: Compute the absolute value of packed signed 8-bit integers in "a", and store
-// the unsigned results in "dst".
+// _mm_abs_epi8
 //
 //	__m128i _mm_abs_epi8(__m128i a)
 //	SSSE3: pabsb xmm, xmm
@@ -57,8 +69,7 @@
 #define SSSE3_MM_ABS_EPI8(dst, a) PABSB a, dst
 
 
-// _mm_abs_epi8: Compute the absolute value of packed signed 8-bit integers in "a", and store
-// the unsigned results in "dst".
+// _mm_abs_epi8
 //
 //	__m128i _mm_abs_epi8(__m128i a)
 //	SSSE3: pabsb xmm, xmm
@@ -67,8 +78,7 @@
 #define SSSE3_MM_ABS_EPI8_VEX(dst, a) VPABSB a, dst
 
 
-// _mm_abs_pi16: Compute the absolute value of packed signed 16-bit integers in "a", and store
-// the unsigned results in "dst".
+// _mm_abs_pi16
 //
 //	__m64 _mm_abs_pi16(__m64 a)
 //	SSSE3: pabsw mm, mm
@@ -89,8 +99,7 @@
 	BYTE $(0xc0 ^ ((((dst)>>0)&1)*0x09) ^ ((((dst)>>1)&1)*0x12) ^ ((((dst)>>2)&1)*0x24))
 
 
-// _mm_abs_epi16: Compute the absolute value of packed signed 16-bit integers in "a", and store
-// the unsigned results in "dst".
+// _mm_abs_epi16
 //
 //	__m128i _mm_abs_epi16(__m128i a)
 //	SSSE3: pabsw xmm, xmm
@@ -99,8 +108,7 @@
 #define SSSE3_MM_ABS_EPI16(dst, a) PABSW a, dst
 
 
-// _mm_abs_epi16: Compute the absolute value of packed signed 16-bit integers in "a", and store
-// the unsigned results in "dst".
+// _mm_abs_epi16
 //
 //	__m128i _mm_abs_epi16(__m128i a)
 //	SSSE3: pabsw xmm, xmm
@@ -109,8 +117,7 @@
 #define SSSE3_MM_ABS_EPI16_VEX(dst, a) VPABSW a, dst
 
 
-// _mm_abs_pi32: Compute the absolute value of packed signed 32-bit integers in "a", and store
-// the unsigned results in "dst".
+// _mm_abs_pi32
 //
 //	__m64 _mm_abs_pi32(__m64 a)
 //	SSSE3: pabsd mm, mm
@@ -131,8 +138,7 @@
 	BYTE $(0xc0 ^ ((((dst)>>0)&1)*0x09) ^ ((((dst)>>1)&1)*0x12) ^ ((((dst)>>2)&1)*0x24))
 
 
-// _mm_abs_epi32: Compute the absolute value of packed signed 32-bit integers in "a", and store
-// the unsigned results in "dst".
+// _mm_abs_epi32
 //
 //	__m128i _mm_abs_epi32(__m128i a)
 //	SSSE3: pabsd xmm, xmm
@@ -141,8 +147,7 @@
 #define SSSE3_MM_ABS_EPI32(dst, a) PABSD a, dst
 
 
-// _mm_abs_epi32: Compute the absolute value of packed signed 32-bit integers in "a", and store
-// the unsigned results in "dst".
+// _mm_abs_epi32
 //
 //	__m128i _mm_abs_epi32(__m128i a)
 //	SSSE3: pabsd xmm, xmm
@@ -151,8 +156,7 @@
 #define SSSE3_MM_ABS_EPI32_VEX(dst, a) VPABSD a, dst
 
 
-// _mm_shuffle_epi8: Shuffle packed 8-bit integers in "a" according to shuffle control mask in
-// the corresponding 8-bit element of "b", and store the results in "dst".
+// _mm_shuffle_epi8
 //
 //	__m128i _mm_shuffle_epi8(__m128i a, __m128i b)
 //	SSSE3: pshufb xmm, xmm
@@ -161,8 +165,7 @@
 #define SSSE3_MM_SHUFFLE_EPI8(a, b) PSHUFB b, a
 
 
-// _mm_shuffle_epi8: Shuffle packed 8-bit integers in "a" according to shuffle control mask in
-// the corresponding 8-bit element of "b", and store the results in "dst".
+// _mm_shuffle_epi8
 //
 //	__m128i _mm_shuffle_epi8(__m128i a, __m128i b)
 //	SSSE3: pshufb xmm, xmm
@@ -172,8 +175,7 @@
 #define SSSE3_MM_SHUFFLE_EPI8_VEX(dst, a, b) VPSHUFB b, a, dst
 
 
-// _mm_shuffle_pi8: Shuffle packed 8-bit integers in "a" according to shuffle control mask in
-// the corresponding 8-bit element of "b", and store the results in "dst".
+// _mm_shuffle_pi8
 //
 //	__m64 _mm_shuffle_pi8(__m64 a, __m64 b)
 //	SSSE3: pshufb mm, mm
@@ -201,8 +203,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_alignr_epi8: Concatenate 16-byte blocks in "a" and "b" into a 32-byte temporary result,
-// shift the result right by "imm8" bytes, and store the low 16 bytes in "dst".
+// _mm_alignr_epi8
 //
 //	__m128i _mm_alignr_epi8(__m128i a, __m128i b, int imm8)
 //	SSSE3: palignr xmm, xmm, imm8
@@ -212,8 +213,7 @@
 #define SSSE3_MM_ALIGNR_EPI8(a, b, imm8) PALIGNR $(imm8), b, a
 
 
-// _mm_alignr_epi8: Concatenate 16-byte blocks in "a" and "b" into a 32-byte temporary result,
-// shift the result right by "imm8" bytes, and store the low 16 bytes in "dst".
+// _mm_alignr_epi8
 //
 //	__m128i _mm_alignr_epi8(__m128i a, __m128i b, int imm8)
 //	SSSE3: palignr xmm, xmm, imm8
@@ -224,8 +224,7 @@
 #define SSSE3_MM_ALIGNR_EPI8_VEX(dst, a, b, imm8) VPALIGNR $(imm8), b, a, dst
 
 
-// _mm_alignr_pi8: Concatenate 8-byte blocks in "a" and "b" into a 16-byte temporary result,
-// shift the result right by "imm8" bytes, and store the low 16 bytes in "dst".
+// _mm_alignr_pi8
 //
 //	__m64 _mm_alignr_pi8(__m64 a, __m64 b, int imm8)
 //	SSSE3: palignr mm, mm, imm8
@@ -255,8 +254,7 @@
 	BYTE $(0x00 ^ (((imm8))&255))
 
 
-// _mm_hadd_epi16: Horizontally add adjacent pairs of 16-bit integers in "a" and "b", and pack
-// the signed 16-bit results in "dst".
+// _mm_hadd_epi16
 //
 //	__m128i _mm_hadd_epi16(__m128i a, __m128i b)
 //	SSSE3: phaddw xmm, xmm
@@ -265,8 +263,7 @@
 #define SSSE3_MM_HADD_EPI16(a, b) PHADDW b, a
 
 
-// _mm_hadd_epi16: Horizontally add adjacent pairs of 16-bit integers in "a" and "b", and pack
-// the signed 16-bit results in "dst".
+// _mm_hadd_epi16
 //
 //	__m128i _mm_hadd_epi16(__m128i a, __m128i b)
 //	SSSE3: phaddw xmm, xmm
@@ -276,8 +273,7 @@
 #define SSSE3_MM_HADD_EPI16_VEX(dst, a, b) VPHADDW b, a, dst
 
 
-// _mm_hadds_epi16: Horizontally add adjacent pairs of signed 16-bit integers in "a" and "b"
-// using saturation, and pack the signed 16-bit results in "dst".
+// _mm_hadds_epi16
 //
 //	__m128i _mm_hadds_epi16(__m128i a, __m128i b)
 //	SSSE3: phaddsw xmm, xmm
@@ -286,8 +282,7 @@
 #define SSSE3_MM_HADDS_EPI16(a, b) PHADDSW b, a
 
 
-// _mm_hadds_epi16: Horizontally add adjacent pairs of signed 16-bit integers in "a" and "b"
-// using saturation, and pack the signed 16-bit results in "dst".
+// _mm_hadds_epi16
 //
 //	__m128i _mm_hadds_epi16(__m128i a, __m128i b)
 //	SSSE3: phaddsw xmm, xmm
@@ -297,8 +292,7 @@
 #define SSSE3_MM_HADDS_EPI16_VEX(dst, a, b) VPHADDSW b, a, dst
 
 
-// _mm_hadd_epi32: Horizontally add adjacent pairs of 32-bit integers in "a" and "b", and pack
-// the signed 32-bit results in "dst".
+// _mm_hadd_epi32
 //
 //	__m128i _mm_hadd_epi32(__m128i a, __m128i b)
 //	SSSE3: phaddd xmm, xmm
@@ -307,8 +301,7 @@
 #define SSSE3_MM_HADD_EPI32(a, b) PHADDD b, a
 
 
-// _mm_hadd_epi32: Horizontally add adjacent pairs of 32-bit integers in "a" and "b", and pack
-// the signed 32-bit results in "dst".
+// _mm_hadd_epi32
 //
 //	__m128i _mm_hadd_epi32(__m128i a, __m128i b)
 //	SSSE3: phaddd xmm, xmm
@@ -318,8 +311,7 @@
 #define SSSE3_MM_HADD_EPI32_VEX(dst, a, b) VPHADDD b, a, dst
 
 
-// _mm_hadd_pi16: Horizontally add adjacent pairs of 16-bit integers in "a" and "b", and pack
-// the signed 16-bit results in "dst".
+// _mm_hadd_pi16
 //
 //	__m64 _mm_hadd_pi16(__m64 a, __m64 b)
 //	SSSE3: phaddw mm, mm
@@ -347,8 +339,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_hadd_pi32: Horizontally add adjacent pairs of 32-bit integers in "a" and "b", and pack
-// the signed 32-bit results in "dst".
+// _mm_hadd_pi32
 //
 //	__m64 _mm_hadd_pi32(__m64 a, __m64 b)
 //	SSSE3: phaddw mm, mm
@@ -362,8 +353,7 @@
 	PHADDD t0, dst
 
 
-// _mm_hadds_pi16: Horizontally add adjacent pairs of signed 16-bit integers in "a" and "b"
-// using saturation, and pack the signed 16-bit results in "dst".
+// _mm_hadds_pi16
 //
 //	__m64 _mm_hadds_pi16(__m64 a, __m64 b)
 //	SSSE3: phaddsw mm, mm
@@ -391,8 +381,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_hsub_epi16: Horizontally subtract adjacent pairs of 16-bit integers in "a" and "b", and
-// pack the signed 16-bit results in "dst".
+// _mm_hsub_epi16
 //
 //	__m128i _mm_hsub_epi16(__m128i a, __m128i b)
 //	SSSE3: phsubw xmm, xmm
@@ -401,8 +390,7 @@
 #define SSSE3_MM_HSUB_EPI16(a, b) PHSUBW b, a
 
 
-// _mm_hsub_epi16: Horizontally subtract adjacent pairs of 16-bit integers in "a" and "b", and
-// pack the signed 16-bit results in "dst".
+// _mm_hsub_epi16
 //
 //	__m128i _mm_hsub_epi16(__m128i a, __m128i b)
 //	SSSE3: phsubw xmm, xmm
@@ -412,8 +400,7 @@
 #define SSSE3_MM_HSUB_EPI16_VEX(dst, a, b) VPHSUBW b, a, dst
 
 
-// _mm_hsubs_epi16: Horizontally subtract adjacent pairs of signed 16-bit integers in "a" and
-// "b" using saturation, and pack the signed 16-bit results in "dst".
+// _mm_hsubs_epi16
 //
 //	__m128i _mm_hsubs_epi16(__m128i a, __m128i b)
 //	SSSE3: phsubsw xmm, xmm
@@ -422,8 +409,7 @@
 #define SSSE3_MM_HSUBS_EPI16(a, b) PHSUBSW b, a
 
 
-// _mm_hsubs_epi16: Horizontally subtract adjacent pairs of signed 16-bit integers in "a" and
-// "b" using saturation, and pack the signed 16-bit results in "dst".
+// _mm_hsubs_epi16
 //
 //	__m128i _mm_hsubs_epi16(__m128i a, __m128i b)
 //	SSSE3: phsubsw xmm, xmm
@@ -433,8 +419,7 @@
 #define SSSE3_MM_HSUBS_EPI16_VEX(dst, a, b) VPHSUBSW b, a, dst
 
 
-// _mm_hsub_epi32: Horizontally subtract adjacent pairs of 32-bit integers in "a" and "b", and
-// pack the signed 32-bit results in "dst".
+// _mm_hsub_epi32
 //
 //	__m128i _mm_hsub_epi32(__m128i a, __m128i b)
 //	SSSE3: phsubd xmm, xmm
@@ -443,8 +428,7 @@
 #define SSSE3_MM_HSUB_EPI32(a, b) PHSUBD b, a
 
 
-// _mm_hsub_epi32: Horizontally subtract adjacent pairs of 32-bit integers in "a" and "b", and
-// pack the signed 32-bit results in "dst".
+// _mm_hsub_epi32
 //
 //	__m128i _mm_hsub_epi32(__m128i a, __m128i b)
 //	SSSE3: phsubd xmm, xmm
@@ -454,8 +438,7 @@
 #define SSSE3_MM_HSUB_EPI32_VEX(dst, a, b) VPHSUBD b, a, dst
 
 
-// _mm_hsub_pi16: Horizontally subtract adjacent pairs of 16-bit integers in "a" and "b", and
-// pack the signed 16-bit results in "dst".
+// _mm_hsub_pi16
 //
 //	__m64 _mm_hsub_pi16(__m64 a, __m64 b)
 //	SSSE3: phsubw mm, mm
@@ -483,8 +466,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_hsub_pi32: Horizontally subtract adjacent pairs of 32-bit integers in "a" and "b", and
-// pack the signed 32-bit results in "dst".
+// _mm_hsub_pi32
 //
 //	__m64 _mm_hsub_pi32(__m64 a, __m64 b)
 //	SSSE3: phsubd mm, mm
@@ -512,8 +494,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_hsubs_pi16: Horizontally subtract adjacent pairs of signed 16-bit integers in "a" and
-// "b" using saturation, and pack the signed 16-bit results in "dst".
+// _mm_hsubs_pi16
 //
 //	__m64 _mm_hsubs_pi16(__m64 a, __m64 b)
 //	SSSE3: phsubsw mm, mm
@@ -541,10 +522,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_maddubs_epi16: Vertically multiply each unsigned 8-bit integer from "a" with the
-// corresponding signed 8-bit integer from "b", producing intermediate signed 16-bit integers.
-// Horizontally add adjacent pairs of intermediate signed 16-bit integers, and pack the
-// saturated results in "dst".
+// _mm_maddubs_epi16
 //
 //	__m128i _mm_maddubs_epi16(__m128i a, __m128i b)
 //	SSSE3: pmaddubsw xmm, xmm
@@ -553,10 +531,7 @@
 #define SSSE3_MM_MADDUBS_EPI16(a, b) PMADDUBSW b, a
 
 
-// _mm_maddubs_epi16: Vertically multiply each unsigned 8-bit integer from "a" with the
-// corresponding signed 8-bit integer from "b", producing intermediate signed 16-bit integers.
-// Horizontally add adjacent pairs of intermediate signed 16-bit integers, and pack the
-// saturated results in "dst".
+// _mm_maddubs_epi16
 //
 //	__m128i _mm_maddubs_epi16(__m128i a, __m128i b)
 //	SSSE3: pmaddubsw xmm, xmm
@@ -566,10 +541,7 @@
 #define SSSE3_MM_MADDUBS_EPI16_VEX(dst, a, b) VPMADDUBSW b, a, dst
 
 
-// _mm_maddubs_pi16: Vertically multiply each unsigned 8-bit integer from "a" with the
-// corresponding signed 8-bit integer from "b", producing intermediate signed 16-bit integers.
-// Horizontally add adjacent pairs of intermediate signed 16-bit integers, and pack the
-// saturated results in "dst".
+// _mm_maddubs_pi16
 //
 //	__m64 _mm_maddubs_pi16(__m64 a, __m64 b)
 //	SSSE3: pmaddubsw mm, mm
@@ -597,9 +569,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_mulhrs_epi16: Multiply packed signed 16-bit integers in "a" and "b", producing
-// intermediate signed 32-bit integers. Truncate each intermediate integer to the 18 most
-// significant bits, round by adding 1, and store bits [16:1] to "dst".
+// _mm_mulhrs_epi16
 //
 //	__m128i _mm_mulhrs_epi16(__m128i a, __m128i b)
 //	SSSE3: pmulhrsw xmm, xmm
@@ -608,9 +578,7 @@
 #define SSSE3_MM_MULHRS_EPI16(a, b) PMULHRSW b, a
 
 
-// _mm_mulhrs_epi16: Multiply packed signed 16-bit integers in "a" and "b", producing
-// intermediate signed 32-bit integers. Truncate each intermediate integer to the 18 most
-// significant bits, round by adding 1, and store bits [16:1] to "dst".
+// _mm_mulhrs_epi16
 //
 //	__m128i _mm_mulhrs_epi16(__m128i a, __m128i b)
 //	SSSE3: pmulhrsw xmm, xmm
@@ -620,9 +588,7 @@
 #define SSSE3_MM_MULHRS_EPI16_VEX(dst, a, b) VPMULHRSW b, a, dst
 
 
-// _mm_mulhrs_pi16: Multiply packed signed 16-bit integers in "a" and "b", producing
-// intermediate signed 32-bit integers. Truncate each intermediate integer to the 18 most
-// significant bits, round by adding 1, and store bits [16:1] to "dst".
+// _mm_mulhrs_pi16
 //
 //	__m64 _mm_mulhrs_pi16(__m64 a, __m64 b)
 //	SSSE3: pmulhrsw mm, mm
@@ -650,9 +616,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_sign_epi8: Negate packed 8-bit integers in "a" when the corresponding signed 8-bit
-// integer in "b" is negative, and store the results in "dst". Element in "dst" are zeroed out
-// when the corresponding element in "b" is zero.
+// _mm_sign_epi8
 //
 //	__m128i _mm_sign_epi8(__m128i a, __m128i b)
 //	SSSE3: psignb xmm, xmm
@@ -661,9 +625,7 @@
 #define SSSE3_MM_SIGN_EPI8(a, b) PSIGNB b, a
 
 
-// _mm_sign_epi8: Negate packed 8-bit integers in "a" when the corresponding signed 8-bit
-// integer in "b" is negative, and store the results in "dst". Element in "dst" are zeroed out
-// when the corresponding element in "b" is zero.
+// _mm_sign_epi8
 //
 //	__m128i _mm_sign_epi8(__m128i a, __m128i b)
 //	SSSE3: psignb xmm, xmm
@@ -673,9 +635,7 @@
 #define SSSE3_MM_SIGN_EPI8_VEX(dst, a, b) VPSIGNB b, a, dst
 
 
-// _mm_sign_epi16: Negate packed 16-bit integers in "a" when the corresponding signed 16-bit
-// integer in "b" is negative, and store the results in "dst". Element in "dst" are zeroed out
-// when the corresponding element in "b" is zero.
+// _mm_sign_epi16
 //
 //	__m128i _mm_sign_epi16(__m128i a, __m128i b)
 //	SSSE3: psignw xmm, xmm
@@ -684,9 +644,7 @@
 #define SSSE3_MM_SIGN_EPI16(a, b) PSIGNW b, a
 
 
-// _mm_sign_epi16: Negate packed 16-bit integers in "a" when the corresponding signed 16-bit
-// integer in "b" is negative, and store the results in "dst". Element in "dst" are zeroed out
-// when the corresponding element in "b" is zero.
+// _mm_sign_epi16
 //
 //	__m128i _mm_sign_epi16(__m128i a, __m128i b)
 //	SSSE3: psignw xmm, xmm
@@ -696,9 +654,7 @@
 #define SSSE3_MM_SIGN_EPI16_VEX(dst, a, b) VPSIGNW b, a, dst
 
 
-// _mm_sign_epi32: Negate packed 32-bit integers in "a" when the corresponding signed 32-bit
-// integer in "b" is negative, and store the results in "dst". Element in "dst" are zeroed out
-// when the corresponding element in "b" is zero.
+// _mm_sign_epi32
 //
 //	__m128i _mm_sign_epi32(__m128i a, __m128i b)
 //	SSSE3: psignd xmm, xmm
@@ -707,9 +663,7 @@
 #define SSSE3_MM_SIGN_EPI32(a, b) PSIGND b, a
 
 
-// _mm_sign_epi32: Negate packed 32-bit integers in "a" when the corresponding signed 32-bit
-// integer in "b" is negative, and store the results in "dst". Element in "dst" are zeroed out
-// when the corresponding element in "b" is zero.
+// _mm_sign_epi32
 //
 //	__m128i _mm_sign_epi32(__m128i a, __m128i b)
 //	SSSE3: psignd xmm, xmm
@@ -719,9 +673,7 @@
 #define SSSE3_MM_SIGN_EPI32_VEX(dst, a, b) VPSIGND b, a, dst
 
 
-// _mm_sign_pi8: Negate packed 8-bit integers in "a" when the corresponding signed 8-bit
-// integer in "b" is negative, and store the results in "dst". Element in "dst" are zeroed out
-// when the corresponding element in "b" is zero.
+// _mm_sign_pi8
 //
 //	__m64 _mm_sign_pi8(__m64 a, __m64 b)
 //	SSSE3: psignb mm, mm
@@ -749,9 +701,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_sign_pi16: Negate packed 16-bit integers in "a" when the corresponding signed 16-bit
-// integer in "b" is negative, and store the results in "dst". Element in "dst" are zeroed out
-// when the corresponding element in "b" is zero.
+// _mm_sign_pi16
 //
 //	__m64 _mm_sign_pi16(__m64 a, __m64 b)
 //	SSSE3: psignw mm, mm
@@ -779,9 +729,7 @@
 	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
-// _mm_sign_pi32: Negate packed 32-bit integers in "a" when the corresponding signed 32-bit
-// integer in "b" is negative, and store the results in "dst". Element in "dst" are zeroed out
-// when the corresponding element in "b" is zero.
+// _mm_sign_pi32
 //
 //	__m64 _mm_sign_pi32(__m64 a, __m64 b)
 //	SSSE3: psignd mm, mm

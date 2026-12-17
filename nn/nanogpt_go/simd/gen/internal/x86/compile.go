@@ -109,7 +109,7 @@ func CompileGroup(ctx context.Context, dir string, g *Group) map[string]*Compile
 
 	for fn, lines := range ParseAsm(asm) {
 		if c, ok := out[fn]; ok {
-			c.lines, c.err = lines, ""
+			c.lines, c.err = RepairMasks(lines), ""
 		}
 	}
 

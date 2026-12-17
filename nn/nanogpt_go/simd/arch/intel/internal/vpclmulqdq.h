@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,9 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm256_clmulepi64_epi128: Carry-less multiplication of one quadword of 'b' by one quadword
-// of 'c', stores the 128-bit result in 'dst'. The immediate 'Imm8' is used to determine which
-// quadwords of 'b' and 'c' should be used.
+// _mm256_clmulepi64_epi128
 //
 //	__m256i _mm256_clmulepi64_epi128(__m256i b, __m256i c, const int Imm8)
 //	VPCLMULQDQ, AVX512VL: vpclmulqdq ymm, ymm, ymm, imm8
@@ -36,4 +48,16 @@
 //	c: a Y register
 //	Imm8: a constant
 #define VPCLMULQDQ_MM256_CLMULEPI64_EPI128(dst, b, c, Imm8) VPCLMULQDQ $(Imm8), c, b, dst
+
+
+// _mm512_clmulepi64_epi128
+//
+//	__m512i _mm512_clmulepi64_epi128(__m512i b, __m512i c, const int Imm8)
+//	VPCLMULQDQ: vpclmulqdq zmm, zmm, zmm, imm8
+//	CAUTION: this code also needs AVX512F.
+//	dst: a Z register; it gets the result
+//	b: a Z register
+//	c: a Z register
+//	Imm8: a constant
+#define VPCLMULQDQ_MM512_CLMULEPI64_EPI128(dst, b, c, Imm8) VPCLMULQDQ $(Imm8), c, b, dst
 

@@ -11,13 +11,12 @@ import (
 )
 
 // In is one NEON intrinsic of the Arm data: its name, the C type of its result, its
-// parameters, the description, the group, the registers of the result, the instructions
+// parameters, the group, the registers of the result, the instructions
 // and the id of its operation.
 type In struct {
 	name    string
 	ret     string
 	args    []Arg
-	desc    string
 	group   string
 	results []Result
 	instrs  []Instr
@@ -89,7 +88,6 @@ func InOf(m map[string]any) *In {
 		name:    Str(m["name"]),
 		ret:     Str(ret["value"]),
 		args:    nil,
-		desc:    Str(m["description"]),
 		group:   Str(m["instruction_group"]),
 		results: nil,
 		instrs:  nil,

@@ -13,6 +13,10 @@
 // int16x4x2_t) has a parameter for each register: result0, result1, ...; the registers
 // of a list follow one another (V4, V5).
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instruction, but
+// not what it does. For this, refer to the Arm documentation:
+// https://developer.arm.com/architectures/instruction-sets/intrinsics
+//
 // The Go assembler has no form of some instructions. Their macros write the machine word
 // with WORD and take register numbers, not names: 3 for V3, F3 or R3. The first note of
 // such a macro says so.
@@ -22,9 +26,7 @@
 // zig cc for the same instruction.
 
 
-// vldap1_lane_u64: Load-acquire RCpc one single-element structure to one lane of one register.
-// This instruction loads a single-element structure from memory and writes the result to the
-// specified lane of the SIMD&FP register without affecting the other bits of the register.
+// vldap1_lane_u64
 //
 //	uint64x1_t vldap1_lane_u64(uint64_t const *ptr, uint64x1_t src, const int lane)
 //	rcpc3: ldap1 {Vt.D}[lane],[Xn]
@@ -36,10 +38,7 @@
 #define RCPC3_VLDAP1_LANE_U64(ptr, src, lane) WORD $(0x0d418400|(((ptr)&31)<<5)|((src)&31))
 
 
-// vldap1q_lane_u64: Load-acquire RCpc one single-element structure to one lane of one
-// register. This instruction loads a single-element structure from memory and writes the
-// result to the specified lane of the SIMD&FP register without affecting the other bits of the
-// register.
+// vldap1q_lane_u64
 //
 //	uint64x2_t vldap1q_lane_u64(uint64_t const *ptr, uint64x2_t src, const int lane)
 //	rcpc3: ldap1 {Vt.D}[lane],[Xn]
@@ -51,9 +50,7 @@
 #define RCPC3_VLDAP1Q_LANE_U64(ptr, src, lane) WORD $(0x0d418400|(((ptr)&31)<<5)|((src)&31)|(((lane)&1)<<30))
 
 
-// vldap1_lane_s64: Load-acquire RCpc one single-element structure to one lane of one register.
-// This instruction loads a single-element structure from memory and writes the result to the
-// specified lane of the SIMD&FP register without affecting the other bits of the register.
+// vldap1_lane_s64
 //
 //	int64x1_t vldap1_lane_s64(int64_t const *ptr, int64x1_t src, const int lane)
 //	rcpc3: ldap1 {Vt.D}[lane],[Xn]
@@ -65,10 +62,7 @@
 #define RCPC3_VLDAP1_LANE_S64(ptr, src, lane) WORD $(0x0d418400|(((ptr)&31)<<5)|((src)&31))
 
 
-// vldap1q_lane_s64: Load-acquire RCpc one single-element structure to one lane of one
-// register. This instruction loads a single-element structure from memory and writes the
-// result to the specified lane of the SIMD&FP register without affecting the other bits of the
-// register.
+// vldap1q_lane_s64
 //
 //	int64x2_t vldap1q_lane_s64(int64_t const *ptr, int64x2_t src, const int lane)
 //	rcpc3: ldap1 {Vt.D}[lane],[Xn]
@@ -80,9 +74,7 @@
 #define RCPC3_VLDAP1Q_LANE_S64(ptr, src, lane) WORD $(0x0d418400|(((ptr)&31)<<5)|((src)&31)|(((lane)&1)<<30))
 
 
-// vldap1_lane_f64: Load-acquire RCpc one single-element structure to one lane of one register.
-// This instruction loads a single-element structure from memory and writes the result to the
-// specified lane of the SIMD&FP register without affecting the other bits of the register.
+// vldap1_lane_f64
 //
 //	float64x1_t vldap1_lane_f64(float64_t const *ptr, float64x1_t src, const int lane)
 //	rcpc3: ldap1 {Vt.D}[lane],[Xn]
@@ -94,10 +86,7 @@
 #define RCPC3_VLDAP1_LANE_F64(ptr, src, lane) WORD $(0x0d418400|(((ptr)&31)<<5)|((src)&31))
 
 
-// vldap1q_lane_f64: Load-acquire RCpc one single-element structure to one lane of one
-// register. This instruction loads a single-element structure from memory and writes the
-// result to the specified lane of the SIMD&FP register without affecting the other bits of the
-// register.
+// vldap1q_lane_f64
 //
 //	float64x2_t vldap1q_lane_f64(float64_t const *ptr, float64x2_t src, const int lane)
 //	rcpc3: ldap1 {Vt.D}[lane],[Xn]
@@ -109,9 +98,7 @@
 #define RCPC3_VLDAP1Q_LANE_F64(ptr, src, lane) WORD $(0x0d418400|(((ptr)&31)<<5)|((src)&31)|(((lane)&1)<<30))
 
 
-// vldap1_lane_p64: Load-acquire RCpc one single-element structure to one lane of one register.
-// This instruction loads a single-element structure from memory and writes the result to the
-// specified lane of the SIMD&FP register without affecting the other bits of the register.
+// vldap1_lane_p64
 //
 //	poly64x1_t vldap1_lane_p64(poly64_t const *ptr, poly64x1_t src, const int lane)
 //	rcpc3: ldap1 {Vt.D}[lane],[Xn]
@@ -123,10 +110,7 @@
 #define RCPC3_VLDAP1_LANE_P64(ptr, src, lane) WORD $(0x0d418400|(((ptr)&31)<<5)|((src)&31))
 
 
-// vldap1q_lane_p64: Load-acquire RCpc one single-element structure to one lane of one
-// register. This instruction loads a single-element structure from memory and writes the
-// result to the specified lane of the SIMD&FP register without affecting the other bits of the
-// register.
+// vldap1q_lane_p64
 //
 //	poly64x2_t vldap1q_lane_p64(poly64_t const *ptr, poly64x2_t src, const int lane)
 //	rcpc3: ldap1 {Vt.D}[lane],[Xn]
@@ -138,8 +122,7 @@
 #define RCPC3_VLDAP1Q_LANE_P64(ptr, src, lane) WORD $(0x0d418400|(((ptr)&31)<<5)|((src)&31)|(((lane)&1)<<30))
 
 
-// vstl1_lane_u64: Store-release a single-element structure from one lane of one register. This
-// instruction stores the specified element of a SIMD&FP register to memory.
+// vstl1_lane_u64
 //
 //	void vstl1_lane_u64(uint64_t *ptr, uint64x1_t val, const int lane)
 //	rcpc3: stl1 {Vt.d}[lane],[Xn]
@@ -151,8 +134,7 @@
 #define RCPC3_VSTL1_LANE_U64(ptr, val, lane) WORD $(0x0d018400|(((ptr)&31)<<5)|((val)&31))
 
 
-// vstl1q_lane_u64: Store-release a single-element structure from one lane of one register.
-// This instruction stores the specified element of a SIMD&FP register to memory.
+// vstl1q_lane_u64
 //
 //	void vstl1q_lane_u64(uint64_t *ptr, uint64x2_t val, const int lane)
 //	rcpc3: stl1 {Vt.d}[lane],[Xn]
@@ -164,8 +146,7 @@
 #define RCPC3_VSTL1Q_LANE_U64(ptr, val, lane) WORD $(0x0d018400|(((ptr)&31)<<5)|((val)&31)|(((lane)&1)<<30))
 
 
-// vstl1_lane_s64: Store-release a single-element structure from one lane of one register. This
-// instruction stores the specified element of a SIMD&FP register to memory.
+// vstl1_lane_s64
 //
 //	void vstl1_lane_s64(int64_t *ptr, int64x1_t val, const int lane)
 //	rcpc3: stl1 {Vt.d}[lane],[Xn]
@@ -177,8 +158,7 @@
 #define RCPC3_VSTL1_LANE_S64(ptr, val, lane) WORD $(0x0d018400|(((ptr)&31)<<5)|((val)&31))
 
 
-// vstl1q_lane_s64: Store-release a single-element structure from one lane of one register.
-// This instruction stores the specified element of a SIMD&FP register to memory.
+// vstl1q_lane_s64
 //
 //	void vstl1q_lane_s64(int64_t *ptr, int64x2_t val, const int lane)
 //	rcpc3: stl1 {Vt.d}[lane],[Xn]
@@ -190,8 +170,7 @@
 #define RCPC3_VSTL1Q_LANE_S64(ptr, val, lane) WORD $(0x0d018400|(((ptr)&31)<<5)|((val)&31)|(((lane)&1)<<30))
 
 
-// vstl1_lane_f64: Store-release a single-element structure from one lane of one register. This
-// instruction stores the specified element of a SIMD&FP register to memory.
+// vstl1_lane_f64
 //
 //	void vstl1_lane_f64(float64_t *ptr, float64x1_t val, const int lane)
 //	rcpc3: stl1 {Vt.d}[lane],[Xn]
@@ -203,8 +182,7 @@
 #define RCPC3_VSTL1_LANE_F64(ptr, val, lane) WORD $(0x0d018400|(((ptr)&31)<<5)|((val)&31))
 
 
-// vstl1q_lane_f64: Store-release a single-element structure from one lane of one register.
-// This instruction stores the specified element of a SIMD&FP register to memory.
+// vstl1q_lane_f64
 //
 //	void vstl1q_lane_f64(float64_t *ptr, float64x2_t val, const int lane)
 //	rcpc3: stl1 {Vt.d}[lane],[Xn]
@@ -216,8 +194,7 @@
 #define RCPC3_VSTL1Q_LANE_F64(ptr, val, lane) WORD $(0x0d018400|(((ptr)&31)<<5)|((val)&31)|(((lane)&1)<<30))
 
 
-// vstl1_lane_p64: Store-release a single-element structure from one lane of one register. This
-// instruction stores the specified element of a SIMD&FP register to memory.
+// vstl1_lane_p64
 //
 //	void vstl1_lane_p64(poly64_t *ptr, poly64x1_t val, const int lane)
 //	rcpc3: stl1 {Vt.d}[lane],[Xn]
@@ -229,8 +206,7 @@
 #define RCPC3_VSTL1_LANE_P64(ptr, val, lane) WORD $(0x0d018400|(((ptr)&31)<<5)|((val)&31))
 
 
-// vstl1q_lane_p64: Store-release a single-element structure from one lane of one register.
-// This instruction stores the specified element of a SIMD&FP register to memory.
+// vstl1q_lane_p64
 //
 //	void vstl1q_lane_p64(poly64_t *ptr, poly64x2_t val, const int lane)
 //	rcpc3: stl1 {Vt.d}[lane],[Xn]

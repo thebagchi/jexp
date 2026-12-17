@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,10 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _cmpccxadd_epi32: Compares the value from the memory "__A" with the value of "__B". If the
-// specified condition "__D" is met, then add the third operand "__C" to the "__A" and write it
-// into "__A", else the value of "__A" is unchanged. The return value is the original value of
-// "__A".
+// _cmpccxadd_epi32
 //
 //	int _cmpccxadd_epi32(void* __A, int __B, int __C, const int __D)
 //	CMPCCXADD: cmpoxadd m32, r32, r32; cmpnoxadd m32, r32, r32; cmpbxadd m32, r32, r32; cmpnbxadd m32, r32, r32; cmpzxadd m32, r32, r32; cmpnzxadd m32, r32, r32; cmpbexadd m32, r32, r32; cmpnbexadd m32, r32, r32; cmpsxadd m32, r32, r32; cmpnsxadd m32, r32, r32; cmppxadd m32, r32, r32; cmpnpxadd m32, r32, r32; cmplxadd m32, r32, r32; cmpnlxadd m32, r32, r32; cmplexadd m32, r32, r32; cmpnlexadd m32, r32, r32
@@ -45,10 +56,7 @@
 	BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
 
 
-// _cmpccxadd_epi64: Compares the value from the memory "__A" with the value of "__B". If the
-// specified condition "__D" is met, then add the third operand "__C" to the "__A" and write it
-// into "__A", else the value of "__A" is unchanged. The return value is the original value of
-// "__A".
+// _cmpccxadd_epi64
 //
 //	__int64 _cmpccxadd_epi64(void* __A, __int64 __B, __int64 __C, const int __D)
 //	CMPCCXADD: cmpoxadd m64, r64, r64; cmpnoxadd m64, r64, r64; cmpbxadd m64, r64, r64; cmpnbxadd m64, r64, r64; cmpzxadd m64, r64, r64; cmpnzxadd m64, r64, r64; cmpbexadd m64, r64, r64; cmpnbexadd m64, r64, r64; cmpsxadd m64, r64, r64; cmpnsxadd m64, r64, r64; cmppxadd m64, r64, r64; cmpnpxadd m64, r64, r64; cmplxadd m64, r64, r64; cmpnlxadd m64, r64, r64; cmplexadd m64, r64, r64; cmpnlexadd m64, r64, r64

@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,7 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _readfsbase_u32: Read the FS segment base register and store the 32-bit result in "dst".
+// _readfsbase_u32
 //
 //	unsigned int _readfsbase_u32()
 //	FSGSBASE: rdfsbase r32
@@ -33,7 +47,7 @@
 #define FSGSBASE_READFSBASE_U32(dst) RDFSBASEL dst
 
 
-// _readfsbase_u64: Read the FS segment base register and store the 64-bit result in "dst".
+// _readfsbase_u64
 //
 //	unsigned __int64 _readfsbase_u64()
 //	FSGSBASE: rdfsbase r64
@@ -41,7 +55,7 @@
 #define FSGSBASE_READFSBASE_U64(dst) RDFSBASEQ dst
 
 
-// _readgsbase_u32: Read the GS segment base register and store the 32-bit result in "dst".
+// _readgsbase_u32
 //
 //	unsigned int _readgsbase_u32()
 //	FSGSBASE: rdgsbase r32
@@ -49,7 +63,7 @@
 #define FSGSBASE_READGSBASE_U32(dst) RDGSBASEL dst
 
 
-// _readgsbase_u64: Read the GS segment base register and store the 64-bit result in "dst".
+// _readgsbase_u64
 //
 //	unsigned __int64 _readgsbase_u64()
 //	FSGSBASE: rdgsbase r64
@@ -57,7 +71,7 @@
 #define FSGSBASE_READGSBASE_U64(dst) RDGSBASEQ dst
 
 
-// _writefsbase_u32: Write the unsigned 32-bit integer "a" to the FS segment base register.
+// _writefsbase_u32
 //
 //	void _writefsbase_u32(unsigned int a)
 //	FSGSBASE: wrfsbase r32
@@ -65,7 +79,7 @@
 #define FSGSBASE_WRITEFSBASE_U32(a) WRFSBASEL a
 
 
-// _writefsbase_u64: Write the unsigned 64-bit integer "a" to the FS segment base register.
+// _writefsbase_u64
 //
 //	void _writefsbase_u64(unsigned __int64 a)
 //	FSGSBASE: wrfsbase r64
@@ -73,7 +87,7 @@
 #define FSGSBASE_WRITEFSBASE_U64(a) WRFSBASEQ a
 
 
-// _writegsbase_u32: Write the unsigned 32-bit integer "a" to the GS segment base register.
+// _writegsbase_u32
 //
 //	void _writegsbase_u32(unsigned int a)
 //	FSGSBASE: wrgsbase r32
@@ -81,7 +95,7 @@
 #define FSGSBASE_WRITEGSBASE_U32(a) WRGSBASEL a
 
 
-// _writegsbase_u64: Write the unsigned 64-bit integer "a" to the GS segment base register.
+// _writegsbase_u64
 //
 //	void _writegsbase_u64(unsigned __int64 a)
 //	FSGSBASE: wrgsbase r64

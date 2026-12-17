@@ -13,6 +13,10 @@
 // int16x4x2_t) has a parameter for each register: result0, result1, ...; the registers
 // of a list follow one another (V4, V5).
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instruction, but
+// not what it does. For this, refer to the Arm documentation:
+// https://developer.arm.com/architectures/instruction-sets/intrinsics
+//
 // The Go assembler has no form of some instructions. Their macros write the machine word
 // with WORD and take register numbers, not names: 3 for V3, F3 or R3. The first note of
 // such a macro says so.
@@ -22,7 +26,7 @@
 // zig cc for the same instruction.
 
 
-// vcadd_rot90_f16: Floating-point Complex Add.
+// vcadd_rot90_f16
 //
 //	float16x4_t vcadd_rot90_f16(float16x4_t a, float16x4_t b)
 //	fcma_fullfp16: fcadd Vd.4H,Vn.4H,Vm.4H,#90
@@ -34,7 +38,7 @@
 #define FCMA_FULLFP16_VCADD_ROT90_F16(result, a, b) WORD $(0x2e40e400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcaddq_rot90_f16: Floating-point Complex Add.
+// vcaddq_rot90_f16
 //
 //	float16x8_t vcaddq_rot90_f16(float16x8_t a, float16x8_t b)
 //	fcma_fullfp16: fcadd Vd.8H,Vn.8H,Vm.8H,#90
@@ -46,7 +50,7 @@
 #define FCMA_FULLFP16_VCADDQ_ROT90_F16(result, a, b) WORD $(0x6e40e400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcadd_rot270_f16: Floating-point Complex Add.
+// vcadd_rot270_f16
 //
 //	float16x4_t vcadd_rot270_f16(float16x4_t a, float16x4_t b)
 //	fcma_fullfp16: fcadd Vd.4H,Vn.4H,Vm.4H,#270
@@ -58,7 +62,7 @@
 #define FCMA_FULLFP16_VCADD_ROT270_F16(result, a, b) WORD $(0x2e40f400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcaddq_rot270_f16: Floating-point Complex Add.
+// vcaddq_rot270_f16
 //
 //	float16x8_t vcaddq_rot270_f16(float16x8_t a, float16x8_t b)
 //	fcma_fullfp16: fcadd Vd.8H,Vn.8H,Vm.8H,#270
@@ -70,7 +74,7 @@
 #define FCMA_FULLFP16_VCADDQ_ROT270_F16(result, a, b) WORD $(0x6e40f400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcmla_f16: Floating-point Complex Multiply Accumulate.
+// vcmla_f16
 //
 //	float16x4_t vcmla_f16(float16x4_t r, float16x4_t a, float16x4_t b)
 //	fcma_fullfp16: fcmla Vd.4H,Vn.4H,Vm.4H,#0
@@ -82,7 +86,7 @@
 #define FCMA_FULLFP16_VCMLA_F16(r, a, b) WORD $(0x2e40c400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcmla_lane_f16: Floating-point Complex Multiply Accumulate (by element).
+// vcmla_lane_f16
 //
 //	float16x4_t vcmla_lane_f16(float16x4_t r, float16x4_t a, float16x4_t b, const int lane)
 //	fcma_fullfp16: fcmla Vd.4H,Vn.4H,Vm.H[lane],#0
@@ -95,7 +99,7 @@
 #define FCMA_FULLFP16_VCMLA_LANE_F16(r, a, b, lane) WORD $(0x2f401000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
-// vcmla_laneq_f16: Floating-point Complex Multiply Accumulate (by element).
+// vcmla_laneq_f16
 //
 //	float16x4_t vcmla_laneq_f16(float16x4_t r, float16x4_t a, float16x8_t b, const int lane)
 //	fcma_fullfp16: fcmla Vd.4H,Vn.4H,Vm.H[lane],#0
@@ -108,7 +112,7 @@
 #define FCMA_FULLFP16_VCMLA_LANEQ_F16(r, a, b, lane) WORD $(0x2f401000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
-// vcmlaq_f16: Floating-point Complex Multiply Accumulate.
+// vcmlaq_f16
 //
 //	float16x8_t vcmlaq_f16(float16x8_t r, float16x8_t a, float16x8_t b)
 //	fcma_fullfp16: fcmla Vd.8H,Vn.8H,Vm.8H,#0
@@ -120,7 +124,7 @@
 #define FCMA_FULLFP16_VCMLAQ_F16(r, a, b) WORD $(0x6e40c400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcmlaq_lane_f16: Floating-point Complex Multiply Accumulate (by element).
+// vcmlaq_lane_f16
 //
 //	float16x8_t vcmlaq_lane_f16(float16x8_t r, float16x8_t a, float16x4_t b, const int lane)
 //	fcma_fullfp16: fcmla Vd.8H,Vn.8H,Vm.H[lane],#0
@@ -133,7 +137,7 @@
 #define FCMA_FULLFP16_VCMLAQ_LANE_F16(r, a, b, lane) WORD $(0x6f401000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
-// vcmlaq_laneq_f16: Floating-point Complex Multiply Accumulate (by element).
+// vcmlaq_laneq_f16
 //
 //	float16x8_t vcmlaq_laneq_f16(float16x8_t r, float16x8_t a, float16x8_t b, const int lane)
 //	fcma_fullfp16: fcmla Vd.8H,Vn.8H,Vm.H[lane],#0
@@ -146,7 +150,7 @@
 #define FCMA_FULLFP16_VCMLAQ_LANEQ_F16(r, a, b, lane) WORD $(0x6f401000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
-// vcmla_rot90_f16: Floating-point Complex Multiply Accumulate.
+// vcmla_rot90_f16
 //
 //	float16x4_t vcmla_rot90_f16(float16x4_t r, float16x4_t a, float16x4_t b)
 //	fcma_fullfp16: fcmla Vd.4H,Vn.4H,Vm.4H,#90
@@ -158,7 +162,7 @@
 #define FCMA_FULLFP16_VCMLA_ROT90_F16(r, a, b) WORD $(0x2e40cc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcmla_rot90_lane_f16: Floating-point Complex Multiply Accumulate (by element).
+// vcmla_rot90_lane_f16
 //
 //	float16x4_t vcmla_rot90_lane_f16(float16x4_t r, float16x4_t a, float16x4_t b, const int lane)
 //	fcma_fullfp16: fcmla Vd.4H,Vn.4H,Vm.H[lane],#90
@@ -171,7 +175,7 @@
 #define FCMA_FULLFP16_VCMLA_ROT90_LANE_F16(r, a, b, lane) WORD $(0x2f403000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
-// vcmla_rot90_laneq_f16: Floating-point Complex Multiply Accumulate (by element).
+// vcmla_rot90_laneq_f16
 //
 //	float16x4_t vcmla_rot90_laneq_f16(float16x4_t r, float16x4_t a, float16x8_t b, const int lane)
 //	fcma_fullfp16: fcmla Vd.4H,Vn.4H,Vm.H[lane],#90
@@ -184,7 +188,7 @@
 #define FCMA_FULLFP16_VCMLA_ROT90_LANEQ_F16(r, a, b, lane) WORD $(0x2f403000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
-// vcmlaq_rot90_f16: Floating-point Complex Multiply Accumulate.
+// vcmlaq_rot90_f16
 //
 //	float16x8_t vcmlaq_rot90_f16(float16x8_t r, float16x8_t a, float16x8_t b)
 //	fcma_fullfp16: fcmla Vd.8H,Vn.8H,Vm.8H,#90
@@ -196,7 +200,7 @@
 #define FCMA_FULLFP16_VCMLAQ_ROT90_F16(r, a, b) WORD $(0x6e40cc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcmlaq_rot90_lane_f16: Floating-point Complex Multiply Accumulate (by element).
+// vcmlaq_rot90_lane_f16
 //
 //	float16x8_t vcmlaq_rot90_lane_f16(float16x8_t r, float16x8_t a, float16x4_t b, const int lane)
 //	fcma_fullfp16: fcmla Vd.8H,Vn.8H,Vm.H[lane],#90
@@ -209,7 +213,7 @@
 #define FCMA_FULLFP16_VCMLAQ_ROT90_LANE_F16(r, a, b, lane) WORD $(0x6f403000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
-// vcmlaq_rot90_laneq_f16: Floating-point Complex Multiply Accumulate (by element).
+// vcmlaq_rot90_laneq_f16
 //
 //	float16x8_t vcmlaq_rot90_laneq_f16(float16x8_t r, float16x8_t a, float16x8_t b, const int lane)
 //	fcma_fullfp16: fcmla Vd.8H,Vn.8H,Vm.H[lane],#90
@@ -222,7 +226,7 @@
 #define FCMA_FULLFP16_VCMLAQ_ROT90_LANEQ_F16(r, a, b, lane) WORD $(0x6f403000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
-// vcmla_rot180_f16: Floating-point Complex Multiply Accumulate.
+// vcmla_rot180_f16
 //
 //	float16x4_t vcmla_rot180_f16(float16x4_t r, float16x4_t a, float16x4_t b)
 //	fcma_fullfp16: fcmla Vd.4H,Vn.4H,Vm.4H,#180
@@ -234,7 +238,7 @@
 #define FCMA_FULLFP16_VCMLA_ROT180_F16(r, a, b) WORD $(0x2e40d400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcmla_rot180_lane_f16: Floating-point Complex Multiply Accumulate (by element).
+// vcmla_rot180_lane_f16
 //
 //	float16x4_t vcmla_rot180_lane_f16(float16x4_t r, float16x4_t a, float16x4_t b, const int lane)
 //	fcma_fullfp16: fcmla Vd.4H,Vn.4H,Vm.H[lane],#180
@@ -247,7 +251,7 @@
 #define FCMA_FULLFP16_VCMLA_ROT180_LANE_F16(r, a, b, lane) WORD $(0x2f405000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
-// vcmla_rot180_laneq_f16: Floating-point Complex Multiply Accumulate (by element).
+// vcmla_rot180_laneq_f16
 //
 //	float16x4_t vcmla_rot180_laneq_f16(float16x4_t r, float16x4_t a, float16x8_t b, const int lane)
 //	fcma_fullfp16: fcmla Vd.4H,Vn.4H,Vm.H[lane],#180
@@ -260,7 +264,7 @@
 #define FCMA_FULLFP16_VCMLA_ROT180_LANEQ_F16(r, a, b, lane) WORD $(0x2f405000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
-// vcmlaq_rot180_f16: Floating-point Complex Multiply Accumulate.
+// vcmlaq_rot180_f16
 //
 //	float16x8_t vcmlaq_rot180_f16(float16x8_t r, float16x8_t a, float16x8_t b)
 //	fcma_fullfp16: fcmla Vd.8H,Vn.8H,Vm.8H,#180
@@ -272,7 +276,7 @@
 #define FCMA_FULLFP16_VCMLAQ_ROT180_F16(r, a, b) WORD $(0x6e40d400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcmlaq_rot180_lane_f16: Floating-point Complex Multiply Accumulate (by element).
+// vcmlaq_rot180_lane_f16
 //
 //	float16x8_t vcmlaq_rot180_lane_f16(float16x8_t r, float16x8_t a, float16x4_t b, const int lane)
 //	fcma_fullfp16: fcmla Vd.8H,Vn.8H,Vm.H[lane],#180
@@ -285,7 +289,7 @@
 #define FCMA_FULLFP16_VCMLAQ_ROT180_LANE_F16(r, a, b, lane) WORD $(0x6f405000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
-// vcmlaq_rot180_laneq_f16: Floating-point Complex Multiply Accumulate (by element).
+// vcmlaq_rot180_laneq_f16
 //
 //	float16x8_t vcmlaq_rot180_laneq_f16(float16x8_t r, float16x8_t a, float16x8_t b, const int lane)
 //	fcma_fullfp16: fcmla Vd.8H,Vn.8H,Vm.H[lane],#180
@@ -298,7 +302,7 @@
 #define FCMA_FULLFP16_VCMLAQ_ROT180_LANEQ_F16(r, a, b, lane) WORD $(0x6f405000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
-// vcmla_rot270_f16: Floating-point Complex Multiply Accumulate.
+// vcmla_rot270_f16
 //
 //	float16x4_t vcmla_rot270_f16(float16x4_t r, float16x4_t a, float16x4_t b)
 //	fcma_fullfp16: fcmla Vd.4H,Vn.4H,Vm.4H,#270
@@ -310,7 +314,7 @@
 #define FCMA_FULLFP16_VCMLA_ROT270_F16(r, a, b) WORD $(0x2e40dc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcmla_rot270_lane_f16: Floating-point Complex Multiply Accumulate (by element).
+// vcmla_rot270_lane_f16
 //
 //	float16x4_t vcmla_rot270_lane_f16(float16x4_t r, float16x4_t a, float16x4_t b, const int lane)
 //	fcma_fullfp16: fcmla Vd.4H,Vn.4H,Vm.H[lane],#270
@@ -323,7 +327,7 @@
 #define FCMA_FULLFP16_VCMLA_ROT270_LANE_F16(r, a, b, lane) WORD $(0x2f407000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
-// vcmla_rot270_laneq_f16: Floating-point Complex Multiply Accumulate (by element).
+// vcmla_rot270_laneq_f16
 //
 //	float16x4_t vcmla_rot270_laneq_f16(float16x4_t r, float16x4_t a, float16x8_t b, const int lane)
 //	fcma_fullfp16: fcmla Vd.4H,Vn.4H,Vm.H[lane],#270
@@ -336,7 +340,7 @@
 #define FCMA_FULLFP16_VCMLA_ROT270_LANEQ_F16(r, a, b, lane) WORD $(0x2f407000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
-// vcmlaq_rot270_f16: Floating-point Complex Multiply Accumulate.
+// vcmlaq_rot270_f16
 //
 //	float16x8_t vcmlaq_rot270_f16(float16x8_t r, float16x8_t a, float16x8_t b)
 //	fcma_fullfp16: fcmla Vd.8H,Vn.8H,Vm.8H,#270
@@ -348,7 +352,7 @@
 #define FCMA_FULLFP16_VCMLAQ_ROT270_F16(r, a, b) WORD $(0x6e40dc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
-// vcmlaq_rot270_lane_f16: Floating-point Complex Multiply Accumulate (by element).
+// vcmlaq_rot270_lane_f16
 //
 //	float16x8_t vcmlaq_rot270_lane_f16(float16x8_t r, float16x8_t a, float16x4_t b, const int lane)
 //	fcma_fullfp16: fcmla Vd.8H,Vn.8H,Vm.H[lane],#270
@@ -361,7 +365,7 @@
 #define FCMA_FULLFP16_VCMLAQ_ROT270_LANE_F16(r, a, b, lane) WORD $(0x6f407000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
-// vcmlaq_rot270_laneq_f16: Floating-point Complex Multiply Accumulate (by element).
+// vcmlaq_rot270_laneq_f16
 //
 //	float16x8_t vcmlaq_rot270_laneq_f16(float16x8_t r, float16x8_t a, float16x8_t b, const int lane)
 //	fcma_fullfp16: fcmla Vd.8H,Vn.8H,Vm.H[lane],#270

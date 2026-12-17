@@ -4,6 +4,6 @@
 // of the headers is here so that go build sees a change of a header: it
 // tracks only the files of the package directory.
 //
-// arch headers: 33bf8e6fbb12ee3e
+// arch headers: d49ce0e50d41ee65
 
 #include "../../arch/arm/internal/neon.h"

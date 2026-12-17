@@ -142,6 +142,13 @@ func (b *ArmGoBuild) Feature(name string) string {
 	return arm.NEON
 }
 
+// ArmGoDoc gives the doc comment of the Go equivalent of a form. It does not have the
+// description of the Arm data: the terms of Arm do not allow copies.
+func ArmGoDoc(name string, f *arm.Form) string {
+	return "// " + name + " does the same as the intrinsic " + f.In().Name() + " (" +
+		arm.InstrText(f.In()) + ")."
+}
+
 // Add adds the Go equivalent of a form, or notes why it has none.
 func (b *ArmGoBuild) Add(f *arm.Form, byInstr map[string]string) {
 	op := ArmOpOf(f, byInstr)
@@ -161,16 +168,11 @@ func (b *ArmGoBuild) Add(f *arm.Form, byInstr map[string]string) {
 		trimmed = strings.TrimLeft(f.In().Name(), "_")
 		feature = b.Feature(trimmed)
 		name    = strings.ToUpper(feature + "_" + trimmed)
-		desc    = strings.TrimSpace(f.In().Desc())
-		doc     = fmt.Sprintf("// %s is %s: %s", name, f.In().Name(), desc)
+		doc     = ArmGoDoc(name, f)
 	)
 
 	if b.seen[name] {
 		return
-	}
-
-	if !strings.HasSuffix(doc, ".") {
-		doc += "."
 	}
 
 	code, why := NewArmWrapper(f, op, b.fields[op]).Wrap(name, doc)

@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,9 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm256_mask_andnot_pd: Compute the bitwise NOT of packed double-precision (64-bit)
-// floating-point elements in "a" and then AND with "b", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_andnot_pd
 //
 //	__m256d _mm256_mask_andnot_pd(__m256d src, __mmask8 k, __m256d a, __m256d b)
 //	AVX512DQ, AVX512VL: vandnpd ymm {k}, ymm, ymm
@@ -38,9 +50,7 @@
 #define AVX512DQ_MM256_MASK_ANDNOT_PD(src, k, a, b) VANDNPD b, a, k, src
 
 
-// _mm256_maskz_andnot_pd: Compute the bitwise NOT of packed double-precision (64-bit)
-// floating-point elements in "a" and then AND with "b", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_andnot_pd
 //
 //	__m256d _mm256_maskz_andnot_pd(__mmask8 k, __m256d a, __m256d b)
 //	AVX512DQ, AVX512VL: vandnpd ymm {z}, ymm, ymm
@@ -51,9 +61,7 @@
 #define AVX512DQ_MM256_MASKZ_ANDNOT_PD(dst, k, a, b) VANDNPD.Z b, a, k, dst
 
 
-// _mm_mask_andnot_pd: Compute the bitwise NOT of packed double-precision (64-bit)
-// floating-point elements in "a" and then AND with "b", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_andnot_pd
 //
 //	__m128d _mm_mask_andnot_pd(__m128d src, __mmask8 k, __m128d a, __m128d b)
 //	AVX512DQ, AVX512VL: vandnpd xmm {k}, xmm, xmm
@@ -64,9 +72,7 @@
 #define AVX512DQ_MM_MASK_ANDNOT_PD(src, k, a, b) VANDNPD b, a, k, src
 
 
-// _mm_maskz_andnot_pd: Compute the bitwise NOT of packed double-precision (64-bit)
-// floating-point elements in "a" and then AND with "b", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_andnot_pd
 //
 //	__m128d _mm_maskz_andnot_pd(__mmask8 k, __m128d a, __m128d b)
 //	AVX512DQ, AVX512VL: vandnpd xmm {z}, xmm, xmm
@@ -77,9 +83,7 @@
 #define AVX512DQ_MM_MASKZ_ANDNOT_PD(dst, k, a, b) VANDNPD.Z b, a, k, dst
 
 
-// _mm256_mask_andnot_ps: Compute the bitwise NOT of packed single-precision (32-bit)
-// floating-point elements in "a" and then AND with "b", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_andnot_ps
 //
 //	__m256 _mm256_mask_andnot_ps(__m256 src, __mmask8 k, __m256 a, __m256 b)
 //	AVX512DQ, AVX512VL: vandnps ymm {k}, ymm, ymm
@@ -90,9 +94,7 @@
 #define AVX512DQ_MM256_MASK_ANDNOT_PS(src, k, a, b) VANDNPS b, a, k, src
 
 
-// _mm256_maskz_andnot_ps: Compute the bitwise NOT of packed single-precision (32-bit)
-// floating-point elements in "a" and then AND with "b", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_andnot_ps
 //
 //	__m256 _mm256_maskz_andnot_ps(__mmask8 k, __m256 a, __m256 b)
 //	AVX512DQ, AVX512VL: vandnps ymm {z}, ymm, ymm
@@ -103,9 +105,7 @@
 #define AVX512DQ_MM256_MASKZ_ANDNOT_PS(dst, k, a, b) VANDNPS.Z b, a, k, dst
 
 
-// _mm_mask_andnot_ps: Compute the bitwise NOT of packed single-precision (32-bit)
-// floating-point elements in "a" and then AND with "b", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_andnot_ps
 //
 //	__m128 _mm_mask_andnot_ps(__m128 src, __mmask8 k, __m128 a, __m128 b)
 //	AVX512DQ, AVX512VL: vandnps xmm {k}, xmm, xmm
@@ -116,9 +116,7 @@
 #define AVX512DQ_MM_MASK_ANDNOT_PS(src, k, a, b) VANDNPS b, a, k, src
 
 
-// _mm_maskz_andnot_ps: Compute the bitwise NOT of packed single-precision (32-bit)
-// floating-point elements in "a" and then AND with "b", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_andnot_ps
 //
 //	__m128 _mm_maskz_andnot_ps(__mmask8 k, __m128 a, __m128 b)
 //	AVX512DQ, AVX512VL: vandnps xmm {z}, xmm, xmm
@@ -129,9 +127,7 @@
 #define AVX512DQ_MM_MASKZ_ANDNOT_PS(dst, k, a, b) VANDNPS.Z b, a, k, dst
 
 
-// _mm256_mask_and_pd: Compute the bitwise AND of packed double-precision (64-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_and_pd
 //
 //	__m256d _mm256_mask_and_pd(__m256d src, __mmask8 k, __m256d a, __m256d b)
 //	AVX512DQ, AVX512VL: vandpd ymm {k}, ymm, ymm
@@ -142,9 +138,7 @@
 #define AVX512DQ_MM256_MASK_AND_PD(src, k, a, b) VANDPD b, a, k, src
 
 
-// _mm256_maskz_and_pd: Compute the bitwise AND of packed double-precision (64-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_and_pd
 //
 //	__m256d _mm256_maskz_and_pd(__mmask8 k, __m256d a, __m256d b)
 //	AVX512DQ, AVX512VL: vandpd ymm {z}, ymm, ymm
@@ -155,9 +149,7 @@
 #define AVX512DQ_MM256_MASKZ_AND_PD(dst, k, a, b) VANDPD.Z b, a, k, dst
 
 
-// _mm_mask_and_pd: Compute the bitwise AND of packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_and_pd
 //
 //	__m128d _mm_mask_and_pd(__m128d src, __mmask8 k, __m128d a, __m128d b)
 //	AVX512DQ, AVX512VL: vandpd xmm {k}, xmm, xmm
@@ -168,9 +160,7 @@
 #define AVX512DQ_MM_MASK_AND_PD(src, k, a, b) VANDPD b, a, k, src
 
 
-// _mm_maskz_and_pd: Compute the bitwise AND of packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_and_pd
 //
 //	__m128d _mm_maskz_and_pd(__mmask8 k, __m128d a, __m128d b)
 //	AVX512DQ, AVX512VL: vandpd xmm {z}, xmm, xmm
@@ -181,9 +171,7 @@
 #define AVX512DQ_MM_MASKZ_AND_PD(dst, k, a, b) VANDPD.Z b, a, k, dst
 
 
-// _mm256_mask_and_ps: Compute the bitwise AND of packed single-precision (32-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_and_ps
 //
 //	__m256 _mm256_mask_and_ps(__m256 src, __mmask8 k, __m256 a, __m256 b)
 //	AVX512DQ, AVX512VL: vandps ymm {k}, ymm, ymm
@@ -194,9 +182,7 @@
 #define AVX512DQ_MM256_MASK_AND_PS(src, k, a, b) VANDPS b, a, k, src
 
 
-// _mm256_maskz_and_ps: Compute the bitwise AND of packed single-precision (32-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_and_ps
 //
 //	__m256 _mm256_maskz_and_ps(__mmask8 k, __m256 a, __m256 b)
 //	AVX512DQ, AVX512VL: vandps ymm {z}, ymm, ymm
@@ -207,9 +193,7 @@
 #define AVX512DQ_MM256_MASKZ_AND_PS(dst, k, a, b) VANDPS.Z b, a, k, dst
 
 
-// _mm_mask_and_ps: Compute the bitwise AND of packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_and_ps
 //
 //	__m128 _mm_mask_and_ps(__m128 src, __mmask8 k, __m128 a, __m128 b)
 //	AVX512DQ, AVX512VL: vandps xmm {k}, xmm, xmm
@@ -220,9 +204,7 @@
 #define AVX512DQ_MM_MASK_AND_PS(src, k, a, b) VANDPS b, a, k, src
 
 
-// _mm_maskz_and_ps: Compute the bitwise AND of packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_and_ps
 //
 //	__m128 _mm_maskz_and_ps(__mmask8 k, __m128 a, __m128 b)
 //	AVX512DQ, AVX512VL: vandps xmm {z}, xmm, xmm
@@ -233,9 +215,7 @@
 #define AVX512DQ_MM_MASKZ_AND_PS(dst, k, a, b) VANDPS.Z b, a, k, dst
 
 
-// _mm256_mask_or_pd: Compute the bitwise OR of packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_or_pd
 //
 //	__m256d _mm256_mask_or_pd(__m256d src, __mmask8 k, __m256d a, __m256d b)
 //	AVX512DQ, AVX512VL: vorpd ymm {k}, ymm, ymm
@@ -246,9 +226,7 @@
 #define AVX512DQ_MM256_MASK_OR_PD(src, k, a, b) VORPD b, a, k, src
 
 
-// _mm256_maskz_or_pd: Compute the bitwise OR of packed double-precision (64-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_or_pd
 //
 //	__m256d _mm256_maskz_or_pd(__mmask8 k, __m256d a, __m256d b)
 //	AVX512DQ, AVX512VL: vorpd ymm {z}, ymm, ymm
@@ -259,9 +237,7 @@
 #define AVX512DQ_MM256_MASKZ_OR_PD(dst, k, a, b) VORPD.Z b, a, k, dst
 
 
-// _mm_mask_or_pd: Compute the bitwise OR of packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_or_pd
 //
 //	__m128d _mm_mask_or_pd(__m128d src, __mmask8 k, __m128d a, __m128d b)
 //	AVX512DQ, AVX512VL: vorpd xmm {k}, xmm, xmm
@@ -272,9 +248,7 @@
 #define AVX512DQ_MM_MASK_OR_PD(src, k, a, b) VORPD b, a, k, src
 
 
-// _mm_maskz_or_pd: Compute the bitwise OR of packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_or_pd
 //
 //	__m128d _mm_maskz_or_pd(__mmask8 k, __m128d a, __m128d b)
 //	AVX512DQ, AVX512VL: vorpd xmm {z}, xmm, xmm
@@ -285,9 +259,7 @@
 #define AVX512DQ_MM_MASKZ_OR_PD(dst, k, a, b) VORPD.Z b, a, k, dst
 
 
-// _mm256_mask_or_ps: Compute the bitwise OR of packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_or_ps
 //
 //	__m256 _mm256_mask_or_ps(__m256 src, __mmask8 k, __m256 a, __m256 b)
 //	AVX512DQ, AVX512VL: vorps ymm {k}, ymm, ymm
@@ -298,9 +270,7 @@
 #define AVX512DQ_MM256_MASK_OR_PS(src, k, a, b) VORPS b, a, k, src
 
 
-// _mm256_maskz_or_ps: Compute the bitwise OR of packed single-precision (32-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_or_ps
 //
 //	__m256 _mm256_maskz_or_ps(__mmask8 k, __m256 a, __m256 b)
 //	AVX512DQ, AVX512VL: vorps ymm {z}, ymm, ymm
@@ -311,9 +281,7 @@
 #define AVX512DQ_MM256_MASKZ_OR_PS(dst, k, a, b) VORPS.Z b, a, k, dst
 
 
-// _mm_mask_or_ps: Compute the bitwise OR of packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_or_ps
 //
 //	__m128 _mm_mask_or_ps(__m128 src, __mmask8 k, __m128 a, __m128 b)
 //	AVX512DQ, AVX512VL: vorps xmm {k}, xmm, xmm
@@ -324,9 +292,7 @@
 #define AVX512DQ_MM_MASK_OR_PS(src, k, a, b) VORPS b, a, k, src
 
 
-// _mm_maskz_or_ps: Compute the bitwise OR of packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_or_ps
 //
 //	__m128 _mm_maskz_or_ps(__mmask8 k, __m128 a, __m128 b)
 //	AVX512DQ, AVX512VL: vorps xmm {z}, xmm, xmm
@@ -337,9 +303,7 @@
 #define AVX512DQ_MM_MASKZ_OR_PS(dst, k, a, b) VORPS.Z b, a, k, dst
 
 
-// _mm256_mask_xor_pd: Compute the bitwise XOR of packed double-precision (64-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_xor_pd
 //
 //	__m256d _mm256_mask_xor_pd(__m256d src, __mmask8 k, __m256d a, __m256d b)
 //	AVX512DQ, AVX512VL: vxorpd ymm {k}, ymm, ymm
@@ -350,9 +314,7 @@
 #define AVX512DQ_MM256_MASK_XOR_PD(src, k, a, b) VXORPD b, a, k, src
 
 
-// _mm256_maskz_xor_pd: Compute the bitwise XOR of packed double-precision (64-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_xor_pd
 //
 //	__m256d _mm256_maskz_xor_pd(__mmask8 k, __m256d a, __m256d b)
 //	AVX512DQ, AVX512VL: vxorpd ymm {z}, ymm, ymm
@@ -363,9 +325,7 @@
 #define AVX512DQ_MM256_MASKZ_XOR_PD(dst, k, a, b) VXORPD.Z b, a, k, dst
 
 
-// _mm_mask_xor_pd: Compute the bitwise XOR of packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_xor_pd
 //
 //	__m128d _mm_mask_xor_pd(__m128d src, __mmask8 k, __m128d a, __m128d b)
 //	AVX512DQ, AVX512VL: vxorpd xmm {k}, xmm, xmm
@@ -376,9 +336,7 @@
 #define AVX512DQ_MM_MASK_XOR_PD(src, k, a, b) VXORPD b, a, k, src
 
 
-// _mm_maskz_xor_pd: Compute the bitwise XOR of packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_xor_pd
 //
 //	__m128d _mm_maskz_xor_pd(__mmask8 k, __m128d a, __m128d b)
 //	AVX512DQ, AVX512VL: vxorpd xmm {z}, xmm, xmm
@@ -389,9 +347,7 @@
 #define AVX512DQ_MM_MASKZ_XOR_PD(dst, k, a, b) VXORPD.Z b, a, k, dst
 
 
-// _mm256_mask_xor_ps: Compute the bitwise XOR of packed single-precision (32-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_xor_ps
 //
 //	__m256 _mm256_mask_xor_ps(__m256 src, __mmask8 k, __m256 a, __m256 b)
 //	AVX512DQ, AVX512VL: vxorps ymm {k}, ymm, ymm
@@ -402,9 +358,7 @@
 #define AVX512DQ_MM256_MASK_XOR_PS(src, k, a, b) VXORPS b, a, k, src
 
 
-// _mm256_maskz_xor_ps: Compute the bitwise XOR of packed single-precision (32-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_xor_ps
 //
 //	__m256 _mm256_maskz_xor_ps(__mmask8 k, __m256 a, __m256 b)
 //	AVX512DQ, AVX512VL: vxorps ymm {z}, ymm, ymm
@@ -415,9 +369,7 @@
 #define AVX512DQ_MM256_MASKZ_XOR_PS(dst, k, a, b) VXORPS.Z b, a, k, dst
 
 
-// _mm_mask_xor_ps: Compute the bitwise XOR of packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_xor_ps
 //
 //	__m128 _mm_mask_xor_ps(__m128 src, __mmask8 k, __m128 a, __m128 b)
 //	AVX512DQ, AVX512VL: vxorps xmm {k}, xmm, xmm
@@ -428,9 +380,7 @@
 #define AVX512DQ_MM_MASK_XOR_PS(src, k, a, b) VXORPS b, a, k, src
 
 
-// _mm_maskz_xor_ps: Compute the bitwise XOR of packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_xor_ps
 //
 //	__m128 _mm_maskz_xor_ps(__mmask8 k, __m128 a, __m128 b)
 //	AVX512DQ, AVX512VL: vxorps xmm {z}, xmm, xmm
@@ -441,8 +391,7 @@
 #define AVX512DQ_MM_MASKZ_XOR_PS(dst, k, a, b) VXORPS.Z b, a, k, dst
 
 
-// _mm256_broadcast_f32x2: Broadcast the lower 2 packed single-precision (32-bit)
-// floating-point elements from "a" to all elements of "dst".
+// _mm256_broadcast_f32x2
 //
 //	__m256 _mm256_broadcast_f32x2(__m128 a)
 //	AVX512DQ, AVX512VL: vbroadcastf32x2 ymm, xmm
@@ -451,9 +400,7 @@
 #define AVX512DQ_MM256_BROADCAST_F32X2(dst, a) VBROADCASTF32X2 a, dst
 
 
-// _mm256_mask_broadcast_f32x2: Broadcast the lower 2 packed single-precision (32-bit)
-// floating-point elements from "a" to all elements of "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_broadcast_f32x2
 //
 //	__m256 _mm256_mask_broadcast_f32x2(__m256 src, __mmask8 k, __m128 a)
 //	AVX512DQ, AVX512VL: vbroadcastf32x2 ymm {k}, xmm
@@ -463,9 +410,7 @@
 #define AVX512DQ_MM256_MASK_BROADCAST_F32X2(src, k, a) VBROADCASTF32X2 a, k, src
 
 
-// _mm256_maskz_broadcast_f32x2: Broadcast the lower 2 packed single-precision (32-bit)
-// floating-point elements from "a" to all elements of "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_broadcast_f32x2
 //
 //	__m256 _mm256_maskz_broadcast_f32x2(__mmask8 k, __m128 a)
 //	AVX512DQ, AVX512VL: vbroadcastf32x2 ymm {z}, xmm
@@ -475,8 +420,7 @@
 #define AVX512DQ_MM256_MASKZ_BROADCAST_F32X2(dst, k, a) VBROADCASTF32X2.Z a, k, dst
 
 
-// _mm256_broadcast_f64x2: Broadcast the 2 packed double-precision (64-bit) floating-point
-// elements from "a" to all elements of "dst".
+// _mm256_broadcast_f64x2
 //
 //	__m256d _mm256_broadcast_f64x2(__m128d a)
 //	AVX512DQ, AVX512VL: vbroadcastf64x2 ymm, m128
@@ -485,9 +429,7 @@
 #define AVX512DQ_MM256_BROADCAST_F64X2(dst, a) VSHUFF64X2 $0, a, a, dst
 
 
-// _mm256_mask_broadcast_f64x2: Broadcast the 2 packed double-precision (64-bit) floating-point
-// elements from "a" to all elements of "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// _mm256_mask_broadcast_f64x2
 //
 //	__m256d _mm256_mask_broadcast_f64x2(__m256d src, __mmask8 k, __m128d a)
 //	AVX512DQ, AVX512VL: vbroadcastf64x2 ymm {k}, m128
@@ -497,9 +439,7 @@
 #define AVX512DQ_MM256_MASK_BROADCAST_F64X2(src, k, a) VSHUFF64X2 $0, a, a, k, src
 
 
-// _mm256_maskz_broadcast_f64x2: Broadcast the 2 packed double-precision (64-bit)
-// floating-point elements from "a" to all elements of "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_broadcast_f64x2
 //
 //	__m256d _mm256_maskz_broadcast_f64x2(__mmask8 k, __m128d a)
 //	AVX512DQ, AVX512VL: vbroadcastf64x2 ymm {z}, m128
@@ -509,8 +449,7 @@
 #define AVX512DQ_MM256_MASKZ_BROADCAST_F64X2(dst, k, a) VSHUFF64X2.Z $0, a, a, k, dst
 
 
-// _mm256_broadcast_i32x2: Broadcast the lower 2 packed 32-bit integers from "a" to all
-// elements of "dst.
+// _mm256_broadcast_i32x2
 //
 //	__m256i _mm256_broadcast_i32x2(__m128i a)
 //	AVX512DQ, AVX512VL: vbroadcasti32x2 ymm, xmm
@@ -519,9 +458,7 @@
 #define AVX512DQ_MM256_BROADCAST_I32X2(dst, a) VBROADCASTI32X2 a, dst
 
 
-// _mm256_mask_broadcast_i32x2: Broadcast the lower 2 packed 32-bit integers from "a" to all
-// elements of "dst" using writemask "k" (elements are copied from "src" when the corresponding
-// mask bit is not set).
+// _mm256_mask_broadcast_i32x2
 //
 //	__m256i _mm256_mask_broadcast_i32x2(__m256i src, __mmask8 k, __m128i a)
 //	AVX512DQ, AVX512VL: vbroadcasti32x2 ymm {k}, xmm
@@ -531,9 +468,7 @@
 #define AVX512DQ_MM256_MASK_BROADCAST_I32X2(src, k, a) VBROADCASTI32X2 a, k, src
 
 
-// _mm256_maskz_broadcast_i32x2: Broadcast the lower 2 packed 32-bit integers from "a" to all
-// elements of "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// _mm256_maskz_broadcast_i32x2
 //
 //	__m256i _mm256_maskz_broadcast_i32x2(__mmask8 k, __m128i a)
 //	AVX512DQ, AVX512VL: vbroadcasti32x2 ymm {z}, xmm
@@ -543,8 +478,7 @@
 #define AVX512DQ_MM256_MASKZ_BROADCAST_I32X2(dst, k, a) VBROADCASTI32X2.Z a, k, dst
 
 
-// _mm_broadcast_i32x2: Broadcast the lower 2 packed 32-bit integers from "a" to all elements
-// of "dst.
+// _mm_broadcast_i32x2
 //
 //	__m128i _mm_broadcast_i32x2(__m128i a)
 //	AVX512DQ, AVX512VL: vbroadcasti32x2 xmm, xmm
@@ -553,9 +487,7 @@
 #define AVX512DQ_MM_BROADCAST_I32X2(dst, a) VBROADCASTI32X2 a, dst
 
 
-// _mm_mask_broadcast_i32x2: Broadcast the lower 2 packed 32-bit integers from "a" to all
-// elements of "dst" using writemask "k" (elements are copied from "src" when the corresponding
-// mask bit is not set).
+// _mm_mask_broadcast_i32x2
 //
 //	__m128i _mm_mask_broadcast_i32x2(__m128i src, __mmask8 k, __m128i a)
 //	AVX512DQ, AVX512VL: vbroadcasti32x2 xmm {k}, xmm
@@ -565,9 +497,7 @@
 #define AVX512DQ_MM_MASK_BROADCAST_I32X2(src, k, a) VBROADCASTI32X2 a, k, src
 
 
-// _mm_maskz_broadcast_i32x2: Broadcast the lower 2 packed 32-bit integers from "a" to all
-// elements of "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// _mm_maskz_broadcast_i32x2
 //
 //	__m128i _mm_maskz_broadcast_i32x2(__mmask8 k, __m128i a)
 //	AVX512DQ, AVX512VL: vbroadcasti32x2 xmm {z}, xmm
@@ -577,8 +507,7 @@
 #define AVX512DQ_MM_MASKZ_BROADCAST_I32X2(dst, k, a) VBROADCASTI32X2.Z a, k, dst
 
 
-// _mm256_broadcast_i64x2: Broadcast the 2 packed 64-bit integers from "a" to all elements of
-// "dst".
+// _mm256_broadcast_i64x2
 //
 //	__m256i _mm256_broadcast_i64x2(__m128i a)
 //	AVX512DQ, AVX512VL: vbroadcasti64x2 ymm, m128
@@ -587,9 +516,7 @@
 #define AVX512DQ_MM256_BROADCAST_I64X2(dst, a) VSHUFI64X2 $0, a, a, dst
 
 
-// _mm256_mask_broadcast_i64x2: Broadcast the 2 packed 64-bit integers from "a" to all elements
-// of "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit
-// is not set).
+// _mm256_mask_broadcast_i64x2
 //
 //	__m256i _mm256_mask_broadcast_i64x2(__m256i src, __mmask8 k, __m128i a)
 //	AVX512DQ, AVX512VL: vbroadcasti64x2 ymm {k}, m128
@@ -599,9 +526,7 @@
 #define AVX512DQ_MM256_MASK_BROADCAST_I64X2(src, k, a) VSHUFI64X2 $0, a, a, k, src
 
 
-// _mm256_maskz_broadcast_i64x2: Broadcast the 2 packed 64-bit integers from "a" to all
-// elements of "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// _mm256_maskz_broadcast_i64x2
 //
 //	__m256i _mm256_maskz_broadcast_i64x2(__mmask8 k, __m128i a)
 //	AVX512DQ, AVX512VL: vbroadcasti64x2 ymm {z}, m128
@@ -611,8 +536,7 @@
 #define AVX512DQ_MM256_MASKZ_BROADCAST_I64X2(dst, k, a) VSHUFI64X2.Z $0, a, a, k, dst
 
 
-// _mm256_extractf64x2_pd: Extract 128 bits (composed of 2 packed double-precision (64-bit)
-// floating-point elements) from "a", selected with "imm8", and store the result in "dst".
+// _mm256_extractf64x2_pd
 //
 //	__m128d _mm256_extractf64x2_pd(__m256d a, int imm8)
 //	AVX512DQ, AVX512VL: vextractf64x2 xmm, ymm, imm8
@@ -622,10 +546,7 @@
 #define AVX512DQ_MM256_EXTRACTF64X2_PD(dst, a, imm8) VEXTRACTF64X2 $(imm8), a, dst
 
 
-// _mm256_mask_extractf64x2_pd: Extract 128 bits (composed of 2 packed double-precision
-// (64-bit) floating-point elements) from "a", selected with "imm8", and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// _mm256_mask_extractf64x2_pd
 //
 //	__m128d _mm256_mask_extractf64x2_pd(__m128d src, __mmask8 k, __m256d a, int imm8)
 //	AVX512DQ, AVX512VL: vextractf64x2 xmm {k}, ymm, imm8
@@ -636,10 +557,7 @@
 #define AVX512DQ_MM256_MASK_EXTRACTF64X2_PD(src, k, a, imm8) VEXTRACTF64X2 $(imm8), a, k, src
 
 
-// _mm256_maskz_extractf64x2_pd: Extract 128 bits (composed of 2 packed double-precision
-// (64-bit) floating-point elements) from "a", selected with "imm8", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm256_maskz_extractf64x2_pd
 //
 //	__m128d _mm256_maskz_extractf64x2_pd(__mmask8 k, __m256d a, int imm8)
 //	AVX512DQ, AVX512VL: vextractf64x2 xmm {z}, ymm, imm8
@@ -650,8 +568,7 @@
 #define AVX512DQ_MM256_MASKZ_EXTRACTF64X2_PD(dst, k, a, imm8) VEXTRACTF64X2.Z $(imm8), a, k, dst
 
 
-// _mm256_extracti64x2_epi64: Extract 128 bits (composed of 2 packed 64-bit integers) from "a",
-// selected with "imm8", and store the result in "dst".
+// _mm256_extracti64x2_epi64
 //
 //	__m128i _mm256_extracti64x2_epi64(__m256i a, int imm8)
 //	AVX512DQ, AVX512VL: vextracti64x2 xmm, ymm, imm8
@@ -661,9 +578,7 @@
 #define AVX512DQ_MM256_EXTRACTI64X2_EPI64(dst, a, imm8) VEXTRACTI64X2 $(imm8), a, dst
 
 
-// _mm256_mask_extracti64x2_epi64: Extract 128 bits (composed of 2 packed 64-bit integers) from
-// "a", selected with "imm8", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_extracti64x2_epi64
 //
 //	__m128i _mm256_mask_extracti64x2_epi64(__m128i src, __mmask8 k, __m256i a, int imm8)
 //	AVX512DQ, AVX512VL: vextracti64x2 xmm {k}, ymm, imm8
@@ -674,9 +589,7 @@
 #define AVX512DQ_MM256_MASK_EXTRACTI64X2_EPI64(src, k, a, imm8) VEXTRACTI64X2 $(imm8), a, k, src
 
 
-// _mm256_maskz_extracti64x2_epi64: Extract 128 bits (composed of 2 packed 64-bit integers)
-// from "a", selected with "imm8", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_extracti64x2_epi64
 //
 //	__m128i _mm256_maskz_extracti64x2_epi64(__mmask8 k, __m256i a, int imm8)
 //	AVX512DQ, AVX512VL: vextracti64x2 xmm {z}, ymm, imm8
@@ -687,10 +600,8 @@
 #define AVX512DQ_MM256_MASKZ_EXTRACTI64X2_EPI64(dst, k, a, imm8) VEXTRACTI64X2.Z $(imm8), a, k, dst
 
 
-// _mm256_fpclass_pd_mask: Test packed double-precision (64-bit) floating-point elements in "a"
-// for special categories specified by "imm8", and store the results in mask vector "k". The
-// bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm256_fpclass_pd_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0,
+// 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask8 _mm256_fpclass_pd_mask(__m256d a, int imm8)
 //	AVX512DQ, AVX512VL: vfpclasspd k, ymm, imm8
@@ -700,11 +611,8 @@
 #define AVX512DQ_MM256_FPCLASS_PD_MASK(k, a, imm8) VFPCLASSPDY $(imm8), a, k
 
 
-// _mm256_mask_fpclass_pd_mask: Test packed double-precision (64-bit) floating-point elements
-// in "a" for special categories specified by "imm8", and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not set).
-// The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm256_mask_fpclass_pd_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04
+// -0, 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask8 _mm256_mask_fpclass_pd_mask(__mmask8 k1, __m256d a, int imm8)
 //	AVX512DQ, AVX512VL: vfpclasspd k {k}, ymm, imm8
@@ -715,10 +623,8 @@
 #define AVX512DQ_MM256_MASK_FPCLASS_PD_MASK(k, k1, a, imm8) VFPCLASSPDY $(imm8), a, k1, k
 
 
-// _mm_fpclass_pd_mask: Test packed double-precision (64-bit) floating-point elements in "a"
-// for special categories specified by "imm8", and store the results in mask vector "k". The
-// bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm_fpclass_pd_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08
+// +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask8 _mm_fpclass_pd_mask(__m128d a, int imm8)
 //	AVX512DQ, AVX512VL: vfpclasspd k, xmm, imm8
@@ -728,11 +634,8 @@
 #define AVX512DQ_MM_FPCLASS_PD_MASK(k, a, imm8) VFPCLASSPDX $(imm8), a, k
 
 
-// _mm_mask_fpclass_pd_mask: Test packed double-precision (64-bit) floating-point elements in
-// "a" for special categories specified by "imm8", and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not set).
-// The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm_mask_fpclass_pd_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0,
+// 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask8 _mm_mask_fpclass_pd_mask(__mmask8 k1, __m128d a, int imm8)
 //	AVX512DQ, AVX512VL: vfpclasspd k {k}, xmm, imm8
@@ -743,10 +646,8 @@
 #define AVX512DQ_MM_MASK_FPCLASS_PD_MASK(k, k1, a, imm8) VFPCLASSPDX $(imm8), a, k1, k
 
 
-// _mm256_fpclass_ps_mask: Test packed single-precision (32-bit) floating-point elements in "a"
-// for special categories specified by "imm8", and store the results in mask vector "k". The
-// bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm256_fpclass_ps_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0,
+// 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask8 _mm256_fpclass_ps_mask(__m256 a, int imm8)
 //	AVX512DQ, AVX512VL: vfpclassps k, ymm, imm8
@@ -756,11 +657,8 @@
 #define AVX512DQ_MM256_FPCLASS_PS_MASK(k, a, imm8) VFPCLASSPSY $(imm8), a, k
 
 
-// _mm256_mask_fpclass_ps_mask: Test packed single-precision (32-bit) floating-point elements
-// in "a" for special categories specified by "imm8", and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not set).
-// The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm256_mask_fpclass_ps_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04
+// -0, 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask8 _mm256_mask_fpclass_ps_mask(__mmask8 k1, __m256 a, int imm8)
 //	AVX512DQ, AVX512VL: vfpclassps k {k}, ymm, imm8
@@ -771,10 +669,8 @@
 #define AVX512DQ_MM256_MASK_FPCLASS_PS_MASK(k, k1, a, imm8) VFPCLASSPSY $(imm8), a, k1, k
 
 
-// _mm_fpclass_ps_mask: Test packed single-precision (32-bit) floating-point elements in "a"
-// for special categories specified by "imm8", and store the results in mask vector "k". The
-// bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm_fpclass_ps_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08
+// +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask8 _mm_fpclass_ps_mask(__m128 a, int imm8)
 //	AVX512DQ, AVX512VL: vfpclassps k, xmm, imm8
@@ -784,11 +680,8 @@
 #define AVX512DQ_MM_FPCLASS_PS_MASK(k, a, imm8) VFPCLASSPSX $(imm8), a, k
 
 
-// _mm_mask_fpclass_ps_mask: Test packed single-precision (32-bit) floating-point elements in
-// "a" for special categories specified by "imm8", and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not set).
-// The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm_mask_fpclass_ps_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0,
+// 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask8 _mm_mask_fpclass_ps_mask(__mmask8 k1, __m128 a, int imm8)
 //	AVX512DQ, AVX512VL: vfpclassps k {k}, xmm, imm8
@@ -799,9 +692,7 @@
 #define AVX512DQ_MM_MASK_FPCLASS_PS_MASK(k, k1, a, imm8) VFPCLASSPSX $(imm8), a, k1, k
 
 
-// _mm256_insertf64x2: Copy "a" to "dst", then insert 128 bits (composed of 2 packed
-// double-precision (64-bit) floating-point elements) from "b" into "dst" at the location
-// specified by "imm8".
+// _mm256_insertf64x2
 //
 //	__m256d _mm256_insertf64x2(__m256d a, __m128d b, int imm8)
 //	AVX512DQ, AVX512VL: vinsertf64x2 ymm, ymm, xmm, imm8
@@ -812,10 +703,7 @@
 #define AVX512DQ_MM256_INSERTF64X2(dst, a, b, imm8) VINSERTF64X2 $(imm8), b, a, dst
 
 
-// _mm256_mask_insertf64x2: Copy "a" to "tmp", then insert 128 bits (composed of 2 packed
-// double-precision (64-bit) floating-point elements) from "b" into "tmp" at the location
-// specified by "imm8". Store "tmp" to "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// _mm256_mask_insertf64x2
 //
 //	__m256d _mm256_mask_insertf64x2(__m256d src, __mmask8 k, __m256d a, __m128d b, int imm8)
 //	AVX512DQ, AVX512VL: vinsertf64x2 ymm {k}, ymm, xmm, imm8
@@ -827,10 +715,7 @@
 #define AVX512DQ_MM256_MASK_INSERTF64X2(src, k, a, b, imm8) VINSERTF64X2 $(imm8), b, a, k, src
 
 
-// _mm256_maskz_insertf64x2: Copy "a" to "tmp", then insert 128 bits (composed of 2 packed
-// double-precision (64-bit) floating-point elements) from "b" into "tmp" at the location
-// specified by "imm8". Store "tmp" to "dst" using zeromask "k" (elements are zeroed out when
-// the corresponding mask bit is not set).
+// _mm256_maskz_insertf64x2
 //
 //	__m256d _mm256_maskz_insertf64x2(__mmask8 k, __m256d a, __m128d b, int imm8)
 //	AVX512DQ, AVX512VL: vinsertf64x2 ymm {z}, ymm, xmm, imm8
@@ -842,8 +727,7 @@
 #define AVX512DQ_MM256_MASKZ_INSERTF64X2(dst, k, a, b, imm8) VINSERTF64X2.Z $(imm8), b, a, k, dst
 
 
-// _mm256_inserti64x2: Copy "a" to "dst", then insert 128 bits (composed of 2 packed 64-bit
-// integers) from "b" into "dst" at the location specified by "imm8".
+// _mm256_inserti64x2
 //
 //	__m256i _mm256_inserti64x2(__m256i a, __m128i b, int imm8)
 //	AVX512DQ, AVX512VL: vinserti64x2 ymm, ymm, xmm, imm8
@@ -854,10 +738,7 @@
 #define AVX512DQ_MM256_INSERTI64X2(dst, a, b, imm8) VINSERTI64X2 $(imm8), b, a, dst
 
 
-// _mm256_mask_inserti64x2: Copy "a" to "tmp", then insert 128 bits (composed of 2 packed
-// 64-bit integers) from "b" into "tmp" at the location specified by "imm8". Store "tmp" to
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// _mm256_mask_inserti64x2
 //
 //	__m256i _mm256_mask_inserti64x2(__m256i src, __mmask8 k, __m256i a, __m128i b, int imm8)
 //	AVX512DQ, AVX512VL: vinserti64x2 ymm {k}, ymm, xmm, imm8
@@ -869,10 +750,7 @@
 #define AVX512DQ_MM256_MASK_INSERTI64X2(src, k, a, b, imm8) VINSERTI64X2 $(imm8), b, a, k, src
 
 
-// _mm256_maskz_inserti64x2: Copy "a" to "tmp", then insert 128 bits (composed of 2 packed
-// 64-bit integers) from "b" into "tmp" at the location specified by "imm8". Store "tmp" to
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm256_maskz_inserti64x2
 //
 //	__m256i _mm256_maskz_inserti64x2(__mmask8 k, __m256i a, __m128i b, int imm8)
 //	AVX512DQ, AVX512VL: vinserti64x2 ymm {z}, ymm, xmm, imm8
@@ -884,8 +762,7 @@
 #define AVX512DQ_MM256_MASKZ_INSERTI64X2(dst, k, a, b, imm8) VINSERTI64X2.Z $(imm8), b, a, k, dst
 
 
-// _mm256_movepi32_mask: Set each bit of mask register "k" based on the most significant bit of
-// the corresponding packed 32-bit integer in "a".
+// _mm256_movepi32_mask
 //
 //	__mmask8 _mm256_movepi32_mask(__m256i a)
 //	AVX512DQ, AVX512VL: vpmovd2m k, ymm
@@ -894,8 +771,7 @@
 #define AVX512DQ_MM256_MOVEPI32_MASK(k, a) VPMOVD2M a, k
 
 
-// _mm_movepi32_mask: Set each bit of mask register "k" based on the most significant bit of
-// the corresponding packed 32-bit integer in "a".
+// _mm_movepi32_mask
 //
 //	__mmask8 _mm_movepi32_mask(__m128i a)
 //	AVX512DQ, AVX512VL: vpmovd2m k, xmm
@@ -904,8 +780,7 @@
 #define AVX512DQ_MM_MOVEPI32_MASK(k, a) VPMOVD2M a, k
 
 
-// _mm256_movm_epi32: Set each packed 32-bit integer in "dst" to all ones or all zeros based on
-// the value of the corresponding bit in "k".
+// _mm256_movm_epi32
 //
 //	__m256i _mm256_movm_epi32(__mmask8 k)
 //	AVX512DQ, AVX512VL: vpmovm2d ymm
@@ -914,8 +789,7 @@
 #define AVX512DQ_MM256_MOVM_EPI32(dst, k) VPMOVM2D k, dst
 
 
-// _mm_movm_epi32: Set each packed 32-bit integer in "dst" to all ones or all zeros based on
-// the value of the corresponding bit in "k".
+// _mm_movm_epi32
 //
 //	__m128i _mm_movm_epi32(__mmask8 k)
 //	AVX512DQ, AVX512VL: vpmovm2d xmm
@@ -924,8 +798,7 @@
 #define AVX512DQ_MM_MOVM_EPI32(dst, k) VPMOVM2D k, dst
 
 
-// _mm256_movm_epi64: Set each packed 64-bit integer in "dst" to all ones or all zeros based on
-// the value of the corresponding bit in "k".
+// _mm256_movm_epi64
 //
 //	__m256i _mm256_movm_epi64(__mmask8 k)
 //	AVX512DQ, AVX512VL: vpmovm2q ymm
@@ -934,8 +807,7 @@
 #define AVX512DQ_MM256_MOVM_EPI64(dst, k) VPMOVM2Q k, dst
 
 
-// _mm_movm_epi64: Set each packed 64-bit integer in "dst" to all ones or all zeros based on
-// the value of the corresponding bit in "k".
+// _mm_movm_epi64
 //
 //	__m128i _mm_movm_epi64(__mmask8 k)
 //	AVX512DQ, AVX512VL: vpmovm2q xmm
@@ -944,8 +816,7 @@
 #define AVX512DQ_MM_MOVM_EPI64(dst, k) VPMOVM2Q k, dst
 
 
-// _mm256_movepi64_mask: Set each bit of mask register "k" based on the most significant bit of
-// the corresponding packed 64-bit integer in "a".
+// _mm256_movepi64_mask
 //
 //	__mmask8 _mm256_movepi64_mask(__m256i a)
 //	AVX512DQ, AVX512VL: vpmovq2m k, ymm
@@ -954,8 +825,7 @@
 #define AVX512DQ_MM256_MOVEPI64_MASK(k, a) VPMOVQ2M a, k
 
 
-// _mm_movepi64_mask: Set each bit of mask register "k" based on the most significant bit of
-// the corresponding packed 64-bit integer in "a".
+// _mm_movepi64_mask
 //
 //	__mmask8 _mm_movepi64_mask(__m128i a)
 //	AVX512DQ, AVX512VL: vpmovq2m k, xmm
@@ -964,12 +834,7 @@
 #define AVX512DQ_MM_MOVEPI64_MASK(k, a) VPMOVQ2M a, k
 
 
-// _mm256_mask_range_pd: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for packed double-precision (64-bit) floating-point elements in "a" and
-// "b", and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set). imm8[1:0] specifies the operation control: 00 = min,
-// 01 = max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 =
-// sign from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm256_mask_range_pd
 //
 //	__m256d _mm256_mask_range_pd(__m256d src, __mmask8 k, __m256d a, __m256d b, int imm8)
 //	AVX512DQ, AVX512VL: vrangepd ymm {k}, ymm, ymm, imm8
@@ -981,12 +846,7 @@
 #define AVX512DQ_MM256_MASK_RANGE_PD(src, k, a, b, imm8) VRANGEPD $(imm8), b, a, k, src
 
 
-// _mm256_maskz_range_pd: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for packed double-precision (64-bit) floating-point elements in "a" and
-// "b", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). imm8[1:0] specifies the operation control: 00 = min, 01
-// = max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign
-// from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm256_maskz_range_pd
 //
 //	__m256d _mm256_maskz_range_pd(__mmask8 k, __m256d a, __m256d b, int imm8)
 //	AVX512DQ, AVX512VL: vrangepd ymm {z}, ymm, ymm, imm8
@@ -998,11 +858,7 @@
 #define AVX512DQ_MM256_MASKZ_RANGE_PD(dst, k, a, b, imm8) VRANGEPD.Z $(imm8), b, a, k, dst
 
 
-// _mm256_range_pd: Calculate the max, min, absolute max, or absolute min (depending on control
-// in "imm8") for packed double-precision (64-bit) floating-point elements in "a" and "b", and
-// store the results in "dst". imm8[1:0] specifies the operation control: 00 = min, 01 = max,
-// 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from
-// a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm256_range_pd
 //
 //	__m256d _mm256_range_pd(__m256d a, __m256d b, int imm8)
 //	AVX512DQ, AVX512VL: vrangepd ymm, ymm, ymm, imm8
@@ -1013,12 +869,7 @@
 #define AVX512DQ_MM256_RANGE_PD(dst, a, b, imm8) VRANGEPD $(imm8), b, a, dst
 
 
-// _mm_mask_range_pd: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for packed double-precision (64-bit) floating-point elements in "a" and
-// "b", and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set). imm8[1:0] specifies the operation control: 00 = min,
-// 01 = max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 =
-// sign from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm_mask_range_pd
 //
 //	__m128d _mm_mask_range_pd(__m128d src, __mmask8 k, __m128d a, __m128d b, int imm8)
 //	AVX512DQ, AVX512VL: vrangepd xmm {k}, xmm, xmm, imm8
@@ -1030,12 +881,7 @@
 #define AVX512DQ_MM_MASK_RANGE_PD(src, k, a, b, imm8) VRANGEPD $(imm8), b, a, k, src
 
 
-// _mm_maskz_range_pd: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for packed double-precision (64-bit) floating-point elements in "a" and
-// "b", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). imm8[1:0] specifies the operation control: 00 = min, 01
-// = max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign
-// from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm_maskz_range_pd
 //
 //	__m128d _mm_maskz_range_pd(__mmask8 k, __m128d a, __m128d b, int imm8)
 //	AVX512DQ, AVX512VL: vrangepd xmm {z}, xmm, xmm, imm8
@@ -1047,11 +893,7 @@
 #define AVX512DQ_MM_MASKZ_RANGE_PD(dst, k, a, b, imm8) VRANGEPD.Z $(imm8), b, a, k, dst
 
 
-// _mm_range_pd: Calculate the max, min, absolute max, or absolute min (depending on control in
-// "imm8") for packed double-precision (64-bit) floating-point elements in "a" and "b", and
-// store the results in "dst". imm8[1:0] specifies the operation control: 00 = min, 01 = max,
-// 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from
-// a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm_range_pd
 //
 //	__m128d _mm_range_pd(__m128d a, __m128d b, int imm8)
 //	AVX512DQ, AVX512VL: vrangepd xmm, xmm, xmm, imm8
@@ -1062,12 +904,7 @@
 #define AVX512DQ_MM_RANGE_PD(dst, a, b, imm8) VRANGEPD $(imm8), b, a, dst
 
 
-// _mm256_mask_range_ps: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for packed single-precision (32-bit) floating-point elements in "a" and
-// "b", and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set). imm8[1:0] specifies the operation control: 00 = min,
-// 01 = max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 =
-// sign from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm256_mask_range_ps
 //
 //	__m256 _mm256_mask_range_ps(__m256 src, __mmask8 k, __m256 a, __m256 b, int imm8)
 //	AVX512DQ, AVX512VL: vrangeps ymm {k}, ymm, ymm, imm8
@@ -1079,12 +916,7 @@
 #define AVX512DQ_MM256_MASK_RANGE_PS(src, k, a, b, imm8) VRANGEPS $(imm8), b, a, k, src
 
 
-// _mm256_maskz_range_ps: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for packed single-precision (32-bit) floating-point elements in "a" and
-// "b", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). imm8[1:0] specifies the operation control: 00 = min, 01
-// = max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign
-// from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm256_maskz_range_ps
 //
 //	__m256 _mm256_maskz_range_ps(__mmask8 k, __m256 a, __m256 b, int imm8)
 //	AVX512DQ, AVX512VL: vrangeps ymm {z}, ymm, ymm, imm8
@@ -1096,11 +928,7 @@
 #define AVX512DQ_MM256_MASKZ_RANGE_PS(dst, k, a, b, imm8) VRANGEPS.Z $(imm8), b, a, k, dst
 
 
-// _mm256_range_ps: Calculate the max, min, absolute max, or absolute min (depending on control
-// in "imm8") for packed single-precision (32-bit) floating-point elements in "a" and "b", and
-// store the results in "dst". imm8[1:0] specifies the operation control: 00 = min, 01 = max,
-// 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from
-// a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm256_range_ps
 //
 //	__m256 _mm256_range_ps(__m256 a, __m256 b, int imm8)
 //	AVX512DQ, AVX512VL: vrangeps ymm, ymm, ymm, imm8
@@ -1111,12 +939,7 @@
 #define AVX512DQ_MM256_RANGE_PS(dst, a, b, imm8) VRANGEPS $(imm8), b, a, dst
 
 
-// _mm_mask_range_ps: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for packed single-precision (32-bit) floating-point elements in "a" and
-// "b", and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set). imm8[1:0] specifies the operation control: 00 = min,
-// 01 = max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 =
-// sign from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm_mask_range_ps
 //
 //	__m128 _mm_mask_range_ps(__m128 src, __mmask8 k, __m128 a, __m128 b, int imm8)
 //	AVX512DQ, AVX512VL: vrangeps xmm {k}, xmm, xmm, imm8
@@ -1128,12 +951,7 @@
 #define AVX512DQ_MM_MASK_RANGE_PS(src, k, a, b, imm8) VRANGEPS $(imm8), b, a, k, src
 
 
-// _mm_maskz_range_ps: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for packed single-precision (32-bit) floating-point elements in "a" and
-// "b", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). imm8[1:0] specifies the operation control: 00 = min, 01
-// = max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign
-// from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm_maskz_range_ps
 //
 //	__m128 _mm_maskz_range_ps(__mmask8 k, __m128 a, __m128 b, int imm8)
 //	AVX512DQ, AVX512VL: vrangeps xmm {z}, xmm, xmm, imm8
@@ -1145,11 +963,7 @@
 #define AVX512DQ_MM_MASKZ_RANGE_PS(dst, k, a, b, imm8) VRANGEPS.Z $(imm8), b, a, k, dst
 
 
-// _mm_range_ps: Calculate the max, min, absolute max, or absolute min (depending on control in
-// "imm8") for packed single-precision (32-bit) floating-point elements in "a" and "b", and
-// store the results in "dst". imm8[1:0] specifies the operation control: 00 = min, 01 = max,
-// 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from
-// a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm_range_ps
 //
 //	__m128 _mm_range_ps(__m128 a, __m128 b, int imm8)
 //	AVX512DQ, AVX512VL: vrangeps xmm, xmm, xmm, imm8
@@ -1160,11 +974,8 @@
 #define AVX512DQ_MM_RANGE_PS(dst, a, b, imm8) VRANGEPS $(imm8), b, a, dst
 
 
-// _mm256_mask_reduce_pd: Extract the reduced argument of packed double-precision (64-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the corresponding
-// mask bit is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
-// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm256_mask_reduce_pd: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m256d _mm256_mask_reduce_pd(__m256d src, __mmask8 k, __m256d a, int imm8)
 //	AVX512DQ, AVX512VL: vreducepd ymm {k}, ymm, imm8
@@ -1175,11 +986,8 @@
 #define AVX512DQ_MM256_MASK_REDUCE_PD(src, k, a, imm8) VREDUCEPD $(imm8), a, k, src
 
 
-// _mm256_maskz_reduce_pd: Extract the reduced argument of packed double-precision (64-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero);
-// bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm256_maskz_reduce_pd: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m256d _mm256_maskz_reduce_pd(__mmask8 k, __m256d a, int imm8)
 //	AVX512DQ, AVX512VL: vreducepd ymm {z}, ymm, imm8
@@ -1190,9 +998,7 @@
 #define AVX512DQ_MM256_MASKZ_REDUCE_PD(dst, k, a, imm8) VREDUCEPD.Z $(imm8), a, k, dst
 
 
-// _mm256_reduce_pd: Extract the reduced argument of packed double-precision (64-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// _mm256_reduce_pd: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
 // zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m256d _mm256_reduce_pd(__m256d a, int imm8)
@@ -1203,10 +1009,7 @@
 #define AVX512DQ_MM256_REDUCE_PD(dst, a, imm8) VREDUCEPD $(imm8), a, dst
 
 
-// _mm_mask_reduce_pd: Extract the reduced argument of packed double-precision (64-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the corresponding
-// mask bit is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// _mm_mask_reduce_pd: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
 // zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128d _mm_mask_reduce_pd(__m128d src, __mmask8 k, __m128d a, int imm8)
@@ -1218,11 +1021,8 @@
 #define AVX512DQ_MM_MASK_REDUCE_PD(src, k, a, imm8) VREDUCEPD $(imm8), a, k, src
 
 
-// _mm_maskz_reduce_pd: Extract the reduced argument of packed double-precision (64-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero);
-// bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm_maskz_reduce_pd: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128d _mm_maskz_reduce_pd(__mmask8 k, __m128d a, int imm8)
 //	AVX512DQ, AVX512VL: vreducepd xmm {z}, xmm, imm8
@@ -1233,10 +1033,8 @@
 #define AVX512DQ_MM_MASKZ_REDUCE_PD(dst, k, a, imm8) VREDUCEPD.Z $(imm8), a, k, dst
 
 
-// _mm_reduce_pd: Extract the reduced argument of packed double-precision (64-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
-// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm_reduce_pd: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero);
+// bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128d _mm_reduce_pd(__m128d a, int imm8)
 //	AVX512DQ, AVX512VL: vreducepd xmm, xmm, imm8
@@ -1246,11 +1044,8 @@
 #define AVX512DQ_MM_REDUCE_PD(dst, a, imm8) VREDUCEPD $(imm8), a, dst
 
 
-// _mm256_mask_reduce_ps: Extract the reduced argument of packed single-precision (32-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the corresponding
-// mask bit is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
-// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm256_mask_reduce_ps: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m256 _mm256_mask_reduce_ps(__m256 src, __mmask8 k, __m256 a, int imm8)
 //	AVX512DQ, AVX512VL: vreduceps ymm {k}, ymm, imm8
@@ -1261,11 +1056,8 @@
 #define AVX512DQ_MM256_MASK_REDUCE_PS(src, k, a, imm8) VREDUCEPS $(imm8), a, k, src
 
 
-// _mm256_maskz_reduce_ps: Extract the reduced argument of packed single-precision (32-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero);
-// bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm256_maskz_reduce_ps: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m256 _mm256_maskz_reduce_ps(__mmask8 k, __m256 a, int imm8)
 //	AVX512DQ, AVX512VL: vreduceps ymm {z}, ymm, imm8
@@ -1276,9 +1068,7 @@
 #define AVX512DQ_MM256_MASKZ_REDUCE_PS(dst, k, a, imm8) VREDUCEPS.Z $(imm8), a, k, dst
 
 
-// _mm256_reduce_ps: Extract the reduced argument of packed single-precision (32-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// _mm256_reduce_ps: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
 // zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m256 _mm256_reduce_ps(__m256 a, int imm8)
@@ -1289,10 +1079,7 @@
 #define AVX512DQ_MM256_REDUCE_PS(dst, a, imm8) VREDUCEPS $(imm8), a, dst
 
 
-// _mm_mask_reduce_ps: Extract the reduced argument of packed single-precision (32-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the corresponding
-// mask bit is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// _mm_mask_reduce_ps: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
 // zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128 _mm_mask_reduce_ps(__m128 src, __mmask8 k, __m128 a, int imm8)
@@ -1304,11 +1091,8 @@
 #define AVX512DQ_MM_MASK_REDUCE_PS(src, k, a, imm8) VREDUCEPS $(imm8), a, k, src
 
 
-// _mm_maskz_reduce_ps: Extract the reduced argument of packed single-precision (32-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero);
-// bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm_maskz_reduce_ps: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128 _mm_maskz_reduce_ps(__mmask8 k, __m128 a, int imm8)
 //	AVX512DQ, AVX512VL: vreduceps xmm {z}, xmm, imm8
@@ -1319,10 +1103,8 @@
 #define AVX512DQ_MM_MASKZ_REDUCE_PS(dst, k, a, imm8) VREDUCEPS.Z $(imm8), a, k, dst
 
 
-// _mm_reduce_ps: Extract the reduced argument of packed single-precision (32-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
-// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm_reduce_ps: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero);
+// bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128 _mm_reduce_ps(__m128 a, int imm8)
 //	AVX512DQ, AVX512VL: vreduceps xmm, xmm, imm8
@@ -1332,8 +1114,7 @@
 #define AVX512DQ_MM_REDUCE_PS(dst, a, imm8) VREDUCEPS $(imm8), a, dst
 
 
-// _mm256_cvtpd_epi64: Convert packed double-precision (64-bit) floating-point elements in "a"
-// to packed 64-bit integers, and store the results in "dst".
+// _mm256_cvtpd_epi64
 //
 //	__m256i _mm256_cvtpd_epi64(__m256d a)
 //	AVX512DQ, AVX512VL: vcvtpd2qq ymm, ymm
@@ -1342,9 +1123,7 @@
 #define AVX512DQ_MM256_CVTPD_EPI64(dst, a) VCVTPD2QQ a, dst
 
 
-// _mm256_mask_cvtpd_epi64: Convert packed double-precision (64-bit) floating-point elements in
-// "a" to packed 64-bit integers, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvtpd_epi64
 //
 //	__m256i _mm256_mask_cvtpd_epi64(__m256i src, __mmask8 k, __m256d a)
 //	AVX512DQ, AVX512VL: vcvtpd2qq ymm {k}, ymm
@@ -1354,9 +1133,7 @@
 #define AVX512DQ_MM256_MASK_CVTPD_EPI64(src, k, a) VCVTPD2QQ a, k, src
 
 
-// _mm256_maskz_cvtpd_epi64: Convert packed double-precision (64-bit) floating-point elements
-// in "a" to packed 64-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvtpd_epi64
 //
 //	__m256i _mm256_maskz_cvtpd_epi64(__mmask8 k, __m256d a)
 //	AVX512DQ, AVX512VL: vcvtpd2qq ymm {z}, ymm
@@ -1366,8 +1143,7 @@
 #define AVX512DQ_MM256_MASKZ_CVTPD_EPI64(dst, k, a) VCVTPD2QQ.Z a, k, dst
 
 
-// _mm_cvtpd_epi64: Convert packed double-precision (64-bit) floating-point elements in "a" to
-// packed 64-bit integers, and store the results in "dst".
+// _mm_cvtpd_epi64
 //
 //	__m128i _mm_cvtpd_epi64(__m128d a)
 //	AVX512DQ, AVX512VL: vcvtpd2qq xmm, xmm
@@ -1376,9 +1152,7 @@
 #define AVX512DQ_MM_CVTPD_EPI64(dst, a) VCVTPD2QQ a, dst
 
 
-// _mm_mask_cvtpd_epi64: Convert packed double-precision (64-bit) floating-point elements in
-// "a" to packed 64-bit integers, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvtpd_epi64
 //
 //	__m128i _mm_mask_cvtpd_epi64(__m128i src, __mmask8 k, __m128d a)
 //	AVX512DQ, AVX512VL: vcvtpd2qq xmm {k}, xmm
@@ -1388,9 +1162,7 @@
 #define AVX512DQ_MM_MASK_CVTPD_EPI64(src, k, a) VCVTPD2QQ a, k, src
 
 
-// _mm_maskz_cvtpd_epi64: Convert packed double-precision (64-bit) floating-point elements in
-// "a" to packed 64-bit integers, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvtpd_epi64
 //
 //	__m128i _mm_maskz_cvtpd_epi64(__mmask8 k, __m128d a)
 //	AVX512DQ, AVX512VL: vcvtpd2qq xmm {z}, xmm
@@ -1400,8 +1172,7 @@
 #define AVX512DQ_MM_MASKZ_CVTPD_EPI64(dst, k, a) VCVTPD2QQ.Z a, k, dst
 
 
-// _mm256_cvtpd_epu64: Convert packed double-precision (64-bit) floating-point elements in "a"
-// to packed unsigned 64-bit integers, and store the results in "dst".
+// _mm256_cvtpd_epu64
 //
 //	__m256i _mm256_cvtpd_epu64(__m256d a)
 //	AVX512DQ, AVX512VL: vcvtpd2uqq ymm, ymm
@@ -1410,9 +1181,7 @@
 #define AVX512DQ_MM256_CVTPD_EPU64(dst, a) VCVTPD2UQQ a, dst
 
 
-// _mm256_mask_cvtpd_epu64: Convert packed double-precision (64-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvtpd_epu64
 //
 //	__m256i _mm256_mask_cvtpd_epu64(__m256i src, __mmask8 k, __m256d a)
 //	AVX512DQ, AVX512VL: vcvtpd2uqq ymm {k}, ymm
@@ -1422,9 +1191,7 @@
 #define AVX512DQ_MM256_MASK_CVTPD_EPU64(src, k, a) VCVTPD2UQQ a, k, src
 
 
-// _mm256_maskz_cvtpd_epu64: Convert packed double-precision (64-bit) floating-point elements
-// in "a" to packed unsigned 64-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvtpd_epu64
 //
 //	__m256i _mm256_maskz_cvtpd_epu64(__mmask8 k, __m256d a)
 //	AVX512DQ, AVX512VL: vcvtpd2uqq ymm {z}, ymm
@@ -1434,8 +1201,7 @@
 #define AVX512DQ_MM256_MASKZ_CVTPD_EPU64(dst, k, a) VCVTPD2UQQ.Z a, k, dst
 
 
-// _mm_cvtpd_epu64: Convert packed double-precision (64-bit) floating-point elements in "a" to
-// packed unsigned 64-bit integers, and store the results in "dst".
+// _mm_cvtpd_epu64
 //
 //	__m128i _mm_cvtpd_epu64(__m128d a)
 //	AVX512DQ, AVX512VL: vcvtpd2uqq xmm, xmm
@@ -1444,9 +1210,7 @@
 #define AVX512DQ_MM_CVTPD_EPU64(dst, a) VCVTPD2UQQ a, dst
 
 
-// _mm_mask_cvtpd_epu64: Convert packed double-precision (64-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvtpd_epu64
 //
 //	__m128i _mm_mask_cvtpd_epu64(__m128i src, __mmask8 k, __m128d a)
 //	AVX512DQ, AVX512VL: vcvtpd2uqq xmm {k}, xmm
@@ -1456,9 +1220,7 @@
 #define AVX512DQ_MM_MASK_CVTPD_EPU64(src, k, a) VCVTPD2UQQ a, k, src
 
 
-// _mm_maskz_cvtpd_epu64: Convert packed double-precision (64-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvtpd_epu64
 //
 //	__m128i _mm_maskz_cvtpd_epu64(__mmask8 k, __m128d a)
 //	AVX512DQ, AVX512VL: vcvtpd2uqq xmm {z}, xmm
@@ -1468,8 +1230,7 @@
 #define AVX512DQ_MM_MASKZ_CVTPD_EPU64(dst, k, a) VCVTPD2UQQ.Z a, k, dst
 
 
-// _mm256_cvtps_epi64: Convert packed single-precision (32-bit) floating-point elements in "a"
-// to packed 64-bit integers, and store the results in "dst".
+// _mm256_cvtps_epi64
 //
 //	__m256i _mm256_cvtps_epi64(__m128 a)
 //	AVX512DQ, AVX512VL: vcvtps2qq ymm, xmm
@@ -1478,9 +1239,7 @@
 #define AVX512DQ_MM256_CVTPS_EPI64(dst, a) VCVTPS2QQ a, dst
 
 
-// _mm256_mask_cvtps_epi64: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed 64-bit integers, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvtps_epi64
 //
 //	__m256i _mm256_mask_cvtps_epi64(__m256i src, __mmask8 k, __m128 a)
 //	AVX512DQ, AVX512VL: vcvtps2qq ymm {k}, xmm
@@ -1490,9 +1249,7 @@
 #define AVX512DQ_MM256_MASK_CVTPS_EPI64(src, k, a) VCVTPS2QQ a, k, src
 
 
-// _mm256_maskz_cvtps_epi64: Convert packed single-precision (32-bit) floating-point elements
-// in "a" to packed 64-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvtps_epi64
 //
 //	__m256i _mm256_maskz_cvtps_epi64(__mmask8 k, __m128 a)
 //	AVX512DQ, AVX512VL: vcvtps2qq ymm {z}, xmm
@@ -1502,8 +1259,7 @@
 #define AVX512DQ_MM256_MASKZ_CVTPS_EPI64(dst, k, a) VCVTPS2QQ.Z a, k, dst
 
 
-// _mm_cvtps_epi64: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed 64-bit integers, and store the results in "dst".
+// _mm_cvtps_epi64
 //
 //	__m128i _mm_cvtps_epi64(__m128 a)
 //	AVX512DQ, AVX512VL: vcvtps2qq xmm, xmm
@@ -1512,9 +1268,7 @@
 #define AVX512DQ_MM_CVTPS_EPI64(dst, a) VCVTPS2QQ a, dst
 
 
-// _mm_mask_cvtps_epi64: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed 64-bit integers, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvtps_epi64
 //
 //	__m128i _mm_mask_cvtps_epi64(__m128i src, __mmask8 k, __m128 a)
 //	AVX512DQ, AVX512VL: vcvtps2qq xmm {k}, xmm
@@ -1524,9 +1278,7 @@
 #define AVX512DQ_MM_MASK_CVTPS_EPI64(src, k, a) VCVTPS2QQ a, k, src
 
 
-// _mm_maskz_cvtps_epi64: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed 64-bit integers, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvtps_epi64
 //
 //	__m128i _mm_maskz_cvtps_epi64(__mmask8 k, __m128 a)
 //	AVX512DQ, AVX512VL: vcvtps2qq xmm {z}, xmm
@@ -1536,8 +1288,7 @@
 #define AVX512DQ_MM_MASKZ_CVTPS_EPI64(dst, k, a) VCVTPS2QQ.Z a, k, dst
 
 
-// _mm256_cvtps_epu64: Convert packed single-precision (32-bit) floating-point elements in "a"
-// to packed unsigned 64-bit integers, and store the results in "dst".
+// _mm256_cvtps_epu64
 //
 //	__m256i _mm256_cvtps_epu64(__m128 a)
 //	AVX512DQ, AVX512VL: vcvtps2uqq ymm, xmm
@@ -1546,9 +1297,7 @@
 #define AVX512DQ_MM256_CVTPS_EPU64(dst, a) VCVTPS2UQQ a, dst
 
 
-// _mm256_mask_cvtps_epu64: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvtps_epu64
 //
 //	__m256i _mm256_mask_cvtps_epu64(__m256i src, __mmask8 k, __m128 a)
 //	AVX512DQ, AVX512VL: vcvtps2uqq ymm {k}, xmm
@@ -1558,9 +1307,7 @@
 #define AVX512DQ_MM256_MASK_CVTPS_EPU64(src, k, a) VCVTPS2UQQ a, k, src
 
 
-// _mm256_maskz_cvtps_epu64: Convert packed single-precision (32-bit) floating-point elements
-// in "a" to packed unsigned 64-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvtps_epu64
 //
 //	__m256i _mm256_maskz_cvtps_epu64(__mmask8 k, __m128 a)
 //	AVX512DQ, AVX512VL: vcvtps2uqq ymm {z}, xmm
@@ -1570,8 +1317,7 @@
 #define AVX512DQ_MM256_MASKZ_CVTPS_EPU64(dst, k, a) VCVTPS2UQQ.Z a, k, dst
 
 
-// _mm_cvtps_epu64: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed unsigned 64-bit integers, and store the results in "dst".
+// _mm_cvtps_epu64
 //
 //	__m128i _mm_cvtps_epu64(__m128 a)
 //	AVX512DQ, AVX512VL: vcvtps2uqq xmm, xmm
@@ -1580,9 +1326,7 @@
 #define AVX512DQ_MM_CVTPS_EPU64(dst, a) VCVTPS2UQQ a, dst
 
 
-// _mm_mask_cvtps_epu64: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvtps_epu64
 //
 //	__m128i _mm_mask_cvtps_epu64(__m128i src, __mmask8 k, __m128 a)
 //	AVX512DQ, AVX512VL: vcvtps2uqq xmm {k}, xmm
@@ -1592,9 +1336,7 @@
 #define AVX512DQ_MM_MASK_CVTPS_EPU64(src, k, a) VCVTPS2UQQ a, k, src
 
 
-// _mm_maskz_cvtps_epu64: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvtps_epu64
 //
 //	__m128i _mm_maskz_cvtps_epu64(__mmask8 k, __m128 a)
 //	AVX512DQ, AVX512VL: vcvtps2uqq xmm {z}, xmm
@@ -1604,8 +1346,7 @@
 #define AVX512DQ_MM_MASKZ_CVTPS_EPU64(dst, k, a) VCVTPS2UQQ.Z a, k, dst
 
 
-// _mm256_cvtepi64_pd: Convert packed signed 64-bit integers in "a" to packed double-precision
-// (64-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtepi64_pd
 //
 //	__m256d _mm256_cvtepi64_pd(__m256i a)
 //	AVX512DQ, AVX512VL: vcvtqq2pd ymm, ymm
@@ -1614,9 +1355,7 @@
 #define AVX512DQ_MM256_CVTEPI64_PD(dst, a) VCVTQQ2PD a, dst
 
 
-// _mm256_mask_cvtepi64_pd: Convert packed signed 64-bit integers in "a" to packed
-// double-precision (64-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvtepi64_pd
 //
 //	__m256d _mm256_mask_cvtepi64_pd(__m256d src, __mmask8 k, __m256i a)
 //	AVX512DQ, AVX512VL: vcvtqq2pd ymm {k}, ymm
@@ -1626,9 +1365,7 @@
 #define AVX512DQ_MM256_MASK_CVTEPI64_PD(src, k, a) VCVTQQ2PD a, k, src
 
 
-// _mm256_maskz_cvtepi64_pd: Convert packed signed 64-bit integers in "a" to packed
-// double-precision (64-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvtepi64_pd
 //
 //	__m256d _mm256_maskz_cvtepi64_pd(__mmask8 k, __m256i a)
 //	AVX512DQ, AVX512VL: vcvtqq2pd ymm {z}, ymm
@@ -1638,8 +1375,7 @@
 #define AVX512DQ_MM256_MASKZ_CVTEPI64_PD(dst, k, a) VCVTQQ2PD.Z a, k, dst
 
 
-// _mm_cvtepi64_pd: Convert packed signed 64-bit integers in "a" to packed double-precision
-// (64-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtepi64_pd
 //
 //	__m128d _mm_cvtepi64_pd(__m128i a)
 //	AVX512DQ, AVX512VL: vcvtqq2pd xmm, xmm
@@ -1648,9 +1384,7 @@
 #define AVX512DQ_MM_CVTEPI64_PD(dst, a) VCVTQQ2PD a, dst
 
 
-// _mm_mask_cvtepi64_pd: Convert packed signed 64-bit integers in "a" to packed
-// double-precision (64-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvtepi64_pd
 //
 //	__m128d _mm_mask_cvtepi64_pd(__m128d src, __mmask8 k, __m128i a)
 //	AVX512DQ, AVX512VL: vcvtqq2pd xmm {k}, xmm
@@ -1660,9 +1394,7 @@
 #define AVX512DQ_MM_MASK_CVTEPI64_PD(src, k, a) VCVTQQ2PD a, k, src
 
 
-// _mm_maskz_cvtepi64_pd: Convert packed signed 64-bit integers in "a" to packed
-// double-precision (64-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvtepi64_pd
 //
 //	__m128d _mm_maskz_cvtepi64_pd(__mmask8 k, __m128i a)
 //	AVX512DQ, AVX512VL: vcvtqq2pd xmm {z}, xmm
@@ -1672,8 +1404,7 @@
 #define AVX512DQ_MM_MASKZ_CVTEPI64_PD(dst, k, a) VCVTQQ2PD.Z a, k, dst
 
 
-// _mm256_cvtepi64_ps: Convert packed signed 64-bit integers in "a" to packed single-precision
-// (32-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtepi64_ps
 //
 //	__m128 _mm256_cvtepi64_ps(__m256i a)
 //	AVX512DQ, AVX512VL: vcvtqq2ps xmm, ymm
@@ -1682,9 +1413,7 @@
 #define AVX512DQ_MM256_CVTEPI64_PS(dst, a) VCVTQQ2PSY a, dst
 
 
-// _mm256_mask_cvtepi64_ps: Convert packed signed 64-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvtepi64_ps
 //
 //	__m128 _mm256_mask_cvtepi64_ps(__m128 src, __mmask8 k, __m256i a)
 //	AVX512DQ, AVX512VL: vcvtqq2ps xmm {k}, ymm
@@ -1694,9 +1423,7 @@
 #define AVX512DQ_MM256_MASK_CVTEPI64_PS(src, k, a) VCVTQQ2PSY a, k, src
 
 
-// _mm256_maskz_cvtepi64_ps: Convert packed signed 64-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvtepi64_ps
 //
 //	__m128 _mm256_maskz_cvtepi64_ps(__mmask8 k, __m256i a)
 //	AVX512DQ, AVX512VL: vcvtqq2ps xmm {z}, ymm
@@ -1706,8 +1433,7 @@
 #define AVX512DQ_MM256_MASKZ_CVTEPI64_PS(dst, k, a) VCVTQQ2PSY.Z a, k, dst
 
 
-// _mm_cvtepi64_ps: Convert packed signed 64-bit integers in "a" to packed single-precision
-// (32-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtepi64_ps
 //
 //	__m128 _mm_cvtepi64_ps(__m128i a)
 //	AVX512DQ, AVX512VL: vcvtqq2ps xmm, xmm
@@ -1716,9 +1442,7 @@
 #define AVX512DQ_MM_CVTEPI64_PS(dst, a) VCVTQQ2PSX a, dst
 
 
-// _mm_mask_cvtepi64_ps: Convert packed signed 64-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvtepi64_ps
 //
 //	__m128 _mm_mask_cvtepi64_ps(__m128 src, __mmask8 k, __m128i a)
 //	AVX512DQ, AVX512VL: vcvtqq2ps xmm {k}, xmm
@@ -1728,9 +1452,7 @@
 #define AVX512DQ_MM_MASK_CVTEPI64_PS(src, k, a) VCVTQQ2PSX a, k, src
 
 
-// _mm_maskz_cvtepi64_ps: Convert packed signed 64-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvtepi64_ps
 //
 //	__m128 _mm_maskz_cvtepi64_ps(__mmask8 k, __m128i a)
 //	AVX512DQ, AVX512VL: vcvtqq2ps xmm {z}, xmm
@@ -1740,8 +1462,7 @@
 #define AVX512DQ_MM_MASKZ_CVTEPI64_PS(dst, k, a) VCVTQQ2PSX.Z a, k, dst
 
 
-// _mm256_cvttpd_epi64: Convert packed double-precision (64-bit) floating-point elements in "a"
-// to packed 64-bit integers with truncation, and store the results in "dst".
+// _mm256_cvttpd_epi64
 //
 //	__m256i _mm256_cvttpd_epi64(__m256d a)
 //	AVX512DQ, AVX512VL: vcvttpd2qq ymm, ymm
@@ -1750,9 +1471,7 @@
 #define AVX512DQ_MM256_CVTTPD_EPI64(dst, a) VCVTTPD2QQ a, dst
 
 
-// _mm256_mask_cvttpd_epi64: Convert packed double-precision (64-bit) floating-point elements
-// in "a" to packed 64-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvttpd_epi64
 //
 //	__m256i _mm256_mask_cvttpd_epi64(__m256i src, __mmask8 k, __m256d a)
 //	AVX512DQ, AVX512VL: vcvttpd2qq ymm {k}, ymm
@@ -1762,9 +1481,7 @@
 #define AVX512DQ_MM256_MASK_CVTTPD_EPI64(src, k, a) VCVTTPD2QQ a, k, src
 
 
-// _mm256_maskz_cvttpd_epi64: Convert packed double-precision (64-bit) floating-point elements
-// in "a" to packed 64-bit integers with truncation, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvttpd_epi64
 //
 //	__m256i _mm256_maskz_cvttpd_epi64(__mmask8 k, __m256d a)
 //	AVX512DQ, AVX512VL: vcvttpd2qq ymm {z}, ymm
@@ -1774,8 +1491,7 @@
 #define AVX512DQ_MM256_MASKZ_CVTTPD_EPI64(dst, k, a) VCVTTPD2QQ.Z a, k, dst
 
 
-// _mm_cvttpd_epi64: Convert packed double-precision (64-bit) floating-point elements in "a" to
-// packed 64-bit integers with truncation, and store the results in "dst".
+// _mm_cvttpd_epi64
 //
 //	__m128i _mm_cvttpd_epi64(__m128d a)
 //	AVX512DQ, AVX512VL: vcvttpd2qq xmm, xmm
@@ -1784,9 +1500,7 @@
 #define AVX512DQ_MM_CVTTPD_EPI64(dst, a) VCVTTPD2QQ a, dst
 
 
-// _mm_mask_cvttpd_epi64: Convert packed double-precision (64-bit) floating-point elements in
-// "a" to packed 64-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvttpd_epi64
 //
 //	__m128i _mm_mask_cvttpd_epi64(__m128i src, __mmask8 k, __m128d a)
 //	AVX512DQ, AVX512VL: vcvttpd2qq xmm {k}, xmm
@@ -1796,9 +1510,7 @@
 #define AVX512DQ_MM_MASK_CVTTPD_EPI64(src, k, a) VCVTTPD2QQ a, k, src
 
 
-// _mm_maskz_cvttpd_epi64: Convert packed double-precision (64-bit) floating-point elements in
-// "a" to packed 64-bit integers with truncation, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvttpd_epi64
 //
 //	__m128i _mm_maskz_cvttpd_epi64(__mmask8 k, __m128d a)
 //	AVX512DQ, AVX512VL: vcvttpd2qq xmm {z}, xmm
@@ -1808,8 +1520,7 @@
 #define AVX512DQ_MM_MASKZ_CVTTPD_EPI64(dst, k, a) VCVTTPD2QQ.Z a, k, dst
 
 
-// _mm256_cvttpd_epu64: Convert packed double-precision (64-bit) floating-point elements in "a"
-// to packed unsigned 64-bit integers with truncation, and store the results in "dst".
+// _mm256_cvttpd_epu64
 //
 //	__m256i _mm256_cvttpd_epu64(__m256d a)
 //	AVX512DQ, AVX512VL: vcvttpd2uqq ymm, ymm
@@ -1818,10 +1529,7 @@
 #define AVX512DQ_MM256_CVTTPD_EPU64(dst, a) VCVTTPD2UQQ a, dst
 
 
-// _mm256_mask_cvttpd_epu64: Convert packed double-precision (64-bit) floating-point elements
-// in "a" to packed unsigned 64-bit integers with truncation, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// _mm256_mask_cvttpd_epu64
 //
 //	__m256i _mm256_mask_cvttpd_epu64(__m256i src, __mmask8 k, __m256d a)
 //	AVX512DQ, AVX512VL: vcvttpd2uqq ymm {k}, ymm
@@ -1831,9 +1539,7 @@
 #define AVX512DQ_MM256_MASK_CVTTPD_EPU64(src, k, a) VCVTTPD2UQQ a, k, src
 
 
-// _mm256_maskz_cvttpd_epu64: Convert packed double-precision (64-bit) floating-point elements
-// in "a" to packed unsigned 64-bit integers with truncation, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvttpd_epu64
 //
 //	__m256i _mm256_maskz_cvttpd_epu64(__mmask8 k, __m256d a)
 //	AVX512DQ, AVX512VL: vcvttpd2uqq ymm {z}, ymm
@@ -1843,8 +1549,7 @@
 #define AVX512DQ_MM256_MASKZ_CVTTPD_EPU64(dst, k, a) VCVTTPD2UQQ.Z a, k, dst
 
 
-// _mm_cvttpd_epu64: Convert packed double-precision (64-bit) floating-point elements in "a" to
-// packed unsigned 64-bit integers with truncation, and store the results in "dst".
+// _mm_cvttpd_epu64
 //
 //	__m128i _mm_cvttpd_epu64(__m128d a)
 //	AVX512DQ, AVX512VL: vcvttpd2uqq xmm, xmm
@@ -1853,9 +1558,7 @@
 #define AVX512DQ_MM_CVTTPD_EPU64(dst, a) VCVTTPD2UQQ a, dst
 
 
-// _mm_mask_cvttpd_epu64: Convert packed double-precision (64-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvttpd_epu64
 //
 //	__m128i _mm_mask_cvttpd_epu64(__m128i src, __mmask8 k, __m128d a)
 //	AVX512DQ, AVX512VL: vcvttpd2uqq xmm {k}, xmm
@@ -1865,9 +1568,7 @@
 #define AVX512DQ_MM_MASK_CVTTPD_EPU64(src, k, a) VCVTTPD2UQQ a, k, src
 
 
-// _mm_maskz_cvttpd_epu64: Convert packed double-precision (64-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers with truncation, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvttpd_epu64
 //
 //	__m128i _mm_maskz_cvttpd_epu64(__mmask8 k, __m128d a)
 //	AVX512DQ, AVX512VL: vcvttpd2uqq xmm {z}, xmm
@@ -1877,8 +1578,7 @@
 #define AVX512DQ_MM_MASKZ_CVTTPD_EPU64(dst, k, a) VCVTTPD2UQQ.Z a, k, dst
 
 
-// _mm256_cvttps_epi64: Convert packed single-precision (32-bit) floating-point elements in "a"
-// to packed 64-bit integers with truncation, and store the results in "dst".
+// _mm256_cvttps_epi64
 //
 //	__m256i _mm256_cvttps_epi64(__m128 a)
 //	AVX512DQ, AVX512VL: vcvttps2qq ymm, xmm
@@ -1887,9 +1587,7 @@
 #define AVX512DQ_MM256_CVTTPS_EPI64(dst, a) VCVTTPS2QQ a, dst
 
 
-// _mm256_mask_cvttps_epi64: Convert packed single-precision (32-bit) floating-point elements
-// in "a" to packed 64-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvttps_epi64
 //
 //	__m256i _mm256_mask_cvttps_epi64(__m256i src, __mmask8 k, __m128 a)
 //	AVX512DQ, AVX512VL: vcvttps2qq ymm {k}, xmm
@@ -1899,9 +1597,7 @@
 #define AVX512DQ_MM256_MASK_CVTTPS_EPI64(src, k, a) VCVTTPS2QQ a, k, src
 
 
-// _mm256_maskz_cvttps_epi64: Convert packed single-precision (32-bit) floating-point elements
-// in "a" to packed 64-bit integers with truncation, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvttps_epi64
 //
 //	__m256i _mm256_maskz_cvttps_epi64(__mmask8 k, __m128 a)
 //	AVX512DQ, AVX512VL: vcvttps2qq ymm {z}, xmm
@@ -1911,8 +1607,7 @@
 #define AVX512DQ_MM256_MASKZ_CVTTPS_EPI64(dst, k, a) VCVTTPS2QQ.Z a, k, dst
 
 
-// _mm_cvttps_epi64: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed 64-bit integers with truncation, and store the results in "dst".
+// _mm_cvttps_epi64
 //
 //	__m128i _mm_cvttps_epi64(__m128 a)
 //	AVX512DQ, AVX512VL: vcvttps2qq xmm, xmm
@@ -1921,9 +1616,7 @@
 #define AVX512DQ_MM_CVTTPS_EPI64(dst, a) VCVTTPS2QQ a, dst
 
 
-// _mm_mask_cvttps_epi64: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed 64-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvttps_epi64
 //
 //	__m128i _mm_mask_cvttps_epi64(__m128i src, __mmask8 k, __m128 a)
 //	AVX512DQ, AVX512VL: vcvttps2qq xmm {k}, xmm
@@ -1933,9 +1626,7 @@
 #define AVX512DQ_MM_MASK_CVTTPS_EPI64(src, k, a) VCVTTPS2QQ a, k, src
 
 
-// _mm_maskz_cvttps_epi64: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed 64-bit integers with truncation, and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvttps_epi64
 //
 //	__m128i _mm_maskz_cvttps_epi64(__mmask8 k, __m128 a)
 //	AVX512DQ, AVX512VL: vcvttps2qq xmm {z}, xmm
@@ -1945,8 +1636,7 @@
 #define AVX512DQ_MM_MASKZ_CVTTPS_EPI64(dst, k, a) VCVTTPS2QQ.Z a, k, dst
 
 
-// _mm256_cvttps_epu64: Convert packed single-precision (32-bit) floating-point elements in "a"
-// to packed unsigned 64-bit integers with truncation, and store the results in "dst".
+// _mm256_cvttps_epu64
 //
 //	__m256i _mm256_cvttps_epu64(__m128 a)
 //	AVX512DQ, AVX512VL: vcvttps2uqq ymm, xmm
@@ -1955,10 +1645,7 @@
 #define AVX512DQ_MM256_CVTTPS_EPU64(dst, a) VCVTTPS2UQQ a, dst
 
 
-// _mm256_mask_cvttps_epu64: Convert packed single-precision (32-bit) floating-point elements
-// in "a" to packed unsigned 64-bit integers with truncation, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// _mm256_mask_cvttps_epu64
 //
 //	__m256i _mm256_mask_cvttps_epu64(__m256i src, __mmask8 k, __m128 a)
 //	AVX512DQ, AVX512VL: vcvttps2uqq ymm {k}, xmm
@@ -1968,9 +1655,7 @@
 #define AVX512DQ_MM256_MASK_CVTTPS_EPU64(src, k, a) VCVTTPS2UQQ a, k, src
 
 
-// _mm256_maskz_cvttps_epu64: Convert packed single-precision (32-bit) floating-point elements
-// in "a" to packed unsigned 64-bit integers with truncation, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvttps_epu64
 //
 //	__m256i _mm256_maskz_cvttps_epu64(__mmask8 k, __m128 a)
 //	AVX512DQ, AVX512VL: vcvttps2uqq ymm {z}, xmm
@@ -1980,8 +1665,7 @@
 #define AVX512DQ_MM256_MASKZ_CVTTPS_EPU64(dst, k, a) VCVTTPS2UQQ.Z a, k, dst
 
 
-// _mm_cvttps_epu64: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed unsigned 64-bit integers with truncation, and store the results in "dst".
+// _mm_cvttps_epu64
 //
 //	__m128i _mm_cvttps_epu64(__m128 a)
 //	AVX512DQ, AVX512VL: vcvttps2uqq xmm, xmm
@@ -1990,9 +1674,7 @@
 #define AVX512DQ_MM_CVTTPS_EPU64(dst, a) VCVTTPS2UQQ a, dst
 
 
-// _mm_mask_cvttps_epu64: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvttps_epu64
 //
 //	__m128i _mm_mask_cvttps_epu64(__m128i src, __mmask8 k, __m128 a)
 //	AVX512DQ, AVX512VL: vcvttps2uqq xmm {k}, xmm
@@ -2002,9 +1684,7 @@
 #define AVX512DQ_MM_MASK_CVTTPS_EPU64(src, k, a) VCVTTPS2UQQ a, k, src
 
 
-// _mm_maskz_cvttps_epu64: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers with truncation, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvttps_epu64
 //
 //	__m128i _mm_maskz_cvttps_epu64(__mmask8 k, __m128 a)
 //	AVX512DQ, AVX512VL: vcvttps2uqq xmm {z}, xmm
@@ -2014,8 +1694,7 @@
 #define AVX512DQ_MM_MASKZ_CVTTPS_EPU64(dst, k, a) VCVTTPS2UQQ.Z a, k, dst
 
 
-// _mm256_cvtepu64_pd: Convert packed unsigned 64-bit integers in "a" to packed
-// double-precision (64-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtepu64_pd
 //
 //	__m256d _mm256_cvtepu64_pd(__m256i a)
 //	AVX512DQ, AVX512VL: vcvtuqq2pd ymm, ymm
@@ -2024,9 +1703,7 @@
 #define AVX512DQ_MM256_CVTEPU64_PD(dst, a) VCVTUQQ2PD a, dst
 
 
-// _mm256_mask_cvtepu64_pd: Convert packed unsigned 64-bit integers in "a" to packed
-// double-precision (64-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvtepu64_pd
 //
 //	__m256d _mm256_mask_cvtepu64_pd(__m256d src, __mmask8 k, __m256i a)
 //	AVX512DQ, AVX512VL: vcvtuqq2pd ymm {k}, ymm
@@ -2036,9 +1713,7 @@
 #define AVX512DQ_MM256_MASK_CVTEPU64_PD(src, k, a) VCVTUQQ2PD a, k, src
 
 
-// _mm256_maskz_cvtepu64_pd: Convert packed unsigned 64-bit integers in "a" to packed
-// double-precision (64-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvtepu64_pd
 //
 //	__m256d _mm256_maskz_cvtepu64_pd(__mmask8 k, __m256i a)
 //	AVX512DQ, AVX512VL: vcvtuqq2pd ymm {z}, ymm
@@ -2048,8 +1723,7 @@
 #define AVX512DQ_MM256_MASKZ_CVTEPU64_PD(dst, k, a) VCVTUQQ2PD.Z a, k, dst
 
 
-// _mm_cvtepu64_pd: Convert packed unsigned 64-bit integers in "a" to packed double-precision
-// (64-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtepu64_pd
 //
 //	__m128d _mm_cvtepu64_pd(__m128i a)
 //	AVX512DQ, AVX512VL: vcvtuqq2pd xmm, xmm
@@ -2058,9 +1732,7 @@
 #define AVX512DQ_MM_CVTEPU64_PD(dst, a) VCVTUQQ2PD a, dst
 
 
-// _mm_mask_cvtepu64_pd: Convert packed unsigned 64-bit integers in "a" to packed
-// double-precision (64-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvtepu64_pd
 //
 //	__m128d _mm_mask_cvtepu64_pd(__m128d src, __mmask8 k, __m128i a)
 //	AVX512DQ, AVX512VL: vcvtuqq2pd xmm {k}, xmm
@@ -2070,9 +1742,7 @@
 #define AVX512DQ_MM_MASK_CVTEPU64_PD(src, k, a) VCVTUQQ2PD a, k, src
 
 
-// _mm_maskz_cvtepu64_pd: Convert packed unsigned 64-bit integers in "a" to packed
-// double-precision (64-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvtepu64_pd
 //
 //	__m128d _mm_maskz_cvtepu64_pd(__mmask8 k, __m128i a)
 //	AVX512DQ, AVX512VL: vcvtuqq2pd xmm {z}, xmm
@@ -2082,8 +1752,7 @@
 #define AVX512DQ_MM_MASKZ_CVTEPU64_PD(dst, k, a) VCVTUQQ2PD.Z a, k, dst
 
 
-// _mm256_cvtepu64_ps: Convert packed unsigned 64-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtepu64_ps
 //
 //	__m128 _mm256_cvtepu64_ps(__m256i a)
 //	AVX512DQ, AVX512VL: vcvtuqq2ps xmm, ymm
@@ -2092,9 +1761,7 @@
 #define AVX512DQ_MM256_CVTEPU64_PS(dst, a) VCVTUQQ2PSY a, dst
 
 
-// _mm256_mask_cvtepu64_ps: Convert packed unsigned 64-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_cvtepu64_ps
 //
 //	__m128 _mm256_mask_cvtepu64_ps(__m128 src, __mmask8 k, __m256i a)
 //	AVX512DQ, AVX512VL: vcvtuqq2ps xmm {k}, ymm
@@ -2104,9 +1771,7 @@
 #define AVX512DQ_MM256_MASK_CVTEPU64_PS(src, k, a) VCVTUQQ2PSY a, k, src
 
 
-// _mm256_maskz_cvtepu64_ps: Convert packed unsigned 64-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_cvtepu64_ps
 //
 //	__m128 _mm256_maskz_cvtepu64_ps(__mmask8 k, __m256i a)
 //	AVX512DQ, AVX512VL: vcvtuqq2ps xmm {z}, ymm
@@ -2116,8 +1781,7 @@
 #define AVX512DQ_MM256_MASKZ_CVTEPU64_PS(dst, k, a) VCVTUQQ2PSY.Z a, k, dst
 
 
-// _mm_cvtepu64_ps: Convert packed unsigned 64-bit integers in "a" to packed single-precision
-// (32-bit) floating-point elements, and store the results in "dst".
+// _mm_cvtepu64_ps
 //
 //	__m128 _mm_cvtepu64_ps(__m128i a)
 //	AVX512DQ, AVX512VL: vcvtuqq2ps xmm, xmm
@@ -2126,9 +1790,7 @@
 #define AVX512DQ_MM_CVTEPU64_PS(dst, a) VCVTUQQ2PSX a, dst
 
 
-// _mm_mask_cvtepu64_ps: Convert packed unsigned 64-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_cvtepu64_ps
 //
 //	__m128 _mm_mask_cvtepu64_ps(__m128 src, __mmask8 k, __m128i a)
 //	AVX512DQ, AVX512VL: vcvtuqq2ps xmm {k}, xmm
@@ -2138,9 +1800,7 @@
 #define AVX512DQ_MM_MASK_CVTEPU64_PS(src, k, a) VCVTUQQ2PSX a, k, src
 
 
-// _mm_maskz_cvtepu64_ps: Convert packed unsigned 64-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_cvtepu64_ps
 //
 //	__m128 _mm_maskz_cvtepu64_ps(__mmask8 k, __m128i a)
 //	AVX512DQ, AVX512VL: vcvtuqq2ps xmm {z}, xmm
@@ -2150,10 +1810,7 @@
 #define AVX512DQ_MM_MASKZ_CVTEPU64_PS(dst, k, a) VCVTUQQ2PSX.Z a, k, dst
 
 
-// _mm256_mask_mullo_epi64: Multiply the packed 64-bit integers in "a" and "b", producing
-// intermediate 128-bit integers, and store the low 64 bits of the intermediate integers in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// _mm256_mask_mullo_epi64
 //
 //	__m256i _mm256_mask_mullo_epi64(__m256i src, __mmask8 k, __m256i a, __m256i b)
 //	AVX512DQ, AVX512VL: vpmullq ymm {k}, ymm, ymm
@@ -2164,10 +1821,7 @@
 #define AVX512DQ_MM256_MASK_MULLO_EPI64(src, k, a, b) VPMULLQ b, a, k, src
 
 
-// _mm256_maskz_mullo_epi64: Multiply the packed 64-bit integers in "a" and "b", producing
-// intermediate 128-bit integers, and store the low 64 bits of the intermediate integers in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm256_maskz_mullo_epi64
 //
 //	__m256i _mm256_maskz_mullo_epi64(__mmask8 k, __m256i a, __m256i b)
 //	AVX512DQ, AVX512VL: vpmullq ymm {z}, ymm, ymm
@@ -2178,9 +1832,7 @@
 #define AVX512DQ_MM256_MASKZ_MULLO_EPI64(dst, k, a, b) VPMULLQ.Z b, a, k, dst
 
 
-// _mm256_mullo_epi64: Multiply the packed 64-bit integers in "a" and "b", producing
-// intermediate 128-bit integers, and store the low 64 bits of the intermediate integers in
-// "dst".
+// _mm256_mullo_epi64
 //
 //	__m256i _mm256_mullo_epi64(__m256i a, __m256i b)
 //	AVX512DQ, AVX512VL: vpmullq ymm, ymm, ymm
@@ -2190,10 +1842,7 @@
 #define AVX512DQ_MM256_MULLO_EPI64(dst, a, b) VPMULLQ b, a, dst
 
 
-// _mm_mask_mullo_epi64: Multiply the packed 64-bit integers in "a" and "b", producing
-// intermediate 128-bit integers, and store the low 64 bits of the intermediate integers in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// _mm_mask_mullo_epi64
 //
 //	__m128i _mm_mask_mullo_epi64(__m128i src, __mmask8 k, __m128i a, __m128i b)
 //	AVX512DQ, AVX512VL: vpmullq xmm {k}, xmm, xmm
@@ -2204,10 +1853,7 @@
 #define AVX512DQ_MM_MASK_MULLO_EPI64(src, k, a, b) VPMULLQ b, a, k, src
 
 
-// _mm_maskz_mullo_epi64: Multiply the packed 64-bit integers in "a" and "b", producing
-// intermediate 128-bit integers, and store the low 64 bits of the intermediate integers in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm_maskz_mullo_epi64
 //
 //	__m128i _mm_maskz_mullo_epi64(__mmask8 k, __m128i a, __m128i b)
 //	AVX512DQ, AVX512VL: vpmullq xmm {z}, xmm, xmm
@@ -2218,8 +1864,7 @@
 #define AVX512DQ_MM_MASKZ_MULLO_EPI64(dst, k, a, b) VPMULLQ.Z b, a, k, dst
 
 
-// _mm_mullo_epi64: Multiply the packed 64-bit integers in "a" and "b", producing intermediate
-// 128-bit integers, and store the low 64 bits of the intermediate integers in "dst".
+// _mm_mullo_epi64
 //
 //	__m128i _mm_mullo_epi64(__m128i a, __m128i b)
 //	AVX512DQ, AVX512VL: vpmullq xmm, xmm, xmm
@@ -2229,8 +1874,7 @@
 #define AVX512DQ_MM_MULLO_EPI64(dst, a, b) VPMULLQ b, a, dst
 
 
-// _mm512_andnot_pd: Compute the bitwise NOT of packed double-precision (64-bit) floating-point
-// elements in "a" and then AND with "b", and store the results in "dst".
+// _mm512_andnot_pd
 //
 //	__m512d _mm512_andnot_pd(__m512d a, __m512d b)
 //	AVX512DQ: vandnpd zmm, zmm, zmm
@@ -2240,9 +1884,7 @@
 #define AVX512DQ_MM512_ANDNOT_PD(dst, a, b) VANDNPD b, a, dst
 
 
-// _mm512_mask_andnot_pd: Compute the bitwise NOT of packed double-precision (64-bit)
-// floating-point elements in "a" and then AND with "b", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_andnot_pd
 //
 //	__m512d _mm512_mask_andnot_pd(__m512d src, __mmask8 k, __m512d a, __m512d b)
 //	AVX512DQ: vandnpd zmm {k}, zmm, zmm
@@ -2253,9 +1895,7 @@
 #define AVX512DQ_MM512_MASK_ANDNOT_PD(src, k, a, b) VANDNPD b, a, k, src
 
 
-// _mm512_maskz_andnot_pd: Compute the bitwise NOT of packed double-precision (64-bit)
-// floating-point elements in "a" and then AND with "b", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_andnot_pd
 //
 //	__m512d _mm512_maskz_andnot_pd(__mmask8 k, __m512d a, __m512d b)
 //	AVX512DQ: vandnpd zmm {z}, zmm, zmm
@@ -2266,8 +1906,7 @@
 #define AVX512DQ_MM512_MASKZ_ANDNOT_PD(dst, k, a, b) VANDNPD.Z b, a, k, dst
 
 
-// _mm512_andnot_ps: Compute the bitwise NOT of packed single-precision (32-bit) floating-point
-// elements in "a" and then AND with "b", and store the results in "dst".
+// _mm512_andnot_ps
 //
 //	__m512 _mm512_andnot_ps(__m512 a, __m512 b)
 //	AVX512DQ: vandnps zmm, zmm, zmm
@@ -2277,9 +1916,7 @@
 #define AVX512DQ_MM512_ANDNOT_PS(dst, a, b) VANDNPS b, a, dst
 
 
-// _mm512_mask_andnot_ps: Compute the bitwise NOT of packed single-precision (32-bit)
-// floating-point elements in "a" and then AND with "b", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_andnot_ps
 //
 //	__m512 _mm512_mask_andnot_ps(__m512 src, __mmask16 k, __m512 a, __m512 b)
 //	AVX512DQ: vandnps zmm {k}, zmm, zmm
@@ -2290,9 +1927,7 @@
 #define AVX512DQ_MM512_MASK_ANDNOT_PS(src, k, a, b) VANDNPS b, a, k, src
 
 
-// _mm512_maskz_andnot_ps: Compute the bitwise NOT of packed single-precision (32-bit)
-// floating-point elements in "a" and then AND with "b", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_andnot_ps
 //
 //	__m512 _mm512_maskz_andnot_ps(__mmask16 k, __m512 a, __m512 b)
 //	AVX512DQ: vandnps zmm {z}, zmm, zmm
@@ -2303,8 +1938,7 @@
 #define AVX512DQ_MM512_MASKZ_ANDNOT_PS(dst, k, a, b) VANDNPS.Z b, a, k, dst
 
 
-// _mm512_and_pd: Compute the bitwise AND of packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm512_and_pd
 //
 //	__m512d _mm512_and_pd(__m512d a, __m512d b)
 //	AVX512DQ: vandpd zmm, zmm, zmm
@@ -2314,9 +1948,7 @@
 #define AVX512DQ_MM512_AND_PD(dst, a, b) VANDPD b, a, dst
 
 
-// _mm512_mask_and_pd: Compute the bitwise AND of packed double-precision (64-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_and_pd
 //
 //	__m512d _mm512_mask_and_pd(__m512d src, __mmask8 k, __m512d a, __m512d b)
 //	AVX512DQ: vandpd zmm {k}, zmm, zmm
@@ -2327,9 +1959,7 @@
 #define AVX512DQ_MM512_MASK_AND_PD(src, k, a, b) VANDPD b, a, k, src
 
 
-// _mm512_maskz_and_pd: Compute the bitwise AND of packed double-precision (64-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_and_pd
 //
 //	__m512d _mm512_maskz_and_pd(__mmask8 k, __m512d a, __m512d b)
 //	AVX512DQ: vandpd zmm {z}, zmm, zmm
@@ -2340,8 +1970,7 @@
 #define AVX512DQ_MM512_MASKZ_AND_PD(dst, k, a, b) VANDPD.Z b, a, k, dst
 
 
-// _mm512_and_ps: Compute the bitwise AND of packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm512_and_ps
 //
 //	__m512 _mm512_and_ps(__m512 a, __m512 b)
 //	AVX512DQ: vandps zmm, zmm, zmm
@@ -2351,9 +1980,7 @@
 #define AVX512DQ_MM512_AND_PS(dst, a, b) VANDPS b, a, dst
 
 
-// _mm512_mask_and_ps: Compute the bitwise AND of packed single-precision (32-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_and_ps
 //
 //	__m512 _mm512_mask_and_ps(__m512 src, __mmask16 k, __m512 a, __m512 b)
 //	AVX512DQ: vandps zmm {k}, zmm, zmm
@@ -2364,9 +1991,7 @@
 #define AVX512DQ_MM512_MASK_AND_PS(src, k, a, b) VANDPS b, a, k, src
 
 
-// _mm512_maskz_and_ps: Compute the bitwise AND of packed single-precision (32-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_and_ps
 //
 //	__m512 _mm512_maskz_and_ps(__mmask16 k, __m512 a, __m512 b)
 //	AVX512DQ: vandps zmm {z}, zmm, zmm
@@ -2377,9 +2002,7 @@
 #define AVX512DQ_MM512_MASKZ_AND_PS(dst, k, a, b) VANDPS.Z b, a, k, dst
 
 
-// _mm512_mask_or_pd: Compute the bitwise OR of packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_or_pd
 //
 //	__m512d _mm512_mask_or_pd(__m512d src, __mmask8 k, __m512d a, __m512d b)
 //	AVX512DQ: vorpd zmm {k}, zmm, zmm
@@ -2390,9 +2013,7 @@
 #define AVX512DQ_MM512_MASK_OR_PD(src, k, a, b) VORPD b, a, k, src
 
 
-// _mm512_maskz_or_pd: Compute the bitwise OR of packed double-precision (64-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_or_pd
 //
 //	__m512d _mm512_maskz_or_pd(__mmask8 k, __m512d a, __m512d b)
 //	AVX512DQ: vorpd zmm {z}, zmm, zmm
@@ -2403,8 +2024,7 @@
 #define AVX512DQ_MM512_MASKZ_OR_PD(dst, k, a, b) VORPD.Z b, a, k, dst
 
 
-// _mm512_or_pd: Compute the bitwise OR of packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm512_or_pd
 //
 //	__m512d _mm512_or_pd(__m512d a, __m512d b)
 //	AVX512DQ: vorpd zmm, zmm, zmm
@@ -2414,9 +2034,7 @@
 #define AVX512DQ_MM512_OR_PD(dst, a, b) VORPD b, a, dst
 
 
-// _mm512_mask_or_ps: Compute the bitwise OR of packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_or_ps
 //
 //	__m512 _mm512_mask_or_ps(__m512 src, __mmask16 k, __m512 a, __m512 b)
 //	AVX512DQ: vorps zmm {k}, zmm, zmm
@@ -2427,9 +2045,7 @@
 #define AVX512DQ_MM512_MASK_OR_PS(src, k, a, b) VORPS b, a, k, src
 
 
-// _mm512_maskz_or_ps: Compute the bitwise OR of packed single-precision (32-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_or_ps
 //
 //	__m512 _mm512_maskz_or_ps(__mmask16 k, __m512 a, __m512 b)
 //	AVX512DQ: vorps zmm {z}, zmm, zmm
@@ -2440,8 +2056,7 @@
 #define AVX512DQ_MM512_MASKZ_OR_PS(dst, k, a, b) VORPS.Z b, a, k, dst
 
 
-// _mm512_or_ps: Compute the bitwise OR of packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm512_or_ps
 //
 //	__m512 _mm512_or_ps(__m512 a, __m512 b)
 //	AVX512DQ: vorps zmm, zmm, zmm
@@ -2451,9 +2066,7 @@
 #define AVX512DQ_MM512_OR_PS(dst, a, b) VORPS b, a, dst
 
 
-// _mm512_mask_xor_pd: Compute the bitwise XOR of packed double-precision (64-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_xor_pd
 //
 //	__m512d _mm512_mask_xor_pd(__m512d src, __mmask8 k, __m512d a, __m512d b)
 //	AVX512DQ: vxorpd zmm {k}, zmm, zmm
@@ -2464,9 +2077,7 @@
 #define AVX512DQ_MM512_MASK_XOR_PD(src, k, a, b) VXORPD b, a, k, src
 
 
-// _mm512_maskz_xor_pd: Compute the bitwise XOR of packed double-precision (64-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_xor_pd
 //
 //	__m512d _mm512_maskz_xor_pd(__mmask8 k, __m512d a, __m512d b)
 //	AVX512DQ: vxorpd zmm {z}, zmm, zmm
@@ -2477,8 +2088,7 @@
 #define AVX512DQ_MM512_MASKZ_XOR_PD(dst, k, a, b) VXORPD.Z b, a, k, dst
 
 
-// _mm512_xor_pd: Compute the bitwise XOR of packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm512_xor_pd
 //
 //	__m512d _mm512_xor_pd(__m512d a, __m512d b)
 //	AVX512DQ: vxorpd zmm, zmm, zmm
@@ -2488,9 +2098,7 @@
 #define AVX512DQ_MM512_XOR_PD(dst, a, b) VXORPD b, a, dst
 
 
-// _mm512_mask_xor_ps: Compute the bitwise XOR of packed single-precision (32-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_xor_ps
 //
 //	__m512 _mm512_mask_xor_ps(__m512 src, __mmask16 k, __m512 a, __m512 b)
 //	AVX512DQ: vxorps zmm {k}, zmm, zmm
@@ -2501,9 +2109,7 @@
 #define AVX512DQ_MM512_MASK_XOR_PS(src, k, a, b) VXORPS b, a, k, src
 
 
-// _mm512_maskz_xor_ps: Compute the bitwise XOR of packed single-precision (32-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_xor_ps
 //
 //	__m512 _mm512_maskz_xor_ps(__mmask16 k, __m512 a, __m512 b)
 //	AVX512DQ: vxorps zmm {z}, zmm, zmm
@@ -2514,8 +2120,7 @@
 #define AVX512DQ_MM512_MASKZ_XOR_PS(dst, k, a, b) VXORPS.Z b, a, k, dst
 
 
-// _mm512_xor_ps: Compute the bitwise XOR of packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm512_xor_ps
 //
 //	__m512 _mm512_xor_ps(__m512 a, __m512 b)
 //	AVX512DQ: vxorps zmm, zmm, zmm
@@ -2525,8 +2130,7 @@
 #define AVX512DQ_MM512_XOR_PS(dst, a, b) VXORPS b, a, dst
 
 
-// _mm512_broadcast_f32x2: Broadcast the lower 2 packed single-precision (32-bit)
-// floating-point elements from "a" to all elements of "dst".
+// _mm512_broadcast_f32x2
 //
 //	__m512 _mm512_broadcast_f32x2(__m128 a)
 //	AVX512DQ: vbroadcastf32x2 zmm, xmm
@@ -2535,9 +2139,7 @@
 #define AVX512DQ_MM512_BROADCAST_F32X2(dst, a) VBROADCASTF32X2 a, dst
 
 
-// _mm512_mask_broadcast_f32x2: Broadcast the lower 2 packed single-precision (32-bit)
-// floating-point elements from "a" to all elements of "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_broadcast_f32x2
 //
 //	__m512 _mm512_mask_broadcast_f32x2(__m512 src, __mmask16 k, __m128 a)
 //	AVX512DQ: vbroadcastf32x2 zmm {k}, xmm
@@ -2547,9 +2149,7 @@
 #define AVX512DQ_MM512_MASK_BROADCAST_F32X2(src, k, a) VBROADCASTF32X2 a, k, src
 
 
-// _mm512_maskz_broadcast_f32x2: Broadcast the lower 2 packed single-precision (32-bit)
-// floating-point elements from "a" to all elements of "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_broadcast_f32x2
 //
 //	__m512 _mm512_maskz_broadcast_f32x2(__mmask16 k, __m128 a)
 //	AVX512DQ: vbroadcastf32x2 zmm {z}, xmm
@@ -2559,8 +2159,7 @@
 #define AVX512DQ_MM512_MASKZ_BROADCAST_F32X2(dst, k, a) VBROADCASTF32X2.Z a, k, dst
 
 
-// _mm512_broadcast_f32x8: Broadcast the 8 packed single-precision (32-bit) floating-point
-// elements from "a" to all elements of "dst".
+// _mm512_broadcast_f32x8
 //
 //	__m512 _mm512_broadcast_f32x8(__m256 a)
 //	AVX512DQ: vbroadcastf32x8 zmm, m256
@@ -2569,9 +2168,7 @@
 #define AVX512DQ_MM512_BROADCAST_F32X8(dst, a) VSHUFF32X4 $68, a, a, dst
 
 
-// _mm512_mask_broadcast_f32x8: Broadcast the 8 packed single-precision (32-bit) floating-point
-// elements from "a" to all elements of "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// _mm512_mask_broadcast_f32x8
 //
 //	__m512 _mm512_mask_broadcast_f32x8(__m512 src, __mmask16 k, __m256 a)
 //	AVX512DQ: vbroadcastf32x8 zmm {k}, m256
@@ -2581,9 +2178,7 @@
 #define AVX512DQ_MM512_MASK_BROADCAST_F32X8(src, k, a) VSHUFF32X4 $68, a, a, k, src
 
 
-// _mm512_maskz_broadcast_f32x8: Broadcast the 8 packed single-precision (32-bit)
-// floating-point elements from "a" to all elements of "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_broadcast_f32x8
 //
 //	__m512 _mm512_maskz_broadcast_f32x8(__mmask16 k, __m256 a)
 //	AVX512DQ: vbroadcastf32x8 zmm {z}, m256
@@ -2593,8 +2188,7 @@
 #define AVX512DQ_MM512_MASKZ_BROADCAST_F32X8(dst, k, a) VSHUFF32X4.Z $68, a, a, k, dst
 
 
-// _mm512_broadcast_f64x2: Broadcast the 2 packed double-precision (64-bit) floating-point
-// elements from "a" to all elements of "dst".
+// _mm512_broadcast_f64x2
 //
 //	__m512d _mm512_broadcast_f64x2(__m128d a)
 //	AVX512DQ: vbroadcastf64x2 zmm, m128
@@ -2603,9 +2197,7 @@
 #define AVX512DQ_MM512_BROADCAST_F64X2(dst, a) VSHUFF64X2 $0, a, a, dst
 
 
-// _mm512_mask_broadcast_f64x2: Broadcast the 2 packed double-precision (64-bit) floating-point
-// elements from "a" to all elements of "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// _mm512_mask_broadcast_f64x2
 //
 //	__m512d _mm512_mask_broadcast_f64x2(__m512d src, __mmask8 k, __m128d a)
 //	AVX512DQ: vbroadcastf64x2 zmm {k}, m128
@@ -2615,9 +2207,7 @@
 #define AVX512DQ_MM512_MASK_BROADCAST_F64X2(src, k, a) VSHUFF64X2 $0, a, a, k, src
 
 
-// _mm512_maskz_broadcast_f64x2: Broadcast the 2 packed double-precision (64-bit)
-// floating-point elements from "a" to all elements of "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_broadcast_f64x2
 //
 //	__m512d _mm512_maskz_broadcast_f64x2(__mmask8 k, __m128d a)
 //	AVX512DQ: vbroadcastf64x2 zmm {z}, m128
@@ -2627,8 +2217,7 @@
 #define AVX512DQ_MM512_MASKZ_BROADCAST_F64X2(dst, k, a) VSHUFF64X2.Z $0, a, a, k, dst
 
 
-// _mm512_broadcast_i32x2: Broadcast the lower 2 packed 32-bit integers from "a" to all
-// elements of "dst.
+// _mm512_broadcast_i32x2
 //
 //	__m512i _mm512_broadcast_i32x2(__m128i a)
 //	AVX512DQ: vbroadcasti32x2 zmm, xmm
@@ -2637,9 +2226,7 @@
 #define AVX512DQ_MM512_BROADCAST_I32X2(dst, a) VBROADCASTI32X2 a, dst
 
 
-// _mm512_mask_broadcast_i32x2: Broadcast the lower 2 packed 32-bit integers from "a" to all
-// elements of "dst" using writemask "k" (elements are copied from "src" when the corresponding
-// mask bit is not set).
+// _mm512_mask_broadcast_i32x2
 //
 //	__m512i _mm512_mask_broadcast_i32x2(__m512i src, __mmask16 k, __m128i a)
 //	AVX512DQ: vbroadcasti32x2 zmm {k}, xmm
@@ -2649,9 +2236,7 @@
 #define AVX512DQ_MM512_MASK_BROADCAST_I32X2(src, k, a) VBROADCASTI32X2 a, k, src
 
 
-// _mm512_maskz_broadcast_i32x2: Broadcast the lower 2 packed 32-bit integers from "a" to all
-// elements of "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// _mm512_maskz_broadcast_i32x2
 //
 //	__m512i _mm512_maskz_broadcast_i32x2(__mmask16 k, __m128i a)
 //	AVX512DQ: vbroadcasti32x2 zmm {z}, xmm
@@ -2661,8 +2246,7 @@
 #define AVX512DQ_MM512_MASKZ_BROADCAST_I32X2(dst, k, a) VBROADCASTI32X2.Z a, k, dst
 
 
-// _mm512_broadcast_i32x8: Broadcast the 8 packed 32-bit integers from "a" to all elements of
-// "dst".
+// _mm512_broadcast_i32x8
 //
 //	__m512i _mm512_broadcast_i32x8(__m256i a)
 //	AVX512DQ: vbroadcasti32x8 zmm, m256
@@ -2671,9 +2255,7 @@
 #define AVX512DQ_MM512_BROADCAST_I32X8(dst, a) VSHUFI32X4 $68, a, a, dst
 
 
-// _mm512_mask_broadcast_i32x8: Broadcast the 8 packed 32-bit integers from "a" to all elements
-// of "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit
-// is not set).
+// _mm512_mask_broadcast_i32x8
 //
 //	__m512i _mm512_mask_broadcast_i32x8(__m512i src, __mmask16 k, __m256i a)
 //	AVX512DQ: vbroadcasti32x8 zmm {k}, m256
@@ -2683,9 +2265,7 @@
 #define AVX512DQ_MM512_MASK_BROADCAST_I32X8(src, k, a) VSHUFI32X4 $68, a, a, k, src
 
 
-// _mm512_maskz_broadcast_i32x8: Broadcast the 8 packed 32-bit integers from "a" to all
-// elements of "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// _mm512_maskz_broadcast_i32x8
 //
 //	__m512i _mm512_maskz_broadcast_i32x8(__mmask16 k, __m256i a)
 //	AVX512DQ: vbroadcasti32x8 zmm {z}, m256
@@ -2695,8 +2275,7 @@
 #define AVX512DQ_MM512_MASKZ_BROADCAST_I32X8(dst, k, a) VSHUFI32X4.Z $68, a, a, k, dst
 
 
-// _mm512_broadcast_i64x2: Broadcast the 2 packed 64-bit integers from "a" to all elements of
-// "dst".
+// _mm512_broadcast_i64x2
 //
 //	__m512i _mm512_broadcast_i64x2(__m128i a)
 //	AVX512DQ: vbroadcasti64x2 zmm, m128
@@ -2705,9 +2284,7 @@
 #define AVX512DQ_MM512_BROADCAST_I64X2(dst, a) VSHUFI64X2 $0, a, a, dst
 
 
-// _mm512_mask_broadcast_i64x2: Broadcast the 2 packed 64-bit integers from "a" to all elements
-// of "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit
-// is not set).
+// _mm512_mask_broadcast_i64x2
 //
 //	__m512i _mm512_mask_broadcast_i64x2(__m512i src, __mmask8 k, __m128i a)
 //	AVX512DQ: vbroadcasti64x2 zmm {k}, m128
@@ -2717,9 +2294,7 @@
 #define AVX512DQ_MM512_MASK_BROADCAST_I64X2(src, k, a) VSHUFI64X2 $0, a, a, k, src
 
 
-// _mm512_maskz_broadcast_i64x2: Broadcast the 2 packed 64-bit integers from "a" to all
-// elements of "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// _mm512_maskz_broadcast_i64x2
 //
 //	__m512i _mm512_maskz_broadcast_i64x2(__mmask8 k, __m128i a)
 //	AVX512DQ: vbroadcasti64x2 zmm {z}, m128
@@ -2729,8 +2304,7 @@
 #define AVX512DQ_MM512_MASKZ_BROADCAST_I64X2(dst, k, a) VSHUFI64X2.Z $0, a, a, k, dst
 
 
-// _mm512_extractf32x8_ps: Extract 256 bits (composed of 8 packed single-precision (32-bit)
-// floating-point elements) from "a", selected with "imm8", and store the result in "dst".
+// _mm512_extractf32x8_ps
 //
 //	__m256 _mm512_extractf32x8_ps(__m512 a, int imm8)
 //	AVX512DQ: vextractf32x8 ymm, zmm, imm8
@@ -2740,10 +2314,7 @@
 #define AVX512DQ_MM512_EXTRACTF32X8_PS(dst, a, imm8) VEXTRACTF32X8 $(imm8), a, dst
 
 
-// _mm512_mask_extractf32x8_ps: Extract 256 bits (composed of 8 packed single-precision
-// (32-bit) floating-point elements) from "a", selected with "imm8", and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// _mm512_mask_extractf32x8_ps
 //
 //	__m256 _mm512_mask_extractf32x8_ps(__m256 src, __mmask8 k, __m512 a, int imm8)
 //	AVX512DQ: vextractf32x8 ymm {k}, zmm, imm8
@@ -2754,10 +2325,7 @@
 #define AVX512DQ_MM512_MASK_EXTRACTF32X8_PS(src, k, a, imm8) VEXTRACTF32X8 $(imm8), a, k, src
 
 
-// _mm512_maskz_extractf32x8_ps: Extract 256 bits (composed of 8 packed single-precision
-// (32-bit) floating-point elements) from "a", selected with "imm8", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm512_maskz_extractf32x8_ps
 //
 //	__m256 _mm512_maskz_extractf32x8_ps(__mmask8 k, __m512 a, int imm8)
 //	AVX512DQ: vextractf32x8 ymm {z}, zmm, imm8
@@ -2768,8 +2336,7 @@
 #define AVX512DQ_MM512_MASKZ_EXTRACTF32X8_PS(dst, k, a, imm8) VEXTRACTF32X8.Z $(imm8), a, k, dst
 
 
-// _mm512_extractf64x2_pd: Extract 128 bits (composed of 2 packed double-precision (64-bit)
-// floating-point elements) from "a", selected with "imm8", and store the result in "dst".
+// _mm512_extractf64x2_pd
 //
 //	__m128d _mm512_extractf64x2_pd(__m512d a, int imm8)
 //	AVX512DQ: vextractf64x2 xmm, zmm, imm8
@@ -2779,10 +2346,7 @@
 #define AVX512DQ_MM512_EXTRACTF64X2_PD(dst, a, imm8) VEXTRACTF64X2 $(imm8), a, dst
 
 
-// _mm512_mask_extractf64x2_pd: Extract 128 bits (composed of 2 packed double-precision
-// (64-bit) floating-point elements) from "a", selected with "imm8", and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// _mm512_mask_extractf64x2_pd
 //
 //	__m128d _mm512_mask_extractf64x2_pd(__m128d src, __mmask8 k, __m512d a, int imm8)
 //	AVX512DQ: vextractf64x2 xmm {k}, zmm, imm8
@@ -2793,10 +2357,7 @@
 #define AVX512DQ_MM512_MASK_EXTRACTF64X2_PD(src, k, a, imm8) VEXTRACTF64X2 $(imm8), a, k, src
 
 
-// _mm512_maskz_extractf64x2_pd: Extract 128 bits (composed of 2 packed double-precision
-// (64-bit) floating-point elements) from "a", selected with "imm8", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm512_maskz_extractf64x2_pd
 //
 //	__m128d _mm512_maskz_extractf64x2_pd(__mmask8 k, __m512d a, int imm8)
 //	AVX512DQ: vextractf64x2 xmm {z}, zmm, imm8
@@ -2807,8 +2368,7 @@
 #define AVX512DQ_MM512_MASKZ_EXTRACTF64X2_PD(dst, k, a, imm8) VEXTRACTF64X2.Z $(imm8), a, k, dst
 
 
-// _mm512_extracti32x8_epi32: Extract 256 bits (composed of 8 packed 32-bit integers) from "a",
-// selected with "imm8", and store the result in "dst".
+// _mm512_extracti32x8_epi32
 //
 //	__m256i _mm512_extracti32x8_epi32(__m512i a, int imm8)
 //	AVX512DQ: vextracti32x8 ymm, zmm, imm8
@@ -2818,9 +2378,7 @@
 #define AVX512DQ_MM512_EXTRACTI32X8_EPI32(dst, a, imm8) VEXTRACTI32X8 $(imm8), a, dst
 
 
-// _mm512_mask_extracti32x8_epi32: Extract 256 bits (composed of 8 packed 32-bit integers) from
-// "a", selected with "imm8", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_extracti32x8_epi32
 //
 //	__m256i _mm512_mask_extracti32x8_epi32(__m256i src, __mmask8 k, __m512i a, int imm8)
 //	AVX512DQ: vextracti32x8 ymm {k}, zmm, imm8
@@ -2831,9 +2389,7 @@
 #define AVX512DQ_MM512_MASK_EXTRACTI32X8_EPI32(src, k, a, imm8) VEXTRACTI32X8 $(imm8), a, k, src
 
 
-// _mm512_maskz_extracti32x8_epi32: Extract 256 bits (composed of 8 packed 32-bit integers)
-// from "a", selected with "imm8", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_extracti32x8_epi32
 //
 //	__m256i _mm512_maskz_extracti32x8_epi32(__mmask8 k, __m512i a, int imm8)
 //	AVX512DQ: vextracti32x8 ymm {z}, zmm, imm8
@@ -2844,8 +2400,7 @@
 #define AVX512DQ_MM512_MASKZ_EXTRACTI32X8_EPI32(dst, k, a, imm8) VEXTRACTI32X8.Z $(imm8), a, k, dst
 
 
-// _mm512_extracti64x2_epi64: Extract 128 bits (composed of 2 packed 64-bit integers) from "a",
-// selected with "imm8", and store the result in "dst".
+// _mm512_extracti64x2_epi64
 //
 //	__m128i _mm512_extracti64x2_epi64(__m512i a, int imm8)
 //	AVX512DQ: vextracti64x2 xmm, zmm, imm8
@@ -2855,9 +2410,7 @@
 #define AVX512DQ_MM512_EXTRACTI64X2_EPI64(dst, a, imm8) VEXTRACTI64X2 $(imm8), a, dst
 
 
-// _mm512_mask_extracti64x2_epi64: Extract 128 bits (composed of 2 packed 64-bit integers) from
-// "a", selected with "imm8", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_extracti64x2_epi64
 //
 //	__m128i _mm512_mask_extracti64x2_epi64(__m128i src, __mmask8 k, __m512i a, int imm8)
 //	AVX512DQ: vextracti64x2 xmm {k}, zmm, imm8
@@ -2868,9 +2421,7 @@
 #define AVX512DQ_MM512_MASK_EXTRACTI64X2_EPI64(src, k, a, imm8) VEXTRACTI64X2 $(imm8), a, k, src
 
 
-// _mm512_maskz_extracti64x2_epi64: Extract 128 bits (composed of 2 packed 64-bit integers)
-// from "a", selected with "imm8", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_extracti64x2_epi64
 //
 //	__m128i _mm512_maskz_extracti64x2_epi64(__mmask8 k, __m512i a, int imm8)
 //	AVX512DQ: vextracti64x2 xmm {z}, zmm, imm8
@@ -2881,10 +2432,8 @@
 #define AVX512DQ_MM512_MASKZ_EXTRACTI64X2_EPI64(dst, k, a, imm8) VEXTRACTI64X2.Z $(imm8), a, k, dst
 
 
-// _mm512_fpclass_pd_mask: Test packed double-precision (64-bit) floating-point elements in "a"
-// for special categories specified by "imm8", and store the results in mask vector "k". The
-// bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm512_fpclass_pd_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0,
+// 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask8 _mm512_fpclass_pd_mask(__m512d a, int imm8)
 //	AVX512DQ: vfpclasspd k, zmm, imm8
@@ -2894,11 +2443,8 @@
 #define AVX512DQ_MM512_FPCLASS_PD_MASK(k, a, imm8) VFPCLASSPDZ $(imm8), a, k
 
 
-// _mm512_mask_fpclass_pd_mask: Test packed double-precision (64-bit) floating-point elements
-// in "a" for special categories specified by "imm8", and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not set).
-// The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm512_mask_fpclass_pd_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04
+// -0, 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask8 _mm512_mask_fpclass_pd_mask(__mmask8 k1, __m512d a, int imm8)
 //	AVX512DQ: vfpclasspd k {k}, zmm, imm8
@@ -2909,10 +2455,8 @@
 #define AVX512DQ_MM512_MASK_FPCLASS_PD_MASK(k, k1, a, imm8) VFPCLASSPDZ $(imm8), a, k1, k
 
 
-// _mm512_fpclass_ps_mask: Test packed single-precision (32-bit) floating-point elements in "a"
-// for special categories specified by "imm8", and store the results in mask vector "k". The
-// bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm512_fpclass_ps_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0,
+// 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask16 _mm512_fpclass_ps_mask(__m512 a, int imm8)
 //	AVX512DQ: vfpclassps k, zmm, imm8
@@ -2922,11 +2466,8 @@
 #define AVX512DQ_MM512_FPCLASS_PS_MASK(k, a, imm8) VFPCLASSPSZ $(imm8), a, k
 
 
-// _mm512_mask_fpclass_ps_mask: Test packed single-precision (32-bit) floating-point elements
-// in "a" for special categories specified by "imm8", and store the results in mask vector "k"
-// using zeromask "k1" (elements are zeroed out when the corresponding mask bit is not set).
-// The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm512_mask_fpclass_ps_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04
+// -0, 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask16 _mm512_mask_fpclass_ps_mask(__mmask16 k1, __m512 a, int imm8)
 //	AVX512DQ: vfpclassps k {k}, zmm, imm8
@@ -2937,10 +2478,8 @@
 #define AVX512DQ_MM512_MASK_FPCLASS_PS_MASK(k, k1, a, imm8) VFPCLASSPSZ $(imm8), a, k1, k
 
 
-// _mm_fpclass_sd_mask: Test the lower double-precision (64-bit) floating-point element in "a"
-// for special categories specified by "imm8", and store the result in mask vector "k". The
-// bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm_fpclass_sd_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08
+// +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask8 _mm_fpclass_sd_mask(__m128d a, int imm8)
 //	AVX512DQ: vfpclasssd k, xmm, imm8
@@ -2950,29 +2489,25 @@
 #define AVX512DQ_MM_FPCLASS_SD_MASK(k, a, imm8) VFPCLASSSD $(imm8), a, k
 
 
-// _mm_mask_fpclass_sd_mask: Test the lower double-precision (64-bit) floating-point element in
-// "a" for special categories specified by "imm8", and store the result in mask vector "k"
-// using zeromask "k1" (the element is zeroed out when mask bit 0 is not set). The bits of imm8
-// select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40
-// negative finite, 0x80 SNaN.
+// _mm_mask_fpclass_sd_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0,
+// 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask8 _mm_mask_fpclass_sd_mask(__mmask8 k1, __m128d a, int imm8)
 //	AVX512DQ: vfpclasssd k {k}, xmm, imm8
-//	k: a general register; it gets the result
-//	k1: a K register
+//	k: a K register; it gets the result
+//	k1: a general register; the macro overwrites it
+//	k1_b: the byte register of k1 (the same register); the macro overwrites it
 //	a: an X register
 //	imm8: a constant
 //	t0: a K register
-#define AVX512DQ_MM_MASK_FPCLASS_SD_MASK(k, k1, a, imm8, t0) \
-	VFPCLASSPDX $(imm8), a, k1, t0; \
-	KMOVB t0, k; \
-	ANDL $1, k
+#define AVX512DQ_MM_MASK_FPCLASS_SD_MASK(k, k1, k1_b, a, imm8, t0) \
+	MOVBLZX k1_b, k1; \
+	KMOVB k1, t0; \
+	VFPCLASSSD $(imm8), a, t0, k
 
 
-// _mm_fpclass_ss_mask: Test the lower single-precision (32-bit) floating-point element in "a"
-// for special categories specified by "imm8", and store the result in mask vector "k. The bits
-// of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20
-// denormal, 0x40 negative finite, 0x80 SNaN.
+// _mm_fpclass_ss_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08
+// +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask8 _mm_fpclass_ss_mask(__m128 a, int imm8)
 //	AVX512DQ: vfpclassss k, xmm, imm8
@@ -2982,28 +2517,24 @@
 #define AVX512DQ_MM_FPCLASS_SS_MASK(k, a, imm8) VFPCLASSSS $(imm8), a, k
 
 
-// _mm_mask_fpclass_ss_mask: Test the lower single-precision (32-bit) floating-point element in
-// "a" for special categories specified by "imm8", and store the result in mask vector "k"
-// using zeromask "k1" (the element is zeroed out when mask bit 0 is not set). The bits of imm8
-// select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0, 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40
-// negative finite, 0x80 SNaN.
+// _mm_mask_fpclass_ss_mask: The bits of imm8 select the classes: 0x01 QNaN, 0x02 +0, 0x04 -0,
+// 0x08 +Inf, 0x10 -Inf, 0x20 denormal, 0x40 negative finite, 0x80 SNaN.
 //
 //	__mmask8 _mm_mask_fpclass_ss_mask(__mmask8 k1, __m128 a, int imm8)
 //	AVX512DQ: vfpclassss k {k}, xmm, imm8
-//	k: a general register; it gets the result
-//	k1: a K register
+//	k: a K register; it gets the result
+//	k1: a general register; the macro overwrites it
+//	k1_b: the byte register of k1 (the same register); the macro overwrites it
 //	a: an X register
 //	imm8: a constant
 //	t0: a K register
-#define AVX512DQ_MM_MASK_FPCLASS_SS_MASK(k, k1, a, imm8, t0) \
-	VFPCLASSPSX $(imm8), a, k1, t0; \
-	KMOVB t0, k; \
-	ANDL $1, k
+#define AVX512DQ_MM_MASK_FPCLASS_SS_MASK(k, k1, k1_b, a, imm8, t0) \
+	MOVBLZX k1_b, k1; \
+	KMOVB k1, t0; \
+	VFPCLASSSS $(imm8), a, t0, k
 
 
-// _mm512_insertf32x8: Copy "a" to "dst", then insert 256 bits (composed of 8 packed
-// single-precision (32-bit) floating-point elements) from "b" into "dst" at the location
-// specified by "imm8".
+// _mm512_insertf32x8
 //
 //	__m512 _mm512_insertf32x8(__m512 a, __m256 b, int imm8)
 //	AVX512DQ: vinsertf32x8 zmm, zmm, ymm, imm8
@@ -3014,10 +2545,7 @@
 #define AVX512DQ_MM512_INSERTF32X8(dst, a, b, imm8) VINSERTF32X8 $(imm8), b, a, dst
 
 
-// _mm512_mask_insertf32x8: Copy "a" to "tmp", then insert 256 bits (composed of 8 packed
-// single-precision (32-bit) floating-point elements) from "b" into "tmp" at the location
-// specified by "imm8". Store "tmp" to "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// _mm512_mask_insertf32x8
 //
 //	__m512 _mm512_mask_insertf32x8(__m512 src, __mmask16 k, __m512 a, __m256 b, int imm8)
 //	AVX512DQ: vinsertf32x8 zmm {k}, zmm, ymm, imm8
@@ -3029,10 +2557,7 @@
 #define AVX512DQ_MM512_MASK_INSERTF32X8(src, k, a, b, imm8) VINSERTF32X8 $(imm8), b, a, k, src
 
 
-// _mm512_maskz_insertf32x8: Copy "a" to "tmp", then insert 256 bits (composed of 8 packed
-// single-precision (32-bit) floating-point elements) from "b" into "tmp" at the location
-// specified by "imm8". Store "tmp" to "dst" using zeromask "k" (elements are zeroed out when
-// the corresponding mask bit is not set).
+// _mm512_maskz_insertf32x8
 //
 //	__m512 _mm512_maskz_insertf32x8(__mmask16 k, __m512 a, __m256 b, int imm8)
 //	AVX512DQ: vinsertf32x8 zmm {z}, zmm, ymm, imm8
@@ -3044,9 +2569,7 @@
 #define AVX512DQ_MM512_MASKZ_INSERTF32X8(dst, k, a, b, imm8) VINSERTF32X8.Z $(imm8), b, a, k, dst
 
 
-// _mm512_insertf64x2: Copy "a" to "dst", then insert 128 bits (composed of 2 packed
-// double-precision (64-bit) floating-point elements) from "b" into "dst" at the location
-// specified by "imm8".
+// _mm512_insertf64x2
 //
 //	__m512d _mm512_insertf64x2(__m512d a, __m128d b, int imm8)
 //	AVX512DQ: vinsertf64x2 zmm, zmm, xmm, imm8
@@ -3057,10 +2580,7 @@
 #define AVX512DQ_MM512_INSERTF64X2(dst, a, b, imm8) VINSERTF64X2 $(imm8), b, a, dst
 
 
-// _mm512_mask_insertf64x2: Copy "a" to "tmp", then insert 128 bits (composed of 2 packed
-// double-precision (64-bit) floating-point elements) from "b" into "tmp" at the location
-// specified by "imm8". Store "tmp" to "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// _mm512_mask_insertf64x2
 //
 //	__m512d _mm512_mask_insertf64x2(__m512d src, __mmask8 k, __m512d a, __m128d b, int imm8)
 //	AVX512DQ: vinsertf64x2 zmm {k}, zmm, xmm, imm8
@@ -3072,10 +2592,7 @@
 #define AVX512DQ_MM512_MASK_INSERTF64X2(src, k, a, b, imm8) VINSERTF64X2 $(imm8), b, a, k, src
 
 
-// _mm512_maskz_insertf64x2: Copy "a" to "tmp", then insert 128 bits (composed of 2 packed
-// double-precision (64-bit) floating-point elements) from "b" into "tmp" at the location
-// specified by "imm8". Store "tmp" to "dst" using zeromask "k" (elements are zeroed out when
-// the corresponding mask bit is not set).
+// _mm512_maskz_insertf64x2
 //
 //	__m512d _mm512_maskz_insertf64x2(__mmask8 k, __m512d a, __m128d b, int imm8)
 //	AVX512DQ: vinsertf64x2 zmm {z}, zmm, xmm, imm8
@@ -3087,8 +2604,7 @@
 #define AVX512DQ_MM512_MASKZ_INSERTF64X2(dst, k, a, b, imm8) VINSERTF64X2.Z $(imm8), b, a, k, dst
 
 
-// _mm512_inserti32x8: Copy "a" to "dst", then insert 256 bits (composed of 8 packed 32-bit
-// integers) from "b" into "dst" at the location specified by "imm8".
+// _mm512_inserti32x8
 //
 //	__m512i _mm512_inserti32x8(__m512i a, __m256i b, int imm8)
 //	AVX512DQ: vinserti32x8 zmm, zmm, ymm, imm8
@@ -3099,10 +2615,7 @@
 #define AVX512DQ_MM512_INSERTI32X8(dst, a, b, imm8) VINSERTI32X8 $(imm8), b, a, dst
 
 
-// _mm512_mask_inserti32x8: Copy "a" to "tmp", then insert 256 bits (composed of 8 packed
-// 32-bit integers) from "b" into "tmp" at the location specified by "imm8". Store "tmp" to
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// _mm512_mask_inserti32x8
 //
 //	__m512i _mm512_mask_inserti32x8(__m512i src, __mmask16 k, __m512i a, __m256i b, int imm8)
 //	AVX512DQ: vinserti32x8 zmm {k}, zmm, ymm, imm8
@@ -3114,10 +2627,7 @@
 #define AVX512DQ_MM512_MASK_INSERTI32X8(src, k, a, b, imm8) VINSERTI32X8 $(imm8), b, a, k, src
 
 
-// _mm512_maskz_inserti32x8: Copy "a" to "tmp", then insert 256 bits (composed of 8 packed
-// 32-bit integers) from "b" into "tmp" at the location specified by "imm8". Store "tmp" to
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm512_maskz_inserti32x8
 //
 //	__m512i _mm512_maskz_inserti32x8(__mmask16 k, __m512i a, __m256i b, int imm8)
 //	AVX512DQ: vinserti32x8 zmm {z}, zmm, ymm, imm8
@@ -3129,8 +2639,7 @@
 #define AVX512DQ_MM512_MASKZ_INSERTI32X8(dst, k, a, b, imm8) VINSERTI32X8.Z $(imm8), b, a, k, dst
 
 
-// _mm512_inserti64x2: Copy "a" to "dst", then insert 128 bits (composed of 2 packed 64-bit
-// integers) from "b" into "dst" at the location specified by "imm8".
+// _mm512_inserti64x2
 //
 //	__m512i _mm512_inserti64x2(__m512i a, __m128i b, int imm8)
 //	AVX512DQ: vinserti64x2 zmm, zmm, xmm, imm8
@@ -3141,10 +2650,7 @@
 #define AVX512DQ_MM512_INSERTI64X2(dst, a, b, imm8) VINSERTI64X2 $(imm8), b, a, dst
 
 
-// _mm512_mask_inserti64x2: Copy "a" to "tmp", then insert 128 bits (composed of 2 packed
-// 64-bit integers) from "b" into "tmp" at the location specified by "imm8". Store "tmp" to
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// _mm512_mask_inserti64x2
 //
 //	__m512i _mm512_mask_inserti64x2(__m512i src, __mmask8 k, __m512i a, __m128i b, int imm8)
 //	AVX512DQ: vinserti64x2 zmm {k}, zmm, xmm, imm8
@@ -3156,10 +2662,7 @@
 #define AVX512DQ_MM512_MASK_INSERTI64X2(src, k, a, b, imm8) VINSERTI64X2 $(imm8), b, a, k, src
 
 
-// _mm512_maskz_inserti64x2: Copy "a" to "tmp", then insert 128 bits (composed of 2 packed
-// 64-bit integers) from "b" into "tmp" at the location specified by "imm8". Store "tmp" to
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm512_maskz_inserti64x2
 //
 //	__m512i _mm512_maskz_inserti64x2(__mmask8 k, __m512i a, __m128i b, int imm8)
 //	AVX512DQ: vinserti64x2 zmm {z}, zmm, xmm, imm8
@@ -3171,8 +2674,7 @@
 #define AVX512DQ_MM512_MASKZ_INSERTI64X2(dst, k, a, b, imm8) VINSERTI64X2.Z $(imm8), b, a, k, dst
 
 
-// _mm512_movepi32_mask: Set each bit of mask register "k" based on the most significant bit of
-// the corresponding packed 32-bit integer in "a".
+// _mm512_movepi32_mask
 //
 //	__mmask16 _mm512_movepi32_mask(__m512i a)
 //	AVX512DQ: vpmovd2m k, zmm
@@ -3181,8 +2683,7 @@
 #define AVX512DQ_MM512_MOVEPI32_MASK(k, a) VPMOVD2M a, k
 
 
-// _mm512_movm_epi32: Set each packed 32-bit integer in "dst" to all ones or all zeros based on
-// the value of the corresponding bit in "k".
+// _mm512_movm_epi32
 //
 //	__m512i _mm512_movm_epi32(__mmask16 k)
 //	AVX512DQ: vpmovm2d zmm
@@ -3191,8 +2692,7 @@
 #define AVX512DQ_MM512_MOVM_EPI32(dst, k) VPMOVM2D k, dst
 
 
-// _mm512_movm_epi64: Set each packed 64-bit integer in "dst" to all ones or all zeros based on
-// the value of the corresponding bit in "k".
+// _mm512_movm_epi64
 //
 //	__m512i _mm512_movm_epi64(__mmask8 k)
 //	AVX512DQ: vpmovm2q zmm
@@ -3201,8 +2701,7 @@
 #define AVX512DQ_MM512_MOVM_EPI64(dst, k) VPMOVM2Q k, dst
 
 
-// _mm512_movepi64_mask: Set each bit of mask register "k" based on the most significant bit of
-// the corresponding packed 64-bit integer in "a".
+// _mm512_movepi64_mask
 //
 //	__mmask8 _mm512_movepi64_mask(__m512i a)
 //	AVX512DQ: vpmovq2m k, zmm
@@ -3211,12 +2710,7 @@
 #define AVX512DQ_MM512_MOVEPI64_MASK(k, a) VPMOVQ2M a, k
 
 
-// _mm512_mask_range_pd: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for packed double-precision (64-bit) floating-point elements in "a" and
-// "b", and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set). imm8[1:0] specifies the operation control: 00 = min,
-// 01 = max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 =
-// sign from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm512_mask_range_pd
 //
 //	__m512d _mm512_mask_range_pd(__m512d src, __mmask8 k, __m512d a, __m512d b, int imm8)
 //	AVX512DQ: vrangepd zmm {k}, zmm, zmm, imm8
@@ -3228,13 +2722,7 @@
 #define AVX512DQ_MM512_MASK_RANGE_PD(src, k, a, b, imm8) VRANGEPD $(imm8), b, a, k, src
 
 
-// _mm512_mask_range_round_pd: Calculate the max, min, absolute max, or absolute min (depending
-// on control in "imm8") for packed double-precision (64-bit) floating-point elements in "a"
-// and "b", and store the results in "dst" using writemask "k" (elements are copied from "src"
-// when the corresponding mask bit is not set). imm8[1:0] specifies the operation control: 00 =
-// min, 01 = max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control:
-// 00 = sign from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
-// Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_mask_range_round_pd: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512d _mm512_mask_range_round_pd(__m512d src, __mmask8 k, __m512d a, __m512d b, int imm8, int sae)
 //	AVX512DQ: vrangepd zmm {k}, zmm, zmm {sae}, imm8
@@ -3247,12 +2735,7 @@
 #define AVX512DQ_MM512_MASK_RANGE_ROUND_PD(src, k, a, b, imm8, sae) VRANGEPD.sae $(imm8), b, a, k, src
 
 
-// _mm512_maskz_range_pd: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for packed double-precision (64-bit) floating-point elements in "a" and
-// "b", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). imm8[1:0] specifies the operation control: 00 = min, 01
-// = max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign
-// from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm512_maskz_range_pd
 //
 //	__m512d _mm512_maskz_range_pd(__mmask8 k, __m512d a, __m512d b, int imm8)
 //	AVX512DQ: vrangepd zmm {z}, zmm, zmm, imm8
@@ -3264,13 +2747,7 @@
 #define AVX512DQ_MM512_MASKZ_RANGE_PD(dst, k, a, b, imm8) VRANGEPD.Z $(imm8), b, a, k, dst
 
 
-// _mm512_maskz_range_round_pd: Calculate the max, min, absolute max, or absolute min
-// (depending on control in "imm8") for packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set). imm8[1:0] specifies the operation
-// control: 00 = min, 01 = max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the
-// sign control: 00 = sign from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set
-// sign bit. Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_maskz_range_round_pd: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512d _mm512_maskz_range_round_pd(__mmask8 k, __m512d a, __m512d b, int imm8, int sae)
 //	AVX512DQ: vrangepd zmm {z}, zmm, zmm {sae}, imm8
@@ -3283,11 +2760,7 @@
 #define AVX512DQ_MM512_MASKZ_RANGE_ROUND_PD(dst, k, a, b, imm8, sae) VRANGEPD.sae.Z $(imm8), b, a, k, dst
 
 
-// _mm512_range_pd: Calculate the max, min, absolute max, or absolute min (depending on control
-// in "imm8") for packed double-precision (64-bit) floating-point elements in "a" and "b", and
-// store the results in "dst". imm8[1:0] specifies the operation control: 00 = min, 01 = max,
-// 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from
-// a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm512_range_pd
 //
 //	__m512d _mm512_range_pd(__m512d a, __m512d b, int imm8)
 //	AVX512DQ: vrangepd zmm, zmm, zmm, imm8
@@ -3298,12 +2771,7 @@
 #define AVX512DQ_MM512_RANGE_PD(dst, a, b, imm8) VRANGEPD $(imm8), b, a, dst
 
 
-// _mm512_range_round_pd: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for packed double-precision (64-bit) floating-point elements in "a" and
-// "b", and store the results in "dst". imm8[1:0] specifies the operation control: 00 = min, 01
-// = max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign
-// from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit. Pass SAE as
-// sae to suppress all floating-point exceptions.
+// _mm512_range_round_pd: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512d _mm512_range_round_pd(__m512d a, __m512d b, int imm8, int sae)
 //	AVX512DQ: vrangepd zmm, zmm, zmm {sae}, imm8
@@ -3315,12 +2783,7 @@
 #define AVX512DQ_MM512_RANGE_ROUND_PD(dst, a, b, imm8, sae) VRANGEPD.sae $(imm8), b, a, dst
 
 
-// _mm512_mask_range_ps: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for packed single-precision (32-bit) floating-point elements in "a" and
-// "b", and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set). imm8[1:0] specifies the operation control: 00 = min,
-// 01 = max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 =
-// sign from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm512_mask_range_ps
 //
 //	__m512 _mm512_mask_range_ps(__m512 src, __mmask16 k, __m512 a, __m512 b, int imm8)
 //	AVX512DQ: vrangeps zmm {k}, zmm, zmm, imm8
@@ -3332,13 +2795,7 @@
 #define AVX512DQ_MM512_MASK_RANGE_PS(src, k, a, b, imm8) VRANGEPS $(imm8), b, a, k, src
 
 
-// _mm512_mask_range_round_ps: Calculate the max, min, absolute max, or absolute min (depending
-// on control in "imm8") for packed single-precision (32-bit) floating-point elements in "a"
-// and "b", and store the results in "dst" using writemask "k" (elements are copied from "src"
-// when the corresponding mask bit is not set). imm8[1:0] specifies the operation control: 00 =
-// min, 01 = max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control:
-// 00 = sign from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
-// Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_mask_range_round_ps: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512 _mm512_mask_range_round_ps(__m512 src, __mmask16 k, __m512 a, __m512 b, int imm8, int sae)
 //	AVX512DQ: vrangeps zmm {k}, zmm, zmm {sae}, imm8
@@ -3351,12 +2808,7 @@
 #define AVX512DQ_MM512_MASK_RANGE_ROUND_PS(src, k, a, b, imm8, sae) VRANGEPS.sae $(imm8), b, a, k, src
 
 
-// _mm512_maskz_range_ps: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for packed single-precision (32-bit) floating-point elements in "a" and
-// "b", and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). imm8[1:0] specifies the operation control: 00 = min, 01
-// = max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign
-// from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm512_maskz_range_ps
 //
 //	__m512 _mm512_maskz_range_ps(__mmask16 k, __m512 a, __m512 b, int imm8)
 //	AVX512DQ: vrangeps zmm {z}, zmm, zmm, imm8
@@ -3368,13 +2820,7 @@
 #define AVX512DQ_MM512_MASKZ_RANGE_PS(dst, k, a, b, imm8) VRANGEPS.Z $(imm8), b, a, k, dst
 
 
-// _mm512_maskz_range_round_ps: Calculate the max, min, absolute max, or absolute min
-// (depending on control in "imm8") for packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set). imm8[1:0] specifies the operation
-// control: 00 = min, 01 = max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the
-// sign control: 00 = sign from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set
-// sign bit. Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_maskz_range_round_ps: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512 _mm512_maskz_range_round_ps(__mmask16 k, __m512 a, __m512 b, int imm8, int sae)
 //	AVX512DQ: vrangeps zmm {z}, zmm, zmm {sae}, imm8
@@ -3387,11 +2833,7 @@
 #define AVX512DQ_MM512_MASKZ_RANGE_ROUND_PS(dst, k, a, b, imm8, sae) VRANGEPS.sae.Z $(imm8), b, a, k, dst
 
 
-// _mm512_range_ps: Calculate the max, min, absolute max, or absolute min (depending on control
-// in "imm8") for packed single-precision (32-bit) floating-point elements in "a" and "b", and
-// store the results in "dst". imm8[1:0] specifies the operation control: 00 = min, 01 = max,
-// 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from
-// a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm512_range_ps
 //
 //	__m512 _mm512_range_ps(__m512 a, __m512 b, int imm8)
 //	AVX512DQ: vrangeps zmm, zmm, zmm, imm8
@@ -3402,12 +2844,7 @@
 #define AVX512DQ_MM512_RANGE_PS(dst, a, b, imm8) VRANGEPS $(imm8), b, a, dst
 
 
-// _mm512_range_round_ps: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for packed single-precision (32-bit) floating-point elements in "a" and
-// "b", and store the results in "dst". imm8[1:0] specifies the operation control: 00 = min, 01
-// = max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign
-// from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit. Pass SAE as
-// sae to suppress all floating-point exceptions.
+// _mm512_range_round_ps: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512 _mm512_range_round_ps(__m512 a, __m512 b, int imm8, int sae)
 //	AVX512DQ: vrangeps zmm, zmm, zmm {sae}, imm8
@@ -3419,14 +2856,7 @@
 #define AVX512DQ_MM512_RANGE_ROUND_PS(dst, a, b, imm8, sae) VRANGEPS.sae $(imm8), b, a, dst
 
 
-// _mm_mask_range_round_sd: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for the lower double-precision (64-bit) floating-point element in "a" and
-// "b", store the result in the lower element of "dst" using writemask "k" (the element is
-// copied from "src" when mask bit 0 is not set), and copy the upper element from "a" to the
-// upper element of "dst". imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 =
-// absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01
-// = sign from compare result, 10 = clear sign bit, 11 = set sign bit. Pass SAE as sae to
-// suppress all floating-point exceptions.
+// _mm_mask_range_round_sd: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128d _mm_mask_range_round_sd(__m128d src, __mmask8 k, __m128d a, __m128d b, int imm8, int sae)
 //	AVX512DQ: vrangesd xmm {k}, xmm, xmm {sae}, imm8
@@ -3439,13 +2869,7 @@
 #define AVX512DQ_MM_MASK_RANGE_ROUND_SD(src, k, a, b, imm8, sae) VRANGESD.sae $(imm8), b, a, k, src
 
 
-// _mm_mask_range_sd: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for the lower double-precision (64-bit) floating-point element in "a" and
-// "b", store the result in the lower element of "dst" using writemask "k" (the element is
-// copied from "src" when mask bit 0 is not set), and copy the upper element from "a" to the
-// upper element of "dst". imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 =
-// absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01
-// = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm_mask_range_sd
 //
 //	__m128d _mm_mask_range_sd(__m128d src, __mmask8 k, __m128d a, __m128d b, int imm8)
 //	AVX512DQ: vrangesd xmm {k}, xmm, xmm, imm8
@@ -3457,14 +2881,7 @@
 #define AVX512DQ_MM_MASK_RANGE_SD(src, k, a, b, imm8) VRANGESD $(imm8), b, a, k, src
 
 
-// _mm_maskz_range_round_sd: Calculate the max, min, absolute max, or absolute min (depending
-// on control in "imm8") for the lower double-precision (64-bit) floating-point element in "a"
-// and "b", store the result in the lower element of "dst" using zeromask "k" (the element is
-// zeroed out when mask bit 0 is not set), and copy the upper element from "a" to the upper
-// element of "dst". imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 =
-// absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01
-// = sign from compare result, 10 = clear sign bit, 11 = set sign bit. Pass SAE as sae to
-// suppress all floating-point exceptions.
+// _mm_maskz_range_round_sd: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128d _mm_maskz_range_round_sd(__mmask8 k, __m128d a, __m128d b, int imm8, int sae)
 //	AVX512DQ: vrangesd xmm {z}, xmm, xmm {sae}, imm8
@@ -3477,13 +2894,7 @@
 #define AVX512DQ_MM_MASKZ_RANGE_ROUND_SD(dst, k, a, b, imm8, sae) VRANGESD.sae.Z $(imm8), b, a, k, dst
 
 
-// _mm_maskz_range_sd: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for the lower double-precision (64-bit) floating-point element in "a" and
-// "b", store the result in the lower element of "dst" using zeromask "k" (the element is
-// zeroed out when mask bit 0 is not set), and copy the upper element from "a" to the upper
-// element of "dst". imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 =
-// absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01
-// = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm_maskz_range_sd
 //
 //	__m128d _mm_maskz_range_sd(__mmask8 k, __m128d a, __m128d b, int imm8)
 //	AVX512DQ: vrangesd xmm {z}, xmm, xmm, imm8
@@ -3495,13 +2906,7 @@
 #define AVX512DQ_MM_MASKZ_RANGE_SD(dst, k, a, b, imm8) VRANGESD.Z $(imm8), b, a, k, dst
 
 
-// _mm_range_round_sd: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for the lower double-precision (64-bit) floating-point element in "a" and
-// "b", store the result in the lower element of "dst", and copy the upper element from "a" to
-// the upper element of "dst". imm8[1:0] specifies the operation control: 00 = min, 01 = max,
-// 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from
-// a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit. Pass SAE as sae to
-// suppress all floating-point exceptions.
+// _mm_range_round_sd: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128d _mm_range_round_sd(__m128d a, __m128d b, int imm8, int sae)
 //	AVX512DQ: vrangesd xmm, xmm, xmm {sae}, imm8
@@ -3513,14 +2918,7 @@
 #define AVX512DQ_MM_RANGE_ROUND_SD(dst, a, b, imm8, sae) VRANGESD.sae $(imm8), b, a, dst
 
 
-// _mm_mask_range_round_ss: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for the lower single-precision (32-bit) floating-point element in "a" and
-// "b", store the result in the lower element of "dst" using writemask "k" (the element is
-// copied from "src" when mask bit 0 is not set), and copy the upper 3 packed elements from "a"
-// to the upper elements of "dst". imm8[1:0] specifies the operation control: 00 = min, 01 =
-// max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign
-// from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit. Pass SAE as
-// sae to suppress all floating-point exceptions.
+// _mm_mask_range_round_ss: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128 _mm_mask_range_round_ss(__m128 src, __mmask8 k, __m128 a, __m128 b, int imm8, int sae)
 //	AVX512DQ: vrangess xmm {k}, xmm, xmm {sae}, imm8
@@ -3533,13 +2931,7 @@
 #define AVX512DQ_MM_MASK_RANGE_ROUND_SS(src, k, a, b, imm8, sae) VRANGESS.sae $(imm8), b, a, k, src
 
 
-// _mm_mask_range_ss: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for the lower single-precision (32-bit) floating-point element in "a" and
-// "b", store the result in the lower element of "dst" using writemask "k" (the element is
-// copied from "src" when mask bit 0 is not set), and copy the upper 3 packed elements from "a"
-// to the upper elements of "dst". imm8[1:0] specifies the operation control: 00 = min, 01 =
-// max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign
-// from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm_mask_range_ss
 //
 //	__m128 _mm_mask_range_ss(__m128 src, __mmask8 k, __m128 a, __m128 b, int imm8)
 //	AVX512DQ: vrangess xmm {k}, xmm, xmm, imm8
@@ -3551,14 +2943,7 @@
 #define AVX512DQ_MM_MASK_RANGE_SS(src, k, a, b, imm8) VRANGESS $(imm8), b, a, k, src
 
 
-// _mm_maskz_range_round_ss: Calculate the max, min, absolute max, or absolute min (depending
-// on control in "imm8") for the lower single-precision (32-bit) floating-point element in "a"
-// and "b", store the result in the lower element of "dst" using zeromask "k" (the element is
-// zeroed out when mask bit 0 is not set), and copy the upper 3 packed elements from "a" to the
-// upper elements of "dst". imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 =
-// absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01
-// = sign from compare result, 10 = clear sign bit, 11 = set sign bit. Pass SAE as sae to
-// suppress all floating-point exceptions.
+// _mm_maskz_range_round_ss: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128 _mm_maskz_range_round_ss(__mmask8 k, __m128 a, __m128 b, int imm8, int sae)
 //	AVX512DQ: vrangess xmm {z}, xmm, xmm {sae}, imm8
@@ -3571,13 +2956,7 @@
 #define AVX512DQ_MM_MASKZ_RANGE_ROUND_SS(dst, k, a, b, imm8, sae) VRANGESS.sae.Z $(imm8), b, a, k, dst
 
 
-// _mm_maskz_range_ss: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for the lower single-precision (32-bit) floating-point element in "a" and
-// "b", store the result in the lower element of "dst" using zeromask "k" (the element is
-// zeroed out when mask bit 0 is not set), and copy the upper 3 packed elements from "a" to the
-// upper elements of "dst". imm8[1:0] specifies the operation control: 00 = min, 01 = max, 10 =
-// absolute min, 11 = absolute max. imm8[3:2] specifies the sign control: 00 = sign from a, 01
-// = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
+// _mm_maskz_range_ss
 //
 //	__m128 _mm_maskz_range_ss(__mmask8 k, __m128 a, __m128 b, int imm8)
 //	AVX512DQ: vrangess xmm {z}, xmm, xmm, imm8
@@ -3589,13 +2968,7 @@
 #define AVX512DQ_MM_MASKZ_RANGE_SS(dst, k, a, b, imm8) VRANGESS.Z $(imm8), b, a, k, dst
 
 
-// _mm_range_round_ss: Calculate the max, min, absolute max, or absolute min (depending on
-// control in "imm8") for the lower single-precision (32-bit) floating-point element in "a" and
-// "b", store the result in the lower element of "dst", and copy the upper 3 packed elements
-// from "a" to the upper elements of "dst". imm8[1:0] specifies the operation control: 00 =
-// min, 01 = max, 10 = absolute min, 11 = absolute max. imm8[3:2] specifies the sign control:
-// 00 = sign from a, 01 = sign from compare result, 10 = clear sign bit, 11 = set sign bit.
-// Pass SAE as sae to suppress all floating-point exceptions.
+// _mm_range_round_ss: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m128 _mm_range_round_ss(__m128 a, __m128 b, int imm8, int sae)
 //	AVX512DQ: vrangess xmm, xmm, xmm {sae}, imm8
@@ -3607,11 +2980,8 @@
 #define AVX512DQ_MM_RANGE_ROUND_SS(dst, a, b, imm8, sae) VRANGESS.sae $(imm8), b, a, dst
 
 
-// _mm512_mask_reduce_pd: Extract the reduced argument of packed double-precision (64-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the corresponding
-// mask bit is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
-// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm512_mask_reduce_pd: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m512d _mm512_mask_reduce_pd(__m512d src, __mmask8 k, __m512d a, int imm8)
 //	AVX512DQ: vreducepd zmm {k}, zmm, imm8
@@ -3622,12 +2992,9 @@
 #define AVX512DQ_MM512_MASK_REDUCE_PD(src, k, a, imm8) VREDUCEPD $(imm8), a, k, src
 
 
-// _mm512_mask_reduce_round_pd: Extract the reduced argument of packed double-precision
-// (64-bit) floating-point elements in "a" by the number of bits specified by "imm8", and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). The rounding control is in bits 1:0 (0 nearest, 1 down,
-// 2 up, 3 toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.Pass SAE as sae
-// to suppress all floating-point exceptions.
+// _mm512_mask_reduce_round_pd: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to
+// suppress all floating-point exceptions.
 //
 //	__m512d _mm512_mask_reduce_round_pd(__m512d src, __mmask8 k, __m512d a, int imm8, int sae)
 //	AVX512DQ: vreducepd zmm {k}, zmm {sae}, imm8
@@ -3639,11 +3006,8 @@
 #define AVX512DQ_MM512_MASK_REDUCE_ROUND_PD(src, k, a, imm8, sae) VREDUCEPD.sae $(imm8), a, k, src
 
 
-// _mm512_maskz_reduce_pd: Extract the reduced argument of packed double-precision (64-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero);
-// bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm512_maskz_reduce_pd: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m512d _mm512_maskz_reduce_pd(__mmask8 k, __m512d a, int imm8)
 //	AVX512DQ: vreducepd zmm {z}, zmm, imm8
@@ -3654,12 +3018,9 @@
 #define AVX512DQ_MM512_MASKZ_REDUCE_PD(dst, k, a, imm8) VREDUCEPD.Z $(imm8), a, k, dst
 
 
-// _mm512_maskz_reduce_round_pd: Extract the reduced argument of packed double-precision
-// (64-bit) floating-point elements in "a" by the number of bits specified by "imm8", and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
-// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm512_maskz_reduce_round_pd: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up,
+// 3 toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to
+// suppress all floating-point exceptions.
 //
 //	__m512d _mm512_maskz_reduce_round_pd(__mmask8 k, __m512d a, int imm8, int sae)
 //	AVX512DQ: vreducepd zmm {z}, zmm {sae}, imm8
@@ -3671,9 +3032,7 @@
 #define AVX512DQ_MM512_MASKZ_REDUCE_ROUND_PD(dst, k, a, imm8, sae) VREDUCEPD.sae.Z $(imm8), a, k, dst
 
 
-// _mm512_reduce_pd: Extract the reduced argument of packed double-precision (64-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// _mm512_reduce_pd: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
 // zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m512d _mm512_reduce_pd(__m512d a, int imm8)
@@ -3684,11 +3043,9 @@
 #define AVX512DQ_MM512_REDUCE_PD(dst, a, imm8) VREDUCEPD $(imm8), a, dst
 
 
-// _mm512_reduce_round_pd: Extract the reduced argument of packed double-precision (64-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
-// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm512_reduce_round_pd: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to
+// suppress all floating-point exceptions.
 //
 //	__m512d _mm512_reduce_round_pd(__m512d a, int imm8, int sae)
 //	AVX512DQ: vreducepd zmm, zmm {sae}, imm8
@@ -3699,11 +3056,8 @@
 #define AVX512DQ_MM512_REDUCE_ROUND_PD(dst, a, imm8, sae) VREDUCEPD.sae $(imm8), a, dst
 
 
-// _mm512_mask_reduce_ps: Extract the reduced argument of packed single-precision (32-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the corresponding
-// mask bit is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
-// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm512_mask_reduce_ps: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m512 _mm512_mask_reduce_ps(__m512 src, __mmask16 k, __m512 a, int imm8)
 //	AVX512DQ: vreduceps zmm {k}, zmm, imm8
@@ -3714,12 +3068,9 @@
 #define AVX512DQ_MM512_MASK_REDUCE_PS(src, k, a, imm8) VREDUCEPS $(imm8), a, k, src
 
 
-// _mm512_mask_reduce_round_ps: Extract the reduced argument of packed single-precision
-// (32-bit) floating-point elements in "a" by the number of bits specified by "imm8", and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). The rounding control is in bits 1:0 (0 nearest, 1 down,
-// 2 up, 3 toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.Pass SAE as sae
-// to suppress all floating-point exceptions.
+// _mm512_mask_reduce_round_ps: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to
+// suppress all floating-point exceptions.
 //
 //	__m512 _mm512_mask_reduce_round_ps(__m512 src, __mmask16 k, __m512 a, int imm8, int sae)
 //	AVX512DQ: vreduceps zmm {k}, zmm {sae}, imm8
@@ -3731,11 +3082,8 @@
 #define AVX512DQ_MM512_MASK_REDUCE_ROUND_PS(src, k, a, imm8, sae) VREDUCEPS.sae $(imm8), a, k, src
 
 
-// _mm512_maskz_reduce_ps: Extract the reduced argument of packed single-precision (32-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero);
-// bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm512_maskz_reduce_ps: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m512 _mm512_maskz_reduce_ps(__mmask16 k, __m512 a, int imm8)
 //	AVX512DQ: vreduceps zmm {z}, zmm, imm8
@@ -3746,12 +3094,9 @@
 #define AVX512DQ_MM512_MASKZ_REDUCE_PS(dst, k, a, imm8) VREDUCEPS.Z $(imm8), a, k, dst
 
 
-// _mm512_maskz_reduce_round_ps: Extract the reduced argument of packed single-precision
-// (32-bit) floating-point elements in "a" by the number of bits specified by "imm8", and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set). The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
-// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm512_maskz_reduce_round_ps: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up,
+// 3 toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to
+// suppress all floating-point exceptions.
 //
 //	__m512 _mm512_maskz_reduce_round_ps(__mmask16 k, __m512 a, int imm8, int sae)
 //	AVX512DQ: vreduceps zmm {z}, zmm {sae}, imm8
@@ -3763,9 +3108,7 @@
 #define AVX512DQ_MM512_MASKZ_REDUCE_ROUND_PS(dst, k, a, imm8, sae) VREDUCEPS.sae.Z $(imm8), a, k, dst
 
 
-// _mm512_reduce_ps: Extract the reduced argument of packed single-precision (32-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// _mm512_reduce_ps: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
 // zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m512 _mm512_reduce_ps(__m512 a, int imm8)
@@ -3776,11 +3119,9 @@
 #define AVX512DQ_MM512_REDUCE_PS(dst, a, imm8) VREDUCEPS $(imm8), a, dst
 
 
-// _mm512_reduce_round_ps: Extract the reduced argument of packed single-precision (32-bit)
-// floating-point elements in "a" by the number of bits specified by "imm8", and store the
-// results in "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
-// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm512_reduce_round_ps: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to
+// suppress all floating-point exceptions.
 //
 //	__m512 _mm512_reduce_round_ps(__m512 a, int imm8, int sae)
 //	AVX512DQ: vreduceps zmm, zmm {sae}, imm8
@@ -3791,12 +3132,8 @@
 #define AVX512DQ_MM512_REDUCE_ROUND_PS(dst, a, imm8, sae) VREDUCEPS.sae $(imm8), a, dst
 
 
-// _mm_mask_reduce_sd: Extract the reduced argument of the lower double-precision (64-bit)
-// floating-point element in "b" by the number of bits specified by "imm8", store the result in
-// the lower element of "dst" using writemask "k" (the element is copied from "src" when mask
-// bit 0 is not set), and copy the upper element from "a" to the upper element of "dst". The
-// rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses MXCSR
-// instead; bit 3 suppresses exceptions.
+// _mm_mask_reduce_sd: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128d _mm_mask_reduce_sd(__m128d src, __mmask8 k, __m128d a, __m128d b, int imm8)
 //	AVX512DQ: vreducesd xmm {k}, xmm, xmm, imm8
@@ -3808,13 +3145,9 @@
 #define AVX512DQ_MM_MASK_REDUCE_SD(src, k, a, b, imm8) VREDUCESD $(imm8), b, a, k, src
 
 
-// _mm_mask_reduce_round_sd: Extract the reduced argument of the lower double-precision
-// (64-bit) floating-point element in "b" by the number of bits specified by "imm8", store the
-// result in the lower element of "dst" using writemask "k" (the element is copied from "src"
-// when mask bit 0 is not set), and copy the upper element from "a" to the upper element of
-// "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2
-// uses MXCSR instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm_mask_reduce_round_sd: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to
+// suppress all floating-point exceptions.
 //
 //	__m128d _mm_mask_reduce_round_sd(__m128d src, __mmask8 k, __m128d a, __m128d b, int imm8, int sae)
 //	AVX512DQ: vreducesd xmm {k}, xmm, xmm {sae}, imm8
@@ -3827,12 +3160,8 @@
 #define AVX512DQ_MM_MASK_REDUCE_ROUND_SD(src, k, a, b, imm8, sae) VREDUCESD.sae $(imm8), b, a, k, src
 
 
-// _mm_maskz_reduce_sd: Extract the reduced argument of the lower double-precision (64-bit)
-// floating-point element in "b" by the number of bits specified by "imm8", store the result in
-// the lower element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is
-// not set), and copy the upper element from "a" to the upper element of "dst". The rounding
-// control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses MXCSR instead;
-// bit 3 suppresses exceptions.
+// _mm_maskz_reduce_sd: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128d _mm_maskz_reduce_sd(__mmask8 k, __m128d a, __m128d b, int imm8)
 //	AVX512DQ: vreducesd xmm {z}, xmm, xmm, imm8
@@ -3844,13 +3173,9 @@
 #define AVX512DQ_MM_MASKZ_REDUCE_SD(dst, k, a, b, imm8) VREDUCESD.Z $(imm8), b, a, k, dst
 
 
-// _mm_maskz_reduce_round_sd: Extract the reduced argument of the lower double-precision
-// (64-bit) floating-point element in "b" by the number of bits specified by "imm8", store the
-// result in the lower element of "dst" using zeromask "k" (the element is zeroed out when mask
-// bit 0 is not set), and copy the upper element from "a" to the upper element of "dst". The
-// rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses MXCSR
-// instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all floating-point
-// exceptions.
+// _mm_maskz_reduce_round_sd: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to
+// suppress all floating-point exceptions.
 //
 //	__m128d _mm_maskz_reduce_round_sd(__mmask8 k, __m128d a, __m128d b, int imm8, int sae)
 //	AVX512DQ: vreducesd xmm {z}, xmm, xmm {sae}, imm8
@@ -3863,11 +3188,8 @@
 #define AVX512DQ_MM_MASKZ_REDUCE_ROUND_SD(dst, k, a, b, imm8, sae) VREDUCESD.sae.Z $(imm8), b, a, k, dst
 
 
-// _mm_reduce_sd: Extract the reduced argument of the lower double-precision (64-bit)
-// floating-point element in "b" by the number of bits specified by "imm8", store the result in
-// the lower element of "dst", and copy the upper element from "a" to the upper element of
-// "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2
-// uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm_reduce_sd: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero);
+// bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128d _mm_reduce_sd(__m128d a, __m128d b, int imm8)
 //	AVX512DQ: vreducesd xmm, xmm, xmm, imm8
@@ -3878,12 +3200,9 @@
 #define AVX512DQ_MM_REDUCE_SD(dst, a, b, imm8) VREDUCESD $(imm8), b, a, dst
 
 
-// _mm_reduce_round_sd: Extract the reduced argument of the lower double-precision (64-bit)
-// floating-point element in "b" by the number of bits specified by "imm8", store the result in
-// the lower element of "dst", and copy the upper element from "a" to the upper element of
-// "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2
-// uses MXCSR instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm_reduce_round_sd: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to suppress
+// all floating-point exceptions.
 //
 //	__m128d _mm_reduce_round_sd(__m128d a, __m128d b, int imm8, int sae)
 //	AVX512DQ: vreducesd xmm, xmm, xmm {sae}, imm8
@@ -3895,12 +3214,8 @@
 #define AVX512DQ_MM_REDUCE_ROUND_SD(dst, a, b, imm8, sae) VREDUCESD.sae $(imm8), b, a, dst
 
 
-// _mm_mask_reduce_ss: Extract the reduced argument of the lower single-precision (32-bit)
-// floating-point element in "b" by the number of bits specified by "imm8", store the result in
-// the lower element of "dst" using writemask "k" (the element is copied from "src" when mask
-// bit 0 is not set), and copy the upper 3 packed elements from "a" to the upper elements of
-// "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2
-// uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm_mask_reduce_ss: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128 _mm_mask_reduce_ss(__m128 src, __mmask8 k, __m128 a, __m128 b, int imm8)
 //	AVX512DQ: vreducess xmm {k}, xmm, xmm, imm8
@@ -3912,13 +3227,9 @@
 #define AVX512DQ_MM_MASK_REDUCE_SS(src, k, a, b, imm8) VREDUCESS $(imm8), b, a, k, src
 
 
-// _mm_mask_reduce_round_ss: Extract the reduced argument of the lower single-precision
-// (32-bit) floating-point element in "b" by the number of bits specified by "imm8", store the
-// result in the lower element of "dst" using writemask "k" (the element is copied from "src"
-// when mask bit 0 is not set), and copy the upper 3 packed elements from "a" to the upper
-// elements of "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
-// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm_mask_reduce_round_ss: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to
+// suppress all floating-point exceptions.
 //
 //	__m128 _mm_mask_reduce_round_ss(__m128 src, __mmask8 k, __m128 a, __m128 b, int imm8, int sae)
 //	AVX512DQ: vreducess xmm {k}, xmm, xmm {sae}, imm8
@@ -3931,12 +3242,8 @@
 #define AVX512DQ_MM_MASK_REDUCE_ROUND_SS(src, k, a, b, imm8, sae) VREDUCESS.sae $(imm8), b, a, k, src
 
 
-// _mm_maskz_reduce_ss: Extract the reduced argument of the lower single-precision (32-bit)
-// floating-point element in "b" by the number of bits specified by "imm8", store the result in
-// the lower element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is
-// not set), and copy the upper 3 packed elements from "a" to the upper elements of "dst". The
-// rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2 uses MXCSR
-// instead; bit 3 suppresses exceptions.
+// _mm_maskz_reduce_ss: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128 _mm_maskz_reduce_ss(__mmask8 k, __m128 a, __m128 b, int imm8)
 //	AVX512DQ: vreducess xmm {z}, xmm, xmm, imm8
@@ -3948,13 +3255,9 @@
 #define AVX512DQ_MM_MASKZ_REDUCE_SS(dst, k, a, b, imm8) VREDUCESS.Z $(imm8), b, a, k, dst
 
 
-// _mm_maskz_reduce_round_ss: Extract the reduced argument of the lower single-precision
-// (32-bit) floating-point element in "b" by the number of bits specified by "imm8", store the
-// result in the lower element of "dst" using zeromask "k" (the element is zeroed out when mask
-// bit 0 is not set), and copy the upper 3 packed elements from "a" to the upper elements of
-// "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero); bit 2
-// uses MXCSR instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm_maskz_reduce_round_ss: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3
+// toward zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to
+// suppress all floating-point exceptions.
 //
 //	__m128 _mm_maskz_reduce_round_ss(__mmask8 k, __m128 a, __m128 b, int imm8, int sae)
 //	AVX512DQ: vreducess xmm {z}, xmm, xmm {sae}, imm8
@@ -3967,11 +3270,8 @@
 #define AVX512DQ_MM_MASKZ_REDUCE_ROUND_SS(dst, k, a, b, imm8, sae) VREDUCESS.sae.Z $(imm8), b, a, k, dst
 
 
-// _mm_reduce_ss: Extract the reduced argument of the lower single-precision (32-bit)
-// floating-point element in "b" by the number of bits specified by "imm8", store the result in
-// the lower element of "dst", and copy the upper 3 packed elements from "a" to the upper
-// elements of "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
-// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
+// _mm_reduce_ss: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero);
+// bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
 //	__m128 _mm_reduce_ss(__m128 a, __m128 b, int imm8)
 //	AVX512DQ: vreducess xmm, xmm, xmm, imm8
@@ -3982,12 +3282,9 @@
 #define AVX512DQ_MM_REDUCE_SS(dst, a, b, imm8) VREDUCESS $(imm8), b, a, dst
 
 
-// _mm_reduce_round_ss: Extract the reduced argument of the lower single-precision (32-bit)
-// floating-point element in "b" by the number of bits specified by "imm8", store the result in
-// the lower element of "dst", and copy the upper 3 packed elements from "a" to the upper
-// elements of "dst". The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
-// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.Pass SAE as sae to suppress all
-// floating-point exceptions.
+// _mm_reduce_round_ss: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
+// zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions. Pass SAE as sae to suppress
+// all floating-point exceptions.
 //
 //	__m128 _mm_reduce_round_ss(__m128 a, __m128 b, int imm8, int sae)
 //	AVX512DQ: vreducess xmm, xmm, xmm {sae}, imm8
@@ -3999,10 +3296,9 @@
 #define AVX512DQ_MM_REDUCE_ROUND_SS(dst, a, b, imm8, sae) VREDUCESS.sae $(imm8), b, a, dst
 
 
-// _mm512_cvt_roundpd_epi64: Convert packed double-precision (64-bit) floating-point elements
-// in "a" to packed 64-bit integers, and store the results in "dst". The rounding parameter
-// rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a
-// BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvt_roundpd_epi64: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512i _mm512_cvt_roundpd_epi64(__m512d a, int rounding)
 //	AVX512DQ: vcvtpd2qq zmm, zmm {er}
@@ -4012,8 +3308,7 @@
 #define AVX512DQ_MM512_CVT_ROUNDPD_EPI64(dst, a, rounding) VCVTPD2QQ.rounding a, dst
 
 
-// _mm512_cvtpd_epi64: Convert packed double-precision (64-bit) floating-point elements in "a"
-// to packed 64-bit integers, and store the results in "dst".
+// _mm512_cvtpd_epi64
 //
 //	__m512i _mm512_cvtpd_epi64(__m512d a)
 //	AVX512DQ: vcvtpd2qq zmm, zmm
@@ -4022,11 +3317,9 @@
 #define AVX512DQ_MM512_CVTPD_EPI64(dst, a) VCVTPD2QQ a, dst
 
 
-// _mm512_mask_cvt_roundpd_epi64: Convert packed double-precision (64-bit) floating-point
-// elements in "a" to packed 64-bit integers, and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set). The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_cvt_roundpd_epi64: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512i _mm512_mask_cvt_roundpd_epi64(__m512i src, __mmask8 k, __m512d a, int rounding)
 //	AVX512DQ: vcvtpd2qq zmm {k}, zmm {er}
@@ -4037,9 +3330,7 @@
 #define AVX512DQ_MM512_MASK_CVT_ROUNDPD_EPI64(src, k, a, rounding) VCVTPD2QQ.rounding a, k, src
 
 
-// _mm512_mask_cvtpd_epi64: Convert packed double-precision (64-bit) floating-point elements in
-// "a" to packed 64-bit integers, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtpd_epi64
 //
 //	__m512i _mm512_mask_cvtpd_epi64(__m512i src, __mmask8 k, __m512d a)
 //	AVX512DQ: vcvtpd2qq zmm {k}, zmm
@@ -4049,11 +3340,9 @@
 #define AVX512DQ_MM512_MASK_CVTPD_EPI64(src, k, a) VCVTPD2QQ a, k, src
 
 
-// _mm512_maskz_cvt_roundpd_epi64: Convert packed double-precision (64-bit) floating-point
-// elements in "a" to packed 64-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). The rounding parameter
-// rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a
-// BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_cvt_roundpd_epi64: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512i _mm512_maskz_cvt_roundpd_epi64(__mmask8 k, __m512d a, int rounding)
 //	AVX512DQ: vcvtpd2qq zmm {z}, zmm {er}
@@ -4064,9 +3353,7 @@
 #define AVX512DQ_MM512_MASKZ_CVT_ROUNDPD_EPI64(dst, k, a, rounding) VCVTPD2QQ.rounding.Z a, k, dst
 
 
-// _mm512_maskz_cvtpd_epi64: Convert packed double-precision (64-bit) floating-point elements
-// in "a" to packed 64-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtpd_epi64
 //
 //	__m512i _mm512_maskz_cvtpd_epi64(__mmask8 k, __m512d a)
 //	AVX512DQ: vcvtpd2qq zmm {z}, zmm
@@ -4076,10 +3363,9 @@
 #define AVX512DQ_MM512_MASKZ_CVTPD_EPI64(dst, k, a) VCVTPD2QQ.Z a, k, dst
 
 
-// _mm512_cvt_roundpd_epu64: Convert packed double-precision (64-bit) floating-point elements
-// in "a" to packed unsigned 64-bit integers, and store the results in "dst". The rounding
-// parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to
-// 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvt_roundpd_epu64: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512i _mm512_cvt_roundpd_epu64(__m512d a, int rounding)
 //	AVX512DQ: vcvtpd2uqq zmm, zmm {er}
@@ -4089,8 +3375,7 @@
 #define AVX512DQ_MM512_CVT_ROUNDPD_EPU64(dst, a, rounding) VCVTPD2UQQ.rounding a, dst
 
 
-// _mm512_cvtpd_epu64: Convert packed double-precision (64-bit) floating-point elements in "a"
-// to packed unsigned 64-bit integers, and store the results in "dst".
+// _mm512_cvtpd_epu64
 //
 //	__m512i _mm512_cvtpd_epu64(__m512d a)
 //	AVX512DQ: vcvtpd2uqq zmm, zmm
@@ -4099,11 +3384,9 @@
 #define AVX512DQ_MM512_CVTPD_EPU64(dst, a) VCVTPD2UQQ a, dst
 
 
-// _mm512_mask_cvt_roundpd_epu64: Convert packed double-precision (64-bit) floating-point
-// elements in "a" to packed unsigned 64-bit integers, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_cvt_roundpd_epu64: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512i _mm512_mask_cvt_roundpd_epu64(__m512i src, __mmask8 k, __m512d a, int rounding)
 //	AVX512DQ: vcvtpd2uqq zmm {k}, zmm {er}
@@ -4114,9 +3397,7 @@
 #define AVX512DQ_MM512_MASK_CVT_ROUNDPD_EPU64(src, k, a, rounding) VCVTPD2UQQ.rounding a, k, src
 
 
-// _mm512_mask_cvtpd_epu64: Convert packed double-precision (64-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtpd_epu64
 //
 //	__m512i _mm512_mask_cvtpd_epu64(__m512i src, __mmask8 k, __m512d a)
 //	AVX512DQ: vcvtpd2uqq zmm {k}, zmm
@@ -4126,11 +3407,9 @@
 #define AVX512DQ_MM512_MASK_CVTPD_EPU64(src, k, a) VCVTPD2UQQ a, k, src
 
 
-// _mm512_maskz_cvt_roundpd_epu64: Convert packed double-precision (64-bit) floating-point
-// elements in "a" to packed unsigned 64-bit integers, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_cvt_roundpd_epu64: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512i _mm512_maskz_cvt_roundpd_epu64(__mmask8 k, __m512d a, int rounding)
 //	AVX512DQ: vcvtpd2uqq zmm {z}, zmm {er}
@@ -4141,9 +3420,7 @@
 #define AVX512DQ_MM512_MASKZ_CVT_ROUNDPD_EPU64(dst, k, a, rounding) VCVTPD2UQQ.rounding.Z a, k, dst
 
 
-// _mm512_maskz_cvtpd_epu64: Convert packed double-precision (64-bit) floating-point elements
-// in "a" to packed unsigned 64-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtpd_epu64
 //
 //	__m512i _mm512_maskz_cvtpd_epu64(__mmask8 k, __m512d a)
 //	AVX512DQ: vcvtpd2uqq zmm {z}, zmm
@@ -4153,10 +3430,9 @@
 #define AVX512DQ_MM512_MASKZ_CVTPD_EPU64(dst, k, a) VCVTPD2UQQ.Z a, k, dst
 
 
-// _mm512_cvt_roundps_epi64: Convert packed single-precision (32-bit) floating-point elements
-// in "a" to packed 64-bit integers, and store the results in "dst". The rounding parameter
-// rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a
-// BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvt_roundps_epi64: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512i _mm512_cvt_roundps_epi64(__m256 a, int rounding)
 //	AVX512DQ: vcvtps2qq zmm, ymm {er}
@@ -4166,8 +3442,7 @@
 #define AVX512DQ_MM512_CVT_ROUNDPS_EPI64(dst, a, rounding) VCVTPS2QQ.rounding a, dst
 
 
-// _mm512_cvtps_epi64: Convert packed single-precision (32-bit) floating-point elements in "a"
-// to packed 64-bit integers, and store the results in "dst".
+// _mm512_cvtps_epi64
 //
 //	__m512i _mm512_cvtps_epi64(__m256 a)
 //	AVX512DQ: vcvtps2qq zmm, ymm
@@ -4176,11 +3451,9 @@
 #define AVX512DQ_MM512_CVTPS_EPI64(dst, a) VCVTPS2QQ a, dst
 
 
-// _mm512_mask_cvt_roundps_epi64: Convert packed single-precision (32-bit) floating-point
-// elements in "a" to packed 64-bit integers, and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set). The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_cvt_roundps_epi64: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512i _mm512_mask_cvt_roundps_epi64(__m512i src, __mmask8 k, __m256 a, int rounding)
 //	AVX512DQ: vcvtps2qq zmm {k}, ymm {er}
@@ -4191,9 +3464,7 @@
 #define AVX512DQ_MM512_MASK_CVT_ROUNDPS_EPI64(src, k, a, rounding) VCVTPS2QQ.rounding a, k, src
 
 
-// _mm512_mask_cvtps_epi64: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed 64-bit integers, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtps_epi64
 //
 //	__m512i _mm512_mask_cvtps_epi64(__m512i src, __mmask8 k, __m256 a)
 //	AVX512DQ: vcvtps2qq zmm {k}, ymm
@@ -4203,11 +3474,9 @@
 #define AVX512DQ_MM512_MASK_CVTPS_EPI64(src, k, a) VCVTPS2QQ a, k, src
 
 
-// _mm512_maskz_cvt_roundps_epi64: Convert packed single-precision (32-bit) floating-point
-// elements in "a" to packed 64-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). The rounding parameter
-// rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a
-// BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_cvt_roundps_epi64: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512i _mm512_maskz_cvt_roundps_epi64(__mmask8 k, __m256 a, int rounding)
 //	AVX512DQ: vcvtps2qq zmm {z}, ymm {er}
@@ -4218,9 +3487,7 @@
 #define AVX512DQ_MM512_MASKZ_CVT_ROUNDPS_EPI64(dst, k, a, rounding) VCVTPS2QQ.rounding.Z a, k, dst
 
 
-// _mm512_maskz_cvtps_epi64: Convert packed single-precision (32-bit) floating-point elements
-// in "a" to packed 64-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtps_epi64
 //
 //	__m512i _mm512_maskz_cvtps_epi64(__mmask8 k, __m256 a)
 //	AVX512DQ: vcvtps2qq zmm {z}, ymm
@@ -4230,10 +3497,9 @@
 #define AVX512DQ_MM512_MASKZ_CVTPS_EPI64(dst, k, a) VCVTPS2QQ.Z a, k, dst
 
 
-// _mm512_cvt_roundps_epu64: Convert packed single-precision (32-bit) floating-point elements
-// in "a" to packed unsigned 64-bit integers, and store the results in "dst". The rounding
-// parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to
-// 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvt_roundps_epu64: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512i _mm512_cvt_roundps_epu64(__m256 a, int rounding)
 //	AVX512DQ: vcvtps2uqq zmm, ymm {er}
@@ -4243,8 +3509,7 @@
 #define AVX512DQ_MM512_CVT_ROUNDPS_EPU64(dst, a, rounding) VCVTPS2UQQ.rounding a, dst
 
 
-// _mm512_cvtps_epu64: Convert packed single-precision (32-bit) floating-point elements in "a"
-// to packed unsigned 64-bit integers, and store the results in "dst".
+// _mm512_cvtps_epu64
 //
 //	__m512i _mm512_cvtps_epu64(__m256 a)
 //	AVX512DQ: vcvtps2uqq zmm, ymm
@@ -4253,11 +3518,9 @@
 #define AVX512DQ_MM512_CVTPS_EPU64(dst, a) VCVTPS2UQQ a, dst
 
 
-// _mm512_mask_cvt_roundps_epu64: Convert packed single-precision (32-bit) floating-point
-// elements in "a" to packed unsigned 64-bit integers, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_cvt_roundps_epu64: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512i _mm512_mask_cvt_roundps_epu64(__m512i src, __mmask8 k, __m256 a, int rounding)
 //	AVX512DQ: vcvtps2uqq zmm {k}, ymm {er}
@@ -4268,9 +3531,7 @@
 #define AVX512DQ_MM512_MASK_CVT_ROUNDPS_EPU64(src, k, a, rounding) VCVTPS2UQQ.rounding a, k, src
 
 
-// _mm512_mask_cvtps_epu64: Convert packed single-precision (32-bit) floating-point elements in
-// "a" to packed unsigned 64-bit integers, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtps_epu64
 //
 //	__m512i _mm512_mask_cvtps_epu64(__m512i src, __mmask8 k, __m256 a)
 //	AVX512DQ: vcvtps2uqq zmm {k}, ymm
@@ -4280,11 +3541,9 @@
 #define AVX512DQ_MM512_MASK_CVTPS_EPU64(src, k, a) VCVTPS2UQQ a, k, src
 
 
-// _mm512_maskz_cvt_roundps_epu64: Convert packed single-precision (32-bit) floating-point
-// elements in "a" to packed unsigned 64-bit integers, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_cvt_roundps_epu64: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512i _mm512_maskz_cvt_roundps_epu64(__mmask8 k, __m256 a, int rounding)
 //	AVX512DQ: vcvtps2uqq zmm {z}, ymm {er}
@@ -4295,9 +3554,7 @@
 #define AVX512DQ_MM512_MASKZ_CVT_ROUNDPS_EPU64(dst, k, a, rounding) VCVTPS2UQQ.rounding.Z a, k, dst
 
 
-// _mm512_maskz_cvtps_epu64: Convert packed single-precision (32-bit) floating-point elements
-// in "a" to packed unsigned 64-bit integers, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtps_epu64
 //
 //	__m512i _mm512_maskz_cvtps_epu64(__mmask8 k, __m256 a)
 //	AVX512DQ: vcvtps2uqq zmm {z}, ymm
@@ -4307,10 +3564,9 @@
 #define AVX512DQ_MM512_MASKZ_CVTPS_EPU64(dst, k, a) VCVTPS2UQQ.Z a, k, dst
 
 
-// _mm512_cvt_roundepi64_pd: Convert packed signed 64-bit integers in "a" to packed
-// double-precision (64-bit) floating-point elements, and store the results in "dst". The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvt_roundepi64_pd: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512d _mm512_cvt_roundepi64_pd(__m512i a, int rounding)
 //	AVX512DQ: vcvtqq2pd zmm, zmm {er}
@@ -4320,8 +3576,7 @@
 #define AVX512DQ_MM512_CVT_ROUNDEPI64_PD(dst, a, rounding) VCVTQQ2PD.rounding a, dst
 
 
-// _mm512_cvtepi64_pd: Convert packed signed 64-bit integers in "a" to packed double-precision
-// (64-bit) floating-point elements, and store the results in "dst".
+// _mm512_cvtepi64_pd
 //
 //	__m512d _mm512_cvtepi64_pd(__m512i a)
 //	AVX512DQ: vcvtqq2pd zmm, zmm
@@ -4330,11 +3585,9 @@
 #define AVX512DQ_MM512_CVTEPI64_PD(dst, a) VCVTQQ2PD a, dst
 
 
-// _mm512_mask_cvt_roundepi64_pd: Convert packed signed 64-bit integers in "a" to packed
-// double-precision (64-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_cvt_roundepi64_pd: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512d _mm512_mask_cvt_roundepi64_pd(__m512d src, __mmask8 k, __m512i a, int rounding)
 //	AVX512DQ: vcvtqq2pd zmm {k}, zmm {er}
@@ -4345,9 +3598,7 @@
 #define AVX512DQ_MM512_MASK_CVT_ROUNDEPI64_PD(src, k, a, rounding) VCVTQQ2PD.rounding a, k, src
 
 
-// _mm512_mask_cvtepi64_pd: Convert packed signed 64-bit integers in "a" to packed
-// double-precision (64-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtepi64_pd
 //
 //	__m512d _mm512_mask_cvtepi64_pd(__m512d src, __mmask8 k, __m512i a)
 //	AVX512DQ: vcvtqq2pd zmm {k}, zmm
@@ -4357,11 +3608,9 @@
 #define AVX512DQ_MM512_MASK_CVTEPI64_PD(src, k, a) VCVTQQ2PD a, k, src
 
 
-// _mm512_maskz_cvt_roundepi64_pd: Convert packed signed 64-bit integers in "a" to packed
-// double-precision (64-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_cvt_roundepi64_pd: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512d _mm512_maskz_cvt_roundepi64_pd(__mmask8 k, __m512i a, int rounding)
 //	AVX512DQ: vcvtqq2pd zmm {z}, zmm {er}
@@ -4372,9 +3621,7 @@
 #define AVX512DQ_MM512_MASKZ_CVT_ROUNDEPI64_PD(dst, k, a, rounding) VCVTQQ2PD.rounding.Z a, k, dst
 
 
-// _mm512_maskz_cvtepi64_pd: Convert packed signed 64-bit integers in "a" to packed
-// double-precision (64-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtepi64_pd
 //
 //	__m512d _mm512_maskz_cvtepi64_pd(__mmask8 k, __m512i a)
 //	AVX512DQ: vcvtqq2pd zmm {z}, zmm
@@ -4384,10 +3631,9 @@
 #define AVX512DQ_MM512_MASKZ_CVTEPI64_PD(dst, k, a) VCVTQQ2PD.Z a, k, dst
 
 
-// _mm512_cvt_roundepi64_ps: Convert packed signed 64-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst". The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvt_roundepi64_ps: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m256 _mm512_cvt_roundepi64_ps(__m512i a, int rounding)
 //	AVX512DQ: vcvtqq2ps ymm, zmm {er}
@@ -4397,8 +3643,7 @@
 #define AVX512DQ_MM512_CVT_ROUNDEPI64_PS(dst, a, rounding) VCVTQQ2PS.rounding a, dst
 
 
-// _mm512_cvtepi64_ps: Convert packed signed 64-bit integers in "a" to packed single-precision
-// (32-bit) floating-point elements, and store the results in "dst".
+// _mm512_cvtepi64_ps
 //
 //	__m256 _mm512_cvtepi64_ps(__m512i a)
 //	AVX512DQ: vcvtqq2ps ymm, zmm
@@ -4407,11 +3652,9 @@
 #define AVX512DQ_MM512_CVTEPI64_PS(dst, a) VCVTQQ2PS a, dst
 
 
-// _mm512_mask_cvt_roundepi64_ps: Convert packed signed 64-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_cvt_roundepi64_ps: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m256 _mm512_mask_cvt_roundepi64_ps(__m256 src, __mmask8 k, __m512i a, int rounding)
 //	AVX512DQ: vcvtqq2ps ymm {k}, zmm {er}
@@ -4422,9 +3665,7 @@
 #define AVX512DQ_MM512_MASK_CVT_ROUNDEPI64_PS(src, k, a, rounding) VCVTQQ2PS.rounding a, k, src
 
 
-// _mm512_mask_cvtepi64_ps: Convert packed signed 64-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtepi64_ps
 //
 //	__m256 _mm512_mask_cvtepi64_ps(__m256 src, __mmask8 k, __m512i a)
 //	AVX512DQ: vcvtqq2ps ymm {k}, zmm
@@ -4434,11 +3675,9 @@
 #define AVX512DQ_MM512_MASK_CVTEPI64_PS(src, k, a) VCVTQQ2PS a, k, src
 
 
-// _mm512_maskz_cvt_roundepi64_ps: Convert packed signed 64-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_cvt_roundepi64_ps: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m256 _mm512_maskz_cvt_roundepi64_ps(__mmask8 k, __m512i a, int rounding)
 //	AVX512DQ: vcvtqq2ps ymm {z}, zmm {er}
@@ -4449,9 +3688,7 @@
 #define AVX512DQ_MM512_MASKZ_CVT_ROUNDEPI64_PS(dst, k, a, rounding) VCVTQQ2PS.rounding.Z a, k, dst
 
 
-// _mm512_maskz_cvtepi64_ps: Convert packed signed 64-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtepi64_ps
 //
 //	__m256 _mm512_maskz_cvtepi64_ps(__mmask8 k, __m512i a)
 //	AVX512DQ: vcvtqq2ps ymm {z}, zmm
@@ -4461,9 +3698,7 @@
 #define AVX512DQ_MM512_MASKZ_CVTEPI64_PS(dst, k, a) VCVTQQ2PS.Z a, k, dst
 
 
-// _mm512_cvtt_roundpd_epi64: Convert packed double-precision (64-bit) floating-point elements
-// in "a" to packed 64-bit integers with truncation, and store the results in "dst". Pass SAE
-// as sae to suppress all floating-point exceptions.
+// _mm512_cvtt_roundpd_epi64: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_cvtt_roundpd_epi64(__m512d a, int sae)
 //	AVX512DQ: vcvttpd2qq zmm, zmm {sae}
@@ -4473,8 +3708,7 @@
 #define AVX512DQ_MM512_CVTT_ROUNDPD_EPI64(dst, a, sae) VCVTTPD2QQ.sae a, dst
 
 
-// _mm512_cvttpd_epi64: Convert packed double-precision (64-bit) floating-point elements in "a"
-// to packed 64-bit integers with truncation, and store the results in "dst".
+// _mm512_cvttpd_epi64
 //
 //	__m512i _mm512_cvttpd_epi64(__m512d a)
 //	AVX512DQ: vcvttpd2qq zmm, zmm
@@ -4483,10 +3717,7 @@
 #define AVX512DQ_MM512_CVTTPD_EPI64(dst, a) VCVTTPD2QQ a, dst
 
 
-// _mm512_mask_cvtt_roundpd_epi64: Convert packed double-precision (64-bit) floating-point
-// elements in "a" to packed 64-bit integers with truncation, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set). Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_mask_cvtt_roundpd_epi64: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_mask_cvtt_roundpd_epi64(__m512i src, __mmask8 k, __m512d a, int sae)
 //	AVX512DQ: vcvttpd2qq zmm {k}, zmm {sae}
@@ -4497,9 +3728,7 @@
 #define AVX512DQ_MM512_MASK_CVTT_ROUNDPD_EPI64(src, k, a, sae) VCVTTPD2QQ.sae a, k, src
 
 
-// _mm512_mask_cvttpd_epi64: Convert packed double-precision (64-bit) floating-point elements
-// in "a" to packed 64-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvttpd_epi64
 //
 //	__m512i _mm512_mask_cvttpd_epi64(__m512i src, __mmask8 k, __m512d a)
 //	AVX512DQ: vcvttpd2qq zmm {k}, zmm
@@ -4509,10 +3738,7 @@
 #define AVX512DQ_MM512_MASK_CVTTPD_EPI64(src, k, a) VCVTTPD2QQ a, k, src
 
 
-// _mm512_maskz_cvtt_roundpd_epi64: Convert packed double-precision (64-bit) floating-point
-// elements in "a" to packed 64-bit integers with truncation, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
-// Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_maskz_cvtt_roundpd_epi64: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_maskz_cvtt_roundpd_epi64(__mmask8 k, __m512d a, int sae)
 //	AVX512DQ: vcvttpd2qq zmm {z}, zmm {sae}
@@ -4523,9 +3749,7 @@
 #define AVX512DQ_MM512_MASKZ_CVTT_ROUNDPD_EPI64(dst, k, a, sae) VCVTTPD2QQ.sae.Z a, k, dst
 
 
-// _mm512_maskz_cvttpd_epi64: Convert packed double-precision (64-bit) floating-point elements
-// in "a" to packed 64-bit integers with truncation, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvttpd_epi64
 //
 //	__m512i _mm512_maskz_cvttpd_epi64(__mmask8 k, __m512d a)
 //	AVX512DQ: vcvttpd2qq zmm {z}, zmm
@@ -4535,9 +3759,7 @@
 #define AVX512DQ_MM512_MASKZ_CVTTPD_EPI64(dst, k, a) VCVTTPD2QQ.Z a, k, dst
 
 
-// _mm512_cvtt_roundpd_epu64: Convert packed double-precision (64-bit) floating-point elements
-// in "a" to packed unsigned 64-bit integers with truncation, and store the results in "dst".
-// Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_cvtt_roundpd_epu64: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_cvtt_roundpd_epu64(__m512d a, int sae)
 //	AVX512DQ: vcvttpd2uqq zmm, zmm {sae}
@@ -4547,8 +3769,7 @@
 #define AVX512DQ_MM512_CVTT_ROUNDPD_EPU64(dst, a, sae) VCVTTPD2UQQ.sae a, dst
 
 
-// _mm512_cvttpd_epu64: Convert packed double-precision (64-bit) floating-point elements in "a"
-// to packed unsigned 64-bit integers with truncation, and store the results in "dst".
+// _mm512_cvttpd_epu64
 //
 //	__m512i _mm512_cvttpd_epu64(__m512d a)
 //	AVX512DQ: vcvttpd2uqq zmm, zmm
@@ -4557,10 +3778,7 @@
 #define AVX512DQ_MM512_CVTTPD_EPU64(dst, a) VCVTTPD2UQQ a, dst
 
 
-// _mm512_mask_cvtt_roundpd_epu64: Convert packed double-precision (64-bit) floating-point
-// elements in "a" to packed unsigned 64-bit integers with truncation, and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set). Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_mask_cvtt_roundpd_epu64: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_mask_cvtt_roundpd_epu64(__m512i src, __mmask8 k, __m512d a, int sae)
 //	AVX512DQ: vcvttpd2uqq zmm {k}, zmm {sae}
@@ -4571,10 +3789,7 @@
 #define AVX512DQ_MM512_MASK_CVTT_ROUNDPD_EPU64(src, k, a, sae) VCVTTPD2UQQ.sae a, k, src
 
 
-// _mm512_mask_cvttpd_epu64: Convert packed double-precision (64-bit) floating-point elements
-// in "a" to packed unsigned 64-bit integers with truncation, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// _mm512_mask_cvttpd_epu64
 //
 //	__m512i _mm512_mask_cvttpd_epu64(__m512i src, __mmask8 k, __m512d a)
 //	AVX512DQ: vcvttpd2uqq zmm {k}, zmm
@@ -4584,10 +3799,7 @@
 #define AVX512DQ_MM512_MASK_CVTTPD_EPU64(src, k, a) VCVTTPD2UQQ a, k, src
 
 
-// _mm512_maskz_cvtt_roundpd_epu64: Convert packed double-precision (64-bit) floating-point
-// elements in "a" to packed unsigned 64-bit integers with truncation, and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_maskz_cvtt_roundpd_epu64: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_maskz_cvtt_roundpd_epu64(__mmask8 k, __m512d a, int sae)
 //	AVX512DQ: vcvttpd2uqq zmm {z}, zmm {sae}
@@ -4598,9 +3810,7 @@
 #define AVX512DQ_MM512_MASKZ_CVTT_ROUNDPD_EPU64(dst, k, a, sae) VCVTTPD2UQQ.sae.Z a, k, dst
 
 
-// _mm512_maskz_cvttpd_epu64: Convert packed double-precision (64-bit) floating-point elements
-// in "a" to packed unsigned 64-bit integers with truncation, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvttpd_epu64
 //
 //	__m512i _mm512_maskz_cvttpd_epu64(__mmask8 k, __m512d a)
 //	AVX512DQ: vcvttpd2uqq zmm {z}, zmm
@@ -4610,9 +3820,7 @@
 #define AVX512DQ_MM512_MASKZ_CVTTPD_EPU64(dst, k, a) VCVTTPD2UQQ.Z a, k, dst
 
 
-// _mm512_cvtt_roundps_epi64: Convert packed single-precision (32-bit) floating-point elements
-// in "a" to packed 64-bit integers with truncation, and store the results in "dst". Pass SAE
-// as sae to suppress all floating-point exceptions.
+// _mm512_cvtt_roundps_epi64: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_cvtt_roundps_epi64(__m256 a, int sae)
 //	AVX512DQ: vcvttps2qq zmm, ymm {sae}
@@ -4622,8 +3830,7 @@
 #define AVX512DQ_MM512_CVTT_ROUNDPS_EPI64(dst, a, sae) VCVTTPS2QQ.sae a, dst
 
 
-// _mm512_cvttps_epi64: Convert packed single-precision (32-bit) floating-point elements in "a"
-// to packed 64-bit integers with truncation, and store the results in "dst".
+// _mm512_cvttps_epi64
 //
 //	__m512i _mm512_cvttps_epi64(__m256 a)
 //	AVX512DQ: vcvttps2qq zmm, ymm
@@ -4632,10 +3839,7 @@
 #define AVX512DQ_MM512_CVTTPS_EPI64(dst, a) VCVTTPS2QQ a, dst
 
 
-// _mm512_mask_cvtt_roundps_epi64: Convert packed single-precision (32-bit) floating-point
-// elements in "a" to packed 64-bit integers with truncation, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set). Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_mask_cvtt_roundps_epi64: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_mask_cvtt_roundps_epi64(__m512i src, __mmask8 k, __m256 a, int sae)
 //	AVX512DQ: vcvttps2qq zmm {k}, ymm {sae}
@@ -4646,9 +3850,7 @@
 #define AVX512DQ_MM512_MASK_CVTT_ROUNDPS_EPI64(src, k, a, sae) VCVTTPS2QQ.sae a, k, src
 
 
-// _mm512_mask_cvttps_epi64: Convert packed single-precision (32-bit) floating-point elements
-// in "a" to packed 64-bit integers with truncation, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvttps_epi64
 //
 //	__m512i _mm512_mask_cvttps_epi64(__m512i src, __mmask8 k, __m256 a)
 //	AVX512DQ: vcvttps2qq zmm {k}, ymm
@@ -4658,10 +3860,7 @@
 #define AVX512DQ_MM512_MASK_CVTTPS_EPI64(src, k, a) VCVTTPS2QQ a, k, src
 
 
-// _mm512_maskz_cvtt_roundps_epi64: Convert packed single-precision (32-bit) floating-point
-// elements in "a" to packed 64-bit integers with truncation, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
-// Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_maskz_cvtt_roundps_epi64: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_maskz_cvtt_roundps_epi64(__mmask8 k, __m256 a, int sae)
 //	AVX512DQ: vcvttps2qq zmm {z}, ymm {sae}
@@ -4672,9 +3871,7 @@
 #define AVX512DQ_MM512_MASKZ_CVTT_ROUNDPS_EPI64(dst, k, a, sae) VCVTTPS2QQ.sae.Z a, k, dst
 
 
-// _mm512_maskz_cvttps_epi64: Convert packed single-precision (32-bit) floating-point elements
-// in "a" to packed 64-bit integers with truncation, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvttps_epi64
 //
 //	__m512i _mm512_maskz_cvttps_epi64(__mmask8 k, __m256 a)
 //	AVX512DQ: vcvttps2qq zmm {z}, ymm
@@ -4684,9 +3881,7 @@
 #define AVX512DQ_MM512_MASKZ_CVTTPS_EPI64(dst, k, a) VCVTTPS2QQ.Z a, k, dst
 
 
-// _mm512_cvtt_roundps_epu64: Convert packed single-precision (32-bit) floating-point elements
-// in "a" to packed unsigned 64-bit integers with truncation, and store the results in "dst".
-// Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_cvtt_roundps_epu64: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_cvtt_roundps_epu64(__m256 a, int sae)
 //	AVX512DQ: vcvttps2uqq zmm, ymm {sae}
@@ -4696,8 +3891,7 @@
 #define AVX512DQ_MM512_CVTT_ROUNDPS_EPU64(dst, a, sae) VCVTTPS2UQQ.sae a, dst
 
 
-// _mm512_cvttps_epu64: Convert packed single-precision (32-bit) floating-point elements in "a"
-// to packed unsigned 64-bit integers with truncation, and store the results in "dst".
+// _mm512_cvttps_epu64
 //
 //	__m512i _mm512_cvttps_epu64(__m256 a)
 //	AVX512DQ: vcvttps2uqq zmm, ymm
@@ -4706,10 +3900,7 @@
 #define AVX512DQ_MM512_CVTTPS_EPU64(dst, a) VCVTTPS2UQQ a, dst
 
 
-// _mm512_mask_cvtt_roundps_epu64: Convert packed single-precision (32-bit) floating-point
-// elements in "a" to packed unsigned 64-bit integers with truncation, and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set). Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_mask_cvtt_roundps_epu64: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_mask_cvtt_roundps_epu64(__m512i src, __mmask8 k, __m256 a, int sae)
 //	AVX512DQ: vcvttps2uqq zmm {k}, ymm {sae}
@@ -4720,10 +3911,7 @@
 #define AVX512DQ_MM512_MASK_CVTT_ROUNDPS_EPU64(src, k, a, sae) VCVTTPS2UQQ.sae a, k, src
 
 
-// _mm512_mask_cvttps_epu64: Convert packed single-precision (32-bit) floating-point elements
-// in "a" to packed unsigned 64-bit integers with truncation, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// _mm512_mask_cvttps_epu64
 //
 //	__m512i _mm512_mask_cvttps_epu64(__m512i src, __mmask8 k, __m256 a)
 //	AVX512DQ: vcvttps2uqq zmm {k}, ymm
@@ -4733,10 +3921,7 @@
 #define AVX512DQ_MM512_MASK_CVTTPS_EPU64(src, k, a) VCVTTPS2UQQ a, k, src
 
 
-// _mm512_maskz_cvtt_roundps_epu64: Convert packed single-precision (32-bit) floating-point
-// elements in "a" to packed unsigned 64-bit integers with truncation, and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). Pass SAE as sae to suppress all floating-point exceptions.
+// _mm512_maskz_cvtt_roundps_epu64: Pass SAE as sae to suppress all floating-point exceptions.
 //
 //	__m512i _mm512_maskz_cvtt_roundps_epu64(__mmask8 k, __m256 a, int sae)
 //	AVX512DQ: vcvttps2uqq zmm {z}, ymm {sae}
@@ -4747,9 +3932,7 @@
 #define AVX512DQ_MM512_MASKZ_CVTT_ROUNDPS_EPU64(dst, k, a, sae) VCVTTPS2UQQ.sae.Z a, k, dst
 
 
-// _mm512_maskz_cvttps_epu64: Convert packed single-precision (32-bit) floating-point elements
-// in "a" to packed unsigned 64-bit integers with truncation, and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvttps_epu64
 //
 //	__m512i _mm512_maskz_cvttps_epu64(__mmask8 k, __m256 a)
 //	AVX512DQ: vcvttps2uqq zmm {z}, ymm
@@ -4759,10 +3942,9 @@
 #define AVX512DQ_MM512_MASKZ_CVTTPS_EPU64(dst, k, a) VCVTTPS2UQQ.Z a, k, dst
 
 
-// _mm512_cvt_roundepu64_pd: Convert packed unsigned 64-bit integers in "a" to packed
-// double-precision (64-bit) floating-point elements, and store the results in "dst". The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvt_roundepu64_pd: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m512d _mm512_cvt_roundepu64_pd(__m512i a, int rounding)
 //	AVX512DQ: vcvtuqq2pd zmm, zmm {er}
@@ -4772,8 +3954,7 @@
 #define AVX512DQ_MM512_CVT_ROUNDEPU64_PD(dst, a, rounding) VCVTUQQ2PD.rounding a, dst
 
 
-// _mm512_cvtepu64_pd: Convert packed unsigned 64-bit integers in "a" to packed
-// double-precision (64-bit) floating-point elements, and store the results in "dst".
+// _mm512_cvtepu64_pd
 //
 //	__m512d _mm512_cvtepu64_pd(__m512i a)
 //	AVX512DQ: vcvtuqq2pd zmm, zmm
@@ -4782,11 +3963,9 @@
 #define AVX512DQ_MM512_CVTEPU64_PD(dst, a) VCVTUQQ2PD a, dst
 
 
-// _mm512_mask_cvt_roundepu64_pd: Convert packed unsigned 64-bit integers in "a" to packed
-// double-precision (64-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_cvt_roundepu64_pd: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512d _mm512_mask_cvt_roundepu64_pd(__m512d src, __mmask8 k, __m512i a, int rounding)
 //	AVX512DQ: vcvtuqq2pd zmm {k}, zmm {er}
@@ -4797,9 +3976,7 @@
 #define AVX512DQ_MM512_MASK_CVT_ROUNDEPU64_PD(src, k, a, rounding) VCVTUQQ2PD.rounding a, k, src
 
 
-// _mm512_mask_cvtepu64_pd: Convert packed unsigned 64-bit integers in "a" to packed
-// double-precision (64-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtepu64_pd
 //
 //	__m512d _mm512_mask_cvtepu64_pd(__m512d src, __mmask8 k, __m512i a)
 //	AVX512DQ: vcvtuqq2pd zmm {k}, zmm
@@ -4809,11 +3986,9 @@
 #define AVX512DQ_MM512_MASK_CVTEPU64_PD(src, k, a) VCVTUQQ2PD a, k, src
 
 
-// _mm512_maskz_cvt_roundepu64_pd: Convert packed unsigned 64-bit integers in "a" to packed
-// double-precision (64-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_cvt_roundepu64_pd: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m512d _mm512_maskz_cvt_roundepu64_pd(__mmask8 k, __m512i a, int rounding)
 //	AVX512DQ: vcvtuqq2pd zmm {z}, zmm {er}
@@ -4824,9 +3999,7 @@
 #define AVX512DQ_MM512_MASKZ_CVT_ROUNDEPU64_PD(dst, k, a, rounding) VCVTUQQ2PD.rounding.Z a, k, dst
 
 
-// _mm512_maskz_cvtepu64_pd: Convert packed unsigned 64-bit integers in "a" to packed
-// double-precision (64-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtepu64_pd
 //
 //	__m512d _mm512_maskz_cvtepu64_pd(__mmask8 k, __m512i a)
 //	AVX512DQ: vcvtuqq2pd zmm {z}, zmm
@@ -4836,10 +4009,9 @@
 #define AVX512DQ_MM512_MASKZ_CVTEPU64_PD(dst, k, a) VCVTUQQ2PD.Z a, k, dst
 
 
-// _mm512_cvt_roundepu64_ps: Convert packed unsigned 64-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst". The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_cvt_roundepu64_ps: The rounding parameter rounds to nearest, down, up or toward zero:
+// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
+// as MXCSR says.
 //
 //	__m256 _mm512_cvt_roundepu64_ps(__m512i a, int rounding)
 //	AVX512DQ: vcvtuqq2ps ymm, zmm {er}
@@ -4849,8 +4021,7 @@
 #define AVX512DQ_MM512_CVT_ROUNDEPU64_PS(dst, a, rounding) VCVTUQQ2PS.rounding a, dst
 
 
-// _mm512_cvtepu64_ps: Convert packed unsigned 64-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst".
+// _mm512_cvtepu64_ps
 //
 //	__m256 _mm512_cvtepu64_ps(__m512i a)
 //	AVX512DQ: vcvtuqq2ps ymm, zmm
@@ -4859,11 +4030,9 @@
 #define AVX512DQ_MM512_CVTEPU64_PS(dst, a) VCVTUQQ2PS a, dst
 
 
-// _mm512_mask_cvt_roundepu64_ps: Convert packed unsigned 64-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
-// The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_mask_cvt_roundepu64_ps: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m256 _mm512_mask_cvt_roundepu64_ps(__m256 src, __mmask8 k, __m512i a, int rounding)
 //	AVX512DQ: vcvtuqq2ps ymm {k}, zmm {er}
@@ -4874,9 +4043,7 @@
 #define AVX512DQ_MM512_MASK_CVT_ROUNDEPU64_PS(src, k, a, rounding) VCVTUQQ2PS.rounding a, k, src
 
 
-// _mm512_mask_cvtepu64_ps: Convert packed unsigned 64-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_cvtepu64_ps
 //
 //	__m256 _mm512_mask_cvtepu64_ps(__m256 src, __mmask8 k, __m512i a)
 //	AVX512DQ: vcvtuqq2ps ymm {k}, zmm
@@ -4886,11 +4053,9 @@
 #define AVX512DQ_MM512_MASK_CVTEPU64_PS(src, k, a) VCVTUQQ2PS a, k, src
 
 
-// _mm512_maskz_cvt_roundepu64_ps: Convert packed unsigned 64-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set). The
-// rounding parameter rounds to nearest, down, up or toward zero: RN_SAE, RD_SAE, RU_SAE or
-// RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR says.
+// _mm512_maskz_cvt_roundepu64_ps: The rounding parameter rounds to nearest, down, up or toward
+// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
+// rounds as MXCSR says.
 //
 //	__m256 _mm512_maskz_cvt_roundepu64_ps(__mmask8 k, __m512i a, int rounding)
 //	AVX512DQ: vcvtuqq2ps ymm {z}, zmm {er}
@@ -4901,9 +4066,7 @@
 #define AVX512DQ_MM512_MASKZ_CVT_ROUNDEPU64_PS(dst, k, a, rounding) VCVTUQQ2PS.rounding.Z a, k, dst
 
 
-// _mm512_maskz_cvtepu64_ps: Convert packed unsigned 64-bit integers in "a" to packed
-// single-precision (32-bit) floating-point elements, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_cvtepu64_ps
 //
 //	__m256 _mm512_maskz_cvtepu64_ps(__mmask8 k, __m512i a)
 //	AVX512DQ: vcvtuqq2ps ymm {z}, zmm
@@ -4913,10 +4076,7 @@
 #define AVX512DQ_MM512_MASKZ_CVTEPU64_PS(dst, k, a) VCVTUQQ2PS.Z a, k, dst
 
 
-// _mm512_mask_mullo_epi64: Multiply the packed 64-bit integers in "a" and "b", producing
-// intermediate 128-bit integers, and store the low 64 bits of the intermediate integers in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// _mm512_mask_mullo_epi64
 //
 //	__m512i _mm512_mask_mullo_epi64(__m512i src, __mmask8 k, __m512i a, __m512i b)
 //	AVX512DQ: vpmullq zmm {k}, zmm, zmm
@@ -4927,10 +4087,7 @@
 #define AVX512DQ_MM512_MASK_MULLO_EPI64(src, k, a, b) VPMULLQ b, a, k, src
 
 
-// _mm512_maskz_mullo_epi64: Multiply the packed 64-bit integers in "a" and "b", producing
-// intermediate 128-bit integers, and store the low 64 bits of the intermediate integers in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// _mm512_maskz_mullo_epi64
 //
 //	__m512i _mm512_maskz_mullo_epi64(__mmask8 k, __m512i a, __m512i b)
 //	AVX512DQ: vpmullq zmm {z}, zmm, zmm
@@ -4941,9 +4098,7 @@
 #define AVX512DQ_MM512_MASKZ_MULLO_EPI64(dst, k, a, b) VPMULLQ.Z b, a, k, dst
 
 
-// _mm512_mullo_epi64: Multiply the packed 64-bit integers in "a" and "b", producing
-// intermediate 128-bit integers, and store the low 64 bits of the intermediate integers in
-// "dst".
+// _mm512_mullo_epi64
 //
 //	__m512i _mm512_mullo_epi64(__m512i a, __m512i b)
 //	AVX512DQ: vpmullq zmm, zmm, zmm
@@ -4953,7 +4108,7 @@
 #define AVX512DQ_MM512_MULLO_EPI64(dst, a, b) VPMULLQ b, a, dst
 
 
-// _kadd_mask8: Add 8-bit masks in "a" and "b", and store the result in "k".
+// _kadd_mask8
 //
 //	__mmask8 _kadd_mask8(__mmask8 a, __mmask8 b)
 //	AVX512DQ: kaddb k, k, k
@@ -4963,7 +4118,7 @@
 #define AVX512DQ_KADD_MASK8(k, a, b) KADDB a, b, k
 
 
-// _kadd_mask16: Add 16-bit masks in "a" and "b", and store the result in "k".
+// _kadd_mask16
 //
 //	__mmask16 _kadd_mask16(__mmask16 a, __mmask16 b)
 //	AVX512DQ: kaddw k, k, k
@@ -4973,8 +4128,7 @@
 #define AVX512DQ_KADD_MASK16(k, a, b) KADDW a, b, k
 
 
-// _kand_mask8: Compute the bitwise AND of 8-bit masks "a" and "b", and store the result in
-// "k".
+// _kand_mask8
 //
 //	__mmask8 _kand_mask8(__mmask8 a, __mmask8 b)
 //	AVX512DQ: kandb k, k, k
@@ -4984,8 +4138,7 @@
 #define AVX512DQ_KAND_MASK8(k, a, b) KANDB a, b, k
 
 
-// _kandn_mask8: Compute the bitwise NOT of 8-bit masks "a" and then AND with "b", and store
-// the result in "k".
+// _kandn_mask8
 //
 //	__mmask8 _kandn_mask8(__mmask8 a, __mmask8 b)
 //	AVX512DQ: kandnb k, k, k
@@ -4995,7 +4148,7 @@
 #define AVX512DQ_KANDN_MASK8(k, a, b) KANDNB b, a, k
 
 
-// _knot_mask8: Compute the bitwise NOT of 8-bit mask "a", and store the result in "k".
+// _knot_mask8
 //
 //	__mmask8 _knot_mask8(__mmask8 a)
 //	AVX512DQ: knotb k, k
@@ -5004,7 +4157,7 @@
 #define AVX512DQ_KNOT_MASK8(k, a) KNOTB a, k
 
 
-// _kor_mask8: Compute the bitwise OR of 8-bit masks "a" and "b", and store the result in "k".
+// _kor_mask8
 //
 //	__mmask8 _kor_mask8(__mmask8 a, __mmask8 b)
 //	AVX512DQ: korb k, k, k
@@ -5014,8 +4167,7 @@
 #define AVX512DQ_KOR_MASK8(k, a, b) KORB a, b, k
 
 
-// _kxnor_mask8: Compute the bitwise XNOR of 8-bit masks "a" and "b", and store the result in
-// "k".
+// _kxnor_mask8
 //
 //	__mmask8 _kxnor_mask8(__mmask8 a, __mmask8 b)
 //	AVX512DQ: kxnorb k, k, k
@@ -5025,8 +4177,7 @@
 #define AVX512DQ_KXNOR_MASK8(k, a, b) KXNORB a, b, k
 
 
-// _kxor_mask8: Compute the bitwise XOR of 8-bit masks "a" and "b", and store the result in
-// "k".
+// _kxor_mask8
 //
 //	__mmask8 _kxor_mask8(__mmask8 a, __mmask8 b)
 //	AVX512DQ: kxorb k, k, k
@@ -5036,8 +4187,7 @@
 #define AVX512DQ_KXOR_MASK8(k, a, b) KXORB a, b, k
 
 
-// _kshiftli_mask8: Shift the bits of 8-bit mask "a" left by "count" while shifting in zeros,
-// and store the least significant 8 bits of the result in "k".
+// _kshiftli_mask8
 //
 //	__mmask8 _kshiftli_mask8(__mmask8 a, unsigned int count)
 //	AVX512DQ: kshiftlb k, k, imm8
@@ -5047,8 +4197,7 @@
 #define AVX512DQ_KSHIFTLI_MASK8(k, a, count) KSHIFTLB $(count), a, k
 
 
-// _kshiftri_mask8: Shift the bits of 8-bit mask "a" right by "count" while shifting in zeros,
-// and store the least significant 8 bits of the result in "k".
+// _kshiftri_mask8
 //
 //	__mmask8 _kshiftri_mask8(__mmask8 a, unsigned int count)
 //	AVX512DQ: kshiftrb k, k, imm8
@@ -5058,9 +4207,7 @@
 #define AVX512DQ_KSHIFTRI_MASK8(k, a, count) KSHIFTRB $(count), a, k
 
 
-// _kortest_mask8_u8: Compute the bitwise OR of 8-bit masks "a" and "b". If the result is all
-// zeros, store 1 in "dst", otherwise store 0 in "dst". If the result is all ones, store 1 in
-// "all_ones", otherwise store 0 in "all_ones".
+// _kortest_mask8_u8
 //
 //	unsigned char _kortest_mask8_u8(__mmask8 a, __mmask8 b, unsigned char* all_ones)
 //	AVX512DQ: kortestb k, k
@@ -5074,8 +4221,7 @@
 	SETEQ dst_b
 
 
-// _kortestz_mask8_u8: Compute the bitwise OR of 8-bit masks "a" and "b". If the result is all
-// zeroes, store 1 in "dst", otherwise store 0 in "dst".
+// _kortestz_mask8_u8
 //
 //	unsigned char _kortestz_mask8_u8(__mmask8 a, __mmask8 b)
 //	AVX512DQ: kortestb k, k
@@ -5087,8 +4233,7 @@
 	SETEQ dst_b
 
 
-// _kortestc_mask8_u8: Compute the bitwise OR of 8-bit masks "a" and "b". If the result is all
-// ones, store 1 in "dst", otherwise store 0 in "dst".
+// _kortestc_mask8_u8
 //
 //	unsigned char _kortestc_mask8_u8(__mmask8 a, __mmask8 b)
 //	AVX512DQ: kortestb k, k
@@ -5100,10 +4245,7 @@
 	SETCS dst_b
 
 
-// _ktest_mask8_u8: Compute the bitwise AND of 8-bit masks "a" and "b", and if the result is
-// all zeros, store 1 in "dst", otherwise store 0 in "dst". Compute the bitwise NOT of "a" and
-// then AND with "b", if the result is all zeros, store 1 in "and_not", otherwise store 0 in
-// "and_not".
+// _ktest_mask8_u8
 //
 //	unsigned char _ktest_mask8_u8(__mmask8 a, __mmask8 b, unsigned char* and_not)
 //	AVX512DQ: ktestb k, k
@@ -5117,8 +4259,7 @@
 	SETEQ dst_b
 
 
-// _ktestz_mask8_u8: Compute the bitwise AND of 8-bit masks "a" and "b", and if the result is
-// all zeros, store 1 in "dst", otherwise store 0 in "dst".
+// _ktestz_mask8_u8
 //
 //	unsigned char _ktestz_mask8_u8(__mmask8 a, __mmask8 b)
 //	AVX512DQ: ktestb k, k
@@ -5130,8 +4271,7 @@
 	SETEQ dst_b
 
 
-// _ktestc_mask8_u8: Compute the bitwise NOT of 8-bit mask "a" and then AND with "b", if the
-// result is all zeroes, store 1 in "dst", otherwise store 0 in "dst".
+// _ktestc_mask8_u8
 //
 //	unsigned char _ktestc_mask8_u8(__mmask8 a, __mmask8 b)
 //	AVX512DQ: ktestb k, k
@@ -5143,10 +4283,7 @@
 	SETCS dst_b
 
 
-// _ktest_mask16_u8: Compute the bitwise AND of 16-bit masks "a" and "b", and if the result is
-// all zeros, store 1 in "dst", otherwise store 0 in "dst". Compute the bitwise NOT of "a" and
-// then AND with "b", if the result is all zeros, store 1 in "and_not", otherwise store 0 in
-// "and_not".
+// _ktest_mask16_u8
 //
 //	unsigned char _ktest_mask16_u8(__mmask16 a, __mmask16 b, unsigned char* and_not)
 //	AVX512DQ: ktestw k, k
@@ -5160,8 +4297,7 @@
 	SETEQ dst_b
 
 
-// _ktestz_mask16_u8: Compute the bitwise AND of 16-bit masks "a" and "b", and if the result is
-// all zeros, store 1 in "dst", otherwise store 0 in "dst".
+// _ktestz_mask16_u8
 //
 //	unsigned char _ktestz_mask16_u8(__mmask16 a, __mmask16 b)
 //	AVX512DQ: ktestw k, k
@@ -5173,8 +4309,7 @@
 	SETEQ dst_b
 
 
-// _ktestc_mask16_u8: Compute the bitwise NOT of 16-bit mask "a" and then AND with "b", if the
-// result is all zeroes, store 1 in "dst", otherwise store 0 in "dst".
+// _ktestc_mask16_u8
 //
 //	unsigned char _ktestc_mask16_u8(__mmask16 a, __mmask16 b)
 //	AVX512DQ: ktestw k, k
@@ -5186,38 +4321,38 @@
 	SETCS dst_b
 
 
-// _cvtmask8_u32: Convert 8-bit mask "a" into an integer value, and store the result in "dst".
+// _cvtmask8_u32
 //
 //	unsigned int _cvtmask8_u32(__mmask8 a)
 //	AVX512DQ: kmovb r32, k
 //	dst: a general register; it gets the result
-//	a_b: the byte register of a (the same register)
-#define AVX512DQ_CVTMASK8_U32(dst, a_b) MOVBLZX a_b, dst
+//	a: a K register
+#define AVX512DQ_CVTMASK8_U32(dst, a) KMOVB a, dst
 
 
-// _cvtu32_mask8: Convert integer value "a" into an 8-bit mask, and store the result in "k".
+// _cvtu32_mask8
 //
 //	__mmask8 _cvtu32_mask8(unsigned int a)
 //	AVX512DQ: kmovb k, r32
-//	k: a general register; it gets the result
+//	k: a K register; it gets the result
 //	a: a general register
-#define AVX512DQ_CVTU32_MASK8(k, a) MOVL a, k
+#define AVX512DQ_CVTU32_MASK8(k, a) KMOVB a, k
 
 
-// _load_mask8: Load 8-bit mask from memory into "k".
+// _load_mask8
 //
 //	__mmask8 _load_mask8(__mmask8* mem_addr)
 //	AVX512DQ: kmovb k, m8
-//	k: a general register; it gets the result
+//	k: a K register; it gets the result
 //	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-#define AVX512DQ_LOAD_MASK8(k, mem_addr) MOVBLZX mem_addr, k
+#define AVX512DQ_LOAD_MASK8(k, mem_addr) KMOVB mem_addr, k
 
 
-// _store_mask8: Store 8-bit mask from "a" into memory.
+// _store_mask8
 //
 //	void _store_mask8(__mmask8* mem_addr, __mmask8 a)
 //	AVX512DQ: kmovb m8, k
 //	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	a_b: the byte register of a (the same register)
-#define AVX512DQ_STORE_MASK8(mem_addr, a_b) MOVB a_b, mem_addr
+//	a: a K register
+#define AVX512DQ_STORE_MASK8(mem_addr, a) KMOVB a, mem_addr
 

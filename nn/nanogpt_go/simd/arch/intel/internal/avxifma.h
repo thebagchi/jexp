@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,10 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm256_madd52hi_avx_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element
-// of "__Y" and "__Z" to form a 104-bit intermediate result. Add the high 52-bit unsigned
-// integer from the intermediate result with the corresponding unsigned 64-bit integer in
-// "__X", and store the results in "dst".
+// _mm256_madd52hi_avx_epu64
 //
 //	__m256i _mm256_madd52hi_avx_epu64(__m256i __X, __m256i __Y, __m256i __Z)
 //	AVX_IFMA: vpmadd52huq ymm, ymm, ymm
@@ -45,10 +56,7 @@
 	BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
 
 
-// _mm256_madd52lo_avx_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element
-// of "__Y" and "__Z" to form a 104-bit intermediate result. Add the low 52-bit unsigned
-// integer from the intermediate result with the corresponding unsigned 64-bit integer in
-// "__X", and store the results in "dst".
+// _mm256_madd52lo_avx_epu64
 //
 //	__m256i _mm256_madd52lo_avx_epu64(__m256i __X, __m256i __Y, __m256i __Z)
 //	AVX_IFMA: vpmadd52luq ymm, ymm, ymm
@@ -65,10 +73,7 @@
 	BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
 
 
-// _mm_madd52hi_avx_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element of
-// "__Y" and "__Z" to form a 104-bit intermediate result. Add the high 52-bit unsigned integer
-// from the intermediate result with the corresponding unsigned 64-bit integer in "__X", and
-// store the results in "dst".
+// _mm_madd52hi_avx_epu64
 //
 //	__m128i _mm_madd52hi_avx_epu64(__m128i __X, __m128i __Y, __m128i __Z)
 //	AVX_IFMA: vpmadd52huq xmm, xmm, xmm
@@ -85,10 +90,7 @@
 	BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
 
 
-// _mm_madd52lo_avx_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element of
-// "__Y" and "__Z" to form a 104-bit intermediate result. Add the low 52-bit unsigned integer
-// from the intermediate result with the corresponding unsigned 64-bit integer in "__X", and
-// store the results in "dst".
+// _mm_madd52lo_avx_epu64
 //
 //	__m128i _mm_madd52lo_avx_epu64(__m128i __X, __m128i __Y, __m128i __Z)
 //	AVX_IFMA: vpmadd52luq xmm, xmm, xmm
@@ -105,10 +107,7 @@
 	BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
 
 
-// _mm256_madd52hi_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element of
-// "__Y" and "__Z" to form a 104-bit intermediate result. Add the high 52-bit unsigned integer
-// from the intermediate result with the corresponding unsigned 64-bit integer in "__X", and
-// store the results in "dst".
+// _mm256_madd52hi_epu64
 //
 //	__m256i _mm256_madd52hi_epu64(__m256i __X, __m256i __Y, __m256i __Z)
 //	AVX_IFMA: vpmadd52huq ymm, ymm, ymm
@@ -125,10 +124,7 @@
 	BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
 
 
-// _mm256_madd52lo_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element of
-// "__Y" and "__Z" to form a 104-bit intermediate result. Add the low 52-bit unsigned integer
-// from the intermediate result with the corresponding unsigned 64-bit integer in "__X", and
-// store the results in "dst".
+// _mm256_madd52lo_epu64
 //
 //	__m256i _mm256_madd52lo_epu64(__m256i __X, __m256i __Y, __m256i __Z)
 //	AVX_IFMA: vpmadd52luq ymm, ymm, ymm
@@ -145,10 +141,7 @@
 	BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
 
 
-// _mm_madd52hi_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element of "__Y"
-// and "__Z" to form a 104-bit intermediate result. Add the high 52-bit unsigned integer from
-// the intermediate result with the corresponding unsigned 64-bit integer in "__X", and store
-// the results in "dst".
+// _mm_madd52hi_epu64
 //
 //	__m128i _mm_madd52hi_epu64(__m128i __X, __m128i __Y, __m128i __Z)
 //	AVX_IFMA: vpmadd52huq xmm, xmm, xmm
@@ -165,10 +158,7 @@
 	BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
 
 
-// _mm_madd52lo_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element of "__Y"
-// and "__Z" to form a 104-bit intermediate result. Add the low 52-bit unsigned integer from
-// the intermediate result with the corresponding unsigned 64-bit integer in "__X", and store
-// the results in "dst".
+// _mm_madd52lo_epu64
 //
 //	__m128i _mm_madd52lo_epu64(__m128i __X, __m128i __Y, __m128i __Z)
 //	AVX_IFMA: vpmadd52luq xmm, xmm, xmm

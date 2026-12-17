@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,11 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm256_maskz_dpwssds_epi32: Multiply groups of 2 adjacent pairs of signed 16-bit integers in
-// "a" with corresponding 16-bit integers in "b", producing 2 intermediate signed 32-bit
-// results. Sum these 2 results with the corresponding 32-bit integer in "src" using signed
-// saturation, and store the packed 32-bit results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_dpwssds_epi32
 //
 //	__m256i _mm256_maskz_dpwssds_epi32(__mmask8 k, __m256i src, __m256i a, __m256i b)
 //	AVX512_VNNI, AVX512VL: vpdpwssds ymm {z}, ymm, ymm
@@ -40,11 +50,7 @@
 #define AVX512VNNI_MM256_MASKZ_DPWSSDS_EPI32(k, src, a, b) VPDPWSSDS.Z b, a, k, src
 
 
-// _mm256_mask_dpwssds_epi32: Multiply groups of 2 adjacent pairs of signed 16-bit integers in
-// "a" with corresponding 16-bit integers in "b", producing 2 intermediate signed 32-bit
-// results. Sum these 2 results with the corresponding 32-bit integer in "src" using signed
-// saturation, and store the packed 32-bit results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_dpwssds_epi32
 //
 //	__m256i _mm256_mask_dpwssds_epi32(__m256i src, __mmask8 k, __m256i a, __m256i b)
 //	AVX512_VNNI, AVX512VL: vpdpwssds ymm {k}, ymm, ymm
@@ -55,10 +61,7 @@
 #define AVX512VNNI_MM256_MASK_DPWSSDS_EPI32(src, k, a, b) VPDPWSSDS b, a, k, src
 
 
-// _mm256_dpwssds_epi32: Multiply groups of 2 adjacent pairs of signed 16-bit integers in "a"
-// with corresponding 16-bit integers in "b", producing 2 intermediate signed 32-bit results.
-// Sum these 2 results with the corresponding 32-bit integer in "src" using signed saturation,
-// and store the packed 32-bit results in "dst".
+// _mm256_dpwssds_epi32
 //
 //	__m256i _mm256_dpwssds_epi32(__m256i src, __m256i a, __m256i b)
 //	AVX512_VNNI, AVX512VL: vpdpwssds ymm, ymm, ymm
@@ -68,11 +71,7 @@
 #define AVX512VNNI_MM256_DPWSSDS_EPI32(src, a, b) VPDPWSSDS b, a, src
 
 
-// _mm_maskz_dpwssds_epi32: Multiply groups of 2 adjacent pairs of signed 16-bit integers in
-// "a" with corresponding 16-bit integers in "b", producing 2 intermediate signed 32-bit
-// results. Sum these 2 results with the corresponding 32-bit integer in "src" using signed
-// saturation, and store the packed 32-bit results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_dpwssds_epi32
 //
 //	__m128i _mm_maskz_dpwssds_epi32(__mmask8 k, __m128i src, __m128i a, __m128i b)
 //	AVX512_VNNI, AVX512VL: vpdpwssds xmm {z}, xmm, xmm
@@ -83,11 +82,7 @@
 #define AVX512VNNI_MM_MASKZ_DPWSSDS_EPI32(k, src, a, b) VPDPWSSDS.Z b, a, k, src
 
 
-// _mm_mask_dpwssds_epi32: Multiply groups of 2 adjacent pairs of signed 16-bit integers in "a"
-// with corresponding 16-bit integers in "b", producing 2 intermediate signed 32-bit results.
-// Sum these 2 results with the corresponding 32-bit integer in "src" using signed saturation,
-// and store the packed 32-bit results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// _mm_mask_dpwssds_epi32
 //
 //	__m128i _mm_mask_dpwssds_epi32(__m128i src, __mmask8 k, __m128i a, __m128i b)
 //	AVX512_VNNI, AVX512VL: vpdpwssds xmm {k}, xmm, xmm
@@ -98,10 +93,7 @@
 #define AVX512VNNI_MM_MASK_DPWSSDS_EPI32(src, k, a, b) VPDPWSSDS b, a, k, src
 
 
-// _mm_dpwssds_epi32: Multiply groups of 2 adjacent pairs of signed 16-bit integers in "a" with
-// corresponding 16-bit integers in "b", producing 2 intermediate signed 32-bit results. Sum
-// these 2 results with the corresponding 32-bit integer in "src" using signed saturation, and
-// store the packed 32-bit results in "dst".
+// _mm_dpwssds_epi32
 //
 //	__m128i _mm_dpwssds_epi32(__m128i src, __m128i a, __m128i b)
 //	AVX512_VNNI, AVX512VL: vpdpwssds xmm, xmm, xmm
@@ -111,11 +103,7 @@
 #define AVX512VNNI_MM_DPWSSDS_EPI32(src, a, b) VPDPWSSDS b, a, src
 
 
-// _mm256_maskz_dpwssd_epi32: Multiply groups of 2 adjacent pairs of signed 16-bit integers in
-// "a" with corresponding 16-bit integers in "b", producing 2 intermediate signed 32-bit
-// results. Sum these 2 results with the corresponding 32-bit integer in "src", and store the
-// packed 32-bit results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm256_maskz_dpwssd_epi32
 //
 //	__m256i _mm256_maskz_dpwssd_epi32(__mmask8 k, __m256i src, __m256i a, __m256i b)
 //	AVX512_VNNI, AVX512VL: vpdpwssd ymm {z}, ymm, ymm
@@ -126,11 +114,7 @@
 #define AVX512VNNI_MM256_MASKZ_DPWSSD_EPI32(k, src, a, b) VPDPWSSD.Z b, a, k, src
 
 
-// _mm256_mask_dpwssd_epi32: Multiply groups of 2 adjacent pairs of signed 16-bit integers in
-// "a" with corresponding 16-bit integers in "b", producing 2 intermediate signed 32-bit
-// results. Sum these 2 results with the corresponding 32-bit integer in "src", and store the
-// packed 32-bit results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// _mm256_mask_dpwssd_epi32
 //
 //	__m256i _mm256_mask_dpwssd_epi32(__m256i src, __mmask8 k, __m256i a, __m256i b)
 //	AVX512_VNNI, AVX512VL: vpdpwssd ymm {k}, ymm, ymm
@@ -141,10 +125,7 @@
 #define AVX512VNNI_MM256_MASK_DPWSSD_EPI32(src, k, a, b) VPDPWSSD b, a, k, src
 
 
-// _mm256_dpwssd_epi32: Multiply groups of 2 adjacent pairs of signed 16-bit integers in "a"
-// with corresponding 16-bit integers in "b", producing 2 intermediate signed 32-bit results.
-// Sum these 2 results with the corresponding 32-bit integer in "src", and store the packed
-// 32-bit results in "dst".
+// _mm256_dpwssd_epi32
 //
 //	__m256i _mm256_dpwssd_epi32(__m256i src, __m256i a, __m256i b)
 //	AVX512_VNNI, AVX512VL: vpdpwssd ymm, ymm, ymm
@@ -154,11 +135,7 @@
 #define AVX512VNNI_MM256_DPWSSD_EPI32(src, a, b) VPDPWSSD b, a, src
 
 
-// _mm_maskz_dpwssd_epi32: Multiply groups of 2 adjacent pairs of signed 16-bit integers in "a"
-// with corresponding 16-bit integers in "b", producing 2 intermediate signed 32-bit results.
-// Sum these 2 results with the corresponding 32-bit integer in "src", and store the packed
-// 32-bit results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// _mm_maskz_dpwssd_epi32
 //
 //	__m128i _mm_maskz_dpwssd_epi32(__mmask8 k, __m128i src, __m128i a, __m128i b)
 //	AVX512_VNNI, AVX512VL: vpdpwssd xmm {z}, xmm, xmm
@@ -169,11 +146,7 @@
 #define AVX512VNNI_MM_MASKZ_DPWSSD_EPI32(k, src, a, b) VPDPWSSD.Z b, a, k, src
 
 
-// _mm_mask_dpwssd_epi32: Multiply groups of 2 adjacent pairs of signed 16-bit integers in "a"
-// with corresponding 16-bit integers in "b", producing 2 intermediate signed 32-bit results.
-// Sum these 2 results with the corresponding 32-bit integer in "src", and store the packed
-// 32-bit results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// _mm_mask_dpwssd_epi32
 //
 //	__m128i _mm_mask_dpwssd_epi32(__m128i src, __mmask8 k, __m128i a, __m128i b)
 //	AVX512_VNNI, AVX512VL: vpdpwssd xmm {k}, xmm, xmm
@@ -184,10 +157,7 @@
 #define AVX512VNNI_MM_MASK_DPWSSD_EPI32(src, k, a, b) VPDPWSSD b, a, k, src
 
 
-// _mm_dpwssd_epi32: Multiply groups of 2 adjacent pairs of signed 16-bit integers in "a" with
-// corresponding 16-bit integers in "b", producing 2 intermediate signed 32-bit results. Sum
-// these 2 results with the corresponding 32-bit integer in "src", and store the packed 32-bit
-// results in "dst".
+// _mm_dpwssd_epi32
 //
 //	__m128i _mm_dpwssd_epi32(__m128i src, __m128i a, __m128i b)
 //	AVX512_VNNI, AVX512VL: vpdpwssd xmm, xmm, xmm
@@ -197,11 +167,7 @@
 #define AVX512VNNI_MM_DPWSSD_EPI32(src, a, b) VPDPWSSD b, a, src
 
 
-// _mm256_maskz_dpbusds_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers
-// in "a" with corresponding signed 8-bit integers in "b", producing 4 intermediate signed
-// 16-bit results. Sum these 4 results with the corresponding 32-bit integer in "src" using
-// signed saturation, and store the packed 32-bit results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// _mm256_maskz_dpbusds_epi32
 //
 //	__m256i _mm256_maskz_dpbusds_epi32(__mmask8 k, __m256i src, __m256i a, __m256i b)
 //	AVX512_VNNI, AVX512VL: vpdpbusds ymm {z}, ymm, ymm
@@ -212,11 +178,7 @@
 #define AVX512VNNI_MM256_MASKZ_DPBUSDS_EPI32(k, src, a, b) VPDPBUSDS.Z b, a, k, src
 
 
-// _mm256_mask_dpbusds_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in
-// "a" with corresponding signed 8-bit integers in "b", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "src" using signed
-// saturation, and store the packed 32-bit results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm256_mask_dpbusds_epi32
 //
 //	__m256i _mm256_mask_dpbusds_epi32(__m256i src, __mmask8 k, __m256i a, __m256i b)
 //	AVX512_VNNI, AVX512VL: vpdpbusds ymm {k}, ymm, ymm
@@ -227,10 +189,7 @@
 #define AVX512VNNI_MM256_MASK_DPBUSDS_EPI32(src, k, a, b) VPDPBUSDS b, a, k, src
 
 
-// _mm256_dpbusds_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in "a"
-// with corresponding signed 8-bit integers in "b", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "src" using signed
-// saturation, and store the packed 32-bit results in "dst".
+// _mm256_dpbusds_epi32
 //
 //	__m256i _mm256_dpbusds_epi32(__m256i src, __m256i a, __m256i b)
 //	AVX512_VNNI, AVX512VL: vpdpbusds ymm, ymm, ymm
@@ -240,11 +199,7 @@
 #define AVX512VNNI_MM256_DPBUSDS_EPI32(src, a, b) VPDPBUSDS b, a, src
 
 
-// _mm_maskz_dpbusds_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in
-// "a" with corresponding signed 8-bit integers in "b", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "src" using signed
-// saturation, and store the packed 32-bit results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm_maskz_dpbusds_epi32
 //
 //	__m128i _mm_maskz_dpbusds_epi32(__mmask8 k, __m128i src, __m128i a, __m128i b)
 //	AVX512_VNNI, AVX512VL: vpdpbusds xmm {z}, xmm, xmm
@@ -255,11 +210,7 @@
 #define AVX512VNNI_MM_MASKZ_DPBUSDS_EPI32(k, src, a, b) VPDPBUSDS.Z b, a, k, src
 
 
-// _mm_mask_dpbusds_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in
-// "a" with corresponding signed 8-bit integers in "b", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "src" using signed
-// saturation, and store the packed 32-bit results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm_mask_dpbusds_epi32
 //
 //	__m128i _mm_mask_dpbusds_epi32(__m128i src, __mmask8 k, __m128i a, __m128i b)
 //	AVX512_VNNI, AVX512VL: vpdpbusds xmm {k}, xmm, xmm
@@ -270,10 +221,7 @@
 #define AVX512VNNI_MM_MASK_DPBUSDS_EPI32(src, k, a, b) VPDPBUSDS b, a, k, src
 
 
-// _mm_dpbusds_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in "a"
-// with corresponding signed 8-bit integers in "b", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "src" using signed
-// saturation, and store the packed 32-bit results in "dst".
+// _mm_dpbusds_epi32
 //
 //	__m128i _mm_dpbusds_epi32(__m128i src, __m128i a, __m128i b)
 //	AVX512_VNNI, AVX512VL: vpdpbusds xmm, xmm, xmm
@@ -283,11 +231,7 @@
 #define AVX512VNNI_MM_DPBUSDS_EPI32(src, a, b) VPDPBUSDS b, a, src
 
 
-// _mm256_maskz_dpbusd_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in
-// "a" with corresponding signed 8-bit integers in "b", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "src", and store the
-// packed 32-bit results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm256_maskz_dpbusd_epi32
 //
 //	__m256i _mm256_maskz_dpbusd_epi32(__mmask8 k, __m256i src, __m256i a, __m256i b)
 //	AVX512_VNNI, AVX512VL: vpdpbusd ymm {z}, ymm, ymm
@@ -298,11 +242,7 @@
 #define AVX512VNNI_MM256_MASKZ_DPBUSD_EPI32(k, src, a, b) VPDPBUSD.Z b, a, k, src
 
 
-// _mm256_mask_dpbusd_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in
-// "a" with corresponding signed 8-bit integers in "b", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "src", and store the
-// packed 32-bit results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// _mm256_mask_dpbusd_epi32
 //
 //	__m256i _mm256_mask_dpbusd_epi32(__m256i src, __mmask8 k, __m256i a, __m256i b)
 //	AVX512_VNNI, AVX512VL: vpdpbusd ymm {k}, ymm, ymm
@@ -313,10 +253,7 @@
 #define AVX512VNNI_MM256_MASK_DPBUSD_EPI32(src, k, a, b) VPDPBUSD b, a, k, src
 
 
-// _mm256_dpbusd_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in "a"
-// with corresponding signed 8-bit integers in "b", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "src", and store the
-// packed 32-bit results in "dst".
+// _mm256_dpbusd_epi32
 //
 //	__m256i _mm256_dpbusd_epi32(__m256i src, __m256i a, __m256i b)
 //	AVX512_VNNI, AVX512VL: vpdpbusd ymm, ymm, ymm
@@ -326,11 +263,7 @@
 #define AVX512VNNI_MM256_DPBUSD_EPI32(src, a, b) VPDPBUSD b, a, src
 
 
-// _mm_maskz_dpbusd_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in
-// "a" with corresponding signed 8-bit integers in "b", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "src", and store the
-// packed 32-bit results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm_maskz_dpbusd_epi32
 //
 //	__m128i _mm_maskz_dpbusd_epi32(__mmask8 k, __m128i src, __m128i a, __m128i b)
 //	AVX512_VNNI, AVX512VL: vpdpbusd xmm {z}, xmm, xmm
@@ -341,11 +274,7 @@
 #define AVX512VNNI_MM_MASKZ_DPBUSD_EPI32(k, src, a, b) VPDPBUSD.Z b, a, k, src
 
 
-// _mm_mask_dpbusd_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in "a"
-// with corresponding signed 8-bit integers in "b", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "src", and store the
-// packed 32-bit results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// _mm_mask_dpbusd_epi32
 //
 //	__m128i _mm_mask_dpbusd_epi32(__m128i src, __mmask8 k, __m128i a, __m128i b)
 //	AVX512_VNNI, AVX512VL: vpdpbusd xmm {k}, xmm, xmm
@@ -356,10 +285,7 @@
 #define AVX512VNNI_MM_MASK_DPBUSD_EPI32(src, k, a, b) VPDPBUSD b, a, k, src
 
 
-// _mm_dpbusd_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in "a" with
-// corresponding signed 8-bit integers in "b", producing 4 intermediate signed 16-bit results.
-// Sum these 4 results with the corresponding 32-bit integer in "src", and store the packed
-// 32-bit results in "dst".
+// _mm_dpbusd_epi32
 //
 //	__m128i _mm_dpbusd_epi32(__m128i src, __m128i a, __m128i b)
 //	AVX512_VNNI, AVX512VL: vpdpbusd xmm, xmm, xmm
@@ -369,11 +295,7 @@
 #define AVX512VNNI_MM_DPBUSD_EPI32(src, a, b) VPDPBUSD b, a, src
 
 
-// _mm512_maskz_dpwssds_epi32: Multiply groups of 2 adjacent pairs of signed 16-bit integers in
-// "a" with corresponding 16-bit integers in "b", producing 2 intermediate signed 32-bit
-// results. Sum these 2 results with the corresponding 32-bit integer in "src" using signed
-// saturation, and store the packed 32-bit results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_dpwssds_epi32
 //
 //	__m512i _mm512_maskz_dpwssds_epi32(__mmask16 k, __m512i src, __m512i a, __m512i b)
 //	AVX512_VNNI: vpdpwssds zmm {z}, zmm, zmm
@@ -384,11 +306,7 @@
 #define AVX512VNNI_MM512_MASKZ_DPWSSDS_EPI32(k, src, a, b) VPDPWSSDS.Z b, a, k, src
 
 
-// _mm512_mask_dpwssds_epi32: Multiply groups of 2 adjacent pairs of signed 16-bit integers in
-// "a" with corresponding 16-bit integers in "b", producing 2 intermediate signed 32-bit
-// results. Sum these 2 results with the corresponding 32-bit integer in "src" using signed
-// saturation, and store the packed 32-bit results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_dpwssds_epi32
 //
 //	__m512i _mm512_mask_dpwssds_epi32(__m512i src, __mmask16 k, __m512i a, __m512i b)
 //	AVX512_VNNI: vpdpwssds zmm {k}, zmm, zmm
@@ -399,10 +317,7 @@
 #define AVX512VNNI_MM512_MASK_DPWSSDS_EPI32(src, k, a, b) VPDPWSSDS b, a, k, src
 
 
-// _mm512_dpwssds_epi32: Multiply groups of 2 adjacent pairs of signed 16-bit integers in "a"
-// with corresponding 16-bit integers in "b", producing 2 intermediate signed 32-bit results.
-// Sum these 2 results with the corresponding 32-bit integer in "src" using signed saturation,
-// and store the packed 32-bit results in "dst".
+// _mm512_dpwssds_epi32
 //
 //	__m512i _mm512_dpwssds_epi32(__m512i src, __m512i a, __m512i b)
 //	AVX512_VNNI: vpdpwssds zmm, zmm, zmm
@@ -412,11 +327,7 @@
 #define AVX512VNNI_MM512_DPWSSDS_EPI32(src, a, b) VPDPWSSDS b, a, src
 
 
-// _mm512_maskz_dpwssd_epi32: Multiply groups of 2 adjacent pairs of signed 16-bit integers in
-// "a" with corresponding 16-bit integers in "b", producing 2 intermediate signed 32-bit
-// results. Sum these 2 results with the corresponding 32-bit integer in "src", and store the
-// packed 32-bit results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm512_maskz_dpwssd_epi32
 //
 //	__m512i _mm512_maskz_dpwssd_epi32(__mmask16 k, __m512i src, __m512i a, __m512i b)
 //	AVX512_VNNI: vpdpwssd zmm {z}, zmm, zmm
@@ -427,11 +338,7 @@
 #define AVX512VNNI_MM512_MASKZ_DPWSSD_EPI32(k, src, a, b) VPDPWSSD.Z b, a, k, src
 
 
-// _mm512_mask_dpwssd_epi32: Multiply groups of 2 adjacent pairs of signed 16-bit integers in
-// "a" with corresponding 16-bit integers in "b", producing 2 intermediate signed 32-bit
-// results. Sum these 2 results with the corresponding 32-bit integer in "src", and store the
-// packed 32-bit results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// _mm512_mask_dpwssd_epi32
 //
 //	__m512i _mm512_mask_dpwssd_epi32(__m512i src, __mmask16 k, __m512i a, __m512i b)
 //	AVX512_VNNI: vpdpwssd zmm {k}, zmm, zmm
@@ -442,10 +349,7 @@
 #define AVX512VNNI_MM512_MASK_DPWSSD_EPI32(src, k, a, b) VPDPWSSD b, a, k, src
 
 
-// _mm512_dpwssd_epi32: Multiply groups of 2 adjacent pairs of signed 16-bit integers in "a"
-// with corresponding 16-bit integers in "b", producing 2 intermediate signed 32-bit results.
-// Sum these 2 results with the corresponding 32-bit integer in "src", and store the packed
-// 32-bit results in "dst".
+// _mm512_dpwssd_epi32
 //
 //	__m512i _mm512_dpwssd_epi32(__m512i src, __m512i a, __m512i b)
 //	AVX512_VNNI: vpdpwssd zmm, zmm, zmm
@@ -455,11 +359,7 @@
 #define AVX512VNNI_MM512_DPWSSD_EPI32(src, a, b) VPDPWSSD b, a, src
 
 
-// _mm512_maskz_dpbusds_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers
-// in "a" with corresponding signed 8-bit integers in "b", producing 4 intermediate signed
-// 16-bit results. Sum these 4 results with the corresponding 32-bit integer in "src" using
-// signed saturation, and store the packed 32-bit results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// _mm512_maskz_dpbusds_epi32
 //
 //	__m512i _mm512_maskz_dpbusds_epi32(__mmask16 k, __m512i src, __m512i a, __m512i b)
 //	AVX512_VNNI: vpdpbusds zmm {z}, zmm, zmm
@@ -470,11 +370,7 @@
 #define AVX512VNNI_MM512_MASKZ_DPBUSDS_EPI32(k, src, a, b) VPDPBUSDS.Z b, a, k, src
 
 
-// _mm512_mask_dpbusds_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in
-// "a" with corresponding signed 8-bit integers in "b", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "src" using signed
-// saturation, and store the packed 32-bit results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// _mm512_mask_dpbusds_epi32
 //
 //	__m512i _mm512_mask_dpbusds_epi32(__m512i src, __mmask16 k, __m512i a, __m512i b)
 //	AVX512_VNNI: vpdpbusds zmm {k}, zmm, zmm
@@ -485,10 +381,7 @@
 #define AVX512VNNI_MM512_MASK_DPBUSDS_EPI32(src, k, a, b) VPDPBUSDS b, a, k, src
 
 
-// _mm512_dpbusds_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in "a"
-// with corresponding signed 8-bit integers in "b", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "src" using signed
-// saturation, and store the packed 32-bit results in "dst".
+// _mm512_dpbusds_epi32
 //
 //	__m512i _mm512_dpbusds_epi32(__m512i src, __m512i a, __m512i b)
 //	AVX512_VNNI: vpdpbusds zmm, zmm, zmm
@@ -498,11 +391,7 @@
 #define AVX512VNNI_MM512_DPBUSDS_EPI32(src, a, b) VPDPBUSDS b, a, src
 
 
-// _mm512_maskz_dpbusd_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in
-// "a" with corresponding signed 8-bit integers in "b", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "src", and store the
-// packed 32-bit results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm512_maskz_dpbusd_epi32
 //
 //	__m512i _mm512_maskz_dpbusd_epi32(__mmask16 k, __m512i src, __m512i a, __m512i b)
 //	AVX512_VNNI: vpdpbusd zmm {z}, zmm, zmm
@@ -513,11 +402,7 @@
 #define AVX512VNNI_MM512_MASKZ_DPBUSD_EPI32(k, src, a, b) VPDPBUSD.Z b, a, k, src
 
 
-// _mm512_mask_dpbusd_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in
-// "a" with corresponding signed 8-bit integers in "b", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "src", and store the
-// packed 32-bit results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// _mm512_mask_dpbusd_epi32
 //
 //	__m512i _mm512_mask_dpbusd_epi32(__m512i src, __mmask16 k, __m512i a, __m512i b)
 //	AVX512_VNNI: vpdpbusd zmm {k}, zmm, zmm
@@ -528,10 +413,7 @@
 #define AVX512VNNI_MM512_MASK_DPBUSD_EPI32(src, k, a, b) VPDPBUSD b, a, k, src
 
 
-// _mm512_dpbusd_epi32: Multiply groups of 4 adjacent pairs of unsigned 8-bit integers in "a"
-// with corresponding signed 8-bit integers in "b", producing 4 intermediate signed 16-bit
-// results. Sum these 4 results with the corresponding 32-bit integer in "src", and store the
-// packed 32-bit results in "dst".
+// _mm512_dpbusd_epi32
 //
 //	__m512i _mm512_dpbusd_epi32(__m512i src, __m512i a, __m512i b)
 //	AVX512_VNNI: vpdpbusd zmm, zmm, zmm

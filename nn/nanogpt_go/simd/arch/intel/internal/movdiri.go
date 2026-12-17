@@ -4,8 +4,8 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// MOVDIRI_DIRECTSTOREU_U64 is _directstoreu_u64: Store 64-bit integer from "val" into
-// memory using direct store.
+// MOVDIRI_DIRECTSTOREU_U64 does the same as the intrinsic _directstoreu_u64 (movdiri m64,
+// r64).
 func MOVDIRI_DIRECTSTOREU_U64(dst []byte, val uint64) {
 	{
 		dst := Ptr(dst)
@@ -15,8 +15,8 @@ func MOVDIRI_DIRECTSTOREU_U64(dst []byte, val uint64) {
 	}
 }
 
-// MOVDIRI_DIRECTSTOREU_U32 is _directstoreu_u32: Store 32-bit integer from "val" into
-// memory using direct store.
+// MOVDIRI_DIRECTSTOREU_U32 does the same as the intrinsic _directstoreu_u32 (movdiri m32,
+// r32).
 func MOVDIRI_DIRECTSTOREU_U32(dst []byte, val uint32) {
 	{
 		dst := Ptr(dst)

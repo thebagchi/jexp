@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,7 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _saveprevssp: Save the previous shadow stack pointer context.
+// _saveprevssp
 //
 //	void _saveprevssp()
 //	CET_SS: saveprevssp 
@@ -39,7 +53,7 @@
 	BYTE $0xea
 
 
-// _setssbsy: Mark shadow stack pointed to by IA32_PL0_SSP as busy.
+// _setssbsy
 //
 //	void _setssbsy()
 //	CET_SS: setssbsy 
@@ -53,8 +67,7 @@
 	BYTE $0xe8
 
 
-// _get_ssp: If CET is enabled, read the low 32-bits of the current shadow stack pointer, and
-// store the result in "dst". Otherwise return 0.
+// _get_ssp
 //
 //	__int32 _get_ssp()
 //	CET_SS: rdsspd r32
@@ -72,8 +85,7 @@
 	BYTE $(0xc8 ^ ((dst)&7))
 
 
-// _inc_ssp: Increment the shadow stack pointer by 4 times the value specified in bits [7:0] of
-// "a".
+// _inc_ssp
 //
 //	void _inc_ssp(unsigned int a)
 //	CET_SS: incsspd r32

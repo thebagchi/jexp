@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,8 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm256_add_pd: Add packed double-precision (64-bit) floating-point elements in "a" and "b",
-// and store the results in "dst".
+// _mm256_add_pd
 //
 //	__m256d _mm256_add_pd(__m256d a, __m256d b)
 //	AVX: vaddpd ymm, ymm, ymm
@@ -36,8 +49,7 @@
 #define AVX_MM256_ADD_PD(dst, a, b) VADDPD b, a, dst
 
 
-// _mm256_add_ps: Add packed single-precision (32-bit) floating-point elements in "a" and "b",
-// and store the results in "dst".
+// _mm256_add_ps
 //
 //	__m256 _mm256_add_ps(__m256 a, __m256 b)
 //	AVX: vaddps ymm, ymm, ymm
@@ -47,9 +59,7 @@
 #define AVX_MM256_ADD_PS(dst, a, b) VADDPS b, a, dst
 
 
-// _mm256_addsub_pd: Alternatively add and subtract packed double-precision (64-bit)
-// floating-point elements in "a" to/from packed elements in "b", and store the results in
-// "dst".
+// _mm256_addsub_pd
 //
 //	__m256d _mm256_addsub_pd(__m256d a, __m256d b)
 //	AVX: vaddsubpd ymm, ymm, ymm
@@ -59,9 +69,7 @@
 #define AVX_MM256_ADDSUB_PD(dst, a, b) VADDSUBPD b, a, dst
 
 
-// _mm256_addsub_ps: Alternatively add and subtract packed single-precision (32-bit)
-// floating-point elements in "a" to/from packed elements in "b", and store the results in
-// "dst".
+// _mm256_addsub_ps
 //
 //	__m256 _mm256_addsub_ps(__m256 a, __m256 b)
 //	AVX: vaddsubps ymm, ymm, ymm
@@ -71,8 +79,7 @@
 #define AVX_MM256_ADDSUB_PS(dst, a, b) VADDSUBPS b, a, dst
 
 
-// _mm256_div_pd: Divide packed double-precision (64-bit) floating-point elements in "a" by
-// packed elements in "b", and store the results in "dst".
+// _mm256_div_pd
 //
 //	__m256d _mm256_div_pd(__m256d a, __m256d b)
 //	AVX: vdivpd ymm, ymm, ymm
@@ -82,8 +89,7 @@
 #define AVX_MM256_DIV_PD(dst, a, b) VDIVPD b, a, dst
 
 
-// _mm256_div_ps: Divide packed single-precision (32-bit) floating-point elements in "a" by
-// packed elements in "b", and store the results in "dst".
+// _mm256_div_ps
 //
 //	__m256 _mm256_div_ps(__m256 a, __m256 b)
 //	AVX: vdivps ymm, ymm, ymm
@@ -93,9 +99,7 @@
 #define AVX_MM256_DIV_PS(dst, a, b) VDIVPS b, a, dst
 
 
-// _mm256_dp_ps: Conditionally multiply the packed single-precision (32-bit) floating-point
-// elements in "a" and "b" using the high 4 bits in "imm8", sum the four products, and
-// conditionally store the sum in "dst" using the low 4 bits of "imm8".
+// _mm256_dp_ps
 //
 //	__m256 _mm256_dp_ps(__m256 a, __m256 b, const int imm8)
 //	AVX: vdpps ymm, ymm, ymm, imm8
@@ -106,8 +110,7 @@
 #define AVX_MM256_DP_PS(dst, a, b, imm8) VDPPS $(imm8), b, a, dst
 
 
-// _mm256_hadd_pd: Horizontally add adjacent pairs of double-precision (64-bit) floating-point
-// elements in "a" and "b", and pack the results in "dst".
+// _mm256_hadd_pd
 //
 //	__m256d _mm256_hadd_pd(__m256d a, __m256d b)
 //	AVX: vhaddpd ymm, ymm, ymm
@@ -117,8 +120,7 @@
 #define AVX_MM256_HADD_PD(dst, a, b) VHADDPD b, a, dst
 
 
-// _mm256_hadd_ps: Horizontally add adjacent pairs of single-precision (32-bit) floating-point
-// elements in "a" and "b", and pack the results in "dst".
+// _mm256_hadd_ps
 //
 //	__m256 _mm256_hadd_ps(__m256 a, __m256 b)
 //	AVX: vhaddps ymm, ymm, ymm
@@ -128,8 +130,7 @@
 #define AVX_MM256_HADD_PS(dst, a, b) VHADDPS b, a, dst
 
 
-// _mm256_hsub_pd: Horizontally subtract adjacent pairs of double-precision (64-bit)
-// floating-point elements in "a" and "b", and pack the results in "dst".
+// _mm256_hsub_pd
 //
 //	__m256d _mm256_hsub_pd(__m256d a, __m256d b)
 //	AVX: vhsubpd ymm, ymm, ymm
@@ -139,8 +140,7 @@
 #define AVX_MM256_HSUB_PD(dst, a, b) VHSUBPD b, a, dst
 
 
-// _mm256_hsub_ps: Horizontally subtract adjacent pairs of single-precision (32-bit)
-// floating-point elements in "a" and "b", and pack the results in "dst".
+// _mm256_hsub_ps
 //
 //	__m256 _mm256_hsub_ps(__m256 a, __m256 b)
 //	AVX: vhsubps ymm, ymm, ymm
@@ -150,8 +150,7 @@
 #define AVX_MM256_HSUB_PS(dst, a, b) VHSUBPS b, a, dst
 
 
-// _mm256_mul_pd: Multiply packed double-precision (64-bit) floating-point elements in "a" and
-// "b", and store the results in "dst".
+// _mm256_mul_pd
 //
 //	__m256d _mm256_mul_pd(__m256d a, __m256d b)
 //	AVX: vmulpd ymm, ymm, ymm
@@ -161,8 +160,7 @@
 #define AVX_MM256_MUL_PD(dst, a, b) VMULPD b, a, dst
 
 
-// _mm256_mul_ps: Multiply packed single-precision (32-bit) floating-point elements in "a" and
-// "b", and store the results in "dst".
+// _mm256_mul_ps
 //
 //	__m256 _mm256_mul_ps(__m256 a, __m256 b)
 //	AVX: vmulps ymm, ymm, ymm
@@ -172,9 +170,7 @@
 #define AVX_MM256_MUL_PS(dst, a, b) VMULPS b, a, dst
 
 
-// _mm256_sub_pd: Subtract packed double-precision (64-bit) floating-point elements in "b" from
-// packed double-precision (64-bit) floating-point elements in "a", and store the results in
-// "dst".
+// _mm256_sub_pd
 //
 //	__m256d _mm256_sub_pd(__m256d a, __m256d b)
 //	AVX: vsubpd ymm, ymm, ymm
@@ -184,9 +180,7 @@
 #define AVX_MM256_SUB_PD(dst, a, b) VSUBPD b, a, dst
 
 
-// _mm256_sub_ps: Subtract packed single-precision (32-bit) floating-point elements in "b" from
-// packed single-precision (32-bit) floating-point elements in "a", and store the results in
-// "dst".
+// _mm256_sub_ps
 //
 //	__m256 _mm256_sub_ps(__m256 a, __m256 b)
 //	AVX: vsubps ymm, ymm, ymm
@@ -196,8 +190,7 @@
 #define AVX_MM256_SUB_PS(dst, a, b) VSUBPS b, a, dst
 
 
-// _mm256_and_pd: Compute the bitwise AND of packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm256_and_pd
 //
 //	__m256d _mm256_and_pd(__m256d a, __m256d b)
 //	AVX: vandpd ymm, ymm, ymm
@@ -207,8 +200,7 @@
 #define AVX_MM256_AND_PD(dst, a, b) VANDPD b, a, dst
 
 
-// _mm256_and_ps: Compute the bitwise AND of packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm256_and_ps
 //
 //	__m256 _mm256_and_ps(__m256 a, __m256 b)
 //	AVX: vandps ymm, ymm, ymm
@@ -218,8 +210,7 @@
 #define AVX_MM256_AND_PS(dst, a, b) VANDPS b, a, dst
 
 
-// _mm256_andnot_pd: Compute the bitwise NOT of packed double-precision (64-bit) floating-point
-// elements in "a" and then AND with "b", and store the results in "dst".
+// _mm256_andnot_pd
 //
 //	__m256d _mm256_andnot_pd(__m256d a, __m256d b)
 //	AVX: vandnpd ymm, ymm, ymm
@@ -229,8 +220,7 @@
 #define AVX_MM256_ANDNOT_PD(dst, a, b) VANDNPD b, a, dst
 
 
-// _mm256_andnot_ps: Compute the bitwise NOT of packed single-precision (32-bit) floating-point
-// elements in "a" and then AND with "b", and store the results in "dst".
+// _mm256_andnot_ps
 //
 //	__m256 _mm256_andnot_ps(__m256 a, __m256 b)
 //	AVX: vandnps ymm, ymm, ymm
@@ -240,8 +230,7 @@
 #define AVX_MM256_ANDNOT_PS(dst, a, b) VANDNPS b, a, dst
 
 
-// _mm256_or_pd: Compute the bitwise OR of packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm256_or_pd
 //
 //	__m256d _mm256_or_pd(__m256d a, __m256d b)
 //	AVX: vorpd ymm, ymm, ymm
@@ -251,8 +240,7 @@
 #define AVX_MM256_OR_PD(dst, a, b) VORPD b, a, dst
 
 
-// _mm256_or_ps: Compute the bitwise OR of packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm256_or_ps
 //
 //	__m256 _mm256_or_ps(__m256 a, __m256 b)
 //	AVX: vorps ymm, ymm, ymm
@@ -262,8 +250,7 @@
 #define AVX_MM256_OR_PS(dst, a, b) VORPS b, a, dst
 
 
-// _mm256_xor_pd: Compute the bitwise XOR of packed double-precision (64-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm256_xor_pd
 //
 //	__m256d _mm256_xor_pd(__m256d a, __m256d b)
 //	AVX: vxorpd ymm, ymm, ymm
@@ -273,8 +260,7 @@
 #define AVX_MM256_XOR_PD(dst, a, b) VXORPD b, a, dst
 
 
-// _mm256_xor_ps: Compute the bitwise XOR of packed single-precision (32-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// _mm256_xor_ps
 //
 //	__m256 _mm256_xor_ps(__m256 a, __m256 b)
 //	AVX: vxorps ymm, ymm, ymm
@@ -284,10 +270,7 @@
 #define AVX_MM256_XOR_PS(dst, a, b) VXORPS b, a, dst
 
 
-// _mm256_testz_si256: Compute the bitwise AND of 256 bits (representing integer data) in "a"
-// and "b", and set "ZF" to 1 if the result is zero, otherwise set "ZF" to 0. Compute the
-// bitwise NOT of "a" and then AND with "b", and set "CF" to 1 if the result is zero, otherwise
-// set "CF" to 0. Return the "ZF" value.
+// _mm256_testz_si256
 //
 //	int _mm256_testz_si256(__m256i a, __m256i b)
 //	AVX: vptest ymm, ymm
@@ -301,10 +284,7 @@
 	SETEQ k_b
 
 
-// _mm256_testc_si256: Compute the bitwise AND of 256 bits (representing integer data) in "a"
-// and "b", and set "ZF" to 1 if the result is zero, otherwise set "ZF" to 0. Compute the
-// bitwise NOT of "a" and then AND with "b", and set "CF" to 1 if the result is zero, otherwise
-// set "CF" to 0. Return the "CF" value.
+// _mm256_testc_si256
 //
 //	int _mm256_testc_si256(__m256i a, __m256i b)
 //	AVX: vptest ymm, ymm
@@ -318,10 +298,7 @@
 	SETCS k_b
 
 
-// _mm256_testnzc_si256: Compute the bitwise AND of 256 bits (representing integer data) in "a"
-// and "b", and set "ZF" to 1 if the result is zero, otherwise set "ZF" to 0. Compute the
-// bitwise NOT of "a" and then AND with "b", and set "CF" to 1 if the result is zero, otherwise
-// set "CF" to 0. Return 1 if both the "ZF" and "CF" values are zero, otherwise return 0.
+// _mm256_testnzc_si256
 //
 //	int _mm256_testnzc_si256(__m256i a, __m256i b)
 //	AVX: vptest ymm, ymm
@@ -335,12 +312,7 @@
 	SETHI dst_b
 
 
-// _mm256_testz_pd: Compute the bitwise AND of 256 bits (representing double-precision (64-bit)
-// floating-point elements) in "a" and "b", producing an intermediate 256-bit value, and set
-// "ZF" to 1 if the sign bit of each 64-bit element in the intermediate value is zero,
-// otherwise set "ZF" to 0. Compute the bitwise NOT of "a" and then AND with "b", producing an
-// intermediate value, and set "CF" to 1 if the sign bit of each 64-bit element in the
-// intermediate value is zero, otherwise set "CF" to 0. Return the "ZF" value.
+// _mm256_testz_pd
 //
 //	int _mm256_testz_pd(__m256d a, __m256d b)
 //	AVX: vtestpd ymm, ymm
@@ -354,12 +326,7 @@
 	SETEQ dst_b
 
 
-// _mm256_testc_pd: Compute the bitwise AND of 256 bits (representing double-precision (64-bit)
-// floating-point elements) in "a" and "b", producing an intermediate 256-bit value, and set
-// "ZF" to 1 if the sign bit of each 64-bit element in the intermediate value is zero,
-// otherwise set "ZF" to 0. Compute the bitwise NOT of "a" and then AND with "b", producing an
-// intermediate value, and set "CF" to 1 if the sign bit of each 64-bit element in the
-// intermediate value is zero, otherwise set "CF" to 0. Return the "CF" value.
+// _mm256_testc_pd
 //
 //	int _mm256_testc_pd(__m256d a, __m256d b)
 //	AVX: vtestpd ymm, ymm
@@ -373,13 +340,7 @@
 	SETCS dst_b
 
 
-// _mm256_testnzc_pd: Compute the bitwise AND of 256 bits (representing double-precision
-// (64-bit) floating-point elements) in "a" and "b", producing an intermediate 256-bit value,
-// and set "ZF" to 1 if the sign bit of each 64-bit element in the intermediate value is zero,
-// otherwise set "ZF" to 0. Compute the bitwise NOT of "a" and then AND with "b", producing an
-// intermediate value, and set "CF" to 1 if the sign bit of each 64-bit element in the
-// intermediate value is zero, otherwise set "CF" to 0. Return 1 if both the "ZF" and "CF"
-// values are zero, otherwise return 0.
+// _mm256_testnzc_pd
 //
 //	int _mm256_testnzc_pd(__m256d a, __m256d b)
 //	AVX: vtestpd ymm, ymm
@@ -393,12 +354,7 @@
 	SETHI dst_b
 
 
-// _mm_testz_pd: Compute the bitwise AND of 128 bits (representing double-precision (64-bit)
-// floating-point elements) in "a" and "b", producing an intermediate 128-bit value, and set
-// "ZF" to 1 if the sign bit of each 64-bit element in the intermediate value is zero,
-// otherwise set "ZF" to 0. Compute the bitwise NOT of "a" and then AND with "b", producing an
-// intermediate value, and set "CF" to 1 if the sign bit of each 64-bit element in the
-// intermediate value is zero, otherwise set "CF" to 0. Return the "ZF" value.
+// _mm_testz_pd
 //
 //	int _mm_testz_pd(__m128d a, __m128d b)
 //	AVX: vtestpd xmm, xmm
@@ -412,12 +368,7 @@
 	SETEQ dst_b
 
 
-// _mm_testc_pd: Compute the bitwise AND of 128 bits (representing double-precision (64-bit)
-// floating-point elements) in "a" and "b", producing an intermediate 128-bit value, and set
-// "ZF" to 1 if the sign bit of each 64-bit element in the intermediate value is zero,
-// otherwise set "ZF" to 0. Compute the bitwise NOT of "a" and then AND with "b", producing an
-// intermediate value, and set "CF" to 1 if the sign bit of each 64-bit element in the
-// intermediate value is zero, otherwise set "CF" to 0. Return the "CF" value.
+// _mm_testc_pd
 //
 //	int _mm_testc_pd(__m128d a, __m128d b)
 //	AVX: vtestpd xmm, xmm
@@ -431,13 +382,7 @@
 	SETCS dst_b
 
 
-// _mm_testnzc_pd: Compute the bitwise AND of 128 bits (representing double-precision (64-bit)
-// floating-point elements) in "a" and "b", producing an intermediate 128-bit value, and set
-// "ZF" to 1 if the sign bit of each 64-bit element in the intermediate value is zero,
-// otherwise set "ZF" to 0. Compute the bitwise NOT of "a" and then AND with "b", producing an
-// intermediate value, and set "CF" to 1 if the sign bit of each 64-bit element in the
-// intermediate value is zero, otherwise set "CF" to 0. Return 1 if both the "ZF" and "CF"
-// values are zero, otherwise return 0.
+// _mm_testnzc_pd
 //
 //	int _mm_testnzc_pd(__m128d a, __m128d b)
 //	AVX: vtestpd xmm, xmm
@@ -451,12 +396,7 @@
 	SETHI dst_b
 
 
-// _mm256_testz_ps: Compute the bitwise AND of 256 bits (representing single-precision (32-bit)
-// floating-point elements) in "a" and "b", producing an intermediate 256-bit value, and set
-// "ZF" to 1 if the sign bit of each 32-bit element in the intermediate value is zero,
-// otherwise set "ZF" to 0. Compute the bitwise NOT of "a" and then AND with "b", producing an
-// intermediate value, and set "CF" to 1 if the sign bit of each 32-bit element in the
-// intermediate value is zero, otherwise set "CF" to 0. Return the "ZF" value.
+// _mm256_testz_ps
 //
 //	int _mm256_testz_ps(__m256 a, __m256 b)
 //	AVX: vtestps ymm, ymm
@@ -470,12 +410,7 @@
 	SETEQ dst_b
 
 
-// _mm256_testc_ps: Compute the bitwise AND of 256 bits (representing single-precision (32-bit)
-// floating-point elements) in "a" and "b", producing an intermediate 256-bit value, and set
-// "ZF" to 1 if the sign bit of each 32-bit element in the intermediate value is zero,
-// otherwise set "ZF" to 0. Compute the bitwise NOT of "a" and then AND with "b", producing an
-// intermediate value, and set "CF" to 1 if the sign bit of each 32-bit element in the
-// intermediate value is zero, otherwise set "CF" to 0. Return the "CF" value.
+// _mm256_testc_ps
 //
 //	int _mm256_testc_ps(__m256 a, __m256 b)
 //	AVX: vtestps ymm, ymm
@@ -489,13 +424,7 @@
 	SETCS dst_b
 
 
-// _mm256_testnzc_ps: Compute the bitwise AND of 256 bits (representing single-precision
-// (32-bit) floating-point elements) in "a" and "b", producing an intermediate 256-bit value,
-// and set "ZF" to 1 if the sign bit of each 32-bit element in the intermediate value is zero,
-// otherwise set "ZF" to 0. Compute the bitwise NOT of "a" and then AND with "b", producing an
-// intermediate value, and set "CF" to 1 if the sign bit of each 32-bit element in the
-// intermediate value is zero, otherwise set "CF" to 0. Return 1 if both the "ZF" and "CF"
-// values are zero, otherwise return 0.
+// _mm256_testnzc_ps
 //
 //	int _mm256_testnzc_ps(__m256 a, __m256 b)
 //	AVX: vtestps ymm, ymm
@@ -509,12 +438,7 @@
 	SETHI dst_b
 
 
-// _mm_testz_ps: Compute the bitwise AND of 128 bits (representing single-precision (32-bit)
-// floating-point elements) in "a" and "b", producing an intermediate 128-bit value, and set
-// "ZF" to 1 if the sign bit of each 32-bit element in the intermediate value is zero,
-// otherwise set "ZF" to 0. Compute the bitwise NOT of "a" and then AND with "b", producing an
-// intermediate value, and set "CF" to 1 if the sign bit of each 32-bit element in the
-// intermediate value is zero, otherwise set "CF" to 0. Return the "ZF" value.
+// _mm_testz_ps
 //
 //	int _mm_testz_ps(__m128 a, __m128 b)
 //	AVX: vtestps xmm, xmm
@@ -528,12 +452,7 @@
 	SETEQ dst_b
 
 
-// _mm_testc_ps: Compute the bitwise AND of 128 bits (representing single-precision (32-bit)
-// floating-point elements) in "a" and "b", producing an intermediate 128-bit value, and set
-// "ZF" to 1 if the sign bit of each 32-bit element in the intermediate value is zero,
-// otherwise set "ZF" to 0. Compute the bitwise NOT of "a" and then AND with "b", producing an
-// intermediate value, and set "CF" to 1 if the sign bit of each 32-bit element in the
-// intermediate value is zero, otherwise set "CF" to 0. Return the "CF" value.
+// _mm_testc_ps
 //
 //	int _mm_testc_ps(__m128 a, __m128 b)
 //	AVX: vtestps xmm, xmm
@@ -547,13 +466,7 @@
 	SETCS dst_b
 
 
-// _mm_testnzc_ps: Compute the bitwise AND of 128 bits (representing single-precision (32-bit)
-// floating-point elements) in "a" and "b", producing an intermediate 128-bit value, and set
-// "ZF" to 1 if the sign bit of each 32-bit element in the intermediate value is zero,
-// otherwise set "ZF" to 0. Compute the bitwise NOT of "a" and then AND with "b", producing an
-// intermediate value, and set "CF" to 1 if the sign bit of each 32-bit element in the
-// intermediate value is zero, otherwise set "CF" to 0. Return 1 if both the "ZF" and "CF"
-// values are zero, otherwise return 0.
+// _mm_testnzc_ps
 //
 //	int _mm_testnzc_ps(__m128 a, __m128 b)
 //	AVX: vtestps xmm, xmm
@@ -567,8 +480,7 @@
 	SETHI dst_b
 
 
-// _mm256_blend_pd: Blend packed double-precision (64-bit) floating-point elements from "a" and
-// "b" using control mask "imm8", and store the results in "dst".
+// _mm256_blend_pd
 //
 //	__m256d _mm256_blend_pd(__m256d a, __m256d b, const int imm8)
 //	AVX: vblendpd ymm, ymm, ymm, imm8
@@ -579,8 +491,7 @@
 #define AVX_MM256_BLEND_PD(dst, a, b, imm8) VBLENDPD $(imm8), b, a, dst
 
 
-// _mm256_blend_ps: Blend packed single-precision (32-bit) floating-point elements from "a" and
-// "b" using control mask "imm8", and store the results in "dst".
+// _mm256_blend_ps
 //
 //	__m256 _mm256_blend_ps(__m256 a, __m256 b, const int imm8)
 //	AVX: vblendps ymm, ymm, ymm, imm8
@@ -591,8 +502,7 @@
 #define AVX_MM256_BLEND_PS(dst, a, b, imm8) VBLENDPS $(imm8), b, a, dst
 
 
-// _mm256_blendv_pd: Blend packed double-precision (64-bit) floating-point elements from "a"
-// and "b" using "mask", and store the results in "dst".
+// _mm256_blendv_pd
 //
 //	__m256d _mm256_blendv_pd(__m256d a, __m256d b, __m256d mask)
 //	AVX: vblendvpd ymm, ymm, ymm, ymm
@@ -603,8 +513,7 @@
 #define AVX_MM256_BLENDV_PD(dst, a, b, mask) VBLENDVPD mask, b, a, dst
 
 
-// _mm256_blendv_ps: Blend packed single-precision (32-bit) floating-point elements from "a"
-// and "b" using "mask", and store the results in "dst".
+// _mm256_blendv_ps
 //
 //	__m256 _mm256_blendv_ps(__m256 a, __m256 b, __m256 mask)
 //	AVX: vblendvps ymm, ymm, ymm, ymm
@@ -615,8 +524,7 @@
 #define AVX_MM256_BLENDV_PS(dst, a, b, mask) VBLENDVPS mask, b, a, dst
 
 
-// _mm256_shuffle_pd: Shuffle double-precision (64-bit) floating-point elements within 128-bit
-// lanes using the control in "imm8", and store the results in "dst".
+// _mm256_shuffle_pd
 //
 //	__m256d _mm256_shuffle_pd(__m256d a, __m256d b, const int imm8)
 //	AVX: vshufpd ymm, ymm, ymm, imm8
@@ -627,8 +535,7 @@
 #define AVX_MM256_SHUFFLE_PD(dst, a, b, imm8) VSHUFPD $(imm8), b, a, dst
 
 
-// _mm256_shuffle_ps: Shuffle single-precision (32-bit) floating-point elements in "a" within
-// 128-bit lanes using the control in "imm8", and store the results in "dst".
+// _mm256_shuffle_ps
 //
 //	__m256 _mm256_shuffle_ps(__m256 a, __m256 b, const int imm8)
 //	AVX: vshufps ymm, ymm, ymm, imm8
@@ -639,8 +546,7 @@
 #define AVX_MM256_SHUFFLE_PS(dst, a, b, imm8) VSHUFPS $(imm8), b, a, dst
 
 
-// _mm256_extractf128_ps: Extract 128 bits (composed of 4 packed single-precision (32-bit)
-// floating-point elements) from "a", selected with "imm8", and store the result in "dst".
+// _mm256_extractf128_ps
 //
 //	__m128 _mm256_extractf128_ps(__m256 a, const int imm8)
 //	AVX: vextractf128 xmm, ymm, imm8
@@ -650,8 +556,7 @@
 #define AVX_MM256_EXTRACTF128_PS(dst, a, imm8) VEXTRACTF128 $(imm8), a, dst
 
 
-// _mm256_extractf128_pd: Extract 128 bits (composed of 2 packed double-precision (64-bit)
-// floating-point elements) from "a", selected with "imm8", and store the result in "dst".
+// _mm256_extractf128_pd
 //
 //	__m128d _mm256_extractf128_pd(__m256d a, const int imm8)
 //	AVX: vextractf128 xmm, ymm, imm8
@@ -661,19 +566,17 @@
 #define AVX_MM256_EXTRACTF128_PD(dst, a, imm8) VEXTRACTF128 $(imm8), a, dst
 
 
-// _mm256_extractf128_si256: Extract 128 bits (composed of integer data) from "a", selected
-// with "imm8", and store the result in "dst".
+// _mm256_extractf128_si256
 //
 //	__m128i _mm256_extractf128_si256(__m256i a, const int imm8)
 //	AVX: vextractf128 xmm, ymm, imm8
 //	dst: an X register; it gets the result
 //	a: a Y register
 //	imm8: a constant
-#define AVX_MM256_EXTRACTF128_SI256(dst, a, imm8) VEXTRACTI128 $(imm8), a, dst
+#define AVX_MM256_EXTRACTF128_SI256(dst, a, imm8) VEXTRACTF128 $(imm8), a, dst
 
 
-// _mm256_extract_epi32: Extract a 32-bit integer from "a", selected with "index", and store
-// the result in "dst".
+// _mm256_extract_epi32
 //
 //	__int32 _mm256_extract_epi32(__m256i a, const int index)
 //	AVX: a sequence
@@ -681,12 +584,11 @@
 //	a_x: the X register of a (the same register); the macro overwrites it
 //	a: a Y register; the macro overwrites it
 #define AVX_MM256_EXTRACT_EPI32(dst, a_x, a) \
-	VEXTRACTI128 $1, a, a_x; \
+	VEXTRACTF128 $1, a, a_x; \
 	VPEXTRD $1, a_x, dst
 
 
-// _mm256_extract_epi64: Extract a 64-bit integer from "a", selected with "index", and store
-// the result in "dst".
+// _mm256_extract_epi64
 //
 //	__int64 _mm256_extract_epi64(__m256i a, const int index)
 //	AVX: a sequence
@@ -694,12 +596,11 @@
 //	a_x: the X register of a (the same register); the macro overwrites it
 //	a: a Y register; the macro overwrites it
 #define AVX_MM256_EXTRACT_EPI64(dst, a_x, a) \
-	VEXTRACTI128 $1, a, a_x; \
+	VEXTRACTF128 $1, a, a_x; \
 	VPEXTRQ $1, a_x, dst
 
 
-// _mm256_permutevar_ps: Shuffle single-precision (32-bit) floating-point elements in "a"
-// within 128-bit lanes using the control in "b", and store the results in "dst".
+// _mm256_permutevar_ps
 //
 //	__m256 _mm256_permutevar_ps(__m256 a, __m256i b)
 //	AVX: vpermilps ymm, ymm, ymm
@@ -709,8 +610,7 @@
 #define AVX_MM256_PERMUTEVAR_PS(dst, a, b) VPERMILPS b, a, dst
 
 
-// _mm_permutevar_ps: Shuffle single-precision (32-bit) floating-point elements in "a" using
-// the control in "b", and store the results in "dst".
+// _mm_permutevar_ps
 //
 //	__m128 _mm_permutevar_ps(__m128 a, __m128i b)
 //	AVX: vpermilps xmm, xmm, xmm
@@ -720,8 +620,7 @@
 #define AVX_MM_PERMUTEVAR_PS(dst, a, b) VPERMILPS b, a, dst
 
 
-// _mm256_permute_ps: Shuffle single-precision (32-bit) floating-point elements in "a" within
-// 128-bit lanes using the control in "imm8", and store the results in "dst".
+// _mm256_permute_ps
 //
 //	__m256 _mm256_permute_ps(__m256 a, int imm8)
 //	AVX: vpermilps ymm, ymm, imm8
@@ -731,8 +630,7 @@
 #define AVX_MM256_PERMUTE_PS(dst, a, imm8) VPERMILPS $(imm8), a, dst
 
 
-// _mm_permute_ps: Shuffle single-precision (32-bit) floating-point elements in "a" using the
-// control in "imm8", and store the results in "dst".
+// _mm_permute_ps
 //
 //	__m128 _mm_permute_ps(__m128 a, int imm8)
 //	AVX: vpermilps xmm, xmm, imm8
@@ -742,8 +640,7 @@
 #define AVX_MM_PERMUTE_PS(dst, a, imm8) VPERMILPS $(imm8), a, dst
 
 
-// _mm256_permutevar_pd: Shuffle double-precision (64-bit) floating-point elements in "a"
-// within 128-bit lanes using the control in "b", and store the results in "dst".
+// _mm256_permutevar_pd
 //
 //	__m256d _mm256_permutevar_pd(__m256d a, __m256i b)
 //	AVX: vpermilpd ymm, ymm, ymm
@@ -753,8 +650,7 @@
 #define AVX_MM256_PERMUTEVAR_PD(dst, a, b) VPERMILPD b, a, dst
 
 
-// _mm_permutevar_pd: Shuffle double-precision (64-bit) floating-point elements in "a" using
-// the control in "b", and store the results in "dst".
+// _mm_permutevar_pd
 //
 //	__m128d _mm_permutevar_pd(__m128d a, __m128i b)
 //	AVX: vpermilpd xmm, xmm, xmm
@@ -764,8 +660,7 @@
 #define AVX_MM_PERMUTEVAR_PD(dst, a, b) VPERMILPD b, a, dst
 
 
-// _mm256_permute_pd: Shuffle double-precision (64-bit) floating-point elements in "a" within
-// 128-bit lanes using the control in "imm8", and store the results in "dst".
+// _mm256_permute_pd
 //
 //	__m256d _mm256_permute_pd(__m256d a, int imm8)
 //	AVX: vpermilpd ymm, ymm, imm8
@@ -775,8 +670,7 @@
 #define AVX_MM256_PERMUTE_PD(dst, a, imm8) VPERMILPD $(imm8), a, dst
 
 
-// _mm_permute_pd: Shuffle double-precision (64-bit) floating-point elements in "a" using the
-// control in "imm8", and store the results in "dst".
+// _mm_permute_pd
 //
 //	__m128d _mm_permute_pd(__m128d a, int imm8)
 //	AVX: vpermilpd xmm, xmm, imm8
@@ -786,9 +680,7 @@
 #define AVX_MM_PERMUTE_PD(dst, a, imm8) VPERMILPD $(imm8), a, dst
 
 
-// _mm256_permute2f128_ps: Shuffle 128-bits (composed of 4 packed single-precision (32-bit)
-// floating-point elements) selected by "imm8" from "a" and "b", and store the results in
-// "dst".
+// _mm256_permute2f128_ps
 //
 //	__m256 _mm256_permute2f128_ps(__m256 a, __m256 b, int imm8)
 //	AVX: vperm2f128 ymm, ymm, ymm, imm8
@@ -798,9 +690,7 @@
 #define AVX_MM256_PERMUTE2F128_PS(dst, a, b) VPERM2F128 $1, b, a, dst
 
 
-// _mm256_permute2f128_pd: Shuffle 128-bits (composed of 2 packed double-precision (64-bit)
-// floating-point elements) selected by "imm8" from "a" and "b", and store the results in
-// "dst".
+// _mm256_permute2f128_pd
 //
 //	__m256d _mm256_permute2f128_pd(__m256d a, __m256d b, int imm8)
 //	AVX: vperm2f128 ymm, ymm, ymm, imm8
@@ -810,20 +700,17 @@
 #define AVX_MM256_PERMUTE2F128_PD(dst, a, b) VPERM2F128 $1, b, a, dst
 
 
-// _mm256_permute2f128_si256: Shuffle 128-bits (composed of integer data) selected by "imm8"
-// from "a" and "b", and store the results in "dst".
+// _mm256_permute2f128_si256
 //
 //	__m256i _mm256_permute2f128_si256(__m256i a, __m256i b, int imm8)
 //	AVX: vperm2f128 ymm, ymm, ymm, imm8
 //	dst: a Y register; it gets the result
 //	a: a Y register
 //	b: a Y register
-#define AVX_MM256_PERMUTE2F128_SI256(dst, a, b) VPERM2I128 $1, b, a, dst
+#define AVX_MM256_PERMUTE2F128_SI256(dst, a, b) VPERM2F128 $1, b, a, dst
 
 
-// _mm256_insertf128_ps: Copy "a" to "dst", then insert 128 bits (composed of 4 packed
-// single-precision (32-bit) floating-point elements) from "b" into "dst" at the location
-// specified by "imm8".
+// _mm256_insertf128_ps
 //
 //	__m256 _mm256_insertf128_ps(__m256 a, __m128 b, int imm8)
 //	AVX: vinsertf128 ymm, ymm, xmm, imm8
@@ -834,9 +721,7 @@
 #define AVX_MM256_INSERTF128_PS(dst, a, b, imm8) VINSERTF128 $(imm8), b, a, dst
 
 
-// _mm256_insertf128_pd: Copy "a" to "dst", then insert 128 bits (composed of 2 packed
-// double-precision (64-bit) floating-point elements) from "b" into "dst" at the location
-// specified by "imm8".
+// _mm256_insertf128_pd
 //
 //	__m256d _mm256_insertf128_pd(__m256d a, __m128d b, int imm8)
 //	AVX: vinsertf128 ymm, ymm, xmm, imm8
@@ -847,8 +732,7 @@
 #define AVX_MM256_INSERTF128_PD(dst, a, b, imm8) VINSERTF128 $(imm8), b, a, dst
 
 
-// _mm256_insertf128_si256: Copy "a" to "dst", then insert 128 bits from "b" into "dst" at the
-// location specified by "imm8".
+// _mm256_insertf128_si256
 //
 //	__m256i _mm256_insertf128_si256(__m256i a, __m128i b, int imm8)
 //	AVX: vinsertf128 ymm, ymm, xmm, imm8
@@ -856,11 +740,10 @@
 //	a: a Y register
 //	b: an X register
 //	imm8: a constant
-#define AVX_MM256_INSERTF128_SI256(dst, a, b, imm8) VINSERTI128 $(imm8), b, a, dst
+#define AVX_MM256_INSERTF128_SI256(dst, a, b, imm8) VINSERTF128 $(imm8), b, a, dst
 
 
-// _mm256_insert_epi8: Copy "a" to "dst", and insert the 8-bit integer "i" into "dst" at the
-// location specified by "index".
+// _mm256_insert_epi8
 //
 //	__m256i _mm256_insert_epi8(__m256i a, __int8 i, const int index)
 //	AVX: a sequence
@@ -871,11 +754,10 @@
 //	t0: an X register
 #define AVX_MM256_INSERT_EPI8(a_x, a, i, index, t0) \
 	VPINSRB $(index), i, a_x, t0; \
-	VINSERTI128 $0, t0, a, a
+	VINSERTF128 $0, t0, a, a
 
 
-// _mm256_insert_epi16: Copy "a" to "dst", and insert the 16-bit integer "i" into "dst" at the
-// location specified by "index".
+// _mm256_insert_epi16
 //
 //	__m256i _mm256_insert_epi16(__m256i a, __int16 i, const int index)
 //	AVX: a sequence
@@ -886,11 +768,10 @@
 //	t0: an X register
 #define AVX_MM256_INSERT_EPI16(a_x, a, i, index, t0) \
 	VPINSRW $(index), i, a_x, t0; \
-	VINSERTI128 $0, t0, a, a
+	VINSERTF128 $0, t0, a, a
 
 
-// _mm256_insert_epi32: Copy "a" to "dst", and insert the 32-bit integer "i" into "dst" at the
-// location specified by "index".
+// _mm256_insert_epi32
 //
 //	__m256i _mm256_insert_epi32(__m256i a, __int32 i, const int index)
 //	AVX: a sequence
@@ -898,13 +779,12 @@
 //	i: a general register
 //	t0: an X register
 #define AVX_MM256_INSERT_EPI32(a, i, t0) \
-	VEXTRACTI128 $1, a, t0; \
+	VEXTRACTF128 $1, a, t0; \
 	VPINSRD $1, i, t0, t0; \
-	VINSERTI128 $1, t0, a, a
+	VINSERTF128 $1, t0, a, a
 
 
-// _mm256_insert_epi64: Copy "a" to "dst", and insert the 64-bit integer "i" into "dst" at the
-// location specified by "index".
+// _mm256_insert_epi64
 //
 //	__m256i _mm256_insert_epi64(__m256i a, __int64 i, const int index)
 //	AVX: a sequence
@@ -912,13 +792,12 @@
 //	i: a general register
 //	t0: an X register
 #define AVX_MM256_INSERT_EPI64(a, i, t0) \
-	VEXTRACTI128 $1, a, t0; \
+	VEXTRACTF128 $1, a, t0; \
 	VPINSRQ $1, i, t0, t0; \
-	VINSERTI128 $1, t0, a, a
+	VINSERTF128 $1, t0, a, a
 
 
-// _mm256_unpackhi_pd: Unpack and interleave double-precision (64-bit) floating-point elements
-// from the high half of each 128-bit lane in "a" and "b", and store the results in "dst".
+// _mm256_unpackhi_pd
 //
 //	__m256d _mm256_unpackhi_pd(__m256d a, __m256d b)
 //	AVX: vunpckhpd ymm, ymm, ymm
@@ -928,8 +807,7 @@
 #define AVX_MM256_UNPACKHI_PD(dst, a, b) VUNPCKHPD b, a, dst
 
 
-// _mm256_unpackhi_ps: Unpack and interleave single-precision (32-bit) floating-point elements
-// from the high half of each 128-bit lane in "a" and "b", and store the results in "dst".
+// _mm256_unpackhi_ps
 //
 //	__m256 _mm256_unpackhi_ps(__m256 a, __m256 b)
 //	AVX: vunpckhps ymm, ymm, ymm
@@ -939,8 +817,7 @@
 #define AVX_MM256_UNPACKHI_PS(dst, a, b) VUNPCKHPS b, a, dst
 
 
-// _mm256_unpacklo_pd: Unpack and interleave double-precision (64-bit) floating-point elements
-// from the low half of each 128-bit lane in "a" and "b", and store the results in "dst".
+// _mm256_unpacklo_pd
 //
 //	__m256d _mm256_unpacklo_pd(__m256d a, __m256d b)
 //	AVX: vunpcklpd ymm, ymm, ymm
@@ -950,8 +827,7 @@
 #define AVX_MM256_UNPACKLO_PD(dst, a, b) VUNPCKLPD b, a, dst
 
 
-// _mm256_unpacklo_ps: Unpack and interleave single-precision (32-bit) floating-point elements
-// from the low half of each 128-bit lane in "a" and "b", and store the results in "dst".
+// _mm256_unpacklo_ps
 //
 //	__m256 _mm256_unpacklo_ps(__m256 a, __m256 b)
 //	AVX: vunpcklps ymm, ymm, ymm
@@ -961,9 +837,7 @@
 #define AVX_MM256_UNPACKLO_PS(dst, a, b) VUNPCKLPS b, a, dst
 
 
-// _mm256_max_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b", and store packed maximum values in "dst". When both values are zero, or one is a NaN,
-// the result is the second value.
+// _mm256_max_pd: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m256d _mm256_max_pd(__m256d a, __m256d b)
 //	AVX: vmaxpd ymm, ymm, ymm
@@ -973,9 +847,7 @@
 #define AVX_MM256_MAX_PD(dst, a, b) VMAXPD b, a, dst
 
 
-// _mm256_max_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b", and store packed maximum values in "dst". When both values are zero, or one is a NaN,
-// the result is the second value.
+// _mm256_max_ps: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m256 _mm256_max_ps(__m256 a, __m256 b)
 //	AVX: vmaxps ymm, ymm, ymm
@@ -985,9 +857,7 @@
 #define AVX_MM256_MAX_PS(dst, a, b) VMAXPS b, a, dst
 
 
-// _mm256_min_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b", and store packed minimum values in "dst". When both values are zero, or one is a NaN,
-// the result is the second value.
+// _mm256_min_pd: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m256d _mm256_min_pd(__m256d a, __m256d b)
 //	AVX: vminpd ymm, ymm, ymm
@@ -997,9 +867,7 @@
 #define AVX_MM256_MIN_PD(dst, a, b) VMINPD b, a, dst
 
 
-// _mm256_min_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b", and store packed minimum values in "dst". When both values are zero, or one is a NaN,
-// the result is the second value.
+// _mm256_min_ps: When both values are zero, or one is a NaN, the result is the second value.
 //
 //	__m256 _mm256_min_ps(__m256 a, __m256 b)
 //	AVX: vminps ymm, ymm, ymm
@@ -1009,11 +877,9 @@
 #define AVX_MM256_MIN_PS(dst, a, b) VMINPS b, a, dst
 
 
-// _mm256_round_pd: Round the packed double-precision (64-bit) floating-point elements in "a"
-// using the "rounding" parameter, and store the results as packed double-precision
-// floating-point elements in "dst". The rounding parameter rounds to nearest, down, up or
-// toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without
-// _round rounds as MXCSR says.
+// _mm256_round_pd: The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
+// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
+// says.
 //
 //	__m256d _mm256_round_pd(__m256d a, int rounding)
 //	AVX: vroundpd ymm, ymm, imm8
@@ -1023,11 +889,9 @@
 #define AVX_MM256_ROUND_PD(dst, a, rounding) VROUNDPD $(rounding), a, dst
 
 
-// _mm256_round_ps: Round the packed single-precision (32-bit) floating-point elements in "a"
-// using the "rounding" parameter, and store the results as packed single-precision
-// floating-point elements in "dst". The rounding parameter rounds to nearest, down, up or
-// toward zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without
-// _round rounds as MXCSR says.
+// _mm256_round_ps: The rounding parameter rounds to nearest, down, up or toward zero: RN_SAE,
+// RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
+// says.
 //
 //	__m256 _mm256_round_ps(__m256 a, int rounding)
 //	AVX: vroundps ymm, ymm, imm8
@@ -1037,9 +901,7 @@
 #define AVX_MM256_ROUND_PS(dst, a, rounding) VROUNDPS $(rounding), a, dst
 
 
-// _mm256_floor_ps: Round the packed single-precision (32-bit) floating-point elements in "a"
-// down to an integer value, and store the results as packed single-precision floating-point
-// elements in "dst".
+// _mm256_floor_ps
 //
 //	__m256 _mm256_floor_ps(__m256 a)
 //	AVX: vroundps ymm, ymm, imm8
@@ -1048,9 +910,7 @@
 #define AVX_MM256_FLOOR_PS(dst, a) VROUNDPS $1, a, dst
 
 
-// _mm256_ceil_ps: Round the packed single-precision (32-bit) floating-point elements in "a" up
-// to an integer value, and store the results as packed single-precision floating-point
-// elements in "dst".
+// _mm256_ceil_ps
 //
 //	__m256 _mm256_ceil_ps(__m256 a)
 //	AVX: vroundps ymm, ymm, imm8
@@ -1059,9 +919,7 @@
 #define AVX_MM256_CEIL_PS(dst, a) VROUNDPS $2, a, dst
 
 
-// _mm256_floor_pd: Round the packed double-precision (64-bit) floating-point elements in "a"
-// down to an integer value, and store the results as packed double-precision floating-point
-// elements in "dst".
+// _mm256_floor_pd
 //
 //	__m256d _mm256_floor_pd(__m256d a)
 //	AVX: vroundpd ymm, ymm, imm8
@@ -1070,9 +928,7 @@
 #define AVX_MM256_FLOOR_PD(dst, a) VROUNDPD $1, a, dst
 
 
-// _mm256_ceil_pd: Round the packed double-precision (64-bit) floating-point elements in "a" up
-// to an integer value, and store the results as packed double-precision floating-point
-// elements in "dst".
+// _mm256_ceil_pd
 //
 //	__m256d _mm256_ceil_pd(__m256d a)
 //	AVX: vroundpd ymm, ymm, imm8
@@ -1081,8 +937,7 @@
 #define AVX_MM256_CEIL_PD(dst, a) VROUNDPD $2, a, dst
 
 
-// _mm_cmp_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and "b"
-// based on the comparison operand specified by "imm8", and store the results in "dst".
+// _mm_cmp_pd
 //
 //	__m128d _mm_cmp_pd(__m128d a, __m128d b, const int imm8)
 //	AVX: vcmppd xmm, xmm, xmm, imm8
@@ -1093,8 +948,7 @@
 #define AVX_MM_CMP_PD(dst, a, b, imm8) VCMPPD $(imm8), b, a, dst
 
 
-// _mm256_cmp_pd: Compare packed double-precision (64-bit) floating-point elements in "a" and
-// "b" based on the comparison operand specified by "imm8", and store the results in "dst".
+// _mm256_cmp_pd
 //
 //	__m256d _mm256_cmp_pd(__m256d a, __m256d b, const int imm8)
 //	AVX: vcmppd ymm, ymm, ymm, imm8
@@ -1105,8 +959,7 @@
 #define AVX_MM256_CMP_PD(dst, a, b, imm8) VCMPPD $(imm8), b, a, dst
 
 
-// _mm_cmp_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and "b"
-// based on the comparison operand specified by "imm8", and store the results in "dst".
+// _mm_cmp_ps
 //
 //	__m128 _mm_cmp_ps(__m128 a, __m128 b, const int imm8)
 //	AVX: vcmpps xmm, xmm, xmm, imm8
@@ -1117,8 +970,7 @@
 #define AVX_MM_CMP_PS(dst, a, b, imm8) VCMPPS $(imm8), b, a, dst
 
 
-// _mm256_cmp_ps: Compare packed single-precision (32-bit) floating-point elements in "a" and
-// "b" based on the comparison operand specified by "imm8", and store the results in "dst".
+// _mm256_cmp_ps
 //
 //	__m256 _mm256_cmp_ps(__m256 a, __m256 b, const int imm8)
 //	AVX: vcmpps ymm, ymm, ymm, imm8
@@ -1129,9 +981,7 @@
 #define AVX_MM256_CMP_PS(dst, a, b, imm8) VCMPPS $(imm8), b, a, dst
 
 
-// _mm_cmp_sd: Compare the lower double-precision (64-bit) floating-point element in "a" and
-// "b" based on the comparison operand specified by "imm8", store the result in the lower
-// element of "dst", and copy the upper element from "a" to the upper element of "dst".
+// _mm_cmp_sd
 //
 //	__m128d _mm_cmp_sd(__m128d a, __m128d b, const int imm8)
 //	AVX: vcmpsd xmm, xmm, xmm, imm8
@@ -1142,10 +992,7 @@
 #define AVX_MM_CMP_SD(dst, a, b, imm8) VCMPSD $(imm8), b, a, dst
 
 
-// _mm_cmp_ss: Compare the lower single-precision (32-bit) floating-point element in "a" and
-// "b" based on the comparison operand specified by "imm8", store the result in the lower
-// element of "dst", and copy the upper 3 packed elements from "a" to the upper elements of
-// "dst".
+// _mm_cmp_ss
 //
 //	__m128 _mm_cmp_ss(__m128 a, __m128 b, const int imm8)
 //	AVX: vcmpss xmm, xmm, xmm, imm8
@@ -1156,8 +1003,7 @@
 #define AVX_MM_CMP_SS(dst, a, b, imm8) VCMPSS $(imm8), b, a, dst
 
 
-// _mm256_cvtepi32_pd: Convert packed signed 32-bit integers in "a" to packed double-precision
-// (64-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtepi32_pd
 //
 //	__m256d _mm256_cvtepi32_pd(__m128i a)
 //	AVX: vcvtdq2pd ymm, xmm
@@ -1166,8 +1012,7 @@
 #define AVX_MM256_CVTEPI32_PD(dst, a) VCVTDQ2PD a, dst
 
 
-// _mm256_cvtepi32_ps: Convert packed signed 32-bit integers in "a" to packed single-precision
-// (32-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtepi32_ps
 //
 //	__m256 _mm256_cvtepi32_ps(__m256i a)
 //	AVX: vcvtdq2ps ymm, ymm
@@ -1176,8 +1021,7 @@
 #define AVX_MM256_CVTEPI32_PS(dst, a) VCVTDQ2PS a, dst
 
 
-// _mm256_cvtpd_ps: Convert packed double-precision (64-bit) floating-point elements in "a" to
-// packed single-precision (32-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtpd_ps
 //
 //	__m128 _mm256_cvtpd_ps(__m256d a)
 //	AVX: vcvtpd2ps xmm, ymm
@@ -1186,8 +1030,7 @@
 #define AVX_MM256_CVTPD_PS(dst, a) VCVTPD2PSY a, dst
 
 
-// _mm256_cvtps_epi32: Convert packed single-precision (32-bit) floating-point elements in "a"
-// to packed 32-bit integers, and store the results in "dst".
+// _mm256_cvtps_epi32
 //
 //	__m256i _mm256_cvtps_epi32(__m256 a)
 //	AVX: vcvtps2dq ymm, ymm
@@ -1196,8 +1039,7 @@
 #define AVX_MM256_CVTPS_EPI32(dst, a) VCVTPS2DQ a, dst
 
 
-// _mm256_cvtps_pd: Convert packed single-precision (32-bit) floating-point elements in "a" to
-// packed double-precision (64-bit) floating-point elements, and store the results in "dst".
+// _mm256_cvtps_pd
 //
 //	__m256d _mm256_cvtps_pd(__m128 a)
 //	AVX: vcvtps2pd ymm, xmm
@@ -1206,8 +1048,7 @@
 #define AVX_MM256_CVTPS_PD(dst, a) VCVTPS2PD a, dst
 
 
-// _mm256_cvttpd_epi32: Convert packed double-precision (64-bit) floating-point elements in "a"
-// to packed 32-bit integers with truncation, and store the results in "dst".
+// _mm256_cvttpd_epi32
 //
 //	__m128i _mm256_cvttpd_epi32(__m256d a)
 //	AVX: vcvttpd2dq xmm, ymm
@@ -1216,8 +1057,7 @@
 #define AVX_MM256_CVTTPD_EPI32(dst, a) VCVTTPD2DQY a, dst
 
 
-// _mm256_cvtpd_epi32: Convert packed double-precision (64-bit) floating-point elements in "a"
-// to packed 32-bit integers, and store the results in "dst".
+// _mm256_cvtpd_epi32
 //
 //	__m128i _mm256_cvtpd_epi32(__m256d a)
 //	AVX: vcvtpd2dq xmm, ymm
@@ -1226,8 +1066,7 @@
 #define AVX_MM256_CVTPD_EPI32(dst, a) VCVTPD2DQY a, dst
 
 
-// _mm256_cvttps_epi32: Convert packed single-precision (32-bit) floating-point elements in "a"
-// to packed 32-bit integers with truncation, and store the results in "dst".
+// _mm256_cvttps_epi32
 //
 //	__m256i _mm256_cvttps_epi32(__m256 a)
 //	AVX: vcvttps2dq ymm, ymm
@@ -1236,7 +1075,7 @@
 #define AVX_MM256_CVTTPS_EPI32(dst, a) VCVTTPS2DQ a, dst
 
 
-// _mm256_cvtsi256_si32: Copy the lower 32-bit integer in "a" to "dst".
+// _mm256_cvtsi256_si32
 //
 //	int _mm256_cvtsi256_si32(__m256i a)
 //	AVX: vmovd r32, xmm
@@ -1245,7 +1084,7 @@
 #define AVX_MM256_CVTSI256_SI32(dst, a) VMOVD a, dst
 
 
-// _mm256_cvtsi256_si32: Copy the lower 32-bit integer in "a" to "dst".
+// _mm256_cvtsi256_si32
 //
 //	int _mm256_cvtsi256_si32(__m256i a)
 //	AVX: vmovd r32, xmm
@@ -1254,14 +1093,14 @@
 #define AVX_MM256_CVTSI256_SI32_VEX(dst, a) VMOVD a, dst
 
 
-// _mm256_zeroall: Zero the contents of all XMM or YMM registers.
+// _mm256_zeroall
 //
 //	void _mm256_zeroall()
 //	AVX: vzeroall 
 #define AVX_MM256_ZEROALL() VZEROALL
 
 
-// _mm256_undefined_ps: Return vector of type __m256 with undefined elements.
+// _mm256_undefined_ps
 //
 //	__m256 _mm256_undefined_ps()
 //	AVX: a sequence
@@ -1269,7 +1108,7 @@
 #define AVX_MM256_UNDEFINED_PS(dst) VXORPS dst, dst, dst
 
 
-// _mm256_undefined_pd: Return vector of type __m256d with undefined elements.
+// _mm256_undefined_pd
 //
 //	__m256d _mm256_undefined_pd()
 //	AVX: a sequence
@@ -1277,7 +1116,7 @@
 #define AVX_MM256_UNDEFINED_PD(dst) VXORPD dst, dst, dst
 
 
-// _mm256_undefined_si256: Return vector of type __m256i with undefined elements.
+// _mm256_undefined_si256
 //
 //	__m256i _mm256_undefined_si256()
 //	AVX: a sequence
@@ -1285,8 +1124,7 @@
 #define AVX_MM256_UNDEFINED_SI256(dst) VPXOR dst, dst, dst
 
 
-// _mm256_broadcast_ss: Broadcast a single-precision (32-bit) floating-point element from
-// memory to all elements of "dst".
+// _mm256_broadcast_ss
 //
 //	__m256 _mm256_broadcast_ss(float const * mem_addr)
 //	AVX: vbroadcastss ymm, m32
@@ -1295,8 +1133,7 @@
 #define AVX_MM256_BROADCAST_SS(dst, mem_addr) VBROADCASTSS mem_addr, dst
 
 
-// _mm_broadcast_ss: Broadcast a single-precision (32-bit) floating-point element from memory
-// to all elements of "dst".
+// _mm_broadcast_ss
 //
 //	__m128 _mm_broadcast_ss(float const * mem_addr)
 //	AVX: vbroadcastss xmm, m32
@@ -1305,8 +1142,7 @@
 #define AVX_MM_BROADCAST_SS(dst, mem_addr) VBROADCASTSS mem_addr, dst
 
 
-// _mm256_broadcast_sd: Broadcast a double-precision (64-bit) floating-point element from
-// memory to all elements of "dst".
+// _mm256_broadcast_sd
 //
 //	__m256d _mm256_broadcast_sd(double const * mem_addr)
 //	AVX: vbroadcastsd ymm, m64
@@ -1315,8 +1151,7 @@
 #define AVX_MM256_BROADCAST_SD(dst, mem_addr) VBROADCASTSD mem_addr, dst
 
 
-// _mm256_broadcast_ps: Broadcast 128 bits from memory (composed of 4 packed single-precision
-// (32-bit) floating-point elements) to all elements of "dst".
+// _mm256_broadcast_ps
 //
 //	__m256 _mm256_broadcast_ps(__m128 const * mem_addr)
 //	AVX: vbroadcastf128 ymm, m128
@@ -1325,8 +1160,7 @@
 #define AVX_MM256_BROADCAST_PS(dst, mem_addr) VBROADCASTF128 mem_addr, dst
 
 
-// _mm256_broadcast_pd: Broadcast 128 bits from memory (composed of 2 packed double-precision
-// (64-bit) floating-point elements) to all elements of "dst".
+// _mm256_broadcast_pd
 //
 //	__m256d _mm256_broadcast_pd(__m128d const * mem_addr)
 //	AVX: vbroadcastf128 ymm, m128
@@ -1335,9 +1169,7 @@
 #define AVX_MM256_BROADCAST_PD(dst, mem_addr) VBROADCASTF128 mem_addr, dst
 
 
-// _mm256_load_pd: Load 256-bits (composed of 4 packed double-precision (64-bit) floating-point
-// elements) from memory into "dst". "mem_addr" must be aligned on a 32-byte boundary or a
-// general-protection exception may be generated.
+// _mm256_load_pd
 //
 //	__m256d _mm256_load_pd(double const * mem_addr)
 //	AVX: vmovapd ymm, m256
@@ -1346,9 +1178,7 @@
 #define AVX_MM256_LOAD_PD(dst, mem_addr) VMOVAPD mem_addr, dst
 
 
-// _mm256_load_ps: Load 256-bits (composed of 8 packed single-precision (32-bit) floating-point
-// elements) from memory into "dst". "mem_addr" must be aligned on a 32-byte boundary or a
-// general-protection exception may be generated.
+// _mm256_load_ps
 //
 //	__m256 _mm256_load_ps(float const * mem_addr)
 //	AVX: vmovaps ymm, m256
@@ -1357,9 +1187,7 @@
 #define AVX_MM256_LOAD_PS(dst, mem_addr) VMOVAPS mem_addr, dst
 
 
-// _mm256_loadu_pd: Load 256-bits (composed of 4 packed double-precision (64-bit)
-// floating-point elements) from memory into "dst". "mem_addr" does not need to be aligned on
-// any particular boundary.
+// _mm256_loadu_pd
 //
 //	__m256d _mm256_loadu_pd(double const * mem_addr)
 //	AVX: vmovupd ymm, m256
@@ -1368,9 +1196,7 @@
 #define AVX_MM256_LOADU_PD(dst, mem_addr) VMOVUPD mem_addr, dst
 
 
-// _mm256_loadu_ps: Load 256-bits (composed of 8 packed single-precision (32-bit)
-// floating-point elements) from memory into "dst". "mem_addr" does not need to be aligned on
-// any particular boundary.
+// _mm256_loadu_ps
 //
 //	__m256 _mm256_loadu_ps(float const * mem_addr)
 //	AVX: vmovups ymm, m256
@@ -1379,8 +1205,7 @@
 #define AVX_MM256_LOADU_PS(dst, mem_addr) VMOVUPS mem_addr, dst
 
 
-// _mm256_load_si256: Load 256-bits of integer data from memory into "dst". "mem_addr" must be
-// aligned on a 32-byte boundary or a general-protection exception may be generated.
+// _mm256_load_si256
 //
 //	__m256i _mm256_load_si256(__m256i const * mem_addr)
 //	AVX: vmovdqa ymm, m256
@@ -1389,8 +1214,7 @@
 #define AVX_MM256_LOAD_SI256(dst, mem_addr) VMOVDQA mem_addr, dst
 
 
-// _mm256_loadu_si256: Load 256-bits of integer data from memory into "dst". "mem_addr" does
-// not need to be aligned on any particular boundary.
+// _mm256_loadu_si256
 //
 //	__m256i _mm256_loadu_si256(__m256i const * mem_addr)
 //	AVX: vmovdqu ymm, m256
@@ -1399,9 +1223,7 @@
 #define AVX_MM256_LOADU_SI256(dst, mem_addr) VMOVDQU mem_addr, dst
 
 
-// _mm256_maskload_pd: Load packed double-precision (64-bit) floating-point elements from
-// memory into "dst" using "mask" (elements are zeroed out when the high bit of the
-// corresponding element is not set).
+// _mm256_maskload_pd
 //
 //	__m256d _mm256_maskload_pd(double const * mem_addr, __m256i mask)
 //	AVX: vmaskmovpd ymm, ymm, m256
@@ -1410,9 +1232,7 @@
 #define AVX_MM256_MASKLOAD_PD() VMASKMOVPD (DI), Y0, Y0
 
 
-// _mm_maskload_pd: Load packed double-precision (64-bit) floating-point elements from memory
-// into "dst" using "mask" (elements are zeroed out when the high bit of the corresponding
-// element is not set).
+// _mm_maskload_pd
 //
 //	__m128d _mm_maskload_pd(double const * mem_addr, __m128i mask)
 //	AVX: vmaskmovpd xmm, xmm, m128
@@ -1421,9 +1241,7 @@
 #define AVX_MM_MASKLOAD_PD() VMASKMOVPD (DI), X0, X0
 
 
-// _mm256_maskload_ps: Load packed single-precision (32-bit) floating-point elements from
-// memory into "dst" using "mask" (elements are zeroed out when the high bit of the
-// corresponding element is not set).
+// _mm256_maskload_ps
 //
 //	__m256 _mm256_maskload_ps(float const * mem_addr, __m256i mask)
 //	AVX: vmaskmovps ymm, ymm, m256
@@ -1432,9 +1250,7 @@
 #define AVX_MM256_MASKLOAD_PS() VMASKMOVPS (DI), Y0, Y0
 
 
-// _mm_maskload_ps: Load packed single-precision (32-bit) floating-point elements from memory
-// into "dst" using "mask" (elements are zeroed out when the high bit of the corresponding
-// element is not set).
+// _mm_maskload_ps
 //
 //	__m128 _mm_maskload_ps(float const * mem_addr, __m128i mask)
 //	AVX: vmaskmovps xmm, xmm, m128
@@ -1443,9 +1259,7 @@
 #define AVX_MM_MASKLOAD_PS() VMASKMOVPS (DI), X0, X0
 
 
-// _mm256_lddqu_si256: Load 256-bits of integer data from unaligned memory into "dst". This
-// intrinsic may perform better than "_mm256_loadu_si256" when the data crosses a cache line
-// boundary.
+// _mm256_lddqu_si256
 //
 //	__m256i _mm256_lddqu_si256(__m256i const * mem_addr)
 //	AVX: vlddqu ymm, m256
@@ -1454,9 +1268,7 @@
 #define AVX_MM256_LDDQU_SI256(dst, mem_addr) VLDDQU mem_addr, dst
 
 
-// _mm256_loadu2_m128: Load two 128-bit values (composed of 4 packed single-precision (32-bit)
-// floating-point elements) from memory, and combine them into a 256-bit value in "dst".
-// "hiaddr" and "loaddr" do not need to be aligned on any particular boundary.
+// _mm256_loadu2_m128
 //
 //	__m256 _mm256_loadu2_m128(float const* hiaddr, float const* loaddr)
 //	AVX: a sequence
@@ -1469,9 +1281,7 @@
 	VINSERTF128 $1, hiaddr, dst, dst
 
 
-// _mm256_loadu2_m128d: Load two 128-bit values (composed of 2 packed double-precision (64-bit)
-// floating-point elements) from memory, and combine them into a 256-bit value in "dst".
-// "hiaddr" and "loaddr" do not need to be aligned on any particular boundary.
+// _mm256_loadu2_m128d
 //
 //	__m256d _mm256_loadu2_m128d(double const* hiaddr, double const* loaddr)
 //	AVX: a sequence
@@ -1484,9 +1294,7 @@
 	VINSERTF128 $1, hiaddr, dst, dst
 
 
-// _mm256_loadu2_m128i: Load two 128-bit values (composed of integer data) from memory, and
-// combine them into a 256-bit value in "dst". "hiaddr" and "loaddr" do not need to be aligned
-// on any particular boundary.
+// _mm256_loadu2_m128i
 //
 //	__m256i _mm256_loadu2_m128i(__m128i const* hiaddr, __m128i const* loaddr)
 //	AVX: a sequence
@@ -1496,12 +1304,10 @@
 //	loaddr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define AVX_MM256_LOADU2_M128I(dst_x, dst, hiaddr, loaddr) \
 	VMOVDQU loaddr, dst_x; \
-	VINSERTI128 $1, hiaddr, dst, dst
+	VINSERTF128 $1, hiaddr, dst, dst
 
 
-// _mm256_store_pd: Store 256-bits (composed of 4 packed double-precision (64-bit)
-// floating-point elements) from "a" into memory. "mem_addr" must be aligned on a 32-byte
-// boundary or a general-protection exception may be generated.
+// _mm256_store_pd
 //
 //	void _mm256_store_pd(double * mem_addr, __m256d a)
 //	AVX: vmovapd m256, ymm
@@ -1510,9 +1316,7 @@
 #define AVX_MM256_STORE_PD(mem_addr, a) VMOVAPD a, mem_addr
 
 
-// _mm256_store_ps: Store 256-bits (composed of 8 packed single-precision (32-bit)
-// floating-point elements) from "a" into memory. "mem_addr" must be aligned on a 32-byte
-// boundary or a general-protection exception may be generated.
+// _mm256_store_ps
 //
 //	void _mm256_store_ps(float * mem_addr, __m256 a)
 //	AVX: vmovaps m256, ymm
@@ -1521,9 +1325,7 @@
 #define AVX_MM256_STORE_PS(mem_addr, a) VMOVAPS a, mem_addr
 
 
-// _mm256_storeu_pd: Store 256-bits (composed of 4 packed double-precision (64-bit)
-// floating-point elements) from "a" into memory. "mem_addr" does not need to be aligned on any
-// particular boundary.
+// _mm256_storeu_pd
 //
 //	void _mm256_storeu_pd(double * mem_addr, __m256d a)
 //	AVX: vmovupd m256, ymm
@@ -1532,9 +1334,7 @@
 #define AVX_MM256_STOREU_PD(mem_addr, a) VMOVUPD a, mem_addr
 
 
-// _mm256_storeu_ps: Store 256-bits (composed of 8 packed single-precision (32-bit)
-// floating-point elements) from "a" into memory. "mem_addr" does not need to be aligned on any
-// particular boundary.
+// _mm256_storeu_ps
 //
 //	void _mm256_storeu_ps(float * mem_addr, __m256 a)
 //	AVX: vmovups m256, ymm
@@ -1543,8 +1343,7 @@
 #define AVX_MM256_STOREU_PS(mem_addr, a) VMOVUPS a, mem_addr
 
 
-// _mm256_store_si256: Store 256-bits of integer data from "a" into memory. "mem_addr" must be
-// aligned on a 32-byte boundary or a general-protection exception may be generated.
+// _mm256_store_si256
 //
 //	void _mm256_store_si256(__m256i * mem_addr, __m256i a)
 //	AVX: vmovdqa m256, ymm
@@ -1553,8 +1352,7 @@
 #define AVX_MM256_STORE_SI256(mem_addr, a) VMOVDQA a, mem_addr
 
 
-// _mm256_storeu_si256: Store 256-bits of integer data from "a" into memory. "mem_addr" does
-// not need to be aligned on any particular boundary.
+// _mm256_storeu_si256
 //
 //	void _mm256_storeu_si256(__m256i * mem_addr, __m256i a)
 //	AVX: vmovdqu m256, ymm
@@ -1563,8 +1361,7 @@
 #define AVX_MM256_STOREU_SI256(mem_addr, a) VMOVDQU a, mem_addr
 
 
-// _mm256_maskstore_pd: Store packed double-precision (64-bit) floating-point elements from "a"
-// into memory using "mask".
+// _mm256_maskstore_pd
 //
 //	void _mm256_maskstore_pd(double * mem_addr, __m256i mask, __m256d a)
 //	AVX: vmaskmovpd m256, ymm, ymm
@@ -1572,8 +1369,7 @@
 #define AVX_MM256_MASKSTORE_PD() VMASKMOVPD Y1, Y0, (DI)
 
 
-// _mm_maskstore_pd: Store packed double-precision (64-bit) floating-point elements from "a"
-// into memory using "mask".
+// _mm_maskstore_pd
 //
 //	void _mm_maskstore_pd(double * mem_addr, __m128i mask, __m128d a)
 //	AVX: vmaskmovpd m128, xmm, xmm
@@ -1581,8 +1377,7 @@
 #define AVX_MM_MASKSTORE_PD() VMASKMOVPD X1, X0, (DI)
 
 
-// _mm256_maskstore_ps: Store packed single-precision (32-bit) floating-point elements from "a"
-// into memory using "mask".
+// _mm256_maskstore_ps
 //
 //	void _mm256_maskstore_ps(float * mem_addr, __m256i mask, __m256 a)
 //	AVX: vmaskmovps m256, ymm, ymm
@@ -1590,8 +1385,7 @@
 #define AVX_MM256_MASKSTORE_PS() VMASKMOVPS Y1, Y0, (DI)
 
 
-// _mm_maskstore_ps: Store packed single-precision (32-bit) floating-point elements from "a"
-// into memory using "mask".
+// _mm_maskstore_ps
 //
 //	void _mm_maskstore_ps(float * mem_addr, __m128i mask, __m128 a)
 //	AVX: vmaskmovps m128, xmm, xmm
@@ -1599,9 +1393,7 @@
 #define AVX_MM_MASKSTORE_PS() VMASKMOVPS X1, X0, (DI)
 
 
-// _mm256_stream_si256: Store 256-bits of integer data from "a" into memory using a
-// non-temporal memory hint. "mem_addr" must be aligned on a 32-byte boundary or a
-// general-protection exception may be generated.
+// _mm256_stream_si256
 //
 //	void _mm256_stream_si256(void* mem_addr, __m256i a)
 //	AVX: vmovntdq m256, ymm
@@ -1610,9 +1402,7 @@
 #define AVX_MM256_STREAM_SI256(mem_addr, a) VMOVNTDQ a, mem_addr
 
 
-// _mm256_stream_pd: Store 256-bits (composed of 4 packed double-precision (64-bit)
-// floating-point elements) from "a" into memory using a non-temporal memory hint. "mem_addr"
-// must be aligned on a 32-byte boundary or a general-protection exception may be generated.
+// _mm256_stream_pd
 //
 //	void _mm256_stream_pd(void* mem_addr, __m256d a)
 //	AVX: vmovntpd m256, ymm
@@ -1621,9 +1411,7 @@
 #define AVX_MM256_STREAM_PD(mem_addr, a) VMOVNTPD a, mem_addr
 
 
-// _mm256_stream_ps: Store 256-bits (composed of 8 packed single-precision (32-bit)
-// floating-point elements) from "a" into memory using a non-temporal memory hint. "mem_addr"
-// must be aligned on a 32-byte boundary or a general-protection exception may be generated.
+// _mm256_stream_ps
 //
 //	void _mm256_stream_ps(void* mem_addr, __m256 a)
 //	AVX: vmovntps m256, ymm
@@ -1632,10 +1420,7 @@
 #define AVX_MM256_STREAM_PS(mem_addr, a) VMOVNTPS a, mem_addr
 
 
-// _mm256_storeu2_m128: Store the high and low 128-bit halves (each composed of 4 packed
-// single-precision (32-bit) floating-point elements) from "a" into memory two different
-// 128-bit locations. "hiaddr" and "loaddr" do not need to be aligned on any particular
-// boundary.
+// _mm256_storeu2_m128
 //
 //	void _mm256_storeu2_m128(float* hiaddr, float* loaddr, __m256 a)
 //	AVX: a sequence
@@ -1648,10 +1433,7 @@
 	VEXTRACTF128 $1, a, hiaddr
 
 
-// _mm256_storeu2_m128d: Store the high and low 128-bit halves (each composed of 2 packed
-// double-precision (64-bit) floating-point elements) from "a" into memory two different
-// 128-bit locations. "hiaddr" and "loaddr" do not need to be aligned on any particular
-// boundary.
+// _mm256_storeu2_m128d
 //
 //	void _mm256_storeu2_m128d(double* hiaddr, double* loaddr, __m256d a)
 //	AVX: a sequence
@@ -1664,9 +1446,7 @@
 	VEXTRACTF128 $1, a, hiaddr
 
 
-// _mm256_storeu2_m128i: Store the high and low 128-bit halves (each composed of integer data)
-// from "a" into memory two different 128-bit locations. "hiaddr" and "loaddr" do not need to
-// be aligned on any particular boundary.
+// _mm256_storeu2_m128i
 //
 //	void _mm256_storeu2_m128i(__m128i* hiaddr, __m128i* loaddr, __m256i a)
 //	AVX: a sequence
@@ -1676,12 +1456,11 @@
 //	a: a Y register; the macro overwrites it
 #define AVX_MM256_STOREU2_M128I(hiaddr, loaddr, a_x, a) \
 	VMOVDQU a_x, loaddr; \
-	VEXTRACTI128 $1, a, a_x; \
+	VEXTRACTF128 $1, a, a_x; \
 	VMOVDQU a_x, hiaddr
 
 
-// _mm256_movehdup_ps: Duplicate odd-indexed single-precision (32-bit) floating-point elements
-// from "a", and store the results in "dst".
+// _mm256_movehdup_ps
 //
 //	__m256 _mm256_movehdup_ps(__m256 a)
 //	AVX: vmovshdup ymm, ymm
@@ -1690,8 +1469,7 @@
 #define AVX_MM256_MOVEHDUP_PS(dst, a) VMOVSHDUP a, dst
 
 
-// _mm256_moveldup_ps: Duplicate even-indexed single-precision (32-bit) floating-point elements
-// from "a", and store the results in "dst".
+// _mm256_moveldup_ps
 //
 //	__m256 _mm256_moveldup_ps(__m256 a)
 //	AVX: vmovsldup ymm, ymm
@@ -1700,9 +1478,7 @@
 #define AVX_MM256_MOVELDUP_PS(dst, a) VMOVSLDUP a, dst
 
 
-// _mm256_rcp_ps: Compute the approximate reciprocal of packed single-precision (32-bit)
-// floating-point elements in "a", and store the results in "dst". The maximum relative error
-// for this approximation is less than 1.5*2^-12.
+// _mm256_rcp_ps
 //
 //	__m256 _mm256_rcp_ps(__m256 a)
 //	AVX: vrcpps ymm, ymm
@@ -1711,9 +1487,7 @@
 #define AVX_MM256_RCP_PS(dst, a) VRCPPS a, dst
 
 
-// _mm256_rsqrt_ps: Compute the approximate reciprocal square root of packed single-precision
-// (32-bit) floating-point elements in "a", and store the results in "dst". The maximum
-// relative error for this approximation is less than 1.5*2^-12.
+// _mm256_rsqrt_ps
 //
 //	__m256 _mm256_rsqrt_ps(__m256 a)
 //	AVX: vrsqrtps ymm, ymm
@@ -1722,8 +1496,7 @@
 #define AVX_MM256_RSQRT_PS(dst, a) VRSQRTPS a, dst
 
 
-// _mm256_sqrt_pd: Compute the square root of packed double-precision (64-bit) floating-point
-// elements in "a", and store the results in "dst".
+// _mm256_sqrt_pd
 //
 //	__m256d _mm256_sqrt_pd(__m256d a)
 //	AVX: vsqrtpd ymm, ymm
@@ -1732,8 +1505,7 @@
 #define AVX_MM256_SQRT_PD(dst, a) VSQRTPD a, dst
 
 
-// _mm256_sqrt_ps: Compute the square root of packed single-precision (32-bit) floating-point
-// elements in "a", and store the results in "dst".
+// _mm256_sqrt_ps
 //
 //	__m256 _mm256_sqrt_ps(__m256 a)
 //	AVX: vsqrtps ymm, ymm
@@ -1742,8 +1514,7 @@
 #define AVX_MM256_SQRT_PS(dst, a) VSQRTPS a, dst
 
 
-// _mm256_movemask_pd: Set each bit of mask "dst" based on the most significant bit of the
-// corresponding packed double-precision (64-bit) floating-point element in "a".
+// _mm256_movemask_pd
 //
 //	int _mm256_movemask_pd(__m256d a)
 //	AVX: vmovmskpd r32, ymm
@@ -1752,8 +1523,7 @@
 #define AVX_MM256_MOVEMASK_PD(dst, a) VMOVMSKPD a, dst
 
 
-// _mm256_movemask_ps: Set each bit of mask "dst" based on the most significant bit of the
-// corresponding packed single-precision (32-bit) floating-point element in "a".
+// _mm256_movemask_ps
 //
 //	int _mm256_movemask_ps(__m256 a)
 //	AVX: vmovmskps r32, ymm
@@ -1762,7 +1532,7 @@
 #define AVX_MM256_MOVEMASK_PS(dst, a) VMOVMSKPS a, dst
 
 
-// _mm256_setzero_pd: Return vector of type __m256d with all elements set to zero.
+// _mm256_setzero_pd
 //
 //	__m256d _mm256_setzero_pd()
 //	AVX: vxorpd ymm, ymm, ymm
@@ -1770,7 +1540,7 @@
 #define AVX_MM256_SETZERO_PD(dst) VXORPD dst, dst, dst
 
 
-// _mm256_setzero_ps: Return vector of type __m256 with all elements set to zero.
+// _mm256_setzero_ps
 //
 //	__m256 _mm256_setzero_ps()
 //	AVX: vxorps ymm, ymm, ymm
@@ -1778,7 +1548,7 @@
 #define AVX_MM256_SETZERO_PS(dst) VXORPS dst, dst, dst
 
 
-// _mm256_setzero_si256: Return vector of type __m256i with all elements set to zero.
+// _mm256_setzero_si256
 //
 //	__m256i _mm256_setzero_si256()
 //	AVX: vpxor ymm, ymm, ymm
@@ -1786,8 +1556,7 @@
 #define AVX_MM256_SETZERO_SI256(dst) VPXOR dst, dst, dst
 
 
-// _mm256_set_pd: Set packed double-precision (64-bit) floating-point elements in "dst" with
-// the supplied values.
+// _mm256_set_pd
 //
 //	__m256d _mm256_set_pd(double e3, double e2, double e1, double e0)
 //	AVX: a sequence
@@ -1803,8 +1572,7 @@
 	VINSERTF128 $1, e2, e0, e3
 
 
-// _mm256_set_ps: Set packed single-precision (32-bit) floating-point elements in "dst" with
-// the supplied values.
+// _mm256_set_ps
 //
 //	__m256 _mm256_set_ps(float e7, float e6, float e5, float e4, float e3, float e2, float e1, float e0)
 //	AVX: a sequence
@@ -1827,7 +1595,7 @@
 	VINSERTF128 $1, e4, e7, e7
 
 
-// _mm256_set_epi64x: Set packed 64-bit integers in "dst" with the supplied values.
+// _mm256_set_epi64x
 //
 //	__m256i _mm256_set_epi64x(__int64 e3, __int64 e2, __int64 e1, __int64 e0)
 //	AVX: a sequence
@@ -1845,11 +1613,10 @@
 	VMOVQ e0, t1; \
 	VPINSRQ $1, e3, t0, t2; \
 	VPINSRQ $1, e1, t1, dst_x; \
-	VINSERTI128 $1, t2, dst, dst
+	VINSERTF128 $1, t2, dst, dst
 
 
-// _mm256_setr_pd: Set packed double-precision (64-bit) floating-point elements in "dst" with
-// the supplied values in reverse order.
+// _mm256_setr_pd
 //
 //	__m256d _mm256_setr_pd(double e3, double e2, double e1, double e0)
 //	AVX: a sequence
@@ -1865,8 +1632,7 @@
 	VINSERTF128 $1, e1, e2, e3
 
 
-// _mm256_setr_ps: Set packed single-precision (32-bit) floating-point elements in "dst" with
-// the supplied values in reverse order.
+// _mm256_setr_ps
 //
 //	__m256 _mm256_setr_ps(float e7, float e6, float e5, float e4, float e3, float e2, float e1, float e0)
 //	AVX: a sequence
@@ -1889,8 +1655,7 @@
 	VINSERTF128 $1, e3, e7, e7
 
 
-// _mm256_setr_epi64x: Set packed 64-bit integers in "dst" with the supplied values in reverse
-// order.
+// _mm256_setr_epi64x
 //
 //	__m256i _mm256_setr_epi64x(__int64 e3, __int64 e2, __int64 e1, __int64 e0)
 //	AVX: a sequence
@@ -1908,47 +1673,51 @@
 	VMOVQ e3, t1; \
 	VPINSRQ $1, e0, t0, t2; \
 	VPINSRQ $1, e2, t1, dst_x; \
-	VINSERTI128 $1, t2, dst, dst
+	VINSERTF128 $1, t2, dst, dst
 
 
-// _mm256_set1_pd: Broadcast double-precision (64-bit) floating-point value "a" to all elements
-// of "dst".
+// _mm256_set1_pd
 //
 //	__m256d _mm256_set1_pd(double a)
 //	AVX: a sequence
-//	dst: a Y register; it gets the result
-//	a: an X register
-#define AVX_MM256_SET1_PD(dst, a) VBROADCASTSD a, dst
+//	a_x: the X register of a (the same register); the macro overwrites it
+//	a: a Y register; it gets the result
+#define AVX_MM256_SET1_PD(a_x, a) \
+	VMOVDDUP a_x, a_x; \
+	VINSERTF128 $1, a_x, a, a
 
 
-// _mm256_set1_ps: Broadcast single-precision (32-bit) floating-point value "a" to all elements
-// of "dst".
+// _mm256_set1_ps
 //
 //	__m256 _mm256_set1_ps(float a)
 //	AVX: a sequence
-//	dst: a Y register; it gets the result
-//	a: an X register
-#define AVX_MM256_SET1_PS(dst, a) VBROADCASTSS a, dst
+//	a_x: the X register of a (the same register); the macro overwrites it
+//	a: a Y register; it gets the result
+#define AVX_MM256_SET1_PS(a_x, a) \
+	VSHUFPS $0, a_x, a_x, a_x; \
+	VINSERTF128 $1, a_x, a, a
 
 
-// _mm256_set1_epi8: Broadcast 8-bit integer "a" to all elements of "dst". This intrinsic may
-// generate the "vpbroadcastb".
+// _mm256_set1_epi8
 //
 //	__m256i _mm256_set1_epi8(char a)
 //	AVX: a sequence
 //	dst_x: the X register of dst (the same register); the macro overwrites it
 //	dst: a Y register; it gets the result
 //	a: a general register
-#define AVX_MM256_SET1_EPI8(dst_x, dst, a) \
+//	t0: an X register
+#define AVX_MM256_SET1_EPI8(dst_x, dst, a, t0) \
 	VMOVD a, dst_x; \
-	VPBROADCASTB dst_x, dst
+	VPXOR t0, t0, t0; \
+	VPSHUFB t0, dst_x, dst_x; \
+	VINSERTF128 $1, dst_x, dst, dst
 
 
-// _mm256_set1_epi16: Broadcast 16-bit integer "a" to all all elements of "dst". This intrinsic
-// may generate the "vpbroadcastw".
+// _mm256_set1_epi16
 //
 //	__m256i _mm256_set1_epi16(short a)
 //	AVX: a sequence
+//	CAUTION: this code also needs AVX2.
 //	dst_x: the X register of dst (the same register); the macro overwrites it
 //	dst: a Y register; it gets the result
 //	a: a general register
@@ -1957,11 +1726,11 @@
 	VPBROADCASTW dst_x, dst
 
 
-// _mm256_set1_epi32: Broadcast 32-bit integer "a" to all elements of "dst". This intrinsic may
-// generate the "vpbroadcastd".
+// _mm256_set1_epi32
 //
 //	__m256i _mm256_set1_epi32(int a)
 //	AVX: a sequence
+//	CAUTION: this code also needs AVX2.
 //	dst_x: the X register of dst (the same register); the macro overwrites it
 //	dst: a Y register; it gets the result
 //	a: a general register
@@ -1970,11 +1739,11 @@
 	VPBROADCASTD dst_x, dst
 
 
-// _mm256_set1_epi64x: Broadcast 64-bit integer "a" to all elements of "dst". This intrinsic
-// may generate the "vpbroadcastq".
+// _mm256_set1_epi64x
 //
 //	__m256i _mm256_set1_epi64x(long long a)
 //	AVX: a sequence
+//	CAUTION: this code also needs AVX2.
 //	dst: a Y register; it gets the result
 //	a: a general register
 //	t0: an X register
@@ -1983,7 +1752,7 @@
 	VPBROADCASTQ t0, dst
 
 
-// _mm256_set_m128: Set packed __m256 vector "dst" with the supplied values.
+// _mm256_set_m128
 //
 //	__m256 _mm256_set_m128(__m128 hi, __m128 lo)
 //	AVX: vinsertf128 ymm, ymm, xmm, imm8
@@ -1993,7 +1762,7 @@
 #define AVX_MM256_SET_M128(dst, hi, lo) VINSERTF128 $1, hi, lo, dst
 
 
-// _mm256_set_m128d: Set packed __m256d vector "dst" with the supplied values.
+// _mm256_set_m128d
 //
 //	__m256d _mm256_set_m128d(__m128d hi, __m128d lo)
 //	AVX: vinsertf128 ymm, ymm, xmm, imm8
@@ -2003,17 +1772,17 @@
 #define AVX_MM256_SET_M128D(dst, hi, lo) VINSERTF128 $1, hi, lo, dst
 
 
-// _mm256_set_m128i: Set packed __m256i vector "dst" with the supplied values.
+// _mm256_set_m128i
 //
 //	__m256i _mm256_set_m128i(__m128i hi, __m128i lo)
 //	AVX: vinsertf128 ymm, ymm, xmm, imm8
 //	dst: a Y register; it gets the result
 //	hi: an X register
 //	lo: a Y register
-#define AVX_MM256_SET_M128I(dst, hi, lo) VINSERTI128 $1, hi, lo, dst
+#define AVX_MM256_SET_M128I(dst, hi, lo) VINSERTF128 $1, hi, lo, dst
 
 
-// _mm256_setr_m128: Set packed __m256 vector "dst" with the supplied values.
+// _mm256_setr_m128
 //
 //	__m256 _mm256_setr_m128(__m128 lo, __m128 hi)
 //	AVX: vinsertf128 ymm, ymm, xmm, imm8
@@ -2023,7 +1792,7 @@
 #define AVX_MM256_SETR_M128(dst, lo, hi) VINSERTF128 $1, hi, lo, dst
 
 
-// _mm256_setr_m128d: Set packed __m256d vector "dst" with the supplied values.
+// _mm256_setr_m128d
 //
 //	__m256d _mm256_setr_m128d(__m128d lo, __m128d hi)
 //	AVX: vinsertf128 ymm, ymm, xmm, imm8
@@ -2033,19 +1802,17 @@
 #define AVX_MM256_SETR_M128D(dst, lo, hi) VINSERTF128 $1, hi, lo, dst
 
 
-// _mm256_setr_m128i: Set packed __m256i vector "dst" with the supplied values.
+// _mm256_setr_m128i
 //
 //	__m256i _mm256_setr_m128i(__m128i lo, __m128i hi)
 //	AVX: vinsertf128 ymm, ymm, xmm, imm8
 //	dst: a Y register; it gets the result
 //	lo: a Y register
 //	hi: an X register
-#define AVX_MM256_SETR_M128I(dst, lo, hi) VINSERTI128 $1, hi, lo, dst
+#define AVX_MM256_SETR_M128I(dst, lo, hi) VINSERTF128 $1, hi, lo, dst
 
 
-// _mm256_zextps128_ps256: Cast vector of type __m128 to type __m256; the upper 128 bits of the
-// result are zeroed. This intrinsic is only used for compilation and does not generate any
-// instructions, thus it has zero latency.
+// _mm256_zextps128_ps256
 //
 //	__m256 _mm256_zextps128_ps256(__m128 a)
 //	AVX: a sequence
@@ -2054,9 +1821,7 @@
 #define AVX_MM256_ZEXTPS128_PS256(dst, a) VMOVAPS a, dst
 
 
-// _mm256_zextpd128_pd256: Cast vector of type __m128d to type __m256d; the upper 128 bits of
-// the result are zeroed. This intrinsic is only used for compilation and does not generate any
-// instructions, thus it has zero latency.
+// _mm256_zextpd128_pd256
 //
 //	__m256d _mm256_zextpd128_pd256(__m128d a)
 //	AVX: a sequence
@@ -2065,9 +1830,7 @@
 #define AVX_MM256_ZEXTPD128_PD256(dst, a) VMOVAPD a, dst
 
 
-// _mm256_zextsi128_si256: Cast vector of type __m128i to type __m256i; the upper 128 bits of
-// the result are zeroed. This intrinsic is only used for compilation and does not generate any
-// instructions, thus it has zero latency.
+// _mm256_zextsi128_si256
 //
 //	__m256i _mm256_zextsi128_si256(__m128i a)
 //	AVX: a sequence

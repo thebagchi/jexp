@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,15 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm_prefetch: Fetch the line of data from memory that contains address "p" to a location in
-// the cache hierarchy specified by the locality hint "i", which can be one of:<ul>
-// <li>_MM_HINT_ET0 // 7, move data using the ET0 hint. The PREFETCHW instruction will be
-// generated.</li> <li>_MM_HINT_T0 // 3, move data using the T0 hint. The PREFETCHT0
-// instruction will be generated.</li> <li>_MM_HINT_T1 // 2, move data using the T1 hint. The
-// PREFETCHT1 instruction will be generated.</li> <li>_MM_HINT_T2 // 1, move data using the T2
-// hint. The PREFETCHT2 instruction will be generated.</li> <li>_MM_HINT_NTA // 0, move data
-// using the non-temporal access (NTA) hint. The PREFETCHNTA instruction will be
-// generated.</li>
+// _mm_prefetch
 //
 //	void _mm_prefetch(char const* p, int i)
 //	PRFCHW: prefetchw m8; prefetchnta m8; prefetcht0 m8; prefetcht1 m8; prefetcht2 m8

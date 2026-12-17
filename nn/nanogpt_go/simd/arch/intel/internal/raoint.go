@@ -4,8 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// RAOINT_AADD_I32 is _aadd_i32: Atomically add a 32-bit value at memory operand "__A" and
-// a 32-bit "__B", and store the result to the same memory location.
+// RAOINT_AADD_I32 does the same as the intrinsic _aadd_i32 (aadd m32, r32).
 func RAOINT_AADD_I32(__A []byte, __B int32) {
 	{
 		__A := Ptr(__A)
@@ -15,8 +14,7 @@ func RAOINT_AADD_I32(__A []byte, __B int32) {
 	}
 }
 
-// RAOINT_AADD_I64 is _aadd_i64: Atomically add a 64-bit value at memory operand "__A" and
-// a 64-bit "__B", and store the result to the same memory location.
+// RAOINT_AADD_I64 does the same as the intrinsic _aadd_i64 (aadd m64, r64).
 func RAOINT_AADD_I64(__A []byte, __B int64) {
 	{
 		__A := Ptr(__A)
@@ -26,8 +24,7 @@ func RAOINT_AADD_I64(__A []byte, __B int64) {
 	}
 }
 
-// RAOINT_AAND_I32 is _aand_i32: Atomically and a 32-bit value at memory operand "__A" and
-// a 32-bit "__B", and store the result to the same memory location.
+// RAOINT_AAND_I32 does the same as the intrinsic _aand_i32 (aand m32, r32).
 func RAOINT_AAND_I32(__A []byte, __B int32) {
 	{
 		__A := Ptr(__A)
@@ -37,8 +34,7 @@ func RAOINT_AAND_I32(__A []byte, __B int32) {
 	}
 }
 
-// RAOINT_AAND_I64 is _aand_i64: Atomically and a 64-bit value at memory operand "__A" and
-// a 64-bit "__B", and store the result to the same memory location.
+// RAOINT_AAND_I64 does the same as the intrinsic _aand_i64 (aand m64, r64).
 func RAOINT_AAND_I64(__A []byte, __B int64) {
 	{
 		__A := Ptr(__A)
@@ -48,8 +44,7 @@ func RAOINT_AAND_I64(__A []byte, __B int64) {
 	}
 }
 
-// RAOINT_AOR_I32 is _aor_i32: Atomically or a 32-bit value at memory operand "__A" and a
-// 32-bit "__B", and store the result to the same memory location.
+// RAOINT_AOR_I32 does the same as the intrinsic _aor_i32 (aor m32, r32).
 func RAOINT_AOR_I32(__A []byte, __B int32) {
 	{
 		__A := Ptr(__A)
@@ -59,8 +54,7 @@ func RAOINT_AOR_I32(__A []byte, __B int32) {
 	}
 }
 
-// RAOINT_AOR_I64 is _aor_i64: Atomically or a 64-bit value at memory operand "__A" and a
-// 64-bit "__B", and store the result to the same memory location.
+// RAOINT_AOR_I64 does the same as the intrinsic _aor_i64 (aor m64, r64).
 func RAOINT_AOR_I64(__A []byte, __B int64) {
 	{
 		__A := Ptr(__A)
@@ -70,8 +64,7 @@ func RAOINT_AOR_I64(__A []byte, __B int64) {
 	}
 }
 
-// RAOINT_AXOR_I32 is _axor_i32: Atomically xor a 32-bit value at memory operand "__A" and
-// a 32-bit "__B", and store the result to the same memory location.
+// RAOINT_AXOR_I32 does the same as the intrinsic _axor_i32 (axor m32, r32).
 func RAOINT_AXOR_I32(__A []byte, __B int32) {
 	{
 		__A := Ptr(__A)
@@ -81,8 +74,7 @@ func RAOINT_AXOR_I32(__A []byte, __B int32) {
 	}
 }
 
-// RAOINT_AXOR_I64 is _axor_i64: Atomically xor a 64-bit value at memory operand "__A" and
-// a 64-bit "__B", and store the result to the same memory location.
+// RAOINT_AXOR_I64 does the same as the intrinsic _axor_i64 (axor m64, r64).
 func RAOINT_AXOR_I64(__A []byte, __B int64) {
 	{
 		__A := Ptr(__A)

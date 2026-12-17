@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,8 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _bit_scan_reverse: Set "dst" to the index of the highest set bit in 32-bit integer "a". If
-// no bits are set in "a" then "dst" is undefined.
+// _bit_scan_reverse
 //
 //	int _bit_scan_reverse(int a)
 //	: bsr r32, r32
@@ -35,8 +48,7 @@
 #define OTHER_BIT_SCAN_REVERSE(dst, a) BSRL a, dst
 
 
-// _bswap: Reverse the byte order of 32-bit integer "a", and store the result in "dst". This
-// intrinsic is provided for conversion between little and big endian values.
+// _bswap
 //
 //	int _bswap(int a)
 //	: bswap r32
@@ -44,8 +56,7 @@
 #define OTHER_BSWAP(a) BSWAPL a
 
 
-// _bswap64: Reverse the byte order of 64-bit integer "a", and store the result in "dst". This
-// intrinsic is provided for conversion between little and big endian values.
+// _bswap64
 //
 //	__int64 _bswap64(__int64 a)
 //	: bswap r64
@@ -53,9 +64,7 @@
 #define OTHER_BSWAP64(a) BSWAPQ a
 
 
-// _lrotl: Shift the bits of unsigned long integer "a" left by the number of bits specified in
-// "shift", rotating the most-significant bit to the least-significant bit location, and store
-// the unsigned result in "dst".
+// _lrotl
 //
 //	unsigned long _lrotl(unsigned long a, int shift)
 //	: rol r64, imm8; rol r32, imm8
@@ -64,9 +73,7 @@
 #define OTHER_LROTL(a, shift) ROLQ $(shift), a
 
 
-// _lrotr: Shift the bits of unsigned long integer "a" right by the number of bits specified in
-// "shift", rotating the least-significant bit to the most-significant bit location, and store
-// the unsigned result in "dst".
+// _lrotr
 //
 //	unsigned long _lrotr(unsigned long a, int shift)
 //	: ror r64, imm8
@@ -75,9 +82,7 @@
 #define OTHER_LROTR(a, shift) RORQ $(shift), a
 
 
-// _rotl: Shift the bits of unsigned 32-bit integer "a" left by the number of bits specified in
-// "shift", rotating the most-significant bit to the least-significant bit location, and store
-// the unsigned result in "dst".
+// _rotl
 //
 //	unsigned int _rotl(unsigned int a, int shift)
 //	: rol r32, imm8
@@ -86,9 +91,7 @@
 #define OTHER_ROTL(a, shift) ROLL $(shift), a
 
 
-// _rotr: Shift the bits of unsigned 32-bit integer "a" right by the number of bits specified
-// in "shift", rotating the least-significant bit to the most-significant bit location, and
-// store the unsigned result in "dst".
+// _rotr
 //
 //	unsigned int _rotr(unsigned int a, int shift)
 //	: ror r32, imm8
@@ -97,9 +100,7 @@
 #define OTHER_ROTR(a, shift) RORL $(shift), a
 
 
-// _rotwl: Shift the bits of unsigned 16-bit integer "a" left by the number of bits specified
-// in "shift", rotating the most-significant bit to the least-significant bit location, and
-// store the unsigned result in "dst".
+// _rotwl
 //
 //	unsigned short _rotwl(unsigned short a, int shift)
 //	: rol r16, imm8
@@ -108,9 +109,7 @@
 #define OTHER_ROTWL(a, shift) ROLW $(shift), a
 
 
-// _rotwr: Shift the bits of unsigned 16-bit integer "a" right by the number of bits specified
-// in "shift", rotating the least-significant bit to the most-significant bit location, and
-// store the unsigned result in "dst".
+// _rotwr
 //
 //	unsigned short _rotwr(unsigned short a, int shift)
 //	: ror r16, imm8
@@ -119,8 +118,7 @@
 #define OTHER_ROTWR(a, shift) RORW $(shift), a
 
 
-// _rdpmc: Read the Performance Monitor Counter (PMC) specified by "a", and store up to 64-bits
-// in "dst". The width of performance counters is implementation specific.
+// _rdpmc
 //
 //	__int64 _rdpmc(int a)
 //	: rdpmc 
@@ -133,9 +131,7 @@
 	ORQ DX, AX
 
 
-// _addcarry_u32: Add unsigned 32-bit integers "a" and "b" with unsigned 8-bit carry-in "c_in"
-// (carry flag), and store the unsigned 32-bit result in "out", and the carry-out in "dst"
-// (carry or overflow flag).
+// _addcarry_u32
 //
 //	unsigned char _addcarry_u32(unsigned char c_in, unsigned int a, unsigned int b, unsigned int * out)
 //	: adc r32, r32
@@ -153,9 +149,7 @@
 	SETCS dst_b
 
 
-// _addcarry_u64: Add unsigned 64-bit integers "a" and "b" with unsigned 8-bit carry-in "c_in"
-// (carry flag), and store the unsigned 64-bit result in "out", and the carry-out in "dst"
-// (carry or overflow flag).
+// _addcarry_u64
 //
 //	unsigned char _addcarry_u64(unsigned char c_in, unsigned __int64 a, unsigned __int64 b, unsigned __int64 * out)
 //	: adc r64, r64
@@ -173,9 +167,7 @@
 	SETCS dst_b
 
 
-// _subborrow_u32: Add unsigned 8-bit borrow "c_in" (carry flag) to unsigned 32-bit integer
-// "b", and subtract the result from unsigned 32-bit integer "a". Store the unsigned 32-bit
-// result in "out", and the carry-out in "dst" (carry or overflow flag).
+// _subborrow_u32
 //
 //	unsigned char _subborrow_u32(unsigned char c_in, unsigned int a, unsigned int b, unsigned int * out)
 //	: sbb r32, r32
@@ -191,9 +183,7 @@
 	SETCS dst_b
 
 
-// _subborrow_u64: Add unsigned 8-bit borrow "c_in" (carry flag) to unsigned 64-bit integer
-// "b", and subtract the result from unsigned 64-bit integer "a". Store the unsigned 64-bit
-// result in "out", and the carry-out in "dst" (carry or overflow flag).
+// _subborrow_u64
 //
 //	unsigned char _subborrow_u64(unsigned char c_in, unsigned __int64 a, unsigned __int64 b, unsigned __int64 * out)
 //	: sbb r64, r64
@@ -209,8 +199,7 @@
 	SETCS dst_b
 
 
-// _wbinvd: Write back and flush internal caches. Initiate writing-back and flushing of
-// external caches.
+// _wbinvd
 //
 //	void _wbinvd()
 //	: wbinvd 

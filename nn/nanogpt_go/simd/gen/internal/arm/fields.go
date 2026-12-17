@@ -35,11 +35,6 @@ func (in *In) Args() []Arg {
 	return in.args
 }
 
-// Desc gives the description of the intrinsic.
-func (in *In) Desc() string {
-	return in.desc
-}
-
 // Op gives the id of the operation of the intrinsic.
 func (in *In) Op() string {
 	return in.op

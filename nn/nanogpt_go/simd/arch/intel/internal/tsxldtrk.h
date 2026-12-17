@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,10 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _xsusldtrk: Mark the start of a TSX (HLE/RTM) suspend load address tracking region. If this
-// is used inside a transactional region, subsequent loads are not added to the read set of the
-// transaction. If this is used inside a suspend load address tracking region it will cause
-// transaction abort. If this is used outside of a transactional region it behaves like a NOP.
+// _xsusldtrk
 //
 //	void _xsusldtrk()
 //	TSXLDTRK: xsusldtrk 
@@ -42,11 +53,7 @@
 	BYTE $0xe8
 
 
-// _xresldtrk: Mark the end of a TSX (HLE/RTM) suspend load address tracking region. If this is
-// used inside a suspend load address tracking region it will end the suspend region and all
-// following load addresses will be added to the transaction read set. If this is used inside
-// an active transaction but not in a suspend region it will cause transaction abort. If this
-// is used outside of a transactional region it behaves like a NOP.
+// _xresldtrk
 //
 //	void _xresldtrk()
 //	TSXLDTRK: xresldtrk 

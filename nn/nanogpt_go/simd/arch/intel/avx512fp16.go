@@ -4,8538 +4,6382 @@ package intel
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
-// AVX512FP16_MM256_ACOS_PH is _mm256_acos_ph: Compute the inverse cosine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX512FP16_MM256_ACOS_PH does the same as the intrinsic _mm256_acos_ph (a sequence).
 func AVX512FP16_MM256_ACOS_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_ACOS_PH(a)
 }
 
-// AVX512FP16_MM256_ACOSH_PH is _mm256_acosh_ph: Compute the inverse hyperbolic cosine of
-// packed half-precision (16-bit) floating-point elements in "a" expressed in radians, and
-// store the results in "dst".
+// AVX512FP16_MM256_ACOSH_PH does the same as the intrinsic _mm256_acosh_ph (a sequence).
 func AVX512FP16_MM256_ACOSH_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_ACOSH_PH(a)
 }
 
-// AVX512FP16_MM256_ASIN_PH is _mm256_asin_ph: Compute the inverse sine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX512FP16_MM256_ASIN_PH does the same as the intrinsic _mm256_asin_ph (a sequence).
 func AVX512FP16_MM256_ASIN_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_ASIN_PH(a)
 }
 
-// AVX512FP16_MM256_ASINH_PH is _mm256_asinh_ph: Compute the inverse hyperbolic sine of
-// packed half-precision (16-bit) floating-point elements in "a" expressed in radians, and
-// store the results in "dst".
+// AVX512FP16_MM256_ASINH_PH does the same as the intrinsic _mm256_asinh_ph (a sequence).
 func AVX512FP16_MM256_ASINH_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_ASINH_PH(a)
 }
 
-// AVX512FP16_MM256_ATAN2_PH is _mm256_atan2_ph: Compute the inverse tangent of packed
-// half-precision (16-bit) floating-point elements in "a" divided by packed elements in
-// "b", and store the results in "dst" expressed in radians.
+// AVX512FP16_MM256_ATAN2_PH does the same as the intrinsic _mm256_atan2_ph (a sequence).
 func AVX512FP16_MM256_ATAN2_PH(a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_ATAN2_PH(a, b)
 }
 
-// AVX512FP16_MM256_ATAN_PH is _mm256_atan_ph: Compute the inverse tangent of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX512FP16_MM256_ATAN_PH does the same as the intrinsic _mm256_atan_ph (a sequence).
 func AVX512FP16_MM256_ATAN_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_ATAN_PH(a)
 }
 
-// AVX512FP16_MM256_ATANH_PH is _mm256_atanh_ph: Compute the inverse hyperbolic tangent of
-// packed half-precision (16-bit) floating-point elements in "a" expressed in radians, and
-// store the results in "dst".
+// AVX512FP16_MM256_ATANH_PH does the same as the intrinsic _mm256_atanh_ph (a sequence).
 func AVX512FP16_MM256_ATANH_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_ATANH_PH(a)
 }
 
-// AVX512FP16_MM256_CBRT_PH is _mm256_cbrt_ph: Compute the cube root of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM256_CBRT_PH does the same as the intrinsic _mm256_cbrt_ph (a sequence).
 func AVX512FP16_MM256_CBRT_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_CBRT_PH(a)
 }
 
-// AVX512FP16_MM256_CDFNORM_PH is _mm256_cdfnorm_ph: Compute the cumulative distribution
-// function of packed half-precision (16-bit) floating-point elements in "a" using the
-// normal distribution, and store the results in "dst".
+// AVX512FP16_MM256_CDFNORM_PH does the same as the intrinsic _mm256_cdfnorm_ph (a
+// sequence).
 func AVX512FP16_MM256_CDFNORM_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_CDFNORM_PH(a)
 }
 
-// AVX512FP16_MM256_CDFNORMINV_PH is _mm256_cdfnorminv_ph: Compute the inverse cumulative
-// distribution function of packed half-precision (16-bit) floating-point elements in "a"
-// using the normal distribution, and store the results in "dst".
+// AVX512FP16_MM256_CDFNORMINV_PH does the same as the intrinsic _mm256_cdfnorminv_ph (a
+// sequence).
 func AVX512FP16_MM256_CDFNORMINV_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_CDFNORMINV_PH(a)
 }
 
-// AVX512FP16_MM256_COS_PH is _mm256_cos_ph: Compute the cosine of packed half-precision
-// (16-bit) floating-point elements in "a" expressed in radians, and store the results in
-// "dst".
+// AVX512FP16_MM256_COS_PH does the same as the intrinsic _mm256_cos_ph (a sequence).
 func AVX512FP16_MM256_COS_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_COS_PH(a)
 }
 
-// AVX512FP16_MM256_COSD_PH is _mm256_cosd_ph: Compute the cosine of packed half-precision
-// (16-bit) floating-point elements in "a" expressed in degrees, and store the results in
-// "dst".
+// AVX512FP16_MM256_COSD_PH does the same as the intrinsic _mm256_cosd_ph (a sequence).
 func AVX512FP16_MM256_COSD_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_COSD_PH(a)
 }
 
-// AVX512FP16_MM256_COSH_PH is _mm256_cosh_ph: Compute the hyperbolic cosine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX512FP16_MM256_COSH_PH does the same as the intrinsic _mm256_cosh_ph (a sequence).
 func AVX512FP16_MM256_COSH_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_COSH_PH(a)
 }
 
-// AVX512FP16_MM256_ERF_PH is _mm256_erf_ph: Compute the error function of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM256_ERF_PH does the same as the intrinsic _mm256_erf_ph (a sequence).
 func AVX512FP16_MM256_ERF_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_ERF_PH(a)
 }
 
-// AVX512FP16_MM256_ERFC_PH is _mm256_erfc_ph: Compute the complementary error function of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX512FP16_MM256_ERFC_PH does the same as the intrinsic _mm256_erfc_ph (a sequence).
 func AVX512FP16_MM256_ERFC_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_ERFC_PH(a)
 }
 
-// AVX512FP16_MM256_ERFCINV_PH is _mm256_erfcinv_ph: Compute the inverse complementary
-// error function of packed half-precision (16-bit) floating-point elements in "a", and
-// store the results in "dst".
+// AVX512FP16_MM256_ERFCINV_PH does the same as the intrinsic _mm256_erfcinv_ph (a
+// sequence).
 func AVX512FP16_MM256_ERFCINV_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_ERFCINV_PH(a)
 }
 
-// AVX512FP16_MM256_ERFINV_PH is _mm256_erfinv_ph: Compute the inverse error function of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX512FP16_MM256_ERFINV_PH does the same as the intrinsic _mm256_erfinv_ph (a sequence).
 func AVX512FP16_MM256_ERFINV_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_ERFINV_PH(a)
 }
 
-// AVX512FP16_MM256_EXP10_PH is _mm256_exp10_ph: Compute the exponential value of 10 raised
-// to the power of packed half-precision (16-bit) floating-point elements in "a", and store
-// the results in "dst".
+// AVX512FP16_MM256_EXP10_PH does the same as the intrinsic _mm256_exp10_ph (a sequence).
 func AVX512FP16_MM256_EXP10_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_EXP10_PH(a)
 }
 
-// AVX512FP16_MM256_EXP2_PH is _mm256_exp2_ph: Compute the exponential value of 2 raised to
-// the power of packed half-precision (16-bit) floating-point elements in "a", and store
-// the results in "dst".
+// AVX512FP16_MM256_EXP2_PH does the same as the intrinsic _mm256_exp2_ph (a sequence).
 func AVX512FP16_MM256_EXP2_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_EXP2_PH(a)
 }
 
-// AVX512FP16_MM256_EXP_PH is _mm256_exp_ph: Compute the exponential value of "e" raised to
-// the power of packed half-precision (16-bit) floating-point elements in "a", and store
-// the results in "dst".
+// AVX512FP16_MM256_EXP_PH does the same as the intrinsic _mm256_exp_ph (a sequence).
 func AVX512FP16_MM256_EXP_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_EXP_PH(a)
 }
 
-// AVX512FP16_MM256_EXPM1_PH is _mm256_expm1_ph: Compute the exponential value of "e"
-// raised to the power of packed half-precision (16-bit) floating-point elements in "a",
-// subtract one from each element, and store the results in "dst".
+// AVX512FP16_MM256_EXPM1_PH does the same as the intrinsic _mm256_expm1_ph (a sequence).
 func AVX512FP16_MM256_EXPM1_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_EXPM1_PH(a)
 }
 
-// AVX512FP16_MM256_HYPOT_PH is _mm256_hypot_ph: Compute the length of the hypotenous of a
-// right triangle, with the lengths of the other two sides of the triangle stored as packed
-// half-precision (16-bit) floating-point elements in "a" and "b", and store the results in
-// "dst".
+// AVX512FP16_MM256_HYPOT_PH does the same as the intrinsic _mm256_hypot_ph (a sequence).
 func AVX512FP16_MM256_HYPOT_PH(a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_HYPOT_PH(a, b)
 }
 
-// AVX512FP16_MM256_INVCBRT_PH is _mm256_invcbrt_ph: Compute the inverse cube root of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX512FP16_MM256_INVCBRT_PH does the same as the intrinsic _mm256_invcbrt_ph (a
+// sequence).
 func AVX512FP16_MM256_INVCBRT_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_INVCBRT_PH(a)
 }
 
-// AVX512FP16_MM256_INVSQRT_PH is _mm256_invsqrt_ph: Compute the inverse square root of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX512FP16_MM256_INVSQRT_PH does the same as the intrinsic _mm256_invsqrt_ph (a
+// sequence).
 func AVX512FP16_MM256_INVSQRT_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_INVSQRT_PH(a)
 }
 
-// AVX512FP16_MM256_LOG10_PH is _mm256_log10_ph: Compute the base-10 logarithm of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM256_LOG10_PH does the same as the intrinsic _mm256_log10_ph (a sequence).
 func AVX512FP16_MM256_LOG10_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_LOG10_PH(a)
 }
 
-// AVX512FP16_MM256_LOG1P_PH is _mm256_log1p_ph: Compute the natural logarithm of one plus
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX512FP16_MM256_LOG1P_PH does the same as the intrinsic _mm256_log1p_ph (a sequence).
 func AVX512FP16_MM256_LOG1P_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_LOG1P_PH(a)
 }
 
-// AVX512FP16_MM256_LOG2_PH is _mm256_log2_ph: Compute the base-2 logarithm of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM256_LOG2_PH does the same as the intrinsic _mm256_log2_ph (a sequence).
 func AVX512FP16_MM256_LOG2_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_LOG2_PH(a)
 }
 
-// AVX512FP16_MM256_LOG_PH is _mm256_log_ph: Compute the natural logarithm of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM256_LOG_PH does the same as the intrinsic _mm256_log_ph (a sequence).
 func AVX512FP16_MM256_LOG_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_LOG_PH(a)
 }
 
-// AVX512FP16_MM256_LOGB_PH is _mm256_logb_ph: Convert the exponent of each packed
-// half-precision (16-bit) floating-point element in "a" to a half-precision floating-point
-// number representing the integer exponent, and store the results in "dst". This intrinsic
-// essentially calculates "floor(log2(x))" for each element.
+// AVX512FP16_MM256_LOGB_PH does the same as the intrinsic _mm256_logb_ph (a sequence).
 func AVX512FP16_MM256_LOGB_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_LOGB_PH(a)
 }
 
-// AVX512FP16_MM256_POW_PH is _mm256_pow_ph: Compute the exponential value of packed
-// half-precision (16-bit) floating-point elements in "a" raised by packed elements in "b",
-// and store the results in "dst".
+// AVX512FP16_MM256_POW_PH does the same as the intrinsic _mm256_pow_ph (a sequence).
 func AVX512FP16_MM256_POW_PH(a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_POW_PH(a, b)
 }
 
-// AVX512FP16_MM256_SIN_PH is _mm256_sin_ph: Compute the sine of packed half-precision
-// (16-bit) floating-point elements in "a" expressed in radians, and store the results in
-// "dst".
+// AVX512FP16_MM256_SIN_PH does the same as the intrinsic _mm256_sin_ph (a sequence).
 func AVX512FP16_MM256_SIN_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_SIN_PH(a)
 }
 
-// AVX512FP16_MM256_SINCOS_PH is _mm256_sincos_ph: Compute the sine and cosine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, store the
-// sine in "dst", and store the cosine into memory at "mem_addr".
+// AVX512FP16_MM256_SINCOS_PH does the same as the intrinsic _mm256_sincos_ph (a sequence).
 func AVX512FP16_MM256_SINCOS_PH(mem_addr []byte, a M256) M256 {
 	return internal.AVX512FP16_MM256_SINCOS_PH(mem_addr, a)
 }
 
-// AVX512FP16_MM256_SIND_PH is _mm256_sind_ph: Compute the sine of packed half-precision
-// (16-bit) floating-point elements in "a" expressed in degrees, and store the results in
-// "dst".
+// AVX512FP16_MM256_SIND_PH does the same as the intrinsic _mm256_sind_ph (a sequence).
 func AVX512FP16_MM256_SIND_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_SIND_PH(a)
 }
 
-// AVX512FP16_MM256_SINH_PH is _mm256_sinh_ph: Compute the hyperbolic sine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX512FP16_MM256_SINH_PH does the same as the intrinsic _mm256_sinh_ph (a sequence).
 func AVX512FP16_MM256_SINH_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_SINH_PH(a)
 }
 
-// AVX512FP16_MM256_SVML_CEIL_PH is _mm256_svml_ceil_ph: Round the packed half-precision
-// (16-bit) floating-point elements in "a" up to an integer value, and store the results as
-// packed half-precision floating-point elements in "dst".
+// AVX512FP16_MM256_SVML_CEIL_PH does the same as the intrinsic _mm256_svml_ceil_ph (a
+// sequence).
 func AVX512FP16_MM256_SVML_CEIL_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_SVML_CEIL_PH(a)
 }
 
-// AVX512FP16_MM256_SVML_FLOOR_PH is _mm256_svml_floor_ph: Round the packed half-precision
-// (16-bit) floating-point elements in "a" down to an integer value, and store the results
-// as packed half-precision floating-point elements in "dst".
+// AVX512FP16_MM256_SVML_FLOOR_PH does the same as the intrinsic _mm256_svml_floor_ph (a
+// sequence).
 func AVX512FP16_MM256_SVML_FLOOR_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_SVML_FLOOR_PH(a)
 }
 
-// AVX512FP16_MM256_SVML_ROUND_PH is _mm256_svml_round_ph: Round the packed half-precision
-// (16-bit) floating-point elements in "a" to the nearest integer value, and store the
-// results as packed half-precision floating-point elements in "dst".
+// AVX512FP16_MM256_SVML_ROUND_PH does the same as the intrinsic _mm256_svml_round_ph (a
+// sequence).
 func AVX512FP16_MM256_SVML_ROUND_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_SVML_ROUND_PH(a)
 }
 
-// AVX512FP16_MM256_SVML_SQRT_PH is _mm256_svml_sqrt_ph: Compute the square root of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
-// Note that this intrinsic is less efficient than "_mm_sqrt_ps".
+// AVX512FP16_MM256_SVML_SQRT_PH does the same as the intrinsic _mm256_svml_sqrt_ph (a
+// sequence).
 func AVX512FP16_MM256_SVML_SQRT_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_SVML_SQRT_PH(a)
 }
 
-// AVX512FP16_MM256_TAN_PH is _mm256_tan_ph: Compute the tangent of packed half-precision
-// (16-bit) floating-point elements in "a" expressed in radians, and store the results in
-// "dst".
+// AVX512FP16_MM256_TAN_PH does the same as the intrinsic _mm256_tan_ph (a sequence).
 func AVX512FP16_MM256_TAN_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_TAN_PH(a)
 }
 
-// AVX512FP16_MM256_TAND_PH is _mm256_tand_ph: Compute the tangent of packed half-precision
-// (16-bit) floating-point elements in "a" expressed in degrees, and store the results in
-// "dst".
+// AVX512FP16_MM256_TAND_PH does the same as the intrinsic _mm256_tand_ph (a sequence).
 func AVX512FP16_MM256_TAND_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_TAND_PH(a)
 }
 
-// AVX512FP16_MM256_TANH_PH is _mm256_tanh_ph: Compute the hyperbolic tangent of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX512FP16_MM256_TANH_PH does the same as the intrinsic _mm256_tanh_ph (a sequence).
 func AVX512FP16_MM256_TANH_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_TANH_PH(a)
 }
 
-// AVX512FP16_MM256_TRUNC_PH is _mm256_trunc_ph: Truncate the packed half-precision
-// (16-bit) floating-point elements in "a", and store the results as packed half-precision
-// floating-point elements in "dst"
+// AVX512FP16_MM256_TRUNC_PH does the same as the intrinsic _mm256_trunc_ph (a sequence).
 func AVX512FP16_MM256_TRUNC_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_TRUNC_PH(a)
 }
 
-// AVX512FP16_MM512_ACOS_PH is _mm512_acos_ph: Compute the inverse cosine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX512FP16_MM512_ACOS_PH does the same as the intrinsic _mm512_acos_ph (a sequence).
 func AVX512FP16_MM512_ACOS_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_ACOS_PH(a)
 }
 
-// AVX512FP16_MM512_ACOSH_PH is _mm512_acosh_ph: Compute the inverse hyperbolic cosine of
-// packed half-precision (16-bit) floating-point elements in "a" expressed in radians, and
-// store the results in "dst".
+// AVX512FP16_MM512_ACOSH_PH does the same as the intrinsic _mm512_acosh_ph (a sequence).
 func AVX512FP16_MM512_ACOSH_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_ACOSH_PH(a)
 }
 
-// AVX512FP16_MM512_ASIN_PH is _mm512_asin_ph: Compute the inverse sine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX512FP16_MM512_ASIN_PH does the same as the intrinsic _mm512_asin_ph (a sequence).
 func AVX512FP16_MM512_ASIN_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_ASIN_PH(a)
 }
 
-// AVX512FP16_MM512_ASINH_PH is _mm512_asinh_ph: Compute the inverse hyperbolic sine of
-// packed half-precision (16-bit) floating-point elements in "a" expressed in radians, and
-// store the results in "dst".
+// AVX512FP16_MM512_ASINH_PH does the same as the intrinsic _mm512_asinh_ph (a sequence).
 func AVX512FP16_MM512_ASINH_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_ASINH_PH(a)
 }
 
-// AVX512FP16_MM512_ATAN2_PH is _mm512_atan2_ph: Compute the inverse tangent of packed
-// half-precision (16-bit) floating-point elements in "a" divided by packed elements in
-// "b", and store the results in "dst" expressed in radians.
+// AVX512FP16_MM512_ATAN2_PH does the same as the intrinsic _mm512_atan2_ph (a sequence).
 func AVX512FP16_MM512_ATAN2_PH(a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_ATAN2_PH(a, b)
 }
 
-// AVX512FP16_MM512_ATAN_PH is _mm512_atan_ph: Compute the inverse tangent of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst"
-// expressed in radians.
+// AVX512FP16_MM512_ATAN_PH does the same as the intrinsic _mm512_atan_ph (a sequence).
 func AVX512FP16_MM512_ATAN_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_ATAN_PH(a)
 }
 
-// AVX512FP16_MM512_ATANH_PH is _mm512_atanh_ph: Compute the inverse hyperblic tangent of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst" expressed in radians.
+// AVX512FP16_MM512_ATANH_PH does the same as the intrinsic _mm512_atanh_ph (a sequence).
 func AVX512FP16_MM512_ATANH_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_ATANH_PH(a)
 }
 
-// AVX512FP16_MM512_CBRT_PH is _mm512_cbrt_ph: Compute the cube root of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM512_CBRT_PH does the same as the intrinsic _mm512_cbrt_ph (a sequence).
 func AVX512FP16_MM512_CBRT_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_CBRT_PH(a)
 }
 
-// AVX512FP16_MM512_CDFNORM_PH is _mm512_cdfnorm_ph: Compute the cumulative distribution
-// function of packed half-precision (16-bit) floating-point elements in "a" using the
-// normal distribution, and store the results in "dst".
+// AVX512FP16_MM512_CDFNORM_PH does the same as the intrinsic _mm512_cdfnorm_ph (a
+// sequence).
 func AVX512FP16_MM512_CDFNORM_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_CDFNORM_PH(a)
 }
 
-// AVX512FP16_MM512_CDFNORMINV_PH is _mm512_cdfnorminv_ph: Compute the inverse cumulative
-// distribution function of packed half-precision (16-bit) floating-point elements in "a"
-// using the normal distribution, and store the results in "dst".
+// AVX512FP16_MM512_CDFNORMINV_PH does the same as the intrinsic _mm512_cdfnorminv_ph (a
+// sequence).
 func AVX512FP16_MM512_CDFNORMINV_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_CDFNORMINV_PH(a)
 }
 
-// AVX512FP16_MM512_CEIL_PH is _mm512_ceil_ph: Round the packed half-precision (16-bit)
-// floating-point elements in "a" up to an integer value, and store the results as packed
-// half-precision floating-point elements in "dst".
+// AVX512FP16_MM512_CEIL_PH does the same as the intrinsic _mm512_ceil_ph (a sequence).
 func AVX512FP16_MM512_CEIL_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_CEIL_PH(a)
 }
 
-// AVX512FP16_MM512_COS_PH is _mm512_cos_ph: Compute the cosine of packed half-precision
-// (16-bit) floating-point elements in "a" expressed in radians, and store the results in
-// "dst".
+// AVX512FP16_MM512_COS_PH does the same as the intrinsic _mm512_cos_ph (a sequence).
 func AVX512FP16_MM512_COS_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_COS_PH(a)
 }
 
-// AVX512FP16_MM512_COSD_PH is _mm512_cosd_ph: Compute the cosine of packed half-precision
-// (16-bit) floating-point elements in "a" expressed in degrees, and store the results in
-// "dst".
+// AVX512FP16_MM512_COSD_PH does the same as the intrinsic _mm512_cosd_ph (a sequence).
 func AVX512FP16_MM512_COSD_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_COSD_PH(a)
 }
 
-// AVX512FP16_MM512_COSH_PH is _mm512_cosh_ph: Compute the hyperbolic cosine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX512FP16_MM512_COSH_PH does the same as the intrinsic _mm512_cosh_ph (a sequence).
 func AVX512FP16_MM512_COSH_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_COSH_PH(a)
 }
 
-// AVX512FP16_MM512_ERF_PH is _mm512_erf_ph: Compute the error function of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM512_ERF_PH does the same as the intrinsic _mm512_erf_ph (a sequence).
 func AVX512FP16_MM512_ERF_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_ERF_PH(a)
 }
 
-// AVX512FP16_MM512_ERFC_PH is _mm512_erfc_ph: Compute the complementary error function of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX512FP16_MM512_ERFC_PH does the same as the intrinsic _mm512_erfc_ph (a sequence).
 func AVX512FP16_MM512_ERFC_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_ERFC_PH(a)
 }
 
-// AVX512FP16_MM512_ERFCINV_PH is _mm512_erfcinv_ph: Compute the inverse complementary
-// error function of packed half-precision (16-bit) floating-point elements in "a", and
-// store the results in "dst".
+// AVX512FP16_MM512_ERFCINV_PH does the same as the intrinsic _mm512_erfcinv_ph (a
+// sequence).
 func AVX512FP16_MM512_ERFCINV_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_ERFCINV_PH(a)
 }
 
-// AVX512FP16_MM512_ERFINV_PH is _mm512_erfinv_ph: Compute the inverse error function of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX512FP16_MM512_ERFINV_PH does the same as the intrinsic _mm512_erfinv_ph (a sequence).
 func AVX512FP16_MM512_ERFINV_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_ERFINV_PH(a)
 }
 
-// AVX512FP16_MM512_EXP10_PH is _mm512_exp10_ph: Compute the exponential value of 10 raised
-// to the power of packed half-precision (16-bit) floating-point elements in "a", and store
-// the results in "dst".
+// AVX512FP16_MM512_EXP10_PH does the same as the intrinsic _mm512_exp10_ph (a sequence).
 func AVX512FP16_MM512_EXP10_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_EXP10_PH(a)
 }
 
-// AVX512FP16_MM512_EXP2_PH is _mm512_exp2_ph: Compute the exponential value of 2 raised to
-// the power of packed half-precision (16-bit) floating-point elements in "a", and store
-// the results in "dst".
+// AVX512FP16_MM512_EXP2_PH does the same as the intrinsic _mm512_exp2_ph (a sequence).
 func AVX512FP16_MM512_EXP2_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_EXP2_PH(a)
 }
 
-// AVX512FP16_MM512_EXP_PH is _mm512_exp_ph: Compute the exponential value of "e" raised to
-// the power of packed half-precision (16-bit) floating-point elements in "a", and store
-// the results in "dst".
+// AVX512FP16_MM512_EXP_PH does the same as the intrinsic _mm512_exp_ph (a sequence).
 func AVX512FP16_MM512_EXP_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_EXP_PH(a)
 }
 
-// AVX512FP16_MM512_EXPM1_PH is _mm512_expm1_ph: Compute the exponential value of "e"
-// raised to the power of packed half-precision (16-bit) floating-point elements in "a",
-// subtract one from each element, and store the results in "dst".
+// AVX512FP16_MM512_EXPM1_PH does the same as the intrinsic _mm512_expm1_ph (a sequence).
 func AVX512FP16_MM512_EXPM1_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_EXPM1_PH(a)
 }
 
-// AVX512FP16_MM512_FLOOR_PH is _mm512_floor_ph: Round the packed half-precision (16-bit)
-// floating-point elements in "a" down to an integer value, and store the results as packed
-// half-precision floating-point elements in "dst".
+// AVX512FP16_MM512_FLOOR_PH does the same as the intrinsic _mm512_floor_ph (a sequence).
 func AVX512FP16_MM512_FLOOR_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_FLOOR_PH(a)
 }
 
-// AVX512FP16_MM512_HYPOT_PH is _mm512_hypot_ph: Compute the length of the hypotenous of a
-// right triangle, with the lengths of the other two sides of the triangle stored as packed
-// half-precision (16-bit) floating-point elements in "a" and "b", and store the results in
-// "dst".
+// AVX512FP16_MM512_HYPOT_PH does the same as the intrinsic _mm512_hypot_ph (a sequence).
 func AVX512FP16_MM512_HYPOT_PH(a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_HYPOT_PH(a, b)
 }
 
-// AVX512FP16_MM512_INVSQRT_PH is _mm512_invsqrt_ph: Compute the inverse square root of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX512FP16_MM512_INVSQRT_PH does the same as the intrinsic _mm512_invsqrt_ph (a
+// sequence).
 func AVX512FP16_MM512_INVSQRT_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_INVSQRT_PH(a)
 }
 
-// AVX512FP16_MM512_LOG10_PH is _mm512_log10_ph: Compute the base-10 logarithm of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM512_LOG10_PH does the same as the intrinsic _mm512_log10_ph (a sequence).
 func AVX512FP16_MM512_LOG10_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_LOG10_PH(a)
 }
 
-// AVX512FP16_MM512_LOG1P_PH is _mm512_log1p_ph: Compute the natural logarithm of one plus
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX512FP16_MM512_LOG1P_PH does the same as the intrinsic _mm512_log1p_ph (a sequence).
 func AVX512FP16_MM512_LOG1P_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_LOG1P_PH(a)
 }
 
-// AVX512FP16_MM512_LOG2_PH is _mm512_log2_ph: Compute the base-2 logarithm of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM512_LOG2_PH does the same as the intrinsic _mm512_log2_ph (a sequence).
 func AVX512FP16_MM512_LOG2_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_LOG2_PH(a)
 }
 
-// AVX512FP16_MM512_LOG_PH is _mm512_log_ph: Compute the natural logarithm of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM512_LOG_PH does the same as the intrinsic _mm512_log_ph (a sequence).
 func AVX512FP16_MM512_LOG_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_LOG_PH(a)
 }
 
-// AVX512FP16_MM512_LOGB_PH is _mm512_logb_ph: Convert the exponent of each packed
-// half-precision (16-bit) floating-point element in "a" to a half-precision floating-point
-// number representing the integer exponent, and store the results in "dst". This intrinsic
-// essentially calculates "floor(log2(x))" for each element.
+// AVX512FP16_MM512_LOGB_PH does the same as the intrinsic _mm512_logb_ph (a sequence).
 func AVX512FP16_MM512_LOGB_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_LOGB_PH(a)
 }
 
-// AVX512FP16_MM512_MASK_ACOS_PH is _mm512_mask_acos_ph: Compute the inverse cosine of
-// packed half-precision (16-bit) floating-point elements in "a" expressed in radians, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_ACOS_PH does the same as the intrinsic _mm512_mask_acos_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_ACOS_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_ACOS_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_ACOSH_PH is _mm512_mask_acosh_ph: Compute the inverse hyperbolic
-// cosine of packed half-precision (16-bit) floating-point elements in "a" expressed in
-// radians, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_ACOSH_PH does the same as the intrinsic _mm512_mask_acosh_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_ACOSH_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_ACOSH_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_ASIN_PH is _mm512_mask_asin_ph: Compute the inverse sine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_ASIN_PH does the same as the intrinsic _mm512_mask_asin_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_ASIN_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_ASIN_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_ASINH_PH is _mm512_mask_asinh_ph: Compute the inverse hyperbolic
-// sine of packed half-precision (16-bit) floating-point elements in "a" expressed in
-// radians, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_ASINH_PH does the same as the intrinsic _mm512_mask_asinh_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_ASINH_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_ASINH_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_ATAN_PH is _mm512_mask_atan_ph: Compute the inverse tangent of
-// packed half-precision (16-bit) floating-point elements in "a" expressed in radians, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_ATAN_PH does the same as the intrinsic _mm512_mask_atan_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_ATAN_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_ATAN_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_ATANH_PH is _mm512_mask_atanh_ph: Compute the inverse hyperbolic
-// tangent of packed half-precision (16-bit) floating-point elements in "a" expressed in
-// radians, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_ATANH_PH does the same as the intrinsic _mm512_mask_atanh_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_ATANH_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_ATANH_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CBRT_PH is _mm512_mask_cbrt_ph: Compute the cube root of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// AVX512FP16_MM512_MASK_CBRT_PH does the same as the intrinsic _mm512_mask_cbrt_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_CBRT_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_CBRT_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CDFNORM_PH is _mm512_mask_cdfnorm_ph: Compute the cumulative
-// distribution function of packed half-precision (16-bit) floating-point elements in "a"
-// using the normal distribution, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CDFNORM_PH does the same as the intrinsic _mm512_mask_cdfnorm_ph
+// (a sequence).
 func AVX512FP16_MM512_MASK_CDFNORM_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_CDFNORM_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CDFNORMINV_PH is _mm512_mask_cdfnorminv_ph: Compute the inverse
-// cumulative distribution function of packed half-precision (16-bit) floating-point
-// elements in "a" using the normal distribution, and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512FP16_MM512_MASK_CDFNORMINV_PH does the same as the intrinsic
+// _mm512_mask_cdfnorminv_ph (a sequence).
 func AVX512FP16_MM512_MASK_CDFNORMINV_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_CDFNORMINV_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CEIL_PH is _mm512_mask_ceil_ph: Round the packed half-precision
-// (16-bit) floating-point elements in "a" up to an integer value, and store the results as
-// packed half-precision floating-point elements in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CEIL_PH does the same as the intrinsic _mm512_mask_ceil_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_CEIL_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_CEIL_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_COS_PH is _mm512_mask_cos_ph: Compute the cosine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_COS_PH does the same as the intrinsic _mm512_mask_cos_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_COS_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_COS_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_COSD_PH is _mm512_mask_cosd_ph: Compute the cosine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in degrees, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_COSD_PH does the same as the intrinsic _mm512_mask_cosd_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_COSD_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_COSD_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_COSH_PH is _mm512_mask_cosh_ph: Compute the hyperbolic cosine of
-// packed half-precision (16-bit) floating-point elements in "a" expressed in radians, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_COSH_PH does the same as the intrinsic _mm512_mask_cosh_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_COSH_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_COSH_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_ERF_PH is _mm512_mask_erf_ph: Compute the error function of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// AVX512FP16_MM512_MASK_ERF_PH does the same as the intrinsic _mm512_mask_erf_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_ERF_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_ERF_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_ERFC_PH is _mm512_mask_erfc_ph: Compute the complementary error
-// function of packed half-precision (16-bit) floating-point elements in "a", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_ERFC_PH does the same as the intrinsic _mm512_mask_erfc_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_ERFC_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_ERFC_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_ERFCINV_PH is _mm512_mask_erfcinv_ph: Compute the inverse
-// complementary error function of packed half-precision (16-bit) floating-point elements
-// in "a", and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_ERFCINV_PH does the same as the intrinsic _mm512_mask_erfcinv_ph
+// (a sequence).
 func AVX512FP16_MM512_MASK_ERFCINV_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_ERFCINV_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_ERFINV_PH is _mm512_mask_erfinv_ph: Compute the inverse error
-// function of packed half-precision (16-bit) floating-point elements in "a", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_ERFINV_PH does the same as the intrinsic _mm512_mask_erfinv_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_ERFINV_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_ERFINV_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_EXP10_PH is _mm512_mask_exp10_ph: Compute the exponential value of
-// 10 raised to the power of packed half-precision (16-bit) floating-point elements in "a",
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_EXP10_PH does the same as the intrinsic _mm512_mask_exp10_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_EXP10_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_EXP10_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_EXP2_PH is _mm512_mask_exp2_ph: Compute the exponential value of 2
-// raised to the power of packed half-precision (16-bit) floating-point elements in "a",
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_EXP2_PH does the same as the intrinsic _mm512_mask_exp2_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_EXP2_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_EXP2_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_EXP_PH is _mm512_mask_exp_ph: Compute the exponential value of "e"
-// raised to the power of packed half-precision (16-bit) floating-point elements in "a",
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_EXP_PH does the same as the intrinsic _mm512_mask_exp_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_EXP_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_EXP_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_EXPM1_PH is _mm512_mask_expm1_ph: Compute the exponential value of
-// "e" raised to the power of packed half-precision (16-bit) floating-point elements in
-// "a", subtract one from each element, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_EXPM1_PH does the same as the intrinsic _mm512_mask_expm1_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_EXPM1_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_EXPM1_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_FLOOR_PH is _mm512_mask_floor_ph: Round the packed half-precision
-// (16-bit) floating-point elements in "a" down to an integer value, and store the results
-// as packed half-precision floating-point elements in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_FLOOR_PH does the same as the intrinsic _mm512_mask_floor_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_FLOOR_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_FLOOR_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_INVSQRT_PH is _mm512_mask_invsqrt_ph: Compute the inverse square
-// root of packed half-precision (16-bit) floating-point elements in "a", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_INVSQRT_PH does the same as the intrinsic _mm512_mask_invsqrt_ph
+// (a sequence).
 func AVX512FP16_MM512_MASK_INVSQRT_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_INVSQRT_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_LOG10_PH is _mm512_mask_log10_ph: Compute the base-10 logarithm of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM512_MASK_LOG10_PH does the same as the intrinsic _mm512_mask_log10_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_LOG10_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_LOG10_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_LOG1P_PH is _mm512_mask_log1p_ph: Compute the natural logarithm of
-// one plus packed half-precision (16-bit) floating-point elements in "a", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_LOG1P_PH does the same as the intrinsic _mm512_mask_log1p_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_LOG1P_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_LOG1P_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_LOG2_PH is _mm512_mask_log2_ph: Compute the base-2 logarithm of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM512_MASK_LOG2_PH does the same as the intrinsic _mm512_mask_log2_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_LOG2_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_LOG2_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_LOG_PH is _mm512_mask_log_ph: Compute the natural logarithm of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM512_MASK_LOG_PH does the same as the intrinsic _mm512_mask_log_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_LOG_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_LOG_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_LOGB_PH is _mm512_mask_logb_ph: Convert the exponent of each
-// packed half-precision (16-bit) floating-point element in "a" to a half-precision
-// floating-point number representing the integer exponent, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set). This intrinsic essentially calculates "floor(log2(x))" for each element.
+// AVX512FP16_MM512_MASK_LOGB_PH does the same as the intrinsic _mm512_mask_logb_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_LOGB_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_LOGB_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_NEARBYINT_PH is _mm512_mask_nearbyint_ph: Rounds each packed
-// half-precision (16-bit) floating-point element in "a" to the nearest integer value and
-// stores the results as packed half-precision floating-point elements in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512FP16_MM512_MASK_NEARBYINT_PH does the same as the intrinsic
+// _mm512_mask_nearbyint_ph (a sequence).
 func AVX512FP16_MM512_MASK_NEARBYINT_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_NEARBYINT_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_RECIP_PH is _mm512_mask_recip_ph: Computes the reciprocal of
-// packed half-precision (16-bit) floating-point elements in "a", storing the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM512_MASK_RECIP_PH does the same as the intrinsic _mm512_mask_recip_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_RECIP_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_RECIP_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_RINT_PH is _mm512_mask_rint_ph: Rounds the packed half-precision
-// (16-bit) floating-point elements in "a" to the nearest even integer value and stores the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_RINT_PH does the same as the intrinsic _mm512_mask_rint_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_RINT_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_RINT_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_SIN_PH is _mm512_mask_sin_ph: Compute the sine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_SIN_PH does the same as the intrinsic _mm512_mask_sin_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_SIN_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_SIN_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_SINCOS_PH is _mm512_mask_sincos_ph: Compute the sine and cosine of
-// packed half-precision (16-bit) floating-point elements in "a" expressed in radians,
-// store the sine in "dst", store the cosine into memory at "mem_addr". Elements are
-// written to their respective locations using writemask "k" (elements are copied from
-// "sin_src" or "cos_src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_SINCOS_PH does the same as the intrinsic _mm512_mask_sincos_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_SINCOS_PH(mem_addr []byte, sin_src M512, cos_src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_SINCOS_PH(mem_addr, sin_src, cos_src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_SIND_PH is _mm512_mask_sind_ph: Compute the sine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in degrees, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_SIND_PH does the same as the intrinsic _mm512_mask_sind_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_SIND_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_SIND_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_SINH_PH is _mm512_mask_sinh_ph: Compute the hyperbolic sine of
-// packed half-precision (16-bit) floating-point elements in "a" expressed in radians, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_SINH_PH does the same as the intrinsic _mm512_mask_sinh_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_SINH_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_SINH_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_SVML_ROUND_PH is _mm512_mask_svml_round_ph: Round the packed
-// half-precision (16-bit) floating-point elements in "a" to the nearest integer value, and
-// store the results as packed half-precision floating-point elements in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512FP16_MM512_MASK_SVML_ROUND_PH does the same as the intrinsic
+// _mm512_mask_svml_round_ph (a sequence).
 func AVX512FP16_MM512_MASK_SVML_ROUND_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_SVML_ROUND_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_TAN_PH is _mm512_mask_tan_ph: Compute the tangent of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_TAN_PH does the same as the intrinsic _mm512_mask_tan_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_TAN_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_TAN_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_TAND_PH is _mm512_mask_tand_ph: Compute the tangent of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in degrees, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_TAND_PH does the same as the intrinsic _mm512_mask_tand_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_TAND_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_TAND_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_TANH_PH is _mm512_mask_tanh_ph: Compute the hyperbolic tangent of
-// packed half-precision (16-bit) floating-point elements in "a" expressed in radians, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_TANH_PH does the same as the intrinsic _mm512_mask_tanh_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_TANH_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_TANH_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_TRUNC_PH is _mm512_mask_trunc_ph: Truncate the packed
-// half-precision (16-bit) floating-point elements in "a", and store the results as packed
-// half-precision floating-point elements in "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_TRUNC_PH does the same as the intrinsic _mm512_mask_trunc_ph (a
+// sequence).
 func AVX512FP16_MM512_MASK_TRUNC_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_TRUNC_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_NEARBYINT_PH is _mm512_nearbyint_ph: Rounds each packed half-precision
-// (16-bit) floating-point element in "a" to the nearest integer value and stores the
-// results as packed half-precision floating-point elements in "dst".
+// AVX512FP16_MM512_NEARBYINT_PH does the same as the intrinsic _mm512_nearbyint_ph (a
+// sequence).
 func AVX512FP16_MM512_NEARBYINT_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_NEARBYINT_PH(a)
 }
 
-// AVX512FP16_MM512_POW_PH is _mm512_pow_ph: Compute the exponential value of packed
-// half-precision (16-bit) floating-point elements in "a" raised by packed elements in "b",
-// and store the results in "dst".
+// AVX512FP16_MM512_POW_PH does the same as the intrinsic _mm512_pow_ph (a sequence).
 func AVX512FP16_MM512_POW_PH(a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_POW_PH(a, b)
 }
 
-// AVX512FP16_MM512_RECIP_PH is _mm512_recip_ph: Computes the reciprocal of packed
-// half-precision (16-bit) floating-point elements in "a", storing the results in "dst".
+// AVX512FP16_MM512_RECIP_PH does the same as the intrinsic _mm512_recip_ph (a sequence).
 func AVX512FP16_MM512_RECIP_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_RECIP_PH(a)
 }
 
-// AVX512FP16_MM512_RINT_PH is _mm512_rint_ph: Rounds the packed half-precision (16-bit)
-// floating-point elements in "a" to the nearest even integer value and stores the results
-// in "dst".
+// AVX512FP16_MM512_RINT_PH does the same as the intrinsic _mm512_rint_ph (a sequence).
 func AVX512FP16_MM512_RINT_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_RINT_PH(a)
 }
 
-// AVX512FP16_MM512_SIN_PH is _mm512_sin_ph: Compute the sine of packed half-precision
-// (16-bit) floating-point elements in "a" expressed in radians, and store the results in
-// "dst".
+// AVX512FP16_MM512_SIN_PH does the same as the intrinsic _mm512_sin_ph (a sequence).
 func AVX512FP16_MM512_SIN_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_SIN_PH(a)
 }
 
-// AVX512FP16_MM512_SINCOS_PH is _mm512_sincos_ph: Compute the sine and cosine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, store the
-// sine in "dst", and store the cosine into memory at "mem_addr".
+// AVX512FP16_MM512_SINCOS_PH does the same as the intrinsic _mm512_sincos_ph (a sequence).
 func AVX512FP16_MM512_SINCOS_PH(mem_addr []byte, a M512) M512 {
 	return internal.AVX512FP16_MM512_SINCOS_PH(mem_addr, a)
 }
 
-// AVX512FP16_MM512_SIND_PH is _mm512_sind_ph: Compute the sine of packed half-precision
-// (16-bit) floating-point elements in "a" expressed in degrees, and store the results in
-// "dst".
+// AVX512FP16_MM512_SIND_PH does the same as the intrinsic _mm512_sind_ph (a sequence).
 func AVX512FP16_MM512_SIND_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_SIND_PH(a)
 }
 
-// AVX512FP16_MM512_SINH_PH is _mm512_sinh_ph: Compute the hyperbolic sine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX512FP16_MM512_SINH_PH does the same as the intrinsic _mm512_sinh_ph (a sequence).
 func AVX512FP16_MM512_SINH_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_SINH_PH(a)
 }
 
-// AVX512FP16_MM512_SVML_ROUND_PH is _mm512_svml_round_ph: Round the packed half-precision
-// (16-bit) floating-point elements in "a" to the nearest integer value, and store the
-// results as packed half-precision floating-point elements in "dst".
+// AVX512FP16_MM512_SVML_ROUND_PH does the same as the intrinsic _mm512_svml_round_ph (a
+// sequence).
 func AVX512FP16_MM512_SVML_ROUND_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_SVML_ROUND_PH(a)
 }
 
-// AVX512FP16_MM512_TAN_PH is _mm512_tan_ph: Compute the tangent of packed half-precision
-// (16-bit) floating-point elements in "a" expressed in radians, and store the results in
-// "dst".
+// AVX512FP16_MM512_TAN_PH does the same as the intrinsic _mm512_tan_ph (a sequence).
 func AVX512FP16_MM512_TAN_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_TAN_PH(a)
 }
 
-// AVX512FP16_MM512_TAND_PH is _mm512_tand_ph: Compute the tangent of packed half-precision
-// (16-bit) floating-point elements in "a" expressed in degrees, and store the results in
-// "dst".
+// AVX512FP16_MM512_TAND_PH does the same as the intrinsic _mm512_tand_ph (a sequence).
 func AVX512FP16_MM512_TAND_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_TAND_PH(a)
 }
 
-// AVX512FP16_MM512_TANH_PH is _mm512_tanh_ph: Compute the hyperbolic tangent of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX512FP16_MM512_TANH_PH does the same as the intrinsic _mm512_tanh_ph (a sequence).
 func AVX512FP16_MM512_TANH_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_TANH_PH(a)
 }
 
-// AVX512FP16_MM512_TRUNC_PH is _mm512_trunc_ph: Truncate the packed half-precision
-// (16-bit) floating-point elements in "a", and store the results as packed half-precision
-// floating-point elements in "dst".
+// AVX512FP16_MM512_TRUNC_PH does the same as the intrinsic _mm512_trunc_ph (a sequence).
 func AVX512FP16_MM512_TRUNC_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_TRUNC_PH(a)
 }
 
-// AVX512FP16_MM_ACOS_PH is _mm_acos_ph: Compute the inverse cosine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX512FP16_MM_ACOS_PH does the same as the intrinsic _mm_acos_ph (a sequence).
 func AVX512FP16_MM_ACOS_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_ACOS_PH(a)
 }
 
-// AVX512FP16_MM_ACOSH_PH is _mm_acosh_ph: Compute the inverse hyperbolic cosine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX512FP16_MM_ACOSH_PH does the same as the intrinsic _mm_acosh_ph (a sequence).
 func AVX512FP16_MM_ACOSH_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_ACOSH_PH(a)
 }
 
-// AVX512FP16_MM_ASIN_PH is _mm_asin_ph: Compute the inverse sine of packed half-precision
-// (16-bit) floating-point elements in "a" expressed in radians, and store the results in
-// "dst".
+// AVX512FP16_MM_ASIN_PH does the same as the intrinsic _mm_asin_ph (a sequence).
 func AVX512FP16_MM_ASIN_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_ASIN_PH(a)
 }
 
-// AVX512FP16_MM_ASINH_PH is _mm_asinh_ph: Compute the inverse hyperbolic sine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX512FP16_MM_ASINH_PH does the same as the intrinsic _mm_asinh_ph (a sequence).
 func AVX512FP16_MM_ASINH_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_ASINH_PH(a)
 }
 
-// AVX512FP16_MM_ATAN2_PH is _mm_atan2_ph: Compute the inverse tangent of packed
-// half-precision (16-bit) floating-point elements in "a" divided by packed elements in
-// "b", and store the results in "dst" expressed in radians.
+// AVX512FP16_MM_ATAN2_PH does the same as the intrinsic _mm_atan2_ph (a sequence).
 func AVX512FP16_MM_ATAN2_PH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_ATAN2_PH(a, b)
 }
 
-// AVX512FP16_MM_ATAN_PH is _mm_atan_ph: Compute the inverse tangent of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX512FP16_MM_ATAN_PH does the same as the intrinsic _mm_atan_ph (a sequence).
 func AVX512FP16_MM_ATAN_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_ATAN_PH(a)
 }
 
-// AVX512FP16_MM_ATANH_PH is _mm_atanh_ph: Compute the inverse hyperbolic tangent of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX512FP16_MM_ATANH_PH does the same as the intrinsic _mm_atanh_ph (a sequence).
 func AVX512FP16_MM_ATANH_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_ATANH_PH(a)
 }
 
-// AVX512FP16_MM_CBRT_PH is _mm_cbrt_ph: Compute the cube root of packed half-precision
-// (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM_CBRT_PH does the same as the intrinsic _mm_cbrt_ph (a sequence).
 func AVX512FP16_MM_CBRT_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_CBRT_PH(a)
 }
 
-// AVX512FP16_MM_CDFNORM_PH is _mm_cdfnorm_ph: Compute the cumulative distribution function
-// of packed half-precision (16-bit) floating-point elements in "a" using the normal
-// distribution, and store the results in "dst".
+// AVX512FP16_MM_CDFNORM_PH does the same as the intrinsic _mm_cdfnorm_ph (a sequence).
 func AVX512FP16_MM_CDFNORM_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_CDFNORM_PH(a)
 }
 
-// AVX512FP16_MM_CDFNORMINV_PH is _mm_cdfnorminv_ph: Compute the inverse cumulative
-// distribution function of packed half-precision (16-bit) floating-point elements in "a"
-// using the normal distribution, and store the results in "dst".
+// AVX512FP16_MM_CDFNORMINV_PH does the same as the intrinsic _mm_cdfnorminv_ph (a
+// sequence).
 func AVX512FP16_MM_CDFNORMINV_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_CDFNORMINV_PH(a)
 }
 
-// AVX512FP16_MM_COS_PH is _mm_cos_ph: Compute the cosine of packed half-precision (16-bit)
-// floating-point elements in "a" expressed in radians, and store the results in "dst".
+// AVX512FP16_MM_COS_PH does the same as the intrinsic _mm_cos_ph (a sequence).
 func AVX512FP16_MM_COS_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_COS_PH(a)
 }
 
-// AVX512FP16_MM_COSD_PH is _mm_cosd_ph: Compute the cosine of packed half-precision
-// (16-bit) floating-point elements in "a" expressed in degrees, and store the results in
-// "dst".
+// AVX512FP16_MM_COSD_PH does the same as the intrinsic _mm_cosd_ph (a sequence).
 func AVX512FP16_MM_COSD_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_COSD_PH(a)
 }
 
-// AVX512FP16_MM_COSH_PH is _mm_cosh_ph: Compute the hyperbolic cosine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX512FP16_MM_COSH_PH does the same as the intrinsic _mm_cosh_ph (a sequence).
 func AVX512FP16_MM_COSH_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_COSH_PH(a)
 }
 
-// AVX512FP16_MM_ERF_PH is _mm_erf_ph: Compute the error function of packed half-precision
-// (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM_ERF_PH does the same as the intrinsic _mm_erf_ph (a sequence).
 func AVX512FP16_MM_ERF_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_ERF_PH(a)
 }
 
-// AVX512FP16_MM_ERFC_PH is _mm_erfc_ph: Compute the complementary error function of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM_ERFC_PH does the same as the intrinsic _mm_erfc_ph (a sequence).
 func AVX512FP16_MM_ERFC_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_ERFC_PH(a)
 }
 
-// AVX512FP16_MM_ERFCINV_PH is _mm_erfcinv_ph: Compute the inverse complementary error
-// function of packed half-precision (16-bit) floating-point elements in "a", and store the
-// results in "dst".
+// AVX512FP16_MM_ERFCINV_PH does the same as the intrinsic _mm_erfcinv_ph (a sequence).
 func AVX512FP16_MM_ERFCINV_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_ERFCINV_PH(a)
 }
 
-// AVX512FP16_MM_ERFINV_PH is _mm_erfinv_ph: Compute the inverse error function of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM_ERFINV_PH does the same as the intrinsic _mm_erfinv_ph (a sequence).
 func AVX512FP16_MM_ERFINV_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_ERFINV_PH(a)
 }
 
-// AVX512FP16_MM_EXP10_PH is _mm_exp10_ph: Compute the exponential value of 10 raised to
-// the power of packed half-precision (16-bit) floating-point elements in "a", and store
-// the results in "dst".
+// AVX512FP16_MM_EXP10_PH does the same as the intrinsic _mm_exp10_ph (a sequence).
 func AVX512FP16_MM_EXP10_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_EXP10_PH(a)
 }
 
-// AVX512FP16_MM_EXP2_PH is _mm_exp2_ph: Compute the exponential value of 2 raised to the
-// power of packed half-precision (16-bit) floating-point elements in "a", and store the
-// results in "dst".
+// AVX512FP16_MM_EXP2_PH does the same as the intrinsic _mm_exp2_ph (a sequence).
 func AVX512FP16_MM_EXP2_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_EXP2_PH(a)
 }
 
-// AVX512FP16_MM_EXP_PH is _mm_exp_ph: Compute the exponential value of "e" raised to the
-// power of packed half-precision (16-bit) floating-point elements in "a", and store the
-// results in "dst".
+// AVX512FP16_MM_EXP_PH does the same as the intrinsic _mm_exp_ph (a sequence).
 func AVX512FP16_MM_EXP_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_EXP_PH(a)
 }
 
-// AVX512FP16_MM_EXPM1_PH is _mm_expm1_ph: Compute the exponential value of "e" raised to
-// the power of packed half-precision (16-bit) floating-point elements in "a", subtract one
-// from each element, and store the results in "dst".
+// AVX512FP16_MM_EXPM1_PH does the same as the intrinsic _mm_expm1_ph (a sequence).
 func AVX512FP16_MM_EXPM1_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_EXPM1_PH(a)
 }
 
-// AVX512FP16_MM_HYPOT_PH is _mm_hypot_ph: Compute the length of the hypotenous of a right
-// triangle, with the lengths of the other two sides of the triangle stored as packed
-// half-precision (16-bit) floating-point elements in "a" and "b", and store the results in
-// "dst".
+// AVX512FP16_MM_HYPOT_PH does the same as the intrinsic _mm_hypot_ph (a sequence).
 func AVX512FP16_MM_HYPOT_PH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_HYPOT_PH(a, b)
 }
 
-// AVX512FP16_MM_INVCBRT_PH is _mm_invcbrt_ph: Compute the inverse cube root of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM_INVCBRT_PH does the same as the intrinsic _mm_invcbrt_ph (a sequence).
 func AVX512FP16_MM_INVCBRT_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_INVCBRT_PH(a)
 }
 
-// AVX512FP16_MM_INVSQRT_PH is _mm_invsqrt_ph: Compute the inverse square root of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM_INVSQRT_PH does the same as the intrinsic _mm_invsqrt_ph (a sequence).
 func AVX512FP16_MM_INVSQRT_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_INVSQRT_PH(a)
 }
 
-// AVX512FP16_MM_LOG10_PH is _mm_log10_ph: Compute the base-10 logarithm of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM_LOG10_PH does the same as the intrinsic _mm_log10_ph (a sequence).
 func AVX512FP16_MM_LOG10_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_LOG10_PH(a)
 }
 
-// AVX512FP16_MM_LOG1P_PH is _mm_log1p_ph: Compute the natural logarithm of one plus packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM_LOG1P_PH does the same as the intrinsic _mm_log1p_ph (a sequence).
 func AVX512FP16_MM_LOG1P_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_LOG1P_PH(a)
 }
 
-// AVX512FP16_MM_LOG2_PH is _mm_log2_ph: Compute the base-2 logarithm of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM_LOG2_PH does the same as the intrinsic _mm_log2_ph (a sequence).
 func AVX512FP16_MM_LOG2_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_LOG2_PH(a)
 }
 
-// AVX512FP16_MM_LOG_PH is _mm_log_ph: Compute the natural logarithm of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM_LOG_PH does the same as the intrinsic _mm_log_ph (a sequence).
 func AVX512FP16_MM_LOG_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_LOG_PH(a)
 }
 
-// AVX512FP16_MM_LOGB_PH is _mm_logb_ph: Convert the exponent of each packed half-precision
-// (16-bit) floating-point element in "a" to a half-precision floating-point number
-// representing the integer exponent, and store the results in "dst". This intrinsic
-// essentially calculates "floor(log2(x))" for each element.
+// AVX512FP16_MM_LOGB_PH does the same as the intrinsic _mm_logb_ph (a sequence).
 func AVX512FP16_MM_LOGB_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_LOGB_PH(a)
 }
 
-// AVX512FP16_MM_POW_PH is _mm_pow_ph: Compute the exponential value of packed
-// half-precision (16-bit) floating-point elements in "a" raised by packed elements in "b",
-// and store the results in "dst".
+// AVX512FP16_MM_POW_PH does the same as the intrinsic _mm_pow_ph (a sequence).
 func AVX512FP16_MM_POW_PH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_POW_PH(a, b)
 }
 
-// AVX512FP16_MM_SIN_PH is _mm_sin_ph: Compute the sine of packed half-precision (16-bit)
-// floating-point elements in "a" expressed in radians, and store the results in "dst".
+// AVX512FP16_MM_SIN_PH does the same as the intrinsic _mm_sin_ph (a sequence).
 func AVX512FP16_MM_SIN_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_SIN_PH(a)
 }
 
-// AVX512FP16_MM_SINCOS_PH is _mm_sincos_ph: Compute the sine and cosine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, store the
-// sine in "dst", and store the cosine into memory at "mem_addr".
+// AVX512FP16_MM_SINCOS_PH does the same as the intrinsic _mm_sincos_ph (a sequence).
 func AVX512FP16_MM_SINCOS_PH(mem_addr []byte, a M128) M128 {
 	return internal.AVX512FP16_MM_SINCOS_PH(mem_addr, a)
 }
 
-// AVX512FP16_MM_SIND_PH is _mm_sind_ph: Compute the sine of packed half-precision (16-bit)
-// floating-point elements in "a" expressed in degrees, and store the results in "dst".
+// AVX512FP16_MM_SIND_PH does the same as the intrinsic _mm_sind_ph (a sequence).
 func AVX512FP16_MM_SIND_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_SIND_PH(a)
 }
 
-// AVX512FP16_MM_SINH_PH is _mm_sinh_ph: Compute the hyperbolic sine of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX512FP16_MM_SINH_PH does the same as the intrinsic _mm_sinh_ph (a sequence).
 func AVX512FP16_MM_SINH_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_SINH_PH(a)
 }
 
-// AVX512FP16_MM_SVML_CEIL_PH is _mm_svml_ceil_ph: Round the packed half-precision (16-bit)
-// floating-point elements in "a" up to an integer value, and store the results as packed
-// half-precision floating-point elements in "dst".
+// AVX512FP16_MM_SVML_CEIL_PH does the same as the intrinsic _mm_svml_ceil_ph (a sequence).
 func AVX512FP16_MM_SVML_CEIL_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_SVML_CEIL_PH(a)
 }
 
-// AVX512FP16_MM_SVML_FLOOR_PH is _mm_svml_floor_ph: Round the packed half-precision
-// (16-bit) floating-point elements in "a" down to an integer value, and store the results
-// as packed half-precision floating-point elements in "dst".
+// AVX512FP16_MM_SVML_FLOOR_PH does the same as the intrinsic _mm_svml_floor_ph (a
+// sequence).
 func AVX512FP16_MM_SVML_FLOOR_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_SVML_FLOOR_PH(a)
 }
 
-// AVX512FP16_MM_SVML_ROUND_PH is _mm_svml_round_ph: Round the packed half-precision
-// (16-bit) floating-point elements in "a" to the nearest integer value, and store the
-// results as packed half-precision floating-point elements in "dst".
+// AVX512FP16_MM_SVML_ROUND_PH does the same as the intrinsic _mm_svml_round_ph (a
+// sequence).
 func AVX512FP16_MM_SVML_ROUND_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_SVML_ROUND_PH(a)
 }
 
-// AVX512FP16_MM_SVML_SQRT_PH is _mm_svml_sqrt_ph: Compute the square root of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
-// Note that this intrinsic is less efficient than "_mm_sqrt_ps".
+// AVX512FP16_MM_SVML_SQRT_PH does the same as the intrinsic _mm_svml_sqrt_ph (a sequence).
 func AVX512FP16_MM_SVML_SQRT_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_SVML_SQRT_PH(a)
 }
 
-// AVX512FP16_MM_TAN_PH is _mm_tan_ph: Compute the tangent of packed half-precision
-// (16-bit) floating-point elements in "a" expressed in radians, and store the results in
-// "dst".
+// AVX512FP16_MM_TAN_PH does the same as the intrinsic _mm_tan_ph (a sequence).
 func AVX512FP16_MM_TAN_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_TAN_PH(a)
 }
 
-// AVX512FP16_MM_TAND_PH is _mm_tand_ph: Compute the tangent of packed half-precision
-// (16-bit) floating-point elements in "a" expressed in degrees, and store the results in
-// "dst".
+// AVX512FP16_MM_TAND_PH does the same as the intrinsic _mm_tand_ph (a sequence).
 func AVX512FP16_MM_TAND_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_TAND_PH(a)
 }
 
-// AVX512FP16_MM_TANH_PH is _mm_tanh_ph: Compute the hyperbolic tangent of packed
-// half-precision (16-bit) floating-point elements in "a" expressed in radians, and store
-// the results in "dst".
+// AVX512FP16_MM_TANH_PH does the same as the intrinsic _mm_tanh_ph (a sequence).
 func AVX512FP16_MM_TANH_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_TANH_PH(a)
 }
 
-// AVX512FP16_MM_TRUNC_PH is _mm_trunc_ph: Truncate the packed half-precision (16-bit)
-// floating-point elements in "a", and store the results as packed half-precision
-// floating-point elements in "dst".
+// AVX512FP16_MM_TRUNC_PH does the same as the intrinsic _mm_trunc_ph (a sequence).
 func AVX512FP16_MM_TRUNC_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_TRUNC_PH(a)
 }
 
-// AVX512FP16_MM_ADD_PH is _mm_add_ph: Add packed half-precision (16-bit) floating-point
-// elements in "a" and "b", and store the results in "dst".
+// AVX512FP16_MM_ADD_PH does the same as the intrinsic _mm_add_ph (vaddph xmm, xmm, xmm).
 func AVX512FP16_MM_ADD_PH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_ADD_PH(a, b)
 }
 
-// AVX512FP16_MM_MASK_ADD_PH is _mm_mask_add_ph: Add packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_ADD_PH does the same as the intrinsic _mm_mask_add_ph (vaddph xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_ADD_PH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_ADD_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_ADD_PH is _mm_maskz_add_ph: Add packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_ADD_PH does the same as the intrinsic _mm_maskz_add_ph (vaddph xmm
+// {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_ADD_PH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_ADD_PH(k, a, b)
 }
 
-// AVX512FP16_MM256_ADD_PH is _mm256_add_ph: Add packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store the results in "dst".
+// AVX512FP16_MM256_ADD_PH does the same as the intrinsic _mm256_add_ph (vaddph ymm, ymm,
+// ymm).
 func AVX512FP16_MM256_ADD_PH(a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_ADD_PH(a, b)
 }
 
-// AVX512FP16_MM256_MASK_ADD_PH is _mm256_mask_add_ph: Add packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_ADD_PH does the same as the intrinsic _mm256_mask_add_ph (vaddph
+// ymm {k}, ymm, ymm).
 func AVX512FP16_MM256_MASK_ADD_PH(src M256, k uint16, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_ADD_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM256_MASKZ_ADD_PH is _mm256_maskz_add_ph: Add packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_ADD_PH does the same as the intrinsic _mm256_maskz_add_ph (vaddph
+// ymm {z}, ymm, ymm).
 func AVX512FP16_MM256_MASKZ_ADD_PH(k uint16, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_ADD_PH(k, a, b)
 }
 
-// AVX512FP16_MM_DIV_PH is _mm_div_ph: Divide packed half-precision (16-bit) floating-point
-// elements in "a" by packed elements in "b", and store the results in "dst".
+// AVX512FP16_MM_DIV_PH does the same as the intrinsic _mm_div_ph (vdivph xmm, xmm, xmm).
 func AVX512FP16_MM_DIV_PH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_DIV_PH(a, b)
 }
 
-// AVX512FP16_MM_MASK_DIV_PH is _mm_mask_div_ph: Divide packed half-precision (16-bit)
-// floating-point elements in "a" by packed elements in "b", and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// AVX512FP16_MM_MASK_DIV_PH does the same as the intrinsic _mm_mask_div_ph (vdivph xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_DIV_PH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_DIV_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_DIV_PH is _mm_maskz_div_ph: Divide packed half-precision (16-bit)
-// floating-point elements in "a" by packed elements in "b", and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_DIV_PH does the same as the intrinsic _mm_maskz_div_ph (vdivph xmm
+// {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_DIV_PH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_DIV_PH(k, a, b)
 }
 
-// AVX512FP16_MM256_DIV_PH is _mm256_div_ph: Divide packed half-precision (16-bit)
-// floating-point elements in "a" by packed elements in "b", and store the results in
-// "dst".
+// AVX512FP16_MM256_DIV_PH does the same as the intrinsic _mm256_div_ph (vdivph ymm, ymm,
+// ymm).
 func AVX512FP16_MM256_DIV_PH(a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_DIV_PH(a, b)
 }
 
-// AVX512FP16_MM256_MASK_DIV_PH is _mm256_mask_div_ph: Divide packed half-precision
-// (16-bit) floating-point elements in "a" by packed elements in "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM256_MASK_DIV_PH does the same as the intrinsic _mm256_mask_div_ph (vdivph
+// ymm {k}, ymm, ymm).
 func AVX512FP16_MM256_MASK_DIV_PH(src M256, k uint16, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_DIV_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM256_MASKZ_DIV_PH is _mm256_maskz_div_ph: Divide packed half-precision
-// (16-bit) floating-point elements in "a" by packed elements in "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512FP16_MM256_MASKZ_DIV_PH does the same as the intrinsic _mm256_maskz_div_ph (vdivph
+// ymm {z}, ymm, ymm).
 func AVX512FP16_MM256_MASKZ_DIV_PH(k uint16, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_DIV_PH(k, a, b)
 }
 
-// AVX512FP16_MM_FMADD_PH is _mm_fmadd_ph: Multiply packed half-precision (16-bit)
-// floating-point elements in "a" and "b", add the intermediate result to packed elements
-// in "c", and store the results in "dst".
+// AVX512FP16_MM_FMADD_PH does the same as the intrinsic _mm_fmadd_ph (vfmadd132ph xmm,
+// xmm, xmm; vfmadd213ph xmm, xmm, xmm; vfmadd231ph xmm, xmm, xmm).
 func AVX512FP16_MM_FMADD_PH(a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_FMADD_PH(a, b, c)
 }
 
-// AVX512FP16_MM_MASK_FMADD_PH is _mm_mask_fmadd_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", add the intermediate result to packed
-// elements in "c", and store the results in "dst" using writemask "k" (elements are copied
-// from "a" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_FMADD_PH does the same as the intrinsic _mm_mask_fmadd_ph
+// (vfmadd132ph xmm {k}, xmm, xmm; vfmadd213ph xmm {k}, xmm, xmm; vfmadd231ph xmm {k}, xmm,
+// xmm).
 func AVX512FP16_MM_MASK_FMADD_PH(a M128, k uint8, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASK_FMADD_PH(a, k, b, c)
 }
 
-// AVX512FP16_MM_MASK3_FMADD_PH is _mm_mask3_fmadd_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", add the intermediate result to packed
-// elements in "c", and store the results in "dst" using writemask "k" (elements are copied
-// from "c" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK3_FMADD_PH does the same as the intrinsic _mm_mask3_fmadd_ph
+// (vfmadd132ph xmm {k}, xmm, xmm; vfmadd213ph xmm {k}, xmm, xmm; vfmadd231ph xmm {k}, xmm,
+// xmm).
 func AVX512FP16_MM_MASK3_FMADD_PH(a M128, b M128, c M128, k uint8) M128 {
 	return internal.AVX512FP16_MM_MASK3_FMADD_PH(a, b, c, k)
 }
 
-// AVX512FP16_MM_MASKZ_FMADD_PH is _mm_maskz_fmadd_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", add the intermediate result to packed
-// elements in "c", and store the results in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_FMADD_PH does the same as the intrinsic _mm_maskz_fmadd_ph
+// (vfmadd132ph xmm {z}, xmm, xmm; vfmadd213ph xmm {z}, xmm, xmm; vfmadd231ph xmm {z}, xmm,
+// xmm).
 func AVX512FP16_MM_MASKZ_FMADD_PH(k uint8, a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FMADD_PH(k, a, b, c)
 }
 
-// AVX512FP16_MM256_FMADD_PH is _mm256_fmadd_ph: Multiply packed half-precision (16-bit)
-// floating-point elements in "a" and "b", add the intermediate result to packed elements
-// in "c", and store the results in "dst".
+// AVX512FP16_MM256_FMADD_PH does the same as the intrinsic _mm256_fmadd_ph (vfmadd132ph
+// ymm, ymm, ymm; vfmadd213ph ymm, ymm, ymm; vfmadd231ph ymm, ymm, ymm).
 func AVX512FP16_MM256_FMADD_PH(a M256, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_FMADD_PH(a, b, c)
 }
 
-// AVX512FP16_MM256_MASK_FMADD_PH is _mm256_mask_fmadd_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", add the intermediate result to packed
-// elements in "c", and store the results in "dst" using writemask "k" (elements are copied
-// from "a" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_FMADD_PH does the same as the intrinsic _mm256_mask_fmadd_ph
+// (vfmadd132ph ymm {k}, ymm, ymm; vfmadd213ph ymm {k}, ymm, ymm; vfmadd231ph ymm {k}, ymm,
+// ymm).
 func AVX512FP16_MM256_MASK_FMADD_PH(a M256, k uint16, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_FMADD_PH(a, k, b, c)
 }
 
-// AVX512FP16_MM256_MASK3_FMADD_PH is _mm256_mask3_fmadd_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", add the intermediate result to packed
-// elements in "c", and store the results in "dst" using writemask "k" (elements are copied
-// from "c" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK3_FMADD_PH does the same as the intrinsic _mm256_mask3_fmadd_ph
+// (vfmadd132ph ymm {k}, ymm, ymm; vfmadd213ph ymm {k}, ymm, ymm; vfmadd231ph ymm {k}, ymm,
+// ymm).
 func AVX512FP16_MM256_MASK3_FMADD_PH(a M256, b M256, c M256, k uint16) M256 {
 	return internal.AVX512FP16_MM256_MASK3_FMADD_PH(a, b, c, k)
 }
 
-// AVX512FP16_MM256_MASKZ_FMADD_PH is _mm256_maskz_fmadd_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", add the intermediate result to packed
-// elements in "c", and store the results in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_FMADD_PH does the same as the intrinsic _mm256_maskz_fmadd_ph
+// (vfmadd132ph ymm {z}, ymm, ymm; vfmadd213ph ymm {z}, ymm, ymm; vfmadd231ph ymm {z}, ymm,
+// ymm).
 func AVX512FP16_MM256_MASKZ_FMADD_PH(k uint16, a M256, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_FMADD_PH(k, a, b, c)
 }
 
-// AVX512FP16_MM_FNMADD_PH is _mm_fnmadd_ph: Multiply packed half-precision (16-bit)
-// floating-point elements in "a" and "b", add the negated intermediate result to packed
-// elements in "c", and store the results in "dst".
+// AVX512FP16_MM_FNMADD_PH does the same as the intrinsic _mm_fnmadd_ph (vfnmadd132ph xmm,
+// xmm, xmm; vfnmadd213ph xmm, xmm, xmm; vfnmadd231ph xmm, xmm, xmm).
 func AVX512FP16_MM_FNMADD_PH(a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_FNMADD_PH(a, b, c)
 }
 
-// AVX512FP16_MM_MASK_FNMADD_PH is _mm_mask_fnmadd_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", add the negated intermediate result to
-// packed elements in "c", and store the results in "dst" using writemask "k" (elements are
-// copied from "a" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_FNMADD_PH does the same as the intrinsic _mm_mask_fnmadd_ph
+// (vfnmadd132ph xmm {k}, xmm, xmm; vfnmadd213ph xmm {k}, xmm, xmm; vfnmadd231ph xmm {k},
+// xmm, xmm).
 func AVX512FP16_MM_MASK_FNMADD_PH(a M128, k uint8, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASK_FNMADD_PH(a, k, b, c)
 }
 
-// AVX512FP16_MM_MASK3_FNMADD_PH is _mm_mask3_fnmadd_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", add the negated intermediate result to
-// packed elements in "c", and store the results in "dst" using writemask "k" (elements are
-// copied from "c" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK3_FNMADD_PH does the same as the intrinsic _mm_mask3_fnmadd_ph
+// (vfnmadd132ph xmm {k}, xmm, xmm; vfnmadd213ph xmm {k}, xmm, xmm; vfnmadd231ph xmm {k},
+// xmm, xmm).
 func AVX512FP16_MM_MASK3_FNMADD_PH(a M128, b M128, c M128, k uint8) M128 {
 	return internal.AVX512FP16_MM_MASK3_FNMADD_PH(a, b, c, k)
 }
 
-// AVX512FP16_MM_MASKZ_FNMADD_PH is _mm_maskz_fnmadd_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", add the negated intermediate result to
-// packed elements in "c", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_FNMADD_PH does the same as the intrinsic _mm_maskz_fnmadd_ph
+// (vfnmadd132ph xmm {z}, xmm, xmm; vfnmadd213ph xmm {z}, xmm, xmm; vfnmadd231ph xmm {z},
+// xmm, xmm).
 func AVX512FP16_MM_MASKZ_FNMADD_PH(k uint8, a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FNMADD_PH(k, a, b, c)
 }
 
-// AVX512FP16_MM256_FNMADD_PH is _mm256_fnmadd_ph: Multiply packed half-precision (16-bit)
-// floating-point elements in "a" and "b", add the negated intermediate result to packed
-// elements in "c", and store the results in "dst".
+// AVX512FP16_MM256_FNMADD_PH does the same as the intrinsic _mm256_fnmadd_ph (vfnmadd132ph
+// ymm, ymm, ymm; vfnmadd213ph ymm, ymm, ymm; vfnmadd231ph ymm, ymm, ymm).
 func AVX512FP16_MM256_FNMADD_PH(a M256, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_FNMADD_PH(a, b, c)
 }
 
-// AVX512FP16_MM256_MASK_FNMADD_PH is _mm256_mask_fnmadd_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", add the negated intermediate result to
-// packed elements in "c", and store the results in "dst" using writemask "k" (elements are
-// copied from "a" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_FNMADD_PH does the same as the intrinsic _mm256_mask_fnmadd_ph
+// (vfnmadd132ph ymm {k}, ymm, ymm; vfnmadd213ph ymm {k}, ymm, ymm; vfnmadd231ph ymm {k},
+// ymm, ymm).
 func AVX512FP16_MM256_MASK_FNMADD_PH(a M256, k uint16, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_FNMADD_PH(a, k, b, c)
 }
 
-// AVX512FP16_MM256_MASK3_FNMADD_PH is _mm256_mask3_fnmadd_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", add the negated
-// intermediate result to packed elements in "c", and store the results in "dst" using
-// writemask "k" (elements are copied from "c" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK3_FNMADD_PH does the same as the intrinsic _mm256_mask3_fnmadd_ph
+// (vfnmadd132ph ymm {k}, ymm, ymm; vfnmadd213ph ymm {k}, ymm, ymm; vfnmadd231ph ymm {k},
+// ymm, ymm).
 func AVX512FP16_MM256_MASK3_FNMADD_PH(a M256, b M256, c M256, k uint16) M256 {
 	return internal.AVX512FP16_MM256_MASK3_FNMADD_PH(a, b, c, k)
 }
 
-// AVX512FP16_MM256_MASKZ_FNMADD_PH is _mm256_maskz_fnmadd_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", add the negated
-// intermediate result to packed elements in "c", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_FNMADD_PH does the same as the intrinsic _mm256_maskz_fnmadd_ph
+// (vfnmadd132ph ymm {z}, ymm, ymm; vfnmadd213ph ymm {z}, ymm, ymm; vfnmadd231ph ymm {z},
+// ymm, ymm).
 func AVX512FP16_MM256_MASKZ_FNMADD_PH(k uint16, a M256, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_FNMADD_PH(k, a, b, c)
 }
 
-// AVX512FP16_MM_FMSUB_PH is _mm_fmsub_ph: Multiply packed half-precision (16-bit)
-// floating-point elements in "a" and "b", subtract packed elements in "c" from the
-// intermediate result, and store the results in "dst".
+// AVX512FP16_MM_FMSUB_PH does the same as the intrinsic _mm_fmsub_ph (vfmsub132ph xmm,
+// xmm, xmm; vfmsub213ph xmm, xmm, xmm; vfmsub231ph xmm, xmm, xmm).
 func AVX512FP16_MM_FMSUB_PH(a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_FMSUB_PH(a, b, c)
 }
 
-// AVX512FP16_MM_MASK_FMSUB_PH is _mm_mask_fmsub_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", subtract packed elements in "c" from
-// the intermediate result, and store the results in "dst" using writemask "k" (elements
-// are copied from "a" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_FMSUB_PH does the same as the intrinsic _mm_mask_fmsub_ph
+// (vfmsub132ph xmm {k}, xmm, xmm; vfmsub213ph xmm {k}, xmm, xmm; vfmsub231ph xmm {k}, xmm,
+// xmm).
 func AVX512FP16_MM_MASK_FMSUB_PH(a M128, k uint8, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASK_FMSUB_PH(a, k, b, c)
 }
 
-// AVX512FP16_MM_MASK3_FMSUB_PH is _mm_mask3_fmsub_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", subtract packed elements in "c" from
-// the intermediate result, and store the results in "dst" using writemask "k" (elements
-// are copied from "c" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK3_FMSUB_PH does the same as the intrinsic _mm_mask3_fmsub_ph
+// (vfmsub132ph xmm {k}, xmm, xmm; vfmsub213ph xmm {k}, xmm, xmm; vfmsub231ph xmm {k}, xmm,
+// xmm).
 func AVX512FP16_MM_MASK3_FMSUB_PH(a M128, b M128, c M128, k uint8) M128 {
 	return internal.AVX512FP16_MM_MASK3_FMSUB_PH(a, b, c, k)
 }
 
-// AVX512FP16_MM_MASKZ_FMSUB_PH is _mm_maskz_fmsub_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", subtract packed elements in "c" from
-// the intermediate result, and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_FMSUB_PH does the same as the intrinsic _mm_maskz_fmsub_ph
+// (vfmsub132ph xmm {z}, xmm, xmm; vfmsub213ph xmm {z}, xmm, xmm; vfmsub231ph xmm {z}, xmm,
+// xmm).
 func AVX512FP16_MM_MASKZ_FMSUB_PH(k uint8, a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FMSUB_PH(k, a, b, c)
 }
 
-// AVX512FP16_MM256_FMSUB_PH is _mm256_fmsub_ph: Multiply packed half-precision (16-bit)
-// floating-point elements in "a" and "b", subtract packed elements in "c" from the
-// intermediate result, and store the results in "dst".
+// AVX512FP16_MM256_FMSUB_PH does the same as the intrinsic _mm256_fmsub_ph (vfmsub132ph
+// ymm, ymm, ymm; vfmsub213ph ymm, ymm, ymm; vfmsub231ph ymm, ymm, ymm).
 func AVX512FP16_MM256_FMSUB_PH(a M256, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_FMSUB_PH(a, b, c)
 }
 
-// AVX512FP16_MM256_MASK_FMSUB_PH is _mm256_mask_fmsub_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", subtract packed elements in "c" from
-// the intermediate result, and store the results in "dst" using writemask "k" (elements
-// are copied from "a" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_FMSUB_PH does the same as the intrinsic _mm256_mask_fmsub_ph
+// (vfmsub132ph ymm {k}, ymm, ymm; vfmsub213ph ymm {k}, ymm, ymm; vfmsub231ph ymm {k}, ymm,
+// ymm).
 func AVX512FP16_MM256_MASK_FMSUB_PH(a M256, k uint16, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_FMSUB_PH(a, k, b, c)
 }
 
-// AVX512FP16_MM256_MASK3_FMSUB_PH is _mm256_mask3_fmsub_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", subtract packed elements in "c" from
-// the intermediate result, and store the results in "dst" using writemask "k" (elements
-// are copied from "c" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK3_FMSUB_PH does the same as the intrinsic _mm256_mask3_fmsub_ph
+// (vfmsub132ph ymm {k}, ymm, ymm; vfmsub213ph ymm {k}, ymm, ymm; vfmsub231ph ymm {k}, ymm,
+// ymm).
 func AVX512FP16_MM256_MASK3_FMSUB_PH(a M256, b M256, c M256, k uint16) M256 {
 	return internal.AVX512FP16_MM256_MASK3_FMSUB_PH(a, b, c, k)
 }
 
-// AVX512FP16_MM256_MASKZ_FMSUB_PH is _mm256_maskz_fmsub_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", subtract packed elements in "c" from
-// the intermediate result, and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_FMSUB_PH does the same as the intrinsic _mm256_maskz_fmsub_ph
+// (vfmsub132ph ymm {z}, ymm, ymm; vfmsub213ph ymm {z}, ymm, ymm; vfmsub231ph ymm {z}, ymm,
+// ymm).
 func AVX512FP16_MM256_MASKZ_FMSUB_PH(k uint16, a M256, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_FMSUB_PH(k, a, b, c)
 }
 
-// AVX512FP16_MM_FNMSUB_PH is _mm_fnmsub_ph: Multiply packed half-precision (16-bit)
-// floating-point elements in "a" and "b", subtract packed elements in "c" from the negated
-// intermediate result, and store the results in "dst".
+// AVX512FP16_MM_FNMSUB_PH does the same as the intrinsic _mm_fnmsub_ph (vfnmsub132ph xmm,
+// xmm, xmm; vfnmsub213ph xmm, xmm, xmm; vfnmsub231ph xmm, xmm, xmm).
 func AVX512FP16_MM_FNMSUB_PH(a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_FNMSUB_PH(a, b, c)
 }
 
-// AVX512FP16_MM_MASK_FNMSUB_PH is _mm_mask_fnmsub_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", subtract packed elements in "c" from
-// the negated intermediate result, and store the results in "dst" using writemask "k"
-// (elements are copied from "a" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_FNMSUB_PH does the same as the intrinsic _mm_mask_fnmsub_ph
+// (vfnmsub132ph xmm {k}, xmm, xmm; vfnmsub213ph xmm {k}, xmm, xmm; vfnmsub231ph xmm {k},
+// xmm, xmm).
 func AVX512FP16_MM_MASK_FNMSUB_PH(a M128, k uint8, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASK_FNMSUB_PH(a, k, b, c)
 }
 
-// AVX512FP16_MM_MASK3_FNMSUB_PH is _mm_mask3_fnmsub_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", subtract packed elements in "c" from
-// the negated intermediate result, and store the results in "dst" using writemask "k"
-// (elements are copied from "c" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK3_FNMSUB_PH does the same as the intrinsic _mm_mask3_fnmsub_ph
+// (vfnmsub132ph xmm {k}, xmm, xmm; vfnmsub213ph xmm {k}, xmm, xmm; vfnmsub231ph xmm {k},
+// xmm, xmm).
 func AVX512FP16_MM_MASK3_FNMSUB_PH(a M128, b M128, c M128, k uint8) M128 {
 	return internal.AVX512FP16_MM_MASK3_FNMSUB_PH(a, b, c, k)
 }
 
-// AVX512FP16_MM_MASKZ_FNMSUB_PH is _mm_maskz_fnmsub_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", subtract packed elements in "c" from
-// the negated intermediate result, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_FNMSUB_PH does the same as the intrinsic _mm_maskz_fnmsub_ph
+// (vfnmsub132ph xmm {z}, xmm, xmm; vfnmsub213ph xmm {z}, xmm, xmm; vfnmsub231ph xmm {z},
+// xmm, xmm).
 func AVX512FP16_MM_MASKZ_FNMSUB_PH(k uint8, a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FNMSUB_PH(k, a, b, c)
 }
 
-// AVX512FP16_MM256_FNMSUB_PH is _mm256_fnmsub_ph: Multiply packed half-precision (16-bit)
-// floating-point elements in "a" and "b", subtract packed elements in "c" from the negated
-// intermediate result, and store the results in "dst".
+// AVX512FP16_MM256_FNMSUB_PH does the same as the intrinsic _mm256_fnmsub_ph (vfnmsub132ph
+// ymm, ymm, ymm; vfnmsub213ph ymm, ymm, ymm; vfnmsub231ph ymm, ymm, ymm).
 func AVX512FP16_MM256_FNMSUB_PH(a M256, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_FNMSUB_PH(a, b, c)
 }
 
-// AVX512FP16_MM256_MASK_FNMSUB_PH is _mm256_mask_fnmsub_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", subtract packed elements in "c" from
-// the negated intermediate result, and store the results in "dst" using writemask "k"
-// (elements are copied from "a" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_FNMSUB_PH does the same as the intrinsic _mm256_mask_fnmsub_ph
+// (vfnmsub132ph ymm {k}, ymm, ymm; vfnmsub213ph ymm {k}, ymm, ymm; vfnmsub231ph ymm {k},
+// ymm, ymm).
 func AVX512FP16_MM256_MASK_FNMSUB_PH(a M256, k uint16, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_FNMSUB_PH(a, k, b, c)
 }
 
-// AVX512FP16_MM256_MASK3_FNMSUB_PH is _mm256_mask3_fnmsub_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", subtract packed elements
-// in "c" from the negated intermediate result, and store the results in "dst" using
-// writemask "k" (elements are copied from "c" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK3_FNMSUB_PH does the same as the intrinsic _mm256_mask3_fnmsub_ph
+// (vfnmsub132ph ymm {k}, ymm, ymm; vfnmsub213ph ymm {k}, ymm, ymm; vfnmsub231ph ymm {k},
+// ymm, ymm).
 func AVX512FP16_MM256_MASK3_FNMSUB_PH(a M256, b M256, c M256, k uint16) M256 {
 	return internal.AVX512FP16_MM256_MASK3_FNMSUB_PH(a, b, c, k)
 }
 
-// AVX512FP16_MM256_MASKZ_FNMSUB_PH is _mm256_maskz_fnmsub_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", subtract packed elements
-// in "c" from the negated intermediate result, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_FNMSUB_PH does the same as the intrinsic _mm256_maskz_fnmsub_ph
+// (vfnmsub132ph ymm {z}, ymm, ymm; vfnmsub213ph ymm {z}, ymm, ymm; vfnmsub231ph ymm {z},
+// ymm, ymm).
 func AVX512FP16_MM256_MASKZ_FNMSUB_PH(k uint16, a M256, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_FNMSUB_PH(k, a, b, c)
 }
 
-// AVX512FP16_MM_FMADDSUB_PH is _mm_fmaddsub_ph: Multiply packed half-precision (16-bit)
-// floating-point elements in "a" and "b", alternatively add and subtract packed elements
-// in "c" to/from the intermediate result, and store the results in "dst".
+// AVX512FP16_MM_FMADDSUB_PH does the same as the intrinsic _mm_fmaddsub_ph (vfmaddsub132ph
+// xmm, xmm, xmm; vfmaddsub213ph xmm, xmm, xmm; vfmaddsub231ph xmm, xmm, xmm).
 func AVX512FP16_MM_FMADDSUB_PH(a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_FMADDSUB_PH(a, b, c)
 }
 
-// AVX512FP16_MM_MASK_FMADDSUB_PH is _mm_mask_fmaddsub_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", alternatively add and subtract packed
-// elements in "c" to/from the intermediate result, and store the results in "dst" using
-// writemask "k" (elements are copied from "a" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_FMADDSUB_PH does the same as the intrinsic _mm_mask_fmaddsub_ph
+// (vfmaddsub132ph xmm {k}, xmm, xmm; vfmaddsub213ph xmm {k}, xmm, xmm; vfmaddsub231ph xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_FMADDSUB_PH(a M128, k uint8, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASK_FMADDSUB_PH(a, k, b, c)
 }
 
-// AVX512FP16_MM_MASK3_FMADDSUB_PH is _mm_mask3_fmaddsub_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", alternatively add and subtract packed
-// elements in "c" to/from the intermediate result, and store the results in "dst" using
-// writemask "k" (elements are copied from "c" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK3_FMADDSUB_PH does the same as the intrinsic _mm_mask3_fmaddsub_ph
+// (vfmaddsub132ph xmm {k}, xmm, xmm; vfmaddsub213ph xmm {k}, xmm, xmm; vfmaddsub231ph xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK3_FMADDSUB_PH(a M128, b M128, c M128, k uint8) M128 {
 	return internal.AVX512FP16_MM_MASK3_FMADDSUB_PH(a, b, c, k)
 }
 
-// AVX512FP16_MM_MASKZ_FMADDSUB_PH is _mm_maskz_fmaddsub_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", alternatively add and subtract packed
-// elements in "c" to/from the intermediate result, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_FMADDSUB_PH does the same as the intrinsic _mm_maskz_fmaddsub_ph
+// (vfmaddsub132ph xmm {z}, xmm, xmm; vfmaddsub213ph xmm {z}, xmm, xmm; vfmaddsub231ph xmm
+// {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_FMADDSUB_PH(k uint8, a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FMADDSUB_PH(k, a, b, c)
 }
 
-// AVX512FP16_MM256_FMADDSUB_PH is _mm256_fmaddsub_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", alternatively add and subtract packed
-// elements in "c" to/from the intermediate result, and store the results in "dst".
+// AVX512FP16_MM256_FMADDSUB_PH does the same as the intrinsic _mm256_fmaddsub_ph
+// (vfmaddsub132ph ymm, ymm, ymm; vfmaddsub213ph ymm, ymm, ymm; vfmaddsub231ph ymm, ymm,
+// ymm).
 func AVX512FP16_MM256_FMADDSUB_PH(a M256, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_FMADDSUB_PH(a, b, c)
 }
 
-// AVX512FP16_MM256_MASK_FMADDSUB_PH is _mm256_mask_fmaddsub_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", alternatively add and
-// subtract packed elements in "c" to/from the intermediate result, and store the results
-// in "dst" using writemask "k" (elements are copied from "a" when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM256_MASK_FMADDSUB_PH does the same as the intrinsic _mm256_mask_fmaddsub_ph
+// (vfmaddsub132ph ymm {k}, ymm, ymm; vfmaddsub213ph ymm {k}, ymm, ymm; vfmaddsub231ph ymm
+// {k}, ymm, ymm).
 func AVX512FP16_MM256_MASK_FMADDSUB_PH(a M256, k uint16, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_FMADDSUB_PH(a, k, b, c)
 }
 
-// AVX512FP16_MM256_MASK3_FMADDSUB_PH is _mm256_mask3_fmaddsub_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", alternatively add and
-// subtract packed elements in "c" to/from the intermediate result, and store the results
-// in "dst" using writemask "k" (elements are copied from "c" when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM256_MASK3_FMADDSUB_PH does the same as the intrinsic
+// _mm256_mask3_fmaddsub_ph (vfmaddsub132ph ymm {k}, ymm, ymm; vfmaddsub213ph ymm {k}, ymm,
+// ymm; vfmaddsub231ph ymm {k}, ymm, ymm).
 func AVX512FP16_MM256_MASK3_FMADDSUB_PH(a M256, b M256, c M256, k uint16) M256 {
 	return internal.AVX512FP16_MM256_MASK3_FMADDSUB_PH(a, b, c, k)
 }
 
-// AVX512FP16_MM256_MASKZ_FMADDSUB_PH is _mm256_maskz_fmaddsub_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", alternatively add and
-// subtract packed elements in "c" to/from the intermediate result, and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512FP16_MM256_MASKZ_FMADDSUB_PH does the same as the intrinsic
+// _mm256_maskz_fmaddsub_ph (vfmaddsub132ph ymm {z}, ymm, ymm; vfmaddsub213ph ymm {z}, ymm,
+// ymm; vfmaddsub231ph ymm {z}, ymm, ymm).
 func AVX512FP16_MM256_MASKZ_FMADDSUB_PH(k uint16, a M256, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_FMADDSUB_PH(k, a, b, c)
 }
 
-// AVX512FP16_MM_FMSUBADD_PH is _mm_fmsubadd_ph: Multiply packed half-precision (16-bit)
-// floating-point elements in "a" and "b", alternatively subtract and add packed elements
-// in "c" to/from the intermediate result, and store the results in "dst".
+// AVX512FP16_MM_FMSUBADD_PH does the same as the intrinsic _mm_fmsubadd_ph (vfmsubadd132ph
+// xmm, xmm, xmm; vfmsubadd213ph xmm, xmm, xmm; vfmsubadd231ph xmm, xmm, xmm).
 func AVX512FP16_MM_FMSUBADD_PH(a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_FMSUBADD_PH(a, b, c)
 }
 
-// AVX512FP16_MM_MASK_FMSUBADD_PH is _mm_mask_fmsubadd_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", alternatively subtract and add packed
-// elements in "c" to/from the intermediate result, and store the results in "dst" using
-// writemask "k" (elements are copied from "a" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_FMSUBADD_PH does the same as the intrinsic _mm_mask_fmsubadd_ph
+// (vfmsubadd132ph xmm {k}, xmm, xmm; vfmsubadd213ph xmm {k}, xmm, xmm; vfmsubadd231ph xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_FMSUBADD_PH(a M128, k uint8, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASK_FMSUBADD_PH(a, k, b, c)
 }
 
-// AVX512FP16_MM_MASK3_FMSUBADD_PH is _mm_mask3_fmsubadd_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", alternatively subtract and add packed
-// elements in "c" to/from the intermediate result, and store the results in "dst" using
-// writemask "k" (elements are copied from "c" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK3_FMSUBADD_PH does the same as the intrinsic _mm_mask3_fmsubadd_ph
+// (vfmsubadd132ph xmm {k}, xmm, xmm; vfmsubadd213ph xmm {k}, xmm, xmm; vfmsubadd231ph xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK3_FMSUBADD_PH(a M128, b M128, c M128, k uint8) M128 {
 	return internal.AVX512FP16_MM_MASK3_FMSUBADD_PH(a, b, c, k)
 }
 
-// AVX512FP16_MM_MASKZ_FMSUBADD_PH is _mm_maskz_fmsubadd_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", alternatively subtract and add packed
-// elements in "c" to/from the intermediate result, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_FMSUBADD_PH does the same as the intrinsic _mm_maskz_fmsubadd_ph
+// (vfmsubadd132ph xmm {z}, xmm, xmm; vfmsubadd213ph xmm {z}, xmm, xmm; vfmsubadd231ph xmm
+// {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_FMSUBADD_PH(k uint8, a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FMSUBADD_PH(k, a, b, c)
 }
 
-// AVX512FP16_MM256_FMSUBADD_PH is _mm256_fmsubadd_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", alternatively subtract and add packed
-// elements in "c" to/from the intermediate result, and store the results in "dst".
+// AVX512FP16_MM256_FMSUBADD_PH does the same as the intrinsic _mm256_fmsubadd_ph
+// (vfmsubadd132ph ymm, ymm, ymm; vfmsubadd213ph ymm, ymm, ymm; vfmsubadd231ph ymm, ymm,
+// ymm).
 func AVX512FP16_MM256_FMSUBADD_PH(a M256, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_FMSUBADD_PH(a, b, c)
 }
 
-// AVX512FP16_MM256_MASK_FMSUBADD_PH is _mm256_mask_fmsubadd_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", alternatively subtract
-// and add packed elements in "c" to/from the intermediate result, and store the results in
-// "dst" using writemask "k" (elements are copied from "a" when the corresponding mask bit
-// is not set).
+// AVX512FP16_MM256_MASK_FMSUBADD_PH does the same as the intrinsic _mm256_mask_fmsubadd_ph
+// (vfmsubadd132ph ymm {k}, ymm, ymm; vfmsubadd213ph ymm {k}, ymm, ymm; vfmsubadd231ph ymm
+// {k}, ymm, ymm).
 func AVX512FP16_MM256_MASK_FMSUBADD_PH(a M256, k uint16, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_FMSUBADD_PH(a, k, b, c)
 }
 
-// AVX512FP16_MM256_MASK3_FMSUBADD_PH is _mm256_mask3_fmsubadd_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", alternatively subtract
-// and add packed elements in "c" to/from the intermediate result, and store the results in
-// "dst" using writemask "k" (elements are copied from "c" when the corresponding mask bit
-// is not set).
+// AVX512FP16_MM256_MASK3_FMSUBADD_PH does the same as the intrinsic
+// _mm256_mask3_fmsubadd_ph (vfmsubadd132ph ymm {k}, ymm, ymm; vfmsubadd213ph ymm {k}, ymm,
+// ymm; vfmsubadd231ph ymm {k}, ymm, ymm).
 func AVX512FP16_MM256_MASK3_FMSUBADD_PH(a M256, b M256, c M256, k uint16) M256 {
 	return internal.AVX512FP16_MM256_MASK3_FMSUBADD_PH(a, b, c, k)
 }
 
-// AVX512FP16_MM256_MASKZ_FMSUBADD_PH is _mm256_maskz_fmsubadd_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", alternatively subtract
-// and add packed elements in "c" to/from the intermediate result, and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512FP16_MM256_MASKZ_FMSUBADD_PH does the same as the intrinsic
+// _mm256_maskz_fmsubadd_ph (vfmsubadd132ph ymm {z}, ymm, ymm; vfmsubadd213ph ymm {z}, ymm,
+// ymm; vfmsubadd231ph ymm {z}, ymm, ymm).
 func AVX512FP16_MM256_MASKZ_FMSUBADD_PH(k uint16, a M256, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_FMSUBADD_PH(k, a, b, c)
 }
 
-// AVX512FP16_MM_SUB_PH is _mm_sub_ph: Subtract packed half-precision (16-bit)
-// floating-point elements in "b" from packed half-precision (16-bit) floating-point
-// elements in "a", and store the results in "dst".
+// AVX512FP16_MM_SUB_PH does the same as the intrinsic _mm_sub_ph (vsubph xmm, xmm, xmm).
 func AVX512FP16_MM_SUB_PH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_SUB_PH(a, b)
 }
 
-// AVX512FP16_MM_MASK_SUB_PH is _mm_mask_sub_ph: Subtract packed half-precision (16-bit)
-// floating-point elements in "b" from packed half-precision (16-bit) floating-point
-// elements in "a", and store the results in "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_SUB_PH does the same as the intrinsic _mm_mask_sub_ph (vsubph xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_SUB_PH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_SUB_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_SUB_PH is _mm_maskz_sub_ph: Subtract packed half-precision (16-bit)
-// floating-point elements in "b" from packed half-precision (16-bit) floating-point
-// elements in "a", and store the results in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_SUB_PH does the same as the intrinsic _mm_maskz_sub_ph (vsubph xmm
+// {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_SUB_PH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_SUB_PH(k, a, b)
 }
 
-// AVX512FP16_MM256_SUB_PH is _mm256_sub_ph: Subtract packed half-precision (16-bit)
-// floating-point elements in "b" from packed half-precision (16-bit) floating-point
-// elements in "a", and store the results in "dst".
+// AVX512FP16_MM256_SUB_PH does the same as the intrinsic _mm256_sub_ph (vsubph ymm, ymm,
+// ymm).
 func AVX512FP16_MM256_SUB_PH(a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_SUB_PH(a, b)
 }
 
-// AVX512FP16_MM256_MASK_SUB_PH is _mm256_mask_sub_ph: Subtract packed half-precision
-// (16-bit) floating-point elements in "b" from packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_SUB_PH does the same as the intrinsic _mm256_mask_sub_ph (vsubph
+// ymm {k}, ymm, ymm).
 func AVX512FP16_MM256_MASK_SUB_PH(src M256, k uint16, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_SUB_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM256_MASKZ_SUB_PH is _mm256_maskz_sub_ph: Subtract packed half-precision
-// (16-bit) floating-point elements in "b" from packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_SUB_PH does the same as the intrinsic _mm256_maskz_sub_ph (vsubph
+// ymm {z}, ymm, ymm).
 func AVX512FP16_MM256_MASKZ_SUB_PH(k uint16, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_SUB_PH(k, a, b)
 }
 
-// AVX512FP16_MM_MUL_PH is _mm_mul_ph: Multiply packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store the results in "dst".
+// AVX512FP16_MM_MUL_PH does the same as the intrinsic _mm_mul_ph (vmulph xmm, xmm, xmm).
 func AVX512FP16_MM_MUL_PH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MUL_PH(a, b)
 }
 
-// AVX512FP16_MM_MASK_MUL_PH is _mm_mask_mul_ph: Multiply packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_MUL_PH does the same as the intrinsic _mm_mask_mul_ph (vmulph xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_MUL_PH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_MUL_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_MUL_PH is _mm_maskz_mul_ph: Multiply packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_MUL_PH does the same as the intrinsic _mm_maskz_mul_ph (vmulph xmm
+// {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_MUL_PH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_MUL_PH(k, a, b)
 }
 
-// AVX512FP16_MM256_MUL_PH is _mm256_mul_ph: Multiply packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store the results in "dst".
+// AVX512FP16_MM256_MUL_PH does the same as the intrinsic _mm256_mul_ph (vmulph ymm, ymm,
+// ymm).
 func AVX512FP16_MM256_MUL_PH(a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MUL_PH(a, b)
 }
 
-// AVX512FP16_MM256_MASK_MUL_PH is _mm256_mask_mul_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512FP16_MM256_MASK_MUL_PH does the same as the intrinsic _mm256_mask_mul_ph (vmulph
+// ymm {k}, ymm, ymm).
 func AVX512FP16_MM256_MASK_MUL_PH(src M256, k uint16, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_MUL_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM256_MASKZ_MUL_PH is _mm256_maskz_mul_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_MUL_PH does the same as the intrinsic _mm256_maskz_mul_ph (vmulph
+// ymm {z}, ymm, ymm).
 func AVX512FP16_MM256_MASKZ_MUL_PH(k uint16, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_MUL_PH(k, a, b)
 }
 
-// AVX512FP16_MM_FMUL_PCH is _mm_fmul_pch: Multiply packed complex numbers in "a" and "b",
-// and store the results in "dst". Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_FMUL_PCH does the same as the intrinsic _mm_fmul_pch (vfmulcph xmm, xmm,
+// xmm).
 func AVX512FP16_MM_FMUL_PCH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_FMUL_PCH(a, b)
 }
 
-// AVX512FP16_MM_MUL_PCH is _mm_mul_pch: Multiply packed complex numbers in "a" and "b",
-// and store the results in "dst". Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_MUL_PCH does the same as the intrinsic _mm_mul_pch (vfmulcph xmm, xmm,
+// xmm).
 func AVX512FP16_MM_MUL_PCH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MUL_PCH(a, b)
 }
 
-// AVX512FP16_MM_MASK_FMUL_PCH is _mm_mask_fmul_pch: Multiply packed complex numbers in "a"
-// and "b", and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set). Each complex number is composed of
-// two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_MASK_FMUL_PCH does the same as the intrinsic _mm_mask_fmul_pch (vfmulcph
+// xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_FMUL_PCH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_FMUL_PCH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASK_MUL_PCH is _mm_mask_mul_pch: Multiply packed complex numbers in "a"
-// and "b", and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set). Each complex number is composed of
-// two adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_MASK_MUL_PCH does the same as the intrinsic _mm_mask_mul_pch (vfmulcph xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_MUL_PCH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_MUL_PCH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_FMUL_PCH is _mm_maskz_fmul_pch: Multiply packed complex numbers in
-// "a" and "b", and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set). Each complex number is composed of two
-// adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_MASKZ_FMUL_PCH does the same as the intrinsic _mm_maskz_fmul_pch (vfmulcph
+// xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_FMUL_PCH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FMUL_PCH(k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_MUL_PCH is _mm_maskz_mul_pch: Multiply packed complex numbers in "a"
-// and "b", and store the results in "dst" using zeromask "k" (elements are zeroed out when
-// the corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_MASKZ_MUL_PCH does the same as the intrinsic _mm_maskz_mul_pch (vfmulcph
+// xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_MUL_PCH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_MUL_PCH(k, a, b)
 }
 
-// AVX512FP16_MM256_FMUL_PCH is _mm256_fmul_pch: Multiply packed complex numbers in "a" and
-// "b", and store the results in "dst". Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM256_FMUL_PCH does the same as the intrinsic _mm256_fmul_pch (vfmulcph ymm,
+// ymm, ymm).
 func AVX512FP16_MM256_FMUL_PCH(a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_FMUL_PCH(a, b)
 }
 
-// AVX512FP16_MM256_MUL_PCH is _mm256_mul_pch: Multiply packed complex numbers in "a" and
-// "b", and store the results in "dst". Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM256_MUL_PCH does the same as the intrinsic _mm256_mul_pch (vfmulcph ymm,
+// ymm, ymm).
 func AVX512FP16_MM256_MUL_PCH(a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MUL_PCH(a, b)
 }
 
-// AVX512FP16_MM256_MASK_FMUL_PCH is _mm256_mask_fmul_pch: Multiply packed complex numbers
-// in "a" and "b", and store the results in "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set). Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM256_MASK_FMUL_PCH does the same as the intrinsic _mm256_mask_fmul_pch
+// (vfmulcph ymm {k}, ymm, ymm).
 func AVX512FP16_MM256_MASK_FMUL_PCH(src M256, k uint8, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_FMUL_PCH(src, k, a, b)
 }
 
-// AVX512FP16_MM256_MASK_MUL_PCH is _mm256_mask_mul_pch: Multiply packed complex numbers in
-// "a" and "b", and store the results in "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set). Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM256_MASK_MUL_PCH does the same as the intrinsic _mm256_mask_mul_pch
+// (vfmulcph ymm {k}, ymm, ymm).
 func AVX512FP16_MM256_MASK_MUL_PCH(src M256, k uint8, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_MUL_PCH(src, k, a, b)
 }
 
-// AVX512FP16_MM256_MASKZ_FMUL_PCH is _mm256_maskz_fmul_pch: Multiply packed complex
-// numbers in "a" and "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set). Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM256_MASKZ_FMUL_PCH does the same as the intrinsic _mm256_maskz_fmul_pch
+// (vfmulcph ymm {z}, ymm, ymm).
 func AVX512FP16_MM256_MASKZ_FMUL_PCH(k uint8, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_FMUL_PCH(k, a, b)
 }
 
-// AVX512FP16_MM256_MASKZ_MUL_PCH is _mm256_maskz_mul_pch: Multiply packed complex numbers
-// in "a" and "b", and store the results in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set). Each complex number is composed of two
-// adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM256_MASKZ_MUL_PCH does the same as the intrinsic _mm256_maskz_mul_pch
+// (vfmulcph ymm {z}, ymm, ymm).
 func AVX512FP16_MM256_MASKZ_MUL_PCH(k uint8, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_MUL_PCH(k, a, b)
 }
 
-// AVX512FP16_MM_FCMUL_PCH is _mm_fcmul_pch: Multiply packed complex numbers in "a" by the
-// complex conjugates of packed complex numbers in "b", and store the results in "dst".
-// Each complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or
-// the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_FCMUL_PCH does the same as the intrinsic _mm_fcmul_pch (vfcmulcph xmm,
+// xmm, xmm).
 func AVX512FP16_MM_FCMUL_PCH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_FCMUL_PCH(a, b)
 }
 
-// AVX512FP16_MM_CMUL_PCH is _mm_cmul_pch: Multiply packed complex numbers in "a" by the
-// complex conjugates of packed complex numbers in "b", and store the results in "dst".
-// Each complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or
-// the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_CMUL_PCH does the same as the intrinsic _mm_cmul_pch (vfcmulcph xmm, xmm,
+// xmm).
 func AVX512FP16_MM_CMUL_PCH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_CMUL_PCH(a, b)
 }
 
-// AVX512FP16_MM_MASK_FCMUL_PCH is _mm_mask_fcmul_pch: Multiply packed complex numbers in
-// "a" by the complex conjugates of packed complex numbers in "b", and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_MASK_FCMUL_PCH does the same as the intrinsic _mm_mask_fcmul_pch
+// (vfcmulcph xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_FCMUL_PCH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_FCMUL_PCH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASK_CMUL_PCH is _mm_mask_cmul_pch: Multiply packed complex numbers in "a"
-// by the complex conjugates of packed complex numbers in "b", and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_MASK_CMUL_PCH does the same as the intrinsic _mm_mask_cmul_pch (vfcmulcph
+// xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_CMUL_PCH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CMUL_PCH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_FCMUL_PCH is _mm_maskz_fcmul_pch: Multiply packed complex numbers in
-// "a" by the complex conjugates of packed complex numbers in "b", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_MASKZ_FCMUL_PCH does the same as the intrinsic _mm_maskz_fcmul_pch
+// (vfcmulcph xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_FCMUL_PCH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FCMUL_PCH(k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_CMUL_PCH is _mm_maskz_cmul_pch: Multiply packed complex numbers in
-// "a" by the complex conjugates of packed complex numbers in "b", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_MASKZ_CMUL_PCH does the same as the intrinsic _mm_maskz_cmul_pch
+// (vfcmulcph xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_CMUL_PCH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CMUL_PCH(k, a, b)
 }
 
-// AVX512FP16_MM256_FCMUL_PCH is _mm256_fcmul_pch: Multiply packed complex numbers in "a"
-// by the complex conjugates of packed complex numbers in "b", and store the results in
-// "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM256_FCMUL_PCH does the same as the intrinsic _mm256_fcmul_pch (vfcmulcph
+// ymm, ymm, ymm).
 func AVX512FP16_MM256_FCMUL_PCH(a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_FCMUL_PCH(a, b)
 }
 
-// AVX512FP16_MM256_CMUL_PCH is _mm256_cmul_pch: Multiply packed complex numbers in "a" by
-// the complex conjugates of packed complex numbers in "b", and store the results in "dst".
-// Each complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or
-// the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM256_CMUL_PCH does the same as the intrinsic _mm256_cmul_pch (vfcmulcph ymm,
+// ymm, ymm).
 func AVX512FP16_MM256_CMUL_PCH(a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_CMUL_PCH(a, b)
 }
 
-// AVX512FP16_MM256_MASK_FCMUL_PCH is _mm256_mask_fcmul_pch: Multiply packed complex
-// numbers in "a" by the complex conjugates of packed complex numbers in "b", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM256_MASK_FCMUL_PCH does the same as the intrinsic _mm256_mask_fcmul_pch
+// (vfcmulcph ymm {k}, ymm, ymm).
 func AVX512FP16_MM256_MASK_FCMUL_PCH(src M256, k uint8, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_FCMUL_PCH(src, k, a, b)
 }
 
-// AVX512FP16_MM256_MASK_CMUL_PCH is _mm256_mask_cmul_pch: Multiply packed complex numbers
-// in "a" by the complex conjugates of packed complex numbers in "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM256_MASK_CMUL_PCH does the same as the intrinsic _mm256_mask_cmul_pch
+// (vfcmulcph ymm {k}, ymm, ymm).
 func AVX512FP16_MM256_MASK_CMUL_PCH(src M256, k uint8, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_CMUL_PCH(src, k, a, b)
 }
 
-// AVX512FP16_MM256_MASKZ_FCMUL_PCH is _mm256_maskz_fcmul_pch: Multiply packed complex
-// numbers in "a" by the complex conjugates of packed complex numbers in "b", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM256_MASKZ_FCMUL_PCH does the same as the intrinsic _mm256_maskz_fcmul_pch
+// (vfcmulcph ymm {z}, ymm, ymm).
 func AVX512FP16_MM256_MASKZ_FCMUL_PCH(k uint8, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_FCMUL_PCH(k, a, b)
 }
 
-// AVX512FP16_MM256_MASKZ_CMUL_PCH is _mm256_maskz_cmul_pch: Multiply packed complex
-// numbers in "a" by the complex conjugates of packed complex numbers in "b", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM256_MASKZ_CMUL_PCH does the same as the intrinsic _mm256_maskz_cmul_pch
+// (vfcmulcph ymm {z}, ymm, ymm).
 func AVX512FP16_MM256_MASKZ_CMUL_PCH(k uint8, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_CMUL_PCH(k, a, b)
 }
 
-// AVX512FP16_MM_FMADD_PCH is _mm_fmadd_pch: Multiply packed complex numbers in "a" and
-// "b", accumulate to the corresponding complex numbers in "c", and store the results in
-// "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// AVX512FP16_MM_FMADD_PCH does the same as the intrinsic _mm_fmadd_pch (vfmaddcph xmm,
+// xmm, xmm).
 func AVX512FP16_MM_FMADD_PCH(a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_FMADD_PCH(a, b, c)
 }
 
-// AVX512FP16_MM_MASK_FMADD_PCH is _mm_mask_fmadd_pch: Multiply packed complex numbers in
-// "a" and "b", accumulate to the corresponding complex numbers in "c", and store the
-// results in "dst" using writemask "k" (elements are copied from "a" when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_MASK_FMADD_PCH does the same as the intrinsic _mm_mask_fmadd_pch
+// (vfmaddcph xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_FMADD_PCH(a M128, k uint8, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASK_FMADD_PCH(a, k, b, c)
 }
 
-// AVX512FP16_MM_MASK3_FMADD_PCH is _mm_mask3_fmadd_pch: Multiply packed complex numbers in
-// "a" and "b", accumulate to the corresponding complex numbers in "c", and store the
-// results in "dst" using writemask "k" (elements are copied from "c" when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_MASK3_FMADD_PCH does the same as the intrinsic _mm_mask3_fmadd_pch
+// (vfmaddcph xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK3_FMADD_PCH(a M128, b M128, c M128, k uint8) M128 {
 	return internal.AVX512FP16_MM_MASK3_FMADD_PCH(a, b, c, k)
 }
 
-// AVX512FP16_MM_MASKZ_FMADD_PCH is _mm_maskz_fmadd_pch: Multiply packed complex numbers in
-// "a" and "b", accumulate to the corresponding complex numbers in "c", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// AVX512FP16_MM_MASKZ_FMADD_PCH does the same as the intrinsic _mm_maskz_fmadd_pch
+// (vfmaddcph xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_FMADD_PCH(k uint8, a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FMADD_PCH(k, a, b, c)
 }
 
-// AVX512FP16_MM256_FMADD_PCH is _mm256_fmadd_pch: Multiply packed complex numbers in "a"
-// and "b", accumulate to the corresponding complex numbers in "c", and store the results
-// in "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// AVX512FP16_MM256_FMADD_PCH does the same as the intrinsic _mm256_fmadd_pch (vfmaddcph
+// ymm, ymm, ymm).
 func AVX512FP16_MM256_FMADD_PCH(a M256, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_FMADD_PCH(a, b, c)
 }
 
-// AVX512FP16_MM256_MASK_FMADD_PCH is _mm256_mask_fmadd_pch: Multiply packed complex
-// numbers in "a" and "b", accumulate to the corresponding complex numbers in "c", and
-// store the results in "dst" using writemask "k" (elements are copied from "a" when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM256_MASK_FMADD_PCH does the same as the intrinsic _mm256_mask_fmadd_pch
+// (vfmaddcph ymm {k}, ymm, ymm).
 func AVX512FP16_MM256_MASK_FMADD_PCH(a M256, k uint8, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_FMADD_PCH(a, k, b, c)
 }
 
-// AVX512FP16_MM256_MASK3_FMADD_PCH is _mm256_mask3_fmadd_pch: Multiply packed complex
-// numbers in "a" and "b", accumulate to the corresponding complex numbers in "c", and
-// store the results in "dst" using writemask "k" (elements are copied from "c" when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM256_MASK3_FMADD_PCH does the same as the intrinsic _mm256_mask3_fmadd_pch
+// (vfmaddcph ymm {k}, ymm, ymm).
 func AVX512FP16_MM256_MASK3_FMADD_PCH(a M256, b M256, c M256, k uint8) M256 {
 	return internal.AVX512FP16_MM256_MASK3_FMADD_PCH(a, b, c, k)
 }
 
-// AVX512FP16_MM256_MASKZ_FMADD_PCH is _mm256_maskz_fmadd_pch: Multiply packed complex
-// numbers in "a" and "b", accumulate to the corresponding complex numbers in "c", and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM256_MASKZ_FMADD_PCH does the same as the intrinsic _mm256_maskz_fmadd_pch
+// (vfmaddcph ymm {z}, ymm, ymm).
 func AVX512FP16_MM256_MASKZ_FMADD_PCH(k uint8, a M256, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_FMADD_PCH(k, a, b, c)
 }
 
-// AVX512FP16_MM_FCMADD_PCH is _mm_fcmadd_pch: Multiply packed complex numbers in "a" by
-// the complex conjugates of packed complex numbers in "b", accumulate to the corresponding
-// complex numbers in "c", and store the results in "dst". Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_FCMADD_PCH does the same as the intrinsic _mm_fcmadd_pch (vfcmaddcph xmm,
+// xmm, xmm).
 func AVX512FP16_MM_FCMADD_PCH(a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_FCMADD_PCH(a, b, c)
 }
 
-// AVX512FP16_MM_MASK_FCMADD_PCH is _mm_mask_fcmadd_pch: Multiply packed complex numbers in
-// "a" by the complex conjugates of packed complex numbers in "b", accumulate to the
-// corresponding complex numbers in "c", and store the results in "dst" using writemask "k"
-// (elements are copied from "a" when the corresponding mask bit is not set). Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements,
-// which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the
-// complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_MASK_FCMADD_PCH does the same as the intrinsic _mm_mask_fcmadd_pch
+// (vfcmaddcph xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_FCMADD_PCH(a M128, k uint8, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASK_FCMADD_PCH(a, k, b, c)
 }
 
-// AVX512FP16_MM_MASK3_FCMADD_PCH is _mm_mask3_fcmadd_pch: Multiply packed complex numbers
-// in "a" by the complex conjugates of packed complex numbers in "b", accumulate to the
-// corresponding complex numbers in "c", and store the results in "dst" using writemask "k"
-// (elements are copied from "c" when the corresponding mask bit is not set). Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements,
-// which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the
-// complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_MASK3_FCMADD_PCH does the same as the intrinsic _mm_mask3_fcmadd_pch
+// (vfcmaddcph xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK3_FCMADD_PCH(a M128, b M128, c M128, k uint8) M128 {
 	return internal.AVX512FP16_MM_MASK3_FCMADD_PCH(a, b, c, k)
 }
 
-// AVX512FP16_MM_MASKZ_FCMADD_PCH is _mm_maskz_fcmadd_pch: Multiply packed complex numbers
-// in "a" by the complex conjugates of packed complex numbers in "b", accumulate to the
-// corresponding complex numbers in "c", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements,
-// which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the
-// complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_MASKZ_FCMADD_PCH does the same as the intrinsic _mm_maskz_fcmadd_pch
+// (vfcmaddcph xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_FCMADD_PCH(k uint8, a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FCMADD_PCH(k, a, b, c)
 }
 
-// AVX512FP16_MM256_FCMADD_PCH is _mm256_fcmadd_pch: Multiply packed complex numbers in "a"
-// by the complex conjugates of packed complex numbers in "b", accumulate to the
-// corresponding complex numbers in "c", and store the results in "dst". Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements,
-// which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the
-// complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM256_FCMADD_PCH does the same as the intrinsic _mm256_fcmadd_pch (vfcmaddcph
+// ymm, ymm, ymm).
 func AVX512FP16_MM256_FCMADD_PCH(a M256, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_FCMADD_PCH(a, b, c)
 }
 
-// AVX512FP16_MM256_MASK_FCMADD_PCH is _mm256_mask_fcmadd_pch: Multiply packed complex
-// numbers in "a" by the complex conjugates of packed complex numbers in "b", accumulate to
-// the corresponding complex numbers in "c", and store the results in "dst" using writemask
-// "k" (elements are copied from "a" when the corresponding mask bit is not set). Each
-// complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or
-// the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM256_MASK_FCMADD_PCH does the same as the intrinsic _mm256_mask_fcmadd_pch
+// (vfcmaddcph ymm {k}, ymm, ymm).
 func AVX512FP16_MM256_MASK_FCMADD_PCH(a M256, k uint8, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_FCMADD_PCH(a, k, b, c)
 }
 
-// AVX512FP16_MM256_MASK3_FCMADD_PCH is _mm256_mask3_fcmadd_pch: Multiply packed complex
-// numbers in "a" by the complex conjugates of packed complex numbers in "b", accumulate to
-// the corresponding complex numbers in "c", and store the results in "dst" using writemask
-// "k" (elements are copied from "c" when the corresponding mask bit is not set). Each
-// complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or
-// the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM256_MASK3_FCMADD_PCH does the same as the intrinsic _mm256_mask3_fcmadd_pch
+// (vfcmaddcph ymm {k}, ymm, ymm).
 func AVX512FP16_MM256_MASK3_FCMADD_PCH(a M256, b M256, c M256, k uint8) M256 {
 	return internal.AVX512FP16_MM256_MASK3_FCMADD_PCH(a, b, c, k)
 }
 
-// AVX512FP16_MM256_MASKZ_FCMADD_PCH is _mm256_maskz_fcmadd_pch: Multiply packed complex
-// numbers in "a" by the complex conjugates of packed complex numbers in "b", accumulate to
-// the corresponding complex numbers in "c", and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set). Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements,
-// which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the
-// complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM256_MASKZ_FCMADD_PCH does the same as the intrinsic _mm256_maskz_fcmadd_pch
+// (vfcmaddcph ymm {z}, ymm, ymm).
 func AVX512FP16_MM256_MASKZ_FCMADD_PCH(k uint8, a M256, b M256, c M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_FCMADD_PCH(k, a, b, c)
 }
 
-// AVX512FP16_MM256_REDUCE_ADD_PH is _mm256_reduce_add_ph: Reduce the packed half-precision
-// (16-bit) floating-point elements in "a" by addition. Returns the sum of all elements in
-// "a".
+// AVX512FP16_MM256_REDUCE_ADD_PH does the same as the intrinsic _mm256_reduce_add_ph (a
+// sequence).
 func AVX512FP16_MM256_REDUCE_ADD_PH(a M256) F16 {
 	return internal.AVX512FP16_MM256_REDUCE_ADD_PH(a)
 }
 
-// AVX512FP16_MM256_REDUCE_MUL_PH is _mm256_reduce_mul_ph: Reduce the packed half-precision
-// (316-bit) floating-point elements in "a" by multiplication. Returns the product of all
-// elements in "a".
+// AVX512FP16_MM256_REDUCE_MUL_PH does the same as the intrinsic _mm256_reduce_mul_ph (a
+// sequence).
 func AVX512FP16_MM256_REDUCE_MUL_PH(a M256) F16 {
 	return internal.AVX512FP16_MM256_REDUCE_MUL_PH(a)
 }
 
-// AVX512FP16_MM256_REDUCE_MAX_PH is _mm256_reduce_max_ph: Reduce the packed half-precision
-// (16-bit) floating-point elements in "a" by maximum. Returns the maximum of all elements
-// in "a".
+// AVX512FP16_MM256_REDUCE_MAX_PH does the same as the intrinsic _mm256_reduce_max_ph (a
+// sequence).
 func AVX512FP16_MM256_REDUCE_MAX_PH(a M256) F16 {
 	return internal.AVX512FP16_MM256_REDUCE_MAX_PH(a)
 }
 
-// AVX512FP16_MM256_REDUCE_MIN_PH is _mm256_reduce_min_ph: Reduce the packed half-precision
-// (16-bit) floating-point elements in "a" by minimum. Returns the minimum of all elements
-// in "a".
+// AVX512FP16_MM256_REDUCE_MIN_PH does the same as the intrinsic _mm256_reduce_min_ph (a
+// sequence).
 func AVX512FP16_MM256_REDUCE_MIN_PH(a M256) F16 {
 	return internal.AVX512FP16_MM256_REDUCE_MIN_PH(a)
 }
 
-// AVX512FP16_MM_REDUCE_ADD_PH is _mm_reduce_add_ph: Reduce the packed half-precision
-// (16-bit) floating-point elements in "a" by addition. Returns the sum of all elements in
-// "a".
+// AVX512FP16_MM_REDUCE_ADD_PH does the same as the intrinsic _mm_reduce_add_ph (a
+// sequence).
 func AVX512FP16_MM_REDUCE_ADD_PH(a M128) F16 {
 	return internal.AVX512FP16_MM_REDUCE_ADD_PH(a)
 }
 
-// AVX512FP16_MM_REDUCE_MUL_PH is _mm_reduce_mul_ph: Reduce the packed half-precision
-// (16-bit) floating-point elements in "a" by multiplication. Returns the product of all
-// elements in "a".
+// AVX512FP16_MM_REDUCE_MUL_PH does the same as the intrinsic _mm_reduce_mul_ph (a
+// sequence).
 func AVX512FP16_MM_REDUCE_MUL_PH(a M128) F16 {
 	return internal.AVX512FP16_MM_REDUCE_MUL_PH(a)
 }
 
-// AVX512FP16_MM_REDUCE_MAX_PH is _mm_reduce_max_ph: Reduce the packed half-precision
-// (16-bit) floating-point elements in "a" by maximum. Returns the maximum of all elements
-// in "a".
+// AVX512FP16_MM_REDUCE_MAX_PH does the same as the intrinsic _mm_reduce_max_ph (a
+// sequence).
 func AVX512FP16_MM_REDUCE_MAX_PH(a M128) F16 {
 	return internal.AVX512FP16_MM_REDUCE_MAX_PH(a)
 }
 
-// AVX512FP16_MM_REDUCE_MIN_PH is _mm_reduce_min_ph: Reduce the packed half-precision
-// (16-bit) floating-point elements in "a" by minimum. Returns the minimum of all elements
-// in "a".
+// AVX512FP16_MM_REDUCE_MIN_PH does the same as the intrinsic _mm_reduce_min_ph (a
+// sequence).
 func AVX512FP16_MM_REDUCE_MIN_PH(a M128) F16 {
 	return internal.AVX512FP16_MM_REDUCE_MIN_PH(a)
 }
 
-// AVX512FP16_MM256_ABS_PH is _mm256_abs_ph: Finds the absolute value of each packed
-// half-precision (16-bit) floating-point element in "v2", storing the results in "dst".
+// AVX512FP16_MM256_ABS_PH does the same as the intrinsic _mm256_abs_ph (a sequence).
 func AVX512FP16_MM256_ABS_PH(v2 M256) M256 {
 	return internal.AVX512FP16_MM256_ABS_PH(v2)
 }
 
-// AVX512FP16_MM_ABS_PH is _mm_abs_ph: Finds the absolute value of each packed
-// half-precision (16-bit) floating-point element in "v2", storing the results in "dst".
+// AVX512FP16_MM_ABS_PH does the same as the intrinsic _mm_abs_ph (a sequence).
 func AVX512FP16_MM_ABS_PH(v2 M128) M128 {
 	return internal.AVX512FP16_MM_ABS_PH(v2)
 }
 
-// AVX512FP16_MM256_CONJ_PCH is _mm256_conj_pch: Compute the complex conjugates of complex
-// numbers in "a", and store the results in "dst". Each complex number is composed of two
-// adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM256_CONJ_PCH does the same as the intrinsic _mm256_conj_pch (a sequence).
 func AVX512FP16_MM256_CONJ_PCH(a M256) M256 {
 	return internal.AVX512FP16_MM256_CONJ_PCH(a)
 }
 
-// AVX512FP16_MM_CONJ_PCH is _mm_conj_pch: Compute the complex conjugates of complex
-// numbers in "a", and store the results in "dst". Each complex number is composed of two
-// adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_CONJ_PCH does the same as the intrinsic _mm_conj_pch (a sequence).
 func AVX512FP16_MM_CONJ_PCH(a M128) M128 {
 	return internal.AVX512FP16_MM_CONJ_PCH(a)
 }
 
-// AVX512FP16_MM256_MASK_CONJ_PCH is _mm256_mask_conj_pch: Compute the complex conjugates
-// of complex numbers in "a", and store the results in "dst" using writemask "k" (elements
-// are copied from "a" when the corresponding mask bit is not set). Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines
-// the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM256_MASK_CONJ_PCH does the same as the intrinsic _mm256_mask_conj_pch (a
+// sequence).
 func AVX512FP16_MM256_MASK_CONJ_PCH(src M256, k uint8, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_CONJ_PCH(src, k, a)
 }
 
-// AVX512FP16_MM_MASK_CONJ_PCH is _mm_mask_conj_pch: Compute the complex conjugates of
-// complex numbers in "a", and store the results in "dst" using writemask "k" (elements are
-// copied from "a" when the corresponding mask bit is not set). Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines
-// the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_MASK_CONJ_PCH does the same as the intrinsic _mm_mask_conj_pch (a
+// sequence).
 func AVX512FP16_MM_MASK_CONJ_PCH(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CONJ_PCH(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CONJ_PCH is _mm256_maskz_conj_pch: Compute the complex conjugates
-// of complex numbers in "a", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set). Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines
-// the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM256_MASKZ_CONJ_PCH does the same as the intrinsic _mm256_maskz_conj_pch (a
+// sequence).
 func AVX512FP16_MM256_MASKZ_CONJ_PCH(k uint8, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_CONJ_PCH(k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CONJ_PCH is _mm_maskz_conj_pch: Compute the complex conjugates of
-// complex numbers in "a", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set). Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_MASKZ_CONJ_PCH does the same as the intrinsic _mm_maskz_conj_pch (a
+// sequence).
 func AVX512FP16_MM_MASKZ_CONJ_PCH(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CONJ_PCH(k, a)
 }
 
-// AVX512FP16_MM_CMP_PH_MASK is _mm_cmp_ph_mask: Compare packed half-precision (16-bit)
-// floating-point elements in "a" and "b" based on the comparison operand specified by
-// "imm8", and store the results in mask vector "k".
+// AVX512FP16_MM_CMP_PH_MASK does the same as the intrinsic _mm_cmp_ph_mask (vcmpph k, xmm,
+// xmm, imm8).
 func AVX512FP16_MM_CMP_PH_MASK(a M128, b M128, imm8 int32) uint8 {
 	return internal.AVX512FP16_MM_CMP_PH_MASK(a, b, imm8)
 }
 
-// AVX512FP16_MM_MASK_CMP_PH_MASK is _mm_mask_cmp_ph_mask: Compare packed half-precision
-// (16-bit) floating-point elements in "a" and "b" based on the comparison operand
-// specified by "imm8", and store the results in mask vector "k" using zeromask "k1"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_CMP_PH_MASK does the same as the intrinsic _mm_mask_cmp_ph_mask
+// (vcmpph k {k}, xmm, xmm, imm8).
 func AVX512FP16_MM_MASK_CMP_PH_MASK(k1 uint8, a M128, b M128, imm8 int32) uint8 {
 	return internal.AVX512FP16_MM_MASK_CMP_PH_MASK(k1, a, b, imm8)
 }
 
-// AVX512FP16_MM256_CMP_PH_MASK is _mm256_cmp_ph_mask: Compare packed half-precision
-// (16-bit) floating-point elements in "a" and "b" based on the comparison operand
-// specified by "imm8", and store the results in mask vector "k".
+// AVX512FP16_MM256_CMP_PH_MASK does the same as the intrinsic _mm256_cmp_ph_mask (vcmpph
+// k, ymm, ymm, imm8).
 func AVX512FP16_MM256_CMP_PH_MASK(a M256, b M256, imm8 int32) uint16 {
 	return internal.AVX512FP16_MM256_CMP_PH_MASK(a, b, imm8)
 }
 
-// AVX512FP16_MM256_MASK_CMP_PH_MASK is _mm256_mask_cmp_ph_mask: Compare packed
-// half-precision (16-bit) floating-point elements in "a" and "b" based on the comparison
-// operand specified by "imm8", and store the results in mask vector "k" using zeromask
-// "k1" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_CMP_PH_MASK does the same as the intrinsic _mm256_mask_cmp_ph_mask
+// (vcmpph k {k}, ymm, ymm, imm8).
 func AVX512FP16_MM256_MASK_CMP_PH_MASK(k1 uint16, a M256, b M256, imm8 int32) uint16 {
 	return internal.AVX512FP16_MM256_MASK_CMP_PH_MASK(k1, a, b, imm8)
 }
 
-// AVX512FP16_MM_CVTEPI16_PH is _mm_cvtepi16_ph: Convert packed signed 16-bit integers in
-// "a" to packed half-precision (16-bit) floating-point elements, and store the results in
-// "dst".
+// AVX512FP16_MM_CVTEPI16_PH does the same as the intrinsic _mm_cvtepi16_ph (vcvtw2ph xmm,
+// xmm).
 func AVX512FP16_MM_CVTEPI16_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTEPI16_PH(a)
 }
 
-// AVX512FP16_MM_MASK_CVTEPI16_PH is _mm_mask_cvtepi16_ph: Convert packed signed 16-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_CVTEPI16_PH does the same as the intrinsic _mm_mask_cvtepi16_ph
+// (vcvtw2ph xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTEPI16_PH(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTEPI16_PH(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTEPI16_PH is _mm_maskz_cvtepi16_ph: Convert packed signed 16-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM_MASKZ_CVTEPI16_PH does the same as the intrinsic _mm_maskz_cvtepi16_ph
+// (vcvtw2ph xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTEPI16_PH(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTEPI16_PH(k, a)
 }
 
-// AVX512FP16_MM256_CVTEPI16_PH is _mm256_cvtepi16_ph: Convert packed signed 16-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst".
+// AVX512FP16_MM256_CVTEPI16_PH does the same as the intrinsic _mm256_cvtepi16_ph (vcvtw2ph
+// ymm, ymm).
 func AVX512FP16_MM256_CVTEPI16_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_CVTEPI16_PH(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTEPI16_PH is _mm256_mask_cvtepi16_ph: Convert packed signed
-// 16-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_CVTEPI16_PH does the same as the intrinsic _mm256_mask_cvtepi16_ph
+// (vcvtw2ph ymm {k}, ymm).
 func AVX512FP16_MM256_MASK_CVTEPI16_PH(src M256, k uint16, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_CVTEPI16_PH(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTEPI16_PH is _mm256_maskz_cvtepi16_ph: Convert packed signed
-// 16-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_CVTEPI16_PH does the same as the intrinsic
+// _mm256_maskz_cvtepi16_ph (vcvtw2ph ymm {z}, ymm).
 func AVX512FP16_MM256_MASKZ_CVTEPI16_PH(k uint16, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTEPI16_PH(k, a)
 }
 
-// AVX512FP16_MM_CVTEPU16_PH is _mm_cvtepu16_ph: Convert packed unsigned 16-bit integers in
-// "a" to packed half-precision (16-bit) floating-point elements, and store the results in
-// "dst".
+// AVX512FP16_MM_CVTEPU16_PH does the same as the intrinsic _mm_cvtepu16_ph (vcvtuw2ph xmm,
+// xmm).
 func AVX512FP16_MM_CVTEPU16_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTEPU16_PH(a)
 }
 
-// AVX512FP16_MM_MASK_CVTEPU16_PH is _mm_mask_cvtepu16_ph: Convert packed unsigned 16-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_CVTEPU16_PH does the same as the intrinsic _mm_mask_cvtepu16_ph
+// (vcvtuw2ph xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTEPU16_PH(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTEPU16_PH(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTEPU16_PH is _mm_maskz_cvtepu16_ph: Convert packed unsigned 16-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM_MASKZ_CVTEPU16_PH does the same as the intrinsic _mm_maskz_cvtepu16_ph
+// (vcvtuw2ph xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTEPU16_PH(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTEPU16_PH(k, a)
 }
 
-// AVX512FP16_MM256_CVTEPU16_PH is _mm256_cvtepu16_ph: Convert packed unsigned 16-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst".
+// AVX512FP16_MM256_CVTEPU16_PH does the same as the intrinsic _mm256_cvtepu16_ph
+// (vcvtuw2ph ymm, ymm).
 func AVX512FP16_MM256_CVTEPU16_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_CVTEPU16_PH(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTEPU16_PH is _mm256_mask_cvtepu16_ph: Convert packed unsigned
-// 16-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_CVTEPU16_PH does the same as the intrinsic _mm256_mask_cvtepu16_ph
+// (vcvtuw2ph ymm {k}, ymm).
 func AVX512FP16_MM256_MASK_CVTEPU16_PH(src M256, k uint16, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_CVTEPU16_PH(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTEPU16_PH is _mm256_maskz_cvtepu16_ph: Convert packed unsigned
-// 16-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_CVTEPU16_PH does the same as the intrinsic
+// _mm256_maskz_cvtepu16_ph (vcvtuw2ph ymm {z}, ymm).
 func AVX512FP16_MM256_MASKZ_CVTEPU16_PH(k uint16, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTEPU16_PH(k, a)
 }
 
-// AVX512FP16_MM_CVTEPI32_PH is _mm_cvtepi32_ph: Convert packed signed 32-bit integers in
-// "a" to packed half-precision (16-bit) floating-point elements, and store the results in
-// "dst". The upper 64 bits of "dst" are zeroed out.
+// AVX512FP16_MM_CVTEPI32_PH does the same as the intrinsic _mm_cvtepi32_ph (vcvtdq2ph xmm,
+// xmm).
 func AVX512FP16_MM_CVTEPI32_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTEPI32_PH(a)
 }
 
-// AVX512FP16_MM_MASK_CVTEPI32_PH is _mm_mask_cvtepi32_ph: Convert packed signed 32-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). The upper 64 bits of "dst" are zeroed out.
+// AVX512FP16_MM_MASK_CVTEPI32_PH does the same as the intrinsic _mm_mask_cvtepi32_ph
+// (vcvtdq2ph xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTEPI32_PH(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTEPI32_PH(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTEPI32_PH is _mm_maskz_cvtepi32_ph: Convert packed signed 32-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set). The upper 64 bits of "dst" are zeroed out.
+// AVX512FP16_MM_MASKZ_CVTEPI32_PH does the same as the intrinsic _mm_maskz_cvtepi32_ph
+// (vcvtdq2ph xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTEPI32_PH(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTEPI32_PH(k, a)
 }
 
-// AVX512FP16_MM256_CVTEPI32_PH is _mm256_cvtepi32_ph: Convert packed signed 32-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst".
+// AVX512FP16_MM256_CVTEPI32_PH does the same as the intrinsic _mm256_cvtepi32_ph
+// (vcvtdq2ph xmm, ymm).
 func AVX512FP16_MM256_CVTEPI32_PH(a M256) M128 {
 	return internal.AVX512FP16_MM256_CVTEPI32_PH(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTEPI32_PH is _mm256_mask_cvtepi32_ph: Convert packed signed
-// 32-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_CVTEPI32_PH does the same as the intrinsic _mm256_mask_cvtepi32_ph
+// (vcvtdq2ph xmm {k}, ymm).
 func AVX512FP16_MM256_MASK_CVTEPI32_PH(src M128, k uint8, a M256) M128 {
 	return internal.AVX512FP16_MM256_MASK_CVTEPI32_PH(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTEPI32_PH is _mm256_maskz_cvtepi32_ph: Convert packed signed
-// 32-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_CVTEPI32_PH does the same as the intrinsic
+// _mm256_maskz_cvtepi32_ph (vcvtdq2ph xmm {z}, ymm).
 func AVX512FP16_MM256_MASKZ_CVTEPI32_PH(k uint8, a M256) M128 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTEPI32_PH(k, a)
 }
 
-// AVX512FP16_MM_CVTEPU32_PH is _mm_cvtepu32_ph: Convert packed unsigned 32-bit integers in
-// "a" to packed half-precision (16-bit) floating-point elements, and store the results in
-// "dst". The upper 64 bits of "dst" are zeroed out.
+// AVX512FP16_MM_CVTEPU32_PH does the same as the intrinsic _mm_cvtepu32_ph (vcvtudq2ph
+// xmm, xmm).
 func AVX512FP16_MM_CVTEPU32_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTEPU32_PH(a)
 }
 
-// AVX512FP16_MM_MASK_CVTEPU32_PH is _mm_mask_cvtepu32_ph: Convert packed unsigned 32-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). The upper 64 bits of "dst" are zeroed out.
+// AVX512FP16_MM_MASK_CVTEPU32_PH does the same as the intrinsic _mm_mask_cvtepu32_ph
+// (vcvtudq2ph xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTEPU32_PH(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTEPU32_PH(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTEPU32_PH is _mm_maskz_cvtepu32_ph: Convert packed unsigned 32-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set). The upper 64 bits of "dst" are zeroed out.
+// AVX512FP16_MM_MASKZ_CVTEPU32_PH does the same as the intrinsic _mm_maskz_cvtepu32_ph
+// (vcvtudq2ph xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTEPU32_PH(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTEPU32_PH(k, a)
 }
 
-// AVX512FP16_MM256_CVTEPU32_PH is _mm256_cvtepu32_ph: Convert packed unsigned 32-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst".
+// AVX512FP16_MM256_CVTEPU32_PH does the same as the intrinsic _mm256_cvtepu32_ph
+// (vcvtudq2ph xmm, ymm).
 func AVX512FP16_MM256_CVTEPU32_PH(a M256) M128 {
 	return internal.AVX512FP16_MM256_CVTEPU32_PH(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTEPU32_PH is _mm256_mask_cvtepu32_ph: Convert packed unsigned
-// 32-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_CVTEPU32_PH does the same as the intrinsic _mm256_mask_cvtepu32_ph
+// (vcvtudq2ph xmm {k}, ymm).
 func AVX512FP16_MM256_MASK_CVTEPU32_PH(src M128, k uint8, a M256) M128 {
 	return internal.AVX512FP16_MM256_MASK_CVTEPU32_PH(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTEPU32_PH is _mm256_maskz_cvtepu32_ph: Convert packed unsigned
-// 32-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_CVTEPU32_PH does the same as the intrinsic
+// _mm256_maskz_cvtepu32_ph (vcvtudq2ph xmm {z}, ymm).
 func AVX512FP16_MM256_MASKZ_CVTEPU32_PH(k uint8, a M256) M128 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTEPU32_PH(k, a)
 }
 
-// AVX512FP16_MM_CVTEPI64_PH is _mm_cvtepi64_ph: Convert packed signed 64-bit integers in
-// "a" to packed half-precision (16-bit) floating-point elements, and store the results in
-// "dst". The upper 96 bits of "dst" are zeroed out.
+// AVX512FP16_MM_CVTEPI64_PH does the same as the intrinsic _mm_cvtepi64_ph (vcvtqq2ph xmm,
+// xmm).
 func AVX512FP16_MM_CVTEPI64_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTEPI64_PH(a)
 }
 
-// AVX512FP16_MM_MASK_CVTEPI64_PH is _mm_mask_cvtepi64_ph: Convert packed signed 64-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). The upper 96 bits of "dst" are zeroed out.
+// AVX512FP16_MM_MASK_CVTEPI64_PH does the same as the intrinsic _mm_mask_cvtepi64_ph
+// (vcvtqq2ph xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTEPI64_PH(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTEPI64_PH(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTEPI64_PH is _mm_maskz_cvtepi64_ph: Convert packed signed 64-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set). The upper 96 bits of "dst" are zeroed out.
+// AVX512FP16_MM_MASKZ_CVTEPI64_PH does the same as the intrinsic _mm_maskz_cvtepi64_ph
+// (vcvtqq2ph xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTEPI64_PH(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTEPI64_PH(k, a)
 }
 
-// AVX512FP16_MM256_CVTEPI64_PH is _mm256_cvtepi64_ph: Convert packed signed 64-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst". The upper 64 bits of "dst" are zeroed out.
+// AVX512FP16_MM256_CVTEPI64_PH does the same as the intrinsic _mm256_cvtepi64_ph
+// (vcvtqq2ph xmm, ymm).
 func AVX512FP16_MM256_CVTEPI64_PH(a M256) M128 {
 	return internal.AVX512FP16_MM256_CVTEPI64_PH(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTEPI64_PH is _mm256_mask_cvtepi64_ph: Convert packed signed
-// 64-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). The upper 64 bits of "dst" are zeroed out.
+// AVX512FP16_MM256_MASK_CVTEPI64_PH does the same as the intrinsic _mm256_mask_cvtepi64_ph
+// (vcvtqq2ph xmm {k}, ymm).
 func AVX512FP16_MM256_MASK_CVTEPI64_PH(src M128, k uint8, a M256) M128 {
 	return internal.AVX512FP16_MM256_MASK_CVTEPI64_PH(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTEPI64_PH is _mm256_maskz_cvtepi64_ph: Convert packed signed
-// 64-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). The upper 64 bits of "dst" are zeroed out.
+// AVX512FP16_MM256_MASKZ_CVTEPI64_PH does the same as the intrinsic
+// _mm256_maskz_cvtepi64_ph (vcvtqq2ph xmm {z}, ymm).
 func AVX512FP16_MM256_MASKZ_CVTEPI64_PH(k uint8, a M256) M128 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTEPI64_PH(k, a)
 }
 
-// AVX512FP16_MM_CVTEPU64_PH is _mm_cvtepu64_ph: Convert packed unsigned 64-bit integers in
-// "a" to packed half-precision (16-bit) floating-point elements, and store the results in
-// "dst". The upper 96 bits of "dst" are zeroed out.
+// AVX512FP16_MM_CVTEPU64_PH does the same as the intrinsic _mm_cvtepu64_ph (vcvtuqq2ph
+// xmm, xmm).
 func AVX512FP16_MM_CVTEPU64_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTEPU64_PH(a)
 }
 
-// AVX512FP16_MM_MASK_CVTEPU64_PH is _mm_mask_cvtepu64_ph: Convert packed unsigned 64-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). The upper 96 bits of "dst" are zeroed out.
+// AVX512FP16_MM_MASK_CVTEPU64_PH does the same as the intrinsic _mm_mask_cvtepu64_ph
+// (vcvtuqq2ph xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTEPU64_PH(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTEPU64_PH(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTEPU64_PH is _mm_maskz_cvtepu64_ph: Convert packed unsigned 64-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set). The upper 96 bits of "dst" are zeroed out.
+// AVX512FP16_MM_MASKZ_CVTEPU64_PH does the same as the intrinsic _mm_maskz_cvtepu64_ph
+// (vcvtuqq2ph xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTEPU64_PH(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTEPU64_PH(k, a)
 }
 
-// AVX512FP16_MM256_CVTEPU64_PH is _mm256_cvtepu64_ph: Convert packed unsigned 64-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst". The upper 64 bits of "dst" are zeroed out.
+// AVX512FP16_MM256_CVTEPU64_PH does the same as the intrinsic _mm256_cvtepu64_ph
+// (vcvtuqq2ph xmm, ymm).
 func AVX512FP16_MM256_CVTEPU64_PH(a M256) M128 {
 	return internal.AVX512FP16_MM256_CVTEPU64_PH(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTEPU64_PH is _mm256_mask_cvtepu64_ph: Convert packed unsigned
-// 64-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). The upper 64 bits of "dst" are zeroed out.
+// AVX512FP16_MM256_MASK_CVTEPU64_PH does the same as the intrinsic _mm256_mask_cvtepu64_ph
+// (vcvtuqq2ph xmm {k}, ymm).
 func AVX512FP16_MM256_MASK_CVTEPU64_PH(src M128, k uint8, a M256) M128 {
 	return internal.AVX512FP16_MM256_MASK_CVTEPU64_PH(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTEPU64_PH is _mm256_maskz_cvtepu64_ph: Convert packed unsigned
-// 64-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). The upper 64 bits of "dst" are zeroed out.
+// AVX512FP16_MM256_MASKZ_CVTEPU64_PH does the same as the intrinsic
+// _mm256_maskz_cvtepu64_ph (vcvtuqq2ph xmm {z}, ymm).
 func AVX512FP16_MM256_MASKZ_CVTEPU64_PH(k uint8, a M256) M128 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTEPU64_PH(k, a)
 }
 
-// AVX512FP16_MM_CVTPD_PH is _mm_cvtpd_ph: Convert packed double-precision (64-bit)
-// floating-point elements in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst". The upper 96 bits of "dst" are zeroed out.
+// AVX512FP16_MM_CVTPD_PH does the same as the intrinsic _mm_cvtpd_ph (vcvtpd2ph xmm, xmm).
 func AVX512FP16_MM_CVTPD_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTPD_PH(a)
 }
 
-// AVX512FP16_MM_MASK_CVTPD_PH is _mm_mask_cvtpd_ph: Convert packed double-precision
-// (64-bit) floating-point elements in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set). The upper 96 bits of "dst" are zeroed
-// out.
+// AVX512FP16_MM_MASK_CVTPD_PH does the same as the intrinsic _mm_mask_cvtpd_ph (vcvtpd2ph
+// xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTPD_PH(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTPD_PH(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTPD_PH is _mm_maskz_cvtpd_ph: Convert packed double-precision
-// (64-bit) floating-point elements in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set). The upper 96 bits of "dst" are zeroed out.
+// AVX512FP16_MM_MASKZ_CVTPD_PH does the same as the intrinsic _mm_maskz_cvtpd_ph
+// (vcvtpd2ph xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTPD_PH(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTPD_PH(k, a)
 }
 
-// AVX512FP16_MM256_CVTPD_PH is _mm256_cvtpd_ph: Convert packed double-precision (64-bit)
-// floating-point elements in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst". The upper 64 bits of "dst" are zeroed out.
+// AVX512FP16_MM256_CVTPD_PH does the same as the intrinsic _mm256_cvtpd_ph (vcvtpd2ph xmm,
+// ymm).
 func AVX512FP16_MM256_CVTPD_PH(a M256) M128 {
 	return internal.AVX512FP16_MM256_CVTPD_PH(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTPD_PH is _mm256_mask_cvtpd_ph: Convert packed double-precision
-// (64-bit) floating-point elements in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set). The upper 64 bits of "dst" are zeroed
-// out.
+// AVX512FP16_MM256_MASK_CVTPD_PH does the same as the intrinsic _mm256_mask_cvtpd_ph
+// (vcvtpd2ph xmm {k}, ymm).
 func AVX512FP16_MM256_MASK_CVTPD_PH(src M128, k uint8, a M256) M128 {
 	return internal.AVX512FP16_MM256_MASK_CVTPD_PH(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTPD_PH is _mm256_maskz_cvtpd_ph: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). The upper 64 bits
-// of "dst" are zeroed out.
+// AVX512FP16_MM256_MASKZ_CVTPD_PH does the same as the intrinsic _mm256_maskz_cvtpd_ph
+// (vcvtpd2ph xmm {z}, ymm).
 func AVX512FP16_MM256_MASKZ_CVTPD_PH(k uint8, a M256) M128 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTPD_PH(k, a)
 }
 
-// AVX512FP16_MM_CVTXPS_PH is _mm_cvtxps_ph: Convert packed single-precision (32-bit)
-// floating-point elements in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst". The upper 64 bits of "dst" are zeroed out.
+// AVX512FP16_MM_CVTXPS_PH does the same as the intrinsic _mm_cvtxps_ph (vcvtps2phx xmm,
+// xmm).
 func AVX512FP16_MM_CVTXPS_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTXPS_PH(a)
 }
 
-// AVX512FP16_MM_MASK_CVTXPS_PH is _mm_mask_cvtxps_ph: Convert packed single-precision
-// (32-bit) floating-point elements in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set). The upper 64 bits of "dst" are zeroed
-// out.
+// AVX512FP16_MM_MASK_CVTXPS_PH does the same as the intrinsic _mm_mask_cvtxps_ph
+// (vcvtps2phx xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTXPS_PH(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTXPS_PH(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTXPS_PH is _mm_maskz_cvtxps_ph: Convert packed single-precision
-// (32-bit) floating-point elements in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set). The upper 64 bits of "dst" are zeroed out.
+// AVX512FP16_MM_MASKZ_CVTXPS_PH does the same as the intrinsic _mm_maskz_cvtxps_ph
+// (vcvtps2phx xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTXPS_PH(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTXPS_PH(k, a)
 }
 
-// AVX512FP16_MM256_CVTXPS_PH is _mm256_cvtxps_ph: Convert packed single-precision (32-bit)
-// floating-point elements in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst".
+// AVX512FP16_MM256_CVTXPS_PH does the same as the intrinsic _mm256_cvtxps_ph (vcvtps2phx
+// xmm, ymm).
 func AVX512FP16_MM256_CVTXPS_PH(a M256) M128 {
 	return internal.AVX512FP16_MM256_CVTXPS_PH(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTXPS_PH is _mm256_mask_cvtxps_ph: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_CVTXPS_PH does the same as the intrinsic _mm256_mask_cvtxps_ph
+// (vcvtps2phx xmm {k}, ymm).
 func AVX512FP16_MM256_MASK_CVTXPS_PH(src M128, k uint8, a M256) M128 {
 	return internal.AVX512FP16_MM256_MASK_CVTXPS_PH(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTXPS_PH is _mm256_maskz_cvtxps_ph: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_CVTXPS_PH does the same as the intrinsic _mm256_maskz_cvtxps_ph
+// (vcvtps2phx xmm {z}, ymm).
 func AVX512FP16_MM256_MASKZ_CVTXPS_PH(k uint8, a M256) M128 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTXPS_PH(k, a)
 }
 
-// AVX512FP16_MM_CVTPH_EPI32 is _mm_cvtph_epi32: Convert packed half-precision (16-bit)
-// floating-point elements in "a" to packed 32-bit integers, and store the results in
-// "dst".
+// AVX512FP16_MM_CVTPH_EPI32 does the same as the intrinsic _mm_cvtph_epi32 (vcvtph2dq xmm,
+// xmm).
 func AVX512FP16_MM_CVTPH_EPI32(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTPH_EPI32(a)
 }
 
-// AVX512FP16_MM_MASK_CVTPH_EPI32 is _mm_mask_cvtph_epi32: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 32-bit integers, and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM_MASK_CVTPH_EPI32 does the same as the intrinsic _mm_mask_cvtph_epi32
+// (vcvtph2dq xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTPH_EPI32(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTPH_EPI32(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTPH_EPI32 is _mm_maskz_cvtph_epi32: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 32-bit integers, and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512FP16_MM_MASKZ_CVTPH_EPI32 does the same as the intrinsic _mm_maskz_cvtph_epi32
+// (vcvtph2dq xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTPH_EPI32(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTPH_EPI32(k, a)
 }
 
-// AVX512FP16_MM256_CVTPH_EPI32 is _mm256_cvtph_epi32: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 32-bit integers, and store the results
-// in "dst".
+// AVX512FP16_MM256_CVTPH_EPI32 does the same as the intrinsic _mm256_cvtph_epi32
+// (vcvtph2dq ymm, xmm).
 func AVX512FP16_MM256_CVTPH_EPI32(a M128) M256 {
 	return internal.AVX512FP16_MM256_CVTPH_EPI32(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTPH_EPI32 is _mm256_mask_cvtph_epi32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 32-bit integers, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_CVTPH_EPI32 does the same as the intrinsic _mm256_mask_cvtph_epi32
+// (vcvtph2dq ymm {k}, xmm).
 func AVX512FP16_MM256_MASK_CVTPH_EPI32(src M256, k uint8, a M128) M256 {
 	return internal.AVX512FP16_MM256_MASK_CVTPH_EPI32(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTPH_EPI32 is _mm256_maskz_cvtph_epi32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 32-bit integers, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_CVTPH_EPI32 does the same as the intrinsic
+// _mm256_maskz_cvtph_epi32 (vcvtph2dq ymm {z}, xmm).
 func AVX512FP16_MM256_MASKZ_CVTPH_EPI32(k uint8, a M128) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTPH_EPI32(k, a)
 }
 
-// AVX512FP16_MM_CVTTPH_EPI32 is _mm_cvttph_epi32: Convert packed half-precision (16-bit)
-// floating-point elements in "a" to packed 32-bit integers with truncation, and store the
-// results in "dst".
+// AVX512FP16_MM_CVTTPH_EPI32 does the same as the intrinsic _mm_cvttph_epi32 (vcvttph2dq
+// xmm, xmm).
 func AVX512FP16_MM_CVTTPH_EPI32(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTTPH_EPI32(a)
 }
 
-// AVX512FP16_MM_MASK_CVTTPH_EPI32 is _mm_mask_cvttph_epi32: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 32-bit integers with truncation, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_CVTTPH_EPI32 does the same as the intrinsic _mm_mask_cvttph_epi32
+// (vcvttph2dq xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTTPH_EPI32(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTTPH_EPI32(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTTPH_EPI32 is _mm_maskz_cvttph_epi32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 32-bit integers with
-// truncation, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_CVTTPH_EPI32 does the same as the intrinsic _mm_maskz_cvttph_epi32
+// (vcvttph2dq xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTTPH_EPI32(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTTPH_EPI32(k, a)
 }
 
-// AVX512FP16_MM256_CVTTPH_EPI32 is _mm256_cvttph_epi32: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 32-bit integers with truncation, and
-// store the results in "dst".
+// AVX512FP16_MM256_CVTTPH_EPI32 does the same as the intrinsic _mm256_cvttph_epi32
+// (vcvttph2dq ymm, xmm).
 func AVX512FP16_MM256_CVTTPH_EPI32(a M128) M256 {
 	return internal.AVX512FP16_MM256_CVTTPH_EPI32(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTTPH_EPI32 is _mm256_mask_cvttph_epi32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 32-bit integers with
-// truncation, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_CVTTPH_EPI32 does the same as the intrinsic
+// _mm256_mask_cvttph_epi32 (vcvttph2dq ymm {k}, xmm).
 func AVX512FP16_MM256_MASK_CVTTPH_EPI32(src M256, k uint8, a M128) M256 {
 	return internal.AVX512FP16_MM256_MASK_CVTTPH_EPI32(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTTPH_EPI32 is _mm256_maskz_cvttph_epi32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 32-bit integers with
-// truncation, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_CVTTPH_EPI32 does the same as the intrinsic
+// _mm256_maskz_cvttph_epi32 (vcvttph2dq ymm {z}, xmm).
 func AVX512FP16_MM256_MASKZ_CVTTPH_EPI32(k uint8, a M128) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTTPH_EPI32(k, a)
 }
 
-// AVX512FP16_MM_CVTPH_EPU32 is _mm_cvtph_epu32: Convert packed half-precision (16-bit)
-// floating-point elements in "a" to packed unsigned 32-bit integers, and store the results
-// in "dst".
+// AVX512FP16_MM_CVTPH_EPU32 does the same as the intrinsic _mm_cvtph_epu32 (vcvtph2udq
+// xmm, xmm).
 func AVX512FP16_MM_CVTPH_EPU32(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTPH_EPU32(a)
 }
 
-// AVX512FP16_MM_MASK_CVTPH_EPU32 is _mm_mask_cvtph_epu32: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 32-bit integers, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_CVTPH_EPU32 does the same as the intrinsic _mm_mask_cvtph_epu32
+// (vcvtph2udq xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTPH_EPU32(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTPH_EPU32(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTPH_EPU32 is _mm_maskz_cvtph_epu32: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 32-bit integers, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512FP16_MM_MASKZ_CVTPH_EPU32 does the same as the intrinsic _mm_maskz_cvtph_epu32
+// (vcvtph2udq xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTPH_EPU32(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTPH_EPU32(k, a)
 }
 
-// AVX512FP16_MM256_CVTPH_EPU32 is _mm256_cvtph_epu32: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 32-bit integers, and store
-// the results in "dst".
+// AVX512FP16_MM256_CVTPH_EPU32 does the same as the intrinsic _mm256_cvtph_epu32
+// (vcvtph2udq ymm, xmm).
 func AVX512FP16_MM256_CVTPH_EPU32(a M128) M256 {
 	return internal.AVX512FP16_MM256_CVTPH_EPU32(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTPH_EPU32 is _mm256_mask_cvtph_epu32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 32-bit
-// integers, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_CVTPH_EPU32 does the same as the intrinsic _mm256_mask_cvtph_epu32
+// (vcvtph2udq ymm {k}, xmm).
 func AVX512FP16_MM256_MASK_CVTPH_EPU32(src M256, k uint8, a M128) M256 {
 	return internal.AVX512FP16_MM256_MASK_CVTPH_EPU32(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTPH_EPU32 is _mm256_maskz_cvtph_epu32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 32-bit
-// integers, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_CVTPH_EPU32 does the same as the intrinsic
+// _mm256_maskz_cvtph_epu32 (vcvtph2udq ymm {z}, xmm).
 func AVX512FP16_MM256_MASKZ_CVTPH_EPU32(k uint8, a M128) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTPH_EPU32(k, a)
 }
 
-// AVX512FP16_MM_CVTTPH_EPU32 is _mm_cvttph_epu32: Convert packed half-precision (16-bit)
-// floating-point elements in "a" to packed unsigned 32-bit integers with truncation, and
-// store the results in "dst".
+// AVX512FP16_MM_CVTTPH_EPU32 does the same as the intrinsic _mm_cvttph_epu32 (vcvttph2udq
+// xmm, xmm).
 func AVX512FP16_MM_CVTTPH_EPU32(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTTPH_EPU32(a)
 }
 
-// AVX512FP16_MM_MASK_CVTTPH_EPU32 is _mm_mask_cvttph_epu32: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 32-bit integers with
-// truncation, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_CVTTPH_EPU32 does the same as the intrinsic _mm_mask_cvttph_epu32
+// (vcvttph2udq xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTTPH_EPU32(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTTPH_EPU32(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTTPH_EPU32 is _mm_maskz_cvttph_epu32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 32-bit
-// integers with truncation, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_CVTTPH_EPU32 does the same as the intrinsic _mm_maskz_cvttph_epu32
+// (vcvttph2udq xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTTPH_EPU32(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTTPH_EPU32(k, a)
 }
 
-// AVX512FP16_MM256_CVTTPH_EPU32 is _mm256_cvttph_epu32: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 32-bit integers with
-// truncation, and store the results in "dst".
+// AVX512FP16_MM256_CVTTPH_EPU32 does the same as the intrinsic _mm256_cvttph_epu32
+// (vcvttph2udq ymm, xmm).
 func AVX512FP16_MM256_CVTTPH_EPU32(a M128) M256 {
 	return internal.AVX512FP16_MM256_CVTTPH_EPU32(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTTPH_EPU32 is _mm256_mask_cvttph_epu32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 32-bit
-// integers with truncation, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_CVTTPH_EPU32 does the same as the intrinsic
+// _mm256_mask_cvttph_epu32 (vcvttph2udq ymm {k}, xmm).
 func AVX512FP16_MM256_MASK_CVTTPH_EPU32(src M256, k uint8, a M128) M256 {
 	return internal.AVX512FP16_MM256_MASK_CVTTPH_EPU32(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTTPH_EPU32 is _mm256_maskz_cvttph_epu32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 32-bit
-// integers with truncation, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_CVTTPH_EPU32 does the same as the intrinsic
+// _mm256_maskz_cvttph_epu32 (vcvttph2udq ymm {z}, xmm).
 func AVX512FP16_MM256_MASKZ_CVTTPH_EPU32(k uint8, a M128) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTTPH_EPU32(k, a)
 }
 
-// AVX512FP16_MM_CVTPH_EPI64 is _mm_cvtph_epi64: Convert packed half-precision (16-bit)
-// floating-point elements in "a" to packed 64-bit integers, and store the results in
-// "dst".
+// AVX512FP16_MM_CVTPH_EPI64 does the same as the intrinsic _mm_cvtph_epi64 (vcvtph2qq xmm,
+// xmm).
 func AVX512FP16_MM_CVTPH_EPI64(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTPH_EPI64(a)
 }
 
-// AVX512FP16_MM_MASK_CVTPH_EPI64 is _mm_mask_cvtph_epi64: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 64-bit integers, and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM_MASK_CVTPH_EPI64 does the same as the intrinsic _mm_mask_cvtph_epi64
+// (vcvtph2qq xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTPH_EPI64(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTPH_EPI64(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTPH_EPI64 is _mm_maskz_cvtph_epi64: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 64-bit integers, and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512FP16_MM_MASKZ_CVTPH_EPI64 does the same as the intrinsic _mm_maskz_cvtph_epi64
+// (vcvtph2qq xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTPH_EPI64(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTPH_EPI64(k, a)
 }
 
-// AVX512FP16_MM256_CVTPH_EPI64 is _mm256_cvtph_epi64: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 64-bit integers, and store the results
-// in "dst".
+// AVX512FP16_MM256_CVTPH_EPI64 does the same as the intrinsic _mm256_cvtph_epi64
+// (vcvtph2qq ymm, xmm).
 func AVX512FP16_MM256_CVTPH_EPI64(a M128) M256 {
 	return internal.AVX512FP16_MM256_CVTPH_EPI64(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTPH_EPI64 is _mm256_mask_cvtph_epi64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 64-bit integers, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_CVTPH_EPI64 does the same as the intrinsic _mm256_mask_cvtph_epi64
+// (vcvtph2qq ymm {k}, xmm).
 func AVX512FP16_MM256_MASK_CVTPH_EPI64(src M256, k uint8, a M128) M256 {
 	return internal.AVX512FP16_MM256_MASK_CVTPH_EPI64(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTPH_EPI64 is _mm256_maskz_cvtph_epi64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 64-bit integers, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_CVTPH_EPI64 does the same as the intrinsic
+// _mm256_maskz_cvtph_epi64 (vcvtph2qq ymm {z}, xmm).
 func AVX512FP16_MM256_MASKZ_CVTPH_EPI64(k uint8, a M128) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTPH_EPI64(k, a)
 }
 
-// AVX512FP16_MM_CVTTPH_EPI64 is _mm_cvttph_epi64: Convert packed half-precision (16-bit)
-// floating-point elements in "a" to packed 64-bit integers with truncation, and store the
-// results in "dst".
+// AVX512FP16_MM_CVTTPH_EPI64 does the same as the intrinsic _mm_cvttph_epi64 (vcvttph2qq
+// xmm, xmm).
 func AVX512FP16_MM_CVTTPH_EPI64(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTTPH_EPI64(a)
 }
 
-// AVX512FP16_MM_MASK_CVTTPH_EPI64 is _mm_mask_cvttph_epi64: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 64-bit integers with truncation, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_CVTTPH_EPI64 does the same as the intrinsic _mm_mask_cvttph_epi64
+// (vcvttph2qq xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTTPH_EPI64(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTTPH_EPI64(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTTPH_EPI64 is _mm_maskz_cvttph_epi64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 64-bit integers with
-// truncation, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_CVTTPH_EPI64 does the same as the intrinsic _mm_maskz_cvttph_epi64
+// (vcvttph2qq xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTTPH_EPI64(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTTPH_EPI64(k, a)
 }
 
-// AVX512FP16_MM256_CVTTPH_EPI64 is _mm256_cvttph_epi64: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 64-bit integers with truncation, and
-// store the results in "dst".
+// AVX512FP16_MM256_CVTTPH_EPI64 does the same as the intrinsic _mm256_cvttph_epi64
+// (vcvttph2qq ymm, xmm).
 func AVX512FP16_MM256_CVTTPH_EPI64(a M128) M256 {
 	return internal.AVX512FP16_MM256_CVTTPH_EPI64(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTTPH_EPI64 is _mm256_mask_cvttph_epi64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 64-bit integers with
-// truncation, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_CVTTPH_EPI64 does the same as the intrinsic
+// _mm256_mask_cvttph_epi64 (vcvttph2qq ymm {k}, xmm).
 func AVX512FP16_MM256_MASK_CVTTPH_EPI64(src M256, k uint8, a M128) M256 {
 	return internal.AVX512FP16_MM256_MASK_CVTTPH_EPI64(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTTPH_EPI64 is _mm256_maskz_cvttph_epi64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 64-bit integers with
-// truncation, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_CVTTPH_EPI64 does the same as the intrinsic
+// _mm256_maskz_cvttph_epi64 (vcvttph2qq ymm {z}, xmm).
 func AVX512FP16_MM256_MASKZ_CVTTPH_EPI64(k uint8, a M128) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTTPH_EPI64(k, a)
 }
 
-// AVX512FP16_MM_CVTPH_EPU64 is _mm_cvtph_epu64: Convert packed half-precision (16-bit)
-// floating-point elements in "a" to packed unsigned 64-bit integers, and store the results
-// in "dst".
+// AVX512FP16_MM_CVTPH_EPU64 does the same as the intrinsic _mm_cvtph_epu64 (vcvtph2uqq
+// xmm, xmm).
 func AVX512FP16_MM_CVTPH_EPU64(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTPH_EPU64(a)
 }
 
-// AVX512FP16_MM_MASK_CVTPH_EPU64 is _mm_mask_cvtph_epu64: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 64-bit integers, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_CVTPH_EPU64 does the same as the intrinsic _mm_mask_cvtph_epu64
+// (vcvtph2uqq xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTPH_EPU64(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTPH_EPU64(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTPH_EPU64 is _mm_maskz_cvtph_epu64: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 64-bit integers, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512FP16_MM_MASKZ_CVTPH_EPU64 does the same as the intrinsic _mm_maskz_cvtph_epu64
+// (vcvtph2uqq xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTPH_EPU64(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTPH_EPU64(k, a)
 }
 
-// AVX512FP16_MM256_CVTPH_EPU64 is _mm256_cvtph_epu64: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 64-bit integers, and store
-// the results in "dst".
+// AVX512FP16_MM256_CVTPH_EPU64 does the same as the intrinsic _mm256_cvtph_epu64
+// (vcvtph2uqq ymm, xmm).
 func AVX512FP16_MM256_CVTPH_EPU64(a M128) M256 {
 	return internal.AVX512FP16_MM256_CVTPH_EPU64(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTPH_EPU64 is _mm256_mask_cvtph_epu64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_CVTPH_EPU64 does the same as the intrinsic _mm256_mask_cvtph_epu64
+// (vcvtph2uqq ymm {k}, xmm).
 func AVX512FP16_MM256_MASK_CVTPH_EPU64(src M256, k uint8, a M128) M256 {
 	return internal.AVX512FP16_MM256_MASK_CVTPH_EPU64(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTPH_EPU64 is _mm256_maskz_cvtph_epu64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_CVTPH_EPU64 does the same as the intrinsic
+// _mm256_maskz_cvtph_epu64 (vcvtph2uqq ymm {z}, xmm).
 func AVX512FP16_MM256_MASKZ_CVTPH_EPU64(k uint8, a M128) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTPH_EPU64(k, a)
 }
 
-// AVX512FP16_MM_CVTTPH_EPU64 is _mm_cvttph_epu64: Convert packed half-precision (16-bit)
-// floating-point elements in "a" to packed unsigned 64-bit integers with truncation, and
-// store the results in "dst".
+// AVX512FP16_MM_CVTTPH_EPU64 does the same as the intrinsic _mm_cvttph_epu64 (vcvttph2uqq
+// xmm, xmm).
 func AVX512FP16_MM_CVTTPH_EPU64(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTTPH_EPU64(a)
 }
 
-// AVX512FP16_MM_MASK_CVTTPH_EPU64 is _mm_mask_cvttph_epu64: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 64-bit integers with
-// truncation, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_CVTTPH_EPU64 does the same as the intrinsic _mm_mask_cvttph_epu64
+// (vcvttph2uqq xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTTPH_EPU64(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTTPH_EPU64(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTTPH_EPU64 is _mm_maskz_cvttph_epu64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_CVTTPH_EPU64 does the same as the intrinsic _mm_maskz_cvttph_epu64
+// (vcvttph2uqq xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTTPH_EPU64(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTTPH_EPU64(k, a)
 }
 
-// AVX512FP16_MM256_CVTTPH_EPU64 is _mm256_cvttph_epu64: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 64-bit integers with
-// truncation, and store the results in "dst".
+// AVX512FP16_MM256_CVTTPH_EPU64 does the same as the intrinsic _mm256_cvttph_epu64
+// (vcvttph2uqq ymm, xmm).
 func AVX512FP16_MM256_CVTTPH_EPU64(a M128) M256 {
 	return internal.AVX512FP16_MM256_CVTTPH_EPU64(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTTPH_EPU64 is _mm256_mask_cvttph_epu64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_CVTTPH_EPU64 does the same as the intrinsic
+// _mm256_mask_cvttph_epu64 (vcvttph2uqq ymm {k}, xmm).
 func AVX512FP16_MM256_MASK_CVTTPH_EPU64(src M256, k uint8, a M128) M256 {
 	return internal.AVX512FP16_MM256_MASK_CVTTPH_EPU64(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTTPH_EPU64 is _mm256_maskz_cvttph_epu64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_CVTTPH_EPU64 does the same as the intrinsic
+// _mm256_maskz_cvttph_epu64 (vcvttph2uqq ymm {z}, xmm).
 func AVX512FP16_MM256_MASKZ_CVTTPH_EPU64(k uint8, a M128) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTTPH_EPU64(k, a)
 }
 
-// AVX512FP16_MM_CVTPH_EPI16 is _mm_cvtph_epi16: Convert packed half-precision (16-bit)
-// floating-point elements in "a" to packed 16-bit integers, and store the results in
-// "dst".
+// AVX512FP16_MM_CVTPH_EPI16 does the same as the intrinsic _mm_cvtph_epi16 (vcvtph2w xmm,
+// xmm).
 func AVX512FP16_MM_CVTPH_EPI16(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTPH_EPI16(a)
 }
 
-// AVX512FP16_MM_MASK_CVTPH_EPI16 is _mm_mask_cvtph_epi16: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 16-bit integers, and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM_MASK_CVTPH_EPI16 does the same as the intrinsic _mm_mask_cvtph_epi16
+// (vcvtph2w xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTPH_EPI16(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTPH_EPI16(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTPH_EPI16 is _mm_maskz_cvtph_epi16: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 16-bit integers, and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512FP16_MM_MASKZ_CVTPH_EPI16 does the same as the intrinsic _mm_maskz_cvtph_epi16
+// (vcvtph2w xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTPH_EPI16(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTPH_EPI16(k, a)
 }
 
-// AVX512FP16_MM256_CVTPH_EPI16 is _mm256_cvtph_epi16: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 16-bit integers, and store the results
-// in "dst".
+// AVX512FP16_MM256_CVTPH_EPI16 does the same as the intrinsic _mm256_cvtph_epi16 (vcvtph2w
+// ymm, ymm).
 func AVX512FP16_MM256_CVTPH_EPI16(a M256) M256 {
 	return internal.AVX512FP16_MM256_CVTPH_EPI16(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTPH_EPI16 is _mm256_mask_cvtph_epi16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 16-bit integers, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_CVTPH_EPI16 does the same as the intrinsic _mm256_mask_cvtph_epi16
+// (vcvtph2w ymm {k}, ymm).
 func AVX512FP16_MM256_MASK_CVTPH_EPI16(src M256, k uint16, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_CVTPH_EPI16(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTPH_EPI16 is _mm256_maskz_cvtph_epi16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 16-bit integers, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_CVTPH_EPI16 does the same as the intrinsic
+// _mm256_maskz_cvtph_epi16 (vcvtph2w ymm {z}, ymm).
 func AVX512FP16_MM256_MASKZ_CVTPH_EPI16(k uint16, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTPH_EPI16(k, a)
 }
 
-// AVX512FP16_MM_CVTTPH_EPI16 is _mm_cvttph_epi16: Convert packed half-precision (16-bit)
-// floating-point elements in "a" to packed 16-bit integers with truncation, and store the
-// results in "dst".
+// AVX512FP16_MM_CVTTPH_EPI16 does the same as the intrinsic _mm_cvttph_epi16 (vcvttph2w
+// xmm, xmm).
 func AVX512FP16_MM_CVTTPH_EPI16(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTTPH_EPI16(a)
 }
 
-// AVX512FP16_MM_MASK_CVTTPH_EPI16 is _mm_mask_cvttph_epi16: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 16-bit integers with truncation, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_CVTTPH_EPI16 does the same as the intrinsic _mm_mask_cvttph_epi16
+// (vcvttph2w xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTTPH_EPI16(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTTPH_EPI16(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTTPH_EPI16 is _mm_maskz_cvttph_epi16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 16-bit integers with
-// truncation, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_CVTTPH_EPI16 does the same as the intrinsic _mm_maskz_cvttph_epi16
+// (vcvttph2w xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTTPH_EPI16(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTTPH_EPI16(k, a)
 }
 
-// AVX512FP16_MM256_CVTTPH_EPI16 is _mm256_cvttph_epi16: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 16-bit integers with truncation, and
-// store the results in "dst".
+// AVX512FP16_MM256_CVTTPH_EPI16 does the same as the intrinsic _mm256_cvttph_epi16
+// (vcvttph2w ymm, ymm).
 func AVX512FP16_MM256_CVTTPH_EPI16(a M256) M256 {
 	return internal.AVX512FP16_MM256_CVTTPH_EPI16(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTTPH_EPI16 is _mm256_mask_cvttph_epi16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 16-bit integers with
-// truncation, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_CVTTPH_EPI16 does the same as the intrinsic
+// _mm256_mask_cvttph_epi16 (vcvttph2w ymm {k}, ymm).
 func AVX512FP16_MM256_MASK_CVTTPH_EPI16(src M256, k uint16, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_CVTTPH_EPI16(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTTPH_EPI16 is _mm256_maskz_cvttph_epi16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 16-bit integers with
-// truncation, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_CVTTPH_EPI16 does the same as the intrinsic
+// _mm256_maskz_cvttph_epi16 (vcvttph2w ymm {z}, ymm).
 func AVX512FP16_MM256_MASKZ_CVTTPH_EPI16(k uint16, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTTPH_EPI16(k, a)
 }
 
-// AVX512FP16_MM_CVTPH_EPU16 is _mm_cvtph_epu16: Convert packed half-precision (16-bit)
-// floating-point elements in "a" to packed unsigned 16-bit integers, and store the results
-// in "dst".
+// AVX512FP16_MM_CVTPH_EPU16 does the same as the intrinsic _mm_cvtph_epu16 (vcvtph2uw xmm,
+// xmm).
 func AVX512FP16_MM_CVTPH_EPU16(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTPH_EPU16(a)
 }
 
-// AVX512FP16_MM_MASK_CVTPH_EPU16 is _mm_mask_cvtph_epu16: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 16-bit integers, and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_CVTPH_EPU16 does the same as the intrinsic _mm_mask_cvtph_epu16
+// (vcvtph2uw xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTPH_EPU16(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTPH_EPU16(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTPH_EPU16 is _mm_maskz_cvtph_epu16: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 16-bit integers, and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512FP16_MM_MASKZ_CVTPH_EPU16 does the same as the intrinsic _mm_maskz_cvtph_epu16
+// (vcvtph2uw xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTPH_EPU16(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTPH_EPU16(k, a)
 }
 
-// AVX512FP16_MM256_CVTPH_EPU16 is _mm256_cvtph_epu16: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 16-bit integers, and store
-// the results in "dst".
+// AVX512FP16_MM256_CVTPH_EPU16 does the same as the intrinsic _mm256_cvtph_epu16
+// (vcvtph2uw ymm, ymm).
 func AVX512FP16_MM256_CVTPH_EPU16(a M256) M256 {
 	return internal.AVX512FP16_MM256_CVTPH_EPU16(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTPH_EPU16 is _mm256_mask_cvtph_epu16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 16-bit
-// integers, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_CVTPH_EPU16 does the same as the intrinsic _mm256_mask_cvtph_epu16
+// (vcvtph2uw ymm {k}, ymm).
 func AVX512FP16_MM256_MASK_CVTPH_EPU16(src M256, k uint16, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_CVTPH_EPU16(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTPH_EPU16 is _mm256_maskz_cvtph_epu16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 16-bit
-// integers, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_CVTPH_EPU16 does the same as the intrinsic
+// _mm256_maskz_cvtph_epu16 (vcvtph2uw ymm {z}, ymm).
 func AVX512FP16_MM256_MASKZ_CVTPH_EPU16(k uint16, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTPH_EPU16(k, a)
 }
 
-// AVX512FP16_MM_CVTTPH_EPU16 is _mm_cvttph_epu16: Convert packed half-precision (16-bit)
-// floating-point elements in "a" to packed unsigned 16-bit integers with truncation, and
-// store the results in "dst".
+// AVX512FP16_MM_CVTTPH_EPU16 does the same as the intrinsic _mm_cvttph_epu16 (vcvttph2uw
+// xmm, xmm).
 func AVX512FP16_MM_CVTTPH_EPU16(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTTPH_EPU16(a)
 }
 
-// AVX512FP16_MM_MASK_CVTTPH_EPU16 is _mm_mask_cvttph_epu16: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 16-bit integers with
-// truncation, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_CVTTPH_EPU16 does the same as the intrinsic _mm_mask_cvttph_epu16
+// (vcvttph2uw xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTTPH_EPU16(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTTPH_EPU16(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTTPH_EPU16 is _mm_maskz_cvttph_epu16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 16-bit
-// integers with truncation, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_CVTTPH_EPU16 does the same as the intrinsic _mm_maskz_cvttph_epu16
+// (vcvttph2uw xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTTPH_EPU16(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTTPH_EPU16(k, a)
 }
 
-// AVX512FP16_MM256_CVTTPH_EPU16 is _mm256_cvttph_epu16: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 16-bit integers with
-// truncation, and store the results in "dst".
+// AVX512FP16_MM256_CVTTPH_EPU16 does the same as the intrinsic _mm256_cvttph_epu16
+// (vcvttph2uw ymm, ymm).
 func AVX512FP16_MM256_CVTTPH_EPU16(a M256) M256 {
 	return internal.AVX512FP16_MM256_CVTTPH_EPU16(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTTPH_EPU16 is _mm256_mask_cvttph_epu16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 16-bit
-// integers with truncation, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_CVTTPH_EPU16 does the same as the intrinsic
+// _mm256_mask_cvttph_epu16 (vcvttph2uw ymm {k}, ymm).
 func AVX512FP16_MM256_MASK_CVTTPH_EPU16(src M256, k uint16, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_CVTTPH_EPU16(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTTPH_EPU16 is _mm256_maskz_cvttph_epu16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 16-bit
-// integers with truncation, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_CVTTPH_EPU16 does the same as the intrinsic
+// _mm256_maskz_cvttph_epu16 (vcvttph2uw ymm {z}, ymm).
 func AVX512FP16_MM256_MASKZ_CVTTPH_EPU16(k uint16, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTTPH_EPU16(k, a)
 }
 
-// AVX512FP16_MM_CVTPH_PD is _mm_cvtph_pd: Convert packed half-precision (16-bit)
-// floating-point elements in "a" to packed double-precision (64-bit) floating-point
-// elements, and store the results in "dst".
+// AVX512FP16_MM_CVTPH_PD does the same as the intrinsic _mm_cvtph_pd (vcvtph2pd xmm, xmm).
 func AVX512FP16_MM_CVTPH_PD(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTPH_PD(a)
 }
 
-// AVX512FP16_MM_MASK_CVTPH_PD is _mm_mask_cvtph_pd: Convert packed half-precision (16-bit)
-// floating-point elements in "a" to packed double-precision (64-bit) floating-point
-// elements, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_CVTPH_PD does the same as the intrinsic _mm_mask_cvtph_pd (vcvtph2pd
+// xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTPH_PD(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTPH_PD(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTPH_PD is _mm_maskz_cvtph_pd: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed double-precision (64-bit)
-// floating-point elements, and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_CVTPH_PD does the same as the intrinsic _mm_maskz_cvtph_pd
+// (vcvtph2pd xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTPH_PD(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTPH_PD(k, a)
 }
 
-// AVX512FP16_MM256_CVTPH_PD is _mm256_cvtph_pd: Convert packed half-precision (16-bit)
-// floating-point elements in "a" to packed double-precision (64-bit) floating-point
-// elements, and store the results in "dst".
+// AVX512FP16_MM256_CVTPH_PD does the same as the intrinsic _mm256_cvtph_pd (vcvtph2pd ymm,
+// xmm).
 func AVX512FP16_MM256_CVTPH_PD(a M128) M256 {
 	return internal.AVX512FP16_MM256_CVTPH_PD(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTPH_PD is _mm256_mask_cvtph_pd: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed double-precision (64-bit)
-// floating-point elements, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_CVTPH_PD does the same as the intrinsic _mm256_mask_cvtph_pd
+// (vcvtph2pd ymm {k}, xmm).
 func AVX512FP16_MM256_MASK_CVTPH_PD(src M256, k uint8, a M128) M256 {
 	return internal.AVX512FP16_MM256_MASK_CVTPH_PD(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTPH_PD is _mm256_maskz_cvtph_pd: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed double-precision (64-bit)
-// floating-point elements, and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_CVTPH_PD does the same as the intrinsic _mm256_maskz_cvtph_pd
+// (vcvtph2pd ymm {z}, xmm).
 func AVX512FP16_MM256_MASKZ_CVTPH_PD(k uint8, a M128) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTPH_PD(k, a)
 }
 
-// AVX512FP16_MM_CVTXPH_PS is _mm_cvtxph_ps: Convert packed half-precision (16-bit)
-// floating-point elements in "a" to packed single-precision (32-bit) floating-point
-// elements, and store the results in "dst".
+// AVX512FP16_MM_CVTXPH_PS does the same as the intrinsic _mm_cvtxph_ps (vcvtph2psx xmm,
+// xmm).
 func AVX512FP16_MM_CVTXPH_PS(a M128) M128 {
 	return internal.AVX512FP16_MM_CVTXPH_PS(a)
 }
 
-// AVX512FP16_MM_MASK_CVTXPH_PS is _mm_mask_cvtxph_ps: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed single-precision (32-bit)
-// floating-point elements, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_CVTXPH_PS does the same as the intrinsic _mm_mask_cvtxph_ps
+// (vcvtph2psx xmm {k}, xmm).
 func AVX512FP16_MM_MASK_CVTXPH_PS(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTXPH_PS(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_CVTXPH_PS is _mm_maskz_cvtxph_ps: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed single-precision (32-bit)
-// floating-point elements, and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_CVTXPH_PS does the same as the intrinsic _mm_maskz_cvtxph_ps
+// (vcvtph2psx xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_CVTXPH_PS(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTXPH_PS(k, a)
 }
 
-// AVX512FP16_MM256_CVTXPH_PS is _mm256_cvtxph_ps: Convert packed half-precision (16-bit)
-// floating-point elements in "a" to packed single-precision (32-bit) floating-point
-// elements, and store the results in "dst".
+// AVX512FP16_MM256_CVTXPH_PS does the same as the intrinsic _mm256_cvtxph_ps (vcvtph2psx
+// ymm, xmm).
 func AVX512FP16_MM256_CVTXPH_PS(a M128) M256 {
 	return internal.AVX512FP16_MM256_CVTXPH_PS(a)
 }
 
-// AVX512FP16_MM256_MASK_CVTXPH_PS is _mm256_mask_cvtxph_ps: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed single-precision (32-bit)
-// floating-point elements, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_CVTXPH_PS does the same as the intrinsic _mm256_mask_cvtxph_ps
+// (vcvtph2psx ymm {k}, xmm).
 func AVX512FP16_MM256_MASK_CVTXPH_PS(src M256, k uint8, a M128) M256 {
 	return internal.AVX512FP16_MM256_MASK_CVTXPH_PS(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_CVTXPH_PS is _mm256_maskz_cvtxph_ps: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed single-precision
-// (32-bit) floating-point elements, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_CVTXPH_PS does the same as the intrinsic _mm256_maskz_cvtxph_ps
+// (vcvtph2psx ymm {z}, xmm).
 func AVX512FP16_MM256_MASKZ_CVTXPH_PS(k uint8, a M128) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_CVTXPH_PS(k, a)
 }
 
-// AVX512FP16_MM_MAX_PH is _mm_max_ph: Compare packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store packed maximum values in "dst".
+// AVX512FP16_MM_MAX_PH does the same as the intrinsic _mm_max_ph (vmaxph xmm, xmm, xmm).
 func AVX512FP16_MM_MAX_PH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MAX_PH(a, b)
 }
 
-// AVX512FP16_MM_MASK_MAX_PH is _mm_mask_max_ph: Compare packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store packed maximum values in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512FP16_MM_MASK_MAX_PH does the same as the intrinsic _mm_mask_max_ph (vmaxph xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_MAX_PH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_MAX_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_MAX_PH is _mm_maskz_max_ph: Compare packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store packed maximum values in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_MAX_PH does the same as the intrinsic _mm_maskz_max_ph (vmaxph xmm
+// {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_MAX_PH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_MAX_PH(k, a, b)
 }
 
-// AVX512FP16_MM256_MAX_PH is _mm256_max_ph: Compare packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store packed maximum values in "dst".
+// AVX512FP16_MM256_MAX_PH does the same as the intrinsic _mm256_max_ph (vmaxph ymm, ymm,
+// ymm).
 func AVX512FP16_MM256_MAX_PH(a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MAX_PH(a, b)
 }
 
-// AVX512FP16_MM256_MASK_MAX_PH is _mm256_mask_max_ph: Compare packed half-precision
-// (16-bit) floating-point elements in "a" and "b", and store packed maximum values in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM256_MASK_MAX_PH does the same as the intrinsic _mm256_mask_max_ph (vmaxph
+// ymm {k}, ymm, ymm).
 func AVX512FP16_MM256_MASK_MAX_PH(src M256, k uint16, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_MAX_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM256_MASKZ_MAX_PH is _mm256_maskz_max_ph: Compare packed half-precision
-// (16-bit) floating-point elements in "a" and "b", and store packed maximum values in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512FP16_MM256_MASKZ_MAX_PH does the same as the intrinsic _mm256_maskz_max_ph (vmaxph
+// ymm {z}, ymm, ymm).
 func AVX512FP16_MM256_MASKZ_MAX_PH(k uint16, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_MAX_PH(k, a, b)
 }
 
-// AVX512FP16_MM_MAX_SH is _mm_max_sh: Compare the lower half-precision (16-bit)
-// floating-point elements in "a" and "b", store the maximum value in the lower element of
-// "dst", and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MAX_SH does the same as the intrinsic _mm_max_sh (vmaxsh xmm, xmm, xmm).
 func AVX512FP16_MM_MAX_SH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MAX_SH(a, b)
 }
 
-// AVX512FP16_MM_MASK_MAX_SH is _mm_mask_max_sh: Compare the lower half-precision (16-bit)
-// floating-point elements in "a" and "b", store the maximum value in the lower element of
-// "dst" using writemask "k" (the element is copied from "src" when mask bit 0 is not set),
-// and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_MAX_SH does the same as the intrinsic _mm_mask_max_sh (vmaxsh xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_MAX_SH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_MAX_SH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_MAX_SH is _mm_maskz_max_sh: Compare the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", store the maximum value in the lower
-// element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not
-// set), and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_MAX_SH does the same as the intrinsic _mm_maskz_max_sh (vmaxsh xmm
+// {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_MAX_SH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_MAX_SH(k, a, b)
 }
 
-// AVX512FP16_MM_MAX_ROUND_SH is _mm_max_round_sh: Compare the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", store the maximum value in the lower
-// element of "dst", and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst".
+// AVX512FP16_MM_MAX_ROUND_SH does the same as the intrinsic _mm_max_round_sh (vmaxsh xmm,
+// xmm, xmm {sae}).
 func AVX512FP16_MM_MAX_ROUND_SH(a M128, b M128, sae int32) M128 {
 	return internal.AVX512FP16_MM_MAX_ROUND_SH(a, b, sae)
 }
 
-// AVX512FP16_MM_MASK_MAX_ROUND_SH is _mm_mask_max_round_sh: Compare the lower
-// half-precision (16-bit) floating-point elements in "a" and "b", store the maximum value
-// in the lower element of "dst" using writemask "k" (the element is copied from "src" when
-// mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst".
+// AVX512FP16_MM_MASK_MAX_ROUND_SH does the same as the intrinsic _mm_mask_max_round_sh
+// (vmaxsh xmm {k}, xmm, xmm {sae}).
 func AVX512FP16_MM_MASK_MAX_ROUND_SH(src M128, k uint8, a M128, b M128, sae int32) M128 {
 	return internal.AVX512FP16_MM_MASK_MAX_ROUND_SH(src, k, a, b, sae)
 }
 
-// AVX512FP16_MM_MASKZ_MAX_ROUND_SH is _mm_maskz_max_round_sh: Compare the lower
-// half-precision (16-bit) floating-point elements in "a" and "b", store the maximum value
-// in the lower element of "dst" using zeromask "k" (the element is zeroed out when mask
-// bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper elements
-// of "dst".
+// AVX512FP16_MM_MASKZ_MAX_ROUND_SH does the same as the intrinsic _mm_maskz_max_round_sh
+// (vmaxsh xmm {z}, xmm, xmm {sae}).
 func AVX512FP16_MM_MASKZ_MAX_ROUND_SH(k uint8, a M128, b M128, sae int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_MAX_ROUND_SH(k, a, b, sae)
 }
 
-// AVX512FP16_MM_MIN_PH is _mm_min_ph: Compare packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store packed minimum values in "dst".
+// AVX512FP16_MM_MIN_PH does the same as the intrinsic _mm_min_ph (vminph xmm, xmm, xmm).
 func AVX512FP16_MM_MIN_PH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MIN_PH(a, b)
 }
 
-// AVX512FP16_MM_MASK_MIN_PH is _mm_mask_min_ph: Compare packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store packed minimum values in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512FP16_MM_MASK_MIN_PH does the same as the intrinsic _mm_mask_min_ph (vminph xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_MIN_PH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_MIN_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_MIN_PH is _mm_maskz_min_ph: Compare packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store packed minimum values in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_MIN_PH does the same as the intrinsic _mm_maskz_min_ph (vminph xmm
+// {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_MIN_PH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_MIN_PH(k, a, b)
 }
 
-// AVX512FP16_MM256_MIN_PH is _mm256_min_ph: Compare packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store packed minimum values in "dst".
+// AVX512FP16_MM256_MIN_PH does the same as the intrinsic _mm256_min_ph (vminph ymm, ymm,
+// ymm).
 func AVX512FP16_MM256_MIN_PH(a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MIN_PH(a, b)
 }
 
-// AVX512FP16_MM256_MASK_MIN_PH is _mm256_mask_min_ph: Compare packed half-precision
-// (16-bit) floating-point elements in "a" and "b", and store packed minimum values in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM256_MASK_MIN_PH does the same as the intrinsic _mm256_mask_min_ph (vminph
+// ymm {k}, ymm, ymm).
 func AVX512FP16_MM256_MASK_MIN_PH(src M256, k uint16, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_MIN_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM256_MASKZ_MIN_PH is _mm256_maskz_min_ph: Compare packed half-precision
-// (16-bit) floating-point elements in "a" and "b", and store packed minimum values in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512FP16_MM256_MASKZ_MIN_PH does the same as the intrinsic _mm256_maskz_min_ph (vminph
+// ymm {z}, ymm, ymm).
 func AVX512FP16_MM256_MASKZ_MIN_PH(k uint16, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_MIN_PH(k, a, b)
 }
 
-// AVX512FP16_MM_MIN_SH is _mm_min_sh: Compare the lower half-precision (16-bit)
-// floating-point elements in "a" and "b", store the minimum value in the lower element of
-// "dst", and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MIN_SH does the same as the intrinsic _mm_min_sh (vminsh xmm, xmm, xmm).
 func AVX512FP16_MM_MIN_SH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MIN_SH(a, b)
 }
 
-// AVX512FP16_MM_MASK_MIN_SH is _mm_mask_min_sh: Compare the lower half-precision (16-bit)
-// floating-point elements in "a" and "b", store the minimum value in the lower element of
-// "dst" using writemask "k" (the element is copied from "src" when mask bit 0 is not set),
-// and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_MIN_SH does the same as the intrinsic _mm_mask_min_sh (vminsh xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_MIN_SH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_MIN_SH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_MIN_SH is _mm_maskz_min_sh: Compare the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", store the minimum value in the lower
-// element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not
-// set), and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_MIN_SH does the same as the intrinsic _mm_maskz_min_sh (vminsh xmm
+// {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_MIN_SH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_MIN_SH(k, a, b)
 }
 
-// AVX512FP16_MM_MIN_ROUND_SH is _mm_min_round_sh: Compare the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", store the minimum value in the lower
-// element of "dst", and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst".
+// AVX512FP16_MM_MIN_ROUND_SH does the same as the intrinsic _mm_min_round_sh (vminsh xmm,
+// xmm, xmm {sae}).
 func AVX512FP16_MM_MIN_ROUND_SH(a M128, b M128, sae int32) M128 {
 	return internal.AVX512FP16_MM_MIN_ROUND_SH(a, b, sae)
 }
 
-// AVX512FP16_MM_MASK_MIN_ROUND_SH is _mm_mask_min_round_sh: Compare the lower
-// half-precision (16-bit) floating-point elements in "a" and "b", store the minimum value
-// in the lower element of "dst" using writemask "k" (the element is copied from "src" when
-// mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst".
+// AVX512FP16_MM_MASK_MIN_ROUND_SH does the same as the intrinsic _mm_mask_min_round_sh
+// (vminsh xmm {k}, xmm, xmm {sae}).
 func AVX512FP16_MM_MASK_MIN_ROUND_SH(src M128, k uint8, a M128, b M128, sae int32) M128 {
 	return internal.AVX512FP16_MM_MASK_MIN_ROUND_SH(src, k, a, b, sae)
 }
 
-// AVX512FP16_MM_MASKZ_MIN_ROUND_SH is _mm_maskz_min_round_sh: Compare the lower
-// half-precision (16-bit) floating-point elements in "a" and "b", store the minimum value
-// in the lower element of "dst" using zeromask "k" (the element is zeroed out when mask
-// bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper elements
-// of "dst".
+// AVX512FP16_MM_MASKZ_MIN_ROUND_SH does the same as the intrinsic _mm_maskz_min_round_sh
+// (vminsh xmm {z}, xmm, xmm {sae}).
 func AVX512FP16_MM_MASKZ_MIN_ROUND_SH(k uint8, a M128, b M128, sae int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_MIN_ROUND_SH(k, a, b, sae)
 }
 
-// AVX512FP16_MM_ROUNDSCALE_PH is _mm_roundscale_ph: Round packed half-precision (16-bit)
-// floating-point elements in "a" to the number of fraction bits specified by "imm8", and
-// store the results in "dst".
+// AVX512FP16_MM_ROUNDSCALE_PH does the same as the intrinsic _mm_roundscale_ph
+// (vrndscaleph xmm, xmm, imm8).
 func AVX512FP16_MM_ROUNDSCALE_PH(a M128, imm8 int32) M128 {
 	return internal.AVX512FP16_MM_ROUNDSCALE_PH(a, imm8)
 }
 
-// AVX512FP16_MM_MASK_ROUNDSCALE_PH is _mm_mask_roundscale_ph: Round packed half-precision
-// (16-bit) floating-point elements in "a" to the number of fraction bits specified by
-// "imm8", and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_ROUNDSCALE_PH does the same as the intrinsic _mm_mask_roundscale_ph
+// (vrndscaleph xmm {k}, xmm, imm8).
 func AVX512FP16_MM_MASK_ROUNDSCALE_PH(src M128, k uint8, a M128, imm8 int32) M128 {
 	return internal.AVX512FP16_MM_MASK_ROUNDSCALE_PH(src, k, a, imm8)
 }
 
-// AVX512FP16_MM_MASKZ_ROUNDSCALE_PH is _mm_maskz_roundscale_ph: Round packed
-// half-precision (16-bit) floating-point elements in "a" to the number of fraction bits
-// specified by "imm8", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_ROUNDSCALE_PH does the same as the intrinsic _mm_maskz_roundscale_ph
+// (vrndscaleph xmm {z}, xmm, imm8).
 func AVX512FP16_MM_MASKZ_ROUNDSCALE_PH(k uint8, a M128, imm8 int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_ROUNDSCALE_PH(k, a, imm8)
 }
 
-// AVX512FP16_MM256_ROUNDSCALE_PH is _mm256_roundscale_ph: Round packed half-precision
-// (16-bit) floating-point elements in "a" to the number of fraction bits specified by
-// "imm8", and store the results in "dst".
+// AVX512FP16_MM256_ROUNDSCALE_PH does the same as the intrinsic _mm256_roundscale_ph
+// (vrndscaleph ymm, ymm, imm8).
 func AVX512FP16_MM256_ROUNDSCALE_PH(a M256, imm8 int32) M256 {
 	return internal.AVX512FP16_MM256_ROUNDSCALE_PH(a, imm8)
 }
 
-// AVX512FP16_MM256_MASK_ROUNDSCALE_PH is _mm256_mask_roundscale_ph: Round packed
-// half-precision (16-bit) floating-point elements in "a" to the number of fraction bits
-// specified by "imm8", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_ROUNDSCALE_PH does the same as the intrinsic
+// _mm256_mask_roundscale_ph (vrndscaleph ymm {k}, ymm, imm8).
 func AVX512FP16_MM256_MASK_ROUNDSCALE_PH(src M256, k uint16, a M256, imm8 int32) M256 {
 	return internal.AVX512FP16_MM256_MASK_ROUNDSCALE_PH(src, k, a, imm8)
 }
 
-// AVX512FP16_MM256_MASKZ_ROUNDSCALE_PH is _mm256_maskz_roundscale_ph: Round packed
-// half-precision (16-bit) floating-point elements in "a" to the number of fraction bits
-// specified by "imm8", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_ROUNDSCALE_PH does the same as the intrinsic
+// _mm256_maskz_roundscale_ph (vrndscaleph ymm {z}, ymm, imm8).
 func AVX512FP16_MM256_MASKZ_ROUNDSCALE_PH(k uint16, a M256, imm8 int32) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_ROUNDSCALE_PH(k, a, imm8)
 }
 
-// AVX512FP16_MM_GETEXP_PH is _mm_getexp_ph: Convert the exponent of each packed
-// half-precision (16-bit) floating-point element in "a" to a half-precision (16-bit)
-// floating-point number representing the integer exponent, and store the results in "dst".
-// This intrinsic essentially calculates "floor(log2(x))" for each element.
+// AVX512FP16_MM_GETEXP_PH does the same as the intrinsic _mm_getexp_ph (vgetexpph xmm,
+// xmm).
 func AVX512FP16_MM_GETEXP_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_GETEXP_PH(a)
 }
 
-// AVX512FP16_MM_MASK_GETEXP_PH is _mm_mask_getexp_ph: Convert the exponent of each packed
-// half-precision (16-bit) floating-point element in "a" to a half-precision (16-bit)
-// floating-point number representing the integer exponent, and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set). This intrinsic essentially calculates "floor(log2(x))" for each element.
+// AVX512FP16_MM_MASK_GETEXP_PH does the same as the intrinsic _mm_mask_getexp_ph
+// (vgetexpph xmm {k}, xmm).
 func AVX512FP16_MM_MASK_GETEXP_PH(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_GETEXP_PH(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_GETEXP_PH is _mm_maskz_getexp_ph: Convert the exponent of each
-// packed half-precision (16-bit) floating-point element in "a" to a half-precision
-// (16-bit) floating-point number representing the integer exponent, and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set). This intrinsic essentially calculates "floor(log2(x))" for each element.
+// AVX512FP16_MM_MASKZ_GETEXP_PH does the same as the intrinsic _mm_maskz_getexp_ph
+// (vgetexpph xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_GETEXP_PH(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_GETEXP_PH(k, a)
 }
 
-// AVX512FP16_MM256_GETEXP_PH is _mm256_getexp_ph: Convert the exponent of each packed
-// half-precision (16-bit) floating-point element in "a" to a half-precision (16-bit)
-// floating-point number representing the integer exponent, and store the results in "dst".
-// This intrinsic essentially calculates "floor(log2(x))" for each element.
+// AVX512FP16_MM256_GETEXP_PH does the same as the intrinsic _mm256_getexp_ph (vgetexpph
+// ymm, ymm).
 func AVX512FP16_MM256_GETEXP_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_GETEXP_PH(a)
 }
 
-// AVX512FP16_MM256_MASK_GETEXP_PH is _mm256_mask_getexp_ph: Convert the exponent of each
-// packed half-precision (16-bit) floating-point element in "a" to a half-precision
-// (16-bit) floating-point number representing the integer exponent, and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set). This intrinsic essentially calculates "floor(log2(x))" for each
-// element.
+// AVX512FP16_MM256_MASK_GETEXP_PH does the same as the intrinsic _mm256_mask_getexp_ph
+// (vgetexpph ymm {k}, ymm).
 func AVX512FP16_MM256_MASK_GETEXP_PH(src M256, k uint16, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_GETEXP_PH(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_GETEXP_PH is _mm256_maskz_getexp_ph: Convert the exponent of each
-// packed half-precision (16-bit) floating-point element in "a" to a half-precision
-// (16-bit) floating-point number representing the integer exponent, and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set). This intrinsic essentially calculates "floor(log2(x))" for each element.
+// AVX512FP16_MM256_MASKZ_GETEXP_PH does the same as the intrinsic _mm256_maskz_getexp_ph
+// (vgetexpph ymm {z}, ymm).
 func AVX512FP16_MM256_MASKZ_GETEXP_PH(k uint16, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_GETEXP_PH(k, a)
 }
 
-// AVX512FP16_MM_GETMANT_PH is _mm_getmant_ph: Normalize the mantissas of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
-// This intrinsic essentially calculates "±(2^k)*|x.significand|", where "k" depends on
-// the interval range defined by "norm" and the sign depends on "sign" and the source sign.
+// AVX512FP16_MM_GETMANT_PH does the same as the intrinsic _mm_getmant_ph (vgetmantph xmm,
+// xmm, imm8).
 func AVX512FP16_MM_GETMANT_PH(a M128, norm int32, sign int32) M128 {
 	return internal.AVX512FP16_MM_GETMANT_PH(a, norm, sign)
 }
 
-// AVX512FP16_MM_MASK_GETMANT_PH is _mm_mask_getmant_ph: Normalize the mantissas of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set). This intrinsic essentially calculates "±(2^k)*|x.significand|", where "k"
-// depends on the interval range defined by "norm" and the sign depends on "sign" and the
-// source sign.
+// AVX512FP16_MM_MASK_GETMANT_PH does the same as the intrinsic _mm_mask_getmant_ph
+// (vgetmantph xmm {k}, xmm, imm8).
 func AVX512FP16_MM_MASK_GETMANT_PH(src M128, k uint8, a M128, norm int32, sign int32) M128 {
 	return internal.AVX512FP16_MM_MASK_GETMANT_PH(src, k, a, norm, sign)
 }
 
-// AVX512FP16_MM_MASKZ_GETMANT_PH is _mm_maskz_getmant_ph: Normalize the mantissas of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). This intrinsic essentially calculates "±(2^k)*|x.significand|", where "k" depends
-// on the interval range defined by "norm" and the sign depends on "sign" and the source
-// sign.
+// AVX512FP16_MM_MASKZ_GETMANT_PH does the same as the intrinsic _mm_maskz_getmant_ph
+// (vgetmantph xmm {z}, xmm, imm8).
 func AVX512FP16_MM_MASKZ_GETMANT_PH(k uint8, a M128, norm int32, sign int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_GETMANT_PH(k, a, norm, sign)
 }
 
-// AVX512FP16_MM256_GETMANT_PH is _mm256_getmant_ph: Normalize the mantissas of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
-// This intrinsic essentially calculates "±(2^k)*|x.significand|", where "k" depends on
-// the interval range defined by "norm" and the sign depends on "sign" and the source sign.
+// AVX512FP16_MM256_GETMANT_PH does the same as the intrinsic _mm256_getmant_ph (vgetmantph
+// ymm, ymm, imm8).
 func AVX512FP16_MM256_GETMANT_PH(a M256, norm int32, sign int32) M256 {
 	return internal.AVX512FP16_MM256_GETMANT_PH(a, norm, sign)
 }
 
-// AVX512FP16_MM256_MASK_GETMANT_PH is _mm256_mask_getmant_ph: Normalize the mantissas of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set). This intrinsic essentially calculates "±(2^k)*|x.significand|", where
-// "k" depends on the interval range defined by "norm" and the sign depends on "sign" and
-// the source sign.
+// AVX512FP16_MM256_MASK_GETMANT_PH does the same as the intrinsic _mm256_mask_getmant_ph
+// (vgetmantph ymm {k}, ymm, imm8).
 func AVX512FP16_MM256_MASK_GETMANT_PH(src M256, k uint16, a M256, norm int32, sign int32) M256 {
 	return internal.AVX512FP16_MM256_MASK_GETMANT_PH(src, k, a, norm, sign)
 }
 
-// AVX512FP16_MM256_MASKZ_GETMANT_PH is _mm256_maskz_getmant_ph: Normalize the mantissas of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). This intrinsic essentially calculates "±(2^k)*|x.significand|", where "k" depends
-// on the interval range defined by "norm" and the sign depends on "sign" and the source
-// sign.
+// AVX512FP16_MM256_MASKZ_GETMANT_PH does the same as the intrinsic _mm256_maskz_getmant_ph
+// (vgetmantph ymm {z}, ymm, imm8).
 func AVX512FP16_MM256_MASKZ_GETMANT_PH(k uint16, a M256, norm int32, sign int32) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_GETMANT_PH(k, a, norm, sign)
 }
 
-// AVX512FP16_MM_REDUCE_PH is _mm_reduce_ph: Extract the reduced argument of packed
-// half-precision (16-bit) floating-point elements in "a" by the number of bits specified
-// by "imm8", and store the results in "dst".
+// AVX512FP16_MM_REDUCE_PH does the same as the intrinsic _mm_reduce_ph (vreduceph xmm,
+// xmm, imm8).
 func AVX512FP16_MM_REDUCE_PH(a M128, imm8 int32) M128 {
 	return internal.AVX512FP16_MM_REDUCE_PH(a, imm8)
 }
 
-// AVX512FP16_MM_MASK_REDUCE_PH is _mm_mask_reduce_ph: Extract the reduced argument of
-// packed half-precision (16-bit) floating-point elements in "a" by the number of bits
-// specified by "imm8", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_REDUCE_PH does the same as the intrinsic _mm_mask_reduce_ph
+// (vreduceph xmm {k}, xmm, imm8).
 func AVX512FP16_MM_MASK_REDUCE_PH(src M128, k uint8, a M128, imm8 int32) M128 {
 	return internal.AVX512FP16_MM_MASK_REDUCE_PH(src, k, a, imm8)
 }
 
-// AVX512FP16_MM_MASKZ_REDUCE_PH is _mm_maskz_reduce_ph: Extract the reduced argument of
-// packed half-precision (16-bit) floating-point elements in "a" by the number of bits
-// specified by "imm8", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_REDUCE_PH does the same as the intrinsic _mm_maskz_reduce_ph
+// (vreduceph xmm {z}, xmm, imm8).
 func AVX512FP16_MM_MASKZ_REDUCE_PH(k uint8, a M128, imm8 int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_REDUCE_PH(k, a, imm8)
 }
 
-// AVX512FP16_MM256_REDUCE_PH is _mm256_reduce_ph: Extract the reduced argument of packed
-// half-precision (16-bit) floating-point elements in "a" by the number of bits specified
-// by "imm8", and store the results in "dst".
+// AVX512FP16_MM256_REDUCE_PH does the same as the intrinsic _mm256_reduce_ph (vreduceph
+// ymm, ymm, imm8).
 func AVX512FP16_MM256_REDUCE_PH(a M256, imm8 int32) M256 {
 	return internal.AVX512FP16_MM256_REDUCE_PH(a, imm8)
 }
 
-// AVX512FP16_MM256_MASK_REDUCE_PH is _mm256_mask_reduce_ph: Extract the reduced argument
-// of packed half-precision (16-bit) floating-point elements in "a" by the number of bits
-// specified by "imm8", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_REDUCE_PH does the same as the intrinsic _mm256_mask_reduce_ph
+// (vreduceph ymm {k}, ymm, imm8).
 func AVX512FP16_MM256_MASK_REDUCE_PH(src M256, k uint16, a M256, imm8 int32) M256 {
 	return internal.AVX512FP16_MM256_MASK_REDUCE_PH(src, k, a, imm8)
 }
 
-// AVX512FP16_MM256_MASKZ_REDUCE_PH is _mm256_maskz_reduce_ph: Extract the reduced argument
-// of packed half-precision (16-bit) floating-point elements in "a" by the number of bits
-// specified by "imm8", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASKZ_REDUCE_PH does the same as the intrinsic _mm256_maskz_reduce_ph
+// (vreduceph ymm {z}, ymm, imm8).
 func AVX512FP16_MM256_MASKZ_REDUCE_PH(k uint16, a M256, imm8 int32) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_REDUCE_PH(k, a, imm8)
 }
 
-// AVX512FP16_MM_SCALEF_PH is _mm_scalef_ph: Scale the packed half-precision (16-bit)
-// floating-point elements in "a" using values from "b", and store the results in "dst".
+// AVX512FP16_MM_SCALEF_PH does the same as the intrinsic _mm_scalef_ph (vscalefph xmm,
+// xmm, xmm).
 func AVX512FP16_MM_SCALEF_PH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_SCALEF_PH(a, b)
 }
 
-// AVX512FP16_MM_MASK_SCALEF_PH is _mm_mask_scalef_ph: Scale the packed half-precision
-// (16-bit) floating-point elements in "a" using values from "b", and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM_MASK_SCALEF_PH does the same as the intrinsic _mm_mask_scalef_ph
+// (vscalefph xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_SCALEF_PH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_SCALEF_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_SCALEF_PH is _mm_maskz_scalef_ph: Scale the packed half-precision
-// (16-bit) floating-point elements in "a" using values from "b", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512FP16_MM_MASKZ_SCALEF_PH does the same as the intrinsic _mm_maskz_scalef_ph
+// (vscalefph xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_SCALEF_PH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_SCALEF_PH(k, a, b)
 }
 
-// AVX512FP16_MM256_SCALEF_PH is _mm256_scalef_ph: Scale the packed half-precision (16-bit)
-// floating-point elements in "a" using values from "b", and store the results in "dst".
+// AVX512FP16_MM256_SCALEF_PH does the same as the intrinsic _mm256_scalef_ph (vscalefph
+// ymm, ymm, ymm).
 func AVX512FP16_MM256_SCALEF_PH(a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_SCALEF_PH(a, b)
 }
 
-// AVX512FP16_MM256_MASK_SCALEF_PH is _mm256_mask_scalef_ph: Scale the packed
-// half-precision (16-bit) floating-point elements in "a" using values from "b", and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_SCALEF_PH does the same as the intrinsic _mm256_mask_scalef_ph
+// (vscalefph ymm {k}, ymm, ymm).
 func AVX512FP16_MM256_MASK_SCALEF_PH(src M256, k uint16, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_SCALEF_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM256_MASKZ_SCALEF_PH is _mm256_maskz_scalef_ph: Scale the packed
-// half-precision (16-bit) floating-point elements in "a" using values from "b", and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512FP16_MM256_MASKZ_SCALEF_PH does the same as the intrinsic _mm256_maskz_scalef_ph
+// (vscalefph ymm {z}, ymm, ymm).
 func AVX512FP16_MM256_MASKZ_SCALEF_PH(k uint16, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_SCALEF_PH(k, a, b)
 }
 
-// AVX512FP16_MM_FPCLASS_PH_MASK is _mm_fpclass_ph_mask: Test packed half-precision
-// (16-bit) floating-point elements in "a" for special categories specified by "imm8", and
-// store the results in mask vector "k".
+// AVX512FP16_MM_FPCLASS_PH_MASK does the same as the intrinsic _mm_fpclass_ph_mask
+// (vfpclassph k, xmm, imm8).
 func AVX512FP16_MM_FPCLASS_PH_MASK(a M128, imm8 int32) uint8 {
 	return internal.AVX512FP16_MM_FPCLASS_PH_MASK(a, imm8)
 }
 
-// AVX512FP16_MM_MASK_FPCLASS_PH_MASK is _mm_mask_fpclass_ph_mask: Test packed
-// half-precision (16-bit) floating-point elements in "a" for special categories specified
-// by "imm8", and store the results in mask vector "k" using zeromask "k1" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASK_FPCLASS_PH_MASK does the same as the intrinsic
+// _mm_mask_fpclass_ph_mask (vfpclassph k {k}, xmm, imm8).
 func AVX512FP16_MM_MASK_FPCLASS_PH_MASK(k1 uint8, a M128, imm8 int32) uint8 {
 	return internal.AVX512FP16_MM_MASK_FPCLASS_PH_MASK(k1, a, imm8)
 }
 
-// AVX512FP16_MM256_FPCLASS_PH_MASK is _mm256_fpclass_ph_mask: Test packed half-precision
-// (16-bit) floating-point elements in "a" for special categories specified by "imm8", and
-// store the results in mask vector "k".
+// AVX512FP16_MM256_FPCLASS_PH_MASK does the same as the intrinsic _mm256_fpclass_ph_mask
+// (vfpclassph k, ymm, imm8).
 func AVX512FP16_MM256_FPCLASS_PH_MASK(a M256, imm8 int32) uint16 {
 	return internal.AVX512FP16_MM256_FPCLASS_PH_MASK(a, imm8)
 }
 
-// AVX512FP16_MM256_MASK_FPCLASS_PH_MASK is _mm256_mask_fpclass_ph_mask: Test packed
-// half-precision (16-bit) floating-point elements in "a" for special categories specified
-// by "imm8", and store the results in mask vector "k" using zeromask "k1" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM256_MASK_FPCLASS_PH_MASK does the same as the intrinsic
+// _mm256_mask_fpclass_ph_mask (vfpclassph k {k}, ymm, imm8).
 func AVX512FP16_MM256_MASK_FPCLASS_PH_MASK(k1 uint16, a M256, imm8 int32) uint16 {
 	return internal.AVX512FP16_MM256_MASK_FPCLASS_PH_MASK(k1, a, imm8)
 }
 
-// AVX512FP16_MM_PERMUTEX2VAR_PH is _mm_permutex2var_ph: Shuffle half-precision (16-bit)
-// floating-point elements in "a" and "b" using the corresponding selector and index in
-// "idx", and store the results in "dst".
+// AVX512FP16_MM_PERMUTEX2VAR_PH does the same as the intrinsic _mm_permutex2var_ph (a
+// sequence).
 func AVX512FP16_MM_PERMUTEX2VAR_PH(a M128, idx M128, b M128) M128 {
 	return internal.AVX512FP16_MM_PERMUTEX2VAR_PH(a, idx, b)
 }
 
-// AVX512FP16_MM256_PERMUTEX2VAR_PH is _mm256_permutex2var_ph: Shuffle half-precision
-// (16-bit) floating-point elements in "a" and "b" across lanes using the corresponding
-// selector and index in "idx", and store the results in "dst".
+// AVX512FP16_MM256_PERMUTEX2VAR_PH does the same as the intrinsic _mm256_permutex2var_ph
+// (vpermi2w ymm, ymm, ymm; vpermt2w ymm, ymm, ymm).
 func AVX512FP16_MM256_PERMUTEX2VAR_PH(a M256, idx M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_PERMUTEX2VAR_PH(a, idx, b)
 }
 
-// AVX512FP16_MM256_MASK_BLEND_PH is _mm256_mask_blend_ph: Blend packed half-precision
-// (16-bit) floating-point elements from "a" and "b" using control mask "k", and store the
-// results in "dst".
+// AVX512FP16_MM256_MASK_BLEND_PH does the same as the intrinsic _mm256_mask_blend_ph
+// (vpblendmw ymm {k}, ymm, ymm).
 func AVX512FP16_MM256_MASK_BLEND_PH(k uint16, a M256, b M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_BLEND_PH(k, a, b)
 }
 
-// AVX512FP16_MM_MASK_BLEND_PH is _mm_mask_blend_ph: Blend packed half-precision (16-bit)
-// floating-point elements from "a" and "b" using control mask "k", and store the results
-// in "dst".
+// AVX512FP16_MM_MASK_BLEND_PH does the same as the intrinsic _mm_mask_blend_ph (vpblendmw
+// xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_BLEND_PH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_BLEND_PH(k, a, b)
 }
 
-// AVX512FP16_MM256_PERMUTEXVAR_PH is _mm256_permutexvar_ph: Shuffle half-precision
-// (16-bit) floating-point elements in "a" across lanes using the corresponding index in
-// "idx", and store the results in "dst".
+// AVX512FP16_MM256_PERMUTEXVAR_PH does the same as the intrinsic _mm256_permutexvar_ph
+// (vpermw ymm, ymm, ymm).
 func AVX512FP16_MM256_PERMUTEXVAR_PH(idx M256, a M256) M256 {
 	return internal.AVX512FP16_MM256_PERMUTEXVAR_PH(idx, a)
 }
 
-// AVX512FP16_MM_PERMUTEXVAR_PH is _mm_permutexvar_ph: Shuffle half-precision (16-bit)
-// floating-point elements in "a" using the corresponding index in "idx", and store the
-// results in "dst".
+// AVX512FP16_MM_PERMUTEXVAR_PH does the same as the intrinsic _mm_permutexvar_ph (vpermw
+// xmm, xmm, xmm).
 func AVX512FP16_MM_PERMUTEXVAR_PH(idx M128, a M128) M128 {
 	return internal.AVX512FP16_MM_PERMUTEXVAR_PH(idx, a)
 }
 
-// AVX512FP16_MM_RSQRT_PH is _mm_rsqrt_ph: Compute the approximate reciprocal square root
-// of packed half-precision (16-bit) floating-point elements in "a", and store the results
-// in "dst". The maximum relative error for this approximation is less than 1.5*2^-12.
+// AVX512FP16_MM_RSQRT_PH does the same as the intrinsic _mm_rsqrt_ph (vrsqrtph xmm, xmm).
 func AVX512FP16_MM_RSQRT_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_RSQRT_PH(a)
 }
 
-// AVX512FP16_MM_MASK_RSQRT_PH is _mm_mask_rsqrt_ph: Compute the approximate reciprocal
-// square root of packed half-precision (16-bit) floating-point elements in "a", and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). The maximum relative error for this approximation is
-// less than 1.5*2^-12.
+// AVX512FP16_MM_MASK_RSQRT_PH does the same as the intrinsic _mm_mask_rsqrt_ph (vrsqrtph
+// xmm {k}, xmm).
 func AVX512FP16_MM_MASK_RSQRT_PH(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_RSQRT_PH(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_RSQRT_PH is _mm_maskz_rsqrt_ph: Compute the approximate reciprocal
-// square root of packed half-precision (16-bit) floating-point elements in "a", and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set). The maximum relative error for this approximation is less than
-// 1.5*2^-12.
+// AVX512FP16_MM_MASKZ_RSQRT_PH does the same as the intrinsic _mm_maskz_rsqrt_ph (vrsqrtph
+// xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_RSQRT_PH(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_RSQRT_PH(k, a)
 }
 
-// AVX512FP16_MM256_RSQRT_PH is _mm256_rsqrt_ph: Compute the approximate reciprocal square
-// root of packed half-precision (16-bit) floating-point elements in "a", and store the
-// results in "dst". The maximum relative error for this approximation is less than
-// 1.5*2^-12.
+// AVX512FP16_MM256_RSQRT_PH does the same as the intrinsic _mm256_rsqrt_ph (vrsqrtph ymm,
+// ymm).
 func AVX512FP16_MM256_RSQRT_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_RSQRT_PH(a)
 }
 
-// AVX512FP16_MM256_MASK_RSQRT_PH is _mm256_mask_rsqrt_ph: Compute the approximate
-// reciprocal square root of packed half-precision (16-bit) floating-point elements in "a",
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set). The maximum relative error for this
-// approximation is less than 1.5*2^-12.
+// AVX512FP16_MM256_MASK_RSQRT_PH does the same as the intrinsic _mm256_mask_rsqrt_ph
+// (vrsqrtph ymm {k}, ymm).
 func AVX512FP16_MM256_MASK_RSQRT_PH(src M256, k uint16, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_RSQRT_PH(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_RSQRT_PH is _mm256_maskz_rsqrt_ph: Compute the approximate
-// reciprocal square root of packed half-precision (16-bit) floating-point elements in "a",
-// and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). The maximum relative error for this approximation is
-// less than 1.5*2^-12.
+// AVX512FP16_MM256_MASKZ_RSQRT_PH does the same as the intrinsic _mm256_maskz_rsqrt_ph
+// (vrsqrtph ymm {z}, ymm).
 func AVX512FP16_MM256_MASKZ_RSQRT_PH(k uint16, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_RSQRT_PH(k, a)
 }
 
-// AVX512FP16_MM_SQRT_PH is _mm_sqrt_ph: Compute the square root of packed half-precision
-// (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM_SQRT_PH does the same as the intrinsic _mm_sqrt_ph (vsqrtph xmm, xmm).
 func AVX512FP16_MM_SQRT_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_SQRT_PH(a)
 }
 
-// AVX512FP16_MM_MASK_SQRT_PH is _mm_mask_sqrt_ph: Compute the square root of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// AVX512FP16_MM_MASK_SQRT_PH does the same as the intrinsic _mm_mask_sqrt_ph (vsqrtph xmm
+// {k}, xmm).
 func AVX512FP16_MM_MASK_SQRT_PH(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_SQRT_PH(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_SQRT_PH is _mm_maskz_sqrt_ph: Compute the square root of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst"
-// using zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM_MASKZ_SQRT_PH does the same as the intrinsic _mm_maskz_sqrt_ph (vsqrtph
+// xmm {z}, xmm).
 func AVX512FP16_MM_MASKZ_SQRT_PH(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_SQRT_PH(k, a)
 }
 
-// AVX512FP16_MM256_SQRT_PH is _mm256_sqrt_ph: Compute the square root of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM256_SQRT_PH does the same as the intrinsic _mm256_sqrt_ph (vsqrtph ymm,
+// ymm).
 func AVX512FP16_MM256_SQRT_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_SQRT_PH(a)
 }
 
-// AVX512FP16_MM256_MASK_SQRT_PH is _mm256_mask_sqrt_ph: Compute the square root of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// AVX512FP16_MM256_MASK_SQRT_PH does the same as the intrinsic _mm256_mask_sqrt_ph
+// (vsqrtph ymm {k}, ymm).
 func AVX512FP16_MM256_MASK_SQRT_PH(src M256, k uint16, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_SQRT_PH(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_SQRT_PH is _mm256_maskz_sqrt_ph: Compute the square root of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512FP16_MM256_MASKZ_SQRT_PH does the same as the intrinsic _mm256_maskz_sqrt_ph
+// (vsqrtph ymm {z}, ymm).
 func AVX512FP16_MM256_MASKZ_SQRT_PH(k uint16, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_SQRT_PH(k, a)
 }
 
-// AVX512FP16_MM_RCP_PH is _mm_rcp_ph: Compute the approximate reciprocal of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
-// The maximum relative error for this approximation is less than 1.5*2^-12.
+// AVX512FP16_MM_RCP_PH does the same as the intrinsic _mm_rcp_ph (vrcpph xmm, xmm).
 func AVX512FP16_MM_RCP_PH(a M128) M128 {
 	return internal.AVX512FP16_MM_RCP_PH(a)
 }
 
-// AVX512FP16_MM_MASK_RCP_PH is _mm_mask_rcp_ph: Compute the approximate reciprocal of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set). The maximum relative error for this approximation is less than
-// 1.5*2^-12.
+// AVX512FP16_MM_MASK_RCP_PH does the same as the intrinsic _mm_mask_rcp_ph (vrcpph xmm
+// {k}, xmm).
 func AVX512FP16_MM_MASK_RCP_PH(src M128, k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASK_RCP_PH(src, k, a)
 }
 
-// AVX512FP16_MM_MASKZ_RCP_PH is _mm_maskz_rcp_ph: Compute the approximate reciprocal of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). The maximum relative error for this approximation is less than 1.5*2^-12.
+// AVX512FP16_MM_MASKZ_RCP_PH does the same as the intrinsic _mm_maskz_rcp_ph (vrcpph xmm
+// {z}, xmm).
 func AVX512FP16_MM_MASKZ_RCP_PH(k uint8, a M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_RCP_PH(k, a)
 }
 
-// AVX512FP16_MM256_RCP_PH is _mm256_rcp_ph: Compute the approximate reciprocal of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
-// The maximum relative error for this approximation is less than 1.5*2^-12.
+// AVX512FP16_MM256_RCP_PH does the same as the intrinsic _mm256_rcp_ph (vrcpph ymm, ymm).
 func AVX512FP16_MM256_RCP_PH(a M256) M256 {
 	return internal.AVX512FP16_MM256_RCP_PH(a)
 }
 
-// AVX512FP16_MM256_MASK_RCP_PH is _mm256_mask_rcp_ph: Compute the approximate reciprocal
-// of packed half-precision (16-bit) floating-point elements in "a", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set). The maximum relative error for this approximation is less than
-// 1.5*2^-12.
+// AVX512FP16_MM256_MASK_RCP_PH does the same as the intrinsic _mm256_mask_rcp_ph (vrcpph
+// ymm {k}, ymm).
 func AVX512FP16_MM256_MASK_RCP_PH(src M256, k uint16, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASK_RCP_PH(src, k, a)
 }
 
-// AVX512FP16_MM256_MASKZ_RCP_PH is _mm256_maskz_rcp_ph: Compute the approximate reciprocal
-// of packed half-precision (16-bit) floating-point elements in "a", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set). The maximum relative error for this approximation is less than 1.5*2^-12.
+// AVX512FP16_MM256_MASKZ_RCP_PH does the same as the intrinsic _mm256_maskz_rcp_ph (vrcpph
+// ymm {z}, ymm).
 func AVX512FP16_MM256_MASKZ_RCP_PH(k uint16, a M256) M256 {
 	return internal.AVX512FP16_MM256_MASKZ_RCP_PH(k, a)
 }
 
-// AVX512FP16_MM256_LOAD_PH is _mm256_load_ph: Load 256-bits (composed of 16 packed
-// half-precision (16-bit) floating-point elements) from memory into "dst". "mem_addr" must
-// be aligned on a 32-byte boundary or a general-protection exception may be generated.
+// AVX512FP16_MM256_LOAD_PH does the same as the intrinsic _mm256_load_ph (vmovaps ymm,
+// m256).
 func AVX512FP16_MM256_LOAD_PH(mem_addr []byte) M256 {
 	return internal.AVX512FP16_MM256_LOAD_PH(mem_addr)
 }
 
-// AVX512FP16_MM_LOAD_PH is _mm_load_ph: Load 128-bits (composed of 8 packed half-precision
-// (16-bit) floating-point elements) from memory into "dst". "mem_addr" must be aligned on
-// a 16-byte boundary or a general-protection exception may be generated.
+// AVX512FP16_MM_LOAD_PH does the same as the intrinsic _mm_load_ph (movaps xmm, m128).
 func AVX512FP16_MM_LOAD_PH(mem_addr []byte) M128 {
 	return internal.AVX512FP16_MM_LOAD_PH(mem_addr)
 }
 
-// AVX512FP16_MM256_LOADU_PH is _mm256_loadu_ph: Load 256-bits (composed of 16 packed
-// half-precision (16-bit) floating-point elements) from memory into "dst". "mem_addr" does
-// not need to be aligned on any particular boundary.
+// AVX512FP16_MM256_LOADU_PH does the same as the intrinsic _mm256_loadu_ph (vmovups ymm,
+// m256).
 func AVX512FP16_MM256_LOADU_PH(mem_addr []byte) M256 {
 	return internal.AVX512FP16_MM256_LOADU_PH(mem_addr)
 }
 
-// AVX512FP16_MM_LOADU_PH is _mm_loadu_ph: Load 128-bits (composed of 8 packed
-// half-precision (16-bit) floating-point elements) from memory into "dst". "mem_addr" does
-// not need to be aligned on any particular boundary.
+// AVX512FP16_MM_LOADU_PH does the same as the intrinsic _mm_loadu_ph (movups xmm, m128).
 func AVX512FP16_MM_LOADU_PH(mem_addr []byte) M128 {
 	return internal.AVX512FP16_MM_LOADU_PH(mem_addr)
 }
 
-// AVX512FP16_MM256_STORE_PH is _mm256_store_ph: Store 256-bits (composed of 16 packed
-// half-precision (16-bit) floating-point elements) from "a" into memory. "mem_addr" must
-// be aligned on a 32-byte boundary or a general-protection exception may be generated.
+// AVX512FP16_MM256_STORE_PH does the same as the intrinsic _mm256_store_ph (vmovaps m256,
+// ymm).
 func AVX512FP16_MM256_STORE_PH(mem_addr []byte, a M256) {
 	internal.AVX512FP16_MM256_STORE_PH(mem_addr, a)
 }
 
-// AVX512FP16_MM_STORE_PH is _mm_store_ph: Store 128-bits (composed of 8 packed
-// half-precision (16-bit) floating-point elements) from "a" into memory. "mem_addr" must
-// be aligned on a 16-byte boundary or a general-protection exception may be generated.
+// AVX512FP16_MM_STORE_PH does the same as the intrinsic _mm_store_ph (movaps m128, xmm).
 func AVX512FP16_MM_STORE_PH(mem_addr []byte, a M128) {
 	internal.AVX512FP16_MM_STORE_PH(mem_addr, a)
 }
 
-// AVX512FP16_MM256_STOREU_PH is _mm256_storeu_ph: Store 256-bits (composed of 16 packed
-// half-precision (16-bit) floating-point elements) from "a" into memory. "mem_addr" does
-// not need to be aligned on any particular boundary.
+// AVX512FP16_MM256_STOREU_PH does the same as the intrinsic _mm256_storeu_ph (vmovups
+// m256, ymm).
 func AVX512FP16_MM256_STOREU_PH(mem_addr []byte, a M256) {
 	internal.AVX512FP16_MM256_STOREU_PH(mem_addr, a)
 }
 
-// AVX512FP16_MM_STOREU_PH is _mm_storeu_ph: Store 128-bits (composed of 8 packed
-// half-precision (16-bit) floating-point elements) from "a" into memory. "mem_addr" does
-// not need to be aligned on any particular boundary.
+// AVX512FP16_MM_STOREU_PH does the same as the intrinsic _mm_storeu_ph (movups m128, xmm).
 func AVX512FP16_MM_STOREU_PH(mem_addr []byte, a M128) {
 	internal.AVX512FP16_MM_STOREU_PH(mem_addr, a)
 }
 
-// AVX512FP16_MM256_SETZERO_PH is _mm256_setzero_ph: Return vector of type __m256h with all
-// elements set to zero.
+// AVX512FP16_MM256_SETZERO_PH does the same as the intrinsic _mm256_setzero_ph (vxorps
+// ymm, ymm, ymm).
 func AVX512FP16_MM256_SETZERO_PH() M256 {
 	return internal.AVX512FP16_MM256_SETZERO_PH()
 }
 
-// AVX512FP16_MM_SETZERO_PH is _mm_setzero_ph: Return vector of type __m128h with all
-// elements set to zero.
+// AVX512FP16_MM_SETZERO_PH does the same as the intrinsic _mm_setzero_ph (xorps xmm, xmm).
 func AVX512FP16_MM_SETZERO_PH() M128 {
 	return internal.AVX512FP16_MM_SETZERO_PH()
 }
 
-// AVX512FP16_MM512_ADD_PH is _mm512_add_ph: Add packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store the results in "dst".
+// AVX512FP16_MM512_ADD_PH does the same as the intrinsic _mm512_add_ph (vaddph zmm, zmm,
+// zmm).
 func AVX512FP16_MM512_ADD_PH(a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_ADD_PH(a, b)
 }
 
-// AVX512FP16_MM512_MASK_ADD_PH is _mm512_mask_add_ph: Add packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_ADD_PH does the same as the intrinsic _mm512_mask_add_ph (vaddph
+// zmm {k}, zmm, zmm).
 func AVX512FP16_MM512_MASK_ADD_PH(src M512, k uint32, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_ADD_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM512_MASKZ_ADD_PH is _mm512_maskz_add_ph: Add packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_ADD_PH does the same as the intrinsic _mm512_maskz_add_ph (vaddph
+// zmm {z}, zmm, zmm).
 func AVX512FP16_MM512_MASKZ_ADD_PH(k uint32, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_ADD_PH(k, a, b)
 }
 
-// AVX512FP16_MM512_ADD_ROUND_PH is _mm512_add_round_ph: Add packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store the results in "dst".
+// AVX512FP16_MM512_ADD_ROUND_PH does the same as the intrinsic _mm512_add_round_ph (vaddph
+// zmm, zmm, zmm {er}).
 func AVX512FP16_MM512_ADD_ROUND_PH(a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_ADD_ROUND_PH(a, b, rounding)
 }
 
-// AVX512FP16_MM512_MASK_ADD_ROUND_PH is _mm512_mask_add_round_ph: Add packed
-// half-precision (16-bit) floating-point elements in "a" and "b", and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM512_MASK_ADD_ROUND_PH does the same as the intrinsic
+// _mm512_mask_add_round_ph (vaddph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK_ADD_ROUND_PH(src M512, k uint32, a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_ADD_ROUND_PH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_ADD_ROUND_PH is _mm512_maskz_add_round_ph: Add packed
-// half-precision (16-bit) floating-point elements in "a" and "b", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512FP16_MM512_MASKZ_ADD_ROUND_PH does the same as the intrinsic
+// _mm512_maskz_add_round_ph (vaddph zmm {z}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASKZ_ADD_ROUND_PH(k uint32, a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_ADD_ROUND_PH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM_ADD_SH is _mm_add_sh: Add the lower half-precision (16-bit) floating-point
-// elements in "a" and "b", store the result in the lower element of "dst", and copy the
-// upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_ADD_SH does the same as the intrinsic _mm_add_sh (vaddsh xmm, xmm, xmm).
 func AVX512FP16_MM_ADD_SH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_ADD_SH(a, b)
 }
 
-// AVX512FP16_MM_ADD_ROUND_SH is _mm_add_round_sh: Add the lower half-precision (16-bit)
-// floating-point elements in "a" and "b", store the result in the lower element of "dst",
-// and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_ADD_ROUND_SH does the same as the intrinsic _mm_add_round_sh (vaddsh xmm,
+// xmm, xmm {er}).
 func AVX512FP16_MM_ADD_ROUND_SH(a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_ADD_ROUND_SH(a, b, rounding)
 }
 
-// AVX512FP16_MM_MASK_ADD_SH is _mm_mask_add_sh: Add the lower half-precision (16-bit)
-// floating-point elements in "a" and "b", store the result in the lower element of "dst"
-// using writemask "k" (the element is copied from "src" when mask bit 0 is not set), and
-// copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_ADD_SH does the same as the intrinsic _mm_mask_add_sh (vaddsh xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_ADD_SH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_ADD_SH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASK_ADD_ROUND_SH is _mm_mask_add_round_sh: Add the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", store the result in the lower element
-// of "dst" using writemask "k" (the element is copied from "src" when mask bit 0 is not
-// set), and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_ADD_ROUND_SH does the same as the intrinsic _mm_mask_add_round_sh
+// (vaddsh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK_ADD_ROUND_SH(src M128, k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK_ADD_ROUND_SH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM_MASKZ_ADD_SH is _mm_maskz_add_sh: Add the lower half-precision (16-bit)
-// floating-point elements in "a" and "b", store the result in the lower element of "dst"
-// using zeromask "k" (the element is zeroed out when mask bit 0 is not set), and copy the
-// upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_ADD_SH does the same as the intrinsic _mm_maskz_add_sh (vaddsh xmm
+// {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_ADD_SH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_ADD_SH(k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_ADD_ROUND_SH is _mm_maskz_add_round_sh: Add the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", store the result in the lower element
-// of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not set), and
-// copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_ADD_ROUND_SH does the same as the intrinsic _mm_maskz_add_round_sh
+// (vaddsh xmm {z}, xmm, xmm {er}).
 func AVX512FP16_MM_MASKZ_ADD_ROUND_SH(k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_ADD_ROUND_SH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_DIV_PH is _mm512_div_ph: Divide packed half-precision (16-bit)
-// floating-point elements in "a" by packed elements in "b", and store the results in
-// "dst".
+// AVX512FP16_MM512_DIV_PH does the same as the intrinsic _mm512_div_ph (vdivph zmm, zmm,
+// zmm).
 func AVX512FP16_MM512_DIV_PH(a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_DIV_PH(a, b)
 }
 
-// AVX512FP16_MM512_MASK_DIV_PH is _mm512_mask_div_ph: Divide packed half-precision
-// (16-bit) floating-point elements in "a" by packed elements in "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM512_MASK_DIV_PH does the same as the intrinsic _mm512_mask_div_ph (vdivph
+// zmm {k}, zmm, zmm).
 func AVX512FP16_MM512_MASK_DIV_PH(src M512, k uint32, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_DIV_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM512_MASKZ_DIV_PH is _mm512_maskz_div_ph: Divide packed half-precision
-// (16-bit) floating-point elements in "a" by packed elements in "b", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512FP16_MM512_MASKZ_DIV_PH does the same as the intrinsic _mm512_maskz_div_ph (vdivph
+// zmm {z}, zmm, zmm).
 func AVX512FP16_MM512_MASKZ_DIV_PH(k uint32, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_DIV_PH(k, a, b)
 }
 
-// AVX512FP16_MM512_DIV_ROUND_PH is _mm512_div_round_ph: Divide packed half-precision
-// (16-bit) floating-point elements in "a" by packed elements in "b", and store the results
-// in "dst".
+// AVX512FP16_MM512_DIV_ROUND_PH does the same as the intrinsic _mm512_div_round_ph (vdivph
+// zmm, zmm, zmm {er}).
 func AVX512FP16_MM512_DIV_ROUND_PH(a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_DIV_ROUND_PH(a, b, rounding)
 }
 
-// AVX512FP16_MM512_MASK_DIV_ROUND_PH is _mm512_mask_div_round_ph: Divide packed
-// half-precision (16-bit) floating-point elements in "a" by packed elements in "b", and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_DIV_ROUND_PH does the same as the intrinsic
+// _mm512_mask_div_round_ph (vdivph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK_DIV_ROUND_PH(src M512, k uint32, a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_DIV_ROUND_PH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_DIV_ROUND_PH is _mm512_maskz_div_round_ph: Divide packed
-// half-precision (16-bit) floating-point elements in "a" by packed elements in "b", and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_DIV_ROUND_PH does the same as the intrinsic
+// _mm512_maskz_div_round_ph (vdivph zmm {z}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASKZ_DIV_ROUND_PH(k uint32, a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_DIV_ROUND_PH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM_DIV_SH is _mm_div_sh: Divide the lower half-precision (16-bit)
-// floating-point element in "a" by the lower half-precision (16-bit) floating-point
-// element in "b", store the result in the lower element of "dst", and copy the upper 7
-// packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_DIV_SH does the same as the intrinsic _mm_div_sh (vdivsh xmm, xmm, xmm).
 func AVX512FP16_MM_DIV_SH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_DIV_SH(a, b)
 }
 
-// AVX512FP16_MM_MASK_DIV_SH is _mm_mask_div_sh: Divide the lower half-precision (16-bit)
-// floating-point element in "a" by the lower half-precision (16-bit) floating-point
-// element in "b", store the result in the lower element of "dst" using writemask "k" (the
-// element is copied from "src" when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_DIV_SH does the same as the intrinsic _mm_mask_div_sh (vdivsh xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_DIV_SH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_DIV_SH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_DIV_SH is _mm_maskz_div_sh: Divide the lower half-precision (16-bit)
-// floating-point element in "a" by the lower half-precision (16-bit) floating-point
-// element in "b", store the result in the lower element of "dst" using zeromask "k" (the
-// element is zeroed out when mask bit 0 is not set), and copy the upper 7 packed elements
-// from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_DIV_SH does the same as the intrinsic _mm_maskz_div_sh (vdivsh xmm
+// {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_DIV_SH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_DIV_SH(k, a, b)
 }
 
-// AVX512FP16_MM_DIV_ROUND_SH is _mm_div_round_sh: Divide the lower half-precision (16-bit)
-// floating-point element in "a" by the lower half-precision (16-bit) floating-point
-// element in "b", store the result in the lower element of "dst", and copy the upper 7
-// packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_DIV_ROUND_SH does the same as the intrinsic _mm_div_round_sh (vdivsh xmm,
+// xmm, xmm {er}).
 func AVX512FP16_MM_DIV_ROUND_SH(a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_DIV_ROUND_SH(a, b, rounding)
 }
 
-// AVX512FP16_MM_MASK_DIV_ROUND_SH is _mm_mask_div_round_sh: Divide the lower
-// half-precision (16-bit) floating-point element in "a" by the lower half-precision
-// (16-bit) floating-point element in "b", store the result in the lower element of "dst"
-// using writemask "k" (the element is copied from "src" when mask bit 0 is not set), and
-// copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_DIV_ROUND_SH does the same as the intrinsic _mm_mask_div_round_sh
+// (vdivsh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK_DIV_ROUND_SH(src M128, k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK_DIV_ROUND_SH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM_MASKZ_DIV_ROUND_SH is _mm_maskz_div_round_sh: Divide the lower
-// half-precision (16-bit) floating-point element in "a" by the lower half-precision
-// (16-bit) floating-point element in "b", store the result in the lower element of "dst"
-// using zeromask "k" (the element is zeroed out when mask bit 0 is not set), and copy the
-// upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_DIV_ROUND_SH does the same as the intrinsic _mm_maskz_div_round_sh
+// (vdivsh xmm {z}, xmm, xmm {er}).
 func AVX512FP16_MM_MASKZ_DIV_ROUND_SH(k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_DIV_ROUND_SH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_FMADD_PH is _mm512_fmadd_ph: Multiply packed half-precision (16-bit)
-// floating-point elements in "a" and "b", add the intermediate result to packed elements
-// in "c", and store the results in "dst".
+// AVX512FP16_MM512_FMADD_PH does the same as the intrinsic _mm512_fmadd_ph (vfmadd132ph
+// zmm, zmm, zmm; vfmadd213ph zmm, zmm, zmm; vfmadd231ph zmm, zmm, zmm).
 func AVX512FP16_MM512_FMADD_PH(a M512, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_FMADD_PH(a, b, c)
 }
 
-// AVX512FP16_MM512_MASK_FMADD_PH is _mm512_mask_fmadd_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", add the intermediate result to packed
-// elements in "c", and store the results in "dst" using writemask "k" (elements are copied
-// from "a" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_FMADD_PH does the same as the intrinsic _mm512_mask_fmadd_ph
+// (vfmadd132ph zmm {k}, zmm, zmm; vfmadd213ph zmm {k}, zmm, zmm; vfmadd231ph zmm {k}, zmm,
+// zmm).
 func AVX512FP16_MM512_MASK_FMADD_PH(a M512, k uint32, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_FMADD_PH(a, k, b, c)
 }
 
-// AVX512FP16_MM512_MASK3_FMADD_PH is _mm512_mask3_fmadd_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", add the intermediate result to packed
-// elements in "c", and store the results in "dst" using writemask "k" (elements are copied
-// from "c" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK3_FMADD_PH does the same as the intrinsic _mm512_mask3_fmadd_ph
+// (vfmadd132ph zmm {k}, zmm, zmm; vfmadd213ph zmm {k}, zmm, zmm; vfmadd231ph zmm {k}, zmm,
+// zmm).
 func AVX512FP16_MM512_MASK3_FMADD_PH(a M512, b M512, c M512, k uint32) M512 {
 	return internal.AVX512FP16_MM512_MASK3_FMADD_PH(a, b, c, k)
 }
 
-// AVX512FP16_MM512_MASKZ_FMADD_PH is _mm512_maskz_fmadd_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", add the intermediate result to packed
-// elements in "c", and store the results in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_FMADD_PH does the same as the intrinsic _mm512_maskz_fmadd_ph
+// (vfmadd132ph zmm {z}, zmm, zmm; vfmadd213ph zmm {z}, zmm, zmm; vfmadd231ph zmm {z}, zmm,
+// zmm).
 func AVX512FP16_MM512_MASKZ_FMADD_PH(k uint32, a M512, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_FMADD_PH(k, a, b, c)
 }
 
-// AVX512FP16_MM512_FMADD_ROUND_PH is _mm512_fmadd_round_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", add the intermediate result to packed
-// elements in "c", and store the results in "dst".
+// AVX512FP16_MM512_FMADD_ROUND_PH does the same as the intrinsic _mm512_fmadd_round_ph
+// (vfmadd132ph zmm, zmm, zmm {er}; vfmadd213ph zmm, zmm, zmm {er}; vfmadd231ph zmm, zmm,
+// zmm {er}).
 func AVX512FP16_MM512_FMADD_ROUND_PH(a M512, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_FMADD_ROUND_PH(a, b, c, rounding)
 }
 
-// AVX512FP16_MM512_MASK_FMADD_ROUND_PH is _mm512_mask_fmadd_round_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", add the intermediate
-// result to packed elements in "c", and store the results in "dst" using writemask "k"
-// (elements are copied from "a" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_FMADD_ROUND_PH does the same as the intrinsic
+// _mm512_mask_fmadd_round_ph (vfmadd132ph zmm {k}, zmm, zmm {er}; vfmadd213ph zmm {k},
+// zmm, zmm {er}; vfmadd231ph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK_FMADD_ROUND_PH(a M512, k uint32, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_FMADD_ROUND_PH(a, k, b, c, rounding)
 }
 
-// AVX512FP16_MM512_MASK3_FMADD_ROUND_PH is _mm512_mask3_fmadd_round_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", add the intermediate
-// result to packed elements in "c", and store the results in "dst" using writemask "k"
-// (elements are copied from "c" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK3_FMADD_ROUND_PH does the same as the intrinsic
+// _mm512_mask3_fmadd_round_ph (vfmadd132ph zmm {k}, zmm, zmm {er}; vfmadd213ph zmm {k},
+// zmm, zmm {er}; vfmadd231ph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK3_FMADD_ROUND_PH(a M512, b M512, c M512, k uint32, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK3_FMADD_ROUND_PH(a, b, c, k, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_FMADD_ROUND_PH is _mm512_maskz_fmadd_round_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", add the intermediate
-// result to packed elements in "c", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_FMADD_ROUND_PH does the same as the intrinsic
+// _mm512_maskz_fmadd_round_ph (vfmadd132ph zmm {z}, zmm, zmm {er}; vfmadd213ph zmm {z},
+// zmm, zmm {er}; vfmadd231ph zmm {z}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASKZ_FMADD_ROUND_PH(k uint32, a M512, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_FMADD_ROUND_PH(k, a, b, c, rounding)
 }
 
-// AVX512FP16_MM_FMADD_SH is _mm_fmadd_sh: Multiply the lower half-precision (16-bit)
-// floating-point elements in "a" and "b", and add the intermediate result to the lower
-// element in "c". Store the result in the lower element of "dst", and copy the upper 7
-// packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_FMADD_SH does the same as the intrinsic _mm_fmadd_sh (vfmadd132sh xmm,
+// xmm, xmm; vfmadd213sh xmm, xmm, xmm; vfmadd231sh xmm, xmm, xmm).
 func AVX512FP16_MM_FMADD_SH(a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_FMADD_SH(a, b, c)
 }
 
-// AVX512FP16_MM_MASK_FMADD_SH is _mm_mask_fmadd_sh: Multiply the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", and add the intermediate result to the
-// lower element in "c". Store the result in the lower element of "dst" using writemask "k"
-// (the element is copied from "a" when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_FMADD_SH does the same as the intrinsic _mm_mask_fmadd_sh
+// (vfmadd132sh xmm {k}, xmm, xmm; vfmadd213sh xmm {k}, xmm, xmm; vfmadd231sh xmm {k}, xmm,
+// xmm).
 func AVX512FP16_MM_MASK_FMADD_SH(a M128, k uint8, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASK_FMADD_SH(a, k, b, c)
 }
 
-// AVX512FP16_MM_MASK3_FMADD_SH is _mm_mask3_fmadd_sh: Multiply the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", and add the intermediate result to the
-// lower element in "c". Store the result in the lower element of "dst" using writemask "k"
-// (the element is copied from "c" when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "c" to the upper elements of "dst".
+// AVX512FP16_MM_MASK3_FMADD_SH does the same as the intrinsic _mm_mask3_fmadd_sh
+// (vfmadd132sh xmm {k}, xmm, xmm; vfmadd213sh xmm {k}, xmm, xmm; vfmadd231sh xmm {k}, xmm,
+// xmm).
 func AVX512FP16_MM_MASK3_FMADD_SH(a M128, b M128, c M128, k uint8) M128 {
 	return internal.AVX512FP16_MM_MASK3_FMADD_SH(a, b, c, k)
 }
 
-// AVX512FP16_MM_MASKZ_FMADD_SH is _mm_maskz_fmadd_sh: Multiply the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", and add the intermediate result to the
-// lower element in "c". Store the result in the lower element of "dst" using zeromask "k"
-// (the element is zeroed out when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_FMADD_SH does the same as the intrinsic _mm_maskz_fmadd_sh
+// (vfmadd132sh xmm {z}, xmm, xmm; vfmadd213sh xmm {z}, xmm, xmm; vfmadd231sh xmm {z}, xmm,
+// xmm).
 func AVX512FP16_MM_MASKZ_FMADD_SH(k uint8, a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FMADD_SH(k, a, b, c)
 }
 
-// AVX512FP16_MM_FMADD_ROUND_SH is _mm_fmadd_round_sh: Multiply the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", and add the intermediate result to the
-// lower element in "c". Store the result in the lower element of "dst", and copy the upper
-// 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_FMADD_ROUND_SH does the same as the intrinsic _mm_fmadd_round_sh
+// (vfmadd132sh xmm, xmm, xmm {er}; vfmadd213sh xmm, xmm, xmm {er}; vfmadd231sh xmm, xmm,
+// xmm {er}).
 func AVX512FP16_MM_FMADD_ROUND_SH(a M128, b M128, c M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_FMADD_ROUND_SH(a, b, c, rounding)
 }
 
-// AVX512FP16_MM_MASK_FMADD_ROUND_SH is _mm_mask_fmadd_round_sh: Multiply the lower
-// half-precision (16-bit) floating-point elements in "a" and "b", and add the intermediate
-// result to the lower element in "c". Store the result in the lower element of "dst" using
-// writemask "k" (the element is copied from "a" when mask bit 0 is not set), and copy the
-// upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_FMADD_ROUND_SH does the same as the intrinsic _mm_mask_fmadd_round_sh
+// (vfmadd132sh xmm {k}, xmm, xmm {er}; vfmadd213sh xmm {k}, xmm, xmm {er}; vfmadd231sh xmm
+// {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK_FMADD_ROUND_SH(a M128, k uint8, b M128, c M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK_FMADD_ROUND_SH(a, k, b, c, rounding)
 }
 
-// AVX512FP16_MM_MASK3_FMADD_ROUND_SH is _mm_mask3_fmadd_round_sh: Multiply the lower
-// half-precision (16-bit) floating-point elements in "a" and "b", and add the intermediate
-// result to the lower element in "c". Store the result in the lower element of "dst" using
-// writemask "k" (the element is copied from "c" when mask bit 0 is not set), and copy the
-// upper 7 packed elements from "c" to the upper elements of "dst".
+// AVX512FP16_MM_MASK3_FMADD_ROUND_SH does the same as the intrinsic
+// _mm_mask3_fmadd_round_sh (vfmadd132sh xmm {k}, xmm, xmm {er}; vfmadd213sh xmm {k}, xmm,
+// xmm {er}; vfmadd231sh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK3_FMADD_ROUND_SH(a M128, b M128, c M128, k uint8, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK3_FMADD_ROUND_SH(a, b, c, k, rounding)
 }
 
-// AVX512FP16_MM_MASKZ_FMADD_ROUND_SH is _mm_maskz_fmadd_round_sh: Multiply the lower
-// half-precision (16-bit) floating-point elements in "a" and "b", and add the intermediate
-// result to the lower element in "c". Store the result in the lower element of "dst" using
-// zeromask "k" (the element is zeroed out when mask bit 0 is not set), and copy the upper
-// 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_FMADD_ROUND_SH does the same as the intrinsic
+// _mm_maskz_fmadd_round_sh (vfmadd132sh xmm {z}, xmm, xmm {er}; vfmadd213sh xmm {z}, xmm,
+// xmm {er}; vfmadd231sh xmm {z}, xmm, xmm {er}).
 func AVX512FP16_MM_MASKZ_FMADD_ROUND_SH(k uint8, a M128, b M128, c M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FMADD_ROUND_SH(k, a, b, c, rounding)
 }
 
-// AVX512FP16_MM512_FNMADD_PH is _mm512_fnmadd_ph: Multiply packed half-precision (16-bit)
-// floating-point elements in "a" and "b", add the negated intermediate result to packed
-// elements in "c", and store the results in "dst".
+// AVX512FP16_MM512_FNMADD_PH does the same as the intrinsic _mm512_fnmadd_ph (vfnmadd132ph
+// zmm, zmm, zmm; vfnmadd213ph zmm, zmm, zmm; vfnmadd231ph zmm, zmm, zmm).
 func AVX512FP16_MM512_FNMADD_PH(a M512, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_FNMADD_PH(a, b, c)
 }
 
-// AVX512FP16_MM512_MASK_FNMADD_PH is _mm512_mask_fnmadd_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", add the negated intermediate result to
-// packed elements in "c", and store the results in "dst" using writemask "k" (elements are
-// copied from "a" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_FNMADD_PH does the same as the intrinsic _mm512_mask_fnmadd_ph
+// (vfnmadd132ph zmm {k}, zmm, zmm; vfnmadd213ph zmm {k}, zmm, zmm; vfnmadd231ph zmm {k},
+// zmm, zmm).
 func AVX512FP16_MM512_MASK_FNMADD_PH(a M512, k uint32, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_FNMADD_PH(a, k, b, c)
 }
 
-// AVX512FP16_MM512_MASK3_FNMADD_PH is _mm512_mask3_fnmadd_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", add the negated
-// intermediate result to packed elements in "c", and store the results in "dst" using
-// writemask "k" (elements are copied from "c" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK3_FNMADD_PH does the same as the intrinsic _mm512_mask3_fnmadd_ph
+// (vfnmadd132ph zmm {k}, zmm, zmm; vfnmadd213ph zmm {k}, zmm, zmm; vfnmadd231ph zmm {k},
+// zmm, zmm).
 func AVX512FP16_MM512_MASK3_FNMADD_PH(a M512, b M512, c M512, k uint32) M512 {
 	return internal.AVX512FP16_MM512_MASK3_FNMADD_PH(a, b, c, k)
 }
 
-// AVX512FP16_MM512_MASKZ_FNMADD_PH is _mm512_maskz_fnmadd_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", add the negated
-// intermediate result to packed elements in "c", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_FNMADD_PH does the same as the intrinsic _mm512_maskz_fnmadd_ph
+// (vfnmadd132ph zmm {z}, zmm, zmm; vfnmadd213ph zmm {z}, zmm, zmm; vfnmadd231ph zmm {z},
+// zmm, zmm).
 func AVX512FP16_MM512_MASKZ_FNMADD_PH(k uint32, a M512, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_FNMADD_PH(k, a, b, c)
 }
 
-// AVX512FP16_MM512_FNMADD_ROUND_PH is _mm512_fnmadd_round_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", add the negated
-// intermediate result to packed elements in "c", and store the results in "dst".
+// AVX512FP16_MM512_FNMADD_ROUND_PH does the same as the intrinsic _mm512_fnmadd_round_ph
+// (vfnmadd132ph zmm, zmm, zmm {er}; vfnmadd213ph zmm, zmm, zmm {er}; vfnmadd231ph zmm,
+// zmm, zmm {er}).
 func AVX512FP16_MM512_FNMADD_ROUND_PH(a M512, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_FNMADD_ROUND_PH(a, b, c, rounding)
 }
 
-// AVX512FP16_MM512_MASK_FNMADD_ROUND_PH is _mm512_mask_fnmadd_round_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", add the negated
-// intermediate result to packed elements in "c", and store the results in "dst" using
-// writemask "k" (elements are copied from "a" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_FNMADD_ROUND_PH does the same as the intrinsic
+// _mm512_mask_fnmadd_round_ph (vfnmadd132ph zmm {k}, zmm, zmm {er}; vfnmadd213ph zmm {k},
+// zmm, zmm {er}; vfnmadd231ph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK_FNMADD_ROUND_PH(a M512, k uint32, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_FNMADD_ROUND_PH(a, k, b, c, rounding)
 }
 
-// AVX512FP16_MM512_MASK3_FNMADD_ROUND_PH is _mm512_mask3_fnmadd_round_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", add the negated
-// intermediate result to packed elements in "c", and store the results in "dst" using
-// writemask "k" (elements are copied from "c" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK3_FNMADD_ROUND_PH does the same as the intrinsic
+// _mm512_mask3_fnmadd_round_ph (vfnmadd132ph zmm {k}, zmm, zmm {er}; vfnmadd213ph zmm {k},
+// zmm, zmm {er}; vfnmadd231ph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK3_FNMADD_ROUND_PH(a M512, b M512, c M512, k uint32, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK3_FNMADD_ROUND_PH(a, b, c, k, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_FNMADD_ROUND_PH is _mm512_maskz_fnmadd_round_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", add the negated
-// intermediate result to packed elements in "c", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_FNMADD_ROUND_PH does the same as the intrinsic
+// _mm512_maskz_fnmadd_round_ph (vfnmadd132ph zmm {z}, zmm, zmm {er}; vfnmadd213ph zmm {z},
+// zmm, zmm {er}; vfnmadd231ph zmm {z}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASKZ_FNMADD_ROUND_PH(k uint32, a M512, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_FNMADD_ROUND_PH(k, a, b, c, rounding)
 }
 
-// AVX512FP16_MM_FNMADD_SH is _mm_fnmadd_sh: Multiply the lower half-precision (16-bit)
-// floating-point elements in "a" and "b", and add the negated intermediate result to the
-// lower element in "c". Store the result in the lower element of "dst", and copy the upper
-// 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_FNMADD_SH does the same as the intrinsic _mm_fnmadd_sh (vfnmadd132sh xmm,
+// xmm, xmm; vfnmadd213sh xmm, xmm, xmm; vfnmadd231sh xmm, xmm, xmm).
 func AVX512FP16_MM_FNMADD_SH(a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_FNMADD_SH(a, b, c)
 }
 
-// AVX512FP16_MM_MASK_FNMADD_SH is _mm_mask_fnmadd_sh: Multiply the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", and add the negated intermediate result
-// to the lower element in "c". Store the result in the lower element of "dst" using
-// writemask "k" (the element is copied from "a" when mask bit 0 is not set), and copy the
-// upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_FNMADD_SH does the same as the intrinsic _mm_mask_fnmadd_sh
+// (vfnmadd132sh xmm {k}, xmm, xmm; vfnmadd213sh xmm {k}, xmm, xmm; vfnmadd231sh xmm {k},
+// xmm, xmm).
 func AVX512FP16_MM_MASK_FNMADD_SH(a M128, k uint8, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASK_FNMADD_SH(a, k, b, c)
 }
 
-// AVX512FP16_MM_MASK3_FNMADD_SH is _mm_mask3_fnmadd_sh: Multiply the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", and add the negated intermediate result
-// to the lower element in "c". Store the result in the lower element of "dst" using
-// writemask "k" (the element is copied from "c" when mask bit 0 is not set), and copy the
-// upper 7 packed elements from "c" to the upper elements of "dst".
+// AVX512FP16_MM_MASK3_FNMADD_SH does the same as the intrinsic _mm_mask3_fnmadd_sh
+// (vfnmadd132sh xmm {k}, xmm, xmm; vfnmadd213sh xmm {k}, xmm, xmm; vfnmadd231sh xmm {k},
+// xmm, xmm).
 func AVX512FP16_MM_MASK3_FNMADD_SH(a M128, b M128, c M128, k uint8) M128 {
 	return internal.AVX512FP16_MM_MASK3_FNMADD_SH(a, b, c, k)
 }
 
-// AVX512FP16_MM_MASKZ_FNMADD_SH is _mm_maskz_fnmadd_sh: Multiply the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", and add the negated intermediate result
-// to the lower element in "c". Store the result in the lower element of "dst" using
-// zeromask "k" (the element is zeroed out when mask bit 0 is not set), and copy the upper
-// 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_FNMADD_SH does the same as the intrinsic _mm_maskz_fnmadd_sh
+// (vfnmadd132sh xmm {z}, xmm, xmm; vfnmadd213sh xmm {z}, xmm, xmm; vfnmadd231sh xmm {z},
+// xmm, xmm).
 func AVX512FP16_MM_MASKZ_FNMADD_SH(k uint8, a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FNMADD_SH(k, a, b, c)
 }
 
-// AVX512FP16_MM_FNMADD_ROUND_SH is _mm_fnmadd_round_sh: Multiply the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", and add the negated intermediate result
-// to the lower element in "c". Store the result in the lower element of "dst", and copy
-// the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_FNMADD_ROUND_SH does the same as the intrinsic _mm_fnmadd_round_sh
+// (vfnmadd132sh xmm, xmm, xmm {er}; vfnmadd213sh xmm, xmm, xmm {er}; vfnmadd231sh xmm,
+// xmm, xmm {er}).
 func AVX512FP16_MM_FNMADD_ROUND_SH(a M128, b M128, c M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_FNMADD_ROUND_SH(a, b, c, rounding)
 }
 
-// AVX512FP16_MM_MASK_FNMADD_ROUND_SH is _mm_mask_fnmadd_round_sh: Multiply the lower
-// half-precision (16-bit) floating-point elements in "a" and "b", and add the negated
-// intermediate result to the lower element in "c". Store the result in the lower element
-// of "dst" using writemask "k" (the element is copied from "a" when mask bit 0 is not
-// set), and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_FNMADD_ROUND_SH does the same as the intrinsic
+// _mm_mask_fnmadd_round_sh (vfnmadd132sh xmm {k}, xmm, xmm {er}; vfnmadd213sh xmm {k},
+// xmm, xmm {er}; vfnmadd231sh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK_FNMADD_ROUND_SH(a M128, k uint8, b M128, c M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK_FNMADD_ROUND_SH(a, k, b, c, rounding)
 }
 
-// AVX512FP16_MM_MASK3_FNMADD_ROUND_SH is _mm_mask3_fnmadd_round_sh: Multiply the lower
-// half-precision (16-bit) floating-point elements in "a" and "b", and add the negated
-// intermediate result to the lower element in "c". Store the result in the lower element
-// of "dst" using writemask "k" (the element is copied from "c" when mask bit 0 is not
-// set), and copy the upper 7 packed elements from "c" to the upper elements of "dst".
+// AVX512FP16_MM_MASK3_FNMADD_ROUND_SH does the same as the intrinsic
+// _mm_mask3_fnmadd_round_sh (vfnmadd132sh xmm {k}, xmm, xmm {er}; vfnmadd213sh xmm {k},
+// xmm, xmm {er}; vfnmadd231sh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK3_FNMADD_ROUND_SH(a M128, b M128, c M128, k uint8, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK3_FNMADD_ROUND_SH(a, b, c, k, rounding)
 }
 
-// AVX512FP16_MM_MASKZ_FNMADD_ROUND_SH is _mm_maskz_fnmadd_round_sh: Multiply the lower
-// half-precision (16-bit) floating-point elements in "a" and "b", and add the negated
-// intermediate result to the lower element in "c". Store the result in the lower element
-// of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not set), and
-// copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_FNMADD_ROUND_SH does the same as the intrinsic
+// _mm_maskz_fnmadd_round_sh (vfnmadd132sh xmm {z}, xmm, xmm {er}; vfnmadd213sh xmm {z},
+// xmm, xmm {er}; vfnmadd231sh xmm {z}, xmm, xmm {er}).
 func AVX512FP16_MM_MASKZ_FNMADD_ROUND_SH(k uint8, a M128, b M128, c M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FNMADD_ROUND_SH(k, a, b, c, rounding)
 }
 
-// AVX512FP16_MM512_FMSUB_PH is _mm512_fmsub_ph: Multiply packed half-precision (16-bit)
-// floating-point elements in "a" and "b", subtract packed elements in "c" from the
-// intermediate result, and store the results in "dst".
+// AVX512FP16_MM512_FMSUB_PH does the same as the intrinsic _mm512_fmsub_ph (vfmsub132ph
+// zmm, zmm, zmm; vfmsub213ph zmm, zmm, zmm; vfmsub231ph zmm, zmm, zmm).
 func AVX512FP16_MM512_FMSUB_PH(a M512, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_FMSUB_PH(a, b, c)
 }
 
-// AVX512FP16_MM512_MASK_FMSUB_PH is _mm512_mask_fmsub_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", subtract packed elements in "c" from
-// the intermediate result, and store the results in "dst" using writemask "k" (elements
-// are copied from "a" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_FMSUB_PH does the same as the intrinsic _mm512_mask_fmsub_ph
+// (vfmsub132ph zmm {k}, zmm, zmm; vfmsub213ph zmm {k}, zmm, zmm; vfmsub231ph zmm {k}, zmm,
+// zmm).
 func AVX512FP16_MM512_MASK_FMSUB_PH(a M512, k uint32, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_FMSUB_PH(a, k, b, c)
 }
 
-// AVX512FP16_MM512_MASK3_FMSUB_PH is _mm512_mask3_fmsub_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", subtract packed elements in "c" from
-// the intermediate result, and store the results in "dst" using writemask "k" (elements
-// are copied from "c" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK3_FMSUB_PH does the same as the intrinsic _mm512_mask3_fmsub_ph
+// (vfmsub132ph zmm {k}, zmm, zmm; vfmsub213ph zmm {k}, zmm, zmm; vfmsub231ph zmm {k}, zmm,
+// zmm).
 func AVX512FP16_MM512_MASK3_FMSUB_PH(a M512, b M512, c M512, k uint32) M512 {
 	return internal.AVX512FP16_MM512_MASK3_FMSUB_PH(a, b, c, k)
 }
 
-// AVX512FP16_MM512_MASKZ_FMSUB_PH is _mm512_maskz_fmsub_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", subtract packed elements in "c" from
-// the intermediate result, and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_FMSUB_PH does the same as the intrinsic _mm512_maskz_fmsub_ph
+// (vfmsub132ph zmm {z}, zmm, zmm; vfmsub213ph zmm {z}, zmm, zmm; vfmsub231ph zmm {z}, zmm,
+// zmm).
 func AVX512FP16_MM512_MASKZ_FMSUB_PH(k uint32, a M512, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_FMSUB_PH(k, a, b, c)
 }
 
-// AVX512FP16_MM512_FMSUB_ROUND_PH is _mm512_fmsub_round_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", subtract packed elements in "c" from
-// the intermediate result, and store the results in "dst".
+// AVX512FP16_MM512_FMSUB_ROUND_PH does the same as the intrinsic _mm512_fmsub_round_ph
+// (vfmsub132ph zmm, zmm, zmm {er}; vfmsub213ph zmm, zmm, zmm {er}; vfmsub231ph zmm, zmm,
+// zmm {er}).
 func AVX512FP16_MM512_FMSUB_ROUND_PH(a M512, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_FMSUB_ROUND_PH(a, b, c, rounding)
 }
 
-// AVX512FP16_MM512_MASK_FMSUB_ROUND_PH is _mm512_mask_fmsub_round_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", subtract packed elements
-// in "c" from the intermediate result, and store the results in "dst" using writemask "k"
-// (elements are copied from "a" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_FMSUB_ROUND_PH does the same as the intrinsic
+// _mm512_mask_fmsub_round_ph (vfmsub132ph zmm {k}, zmm, zmm {er}; vfmsub213ph zmm {k},
+// zmm, zmm {er}; vfmsub231ph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK_FMSUB_ROUND_PH(a M512, k uint32, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_FMSUB_ROUND_PH(a, k, b, c, rounding)
 }
 
-// AVX512FP16_MM512_MASK3_FMSUB_ROUND_PH is _mm512_mask3_fmsub_round_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", subtract packed elements
-// in "c" from the intermediate result, and store the results in "dst" using writemask "k"
-// (elements are copied from "c" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK3_FMSUB_ROUND_PH does the same as the intrinsic
+// _mm512_mask3_fmsub_round_ph (vfmsub132ph zmm {k}, zmm, zmm {er}; vfmsub213ph zmm {k},
+// zmm, zmm {er}; vfmsub231ph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK3_FMSUB_ROUND_PH(a M512, b M512, c M512, k uint32, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK3_FMSUB_ROUND_PH(a, b, c, k, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_FMSUB_ROUND_PH is _mm512_maskz_fmsub_round_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", subtract packed elements
-// in "c" from the intermediate result, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_FMSUB_ROUND_PH does the same as the intrinsic
+// _mm512_maskz_fmsub_round_ph (vfmsub132ph zmm {z}, zmm, zmm {er}; vfmsub213ph zmm {z},
+// zmm, zmm {er}; vfmsub231ph zmm {z}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASKZ_FMSUB_ROUND_PH(k uint32, a M512, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_FMSUB_ROUND_PH(k, a, b, c, rounding)
 }
 
-// AVX512FP16_MM_FMSUB_SH is _mm_fmsub_sh: Multiply the lower half-precision (16-bit)
-// floating-point elements in "a" and "b", and subtract the lower element in "c" from the
-// intermediate result. Store the result in the lower element of "dst", and copy the upper
-// 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_FMSUB_SH does the same as the intrinsic _mm_fmsub_sh (vfmsub132sh xmm,
+// xmm, xmm; vfmsub213sh xmm, xmm, xmm; vfmsub231sh xmm, xmm, xmm).
 func AVX512FP16_MM_FMSUB_SH(a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_FMSUB_SH(a, b, c)
 }
 
-// AVX512FP16_MM_MASK_FMSUB_SH is _mm_mask_fmsub_sh: Multiply the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", and subtract the lower element in "c"
-// from the intermediate result. Store the result in the lower element of "dst" using
-// writemask "k" (the element is copied from "a" when mask bit 0 is not set), and copy the
-// upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_FMSUB_SH does the same as the intrinsic _mm_mask_fmsub_sh
+// (vfmsub132sh xmm {k}, xmm, xmm; vfmsub213sh xmm {k}, xmm, xmm; vfmsub231sh xmm {k}, xmm,
+// xmm).
 func AVX512FP16_MM_MASK_FMSUB_SH(a M128, k uint8, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASK_FMSUB_SH(a, k, b, c)
 }
 
-// AVX512FP16_MM_MASK3_FMSUB_SH is _mm_mask3_fmsub_sh: Multiply the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", and subtract the lower element in "c"
-// from the intermediate result. Store the result in the lower element of "dst" using
-// writemask "k" (the element is copied from "c" when mask bit 0 is not set), and copy the
-// upper 7 packed elements from "c" to the upper elements of "dst".
+// AVX512FP16_MM_MASK3_FMSUB_SH does the same as the intrinsic _mm_mask3_fmsub_sh
+// (vfmsub132sh xmm {k}, xmm, xmm; vfmsub213sh xmm {k}, xmm, xmm; vfmsub231sh xmm {k}, xmm,
+// xmm).
 func AVX512FP16_MM_MASK3_FMSUB_SH(a M128, b M128, c M128, k uint8) M128 {
 	return internal.AVX512FP16_MM_MASK3_FMSUB_SH(a, b, c, k)
 }
 
-// AVX512FP16_MM_MASKZ_FMSUB_SH is _mm_maskz_fmsub_sh: Multiply the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", and subtract the lower element in "c"
-// from the intermediate result. Store the result in the lower element of "dst" using
-// zeromask "k" (the element is zeroed out when mask bit 0 is not set), and copy the upper
-// 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_FMSUB_SH does the same as the intrinsic _mm_maskz_fmsub_sh
+// (vfmsub132sh xmm {z}, xmm, xmm; vfmsub213sh xmm {z}, xmm, xmm; vfmsub231sh xmm {z}, xmm,
+// xmm).
 func AVX512FP16_MM_MASKZ_FMSUB_SH(k uint8, a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FMSUB_SH(k, a, b, c)
 }
 
-// AVX512FP16_MM_FMSUB_ROUND_SH is _mm_fmsub_round_sh: Multiply the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", and subtract the lower element in "c"
-// from the intermediate result. Store the result in the lower element of "dst", and copy
-// the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_FMSUB_ROUND_SH does the same as the intrinsic _mm_fmsub_round_sh
+// (vfmsub132sh xmm, xmm, xmm {er}; vfmsub213sh xmm, xmm, xmm {er}; vfmsub231sh xmm, xmm,
+// xmm {er}).
 func AVX512FP16_MM_FMSUB_ROUND_SH(a M128, b M128, c M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_FMSUB_ROUND_SH(a, b, c, rounding)
 }
 
-// AVX512FP16_MM_MASK_FMSUB_ROUND_SH is _mm_mask_fmsub_round_sh: Multiply the lower
-// half-precision (16-bit) floating-point elements in "a" and "b", and subtract the lower
-// element in "c" from the intermediate result. Store the result in the lower element of
-// "dst" using writemask "k" (the element is copied from "a" when mask bit 0 is not set),
-// and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_FMSUB_ROUND_SH does the same as the intrinsic _mm_mask_fmsub_round_sh
+// (vfmsub132sh xmm {k}, xmm, xmm {er}; vfmsub213sh xmm {k}, xmm, xmm {er}; vfmsub231sh xmm
+// {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK_FMSUB_ROUND_SH(a M128, k uint8, b M128, c M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK_FMSUB_ROUND_SH(a, k, b, c, rounding)
 }
 
-// AVX512FP16_MM_MASK3_FMSUB_ROUND_SH is _mm_mask3_fmsub_round_sh: Multiply the lower
-// half-precision (16-bit) floating-point elements in "a" and "b", and subtract the lower
-// element in "c" from the intermediate result. Store the result in the lower element of
-// "dst" using writemask "k" (the element is copied from "c" when mask bit 0 is not set),
-// and copy the upper 7 packed elements from "c" to the upper elements of "dst".
+// AVX512FP16_MM_MASK3_FMSUB_ROUND_SH does the same as the intrinsic
+// _mm_mask3_fmsub_round_sh (vfmsub132sh xmm {k}, xmm, xmm {er}; vfmsub213sh xmm {k}, xmm,
+// xmm {er}; vfmsub231sh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK3_FMSUB_ROUND_SH(a M128, b M128, c M128, k uint8, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK3_FMSUB_ROUND_SH(a, b, c, k, rounding)
 }
 
-// AVX512FP16_MM_MASKZ_FMSUB_ROUND_SH is _mm_maskz_fmsub_round_sh: Multiply the lower
-// half-precision (16-bit) floating-point elements in "a" and "b", and subtract the lower
-// element in "c" from the intermediate result. Store the result in the lower element of
-// "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not set), and
-// copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_FMSUB_ROUND_SH does the same as the intrinsic
+// _mm_maskz_fmsub_round_sh (vfmsub132sh xmm {z}, xmm, xmm {er}; vfmsub213sh xmm {z}, xmm,
+// xmm {er}; vfmsub231sh xmm {z}, xmm, xmm {er}).
 func AVX512FP16_MM_MASKZ_FMSUB_ROUND_SH(k uint8, a M128, b M128, c M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FMSUB_ROUND_SH(k, a, b, c, rounding)
 }
 
-// AVX512FP16_MM512_FNMSUB_PH is _mm512_fnmsub_ph: Multiply packed half-precision (16-bit)
-// floating-point elements in "a" and "b", subtract packed elements in "c" from the negated
-// intermediate result, and store the results in "dst".
+// AVX512FP16_MM512_FNMSUB_PH does the same as the intrinsic _mm512_fnmsub_ph (vfnmsub132ph
+// zmm, zmm, zmm; vfnmsub213ph zmm, zmm, zmm; vfnmsub231ph zmm, zmm, zmm).
 func AVX512FP16_MM512_FNMSUB_PH(a M512, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_FNMSUB_PH(a, b, c)
 }
 
-// AVX512FP16_MM512_MASK_FNMSUB_PH is _mm512_mask_fnmsub_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", subtract packed elements in "c" from
-// the negated intermediate result, and store the results in "dst" using writemask "k"
-// (elements are copied from "a" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_FNMSUB_PH does the same as the intrinsic _mm512_mask_fnmsub_ph
+// (vfnmsub132ph zmm {k}, zmm, zmm; vfnmsub213ph zmm {k}, zmm, zmm; vfnmsub231ph zmm {k},
+// zmm, zmm).
 func AVX512FP16_MM512_MASK_FNMSUB_PH(a M512, k uint32, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_FNMSUB_PH(a, k, b, c)
 }
 
-// AVX512FP16_MM512_MASK3_FNMSUB_PH is _mm512_mask3_fnmsub_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", subtract packed elements
-// in "c" from the negated intermediate result, and store the results in "dst" using
-// writemask "k" (elements are copied from "c" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK3_FNMSUB_PH does the same as the intrinsic _mm512_mask3_fnmsub_ph
+// (vfnmsub132ph zmm {k}, zmm, zmm; vfnmsub213ph zmm {k}, zmm, zmm; vfnmsub231ph zmm {k},
+// zmm, zmm).
 func AVX512FP16_MM512_MASK3_FNMSUB_PH(a M512, b M512, c M512, k uint32) M512 {
 	return internal.AVX512FP16_MM512_MASK3_FNMSUB_PH(a, b, c, k)
 }
 
-// AVX512FP16_MM512_MASKZ_FNMSUB_PH is _mm512_maskz_fnmsub_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", subtract packed elements
-// in "c" from the negated intermediate result, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_FNMSUB_PH does the same as the intrinsic _mm512_maskz_fnmsub_ph
+// (vfnmsub132ph zmm {z}, zmm, zmm; vfnmsub213ph zmm {z}, zmm, zmm; vfnmsub231ph zmm {z},
+// zmm, zmm).
 func AVX512FP16_MM512_MASKZ_FNMSUB_PH(k uint32, a M512, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_FNMSUB_PH(k, a, b, c)
 }
 
-// AVX512FP16_MM512_FNMSUB_ROUND_PH is _mm512_fnmsub_round_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", subtract packed elements
-// in "c" from the negated intermediate result, and store the results in "dst".
+// AVX512FP16_MM512_FNMSUB_ROUND_PH does the same as the intrinsic _mm512_fnmsub_round_ph
+// (vfnmsub132ph zmm, zmm, zmm {er}; vfnmsub213ph zmm, zmm, zmm {er}; vfnmsub231ph zmm,
+// zmm, zmm {er}).
 func AVX512FP16_MM512_FNMSUB_ROUND_PH(a M512, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_FNMSUB_ROUND_PH(a, b, c, rounding)
 }
 
-// AVX512FP16_MM512_MASK_FNMSUB_ROUND_PH is _mm512_mask_fnmsub_round_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", subtract packed elements
-// in "c" from the negated intermediate result, and store the results in "dst" using
-// writemask "k" (elements are copied from "a" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_FNMSUB_ROUND_PH does the same as the intrinsic
+// _mm512_mask_fnmsub_round_ph (vfnmsub132ph zmm {k}, zmm, zmm {er}; vfnmsub213ph zmm {k},
+// zmm, zmm {er}; vfnmsub231ph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK_FNMSUB_ROUND_PH(a M512, k uint32, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_FNMSUB_ROUND_PH(a, k, b, c, rounding)
 }
 
-// AVX512FP16_MM512_MASK3_FNMSUB_ROUND_PH is _mm512_mask3_fnmsub_round_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", subtract packed elements
-// in "c" from the negated intermediate result, and store the results in "dst" using
-// writemask "k" (elements are copied from "c" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK3_FNMSUB_ROUND_PH does the same as the intrinsic
+// _mm512_mask3_fnmsub_round_ph (vfnmsub132ph zmm {k}, zmm, zmm {er}; vfnmsub213ph zmm {k},
+// zmm, zmm {er}; vfnmsub231ph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK3_FNMSUB_ROUND_PH(a M512, b M512, c M512, k uint32, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK3_FNMSUB_ROUND_PH(a, b, c, k, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_FNMSUB_ROUND_PH is _mm512_maskz_fnmsub_round_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", subtract packed elements
-// in "c" from the negated intermediate result, and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_FNMSUB_ROUND_PH does the same as the intrinsic
+// _mm512_maskz_fnmsub_round_ph (vfnmsub132ph zmm {z}, zmm, zmm {er}; vfnmsub213ph zmm {z},
+// zmm, zmm {er}; vfnmsub231ph zmm {z}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASKZ_FNMSUB_ROUND_PH(k uint32, a M512, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_FNMSUB_ROUND_PH(k, a, b, c, rounding)
 }
 
-// AVX512FP16_MM_FNMSUB_SH is _mm_fnmsub_sh: Multiply the lower half-precision (16-bit)
-// floating-point elements in "a" and "b", and subtract the lower element in "c" from the
-// negated intermediate result. Store the result in the lower element of "dst", and copy
-// the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_FNMSUB_SH does the same as the intrinsic _mm_fnmsub_sh (vfnmsub132sh xmm,
+// xmm, xmm; vfnmsub213sh xmm, xmm, xmm; vfnmsub231sh xmm, xmm, xmm).
 func AVX512FP16_MM_FNMSUB_SH(a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_FNMSUB_SH(a, b, c)
 }
 
-// AVX512FP16_MM_MASK_FNMSUB_SH is _mm_mask_fnmsub_sh: Multiply the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", and subtract the lower element in "c"
-// from the negated intermediate result. Store the result in the lower element of "dst"
-// using writemask "k" (the element is copied from "a" when mask bit 0 is not set), and
-// copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_FNMSUB_SH does the same as the intrinsic _mm_mask_fnmsub_sh
+// (vfnmsub132sh xmm {k}, xmm, xmm; vfnmsub213sh xmm {k}, xmm, xmm; vfnmsub231sh xmm {k},
+// xmm, xmm).
 func AVX512FP16_MM_MASK_FNMSUB_SH(a M128, k uint8, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASK_FNMSUB_SH(a, k, b, c)
 }
 
-// AVX512FP16_MM_MASK3_FNMSUB_SH is _mm_mask3_fnmsub_sh: Multiply the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", and subtract the lower element in "c"
-// from the negated intermediate result. Store the result in the lower element of "dst"
-// using writemask "k" (the element is copied from "c" when mask bit 0 is not set), and
-// copy the upper 7 packed elements from "c" to the upper elements of "dst".
+// AVX512FP16_MM_MASK3_FNMSUB_SH does the same as the intrinsic _mm_mask3_fnmsub_sh
+// (vfnmsub132sh xmm {k}, xmm, xmm; vfnmsub213sh xmm {k}, xmm, xmm; vfnmsub231sh xmm {k},
+// xmm, xmm).
 func AVX512FP16_MM_MASK3_FNMSUB_SH(a M128, b M128, c M128, k uint8) M128 {
 	return internal.AVX512FP16_MM_MASK3_FNMSUB_SH(a, b, c, k)
 }
 
-// AVX512FP16_MM_MASKZ_FNMSUB_SH is _mm_maskz_fnmsub_sh: Multiply the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", and subtract the lower element in "c"
-// from the negated intermediate result. Store the result in the lower element of "dst"
-// using zeromask "k" (the element is zeroed out when mask bit 0 is not set), and copy the
-// upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_FNMSUB_SH does the same as the intrinsic _mm_maskz_fnmsub_sh
+// (vfnmsub132sh xmm {z}, xmm, xmm; vfnmsub213sh xmm {z}, xmm, xmm; vfnmsub231sh xmm {z},
+// xmm, xmm).
 func AVX512FP16_MM_MASKZ_FNMSUB_SH(k uint8, a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FNMSUB_SH(k, a, b, c)
 }
 
-// AVX512FP16_MM_FNMSUB_ROUND_SH is _mm_fnmsub_round_sh: Multiply the lower half-precision
-// (16-bit) floating-point elements in "a" and "b", and subtract the lower element in "c"
-// from the negated intermediate result. Store the result in the lower element of "dst",
-// and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_FNMSUB_ROUND_SH does the same as the intrinsic _mm_fnmsub_round_sh
+// (vfnmsub132sh xmm, xmm, xmm {er}; vfnmsub213sh xmm, xmm, xmm {er}; vfnmsub231sh xmm,
+// xmm, xmm {er}).
 func AVX512FP16_MM_FNMSUB_ROUND_SH(a M128, b M128, c M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_FNMSUB_ROUND_SH(a, b, c, rounding)
 }
 
-// AVX512FP16_MM_MASK_FNMSUB_ROUND_SH is _mm_mask_fnmsub_round_sh: Multiply the lower
-// half-precision (16-bit) floating-point elements in "a" and "b", and subtract the lower
-// element in "c" from the negated intermediate result. Store the result in the lower
-// element of "dst" using writemask "k" (the element is copied from "a" when mask bit 0 is
-// not set), and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_FNMSUB_ROUND_SH does the same as the intrinsic
+// _mm_mask_fnmsub_round_sh (vfnmsub132sh xmm {k}, xmm, xmm {er}; vfnmsub213sh xmm {k},
+// xmm, xmm {er}; vfnmsub231sh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK_FNMSUB_ROUND_SH(a M128, k uint8, b M128, c M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK_FNMSUB_ROUND_SH(a, k, b, c, rounding)
 }
 
-// AVX512FP16_MM_MASK3_FNMSUB_ROUND_SH is _mm_mask3_fnmsub_round_sh: Multiply the lower
-// half-precision (16-bit) floating-point elements in "a" and "b", and subtract the lower
-// element in "c" from the negated intermediate result. Store the result in the lower
-// element of "dst" using writemask "k" (the element is copied from "c" when mask bit 0 is
-// not set), and copy the upper 7 packed elements from "c" to the upper elements of "dst".
+// AVX512FP16_MM_MASK3_FNMSUB_ROUND_SH does the same as the intrinsic
+// _mm_mask3_fnmsub_round_sh (vfnmsub132sh xmm {k}, xmm, xmm {er}; vfnmsub213sh xmm {k},
+// xmm, xmm {er}; vfnmsub231sh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK3_FNMSUB_ROUND_SH(a M128, b M128, c M128, k uint8, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK3_FNMSUB_ROUND_SH(a, b, c, k, rounding)
 }
 
-// AVX512FP16_MM_MASKZ_FNMSUB_ROUND_SH is _mm_maskz_fnmsub_round_sh: Multiply the lower
-// half-precision (16-bit) floating-point elements in "a" and "b", and subtract the lower
-// element in "c" from the negated intermediate result. Store the result in the lower
-// element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not
-// set), and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_FNMSUB_ROUND_SH does the same as the intrinsic
+// _mm_maskz_fnmsub_round_sh (vfnmsub132sh xmm {z}, xmm, xmm {er}; vfnmsub213sh xmm {z},
+// xmm, xmm {er}; vfnmsub231sh xmm {z}, xmm, xmm {er}).
 func AVX512FP16_MM_MASKZ_FNMSUB_ROUND_SH(k uint8, a M128, b M128, c M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FNMSUB_ROUND_SH(k, a, b, c, rounding)
 }
 
-// AVX512FP16_MM512_FMADDSUB_PH is _mm512_fmaddsub_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", alternatively add and subtract packed
-// elements in "c" to/from the intermediate result, and store the results in "dst".
+// AVX512FP16_MM512_FMADDSUB_PH does the same as the intrinsic _mm512_fmaddsub_ph
+// (vfmaddsub132ph zmm, zmm, zmm; vfmaddsub213ph zmm, zmm, zmm; vfmaddsub231ph zmm, zmm,
+// zmm).
 func AVX512FP16_MM512_FMADDSUB_PH(a M512, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_FMADDSUB_PH(a, b, c)
 }
 
-// AVX512FP16_MM512_MASK_FMADDSUB_PH is _mm512_mask_fmaddsub_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", alternatively add and
-// subtract packed elements in "c" to/from the intermediate result, and store the results
-// in "dst" using writemask "k" (elements are copied from "a" when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM512_MASK_FMADDSUB_PH does the same as the intrinsic _mm512_mask_fmaddsub_ph
+// (vfmaddsub132ph zmm {k}, zmm, zmm; vfmaddsub213ph zmm {k}, zmm, zmm; vfmaddsub231ph zmm
+// {k}, zmm, zmm).
 func AVX512FP16_MM512_MASK_FMADDSUB_PH(a M512, k uint32, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_FMADDSUB_PH(a, k, b, c)
 }
 
-// AVX512FP16_MM512_MASK3_FMADDSUB_PH is _mm512_mask3_fmaddsub_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", alternatively add and
-// subtract packed elements in "c" to/from the intermediate result, and store the results
-// in "dst" using writemask "k" (elements are copied from "c" when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM512_MASK3_FMADDSUB_PH does the same as the intrinsic
+// _mm512_mask3_fmaddsub_ph (vfmaddsub132ph zmm {k}, zmm, zmm; vfmaddsub213ph zmm {k}, zmm,
+// zmm; vfmaddsub231ph zmm {k}, zmm, zmm).
 func AVX512FP16_MM512_MASK3_FMADDSUB_PH(a M512, b M512, c M512, k uint32) M512 {
 	return internal.AVX512FP16_MM512_MASK3_FMADDSUB_PH(a, b, c, k)
 }
 
-// AVX512FP16_MM512_MASKZ_FMADDSUB_PH is _mm512_maskz_fmaddsub_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", alternatively add and
-// subtract packed elements in "c" to/from the intermediate result, and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set).
+// AVX512FP16_MM512_MASKZ_FMADDSUB_PH does the same as the intrinsic
+// _mm512_maskz_fmaddsub_ph (vfmaddsub132ph zmm {z}, zmm, zmm; vfmaddsub213ph zmm {z}, zmm,
+// zmm; vfmaddsub231ph zmm {z}, zmm, zmm).
 func AVX512FP16_MM512_MASKZ_FMADDSUB_PH(k uint32, a M512, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_FMADDSUB_PH(k, a, b, c)
 }
 
-// AVX512FP16_MM512_FMADDSUB_ROUND_PH is _mm512_fmaddsub_round_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", alternatively add and
-// subtract packed elements in "c" to/from the intermediate result, and store the results
-// in "dst".
+// AVX512FP16_MM512_FMADDSUB_ROUND_PH does the same as the intrinsic
+// _mm512_fmaddsub_round_ph (vfmaddsub132ph zmm, zmm, zmm {er}; vfmaddsub213ph zmm, zmm,
+// zmm {er}; vfmaddsub231ph zmm, zmm, zmm {er}).
 func AVX512FP16_MM512_FMADDSUB_ROUND_PH(a M512, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_FMADDSUB_ROUND_PH(a, b, c, rounding)
 }
 
-// AVX512FP16_MM512_MASK_FMADDSUB_ROUND_PH is _mm512_mask_fmaddsub_round_ph: Multiply
-// packed half-precision (16-bit) floating-point elements in "a" and "b", alternatively add
-// and subtract packed elements in "c" to/from the intermediate result, and store the
-// results in "dst" using writemask "k" (elements are copied from "a" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_FMADDSUB_ROUND_PH does the same as the intrinsic
+// _mm512_mask_fmaddsub_round_ph (vfmaddsub132ph zmm {k}, zmm, zmm {er}; vfmaddsub213ph zmm
+// {k}, zmm, zmm {er}; vfmaddsub231ph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK_FMADDSUB_ROUND_PH(a M512, k uint32, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_FMADDSUB_ROUND_PH(a, k, b, c, rounding)
 }
 
-// AVX512FP16_MM512_MASK3_FMADDSUB_ROUND_PH is _mm512_mask3_fmaddsub_round_ph: Multiply
-// packed half-precision (16-bit) floating-point elements in "a" and "b", alternatively add
-// and subtract packed elements in "c" to/from the intermediate result, and store the
-// results in "dst" using writemask "k" (elements are copied from "c" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK3_FMADDSUB_ROUND_PH does the same as the intrinsic
+// _mm512_mask3_fmaddsub_round_ph (vfmaddsub132ph zmm {k}, zmm, zmm {er}; vfmaddsub213ph
+// zmm {k}, zmm, zmm {er}; vfmaddsub231ph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK3_FMADDSUB_ROUND_PH(a M512, b M512, c M512, k uint32, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK3_FMADDSUB_ROUND_PH(a, b, c, k, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_FMADDSUB_ROUND_PH is _mm512_maskz_fmaddsub_round_ph: Multiply
-// packed half-precision (16-bit) floating-point elements in "a" and "b", alternatively add
-// and subtract packed elements in "c" to/from the intermediate result, and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM512_MASKZ_FMADDSUB_ROUND_PH does the same as the intrinsic
+// _mm512_maskz_fmaddsub_round_ph (vfmaddsub132ph zmm {z}, zmm, zmm {er}; vfmaddsub213ph
+// zmm {z}, zmm, zmm {er}; vfmaddsub231ph zmm {z}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASKZ_FMADDSUB_ROUND_PH(k uint32, a M512, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_FMADDSUB_ROUND_PH(k, a, b, c, rounding)
 }
 
-// AVX512FP16_MM512_FMSUBADD_PH is _mm512_fmsubadd_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", alternatively subtract and add packed
-// elements in "c" to/from the intermediate result, and store the results in "dst".
+// AVX512FP16_MM512_FMSUBADD_PH does the same as the intrinsic _mm512_fmsubadd_ph
+// (vfmsubadd132ph zmm, zmm, zmm; vfmsubadd213ph zmm, zmm, zmm; vfmsubadd231ph zmm, zmm,
+// zmm).
 func AVX512FP16_MM512_FMSUBADD_PH(a M512, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_FMSUBADD_PH(a, b, c)
 }
 
-// AVX512FP16_MM512_MASK_FMSUBADD_PH is _mm512_mask_fmsubadd_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", alternatively subtract
-// and add packed elements in "c" to/from the intermediate result, and store the results in
-// "dst" using writemask "k" (elements are copied from "a" when the corresponding mask bit
-// is not set).
+// AVX512FP16_MM512_MASK_FMSUBADD_PH does the same as the intrinsic _mm512_mask_fmsubadd_ph
+// (vfmsubadd132ph zmm {k}, zmm, zmm; vfmsubadd213ph zmm {k}, zmm, zmm; vfmsubadd231ph zmm
+// {k}, zmm, zmm).
 func AVX512FP16_MM512_MASK_FMSUBADD_PH(a M512, k uint32, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_FMSUBADD_PH(a, k, b, c)
 }
 
-// AVX512FP16_MM512_MASK3_FMSUBADD_PH is _mm512_mask3_fmsubadd_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", alternatively subtract
-// and add packed elements in "c" to/from the intermediate result, and store the results in
-// "dst" using writemask "k" (elements are copied from "c" when the corresponding mask bit
-// is not set).
+// AVX512FP16_MM512_MASK3_FMSUBADD_PH does the same as the intrinsic
+// _mm512_mask3_fmsubadd_ph (vfmsubadd132ph zmm {k}, zmm, zmm; vfmsubadd213ph zmm {k}, zmm,
+// zmm; vfmsubadd231ph zmm {k}, zmm, zmm).
 func AVX512FP16_MM512_MASK3_FMSUBADD_PH(a M512, b M512, c M512, k uint32) M512 {
 	return internal.AVX512FP16_MM512_MASK3_FMSUBADD_PH(a, b, c, k)
 }
 
-// AVX512FP16_MM512_MASKZ_FMSUBADD_PH is _mm512_maskz_fmsubadd_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", alternatively subtract
-// and add packed elements in "c" to/from the intermediate result, and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512FP16_MM512_MASKZ_FMSUBADD_PH does the same as the intrinsic
+// _mm512_maskz_fmsubadd_ph (vfmsubadd132ph zmm {z}, zmm, zmm; vfmsubadd213ph zmm {z}, zmm,
+// zmm; vfmsubadd231ph zmm {z}, zmm, zmm).
 func AVX512FP16_MM512_MASKZ_FMSUBADD_PH(k uint32, a M512, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_FMSUBADD_PH(k, a, b, c)
 }
 
-// AVX512FP16_MM512_FMSUBADD_ROUND_PH is _mm512_fmsubadd_round_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", alternatively subtract
-// and add packed elements in "c" to/from the intermediate result, and store the results in
-// "dst".
+// AVX512FP16_MM512_FMSUBADD_ROUND_PH does the same as the intrinsic
+// _mm512_fmsubadd_round_ph (vfmsubadd132ph zmm, zmm, zmm {er}; vfmsubadd213ph zmm, zmm,
+// zmm {er}; vfmsubadd231ph zmm, zmm, zmm {er}).
 func AVX512FP16_MM512_FMSUBADD_ROUND_PH(a M512, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_FMSUBADD_ROUND_PH(a, b, c, rounding)
 }
 
-// AVX512FP16_MM512_MASK_FMSUBADD_ROUND_PH is _mm512_mask_fmsubadd_round_ph: Multiply
-// packed half-precision (16-bit) floating-point elements in "a" and "b", alternatively
-// subtract and add packed elements in "c" to/from the intermediate result, and store the
-// results in "dst" using writemask "k" (elements are copied from "a" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_FMSUBADD_ROUND_PH does the same as the intrinsic
+// _mm512_mask_fmsubadd_round_ph (vfmsubadd132ph zmm {k}, zmm, zmm {er}; vfmsubadd213ph zmm
+// {k}, zmm, zmm {er}; vfmsubadd231ph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK_FMSUBADD_ROUND_PH(a M512, k uint32, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_FMSUBADD_ROUND_PH(a, k, b, c, rounding)
 }
 
-// AVX512FP16_MM512_MASK3_FMSUBADD_ROUND_PH is _mm512_mask3_fmsubadd_round_ph: Multiply
-// packed half-precision (16-bit) floating-point elements in "a" and "b", alternatively
-// subtract and add packed elements in "c" to/from the intermediate result, and store the
-// results in "dst" using writemask "k" (elements are copied from "c" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK3_FMSUBADD_ROUND_PH does the same as the intrinsic
+// _mm512_mask3_fmsubadd_round_ph (vfmsubadd132ph zmm {k}, zmm, zmm {er}; vfmsubadd213ph
+// zmm {k}, zmm, zmm {er}; vfmsubadd231ph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK3_FMSUBADD_ROUND_PH(a M512, b M512, c M512, k uint32, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK3_FMSUBADD_ROUND_PH(a, b, c, k, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_FMSUBADD_ROUND_PH is _mm512_maskz_fmsubadd_round_ph: Multiply
-// packed half-precision (16-bit) floating-point elements in "a" and "b", alternatively
-// subtract and add packed elements in "c" to/from the intermediate result, and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM512_MASKZ_FMSUBADD_ROUND_PH does the same as the intrinsic
+// _mm512_maskz_fmsubadd_round_ph (vfmsubadd132ph zmm {z}, zmm, zmm {er}; vfmsubadd213ph
+// zmm {z}, zmm, zmm {er}; vfmsubadd231ph zmm {z}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASKZ_FMSUBADD_ROUND_PH(k uint32, a M512, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_FMSUBADD_ROUND_PH(k, a, b, c, rounding)
 }
 
-// AVX512FP16_MM512_SUB_PH is _mm512_sub_ph: Subtract packed half-precision (16-bit)
-// floating-point elements in "b" from packed half-precision (16-bit) floating-point
-// elements in "a", and store the results in "dst".
+// AVX512FP16_MM512_SUB_PH does the same as the intrinsic _mm512_sub_ph (vsubph zmm, zmm,
+// zmm).
 func AVX512FP16_MM512_SUB_PH(a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_SUB_PH(a, b)
 }
 
-// AVX512FP16_MM512_SUB_ROUND_PH is _mm512_sub_round_ph: Subtract packed half-precision
-// (16-bit) floating-point elements in "b" from packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM512_SUB_ROUND_PH does the same as the intrinsic _mm512_sub_round_ph (vsubph
+// zmm, zmm, zmm {er}).
 func AVX512FP16_MM512_SUB_ROUND_PH(a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_SUB_ROUND_PH(a, b, rounding)
 }
 
-// AVX512FP16_MM512_MASK_SUB_PH is _mm512_mask_sub_ph: Subtract packed half-precision
-// (16-bit) floating-point elements in "b" from packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_SUB_PH does the same as the intrinsic _mm512_mask_sub_ph (vsubph
+// zmm {k}, zmm, zmm).
 func AVX512FP16_MM512_MASK_SUB_PH(src M512, k uint32, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_SUB_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM512_MASK_SUB_ROUND_PH is _mm512_mask_sub_round_ph: Subtract packed
-// half-precision (16-bit) floating-point elements in "b" from packed half-precision
-// (16-bit) floating-point elements in "a", and store the results in "dst" using writemask
-// "k" (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_SUB_ROUND_PH does the same as the intrinsic
+// _mm512_mask_sub_round_ph (vsubph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK_SUB_ROUND_PH(src M512, k uint32, a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_SUB_ROUND_PH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_SUB_PH is _mm512_maskz_sub_ph: Subtract packed half-precision
-// (16-bit) floating-point elements in "b" from packed half-precision (16-bit)
-// floating-point elements in "a", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_SUB_PH does the same as the intrinsic _mm512_maskz_sub_ph (vsubph
+// zmm {z}, zmm, zmm).
 func AVX512FP16_MM512_MASKZ_SUB_PH(k uint32, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_SUB_PH(k, a, b)
 }
 
-// AVX512FP16_MM512_MASKZ_SUB_ROUND_PH is _mm512_maskz_sub_round_ph: Subtract packed
-// half-precision (16-bit) floating-point elements in "b" from packed half-precision
-// (16-bit) floating-point elements in "a", and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_SUB_ROUND_PH does the same as the intrinsic
+// _mm512_maskz_sub_round_ph (vsubph zmm {z}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASKZ_SUB_ROUND_PH(k uint32, a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_SUB_ROUND_PH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM_SUB_SH is _mm_sub_sh: Subtract the lower half-precision (16-bit)
-// floating-point element in "b" from the lower half-precision (16-bit) floating-point
-// element in "a", store the result in the lower element of "dst", and copy the upper 7
-// packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_SUB_SH does the same as the intrinsic _mm_sub_sh (vsubsh xmm, xmm, xmm).
 func AVX512FP16_MM_SUB_SH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_SUB_SH(a, b)
 }
 
-// AVX512FP16_MM_SUB_ROUND_SH is _mm_sub_round_sh: Subtract the lower half-precision
-// (16-bit) floating-point element in "b" from the lower half-precision (16-bit)
-// floating-point element in "a", store the result in the lower element of "dst", and copy
-// the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_SUB_ROUND_SH does the same as the intrinsic _mm_sub_round_sh (vsubsh xmm,
+// xmm, xmm {er}).
 func AVX512FP16_MM_SUB_ROUND_SH(a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_SUB_ROUND_SH(a, b, rounding)
 }
 
-// AVX512FP16_MM_MASK_SUB_SH is _mm_mask_sub_sh: Subtract the lower half-precision (16-bit)
-// floating-point element in "b" from the lower half-precision (16-bit) floating-point
-// element in "a", store the result in the lower element of "dst" using writemask "k" (the
-// element is copied from "src" when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_SUB_SH does the same as the intrinsic _mm_mask_sub_sh (vsubsh xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_SUB_SH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_SUB_SH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASK_SUB_ROUND_SH is _mm_mask_sub_round_sh: Subtract the lower
-// half-precision (16-bit) floating-point element in "b" from the lower half-precision
-// (16-bit) floating-point element in "a", store the result in the lower element of "dst"
-// using writemask "k" (the element is copied from "src" when mask bit 0 is not set), and
-// copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_SUB_ROUND_SH does the same as the intrinsic _mm_mask_sub_round_sh
+// (vsubsh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK_SUB_ROUND_SH(src M128, k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK_SUB_ROUND_SH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM_MASKZ_SUB_SH is _mm_maskz_sub_sh: Subtract the lower half-precision
-// (16-bit) floating-point element in "b" from the lower half-precision (16-bit)
-// floating-point element in "a", store the result in the lower element of "dst" using
-// zeromask "k" (the element is zeroed out when mask bit 0 is not set), and copy the upper
-// 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_SUB_SH does the same as the intrinsic _mm_maskz_sub_sh (vsubsh xmm
+// {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_SUB_SH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_SUB_SH(k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_SUB_ROUND_SH is _mm_maskz_sub_round_sh: Subtract the lower
-// half-precision (16-bit) floating-point element in "b" from the lower half-precision
-// (16-bit) floating-point element in "a", store the result in the lower element of "dst"
-// using zeromask "k" (the element is zeroed out when mask bit 0 is not set), and copy the
-// upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_SUB_ROUND_SH does the same as the intrinsic _mm_maskz_sub_round_sh
+// (vsubsh xmm {z}, xmm, xmm {er}).
 func AVX512FP16_MM_MASKZ_SUB_ROUND_SH(k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_SUB_ROUND_SH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_MUL_PH is _mm512_mul_ph: Multiply packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store the results in "dst".
+// AVX512FP16_MM512_MUL_PH does the same as the intrinsic _mm512_mul_ph (vmulph zmm, zmm,
+// zmm).
 func AVX512FP16_MM512_MUL_PH(a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MUL_PH(a, b)
 }
 
-// AVX512FP16_MM512_MUL_ROUND_PH is _mm512_mul_round_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", and store the results in "dst".
+// AVX512FP16_MM512_MUL_ROUND_PH does the same as the intrinsic _mm512_mul_round_ph (vmulph
+// zmm, zmm, zmm {er}).
 func AVX512FP16_MM512_MUL_ROUND_PH(a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MUL_ROUND_PH(a, b, rounding)
 }
 
-// AVX512FP16_MM512_MASK_MUL_PH is _mm512_mask_mul_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", and store the results in "dst" using
-// writemask "k" (elements are copied from "src" when the corresponding mask bit is not
-// set).
+// AVX512FP16_MM512_MASK_MUL_PH does the same as the intrinsic _mm512_mask_mul_ph (vmulph
+// zmm {k}, zmm, zmm).
 func AVX512FP16_MM512_MASK_MUL_PH(src M512, k uint32, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_MUL_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM512_MASK_MUL_ROUND_PH is _mm512_mask_mul_round_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM512_MASK_MUL_ROUND_PH does the same as the intrinsic
+// _mm512_mask_mul_round_ph (vmulph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK_MUL_ROUND_PH(src M512, k uint32, a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_MUL_ROUND_PH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_MUL_PH is _mm512_maskz_mul_ph: Multiply packed half-precision
-// (16-bit) floating-point elements in "a" and "b", and store the results in "dst" using
-// zeromask "k" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_MUL_PH does the same as the intrinsic _mm512_maskz_mul_ph (vmulph
+// zmm {z}, zmm, zmm).
 func AVX512FP16_MM512_MASKZ_MUL_PH(k uint32, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_MUL_PH(k, a, b)
 }
 
-// AVX512FP16_MM512_MASKZ_MUL_ROUND_PH is _mm512_maskz_mul_round_ph: Multiply packed
-// half-precision (16-bit) floating-point elements in "a" and "b", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512FP16_MM512_MASKZ_MUL_ROUND_PH does the same as the intrinsic
+// _mm512_maskz_mul_round_ph (vmulph zmm {z}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASKZ_MUL_ROUND_PH(k uint32, a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_MUL_ROUND_PH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM_MUL_SH is _mm_mul_sh: Multiply the lower half-precision (16-bit)
-// floating-point element in "a" and "b", store the result in the lower element of "dst",
-// and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MUL_SH does the same as the intrinsic _mm_mul_sh (vmulsh xmm, xmm, xmm).
 func AVX512FP16_MM_MUL_SH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MUL_SH(a, b)
 }
 
-// AVX512FP16_MM_MUL_ROUND_SH is _mm_mul_round_sh: Multiply the lower half-precision
-// (16-bit) floating-point element in "a" and "b", store the result in the lower element of
-// "dst", and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MUL_ROUND_SH does the same as the intrinsic _mm_mul_round_sh (vmulsh xmm,
+// xmm, xmm {er}).
 func AVX512FP16_MM_MUL_ROUND_SH(a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MUL_ROUND_SH(a, b, rounding)
 }
 
-// AVX512FP16_MM_MASK_MUL_SH is _mm_mask_mul_sh: Multiply the lower half-precision (16-bit)
-// floating-point element in "a" and "b", store the result in the lower element of "dst"
-// using writemask "k" (the element is copied from "src" when mask bit 0 is not set), and
-// copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_MUL_SH does the same as the intrinsic _mm_mask_mul_sh (vmulsh xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_MUL_SH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_MUL_SH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASK_MUL_ROUND_SH is _mm_mask_mul_round_sh: Multiply the lower
-// half-precision (16-bit) floating-point element in "a" and "b", store the result in the
-// lower element of "dst" using writemask "k" (the element is copied from "src" when mask
-// bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper elements
-// of "dst".
+// AVX512FP16_MM_MASK_MUL_ROUND_SH does the same as the intrinsic _mm_mask_mul_round_sh
+// (vmulsh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK_MUL_ROUND_SH(src M128, k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK_MUL_ROUND_SH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM_MASKZ_MUL_SH is _mm_maskz_mul_sh: Multiply the lower half-precision
-// (16-bit) floating-point element in "a" and "b", store the result in the lower element of
-// "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not set), and
-// copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_MUL_SH does the same as the intrinsic _mm_maskz_mul_sh (vmulsh xmm
+// {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_MUL_SH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_MUL_SH(k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_MUL_ROUND_SH is _mm_maskz_mul_round_sh: Multiply the lower
-// half-precision (16-bit) floating-point element in "a" and "b", store the result in the
-// lower element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is
-// not set), and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_MUL_ROUND_SH does the same as the intrinsic _mm_maskz_mul_round_sh
+// (vmulsh xmm {z}, xmm, xmm {er}).
 func AVX512FP16_MM_MASKZ_MUL_ROUND_SH(k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_MUL_ROUND_SH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_FMUL_PCH is _mm512_fmul_pch: Multiply packed complex numbers in "a" and
-// "b", and store the results in "dst". Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM512_FMUL_PCH does the same as the intrinsic _mm512_fmul_pch (vfmulcph zmm,
+// zmm, zmm).
 func AVX512FP16_MM512_FMUL_PCH(a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_FMUL_PCH(a, b)
 }
 
-// AVX512FP16_MM512_MUL_PCH is _mm512_mul_pch: Multiply packed complex numbers in "a" and
-// "b", and store the results in "dst". Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM512_MUL_PCH does the same as the intrinsic _mm512_mul_pch (vfmulcph zmm,
+// zmm, zmm).
 func AVX512FP16_MM512_MUL_PCH(a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MUL_PCH(a, b)
 }
 
-// AVX512FP16_MM512_MASK_FMUL_PCH is _mm512_mask_fmul_pch: Multiply packed complex numbers
-// in "a" and "b", and store the results in "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set). Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM512_MASK_FMUL_PCH does the same as the intrinsic _mm512_mask_fmul_pch
+// (vfmulcph zmm {k}, zmm, zmm).
 func AVX512FP16_MM512_MASK_FMUL_PCH(src M512, k uint16, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_FMUL_PCH(src, k, a, b)
 }
 
-// AVX512FP16_MM512_MASK_MUL_PCH is _mm512_mask_mul_pch: Multiply packed complex numbers in
-// "a" and "b", and store the results in "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set). Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM512_MASK_MUL_PCH does the same as the intrinsic _mm512_mask_mul_pch
+// (vfmulcph zmm {k}, zmm, zmm).
 func AVX512FP16_MM512_MASK_MUL_PCH(src M512, k uint16, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_MUL_PCH(src, k, a, b)
 }
 
-// AVX512FP16_MM512_MASKZ_FMUL_PCH is _mm512_maskz_fmul_pch: Multiply packed complex
-// numbers in "a" and "b", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set). Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM512_MASKZ_FMUL_PCH does the same as the intrinsic _mm512_maskz_fmul_pch
+// (vfmulcph zmm {z}, zmm, zmm).
 func AVX512FP16_MM512_MASKZ_FMUL_PCH(k uint16, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_FMUL_PCH(k, a, b)
 }
 
-// AVX512FP16_MM512_MASKZ_MUL_PCH is _mm512_maskz_mul_pch: Multiply packed complex numbers
-// in "a" and "b", and store the results in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set). Each complex number is composed of two
-// adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM512_MASKZ_MUL_PCH does the same as the intrinsic _mm512_maskz_mul_pch
+// (vfmulcph zmm {z}, zmm, zmm).
 func AVX512FP16_MM512_MASKZ_MUL_PCH(k uint16, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_MUL_PCH(k, a, b)
 }
 
-// AVX512FP16_MM512_FMUL_ROUND_PCH is _mm512_fmul_round_pch: Multiply packed complex
-// numbers in "a" and "b", and store the results in "dst". Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM512_FMUL_ROUND_PCH does the same as the intrinsic _mm512_fmul_round_pch
+// (vfmulcph zmm, zmm, zmm {er}).
 func AVX512FP16_MM512_FMUL_ROUND_PCH(a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_FMUL_ROUND_PCH(a, b, rounding)
 }
 
-// AVX512FP16_MM512_MUL_ROUND_PCH is _mm512_mul_round_pch: Multiply packed complex numbers
-// in "a" and "b", and store the results in "dst". Each complex number is composed of two
-// adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM512_MUL_ROUND_PCH does the same as the intrinsic _mm512_mul_round_pch
+// (vfmulcph zmm, zmm, zmm {er}).
 func AVX512FP16_MM512_MUL_ROUND_PCH(a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MUL_ROUND_PCH(a, b, rounding)
 }
 
-// AVX512FP16_MM512_MASK_FMUL_ROUND_PCH is _mm512_mask_fmul_round_pch: Multiply packed
-// complex numbers in "a" and "b", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set). Each
-// complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM512_MASK_FMUL_ROUND_PCH does the same as the intrinsic
+// _mm512_mask_fmul_round_pch (vfmulcph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK_FMUL_ROUND_PCH(src M512, k uint16, a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_FMUL_ROUND_PCH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_MASK_MUL_ROUND_PCH is _mm512_mask_mul_round_pch: Multiply packed
-// complex numbers in "a" and "b", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set). Each
-// complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM512_MASK_MUL_ROUND_PCH does the same as the intrinsic
+// _mm512_mask_mul_round_pch (vfmulcph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK_MUL_ROUND_PCH(src M512, k uint16, a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_MUL_ROUND_PCH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_FMUL_ROUND_PCH is _mm512_maskz_fmul_round_pch: Multiply packed
-// complex numbers in "a" and "b", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements,
-// which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM512_MASKZ_FMUL_ROUND_PCH does the same as the intrinsic
+// _mm512_maskz_fmul_round_pch (vfmulcph zmm {z}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASKZ_FMUL_ROUND_PCH(k uint16, a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_FMUL_ROUND_PCH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_MUL_ROUND_PCH is _mm512_maskz_mul_round_pch: Multiply packed
-// complex numbers in "a" and "b", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set). Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements,
-// which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM512_MASKZ_MUL_ROUND_PCH does the same as the intrinsic
+// _mm512_maskz_mul_round_pch (vfmulcph zmm {z}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASKZ_MUL_ROUND_PCH(k uint16, a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_MUL_ROUND_PCH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM_FMUL_SCH is _mm_fmul_sch: Multiply the lower complex numbers in "a" and
-// "b", and store the result in the lower elements of "dst", and copy the upper 6 packed
-// elements from "a" to the upper elements of "dst". Each complex number is composed of two
-// adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_FMUL_SCH does the same as the intrinsic _mm_fmul_sch (vfmulcsh xmm, xmm,
+// xmm).
 func AVX512FP16_MM_FMUL_SCH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_FMUL_SCH(a, b)
 }
 
-// AVX512FP16_MM_MUL_SCH is _mm_mul_sch: Multiply the lower complex numbers in "a" and "b",
-// and store the result in the lower elements of "dst", and copy the upper 6 packed
-// elements from "a" to the upper elements of "dst". Each complex number is composed of two
-// adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_MUL_SCH does the same as the intrinsic _mm_mul_sch (vfmulcsh xmm, xmm,
+// xmm).
 func AVX512FP16_MM_MUL_SCH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MUL_SCH(a, b)
 }
 
-// AVX512FP16_MM_MASK_FMUL_SCH is _mm_mask_fmul_sch: Multiply the lower complex numbers in
-// "a" and "b", and store the result in the lower elements of "dst" using writemask "k"
-// (elements are copied from "src" when mask bit 0 is not set), and copy the upper 6 packed
-// elements from "a" to the upper elements of "dst". Each complex number is composed of two
-// adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_MASK_FMUL_SCH does the same as the intrinsic _mm_mask_fmul_sch (vfmulcsh
+// xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_FMUL_SCH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_FMUL_SCH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASK_MUL_SCH is _mm_mask_mul_sch: Multiply the lower complex numbers in
-// "a" and "b", and store the result in the lower elements of "dst" using writemask "k"
-// (elements are copied from "src" when mask bit 0 is not set), and copy the upper 6 packed
-// elements from "a" to the upper elements of "dst". Each complex number is composed of two
-// adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_MASK_MUL_SCH does the same as the intrinsic _mm_mask_mul_sch (vfmulcsh xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_MUL_SCH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_MUL_SCH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_FMUL_SCH is _mm_maskz_fmul_sch: Multiply the lower complex numbers
-// in "a" and "b", and store the result in the lower elements of "dst" using zeromask "k"
-// (elements are zeroed out when mask bit 0 is not set), and copy the upper 6 packed
-// elements from "a" to the upper elements of "dst". Each complex number is composed of two
-// adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_MASKZ_FMUL_SCH does the same as the intrinsic _mm_maskz_fmul_sch (vfmulcsh
+// xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_FMUL_SCH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FMUL_SCH(k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_MUL_SCH is _mm_maskz_mul_sch: Multiply the lower complex numbers in
-// "a" and "b", and store the result in the lower elements of "dst" using zeromask "k"
-// (elements are zeroed out when mask bit 0 is not set), and copy the upper 6 packed
-// elements from "a" to the upper elements of "dst". Each complex number is composed of two
-// adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_MASKZ_MUL_SCH does the same as the intrinsic _mm_maskz_mul_sch (vfmulcsh
+// xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_MUL_SCH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_MUL_SCH(k, a, b)
 }
 
-// AVX512FP16_MM_FMUL_ROUND_SCH is _mm_fmul_round_sch: Multiply the lower complex numbers
-// in "a" and "b", and store the result in the lower elements of "dst", and copy the upper
-// 6 packed elements from "a" to the upper elements of "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines
-// the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_FMUL_ROUND_SCH does the same as the intrinsic _mm_fmul_round_sch (vfmulcsh
+// xmm, xmm, xmm {er}).
 func AVX512FP16_MM_FMUL_ROUND_SCH(a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_FMUL_ROUND_SCH(a, b, rounding)
 }
 
-// AVX512FP16_MM_MUL_ROUND_SCH is _mm_mul_round_sch: Multiply the lower complex numbers in
-// "a" and "b", and store the result in the lower elements of "dst", and copy the upper 6
-// packed elements from "a" to the upper elements of "dst". Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_MUL_ROUND_SCH does the same as the intrinsic _mm_mul_round_sch (vfmulcsh
+// xmm, xmm, xmm {er}).
 func AVX512FP16_MM_MUL_ROUND_SCH(a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MUL_ROUND_SCH(a, b, rounding)
 }
 
-// AVX512FP16_MM_MASK_FMUL_ROUND_SCH is _mm_mask_fmul_round_sch: Multiply the lower complex
-// numbers in "a" and "b", and store the result in the lower elements of "dst" using
-// writemask "k" (elements are copied from "src" when mask bit 0 is not set), and copy the
-// upper 6 packed elements from "a" to the upper elements of "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines
-// the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_MASK_FMUL_ROUND_SCH does the same as the intrinsic _mm_mask_fmul_round_sch
+// (vfmulcsh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK_FMUL_ROUND_SCH(src M128, k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK_FMUL_ROUND_SCH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM_MASK_MUL_ROUND_SCH is _mm_mask_mul_round_sch: Multiply the lower complex
-// numbers in "a" and "b", and store the result in the lower elements of "dst" using
-// writemask "k" (elements are copied from "src" when mask bit 0 is not set), and copy the
-// upper 6 packed elements from "a" to the upper elements of "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines
-// the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_MASK_MUL_ROUND_SCH does the same as the intrinsic _mm_mask_mul_round_sch
+// (vfmulcsh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK_MUL_ROUND_SCH(src M128, k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK_MUL_ROUND_SCH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM_MASKZ_FMUL_ROUND_SCH is _mm_maskz_fmul_round_sch: Multiply the lower
-// complex numbers in "a" and "b", and store the result in the lower elements of "dst"
-// using zeromask "k" (elements are zeroed out when mask bit 0 is not set), and copy the
-// upper 6 packed elements from "a" to the upper elements of "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines
-// the complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_MASKZ_FMUL_ROUND_SCH does the same as the intrinsic
+// _mm_maskz_fmul_round_sch (vfmulcsh xmm {z}, xmm, xmm {er}).
 func AVX512FP16_MM_MASKZ_FMUL_ROUND_SCH(k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FMUL_ROUND_SCH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM_MASKZ_MUL_ROUND_SCH is _mm_maskz_mul_round_sch: Multiply the lower complex
-// numbers in "a" and "b", and store the result in the lower elements of "dst" using
-// zeromask "k" (elements are zeroed out when mask bit 0 is not set), and copy the upper 6
-// packed elements from "a" to the upper elements of "dst". Each complex number is composed
-// of two adjacent half-precision (16-bit) floating-point elements, which defines the
-// complex number "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_MASKZ_MUL_ROUND_SCH does the same as the intrinsic _mm_maskz_mul_round_sch
+// (vfmulcsh xmm {z}, xmm, xmm {er}).
 func AVX512FP16_MM_MASKZ_MUL_ROUND_SCH(k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_MUL_ROUND_SCH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_FCMUL_PCH is _mm512_fcmul_pch: Multiply packed complex numbers in "a"
-// by the complex conjugates of packed complex numbers in "b", and store the results in
-// "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_FCMUL_PCH does the same as the intrinsic _mm512_fcmul_pch (vfcmulcph
+// zmm, zmm, zmm).
 func AVX512FP16_MM512_FCMUL_PCH(a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_FCMUL_PCH(a, b)
 }
 
-// AVX512FP16_MM512_CMUL_PCH is _mm512_cmul_pch: Multiply packed complex numbers in "a" by
-// the complex conjugates of packed complex numbers in "b", and store the results in "dst".
-// Each complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or
-// the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_CMUL_PCH does the same as the intrinsic _mm512_cmul_pch (vfcmulcph zmm,
+// zmm, zmm).
 func AVX512FP16_MM512_CMUL_PCH(a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_CMUL_PCH(a, b)
 }
 
-// AVX512FP16_MM512_MASK_FCMUL_PCH is _mm512_mask_fcmul_pch: Multiply packed complex
-// numbers in "a" by the complex conjugates of packed complex numbers in "b", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_MASK_FCMUL_PCH does the same as the intrinsic _mm512_mask_fcmul_pch
+// (vfcmulcph zmm {k}, zmm, zmm).
 func AVX512FP16_MM512_MASK_FCMUL_PCH(src M512, k uint16, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_FCMUL_PCH(src, k, a, b)
 }
 
-// AVX512FP16_MM512_MASK_CMUL_PCH is _mm512_mask_cmul_pch: Multiply packed complex numbers
-// in "a" by the complex conjugates of packed complex numbers in "b", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_MASK_CMUL_PCH does the same as the intrinsic _mm512_mask_cmul_pch
+// (vfcmulcph zmm {k}, zmm, zmm).
 func AVX512FP16_MM512_MASK_CMUL_PCH(src M512, k uint16, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_CMUL_PCH(src, k, a, b)
 }
 
-// AVX512FP16_MM512_MASKZ_FCMUL_PCH is _mm512_maskz_fcmul_pch: Multiply packed complex
-// numbers in "a" by the complex conjugates of packed complex numbers in "b", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_MASKZ_FCMUL_PCH does the same as the intrinsic _mm512_maskz_fcmul_pch
+// (vfcmulcph zmm {z}, zmm, zmm).
 func AVX512FP16_MM512_MASKZ_FCMUL_PCH(k uint16, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_FCMUL_PCH(k, a, b)
 }
 
-// AVX512FP16_MM512_MASKZ_CMUL_PCH is _mm512_maskz_cmul_pch: Multiply packed complex
-// numbers in "a" by the complex conjugates of packed complex numbers in "b", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_MASKZ_CMUL_PCH does the same as the intrinsic _mm512_maskz_cmul_pch
+// (vfcmulcph zmm {z}, zmm, zmm).
 func AVX512FP16_MM512_MASKZ_CMUL_PCH(k uint16, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CMUL_PCH(k, a, b)
 }
 
-// AVX512FP16_MM512_FCMUL_ROUND_PCH is _mm512_fcmul_round_pch: Multiply packed complex
-// numbers in "a" by the complex conjugates of packed complex numbers in "b", and store the
-// results in "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// AVX512FP16_MM512_FCMUL_ROUND_PCH does the same as the intrinsic _mm512_fcmul_round_pch
+// (vfcmulcph zmm, zmm, zmm {er}).
 func AVX512FP16_MM512_FCMUL_ROUND_PCH(a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_FCMUL_ROUND_PCH(a, b, rounding)
 }
 
-// AVX512FP16_MM512_CMUL_ROUND_PCH is _mm512_cmul_round_pch: Multiply packed complex
-// numbers in "a" by the complex conjugates of packed complex numbers in "b", and store the
-// results in "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// AVX512FP16_MM512_CMUL_ROUND_PCH does the same as the intrinsic _mm512_cmul_round_pch
+// (vfcmulcph zmm, zmm, zmm {er}).
 func AVX512FP16_MM512_CMUL_ROUND_PCH(a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_CMUL_ROUND_PCH(a, b, rounding)
 }
 
-// AVX512FP16_MM512_MASK_FCMUL_ROUND_PCH is _mm512_mask_fcmul_round_pch: Multiply packed
-// complex numbers in "a" by the complex conjugates of packed complex numbers in "b", and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_MASK_FCMUL_ROUND_PCH does the same as the intrinsic
+// _mm512_mask_fcmul_round_pch (vfcmulcph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK_FCMUL_ROUND_PCH(src M512, k uint16, a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_FCMUL_ROUND_PCH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_MASK_CMUL_ROUND_PCH is _mm512_mask_cmul_round_pch: Multiply packed
-// complex numbers in "a" by the complex conjugates of packed complex numbers in "b", and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_MASK_CMUL_ROUND_PCH does the same as the intrinsic
+// _mm512_mask_cmul_round_pch (vfcmulcph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK_CMUL_ROUND_PCH(src M512, k uint16, a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_CMUL_ROUND_PCH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_FCMUL_ROUND_PCH is _mm512_maskz_fcmul_round_pch: Multiply packed
-// complex numbers in "a" by the complex conjugates of packed complex numbers in "b", and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_MASKZ_FCMUL_ROUND_PCH does the same as the intrinsic
+// _mm512_maskz_fcmul_round_pch (vfcmulcph zmm {z}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASKZ_FCMUL_ROUND_PCH(k uint16, a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_FCMUL_ROUND_PCH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_CMUL_ROUND_PCH is _mm512_maskz_cmul_round_pch: Multiply packed
-// complex numbers in "a" by the complex conjugates of packed complex numbers in "b", and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_MASKZ_CMUL_ROUND_PCH does the same as the intrinsic
+// _mm512_maskz_cmul_round_pch (vfcmulcph zmm {z}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASKZ_CMUL_ROUND_PCH(k uint16, a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CMUL_ROUND_PCH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM_FCMUL_SCH is _mm_fcmul_sch: Multiply the lower complex number in "a" by
-// the complex conjugate of the lower complex number in "b", and store the result in the
-// lower elements of "dst", and copy the upper 6 packed elements from "a" to the upper
-// elements of "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// AVX512FP16_MM_FCMUL_SCH does the same as the intrinsic _mm_fcmul_sch (vfcmulcsh xmm,
+// xmm, xmm).
 func AVX512FP16_MM_FCMUL_SCH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_FCMUL_SCH(a, b)
 }
 
-// AVX512FP16_MM_CMUL_SCH is _mm_cmul_sch: Multiply the lower complex number in "a" by the
-// complex conjugate of the lower complex number in "b", and store the result in the lower
-// elements of "dst", and copy the upper 6 packed elements from "a" to the upper elements
-// of "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_CMUL_SCH does the same as the intrinsic _mm_cmul_sch (vfcmulcsh xmm, xmm,
+// xmm).
 func AVX512FP16_MM_CMUL_SCH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_CMUL_SCH(a, b)
 }
 
-// AVX512FP16_MM_MASK_FCMUL_SCH is _mm_mask_fcmul_sch: Multiply the lower complex number in
-// "a" by the complex conjugate of the lower complex number in "b", and store the result in
-// the lower elements of "dst" using writemask "k" (elements are copied from "src" when
-// mask bit 0 is not set), and copy the upper 6 packed elements from "a" to the upper
-// elements of "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// AVX512FP16_MM_MASK_FCMUL_SCH does the same as the intrinsic _mm_mask_fcmul_sch
+// (vfcmulcsh xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_FCMUL_SCH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_FCMUL_SCH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASK_CMUL_SCH is _mm_mask_cmul_sch: Multiply the lower complex number in
-// "a" by the complex conjugate of the lower complex number in "b", and store the result in
-// the lower elements of "dst" using writemask "k" (elements are copied from "src" when
-// mask bit 0 is not set), and copy the upper 6 packed elements from "a" to the upper
-// elements of "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// AVX512FP16_MM_MASK_CMUL_SCH does the same as the intrinsic _mm_mask_cmul_sch (vfcmulcsh
+// xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_CMUL_SCH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CMUL_SCH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_FCMUL_SCH is _mm_maskz_fcmul_sch: Multiply the lower complex number
-// in "a" by the complex conjugate of the lower complex number in "b", and store the result
-// in the lower elements of "dst" using zeromask "k" (elements are zeroed out when mask bit
-// 0 is not set), and copy the upper 6 packed elements from "a" to the upper elements of
-// "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_MASKZ_FCMUL_SCH does the same as the intrinsic _mm_maskz_fcmul_sch
+// (vfcmulcsh xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_FCMUL_SCH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FCMUL_SCH(k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_CMUL_SCH is _mm_maskz_cmul_sch: Multiply the lower complex number in
-// "a" by the complex conjugate of the lower complex number in "b", and store the result in
-// the lower elements of "dst" using zeromask "k" (elements are zeroed out when mask bit 0
-// is not set), and copy the upper 6 packed elements from "a" to the upper elements of
-// "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_MASKZ_CMUL_SCH does the same as the intrinsic _mm_maskz_cmul_sch
+// (vfcmulcsh xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_CMUL_SCH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CMUL_SCH(k, a, b)
 }
 
-// AVX512FP16_MM_FCMUL_ROUND_SCH is _mm_fcmul_round_sch: Multiply the lower complex number
-// in "a" by the complex conjugate of the lower complex number in "b", and store the result
-// in the lower elements of "dst", and copy the upper 6 packed elements from "a" to the
-// upper elements of "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// AVX512FP16_MM_FCMUL_ROUND_SCH does the same as the intrinsic _mm_fcmul_round_sch
+// (vfcmulcsh xmm, xmm, xmm {er}).
 func AVX512FP16_MM_FCMUL_ROUND_SCH(a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_FCMUL_ROUND_SCH(a, b, rounding)
 }
 
-// AVX512FP16_MM_CMUL_ROUND_SCH is _mm_cmul_round_sch: Multiply the lower complex number in
-// "a" by the complex conjugate of the lower complex number in "b", and store the result in
-// the lower elements of "dst", and copy the upper 6 packed elements from "a" to the upper
-// elements of "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// AVX512FP16_MM_CMUL_ROUND_SCH does the same as the intrinsic _mm_cmul_round_sch
+// (vfcmulcsh xmm, xmm, xmm {er}).
 func AVX512FP16_MM_CMUL_ROUND_SCH(a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_CMUL_ROUND_SCH(a, b, rounding)
 }
 
-// AVX512FP16_MM_MASK_FCMUL_ROUND_SCH is _mm_mask_fcmul_round_sch: Multiply the lower
-// complex number in "a" by the complex conjugate of the lower complex number in "b", and
-// store the result in the lower elements of "dst" using writemask "k" (elements are copied
-// from "src" when mask bit 0 is not set), and copy the upper 6 packed elements from "a" to
-// the upper elements of "dst". Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_MASK_FCMUL_ROUND_SCH does the same as the intrinsic
+// _mm_mask_fcmul_round_sch (vfcmulcsh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK_FCMUL_ROUND_SCH(src M128, k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK_FCMUL_ROUND_SCH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM_MASK_CMUL_ROUND_SCH is _mm_mask_cmul_round_sch: Multiply the lower complex
-// number in "a" by the complex conjugate of the lower complex number in "b", and store the
-// result in the lower elements of "dst" using writemask "k" (elements are copied from
-// "src" when mask bit 0 is not set), and copy the upper 6 packed elements from "a" to the
-// upper elements of "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// AVX512FP16_MM_MASK_CMUL_ROUND_SCH does the same as the intrinsic _mm_mask_cmul_round_sch
+// (vfcmulcsh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK_CMUL_ROUND_SCH(src M128, k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK_CMUL_ROUND_SCH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM_MASKZ_FCMUL_ROUND_SCH is _mm_maskz_fcmul_round_sch: Multiply the lower
-// complex number in "a" by the complex conjugate of the lower complex number in "b", and
-// store the result in the lower elements of "dst" using zeromask "k" (elements are zeroed
-// out when mask bit 0 is not set), and copy the upper 6 packed elements from "a" to the
-// upper elements of "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// AVX512FP16_MM_MASKZ_FCMUL_ROUND_SCH does the same as the intrinsic
+// _mm_maskz_fcmul_round_sch (vfcmulcsh xmm {z}, xmm, xmm {er}).
 func AVX512FP16_MM_MASKZ_FCMUL_ROUND_SCH(k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FCMUL_ROUND_SCH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM_MASKZ_CMUL_ROUND_SCH is _mm_maskz_cmul_round_sch: Multiply the lower
-// complex number in "a" by the complex conjugate of the lower complex number in "b", and
-// store the result in the lower elements of "dst" using zeromask "k" (elements are zeroed
-// out when mask bit 0 is not set), and copy the upper 6 packed elements from "a" to the
-// upper elements of "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i *
-// vec.fp16[1]".
+// AVX512FP16_MM_MASKZ_CMUL_ROUND_SCH does the same as the intrinsic
+// _mm_maskz_cmul_round_sch (vfcmulcsh xmm {z}, xmm, xmm {er}).
 func AVX512FP16_MM_MASKZ_CMUL_ROUND_SCH(k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CMUL_ROUND_SCH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_FMADD_PCH is _mm512_fmadd_pch: Multiply packed complex numbers in "a"
-// and "b", accumulate to the corresponding complex numbers in "c", and store the results
-// in "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// AVX512FP16_MM512_FMADD_PCH does the same as the intrinsic _mm512_fmadd_pch (vfmaddcph
+// zmm, zmm, zmm).
 func AVX512FP16_MM512_FMADD_PCH(a M512, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_FMADD_PCH(a, b, c)
 }
 
-// AVX512FP16_MM512_MASK_FMADD_PCH is _mm512_mask_fmadd_pch: Multiply packed complex
-// numbers in "a" and "b", accumulate to the corresponding complex numbers in "src", and
-// store the results in "dst" using writemask "k" (elements are copied from "a" when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM512_MASK_FMADD_PCH does the same as the intrinsic _mm512_mask_fmadd_pch
+// (vfmaddcph zmm {k}, zmm, zmm).
 func AVX512FP16_MM512_MASK_FMADD_PCH(a M512, k uint16, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_FMADD_PCH(a, k, b, c)
 }
 
-// AVX512FP16_MM512_MASK3_FMADD_PCH is _mm512_mask3_fmadd_pch: Multiply packed complex
-// numbers in "a" and "b", accumulate to the corresponding complex numbers in "src", and
-// store the results in "dst" using writemask "k" (elements are copied from "c" when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM512_MASK3_FMADD_PCH does the same as the intrinsic _mm512_mask3_fmadd_pch
+// (vfmaddcph zmm {k}, zmm, zmm).
 func AVX512FP16_MM512_MASK3_FMADD_PCH(a M512, b M512, c M512, k uint16) M512 {
 	return internal.AVX512FP16_MM512_MASK3_FMADD_PCH(a, b, c, k)
 }
 
-// AVX512FP16_MM512_MASKZ_FMADD_PCH is _mm512_maskz_fmadd_pch: Multiply packed complex
-// numbers in "a" and "b", accumulate to the corresponding complex numbers in "c", and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM512_MASKZ_FMADD_PCH does the same as the intrinsic _mm512_maskz_fmadd_pch
+// (vfmaddcph zmm {z}, zmm, zmm).
 func AVX512FP16_MM512_MASKZ_FMADD_PCH(k uint16, a M512, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_FMADD_PCH(k, a, b, c)
 }
 
-// AVX512FP16_MM512_FMADD_ROUND_PCH is _mm512_fmadd_round_pch: Multiply packed complex
-// numbers in "a" and "b", accumulate to the corresponding complex numbers in "c", and
-// store the results in "dst". Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM512_FMADD_ROUND_PCH does the same as the intrinsic _mm512_fmadd_round_pch
+// (vfmaddcph zmm, zmm, zmm {er}).
 func AVX512FP16_MM512_FMADD_ROUND_PCH(a M512, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_FMADD_ROUND_PCH(a, b, c, rounding)
 }
 
-// AVX512FP16_MM512_MASK_FMADD_ROUND_PCH is _mm512_mask_fmadd_round_pch: Multiply packed
-// complex numbers in "a" and "b", accumulate to the corresponding complex numbers in "c",
-// and store the results in "dst" using writemask "k" (elements are copied from "a" when
-// the corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM512_MASK_FMADD_ROUND_PCH does the same as the intrinsic
+// _mm512_mask_fmadd_round_pch (vfmaddcph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK_FMADD_ROUND_PCH(a M512, k uint16, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_FMADD_ROUND_PCH(a, k, b, c, rounding)
 }
 
-// AVX512FP16_MM512_MASK3_FMADD_ROUND_PCH is _mm512_mask3_fmadd_round_pch: Multiply packed
-// complex numbers in "a" and "b", accumulate to the corresponding complex numbers in "c",
-// and store the results in "dst" using writemask "k" (elements are copied from "c" when
-// the corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM512_MASK3_FMADD_ROUND_PCH does the same as the intrinsic
+// _mm512_mask3_fmadd_round_pch (vfmaddcph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK3_FMADD_ROUND_PCH(a M512, b M512, c M512, k uint16, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK3_FMADD_ROUND_PCH(a, b, c, k, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_FMADD_ROUND_PCH is _mm512_maskz_fmadd_round_pch: Multiply packed
-// complex numbers in "a" and "b", accumulate to the corresponding complex numbers in "c",
-// and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). Each complex number is composed of two adjacent
-// half-precision (16-bit) floating-point elements, which defines the complex number
-// "complex = vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM512_MASKZ_FMADD_ROUND_PCH does the same as the intrinsic
+// _mm512_maskz_fmadd_round_pch (vfmaddcph zmm {z}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASKZ_FMADD_ROUND_PCH(k uint16, a M512, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_FMADD_ROUND_PCH(k, a, b, c, rounding)
 }
 
-// AVX512FP16_MM_FMADD_SCH is _mm_fmadd_sch: Multiply the lower complex numbers in "a" and
-// "b", accumulate to the lower complex number in "c", and store the result in the lower
-// elements of "dst", and copy the upper 6 packed elements from "a" to the upper elements
-// of "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// AVX512FP16_MM_FMADD_SCH does the same as the intrinsic _mm_fmadd_sch (vfmaddcsh xmm,
+// xmm, xmm).
 func AVX512FP16_MM_FMADD_SCH(a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_FMADD_SCH(a, b, c)
 }
 
-// AVX512FP16_MM_MASK_FMADD_SCH is _mm_mask_fmadd_sch: Multiply the lower complex numbers
-// in "a" and "b", accumulate to the lower complex number in "c", and store the result in
-// the lower elements of "dst" using writemask "k" (elements are copied from "a" when mask
-// bit 0 is not set), and copy the upper 6 packed elements from "a" to the upper elements
-// of "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// AVX512FP16_MM_MASK_FMADD_SCH does the same as the intrinsic _mm_mask_fmadd_sch
+// (vfmaddcsh xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_FMADD_SCH(a M128, k uint8, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASK_FMADD_SCH(a, k, b, c)
 }
 
-// AVX512FP16_MM_MASK3_FMADD_SCH is _mm_mask3_fmadd_sch: Multiply the lower complex number
-// in "a" and "b", accumulate to the lower complex number in "c", and store the result in
-// the lower elements of "dst" using writemask "k" (elements are copied from "c" when mask
-// bit 0 is not set), and copy the upper 6 packed elements from "c" to the upper elements
-// of "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// AVX512FP16_MM_MASK3_FMADD_SCH does the same as the intrinsic _mm_mask3_fmadd_sch
+// (vfmaddcsh xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK3_FMADD_SCH(a M128, b M128, c M128, k uint8) M128 {
 	return internal.AVX512FP16_MM_MASK3_FMADD_SCH(a, b, c, k)
 }
 
-// AVX512FP16_MM_MASKZ_FMADD_SCH is _mm_maskz_fmadd_sch: Multiply the lower complex numbers
-// in "a" and "b", accumulate to the lower complex number in "c", and store the result in
-// the lower elements of "dst" using zeromask "k" (elements are zeroed out when mask bit 0
-// is not set), and copy the upper 6 packed elements from "a" to the upper elements of
-// "dst". Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]".
+// AVX512FP16_MM_MASKZ_FMADD_SCH does the same as the intrinsic _mm_maskz_fmadd_sch
+// (vfmaddcsh xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_FMADD_SCH(k uint8, a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FMADD_SCH(k, a, b, c)
 }
 
-// AVX512FP16_MM_FMADD_ROUND_SCH is _mm_fmadd_round_sch: Multiply the lower complex numbers
-// in "a" and "b", accumulate to the lower complex number in "c", and store the result in
-// the lower elements of "dst", and copy the upper 6 packed elements from "a" to the upper
-// elements of "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_FMADD_ROUND_SCH does the same as the intrinsic _mm_fmadd_round_sch
+// (vfmaddcsh xmm, xmm, xmm {er}).
 func AVX512FP16_MM_FMADD_ROUND_SCH(a M128, b M128, c M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_FMADD_ROUND_SCH(a, b, c, rounding)
 }
 
-// AVX512FP16_MM_MASK_FMADD_ROUND_SCH is _mm_mask_fmadd_round_sch: Multiply the lower
-// complex numbers in "a" and "b", accumulate to the lower complex number in "c", and store
-// the result in the lower elements of "dst" using writemask "k" (elements are copied from
-// "a" when mask bit 0 is not set), and copy the upper 6 packed elements from "a" to the
-// upper elements of "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_MASK_FMADD_ROUND_SCH does the same as the intrinsic
+// _mm_mask_fmadd_round_sch (vfmaddcsh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK_FMADD_ROUND_SCH(a M128, k uint8, b M128, c M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK_FMADD_ROUND_SCH(a, k, b, c, rounding)
 }
 
-// AVX512FP16_MM_MASK3_FMADD_ROUND_SCH is _mm_mask3_fmadd_round_sch: Multiply the lower
-// complex numbers in "a" and "b", accumulate to the lower complex number in "c", and store
-// the result in the lower elements of "dst" using writemask "k" (elements are copied from
-// "c" when mask bit 0 is not set), and copy the upper 6 packed elements from "c" to the
-// upper elements of "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_MASK3_FMADD_ROUND_SCH does the same as the intrinsic
+// _mm_mask3_fmadd_round_sch (vfmaddcsh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK3_FMADD_ROUND_SCH(a M128, b M128, c M128, k uint8, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK3_FMADD_ROUND_SCH(a, b, c, k, rounding)
 }
 
-// AVX512FP16_MM_MASKZ_FMADD_ROUND_SCH is _mm_maskz_fmadd_round_sch: Multiply the lower
-// complex numbers in "a" and "b", accumulate to the lower complex number in "c", and store
-// the result in the lower elements of "dst" using zeromask "k" (elements are zeroed out
-// when mask bit 0 is not set), and copy the upper 6 packed elements from "a" to the upper
-// elements of "dst". Each complex number is composed of two adjacent half-precision
-// (16-bit) floating-point elements, which defines the complex number "complex =
-// vec.fp16[0] + i * vec.fp16[1]".
+// AVX512FP16_MM_MASKZ_FMADD_ROUND_SCH does the same as the intrinsic
+// _mm_maskz_fmadd_round_sch (vfmaddcsh xmm {z}, xmm, xmm {er}).
 func AVX512FP16_MM_MASKZ_FMADD_ROUND_SCH(k uint8, a M128, b M128, c M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FMADD_ROUND_SCH(k, a, b, c, rounding)
 }
 
-// AVX512FP16_MM512_FCMADD_PCH is _mm512_fcmadd_pch: Multiply packed complex numbers in "a"
-// by the complex conjugates of packed complex numbers in "b", accumulate to the
-// corresponding complex numbers in "c", and store the results in "dst". Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements,
-// which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the
-// complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_FCMADD_PCH does the same as the intrinsic _mm512_fcmadd_pch (vfcmaddcph
+// zmm, zmm, zmm).
 func AVX512FP16_MM512_FCMADD_PCH(a M512, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_FCMADD_PCH(a, b, c)
 }
 
-// AVX512FP16_MM512_MASK_FCMADD_PCH is _mm512_mask_fcmadd_pch: Multiply packed complex
-// numbers in "a" by the complex conjugates of packed complex numbers in "b", accumulate to
-// the corresponding complex numbers in "c", and store the results in "dst" using writemask
-// "k" (elements are copied from "a" when the corresponding mask bit is not set). Each
-// complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or
-// the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_MASK_FCMADD_PCH does the same as the intrinsic _mm512_mask_fcmadd_pch
+// (vfcmaddcph zmm {k}, zmm, zmm).
 func AVX512FP16_MM512_MASK_FCMADD_PCH(a M512, k uint16, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_FCMADD_PCH(a, k, b, c)
 }
 
-// AVX512FP16_MM512_MASK3_FCMADD_PCH is _mm512_mask3_fcmadd_pch: Multiply packed complex
-// numbers in "a" by the complex conjugates of packed complex numbers in "b", accumulate to
-// the corresponding complex numbers in "c", and store the results in "dst" using writemask
-// "k" (elements are copied from "c" when the corresponding mask bit is not set). Each
-// complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or
-// the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_MASK3_FCMADD_PCH does the same as the intrinsic _mm512_mask3_fcmadd_pch
+// (vfcmaddcph zmm {k}, zmm, zmm).
 func AVX512FP16_MM512_MASK3_FCMADD_PCH(a M512, b M512, c M512, k uint16) M512 {
 	return internal.AVX512FP16_MM512_MASK3_FCMADD_PCH(a, b, c, k)
 }
 
-// AVX512FP16_MM512_MASKZ_FCMADD_PCH is _mm512_maskz_fcmadd_pch: Multiply packed complex
-// numbers in "a" by the complex conjugates of packed complex numbers in "b", accumulate to
-// the corresponding complex numbers in "c", and store the results in "dst" using zeromask
-// "k" (elements are zeroed out when the corresponding mask bit is not set). Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements,
-// which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the
-// complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_MASKZ_FCMADD_PCH does the same as the intrinsic _mm512_maskz_fcmadd_pch
+// (vfcmaddcph zmm {z}, zmm, zmm).
 func AVX512FP16_MM512_MASKZ_FCMADD_PCH(k uint16, a M512, b M512, c M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_FCMADD_PCH(k, a, b, c)
 }
 
-// AVX512FP16_MM512_FCMADD_ROUND_PCH is _mm512_fcmadd_round_pch: Multiply packed complex
-// numbers in "a" by the complex conjugates of packed complex numbers in "b", accumulate to
-// the corresponding complex numbers in "c", and store the results in "dst". Each complex
-// number is composed of two adjacent half-precision (16-bit) floating-point elements,
-// which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the
-// complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_FCMADD_ROUND_PCH does the same as the intrinsic _mm512_fcmadd_round_pch
+// (vfcmaddcph zmm, zmm, zmm {er}).
 func AVX512FP16_MM512_FCMADD_ROUND_PCH(a M512, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_FCMADD_ROUND_PCH(a, b, c, rounding)
 }
 
-// AVX512FP16_MM512_MASK_FCMADD_ROUND_PCH is _mm512_mask_fcmadd_round_pch: Multiply packed
-// complex numbers in "a" by the complex conjugates of packed complex numbers in "b",
-// accumulate to the corresponding complex numbers in "c", and store the results in "dst"
-// using writemask "k" (elements are copied from "a" when the corresponding mask bit is not
-// set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_MASK_FCMADD_ROUND_PCH does the same as the intrinsic
+// _mm512_mask_fcmadd_round_pch (vfcmaddcph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK_FCMADD_ROUND_PCH(a M512, k uint16, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_FCMADD_ROUND_PCH(a, k, b, c, rounding)
 }
 
-// AVX512FP16_MM512_MASK3_FCMADD_ROUND_PCH is _mm512_mask3_fcmadd_round_pch: Multiply
-// packed complex numbers in "a" by the complex conjugates of packed complex numbers in
-// "b", accumulate to the corresponding complex numbers in "c", and store the results in
-// "dst" using writemask "k" (elements are copied from "c" when the corresponding mask bit
-// is not set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_MASK3_FCMADD_ROUND_PCH does the same as the intrinsic
+// _mm512_mask3_fcmadd_round_pch (vfcmaddcph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK3_FCMADD_ROUND_PCH(a M512, b M512, c M512, k uint16, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK3_FCMADD_ROUND_PCH(a, b, c, k, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_FCMADD_ROUND_PCH is _mm512_maskz_fcmadd_round_pch: Multiply
-// packed complex numbers in "a" by the complex conjugates of packed complex numbers in
-// "b", accumulate to the corresponding complex numbers in "c", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). Each complex number is composed of two adjacent half-precision (16-bit)
-// floating-point elements, which defines the complex number "complex = vec.fp16[0] + i *
-// vec.fp16[1]", or the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_MASKZ_FCMADD_ROUND_PCH does the same as the intrinsic
+// _mm512_maskz_fcmadd_round_pch (vfcmaddcph zmm {z}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASKZ_FCMADD_ROUND_PCH(k uint16, a M512, b M512, c M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_FCMADD_ROUND_PCH(k, a, b, c, rounding)
 }
 
-// AVX512FP16_MM_FCMADD_SCH is _mm_fcmadd_sch: Multiply the lower complex number in "a" by
-// the complex conjugate of the lower complex number in "b", accumulate to the lower
-// complex number in "c", and store the result in the lower elements of "dst", and copy the
-// upper 6 packed elements from "a" to the upper elements of "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines
-// the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_FCMADD_SCH does the same as the intrinsic _mm_fcmadd_sch (vfcmaddcsh xmm,
+// xmm, xmm).
 func AVX512FP16_MM_FCMADD_SCH(a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_FCMADD_SCH(a, b, c)
 }
 
-// AVX512FP16_MM_MASK_FCMADD_SCH is _mm_mask_fcmadd_sch: Multiply the lower complex number
-// in "a" by the complex conjugate of the lower complex number in "b", accumulate to the
-// lower complex number in "c", and store the result in the lower elements of "dst" using
-// writemask "k" (elements are copied from "a" when mask bit 0 is not set), and copy the
-// upper 6 packed elements from "a" to the upper elements of "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines
-// the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_MASK_FCMADD_SCH does the same as the intrinsic _mm_mask_fcmadd_sch
+// (vfcmaddcsh xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_FCMADD_SCH(a M128, k uint8, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASK_FCMADD_SCH(a, k, b, c)
 }
 
-// AVX512FP16_MM_MASK3_FCMADD_SCH is _mm_mask3_fcmadd_sch: Multiply the lower complex
-// number in "a" by the complex conjugate of the lower complex number in "b", accumulate to
-// the lower complex number in "c", and store the result in the lower elements of "dst"
-// using writemask "k" (elements are copied from "c" when mask bit 0 is not set), and copy
-// the upper 6 packed elements from "c" to the upper elements of "dst". Each complex number
-// is composed of two adjacent half-precision (16-bit) floating-point elements, which
-// defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex
-// conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_MASK3_FCMADD_SCH does the same as the intrinsic _mm_mask3_fcmadd_sch
+// (vfcmaddcsh xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK3_FCMADD_SCH(a M128, b M128, c M128, k uint8) M128 {
 	return internal.AVX512FP16_MM_MASK3_FCMADD_SCH(a, b, c, k)
 }
 
-// AVX512FP16_MM_MASKZ_FCMADD_SCH is _mm_maskz_fcmadd_sch: Multiply the lower complex
-// number in "a" by the complex conjugate of the lower complex number in "b", accumulate to
-// the lower complex number in "c", and store the result in the lower elements of "dst"
-// using zeromask "k" (elements are zeroed out when mask bit 0 is not set), and copy the
-// upper 6 packed elements from "a" to the upper elements of "dst". Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines
-// the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_MASKZ_FCMADD_SCH does the same as the intrinsic _mm_maskz_fcmadd_sch
+// (vfcmaddcsh xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_FCMADD_SCH(k uint8, a M128, b M128, c M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FCMADD_SCH(k, a, b, c)
 }
 
-// AVX512FP16_MM_FCMADD_ROUND_SCH is _mm_fcmadd_round_sch: Multiply the lower complex
-// number in "a" by the complex conjugate of the lower complex number in "b", accumulate to
-// the lower complex number in "c", and store the result in the lower elements of "dst",
-// and copy the upper 6 packed elements from "a" to the upper elements of "dst". Each
-// complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or
-// the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_FCMADD_ROUND_SCH does the same as the intrinsic _mm_fcmadd_round_sch
+// (vfcmaddcsh xmm, xmm, xmm {er}).
 func AVX512FP16_MM_FCMADD_ROUND_SCH(a M128, b M128, c M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_FCMADD_ROUND_SCH(a, b, c, rounding)
 }
 
-// AVX512FP16_MM_MASK_FCMADD_ROUND_SCH is _mm_mask_fcmadd_round_sch: Multiply the lower
-// complex number in "a" by the complex conjugate of the lower complex number in "b",
-// accumulate to the lower complex number in "c", and store the result in the lower
-// elements of "dst" using writemask "k" (elements are copied from "a" when mask bit 0 is
-// not set), and copy the upper 6 packed elements from "a" to the upper elements of "dst".
-// Each complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or
-// the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_MASK_FCMADD_ROUND_SCH does the same as the intrinsic
+// _mm_mask_fcmadd_round_sch (vfcmaddcsh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK_FCMADD_ROUND_SCH(a M128, k uint8, b M128, c M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK_FCMADD_ROUND_SCH(a, k, b, c, rounding)
 }
 
-// AVX512FP16_MM_MASK3_FCMADD_ROUND_SCH is _mm_mask3_fcmadd_round_sch: Multiply the lower
-// complex number in "a" by the complex conjugate of the lower complex number in "b",
-// accumulate to the lower complex number in "c", and store the result in the lower
-// elements of "dst" using writemask "k" (elements are copied from "c" when mask bit 0 is
-// not set), and copy the upper 6 packed elements from "c" to the upper elements of "dst".
-// Each complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or
-// the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_MASK3_FCMADD_ROUND_SCH does the same as the intrinsic
+// _mm_mask3_fcmadd_round_sch (vfcmaddcsh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK3_FCMADD_ROUND_SCH(a M128, b M128, c M128, k uint8, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK3_FCMADD_ROUND_SCH(a, b, c, k, rounding)
 }
 
-// AVX512FP16_MM_MASKZ_FCMADD_ROUND_SCH is _mm_maskz_fcmadd_round_sch: Multiply the lower
-// complex number in "a" by the complex conjugate of the lower complex number in "b",
-// accumulate to the lower complex number in "c", and store the result in the lower
-// elements of "dst" using zeromask "k" (elements are zeroed out when mask bit 0 is not
-// set), and copy the upper 6 packed elements from "a" to the upper elements of "dst". Each
-// complex number is composed of two adjacent half-precision (16-bit) floating-point
-// elements, which defines the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or
-// the complex conjugate "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM_MASKZ_FCMADD_ROUND_SCH does the same as the intrinsic
+// _mm_maskz_fcmadd_round_sch (vfcmaddcsh xmm {z}, xmm, xmm {er}).
 func AVX512FP16_MM_MASKZ_FCMADD_ROUND_SCH(k uint8, a M128, b M128, c M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_FCMADD_ROUND_SCH(k, a, b, c, rounding)
 }
 
-// AVX512FP16_MM512_REDUCE_ADD_PH is _mm512_reduce_add_ph: Reduce the packed half-precision
-// (16-bit) floating-point elements in "a" by addition. Returns the sum of all elements in
-// "a".
+// AVX512FP16_MM512_REDUCE_ADD_PH does the same as the intrinsic _mm512_reduce_add_ph (a
+// sequence).
 func AVX512FP16_MM512_REDUCE_ADD_PH(a M512) F16 {
 	return internal.AVX512FP16_MM512_REDUCE_ADD_PH(a)
 }
 
-// AVX512FP16_MM512_REDUCE_MUL_PH is _mm512_reduce_mul_ph: Reduce the packed half-precision
-// (16-bit) floating-point elements in "a" by multiplication. Returns the product of all
-// elements in "a".
+// AVX512FP16_MM512_REDUCE_MUL_PH does the same as the intrinsic _mm512_reduce_mul_ph (a
+// sequence).
 func AVX512FP16_MM512_REDUCE_MUL_PH(a M512) F16 {
 	return internal.AVX512FP16_MM512_REDUCE_MUL_PH(a)
 }
 
-// AVX512FP16_MM512_REDUCE_MAX_PH is _mm512_reduce_max_ph: Reduce the packed half-precision
-// (16-bit) floating-point elements in "a" by maximum. Returns the maximum of all elements
-// in "a".
+// AVX512FP16_MM512_REDUCE_MAX_PH does the same as the intrinsic _mm512_reduce_max_ph (a
+// sequence).
 func AVX512FP16_MM512_REDUCE_MAX_PH(a M512) F16 {
 	return internal.AVX512FP16_MM512_REDUCE_MAX_PH(a)
 }
 
-// AVX512FP16_MM512_REDUCE_MIN_PH is _mm512_reduce_min_ph: Reduce the packed half-precision
-// (16-bit) floating-point elements in "a" by minimum. Returns the minimum of all elements
-// in "a".
+// AVX512FP16_MM512_REDUCE_MIN_PH does the same as the intrinsic _mm512_reduce_min_ph (a
+// sequence).
 func AVX512FP16_MM512_REDUCE_MIN_PH(a M512) F16 {
 	return internal.AVX512FP16_MM512_REDUCE_MIN_PH(a)
 }
 
-// AVX512FP16_MM512_ABS_PH is _mm512_abs_ph: Finds the absolute value of each packed
-// half-precision (16-bit) floating-point element in "v2", storing the results in "dst".
+// AVX512FP16_MM512_ABS_PH does the same as the intrinsic _mm512_abs_ph (a sequence).
 func AVX512FP16_MM512_ABS_PH(v2 M512) M512 {
 	return internal.AVX512FP16_MM512_ABS_PH(v2)
 }
 
-// AVX512FP16_MM512_CONJ_PCH is _mm512_conj_pch: Compute the complex conjugates of complex
-// numbers in "a", and store the results in "dst". Each complex number is composed of two
-// adjacent half-precision (16-bit) floating-point elements, which defines the complex
-// number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate "conjugate =
-// vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_CONJ_PCH does the same as the intrinsic _mm512_conj_pch (a sequence).
 func AVX512FP16_MM512_CONJ_PCH(a M512) M512 {
 	return internal.AVX512FP16_MM512_CONJ_PCH(a)
 }
 
-// AVX512FP16_MM512_MASK_CONJ_PCH is _mm512_mask_conj_pch: Compute the complex conjugates
-// of complex numbers in "a", and store the results in "dst" using writemask "k" (elements
-// are copied from "a" when the corresponding mask bit is not set). Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines
-// the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_MASK_CONJ_PCH does the same as the intrinsic _mm512_mask_conj_pch (a
+// sequence).
 func AVX512FP16_MM512_MASK_CONJ_PCH(src M512, k uint16, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_CONJ_PCH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CONJ_PCH is _mm512_maskz_conj_pch: Compute the complex conjugates
-// of complex numbers in "a", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set). Each complex number is
-// composed of two adjacent half-precision (16-bit) floating-point elements, which defines
-// the complex number "complex = vec.fp16[0] + i * vec.fp16[1]", or the complex conjugate
-// "conjugate = vec.fp16[0] - i * vec.fp16[1]".
+// AVX512FP16_MM512_MASKZ_CONJ_PCH does the same as the intrinsic _mm512_maskz_conj_pch (a
+// sequence).
 func AVX512FP16_MM512_MASKZ_CONJ_PCH(k uint16, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CONJ_PCH(k, a)
 }
 
-// AVX512FP16_MM512_CMP_PH_MASK is _mm512_cmp_ph_mask: Compare packed half-precision
-// (16-bit) floating-point elements in "a" and "b" based on the comparison operand
-// specified by "imm8", and store the results in mask vector "k".
+// AVX512FP16_MM512_CMP_PH_MASK does the same as the intrinsic _mm512_cmp_ph_mask (vcmpph
+// k, zmm, zmm, imm8).
 func AVX512FP16_MM512_CMP_PH_MASK(a M512, b M512, imm8 int32) uint32 {
 	return internal.AVX512FP16_MM512_CMP_PH_MASK(a, b, imm8)
 }
 
-// AVX512FP16_MM512_MASK_CMP_PH_MASK is _mm512_mask_cmp_ph_mask: Compare packed
-// half-precision (16-bit) floating-point elements in "a" and "b" based on the comparison
-// operand specified by "imm8", and store the results in mask vector "k" using zeromask
-// "k1" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CMP_PH_MASK does the same as the intrinsic _mm512_mask_cmp_ph_mask
+// (vcmpph k {k}, zmm, zmm, imm8).
 func AVX512FP16_MM512_MASK_CMP_PH_MASK(k1 uint32, a M512, b M512, imm8 int32) uint32 {
 	return internal.AVX512FP16_MM512_MASK_CMP_PH_MASK(k1, a, b, imm8)
 }
 
-// AVX512FP16_MM512_CMP_ROUND_PH_MASK is _mm512_cmp_round_ph_mask: Compare packed
-// half-precision (16-bit) floating-point elements in "a" and "b" based on the comparison
-// operand specified by "imm8", and store the results in mask vector "k".
+// AVX512FP16_MM512_CMP_ROUND_PH_MASK does the same as the intrinsic
+// _mm512_cmp_round_ph_mask (vcmpph k, zmm, zmm {sae}, imm8).
 func AVX512FP16_MM512_CMP_ROUND_PH_MASK(a M512, b M512, imm8 int32, sae int32) uint32 {
 	return internal.AVX512FP16_MM512_CMP_ROUND_PH_MASK(a, b, imm8, sae)
 }
 
-// AVX512FP16_MM512_MASK_CMP_ROUND_PH_MASK is _mm512_mask_cmp_round_ph_mask: Compare packed
-// half-precision (16-bit) floating-point elements in "a" and "b" based on the comparison
-// operand specified by "imm8", and store the results in mask vector "k" using zeromask
-// "k1" (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CMP_ROUND_PH_MASK does the same as the intrinsic
+// _mm512_mask_cmp_round_ph_mask (vcmpph k {k}, zmm, zmm {sae}, imm8).
 func AVX512FP16_MM512_MASK_CMP_ROUND_PH_MASK(k1 uint32, a M512, b M512, imm8 int32, sae int32) uint32 {
 	return internal.AVX512FP16_MM512_MASK_CMP_ROUND_PH_MASK(k1, a, b, imm8, sae)
 }
 
-// AVX512FP16_MM_CMP_SH_MASK is _mm_cmp_sh_mask: Compare packed half-precision (16-bit)
-// floating-point elements in "a" and "b" based on the comparison operand specified by
-// "imm8", and store the results in mask vector "k".
+// AVX512FP16_MM_CMP_SH_MASK does the same as the intrinsic _mm_cmp_sh_mask (vcmpsh k, xmm,
+// xmm, imm8).
 func AVX512FP16_MM_CMP_SH_MASK(a M128, b M128, imm8 int32) uint8 {
 	return internal.AVX512FP16_MM_CMP_SH_MASK(a, b, imm8)
 }
 
-// AVX512FP16_MM_CMP_ROUND_SH_MASK is _mm_cmp_round_sh_mask: Compare packed half-precision
-// (16-bit) floating-point elements in "a" and "b" based on the comparison operand
-// specified by "imm8", and store the results in mask vector "k".
+// AVX512FP16_MM_CMP_ROUND_SH_MASK does the same as the intrinsic _mm_cmp_round_sh_mask
+// (vcmpsh k, xmm, xmm {sae}, imm8).
 func AVX512FP16_MM_CMP_ROUND_SH_MASK(a M128, b M128, imm8 int32, sae int32) uint8 {
 	return internal.AVX512FP16_MM_CMP_ROUND_SH_MASK(a, b, imm8, sae)
 }
 
-// AVX512FP16_MM_MASK_CMP_SH_MASK is _mm_mask_cmp_sh_mask: Compare packed half-precision
-// (16-bit) floating-point elements in "a" and "b" based on the comparison operand
-// specified by "imm8", and store the results in mask vector "k" using zeromask "k1" (the
-// element is zeroed out when mask bit 0 is not set).
+// AVX512FP16_MM_MASK_CMP_SH_MASK does the same as the intrinsic _mm_mask_cmp_sh_mask
+// (vcmpsh k {k}, xmm, xmm, imm8).
 func AVX512FP16_MM_MASK_CMP_SH_MASK(k1 uint8, a M128, b M128, imm8 int32) uint8 {
 	return internal.AVX512FP16_MM_MASK_CMP_SH_MASK(k1, a, b, imm8)
 }
 
-// AVX512FP16_MM_MASK_CMP_ROUND_SH_MASK is _mm_mask_cmp_round_sh_mask: Compare packed
-// half-precision (16-bit) floating-point elements in "a" and "b" based on the comparison
-// operand specified by "imm8", and store the results in mask vector "k" using zeromask
-// "k1" (the element is zeroed out when mask bit 0 is not set).
+// AVX512FP16_MM_MASK_CMP_ROUND_SH_MASK does the same as the intrinsic
+// _mm_mask_cmp_round_sh_mask (vcmpsh k {k}, xmm, xmm {sae}, imm8).
 func AVX512FP16_MM_MASK_CMP_ROUND_SH_MASK(k1 uint8, a M128, b M128, imm8 int32, sae int32) uint8 {
 	return internal.AVX512FP16_MM_MASK_CMP_ROUND_SH_MASK(k1, a, b, imm8, sae)
 }
 
-// AVX512FP16_MM_COMI_SH is _mm_comi_sh: Compare the lower half-precision (16-bit)
-// floating-point elements in "a" and "b" based on the comparison operand specified by
-// "imm8", and return the boolean result (0 or 1).
+// AVX512FP16_MM_COMI_SH does the same as the intrinsic _mm_comi_sh (vcomish xmm, xmm).
 func AVX512FP16_MM_COMI_SH(a M128, b M128, imm8 int32) int32 {
 	return internal.AVX512FP16_MM_COMI_SH(a, b, imm8)
 }
 
-// AVX512FP16_MM_COMI_ROUND_SH is _mm_comi_round_sh: Compare the lower half-precision
-// (16-bit) floating-point elements in "a" and "b" based on the comparison operand
-// specified by "imm8", and return the boolean result (0 or 1).
+// AVX512FP16_MM_COMI_ROUND_SH does the same as the intrinsic _mm_comi_round_sh (vcomish
+// xmm, xmm {sae}).
 func AVX512FP16_MM_COMI_ROUND_SH(a M128, b M128, imm8 int32, sae int32) int32 {
 	return internal.AVX512FP16_MM_COMI_ROUND_SH(a, b, imm8, sae)
 }
 
-// AVX512FP16_MM_COMIEQ_SH is _mm_comieq_sh: Compare the lower half-precision (16-bit)
-// floating-point elements in "a" and "b" for equality, and return the boolean result (0 or
-// 1).
+// AVX512FP16_MM_COMIEQ_SH does the same as the intrinsic _mm_comieq_sh (vcomish xmm, xmm).
 func AVX512FP16_MM_COMIEQ_SH(a M128, b M128) int32 {
 	return internal.AVX512FP16_MM_COMIEQ_SH(a, b)
 }
 
-// AVX512FP16_MM_COMILT_SH is _mm_comilt_sh: Compare the lower half-precision (16-bit)
-// floating-point elements in "a" and "b" for less-than, and return the boolean result (0
-// or 1).
+// AVX512FP16_MM_COMILT_SH does the same as the intrinsic _mm_comilt_sh (vcomish xmm, xmm).
 func AVX512FP16_MM_COMILT_SH(a M128, b M128) int32 {
 	return internal.AVX512FP16_MM_COMILT_SH(a, b)
 }
 
-// AVX512FP16_MM_COMILE_SH is _mm_comile_sh: Compare the lower half-precision (16-bit)
-// floating-point elements in "a" and "b" for less-than-or-equal, and return the boolean
-// result (0 or 1).
+// AVX512FP16_MM_COMILE_SH does the same as the intrinsic _mm_comile_sh (vcomish xmm, xmm).
 func AVX512FP16_MM_COMILE_SH(a M128, b M128) int32 {
 	return internal.AVX512FP16_MM_COMILE_SH(a, b)
 }
 
-// AVX512FP16_MM_COMIGT_SH is _mm_comigt_sh: Compare the lower half-precision (16-bit)
-// floating-point elements in "a" and "b" for greater-than, and return the boolean result
-// (0 or 1).
+// AVX512FP16_MM_COMIGT_SH does the same as the intrinsic _mm_comigt_sh (vcomish xmm, xmm).
 func AVX512FP16_MM_COMIGT_SH(a M128, b M128) int32 {
 	return internal.AVX512FP16_MM_COMIGT_SH(a, b)
 }
 
-// AVX512FP16_MM_COMIGE_SH is _mm_comige_sh: Compare the lower half-precision (16-bit)
-// floating-point elements in "a" and "b" for greater-than-or-equal, and return the boolean
-// result (0 or 1).
+// AVX512FP16_MM_COMIGE_SH does the same as the intrinsic _mm_comige_sh (vcomish xmm, xmm).
 func AVX512FP16_MM_COMIGE_SH(a M128, b M128) int32 {
 	return internal.AVX512FP16_MM_COMIGE_SH(a, b)
 }
 
-// AVX512FP16_MM_COMINEQ_SH is _mm_comineq_sh: Compare the lower half-precision (16-bit)
-// floating-point elements in "a" and "b" for not-equal, and return the boolean result (0
-// or 1).
+// AVX512FP16_MM_COMINEQ_SH does the same as the intrinsic _mm_comineq_sh (vcomish xmm,
+// xmm).
 func AVX512FP16_MM_COMINEQ_SH(a M128, b M128) int32 {
 	return internal.AVX512FP16_MM_COMINEQ_SH(a, b)
 }
 
-// AVX512FP16_MM_UCOMIEQ_SH is _mm_ucomieq_sh: Compare the lower half-precision (16-bit)
-// floating-point elements in "a" and "b" for equality, and return the boolean result (0 or
-// 1). This instruction will not signal an exception for QNaNs.
+// AVX512FP16_MM_UCOMIEQ_SH does the same as the intrinsic _mm_ucomieq_sh (vucomish xmm,
+// xmm).
 func AVX512FP16_MM_UCOMIEQ_SH(a M128, b M128) int32 {
 	return internal.AVX512FP16_MM_UCOMIEQ_SH(a, b)
 }
 
-// AVX512FP16_MM_UCOMILT_SH is _mm_ucomilt_sh: Compare the lower half-precision (16-bit)
-// floating-point elements in "a" and "b" for less-than, and return the boolean result (0
-// or 1). This instruction will not signal an exception for QNaNs.
+// AVX512FP16_MM_UCOMILT_SH does the same as the intrinsic _mm_ucomilt_sh (vucomish xmm,
+// xmm).
 func AVX512FP16_MM_UCOMILT_SH(a M128, b M128) int32 {
 	return internal.AVX512FP16_MM_UCOMILT_SH(a, b)
 }
 
-// AVX512FP16_MM_UCOMILE_SH is _mm_ucomile_sh: Compare the lower half-precision (16-bit)
-// floating-point elements in "a" and "b" for less-than-or-equal, and return the boolean
-// result (0 or 1). This instruction will not signal an exception for QNaNs.
+// AVX512FP16_MM_UCOMILE_SH does the same as the intrinsic _mm_ucomile_sh (vucomish xmm,
+// xmm).
 func AVX512FP16_MM_UCOMILE_SH(a M128, b M128) int32 {
 	return internal.AVX512FP16_MM_UCOMILE_SH(a, b)
 }
 
-// AVX512FP16_MM_UCOMIGT_SH is _mm_ucomigt_sh: Compare the lower half-precision (16-bit)
-// floating-point elements in "a" and "b" for greater-than, and return the boolean result
-// (0 or 1). This instruction will not signal an exception for QNaNs.
+// AVX512FP16_MM_UCOMIGT_SH does the same as the intrinsic _mm_ucomigt_sh (vucomish xmm,
+// xmm).
 func AVX512FP16_MM_UCOMIGT_SH(a M128, b M128) int32 {
 	return internal.AVX512FP16_MM_UCOMIGT_SH(a, b)
 }
 
-// AVX512FP16_MM_UCOMIGE_SH is _mm_ucomige_sh: Compare the lower half-precision (16-bit)
-// floating-point elements in "a" and "b" for greater-than-or-equal, and return the boolean
-// result (0 or 1). This instruction will not signal an exception for QNaNs.
+// AVX512FP16_MM_UCOMIGE_SH does the same as the intrinsic _mm_ucomige_sh (vucomish xmm,
+// xmm).
 func AVX512FP16_MM_UCOMIGE_SH(a M128, b M128) int32 {
 	return internal.AVX512FP16_MM_UCOMIGE_SH(a, b)
 }
 
-// AVX512FP16_MM_UCOMINEQ_SH is _mm_ucomineq_sh: Compare the lower half-precision (16-bit)
-// floating-point elements in "a" and "b" for not-equal, and return the boolean result (0
-// or 1). This instruction will not signal an exception for QNaNs.
+// AVX512FP16_MM_UCOMINEQ_SH does the same as the intrinsic _mm_ucomineq_sh (vucomish xmm,
+// xmm).
 func AVX512FP16_MM_UCOMINEQ_SH(a M128, b M128) int32 {
 	return internal.AVX512FP16_MM_UCOMINEQ_SH(a, b)
 }
 
-// AVX512FP16_MM512_CVTEPI16_PH is _mm512_cvtepi16_ph: Convert packed signed 16-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst".
+// AVX512FP16_MM512_CVTEPI16_PH does the same as the intrinsic _mm512_cvtepi16_ph (vcvtw2ph
+// zmm, zmm).
 func AVX512FP16_MM512_CVTEPI16_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_CVTEPI16_PH(a)
 }
 
-// AVX512FP16_MM512_CVT_ROUNDEPI16_PH is _mm512_cvt_roundepi16_ph: Convert packed signed
-// 16-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst".
+// AVX512FP16_MM512_CVT_ROUNDEPI16_PH does the same as the intrinsic
+// _mm512_cvt_roundepi16_ph (vcvtw2ph zmm, zmm {er}).
 func AVX512FP16_MM512_CVT_ROUNDEPI16_PH(a M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_CVT_ROUNDEPI16_PH(a, rounding)
 }
 
-// AVX512FP16_MM512_MASK_CVTEPI16_PH is _mm512_mask_cvtepi16_ph: Convert packed signed
-// 16-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTEPI16_PH does the same as the intrinsic _mm512_mask_cvtepi16_ph
+// (vcvtw2ph zmm {k}, zmm).
 func AVX512FP16_MM512_MASK_CVTEPI16_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTEPI16_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVT_ROUNDEPI16_PH is _mm512_mask_cvt_roundepi16_ph: Convert packed
-// signed 16-bit integers in "a" to packed half-precision (16-bit) floating-point elements,
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVT_ROUNDEPI16_PH does the same as the intrinsic
+// _mm512_mask_cvt_roundepi16_ph (vcvtw2ph zmm {k}, zmm {er}).
 func AVX512FP16_MM512_MASK_CVT_ROUNDEPI16_PH(src M512, k uint32, a M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVT_ROUNDEPI16_PH(src, k, a, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTEPI16_PH is _mm512_maskz_cvtepi16_ph: Convert packed signed
-// 16-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTEPI16_PH does the same as the intrinsic
+// _mm512_maskz_cvtepi16_ph (vcvtw2ph zmm {z}, zmm).
 func AVX512FP16_MM512_MASKZ_CVTEPI16_PH(k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTEPI16_PH(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVT_ROUNDEPI16_PH is _mm512_maskz_cvt_roundepi16_ph: Convert
-// packed signed 16-bit integers in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVT_ROUNDEPI16_PH does the same as the intrinsic
+// _mm512_maskz_cvt_roundepi16_ph (vcvtw2ph zmm {z}, zmm {er}).
 func AVX512FP16_MM512_MASKZ_CVT_ROUNDEPI16_PH(k uint32, a M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVT_ROUNDEPI16_PH(k, a, rounding)
 }
 
-// AVX512FP16_MM512_CVTEPU16_PH is _mm512_cvtepu16_ph: Convert packed unsigned 16-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst".
+// AVX512FP16_MM512_CVTEPU16_PH does the same as the intrinsic _mm512_cvtepu16_ph
+// (vcvtuw2ph zmm, zmm).
 func AVX512FP16_MM512_CVTEPU16_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_CVTEPU16_PH(a)
 }
 
-// AVX512FP16_MM512_CVT_ROUNDEPU16_PH is _mm512_cvt_roundepu16_ph: Convert packed unsigned
-// 16-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst".
+// AVX512FP16_MM512_CVT_ROUNDEPU16_PH does the same as the intrinsic
+// _mm512_cvt_roundepu16_ph (vcvtuw2ph zmm, zmm {er}).
 func AVX512FP16_MM512_CVT_ROUNDEPU16_PH(a M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_CVT_ROUNDEPU16_PH(a, rounding)
 }
 
-// AVX512FP16_MM512_MASK_CVTEPU16_PH is _mm512_mask_cvtepu16_ph: Convert packed unsigned
-// 16-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTEPU16_PH does the same as the intrinsic _mm512_mask_cvtepu16_ph
+// (vcvtuw2ph zmm {k}, zmm).
 func AVX512FP16_MM512_MASK_CVTEPU16_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTEPU16_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVT_ROUNDEPU16_PH is _mm512_mask_cvt_roundepu16_ph: Convert packed
-// unsigned 16-bit integers in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVT_ROUNDEPU16_PH does the same as the intrinsic
+// _mm512_mask_cvt_roundepu16_ph (vcvtuw2ph zmm {k}, zmm {er}).
 func AVX512FP16_MM512_MASK_CVT_ROUNDEPU16_PH(src M512, k uint32, a M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVT_ROUNDEPU16_PH(src, k, a, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTEPU16_PH is _mm512_maskz_cvtepu16_ph: Convert packed unsigned
-// 16-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTEPU16_PH does the same as the intrinsic
+// _mm512_maskz_cvtepu16_ph (vcvtuw2ph zmm {z}, zmm).
 func AVX512FP16_MM512_MASKZ_CVTEPU16_PH(k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTEPU16_PH(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVT_ROUNDEPU16_PH is _mm512_maskz_cvt_roundepu16_ph: Convert
-// packed unsigned 16-bit integers in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVT_ROUNDEPU16_PH does the same as the intrinsic
+// _mm512_maskz_cvt_roundepu16_ph (vcvtuw2ph zmm {z}, zmm {er}).
 func AVX512FP16_MM512_MASKZ_CVT_ROUNDEPU16_PH(k uint32, a M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVT_ROUNDEPU16_PH(k, a, rounding)
 }
 
-// AVX512FP16_MM512_CVTEPI32_PH is _mm512_cvtepi32_ph: Convert packed signed 32-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst".
+// AVX512FP16_MM512_CVTEPI32_PH does the same as the intrinsic _mm512_cvtepi32_ph
+// (vcvtdq2ph ymm, zmm).
 func AVX512FP16_MM512_CVTEPI32_PH(a M512) M256 {
 	return internal.AVX512FP16_MM512_CVTEPI32_PH(a)
 }
 
-// AVX512FP16_MM512_CVT_ROUNDEPI32_PH is _mm512_cvt_roundepi32_ph: Convert packed signed
-// 32-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst".
+// AVX512FP16_MM512_CVT_ROUNDEPI32_PH does the same as the intrinsic
+// _mm512_cvt_roundepi32_ph (vcvtdq2ph ymm, zmm {er}).
 func AVX512FP16_MM512_CVT_ROUNDEPI32_PH(a M512, rounding int32) M256 {
 	return internal.AVX512FP16_MM512_CVT_ROUNDEPI32_PH(a, rounding)
 }
 
-// AVX512FP16_MM512_MASK_CVTEPI32_PH is _mm512_mask_cvtepi32_ph: Convert packed signed
-// 32-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTEPI32_PH does the same as the intrinsic _mm512_mask_cvtepi32_ph
+// (vcvtdq2ph ymm {k}, zmm).
 func AVX512FP16_MM512_MASK_CVTEPI32_PH(src M256, k uint16, a M512) M256 {
 	return internal.AVX512FP16_MM512_MASK_CVTEPI32_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVT_ROUNDEPI32_PH is _mm512_mask_cvt_roundepi32_ph: Convert packed
-// signed 32-bit integers in "a" to packed half-precision (16-bit) floating-point elements,
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVT_ROUNDEPI32_PH does the same as the intrinsic
+// _mm512_mask_cvt_roundepi32_ph (vcvtdq2ph ymm {k}, zmm {er}).
 func AVX512FP16_MM512_MASK_CVT_ROUNDEPI32_PH(src M256, k uint16, a M512, rounding int32) M256 {
 	return internal.AVX512FP16_MM512_MASK_CVT_ROUNDEPI32_PH(src, k, a, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTEPI32_PH is _mm512_maskz_cvtepi32_ph: Convert packed signed
-// 32-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTEPI32_PH does the same as the intrinsic
+// _mm512_maskz_cvtepi32_ph (vcvtdq2ph ymm {z}, zmm).
 func AVX512FP16_MM512_MASKZ_CVTEPI32_PH(k uint16, a M512) M256 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTEPI32_PH(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVT_ROUNDEPI32_PH is _mm512_maskz_cvt_roundepi32_ph: Convert
-// packed signed 32-bit integers in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVT_ROUNDEPI32_PH does the same as the intrinsic
+// _mm512_maskz_cvt_roundepi32_ph (vcvtdq2ph ymm {z}, zmm {er}).
 func AVX512FP16_MM512_MASKZ_CVT_ROUNDEPI32_PH(k uint16, a M512, rounding int32) M256 {
 	return internal.AVX512FP16_MM512_MASKZ_CVT_ROUNDEPI32_PH(k, a, rounding)
 }
 
-// AVX512FP16_MM512_CVTEPU32_PH is _mm512_cvtepu32_ph: Convert packed unsigned 32-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst".
+// AVX512FP16_MM512_CVTEPU32_PH does the same as the intrinsic _mm512_cvtepu32_ph
+// (vcvtudq2ph ymm, zmm).
 func AVX512FP16_MM512_CVTEPU32_PH(a M512) M256 {
 	return internal.AVX512FP16_MM512_CVTEPU32_PH(a)
 }
 
-// AVX512FP16_MM512_CVT_ROUNDEPU32_PH is _mm512_cvt_roundepu32_ph: Convert packed unsigned
-// 32-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst".
+// AVX512FP16_MM512_CVT_ROUNDEPU32_PH does the same as the intrinsic
+// _mm512_cvt_roundepu32_ph (vcvtudq2ph ymm, zmm {er}).
 func AVX512FP16_MM512_CVT_ROUNDEPU32_PH(a M512, rounding int32) M256 {
 	return internal.AVX512FP16_MM512_CVT_ROUNDEPU32_PH(a, rounding)
 }
 
-// AVX512FP16_MM512_MASK_CVTEPU32_PH is _mm512_mask_cvtepu32_ph: Convert packed unsigned
-// 32-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTEPU32_PH does the same as the intrinsic _mm512_mask_cvtepu32_ph
+// (vcvtudq2ph ymm {k}, zmm).
 func AVX512FP16_MM512_MASK_CVTEPU32_PH(src M256, k uint16, a M512) M256 {
 	return internal.AVX512FP16_MM512_MASK_CVTEPU32_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVT_ROUNDEPU32_PH is _mm512_mask_cvt_roundepu32_ph: Convert packed
-// unsigned 32-bit integers in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVT_ROUNDEPU32_PH does the same as the intrinsic
+// _mm512_mask_cvt_roundepu32_ph (vcvtudq2ph ymm {k}, zmm {er}).
 func AVX512FP16_MM512_MASK_CVT_ROUNDEPU32_PH(src M256, k uint16, a M512, rounding int32) M256 {
 	return internal.AVX512FP16_MM512_MASK_CVT_ROUNDEPU32_PH(src, k, a, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTEPU32_PH is _mm512_maskz_cvtepu32_ph: Convert packed unsigned
-// 32-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTEPU32_PH does the same as the intrinsic
+// _mm512_maskz_cvtepu32_ph (vcvtudq2ph ymm {z}, zmm).
 func AVX512FP16_MM512_MASKZ_CVTEPU32_PH(k uint16, a M512) M256 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTEPU32_PH(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVT_ROUNDEPU32_PH is _mm512_maskz_cvt_roundepu32_ph: Convert
-// packed unsigned 32-bit integers in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVT_ROUNDEPU32_PH does the same as the intrinsic
+// _mm512_maskz_cvt_roundepu32_ph (vcvtudq2ph ymm {z}, zmm {er}).
 func AVX512FP16_MM512_MASKZ_CVT_ROUNDEPU32_PH(k uint16, a M512, rounding int32) M256 {
 	return internal.AVX512FP16_MM512_MASKZ_CVT_ROUNDEPU32_PH(k, a, rounding)
 }
 
-// AVX512FP16_MM512_CVTEPI64_PH is _mm512_cvtepi64_ph: Convert packed signed 64-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst".
+// AVX512FP16_MM512_CVTEPI64_PH does the same as the intrinsic _mm512_cvtepi64_ph
+// (vcvtqq2ph xmm, zmm).
 func AVX512FP16_MM512_CVTEPI64_PH(a M512) M128 {
 	return internal.AVX512FP16_MM512_CVTEPI64_PH(a)
 }
 
-// AVX512FP16_MM512_CVT_ROUNDEPI64_PH is _mm512_cvt_roundepi64_ph: Convert packed signed
-// 64-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst".
+// AVX512FP16_MM512_CVT_ROUNDEPI64_PH does the same as the intrinsic
+// _mm512_cvt_roundepi64_ph (vcvtqq2ph xmm, zmm {er}).
 func AVX512FP16_MM512_CVT_ROUNDEPI64_PH(a M512, rounding int32) M128 {
 	return internal.AVX512FP16_MM512_CVT_ROUNDEPI64_PH(a, rounding)
 }
 
-// AVX512FP16_MM512_MASK_CVTEPI64_PH is _mm512_mask_cvtepi64_ph: Convert packed signed
-// 64-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTEPI64_PH does the same as the intrinsic _mm512_mask_cvtepi64_ph
+// (vcvtqq2ph xmm {k}, zmm).
 func AVX512FP16_MM512_MASK_CVTEPI64_PH(src M128, k uint8, a M512) M128 {
 	return internal.AVX512FP16_MM512_MASK_CVTEPI64_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVT_ROUNDEPI64_PH is _mm512_mask_cvt_roundepi64_ph: Convert packed
-// signed 64-bit integers in "a" to packed half-precision (16-bit) floating-point elements,
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVT_ROUNDEPI64_PH does the same as the intrinsic
+// _mm512_mask_cvt_roundepi64_ph (vcvtqq2ph xmm {k}, zmm {er}).
 func AVX512FP16_MM512_MASK_CVT_ROUNDEPI64_PH(src M128, k uint8, a M512, rounding int32) M128 {
 	return internal.AVX512FP16_MM512_MASK_CVT_ROUNDEPI64_PH(src, k, a, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTEPI64_PH is _mm512_maskz_cvtepi64_ph: Convert packed signed
-// 64-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTEPI64_PH does the same as the intrinsic
+// _mm512_maskz_cvtepi64_ph (vcvtqq2ph xmm {z}, zmm).
 func AVX512FP16_MM512_MASKZ_CVTEPI64_PH(k uint8, a M512) M128 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTEPI64_PH(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVT_ROUNDEPI64_PH is _mm512_maskz_cvt_roundepi64_ph: Convert
-// packed signed 64-bit integers in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVT_ROUNDEPI64_PH does the same as the intrinsic
+// _mm512_maskz_cvt_roundepi64_ph (vcvtqq2ph xmm {z}, zmm {er}).
 func AVX512FP16_MM512_MASKZ_CVT_ROUNDEPI64_PH(k uint8, a M512, rounding int32) M128 {
 	return internal.AVX512FP16_MM512_MASKZ_CVT_ROUNDEPI64_PH(k, a, rounding)
 }
 
-// AVX512FP16_MM512_CVTEPU64_PH is _mm512_cvtepu64_ph: Convert packed unsigned 64-bit
-// integers in "a" to packed half-precision (16-bit) floating-point elements, and store the
-// results in "dst".
+// AVX512FP16_MM512_CVTEPU64_PH does the same as the intrinsic _mm512_cvtepu64_ph
+// (vcvtuqq2ph xmm, zmm).
 func AVX512FP16_MM512_CVTEPU64_PH(a M512) M128 {
 	return internal.AVX512FP16_MM512_CVTEPU64_PH(a)
 }
 
-// AVX512FP16_MM512_CVT_ROUNDEPU64_PH is _mm512_cvt_roundepu64_ph: Convert packed unsigned
-// 64-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst".
+// AVX512FP16_MM512_CVT_ROUNDEPU64_PH does the same as the intrinsic
+// _mm512_cvt_roundepu64_ph (vcvtuqq2ph xmm, zmm {er}).
 func AVX512FP16_MM512_CVT_ROUNDEPU64_PH(a M512, rounding int32) M128 {
 	return internal.AVX512FP16_MM512_CVT_ROUNDEPU64_PH(a, rounding)
 }
 
-// AVX512FP16_MM512_MASK_CVTEPU64_PH is _mm512_mask_cvtepu64_ph: Convert packed unsigned
-// 64-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTEPU64_PH does the same as the intrinsic _mm512_mask_cvtepu64_ph
+// (vcvtuqq2ph xmm {k}, zmm).
 func AVX512FP16_MM512_MASK_CVTEPU64_PH(src M128, k uint8, a M512) M128 {
 	return internal.AVX512FP16_MM512_MASK_CVTEPU64_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVT_ROUNDEPU64_PH is _mm512_mask_cvt_roundepu64_ph: Convert packed
-// unsigned 64-bit integers in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVT_ROUNDEPU64_PH does the same as the intrinsic
+// _mm512_mask_cvt_roundepu64_ph (vcvtuqq2ph xmm {k}, zmm {er}).
 func AVX512FP16_MM512_MASK_CVT_ROUNDEPU64_PH(src M128, k uint8, a M512, rounding int32) M128 {
 	return internal.AVX512FP16_MM512_MASK_CVT_ROUNDEPU64_PH(src, k, a, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTEPU64_PH is _mm512_maskz_cvtepu64_ph: Convert packed unsigned
-// 64-bit integers in "a" to packed half-precision (16-bit) floating-point elements, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTEPU64_PH does the same as the intrinsic
+// _mm512_maskz_cvtepu64_ph (vcvtuqq2ph xmm {z}, zmm).
 func AVX512FP16_MM512_MASKZ_CVTEPU64_PH(k uint8, a M512) M128 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTEPU64_PH(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVT_ROUNDEPU64_PH is _mm512_maskz_cvt_roundepu64_ph: Convert
-// packed unsigned 64-bit integers in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVT_ROUNDEPU64_PH does the same as the intrinsic
+// _mm512_maskz_cvt_roundepu64_ph (vcvtuqq2ph xmm {z}, zmm {er}).
 func AVX512FP16_MM512_MASKZ_CVT_ROUNDEPU64_PH(k uint8, a M512, rounding int32) M128 {
 	return internal.AVX512FP16_MM512_MASKZ_CVT_ROUNDEPU64_PH(k, a, rounding)
 }
 
-// AVX512FP16_MM512_CVTPD_PH is _mm512_cvtpd_ph: Convert packed double-precision (64-bit)
-// floating-point elements in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst".
+// AVX512FP16_MM512_CVTPD_PH does the same as the intrinsic _mm512_cvtpd_ph (vcvtpd2ph xmm,
+// zmm).
 func AVX512FP16_MM512_CVTPD_PH(a M512) M128 {
 	return internal.AVX512FP16_MM512_CVTPD_PH(a)
 }
 
-// AVX512FP16_MM512_CVT_ROUNDPD_PH is _mm512_cvt_roundpd_ph: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst".
+// AVX512FP16_MM512_CVT_ROUNDPD_PH does the same as the intrinsic _mm512_cvt_roundpd_ph
+// (vcvtpd2ph xmm, zmm {er}).
 func AVX512FP16_MM512_CVT_ROUNDPD_PH(a M512, rounding int32) M128 {
 	return internal.AVX512FP16_MM512_CVT_ROUNDPD_PH(a, rounding)
 }
 
-// AVX512FP16_MM512_MASK_CVTPD_PH is _mm512_mask_cvtpd_ph: Convert packed double-precision
-// (64-bit) floating-point elements in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTPD_PH does the same as the intrinsic _mm512_mask_cvtpd_ph
+// (vcvtpd2ph xmm {k}, zmm).
 func AVX512FP16_MM512_MASK_CVTPD_PH(src M128, k uint8, a M512) M128 {
 	return internal.AVX512FP16_MM512_MASK_CVTPD_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVT_ROUNDPD_PH is _mm512_mask_cvt_roundpd_ph: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVT_ROUNDPD_PH does the same as the intrinsic
+// _mm512_mask_cvt_roundpd_ph (vcvtpd2ph xmm {k}, zmm {er}).
 func AVX512FP16_MM512_MASK_CVT_ROUNDPD_PH(src M128, k uint8, a M512, rounding int32) M128 {
 	return internal.AVX512FP16_MM512_MASK_CVT_ROUNDPD_PH(src, k, a, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTPD_PH is _mm512_maskz_cvtpd_ph: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTPD_PH does the same as the intrinsic _mm512_maskz_cvtpd_ph
+// (vcvtpd2ph xmm {z}, zmm).
 func AVX512FP16_MM512_MASKZ_CVTPD_PH(k uint8, a M512) M128 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTPD_PH(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVT_ROUNDPD_PH is _mm512_maskz_cvt_roundpd_ph: Convert packed
-// double-precision (64-bit) floating-point elements in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVT_ROUNDPD_PH does the same as the intrinsic
+// _mm512_maskz_cvt_roundpd_ph (vcvtpd2ph xmm {z}, zmm {er}).
 func AVX512FP16_MM512_MASKZ_CVT_ROUNDPD_PH(k uint8, a M512, rounding int32) M128 {
 	return internal.AVX512FP16_MM512_MASKZ_CVT_ROUNDPD_PH(k, a, rounding)
 }
 
-// AVX512FP16_MM_CVTSD_SH is _mm_cvtsd_sh: Convert the lower double-precision (64-bit)
-// floating-point element in "b" to a half-precision (16-bit) floating-point elements,
-// store the result in the lower element of "dst", and copy the upper 7 packed elements
-// from "a" to the upper element of "dst".
+// AVX512FP16_MM_CVTSD_SH does the same as the intrinsic _mm_cvtsd_sh (vcvtsd2sh xmm, xmm,
+// xmm).
 func AVX512FP16_MM_CVTSD_SH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_CVTSD_SH(a, b)
 }
 
-// AVX512FP16_MM_CVT_ROUNDSD_SH is _mm_cvt_roundsd_sh: Convert the lower double-precision
-// (64-bit) floating-point element in "b" to a half-precision (16-bit) floating-point
-// elements, store the result in the lower element of "dst", and copy the upper 7 packed
-// elements from "a" to the upper element of "dst".
+// AVX512FP16_MM_CVT_ROUNDSD_SH does the same as the intrinsic _mm_cvt_roundsd_sh
+// (vcvtsd2sh xmm, xmm, xmm {er}).
 func AVX512FP16_MM_CVT_ROUNDSD_SH(a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_CVT_ROUNDSD_SH(a, b, rounding)
 }
 
-// AVX512FP16_MM_MASK_CVTSD_SH is _mm_mask_cvtsd_sh: Convert the lower double-precision
-// (64-bit) floating-point element in "b" to a half-precision (16-bit) floating-point
-// elements, store the result in the lower element of "dst" using writemask "k" (the
-// element is copied from "src" when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper element of "dst".
+// AVX512FP16_MM_MASK_CVTSD_SH does the same as the intrinsic _mm_mask_cvtsd_sh (vcvtsd2sh
+// xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_CVTSD_SH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTSD_SH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASK_CVT_ROUNDSD_SH is _mm_mask_cvt_roundsd_sh: Convert the lower
-// double-precision (64-bit) floating-point element in "b" to a half-precision (16-bit)
-// floating-point elements, store the result in the lower element of "dst" using writemask
-// "k" (the element is copied from "src" when mask bit 0 is not set), and copy the upper 7
-// packed elements from "a" to the upper element of "dst".
+// AVX512FP16_MM_MASK_CVT_ROUNDSD_SH does the same as the intrinsic _mm_mask_cvt_roundsd_sh
+// (vcvtsd2sh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK_CVT_ROUNDSD_SH(src M128, k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK_CVT_ROUNDSD_SH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM_MASKZ_CVTSD_SH is _mm_maskz_cvtsd_sh: Convert the lower double-precision
-// (64-bit) floating-point element in "b" to a half-precision (16-bit) floating-point
-// elements, store the result in the lower element of "dst" using zeromask "k" (the element
-// is zeroed out when mask bit 0 is not set), and copy the upper 7 packed elements from "a"
-// to the upper element of "dst".
+// AVX512FP16_MM_MASKZ_CVTSD_SH does the same as the intrinsic _mm_maskz_cvtsd_sh
+// (vcvtsd2sh xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_CVTSD_SH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTSD_SH(k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_CVT_ROUNDSD_SH is _mm_maskz_cvt_roundsd_sh: Convert the lower
-// double-precision (64-bit) floating-point element in "b" to a half-precision (16-bit)
-// floating-point elements, store the result in the lower element of "dst" using zeromask
-// "k" (the element is zeroed out when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper element of "dst".
+// AVX512FP16_MM_MASKZ_CVT_ROUNDSD_SH does the same as the intrinsic
+// _mm_maskz_cvt_roundsd_sh (vcvtsd2sh xmm {z}, xmm, xmm {er}).
 func AVX512FP16_MM_MASKZ_CVT_ROUNDSD_SH(k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVT_ROUNDSD_SH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_CVTXPS_PH is _mm512_cvtxps_ph: Convert packed single-precision (32-bit)
-// floating-point elements in "a" to packed half-precision (16-bit) floating-point
-// elements, and store the results in "dst".
+// AVX512FP16_MM512_CVTXPS_PH does the same as the intrinsic _mm512_cvtxps_ph (vcvtps2phx
+// ymm, zmm).
 func AVX512FP16_MM512_CVTXPS_PH(a M512) M256 {
 	return internal.AVX512FP16_MM512_CVTXPS_PH(a)
 }
 
-// AVX512FP16_MM512_CVTX_ROUNDPS_PH is _mm512_cvtx_roundps_ph: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst".
+// AVX512FP16_MM512_CVTX_ROUNDPS_PH does the same as the intrinsic _mm512_cvtx_roundps_ph
+// (vcvtps2phx ymm, zmm {er}).
 func AVX512FP16_MM512_CVTX_ROUNDPS_PH(a M512, rounding int32) M256 {
 	return internal.AVX512FP16_MM512_CVTX_ROUNDPS_PH(a, rounding)
 }
 
-// AVX512FP16_MM512_MASK_CVTXPS_PH is _mm512_mask_cvtxps_ph: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTXPS_PH does the same as the intrinsic _mm512_mask_cvtxps_ph
+// (vcvtps2phx ymm {k}, zmm).
 func AVX512FP16_MM512_MASK_CVTXPS_PH(src M256, k uint16, a M512) M256 {
 	return internal.AVX512FP16_MM512_MASK_CVTXPS_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVTX_ROUNDPS_PH is _mm512_mask_cvtx_roundps_ph: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTX_ROUNDPS_PH does the same as the intrinsic
+// _mm512_mask_cvtx_roundps_ph (vcvtps2phx ymm {k}, zmm {er}).
 func AVX512FP16_MM512_MASK_CVTX_ROUNDPS_PH(src M256, k uint16, a M512, rounding int32) M256 {
 	return internal.AVX512FP16_MM512_MASK_CVTX_ROUNDPS_PH(src, k, a, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTXPS_PH is _mm512_maskz_cvtxps_ph: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTXPS_PH does the same as the intrinsic _mm512_maskz_cvtxps_ph
+// (vcvtps2phx ymm {z}, zmm).
 func AVX512FP16_MM512_MASKZ_CVTXPS_PH(k uint16, a M512) M256 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTXPS_PH(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTX_ROUNDPS_PH is _mm512_maskz_cvtx_roundps_ph: Convert packed
-// single-precision (32-bit) floating-point elements in "a" to packed half-precision
-// (16-bit) floating-point elements, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTX_ROUNDPS_PH does the same as the intrinsic
+// _mm512_maskz_cvtx_roundps_ph (vcvtps2phx ymm {z}, zmm {er}).
 func AVX512FP16_MM512_MASKZ_CVTX_ROUNDPS_PH(k uint16, a M512, rounding int32) M256 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTX_ROUNDPS_PH(k, a, rounding)
 }
 
-// AVX512FP16_MM_CVTSS_SH is _mm_cvtss_sh: Convert the lower single-precision (32-bit)
-// floating-point element in "b" to a half-precision (16-bit) floating-point elements,
-// store the result in the lower element of "dst", and copy the upper 7 packed elements
-// from "a" to the upper elements of "dst".
+// AVX512FP16_MM_CVTSS_SH does the same as the intrinsic _mm_cvtss_sh (vcvtss2sh xmm, xmm,
+// xmm).
 func AVX512FP16_MM_CVTSS_SH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_CVTSS_SH(a, b)
 }
 
-// AVX512FP16_MM_CVT_ROUNDSS_SH is _mm_cvt_roundss_sh: Convert the lower single-precision
-// (32-bit) floating-point element in "b" to a half-precision (16-bit) floating-point
-// elements, store the result in the lower element of "dst", and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_CVT_ROUNDSS_SH does the same as the intrinsic _mm_cvt_roundss_sh
+// (vcvtss2sh xmm, xmm, xmm {er}).
 func AVX512FP16_MM_CVT_ROUNDSS_SH(a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_CVT_ROUNDSS_SH(a, b, rounding)
 }
 
-// AVX512FP16_MM_MASK_CVTSS_SH is _mm_mask_cvtss_sh: Convert the lower single-precision
-// (32-bit) floating-point element in "b" to a half-precision (16-bit) floating-point
-// elements, store the result in the lower element of "dst" using writemask "k" (the
-// element is copied from "src" when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_CVTSS_SH does the same as the intrinsic _mm_mask_cvtss_sh (vcvtss2sh
+// xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_CVTSS_SH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTSS_SH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASK_CVT_ROUNDSS_SH is _mm_mask_cvt_roundss_sh: Convert the lower
-// single-precision (32-bit) floating-point element in "b" to a half-precision (16-bit)
-// floating-point elements, store the result in the lower element of "dst" using writemask
-// "k" (the element is copied from "src" when mask bit 0 is not set), and copy the upper 7
-// packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_CVT_ROUNDSS_SH does the same as the intrinsic _mm_mask_cvt_roundss_sh
+// (vcvtss2sh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK_CVT_ROUNDSS_SH(src M128, k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK_CVT_ROUNDSS_SH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM_MASKZ_CVTSS_SH is _mm_maskz_cvtss_sh: Convert the lower single-precision
-// (32-bit) floating-point element in "b" to a half-precision (16-bit) floating-point
-// elements, store the result in the lower element of "dst" using zeromask "k" (the element
-// is zeroed out when mask bit 0 is not set), and copy the upper 7 packed elements from "a"
-// to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_CVTSS_SH does the same as the intrinsic _mm_maskz_cvtss_sh
+// (vcvtss2sh xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_CVTSS_SH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTSS_SH(k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_CVT_ROUNDSS_SH is _mm_maskz_cvt_roundss_sh: Convert the lower
-// single-precision (32-bit) floating-point element in "b" to a half-precision (16-bit)
-// floating-point elements, store the result in the lower element of "dst" using zeromask
-// "k" (the element is zeroed out when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_CVT_ROUNDSS_SH does the same as the intrinsic
+// _mm_maskz_cvt_roundss_sh (vcvtss2sh xmm {z}, xmm, xmm {er}).
 func AVX512FP16_MM_MASKZ_CVT_ROUNDSS_SH(k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVT_ROUNDSS_SH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_CVTPH_EPI32 is _mm512_cvtph_epi32: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 32-bit integers, and store the results
-// in "dst".
+// AVX512FP16_MM512_CVTPH_EPI32 does the same as the intrinsic _mm512_cvtph_epi32
+// (vcvtph2dq zmm, ymm).
 func AVX512FP16_MM512_CVTPH_EPI32(a M256) M512 {
 	return internal.AVX512FP16_MM512_CVTPH_EPI32(a)
 }
 
-// AVX512FP16_MM512_CVT_ROUNDPH_EPI32 is _mm512_cvt_roundph_epi32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 32-bit integers, and
-// store the results in "dst".
+// AVX512FP16_MM512_CVT_ROUNDPH_EPI32 does the same as the intrinsic
+// _mm512_cvt_roundph_epi32 (vcvtph2dq zmm, ymm {er}).
 func AVX512FP16_MM512_CVT_ROUNDPH_EPI32(a M256, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_CVT_ROUNDPH_EPI32(a, rounding)
 }
 
-// AVX512FP16_MM512_MASK_CVTPH_EPI32 is _mm512_mask_cvtph_epi32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 32-bit integers, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTPH_EPI32 does the same as the intrinsic _mm512_mask_cvtph_epi32
+// (vcvtph2dq zmm {k}, ymm).
 func AVX512FP16_MM512_MASK_CVTPH_EPI32(src M512, k uint16, a M256) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTPH_EPI32(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPI32 is _mm512_mask_cvt_roundph_epi32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 32-bit integers, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPI32 does the same as the intrinsic
+// _mm512_mask_cvt_roundph_epi32 (vcvtph2dq zmm {k}, ymm {er}).
 func AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPI32(src M512, k uint16, a M256, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPI32(src, k, a, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTPH_EPI32 is _mm512_maskz_cvtph_epi32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 32-bit integers, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTPH_EPI32 does the same as the intrinsic
+// _mm512_maskz_cvtph_epi32 (vcvtph2dq zmm {z}, ymm).
 func AVX512FP16_MM512_MASKZ_CVTPH_EPI32(k uint16, a M256) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTPH_EPI32(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPI32 is _mm512_maskz_cvt_roundph_epi32: Convert
-// packed half-precision (16-bit) floating-point elements in "a" to packed 32-bit integers,
-// and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPI32 does the same as the intrinsic
+// _mm512_maskz_cvt_roundph_epi32 (vcvtph2dq zmm {z}, ymm {er}).
 func AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPI32(k uint16, a M256, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPI32(k, a, rounding)
 }
 
-// AVX512FP16_MM512_CVTTPH_EPI32 is _mm512_cvttph_epi32: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 32-bit integers with truncation, and
-// store the results in "dst".
+// AVX512FP16_MM512_CVTTPH_EPI32 does the same as the intrinsic _mm512_cvttph_epi32
+// (vcvttph2dq zmm, ymm).
 func AVX512FP16_MM512_CVTTPH_EPI32(a M256) M512 {
 	return internal.AVX512FP16_MM512_CVTTPH_EPI32(a)
 }
 
-// AVX512FP16_MM512_CVTT_ROUNDPH_EPI32 is _mm512_cvtt_roundph_epi32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 32-bit integers with
-// truncation, and store the results in "dst".
+// AVX512FP16_MM512_CVTT_ROUNDPH_EPI32 does the same as the intrinsic
+// _mm512_cvtt_roundph_epi32 (vcvttph2dq zmm, ymm {sae}).
 func AVX512FP16_MM512_CVTT_ROUNDPH_EPI32(a M256, sae int32) M512 {
 	return internal.AVX512FP16_MM512_CVTT_ROUNDPH_EPI32(a, sae)
 }
 
-// AVX512FP16_MM512_MASK_CVTTPH_EPI32 is _mm512_mask_cvttph_epi32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 32-bit integers with
-// truncation, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTTPH_EPI32 does the same as the intrinsic
+// _mm512_mask_cvttph_epi32 (vcvttph2dq zmm {k}, ymm).
 func AVX512FP16_MM512_MASK_CVTTPH_EPI32(src M512, k uint16, a M256) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTTPH_EPI32(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPI32 is _mm512_mask_cvtt_roundph_epi32: Convert
-// packed half-precision (16-bit) floating-point elements in "a" to packed 32-bit integers
-// with truncation, and store the results in "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPI32 does the same as the intrinsic
+// _mm512_mask_cvtt_roundph_epi32 (vcvttph2dq zmm {k}, ymm {sae}).
 func AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPI32(src M512, k uint16, a M256, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPI32(src, k, a, sae)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTTPH_EPI32 is _mm512_maskz_cvttph_epi32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 32-bit integers with
-// truncation, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTTPH_EPI32 does the same as the intrinsic
+// _mm512_maskz_cvttph_epi32 (vcvttph2dq zmm {z}, ymm).
 func AVX512FP16_MM512_MASKZ_CVTTPH_EPI32(k uint16, a M256) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTTPH_EPI32(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPI32 is _mm512_maskz_cvtt_roundph_epi32: Convert
-// packed half-precision (16-bit) floating-point elements in "a" to packed 32-bit integers
-// with truncation, and store the results in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPI32 does the same as the intrinsic
+// _mm512_maskz_cvtt_roundph_epi32 (vcvttph2dq zmm {z}, ymm {sae}).
 func AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPI32(k uint16, a M256, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPI32(k, a, sae)
 }
 
-// AVX512FP16_MM512_CVTPH_EPU32 is _mm512_cvtph_epu32: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 32-bit integers, and store
-// the results in "dst".
+// AVX512FP16_MM512_CVTPH_EPU32 does the same as the intrinsic _mm512_cvtph_epu32
+// (vcvtph2udq zmm, ymm).
 func AVX512FP16_MM512_CVTPH_EPU32(a M256) M512 {
 	return internal.AVX512FP16_MM512_CVTPH_EPU32(a)
 }
 
-// AVX512FP16_MM512_CVT_ROUNDPH_EPU32 is _mm512_cvt_roundph_epu32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 32-bit
-// integers, and store the results in "dst".
+// AVX512FP16_MM512_CVT_ROUNDPH_EPU32 does the same as the intrinsic
+// _mm512_cvt_roundph_epu32 (vcvtph2udq zmm, ymm {er}).
 func AVX512FP16_MM512_CVT_ROUNDPH_EPU32(a M256, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_CVT_ROUNDPH_EPU32(a, rounding)
 }
 
-// AVX512FP16_MM512_MASK_CVTPH_EPU32 is _mm512_mask_cvtph_epu32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 32-bit
-// integers, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTPH_EPU32 does the same as the intrinsic _mm512_mask_cvtph_epu32
+// (vcvtph2udq zmm {k}, ymm).
 func AVX512FP16_MM512_MASK_CVTPH_EPU32(src M512, k uint16, a M256) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTPH_EPU32(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPU32 is _mm512_mask_cvt_roundph_epu32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 32-bit
-// integers, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPU32 does the same as the intrinsic
+// _mm512_mask_cvt_roundph_epu32 (vcvtph2udq zmm {k}, ymm {er}).
 func AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPU32(src M512, k uint16, a M256, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPU32(src, k, a, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTPH_EPU32 is _mm512_maskz_cvtph_epu32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 32-bit
-// integers, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTPH_EPU32 does the same as the intrinsic
+// _mm512_maskz_cvtph_epu32 (vcvtph2udq zmm {z}, ymm).
 func AVX512FP16_MM512_MASKZ_CVTPH_EPU32(k uint16, a M256) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTPH_EPU32(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPU32 is _mm512_maskz_cvt_roundph_epu32: Convert
-// packed half-precision (16-bit) floating-point elements in "a" to packed unsigned 32-bit
-// integers, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPU32 does the same as the intrinsic
+// _mm512_maskz_cvt_roundph_epu32 (vcvtph2udq zmm {z}, ymm {er}).
 func AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPU32(k uint16, a M256, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPU32(k, a, rounding)
 }
 
-// AVX512FP16_MM512_CVTTPH_EPU32 is _mm512_cvttph_epu32: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 32-bit integers with
-// truncation, and store the results in "dst".
+// AVX512FP16_MM512_CVTTPH_EPU32 does the same as the intrinsic _mm512_cvttph_epu32
+// (vcvttph2udq zmm, ymm).
 func AVX512FP16_MM512_CVTTPH_EPU32(a M256) M512 {
 	return internal.AVX512FP16_MM512_CVTTPH_EPU32(a)
 }
 
-// AVX512FP16_MM512_CVTT_ROUNDPH_EPU32 is _mm512_cvtt_roundph_epu32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 32-bit
-// integers with truncation, and store the results in "dst".
+// AVX512FP16_MM512_CVTT_ROUNDPH_EPU32 does the same as the intrinsic
+// _mm512_cvtt_roundph_epu32 (vcvttph2udq zmm, ymm {sae}).
 func AVX512FP16_MM512_CVTT_ROUNDPH_EPU32(a M256, sae int32) M512 {
 	return internal.AVX512FP16_MM512_CVTT_ROUNDPH_EPU32(a, sae)
 }
 
-// AVX512FP16_MM512_MASK_CVTTPH_EPU32 is _mm512_mask_cvttph_epu32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 32-bit
-// integers with truncation, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTTPH_EPU32 does the same as the intrinsic
+// _mm512_mask_cvttph_epu32 (vcvttph2udq zmm {k}, ymm).
 func AVX512FP16_MM512_MASK_CVTTPH_EPU32(src M512, k uint16, a M256) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTTPH_EPU32(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPU32 is _mm512_mask_cvtt_roundph_epu32: Convert
-// packed half-precision (16-bit) floating-point elements in "a" to packed unsigned 32-bit
-// integers with truncation, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPU32 does the same as the intrinsic
+// _mm512_mask_cvtt_roundph_epu32 (vcvttph2udq zmm {k}, ymm {sae}).
 func AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPU32(src M512, k uint16, a M256, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPU32(src, k, a, sae)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTTPH_EPU32 is _mm512_maskz_cvttph_epu32: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 32-bit
-// integers with truncation, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTTPH_EPU32 does the same as the intrinsic
+// _mm512_maskz_cvttph_epu32 (vcvttph2udq zmm {z}, ymm).
 func AVX512FP16_MM512_MASKZ_CVTTPH_EPU32(k uint16, a M256) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTTPH_EPU32(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPU32 is _mm512_maskz_cvtt_roundph_epu32: Convert
-// packed half-precision (16-bit) floating-point elements in "a" to packed unsigned 32-bit
-// integers with truncation, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPU32 does the same as the intrinsic
+// _mm512_maskz_cvtt_roundph_epu32 (vcvttph2udq zmm {z}, ymm {sae}).
 func AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPU32(k uint16, a M256, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPU32(k, a, sae)
 }
 
-// AVX512FP16_MM512_CVTPH_EPI64 is _mm512_cvtph_epi64: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 64-bit integers, and store the results
-// in "dst".
+// AVX512FP16_MM512_CVTPH_EPI64 does the same as the intrinsic _mm512_cvtph_epi64
+// (vcvtph2qq zmm, xmm).
 func AVX512FP16_MM512_CVTPH_EPI64(a M128) M512 {
 	return internal.AVX512FP16_MM512_CVTPH_EPI64(a)
 }
 
-// AVX512FP16_MM512_CVT_ROUNDPH_EPI64 is _mm512_cvt_roundph_epi64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 64-bit integers, and
-// store the results in "dst".
+// AVX512FP16_MM512_CVT_ROUNDPH_EPI64 does the same as the intrinsic
+// _mm512_cvt_roundph_epi64 (vcvtph2qq zmm, xmm {er}).
 func AVX512FP16_MM512_CVT_ROUNDPH_EPI64(a M128, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_CVT_ROUNDPH_EPI64(a, rounding)
 }
 
-// AVX512FP16_MM512_MASK_CVTPH_EPI64 is _mm512_mask_cvtph_epi64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 64-bit integers, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTPH_EPI64 does the same as the intrinsic _mm512_mask_cvtph_epi64
+// (vcvtph2qq zmm {k}, xmm).
 func AVX512FP16_MM512_MASK_CVTPH_EPI64(src M512, k uint8, a M128) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTPH_EPI64(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPI64 is _mm512_mask_cvt_roundph_epi64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 64-bit integers, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPI64 does the same as the intrinsic
+// _mm512_mask_cvt_roundph_epi64 (vcvtph2qq zmm {k}, xmm {er}).
 func AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPI64(src M512, k uint8, a M128, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPI64(src, k, a, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTPH_EPI64 is _mm512_maskz_cvtph_epi64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 64-bit integers, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTPH_EPI64 does the same as the intrinsic
+// _mm512_maskz_cvtph_epi64 (vcvtph2qq zmm {z}, xmm).
 func AVX512FP16_MM512_MASKZ_CVTPH_EPI64(k uint8, a M128) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTPH_EPI64(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPI64 is _mm512_maskz_cvt_roundph_epi64: Convert
-// packed half-precision (16-bit) floating-point elements in "a" to packed 64-bit integers,
-// and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPI64 does the same as the intrinsic
+// _mm512_maskz_cvt_roundph_epi64 (vcvtph2qq zmm {z}, xmm {er}).
 func AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPI64(k uint8, a M128, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPI64(k, a, rounding)
 }
 
-// AVX512FP16_MM512_CVTTPH_EPI64 is _mm512_cvttph_epi64: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 64-bit integers with truncation, and
-// store the results in "dst".
+// AVX512FP16_MM512_CVTTPH_EPI64 does the same as the intrinsic _mm512_cvttph_epi64
+// (vcvttph2qq zmm, xmm).
 func AVX512FP16_MM512_CVTTPH_EPI64(a M128) M512 {
 	return internal.AVX512FP16_MM512_CVTTPH_EPI64(a)
 }
 
-// AVX512FP16_MM512_CVTT_ROUNDPH_EPI64 is _mm512_cvtt_roundph_epi64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 64-bit integers with
-// truncation, and store the results in "dst".
+// AVX512FP16_MM512_CVTT_ROUNDPH_EPI64 does the same as the intrinsic
+// _mm512_cvtt_roundph_epi64 (vcvttph2qq zmm, xmm {sae}).
 func AVX512FP16_MM512_CVTT_ROUNDPH_EPI64(a M128, sae int32) M512 {
 	return internal.AVX512FP16_MM512_CVTT_ROUNDPH_EPI64(a, sae)
 }
 
-// AVX512FP16_MM512_MASK_CVTTPH_EPI64 is _mm512_mask_cvttph_epi64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 64-bit integers with
-// truncation, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTTPH_EPI64 does the same as the intrinsic
+// _mm512_mask_cvttph_epi64 (vcvttph2qq zmm {k}, xmm).
 func AVX512FP16_MM512_MASK_CVTTPH_EPI64(src M512, k uint8, a M128) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTTPH_EPI64(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPI64 is _mm512_mask_cvtt_roundph_epi64: Convert
-// packed half-precision (16-bit) floating-point elements in "a" to packed 64-bit integers
-// with truncation, and store the results in "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPI64 does the same as the intrinsic
+// _mm512_mask_cvtt_roundph_epi64 (vcvttph2qq zmm {k}, xmm {sae}).
 func AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPI64(src M512, k uint8, a M128, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPI64(src, k, a, sae)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTTPH_EPI64 is _mm512_maskz_cvttph_epi64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 64-bit integers with
-// truncation, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTTPH_EPI64 does the same as the intrinsic
+// _mm512_maskz_cvttph_epi64 (vcvttph2qq zmm {z}, xmm).
 func AVX512FP16_MM512_MASKZ_CVTTPH_EPI64(k uint8, a M128) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTTPH_EPI64(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPI64 is _mm512_maskz_cvtt_roundph_epi64: Convert
-// packed half-precision (16-bit) floating-point elements in "a" to packed 64-bit integers
-// with truncation, and store the results in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPI64 does the same as the intrinsic
+// _mm512_maskz_cvtt_roundph_epi64 (vcvttph2qq zmm {z}, xmm {sae}).
 func AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPI64(k uint8, a M128, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPI64(k, a, sae)
 }
 
-// AVX512FP16_MM512_CVTPH_EPU64 is _mm512_cvtph_epu64: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 64-bit integers, and store
-// the results in "dst".
+// AVX512FP16_MM512_CVTPH_EPU64 does the same as the intrinsic _mm512_cvtph_epu64
+// (vcvtph2uqq zmm, xmm).
 func AVX512FP16_MM512_CVTPH_EPU64(a M128) M512 {
 	return internal.AVX512FP16_MM512_CVTPH_EPU64(a)
 }
 
-// AVX512FP16_MM512_CVT_ROUNDPH_EPU64 is _mm512_cvt_roundph_epu64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst".
+// AVX512FP16_MM512_CVT_ROUNDPH_EPU64 does the same as the intrinsic
+// _mm512_cvt_roundph_epu64 (vcvtph2uqq zmm, xmm {er}).
 func AVX512FP16_MM512_CVT_ROUNDPH_EPU64(a M128, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_CVT_ROUNDPH_EPU64(a, rounding)
 }
 
-// AVX512FP16_MM512_MASK_CVTPH_EPU64 is _mm512_mask_cvtph_epu64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTPH_EPU64 does the same as the intrinsic _mm512_mask_cvtph_epu64
+// (vcvtph2uqq zmm {k}, xmm).
 func AVX512FP16_MM512_MASK_CVTPH_EPU64(src M512, k uint8, a M128) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTPH_EPU64(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPU64 is _mm512_mask_cvt_roundph_epu64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPU64 does the same as the intrinsic
+// _mm512_mask_cvt_roundph_epu64 (vcvtph2uqq zmm {k}, xmm {er}).
 func AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPU64(src M512, k uint8, a M128, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPU64(src, k, a, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTPH_EPU64 is _mm512_maskz_cvtph_epu64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTPH_EPU64 does the same as the intrinsic
+// _mm512_maskz_cvtph_epu64 (vcvtph2uqq zmm {z}, xmm).
 func AVX512FP16_MM512_MASKZ_CVTPH_EPU64(k uint8, a M128) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTPH_EPU64(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPU64 is _mm512_maskz_cvt_roundph_epu64: Convert
-// packed half-precision (16-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPU64 does the same as the intrinsic
+// _mm512_maskz_cvt_roundph_epu64 (vcvtph2uqq zmm {z}, xmm {er}).
 func AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPU64(k uint8, a M128, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPU64(k, a, rounding)
 }
 
-// AVX512FP16_MM512_CVTTPH_EPU64 is _mm512_cvttph_epu64: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 64-bit integers with
-// truncation, and store the results in "dst".
+// AVX512FP16_MM512_CVTTPH_EPU64 does the same as the intrinsic _mm512_cvttph_epu64
+// (vcvttph2uqq zmm, xmm).
 func AVX512FP16_MM512_CVTTPH_EPU64(a M128) M512 {
 	return internal.AVX512FP16_MM512_CVTTPH_EPU64(a)
 }
 
-// AVX512FP16_MM512_CVTT_ROUNDPH_EPU64 is _mm512_cvtt_roundph_epu64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst".
+// AVX512FP16_MM512_CVTT_ROUNDPH_EPU64 does the same as the intrinsic
+// _mm512_cvtt_roundph_epu64 (vcvttph2uqq zmm, xmm {sae}).
 func AVX512FP16_MM512_CVTT_ROUNDPH_EPU64(a M128, sae int32) M512 {
 	return internal.AVX512FP16_MM512_CVTT_ROUNDPH_EPU64(a, sae)
 }
 
-// AVX512FP16_MM512_MASK_CVTTPH_EPU64 is _mm512_mask_cvttph_epu64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTTPH_EPU64 does the same as the intrinsic
+// _mm512_mask_cvttph_epu64 (vcvttph2uqq zmm {k}, xmm).
 func AVX512FP16_MM512_MASK_CVTTPH_EPU64(src M512, k uint8, a M128) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTTPH_EPU64(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPU64 is _mm512_mask_cvtt_roundph_epu64: Convert
-// packed half-precision (16-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPU64 does the same as the intrinsic
+// _mm512_mask_cvtt_roundph_epu64 (vcvttph2uqq zmm {k}, xmm {sae}).
 func AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPU64(src M512, k uint8, a M128, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPU64(src, k, a, sae)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTTPH_EPU64 is _mm512_maskz_cvttph_epu64: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTTPH_EPU64 does the same as the intrinsic
+// _mm512_maskz_cvttph_epu64 (vcvttph2uqq zmm {z}, xmm).
 func AVX512FP16_MM512_MASKZ_CVTTPH_EPU64(k uint8, a M128) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTTPH_EPU64(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPU64 is _mm512_maskz_cvtt_roundph_epu64: Convert
-// packed half-precision (16-bit) floating-point elements in "a" to packed unsigned 64-bit
-// integers with truncation, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPU64 does the same as the intrinsic
+// _mm512_maskz_cvtt_roundph_epu64 (vcvttph2uqq zmm {z}, xmm {sae}).
 func AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPU64(k uint8, a M128, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPU64(k, a, sae)
 }
 
-// AVX512FP16_MM512_CVTPH_EPI16 is _mm512_cvtph_epi16: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 16-bit integers, and store the results
-// in "dst".
+// AVX512FP16_MM512_CVTPH_EPI16 does the same as the intrinsic _mm512_cvtph_epi16 (vcvtph2w
+// zmm, zmm).
 func AVX512FP16_MM512_CVTPH_EPI16(a M512) M512 {
 	return internal.AVX512FP16_MM512_CVTPH_EPI16(a)
 }
 
-// AVX512FP16_MM512_CVT_ROUNDPH_EPI16 is _mm512_cvt_roundph_epi16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 16-bit integers, and
-// store the results in "dst".
+// AVX512FP16_MM512_CVT_ROUNDPH_EPI16 does the same as the intrinsic
+// _mm512_cvt_roundph_epi16 (vcvtph2w zmm, zmm {er}).
 func AVX512FP16_MM512_CVT_ROUNDPH_EPI16(a M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_CVT_ROUNDPH_EPI16(a, rounding)
 }
 
-// AVX512FP16_MM512_MASK_CVTPH_EPI16 is _mm512_mask_cvtph_epi16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 16-bit integers, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTPH_EPI16 does the same as the intrinsic _mm512_mask_cvtph_epi16
+// (vcvtph2w zmm {k}, zmm).
 func AVX512FP16_MM512_MASK_CVTPH_EPI16(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTPH_EPI16(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPI16 is _mm512_mask_cvt_roundph_epi16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 16-bit integers, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPI16 does the same as the intrinsic
+// _mm512_mask_cvt_roundph_epi16 (vcvtph2w zmm {k}, zmm {er}).
 func AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPI16(src M512, k uint32, a M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPI16(src, k, a, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTPH_EPI16 is _mm512_maskz_cvtph_epi16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 16-bit integers, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTPH_EPI16 does the same as the intrinsic
+// _mm512_maskz_cvtph_epi16 (vcvtph2w zmm {z}, zmm).
 func AVX512FP16_MM512_MASKZ_CVTPH_EPI16(k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTPH_EPI16(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPI16 is _mm512_maskz_cvt_roundph_epi16: Convert
-// packed half-precision (16-bit) floating-point elements in "a" to packed 16-bit integers,
-// and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPI16 does the same as the intrinsic
+// _mm512_maskz_cvt_roundph_epi16 (vcvtph2w zmm {z}, zmm {er}).
 func AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPI16(k uint32, a M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPI16(k, a, rounding)
 }
 
-// AVX512FP16_MM512_CVTTPH_EPI16 is _mm512_cvttph_epi16: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed 16-bit integers with truncation, and
-// store the results in "dst".
+// AVX512FP16_MM512_CVTTPH_EPI16 does the same as the intrinsic _mm512_cvttph_epi16
+// (vcvttph2w zmm, zmm).
 func AVX512FP16_MM512_CVTTPH_EPI16(a M512) M512 {
 	return internal.AVX512FP16_MM512_CVTTPH_EPI16(a)
 }
 
-// AVX512FP16_MM512_CVTT_ROUNDPH_EPI16 is _mm512_cvtt_roundph_epi16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 16-bit integers with
-// truncation, and store the results in "dst".
+// AVX512FP16_MM512_CVTT_ROUNDPH_EPI16 does the same as the intrinsic
+// _mm512_cvtt_roundph_epi16 (vcvttph2w zmm, zmm {sae}).
 func AVX512FP16_MM512_CVTT_ROUNDPH_EPI16(a M512, sae int32) M512 {
 	return internal.AVX512FP16_MM512_CVTT_ROUNDPH_EPI16(a, sae)
 }
 
-// AVX512FP16_MM512_MASK_CVTTPH_EPI16 is _mm512_mask_cvttph_epi16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 16-bit integers with
-// truncation, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTTPH_EPI16 does the same as the intrinsic
+// _mm512_mask_cvttph_epi16 (vcvttph2w zmm {k}, zmm).
 func AVX512FP16_MM512_MASK_CVTTPH_EPI16(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTTPH_EPI16(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPI16 is _mm512_mask_cvtt_roundph_epi16: Convert
-// packed half-precision (16-bit) floating-point elements in "a" to packed 16-bit integers
-// with truncation, and store the results in "dst" using writemask "k" (elements are copied
-// from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPI16 does the same as the intrinsic
+// _mm512_mask_cvtt_roundph_epi16 (vcvttph2w zmm {k}, zmm {sae}).
 func AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPI16(src M512, k uint32, a M512, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPI16(src, k, a, sae)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTTPH_EPI16 is _mm512_maskz_cvttph_epi16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed 16-bit integers with
-// truncation, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTTPH_EPI16 does the same as the intrinsic
+// _mm512_maskz_cvttph_epi16 (vcvttph2w zmm {z}, zmm).
 func AVX512FP16_MM512_MASKZ_CVTTPH_EPI16(k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTTPH_EPI16(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPI16 is _mm512_maskz_cvtt_roundph_epi16: Convert
-// packed half-precision (16-bit) floating-point elements in "a" to packed 16-bit integers
-// with truncation, and store the results in "dst" using zeromask "k" (elements are zeroed
-// out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPI16 does the same as the intrinsic
+// _mm512_maskz_cvtt_roundph_epi16 (vcvttph2w zmm {z}, zmm {sae}).
 func AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPI16(k uint32, a M512, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPI16(k, a, sae)
 }
 
-// AVX512FP16_MM512_CVTPH_EPU16 is _mm512_cvtph_epu16: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 16-bit integers, and store
-// the results in "dst".
+// AVX512FP16_MM512_CVTPH_EPU16 does the same as the intrinsic _mm512_cvtph_epu16
+// (vcvtph2uw zmm, zmm).
 func AVX512FP16_MM512_CVTPH_EPU16(a M512) M512 {
 	return internal.AVX512FP16_MM512_CVTPH_EPU16(a)
 }
 
-// AVX512FP16_MM512_CVT_ROUNDPH_EPU16 is _mm512_cvt_roundph_epu16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 16-bit
-// integers, and store the results in "dst".
+// AVX512FP16_MM512_CVT_ROUNDPH_EPU16 does the same as the intrinsic
+// _mm512_cvt_roundph_epu16 (vcvtph2uw zmm, zmm {sae}).
 func AVX512FP16_MM512_CVT_ROUNDPH_EPU16(a M512, sae int32) M512 {
 	return internal.AVX512FP16_MM512_CVT_ROUNDPH_EPU16(a, sae)
 }
 
-// AVX512FP16_MM512_MASK_CVTPH_EPU16 is _mm512_mask_cvtph_epu16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 16-bit
-// integers, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTPH_EPU16 does the same as the intrinsic _mm512_mask_cvtph_epu16
+// (vcvtph2uw zmm {k}, zmm).
 func AVX512FP16_MM512_MASK_CVTPH_EPU16(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTPH_EPU16(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPU16 is _mm512_mask_cvt_roundph_epu16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 16-bit
-// integers, and store the results in "dst" using writemask "k" (elements are copied from
-// "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPU16 does the same as the intrinsic
+// _mm512_mask_cvt_roundph_epu16 (vcvtph2uw zmm {k}, zmm {sae}).
 func AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPU16(src M512, k uint32, a M512, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVT_ROUNDPH_EPU16(src, k, a, sae)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTPH_EPU16 is _mm512_maskz_cvtph_epu16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 16-bit
-// integers, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTPH_EPU16 does the same as the intrinsic
+// _mm512_maskz_cvtph_epu16 (vcvtph2uw zmm {z}, zmm).
 func AVX512FP16_MM512_MASKZ_CVTPH_EPU16(k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTPH_EPU16(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPU16 is _mm512_maskz_cvt_roundph_epu16: Convert
-// packed half-precision (16-bit) floating-point elements in "a" to packed unsigned 16-bit
-// integers, and store the results in "dst" using zeromask "k" (elements are zeroed out
-// when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPU16 does the same as the intrinsic
+// _mm512_maskz_cvt_roundph_epu16 (vcvtph2uw zmm {z}, zmm {sae}).
 func AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPU16(k uint32, a M512, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_EPU16(k, a, sae)
 }
 
-// AVX512FP16_MM512_CVTTPH_EPU16 is _mm512_cvttph_epu16: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed unsigned 16-bit integers with
-// truncation, and store the results in "dst".
+// AVX512FP16_MM512_CVTTPH_EPU16 does the same as the intrinsic _mm512_cvttph_epu16
+// (vcvttph2uw zmm, zmm).
 func AVX512FP16_MM512_CVTTPH_EPU16(a M512) M512 {
 	return internal.AVX512FP16_MM512_CVTTPH_EPU16(a)
 }
 
-// AVX512FP16_MM512_CVTT_ROUNDPH_EPU16 is _mm512_cvtt_roundph_epu16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 16-bit
-// integers with truncation, and store the results in "dst".
+// AVX512FP16_MM512_CVTT_ROUNDPH_EPU16 does the same as the intrinsic
+// _mm512_cvtt_roundph_epu16 (vcvttph2uw zmm, zmm {sae}).
 func AVX512FP16_MM512_CVTT_ROUNDPH_EPU16(a M512, sae int32) M512 {
 	return internal.AVX512FP16_MM512_CVTT_ROUNDPH_EPU16(a, sae)
 }
 
-// AVX512FP16_MM512_MASK_CVTTPH_EPU16 is _mm512_mask_cvttph_epu16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 16-bit
-// integers with truncation, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTTPH_EPU16 does the same as the intrinsic
+// _mm512_mask_cvttph_epu16 (vcvttph2uw zmm {k}, zmm).
 func AVX512FP16_MM512_MASK_CVTTPH_EPU16(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTTPH_EPU16(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPU16 is _mm512_mask_cvtt_roundph_epu16: Convert
-// packed half-precision (16-bit) floating-point elements in "a" to packed unsigned 16-bit
-// integers with truncation, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPU16 does the same as the intrinsic
+// _mm512_mask_cvtt_roundph_epu16 (vcvttph2uw zmm {k}, zmm {sae}).
 func AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPU16(src M512, k uint32, a M512, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTT_ROUNDPH_EPU16(src, k, a, sae)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTTPH_EPU16 is _mm512_maskz_cvttph_epu16: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed unsigned 16-bit
-// integers with truncation, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTTPH_EPU16 does the same as the intrinsic
+// _mm512_maskz_cvttph_epu16 (vcvttph2uw zmm {z}, zmm).
 func AVX512FP16_MM512_MASKZ_CVTTPH_EPU16(k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTTPH_EPU16(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPU16 is _mm512_maskz_cvtt_roundph_epu16: Convert
-// packed half-precision (16-bit) floating-point elements in "a" to packed unsigned 16-bit
-// integers with truncation, and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPU16 does the same as the intrinsic
+// _mm512_maskz_cvtt_roundph_epu16 (vcvttph2uw zmm {z}, zmm {sae}).
 func AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPU16(k uint32, a M512, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTT_ROUNDPH_EPU16(k, a, sae)
 }
 
-// AVX512FP16_MM512_CVTPH_PD is _mm512_cvtph_pd: Convert packed half-precision (16-bit)
-// floating-point elements in "a" to packed double-precision (64-bit) floating-point
-// elements, and store the results in "dst".
+// AVX512FP16_MM512_CVTPH_PD does the same as the intrinsic _mm512_cvtph_pd (vcvtph2pd zmm,
+// xmm).
 func AVX512FP16_MM512_CVTPH_PD(a M128) M512 {
 	return internal.AVX512FP16_MM512_CVTPH_PD(a)
 }
 
-// AVX512FP16_MM512_CVT_ROUNDPH_PD is _mm512_cvt_roundph_pd: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed double-precision (64-bit)
-// floating-point elements, and store the results in "dst".
+// AVX512FP16_MM512_CVT_ROUNDPH_PD does the same as the intrinsic _mm512_cvt_roundph_pd
+// (vcvtph2pd zmm, xmm {sae}).
 func AVX512FP16_MM512_CVT_ROUNDPH_PD(a M128, sae int32) M512 {
 	return internal.AVX512FP16_MM512_CVT_ROUNDPH_PD(a, sae)
 }
 
-// AVX512FP16_MM512_MASK_CVTPH_PD is _mm512_mask_cvtph_pd: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed double-precision (64-bit)
-// floating-point elements, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTPH_PD does the same as the intrinsic _mm512_mask_cvtph_pd
+// (vcvtph2pd zmm {k}, xmm).
 func AVX512FP16_MM512_MASK_CVTPH_PD(src M512, k uint8, a M128) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTPH_PD(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVT_ROUNDPH_PD is _mm512_mask_cvt_roundph_pd: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed double-precision
-// (64-bit) floating-point elements, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVT_ROUNDPH_PD does the same as the intrinsic
+// _mm512_mask_cvt_roundph_pd (vcvtph2pd zmm {k}, xmm {sae}).
 func AVX512FP16_MM512_MASK_CVT_ROUNDPH_PD(src M512, k uint8, a M128, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVT_ROUNDPH_PD(src, k, a, sae)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTPH_PD is _mm512_maskz_cvtph_pd: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed double-precision (64-bit)
-// floating-point elements, and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTPH_PD does the same as the intrinsic _mm512_maskz_cvtph_pd
+// (vcvtph2pd zmm {z}, xmm).
 func AVX512FP16_MM512_MASKZ_CVTPH_PD(k uint8, a M128) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTPH_PD(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_PD is _mm512_maskz_cvt_roundph_pd: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed double-precision
-// (64-bit) floating-point elements, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_PD does the same as the intrinsic
+// _mm512_maskz_cvt_roundph_pd (vcvtph2pd zmm {z}, xmm {sae}).
 func AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_PD(k uint8, a M128, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVT_ROUNDPH_PD(k, a, sae)
 }
 
-// AVX512FP16_MM512_CVTXPH_PS is _mm512_cvtxph_ps: Convert packed half-precision (16-bit)
-// floating-point elements in "a" to packed single-precision (32-bit) floating-point
-// elements, and store the results in "dst".
+// AVX512FP16_MM512_CVTXPH_PS does the same as the intrinsic _mm512_cvtxph_ps (vcvtph2psx
+// zmm, ymm).
 func AVX512FP16_MM512_CVTXPH_PS(a M256) M512 {
 	return internal.AVX512FP16_MM512_CVTXPH_PS(a)
 }
 
-// AVX512FP16_MM512_CVTX_ROUNDPH_PS is _mm512_cvtx_roundph_ps: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed single-precision
-// (32-bit) floating-point elements, and store the results in "dst".
+// AVX512FP16_MM512_CVTX_ROUNDPH_PS does the same as the intrinsic _mm512_cvtx_roundph_ps
+// (vcvtph2psx zmm, ymm {sae}).
 func AVX512FP16_MM512_CVTX_ROUNDPH_PS(a M256, sae int32) M512 {
 	return internal.AVX512FP16_MM512_CVTX_ROUNDPH_PS(a, sae)
 }
 
-// AVX512FP16_MM512_MASK_CVTXPH_PS is _mm512_mask_cvtxph_ps: Convert packed half-precision
-// (16-bit) floating-point elements in "a" to packed single-precision (32-bit)
-// floating-point elements, and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTXPH_PS does the same as the intrinsic _mm512_mask_cvtxph_ps
+// (vcvtph2psx zmm {k}, ymm).
 func AVX512FP16_MM512_MASK_CVTXPH_PS(src M512, k uint16, a M256) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTXPH_PS(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_CVTX_ROUNDPH_PS is _mm512_mask_cvtx_roundph_ps: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed single-precision
-// (32-bit) floating-point elements, and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_CVTX_ROUNDPH_PS does the same as the intrinsic
+// _mm512_mask_cvtx_roundph_ps (vcvtph2psx zmm {k}, ymm {sae}).
 func AVX512FP16_MM512_MASK_CVTX_ROUNDPH_PS(src M512, k uint16, a M256, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_CVTX_ROUNDPH_PS(src, k, a, sae)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTXPH_PS is _mm512_maskz_cvtxph_ps: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed single-precision
-// (32-bit) floating-point elements, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTXPH_PS does the same as the intrinsic _mm512_maskz_cvtxph_ps
+// (vcvtph2psx zmm {z}, ymm).
 func AVX512FP16_MM512_MASKZ_CVTXPH_PS(k uint16, a M256) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTXPH_PS(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_CVTX_ROUNDPH_PS is _mm512_maskz_cvtx_roundph_ps: Convert packed
-// half-precision (16-bit) floating-point elements in "a" to packed single-precision
-// (32-bit) floating-point elements, and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_CVTX_ROUNDPH_PS does the same as the intrinsic
+// _mm512_maskz_cvtx_roundph_ps (vcvtph2psx zmm {z}, ymm {sae}).
 func AVX512FP16_MM512_MASKZ_CVTX_ROUNDPH_PS(k uint16, a M256, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_CVTX_ROUNDPH_PS(k, a, sae)
 }
 
-// AVX512FP16_MM_CVTSH_SD is _mm_cvtsh_sd: Convert the lower half-precision (16-bit)
-// floating-point element in "b" to a double-precision (64-bit) floating-point element,
-// store the result in the lower element of "dst", and copy the upper element from "a" to
-// the upper element of "dst".
+// AVX512FP16_MM_CVTSH_SD does the same as the intrinsic _mm_cvtsh_sd (vcvtsh2sd xmm, xmm,
+// xmm).
 func AVX512FP16_MM_CVTSH_SD(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_CVTSH_SD(a, b)
 }
 
-// AVX512FP16_MM_CVT_ROUNDSH_SD is _mm_cvt_roundsh_sd: Convert the lower half-precision
-// (16-bit) floating-point element in "b" to a double-precision (64-bit) floating-point
-// element, store the result in the lower element of "dst", and copy the upper element from
-// "a" to the upper element of "dst".
+// AVX512FP16_MM_CVT_ROUNDSH_SD does the same as the intrinsic _mm_cvt_roundsh_sd
+// (vcvtsh2sd xmm, xmm, xmm {sae}).
 func AVX512FP16_MM_CVT_ROUNDSH_SD(a M128, b M128, sae int32) M128 {
 	return internal.AVX512FP16_MM_CVT_ROUNDSH_SD(a, b, sae)
 }
 
-// AVX512FP16_MM_MASK_CVTSH_SD is _mm_mask_cvtsh_sd: Convert the lower half-precision
-// (16-bit) floating-point element in "b" to a double-precision (64-bit) floating-point
-// element, store the result in the lower element of "dst" using writemask "k" (the element
-// is copied from "src" when mask bit 0 is not set), and copy the upper element from "a" to
-// the upper element of "dst".
+// AVX512FP16_MM_MASK_CVTSH_SD does the same as the intrinsic _mm_mask_cvtsh_sd (vcvtsh2sd
+// xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_CVTSH_SD(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTSH_SD(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASK_CVT_ROUNDSH_SD is _mm_mask_cvt_roundsh_sd: Convert the lower
-// half-precision (16-bit) floating-point element in "b" to a double-precision (64-bit)
-// floating-point element, store the result in the lower element of "dst" using writemask
-// "k" (the element is copied from "src" when mask bit 0 is not set), and copy the upper
-// element from "a" to the upper element of "dst".
+// AVX512FP16_MM_MASK_CVT_ROUNDSH_SD does the same as the intrinsic _mm_mask_cvt_roundsh_sd
+// (vcvtsh2sd xmm {k}, xmm, xmm {sae}).
 func AVX512FP16_MM_MASK_CVT_ROUNDSH_SD(src M128, k uint8, a M128, b M128, sae int32) M128 {
 	return internal.AVX512FP16_MM_MASK_CVT_ROUNDSH_SD(src, k, a, b, sae)
 }
 
-// AVX512FP16_MM_MASKZ_CVTSH_SD is _mm_maskz_cvtsh_sd: Convert the lower half-precision
-// (16-bit) floating-point element in "b" to a double-precision (64-bit) floating-point
-// element, store the result in the lower element of "dst" using zeromask "k" (the element
-// is zeroed out when mask bit 0 is not set), and copy the upper element from "a" to the
-// upper element of "dst".
+// AVX512FP16_MM_MASKZ_CVTSH_SD does the same as the intrinsic _mm_maskz_cvtsh_sd
+// (vcvtsh2sd xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_CVTSH_SD(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTSH_SD(k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_CVT_ROUNDSH_SD is _mm_maskz_cvt_roundsh_sd: Convert the lower
-// half-precision (16-bit) floating-point element in "b" to a double-precision (64-bit)
-// floating-point element, store the result in the lower element of "dst" using zeromask
-// "k" (the element is zeroed out when mask bit 0 is not set), and copy the upper element
-// from "a" to the upper element of "dst".
+// AVX512FP16_MM_MASKZ_CVT_ROUNDSH_SD does the same as the intrinsic
+// _mm_maskz_cvt_roundsh_sd (vcvtsh2sd xmm {z}, xmm, xmm {sae}).
 func AVX512FP16_MM_MASKZ_CVT_ROUNDSH_SD(k uint8, a M128, b M128, sae int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVT_ROUNDSH_SD(k, a, b, sae)
 }
 
-// AVX512FP16_MM_CVTSH_SS is _mm_cvtsh_ss: Convert the lower half-precision (16-bit)
-// floating-point element in "b" to a single-precision (32-bit) floating-point element,
-// store the result in the lower element of "dst", and copy the upper 3 packed elements
-// from "a" to the upper elements of "dst".
+// AVX512FP16_MM_CVTSH_SS does the same as the intrinsic _mm_cvtsh_ss (vcvtsh2ss xmm, xmm,
+// xmm).
 func AVX512FP16_MM_CVTSH_SS(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_CVTSH_SS(a, b)
 }
 
-// AVX512FP16_MM_CVT_ROUNDSH_SS is _mm_cvt_roundsh_ss: Convert the lower half-precision
-// (16-bit) floating-point element in "b" to a single-precision (32-bit) floating-point
-// element, store the result in the lower element of "dst", and copy the upper 3 packed
-// elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_CVT_ROUNDSH_SS does the same as the intrinsic _mm_cvt_roundsh_ss
+// (vcvtsh2ss xmm, xmm, xmm {sae}).
 func AVX512FP16_MM_CVT_ROUNDSH_SS(a M128, b M128, sae int32) M128 {
 	return internal.AVX512FP16_MM_CVT_ROUNDSH_SS(a, b, sae)
 }
 
-// AVX512FP16_MM_MASK_CVTSH_SS is _mm_mask_cvtsh_ss: Convert the lower half-precision
-// (16-bit) floating-point element in "b" to a single-precision (32-bit) floating-point
-// element, store the result in the lower element of "dst" using writemask "k" (the element
-// is copied from "src" when mask bit 0 is not set), and copy the upper 3 packed elements
-// from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_CVTSH_SS does the same as the intrinsic _mm_mask_cvtsh_ss (vcvtsh2ss
+// xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_CVTSH_SS(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_CVTSH_SS(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASK_CVT_ROUNDSH_SS is _mm_mask_cvt_roundsh_ss: Convert the lower
-// half-precision (16-bit) floating-point element in "b" to a single-precision (32-bit)
-// floating-point element, store the result in the lower element of "dst" using writemask
-// "k" (the element is copied from "src" when mask bit 0 is not set), and copy the upper 3
-// packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_CVT_ROUNDSH_SS does the same as the intrinsic _mm_mask_cvt_roundsh_ss
+// (vcvtsh2ss xmm {k}, xmm, xmm {sae}).
 func AVX512FP16_MM_MASK_CVT_ROUNDSH_SS(src M128, k uint8, a M128, b M128, sae int32) M128 {
 	return internal.AVX512FP16_MM_MASK_CVT_ROUNDSH_SS(src, k, a, b, sae)
 }
 
-// AVX512FP16_MM_MASKZ_CVTSH_SS is _mm_maskz_cvtsh_ss: Convert the lower half-precision
-// (16-bit) floating-point element in "b" to a single-precision (32-bit) floating-point
-// element, store the result in the lower element of "dst" using zeromask "k" (the element
-// is zeroed out when mask bit 0 is not set), and copy the upper 3 packed elements from "a"
-// to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_CVTSH_SS does the same as the intrinsic _mm_maskz_cvtsh_ss
+// (vcvtsh2ss xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_CVTSH_SS(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVTSH_SS(k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_CVT_ROUNDSH_SS is _mm_maskz_cvt_roundsh_ss: Convert the lower
-// half-precision (16-bit) floating-point element in "b" to a single-precision (32-bit)
-// floating-point element, store the result in the lower element of "dst" using zeromask
-// "k" (the element is zeroed out when mask bit 0 is not set), and copy the upper 3 packed
-// elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_CVT_ROUNDSH_SS does the same as the intrinsic
+// _mm_maskz_cvt_roundsh_ss (vcvtsh2ss xmm {z}, xmm, xmm {sae}).
 func AVX512FP16_MM_MASKZ_CVT_ROUNDSH_SS(k uint8, a M128, b M128, sae int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_CVT_ROUNDSH_SS(k, a, b, sae)
 }
 
-// AVX512FP16_MM_CVTSH_I32 is _mm_cvtsh_i32: Convert the lower half-precision (16-bit)
-// floating-point element in "a" to a 32-bit integer, and store the result in "dst".
+// AVX512FP16_MM_CVTSH_I32 does the same as the intrinsic _mm_cvtsh_i32 (vcvtsh2si r32,
+// xmm).
 func AVX512FP16_MM_CVTSH_I32(a M128) int32 {
 	return internal.AVX512FP16_MM_CVTSH_I32(a)
 }
 
-// AVX512FP16_MM_CVT_ROUNDSH_I32 is _mm_cvt_roundsh_i32: Convert the lower half-precision
-// (16-bit) floating-point element in "a" to a 32-bit integer, and store the result in
-// "dst".
+// AVX512FP16_MM_CVT_ROUNDSH_I32 does the same as the intrinsic _mm_cvt_roundsh_i32
+// (vcvtsh2si r32, xmm {er}).
 func AVX512FP16_MM_CVT_ROUNDSH_I32(a M128, rounding int32) int32 {
 	return internal.AVX512FP16_MM_CVT_ROUNDSH_I32(a, rounding)
 }
 
-// AVX512FP16_MM_CVTSH_I64 is _mm_cvtsh_i64: Convert the lower half-precision (16-bit)
-// floating-point element in "a" to a 64-bit integer, and store the result in "dst".
+// AVX512FP16_MM_CVTSH_I64 does the same as the intrinsic _mm_cvtsh_i64 (vcvtsh2si r64,
+// xmm).
 func AVX512FP16_MM_CVTSH_I64(a M128) int64 {
 	return internal.AVX512FP16_MM_CVTSH_I64(a)
 }
 
-// AVX512FP16_MM_CVT_ROUNDSH_I64 is _mm_cvt_roundsh_i64: Convert the lower half-precision
-// (16-bit) floating-point element in "a" to a 64-bit integer, and store the result in
-// "dst".
+// AVX512FP16_MM_CVT_ROUNDSH_I64 does the same as the intrinsic _mm_cvt_roundsh_i64
+// (vcvtsh2si r64, xmm {er}).
 func AVX512FP16_MM_CVT_ROUNDSH_I64(a M128, rounding int32) int64 {
 	return internal.AVX512FP16_MM_CVT_ROUNDSH_I64(a, rounding)
 }
 
-// AVX512FP16_MM_CVTTSH_I32 is _mm_cvttsh_i32: Convert the lower half-precision (16-bit)
-// floating-point element in "a" to a 32-bit integer with truncation, and store the result
-// in "dst".
+// AVX512FP16_MM_CVTTSH_I32 does the same as the intrinsic _mm_cvttsh_i32 (vcvttsh2si r32,
+// xmm).
 func AVX512FP16_MM_CVTTSH_I32(a M128) int32 {
 	return internal.AVX512FP16_MM_CVTTSH_I32(a)
 }
 
-// AVX512FP16_MM_CVTT_ROUNDSH_I32 is _mm_cvtt_roundsh_i32: Convert the lower half-precision
-// (16-bit) floating-point element in "a" to a 32-bit integer with truncation, and store
-// the result in "dst".
+// AVX512FP16_MM_CVTT_ROUNDSH_I32 does the same as the intrinsic _mm_cvtt_roundsh_i32
+// (vcvttsh2si r32, xmm {sae}).
 func AVX512FP16_MM_CVTT_ROUNDSH_I32(a M128, sae int32) int32 {
 	return internal.AVX512FP16_MM_CVTT_ROUNDSH_I32(a, sae)
 }
 
-// AVX512FP16_MM_CVTTSH_I64 is _mm_cvttsh_i64: Convert the lower half-precision (16-bit)
-// floating-point element in "a" to a 64-bit integer with truncation, and store the result
-// in "dst".
+// AVX512FP16_MM_CVTTSH_I64 does the same as the intrinsic _mm_cvttsh_i64 (vcvttsh2si r64,
+// xmm).
 func AVX512FP16_MM_CVTTSH_I64(a M128) int64 {
 	return internal.AVX512FP16_MM_CVTTSH_I64(a)
 }
 
-// AVX512FP16_MM_CVTT_ROUNDSH_I64 is _mm_cvtt_roundsh_i64: Convert the lower half-precision
-// (16-bit) floating-point element in "a" to a 64-bit integer with truncation, and store
-// the result in "dst".
+// AVX512FP16_MM_CVTT_ROUNDSH_I64 does the same as the intrinsic _mm_cvtt_roundsh_i64
+// (vcvttsh2si r64, xmm {sae}).
 func AVX512FP16_MM_CVTT_ROUNDSH_I64(a M128, sae int32) int64 {
 	return internal.AVX512FP16_MM_CVTT_ROUNDSH_I64(a, sae)
 }
 
-// AVX512FP16_MM_CVTSH_U32 is _mm_cvtsh_u32: Convert the lower half-precision (16-bit)
-// floating-point element in "a" to an unsigned 32-bit integer, and store the result in
-// "dst".
+// AVX512FP16_MM_CVTSH_U32 does the same as the intrinsic _mm_cvtsh_u32 (vcvtsh2usi r32,
+// xmm).
 func AVX512FP16_MM_CVTSH_U32(a M128) uint32 {
 	return internal.AVX512FP16_MM_CVTSH_U32(a)
 }
 
-// AVX512FP16_MM_CVT_ROUNDSH_U32 is _mm_cvt_roundsh_u32: Convert the lower half-precision
-// (16-bit) floating-point element in "a" to an unsigned 32-bit integer, and store the
-// result in "dst".
+// AVX512FP16_MM_CVT_ROUNDSH_U32 does the same as the intrinsic _mm_cvt_roundsh_u32
+// (vcvtsh2usi r32, xmm {sae}).
 func AVX512FP16_MM_CVT_ROUNDSH_U32(a M128, sae int32) uint32 {
 	return internal.AVX512FP16_MM_CVT_ROUNDSH_U32(a, sae)
 }
 
-// AVX512FP16_MM_CVTSH_U64 is _mm_cvtsh_u64: Convert the lower half-precision (16-bit)
-// floating-point element in "a" to an unsigned 64-bit integer, and store the result in
-// "dst".
+// AVX512FP16_MM_CVTSH_U64 does the same as the intrinsic _mm_cvtsh_u64 (vcvtsh2usi r64,
+// xmm).
 func AVX512FP16_MM_CVTSH_U64(a M128) uint64 {
 	return internal.AVX512FP16_MM_CVTSH_U64(a)
 }
 
-// AVX512FP16_MM_CVT_ROUNDSH_U64 is _mm_cvt_roundsh_u64: Convert the lower half-precision
-// (16-bit) floating-point element in "a" to an unsigned 64-bit integer, and store the
-// result in "dst".
+// AVX512FP16_MM_CVT_ROUNDSH_U64 does the same as the intrinsic _mm_cvt_roundsh_u64
+// (vcvtsh2usi r64, xmm {er}).
 func AVX512FP16_MM_CVT_ROUNDSH_U64(a M128, rounding int32) uint64 {
 	return internal.AVX512FP16_MM_CVT_ROUNDSH_U64(a, rounding)
 }
 
-// AVX512FP16_MM_CVTTSH_U32 is _mm_cvttsh_u32: Convert the lower half-precision (16-bit)
-// floating-point element in "a" to an unsigned 32-bit integer with truncation, and store
-// the result in "dst".
+// AVX512FP16_MM_CVTTSH_U32 does the same as the intrinsic _mm_cvttsh_u32 (vcvttsh2usi r32,
+// xmm).
 func AVX512FP16_MM_CVTTSH_U32(a M128) uint32 {
 	return internal.AVX512FP16_MM_CVTTSH_U32(a)
 }
 
-// AVX512FP16_MM_CVTT_ROUNDSH_U32 is _mm_cvtt_roundsh_u32: Convert the lower half-precision
-// (16-bit) floating-point element in "a" to an unsigned 32-bit integer with truncation,
-// and store the result in "dst".
+// AVX512FP16_MM_CVTT_ROUNDSH_U32 does the same as the intrinsic _mm_cvtt_roundsh_u32
+// (vcvttsh2usi r32, xmm {sae}).
 func AVX512FP16_MM_CVTT_ROUNDSH_U32(a M128, sae int32) uint32 {
 	return internal.AVX512FP16_MM_CVTT_ROUNDSH_U32(a, sae)
 }
 
-// AVX512FP16_MM_CVTTSH_U64 is _mm_cvttsh_u64: Convert the lower half-precision (16-bit)
-// floating-point element in "a" to an unsigned 64-bit integer with truncation, and store
-// the result in "dst".
+// AVX512FP16_MM_CVTTSH_U64 does the same as the intrinsic _mm_cvttsh_u64 (vcvttsh2usi r64,
+// xmm).
 func AVX512FP16_MM_CVTTSH_U64(a M128) uint64 {
 	return internal.AVX512FP16_MM_CVTTSH_U64(a)
 }
 
-// AVX512FP16_MM_CVTT_ROUNDSH_U64 is _mm_cvtt_roundsh_u64: Convert the lower half-precision
-// (16-bit) floating-point element in "a" to an unsigned 64-bit integer with truncation,
-// and store the result in "dst".
+// AVX512FP16_MM_CVTT_ROUNDSH_U64 does the same as the intrinsic _mm_cvtt_roundsh_u64
+// (vcvttsh2usi r64, xmm {sae}).
 func AVX512FP16_MM_CVTT_ROUNDSH_U64(a M128, sae int32) uint64 {
 	return internal.AVX512FP16_MM_CVTT_ROUNDSH_U64(a, sae)
 }
 
-// AVX512FP16_MM_CVTI32_SH is _mm_cvti32_sh: Convert the signed 32-bit integer "b" to a
-// half-precision (16-bit) floating-point element, store the result in the lower element of
-// "dst", and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_CVTI32_SH does the same as the intrinsic _mm_cvti32_sh (vcvtsi2sh xmm,
+// xmm, r32).
 func AVX512FP16_MM_CVTI32_SH(a M128, b int32) M128 {
 	return internal.AVX512FP16_MM_CVTI32_SH(a, b)
 }
 
-// AVX512FP16_MM_CVT_ROUNDI32_SH is _mm_cvt_roundi32_sh: Convert the signed 32-bit integer
-// "b" to a half-precision (16-bit) floating-point element, store the result in the lower
-// element of "dst", and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst".
+// AVX512FP16_MM_CVT_ROUNDI32_SH does the same as the intrinsic _mm_cvt_roundi32_sh
+// (vcvtsi2sh xmm, xmm, r32 {er}).
 func AVX512FP16_MM_CVT_ROUNDI32_SH(a M128, b int32, rounding int32) M128 {
 	return internal.AVX512FP16_MM_CVT_ROUNDI32_SH(a, b, rounding)
 }
 
-// AVX512FP16_MM_CVTU32_SH is _mm_cvtu32_sh: Convert the unsigned 32-bit integer "b" to a
-// half-precision (16-bit) floating-point element, store the result in the lower element of
-// "dst", and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_CVTU32_SH does the same as the intrinsic _mm_cvtu32_sh (vcvtusi2sh xmm,
+// xmm, r32).
 func AVX512FP16_MM_CVTU32_SH(a M128, b uint32) M128 {
 	return internal.AVX512FP16_MM_CVTU32_SH(a, b)
 }
 
-// AVX512FP16_MM_CVT_ROUNDU32_SH is _mm_cvt_roundu32_sh: Convert the unsigned 32-bit
-// integer "b" to a half-precision (16-bit) floating-point element, store the result in the
-// lower element of "dst", and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst".
+// AVX512FP16_MM_CVT_ROUNDU32_SH does the same as the intrinsic _mm_cvt_roundu32_sh
+// (vcvtusi2sh xmm, xmm, r32 {er}).
 func AVX512FP16_MM_CVT_ROUNDU32_SH(a M128, b uint32, rounding int32) M128 {
 	return internal.AVX512FP16_MM_CVT_ROUNDU32_SH(a, b, rounding)
 }
 
-// AVX512FP16_MM_CVTI64_SH is _mm_cvti64_sh: Convert the signed 64-bit integer "b" to a
-// half-precision (16-bit) floating-point element, store the result in the lower element of
-// "dst", and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_CVTI64_SH does the same as the intrinsic _mm_cvti64_sh (vcvtsi2sh xmm,
+// xmm, r64).
 func AVX512FP16_MM_CVTI64_SH(a M128, b int64) M128 {
 	return internal.AVX512FP16_MM_CVTI64_SH(a, b)
 }
 
-// AVX512FP16_MM_CVT_ROUNDI64_SH is _mm_cvt_roundi64_sh: Convert the signed 64-bit integer
-// "b" to a half-precision (16-bit) floating-point element, store the result in the lower
-// element of "dst", and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst".
+// AVX512FP16_MM_CVT_ROUNDI64_SH does the same as the intrinsic _mm_cvt_roundi64_sh
+// (vcvtsi2sh xmm, xmm, r64 {er}).
 func AVX512FP16_MM_CVT_ROUNDI64_SH(a M128, b int64, rounding int32) M128 {
 	return internal.AVX512FP16_MM_CVT_ROUNDI64_SH(a, b, rounding)
 }
 
-// AVX512FP16_MM_CVTU64_SH is _mm_cvtu64_sh: Convert the unsigned 64-bit integer "b" to a
-// half-precision (16-bit) floating-point element, store the result in the lower element of
-// "dst", and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_CVTU64_SH does the same as the intrinsic _mm_cvtu64_sh (vcvtusi2sh xmm,
+// xmm, r64).
 func AVX512FP16_MM_CVTU64_SH(a M128, b uint64) M128 {
 	return internal.AVX512FP16_MM_CVTU64_SH(a, b)
 }
 
-// AVX512FP16_MM_CVT_ROUNDU64_SH is _mm_cvt_roundu64_sh: Convert the unsigned 64-bit
-// integer "b" to a half-precision (16-bit) floating-point element, store the result in the
-// lower element of "dst", and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst".
+// AVX512FP16_MM_CVT_ROUNDU64_SH does the same as the intrinsic _mm_cvt_roundu64_sh
+// (vcvtusi2sh xmm, xmm, r64 {er}).
 func AVX512FP16_MM_CVT_ROUNDU64_SH(a M128, b uint64, rounding int32) M128 {
 	return internal.AVX512FP16_MM_CVT_ROUNDU64_SH(a, b, rounding)
 }
 
-// AVX512FP16_MM_CVTSI16_SI128 is _mm_cvtsi16_si128: Copy 16-bit integer "a" to the lower
-// elements of "dst", and zero the upper elements of "dst".
+// AVX512FP16_MM_CVTSI16_SI128 does the same as the intrinsic _mm_cvtsi16_si128 (vmovw xmm,
+// r16).
 func AVX512FP16_MM_CVTSI16_SI128(a int16) M128 {
 	return internal.AVX512FP16_MM_CVTSI16_SI128(a)
 }
 
-// AVX512FP16_MM_CVTSI128_SI16 is _mm_cvtsi128_si16: Copy the lower 16-bit integer in "a"
-// to "dst".
+// AVX512FP16_MM_CVTSI128_SI16 does the same as the intrinsic _mm_cvtsi128_si16 (vmovw r16,
+// xmm).
 func AVX512FP16_MM_CVTSI128_SI16(a M128) int16 {
 	return internal.AVX512FP16_MM_CVTSI128_SI16(a)
 }
 
-// AVX512FP16_MM_CVTSH_H is _mm_cvtsh_h: Copy the lower half-precision (16-bit)
-// floating-point element of "a" to "dst".
+// AVX512FP16_MM_CVTSH_H does the same as the intrinsic _mm_cvtsh_h (a sequence).
 func AVX512FP16_MM_CVTSH_H(a M128) F16 {
 	return internal.AVX512FP16_MM_CVTSH_H(a)
 }
 
-// AVX512FP16_MM256_CVTSH_H is _mm256_cvtsh_h: Copy the lower half-precision (16-bit)
-// floating-point element of "a" to "dst".
+// AVX512FP16_MM256_CVTSH_H does the same as the intrinsic _mm256_cvtsh_h (a sequence).
 func AVX512FP16_MM256_CVTSH_H(a M256) F16 {
 	return internal.AVX512FP16_MM256_CVTSH_H(a)
 }
 
-// AVX512FP16_MM512_CVTSH_H is _mm512_cvtsh_h: Copy the lower half-precision (16-bit)
-// floating-point element of "a" to "dst".
+// AVX512FP16_MM512_CVTSH_H does the same as the intrinsic _mm512_cvtsh_h (a sequence).
 func AVX512FP16_MM512_CVTSH_H(a M512) F16 {
 	return internal.AVX512FP16_MM512_CVTSH_H(a)
 }
 
-// AVX512FP16_MM512_MAX_PH is _mm512_max_ph: Compare packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store packed maximum values in "dst".
+// AVX512FP16_MM512_MAX_PH does the same as the intrinsic _mm512_max_ph (vmaxph zmm, zmm,
+// zmm).
 func AVX512FP16_MM512_MAX_PH(a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MAX_PH(a, b)
 }
 
-// AVX512FP16_MM512_MASK_MAX_PH is _mm512_mask_max_ph: Compare packed half-precision
-// (16-bit) floating-point elements in "a" and "b", and store packed maximum values in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM512_MASK_MAX_PH does the same as the intrinsic _mm512_mask_max_ph (vmaxph
+// zmm {k}, zmm, zmm).
 func AVX512FP16_MM512_MASK_MAX_PH(src M512, k uint32, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_MAX_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM512_MASKZ_MAX_PH is _mm512_maskz_max_ph: Compare packed half-precision
-// (16-bit) floating-point elements in "a" and "b", and store packed maximum values in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512FP16_MM512_MASKZ_MAX_PH does the same as the intrinsic _mm512_maskz_max_ph (vmaxph
+// zmm {z}, zmm, zmm).
 func AVX512FP16_MM512_MASKZ_MAX_PH(k uint32, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_MAX_PH(k, a, b)
 }
 
-// AVX512FP16_MM512_MAX_ROUND_PH is _mm512_max_round_ph: Compare packed half-precision
-// (16-bit) floating-point elements in "a" and "b", and store packed maximum values in
-// "dst".
+// AVX512FP16_MM512_MAX_ROUND_PH does the same as the intrinsic _mm512_max_round_ph (vmaxph
+// zmm, zmm, zmm {sae}).
 func AVX512FP16_MM512_MAX_ROUND_PH(a M512, b M512, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MAX_ROUND_PH(a, b, sae)
 }
 
-// AVX512FP16_MM512_MASK_MAX_ROUND_PH is _mm512_mask_max_round_ph: Compare packed
-// half-precision (16-bit) floating-point elements in "a" and "b", and store packed maximum
-// values in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_MAX_ROUND_PH does the same as the intrinsic
+// _mm512_mask_max_round_ph (vmaxph zmm {k}, zmm, zmm {sae}).
 func AVX512FP16_MM512_MASK_MAX_ROUND_PH(src M512, k uint32, a M512, b M512, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_MAX_ROUND_PH(src, k, a, b, sae)
 }
 
-// AVX512FP16_MM512_MASKZ_MAX_ROUND_PH is _mm512_maskz_max_round_ph: Compare packed
-// half-precision (16-bit) floating-point elements in "a" and "b", and store packed maximum
-// values in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM512_MASKZ_MAX_ROUND_PH does the same as the intrinsic
+// _mm512_maskz_max_round_ph (vmaxph zmm {z}, zmm, zmm {sae}).
 func AVX512FP16_MM512_MASKZ_MAX_ROUND_PH(k uint32, a M512, b M512, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_MAX_ROUND_PH(k, a, b, sae)
 }
 
-// AVX512FP16_MM512_MIN_PH is _mm512_min_ph: Compare packed half-precision (16-bit)
-// floating-point elements in "a" and "b", and store packed minimum values in "dst".
+// AVX512FP16_MM512_MIN_PH does the same as the intrinsic _mm512_min_ph (vminph zmm, zmm,
+// zmm).
 func AVX512FP16_MM512_MIN_PH(a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MIN_PH(a, b)
 }
 
-// AVX512FP16_MM512_MASK_MIN_PH is _mm512_mask_min_ph: Compare packed half-precision
-// (16-bit) floating-point elements in "a" and "b", and store packed minimum values in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM512_MASK_MIN_PH does the same as the intrinsic _mm512_mask_min_ph (vminph
+// zmm {k}, zmm, zmm).
 func AVX512FP16_MM512_MASK_MIN_PH(src M512, k uint32, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_MIN_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM512_MASKZ_MIN_PH is _mm512_maskz_min_ph: Compare packed half-precision
-// (16-bit) floating-point elements in "a" and "b", and store packed minimum values in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512FP16_MM512_MASKZ_MIN_PH does the same as the intrinsic _mm512_maskz_min_ph (vminph
+// zmm {z}, zmm, zmm).
 func AVX512FP16_MM512_MASKZ_MIN_PH(k uint32, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_MIN_PH(k, a, b)
 }
 
-// AVX512FP16_MM512_MIN_ROUND_PH is _mm512_min_round_ph: Compare packed half-precision
-// (16-bit) floating-point elements in "a" and "b", and store packed minimum values in
-// "dst".
+// AVX512FP16_MM512_MIN_ROUND_PH does the same as the intrinsic _mm512_min_round_ph (vminph
+// zmm, zmm, zmm {sae}).
 func AVX512FP16_MM512_MIN_ROUND_PH(a M512, b M512, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MIN_ROUND_PH(a, b, sae)
 }
 
-// AVX512FP16_MM512_MASK_MIN_ROUND_PH is _mm512_mask_min_round_ph: Compare packed
-// half-precision (16-bit) floating-point elements in "a" and "b", and store packed minimum
-// values in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_MIN_ROUND_PH does the same as the intrinsic
+// _mm512_mask_min_round_ph (vminph zmm {k}, zmm, zmm {sae}).
 func AVX512FP16_MM512_MASK_MIN_ROUND_PH(src M512, k uint32, a M512, b M512, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_MIN_ROUND_PH(src, k, a, b, sae)
 }
 
-// AVX512FP16_MM512_MASKZ_MIN_ROUND_PH is _mm512_maskz_min_round_ph: Compare packed
-// half-precision (16-bit) floating-point elements in "a" and "b", and store packed minimum
-// values in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM512_MASKZ_MIN_ROUND_PH does the same as the intrinsic
+// _mm512_maskz_min_round_ph (vminph zmm {z}, zmm, zmm {sae}).
 func AVX512FP16_MM512_MASKZ_MIN_ROUND_PH(k uint32, a M512, b M512, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_MIN_ROUND_PH(k, a, b, sae)
 }
 
-// AVX512FP16_MM_REDUCE_SH is _mm_reduce_sh: Extract the reduced argument of the lower
-// half-precision (16-bit) floating-point element in "b" by the number of bits specified by
-// "imm8", store the result in the lower element of "dst", and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_REDUCE_SH does the same as the intrinsic _mm_reduce_sh (vreducesh xmm,
+// xmm, xmm, imm8).
 func AVX512FP16_MM_REDUCE_SH(a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512FP16_MM_REDUCE_SH(a, b, imm8)
 }
 
-// AVX512FP16_MM_REDUCE_ROUND_SH is _mm_reduce_round_sh: Extract the reduced argument of
-// the lower half-precision (16-bit) floating-point element in "b" by the number of bits
-// specified by "imm8", store the result in the lower element of "dst", and copy the upper
-// 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_REDUCE_ROUND_SH does the same as the intrinsic _mm_reduce_round_sh
+// (vreducesh xmm, xmm, xmm {sae}, imm8).
 func AVX512FP16_MM_REDUCE_ROUND_SH(a M128, b M128, imm8 int32, sae int32) M128 {
 	return internal.AVX512FP16_MM_REDUCE_ROUND_SH(a, b, imm8, sae)
 }
 
-// AVX512FP16_MM_MASK_REDUCE_SH is _mm_mask_reduce_sh: Extract the reduced argument of the
-// lower half-precision (16-bit) floating-point element in "b" by the number of bits
-// specified by "imm8", store the result in the lower element of "dst" using writemask "k"
-// (the element is copied from "src" when mask bit 0 is not set), and copy the upper 7
-// packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_REDUCE_SH does the same as the intrinsic _mm_mask_reduce_sh
+// (vreducesh xmm {k}, xmm, xmm, imm8).
 func AVX512FP16_MM_MASK_REDUCE_SH(src M128, k uint8, a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512FP16_MM_MASK_REDUCE_SH(src, k, a, b, imm8)
 }
 
-// AVX512FP16_MM_MASK_REDUCE_ROUND_SH is _mm_mask_reduce_round_sh: Extract the reduced
-// argument of the lower half-precision (16-bit) floating-point element in "b" by the
-// number of bits specified by "imm8", store the result in the lower element of "dst" using
-// writemask "k" (the element is copied from "src" when mask bit 0 is not set), and copy
-// the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_REDUCE_ROUND_SH does the same as the intrinsic
+// _mm_mask_reduce_round_sh (vreducesh xmm {k}, xmm, xmm {sae}, imm8).
 func AVX512FP16_MM_MASK_REDUCE_ROUND_SH(src M128, k uint8, a M128, b M128, imm8 int32, sae int32) M128 {
 	return internal.AVX512FP16_MM_MASK_REDUCE_ROUND_SH(src, k, a, b, imm8, sae)
 }
 
-// AVX512FP16_MM_MASKZ_REDUCE_SH is _mm_maskz_reduce_sh: Extract the reduced argument of
-// the lower half-precision (16-bit) floating-point element in "b" by the number of bits
-// specified by "imm8", store the result in the lower element of "dst" using zeromask "k"
-// (the element is zeroed out when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_REDUCE_SH does the same as the intrinsic _mm_maskz_reduce_sh
+// (vreducesh xmm {z}, xmm, xmm, imm8).
 func AVX512FP16_MM_MASKZ_REDUCE_SH(k uint8, a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_REDUCE_SH(k, a, b, imm8)
 }
 
-// AVX512FP16_MM_MASKZ_REDUCE_ROUND_SH is _mm_maskz_reduce_round_sh: Extract the reduced
-// argument of the lower half-precision (16-bit) floating-point element in "b" by the
-// number of bits specified by "imm8", store the result in the lower element of "dst" using
-// zeromask "k" (the element is zeroed out when mask bit 0 is not set), and copy the upper
-// 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_REDUCE_ROUND_SH does the same as the intrinsic
+// _mm_maskz_reduce_round_sh (vreducesh xmm {z}, xmm, xmm {sae}, imm8).
 func AVX512FP16_MM_MASKZ_REDUCE_ROUND_SH(k uint8, a M128, b M128, imm8 int32, sae int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_REDUCE_ROUND_SH(k, a, b, imm8, sae)
 }
 
-// AVX512FP16_MM_LOAD_SH is _mm_load_sh: Load a half-precision (16-bit) floating-point
-// element from memory into the lower element of "dst", and zero the upper elements.
+// AVX512FP16_MM_LOAD_SH does the same as the intrinsic _mm_load_sh (vmovsh xmm, m64).
 func AVX512FP16_MM_LOAD_SH(mem_addr []byte) M128 {
 	return internal.AVX512FP16_MM_LOAD_SH(mem_addr)
 }
 
-// AVX512FP16_MM_MASK_LOAD_SH is _mm_mask_load_sh: Load a half-precision (16-bit)
-// floating-point element from memory into the lower element of "dst" using writemask "k"
-// (the element is copied from "src" when mask bit 0 is not set), and set the upper
-// elements of "dst" to zero.
+// AVX512FP16_MM_MASK_LOAD_SH does the same as the intrinsic _mm_mask_load_sh (vmovsh xmm
+// {k}, m64).
 func AVX512FP16_MM_MASK_LOAD_SH(src M128, k uint8, mem_addr []byte) M128 {
 	return internal.AVX512FP16_MM_MASK_LOAD_SH(src, k, mem_addr)
 }
 
-// AVX512FP16_MM_MASKZ_LOAD_SH is _mm_maskz_load_sh: Load a half-precision (16-bit)
-// floating-point element from memory into the lower element of "dst" using zeromask "k"
-// (the element is zeroed out when mask bit 0 is not set), and set the upper elements of
-// "dst" to zero.
+// AVX512FP16_MM_MASKZ_LOAD_SH does the same as the intrinsic _mm_maskz_load_sh (vmovsh xmm
+// {z}, m64).
 func AVX512FP16_MM_MASKZ_LOAD_SH(k uint8, mem_addr []byte) M128 {
 	return internal.AVX512FP16_MM_MASKZ_LOAD_SH(k, mem_addr)
 }
 
-// AVX512FP16_MM512_LOAD_PH is _mm512_load_ph: Load 512-bits (composed of 32 packed
-// half-precision (16-bit) floating-point elements) from memory into "dst". "mem_addr" must
-// be aligned on a 64-byte boundary or a general-protection exception may be generated.
+// AVX512FP16_MM512_LOAD_PH does the same as the intrinsic _mm512_load_ph (vmovaps zmm,
+// m512).
 func AVX512FP16_MM512_LOAD_PH(mem_addr []byte) M512 {
 	return internal.AVX512FP16_MM512_LOAD_PH(mem_addr)
 }
 
-// AVX512FP16_MM512_LOADU_PH is _mm512_loadu_ph: Load 512-bits (composed of 32 packed
-// half-precision (16-bit) floating-point elements) from memory into "dst". "mem_addr" does
-// not need to be aligned on any particular boundary.
+// AVX512FP16_MM512_LOADU_PH does the same as the intrinsic _mm512_loadu_ph (vmovups zmm,
+// m512).
 func AVX512FP16_MM512_LOADU_PH(mem_addr []byte) M512 {
 	return internal.AVX512FP16_MM512_LOADU_PH(mem_addr)
 }
 
-// AVX512FP16_MM_STORE_SH is _mm_store_sh: Store the lower half-precision (16-bit)
-// floating-point element from "a" into memory.
+// AVX512FP16_MM_STORE_SH does the same as the intrinsic _mm_store_sh (vmovsh m16, xmm).
 func AVX512FP16_MM_STORE_SH(mem_addr []byte, a M128) {
 	internal.AVX512FP16_MM_STORE_SH(mem_addr, a)
 }
 
-// AVX512FP16_MM_MASK_STORE_SH is _mm_mask_store_sh: Store the lower half-precision
-// (16-bit) floating-point element from "a" into memory using writemask "k".
+// AVX512FP16_MM_MASK_STORE_SH does the same as the intrinsic _mm_mask_store_sh (vmovsh m16
+// {k}, xmm).
 func AVX512FP16_MM_MASK_STORE_SH(mem_addr []byte, k uint8, a M128) {
 	internal.AVX512FP16_MM_MASK_STORE_SH(mem_addr, k, a)
 }
 
-// AVX512FP16_MM512_STORE_PH is _mm512_store_ph: Store 512-bits (composed of 32 packed
-// half-precision (16-bit) floating-point elements) from "a" into memory. "mem_addr" must
-// be aligned on a 64-byte boundary or a general-protection exception may be generated.
+// AVX512FP16_MM512_STORE_PH does the same as the intrinsic _mm512_store_ph (vmovaps m512,
+// zmm).
 func AVX512FP16_MM512_STORE_PH(mem_addr []byte, a M512) {
 	internal.AVX512FP16_MM512_STORE_PH(mem_addr, a)
 }
 
-// AVX512FP16_MM512_STOREU_PH is _mm512_storeu_ph: Store 512-bits (composed of 32 packed
-// half-precision (16-bit) floating-point elements) from "a" into memory. "mem_addr" does
-// not need to be aligned on any particular boundary.
+// AVX512FP16_MM512_STOREU_PH does the same as the intrinsic _mm512_storeu_ph (vmovups
+// m512, zmm).
 func AVX512FP16_MM512_STOREU_PH(mem_addr []byte, a M512) {
 	internal.AVX512FP16_MM512_STOREU_PH(mem_addr, a)
 }
 
-// AVX512FP16_MM_MOVE_SH is _mm_move_sh: Move the lower half-precision (16-bit)
-// floating-point element from "b" to the lower element of "dst", and copy the upper 7
-// packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MOVE_SH does the same as the intrinsic _mm_move_sh (vmovsh xmm, xmm, xmm).
 func AVX512FP16_MM_MOVE_SH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MOVE_SH(a, b)
 }
 
-// AVX512FP16_MM_MASK_MOVE_SH is _mm_mask_move_sh: Move the lower half-precision (16-bit)
-// floating-point element from "b" to the lower element of "dst" using writemask "k" (the
-// element is copied from "src" when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_MOVE_SH does the same as the intrinsic _mm_mask_move_sh (vmovsh xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_MOVE_SH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_MOVE_SH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_MOVE_SH is _mm_maskz_move_sh: Move the lower half-precision (16-bit)
-// floating-point element from "b" to the lower element of "dst" using zeromask "k" (the
-// element is zeroed out when mask bit 0 is not set), and copy the upper 7 packed elements
-// from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_MOVE_SH does the same as the intrinsic _mm_maskz_move_sh (vmovsh xmm
+// {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_MOVE_SH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_MOVE_SH(k, a, b)
 }
 
-// AVX512FP16_MM512_ROUNDSCALE_PH is _mm512_roundscale_ph: Round packed half-precision
-// (16-bit) floating-point elements in "a" to the number of fraction bits specified by
-// "imm8", and store the results in "dst".
+// AVX512FP16_MM512_ROUNDSCALE_PH does the same as the intrinsic _mm512_roundscale_ph
+// (vrndscaleph zmm, zmm, imm8).
 func AVX512FP16_MM512_ROUNDSCALE_PH(a M512, imm8 int32) M512 {
 	return internal.AVX512FP16_MM512_ROUNDSCALE_PH(a, imm8)
 }
 
-// AVX512FP16_MM512_ROUNDSCALE_ROUND_PH is _mm512_roundscale_round_ph: Round packed
-// half-precision (16-bit) floating-point elements in "a" to the number of fraction bits
-// specified by "imm8", and store the results in "dst".
+// AVX512FP16_MM512_ROUNDSCALE_ROUND_PH does the same as the intrinsic
+// _mm512_roundscale_round_ph (vrndscaleph zmm, zmm {sae}, imm8).
 func AVX512FP16_MM512_ROUNDSCALE_ROUND_PH(a M512, imm8 int32, sae int32) M512 {
 	return internal.AVX512FP16_MM512_ROUNDSCALE_ROUND_PH(a, imm8, sae)
 }
 
-// AVX512FP16_MM512_MASK_ROUNDSCALE_PH is _mm512_mask_roundscale_ph: Round packed
-// half-precision (16-bit) floating-point elements in "a" to the number of fraction bits
-// specified by "imm8", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_ROUNDSCALE_PH does the same as the intrinsic
+// _mm512_mask_roundscale_ph (vrndscaleph zmm {k}, zmm, imm8).
 func AVX512FP16_MM512_MASK_ROUNDSCALE_PH(src M512, k uint32, a M512, imm8 int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_ROUNDSCALE_PH(src, k, a, imm8)
 }
 
-// AVX512FP16_MM512_MASK_ROUNDSCALE_ROUND_PH is _mm512_mask_roundscale_round_ph: Round
-// packed half-precision (16-bit) floating-point elements in "a" to the number of fraction
-// bits specified by "imm8", and store the results in "dst" using writemask "k" (elements
-// are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_ROUNDSCALE_ROUND_PH does the same as the intrinsic
+// _mm512_mask_roundscale_round_ph (vrndscaleph zmm {k}, zmm {sae}, imm8).
 func AVX512FP16_MM512_MASK_ROUNDSCALE_ROUND_PH(src M512, k uint32, a M512, imm8 int32, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_ROUNDSCALE_ROUND_PH(src, k, a, imm8, sae)
 }
 
-// AVX512FP16_MM512_MASKZ_ROUNDSCALE_PH is _mm512_maskz_roundscale_ph: Round packed
-// half-precision (16-bit) floating-point elements in "a" to the number of fraction bits
-// specified by "imm8", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_ROUNDSCALE_PH does the same as the intrinsic
+// _mm512_maskz_roundscale_ph (vrndscaleph zmm {z}, zmm, imm8).
 func AVX512FP16_MM512_MASKZ_ROUNDSCALE_PH(k uint32, a M512, imm8 int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_ROUNDSCALE_PH(k, a, imm8)
 }
 
-// AVX512FP16_MM512_MASKZ_ROUNDSCALE_ROUND_PH is _mm512_maskz_roundscale_round_ph: Round
-// packed half-precision (16-bit) floating-point elements in "a" to the number of fraction
-// bits specified by "imm8", and store the results in "dst" using zeromask "k" (elements
-// are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_ROUNDSCALE_ROUND_PH does the same as the intrinsic
+// _mm512_maskz_roundscale_round_ph (vrndscaleph zmm {z}, zmm {sae}, imm8).
 func AVX512FP16_MM512_MASKZ_ROUNDSCALE_ROUND_PH(k uint32, a M512, imm8 int32, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_ROUNDSCALE_ROUND_PH(k, a, imm8, sae)
 }
 
-// AVX512FP16_MM_ROUNDSCALE_SH is _mm_roundscale_sh: Round the lower half-precision
-// (16-bit) floating-point element in "b" to the number of fraction bits specified by
-// "imm8", store the result in the lower element of "dst", and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_ROUNDSCALE_SH does the same as the intrinsic _mm_roundscale_sh
+// (vrndscalesh xmm, xmm, xmm, imm8).
 func AVX512FP16_MM_ROUNDSCALE_SH(a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512FP16_MM_ROUNDSCALE_SH(a, b, imm8)
 }
 
-// AVX512FP16_MM_ROUNDSCALE_ROUND_SH is _mm_roundscale_round_sh: Round the lower
-// half-precision (16-bit) floating-point element in "b" to the number of fraction bits
-// specified by "imm8", store the result in the lower element of "dst", and copy the upper
-// 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_ROUNDSCALE_ROUND_SH does the same as the intrinsic _mm_roundscale_round_sh
+// (vrndscalesh xmm, xmm, xmm {sae}, imm8).
 func AVX512FP16_MM_ROUNDSCALE_ROUND_SH(a M128, b M128, imm8 int32, sae int32) M128 {
 	return internal.AVX512FP16_MM_ROUNDSCALE_ROUND_SH(a, b, imm8, sae)
 }
 
-// AVX512FP16_MM_MASK_ROUNDSCALE_SH is _mm_mask_roundscale_sh: Round the lower
-// half-precision (16-bit) floating-point element in "b" to the number of fraction bits
-// specified by "imm8", store the result in the lower element of "dst" using writemask "k"
-// (the element is copied from "src" when mask bit 0 is not set), and copy the upper 7
-// packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_ROUNDSCALE_SH does the same as the intrinsic _mm_mask_roundscale_sh
+// (vrndscalesh xmm {k}, xmm, xmm, imm8).
 func AVX512FP16_MM_MASK_ROUNDSCALE_SH(src M128, k uint8, a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512FP16_MM_MASK_ROUNDSCALE_SH(src, k, a, b, imm8)
 }
 
-// AVX512FP16_MM_MASK_ROUNDSCALE_ROUND_SH is _mm_mask_roundscale_round_sh: Round the lower
-// half-precision (16-bit) floating-point element in "b" to the number of fraction bits
-// specified by "imm8", store the result in the lower element of "dst" using writemask "k"
-// (the element is copied from "src" when mask bit 0 is not set), and copy the upper 7
-// packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASK_ROUNDSCALE_ROUND_SH does the same as the intrinsic
+// _mm_mask_roundscale_round_sh (vrndscalesh xmm {k}, xmm, xmm {sae}, imm8).
 func AVX512FP16_MM_MASK_ROUNDSCALE_ROUND_SH(src M128, k uint8, a M128, b M128, imm8 int32, sae int32) M128 {
 	return internal.AVX512FP16_MM_MASK_ROUNDSCALE_ROUND_SH(src, k, a, b, imm8, sae)
 }
 
-// AVX512FP16_MM_MASKZ_ROUNDSCALE_SH is _mm_maskz_roundscale_sh: Round the lower
-// half-precision (16-bit) floating-point element in "b" to the number of fraction bits
-// specified by "imm8", store the result in the lower element of "dst" using zeromask "k"
-// (the element is zeroed out when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_ROUNDSCALE_SH does the same as the intrinsic _mm_maskz_roundscale_sh
+// (vrndscalesh xmm {z}, xmm, xmm, imm8).
 func AVX512FP16_MM_MASKZ_ROUNDSCALE_SH(k uint8, a M128, b M128, imm8 int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_ROUNDSCALE_SH(k, a, b, imm8)
 }
 
-// AVX512FP16_MM_MASKZ_ROUNDSCALE_ROUND_SH is _mm_maskz_roundscale_round_sh: Round the
-// lower half-precision (16-bit) floating-point element in "b" to the number of fraction
-// bits specified by "imm8", store the result in the lower element of "dst" using zeromask
-// "k" (the element is zeroed out when mask bit 0 is not set), and copy the upper 7 packed
-// elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_ROUNDSCALE_ROUND_SH does the same as the intrinsic
+// _mm_maskz_roundscale_round_sh (vrndscalesh xmm {z}, xmm, xmm {sae}, imm8).
 func AVX512FP16_MM_MASKZ_ROUNDSCALE_ROUND_SH(k uint8, a M128, b M128, imm8 int32, sae int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_ROUNDSCALE_ROUND_SH(k, a, b, imm8, sae)
 }
 
-// AVX512FP16_MM512_GETEXP_PH is _mm512_getexp_ph: Convert the exponent of each packed
-// half-precision (16-bit) floating-point element in "a" to a half-precision (16-bit)
-// floating-point number representing the integer exponent, and store the results in "dst".
-// This intrinsic essentially calculates "floor(log2(x))" for each element.
+// AVX512FP16_MM512_GETEXP_PH does the same as the intrinsic _mm512_getexp_ph (vgetexpph
+// zmm, zmm).
 func AVX512FP16_MM512_GETEXP_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_GETEXP_PH(a)
 }
 
-// AVX512FP16_MM512_GETEXP_ROUND_PH is _mm512_getexp_round_ph: Convert the exponent of each
-// packed half-precision (16-bit) floating-point element in "a" to a half-precision
-// (16-bit) floating-point number representing the integer exponent, and store the results
-// in "dst". This intrinsic essentially calculates "floor(log2(x))" for each element.
+// AVX512FP16_MM512_GETEXP_ROUND_PH does the same as the intrinsic _mm512_getexp_round_ph
+// (vgetexpph zmm, zmm {sae}).
 func AVX512FP16_MM512_GETEXP_ROUND_PH(a M512, sae int32) M512 {
 	return internal.AVX512FP16_MM512_GETEXP_ROUND_PH(a, sae)
 }
 
-// AVX512FP16_MM512_MASK_GETEXP_PH is _mm512_mask_getexp_ph: Convert the exponent of each
-// packed half-precision (16-bit) floating-point element in "a" to a half-precision
-// (16-bit) floating-point number representing the integer exponent, and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set). This intrinsic essentially calculates "floor(log2(x))" for each
-// element.
+// AVX512FP16_MM512_MASK_GETEXP_PH does the same as the intrinsic _mm512_mask_getexp_ph
+// (vgetexpph zmm {k}, zmm).
 func AVX512FP16_MM512_MASK_GETEXP_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_GETEXP_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_GETEXP_ROUND_PH is _mm512_mask_getexp_round_ph: Convert the
-// exponent of each packed half-precision (16-bit) floating-point element in "a" to a
-// half-precision (16-bit) floating-point number representing the integer exponent, and
-// store the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). This intrinsic essentially calculates
-// "floor(log2(x))" for each element.
+// AVX512FP16_MM512_MASK_GETEXP_ROUND_PH does the same as the intrinsic
+// _mm512_mask_getexp_round_ph (vgetexpph zmm {k}, zmm {sae}).
 func AVX512FP16_MM512_MASK_GETEXP_ROUND_PH(src M512, k uint32, a M512, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_GETEXP_ROUND_PH(src, k, a, sae)
 }
 
-// AVX512FP16_MM512_MASKZ_GETEXP_PH is _mm512_maskz_getexp_ph: Convert the exponent of each
-// packed half-precision (16-bit) floating-point element in "a" to a half-precision
-// (16-bit) floating-point number representing the integer exponent, and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set). This intrinsic essentially calculates "floor(log2(x))" for each element.
+// AVX512FP16_MM512_MASKZ_GETEXP_PH does the same as the intrinsic _mm512_maskz_getexp_ph
+// (vgetexpph zmm {z}, zmm).
 func AVX512FP16_MM512_MASKZ_GETEXP_PH(k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_GETEXP_PH(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_GETEXP_ROUND_PH is _mm512_maskz_getexp_round_ph: Convert the
-// exponent of each packed half-precision (16-bit) floating-point element in "a" to a
-// half-precision (16-bit) floating-point number representing the integer exponent, and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). This intrinsic essentially calculates
-// "floor(log2(x))" for each element.
+// AVX512FP16_MM512_MASKZ_GETEXP_ROUND_PH does the same as the intrinsic
+// _mm512_maskz_getexp_round_ph (vgetexpph zmm {z}, zmm {sae}).
 func AVX512FP16_MM512_MASKZ_GETEXP_ROUND_PH(k uint32, a M512, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_GETEXP_ROUND_PH(k, a, sae)
 }
 
-// AVX512FP16_MM_GETEXP_SH is _mm_getexp_sh: Convert the exponent of the lower
-// half-precision (16-bit) floating-point element in "b" to a half-precision (16-bit)
-// floating-point number representing the integer exponent, store the result in the lower
-// element of "dst", and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst". This intrinsic essentially calculates "floor(log2(x))" for the lower element.
+// AVX512FP16_MM_GETEXP_SH does the same as the intrinsic _mm_getexp_sh (vgetexpsh xmm,
+// xmm, xmm).
 func AVX512FP16_MM_GETEXP_SH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_GETEXP_SH(a, b)
 }
 
-// AVX512FP16_MM_GETEXP_ROUND_SH is _mm_getexp_round_sh: Convert the exponent of the lower
-// half-precision (16-bit) floating-point element in "b" to a half-precision (16-bit)
-// floating-point number representing the integer exponent, store the result in the lower
-// element of "dst", and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst". This intrinsic essentially calculates "floor(log2(x))" for the lower element.
+// AVX512FP16_MM_GETEXP_ROUND_SH does the same as the intrinsic _mm_getexp_round_sh
+// (vgetexpsh xmm, xmm, xmm {sae}).
 func AVX512FP16_MM_GETEXP_ROUND_SH(a M128, b M128, sae int32) M128 {
 	return internal.AVX512FP16_MM_GETEXP_ROUND_SH(a, b, sae)
 }
 
-// AVX512FP16_MM_MASK_GETEXP_SH is _mm_mask_getexp_sh: Convert the exponent of the lower
-// half-precision (16-bit) floating-point element in "b" to a half-precision (16-bit)
-// floating-point number representing the integer exponent, store the result in the lower
-// element of "dst" using writemask "k" (the element is copied from "src" when mask bit 0
-// is not set), and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst". This intrinsic essentially calculates "floor(log2(x))" for the lower element.
+// AVX512FP16_MM_MASK_GETEXP_SH does the same as the intrinsic _mm_mask_getexp_sh
+// (vgetexpsh xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_GETEXP_SH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_GETEXP_SH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASK_GETEXP_ROUND_SH is _mm_mask_getexp_round_sh: Convert the exponent of
-// the lower half-precision (16-bit) floating-point element in "b" to a half-precision
-// (16-bit) floating-point number representing the integer exponent, store the result in
-// the lower element of "dst" using writemask "k" (the element is copied from "src" when
-// mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst". This intrinsic essentially calculates "floor(log2(x))" for the lower
-// element.
+// AVX512FP16_MM_MASK_GETEXP_ROUND_SH does the same as the intrinsic
+// _mm_mask_getexp_round_sh (vgetexpsh xmm {k}, xmm, xmm {sae}).
 func AVX512FP16_MM_MASK_GETEXP_ROUND_SH(src M128, k uint8, a M128, b M128, sae int32) M128 {
 	return internal.AVX512FP16_MM_MASK_GETEXP_ROUND_SH(src, k, a, b, sae)
 }
 
-// AVX512FP16_MM_MASKZ_GETEXP_SH is _mm_maskz_getexp_sh: Convert the exponent of the lower
-// half-precision (16-bit) floating-point element in "b" to a half-precision (16-bit)
-// floating-point number representing the integer exponent, store the result in the lower
-// element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not
-// set), and copy the upper 7 packed elements from "a" to the upper elements of "dst". This
-// intrinsic essentially calculates "floor(log2(x))" for the lower element.
+// AVX512FP16_MM_MASKZ_GETEXP_SH does the same as the intrinsic _mm_maskz_getexp_sh
+// (vgetexpsh xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_GETEXP_SH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_GETEXP_SH(k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_GETEXP_ROUND_SH is _mm_maskz_getexp_round_sh: Convert the exponent
-// of the lower half-precision (16-bit) floating-point element in "b" to a half-precision
-// (16-bit) floating-point number representing the integer exponent, store the result in
-// the lower element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0
-// is not set), and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst". This intrinsic essentially calculates "floor(log2(x))" for the lower element.
+// AVX512FP16_MM_MASKZ_GETEXP_ROUND_SH does the same as the intrinsic
+// _mm_maskz_getexp_round_sh (vgetexpsh xmm {z}, xmm, xmm {sae}).
 func AVX512FP16_MM_MASKZ_GETEXP_ROUND_SH(k uint8, a M128, b M128, sae int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_GETEXP_ROUND_SH(k, a, b, sae)
 }
 
-// AVX512FP16_MM512_GETMANT_PH is _mm512_getmant_ph: Normalize the mantissas of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
-// This intrinsic essentially calculates "±(2^k)*|x.significand|", where "k" depends on
-// the interval range defined by "norm" and the sign depends on "sign" and the source sign.
+// AVX512FP16_MM512_GETMANT_PH does the same as the intrinsic _mm512_getmant_ph (vgetmantph
+// zmm, zmm, imm8).
 func AVX512FP16_MM512_GETMANT_PH(a M512, norm int32, sign int32) M512 {
 	return internal.AVX512FP16_MM512_GETMANT_PH(a, norm, sign)
 }
 
-// AVX512FP16_MM512_GETMANT_ROUND_PH is _mm512_getmant_round_ph: Normalize the mantissas of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst". This intrinsic essentially calculates "±(2^k)*|x.significand|", where "k"
-// depends on the interval range defined by "norm" and the sign depends on "sign" and the
-// source sign.
+// AVX512FP16_MM512_GETMANT_ROUND_PH does the same as the intrinsic _mm512_getmant_round_ph
+// (vgetmantph zmm, zmm {sae}, imm8).
 func AVX512FP16_MM512_GETMANT_ROUND_PH(a M512, norm int32, sign int32, sae int32) M512 {
 	return internal.AVX512FP16_MM512_GETMANT_ROUND_PH(a, norm, sign, sae)
 }
 
-// AVX512FP16_MM512_MASK_GETMANT_PH is _mm512_mask_getmant_ph: Normalize the mantissas of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set). This intrinsic essentially calculates "±(2^k)*|x.significand|", where
-// "k" depends on the interval range defined by "norm" and the sign depends on "sign" and
-// the source sign.
+// AVX512FP16_MM512_MASK_GETMANT_PH does the same as the intrinsic _mm512_mask_getmant_ph
+// (vgetmantph zmm {k}, zmm, imm8).
 func AVX512FP16_MM512_MASK_GETMANT_PH(src M512, k uint32, a M512, norm int32, sign int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_GETMANT_PH(src, k, a, norm, sign)
 }
 
-// AVX512FP16_MM512_MASK_GETMANT_ROUND_PH is _mm512_mask_getmant_round_ph: Normalize the
-// mantissas of packed half-precision (16-bit) floating-point elements in "a", and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set). This intrinsic essentially calculates
-// "±(2^k)*|x.significand|", where "k" depends on the interval range defined by "norm" and
-// the sign depends on "sign" and the source sign.
+// AVX512FP16_MM512_MASK_GETMANT_ROUND_PH does the same as the intrinsic
+// _mm512_mask_getmant_round_ph (vgetmantph zmm {k}, zmm {sae}, imm8).
 func AVX512FP16_MM512_MASK_GETMANT_ROUND_PH(src M512, k uint32, a M512, norm int32, sign int32, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_GETMANT_ROUND_PH(src, k, a, norm, sign, sae)
 }
 
-// AVX512FP16_MM512_MASKZ_GETMANT_PH is _mm512_maskz_getmant_ph: Normalize the mantissas of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set). This intrinsic essentially calculates "±(2^k)*|x.significand|", where "k" depends
-// on the interval range defined by "norm" and the sign depends on "sign" and the source
-// sign.
+// AVX512FP16_MM512_MASKZ_GETMANT_PH does the same as the intrinsic _mm512_maskz_getmant_ph
+// (vgetmantph zmm {z}, zmm, imm8).
 func AVX512FP16_MM512_MASKZ_GETMANT_PH(k uint32, a M512, norm int32, sign int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_GETMANT_PH(k, a, norm, sign)
 }
 
-// AVX512FP16_MM512_MASKZ_GETMANT_ROUND_PH is _mm512_maskz_getmant_round_ph: Normalize the
-// mantissas of packed half-precision (16-bit) floating-point elements in "a", and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set). This intrinsic essentially calculates "±(2^k)*|x.significand|",
-// where "k" depends on the interval range defined by "norm" and the sign depends on "sign"
-// and the source sign.
+// AVX512FP16_MM512_MASKZ_GETMANT_ROUND_PH does the same as the intrinsic
+// _mm512_maskz_getmant_round_ph (vgetmantph zmm {z}, zmm {sae}, imm8).
 func AVX512FP16_MM512_MASKZ_GETMANT_ROUND_PH(k uint32, a M512, norm int32, sign int32, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_GETMANT_ROUND_PH(k, a, norm, sign, sae)
 }
 
-// AVX512FP16_MM_GETMANT_SH is _mm_getmant_sh: Normalize the mantissas of the lower
-// half-precision (16-bit) floating-point element in "b", store the result in the lower
-// element of "dst", and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst". This intrinsic essentially calculates "±(2^k)*|x.significand|", where "k"
-// depends on the interval range defined by "norm" and the sign depends on "sign" and the
-// source sign.
+// AVX512FP16_MM_GETMANT_SH does the same as the intrinsic _mm_getmant_sh (vgetmantsh xmm,
+// xmm, xmm, imm8).
 func AVX512FP16_MM_GETMANT_SH(a M128, b M128, norm int32, sign int32) M128 {
 	return internal.AVX512FP16_MM_GETMANT_SH(a, b, norm, sign)
 }
 
-// AVX512FP16_MM_GETMANT_ROUND_SH is _mm_getmant_round_sh: Normalize the mantissas of the
-// lower half-precision (16-bit) floating-point element in "b", store the result in the
-// lower element of "dst", and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst". This intrinsic essentially calculates "±(2^k)*|x.significand|",
-// where "k" depends on the interval range defined by "norm" and the sign depends on "sign"
-// and the source sign.
+// AVX512FP16_MM_GETMANT_ROUND_SH does the same as the intrinsic _mm_getmant_round_sh
+// (vgetmantsh xmm, xmm, xmm {sae}, imm8).
 func AVX512FP16_MM_GETMANT_ROUND_SH(a M128, b M128, norm int32, sign int32, sae int32) M128 {
 	return internal.AVX512FP16_MM_GETMANT_ROUND_SH(a, b, norm, sign, sae)
 }
 
-// AVX512FP16_MM_MASK_GETMANT_SH is _mm_mask_getmant_sh: Normalize the mantissas of the
-// lower half-precision (16-bit) floating-point element in "b", store the result in the
-// lower element of "dst" using writemask "k" (the element is copied from "src" when mask
-// bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper elements
-// of "dst". This intrinsic essentially calculates "±(2^k)*|x.significand|", where "k"
-// depends on the interval range defined by "norm" and the sign depends on "sign" and the
-// source sign.
+// AVX512FP16_MM_MASK_GETMANT_SH does the same as the intrinsic _mm_mask_getmant_sh
+// (vgetmantsh xmm {k}, xmm, xmm, imm8).
 func AVX512FP16_MM_MASK_GETMANT_SH(src M128, k uint8, a M128, b M128, norm int32, sign int32) M128 {
 	return internal.AVX512FP16_MM_MASK_GETMANT_SH(src, k, a, b, norm, sign)
 }
 
-// AVX512FP16_MM_MASK_GETMANT_ROUND_SH is _mm_mask_getmant_round_sh: Normalize the
-// mantissas of the lower half-precision (16-bit) floating-point element in "b", store the
-// result in the lower element of "dst" using writemask "k" (the element is copied from
-// "src" when mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the
-// upper elements of "dst". This intrinsic essentially calculates
-// "±(2^k)*|x.significand|", where "k" depends on the interval range defined by "norm" and
-// the sign depends on "sign" and the source sign.
+// AVX512FP16_MM_MASK_GETMANT_ROUND_SH does the same as the intrinsic
+// _mm_mask_getmant_round_sh (vgetmantsh xmm {k}, xmm, xmm {sae}, imm8).
 func AVX512FP16_MM_MASK_GETMANT_ROUND_SH(src M128, k uint8, a M128, b M128, norm int32, sign int32, sae int32) M128 {
 	return internal.AVX512FP16_MM_MASK_GETMANT_ROUND_SH(src, k, a, b, norm, sign, sae)
 }
 
-// AVX512FP16_MM_MASKZ_GETMANT_SH is _mm_maskz_getmant_sh: Normalize the mantissas of the
-// lower half-precision (16-bit) floating-point element in "b", store the result in the
-// lower element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is
-// not set), and copy the upper 7 packed elements from "a" to the upper elements of "dst".
-// This intrinsic essentially calculates "±(2^k)*|x.significand|", where "k" depends on
-// the interval range defined by "norm" and the sign depends on "sign" and the source sign.
+// AVX512FP16_MM_MASKZ_GETMANT_SH does the same as the intrinsic _mm_maskz_getmant_sh
+// (vgetmantsh xmm {z}, xmm, xmm, imm8).
 func AVX512FP16_MM_MASKZ_GETMANT_SH(k uint8, a M128, b M128, norm int32, sign int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_GETMANT_SH(k, a, b, norm, sign)
 }
 
-// AVX512FP16_MM_MASKZ_GETMANT_ROUND_SH is _mm_maskz_getmant_round_sh: Normalize the
-// mantissas of the lower half-precision (16-bit) floating-point element in "b", store the
-// result in the lower element of "dst" using zeromask "k" (the element is zeroed out when
-// mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst". This intrinsic essentially calculates "±(2^k)*|x.significand|",
-// where "k" depends on the interval range defined by "norm" and the sign depends on "sign"
-// and the source sign.
+// AVX512FP16_MM_MASKZ_GETMANT_ROUND_SH does the same as the intrinsic
+// _mm_maskz_getmant_round_sh (vgetmantsh xmm {z}, xmm, xmm {sae}, imm8).
 func AVX512FP16_MM_MASKZ_GETMANT_ROUND_SH(k uint8, a M128, b M128, norm int32, sign int32, sae int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_GETMANT_ROUND_SH(k, a, b, norm, sign, sae)
 }
 
-// AVX512FP16_MM512_REDUCE_PH is _mm512_reduce_ph: Extract the reduced argument of packed
-// half-precision (16-bit) floating-point elements in "a" by the number of bits specified
-// by "imm8", and store the results in "dst".
+// AVX512FP16_MM512_REDUCE_PH does the same as the intrinsic _mm512_reduce_ph (vreduceph
+// zmm, zmm, imm8).
 func AVX512FP16_MM512_REDUCE_PH(a M512, imm8 int32) M512 {
 	return internal.AVX512FP16_MM512_REDUCE_PH(a, imm8)
 }
 
-// AVX512FP16_MM512_REDUCE_ROUND_PH is _mm512_reduce_round_ph: Extract the reduced argument
-// of packed half-precision (16-bit) floating-point elements in "a" by the number of bits
-// specified by "imm8", and store the results in "dst".
+// AVX512FP16_MM512_REDUCE_ROUND_PH does the same as the intrinsic _mm512_reduce_round_ph
+// (vreduceph zmm, zmm {sae}, imm8).
 func AVX512FP16_MM512_REDUCE_ROUND_PH(a M512, imm8 int32, sae int32) M512 {
 	return internal.AVX512FP16_MM512_REDUCE_ROUND_PH(a, imm8, sae)
 }
 
-// AVX512FP16_MM512_MASK_REDUCE_PH is _mm512_mask_reduce_ph: Extract the reduced argument
-// of packed half-precision (16-bit) floating-point elements in "a" by the number of bits
-// specified by "imm8", and store the results in "dst" using writemask "k" (elements are
-// copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_REDUCE_PH does the same as the intrinsic _mm512_mask_reduce_ph
+// (vreduceph zmm {k}, zmm, imm8).
 func AVX512FP16_MM512_MASK_REDUCE_PH(src M512, k uint32, a M512, imm8 int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_REDUCE_PH(src, k, a, imm8)
 }
 
-// AVX512FP16_MM512_MASK_REDUCE_ROUND_PH is _mm512_mask_reduce_round_ph: Extract the
-// reduced argument of packed half-precision (16-bit) floating-point elements in "a" by the
-// number of bits specified by "imm8", and store the results in "dst" using writemask "k"
-// (elements are copied from "src" when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_REDUCE_ROUND_PH does the same as the intrinsic
+// _mm512_mask_reduce_round_ph (vreduceph zmm {k}, zmm {sae}, imm8).
 func AVX512FP16_MM512_MASK_REDUCE_ROUND_PH(src M512, k uint32, a M512, imm8 int32, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_REDUCE_ROUND_PH(src, k, a, imm8, sae)
 }
 
-// AVX512FP16_MM512_MASKZ_REDUCE_PH is _mm512_maskz_reduce_ph: Extract the reduced argument
-// of packed half-precision (16-bit) floating-point elements in "a" by the number of bits
-// specified by "imm8", and store the results in "dst" using zeromask "k" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_REDUCE_PH does the same as the intrinsic _mm512_maskz_reduce_ph
+// (vreduceph zmm {z}, zmm, imm8).
 func AVX512FP16_MM512_MASKZ_REDUCE_PH(k uint32, a M512, imm8 int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_REDUCE_PH(k, a, imm8)
 }
 
-// AVX512FP16_MM512_MASKZ_REDUCE_ROUND_PH is _mm512_maskz_reduce_round_ph: Extract the
-// reduced argument of packed half-precision (16-bit) floating-point elements in "a" by the
-// number of bits specified by "imm8", and store the results in "dst" using zeromask "k"
-// (elements are zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASKZ_REDUCE_ROUND_PH does the same as the intrinsic
+// _mm512_maskz_reduce_round_ph (vreduceph zmm {z}, zmm {sae}, imm8).
 func AVX512FP16_MM512_MASKZ_REDUCE_ROUND_PH(k uint32, a M512, imm8 int32, sae int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_REDUCE_ROUND_PH(k, a, imm8, sae)
 }
 
-// AVX512FP16_MM512_SCALEF_PH is _mm512_scalef_ph: Scale the packed half-precision (16-bit)
-// floating-point elements in "a" using values from "b", and store the results in "dst".
+// AVX512FP16_MM512_SCALEF_PH does the same as the intrinsic _mm512_scalef_ph (vscalefph
+// zmm, zmm, zmm).
 func AVX512FP16_MM512_SCALEF_PH(a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_SCALEF_PH(a, b)
 }
 
-// AVX512FP16_MM512_SCALEF_ROUND_PH is _mm512_scalef_round_ph: Scale the packed
-// half-precision (16-bit) floating-point elements in "a" using values from "b", and store
-// the results in "dst".
+// AVX512FP16_MM512_SCALEF_ROUND_PH does the same as the intrinsic _mm512_scalef_round_ph
+// (vscalefph zmm, zmm, zmm {er}).
 func AVX512FP16_MM512_SCALEF_ROUND_PH(a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_SCALEF_ROUND_PH(a, b, rounding)
 }
 
-// AVX512FP16_MM512_MASK_SCALEF_PH is _mm512_mask_scalef_ph: Scale the packed
-// half-precision (16-bit) floating-point elements in "a" using values from "b", and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_SCALEF_PH does the same as the intrinsic _mm512_mask_scalef_ph
+// (vscalefph zmm {k}, zmm, zmm).
 func AVX512FP16_MM512_MASK_SCALEF_PH(src M512, k uint32, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_SCALEF_PH(src, k, a, b)
 }
 
-// AVX512FP16_MM512_MASK_SCALEF_ROUND_PH is _mm512_mask_scalef_round_ph: Scale the packed
-// half-precision (16-bit) floating-point elements in "a" using values from "b", and store
-// the results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_SCALEF_ROUND_PH does the same as the intrinsic
+// _mm512_mask_scalef_round_ph (vscalefph zmm {k}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASK_SCALEF_ROUND_PH(src M512, k uint32, a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_SCALEF_ROUND_PH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_SCALEF_PH is _mm512_maskz_scalef_ph: Scale the packed
-// half-precision (16-bit) floating-point elements in "a" using values from "b", and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512FP16_MM512_MASKZ_SCALEF_PH does the same as the intrinsic _mm512_maskz_scalef_ph
+// (vscalefph zmm {z}, zmm, zmm).
 func AVX512FP16_MM512_MASKZ_SCALEF_PH(k uint32, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_SCALEF_PH(k, a, b)
 }
 
-// AVX512FP16_MM512_MASKZ_SCALEF_ROUND_PH is _mm512_maskz_scalef_round_ph: Scale the packed
-// half-precision (16-bit) floating-point elements in "a" using values from "b", and store
-// the results in "dst" using zeromask "k" (elements are zeroed out when the corresponding
-// mask bit is not set).
+// AVX512FP16_MM512_MASKZ_SCALEF_ROUND_PH does the same as the intrinsic
+// _mm512_maskz_scalef_round_ph (vscalefph zmm {z}, zmm, zmm {er}).
 func AVX512FP16_MM512_MASKZ_SCALEF_ROUND_PH(k uint32, a M512, b M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_SCALEF_ROUND_PH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM_SCALEF_SH is _mm_scalef_sh: Scale the packed single-precision (32-bit)
-// floating-point elements in "a" using values from "b", store the result in the lower
-// element of "dst", and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst".
+// AVX512FP16_MM_SCALEF_SH does the same as the intrinsic _mm_scalef_sh (vscalefsh xmm,
+// xmm, xmm).
 func AVX512FP16_MM_SCALEF_SH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_SCALEF_SH(a, b)
 }
 
-// AVX512FP16_MM_SCALEF_ROUND_SH is _mm_scalef_round_sh: Scale the packed single-precision
-// (32-bit) floating-point elements in "a" using values from "b", store the result in the
-// lower element of "dst", and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst".
+// AVX512FP16_MM_SCALEF_ROUND_SH does the same as the intrinsic _mm_scalef_round_sh
+// (vscalefsh xmm, xmm, xmm {er}).
 func AVX512FP16_MM_SCALEF_ROUND_SH(a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_SCALEF_ROUND_SH(a, b, rounding)
 }
 
-// AVX512FP16_MM_MASK_SCALEF_SH is _mm_mask_scalef_sh: Scale the packed single-precision
-// (32-bit) floating-point elements in "a" using values from "b", store the result in the
-// lower element of "dst" using writemask "k" (the element is copied from "src" when mask
-// bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper elements
-// of "dst".
+// AVX512FP16_MM_MASK_SCALEF_SH does the same as the intrinsic _mm_mask_scalef_sh
+// (vscalefsh xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_SCALEF_SH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_SCALEF_SH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASK_SCALEF_ROUND_SH is _mm_mask_scalef_round_sh: Scale the packed
-// single-precision (32-bit) floating-point elements in "a" using values from "b", store
-// the result in the lower element of "dst" using writemask "k" (the element is copied from
-// "src" when mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the
-// upper elements of "dst".
+// AVX512FP16_MM_MASK_SCALEF_ROUND_SH does the same as the intrinsic
+// _mm_mask_scalef_round_sh (vscalefsh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK_SCALEF_ROUND_SH(src M128, k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK_SCALEF_ROUND_SH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM_MASKZ_SCALEF_SH is _mm_maskz_scalef_sh: Scale the packed single-precision
-// (32-bit) floating-point elements in "a" using values from "b", store the result in the
-// lower element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is
-// not set), and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_SCALEF_SH does the same as the intrinsic _mm_maskz_scalef_sh
+// (vscalefsh xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_SCALEF_SH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_SCALEF_SH(k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_SCALEF_ROUND_SH is _mm_maskz_scalef_round_sh: Scale the packed
-// single-precision (32-bit) floating-point elements in "a" using values from "b", store
-// the result in the lower element of "dst" using zeromask "k" (the element is zeroed out
-// when mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst".
+// AVX512FP16_MM_MASKZ_SCALEF_ROUND_SH does the same as the intrinsic
+// _mm_maskz_scalef_round_sh (vscalefsh xmm {z}, xmm, xmm {er}).
 func AVX512FP16_MM_MASKZ_SCALEF_ROUND_SH(k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_SCALEF_ROUND_SH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_FPCLASS_PH_MASK is _mm512_fpclass_ph_mask: Test packed half-precision
-// (16-bit) floating-point elements in "a" for special categories specified by "imm8", and
-// store the results in mask vector "k".
+// AVX512FP16_MM512_FPCLASS_PH_MASK does the same as the intrinsic _mm512_fpclass_ph_mask
+// (vfpclassph k, zmm, imm8).
 func AVX512FP16_MM512_FPCLASS_PH_MASK(a M512, imm8 int32) uint32 {
 	return internal.AVX512FP16_MM512_FPCLASS_PH_MASK(a, imm8)
 }
 
-// AVX512FP16_MM512_MASK_FPCLASS_PH_MASK is _mm512_mask_fpclass_ph_mask: Test packed
-// half-precision (16-bit) floating-point elements in "a" for special categories specified
-// by "imm8", and store the results in mask vector "k" using zeromask "k1" (elements are
-// zeroed out when the corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_FPCLASS_PH_MASK does the same as the intrinsic
+// _mm512_mask_fpclass_ph_mask (vfpclassph k {k}, zmm, imm8).
 func AVX512FP16_MM512_MASK_FPCLASS_PH_MASK(k1 uint32, a M512, imm8 int32) uint32 {
 	return internal.AVX512FP16_MM512_MASK_FPCLASS_PH_MASK(k1, a, imm8)
 }
 
-// AVX512FP16_MM_FPCLASS_SH_MASK is _mm_fpclass_sh_mask: Test the lower half-precision
-// (16-bit) floating-point element in "a" for special categories specified by "imm8", and
-// store the result in mask vector "k".
+// AVX512FP16_MM_FPCLASS_SH_MASK does the same as the intrinsic _mm_fpclass_sh_mask
+// (vfpclasssh k, xmm, imm8).
 func AVX512FP16_MM_FPCLASS_SH_MASK(a M128, imm8 int32) uint8 {
 	return internal.AVX512FP16_MM_FPCLASS_SH_MASK(a, imm8)
 }
 
-// AVX512FP16_MM_MASK_FPCLASS_SH_MASK is _mm_mask_fpclass_sh_mask: Test the lower
-// half-precision (16-bit) floating-point element in "a" for special categories specified
-// by "imm8", and store the result in mask vector "k" using zeromask "k1" (the element is
-// zeroed out when mask bit 0 is not set).
+// AVX512FP16_MM_MASK_FPCLASS_SH_MASK does the same as the intrinsic
+// _mm_mask_fpclass_sh_mask (vfpclasssh k {k}, xmm, imm8).
 func AVX512FP16_MM_MASK_FPCLASS_SH_MASK(k1 uint8, a M128, imm8 int32) uint8 {
 	return internal.AVX512FP16_MM_MASK_FPCLASS_SH_MASK(k1, a, imm8)
 }
 
-// AVX512FP16_MM512_PERMUTEX2VAR_PH is _mm512_permutex2var_ph: Shuffle half-precision
-// (16-bit) floating-point elements in "a" and "b" across lanes using the corresponding
-// selector and index in "idx", and store the results in "dst".
+// AVX512FP16_MM512_PERMUTEX2VAR_PH does the same as the intrinsic _mm512_permutex2var_ph
+// (vpermi2w zmm, zmm, zmm; vpermt2w zmm, zmm, zmm).
 func AVX512FP16_MM512_PERMUTEX2VAR_PH(a M512, idx M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_PERMUTEX2VAR_PH(a, idx, b)
 }
 
-// AVX512FP16_MM512_MASK_BLEND_PH is _mm512_mask_blend_ph: Blend packed half-precision
-// (16-bit) floating-point elements from "a" and "b" using control mask "k", and store the
-// results in "dst".
+// AVX512FP16_MM512_MASK_BLEND_PH does the same as the intrinsic _mm512_mask_blend_ph
+// (vpblendmw zmm {k}, zmm, zmm).
 func AVX512FP16_MM512_MASK_BLEND_PH(k uint32, a M512, b M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_BLEND_PH(k, a, b)
 }
 
-// AVX512FP16_MM512_PERMUTEXVAR_PH is _mm512_permutexvar_ph: Shuffle half-precision
-// (16-bit) floating-point elements in "a" across lanes using the corresponding index in
-// "idx", and store the results in "dst".
+// AVX512FP16_MM512_PERMUTEXVAR_PH does the same as the intrinsic _mm512_permutexvar_ph
+// (vpermw zmm, zmm, zmm).
 func AVX512FP16_MM512_PERMUTEXVAR_PH(idx M512, a M512) M512 {
 	return internal.AVX512FP16_MM512_PERMUTEXVAR_PH(idx, a)
 }
 
-// AVX512FP16_MM512_RSQRT_PH is _mm512_rsqrt_ph: Compute the approximate reciprocal square
-// root of packed half-precision (16-bit) floating-point elements in "a", and store the
-// results in "dst". The maximum relative error for this approximation is less than
-// 1.5*2^-12.
+// AVX512FP16_MM512_RSQRT_PH does the same as the intrinsic _mm512_rsqrt_ph (vrsqrtph zmm,
+// zmm).
 func AVX512FP16_MM512_RSQRT_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_RSQRT_PH(a)
 }
 
-// AVX512FP16_MM512_MASK_RSQRT_PH is _mm512_mask_rsqrt_ph: Compute the approximate
-// reciprocal square root of packed half-precision (16-bit) floating-point elements in "a",
-// and store the results in "dst" using writemask "k" (elements are copied from "src" when
-// the corresponding mask bit is not set). The maximum relative error for this
-// approximation is less than 1.5*2^-12.
+// AVX512FP16_MM512_MASK_RSQRT_PH does the same as the intrinsic _mm512_mask_rsqrt_ph
+// (vrsqrtph zmm {k}, zmm).
 func AVX512FP16_MM512_MASK_RSQRT_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_RSQRT_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_RSQRT_PH is _mm512_maskz_rsqrt_ph: Compute the approximate
-// reciprocal square root of packed half-precision (16-bit) floating-point elements in "a",
-// and store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set). The maximum relative error for this approximation is
-// less than 1.5*2^-12.
+// AVX512FP16_MM512_MASKZ_RSQRT_PH does the same as the intrinsic _mm512_maskz_rsqrt_ph
+// (vrsqrtph zmm {z}, zmm).
 func AVX512FP16_MM512_MASKZ_RSQRT_PH(k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_RSQRT_PH(k, a)
 }
 
-// AVX512FP16_MM_RSQRT_SH is _mm_rsqrt_sh: Compute the approximate reciprocal square root
-// of the lower half-precision (16-bit) floating-point element in "b", store the result in
-// the lower element of "dst", and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst". The maximum relative error for this approximation is less than
-// 1.5*2^-12.
+// AVX512FP16_MM_RSQRT_SH does the same as the intrinsic _mm_rsqrt_sh (vrsqrtsh xmm, xmm,
+// xmm).
 func AVX512FP16_MM_RSQRT_SH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_RSQRT_SH(a, b)
 }
 
-// AVX512FP16_MM_MASK_RSQRT_SH is _mm_mask_rsqrt_sh: Compute the approximate reciprocal
-// square root of the lower half-precision (16-bit) floating-point element in "b", store
-// the result in the lower element of "dst" using writemask "k" (the element is copied from
-// "src" when mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the
-// upper elements of "dst". The maximum relative error for this approximation is less than
-// 1.5*2^-12.
+// AVX512FP16_MM_MASK_RSQRT_SH does the same as the intrinsic _mm_mask_rsqrt_sh (vrsqrtsh
+// xmm {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_RSQRT_SH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_RSQRT_SH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_RSQRT_SH is _mm_maskz_rsqrt_sh: Compute the approximate reciprocal
-// square root of the lower half-precision (16-bit) floating-point element in "b", store
-// the result in the lower element of "dst" using zeromask "k" (the element is zeroed out
-// when mask bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper
-// elements of "dst". The maximum relative error for this approximation is less than
-// 1.5*2^-12.
+// AVX512FP16_MM_MASKZ_RSQRT_SH does the same as the intrinsic _mm_maskz_rsqrt_sh (vrsqrtsh
+// xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_RSQRT_SH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_RSQRT_SH(k, a, b)
 }
 
-// AVX512FP16_MM512_SQRT_PH is _mm512_sqrt_ph: Compute the square root of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
+// AVX512FP16_MM512_SQRT_PH does the same as the intrinsic _mm512_sqrt_ph (vsqrtph zmm,
+// zmm).
 func AVX512FP16_MM512_SQRT_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_SQRT_PH(a)
 }
 
-// AVX512FP16_MM512_SQRT_ROUND_PH is _mm512_sqrt_round_ph: Compute the square root of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst".
+// AVX512FP16_MM512_SQRT_ROUND_PH does the same as the intrinsic _mm512_sqrt_round_ph
+// (vsqrtph zmm, zmm {er}).
 func AVX512FP16_MM512_SQRT_ROUND_PH(a M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_SQRT_ROUND_PH(a, rounding)
 }
 
-// AVX512FP16_MM512_MASK_SQRT_PH is _mm512_mask_sqrt_ph: Compute the square root of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst"
-// using writemask "k" (elements are copied from "src" when the corresponding mask bit is
-// not set).
+// AVX512FP16_MM512_MASK_SQRT_PH does the same as the intrinsic _mm512_mask_sqrt_ph
+// (vsqrtph zmm {k}, zmm).
 func AVX512FP16_MM512_MASK_SQRT_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_SQRT_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASK_SQRT_ROUND_PH is _mm512_mask_sqrt_round_ph: Compute the square
-// root of packed half-precision (16-bit) floating-point elements in "a", and store the
-// results in "dst" using writemask "k" (elements are copied from "src" when the
-// corresponding mask bit is not set).
+// AVX512FP16_MM512_MASK_SQRT_ROUND_PH does the same as the intrinsic
+// _mm512_mask_sqrt_round_ph (vsqrtph zmm {k}, zmm {er}).
 func AVX512FP16_MM512_MASK_SQRT_ROUND_PH(src M512, k uint32, a M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASK_SQRT_ROUND_PH(src, k, a, rounding)
 }
 
-// AVX512FP16_MM512_MASKZ_SQRT_PH is _mm512_maskz_sqrt_ph: Compute the square root of
-// packed half-precision (16-bit) floating-point elements in "a", and store the results in
-// "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is not
-// set).
+// AVX512FP16_MM512_MASKZ_SQRT_PH does the same as the intrinsic _mm512_maskz_sqrt_ph
+// (vsqrtph zmm {z}, zmm).
 func AVX512FP16_MM512_MASKZ_SQRT_PH(k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_SQRT_PH(k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_SQRT_ROUND_PH is _mm512_maskz_sqrt_round_ph: Compute the square
-// root of packed half-precision (16-bit) floating-point elements in "a", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask
-// bit is not set).
+// AVX512FP16_MM512_MASKZ_SQRT_ROUND_PH does the same as the intrinsic
+// _mm512_maskz_sqrt_round_ph (vsqrtph zmm {z}, zmm {er}).
 func AVX512FP16_MM512_MASKZ_SQRT_ROUND_PH(k uint32, a M512, rounding int32) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_SQRT_ROUND_PH(k, a, rounding)
 }
 
-// AVX512FP16_MM_SQRT_SH is _mm_sqrt_sh: Compute the square root of the lower
-// half-precision (16-bit) floating-point element in "b", store the result in the lower
-// element of "dst", and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst".
+// AVX512FP16_MM_SQRT_SH does the same as the intrinsic _mm_sqrt_sh (vsqrtsh xmm, xmm,
+// xmm).
 func AVX512FP16_MM_SQRT_SH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_SQRT_SH(a, b)
 }
 
-// AVX512FP16_MM_SQRT_ROUND_SH is _mm_sqrt_round_sh: Compute the square root of the lower
-// half-precision (16-bit) floating-point element in "b", store the result in the lower
-// element of "dst", and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst".
+// AVX512FP16_MM_SQRT_ROUND_SH does the same as the intrinsic _mm_sqrt_round_sh (vsqrtsh
+// xmm, xmm, xmm {er}).
 func AVX512FP16_MM_SQRT_ROUND_SH(a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_SQRT_ROUND_SH(a, b, rounding)
 }
 
-// AVX512FP16_MM_MASK_SQRT_SH is _mm_mask_sqrt_sh: Compute the square root of the lower
-// half-precision (16-bit) floating-point element in "b", store the result in the lower
-// element of "dst" using writemask "k" (the element is copied from "src" when mask bit 0
-// is not set), and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst".
+// AVX512FP16_MM_MASK_SQRT_SH does the same as the intrinsic _mm_mask_sqrt_sh (vsqrtsh xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_SQRT_SH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_SQRT_SH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASK_SQRT_ROUND_SH is _mm_mask_sqrt_round_sh: Compute the square root of
-// the lower half-precision (16-bit) floating-point element in "b", store the result in the
-// lower element of "dst" using writemask "k" (the element is copied from "src" when mask
-// bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper elements
-// of "dst".
+// AVX512FP16_MM_MASK_SQRT_ROUND_SH does the same as the intrinsic _mm_mask_sqrt_round_sh
+// (vsqrtsh xmm {k}, xmm, xmm {er}).
 func AVX512FP16_MM_MASK_SQRT_ROUND_SH(src M128, k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASK_SQRT_ROUND_SH(src, k, a, b, rounding)
 }
 
-// AVX512FP16_MM_MASKZ_SQRT_SH is _mm_maskz_sqrt_sh: Compute the square root of the lower
-// half-precision (16-bit) floating-point element in "b", store the result in the lower
-// element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is not
-// set), and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_SQRT_SH does the same as the intrinsic _mm_maskz_sqrt_sh (vsqrtsh
+// xmm {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_SQRT_SH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_SQRT_SH(k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_SQRT_ROUND_SH is _mm_maskz_sqrt_round_sh: Compute the square root of
-// the lower half-precision (16-bit) floating-point element in "b", store the result in the
-// lower element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is
-// not set), and copy the upper 7 packed elements from "a" to the upper elements of "dst".
+// AVX512FP16_MM_MASKZ_SQRT_ROUND_SH does the same as the intrinsic _mm_maskz_sqrt_round_sh
+// (vsqrtsh xmm {z}, xmm, xmm {er}).
 func AVX512FP16_MM_MASKZ_SQRT_ROUND_SH(k uint8, a M128, b M128, rounding int32) M128 {
 	return internal.AVX512FP16_MM_MASKZ_SQRT_ROUND_SH(k, a, b, rounding)
 }
 
-// AVX512FP16_MM512_RCP_PH is _mm512_rcp_ph: Compute the approximate reciprocal of packed
-// half-precision (16-bit) floating-point elements in "a", and store the results in "dst".
-// The maximum relative error for this approximation is less than 1.5*2^-12.
+// AVX512FP16_MM512_RCP_PH does the same as the intrinsic _mm512_rcp_ph (vrcpph zmm, zmm).
 func AVX512FP16_MM512_RCP_PH(a M512) M512 {
 	return internal.AVX512FP16_MM512_RCP_PH(a)
 }
 
-// AVX512FP16_MM512_MASK_RCP_PH is _mm512_mask_rcp_ph: Compute the approximate reciprocal
-// of packed half-precision (16-bit) floating-point elements in "a", and store the results
-// in "dst" using writemask "k" (elements are copied from "src" when the corresponding mask
-// bit is not set). The maximum relative error for this approximation is less than
-// 1.5*2^-12.
+// AVX512FP16_MM512_MASK_RCP_PH does the same as the intrinsic _mm512_mask_rcp_ph (vrcpph
+// zmm {k}, zmm).
 func AVX512FP16_MM512_MASK_RCP_PH(src M512, k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASK_RCP_PH(src, k, a)
 }
 
-// AVX512FP16_MM512_MASKZ_RCP_PH is _mm512_maskz_rcp_ph: Compute the approximate reciprocal
-// of packed half-precision (16-bit) floating-point elements in "a", and store the results
-// in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit is
-// not set). The maximum relative error for this approximation is less than 1.5*2^-12.
+// AVX512FP16_MM512_MASKZ_RCP_PH does the same as the intrinsic _mm512_maskz_rcp_ph (vrcpph
+// zmm {z}, zmm).
 func AVX512FP16_MM512_MASKZ_RCP_PH(k uint32, a M512) M512 {
 	return internal.AVX512FP16_MM512_MASKZ_RCP_PH(k, a)
 }
 
-// AVX512FP16_MM_RCP_SH is _mm_rcp_sh: Compute the approximate reciprocal of the lower
-// half-precision (16-bit) floating-point element in "a", store the result in the lower
-// element of "dst", and copy the upper 7 packed elements from "a" to the upper elements of
-// "dst". The maximum relative error for this approximation is less than 1.5*2^-12.
+// AVX512FP16_MM_RCP_SH does the same as the intrinsic _mm_rcp_sh (vrcpsh xmm, xmm, xmm).
 func AVX512FP16_MM_RCP_SH(a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_RCP_SH(a, b)
 }
 
-// AVX512FP16_MM_MASK_RCP_SH is _mm_mask_rcp_sh: Compute the approximate reciprocal of the
-// lower half-precision (16-bit) floating-point element in "a", store the result in the
-// lower element of "dst" using writemask "k" (the element is copied from "src" when mask
-// bit 0 is not set), and copy the upper 7 packed elements from "a" to the upper elements
-// of "dst". The maximum relative error for this approximation is less than 1.5*2^-12.
+// AVX512FP16_MM_MASK_RCP_SH does the same as the intrinsic _mm_mask_rcp_sh (vrcpsh xmm
+// {k}, xmm, xmm).
 func AVX512FP16_MM_MASK_RCP_SH(src M128, k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASK_RCP_SH(src, k, a, b)
 }
 
-// AVX512FP16_MM_MASKZ_RCP_SH is _mm_maskz_rcp_sh: Compute the approximate reciprocal of
-// the lower half-precision (16-bit) floating-point element in "a", store the result in the
-// lower element of "dst" using zeromask "k" (the element is zeroed out when mask bit 0 is
-// not set), and copy the upper 7 packed elements from "a" to the upper elements of "dst".
-// The maximum relative error for this approximation is less than 1.5*2^-12.
+// AVX512FP16_MM_MASKZ_RCP_SH does the same as the intrinsic _mm_maskz_rcp_sh (vrcpsh xmm
+// {z}, xmm, xmm).
 func AVX512FP16_MM_MASKZ_RCP_SH(k uint8, a M128, b M128) M128 {
 	return internal.AVX512FP16_MM_MASKZ_RCP_SH(k, a, b)
 }
 
-// AVX512FP16_MM_SET_PH is _mm_set_ph: Set packed half-precision (16-bit) floating-point
-// elements in "dst" with the supplied values.
+// AVX512FP16_MM_SET_PH does the same as the intrinsic _mm_set_ph (a sequence).
 func AVX512FP16_MM_SET_PH(e7 F16, e6 F16, e5 F16, e4 F16, e3 F16, e2 F16, e1 F16, e0 F16) M128 {
 	return internal.AVX512FP16_MM_SET_PH(e7, e6, e5, e4, e3, e2, e1, e0)
 }
 
-// AVX512FP16_MM256_SET_PH is _mm256_set_ph: Set packed half-precision (16-bit)
-// floating-point elements in "dst" with the supplied values.
+// AVX512FP16_MM256_SET_PH does the same as the intrinsic _mm256_set_ph (a sequence).
 func AVX512FP16_MM256_SET_PH(e15 F16, e14 F16, e13 F16, e12 F16, e11 F16, e10 F16, e9 F16, e8 F16, e7 F16, e6 F16, e5 F16, e4 F16, e3 F16, e2 F16, e1 F16, e0 F16) M256 {
 	return internal.AVX512FP16_MM256_SET_PH(e15, e14, e13, e12, e11, e10, e9, e8, e7, e6, e5, e4, e3, e2, e1, e0)
 }
 
-// AVX512FP16_MM512_SET_PH is _mm512_set_ph: Set packed half-precision (16-bit)
-// floating-point elements in "dst" with the supplied values.
+// AVX512FP16_MM512_SET_PH does the same as the intrinsic _mm512_set_ph (a sequence).
 func AVX512FP16_MM512_SET_PH(e31 F16, e30 F16, e29 F16, e28 F16, e27 F16, e26 F16, e25 F16, e24 F16, e23 F16, e22 F16, e21 F16, e20 F16, e19 F16, e18 F16, e17 F16, e16 F16, e15 F16, e14 F16, e13 F16, e12 F16, e11 F16, e10 F16, e9 F16, e8 F16, e7 F16, e6 F16, e5 F16, e4 F16, e3 F16, e2 F16, e1 F16, e0 F16) M512 {
 	return internal.AVX512FP16_MM512_SET_PH(e31, e30, e29, e28, e27, e26, e25, e24, e23, e22, e21, e20, e19, e18, e17, e16, e15, e14, e13, e12, e11, e10, e9, e8, e7, e6, e5, e4, e3, e2, e1, e0)
 }
 
-// AVX512FP16_MM_SETR_PH is _mm_setr_ph: Set packed half-precision (16-bit) floating-point
-// elements in "dst" with the supplied values in reverse order.
+// AVX512FP16_MM_SETR_PH does the same as the intrinsic _mm_setr_ph (a sequence).
 func AVX512FP16_MM_SETR_PH(e7 F16, e6 F16, e5 F16, e4 F16, e3 F16, e2 F16, e1 F16, e0 F16) M128 {
 	return internal.AVX512FP16_MM_SETR_PH(e7, e6, e5, e4, e3, e2, e1, e0)
 }
 
-// AVX512FP16_MM256_SETR_PH is _mm256_setr_ph: Set packed half-precision (16-bit)
-// floating-point elements in "dst" with the supplied values in reverse order.
+// AVX512FP16_MM256_SETR_PH does the same as the intrinsic _mm256_setr_ph (a sequence).
 func AVX512FP16_MM256_SETR_PH(e15 F16, e14 F16, e13 F16, e12 F16, e11 F16, e10 F16, e9 F16, e8 F16, e7 F16, e6 F16, e5 F16, e4 F16, e3 F16, e2 F16, e1 F16, e0 F16) M256 {
 	return internal.AVX512FP16_MM256_SETR_PH(e15, e14, e13, e12, e11, e10, e9, e8, e7, e6, e5, e4, e3, e2, e1, e0)
 }
 
-// AVX512FP16_MM512_SETR_PH is _mm512_setr_ph: Set packed half-precision (16-bit)
-// floating-point elements in "dst" with the supplied values in reverse order.
+// AVX512FP16_MM512_SETR_PH does the same as the intrinsic _mm512_setr_ph (a sequence).
 func AVX512FP16_MM512_SETR_PH(e31 F16, e30 F16, e29 F16, e28 F16, e27 F16, e26 F16, e25 F16, e24 F16, e23 F16, e22 F16, e21 F16, e20 F16, e19 F16, e18 F16, e17 F16, e16 F16, e15 F16, e14 F16, e13 F16, e12 F16, e11 F16, e10 F16, e9 F16, e8 F16, e7 F16, e6 F16, e5 F16, e4 F16, e3 F16, e2 F16, e1 F16, e0 F16) M512 {
 	return internal.AVX512FP16_MM512_SETR_PH(e31, e30, e29, e28, e27, e26, e25, e24, e23, e22, e21, e20, e19, e18, e17, e16, e15, e14, e13, e12, e11, e10, e9, e8, e7, e6, e5, e4, e3, e2, e1, e0)
 }
 
-// AVX512FP16_MM_SET1_PH is _mm_set1_ph: Broadcast half-precision (16-bit) floating-point
-// value "a" to all elements of "dst".
+// AVX512FP16_MM_SET1_PH does the same as the intrinsic _mm_set1_ph (a sequence).
 func AVX512FP16_MM_SET1_PH(a F16) M128 {
 	return internal.AVX512FP16_MM_SET1_PH(a)
 }
 
-// AVX512FP16_MM256_SET1_PH is _mm256_set1_ph: Broadcast half-precision (16-bit)
-// floating-point value "a" to all elements of "dst".
+// AVX512FP16_MM256_SET1_PH does the same as the intrinsic _mm256_set1_ph (a sequence).
 func AVX512FP16_MM256_SET1_PH(a F16) M256 {
 	return internal.AVX512FP16_MM256_SET1_PH(a)
 }
 
-// AVX512FP16_MM512_SET1_PH is _mm512_set1_ph: Broadcast half-precision (16-bit)
-// floating-point value "a" to all elements of "dst".
+// AVX512FP16_MM512_SET1_PH does the same as the intrinsic _mm512_set1_ph (a sequence).
 func AVX512FP16_MM512_SET1_PH(a F16) M512 {
 	return internal.AVX512FP16_MM512_SET1_PH(a)
 }
 
-// AVX512FP16_MM_SET_SH is _mm_set_sh: Copy half-precision (16-bit) floating-point element
-// "a" to the lower element of "dst", and zero the upper 7 elements.
+// AVX512FP16_MM_SET_SH does the same as the intrinsic _mm_set_sh (a sequence).
 func AVX512FP16_MM_SET_SH(a F16) M128 {
 	return internal.AVX512FP16_MM_SET_SH(a)
 }
 
-// AVX512FP16_MM512_SETZERO_PH is _mm512_setzero_ph: Return vector of type __m512h with all
-// elements set to zero.
+// AVX512FP16_MM512_SETZERO_PH does the same as the intrinsic _mm512_setzero_ph (vpxorq
+// zmm, zmm, zmm).
 func AVX512FP16_MM512_SETZERO_PH() M512 {
 	return internal.AVX512FP16_MM512_SETZERO_PH()
 }

@@ -577,10 +577,8 @@ func (t *Translator) Signature(f *GoFunc, scope *Scope) ([]string, error) {
 
 // GoDoc gives the doc comment of the Go equivalent of an intrinsic.
 func GoDoc(in *Intrinsic) []string {
-	var (
-		desc = regexp.MustCompile(`\s*\[\w+_note\]`).ReplaceAllString(in.desc, "")
-		text = GoFuncName(in) + " is " + in.name + ": " + strings.TrimSpace(desc)
-	)
+	text := GoFuncName(in) + " does the same as the intrinsic " + in.name + " (" +
+		InstrList(in) + ")."
 
 	lines := core.Wrap(text, GoDocWidth)
 	out := make([]string, 0, len(lines))

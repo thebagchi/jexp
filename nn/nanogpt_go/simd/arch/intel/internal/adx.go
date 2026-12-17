@@ -4,9 +4,8 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// ADX_ADDCARRYX_U32 is _addcarryx_u32: Add unsigned 32-bit integers "a" and "b" with
-// unsigned 8-bit carry-in "c_in" (carry or overflow flag), and store the unsigned 32-bit
-// result in "out", and the carry-out in "dst" (carry or overflow flag).
+// ADX_ADDCARRYX_U32 does the same as the intrinsic _addcarryx_u32 (adcx r32, r32; adox
+// r32, r32).
 func ADX_ADDCARRYX_U32(c_in uint8, a uint32, b uint32, out []byte) uint8 {
 	{
 		c_in := FromUint(uint64(c_in), 8, KU)
@@ -24,9 +23,8 @@ func ADX_ADDCARRYX_U32(c_in uint8, a uint32, b uint32, out []byte) uint8 {
 	}
 }
 
-// ADX_ADDCARRYX_U64 is _addcarryx_u64: Add unsigned 64-bit integers "a" and "b" with
-// unsigned 8-bit carry-in "c_in" (carry or overflow flag), and store the unsigned 64-bit
-// result in "out", and the carry-out in "dst" (carry or overflow flag).
+// ADX_ADDCARRYX_U64 does the same as the intrinsic _addcarryx_u64 (adcx r64, r64; adox
+// r64, r64).
 func ADX_ADDCARRYX_U64(c_in uint8, a uint64, b uint64, out []byte) uint8 {
 	{
 		c_in := FromUint(uint64(c_in), 8, KU)

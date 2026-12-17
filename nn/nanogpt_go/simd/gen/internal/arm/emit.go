@@ -53,7 +53,7 @@ func (st *Stage) WriteHeaders(dir string) error {
 func (m *Macro) View() core.MacroView {
 	var (
 		in      = m.form.in
-		comment = core.Wrap(in.name+": "+in.desc, core.CommentWidth)
+		comment = []string{in.name}
 		params  = make([]string, len(m.form.params))
 	)
 

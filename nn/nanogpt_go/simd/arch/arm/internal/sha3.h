@@ -13,6 +13,10 @@
 // int16x4x2_t) has a parameter for each register: result0, result1, ...; the registers
 // of a list follow one another (V4, V5).
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instruction, but
+// not what it does. For this, refer to the Arm documentation:
+// https://developer.arm.com/architectures/instruction-sets/intrinsics
+//
 // The Go assembler has no form of some instructions. Their macros write the machine word
 // with WORD and take register numbers, not names: 3 for V3, F3 or R3. The first note of
 // such a macro says so.
@@ -22,10 +26,7 @@
 // zig cc for the same instruction.
 
 
-// vsha512hq_u64: SHA512 Hash update part 1 takes the values from the three 128-bit source
-// SIMD&FP registers and produces a 128-bit output value that combines the sigma1 and chi
-// functions of two iterations of the SHA512 computation. It returns this value to the
-// destination SIMD&FP register.
+// vsha512hq_u64
 //
 //	uint64x2_t vsha512hq_u64(uint64x2_t hash_ed, uint64x2_t hash_gf, uint64x2_t kwh_kwh2)
 //	sha3: sha512h Qd,Qn,Vm.2D
@@ -35,10 +36,7 @@
 #define SHA3_VSHA512HQ_U64(hash_ed, hash_gf, kwh_kwh2) SHA512H kwh_kwh2.D2, hash_gf, hash_ed
 
 
-// vsha512h2q_u64: SHA512 Hash update part 2 takes the values from the three 128-bit source
-// SIMD&FP registers and produces a 128-bit output value that combines the sigma0 and majority
-// functions of two iterations of the SHA512 computation. It returns this value to the
-// destination SIMD&FP register.
+// vsha512h2q_u64
 //
 //	uint64x2_t vsha512h2q_u64(uint64x2_t sum_ab, uint64x2_t hash_c_, uint64x2_t hash_ab)
 //	sha3: sha512h2 Qd,Qn,Vm.2D
@@ -48,10 +46,7 @@
 #define SHA3_VSHA512H2Q_U64(sum_ab, hash_c_, hash_ab) SHA512H2 hash_ab.D2, hash_c_, sum_ab
 
 
-// vsha512su0q_u64: SHA512 Schedule Update 0 takes the values from the two 128-bit source
-// SIMD&FP registers and produces a 128-bit output value that combines the gamma0 functions of
-// two iterations of the SHA512 schedule update that are performed after the first 16
-// iterations within a block. It returns this value to the destination SIMD&FP register.
+// vsha512su0q_u64
 //
 //	uint64x2_t vsha512su0q_u64(uint64x2_t w0_1, uint64x2_t w2_)
 //	sha3: sha512su0 Vd.2D,Vn.2D
@@ -60,10 +55,7 @@
 #define SHA3_VSHA512SU0Q_U64(w0_1, w2_) SHA512SU0 w2_.D2, w0_1.D2
 
 
-// vsha512su1q_u64: SHA512 Schedule Update 1 takes the values from the three source SIMD&FP
-// registers and produces a 128-bit output value that combines the gamma1 functions of two
-// iterations of the SHA512 schedule update that are performed after the first 16 iterations
-// within a block. It returns this value to the destination SIMD&FP register.
+// vsha512su1q_u64
 //
 //	uint64x2_t vsha512su1q_u64(uint64x2_t s01_s02, uint64x2_t w14_15, uint64x2_t w9_10)
 //	sha3: sha512su1 Vd.2D,Vn.2D,Vm.2D
@@ -73,8 +65,7 @@
 #define SHA3_VSHA512SU1Q_U64(s01_s02, w14_15, w9_10) SHA512SU1 w9_10.D2, w14_15.D2, s01_s02.D2
 
 
-// veor3q_u8: Three-way Exclusive OR performs a three-way exclusive OR of the values in the
-// three source SIMD&FP registers, and writes the result to the destination SIMD&FP register.
+// veor3q_u8
 //
 //	uint8x16_t veor3q_u8(uint8x16_t a, uint8x16_t b, uint8x16_t c)
 //	sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
@@ -85,8 +76,7 @@
 #define SHA3_VEOR3Q_U8(result, a, b, c) VEOR3 c.B16, b.B16, a.B16, result.B16
 
 
-// veor3q_u16: Three-way Exclusive OR performs a three-way exclusive OR of the values in the
-// three source SIMD&FP registers, and writes the result to the destination SIMD&FP register.
+// veor3q_u16
 //
 //	uint16x8_t veor3q_u16(uint16x8_t a, uint16x8_t b, uint16x8_t c)
 //	sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
@@ -97,8 +87,7 @@
 #define SHA3_VEOR3Q_U16(result, a, b, c) VEOR3 c.B16, b.B16, a.B16, result.B16
 
 
-// veor3q_u32: Three-way Exclusive OR performs a three-way exclusive OR of the values in the
-// three source SIMD&FP registers, and writes the result to the destination SIMD&FP register.
+// veor3q_u32
 //
 //	uint32x4_t veor3q_u32(uint32x4_t a, uint32x4_t b, uint32x4_t c)
 //	sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
@@ -109,8 +98,7 @@
 #define SHA3_VEOR3Q_U32(result, a, b, c) VEOR3 c.B16, b.B16, a.B16, result.B16
 
 
-// veor3q_u64: Three-way Exclusive OR performs a three-way exclusive OR of the values in the
-// three source SIMD&FP registers, and writes the result to the destination SIMD&FP register.
+// veor3q_u64
 //
 //	uint64x2_t veor3q_u64(uint64x2_t a, uint64x2_t b, uint64x2_t c)
 //	sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
@@ -121,8 +109,7 @@
 #define SHA3_VEOR3Q_U64(result, a, b, c) VEOR3 c.B16, b.B16, a.B16, result.B16
 
 
-// veor3q_s8: Three-way Exclusive OR performs a three-way exclusive OR of the values in the
-// three source SIMD&FP registers, and writes the result to the destination SIMD&FP register.
+// veor3q_s8
 //
 //	int8x16_t veor3q_s8(int8x16_t a, int8x16_t b, int8x16_t c)
 //	sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
@@ -133,8 +120,7 @@
 #define SHA3_VEOR3Q_S8(result, a, b, c) VEOR3 c.B16, b.B16, a.B16, result.B16
 
 
-// veor3q_s16: Three-way Exclusive OR performs a three-way exclusive OR of the values in the
-// three source SIMD&FP registers, and writes the result to the destination SIMD&FP register.
+// veor3q_s16
 //
 //	int16x8_t veor3q_s16(int16x8_t a, int16x8_t b, int16x8_t c)
 //	sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
@@ -145,8 +131,7 @@
 #define SHA3_VEOR3Q_S16(result, a, b, c) VEOR3 c.B16, b.B16, a.B16, result.B16
 
 
-// veor3q_s32: Three-way Exclusive OR performs a three-way exclusive OR of the values in the
-// three source SIMD&FP registers, and writes the result to the destination SIMD&FP register.
+// veor3q_s32
 //
 //	int32x4_t veor3q_s32(int32x4_t a, int32x4_t b, int32x4_t c)
 //	sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
@@ -157,8 +142,7 @@
 #define SHA3_VEOR3Q_S32(result, a, b, c) VEOR3 c.B16, b.B16, a.B16, result.B16
 
 
-// veor3q_s64: Three-way Exclusive OR performs a three-way exclusive OR of the values in the
-// three source SIMD&FP registers, and writes the result to the destination SIMD&FP register.
+// veor3q_s64
 //
 //	int64x2_t veor3q_s64(int64x2_t a, int64x2_t b, int64x2_t c)
 //	sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
@@ -169,10 +153,7 @@
 #define SHA3_VEOR3Q_S64(result, a, b, c) VEOR3 c.B16, b.B16, a.B16, result.B16
 
 
-// vrax1q_u64: Rotate and Exclusive OR rotates each 64-bit element of the 128-bit vector in a
-// source SIMD&FP register left by 1, performs a bitwise exclusive OR of the resulting 128-bit
-// vector and the vector in another source SIMD&FP register, and writes the result to the
-// destination SIMD&FP register.
+// vrax1q_u64
 //
 //	uint64x2_t vrax1q_u64(uint64x2_t a, uint64x2_t b)
 //	sha3: rax1 Vd.2D,Vn.2D,Vm.2D
@@ -182,10 +163,7 @@
 #define SHA3_VRAX1Q_U64(result, a, b) VRAX1 b.D2, a.D2, result.D2
 
 
-// vbcaxq_u8: Bit Clear and Exclusive OR performs a bitwise AND of the 128-bit vector in a
-// source SIMD&FP register and the complement of the vector in another source SIMD&FP register,
-// then performs a bitwise exclusive OR of the resulting vector and the vector in a third
-// source SIMD&FP register, and writes the result to the destination SIMD&FP register.
+// vbcaxq_u8
 //
 //	uint8x16_t vbcaxq_u8(uint8x16_t a, uint8x16_t b, uint8x16_t c)
 //	sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
@@ -196,10 +174,7 @@
 #define SHA3_VBCAXQ_U8(result, a, b, c) VBCAX c.B16, b.B16, a.B16, result.B16
 
 
-// vbcaxq_u16: Bit Clear and Exclusive OR performs a bitwise AND of the 128-bit vector in a
-// source SIMD&FP register and the complement of the vector in another source SIMD&FP register,
-// then performs a bitwise exclusive OR of the resulting vector and the vector in a third
-// source SIMD&FP register, and writes the result to the destination SIMD&FP register.
+// vbcaxq_u16
 //
 //	uint16x8_t vbcaxq_u16(uint16x8_t a, uint16x8_t b, uint16x8_t c)
 //	sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
@@ -210,10 +185,7 @@
 #define SHA3_VBCAXQ_U16(result, a, b, c) VBCAX c.B16, b.B16, a.B16, result.B16
 
 
-// vbcaxq_u32: Bit Clear and Exclusive OR performs a bitwise AND of the 128-bit vector in a
-// source SIMD&FP register and the complement of the vector in another source SIMD&FP register,
-// then performs a bitwise exclusive OR of the resulting vector and the vector in a third
-// source SIMD&FP register, and writes the result to the destination SIMD&FP register.
+// vbcaxq_u32
 //
 //	uint32x4_t vbcaxq_u32(uint32x4_t a, uint32x4_t b, uint32x4_t c)
 //	sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
@@ -224,10 +196,7 @@
 #define SHA3_VBCAXQ_U32(result, a, b, c) VBCAX c.B16, b.B16, a.B16, result.B16
 
 
-// vbcaxq_u64: Bit Clear and Exclusive OR performs a bitwise AND of the 128-bit vector in a
-// source SIMD&FP register and the complement of the vector in another source SIMD&FP register,
-// then performs a bitwise exclusive OR of the resulting vector and the vector in a third
-// source SIMD&FP register, and writes the result to the destination SIMD&FP register.
+// vbcaxq_u64
 //
 //	uint64x2_t vbcaxq_u64(uint64x2_t a, uint64x2_t b, uint64x2_t c)
 //	sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
@@ -238,10 +207,7 @@
 #define SHA3_VBCAXQ_U64(result, a, b, c) VBCAX c.B16, b.B16, a.B16, result.B16
 
 
-// vbcaxq_s8: Bit Clear and Exclusive OR performs a bitwise AND of the 128-bit vector in a
-// source SIMD&FP register and the complement of the vector in another source SIMD&FP register,
-// then performs a bitwise exclusive OR of the resulting vector and the vector in a third
-// source SIMD&FP register, and writes the result to the destination SIMD&FP register.
+// vbcaxq_s8
 //
 //	int8x16_t vbcaxq_s8(int8x16_t a, int8x16_t b, int8x16_t c)
 //	sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
@@ -252,10 +218,7 @@
 #define SHA3_VBCAXQ_S8(result, a, b, c) VBCAX c.B16, b.B16, a.B16, result.B16
 
 
-// vbcaxq_s16: Bit Clear and Exclusive OR performs a bitwise AND of the 128-bit vector in a
-// source SIMD&FP register and the complement of the vector in another source SIMD&FP register,
-// then performs a bitwise exclusive OR of the resulting vector and the vector in a third
-// source SIMD&FP register, and writes the result to the destination SIMD&FP register.
+// vbcaxq_s16
 //
 //	int16x8_t vbcaxq_s16(int16x8_t a, int16x8_t b, int16x8_t c)
 //	sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
@@ -266,10 +229,7 @@
 #define SHA3_VBCAXQ_S16(result, a, b, c) VBCAX c.B16, b.B16, a.B16, result.B16
 
 
-// vbcaxq_s32: Bit Clear and Exclusive OR performs a bitwise AND of the 128-bit vector in a
-// source SIMD&FP register and the complement of the vector in another source SIMD&FP register,
-// then performs a bitwise exclusive OR of the resulting vector and the vector in a third
-// source SIMD&FP register, and writes the result to the destination SIMD&FP register.
+// vbcaxq_s32
 //
 //	int32x4_t vbcaxq_s32(int32x4_t a, int32x4_t b, int32x4_t c)
 //	sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
@@ -280,10 +240,7 @@
 #define SHA3_VBCAXQ_S32(result, a, b, c) VBCAX c.B16, b.B16, a.B16, result.B16
 
 
-// vbcaxq_s64: Bit Clear and Exclusive OR performs a bitwise AND of the 128-bit vector in a
-// source SIMD&FP register and the complement of the vector in another source SIMD&FP register,
-// then performs a bitwise exclusive OR of the resulting vector and the vector in a third
-// source SIMD&FP register, and writes the result to the destination SIMD&FP register.
+// vbcaxq_s64
 //
 //	int64x2_t vbcaxq_s64(int64x2_t a, int64x2_t b, int64x2_t c)
 //	sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B

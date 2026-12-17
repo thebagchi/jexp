@@ -4,7 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// FCMA_VCADD_ROT90_F32 is vcadd_rot90_f32: Floating-point Complex Add.
+// FCMA_VCADD_ROT90_F32 does the same as the intrinsic vcadd_rot90_f32 (fcadd Vd.2S,Vn.2S,Vm.2S,#90).
 func FCMA_VCADD_ROT90_F32(a Float32x2, b Float32x2) Float32x2 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -15,7 +15,7 @@ func FCMA_VCADD_ROT90_F32(a Float32x2, b Float32x2) Float32x2 {
 	return ret
 }
 
-// FCMA_VCADDQ_ROT90_F32 is vcaddq_rot90_f32: Floating-point Complex Add.
+// FCMA_VCADDQ_ROT90_F32 does the same as the intrinsic vcaddq_rot90_f32 (fcadd Vd.4S,Vn.4S,Vm.4S,#90).
 func FCMA_VCADDQ_ROT90_F32(a Float32x4, b Float32x4) Float32x4 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -26,7 +26,7 @@ func FCMA_VCADDQ_ROT90_F32(a Float32x4, b Float32x4) Float32x4 {
 	return ret
 }
 
-// FCMA_VCADDQ_ROT90_F64 is vcaddq_rot90_f64: Floating-point Complex Add.
+// FCMA_VCADDQ_ROT90_F64 does the same as the intrinsic vcaddq_rot90_f64 (fcadd Vd.2D,Vn.2D,Vm.2D,#90).
 func FCMA_VCADDQ_ROT90_F64(a Float64x2, b Float64x2) Float64x2 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -37,7 +37,7 @@ func FCMA_VCADDQ_ROT90_F64(a Float64x2, b Float64x2) Float64x2 {
 	return ret
 }
 
-// FCMA_VCADD_ROT270_F32 is vcadd_rot270_f32: Floating-point Complex Add.
+// FCMA_VCADD_ROT270_F32 does the same as the intrinsic vcadd_rot270_f32 (fcadd Vd.2S,Vn.2S,Vm.2S,#270).
 func FCMA_VCADD_ROT270_F32(a Float32x2, b Float32x2) Float32x2 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -48,7 +48,7 @@ func FCMA_VCADD_ROT270_F32(a Float32x2, b Float32x2) Float32x2 {
 	return ret
 }
 
-// FCMA_VCADDQ_ROT270_F32 is vcaddq_rot270_f32: Floating-point Complex Add.
+// FCMA_VCADDQ_ROT270_F32 does the same as the intrinsic vcaddq_rot270_f32 (fcadd Vd.4S,Vn.4S,Vm.4S,#270).
 func FCMA_VCADDQ_ROT270_F32(a Float32x4, b Float32x4) Float32x4 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -59,7 +59,7 @@ func FCMA_VCADDQ_ROT270_F32(a Float32x4, b Float32x4) Float32x4 {
 	return ret
 }
 
-// FCMA_VCADDQ_ROT270_F64 is vcaddq_rot270_f64: Floating-point Complex Add.
+// FCMA_VCADDQ_ROT270_F64 does the same as the intrinsic vcaddq_rot270_f64 (fcadd Vd.2D,Vn.2D,Vm.2D,#270).
 func FCMA_VCADDQ_ROT270_F64(a Float64x2, b Float64x2) Float64x2 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -70,7 +70,7 @@ func FCMA_VCADDQ_ROT270_F64(a Float64x2, b Float64x2) Float64x2 {
 	return ret
 }
 
-// FCMA_VCMLA_F32 is vcmla_f32: Floating-point Complex Multiply Accumulate.
+// FCMA_VCMLA_F32 does the same as the intrinsic vcmla_f32 (fcmla Vd.2S,Vn.2S,Vm.2S,#0).
 func FCMA_VCMLA_F32(r Float32x2, a Float32x2, b Float32x2) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -82,7 +82,7 @@ func FCMA_VCMLA_F32(r Float32x2, a Float32x2, b Float32x2) Float32x2 {
 	return ret
 }
 
-// FCMA_VCMLA_LANE_F32 is vcmla_lane_f32: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_VCMLA_LANE_F32 does the same as the intrinsic vcmla_lane_f32 (fcmla Vd.2S,Vn.2S,Vm.2S,#0).
 func FCMA_VCMLA_LANE_F32(r Float32x2, a Float32x2, b Float32x2, lane int) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -94,7 +94,7 @@ func FCMA_VCMLA_LANE_F32(r Float32x2, a Float32x2, b Float32x2, lane int) Float3
 	return ret
 }
 
-// FCMA_VCMLAQ_F32 is vcmlaq_f32: Floating-point Complex Multiply Accumulate.
+// FCMA_VCMLAQ_F32 does the same as the intrinsic vcmlaq_f32 (fcmla Vd.4S,Vn.4S,Vm.4S,#0).
 func FCMA_VCMLAQ_F32(r Float32x4, a Float32x4, b Float32x4) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -106,7 +106,7 @@ func FCMA_VCMLAQ_F32(r Float32x4, a Float32x4, b Float32x4) Float32x4 {
 	return ret
 }
 
-// FCMA_VCMLAQ_F64 is vcmlaq_f64: Floating-point Complex Multiply Accumulate.
+// FCMA_VCMLAQ_F64 does the same as the intrinsic vcmlaq_f64 (fcmla Vd.2D,Vn.2D,Vm.2D,#0).
 func FCMA_VCMLAQ_F64(r Float64x2, a Float64x2, b Float64x2) Float64x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -118,7 +118,7 @@ func FCMA_VCMLAQ_F64(r Float64x2, a Float64x2, b Float64x2) Float64x2 {
 	return ret
 }
 
-// FCMA_VCMLAQ_LANE_F32 is vcmlaq_lane_f32: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_VCMLAQ_LANE_F32 does the same as the intrinsic vcmlaq_lane_f32 (fcmla Vd.4S,Vn.4S,Vm.S[lane],#0).
 func FCMA_VCMLAQ_LANE_F32(r Float32x4, a Float32x4, b Float32x2, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -130,7 +130,7 @@ func FCMA_VCMLAQ_LANE_F32(r Float32x4, a Float32x4, b Float32x2, lane int) Float
 	return ret
 }
 
-// FCMA_VCMLAQ_LANEQ_F32 is vcmlaq_laneq_f32: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_VCMLAQ_LANEQ_F32 does the same as the intrinsic vcmlaq_laneq_f32 (fcmla Vd.4S,Vn.4S,Vm.S[lane],#0).
 func FCMA_VCMLAQ_LANEQ_F32(r Float32x4, a Float32x4, b Float32x4, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -142,7 +142,7 @@ func FCMA_VCMLAQ_LANEQ_F32(r Float32x4, a Float32x4, b Float32x4, lane int) Floa
 	return ret
 }
 
-// FCMA_VCMLA_ROT90_F32 is vcmla_rot90_f32: Floating-point Complex Multiply Accumulate.
+// FCMA_VCMLA_ROT90_F32 does the same as the intrinsic vcmla_rot90_f32 (fcmla Vd.2S,Vn.2S,Vm.2S,#90).
 func FCMA_VCMLA_ROT90_F32(r Float32x2, a Float32x2, b Float32x2) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -154,7 +154,7 @@ func FCMA_VCMLA_ROT90_F32(r Float32x2, a Float32x2, b Float32x2) Float32x2 {
 	return ret
 }
 
-// FCMA_VCMLA_ROT90_LANE_F32 is vcmla_rot90_lane_f32: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_VCMLA_ROT90_LANE_F32 does the same as the intrinsic vcmla_rot90_lane_f32 (fcmla Vd.2S,Vn.2S,Vm.2S,#90).
 func FCMA_VCMLA_ROT90_LANE_F32(r Float32x2, a Float32x2, b Float32x2, lane int) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -166,7 +166,7 @@ func FCMA_VCMLA_ROT90_LANE_F32(r Float32x2, a Float32x2, b Float32x2, lane int) 
 	return ret
 }
 
-// FCMA_VCMLAQ_ROT90_F32 is vcmlaq_rot90_f32: Floating-point Complex Multiply Accumulate.
+// FCMA_VCMLAQ_ROT90_F32 does the same as the intrinsic vcmlaq_rot90_f32 (fcmla Vd.4S,Vn.4S,Vm.4S,#90).
 func FCMA_VCMLAQ_ROT90_F32(r Float32x4, a Float32x4, b Float32x4) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -178,7 +178,7 @@ func FCMA_VCMLAQ_ROT90_F32(r Float32x4, a Float32x4, b Float32x4) Float32x4 {
 	return ret
 }
 
-// FCMA_VCMLAQ_ROT90_F64 is vcmlaq_rot90_f64: Floating-point Complex Multiply Accumulate.
+// FCMA_VCMLAQ_ROT90_F64 does the same as the intrinsic vcmlaq_rot90_f64 (fcmla Vd.2D,Vn.2D,Vm.2D,#90).
 func FCMA_VCMLAQ_ROT90_F64(r Float64x2, a Float64x2, b Float64x2) Float64x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -190,7 +190,7 @@ func FCMA_VCMLAQ_ROT90_F64(r Float64x2, a Float64x2, b Float64x2) Float64x2 {
 	return ret
 }
 
-// FCMA_VCMLAQ_ROT90_LANE_F32 is vcmlaq_rot90_lane_f32: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_VCMLAQ_ROT90_LANE_F32 does the same as the intrinsic vcmlaq_rot90_lane_f32 (fcmla Vd.4S,Vn.4S,Vm.S[lane],#90).
 func FCMA_VCMLAQ_ROT90_LANE_F32(r Float32x4, a Float32x4, b Float32x2, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -202,7 +202,7 @@ func FCMA_VCMLAQ_ROT90_LANE_F32(r Float32x4, a Float32x4, b Float32x2, lane int)
 	return ret
 }
 
-// FCMA_VCMLAQ_ROT90_LANEQ_F32 is vcmlaq_rot90_laneq_f32: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_VCMLAQ_ROT90_LANEQ_F32 does the same as the intrinsic vcmlaq_rot90_laneq_f32 (fcmla Vd.4S,Vn.4S,Vm.S[lane],#90).
 func FCMA_VCMLAQ_ROT90_LANEQ_F32(r Float32x4, a Float32x4, b Float32x4, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -214,7 +214,7 @@ func FCMA_VCMLAQ_ROT90_LANEQ_F32(r Float32x4, a Float32x4, b Float32x4, lane int
 	return ret
 }
 
-// FCMA_VCMLA_ROT180_F32 is vcmla_rot180_f32: Floating-point Complex Multiply Accumulate.
+// FCMA_VCMLA_ROT180_F32 does the same as the intrinsic vcmla_rot180_f32 (fcmla Vd.2S,Vn.2S,Vm.2S,#180).
 func FCMA_VCMLA_ROT180_F32(r Float32x2, a Float32x2, b Float32x2) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -226,7 +226,7 @@ func FCMA_VCMLA_ROT180_F32(r Float32x2, a Float32x2, b Float32x2) Float32x2 {
 	return ret
 }
 
-// FCMA_VCMLA_ROT180_LANE_F32 is vcmla_rot180_lane_f32: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_VCMLA_ROT180_LANE_F32 does the same as the intrinsic vcmla_rot180_lane_f32 (fcmla Vd.2S,Vn.2S,Vm.2S,#180).
 func FCMA_VCMLA_ROT180_LANE_F32(r Float32x2, a Float32x2, b Float32x2, lane int) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -238,7 +238,7 @@ func FCMA_VCMLA_ROT180_LANE_F32(r Float32x2, a Float32x2, b Float32x2, lane int)
 	return ret
 }
 
-// FCMA_VCMLAQ_ROT180_F32 is vcmlaq_rot180_f32: Floating-point Complex Multiply Accumulate.
+// FCMA_VCMLAQ_ROT180_F32 does the same as the intrinsic vcmlaq_rot180_f32 (fcmla Vd.4S,Vn.4S,Vm.4S,#180).
 func FCMA_VCMLAQ_ROT180_F32(r Float32x4, a Float32x4, b Float32x4) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -250,7 +250,7 @@ func FCMA_VCMLAQ_ROT180_F32(r Float32x4, a Float32x4, b Float32x4) Float32x4 {
 	return ret
 }
 
-// FCMA_VCMLAQ_ROT180_F64 is vcmlaq_rot180_f64: Floating-point Complex Multiply Accumulate.
+// FCMA_VCMLAQ_ROT180_F64 does the same as the intrinsic vcmlaq_rot180_f64 (fcmla Vd.2D,Vn.2D,Vm.2D,#180).
 func FCMA_VCMLAQ_ROT180_F64(r Float64x2, a Float64x2, b Float64x2) Float64x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -262,7 +262,7 @@ func FCMA_VCMLAQ_ROT180_F64(r Float64x2, a Float64x2, b Float64x2) Float64x2 {
 	return ret
 }
 
-// FCMA_VCMLAQ_ROT180_LANE_F32 is vcmlaq_rot180_lane_f32: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_VCMLAQ_ROT180_LANE_F32 does the same as the intrinsic vcmlaq_rot180_lane_f32 (fcmla Vd.4S,Vn.4S,Vm.S[lane],#180).
 func FCMA_VCMLAQ_ROT180_LANE_F32(r Float32x4, a Float32x4, b Float32x2, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -274,7 +274,7 @@ func FCMA_VCMLAQ_ROT180_LANE_F32(r Float32x4, a Float32x4, b Float32x2, lane int
 	return ret
 }
 
-// FCMA_VCMLAQ_ROT180_LANEQ_F32 is vcmlaq_rot180_laneq_f32: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_VCMLAQ_ROT180_LANEQ_F32 does the same as the intrinsic vcmlaq_rot180_laneq_f32 (fcmla Vd.4S,Vn.4S,Vm.S[lane],#180).
 func FCMA_VCMLAQ_ROT180_LANEQ_F32(r Float32x4, a Float32x4, b Float32x4, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -286,7 +286,7 @@ func FCMA_VCMLAQ_ROT180_LANEQ_F32(r Float32x4, a Float32x4, b Float32x4, lane in
 	return ret
 }
 
-// FCMA_VCMLA_ROT270_F32 is vcmla_rot270_f32: Floating-point Complex Multiply Accumulate.
+// FCMA_VCMLA_ROT270_F32 does the same as the intrinsic vcmla_rot270_f32 (fcmla Vd.2S,Vn.2S,Vm.2S,#270).
 func FCMA_VCMLA_ROT270_F32(r Float32x2, a Float32x2, b Float32x2) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -298,7 +298,7 @@ func FCMA_VCMLA_ROT270_F32(r Float32x2, a Float32x2, b Float32x2) Float32x2 {
 	return ret
 }
 
-// FCMA_VCMLA_ROT270_LANE_F32 is vcmla_rot270_lane_f32: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_VCMLA_ROT270_LANE_F32 does the same as the intrinsic vcmla_rot270_lane_f32 (fcmla Vd.2S,Vn.2S,Vm.2S,#270).
 func FCMA_VCMLA_ROT270_LANE_F32(r Float32x2, a Float32x2, b Float32x2, lane int) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -310,7 +310,7 @@ func FCMA_VCMLA_ROT270_LANE_F32(r Float32x2, a Float32x2, b Float32x2, lane int)
 	return ret
 }
 
-// FCMA_VCMLAQ_ROT270_F32 is vcmlaq_rot270_f32: Floating-point Complex Multiply Accumulate.
+// FCMA_VCMLAQ_ROT270_F32 does the same as the intrinsic vcmlaq_rot270_f32 (fcmla Vd.4S,Vn.4S,Vm.4S,#270).
 func FCMA_VCMLAQ_ROT270_F32(r Float32x4, a Float32x4, b Float32x4) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -322,7 +322,7 @@ func FCMA_VCMLAQ_ROT270_F32(r Float32x4, a Float32x4, b Float32x4) Float32x4 {
 	return ret
 }
 
-// FCMA_VCMLAQ_ROT270_F64 is vcmlaq_rot270_f64: Floating-point Complex Multiply Accumulate.
+// FCMA_VCMLAQ_ROT270_F64 does the same as the intrinsic vcmlaq_rot270_f64 (fcmla Vd.2D,Vn.2D,Vm.2D,#270).
 func FCMA_VCMLAQ_ROT270_F64(r Float64x2, a Float64x2, b Float64x2) Float64x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -334,7 +334,7 @@ func FCMA_VCMLAQ_ROT270_F64(r Float64x2, a Float64x2, b Float64x2) Float64x2 {
 	return ret
 }
 
-// FCMA_VCMLAQ_ROT270_LANE_F32 is vcmlaq_rot270_lane_f32: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_VCMLAQ_ROT270_LANE_F32 does the same as the intrinsic vcmlaq_rot270_lane_f32 (fcmla Vd.4S,Vn.4S,Vm.S[lane],#270).
 func FCMA_VCMLAQ_ROT270_LANE_F32(r Float32x4, a Float32x4, b Float32x2, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -346,7 +346,7 @@ func FCMA_VCMLAQ_ROT270_LANE_F32(r Float32x4, a Float32x4, b Float32x2, lane int
 	return ret
 }
 
-// FCMA_VCMLAQ_ROT270_LANEQ_F32 is vcmlaq_rot270_laneq_f32: Floating-point Complex Multiply Accumulate (by element).
+// FCMA_VCMLAQ_ROT270_LANEQ_F32 does the same as the intrinsic vcmlaq_rot270_laneq_f32 (fcmla Vd.4S,Vn.4S,Vm.S[lane],#270).
 func FCMA_VCMLAQ_ROT270_LANEQ_F32(r Float32x4, a Float32x4, b Float32x4, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))

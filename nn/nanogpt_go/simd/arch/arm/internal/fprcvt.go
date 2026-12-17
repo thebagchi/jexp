@@ -4,7 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// FPRCVT_VCVTH_S32_F16 is vcvth_s32_f16: Floating-point Convert to Signed fixed-point, rounding toward Zero (vector). This instruction converts a scalar or each element in a vector from floating-point to fixed-point signed integer using the Round towards Zero rounding mode, and writes the result to the SIMD&FP destination register.
+// FPRCVT_VCVTH_S32_F16 does the same as the intrinsic vcvth_s32_f16 (fcvtzs Sd,Hn).
 func FPRCVT_VCVTH_S32_F16(a Float16) int32 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -14,7 +14,7 @@ func FPRCVT_VCVTH_S32_F16(a Float16) int32 {
 	return ret
 }
 
-// FPRCVT_VCVTH_S64_F16 is vcvth_s64_f16: Floating-point Convert to Signed fixed-point, rounding toward Zero (vector). This instruction converts a scalar or each element in a vector from floating-point to fixed-point signed integer using the Round towards Zero rounding mode, and writes the result to the SIMD&FP destination register.
+// FPRCVT_VCVTH_S64_F16 does the same as the intrinsic vcvth_s64_f16 (fcvtzs Dd,Hn).
 func FPRCVT_VCVTH_S64_F16(a Float16) int64 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -24,7 +24,7 @@ func FPRCVT_VCVTH_S64_F16(a Float16) int64 {
 	return ret
 }
 
-// FPRCVT_VCVTAH_S32_F16 is vcvtah_s32_f16: Floating-point Convert to Signed integer, rounding to nearest with ties to Away (vector). This instruction converts each element in a vector from a floating-point value to a signed integer value using the Round to Nearest with Ties to Away rounding mode and writes the result to the SIMD&FP destination register.
+// FPRCVT_VCVTAH_S32_F16 does the same as the intrinsic vcvtah_s32_f16 (fcvtas Sd,Hn).
 func FPRCVT_VCVTAH_S32_F16(a Float16) int32 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -34,7 +34,7 @@ func FPRCVT_VCVTAH_S32_F16(a Float16) int32 {
 	return ret
 }
 
-// FPRCVT_VCVTAH_S64_F16 is vcvtah_s64_f16: Floating-point Convert to Signed integer, rounding to nearest with ties to Away (vector). This instruction converts each element in a vector from a floating-point value to a signed integer value using the Round to Nearest with Ties to Away rounding mode and writes the result to the SIMD&FP destination register.
+// FPRCVT_VCVTAH_S64_F16 does the same as the intrinsic vcvtah_s64_f16 (fcvtas Dd,Hn).
 func FPRCVT_VCVTAH_S64_F16(a Float16) int64 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -44,7 +44,7 @@ func FPRCVT_VCVTAH_S64_F16(a Float16) int64 {
 	return ret
 }
 
-// FPRCVT_VCVTAH_U32_F16 is vcvtah_u32_f16: Floating-point Convert to Unsigned integer, rounding to nearest with ties to Away (vector). This instruction converts each element in a vector from a floating-point value to an unsigned integer value using the Round to Nearest with Ties to Away rounding mode and writes the result to the SIMD&FP destination register.
+// FPRCVT_VCVTAH_U32_F16 does the same as the intrinsic vcvtah_u32_f16 (fcvtau Sd,Hn).
 func FPRCVT_VCVTAH_U32_F16(a Float16) uint32 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -54,7 +54,7 @@ func FPRCVT_VCVTAH_U32_F16(a Float16) uint32 {
 	return ret
 }
 
-// FPRCVT_VCVTAH_U64_F16 is vcvtah_u64_f16: Floating-point Convert to Unsigned integer, rounding to nearest with ties to Away (vector). This instruction converts each element in a vector from a floating-point value to an unsigned integer value using the Round to Nearest with Ties to Away rounding mode and writes the result to the SIMD&FP destination register.
+// FPRCVT_VCVTAH_U64_F16 does the same as the intrinsic vcvtah_u64_f16 (fcvtau Dd,Hn).
 func FPRCVT_VCVTAH_U64_F16(a Float16) uint64 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -64,7 +64,7 @@ func FPRCVT_VCVTAH_U64_F16(a Float16) uint64 {
 	return ret
 }
 
-// FPRCVT_VCVTMH_S32_F16 is vcvtmh_s32_f16: Floating-point Convert to Signed integer, rounding toward Minus infinity (vector). This instruction converts a scalar or each element in a vector from a floating-point value to a signed integer value using the Round towards Minus Infinity rounding mode, and writes the result to the SIMD&FP destination register.
+// FPRCVT_VCVTMH_S32_F16 does the same as the intrinsic vcvtmh_s32_f16 (fcvtms Sd,Hn).
 func FPRCVT_VCVTMH_S32_F16(a Float16) int32 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -74,7 +74,7 @@ func FPRCVT_VCVTMH_S32_F16(a Float16) int32 {
 	return ret
 }
 
-// FPRCVT_VCVTMH_S64_F16 is vcvtmh_s64_f16: Floating-point Convert to Signed integer, rounding toward Minus infinity (vector). This instruction converts a scalar or each element in a vector from a floating-point value to a signed integer value using the Round towards Minus Infinity rounding mode, and writes the result to the SIMD&FP destination register.
+// FPRCVT_VCVTMH_S64_F16 does the same as the intrinsic vcvtmh_s64_f16 (fcvtms Dd,Hn).
 func FPRCVT_VCVTMH_S64_F16(a Float16) int64 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -84,7 +84,7 @@ func FPRCVT_VCVTMH_S64_F16(a Float16) int64 {
 	return ret
 }
 
-// FPRCVT_VCVTMH_U32_F16 is vcvtmh_u32_f16: Floating-point Convert to Unsigned integer, rounding toward Minus infinity (vector). This instruction converts a scalar or each element in a vector from a floating-point value to an unsigned integer value using the Round towards Minus Infinity rounding mode, and writes the result to the SIMD&FP destination register.
+// FPRCVT_VCVTMH_U32_F16 does the same as the intrinsic vcvtmh_u32_f16 (fcvtmu Sd,Hn).
 func FPRCVT_VCVTMH_U32_F16(a Float16) uint32 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -94,7 +94,7 @@ func FPRCVT_VCVTMH_U32_F16(a Float16) uint32 {
 	return ret
 }
 
-// FPRCVT_VCVTMH_U64_F16 is vcvtmh_u64_f16: Floating-point Convert to Unsigned integer, rounding toward Minus infinity (vector). This instruction converts a scalar or each element in a vector from a floating-point value to an unsigned integer value using the Round towards Minus Infinity rounding mode, and writes the result to the SIMD&FP destination register.
+// FPRCVT_VCVTMH_U64_F16 does the same as the intrinsic vcvtmh_u64_f16 (fcvtmu Dd,Hn).
 func FPRCVT_VCVTMH_U64_F16(a Float16) uint64 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -104,7 +104,7 @@ func FPRCVT_VCVTMH_U64_F16(a Float16) uint64 {
 	return ret
 }
 
-// FPRCVT_VCVTNH_S32_F16 is vcvtnh_s32_f16: Floating-point Convert to Signed integer, rounding to nearest with ties to even (vector). This instruction converts a scalar or each element in a vector from a floating-point value to a signed integer value using the Round to Nearest rounding mode, and writes the result to the SIMD&FP destination register.
+// FPRCVT_VCVTNH_S32_F16 does the same as the intrinsic vcvtnh_s32_f16 (fcvtns Sd,Hn).
 func FPRCVT_VCVTNH_S32_F16(a Float16) int32 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -114,7 +114,7 @@ func FPRCVT_VCVTNH_S32_F16(a Float16) int32 {
 	return ret
 }
 
-// FPRCVT_VCVTNH_S64_F16 is vcvtnh_s64_f16: Floating-point Convert to Signed integer, rounding to nearest with ties to even (vector). This instruction converts a scalar or each element in a vector from a floating-point value to a signed integer value using the Round to Nearest rounding mode, and writes the result to the SIMD&FP destination register.
+// FPRCVT_VCVTNH_S64_F16 does the same as the intrinsic vcvtnh_s64_f16 (fcvtns Dd,Hn).
 func FPRCVT_VCVTNH_S64_F16(a Float16) int64 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -124,7 +124,7 @@ func FPRCVT_VCVTNH_S64_F16(a Float16) int64 {
 	return ret
 }
 
-// FPRCVT_VCVTNH_U32_F16 is vcvtnh_u32_f16: Floating-point Convert to Unsigned integer, rounding to nearest with ties to even (vector). This instruction converts a scalar or each element in a vector from a floating-point value to an unsigned integer value using the Round to Nearest rounding mode, and writes the result to the SIMD&FP destination register.
+// FPRCVT_VCVTNH_U32_F16 does the same as the intrinsic vcvtnh_u32_f16 (fcvtnu Sd,Hn).
 func FPRCVT_VCVTNH_U32_F16(a Float16) uint32 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -134,7 +134,7 @@ func FPRCVT_VCVTNH_U32_F16(a Float16) uint32 {
 	return ret
 }
 
-// FPRCVT_VCVTNH_U64_F16 is vcvtnh_u64_f16: Floating-point Convert to Unsigned integer, rounding to nearest with ties to even (vector). This instruction converts a scalar or each element in a vector from a floating-point value to an unsigned integer value using the Round to Nearest rounding mode, and writes the result to the SIMD&FP destination register.
+// FPRCVT_VCVTNH_U64_F16 does the same as the intrinsic vcvtnh_u64_f16 (fcvtnu Dd,Hn).
 func FPRCVT_VCVTNH_U64_F16(a Float16) uint64 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -144,7 +144,7 @@ func FPRCVT_VCVTNH_U64_F16(a Float16) uint64 {
 	return ret
 }
 
-// FPRCVT_VCVTPH_S32_F16 is vcvtph_s32_f16: Floating-point Convert to Signed integer, rounding toward Plus infinity (vector). This instruction converts a scalar or each element in a vector from a floating-point value to a signed integer value using the Round towards Plus Infinity rounding mode, and writes the result to the SIMD&FP destination register.
+// FPRCVT_VCVTPH_S32_F16 does the same as the intrinsic vcvtph_s32_f16 (fcvtps Sd,Hn).
 func FPRCVT_VCVTPH_S32_F16(a Float16) int32 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -154,7 +154,7 @@ func FPRCVT_VCVTPH_S32_F16(a Float16) int32 {
 	return ret
 }
 
-// FPRCVT_VCVTPH_S64_F16 is vcvtph_s64_f16: Floating-point Convert to Signed integer, rounding toward Plus infinity (vector). This instruction converts a scalar or each element in a vector from a floating-point value to a signed integer value using the Round towards Plus Infinity rounding mode, and writes the result to the SIMD&FP destination register.
+// FPRCVT_VCVTPH_S64_F16 does the same as the intrinsic vcvtph_s64_f16 (fcvtps Dd,Hn).
 func FPRCVT_VCVTPH_S64_F16(a Float16) int64 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -164,7 +164,7 @@ func FPRCVT_VCVTPH_S64_F16(a Float16) int64 {
 	return ret
 }
 
-// FPRCVT_VCVTPH_U32_F16 is vcvtph_u32_f16: Floating-point Convert to Unsigned integer, rounding toward Plus infinity (vector). This instruction converts a scalar or each element in a vector from a floating-point value to an unsigned integer value using the Round towards Plus Infinity rounding mode, and writes the result to the SIMD&FP destination register.
+// FPRCVT_VCVTPH_U32_F16 does the same as the intrinsic vcvtph_u32_f16 (fcvtpu Sd,Hn).
 func FPRCVT_VCVTPH_U32_F16(a Float16) uint32 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -174,7 +174,7 @@ func FPRCVT_VCVTPH_U32_F16(a Float16) uint32 {
 	return ret
 }
 
-// FPRCVT_VCVTPH_U64_F16 is vcvtph_u64_f16: Floating-point Convert to Unsigned integer, rounding toward Plus infinity (vector). This instruction converts a scalar or each element in a vector from a floating-point value to an unsigned integer value using the Round towards Plus Infinity rounding mode, and writes the result to the SIMD&FP destination register.
+// FPRCVT_VCVTPH_U64_F16 does the same as the intrinsic vcvtph_u64_f16 (fcvtpu Dd,Hn).
 func FPRCVT_VCVTPH_U64_F16(a Float16) uint64 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))

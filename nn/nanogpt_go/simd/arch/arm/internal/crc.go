@@ -4,7 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// CRC_CRC32B is __crc32b: CRC32 checksum performs a cyclic redundancy check (CRC) calculation on a value held in a general-purpose register. It takes an input CRC value in the first source operand, performs a CRC on the input value in the second source operand, and returns the output CRC value. The second source operand can be 8, 16, 32, or 64 bits. To align with common usage, the bit order of the values is reversed as part of the operation, and the polynomial 0x04C11DB7 is used for the CRC calculation.
+// CRC_CRC32B does the same as the intrinsic __crc32b (crc32b Wd,Wn,Wm).
 func CRC_CRC32B(a uint32, b uint8) uint32 {
 	s := NewArmState()
 	s.SetX(1, ArmBytes(a))
@@ -15,7 +15,7 @@ func CRC_CRC32B(a uint32, b uint8) uint32 {
 	return ret
 }
 
-// CRC_CRC32H is __crc32h: CRC32 checksum performs a cyclic redundancy check (CRC) calculation on a value held in a general-purpose register. It takes an input CRC value in the first source operand, performs a CRC on the input value in the second source operand, and returns the output CRC value. The second source operand can be 8, 16, 32, or 64 bits. To align with common usage, the bit order of the values is reversed as part of the operation, and the polynomial 0x04C11DB7 is used for the CRC calculation.
+// CRC_CRC32H does the same as the intrinsic __crc32h (crc32h Wd,Wn,Wm).
 func CRC_CRC32H(a uint32, b uint16) uint32 {
 	s := NewArmState()
 	s.SetX(1, ArmBytes(a))
@@ -26,7 +26,7 @@ func CRC_CRC32H(a uint32, b uint16) uint32 {
 	return ret
 }
 
-// CRC_CRC32W is __crc32w: CRC32 checksum performs a cyclic redundancy check (CRC) calculation on a value held in a general-purpose register. It takes an input CRC value in the first source operand, performs a CRC on the input value in the second source operand, and returns the output CRC value. The second source operand can be 8, 16, 32, or 64 bits. To align with common usage, the bit order of the values is reversed as part of the operation, and the polynomial 0x04C11DB7 is used for the CRC calculation.
+// CRC_CRC32W does the same as the intrinsic __crc32w (crc32w Wd,Wn,Wm).
 func CRC_CRC32W(a uint32, b uint32) uint32 {
 	s := NewArmState()
 	s.SetX(1, ArmBytes(a))
@@ -37,7 +37,7 @@ func CRC_CRC32W(a uint32, b uint32) uint32 {
 	return ret
 }
 
-// CRC_CRC32D is __crc32d: CRC32 checksum performs a cyclic redundancy check (CRC) calculation on a value held in a general-purpose register. It takes an input CRC value in the first source operand, performs a CRC on the input value in the second source operand, and returns the output CRC value. The second source operand can be 8, 16, 32, or 64 bits. To align with common usage, the bit order of the values is reversed as part of the operation, and the polynomial 0x04C11DB7 is used for the CRC calculation.
+// CRC_CRC32D does the same as the intrinsic __crc32d (crc32x Wd,Wn,Xm).
 func CRC_CRC32D(a uint32, b uint64) uint32 {
 	s := NewArmState()
 	s.SetX(1, ArmBytes(a))
@@ -48,7 +48,7 @@ func CRC_CRC32D(a uint32, b uint64) uint32 {
 	return ret
 }
 
-// CRC_CRC32CB is __crc32cb: CRC32 checksum performs a cyclic redundancy check (CRC) calculation on a value held in a general-purpose register. It takes an input CRC value in the first source operand, performs a CRC on the input value in the second source operand, and returns the output CRC value. The second source operand can be 8, 16, 32, or 64 bits. To align with common usage, the bit order of the values is reversed as part of the operation, and the polynomial 0x1EDC6F41 is used for the CRC calculation.
+// CRC_CRC32CB does the same as the intrinsic __crc32cb (crc32cb Wd,Wn,Wm).
 func CRC_CRC32CB(a uint32, b uint8) uint32 {
 	s := NewArmState()
 	s.SetX(1, ArmBytes(a))
@@ -59,7 +59,7 @@ func CRC_CRC32CB(a uint32, b uint8) uint32 {
 	return ret
 }
 
-// CRC_CRC32CH is __crc32ch: CRC32 checksum performs a cyclic redundancy check (CRC) calculation on a value held in a general-purpose register. It takes an input CRC value in the first source operand, performs a CRC on the input value in the second source operand, and returns the output CRC value. The second source operand can be 8, 16, 32, or 64 bits. To align with common usage, the bit order of the values is reversed as part of the operation, and the polynomial 0x1EDC6F41 is used for the CRC calculation.
+// CRC_CRC32CH does the same as the intrinsic __crc32ch (crc32ch Wd,Wn,Wm).
 func CRC_CRC32CH(a uint32, b uint16) uint32 {
 	s := NewArmState()
 	s.SetX(1, ArmBytes(a))
@@ -70,7 +70,7 @@ func CRC_CRC32CH(a uint32, b uint16) uint32 {
 	return ret
 }
 
-// CRC_CRC32CW is __crc32cw: CRC32 checksum performs a cyclic redundancy check (CRC) calculation on a value held in a general-purpose register. It takes an input CRC value in the first source operand, performs a CRC on the input value in the second source operand, and returns the output CRC value. The second source operand can be 8, 16, 32, or 64 bits. To align with common usage, the bit order of the values is reversed as part of the operation, and the polynomial 0x1EDC6F41 is used for the CRC calculation.
+// CRC_CRC32CW does the same as the intrinsic __crc32cw (crc32cw Wd,Wn,Wm).
 func CRC_CRC32CW(a uint32, b uint32) uint32 {
 	s := NewArmState()
 	s.SetX(1, ArmBytes(a))
@@ -81,7 +81,7 @@ func CRC_CRC32CW(a uint32, b uint32) uint32 {
 	return ret
 }
 
-// CRC_CRC32CD is __crc32cd: CRC32 checksum performs a cyclic redundancy check (CRC) calculation on a value held in a general-purpose register. It takes an input CRC value in the first source operand, performs a CRC on the input value in the second source operand, and returns the output CRC value. The second source operand can be 8, 16, 32, or 64 bits. To align with common usage, the bit order of the values is reversed as part of the operation, and the polynomial 0x1EDC6F41 is used for the CRC calculation.
+// CRC_CRC32CD does the same as the intrinsic __crc32cd (crc32cx Wd,Wn,Xm).
 func CRC_CRC32CD(a uint32, b uint64) uint32 {
 	s := NewArmState()
 	s.SetX(1, ArmBytes(a))

@@ -4,62 +4,62 @@ package arm
 
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/arm/internal"
 
-// DOTPROD_VDOT_U32 is vdot_u32: Dot Product unsigned arithmetic (vector). This instruction performs the dot product of the four unsigned 8-bit elements in each 32-bit element of the first source register with the four unsigned 8-bit elements of the corresponding 32-bit element in the second source register, accumulating the result into the corresponding 32-bit element of the destination register.
+// DOTPROD_VDOT_U32 does the same as the intrinsic vdot_u32 (udot Vd.2S,Vn.8B,Vm.8B).
 func DOTPROD_VDOT_U32(r Uint32x2, a Uint8x8, b Uint8x8) Uint32x2 {
 	return internal.DOTPROD_VDOT_U32(r, a, b)
 }
 
-// DOTPROD_VDOT_S32 is vdot_s32: Dot Product signed arithmetic (vector). This instruction performs the dot product of the four signed 8-bit elements in each 32-bit element of the first source register with the four signed 8-bit elements of the corresponding 32-bit element in the second source register, accumulating the result into the corresponding 32-bit element of the destination register.
+// DOTPROD_VDOT_S32 does the same as the intrinsic vdot_s32 (sdot Vd.2S,Vn.8B,Vm.8B).
 func DOTPROD_VDOT_S32(r Int32x2, a Int8x8, b Int8x8) Int32x2 {
 	return internal.DOTPROD_VDOT_S32(r, a, b)
 }
 
-// DOTPROD_VDOTQ_U32 is vdotq_u32: Dot Product unsigned arithmetic (vector). This instruction performs the dot product of the four unsigned 8-bit elements in each 32-bit element of the first source register with the four unsigned 8-bit elements of the corresponding 32-bit element in the second source register, accumulating the result into the corresponding 32-bit element of the destination register.
+// DOTPROD_VDOTQ_U32 does the same as the intrinsic vdotq_u32 (udot Vd.4S,Vn.16B,Vm.16B).
 func DOTPROD_VDOTQ_U32(r Uint32x4, a Uint8x16, b Uint8x16) Uint32x4 {
 	return internal.DOTPROD_VDOTQ_U32(r, a, b)
 }
 
-// DOTPROD_VDOTQ_S32 is vdotq_s32: Dot Product signed arithmetic (vector). This instruction performs the dot product of the four signed 8-bit elements in each 32-bit element of the first source register with the four signed 8-bit elements of the corresponding 32-bit element in the second source register, accumulating the result into the corresponding 32-bit element of the destination register.
+// DOTPROD_VDOTQ_S32 does the same as the intrinsic vdotq_s32 (sdot Vd.4S,Vn.16B,Vm.16B).
 func DOTPROD_VDOTQ_S32(r Int32x4, a Int8x16, b Int8x16) Int32x4 {
 	return internal.DOTPROD_VDOTQ_S32(r, a, b)
 }
 
-// DOTPROD_VDOT_LANE_U32 is vdot_lane_u32: Dot Product unsigned arithmetic (vector, by element). This instruction performs the dot product of the four 8-bit elements in each 32-bit element of the first source register with the four 8-bit elements of an indexed 32-bit element in the second source register, accumulating the result into the corresponding 32-bit element of the destination register.
+// DOTPROD_VDOT_LANE_U32 does the same as the intrinsic vdot_lane_u32 (udot Vd.2S,Vn.8B,Vm.4B[lane]).
 func DOTPROD_VDOT_LANE_U32(r Uint32x2, a Uint8x8, b Uint8x8, lane int) Uint32x2 {
 	return internal.DOTPROD_VDOT_LANE_U32(r, a, b, lane)
 }
 
-// DOTPROD_VDOT_LANE_S32 is vdot_lane_s32: Dot Product signed arithmetic (vector, by element). This instruction performs the dot product of the four 8-bit elements in each 32-bit element of the first source register with the four 8-bit elements of an indexed 32-bit element in the second source register, accumulating the result into the corresponding 32-bit element of the destination register.
+// DOTPROD_VDOT_LANE_S32 does the same as the intrinsic vdot_lane_s32 (sdot Vd.2S,Vn.8B,Vm.4B[lane]).
 func DOTPROD_VDOT_LANE_S32(r Int32x2, a Int8x8, b Int8x8, lane int) Int32x2 {
 	return internal.DOTPROD_VDOT_LANE_S32(r, a, b, lane)
 }
 
-// DOTPROD_VDOTQ_LANEQ_U32 is vdotq_laneq_u32: Dot Product unsigned arithmetic (vector, by element). This instruction performs the dot product of the four 8-bit elements in each 32-bit element of the first source register with the four 8-bit elements of an indexed 32-bit element in the second source register, accumulating the result into the corresponding 32-bit element of the destination register.
+// DOTPROD_VDOTQ_LANEQ_U32 does the same as the intrinsic vdotq_laneq_u32 (udot Vd.4S,Vn.16B,Vm.4B[lane]).
 func DOTPROD_VDOTQ_LANEQ_U32(r Uint32x4, a Uint8x16, b Uint8x16, lane int) Uint32x4 {
 	return internal.DOTPROD_VDOTQ_LANEQ_U32(r, a, b, lane)
 }
 
-// DOTPROD_VDOTQ_LANEQ_S32 is vdotq_laneq_s32: Dot Product signed arithmetic (vector, by element). This instruction performs the dot product of the four 8-bit elements in each 32-bit element of the first source register with the four 8-bit elements of an indexed 32-bit element in the second source register, accumulating the result into the corresponding 32-bit element of the destination register.
+// DOTPROD_VDOTQ_LANEQ_S32 does the same as the intrinsic vdotq_laneq_s32 (sdot Vd.4S,Vn.16B,Vm.4B[lane]).
 func DOTPROD_VDOTQ_LANEQ_S32(r Int32x4, a Int8x16, b Int8x16, lane int) Int32x4 {
 	return internal.DOTPROD_VDOTQ_LANEQ_S32(r, a, b, lane)
 }
 
-// DOTPROD_VDOT_LANEQ_U32 is vdot_laneq_u32: Dot Product unsigned arithmetic (vector, by element). This instruction performs the dot product of the four 8-bit elements in each 32-bit element of the first source register with the four 8-bit elements of an indexed 32-bit element in the second source register, accumulating the result into the corresponding 32-bit element of the destination register.
+// DOTPROD_VDOT_LANEQ_U32 does the same as the intrinsic vdot_laneq_u32 (udot Vd.2S,Vn.8B,Vm.4B[lane]).
 func DOTPROD_VDOT_LANEQ_U32(r Uint32x2, a Uint8x8, b Uint8x16, lane int) Uint32x2 {
 	return internal.DOTPROD_VDOT_LANEQ_U32(r, a, b, lane)
 }
 
-// DOTPROD_VDOT_LANEQ_S32 is vdot_laneq_s32: Dot Product signed arithmetic (vector, by element). This instruction performs the dot product of the four 8-bit elements in each 32-bit element of the first source register with the four 8-bit elements of an indexed 32-bit element in the second source register, accumulating the result into the corresponding 32-bit element of the destination register.
+// DOTPROD_VDOT_LANEQ_S32 does the same as the intrinsic vdot_laneq_s32 (sdot Vd.2S,Vn.8B,Vm.4B[lane]).
 func DOTPROD_VDOT_LANEQ_S32(r Int32x2, a Int8x8, b Int8x16, lane int) Int32x2 {
 	return internal.DOTPROD_VDOT_LANEQ_S32(r, a, b, lane)
 }
 
-// DOTPROD_VDOTQ_LANE_U32 is vdotq_lane_u32: Dot Product unsigned arithmetic (vector, by element). This instruction performs the dot product of the four 8-bit elements in each 32-bit element of the first source register with the four 8-bit elements of an indexed 32-bit element in the second source register, accumulating the result into the corresponding 32-bit element of the destination register.
+// DOTPROD_VDOTQ_LANE_U32 does the same as the intrinsic vdotq_lane_u32 (udot Vd.4S,Vn.16B,Vm.4B[lane]).
 func DOTPROD_VDOTQ_LANE_U32(r Uint32x4, a Uint8x16, b Uint8x8, lane int) Uint32x4 {
 	return internal.DOTPROD_VDOTQ_LANE_U32(r, a, b, lane)
 }
 
-// DOTPROD_VDOTQ_LANE_S32 is vdotq_lane_s32: Dot Product signed arithmetic (vector, by element). This instruction performs the dot product of the four 8-bit elements in each 32-bit element of the first source register with the four 8-bit elements of an indexed 32-bit element in the second source register, accumulating the result into the corresponding 32-bit element of the destination register.
+// DOTPROD_VDOTQ_LANE_S32 does the same as the intrinsic vdotq_lane_s32 (sdot Vd.4S,Vn.16B,Vm.4B[lane]).
 func DOTPROD_VDOTQ_LANE_S32(r Int32x4, a Int8x16, b Int8x8, lane int) Int32x4 {
 	return internal.DOTPROD_VDOTQ_LANE_S32(r, a, b, lane)
 }

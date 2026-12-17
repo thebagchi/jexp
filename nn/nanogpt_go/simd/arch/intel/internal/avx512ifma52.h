@@ -13,6 +13,20 @@
 // scratch registers that the macro overwrites; a macro may also overwrite the registers
 // of its other parameters when its note says so.
 //
+// The comment of a macro gives the C declaration of the intrinsic and its instructions, but
+// not what it does. For this, refer to the Intel Intrinsics Guide:
+// https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html
+//
+// A macro with a merge mask (_mask_) writes the result into src. The C intrinsic does not
+// change src.
+//
+// The first Go operand of most instructions can also be in memory: b in VPADDB b, a, dst.
+// Read the #define before you give a memory operand to a parameter that takes a register,
+// because the compiler exchanged a and b in some macros (a + b is b + a).
+//
+// The line with the instruction starts with the CPU features of the intrinsic. If the code
+// needs one more feature, the comment has a line with the word CAUTION.
+//
 // The Go assembler has no form of some instructions (AVX512-FP16, AMX, AVX-VNNI and
 // others). Their macros write the machine code with BYTE and take register numbers, not
 // names: 3 for X3, Y3, Z3, K3, M3 or BX. A memory operand is the number of its address
@@ -25,10 +39,7 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm256_madd52lo_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element of
-// "b" and "c" to form a 104-bit intermediate result. Add the low 52-bit unsigned integer from
-// the intermediate result with the corresponding unsigned 64-bit integer in "a", and store the
-// results in "dst".
+// _mm256_madd52lo_epu64
 //
 //	__m256i _mm256_madd52lo_epu64(__m256i a, __m256i b, __m256i c)
 //	AVX512IFMA52, AVX512VL: vpmadd52luq ymm, ymm, ymm
@@ -38,11 +49,7 @@
 #define AVX512IFMA52_MM256_MADD52LO_EPU64(a, b, c) VPMADD52LUQ c, b, a
 
 
-// _mm256_mask_madd52lo_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element
-// of "b" and "c" to form a 104-bit intermediate result. Add the low 52-bit unsigned integer
-// from the intermediate result with the corresponding unsigned 64-bit integer in "a", and
-// store the results in "dst" using writemask "k" (elements are copied from "a" when the
-// corresponding mask bit is not set).
+// _mm256_mask_madd52lo_epu64
 //
 //	__m256i _mm256_mask_madd52lo_epu64(__m256i a, __mmask8 k, __m256i b, __m256i c)
 //	AVX512IFMA52, AVX512VL: vpmadd52luq ymm {k}, ymm, ymm
@@ -53,11 +60,7 @@
 #define AVX512IFMA52_MM256_MASK_MADD52LO_EPU64(a, k, b, c) VPMADD52LUQ c, b, k, a
 
 
-// _mm256_maskz_madd52lo_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element
-// of "b" and "c" to form a 104-bit intermediate result. Add the low 52-bit unsigned integer
-// from the intermediate result with the corresponding unsigned 64-bit integer in "a", and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm256_maskz_madd52lo_epu64
 //
 //	__m256i _mm256_maskz_madd52lo_epu64(__mmask8 k, __m256i a, __m256i b, __m256i c)
 //	AVX512IFMA52, AVX512VL: vpmadd52luq ymm {z}, ymm, ymm
@@ -68,10 +71,7 @@
 #define AVX512IFMA52_MM256_MASKZ_MADD52LO_EPU64(k, a, b, c) VPMADD52LUQ.Z c, b, k, a
 
 
-// _mm_madd52lo_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element of "b"
-// and "c" to form a 104-bit intermediate result. Add the low 52-bit unsigned integer from the
-// intermediate result with the corresponding unsigned 64-bit integer in "a", and store the
-// results in "dst".
+// _mm_madd52lo_epu64
 //
 //	__m128i _mm_madd52lo_epu64(__m128i a, __m128i b, __m128i c)
 //	AVX512IFMA52, AVX512VL: vpmadd52luq xmm, xmm, xmm
@@ -81,11 +81,7 @@
 #define AVX512IFMA52_MM_MADD52LO_EPU64(a, b, c) VPMADD52LUQ c, b, a
 
 
-// _mm_mask_madd52lo_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element of
-// "b" and "c" to form a 104-bit intermediate result. Add the low 52-bit unsigned integer from
-// the intermediate result with the corresponding unsigned 64-bit integer in "a", and store the
-// results in "dst" using writemask "k" (elements are copied from "a" when the corresponding
-// mask bit is not set).
+// _mm_mask_madd52lo_epu64
 //
 //	__m128i _mm_mask_madd52lo_epu64(__m128i a, __mmask8 k, __m128i b, __m128i c)
 //	AVX512IFMA52, AVX512VL: vpmadd52luq xmm {k}, xmm, xmm
@@ -96,11 +92,7 @@
 #define AVX512IFMA52_MM_MASK_MADD52LO_EPU64(a, k, b, c) VPMADD52LUQ c, b, k, a
 
 
-// _mm_maskz_madd52lo_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element of
-// "b" and "c" to form a 104-bit intermediate result. Add the low 52-bit unsigned integer from
-// the intermediate result with the corresponding unsigned 64-bit integer in "a", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// _mm_maskz_madd52lo_epu64
 //
 //	__m128i _mm_maskz_madd52lo_epu64(__mmask8 k, __m128i a, __m128i b, __m128i c)
 //	AVX512IFMA52, AVX512VL: vpmadd52luq xmm {z}, xmm, xmm
@@ -111,10 +103,7 @@
 #define AVX512IFMA52_MM_MASKZ_MADD52LO_EPU64(k, a, b, c) VPMADD52LUQ.Z c, b, k, a
 
 
-// _mm256_madd52hi_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element of
-// "b" and "c" to form a 104-bit intermediate result. Add the high 52-bit unsigned integer from
-// the intermediate result with the corresponding unsigned 64-bit integer in "a", and store the
-// results in "dst".
+// _mm256_madd52hi_epu64
 //
 //	__m256i _mm256_madd52hi_epu64(__m256i a, __m256i b, __m256i c)
 //	AVX512IFMA52, AVX512VL: vpmadd52huq ymm, ymm, ymm
@@ -124,11 +113,7 @@
 #define AVX512IFMA52_MM256_MADD52HI_EPU64(a, b, c) VPMADD52HUQ c, b, a
 
 
-// _mm256_mask_madd52hi_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element
-// of "b" and "c" to form a 104-bit intermediate result. Add the high 52-bit unsigned integer
-// from the intermediate result with the corresponding unsigned 64-bit integer in "a", and
-// store the results in "dst" using writemask "k" (elements are copied from "a" when the
-// corresponding mask bit is not set).
+// _mm256_mask_madd52hi_epu64
 //
 //	__m256i _mm256_mask_madd52hi_epu64(__m256i a, __mmask8 k, __m256i b, __m256i c)
 //	AVX512IFMA52, AVX512VL: vpmadd52huq ymm {k}, ymm, ymm
@@ -139,11 +124,7 @@
 #define AVX512IFMA52_MM256_MASK_MADD52HI_EPU64(a, k, b, c) VPMADD52HUQ c, b, k, a
 
 
-// _mm256_maskz_madd52hi_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element
-// of "b" and "c" to form a 104-bit intermediate result. Add the high 52-bit unsigned integer
-// from the intermediate result with the corresponding unsigned 64-bit integer in "a", and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm256_maskz_madd52hi_epu64
 //
 //	__m256i _mm256_maskz_madd52hi_epu64(__mmask8 k, __m256i a, __m256i b, __m256i c)
 //	AVX512IFMA52, AVX512VL: vpmadd52huq ymm {z}, ymm, ymm
@@ -154,10 +135,7 @@
 #define AVX512IFMA52_MM256_MASKZ_MADD52HI_EPU64(k, a, b, c) VPMADD52HUQ.Z c, b, k, a
 
 
-// _mm_madd52hi_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element of "b"
-// and "c" to form a 104-bit intermediate result. Add the high 52-bit unsigned integer from the
-// intermediate result with the corresponding unsigned 64-bit integer in "a", and store the
-// results in "dst".
+// _mm_madd52hi_epu64
 //
 //	__m128i _mm_madd52hi_epu64(__m128i a, __m128i b, __m128i c)
 //	AVX512IFMA52, AVX512VL: vpmadd52huq xmm, xmm, xmm
@@ -167,11 +145,7 @@
 #define AVX512IFMA52_MM_MADD52HI_EPU64(a, b, c) VPMADD52HUQ c, b, a
 
 
-// _mm_mask_madd52hi_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element of
-// "b" and "c" to form a 104-bit intermediate result. Add the high 52-bit unsigned integer from
-// the intermediate result with the corresponding unsigned 64-bit integer in "a", and store the
-// results in "dst" using writemask "k" (elements are copied from "a" when the corresponding
-// mask bit is not set).
+// _mm_mask_madd52hi_epu64
 //
 //	__m128i _mm_mask_madd52hi_epu64(__m128i a, __mmask8 k, __m128i b, __m128i c)
 //	AVX512IFMA52, AVX512VL: vpmadd52huq xmm {k}, xmm, xmm
@@ -182,11 +156,7 @@
 #define AVX512IFMA52_MM_MASK_MADD52HI_EPU64(a, k, b, c) VPMADD52HUQ c, b, k, a
 
 
-// _mm_maskz_madd52hi_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element of
-// "b" and "c" to form a 104-bit intermediate result. Add the high 52-bit unsigned integer from
-// the intermediate result with the corresponding unsigned 64-bit integer in "a", and store the
-// results in "dst" using zeromask "k" (elements are zeroed out when the corresponding mask bit
-// is not set).
+// _mm_maskz_madd52hi_epu64
 //
 //	__m128i _mm_maskz_madd52hi_epu64(__mmask8 k, __m128i a, __m128i b, __m128i c)
 //	AVX512IFMA52, AVX512VL: vpmadd52huq xmm {z}, xmm, xmm
@@ -197,10 +167,7 @@
 #define AVX512IFMA52_MM_MASKZ_MADD52HI_EPU64(k, a, b, c) VPMADD52HUQ.Z c, b, k, a
 
 
-// _mm512_madd52lo_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element of
-// "b" and "c" to form a 104-bit intermediate result. Add the low 52-bit unsigned integer from
-// the intermediate result with the corresponding unsigned 64-bit integer in "a", and store the
-// results in "dst".
+// _mm512_madd52lo_epu64
 //
 //	__m512i _mm512_madd52lo_epu64(__m512i a, __m512i b, __m512i c)
 //	AVX512IFMA52: vpmadd52luq zmm, zmm, zmm
@@ -210,11 +177,7 @@
 #define AVX512IFMA52_MM512_MADD52LO_EPU64(a, b, c) VPMADD52LUQ c, b, a
 
 
-// _mm512_mask_madd52lo_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element
-// of "b" and "c" to form a 104-bit intermediate result. Add the low 52-bit unsigned integer
-// from the intermediate result with the corresponding unsigned 64-bit integer in "a", and
-// store the results in "dst" using writemask "k" (elements are copied from "a" when the
-// corresponding mask bit is not set).
+// _mm512_mask_madd52lo_epu64
 //
 //	__m512i _mm512_mask_madd52lo_epu64(__m512i a, __mmask8 k, __m512i b, __m512i c)
 //	AVX512IFMA52: vpmadd52luq zmm {k}, zmm, zmm
@@ -225,11 +188,7 @@
 #define AVX512IFMA52_MM512_MASK_MADD52LO_EPU64(a, k, b, c) VPMADD52LUQ c, b, k, a
 
 
-// _mm512_maskz_madd52lo_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element
-// of "b" and "c" to form a 104-bit intermediate result. Add the low 52-bit unsigned integer
-// from the intermediate result with the corresponding unsigned 64-bit integer in "a", and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm512_maskz_madd52lo_epu64
 //
 //	__m512i _mm512_maskz_madd52lo_epu64(__mmask8 k, __m512i a, __m512i b, __m512i c)
 //	AVX512IFMA52: vpmadd52luq zmm {z}, zmm, zmm
@@ -240,10 +199,7 @@
 #define AVX512IFMA52_MM512_MASKZ_MADD52LO_EPU64(k, a, b, c) VPMADD52LUQ.Z c, b, k, a
 
 
-// _mm512_madd52hi_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element of
-// "b" and "c" to form a 104-bit intermediate result. Add the high 52-bit unsigned integer from
-// the intermediate result with the corresponding unsigned 64-bit integer in "a", and store the
-// results in "dst".
+// _mm512_madd52hi_epu64
 //
 //	__m512i _mm512_madd52hi_epu64(__m512i a, __m512i b, __m512i c)
 //	AVX512IFMA52: vpmadd52huq zmm, zmm, zmm
@@ -253,11 +209,7 @@
 #define AVX512IFMA52_MM512_MADD52HI_EPU64(a, b, c) VPMADD52HUQ c, b, a
 
 
-// _mm512_mask_madd52hi_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element
-// of "b" and "c" to form a 104-bit intermediate result. Add the high 52-bit unsigned integer
-// from the intermediate result with the corresponding unsigned 64-bit integer in "a", and
-// store the results in "dst" using writemask "k" (elements are copied from "a" when the
-// corresponding mask bit is not set).
+// _mm512_mask_madd52hi_epu64
 //
 //	__m512i _mm512_mask_madd52hi_epu64(__m512i a, __mmask8 k, __m512i b, __m512i c)
 //	AVX512IFMA52: vpmadd52huq zmm {k}, zmm, zmm
@@ -268,11 +220,7 @@
 #define AVX512IFMA52_MM512_MASK_MADD52HI_EPU64(a, k, b, c) VPMADD52HUQ c, b, k, a
 
 
-// _mm512_maskz_madd52hi_epu64: Multiply packed unsigned 52-bit integers in each 64-bit element
-// of "b" and "c" to form a 104-bit intermediate result. Add the high 52-bit unsigned integer
-// from the intermediate result with the corresponding unsigned 64-bit integer in "a", and
-// store the results in "dst" using zeromask "k" (elements are zeroed out when the
-// corresponding mask bit is not set).
+// _mm512_maskz_madd52hi_epu64
 //
 //	__m512i _mm512_maskz_madd52hi_epu64(__mmask8 k, __m512i a, __m512i b, __m512i c)
 //	AVX512IFMA52: vpmadd52huq zmm {z}, zmm, zmm

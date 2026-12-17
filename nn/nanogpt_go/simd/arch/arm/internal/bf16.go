@@ -4,7 +4,7 @@ package internal
 
 import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
-// BF16_VCVT_BF16_F32 is vcvt_bf16_f32: Floating-point convert from single-precision to BFloat16 format (vector) reads each single-precision element in the SIMD&FP source vector, converts each value to BFloat16 format, and writes the results in the lower or upper half of the SIMD&FP destination vector. The result elements are half the width of the source elements.
+// BF16_VCVT_BF16_F32 does the same as the intrinsic vcvt_bf16_f32 (bfcvtn Vd.4H,Vn.4S).
 func BF16_VCVT_BF16_F32(a Float32x4) BFloat16x4 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -14,7 +14,7 @@ func BF16_VCVT_BF16_F32(a Float32x4) BFloat16x4 {
 	return ret
 }
 
-// BF16_VCVTQ_LOW_BF16_F32 is vcvtq_low_bf16_f32: Floating-point convert from single-precision to BFloat16 format (vector) reads each single-precision element in the SIMD&FP source vector, converts each value to BFloat16 format, and writes the results in the lower or upper half of the SIMD&FP destination vector. The result elements are half the width of the source elements.
+// BF16_VCVTQ_LOW_BF16_F32 does the same as the intrinsic vcvtq_low_bf16_f32 (bfcvtn Vd.4H,Vn.4S).
 func BF16_VCVTQ_LOW_BF16_F32(a Float32x4) BFloat16x8 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -24,7 +24,7 @@ func BF16_VCVTQ_LOW_BF16_F32(a Float32x4) BFloat16x8 {
 	return ret
 }
 
-// BF16_VCVTQ_HIGH_BF16_F32 is vcvtq_high_bf16_f32: Floating-point convert from single-precision to BFloat16 format (vector) reads each single-precision element in the SIMD&FP source vector, converts each value to BFloat16 format, and writes the results in the lower or upper half of the SIMD&FP destination vector. The result elements are half the width of the source elements.
+// BF16_VCVTQ_HIGH_BF16_F32 does the same as the intrinsic vcvtq_high_bf16_f32 (bfcvtn2 Vd.8H,Vn.4S).
 func BF16_VCVTQ_HIGH_BF16_F32(inactive BFloat16x8, a Float32x4) BFloat16x8 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(inactive))
@@ -35,7 +35,7 @@ func BF16_VCVTQ_HIGH_BF16_F32(inactive BFloat16x8, a Float32x4) BFloat16x8 {
 	return ret
 }
 
-// BF16_VCVTH_BF16_F32 is vcvth_bf16_f32: Floating-point convert from single-precision to BFloat16 format (scalar) converts the single-precision floating-point value in the 32-bit SIMD&FP source register to BFloat16 format and writes the result in the 16-bit SIMD&FP destination register.
+// BF16_VCVTH_BF16_F32 does the same as the intrinsic vcvth_bf16_f32 (bfcvt Hd,Sn).
 func BF16_VCVTH_BF16_F32(a float32) BFloat16 {
 	s := NewArmState()
 	s.SetV(1, ArmBytes(a))
@@ -45,7 +45,7 @@ func BF16_VCVTH_BF16_F32(a float32) BFloat16 {
 	return ret
 }
 
-// BF16_VBFDOT_F32 is vbfdot_f32: BFloat16 floating-point dot product (vector). This instruction delimits the source vectors into pairs of 16-bit BF16 elements. Within each pair, the elements in the first source vector are multiplied by the corresponding elements in the second source vector. The resulting single-precision products are then summed and added destructively to the single-precision element of the destination vector that aligns with the pair of BF16 values in the first source vector. The instruction ignores the FPCR and does not update the FPSR exception status.
+// BF16_VBFDOT_F32 does the same as the intrinsic vbfdot_f32 (bfdot Vd.2S,Vn.4H,Vm.4H).
 func BF16_VBFDOT_F32(r Float32x2, a BFloat16x4, b BFloat16x4) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -57,7 +57,7 @@ func BF16_VBFDOT_F32(r Float32x2, a BFloat16x4, b BFloat16x4) Float32x2 {
 	return ret
 }
 
-// BF16_VBFDOTQ_F32 is vbfdotq_f32: BFloat16 floating-point dot product (vector). This instruction delimits the source vectors into pairs of 16-bit BF16 elements. Within each pair, the elements in the first source vector are multiplied by the corresponding elements in the second source vector. The resulting single-precision products are then summed and added destructively to the single-precision element of the destination vector that aligns with the pair of BF16 values in the first source vector. The instruction ignores the FPCR and does not update the FPSR exception status.
+// BF16_VBFDOTQ_F32 does the same as the intrinsic vbfdotq_f32 (bfdot Vd.4S,Vn.8H,Vm.8H).
 func BF16_VBFDOTQ_F32(r Float32x4, a BFloat16x8, b BFloat16x8) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -69,7 +69,7 @@ func BF16_VBFDOTQ_F32(r Float32x4, a BFloat16x8, b BFloat16x8) Float32x4 {
 	return ret
 }
 
-// BF16_VBFDOT_LANE_F32 is vbfdot_lane_f32: BFloat16 floating-point dot product (vector, by element). This instruction delimits the source vectors into pairs of 16-bit BF16 elements. Each pair of elements in the first source vector is multiplied by the specified pair of elements in the second source vector. The resulting single-precision products are then summed and added destructively to the single-precision element of the destination vector that aligns with the pair of BF16 values in the first source vector.
+// BF16_VBFDOT_LANE_F32 does the same as the intrinsic vbfdot_lane_f32 (bfdot Vd.2S,Vn.4H,Vm.2H[lane]).
 func BF16_VBFDOT_LANE_F32(r Float32x2, a BFloat16x4, b BFloat16x4, lane int) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -81,7 +81,7 @@ func BF16_VBFDOT_LANE_F32(r Float32x2, a BFloat16x4, b BFloat16x4, lane int) Flo
 	return ret
 }
 
-// BF16_VBFDOTQ_LANEQ_F32 is vbfdotq_laneq_f32: BFloat16 floating-point dot product (vector, by element). This instruction delimits the source vectors into pairs of 16-bit BF16 elements. Each pair of elements in the first source vector is multiplied by the specified pair of elements in the second source vector. The resulting single-precision products are then summed and added destructively to the single-precision element of the destination vector that aligns with the pair of BF16 values in the first source vector.
+// BF16_VBFDOTQ_LANEQ_F32 does the same as the intrinsic vbfdotq_laneq_f32 (bfdot Vd.4S,Vn.8H,Vm.2H[lane]).
 func BF16_VBFDOTQ_LANEQ_F32(r Float32x4, a BFloat16x8, b BFloat16x8, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -93,7 +93,7 @@ func BF16_VBFDOTQ_LANEQ_F32(r Float32x4, a BFloat16x8, b BFloat16x8, lane int) F
 	return ret
 }
 
-// BF16_VBFDOT_LANEQ_F32 is vbfdot_laneq_f32: BFloat16 floating-point dot product (vector, by element). This instruction delimits the source vectors into pairs of 16-bit BF16 elements. Each pair of elements in the first source vector is multiplied by the specified pair of elements in the second source vector. The resulting single-precision products are then summed and added destructively to the single-precision element of the destination vector that aligns with the pair of BF16 values in the first source vector.
+// BF16_VBFDOT_LANEQ_F32 does the same as the intrinsic vbfdot_laneq_f32 (bfdot Vd.2S,Vn.4H,Vm.2H[lane]).
 func BF16_VBFDOT_LANEQ_F32(r Float32x2, a BFloat16x4, b BFloat16x8, lane int) Float32x2 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -105,7 +105,7 @@ func BF16_VBFDOT_LANEQ_F32(r Float32x2, a BFloat16x4, b BFloat16x8, lane int) Fl
 	return ret
 }
 
-// BF16_VBFDOTQ_LANE_F32 is vbfdotq_lane_f32: BFloat16 floating-point dot product (vector, by element). This instruction delimits the source vectors into pairs of 16-bit BF16 elements. Each pair of elements in the first source vector is multiplied by the specified pair of elements in the second source vector. The resulting single-precision products are then summed and added destructively to the single-precision element of the destination vector that aligns with the pair of BF16 values in the first source vector.
+// BF16_VBFDOTQ_LANE_F32 does the same as the intrinsic vbfdotq_lane_f32 (bfdot Vd.4S,Vn.8H,Vm.2H[lane]).
 func BF16_VBFDOTQ_LANE_F32(r Float32x4, a BFloat16x8, b BFloat16x4, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -117,7 +117,7 @@ func BF16_VBFDOTQ_LANE_F32(r Float32x4, a BFloat16x8, b BFloat16x4, lane int) Fl
 	return ret
 }
 
-// BF16_VBFMMLAQ_F32 is vbfmmlaq_f32: BFloat16 floating-point matrix multiply-accumulate into 2x2 matrix. This instruction multiplies the 2x4 matrix of BF16 values held in the first 128-bit source vector by the 4x2 BF16 matrix in the second 128-bit source vector. The resulting 2x2 single-precision matrix product is then added destructively to the 2x2 single-precision matrix in the 128-bit destination vector. This is equivalent to performing a 4-way dot product per destination element. The instruction ignores the FPCR and does not update the FPSR exception status.
+// BF16_VBFMMLAQ_F32 does the same as the intrinsic vbfmmlaq_f32 (bfmmla Vd.4S,Vn.8H,Vm.8H).
 func BF16_VBFMMLAQ_F32(r Float32x4, a BFloat16x8, b BFloat16x8) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -129,7 +129,7 @@ func BF16_VBFMMLAQ_F32(r Float32x4, a BFloat16x8, b BFloat16x8) Float32x4 {
 	return ret
 }
 
-// BF16_VBFMLALBQ_F32 is vbfmlalbq_f32: BFloat16 floating-point widening multiply-add long (vector) widens the even-numbered (bottom) or odd-numbered (top) 16-bit elements in the first and second source vectors from Bfloat16 to single-precision format. The instruction then multiplies and adds these values to the overlapping single-precision elements of the destination vector.
+// BF16_VBFMLALBQ_F32 does the same as the intrinsic vbfmlalbq_f32 (bfmlalb Vd.4S,Vn.8H,Vm.8H).
 func BF16_VBFMLALBQ_F32(r Float32x4, a BFloat16x8, b BFloat16x8) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -141,7 +141,7 @@ func BF16_VBFMLALBQ_F32(r Float32x4, a BFloat16x8, b BFloat16x8) Float32x4 {
 	return ret
 }
 
-// BF16_VBFMLALTQ_F32 is vbfmlaltq_f32: BFloat16 floating-point widening multiply-add long (vector) widens the even-numbered (bottom) or odd-numbered (top) 16-bit elements in the first and second source vectors from Bfloat16 to single-precision format. The instruction then multiplies and adds these values to the overlapping single-precision elements of the destination vector.
+// BF16_VBFMLALTQ_F32 does the same as the intrinsic vbfmlaltq_f32 (bfmlalt Vd.4S,Vn.8H,Vm.8H).
 func BF16_VBFMLALTQ_F32(r Float32x4, a BFloat16x8, b BFloat16x8) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -153,7 +153,7 @@ func BF16_VBFMLALTQ_F32(r Float32x4, a BFloat16x8, b BFloat16x8) Float32x4 {
 	return ret
 }
 
-// BF16_VBFMLALBQ_LANE_F32 is vbfmlalbq_lane_f32: BFloat16 floating-point widening multiply-add long (by element) widens the even-numbered (bottom) or odd-numbered (top) 16-bit elements in the first source vector, and the indexed element in the second source vector from Bfloat16 to single-precision format. The instruction then multiplies and adds these values to the overlapping single-precision elements of the destination vector.
+// BF16_VBFMLALBQ_LANE_F32 does the same as the intrinsic vbfmlalbq_lane_f32 (bfmlalb Vd.4S,Vn.8H,Vm.H[lane]).
 func BF16_VBFMLALBQ_LANE_F32(r Float32x4, a BFloat16x8, b BFloat16x4, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -165,7 +165,7 @@ func BF16_VBFMLALBQ_LANE_F32(r Float32x4, a BFloat16x8, b BFloat16x4, lane int) 
 	return ret
 }
 
-// BF16_VBFMLALBQ_LANEQ_F32 is vbfmlalbq_laneq_f32: BFloat16 floating-point widening multiply-add long (by element) widens the even-numbered (bottom) or odd-numbered (top) 16-bit elements in the first source vector, and the indexed element in the second source vector from Bfloat16 to single-precision format. The instruction then multiplies and adds these values to the overlapping single-precision elements of the destination vector.
+// BF16_VBFMLALBQ_LANEQ_F32 does the same as the intrinsic vbfmlalbq_laneq_f32 (bfmlalb Vd.4S,Vn.8H,Vm.H[lane]).
 func BF16_VBFMLALBQ_LANEQ_F32(r Float32x4, a BFloat16x8, b BFloat16x8, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -177,7 +177,7 @@ func BF16_VBFMLALBQ_LANEQ_F32(r Float32x4, a BFloat16x8, b BFloat16x8, lane int)
 	return ret
 }
 
-// BF16_VBFMLALTQ_LANE_F32 is vbfmlaltq_lane_f32: BFloat16 floating-point widening multiply-add long (by element) widens the even-numbered (bottom) or odd-numbered (top) 16-bit elements in the first source vector, and the indexed element in the second source vector from Bfloat16 to single-precision format. The instruction then multiplies and adds these values to the overlapping single-precision elements of the destination vector.
+// BF16_VBFMLALTQ_LANE_F32 does the same as the intrinsic vbfmlaltq_lane_f32 (bfmlalt Vd.4S,Vn.8H,Vm.H[lane]).
 func BF16_VBFMLALTQ_LANE_F32(r Float32x4, a BFloat16x8, b BFloat16x4, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
@@ -189,7 +189,7 @@ func BF16_VBFMLALTQ_LANE_F32(r Float32x4, a BFloat16x8, b BFloat16x4, lane int) 
 	return ret
 }
 
-// BF16_VBFMLALTQ_LANEQ_F32 is vbfmlaltq_laneq_f32: BFloat16 floating-point widening multiply-add long (by element) widens the even-numbered (bottom) or odd-numbered (top) 16-bit elements in the first source vector, and the indexed element in the second source vector from Bfloat16 to single-precision format. The instruction then multiplies and adds these values to the overlapping single-precision elements of the destination vector.
+// BF16_VBFMLALTQ_LANEQ_F32 does the same as the intrinsic vbfmlaltq_laneq_f32 (bfmlalt Vd.4S,Vn.8H,Vm.H[lane]).
 func BF16_VBFMLALTQ_LANEQ_F32(r Float32x4, a BFloat16x8, b BFloat16x8, lane int) Float32x4 {
 	s := NewArmState()
 	s.SetV(0, ArmBytes(r))
