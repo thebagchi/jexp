@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // MOVBE_LOADBE_I16 is _loadbe_i16: Load 16 bits from memory, perform a byte swap
 // operation, and store the result in "dst".

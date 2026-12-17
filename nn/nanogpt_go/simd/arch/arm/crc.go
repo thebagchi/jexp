@@ -2,7 +2,7 @@
 
 package arm
 
-import "nanogpt_go/simd/arch/arm/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/arm/internal"
 
 // CRC_CRC32B is __crc32b: CRC32 checksum performs a cyclic redundancy check (CRC) calculation on a value held in a general-purpose register. It takes an input CRC value in the first source operand, performs a CRC on the input value in the second source operand, and returns the output CRC value. The second source operand can be 8, 16, 32, or 64 bits. To align with common usage, the bit order of the values is reversed as part of the operation, and the polynomial 0x04C11DB7 is used for the CRC calculation.
 func CRC_CRC32B(a uint32, b uint8) uint32 {

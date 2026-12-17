@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 )
 
 // TestOptions sets the same values with the methods and with the arguments: the results must

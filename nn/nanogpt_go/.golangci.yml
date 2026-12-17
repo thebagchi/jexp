@@ -2,7 +2,7 @@
 #
 # Every linter here stands in for a rule that was previously enforced by remembering it.
 # The rules no published linter expresses are tools/convention, run by
-# go run ./tools/convention . from the module root.
+# go run ./tools/convention . from the nanogpt_go folder.
 #
 # The rule that decides the split: a published checker is always preferred to one of our
 # own. Each linter below was adopted on that basis in
@@ -188,7 +188,7 @@ linters:
           list-mode: strict
           allow:
             - $gostd
-            - nanogpt_go
+            - github.com/thebagchi/jexp
     gosec:
       excludes:
         # G304 (file path from a variable): the commands read the files that the command line
@@ -201,8 +201,8 @@ linters:
       # A public package is a facade: each function is one call into its internal
       # package, which wraps its own errors. Wrapping in the facade would need a branch.
       ignore-package-globs:
-        - nanogpt_go/*/internal
-        - nanogpt_go/*/internal/*
+        - github.com/thebagchi/jexp/nn/nanogpt_go/*/internal
+        - github.com/thebagchi/jexp/nn/nanogpt_go/*/internal/*
     grouper:
       # Naming: constants and package-level vars are grouped in one block.
       const-require-grouping: true
@@ -325,7 +325,7 @@ formatters:
       sections:
         - standard
         - default
-        - prefix(nanogpt_go)
+        - prefix(github.com/thebagchi/jexp)
       # The sections come in the order of the list above, not in gci's own order.
       custom-order: true
       # Lexical order inside each section.
@@ -342,7 +342,7 @@ formatters:
           replacement: "a[b:]"
     gofumpt:
       # The module path, so that gofumpt knows which imports are local.
-      module-path: nanogpt_go
+      module-path: github.com/thebagchi/jexp
       extra:
         # func f(a int, b int) is written func f(a, b int).
         group-params: true
@@ -354,7 +354,7 @@ formatters:
     goimports:
       # Imports of this module go after the third-party imports, as gci sorts them.
       local-prefixes:
-        - nanogpt_go
+        - github.com/thebagchi/jexp
     golines:
       # The same limit as lll: 99 columns, a tab counted as eight.
       max-len: 99

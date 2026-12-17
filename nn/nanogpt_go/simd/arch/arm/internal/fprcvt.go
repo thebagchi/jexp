@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // FPRCVT_VCVTH_S32_F16 is vcvth_s32_f16: Floating-point Convert to Signed fixed-point, rounding toward Zero (vector). This instruction converts a scalar or each element in a vector from floating-point to fixed-point signed integer using the Round towards Zero rounding mode, and writes the result to the SIMD&FP destination register.
 func FPRCVT_VCVTH_S32_F16(a Float16) int32 {

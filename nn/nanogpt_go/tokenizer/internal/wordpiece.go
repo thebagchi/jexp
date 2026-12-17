@@ -1,7 +1,7 @@
 package internal
 
 import (
-	"nanogpt_go/simd/algo"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
 // Inside is the value of a WordPiece token that is only for the inside of a word. The other

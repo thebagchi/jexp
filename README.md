@@ -35,6 +35,46 @@ You need Go 1.27 or later.
 To train a model or to write text, you also need the data sets or the model files of [nanoGPT](https://github.com/karpathy/nanoGPT).
 The [README of nanogpt_go](nn/nanogpt_go/README.md) gives the full procedure.
 
+## Use the packages in your program
+
+This repository is one Go module, `github.com/thebagchi/jexp`.
+To add it to your module, run this command:
+
+```bash
+go get github.com/thebagchi/jexp@latest
+```
+
+This example splits a text into tokens:
+
+```go
+package main
+
+import (
+	"fmt"
+	"log"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
+)
+
+func main() {
+	text := "the cat and the hat"
+
+	// Make a vocabulary of at most 260 tokens from the text.
+	vocab, err := tokenizer.Train(tokenizer.KindBytes, text, 260)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	ids, err := vocab.Encode(text)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println(ids)
+	fmt.Println(vocab.Decode(ids))
+}
+```
+
 ## License
 
 This repository has the MIT license. Refer to [`LICENSE`](LICENSE).

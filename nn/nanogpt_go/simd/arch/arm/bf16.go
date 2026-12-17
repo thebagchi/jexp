@@ -2,7 +2,7 @@
 
 package arm
 
-import "nanogpt_go/simd/arch/arm/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/arm/internal"
 
 // BF16_VCVT_BF16_F32 is vcvt_bf16_f32: Floating-point convert from single-precision to BFloat16 format (vector) reads each single-precision element in the SIMD&FP source vector, converts each value to BFloat16 format, and writes the results in the lower or upper half of the SIMD&FP destination vector. The result elements are half the width of the source elements.
 func BF16_VCVT_BF16_F32(a Float32x4) BFloat16x4 {

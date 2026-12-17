@@ -9,7 +9,7 @@ import (
 	"math"
 	"os"
 
-	"nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 )
 
 // CheckFormat and CheckVersion are the values of "format" and "version" in a reference

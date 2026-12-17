@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // AVX512VPOPCNTDQ_MM256_MASKZ_POPCNT_EPI64 is _mm256_maskz_popcnt_epi64: Count the number
 // of logical 1 bits in packed 64-bit integers in "a", and store the results in "dst" using

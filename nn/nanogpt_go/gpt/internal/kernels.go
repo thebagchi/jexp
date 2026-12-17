@@ -7,7 +7,7 @@ package internal
 import (
 	"math"
 
-	"nanogpt_go/simd/algo"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
 // TileRows is the number of rows that a matmul kernel does in one pass.

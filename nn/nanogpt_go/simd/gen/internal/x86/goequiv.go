@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
 // EquivView is the data of the templates of the Go equivalents of one feature.

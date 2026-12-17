@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // FSGSBASE_WRITEFSBASE_U32 is _writefsbase_u32: Write the unsigned 32-bit integer "a" to
 // the FS segment base register.

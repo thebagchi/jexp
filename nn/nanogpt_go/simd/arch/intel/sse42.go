@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // SSE42_MM_CMPISTRM is _mm_cmpistrm: Compare packed strings with implicit lengths in "a"
 // and "b" using the control in "imm8", and store the generated mask in "dst".

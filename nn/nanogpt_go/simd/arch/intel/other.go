@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // OTHER_BIT_SCAN_FORWARD is _bit_scan_forward: Set "dst" to the index of the lowest set
 // bit in 32-bit integer "a". If no bits are set in "a" then "dst" is undefined.

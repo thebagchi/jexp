@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // DOTPROD_VDOT_U32 is vdot_u32: Dot Product unsigned arithmetic (vector). This instruction performs the dot product of the four unsigned 8-bit elements in each 32-bit element of the first source register with the four unsigned 8-bit elements of the corresponding 32-bit element in the second source register, accumulating the result into the corresponding 32-bit element of the destination register.
 func DOTPROD_VDOT_U32(r Uint32x2, a Uint8x8, b Uint8x8) Uint32x2 {

@@ -5,7 +5,7 @@ import (
 	"io"
 	"testing"
 
-	"nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 )
 
 // TestReferenceFiles compares the Go model with the PyTorch results of each reference file.

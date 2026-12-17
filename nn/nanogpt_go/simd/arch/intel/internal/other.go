@@ -5,7 +5,7 @@ package internal
 import (
 	"math"
 
-	. "nanogpt_go/simd/arch/internal"
+	. "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 )
 
 // OTHER_BIT_SCAN_FORWARD is _bit_scan_forward: Set "dst" to the index of the lowest set

@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // AVX512IFMA52_MM256_MADD52LO_EPU64 is _mm256_madd52lo_epu64: Multiply packed unsigned
 // 52-bit integers in each 64-bit element of "b" and "c" to form a 104-bit intermediate

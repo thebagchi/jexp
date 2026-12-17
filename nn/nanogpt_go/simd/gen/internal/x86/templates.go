@@ -3,7 +3,7 @@ package x86
 import (
 	"embed"
 
-	"nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
 // Templates holds the text templates of the files that this package writes.

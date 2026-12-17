@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // AVX512VBMI_MM256_MULTISHIFT_EPI64_EPI8 is _mm256_multishift_epi64_epi8: For each 64-bit
 // element in "b", select 8 unaligned bytes using a byte-granular shift control within the

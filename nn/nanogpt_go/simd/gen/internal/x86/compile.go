@@ -12,7 +12,7 @@ import (
 	"strings"
 	"sync"
 
-	"nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
 // Compiled is the code of one oracle function: the instructions as the compiler wrote

@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
 // GoTable is what the Go assembler knows: its mnemonics, and for each Intel mnemonic the

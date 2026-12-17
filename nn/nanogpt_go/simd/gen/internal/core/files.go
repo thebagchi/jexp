@@ -12,6 +12,33 @@ const (
 	FileMode = 0o644
 )
 
+// ModuleFile is the name of the file at the root of a Go module.
+const (
+	ModuleFile = "go.mod"
+)
+
+// ModuleRoot gives the root of the Go module of a directory: the directory, or the nearest
+// one above it, that has a go.mod file.
+func ModuleRoot(dir string) (string, error) {
+	root, err := filepath.Abs(dir)
+	if err != nil {
+		return "", fmt.Errorf("module directory: %w", err)
+	}
+
+	for {
+		if _, err := os.Stat(filepath.Join(root, ModuleFile)); err == nil {
+			return root, nil
+		}
+
+		parent := filepath.Dir(root)
+		if parent == root {
+			return "", fmt.Errorf("%w: %s", ErrNoModule, dir)
+		}
+
+		root = parent
+	}
+}
+
 // WriteFile writes a file of the work or output directory.
 func WriteFile(name string, data []byte) error {
 	if err := os.WriteFile(name, data, FileMode); err != nil {

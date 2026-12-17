@@ -13,7 +13,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"nanogpt_go/simd/algo"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
 // ErrTrain is the error for a vocabulary that Train cannot make.

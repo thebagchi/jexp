@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"io"
 
-	"nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
 // The exit codes: ExitOK when the generator succeeds, ExitError when it fails,

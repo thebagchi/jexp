@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"sort"
 
-	"nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
 // WriteCalls writes into dir, the directory of the headers, the calls of the macros

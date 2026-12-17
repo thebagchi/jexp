@@ -3,7 +3,7 @@ package internal
 import (
 	"fmt"
 
-	"nanogpt_go/simd/algo"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
 // Exec are the run-time settings of the model: the number of goroutines and the kernel

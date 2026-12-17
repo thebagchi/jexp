@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
 // The Go types of a translated expression: a Go int (an index, a count, a constant), a

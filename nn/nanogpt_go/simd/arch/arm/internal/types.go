@@ -2,7 +2,7 @@
 
 package internal
 
-import "nanogpt_go/simd/arch/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // The scalar types of NEON that Go does not have: the 16-bit floats as their bits,
 // the polynomials and the 8-bit floats as their bits.

@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // AVXNECONVERT_MM256_BCSTNEBF16_PS is _mm256_bcstnebf16_ps: Convert scalar BF16 (16-bit)
 // floating-point element stored at memory locations starting at location "__A" to a

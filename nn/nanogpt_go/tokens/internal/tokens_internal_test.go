@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"nanogpt_go/data"
-	"nanogpt_go/tokenizer"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/data"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
 // TestCompare compares the tokenizers on README.md and reads the saved files: the tokens of

@@ -2,7 +2,7 @@
 
 package arm
 
-import "nanogpt_go/simd/arch/arm/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/arm/internal"
 
 // SHA3_VSHA512HQ_U64 is vsha512hq_u64: SHA512 Hash update part 1 takes the values from the three 128-bit source SIMD&FP registers and produces a 128-bit output value that combines the sigma1 and chi functions of two iterations of the SHA512 computation. It returns this value to the destination SIMD&FP register.
 func SHA3_VSHA512HQ_U64(hash_ed Uint64x2, hash_gf Uint64x2, kwh_kwh2 Uint64x2) Uint64x2 {

@@ -18,7 +18,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"nanogpt_go/simd/algo"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
 // EndOfText is the GPT-2 token between two documents. No other token can make it.

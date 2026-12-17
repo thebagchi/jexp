@@ -8,12 +8,12 @@ import (
 	"strconv"
 	"strings"
 
-	"nanogpt_go/bench"
-	"nanogpt_go/check"
-	"nanogpt_go/gpt"
-	"nanogpt_go/sample"
-	"nanogpt_go/tokens"
-	"nanogpt_go/train"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/bench"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/check"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/sample"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/tokens"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/train"
 )
 
 // Usage is the help text of the command line.

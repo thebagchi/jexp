@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
 // The pad parameter of a unit: its C type and name. Any vector type takes one vector

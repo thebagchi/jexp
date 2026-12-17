@@ -7,7 +7,7 @@ import (
 	"flag"
 	"os"
 
-	"nanogpt_go/tools/convention/internal"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/tools/convention/internal"
 )
 
 func main() {

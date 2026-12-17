@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // CETSS_INCSSPD is _incsspd: Increment the shadow stack pointer by 4 times the value
 // specified in bits [7:0] of "a".

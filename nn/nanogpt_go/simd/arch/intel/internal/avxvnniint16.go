@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // AVXVNNIINT16_MM256_DPWSUD_EPI32 is _mm256_dpwsud_epi32: Multiply groups of 2 adjacent
 // pairs of signed 16-bit integers in "__A" with corresponding unsigned 16-bit integers in

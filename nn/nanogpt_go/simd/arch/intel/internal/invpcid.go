@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // INVPCID_INVPCID is _invpcid: Invalidate mappings in the Translation Lookaside Buffers
 // (TLBs) and paging-structure caches for the processor context identifier (PCID) specified

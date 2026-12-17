@@ -2,7 +2,7 @@
 package data
 
 import (
-	"nanogpt_go/data/internal"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/data/internal"
 )
 
 // Tokens is a token file (train.bin or val.bin), mapped into memory.

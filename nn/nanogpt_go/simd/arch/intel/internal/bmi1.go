@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // BMI1_BEXTR_U32 is _bextr_u32: Extract contiguous bits from unsigned 32-bit integer "a",
 // and store the result in "dst". Extract the number of bits specified by "len", starting

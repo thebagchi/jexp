@@ -12,8 +12,8 @@ import (
 	"strconv"
 	"strings"
 
-	"nanogpt_go/gpt"
-	"nanogpt_go/tokenizer"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
 // Resume is the init_from value that loads <out_dir>/ckpt.bin.

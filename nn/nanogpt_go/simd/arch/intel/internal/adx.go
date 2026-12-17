@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // ADX_ADDCARRYX_U32 is _addcarryx_u32: Add unsigned 32-bit integers "a" and "b" with
 // unsigned 8-bit carry-in "c_in" (carry or overflow flag), and store the unsigned 32-bit

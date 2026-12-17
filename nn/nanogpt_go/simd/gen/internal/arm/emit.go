@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
 // WriteHeaders writes one header for each feature into dir, with the macros in the order

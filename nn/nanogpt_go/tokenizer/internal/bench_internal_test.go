@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"nanogpt_go/simd/algo"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
 // BenchmarkEncode measures BPE.Append with the GPT-2 vocabulary for each kernel set: the

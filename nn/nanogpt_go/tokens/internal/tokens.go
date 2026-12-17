@@ -13,7 +13,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"nanogpt_go/tokenizer"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
 // Default values of the options.

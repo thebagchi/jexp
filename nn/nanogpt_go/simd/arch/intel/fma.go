@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // FMA_MM_FMADD_PD is _mm_fmadd_pd: Multiply packed double-precision (64-bit)
 // floating-point elements in "a" and "b", add the intermediate result to packed elements

@@ -2,7 +2,7 @@
 
 package arm
 
-import "nanogpt_go/simd/arch/arm/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/arm/internal"
 
 // FRINT3264_VRND32Z_F32 is vrnd32z_f32: Floating-point Round to 32-bit Integer toward Zero (vector). This instruction rounds a vector of floating-point values in the SIMD&FP source register to integral floating-point values that fit into a 32-bit integer size using the Round towards Zero rounding mode, and writes the result to the SIMD&FP destination register.
 func FRINT3264_VRND32Z_F32(a Float32x2) Float32x2 {

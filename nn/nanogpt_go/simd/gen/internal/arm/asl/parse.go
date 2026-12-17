@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
 // The line of the end of the text (after every line), and the quotes of a bit string.

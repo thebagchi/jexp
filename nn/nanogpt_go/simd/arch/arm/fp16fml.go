@@ -2,7 +2,7 @@
 
 package arm
 
-import "nanogpt_go/simd/arch/arm/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/arm/internal"
 
 // FP16FML_VFMLAL_LOW_F16 is vfmlal_low_f16: Floating-point fused Multiply-Add Long to accumulator (vector). This instruction multiplies corresponding half-precision floating-point values in the vectors in the two source SIMD&FP registers, and accumulates the product to the corresponding vector element of the destination SIMD&FP register. The instruction does not round the result of the multiply before the accumulation.
 func FP16FML_VFMLAL_LOW_F16(r Float32x2, a Float16x4, b Float16x4) Float32x2 {

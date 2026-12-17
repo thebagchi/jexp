@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // CRC32_MM_CRC32_U8 is _mm_crc32_u8: Starting with the initial value in "crc", accumulates
 // a CRC32 value for unsigned 8-bit integer "v", and stores the result in "dst".

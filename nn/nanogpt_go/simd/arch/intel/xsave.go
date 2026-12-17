@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // XSAVE_XSETBV is _xsetbv: Copy 64-bits from "val" to the extended control register (XCR)
 // specified by "a". Currently only XFEATURE_ENABLED_MASK XCR is supported.

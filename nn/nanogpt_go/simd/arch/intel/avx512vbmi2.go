@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // AVX512VBMI2_MM256_MASKZ_SHRDV_EPI64 is _mm256_maskz_shrdv_epi64: Concatenate packed
 // 64-bit integers in "b" and "a" producing an intermediate 128-bit result. Shift the

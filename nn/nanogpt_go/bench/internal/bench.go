@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 )
 
 // Defaults: the CPU example of the nanoGPT README.

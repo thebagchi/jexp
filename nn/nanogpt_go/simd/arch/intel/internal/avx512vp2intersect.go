@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // AVX512VP2INTERSECT_MM512_2INTERSECT_EPI32 is _mm512_2intersect_epi32: Compute
 // intersection of packed 32-bit integer vectors "a" and "b", and store indication of match

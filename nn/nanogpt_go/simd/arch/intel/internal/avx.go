@@ -5,7 +5,7 @@ package internal
 import (
 	"math"
 
-	. "nanogpt_go/simd/arch/internal"
+	. "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 )
 
 // AVX_MM256_ACOS_PD is _mm256_acos_pd: Compute the inverse cosine of packed

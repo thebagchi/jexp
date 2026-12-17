@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // SSE3_MM_ADDSUB_PS is _mm_addsub_ps: Alternatively add and subtract packed
 // single-precision (32-bit) floating-point elements in "a" to/from packed elements in "b",

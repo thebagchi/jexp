@@ -4,7 +4,7 @@ import (
 	"slices"
 	"unicode/utf8"
 
-	"nanogpt_go/simd/algo"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
 // Unigram is the encoder of KindUnigram, as the Unigram model of SentencePiece. Each token

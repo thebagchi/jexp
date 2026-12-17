@@ -3,8 +3,8 @@ package gpt
 import (
 	"math/rand/v2"
 
-	"nanogpt_go/gpt/internal"
-	"nanogpt_go/simd/algo"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt/internal"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
 // GPT is a model: the parameters, the activations and the optimizer state.

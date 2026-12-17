@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode"
 
-	"nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
 // The kinds of a token of the pseudocode: none (a comment or a space), a name, a number,

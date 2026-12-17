@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // Decode holds the fields that the decode of an instruction gives its operation; a
 // truth value is 0 or 1.

@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
 // FeatureOf gives the CPU feature that names the header of an intrinsic: its first

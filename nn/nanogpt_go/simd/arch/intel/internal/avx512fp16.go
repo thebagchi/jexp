@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // AVX512FP16_MM256_ACOS_PH is _mm256_acos_ph: Compute the inverse cosine of packed
 // half-precision (16-bit) floating-point elements in "a" expressed in radians, and store

@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // AVX512DQ_MM256_MASK_ANDNOT_PD is _mm256_mask_andnot_pd: Compute the bitwise NOT of
 // packed double-precision (64-bit) floating-point elements in "a" and then AND with "b",

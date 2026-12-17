@@ -9,7 +9,7 @@ import (
 	"math/rand/v2"
 	"runtime"
 
-	"nanogpt_go/simd/algo"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
 // NumTensors is the number of parameter tensors of a model.

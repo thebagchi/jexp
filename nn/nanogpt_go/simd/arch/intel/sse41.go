@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // SSE41_MM_BLEND_PD is _mm_blend_pd: Blend packed double-precision (64-bit) floating-point
 // elements from "a" and "b" using control mask "imm8", and store the results in "dst".

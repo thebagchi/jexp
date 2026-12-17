@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"nanogpt_go/simd/gen/internal/arm"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/arm"
 )
 
 // ArmImmRe matches the expression of a constant that a wrapper can use: names, numbers,

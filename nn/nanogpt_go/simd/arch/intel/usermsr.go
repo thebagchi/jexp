@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // USERMSR_UWRMSR is _uwrmsr: Writes the contents of "__B" into the 64-bit MSR specified in
 // "__A".

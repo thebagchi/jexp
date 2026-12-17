@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // VPCLMULQDQ_MM256_CLMULEPI64_EPI128 is _mm256_clmulepi64_epi128: Carry-less
 // multiplication of one quadword of 'b' by one quadword of 'c', stores the 128-bit result

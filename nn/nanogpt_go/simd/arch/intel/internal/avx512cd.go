@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // AVX512CD_MM256_BROADCASTMB_EPI64 is _mm256_broadcastmb_epi64: Broadcast the low 8-bits
 // from input mask "k" to all 64-bit elements of "dst".

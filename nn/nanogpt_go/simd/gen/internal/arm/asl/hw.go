@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"strings"
 
-	"nanogpt_go/simd/gen/internal/arm"
-	"nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/arm"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
 // The sizes of the Arm hardware test: the bytes of the memory of a pointer parameter, the

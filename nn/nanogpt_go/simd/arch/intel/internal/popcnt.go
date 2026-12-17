@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // POPCNT_MM_POPCNT_U32 is _mm_popcnt_u32: Count the number of bits set to 1 in unsigned
 // 32-bit integer "a", and return that count in "dst".

@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // PCLMULQDQ_MM_CLMULEPI64_SI128 is _mm_clmulepi64_si128: Perform a carry-less
 // multiplication of two 64-bit integers, selected from "a" and "b" according to "imm8",

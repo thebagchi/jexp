@@ -12,9 +12,9 @@ import (
 	"strconv"
 	"time"
 
-	"nanogpt_go/data"
-	"nanogpt_go/gpt"
-	"nanogpt_go/tokenizer"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/data"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
 // ModelFile is the name of the model file in out_dir.

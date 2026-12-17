@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // MMX_M_FROM_INT64 is _m_from_int64: Copy 64-bit integer "a" to "dst".
 func MMX_M_FROM_INT64(a int64) M64 {

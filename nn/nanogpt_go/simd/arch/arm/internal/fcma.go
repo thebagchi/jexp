@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // FCMA_VCADD_ROT90_F32 is vcadd_rot90_f32: Floating-point Complex Add.
 func FCMA_VCADD_ROT90_F32(a Float32x2, b Float32x2) Float32x2 {

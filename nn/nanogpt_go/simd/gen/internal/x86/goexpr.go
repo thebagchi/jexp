@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
 // MaxGoInt is the largest constant that stays a Go int; larger ones are values. Base10

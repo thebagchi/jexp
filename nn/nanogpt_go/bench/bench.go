@@ -4,8 +4,8 @@
 package bench
 
 import (
-	"nanogpt_go/bench/internal"
-	"nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/bench/internal"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 )
 
 // Options are the size of the model and the settings of the measurement. Each With method

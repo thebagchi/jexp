@@ -101,7 +101,7 @@ package main
 import (
 	"os"
 
-	"nanogpt_go/simd/gen/internal"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal"
 )
 
 // main runs the generator and exits with its exit code.

@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // AVX512BW_MM256_DBSAD_EPU8 is _mm256_dbsad_epu8: Compute the sum of absolute differences
 // (SADs) of quadruplets of unsigned 8-bit integers in "a" compared to those in "b", and

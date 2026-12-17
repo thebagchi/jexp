@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // AVXVNNI_MM256_DPBUSD_AVX_EPI32 is _mm256_dpbusd_avx_epi32: Multiply groups of 4 adjacent
 // pairs of unsigned 8-bit integers in "a" with corresponding signed 8-bit integers in "b",

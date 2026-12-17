@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // AVX512BITALG_MM256_MASK_BITSHUFFLE_EPI64_MASK is _mm256_mask_bitshuffle_epi64_mask:
 // Gather 64 bits from "b" using selection bits in "c". For each 64-bit element in "b",

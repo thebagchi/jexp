@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // AVX512VNNI_MM256_MASKZ_DPWSSDS_EPI32 is _mm256_maskz_dpwssds_epi32: Multiply groups of 2
 // adjacent pairs of signed 16-bit integers in "a" with corresponding 16-bit integers in

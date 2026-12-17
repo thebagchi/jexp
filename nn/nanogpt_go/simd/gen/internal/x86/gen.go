@@ -6,7 +6,7 @@ import (
 	"io"
 	"path/filepath"
 
-	"nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
 // Gen is one run of the generator: the options, the log, and what the stages found:

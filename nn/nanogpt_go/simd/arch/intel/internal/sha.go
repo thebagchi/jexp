@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // SHA_MM_SHA1MSG1_EPU32 is _mm_sha1msg1_epu32: Perform an intermediate calculation for the
 // next four SHA1 message values (unsigned 32-bit integers) using previous message values

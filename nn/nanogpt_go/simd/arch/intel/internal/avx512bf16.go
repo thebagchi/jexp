@@ -5,7 +5,7 @@ package internal
 import (
 	"math"
 
-	. "nanogpt_go/simd/arch/internal"
+	. "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 )
 
 // AVX512BF16_MM512_CVTPBH_PS is _mm512_cvtpbh_ps: Convert packed BF16 (16-bit)

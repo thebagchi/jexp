@@ -4,8 +4,8 @@
 package train
 
 import (
-	"nanogpt_go/gpt"
-	"nanogpt_go/train/internal"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/train/internal"
 )
 
 // Options are the settings of a training run. NewOptions gives the defaults of train.py; each

@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // AES_MM_AESENC_SI128 is _mm_aesenc_si128: Perform one round of an AES encryption flow on
 // data (state) in "a" using the round key in "RoundKey", and store the result in "dst"."

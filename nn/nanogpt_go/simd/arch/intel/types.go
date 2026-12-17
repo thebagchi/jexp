@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // The types of the Go equivalents: the vectors (__m64 to __m512 of any element type) as
 // their bytes in memory order, and the 16-bit floats as their bits.

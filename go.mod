@@ -1,4 +1,4 @@
-module nanogpt_go
+module github.com/thebagchi/jexp
 
 go 1.27
 

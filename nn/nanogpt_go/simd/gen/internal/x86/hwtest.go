@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
 // HwParam is a parameter of an entry of the hardware test: the parameter, its Go type,
@@ -652,7 +652,7 @@ func RunHw(ctx context.Context, log io.Writer, dir string, entries []HwEntry) er
 // WriteHwModule writes the module of the Go side of the test into dir: its main and its
 // entries, go.mod, and go.work with the module of simd.
 func WriteHwModule(dir string, entries []HwEntry) error {
-	root, err := filepath.Abs(".")
+	root, err := core.ModuleRoot(".")
 	if err != nil {
 		return fmt.Errorf("hwtest: %w", err)
 	}

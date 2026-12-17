@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // MOVDIRI_DIRECTSTOREU_U64 is _directstoreu_u64: Store 64-bit integer from "val" into
 // memory using direct store.

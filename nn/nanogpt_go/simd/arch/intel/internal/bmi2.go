@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // BMI2_BZHI_U32 is _bzhi_u32: Copy all bits from unsigned 32-bit integer "a" to "dst", and
 // reset (set to 0) the high bits in "dst" starting at "index".

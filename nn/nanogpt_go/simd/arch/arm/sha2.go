@@ -2,7 +2,7 @@
 
 package arm
 
-import "nanogpt_go/simd/arch/arm/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/arm/internal"
 
 // SHA2_VSHA1CQ_U32 is vsha1cq_u32: SHA1 hash update (choose).
 func SHA2_VSHA1CQ_U32(hash_abcd Uint32x4, hash_e uint32, wk Uint32x4) Uint32x4 {

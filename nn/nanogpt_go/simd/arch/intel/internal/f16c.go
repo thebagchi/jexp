@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // F16C_MM256_CVTPH_PS is _mm256_cvtph_ps: Convert packed half-precision (16-bit)
 // floating-point elements in "a" to packed single-precision (32-bit) floating-point

@@ -4,7 +4,7 @@
 // the text loops of package tokenizer.
 package algo
 
-import "nanogpt_go/simd/algo/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo/internal"
 
 // TileRows is the number of rows that the dot4, axpy4 and ger4 kernels use.
 const (

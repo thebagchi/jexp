@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // MOVDIR64B_MOVDIR64B is _movdir64b: Move 64-byte (512-bit) value using direct store from
 // source memory address "src" to destination memory address "dst".

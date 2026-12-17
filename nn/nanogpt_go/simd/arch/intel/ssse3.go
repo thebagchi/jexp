@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // SSSE3_MM_ABS_PI8 is _mm_abs_pi8: Compute the absolute value of packed signed 8-bit
 // integers in "a", and store the unsigned results in "dst".

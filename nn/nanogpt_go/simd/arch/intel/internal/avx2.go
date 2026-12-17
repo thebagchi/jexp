@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // AVX2_MM256_EXTRACT_EPI8 is _mm256_extract_epi8: Extract an 8-bit integer from "a",
 // selected with "index", and store the result in "dst".

@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
 // The Go types of ASL values: a Go int (the fields of the decode, loop counters,
@@ -1481,7 +1481,7 @@ func ArmGoSource(ops map[string]string) (string, []error) {
 	var b strings.Builder
 
 	b.WriteString(ArmGeneratedHead + "package internal\n\n")
-	b.WriteString("import . \"nanogpt_go/simd/arch/internal\"\n\n")
+	b.WriteString("import . " + ArchImport + "\n\n")
 	b.WriteString("// Decode holds the fields that the decode of an instruction gives its")
 	b.WriteString(" operation; a\n// truth value is 0 or 1.\ntype Decode struct {\n")
 

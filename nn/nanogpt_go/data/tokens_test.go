@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"nanogpt_go/data"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/data"
 )
 
 // TestBatch writes the tokens 0..999 and checks that each row of a batch is a run of

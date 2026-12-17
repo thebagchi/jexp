@@ -11,7 +11,7 @@ import (
 	"io"
 	"strings"
 
-	"nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
 // Node is one element of an XML document: its name, its attributes, its child elements

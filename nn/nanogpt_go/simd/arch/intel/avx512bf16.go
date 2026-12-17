@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // AVX512BF16_MM512_CVTPBH_PS is _mm512_cvtpbh_ps: Convert packed BF16 (16-bit)
 // floating-point elements in "a" to packed single-precision (32-bit) floating-point

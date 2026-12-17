@@ -3,8 +3,8 @@
 package check
 
 import (
-	"nanogpt_go/check/internal"
-	"nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/check/internal"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 )
 
 // The errors of Run: ErrUsage for an empty list of files, ErrFormat for a file that is not a

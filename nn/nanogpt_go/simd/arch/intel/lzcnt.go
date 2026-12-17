@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // LZCNT_LZCNT_U32 is _lzcnt_u32: Count the number of leading zero bits in unsigned 32-bit
 // integer "a", and return that count in "dst".

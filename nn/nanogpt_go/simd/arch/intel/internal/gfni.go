@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // GFNI_MM512_MASKZ_GF2P8MUL_EPI8 is _mm512_maskz_gf2p8mul_epi8: Multiply the packed 8-bit
 // integers in "a" and "b" in the finite field GF(2^8), and store the results in "dst"

@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // AVX512F_MM512_ACOS_PD is _mm512_acos_pd: Compute the inverse cosine of packed
 // double-precision (64-bit) floating-point elements in "a" expressed in radians, and store

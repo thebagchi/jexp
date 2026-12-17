@@ -7,7 +7,7 @@ package main
 import (
 	"os"
 
-	"nanogpt_go/internal"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal"
 )
 
 // main runs the command line and exits with its exit code.

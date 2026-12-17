@@ -320,7 +320,7 @@ With one thread and the `schedutil` governor, the program needs up to 24% more t
 | `data/` | The token files (`train.bin`, `val.bin`). |
 | `tokenizer/` | The tokenizers: characters, GPT-2 BPE, SentencePiece BPE and Unigram, WordPiece. Encoders and trainers. |
 | `tokens/` | The `tokens` command. It compares the tokenizers. |
-| `train/`, `sample/`, `bench/`, `check/` | The commands. In Go code, use `NewOptions` and `Run`, for example `train.Run(train.NewOptions("shakespeare_char").WithMaxIters(100), gpt.NewExec())`. |
+| `train/`, `sample/`, `bench/`, `check/` | The commands. In Go code, use `NewOptions` and `Run`, for example `train.Run(train.NewOptions("shakespeare_char").WithMaxIters(100), gpt.NewExec())`. The name of each package starts with `github.com/thebagchi/jexp/nn/nanogpt_go/`. |
 | `tools/export.py` | Writes the model files, the vocabulary files, the reference files and the GPT-2 token ids. |
 | `tools/bench_torch.py` | The `bench` command in PyTorch. |
 | `tools/convention/` | Checks the code rules that the linter does not check. |

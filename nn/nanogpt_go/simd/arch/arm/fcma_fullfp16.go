@@ -2,7 +2,7 @@
 
 package arm
 
-import "nanogpt_go/simd/arch/arm/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/arm/internal"
 
 // FCMA_FULLFP16_VCADD_ROT90_F16 is vcadd_rot90_f16: Floating-point Complex Add.
 func FCMA_FULLFP16_VCADD_ROT90_F16(a Float16x4, b Float16x4) Float16x4 {

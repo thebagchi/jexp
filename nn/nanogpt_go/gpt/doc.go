@@ -48,14 +48,16 @@
 //	LICENSE          MIT
 //	internal/run.go  the command line: nanogpt_go [--threads=N] [--kernels=NAME]
 //	                 <command> [arguments]; the usage text and the command table
-//	go.mod           the module nanogpt_go (go 1.27). The program has no dependencies.
-//	                 golangci-lint v2.13.2 is a tool dependency only (the tool line
-//	                 and its indirect requires); the build of nanogpt_go does not use it.
+//	go.mod           the module (go 1.27); in the jexp repository it is in the top folder.
+//	                 Each package name starts with github.com/thebagchi/jexp/nn/nanogpt_go.
+//	                 The program has no dependencies. golangci-lint v2.13.2 is a tool
+//	                 dependency only (the tool line and its indirect requires); the build
+//	                 of nanogpt_go does not use it.
 //	go.sum           the checksums of the tool dependency
 //	.golangci.yml    the lint rules: 24 linters of an earlier project, and since 2026-12-11
 //	                 84 more (108 of the 115 linters of v2.13.2; the declined ones
 //	                 and the reasons are at the end of the file). depguard allows only
-//	                 the standard library and nanogpt_go: no dependencies. wrapcheck
+//	                 the standard library and jexp: no dependencies. wrapcheck
 //	                 does not check the errors that come from an internal package.
 //	                 All 6 formatters are on (gofmt, gci, gofumpt, goimports,
 //	                 golines, swaggo), with every setting written out.

@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // VAES_MM256_AESENCLAST_EPI128 is _mm256_aesenclast_epi128: Perform the last round of an
 // AES encryption flow on data (state) in "a" using the round key in "RoundKey", and store

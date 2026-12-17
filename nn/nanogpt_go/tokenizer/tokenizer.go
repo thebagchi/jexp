@@ -3,7 +3,7 @@
 package tokenizer
 
 import (
-	"nanogpt_go/tokenizer/internal"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer/internal"
 )
 
 // Vocab is a vocabulary: it encodes text to token ids and decodes token ids to text.

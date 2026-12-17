@@ -3,7 +3,7 @@
 package tokens
 
 import (
-	"nanogpt_go/tokens/internal"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/tokens/internal"
 )
 
 // Options are the settings of the comparison. Each With method gives a copy with other

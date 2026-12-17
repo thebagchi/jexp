@@ -4,10 +4,10 @@ import (
 	"context"
 	"io"
 
-	"nanogpt_go/simd/gen/internal/arm"
-	"nanogpt_go/simd/gen/internal/arm/asl"
-	"nanogpt_go/simd/gen/internal/core"
-	"nanogpt_go/simd/gen/internal/x86"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/arm"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/arm/asl"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/x86"
 )
 
 // Generate writes the reference for the options, and the includes of the reference for

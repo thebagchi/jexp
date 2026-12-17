@@ -12,8 +12,8 @@ import (
 	"sort"
 	"strings"
 
-	"nanogpt_go/simd/gen/internal/arm"
-	"nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/arm"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
 // ArmDefineRe matches the name of a macro in a header of NEON; ArmTagRe matches a tag of
@@ -229,15 +229,22 @@ func (e ArmGoEquiv) Write(out, ops string) error {
 	return nil
 }
 
+// The packages that the generated files import: the runtime of the Go equivalents, and the Go
+// equivalents of NEON.
+const (
+	ArchImport = `"github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"`
+	ArmImport  = `"github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/arm/internal"`
+)
+
 // WriteFeature writes the Go equivalents of a feature: the wrappers into the internal
 // package of the facade directory, and the facade.
 func (e ArmGoEquiv) WriteFeature(feat, facadeDir string) error {
 	var inner, facade strings.Builder
 
 	inner.WriteString(ArmGeneratedHead + "package internal\n\n")
-	inner.WriteString("import . \"nanogpt_go/simd/arch/internal\"\n")
+	inner.WriteString("import . " + ArchImport + "\n")
 	facade.WriteString(ArmGeneratedHead + "package arm\n\n")
-	facade.WriteString("import \"nanogpt_go/simd/arch/arm/internal\"\n")
+	facade.WriteString("import " + ArmImport + "\n")
 
 	for _, w := range e.byFeature[feat] {
 		inner.WriteString("\n" + w.code)
@@ -288,7 +295,7 @@ func ArmTypesSource(decls []ArmGoTypeDecl) string {
 	var b strings.Builder
 
 	b.WriteString(ArmGeneratedHead + "package internal\n\n")
-	b.WriteString("import \"nanogpt_go/simd/arch/internal\"\n\n")
+	b.WriteString("import " + ArchImport + "\n\n")
 	b.WriteString("// The scalar types of NEON that Go does not have: the 16-bit floats")
 	b.WriteString(" as their bits,\n// the polynomials and the 8-bit floats as their bits.\n")
 	b.WriteString("type (\n")
@@ -311,7 +318,7 @@ func ArmTypeAliases(decls []ArmGoTypeDecl) string {
 	var b strings.Builder
 
 	b.WriteString(ArmGeneratedHead + "package arm\n\n")
-	b.WriteString("import \"nanogpt_go/simd/arch/arm/internal\"\n\n")
+	b.WriteString("import " + ArmImport + "\n\n")
 	b.WriteString("// The types of the Go equivalents of NEON.\ntype (\n")
 
 	for _, t := range ArmGoScalars() {
@@ -418,17 +425,17 @@ func (e ArmGoEquiv) Report(log io.Writer, total int) {
 }
 
 // ArmHw writes the hardware test of the Go equivalents into the directory of -armhw. The
-// test runs on an arm64 CPU, with the module (the current directory, as for -hwtest) at
-// the same path from there.
+// test runs on an arm64 CPU, with the module (of the current directory, as for -hwtest)
+// at the same path from there.
 func ArmHw(o core.Options, log io.Writer, e ArmGoEquiv) error {
 	dir, err := filepath.Abs(o.ArmHw())
 	if err != nil {
 		return fmt.Errorf("hardware test directory: %w", err)
 	}
 
-	root, err := filepath.Abs(".")
+	root, err := core.ModuleRoot(".")
 	if err != nil {
-		return fmt.Errorf("module directory: %w", err)
+		return fmt.Errorf("hardware test: %w", err)
 	}
 
 	module, err := filepath.Rel(dir, root)

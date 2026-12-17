@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"nanogpt_go/simd/gen/internal/arm"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/arm"
 )
 
 // The Go types of the scalars of NEON that Go does not have.

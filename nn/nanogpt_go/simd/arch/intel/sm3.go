@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // SM3_MM_SM3MSG1_EPI32 is _mm_sm3msg1_epi32: The VSM3MSG1 intrinsic is one of the two SM3
 // message scheduling intrinsics. The intrinsic performs an initial calculation for the

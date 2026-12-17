@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // RAOINT_AADD_I32 is _aadd_i32: Atomically add a 32-bit value at memory operand "__A" and
 // a 32-bit "__B", and store the result to the same memory location.

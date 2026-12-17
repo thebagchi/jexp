@@ -3,7 +3,7 @@ package internal
 import (
 	"sync"
 
-	"nanogpt_go/simd/algo"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
 // Blocked matrix product for the backward pass of the matmul:

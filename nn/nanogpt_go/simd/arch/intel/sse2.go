@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // SSE2_MM_LOADU_SI64 is _mm_loadu_si64: Load unaligned 64-bit integer from memory into the
 // first element of "dst".

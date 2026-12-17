@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"nanogpt_go/simd/gen/internal/core"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
 // The CPUs of the reference assembler: Armv8.0-A with NEON, and Armv9.5-A with every

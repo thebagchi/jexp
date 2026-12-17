@@ -2,7 +2,7 @@
 
 package internal
 
-import . "nanogpt_go/simd/arch/internal"
+import . "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/internal"
 
 // AES_VAESEQ_U8 is vaeseq_u8: AES single round encryption.
 func AES_VAESEQ_U8(data Uint8x16, key Uint8x16) Uint8x16 {

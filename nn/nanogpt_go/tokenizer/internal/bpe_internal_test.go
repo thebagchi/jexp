@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"nanogpt_go/simd/algo"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
 // NewByteVocab makes a byte vocabulary: the 256 bytes, and then the tokens.

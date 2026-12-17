@@ -2,7 +2,7 @@
 
 package intel
 
-import "nanogpt_go/simd/arch/intel/internal"
+import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/arch/intel/internal"
 
 // SHA512_MM256_SHA512MSG1_EPI64 is _mm256_sha512msg1_epi64: This intrinisc is one of the
 // two SHA512 message scheduling instructions. The intrinsic performs an intermediate

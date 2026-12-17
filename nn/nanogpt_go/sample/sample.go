@@ -3,8 +3,8 @@
 package sample
 
 import (
-	"nanogpt_go/gpt"
-	"nanogpt_go/sample/internal"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/sample/internal"
 )
 
 // Options are the settings of the samples. NewOptions gives the defaults of sample.py; each

@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"nanogpt_go/simd/gen/internal/arm"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/arm"
 )
 
 // The addresses of the memory of the pointer parameters of a wrapper, one block each;
