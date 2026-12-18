@@ -188,26 +188,38 @@ nanogpt_go has 8 tokenizers. All of them are Go code in `tokenizer/`:
    To change the number of tokens in the first stage, use `--transition`.
    For example, `--transition=800` makes 800 tokens in the first stage.
 
-2. To train a model with each tokenizer, write the data sets:
+2. Train one small model for each tokenizer, and evaluate the models:
 
    ```bash
-   ./nanogpt_go tokens --input=../nanogpt/data/shakespeare/input.txt --vocab_size=1000 --save=shk
+   python tools/compare_tokenizers.py
    ```
 
-   The command writes `vocab/shk_<name>.bin` and the folder `../nanogpt/data/shk_<name>`.
+   The script writes the data sets `../nanogpt/data/shk_<name>` and the vocabulary files `vocab/shk_<name>.bin`.
+   Then it trains the 8 models one after the other, with the settings of section 5.
+   It evaluates the best model file of each training on 200 batches, and prints a table.
+   On our Jetson Orin Nano, this takes approximately 20 minutes.
+   If you stop the script, start it again with the same settings. It keeps the models that are ready.
 
-3. Train one model for each tokenizer. This is the command for `unigram`:
+3. Compare the values in the column "Bits per byte". A smaller value is better.
 
-   ```bash
-   ./nanogpt_go train ../nanogpt/config/train_shakespeare_char.py --dataset=shk_unigram \
-     --out_dir=out-shk-unigram --device=cpu --compile=False --eval_iters=20 --log_interval=10 \
-     --block_size=64 --batch_size=12 --n_layer=4 --n_head=4 --n_embd=128 \
-     --max_iters=2000 --lr_decay_iters=2000 --dropout=0.0
-   ```
+CAUTION: Do not compare the losses per token. A token of one tokenizer is longer than a token of a different tokenizer.
 
-4. Divide each validation loss by the bytes per token of the tokenizer. Compare these values.
+The value is: loss per token / ln(2) / bytes per token.
 
-CAUTION: Do not compare the validation losses themselves. A token of one tokenizer is longer than a token of a different tokenizer.
+The comparison has these limits:
+
+- Each model sees 64 tokens at a time. Thus, a tokenizer with longer tokens sees more text. To give each model the same quantity of text, use `--block_bytes=160 --name=shksame`. The models of `char` and `byte` then need more time for each iteration.
+- The result of one training changes a little with the random numbers. To measure this change, train again with `--seed=1 --name=shkseed1`.
+- The text is small (1 MB). The result can be different for a larger text or a larger model.
+
+Other useful options are `--tokenizers`, `--vocab_size` and `--max_iters`. For a list of all options, use `--help`.
+If you change a setting, also give a new `--name`.
+
+To write text with one of the models, use its folder:
+
+```bash
+./nanogpt_go sample --out_dir=out-shk-superbpe
+```
 
 ### 5.2 Use the vocabulary of a different model
 
@@ -352,6 +364,7 @@ With one thread and the `schedutil` governor, the program needs up to 24% more t
 | `train/`, `sample/`, `bench/`, `check/` | The commands. In Go code, use `NewOptions` and `Run`, for example `train.Run(train.NewOptions("shakespeare_char").WithMaxIters(100), gpt.NewExec())`. The name of each package starts with `github.com/thebagchi/jexp/nn/nanogpt_go/`. |
 | `tools/export.py` | Writes the model files, the vocabulary files, the reference files and the GPT-2 token ids. |
 | `tools/bench_torch.py` | The `bench` command in PyTorch. |
+| `tools/compare_tokenizers.py` | Trains and evaluates one model for each tokenizer. It needs only Python 3. |
 | `tools/convention/` | Checks the code rules that the linter does not check. |
 | `checks/` | The reference files of the `check` command: JSON text with the settings, the start values and the PyTorch results of a small random model. |
 | `out-*/ckpt.bin`, `vocab/*.bin` | Model files and vocabulary files. `tools/export.py` and `train` make them. |
