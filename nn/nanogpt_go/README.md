@@ -209,6 +209,21 @@ nanogpt_go has 8 tokenizers. All of them are Go code in `tokenizer/`:
 
 3. Compare the values in the column "Bits per byte". A smaller value is better.
 
+This is the result on our Jetson Orin Nano (2,000 iterations):
+
+| Tokenizer | Vocabulary | Parameters (M) | Bytes per token | Best step | Loss per token | Bits per byte | ms per iteration |
+|---|---|---|---|---|---|---|---|
+| `gpt4bpe` | 1,000 | 0.92 | 2.429 | 1,750 | 4.0177 | 2.386 | 46.2 |
+| `wordpiece` | 1,000 | 0.92 | 2.232 | 1,750 | 3.7006 | 2.392 | 47.2 |
+| `spbpe` | 1,000 | 0.92 | 2.355 | 1,750 | 3.9175 | 2.400 | 47.4 |
+| `superbpe` | 1,000 | 0.92 | 2.531 | 2,000 | 4.2134 | 2.402 | 48.5 |
+| `bytebpe` | 1,000 | 0.92 | 2.247 | 1,750 | 3.7423 | 2.403 | 47.1 |
+| `unigram` | 1,000 | 0.92 | 2.256 | 1,750 | 3.7950 | 2.427 | 47.4 |
+| `byte` | 256 | 0.82 | 1.000 | 2,000 | 1.8835 | 2.717 | 41.4 |
+| `char` | 65 | 0.80 | 1.000 | 2,000 | 1.9048 | 2.748 | 40.5 |
+
+Most models were best at step 1,750, before the last step. Thus, the models start to learn the training text too exactly (overfitting).
+
 CAUTION: Do not compare the losses per token. A token of one tokenizer is longer than a token of a different tokenizer.
 
 The value is: the sum of the losses of all tokens / ln(2) / the number of bytes of these tokens.
@@ -260,19 +275,19 @@ This is the result on our Jetson Orin Nano:
 
 | Tokenizer | Vocabulary | Parameters (M) | Bytes per token | Best step | Loss per token | Bits per byte | ms per iteration |
 |---|---|---|---|---|---|---|---|
-| `spbpe` | 1,000 | 0.92 | 2.436 | 20,000 | 3.3999 | 2.014 | 46.6 |
-| `bytebpe` | 1,000 | 0.92 | 2.453 | 20,000 | 3.4295 | 2.017 | 46.4 |
-| `gpt4bpe` | 1,000 | 0.92 | 2.488 | 20,000 | 3.4779 | 2.017 | 46.6 |
-| `unigram` | 1,000 | 0.92 | 2.396 | 20,000 | 3.3562 | 2.021 | 46.4 |
-| `wordpiece` | 1,000 | 0.92 | 2.424 | 19,000 | 3.4013 | 2.024 | 46.4 |
-| `superbpe` | 1,000 | 0.92 | 2.548 | 20,000 | 3.5813 | 2.028 | 46.7 |
-| `byte` | 256 | 0.82 | 1.000 | 19,000 | 1.5401 | 2.222 | 41.2 |
-| `char` | 3,113 | 1.19 | 1.008 | 19,000 | 1.5686 | 2.245 | 61.5 |
+| `bytebpe` | 1,000 | 0.92 | 2.453 | 20,000 | 3.4219 | 2.013 | 46.4 |
+| `spbpe` | 1,000 | 0.92 | 2.436 | 20,000 | 3.3986 | 2.013 | 46.6 |
+| `gpt4bpe` | 1,000 | 0.92 | 2.488 | 20,000 | 3.4710 | 2.013 | 46.6 |
+| `unigram` | 1,000 | 0.92 | 2.396 | 20,000 | 3.3507 | 2.018 | 46.4 |
+| `wordpiece` | 1,000 | 0.92 | 2.424 | 19,000 | 3.3949 | 2.020 | 46.4 |
+| `superbpe` | 1,000 | 0.92 | 2.548 | 20,000 | 3.5754 | 2.024 | 46.7 |
+| `byte` | 256 | 0.82 | 1.000 | 19,000 | 1.5378 | 2.219 | 41.2 |
+| `char` | 3,113 | 1.19 | 1.008 | 19,000 | 1.5667 | 2.242 | 61.5 |
 
 The result shows these points:
 
 - The 6 tokenizers with parts of words are approximately 10% better than `byte` and `char`. The same is true for Shakespeare.
-- The difference between the 6 tokenizers with parts of words is less than 1%. Their order is different for Shakespeare. Thus, this difference is possibly only the effect of the random numbers.
+- The difference between the 6 tokenizers with parts of words is less than 1%. Their order is different for Shakespeare. The evaluation is exact, but the training uses random batches. Thus, this difference is possibly only the effect of the random numbers of the training.
 - The text has 3,113 different characters. Thus, the `char` model has a larger vocabulary and more parameters, and each iteration takes more time.
 - Almost all models were best at the last evaluation. More iterations will make all models better.
 

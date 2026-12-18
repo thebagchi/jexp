@@ -615,6 +615,26 @@
 //     the 6 tokenizers is not the same for the two texts; the differences between them
 //     (1.3% and 0.7%) are possibly only noise of the random batches.
 //
+//   - [x] Exact evaluation (2026-12-18): train --eval_exact=True reads all tokens of
+//     val.bin one time, in order (windows of block_size, a shorter window at the end),
+//     and gives the bits per byte with the bytes of each token, as nanochat; the token
+//     <|endoftext|> has no bytes. Test: the result is the same as one forward pass for
+//     each window. Jetson, OpenWebText superbpe model: 3,924,260 tokens in 92 s, 2.0243
+//     bits per byte (1,000 random batches gave 2.028). All 16 models of the two
+//     comparisons again with exact evaluation (about 25 minutes): Shakespeare 2.386
+//     (gpt4bpe) to 2.427 (unigram), byte 2.717, char 2.748; OpenWebText 2.013 (bytebpe,
+//     spbpe, gpt4bpe) to 2.024 (superbpe), byte 2.219, char 2.242. The order of the 6
+//     tokenizers is still not the same; the noise of the training is left.
+//
+//   - [x] The encode command (2026-12-18): a text file of any size, or the standard
+//     input, into a token file. Parts of 4 MiB that end after an empty line; goroutine w
+//     encodes the parts w, w+n, ...; the writer takes the results in order. The same
+//     file for 1 and 6 goroutines; Jetson, 100 MB: 82 MB/s with 6 goroutines, 15.6 MB/s
+//     with one. All of OpenWebText through a pipe from tools/export.py text (8,009,731
+//     documents, 39.7 GB of text, about 25 minutes for each vocabulary): SuperBPE 1,000
+//     tokens 15.6 billion tokens (2.551 bytes per token), SuperBPE 65,536 tokens 6.7
+//     billion tokens (5.896; val 5.940; GPT-2 4.39).
+//
 //   - [x] The generator of simd/arch (2026-12-17): no text of Intel and Arm in the output;
 //     the moves of masks use KMOV and K registers (18 macros had MOV); the compiler gets
 //     only the CPU features of the Intel data (about 120 macros needed a feature that their
