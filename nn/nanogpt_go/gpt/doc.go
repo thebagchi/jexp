@@ -606,6 +606,15 @@
 //     2 MB of OpenWebText: GPT-4 41.9 MB/s (tiktoken 7.2), Qwen 3 40.4 MB/s (tokenizers
 //     0.9), GPT-2 46.2 MB/s. o200k_base (GPT-4o) has a different pattern: not done.
 //
+//   - [x] Train a small model with each tokenizer, and compare the bits per byte
+//     (tools/compare_tokenizers.py, 2026-12-18, Jetson, vocabularies of 1,000 tokens, 4
+//     layers, width 128, block 64). Shakespeare, 2,000 iterations: the 6 tokenizers with
+//     parts of words 2.397 to 2.429 bits per byte, byte 2.718, char 2.749. The first 100 MB
+//     of OpenWebText (tools/export.py text), 20,000 iterations, 1,000 batches for the last
+//     evaluation: 2.014 to 2.028, byte 2.222, char 2.245 (3,113 characters). The order of
+//     the 6 tokenizers is not the same for the two texts; the differences between them
+//     (1.3% and 0.7%) are possibly only noise of the random batches.
+//
 //   - [x] The generator of simd/arch (2026-12-17): no text of Intel and Arm in the output;
 //     the moves of masks use KMOV and K registers (18 macros had MOV); the compiler gets
 //     only the CPU features of the Intel data (about 120 macros needed a feature that their

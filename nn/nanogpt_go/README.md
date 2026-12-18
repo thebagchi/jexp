@@ -221,6 +221,54 @@ To write text with one of the models, use its folder:
 ./nanogpt_go sample --out_dir=out-shk-superbpe
 ```
 
+#### Compare the tokenizers on OpenWebText
+
+OpenWebText is a larger text than Shakespeare. Use the first 100 MB of it.
+
+1. Prepare OpenWebText with `data/openwebtext/prepare.py` of nanoGPT. The script writes the GPT-2 tokens to `train.bin`.
+
+2. Write the first 100 MB of OpenWebText as text (in the `nanogpt_go` folder):
+
+   ```bash
+   python tools/export.py text --dataset openwebtext --max_bytes 100000000 \
+     --out ../nanogpt/data/owt_text/input.txt
+   ```
+
+   The file has only complete documents (20,173 documents). An empty line separates two documents.
+
+3. Train and evaluate one model for each tokenizer:
+
+   ```bash
+   python tools/compare_tokenizers.py --name owt --input ../nanogpt/data/owt_text/input.txt \
+     --max_bytes 100000000 --max_iters 20000 --eval_interval 1000 --final_iters 1000
+   ```
+
+   The tokenizers train on the first 90 MB. The evaluation uses the last 10 MB.
+   Each model does 20,000 iterations (15 million tokens). This is less than one pass through the training text.
+   The last evaluation uses 1,000 batches.
+   On our Jetson Orin Nano, the script takes approximately 2 hours and 40 minutes.
+   It needs approximately 4 GiB of memory and writes approximately 850 MB of data sets.
+
+This is the result on our Jetson Orin Nano:
+
+| Tokenizer | Vocabulary | Parameters (M) | Bytes per token | Best step | Loss per token | Bits per byte | ms per iteration |
+|---|---|---|---|---|---|---|---|
+| `spbpe` | 1,000 | 0.92 | 2.436 | 20,000 | 3.3999 | 2.014 | 46.6 |
+| `bytebpe` | 1,000 | 0.92 | 2.453 | 20,000 | 3.4295 | 2.017 | 46.4 |
+| `gpt4bpe` | 1,000 | 0.92 | 2.488 | 20,000 | 3.4779 | 2.017 | 46.6 |
+| `unigram` | 1,000 | 0.92 | 2.396 | 20,000 | 3.3562 | 2.021 | 46.4 |
+| `wordpiece` | 1,000 | 0.92 | 2.424 | 19,000 | 3.4013 | 2.024 | 46.4 |
+| `superbpe` | 1,000 | 0.92 | 2.548 | 20,000 | 3.5813 | 2.028 | 46.7 |
+| `byte` | 256 | 0.82 | 1.000 | 19,000 | 1.5401 | 2.222 | 41.2 |
+| `char` | 3,113 | 1.19 | 1.008 | 19,000 | 1.5686 | 2.245 | 61.5 |
+
+The result shows these points:
+
+- The 6 tokenizers with parts of words are approximately 10% better than `byte` and `char`. The same is true for Shakespeare.
+- The difference between the 6 tokenizers with parts of words is less than 1%. Their order is different for Shakespeare. Thus, this difference is possibly only the effect of the random numbers.
+- The text has 3,113 different characters. Thus, the `char` model has a larger vocabulary and more parameters, and each iteration takes more time.
+- Almost all models were best at the last evaluation. More iterations will make all models better.
+
 ### 5.2 Use the vocabulary of a different model
 
 The Go encoder can use the vocabularies of GPT-2, GPT-4, Llama 3, Qwen 2, Qwen 3 and Qwen 3.5.
