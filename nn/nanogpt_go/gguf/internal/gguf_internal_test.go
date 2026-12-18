@@ -1,0 +1,390 @@
+package internal
+
+import (
+	"bytes"
+	"math"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
+)
+
+// RefFile is the file of gguf-py (tools/gguf_testdata.py).
+const (
+	RefFile = "testdata/ref.gguf"
+)
+
+// RelTolerance is the difference that TestDequantize accepts, relative to the largest value
+// of a block: the order of the float32 operations is not the same as in numpy.
+const (
+	RelTolerance = 1e-6
+)
+
+// OpenRef opens the file of gguf-py.
+func OpenRef(t *testing.T) *File {
+	t.Helper()
+
+	g, err := Open(RefFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	t.Cleanup(func() {
+		_ = g.Close()
+	})
+
+	return g
+}
+
+// TestReadKeys reads a key of each value type from the file of gguf-py.
+func TestReadKeys(t *testing.T) {
+	t.Parallel()
+
+	g := OpenRef(t)
+	want := map[string]any{
+		"test.string":   "GGUF ä",
+		"test.uint8":    uint8(200),
+		"test.int8":     int8(-100),
+		"test.uint16":   uint16(60000),
+		"test.int16":    int16(-30000),
+		"test.uint32":   uint32(4000000000),
+		"test.int32":    int32(-2000000000),
+		"test.float32":  float32(1.5),
+		"test.uint64":   uint64(1 << 40),
+		"test.int64":    int64(-(1 << 40)),
+		"test.float64":  0.1,
+		"test.bool":     true,
+		"test.strings":  []string{"a", "bc", ""},
+		"test.int32s":   []int32{1, -2, 3},
+		"test.float32s": []float32{0.5, 1.5},
+	}
+
+	for key, w := range want {
+		if v, ok := g.Value(key); !ok || !reflect.DeepEqual(v, w) {
+			t.Errorf("%s = %#v, want %#v", key, v, w)
+		}
+	}
+
+	if v, ok := g.Uint("test.int16"); ok {
+		t.Errorf("Uint of a negative value: %d", v)
+	}
+}
+
+// TestDequantize compares the values of each tensor type with the values of gguf-py.
+func TestDequantize(t *testing.T) {
+	t.Parallel()
+
+	g := OpenRef(t)
+
+	for _, tensor := range g.Tensors() {
+		name := tensor.Name()
+		if !strings.HasPrefix(name, "blocks.") || strings.HasSuffix(name, ".f32") {
+			continue
+		}
+
+		got, err := g.ReadTensor(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		want, err := g.ReadTensor(name + ".f32")
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		CompareBlocks(t, name, got, want)
+	}
+}
+
+// CompareBlocks compares the values of two tensors, block of 32 by block of 32.
+func CompareBlocks(t *testing.T, name string, got, want []float32) {
+	t.Helper()
+
+	if len(got) != len(want) {
+		t.Fatalf("%s: %d values, want %d", name, len(got), len(want))
+	}
+
+	for start := 0; start < len(want); start += BlockLen {
+		var top float64
+
+		for _, v := range want[start:min(start+BlockLen, len(want))] {
+			top = max(top, math.Abs(float64(v)))
+		}
+
+		for i := start; i < min(start+BlockLen, len(want)); i++ {
+			if math.Abs(float64(got[i]-want[i])) > RelTolerance*top {
+				t.Fatalf("%s: value %d is %g, want %g", name, i, got[i], want[i])
+			}
+		}
+	}
+}
+
+// TestQuantize compares the bytes of Quantize with the quantization of gguf-py.
+func TestQuantize(t *testing.T) {
+	t.Parallel()
+
+	g := OpenRef(t)
+
+	src, err := g.ReadTensor("quant.src")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, typ := range []Type{TypeF16, TypeQ8_0, TypeQ4_0} {
+		_, want, err := g.RawTensor("quant." + typ.String())
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		got, err := Quantize(typ, src)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if !bytes.Equal(got, want) {
+			t.Errorf("%v: the bytes are not the bytes of gguf-py", typ)
+		}
+	}
+}
+
+// TestHalf changes each float16 that is not NaN into a float32 and back.
+func TestHalf(t *testing.T) {
+	t.Parallel()
+
+	for h := range 1 << 16 {
+		f := HalfToFloat(uint16(h))
+		if f != f { // NaN
+			continue
+		}
+
+		if back := FloatToHalf(f); back != uint16(h) {
+			t.Fatalf("%#04x -> %g -> %#04x", h, f, back)
+		}
+	}
+
+	cases := map[float32]uint16{
+		65504:            0x7bff,
+		65520:            0x7c00, // rounds up to infinity
+		1e-8:             0x0000,
+		5.9604645e-8:     0x0001,
+		-2.9802322e-8:    0x8000, // half of the smallest step: ties to even
+		1.0009765625:     0x3c01,
+		1.00048828125:    0x3c00, // tie: even
+		1.00146484375:    0x3c02, // tie: even
+		float32(math.Pi): 0x4248,
+	}
+
+	for f, want := range cases {
+		if got := FloatToHalf(f); got != want {
+			t.Errorf("FloatToHalf(%g) = %#04x, want %#04x", f, got, want)
+		}
+	}
+}
+
+// TestWriteRead writes keys and tensors with Builder and reads them with Open.
+func TestWriteRead(t *testing.T) {
+	t.Parallel()
+
+	path := filepath.Join(t.TempDir(), "test.gguf")
+	keys := map[string]any{
+		"a.string":  "text",
+		"a.uint32":  uint32(7),
+		"a.int64":   int64(-3),
+		"a.float32": float32(0.25),
+		"a.bool":    true,
+		"a.strings": []string{"x", "yz"},
+		"a.bytes":   []uint8{1, 2, 3},
+		"a.int32s":  []int32{-1, 5},
+	}
+
+	b := NewBuilder()
+	for k, v := range keys {
+		b.Set(k, v)
+	}
+
+	x := make([]float32, 2*BlockLen)
+	for i := range x {
+		x[i] = float32(i)/10 - 3
+	}
+
+	for _, typ := range []Type{TypeF32, TypeF16, TypeQ8_0, TypeQ4_0} {
+		if err := b.AddTensor("t."+typ.String(), []int{BlockLen, 2}, typ, x); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if err := b.Write(path); err != nil {
+		t.Fatal(err)
+	}
+
+	g, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	defer func() {
+		_ = g.Close()
+	}()
+
+	CheckKeys(t, g, keys)
+	CheckWritten(t, g, x)
+}
+
+// CheckKeys compares the keys of a file with the keys that were written.
+func CheckKeys(t *testing.T, g *File, keys map[string]any) {
+	t.Helper()
+
+	for k, want := range keys {
+		if v, ok := g.Value(k); !ok || !reflect.DeepEqual(v, want) {
+			t.Errorf("%s = %#v, want %#v", k, v, want)
+		}
+	}
+}
+
+// CheckWritten compares the tensors of TestWriteRead with x after a quantization.
+func CheckWritten(t *testing.T, g *File, x []float32) {
+	t.Helper()
+
+	for _, typ := range []Type{TypeF32, TypeF16, TypeQ8_0, TypeQ4_0} {
+		name := "t." + typ.String()
+
+		got, err := g.ReadTensor(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		raw, _ := Quantize(typ, x)
+		want, _ := Dequantize(typ, raw, len(x))
+
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: %v, want %v", name, got[:4], want[:4])
+		}
+
+		if tensor, _ := g.Tensor(
+			name,
+		); !reflect.DeepEqual(
+			tensor.Dims(),
+			[]int{BlockLen, 2},
+		) {
+			t.Errorf("%s: sizes %v", name, tensor.Dims())
+		}
+	}
+}
+
+// TestModel writes a model with Export and reads it with Load, with and without biases.
+func TestModel(t *testing.T) {
+	t.Parallel()
+
+	vocab := SmallVocab(t)
+
+	for _, bias := range []bool{false, true} {
+		cfg := gpt.NewConfig(16, vocab.Size()+3).WithLayers(2, 2, BlockLen).WithBias(bias)
+		m := gpt.New(cfg)
+		m.InitWeights(1)
+
+		for i := range m.Params() { // biases that are not zero
+			m.Params()[i] += float32(i%7) / 100
+		}
+
+		path := filepath.Join(t.TempDir(), "model.gguf")
+		if err := Export(m, vocab, NewExportOptions(path).WithName("test")); err != nil {
+			t.Fatal(err)
+		}
+
+		got, gotVocab, err := Load(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if got.Config() != cfg || !reflect.DeepEqual(got.Params(), m.Params()) {
+			t.Errorf("bias %v: the model is not the same: %+v", bias, got.Config())
+		}
+
+		if !bytes.Equal(gotVocab.Bytes(), vocab.Bytes()) {
+			t.Errorf("bias %v: the vocabulary is not the same", bias)
+		}
+	}
+}
+
+// SmallVocab trains a small byte-level BPE vocabulary.
+func SmallVocab(t *testing.T) *tokenizer.Vocab {
+	t.Helper()
+
+	text := strings.Repeat("the cat sat on the mat. The rat ate the hat! 12 345\n\n", 20)
+
+	vocab, err := tokenizer.Train(tokenizer.KindBytes, text+EndOfText, 300)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return vocab
+}
+
+// TestBPEVocab reads the vocabulary from the tokens and the merges, without the key
+// nanogpt_go.vocab, and compares the token ids of a text.
+func TestBPEVocab(t *testing.T) {
+	t.Parallel()
+
+	vocab := SmallVocab(t)
+	b := NewBuilder()
+	SetVocabKeys(b, vocab, vocab.Size()+2)
+
+	b.keys = b.keys[1:] // the first key is nanogpt_go.vocab
+	delete(b.index, KeyNanoVocab)
+
+	path := filepath.Join(t.TempDir(), "vocab.gguf")
+	if err := b.Write(path); err != nil {
+		t.Fatal(err)
+	}
+
+	g, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	defer func() {
+		_ = g.Close()
+	}()
+
+	got, err := LoadVocab(g)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	text := "The cat ate 12 rats on the mat.\n\nthe end ü"
+	want, _ := vocab.Encode(text)
+
+	ids, err := got.Encode(text)
+	if err != nil || !reflect.DeepEqual(ids, want) {
+		t.Errorf("Encode: %v %v, want %v", ids, err, want)
+	}
+
+	if got.Decode(ids) != text {
+		t.Errorf("Decode: %q", got.Decode(ids))
+	}
+}
+
+// TestByteRunes checks the byte-to-unicode form: 256 different characters, and the
+// characters of GPT-2 for the space and the line end.
+func TestByteRunes(t *testing.T) {
+	t.Parallel()
+
+	runes := ByteRunes()
+	seen := map[rune]bool{}
+
+	for _, r := range runes {
+		seen[r] = true
+	}
+
+	if len(seen) != ByteCount || runes[' '] != 'Ġ' || runes['\n'] != 'Ċ' || runes['a'] != 'a' {
+		t.Errorf(
+			"%d characters, space %q, line end %q",
+			len(seen),
+			runes[' '],
+			runes['\n'],
+		)
+	}
+}

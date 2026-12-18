@@ -33,6 +33,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 )
 
@@ -86,6 +87,13 @@ type Vocab struct {
 // VocabHeaderLen is the number of int32 values in the header of a vocabulary file.
 const (
 	VocabHeaderLen = 4
+)
+
+// VocabDir is the folder of the vocabulary files; Gpt2Vocab is the name of the vocabulary of
+// a data set without its own vocabulary file.
+const (
+	VocabDir  = "vocab"
+	Gpt2Vocab = "gpt2"
 )
 
 // VocabMode is the mode of a new vocabulary file.
@@ -206,6 +214,15 @@ func NewVocab(kind Kind, tokens [][]byte, values []float32) (*Vocab, error) {
 
 // Save writes a vocabulary file.
 func (v *Vocab) Save(path string) error {
+	if err := os.WriteFile(path, v.Bytes(), VocabMode); err != nil { //nolint:gosec // any file
+		return fmt.Errorf("save the vocabulary: %w", err)
+	}
+
+	return nil
+}
+
+// Bytes gives the content of the vocabulary file.
+func (v *Vocab) Bytes() []byte {
 	var b bytes.Buffer
 
 	header := []int32{
@@ -226,16 +243,37 @@ func (v *Vocab) Save(path string) error {
 
 	_ = binary.Write(&b, binary.LittleEndian, v.values)
 
-	if err := os.WriteFile(path, b.Bytes(), VocabMode); err != nil {
-		return fmt.Errorf("save the vocabulary: %w", err)
+	return b.Bytes()
+}
+
+// ParseVocab reads a vocabulary from the content of a vocabulary file.
+func ParseVocab(data []byte) (*Vocab, error) {
+	return ReadVocab(bytes.NewReader(data))
+}
+
+// VocabPath gives the vocabulary file of a model: path if it is set, else
+// vocab/<dataset>.bin if that file exists, else vocab/gpt2.bin.
+func VocabPath(path, dataset string) string {
+	if path != "" {
+		return path
 	}
 
-	return nil
+	name := filepath.Join(VocabDir, dataset+".bin")
+	if _, err := os.Stat(name); dataset != "" && err == nil {
+		return name
+	}
+
+	return filepath.Join(VocabDir, Gpt2Vocab+".bin")
 }
 
 // Size gives the number of tokens.
 func (v *Vocab) Size() int {
 	return len(v.tokens)
+}
+
+// Token gives the text of a token id. The caller must not change the bytes.
+func (v *Vocab) Token(id int) []byte {
+	return v.tokens[id]
 }
 
 // TokenBytes gives the number of bytes of the text of each token, as token_bytes of nanochat.

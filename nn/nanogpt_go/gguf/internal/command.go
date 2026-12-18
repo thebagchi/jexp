@@ -1,0 +1,196 @@
+package internal
+
+// The gguf command: write a model file as a GGUF file, or show the content of a GGUF file.
+
+import (
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"reflect"
+	"strings"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
+)
+
+// GGUFExt is the file name extension of a GGUF file.
+const (
+	GGUFExt = ".gguf"
+)
+
+// DefaultModel is the model file of the command if --model is not set.
+const (
+	DefaultModel = "out/ckpt.bin"
+)
+
+// ShowValues is the number of values of an array that Show writes.
+const (
+	ShowValues = 4
+)
+
+// Options are the options of the gguf command.
+type Options struct {
+	model, vocab, out, typ, name, show string
+}
+
+// NewOptions gives the options to write the GGUF file of a model file: out is the model file
+// with the extension .gguf, the matrices are float32, and the vocabulary is the one of the
+// data set of the model.
+func NewOptions(model string) Options {
+	return Options{model: model, vocab: "", out: "", typ: "f32", name: "", show: ""}
+}
+
+// WithOut gives o with the GGUF file to write.
+func (o Options) WithOut(path string) Options {
+	o.out = path
+
+	return o
+}
+
+// WithType gives o with the type of the matrices: "f32", "f16", "q8_0" or "q4_0".
+func (o Options) WithType(name string) Options {
+	o.typ = name
+
+	return o
+}
+
+// WithVocab gives o with a vocabulary file.
+func (o Options) WithVocab(path string) Options {
+	o.vocab = path
+
+	return o
+}
+
+// RunArgs reads the command line arguments and runs the command.
+func RunArgs(args []string) error {
+	opt, err := ParseOptions(args)
+	if err != nil {
+		return err
+	}
+
+	if opt.show != "" {
+		return Show(os.Stdout, opt.show)
+	}
+
+	return Run(opt)
+}
+
+// ParseOptions reads the options of the command line.
+func ParseOptions(args []string) (Options, error) {
+	opt := NewOptions(DefaultModel)
+	fs := flag.NewFlagSet("gguf", flag.ContinueOnError)
+
+	fs.StringVar(&opt.model, "model", DefaultModel, "model file of nanogpt_go")
+	fs.StringVar(&opt.vocab, "vocab", "", "vocabulary file (default vocab/<dataset>.bin)")
+	fs.StringVar(&opt.out, "out", "", "GGUF file to write (default: model file with .gguf)")
+	fs.StringVar(&opt.typ, "type", opt.typ, "type of the matrices: f32, f16, q8_0, q4_0")
+	fs.StringVar(&opt.name, "name", "", "model name in the file (default: the data set)")
+	fs.StringVar(&opt.show, "show", "", "show the keys and the tensors of a GGUF file")
+
+	if err := fs.Parse(args); err != nil {
+		return opt, fmt.Errorf("gguf: %w", err)
+	}
+
+	if fs.NArg() > 0 {
+		return opt, fmt.Errorf("gguf: %w: unexpected argument %q", ErrValue, fs.Arg(0))
+	}
+
+	return opt, nil
+}
+
+// Run writes the GGUF file of a model file.
+func Run(opt Options) error {
+	typ, err := ParseType(opt.typ)
+	if err != nil {
+		return fmt.Errorf("gguf: %w", err)
+	}
+
+	m, info, err := gpt.Load(opt.model)
+	if err != nil {
+		return fmt.Errorf("gguf: %w", err)
+	}
+
+	vocab, err := tokenizer.LoadVocab(tokenizer.VocabPath(opt.vocab, info.Dataset()))
+	if err != nil {
+		return fmt.Errorf("gguf: %w", err)
+	}
+
+	out := opt.out
+	if out == "" {
+		out = strings.TrimSuffix(opt.model, ".bin") + GGUFExt
+	}
+
+	name := opt.name
+	if name == "" {
+		name = info.Dataset()
+	}
+
+	if err := Export(
+		m,
+		vocab,
+		NewExportOptions(out).WithType(typ).WithName(name),
+	); err != nil {
+		return fmt.Errorf("gguf: %w", err)
+	}
+
+	st, err := os.Stat(out)
+	if err != nil {
+		return fmt.Errorf("gguf: %w", err)
+	}
+
+	_, _ = fmt.Fprintf(os.Stdout, "wrote %s: %d bytes, matrices %v\n", out, st.Size(), typ)
+
+	return nil
+}
+
+// Show writes the keys and the tensors of a GGUF file to w.
+func Show(w io.Writer, path string) error {
+	g, err := Open(path)
+	if err != nil {
+		return fmt.Errorf("gguf: %w", err)
+	}
+
+	defer func() {
+		_ = g.Close()
+	}()
+
+	_, _ = fmt.Fprintf(w, "GGUF version %d, %d keys, %d tensors\n", g.Version(),
+		len(g.Keys()), len(g.Tensors()))
+
+	for _, key := range g.Keys() {
+		v, _ := g.Value(key)
+		_, _ = fmt.Fprintf(w, "%s = %s\n", key, FormatValue(v))
+	}
+
+	for _, t := range g.Tensors() {
+		_, _ = fmt.Fprintf(w, "%-32s %-20s %v\n", t.Name(), fmt.Sprint(t.Dims()), t.Type())
+	}
+
+	return nil
+}
+
+// FormatValue gives the text of a value: an array as its length, its element type and its
+// first values.
+func FormatValue(v any) string {
+	if s, ok := v.(string); ok {
+		return fmt.Sprintf("%q", s)
+	}
+
+	rv := reflect.ValueOf(v)
+	if rv.Kind() != reflect.Slice {
+		return fmt.Sprint(v)
+	}
+
+	parts := make([]string, 0, ShowValues+1)
+
+	for i := range min(rv.Len(), ShowValues) {
+		parts = append(parts, FormatValue(rv.Index(i).Interface()))
+	}
+
+	if rv.Len() > ShowValues {
+		parts = append(parts, "...")
+	}
+
+	return fmt.Sprintf("[%d x %v: %s]", rv.Len(), rv.Type().Elem(), strings.Join(parts, " "))
+}

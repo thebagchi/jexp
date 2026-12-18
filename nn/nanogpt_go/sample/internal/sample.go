@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gguf"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
@@ -26,14 +27,14 @@ const (
 	ModelFile = "ckpt.bin"
 )
 
+// GGUFExt is the extension of a GGUF file: sample reads it with package gguf.
+const (
+	GGUFExt = ".gguf"
+)
+
 // FilePrefix starts a start value that is the name of a file with the prompt.
 const (
 	FilePrefix = "FILE:"
-)
-
-// Gpt2Vocab is the vocabulary file for a data set without its own vocabulary.
-const (
-	Gpt2Vocab = "gpt2"
 )
 
 // Separator is the line after each sample, as in sample.py.
@@ -157,7 +158,7 @@ func Run(opt Options, ex gpt.Exec) error {
 		return err
 	}
 
-	m, info, err := gpt.Load(opt.model)
+	m, vocab, err := LoadModel(&opt)
 	if err != nil {
 		return fmt.Errorf("sample: %w", err)
 	}
@@ -167,11 +168,6 @@ func Run(opt Options, ex gpt.Exec) error {
 	}
 
 	m.Eval() // sampling needs no gradients
-
-	vocab, err := tokenizer.LoadVocab(VocabPath(opt.vocab, info.Dataset()))
-	if err != nil {
-		return fmt.Errorf("sample: %w", err)
-	}
 
 	prompt, err := Prompt(&opt, vocab, m.Config().VocabSize())
 	if err != nil {
@@ -186,6 +182,37 @@ func Run(opt Options, ex gpt.Exec) error {
 	return WriteSamples(os.Stdout, opt.numSamples, func() string {
 		return vocab.Decode(m.Generate(prompt, gen))
 	})
+}
+
+// LoadModel loads the model and its vocabulary: a GGUF file (extension .gguf) with its
+// own vocabulary, or a model file of nanogpt_go with the vocabulary of its data set. The
+// option vocab replaces the vocabulary of both.
+func LoadModel(opt *Options) (*gpt.GPT, *tokenizer.Vocab, error) {
+	var (
+		m       *gpt.GPT
+		vocab   *tokenizer.Vocab
+		dataset string
+		err     error
+	)
+
+	if strings.HasSuffix(opt.model, GGUFExt) {
+		m, vocab, err = gguf.Load(opt.model)
+	} else {
+		var info gpt.Info
+
+		m, info, err = gpt.Load(opt.model)
+		dataset = info.Dataset()
+	}
+
+	if err != nil {
+		return nil, nil, err //nolint:wrapcheck // Run adds the command name
+	}
+
+	if vocab == nil || opt.vocab != "" {
+		vocab, err = tokenizer.LoadVocab(tokenizer.VocabPath(opt.vocab, dataset))
+	}
+
+	return m, vocab, err //nolint:wrapcheck // Run adds the command name
 }
 
 // Validate checks the ranges of the options.
@@ -217,7 +244,7 @@ func ParseOptions(args []string) (Options, error) {
 
 	var (
 		outDir   = fs.String("out_dir", "out", "folder of ckpt.bin (init_from=resume)")
-		initFrom = fs.String("init_from", Resume, "'resume' or the path of a model file")
+		initFrom = fs.String("init_from", Resume, "'resume', a model file or a .gguf file")
 		start    = fs.String("start", DefaultPrompt, "prompt text, or FILE:<path>")
 		startIDs = fs.String("start_ids", "", "prompt token ids, for example 15496,11")
 	)
@@ -305,21 +332,6 @@ func ParseIDs(list string) ([]int32, error) {
 	}
 
 	return ids, nil
-}
-
-// VocabPath gives the vocabulary file: the option value if it is set, else
-// vocab/<dataset>.bin if that file exists, else vocab/gpt2.bin.
-func VocabPath(option, dataset string) string {
-	if option != "" {
-		return option
-	}
-
-	path := filepath.Join("vocab", dataset+".bin")
-	if _, err := os.Stat(path); dataset != "" && err == nil {
-		return path
-	}
-
-	return filepath.Join("vocab", Gpt2Vocab+".bin")
 }
 
 // WriteSamples writes n samples to w, each followed by the separator line.

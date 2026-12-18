@@ -11,6 +11,7 @@ import (
 	"github.com/thebagchi/jexp/nn/nanogpt_go/bench"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/check"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/encode"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gguf"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/sample"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokens"
@@ -28,8 +29,8 @@ const (
 commands:
   check <file> [<file> ...]   compare the Go model with PyTorch
                               (files from: python tools/export.py check)
-  sample [options]            write text with a model file, as sample.py
-                              (options: nanogpt_go sample -h)
+  sample [options]            write text with a model file or a GGUF file, as
+                              sample.py (options: nanogpt_go sample -h)
   train [config.py] [--key=value ...]
                               train a model, as train.py
   bench [options]             measure the speed of a training iteration
@@ -37,6 +38,10 @@ commands:
   tokens --input=FILE [options]
                               train and compare the tokenizers on a text
                               (options: nanogpt_go tokens -h)
+  gguf --model=FILE [options]
+                              write a model file as a GGUF file for llama.cpp
+                              (--show=FILE: the keys and tensors of a GGUF file;
+                              options: nanogpt_go gguf -h)
   encode --vocab=FILE --input=FILE --out=FILE [options]
                               change a text file of any size into a token file
                               (options: nanogpt_go encode -h)
@@ -83,6 +88,9 @@ func Run(errOut io.Writer, args []string) int {
 		"check": check.Run,
 		"encode": func(args []string, _ gpt.Exec) error {
 			return encode.RunArgs(args)
+		},
+		"gguf": func(args []string, _ gpt.Exec) error {
+			return gguf.RunArgs(args)
 		},
 		"sample": sample.RunArgs,
 		"tokens": func(args []string, _ gpt.Exec) error {

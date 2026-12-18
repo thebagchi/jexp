@@ -1,0 +1,188 @@
+package gguf
+
+import (
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gguf/internal"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
+)
+
+// File is an open GGUF file: its keys and its tensor list.
+type File = internal.File
+
+// Tensor is the name, the sizes, the type and the place of one tensor of a File.
+type Tensor = internal.Tensor
+
+// Type is the type of the values of a tensor (ggml_type).
+type Type = internal.Type
+
+// ExportOptions are the settings of Export.
+type ExportOptions = internal.ExportOptions
+
+// Options are the options of the gguf command. Each With method gives a copy with other
+// values.
+type Options = internal.Options
+
+// The tensor types that Export writes. Open also reads Q4_1, Q5_0, Q5_1, Q2_K, Q3_K, Q4_K,
+// Q5_K, Q6_K and BF16.
+const (
+	TypeF32  = internal.TypeF32
+	TypeF16  = internal.TypeF16
+	TypeQ8_0 = internal.TypeQ8_0
+	TypeQ4_0 = internal.TypeQ4_0
+)
+
+// The errors of Open, Load and Export.
+var (
+	ErrFormat  = internal.ErrFormat
+	ErrType    = internal.ErrType
+	ErrMissing = internal.ErrMissing
+	ErrModel   = internal.ErrModel
+)
+
+// Open opens a GGUF file and reads its keys and its tensor list. ReadTensor reads the data
+// of a tensor.
+//
+// Example:
+//
+//	g, err := gguf.Open("out/ckpt.gguf")
+//	if err != nil {
+//		return err
+//	}
+//
+//	defer func() {
+//		_ = g.Close()
+//	}()
+//
+//	arch, _ := g.String("general.architecture")
+//	wte, err := g.ReadTensor("token_embd.weight")
+//	if err != nil {
+//		return err
+//	}
+//
+//	fmt.Println(arch, len(wte))
+func Open(path string) (*File, error) {
+	return internal.Open(path)
+}
+
+// Load reads a GGUF file of the architecture "gpt2" into a model and its vocabulary. The
+// quantized tensors become float32 values.
+//
+// Example:
+//
+//	model, vocab, err := gguf.Load("gpt2-q8_0.gguf")
+//	if err != nil {
+//		return err
+//	}
+//
+//	model.Eval()
+//
+//	ids, err := vocab.Encode("Hello, I am a language model,")
+//	if err != nil {
+//		return err
+//	}
+//
+//	opt := gpt.NewGenerateOptions(rand.New(rand.NewPCG(1, 2))).WithMaxNewTokens(20)
+//	fmt.Println(vocab.Decode(model.Generate(ids, opt)))
+func Load(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
+	return internal.Load(path)
+}
+
+// Export writes a model and its vocabulary as a GGUF file that llama.cpp can read.
+//
+// Example:
+//
+//	model, _, err := gpt.Load("out/ckpt.bin")
+//	if err != nil {
+//		return err
+//	}
+//
+//	vocab, err := tokenizer.LoadVocab("vocab/gpt2.bin")
+//	if err != nil {
+//		return err
+//	}
+//
+//	opt := gguf.NewExportOptions("out/ckpt.gguf").WithType(gguf.TypeQ8_0).WithName("gpt2")
+//	if err := gguf.Export(model, vocab, opt); err != nil {
+//		return err
+//	}
+func Export(m *gpt.GPT, vocab *tokenizer.Vocab, opt ExportOptions) error {
+	return internal.Export(m, vocab, opt)
+}
+
+// NewExportOptions gives the settings of Export to write out, with float32 matrices.
+// WithType sets the type of the matrices, WithName the model name.
+//
+// Example:
+//
+//	model, _, err := gpt.Load("out/ckpt.bin")
+//	if err != nil {
+//		return err
+//	}
+//
+//	vocab, err := tokenizer.LoadVocab("vocab/shakespeare_char.bin")
+//	if err != nil {
+//		return err
+//	}
+//
+//	opt := gguf.NewExportOptions("out/ckpt.gguf").WithType(gguf.TypeF16)
+//	if err := gguf.Export(model, vocab, opt); err != nil {
+//		return err
+//	}
+func NewExportOptions(out string) ExportOptions {
+	return internal.NewExportOptions(out)
+}
+
+// ParseType gives the tensor type with a name, for example "q8_0".
+//
+// Example:
+//
+//	t, err := gguf.ParseType("q4_0")
+//	if err != nil {
+//		return err
+//	}
+//
+//	fmt.Println(t) // Q4_0
+func ParseType(name string) (Type, error) {
+	return internal.ParseType(name)
+}
+
+// NewOptions gives the options of the gguf command to write the GGUF file of a model file:
+// the model file with the extension .gguf, float32 matrices, and the vocabulary of the data
+// set of the model. WithOut, WithType and WithVocab change them.
+//
+// Example:
+//
+//	opt := gguf.NewOptions("out/ckpt.bin").
+//		WithOut("out/ckpt-q8_0.gguf").
+//		WithType("q8_0")
+//	if err := gguf.Run(opt); err != nil {
+//		return err
+//	}
+func NewOptions(model string) Options {
+	return internal.NewOptions(model)
+}
+
+// Run writes the GGUF file of a model file, and writes a summary to standard output.
+//
+// Example:
+//
+//	opt := gguf.NewOptions("out/ckpt.bin").WithVocab("vocab/gpt2.bin")
+//	if err := gguf.Run(opt); err != nil {
+//		return err
+//	}
+func Run(opt Options) error {
+	return internal.Run(opt)
+}
+
+// RunArgs is Run for the command line: args are the options of the command gguf. With
+// --show=FILE it writes the keys and the tensors of a GGUF file.
+//
+// Example:
+//
+//	args := []string{"--model=out/ckpt.bin", "--type=q8_0"}
+//	if err := gguf.RunArgs(args); err != nil {
+//		return err
+//	}
+func RunArgs(args []string) error {
+	return internal.RunArgs(args)
+}

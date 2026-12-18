@@ -1,0 +1,281 @@
+package internal
+
+// Builder collects keys and tensors, then Write writes the GGUF file.
+
+import (
+	"bufio"
+	"encoding/binary"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"reflect"
+)
+
+// FileMode is the mode of a new GGUF file.
+const (
+	FileMode = 0o644
+)
+
+// Builder is a GGUF file in memory: the keys in the order of Set, and the tensors in the
+// order of AddTensor.
+type Builder struct {
+	keys    []KeyValue
+	index   map[string]int
+	tensors []OutTensor
+}
+
+// OutTensor is a tensor for Write: the name, the sizes, the type and the bytes.
+type OutTensor struct {
+	name string
+	dims []uint64
+	typ  Type
+	data []byte
+}
+
+// Writer writes the values of the file and counts the bytes.
+type Writer struct {
+	w   *bufio.Writer
+	n   uint64
+	err error
+}
+
+// NewBuilder gives an empty GGUF file.
+func NewBuilder() *Builder {
+	return &Builder{keys: nil, index: map[string]int{}, tensors: nil}
+}
+
+// Set sets a key. The value must be a type that Open gives: uint8 ... float64, bool,
+// string, or a slice of one of them. A second Set of the same key changes its value.
+func (b *Builder) Set(key string, value any) {
+	if i, ok := b.index[key]; ok {
+		b.keys[i].value = value
+
+		return
+	}
+
+	b.index[key] = len(b.keys)
+	b.keys = append(b.keys, KeyValue{key: key, value: value})
+}
+
+// AddTensor adds a tensor with the sizes dims (the first dimension changes fastest) and the
+// values x, written as type t.
+func (b *Builder) AddTensor(name string, dims []int, t Type, x []float32) error {
+	n := 1
+	ds := make([]uint64, len(dims))
+
+	for i, d := range dims {
+		n *= d
+		ds[i] = uint64(d) //nolint:gosec // a size is not negative
+	}
+
+	if n != len(x) || len(dims) == 0 || len(dims) > MaxDims {
+		return fmt.Errorf("%w: tensor %s: %d values for the sizes %v", ErrFormat, name,
+			len(x), dims)
+	}
+
+	data, err := Quantize(t, x)
+	if err != nil {
+		return fmt.Errorf("tensor %s: %w", name, err)
+	}
+
+	b.tensors = append(b.tensors, OutTensor{name: name, dims: ds, typ: t, data: data})
+
+	return nil
+}
+
+// Write writes the file to path: first to a temporary file in the same folder, then it
+// renames the file.
+func (b *Builder) Write(path string) error {
+	tmp, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".tmp*")
+	if err != nil {
+		return fmt.Errorf("write the GGUF file: %w", err)
+	}
+
+	defer func() {
+		_ = os.Remove(tmp.Name())
+	}()
+
+	if err := b.Encode(tmp); err != nil {
+		_ = tmp.Close()
+
+		return err
+	}
+
+	if err := tmp.Close(); err != nil {
+		return fmt.Errorf("write the GGUF file: %w", err)
+	}
+
+	if err := os.Chmod(tmp.Name(), FileMode); err != nil {
+		return fmt.Errorf("write the GGUF file: %w", err)
+	}
+
+	if err := os.Rename(tmp.Name(), path); err != nil {
+		return fmt.Errorf("write the GGUF file: %w", err)
+	}
+
+	return nil
+}
+
+// Encode writes the file to out.
+func (b *Builder) Encode(out io.Writer) error {
+	w := &Writer{w: bufio.NewWriter(out), n: 0, err: nil}
+	align := b.Alignment()
+
+	w.Put(uint32(Magic), uint32(Version), uint64(len(b.tensors)), uint64(len(b.keys)))
+
+	for _, kv := range b.keys {
+		w.String(kv.key)
+
+		if err := w.Value(kv.value); err != nil {
+			return fmt.Errorf("key %s: %w", kv.key, err)
+		}
+	}
+
+	offset := uint64(0)
+
+	for _, t := range b.tensors {
+		w.String(t.name)
+		w.Put(uint32(len(t.dims))) //nolint:gosec // at most MaxDims
+		w.Put(t.dims)
+		w.Put(uint32(t.typ), offset)
+		offset = Align(offset+uint64(len(t.data)), align)
+	}
+
+	w.Pad(align)
+
+	for _, t := range b.tensors {
+		w.Put(t.data)
+		w.Pad(align)
+	}
+
+	if w.err == nil {
+		w.err = w.w.Flush()
+	}
+
+	if w.err != nil {
+		return fmt.Errorf("write the GGUF file: %w", w.err)
+	}
+
+	return nil
+}
+
+// Alignment gives the value of general.alignment, or DefaultAlignment.
+func (b *Builder) Alignment() uint64 {
+	if i, ok := b.index[AlignmentKey]; ok {
+		if v, ok := b.keys[i].value.(uint32); ok && v != 0 && v&(v-1) == 0 {
+			return uint64(v)
+		}
+	}
+
+	return DefaultAlignment
+}
+
+// Put writes fixed-size values (numbers, or slices of numbers) in little-endian order.
+func (w *Writer) Put(values ...any) {
+	for _, v := range values {
+		if w.err != nil {
+			return
+		}
+
+		w.err = binary.Write(w.w, binary.LittleEndian, v)
+		w.n += uint64(binary.Size(v)) //nolint:gosec // not negative
+	}
+}
+
+// String writes a string: a uint64 length and the bytes.
+func (w *Writer) String(s string) {
+	w.Put(uint64(len(s)))
+
+	if w.err == nil {
+		_, w.err = w.w.WriteString(s)
+		w.n += uint64(len(s))
+	}
+}
+
+// Pad writes zero bytes up to a multiple of align.
+func (w *Writer) Pad(align uint64) {
+	if n := Align(w.n, align) - w.n; n > 0 {
+		w.Put(make([]byte, n))
+	}
+}
+
+// Value writes the type and the value of a key.
+func (w *Writer) Value(v any) error {
+	if s, ok := v.([]string); ok {
+		w.Put(uint32(ValueArray), uint32(ValueString), uint64(len(s)))
+
+		for _, x := range s {
+			w.String(x)
+		}
+
+		return nil
+	}
+
+	vt, elem, ok := ValueTypeOf(v)
+	if !ok {
+		return fmt.Errorf("%w: %T", ErrValue, v)
+	}
+
+	if text, isText := v.(string); isText {
+		w.Put(uint32(vt))
+		w.String(text)
+
+		return nil
+	}
+
+	if vt == ValueArray {
+		w.Put(uint32(vt), uint32(elem), uint64(SliceLen(v))) //nolint:gosec // a length
+	} else {
+		w.Put(uint32(vt))
+	}
+
+	w.Put(v)
+
+	return nil
+}
+
+// KindTypes gives the value type of each kind of Go value that Write can write.
+func KindTypes() map[reflect.Kind]ValueType {
+	return map[reflect.Kind]ValueType{
+		reflect.Uint8:   ValueUint8,
+		reflect.Int8:    ValueInt8,
+		reflect.Uint16:  ValueUint16,
+		reflect.Int16:   ValueInt16,
+		reflect.Uint32:  ValueUint32,
+		reflect.Int32:   ValueInt32,
+		reflect.Float32: ValueFloat32,
+		reflect.Bool:    ValueBool,
+		reflect.String:  ValueString,
+		reflect.Uint64:  ValueUint64,
+		reflect.Int64:   ValueInt64,
+		reflect.Float64: ValueFloat64,
+	}
+}
+
+// ValueTypeOf gives the value type of a value that Write can write; for a slice also the
+// type of its elements. A slice of strings is written by Writer.Value.
+func ValueTypeOf(v any) (ValueType, ValueType, bool) {
+	rt := reflect.TypeOf(v)
+	if rt == nil {
+		return 0, 0, false
+	}
+
+	if rt.Kind() != reflect.Slice {
+		vt, ok := KindTypes()[rt.Kind()]
+
+		return vt, 0, ok
+	}
+
+	elem, ok := KindTypes()[rt.Elem().Kind()]
+	if !ok || elem == ValueString {
+		return 0, 0, false
+	}
+
+	return ValueArray, elem, true
+}
+
+// SliceLen gives the length of a slice.
+func SliceLen(v any) int {
+	return reflect.ValueOf(v).Len()
+}

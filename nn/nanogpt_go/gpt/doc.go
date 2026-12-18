@@ -626,6 +626,17 @@
 //     spbpe, gpt4bpe) to 2.024 (superbpe), byte 2.219, char 2.242. The order of the 6
 //     tokenizers is still not the same; the noise of the training is left.
 //
+//   - [x] GGUF files (2026-12-19): package gguf reads and writes the GGUF files of
+//     llama.cpp (gguf/doc.go has a diagram). The gguf command writes a model file with
+//     the architecture "gpt2" of llama.cpp (f32, f16, q8_0, q4_0); the vocabulary is the
+//     key nanogpt_go.vocab and, for bytebpe, gpt4bpe and GPT-2, the tokens and merge rules
+//     of llama.cpp. sample reads a GGUF file of the architecture "gpt2" with the types F32,
+//     F16, BF16, Q4_0, Q4_1, Q5_0, Q5_1, Q8_0 and Q2_K to Q6_K, as float32 values. The
+//     decoders give the values of gguf-py; our q8_0 file is the same, byte for byte, as the
+//     q8_0 of llama-quantize. llama-perplexity: f32 the same within 0.01% (GPT-2 36.4569,
+//     nanogpt_go 36.4574); quantized GPT-2 is worse in llama.cpp (q8_0 38.51, Q4_K_M 63.80)
+//     than in nanogpt_go (36.66, 40.86). The same token ids as llama-tokenize.
+//
 //   - [x] The encode command (2026-12-18): a text file of any size, or the standard
 //     input, into a token file. Parts of 4 MiB that end after an empty line; goroutine w
 //     encodes the parts w, w+n, ...; the writer takes the results in order. The same

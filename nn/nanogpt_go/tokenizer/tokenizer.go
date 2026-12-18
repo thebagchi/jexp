@@ -124,3 +124,60 @@ func TrainWith(text string, opt Options) (*Vocab, error) {
 func LoadVocab(path string) (*Vocab, error) {
 	return internal.LoadVocab(path)
 }
+
+// ParseVocab reads a vocabulary from the content of a vocabulary file, for example from
+// Vocab.Bytes.
+//
+// Example:
+//
+//	vocab, err := tokenizer.LoadVocab("vocab/gpt2.bin")
+//	if err != nil {
+//		return err
+//	}
+//
+//	same, err := tokenizer.ParseVocab(vocab.Bytes())
+//	if err != nil {
+//		return err
+//	}
+//
+//	fmt.Println(same.Size()) // 50257
+func ParseVocab(data []byte) (*Vocab, error) {
+	return internal.ParseVocab(data)
+}
+
+// VocabPath gives the vocabulary file of a model: path if it is set, else
+// vocab/<dataset>.bin if that file exists, else vocab/gpt2.bin.
+//
+// Example:
+//
+//	vocab, err := tokenizer.LoadVocab(tokenizer.VocabPath("", "shakespeare_char"))
+//	if err != nil {
+//		return err
+//	}
+//
+//	fmt.Println(vocab.Size()) // 65
+func VocabPath(path, dataset string) string {
+	return internal.VocabPath(path, dataset)
+}
+
+// NewVocab makes a vocabulary of a kind without token values from the text of each token, in
+// the order of the token ids. For the BPE kinds, the token id is the rank of its pair.
+//
+// Example:
+//
+//	tokens := [][]byte{}
+//	for c := range 256 {
+//		tokens = append(tokens, []byte{byte(c)})
+//	}
+//
+//	tokens = append(tokens, []byte("ab"))
+//
+//	vocab, err := tokenizer.NewVocab(tokenizer.KindBytes, tokens)
+//	if err != nil {
+//		return err
+//	}
+//
+//	fmt.Println(vocab.Encode("abc")) // [256 99] <nil>
+func NewVocab(kind Kind, tokens [][]byte) (*Vocab, error) {
+	return internal.NewVocab(kind, tokens, nil)
+}

@@ -17,6 +17,7 @@ nanogpt_go can:
 - measure the loss of a model on a data set (`eval_only=True`);
 - write new text with a model, with the settings of `sample.py`;
 - load the OpenAI GPT-2 weights and the weights of a nanoGPT `ckpt.pt`;
+- write a model as a GGUF file for llama.cpp, and write text with a GGUF file;
 - compare its results with nanoGPT in PyTorch;
 - measure its speed.
 
@@ -88,13 +89,14 @@ nanogpt_go [--threads=N] [--kernels=NAME] <command> [arguments]
 | Command | What it does |
 |---|---|
 | `train [config.py] [--key=value ...]` | Trains a model or measures its loss, as `train.py`. |
-| `sample [options]` | Writes text with a model file, as `sample.py`. |
+| `sample [options]` | Writes text with a model file or a GGUF file, as `sample.py`. |
 | `check <file> [<file> ...]` | Compares the Go model with the PyTorch results in the reference files. |
 | `bench [options]` | Measures the time of a training iteration. |
 | `tokens --input=FILE [options]` | Trains the tokenizers on a text and compares them. |
 | `encode --vocab=FILE --input=FILE --out=FILE [options]` | Changes a text file of any size into a token file. |
+| `gguf --model=FILE [options]` | Writes a model file as a GGUF file for llama.cpp. With `--show=FILE`, it shows the keys and the tensors of a GGUF file. |
 
-To see the options of `sample`, `bench`, `tokens` and `encode`, add `-h`, for example `./nanogpt_go sample -h`.
+To see the options of `sample`, `bench`, `tokens`, `encode` and `gguf`, add `-h`, for example `./nanogpt_go sample -h`.
 
 The two global options:
 
@@ -403,6 +405,61 @@ python tools/export.py weights --ckpt ../nanogpt/out-shakespeare-char/ckpt.pt \
 With `--top_k=1`, the Go text is the same as the PyTorch text, byte for byte.
 To get the PyTorch text, use `python tools/export.py greedy --ckpt <ckpt.pt>`.
 
+### 7.1 GGUF files for llama.cpp
+
+GGUF is the model file format of llama.cpp. The `gguf` command writes a model file as a GGUF file:
+
+```bash
+./nanogpt_go gguf --model=out-gpt2/ckpt.bin --vocab=vocab/gpt2.bin --out=gpt2-q8_0.gguf --type=q8_0
+```
+
+- `--type` sets the type of the matrices: `f32` (the default), `f16`, `q8_0` or `q4_0`.
+  The layernorms, the biases and the position embedding stay `f32`.
+- The default vocabulary is `vocab/<dataset>.bin`, as for `sample`.
+- The default output file is the model file with the extension `.gguf`.
+- `--show=FILE` writes the keys and the tensors of a GGUF file.
+
+The file has the architecture `gpt2` of llama.cpp. Thus, the programs of llama.cpp can use it, for example:
+
+```bash
+llama-completion -m gpt2-q8_0.gguf -p "The city council" -n 30
+llama-perplexity -m gpt2-q8_0.gguf -f input.txt -c 1024
+llama-quantize gpt2-f32.gguf gpt2-q4_k_m.gguf Q4_K_M
+```
+
+llama.cpp can encode a text only with these vocabularies: `bytebpe`, `gpt4bpe` and the GPT-2 vocabulary.
+For the other tokenizers, the file has the tokenizer `none`. llama.cpp then reads the weights, but it cannot encode a text.
+
+The `sample` command reads a GGUF file if the name ends with `.gguf`. The file can also come from `llama-quantize`:
+
+```bash
+./nanogpt_go sample --init_from=gpt2-q4_k_m.gguf --start="The city council" --num_samples=1
+```
+
+- `sample` reads the types F32, F16, BF16, Q4_0, Q4_1, Q5_0, Q5_1, Q8_0, Q2_K, Q3_K, Q4_K, Q5_K and Q6_K.
+  It changes all values into float32. Thus, the model needs the same memory as a float32 model and has the same speed.
+- The vocabulary comes from the file: the key `nanogpt_go.vocab`, or the tokens and the merge rules of a byte-level BPE.
+  The merge rules must make the tokens in the order of their ids, as in GPT-2.
+- The file must have the architecture `gpt2`. Other architectures, for example Llama, are not available.
+
+We compared llama.cpp and nanogpt_go on the same text, with the method of `llama-perplexity`.
+The text is split into windows of `-c` tokens. The perplexity uses the second half of each window.
+
+| Model | Matrices | Windows | llama.cpp | nanogpt_go |
+|---|---|---|---|---|
+| OpenWebText `bytebpe` (section 5.1) | `f32` | 500 x 64 tokens | 37.1228 | 37.1202 |
+| OpenWebText `gpt4bpe` (section 5.1) | `q8_0` | 200 x 64 tokens | 53.8536 | 53.8537 |
+| GPT-2 124M | `f32` | 10 x 1,024 tokens | 36.4569 | 36.4574 |
+| GPT-2 124M | `q8_0` | 10 x 1,024 tokens | 38.5084 | 36.6575 |
+| GPT-2 124M | Q4_K_M of `llama-quantize` | 10 x 1,024 tokens | 63.8001 | 40.8646 |
+
+The result shows these points:
+
+- llama.cpp and nanogpt_go give the same token ids for a text of 20 KB, with the vocabularies `bytebpe`, `gpt4bpe` and GPT-2.
+- With `f32` matrices, the difference is less than 0.01%. llama.cpp uses the tanh form of GELU. nanogpt_go uses the exact form.
+- The `q8_0` file of nanogpt_go is the same, byte for byte, as the `q8_0` file that `llama-quantize` makes from the `f32` file.
+- With the quantized matrices of GPT-2, llama.cpp has a higher perplexity. A possible cause: llama.cpp also changes the inputs of the matrix products into 8-bit values. nanogpt_go calculates in float32.
+
 ## 8. Speed
 
 The `bench` command measures the time of the forward pass, the backward pass and the AdamW update.
@@ -456,9 +513,11 @@ With one thread and the `schedutil` governor, the program needs up to 24% more t
 | `data/` | The token files (`train.bin`, `val.bin`). |
 | `tokenizer/` | The tokenizers: characters, GPT-2 BPE, SentencePiece BPE and Unigram, WordPiece, SuperBPE, GPT-4 BPE. Encoders and trainers. |
 | `tokens/` | The `tokens` command. It compares the tokenizers. |
+| `gguf/` | The GGUF files of llama.cpp: read, write, the tensor types, and the `gguf` command. `gguf/doc.go` has a diagram of the file format. |
 | `train/`, `sample/`, `bench/`, `check/` | The commands. In Go code, use `NewOptions` and `Run`, for example `train.Run(train.NewOptions("shakespeare_char").WithMaxIters(100), gpt.NewExec())`. The name of each package starts with `github.com/thebagchi/jexp/nn/nanogpt_go/`. |
 | `tools/export.py` | Writes the model files, the vocabulary files, the reference files and the GPT-2 token ids. |
 | `tools/bench_torch.py` | The `bench` command in PyTorch. |
+| `tools/gguf_testdata.py` | Writes the reference file of the `gguf` tests with `gguf-py`, the Python package of llama.cpp. |
 | `tools/compare_tokenizers.py` | Trains and evaluates one model for each tokenizer. It needs only Python 3. |
 | `tools/convention/` | Checks the code rules that the linter does not check. |
 | `checks/` | The reference files of the `check` command: JSON text with the settings, the start values and the PyTorch results of a small random model. |
