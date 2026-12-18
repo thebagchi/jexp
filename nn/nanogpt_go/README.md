@@ -92,8 +92,9 @@ nanogpt_go [--threads=N] [--kernels=NAME] <command> [arguments]
 | `check <file> [<file> ...]` | Compares the Go model with the PyTorch results in the reference files. |
 | `bench [options]` | Measures the time of a training iteration. |
 | `tokens --input=FILE [options]` | Trains the tokenizers on a text and compares them. |
+| `encode --vocab=FILE --input=FILE --out=FILE [options]` | Changes a text file of any size into a token file. |
 
-To see the options of `sample`, `bench` and `tokens`, add `-h`, for example `./nanogpt_go sample -h`.
+To see the options of `sample`, `bench`, `tokens` and `encode`, add `-h`, for example `./nanogpt_go sample -h`.
 
 The two global options:
 
@@ -102,7 +103,13 @@ The two global options:
   The default is the fastest set for the CPU.
 
 The `train` command reads the same config files and `--key=value` arguments as `train.py`.
-It also has two settings of its own: `data_root` (default `../nanogpt/data`) and `seed` (default `1337`).
+It also has three settings of its own: `data_root` (default `../nanogpt/data`), `seed` (default `1337`) and `eval_exact` (default `False`).
+
+With `--eval_exact=True`, the evaluation reads all tokens of `val.bin` one time, in order, in place of `eval_iters` random batches.
+Thus, two evaluations of the same model give the same validation loss.
+The log then has one more line: the number of tokens, the loss and the bits per byte.
+The bits per byte need the vocabulary file `vocab/<dataset>.bin`. The special token `<|endoftext|>` has no bytes, and the evaluation does not count it.
+The training loss still comes from `eval_iters` random batches.
 It reads `device`, `dtype`, `compile`, `backend`, `dropout` and `wandb_*`, but it does not use them.
 For each of these values, it prints a note.
 
@@ -196,7 +203,7 @@ nanogpt_go has 8 tokenizers. All of them are Go code in `tokenizer/`:
 
    The script writes the data sets `../nanogpt/data/shk_<name>` and the vocabulary files `vocab/shk_<name>.bin`.
    Then it trains the 8 models one after the other, with the settings of section 5.
-   It evaluates the best model file of each training on 200 batches, and prints a table.
+   It evaluates the best model file of each training on all tokens of `val.bin` (`--eval_exact=True`), and prints a table.
    On our Jetson Orin Nano, this takes approximately 20 minutes.
    If you stop the script, start it again with the same settings. It keeps the models that are ready.
 
@@ -204,7 +211,7 @@ nanogpt_go has 8 tokenizers. All of them are Go code in `tokenizer/`:
 
 CAUTION: Do not compare the losses per token. A token of one tokenizer is longer than a token of a different tokenizer.
 
-The value is: loss per token / ln(2) / bytes per token.
+The value is: the sum of the losses of all tokens / ln(2) / the number of bytes of these tokens.
 
 The comparison has these limits:
 
@@ -240,12 +247,12 @@ OpenWebText is a larger text than Shakespeare. Use the first 100 MB of it.
 
    ```bash
    python tools/compare_tokenizers.py --name owt --input ../nanogpt/data/owt_text/input.txt \
-     --max_bytes 100000000 --max_iters 20000 --eval_interval 1000 --final_iters 1000
+     --max_bytes 100000000 --max_iters 20000 --eval_interval 1000
    ```
 
    The tokenizers train on the first 90 MB. The evaluation uses the last 10 MB.
    Each model does 20,000 iterations (15 million tokens). This is less than one pass through the training text.
-   The last evaluation uses 1,000 batches.
+   The last evaluation uses all 4 million tokens of `val.bin` (10 million for `char` and `byte`).
    On our Jetson Orin Nano, the script takes approximately 2 hours and 40 minutes.
    It needs approximately 4 GiB of memory and writes approximately 850 MB of data sets.
 
@@ -268,6 +275,31 @@ The result shows these points:
 - The difference between the 6 tokenizers with parts of words is less than 1%. Their order is different for Shakespeare. Thus, this difference is possibly only the effect of the random numbers.
 - The text has 3,113 different characters. Thus, the `char` model has a larger vocabulary and more parameters, and each iteration takes more time.
 - Almost all models were best at the last evaluation. More iterations will make all models better.
+
+#### Encode a large text
+
+The `tokens` command keeps all of the text in memory. For a larger text, use the `encode` command.
+It reads the text in parts of 4 MiB, encodes the parts in parallel, and writes the token ids in the order of the text.
+Each part ends after an empty line (the end of a document), if the part has one.
+
+This example encodes all of OpenWebText with the SuperBPE vocabulary of the comparison above.
+The text goes from `tools/export.py` to `encode` through a pipe (`-`). Thus, the 40 GB of text are not written to the disk:
+
+```bash
+mkdir -p ../nanogpt/data/owtfull_superbpe
+cp vocab/owt_superbpe.bin vocab/owtfull_superbpe.bin
+for split in train val; do
+  python tools/export.py text --dataset openwebtext --split $split --max_bytes 0 --out - |
+    ./nanogpt_go encode --vocab=vocab/owtfull_superbpe.bin --input=- \
+      --out=../nanogpt/data/owtfull_superbpe/$split.bin
+done
+```
+
+Then use `--dataset=owtfull_superbpe` with `train`.
+
+On our Jetson Orin Nano, `encode` does 82 MB/s with 6 goroutines, and 15.6 MB/s with one.
+The result is the same for each number of goroutines.
+A token file has uint16 values. Thus, the vocabulary can have at most 65,536 tokens.
 
 ### 5.2 Use the vocabulary of a different model
 

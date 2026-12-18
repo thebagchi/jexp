@@ -1,0 +1,119 @@
+package internal
+
+import (
+	"bytes"
+	"encoding/binary"
+	"io"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
+)
+
+// TestEncode encodes README.md with several part sizes and goroutines, and checks that the
+// tokens give the text again and that they are the tokens of the parts.
+func TestEncode(t *testing.T) {
+	t.Parallel()
+
+	raw, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	text := strings.Repeat(string(raw)+"\n\n", 3)
+
+	vocab, err := tokenizer.Train(tokenizer.KindSuperBPE, string(raw), 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, workers := range []int{1, 3, 8} {
+		for _, chunk := range []int{MinChunk, 5000, 1 << 20} {
+			opt := NewOptions("", "", "").WithWorkers(workers).WithChunk(chunk)
+			got := EncodeText(t, vocab, text, opt)
+
+			if vocab.Decode(got) != text {
+				t.Errorf("workers %d, chunk %d: no round trip", workers, chunk)
+			}
+
+			want := PartTokens(t, vocab, text, chunk)
+			if !slices.Equal(got, want) {
+				t.Errorf("workers %d, chunk %d: other tokens", workers, chunk)
+			}
+		}
+	}
+}
+
+// EncodeText runs Encode on a text and gives the token ids.
+func EncodeText(t *testing.T, vocab *tokenizer.Vocab, text string, opt Options) []int32 {
+	t.Helper()
+
+	var out bytes.Buffer
+
+	j := Job{vocab: vocab, in: strings.NewReader(text), out: &out, log: io.Discard, opt: opt}
+
+	s, err := Encode(j)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if s.bytes != int64(len(text)) || s.tokens != int64(out.Len()/TokenBytes) {
+		t.Errorf("stats %+v; want %d bytes, %d tokens", s, len(text), out.Len()/TokenBytes)
+	}
+
+	ids := make([]int32, out.Len()/TokenBytes)
+	for i := range ids {
+		ids[i] = int32(binary.LittleEndian.Uint16(out.Bytes()[TokenBytes*i:]))
+	}
+
+	return ids
+}
+
+// PartTokens encodes the parts of NextPart one after the other, without goroutines.
+func PartTokens(t *testing.T, vocab *tokenizer.Vocab, text string, chunk int) []int32 {
+	t.Helper()
+
+	var (
+		ids   []int32
+		carry []byte
+		r     = strings.NewReader(text)
+	)
+
+	for {
+		part, rest, err := NextPart(r, carry, chunk)
+
+		got, encErr := vocab.Encode(part)
+		if encErr != nil {
+			t.Fatal(encErr)
+		}
+
+		ids = append(ids, got...)
+
+		if err != nil {
+			return ids
+		}
+
+		carry = rest
+	}
+}
+
+// TestCutPoint checks the end of a part.
+func TestCutPoint(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]int{
+		"ab\n\ncd\n\nef": 8,
+		"ab\ncd":         3,
+		"abcé":           3,
+		"a":              1,
+	}
+
+	for text, want := range cases {
+		if got := CutPoint([]byte(text)); got != want {
+			t.Errorf("%q: got %d, want %d", text, got, want)
+		}
+	}
+}

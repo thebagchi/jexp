@@ -20,6 +20,7 @@
 #   python tools/export.py vocab --dataset shakespeare_char
 #   python tools/export.py vocab --gpt2
 #   python tools/export.py text --dataset openwebtext --max_bytes 100000000 --out ../nanogpt/data/owt_text/input.txt
+#   python tools/export.py text --dataset openwebtext --split val --max_bytes 0 --out ../nanogpt/data/owt_text/val.txt
 #   python tools/export.py vocab --tokenizer qwen3/tokenizer.json --out vocab/qwen3.bin
 #   python tools/export.py greedy --ckpt ../nanogpt/out-shakespeare-char/ckpt.pt --max_new_tokens 500
 #   python tools/export.py weights --gpt2 gpt2 --out out-gpt2/ckpt.bin
@@ -51,6 +52,7 @@ VOCAB_QWEN2   = 7
 VOCAB_QWEN35  = 8
 DATASET_LEN   = 64
 TEXT_PART     = 1 << 22
+TEXT_PROGRESS = 500_000
 
 # a part of the split pattern in tokenizer.json that only one kind has
 SPLIT_KINDS = {
@@ -375,18 +377,20 @@ def documents(ids, end_token):
         start += int(ends[-1]) + 1
 
 
-# write the first documents of the GPT-2 tokens of a data set as text, at most max_bytes bytes;
-# an empty line separates two documents, and the text has only complete documents
+# write the first documents of the GPT-2 tokens of a data set as text, at most max_bytes bytes
+# (0: all documents); an empty line separates two documents, and the text has only complete
+# documents; --out - writes the text to the standard output, and the progress to stderr
 def cmd_text(args):
     import tiktoken
     enc  = tiktoken.get_encoding("gpt2")
-    ids  = np.memmap(os.path.join(NANOGPT, "data", args.dataset, "train.bin"), dtype=np.uint16, mode="r")
+    ids  = np.memmap(os.path.join(NANOGPT, "data", args.dataset, f"{args.split}.bin"), dtype=np.uint16, mode="r")
     size = 0
     docs = 0
-    with open(args.out, "wb") as f:
+    log  = sys.stderr if args.out == "-" else sys.stdout
+    with open(sys.stdout.fileno() if args.out == "-" else args.out, "wb", closefd=args.out != "-") as f:
         for doc in documents(ids, enc.eot_token):
             raw = enc.decode(doc).encode()
-            if size + len(raw) + 2 > args.max_bytes:
+            if args.max_bytes and size + len(raw) + 2 > args.max_bytes:
                 break
             if docs > 0:
                 f.write(b"\n\n")
@@ -394,7 +398,9 @@ def cmd_text(args):
             f.write(raw)
             size += len(raw)
             docs += 1
-    print(f"wrote {args.out}: {docs:,} documents, {size:,} bytes")
+            if docs % TEXT_PROGRESS == 0:
+                print(f"{docs:,} documents, {size:,} bytes", file=log, flush=True)
+    print(f"wrote {args.out}: {docs:,} documents, {size:,} bytes", file=log)
 
 
 # the encode and decode functions of sample.py for a data set
@@ -467,7 +473,8 @@ def parse_args():
 
     text = sub.add_parser("text", help="write the first documents of a GPT-2 data set as text")
     text.add_argument("--dataset", default="openwebtext")
-    text.add_argument("--max_bytes", type=int, default=100_000_000)
+    text.add_argument("--split", default="train", choices=["train", "val"])
+    text.add_argument("--max_bytes", type=int, default=100_000_000, help="0: all documents")
     text.add_argument("--out", required=True)
     text.set_defaults(func=cmd_text)
 

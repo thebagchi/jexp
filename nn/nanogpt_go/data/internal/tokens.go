@@ -68,6 +68,15 @@ func (t *Tokens) Batch(rng *rand.Rand, x, y []int32, seqLen int) {
 	}
 }
 
+// Window fills x with len(x) tokens from position start, and y with the tokens after them
+// (x moved by one token). start+len(x) must be less than Len.
+func (t *Tokens) Window(x, y []int32, start int) {
+	for j := range x {
+		x[j] = t.At(start + j)
+		y[j] = t.At(start + j + 1)
+	}
+}
+
 // Close releases the memory of the file.
 func (t *Tokens) Close() error {
 	if err := t.release(); err != nil {

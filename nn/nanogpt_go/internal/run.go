@@ -10,6 +10,7 @@ import (
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/bench"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/check"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/encode"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/sample"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokens"
@@ -36,6 +37,9 @@ commands:
   tokens --input=FILE [options]
                               train and compare the tokenizers on a text
                               (options: nanogpt_go tokens -h)
+  encode --vocab=FILE --input=FILE --out=FILE [options]
+                              change a text file of any size into a token file
+                              (options: nanogpt_go encode -h)
 `
 )
 
@@ -75,8 +79,11 @@ func Run(errOut io.Writer, args []string) int {
 	}
 
 	commands := map[string]Command{
-		"bench":  bench.RunArgs,
-		"check":  check.Run,
+		"bench": bench.RunArgs,
+		"check": check.Run,
+		"encode": func(args []string, _ gpt.Exec) error {
+			return encode.RunArgs(args)
+		},
 		"sample": sample.RunArgs,
 		"tokens": func(args []string, _ gpt.Exec) error {
 			return tokens.RunArgs(args)

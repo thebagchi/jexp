@@ -238,6 +238,20 @@ func (v *Vocab) Size() int {
 	return len(v.tokens)
 }
 
+// TokenBytes gives the number of bytes of the text of each token, as token_bytes of nanochat.
+// The special token <|endoftext|> is not a part of the text: it has 0 bytes.
+func (v *Vocab) TokenBytes() []int {
+	n := make([]int, len(v.tokens))
+
+	for i, tok := range v.tokens {
+		if string(tok) != EndOfText {
+			n[i] = len(tok)
+		}
+	}
+
+	return n
+}
+
 // Kind gives the kind of tokens.
 func (v *Vocab) Kind() Kind {
 	return v.kind

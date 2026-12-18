@@ -71,7 +71,7 @@ var (
 )
 
 // Options are the settings of train.py, with the same names in lower case and with
-// underscores (OutDir is out_dir), and two Go settings: data_root and seed.
+// underscores (OutDir is out_dir), and three Go settings: data_root, seed and eval_exact.
 type Options struct {
 	outDir                    string
 	evalInterval              int
@@ -108,6 +108,7 @@ type Options struct {
 	compile                   bool
 	dataRoot                  string
 	seed                      int
+	evalExact                 bool
 }
 
 // Field is the name of a setting and a pointer to its value (*int, *float64, *bool or
@@ -156,6 +157,7 @@ func Defaults() Options {
 		compile:                   false,
 		dataRoot:                  DefaultDataRoot,
 		seed:                      DefaultSeed,
+		evalExact:                 false,
 	}
 }
 
@@ -277,6 +279,7 @@ func Fields(s *Options) []Field {
 		{"compile", &s.compile},
 		{"data_root", &s.dataRoot},
 		{"seed", &s.seed},
+		{"eval_exact", &s.evalExact},
 	}
 }
 

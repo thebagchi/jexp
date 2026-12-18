@@ -1,0 +1,121 @@
+package internal
+
+// The exact evaluation (eval_exact): all tokens of val.bin one time, in order, as
+// evaluate_bpb in nanochat/loss_eval.py.
+
+import (
+	"errors"
+	"fmt"
+	"io/fs"
+	"math"
+	"path/filepath"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/data"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
+)
+
+// Exact is the result of an exact evaluation: the sum of the losses (nats) and the number of
+// the predicted tokens; and the same for the tokens with text, with the number of their bytes.
+type Exact struct {
+	nats     float64
+	tokens   int
+	textNats float64
+	bytes    int
+}
+
+// Mean gives the mean loss of all predicted tokens.
+func (e Exact) Mean() float64 {
+	return e.nats / float64(max(1, e.tokens))
+}
+
+// BitsPerByte gives the loss of the tokens with text in bits, divided by their bytes. It
+// gives 0 without the bytes of the tokens.
+func (e Exact) BitsPerByte() float64 {
+	if e.bytes == 0 {
+		return 0
+	}
+
+	return e.textNats / math.Ln2 / float64(e.bytes)
+}
+
+// LoadTokenBytes reads the number of bytes of each token from vocab/<dataset>.bin. Without
+// that file, it gives nil: the evaluation then gives no bits per byte.
+func (t *Trainer) LoadTokenBytes() error {
+	path := filepath.Join("vocab", t.s.dataset+".bin")
+
+	v, err := tokenizer.LoadVocab(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		t.Printf("eval_exact: %s does not exist; the log gives no bits per byte\n", path)
+
+		return nil
+	}
+
+	if err != nil {
+		return fmt.Errorf("eval_exact: %w", err)
+	}
+
+	t.tokenBytes = v.TokenBytes()
+
+	return nil
+}
+
+// ExactLoss evaluates each token of a split one time, in order: windows of block_size
+// tokens, batch_size windows in each forward pass, then one shorter window for the last
+// tokens.
+func (t *Trainer) ExactLoss(split *data.Tokens) Exact {
+	var (
+		e     Exact
+		n     = t.s.blockSize
+		total = split.Len() - 1 // the last token has no target
+	)
+
+	for start := 0; start < total; {
+		rows := 0
+
+		for rows < t.s.batchSize && start+n <= total {
+			split.Window(t.ex[rows*n:(rows+1)*n], t.ey[rows*n:(rows+1)*n], start)
+			rows, start = rows+1, start+n
+		}
+
+		if rows > 0 {
+			t.Score(&e, rows, n)
+
+			continue
+		}
+
+		tail := total - start
+		split.Window(t.ex[:tail], t.ey[:tail], start)
+		t.Score(&e, 1, tail)
+
+		start = total
+	}
+
+	return e
+}
+
+// Score runs the model on the rows of the evaluation batch and adds the losses to e.
+func (t *Trainer) Score(e *Exact, rows, seqLen int) {
+	t.m.Forward(t.ex[:rows*seqLen], t.ey[:rows*seqLen], rows, seqLen)
+
+	for i, loss := range t.m.Losses() {
+		e.nats += float64(loss)
+		e.tokens++
+
+		if id := int(t.ey[i]); id < len(t.tokenBytes) && t.tokenBytes[id] > 0 {
+			e.textNats += float64(loss)
+			e.bytes += t.tokenBytes[id]
+		}
+	}
+}
+
+// PrintExact writes the result of an exact evaluation to the log.
+func (t *Trainer) PrintExact(e Exact) {
+	if e.bytes == 0 {
+		t.Printf("exact val: %s tokens, loss %.4f\n", Commas(e.tokens), e.Mean())
+
+		return
+	}
+
+	t.Printf("exact val: %s tokens, loss %.4f, %s bytes, %.4f bits per byte\n",
+		Commas(e.tokens), e.Mean(), Commas(e.bytes), e.BitsPerByte())
+}

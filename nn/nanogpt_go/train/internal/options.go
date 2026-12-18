@@ -145,6 +145,15 @@ func (o Options) WithEvalOnly() Options {
 	return o
 }
 
+// WithExactEval gives o set to evaluate all tokens of val.bin one time, in order, in place of
+// eval_iters random batches of val.bin. The log then also gives the bits per byte, if the
+// vocabulary file vocab/<dataset>.bin exists. The training data still uses random batches.
+func (o Options) WithExactEval() Options {
+	o.evalExact = true
+
+	return o
+}
+
 // WithSaveBest gives o set to write the model file only when the validation loss is better.
 // The default is to write it after each evaluation.
 func (o Options) WithSaveBest() Options {

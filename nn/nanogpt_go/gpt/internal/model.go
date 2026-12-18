@@ -321,6 +321,12 @@ func (m *GPT) Logits() []float32 {
 	return m.acts.logits
 }
 
+// Losses gives the loss of each position of the last Forward call with targets: B*T values,
+// one row of the batch after the other.
+func (m *GPT) Losses() []float32 {
+	return m.acts.losses[:m.curB*m.curT]
+}
+
 // Forward runs the model on inputs (B, T). With targets it calculates the logits of all
 // positions and returns the mean loss. Without targets it calculates only the logits of
 // the last position of each row, into Logits()[b*V : (b+1)*V], and returns 0.

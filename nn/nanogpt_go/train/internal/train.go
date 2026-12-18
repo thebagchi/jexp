@@ -84,16 +84,19 @@ var (
 
 // Trainer is the state of one training run.
 type Trainer struct {
-	s       Options
-	m       *gpt.GPT
-	splits  [NumSplits]*data.Tokens
-	rng     *rand.Rand
-	x, y    []int32 // the training batch
-	ex, ey  []int32 // the evaluation batch
-	iterNum int
-	bestVal float64
-	out     io.Writer
-	err     error
+	s      Options
+	m      *gpt.GPT
+	splits [NumSplits]*data.Tokens
+	rng    *rand.Rand
+	x, y   []int32 // the training batch
+	ex, ey []int32 // the evaluation batch
+	// tokenBytes is the number of bytes of each token, for eval_exact; nil without the
+	// vocabulary file
+	tokenBytes []int
+	iterNum    int
+	bestVal    float64
+	out        io.Writer
+	err        error
 }
 
 // RunArgs reads the command line arguments of train.py and trains a model.
@@ -120,18 +123,19 @@ func Run(opt Options, ex gpt.Exec) error {
 	}
 
 	t := &Trainer{
-		s:       opt,
-		m:       nil,
-		splits:  [NumSplits]*data.Tokens{},
-		rng:     nil,
-		x:       nil,
-		y:       nil,
-		ex:      nil,
-		ey:      nil,
-		iterNum: 0,
-		bestVal: StartBestVal,
-		out:     os.Stdout,
-		err:     nil,
+		s:          opt,
+		m:          nil,
+		splits:     [NumSplits]*data.Tokens{},
+		rng:        nil,
+		x:          nil,
+		y:          nil,
+		ex:         nil,
+		ey:         nil,
+		tokenBytes: nil,
+		iterNum:    0,
+		bestVal:    StartBestVal,
+		out:        os.Stdout,
+		err:        nil,
 	}
 
 	for _, note := range Notes(&opt) {
@@ -185,6 +189,12 @@ func (t *Trainer) Setup(ex gpt.Exec) error {
 
 	if err := t.m.Apply(ex); err != nil {
 		return fmt.Errorf("exec: %w", err)
+	}
+
+	if s.evalExact {
+		if err := t.LoadTokenBytes(); err != nil {
+			return err
+		}
 	}
 
 	n := s.batchSize * s.blockSize
@@ -382,21 +392,28 @@ func (t *Trainer) Step(lr float64) float32 {
 func (t *Trainer) Evaluate() error {
 	s := &t.s
 
-	var losses [NumSplits]float64
+	var (
+		losses [NumSplits]float64
+		exact  Exact
+	)
 
 	for i, split := range t.splits {
-		var sum float64
+		if i == SplitVal && s.evalExact {
+			exact = t.ExactLoss(split)
+			losses[i] = exact.Mean()
 
-		for range s.evalIters {
-			split.Batch(t.rng, t.ex, t.ey, s.blockSize)
-			sum += float64(t.m.Forward(t.ex, t.ey, s.batchSize, s.blockSize))
+			continue
 		}
 
-		losses[i] = sum / float64(s.evalIters)
+		losses[i] = t.MeanLoss(split)
 	}
 
 	t.Printf("step %d: train loss %.4f, val loss %.4f\n", t.iterNum, losses[SplitTrain],
 		losses[SplitVal])
+
+	if s.evalExact {
+		t.PrintExact(exact)
+	}
 
 	if losses[SplitVal] >= t.bestVal && !s.alwaysSaveCheckpoint {
 		return nil
@@ -417,6 +434,19 @@ func (t *Trainer) Evaluate() error {
 	}
 
 	return nil
+}
+
+// MeanLoss gives the mean loss of eval_iters random batches of a split, as estimate_loss in
+// train.py.
+func (t *Trainer) MeanLoss(split *data.Tokens) float64 {
+	var sum float64
+
+	for range t.s.evalIters {
+		split.Batch(t.rng, t.ex, t.ey, t.s.blockSize)
+		sum += float64(t.m.Forward(t.ex, t.ey, t.s.batchSize, t.s.blockSize))
+	}
+
+	return sum / float64(t.s.evalIters)
 }
 
 // LearningRate gives the learning rate of iteration it, as get_lr in train.py: a linear

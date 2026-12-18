@@ -4,7 +4,8 @@
 # The steps:
 #   1. "nanogpt_go tokens --save" trains the tokenizers and writes the data sets
 #   2. "nanogpt_go train" trains one model for each tokenizer, with the same settings
-#   3. "nanogpt_go train --eval_only" evaluates the best model file of each training
+#   3. "nanogpt_go train --eval_only --eval_exact" evaluates the best model file of each
+#      training on all tokens of val.bin, and gives the bits per byte
 #
 # A model is in out-NAME-TOKENIZER, with its logs and its settings. If you start the script
 # again with the same settings, it uses the models that are ready and trains the others.
@@ -19,7 +20,6 @@
 import argparse
 import hashlib
 import json
-import math
 import os
 import re
 import statistics
@@ -51,6 +51,10 @@ COLUMNS    = [
     "ms per iteration",
 ]
 STEP       = re.compile(r"^step (\d+): train loss ([\d.]+), val loss ([\d.]+)")
+EXACT      = re.compile(r"^exact val: ([\d,]+) tokens, loss ([\d.]+), ([\d,]+) bytes, ([\d.]+) bits per byte")
+DEFAULTS   = {
+    "max_bytes": 10_000_000,
+}
 ITERATION  = re.compile(r"^iter \d+: .* time ([\d.]+)ms")
 PARAMETERS = re.compile(r"^number of parameters: ([\d.]+)M")
 
@@ -91,7 +95,6 @@ def settings_of(args):
         "max_iters",
         "eval_interval",
         "eval_iters",
-        "final_iters",
         "batch_size",
         "block_size",
         "block_bytes",
@@ -115,8 +118,13 @@ def check_folders(args, settings):
         if not os.path.exists(path):
             sys.exit(f"{out} is not a folder of this script: use a different --name")
         with open(path) as f:
-            if json.load(f) != settings:
-                sys.exit(f"{out} has a model with other settings: use a different --name")
+            saved = json.load(f)
+        # the settings of an older version of this script: no max_bytes, and final_iters
+        saved.pop("final_iters", None)
+        for name, value in DEFAULTS.items():
+            saved.setdefault(name, value)
+        if saved != settings:
+            sys.exit(f"{out} has a model with other settings: use a different --name")
 
 
 # train the tokenizers, write the data sets and give (vocabulary, bytes per token) of each
@@ -182,13 +190,14 @@ def train(args, settings, tokenizer, block):
             f"--eval_iters={args.eval_iters}",
         ]
         run(command, log, "step")
-    log = os.path.join(out, "final.log")
+    log = os.path.join(out, "exact.log")
     if not os.path.exists(log):
         # from a model file, the iteration is 0: the evaluation does not write a model file
         command = common + [
             f"--init_from={os.path.join(out, 'ckpt.bin')}",
             "--eval_only=True",
-            f"--eval_iters={args.final_iters}",
+            "--eval_exact=True",
+            "--eval_iters=1",  # the train loss is not used
         ]
         print("  the last evaluation, with the best model file:", flush=True)
         run(command, log, "step")
@@ -200,8 +209,9 @@ def row_of(args, tokenizer, vocab, bytes_per_token, block):
     steps  = [(float(m[3]), int(m[1])) for m in map(STEP.match, log) if m and int(m[1]) > 0]
     times  = [float(m[1]) for m in map(ITERATION.match, log) if m]
     size   = next(m[1] for m in map(PARAMETERS.match, log) if m)
-    final  = lines_of(os.path.join(folder(args, tokenizer), "final.log"))
-    loss   = next(float(m[3]) for m in map(STEP.match, final) if m)
+    final  = lines_of(os.path.join(folder(args, tokenizer), "exact.log"))
+    exact  = next(m for m in map(EXACT.match, final) if m)
+    loss   = float(exact[2])
     return {
         "Tokenizer":        tokenizer,
         "Vocabulary":       f"{vocab:,}",
@@ -210,7 +220,7 @@ def row_of(args, tokenizer, vocab, bytes_per_token, block):
         "Bytes per token":  f"{bytes_per_token:.3f}",
         "Best step":        f"{min(steps)[1]:,}",
         "Loss per token":   f"{loss:.4f}",
-        "Bits per byte":    f"{loss / math.log(2) / bytes_per_token:.3f}",
+        "Bits per byte":    f"{float(exact[4]):.3f}",
         "ms per iteration": f"{statistics.median(times):.1f}",
     }
 
@@ -237,7 +247,6 @@ def parse():
     p.add_argument("--max_iters", type=int, default=2000)
     p.add_argument("--eval_interval", type=int, default=250)
     p.add_argument("--eval_iters", type=int, default=20, help="batches of an evaluation in the training")
-    p.add_argument("--final_iters", type=int, default=200, help="batches of the last evaluation")
     p.add_argument("--batch_size", type=int, default=12)
     p.add_argument("--block_size", type=int, default=64, help="tokens in one sequence")
     p.add_argument("--block_bytes", type=int, default=0, help="bytes in one sequence, in place of --block_size")

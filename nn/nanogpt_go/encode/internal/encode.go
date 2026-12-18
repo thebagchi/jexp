@@ -1,0 +1,425 @@
+// Package internal is the code of package encode.
+package internal
+
+// The text file can be larger than the memory: the command reads it in parts, encodes the
+// parts in parallel and writes the token ids in the order of the text. Goroutine w gets
+// the parts w, w+n, w+2n, ..., so the results of each goroutine come in order, and the
+// writer takes them from the goroutines one after the other.
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/binary"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"runtime"
+	"time"
+	"unicode/utf8"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
+)
+
+// DefChunk is the default size of a part of the text, and MinChunk the smallest size.
+const (
+	DefChunk = 4 << 20
+	MinChunk = 1 << 10
+)
+
+// MaxTokens is the largest vocabulary for a token file of uint16 values.
+const (
+	MaxTokens = 1 << 16
+)
+
+// TokenBytes is the size of one token id in a token file.
+const (
+	TokenBytes = 2
+)
+
+// ProgressBytes is the quantity of text between two progress lines.
+const (
+	ProgressBytes = 1 << 30
+)
+
+// StdinName is the name of the standard input in --input.
+const (
+	StdinName = "-"
+)
+
+// MegaByte is the unit of the speed.
+const (
+	MegaByte = 1e6
+)
+
+// FileMode is the mode of the token file.
+const (
+	FileMode = 0o644
+)
+
+// ErrOption is the error for a value that is not correct.
+var (
+	ErrOption = errors.New("bad option")
+)
+
+// EmptyLine is the end of a document in the text files of tools/export.py text.
+const (
+	EmptyLine = "\n\n"
+)
+
+// Options are the settings of an encoding: the vocabulary file, the text file, the token
+// file, the number of goroutines and the size of a part of the text.
+type Options struct {
+	vocab, input, output string
+	workers, chunk       int
+}
+
+// Piece is a part of the text and the result of its encoding.
+type Piece struct {
+	text   string
+	raw    []byte // the token ids, uint16 little-endian
+	size   int    // the bytes of the text
+	tokens int
+	err    error
+}
+
+// Stats is the quantity of text and tokens that the encoding wrote.
+type Stats struct {
+	bytes, tokens int64
+}
+
+// Job is one encoding: the vocabulary, the text, the token file, the log and the options.
+type Job struct {
+	vocab *tokenizer.Vocab
+	in    io.Reader
+	out   io.Writer
+	log   io.Writer
+	opt   Options
+}
+
+// NewOptions gives the options to encode a text file into a token file with a vocabulary
+// file: one goroutine for each CPU, parts of 4 MiB.
+func NewOptions(vocab, input, output string) Options {
+	return Options{
+		vocab:   vocab,
+		input:   input,
+		output:  output,
+		workers: runtime.NumCPU(),
+		chunk:   DefChunk,
+	}
+}
+
+// WithWorkers gives o with n goroutines.
+func (o Options) WithWorkers(n int) Options {
+	o.workers = n
+
+	return o
+}
+
+// WithChunk gives o with parts of about n bytes of text.
+func (o Options) WithChunk(n int) Options {
+	o.chunk = n
+
+	return o
+}
+
+// RunArgs reads the command line arguments and encodes the text.
+func RunArgs(args []string) error {
+	opt, err := ParseOptions(args)
+	if err != nil {
+		return err
+	}
+
+	return Run(opt)
+}
+
+// ParseOptions reads the options of the command line.
+func ParseOptions(args []string) (Options, error) {
+	fs := flag.NewFlagSet("encode", flag.ContinueOnError)
+
+	var (
+		vocab   = fs.String("vocab", "", "vocabulary file (necessary)")
+		input   = fs.String("input", "", "text file, - for standard input (necessary)")
+		output  = fs.String("out", "", "token file to write (necessary)")
+		workers = fs.Int("workers", runtime.NumCPU(), "goroutines")
+		chunk   = fs.Int("chunk_bytes", DefChunk, "bytes of text in one part")
+	)
+
+	if err := fs.Parse(args); err != nil {
+		return Options{}, fmt.Errorf("encode: %w", err)
+	}
+
+	if fs.NArg() > 0 {
+		return Options{}, fmt.Errorf("%w: unexpected argument %q", ErrOption, fs.Arg(0))
+	}
+
+	return NewOptions(*vocab, *input, *output).WithWorkers(*workers).WithChunk(*chunk), nil
+}
+
+// Validate checks the options.
+func Validate(o *Options) error {
+	switch {
+	case o.vocab == "" || o.input == "" || o.output == "":
+		return fmt.Errorf("%w: give --vocab, --input and --out", ErrOption)
+	case o.workers < 1:
+		return fmt.Errorf("%w: workers must be 1 or more", ErrOption)
+	case o.chunk < MinChunk:
+		return fmt.Errorf("%w: chunk_bytes must be %d or more", ErrOption, MinChunk)
+	}
+
+	return nil
+}
+
+// Run encodes the text file into the token file and writes a summary to standard output.
+func Run(opt Options) error {
+	if err := Validate(&opt); err != nil {
+		return err
+	}
+
+	vocab, err := tokenizer.LoadVocab(opt.vocab)
+	if err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+
+	if vocab.Size() > MaxTokens {
+		return fmt.Errorf("%w: %s has %d tokens; a token file holds at most %d", ErrOption,
+			opt.vocab, vocab.Size(), MaxTokens)
+	}
+
+	in, err := OpenInput(opt.input)
+	if err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+
+	defer func() {
+		_ = in.Close()
+	}()
+
+	return Write(Job{vocab: vocab, in: in, out: nil, log: os.Stdout, opt: opt})
+}
+
+// OpenInput opens the text file; "-" is the standard input.
+func OpenInput(path string) (io.ReadCloser, error) {
+	if path == StdinName {
+		return io.NopCloser(os.Stdin), nil
+	}
+
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, fmt.Errorf("open the text: %w", err)
+	}
+
+	return f, nil
+}
+
+// Write creates the token file, encodes the text into it and writes the summary.
+func Write(j Job) error {
+	f, err := os.OpenFile(j.opt.output, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, FileMode)
+	if err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+
+	w := bufio.NewWriterSize(f, DefChunk)
+	j.out = w
+	start := time.Now()
+
+	s, err := Encode(j)
+	if err == nil {
+		err = w.Flush()
+	}
+
+	if closeErr := f.Close(); err == nil {
+		err = closeErr
+	}
+
+	if err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+
+	_, err = fmt.Fprintf(j.log, "wrote %s: %d tokens, %d bytes of text, %.3f bytes per "+
+		"token, %.1f MB/s\n", j.opt.output, s.tokens, s.bytes,
+		float64(s.bytes)/float64(max(1, s.tokens)), Speed(s.bytes, time.Since(start)))
+	if err != nil {
+		return fmt.Errorf("encode: write the log: %w", err)
+	}
+
+	return nil
+}
+
+// Encode reads the text in parts, encodes the parts in parallel and writes the token ids
+// in order.
+func Encode(j Job) (Stats, error) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	ins := make([]chan Piece, j.opt.workers)
+	outs := make([]chan Piece, j.opt.workers)
+
+	for w := range ins {
+		ins[w], outs[w] = make(chan Piece, 1), make(chan Piece, 1)
+		go j.Work(ctx, ins[w], outs[w])
+	}
+
+	go j.Split(ctx, ins)
+
+	return j.Collect(outs)
+}
+
+// Split reads the parts of the text and gives part i to goroutine i mod workers. A read
+// error goes to the goroutine of the next part.
+func (j Job) Split(ctx context.Context, ins []chan Piece) {
+	defer func() {
+		for _, in := range ins {
+			close(in)
+		}
+	}()
+
+	var carry []byte
+
+	for i := 0; ; i++ {
+		text, rest, err := NextPart(j.in, carry, j.opt.chunk)
+
+		p := Piece{text: text, raw: nil, size: len(text), tokens: 0, err: nil}
+		if err != nil && !errors.Is(err, io.EOF) {
+			p.err = fmt.Errorf("read the text: %w", err)
+		}
+
+		if p.size > 0 || p.err != nil {
+			select {
+			case ins[i%len(ins)] <- p:
+			case <-ctx.Done():
+				return
+			}
+		}
+
+		if err != nil {
+			return
+		}
+
+		carry = rest
+	}
+}
+
+// Work encodes the parts of one goroutine, in their order.
+func (j Job) Work(ctx context.Context, in <-chan Piece, out chan<- Piece) {
+	defer close(out)
+
+	for p := range in {
+		if p.err == nil {
+			p.raw, p.tokens, p.err = EncodePart(j.vocab, p.text)
+			p.text = ""
+		}
+
+		select {
+		case out <- p:
+		case <-ctx.Done():
+			return
+		}
+	}
+}
+
+// Collect writes the token ids of the parts in the order of the text, and a progress line
+// for each ProgressBytes of text.
+func (j Job) Collect(outs []chan Piece) (Stats, error) {
+	var (
+		s     Stats
+		next  = int64(ProgressBytes)
+		start = time.Now()
+	)
+
+	for i := 0; ; i++ {
+		p, ok := <-outs[i%len(outs)]
+		if !ok {
+			return s, nil // no part i: the text is complete
+		}
+
+		if p.err != nil {
+			return s, p.err
+		}
+
+		if _, err := j.out.Write(p.raw); err != nil {
+			return s, fmt.Errorf("write the tokens: %w", err)
+		}
+
+		s.bytes, s.tokens = s.bytes+int64(p.size), s.tokens+int64(p.tokens)
+		if s.bytes >= next {
+			next += ProgressBytes
+
+			j.Progress(s, time.Since(start))
+		}
+	}
+}
+
+// Progress writes a progress line: the text and the tokens up to now, and the speed.
+func (j Job) Progress(s Stats, d time.Duration) {
+	mb := int64(float64(s.bytes) / MegaByte)
+	_, _ = fmt.Fprintf(j.log, "%d MB of text, %d tokens, %.1f MB/s\n", mb, s.tokens,
+		Speed(s.bytes, d))
+}
+
+// NextPart reads up to size bytes after the carry from the last part. It cuts the text after
+// the last empty line (the end of a document); without one, after the last new line, or
+// before the last character. It gives the part, the rest for the next part, and io.EOF at
+// the end of the input with all the remaining text.
+func NextPart(r io.Reader, carry []byte, size int) (string, []byte, error) {
+	buf := make([]byte, len(carry)+size)
+	copy(buf, carry)
+
+	n, err := io.ReadFull(r, buf[len(carry):])
+	buf = buf[:len(carry)+n]
+
+	if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
+		return string(buf), nil, io.EOF
+	}
+
+	if err != nil {
+		return "", nil, fmt.Errorf("read: %w", err)
+	}
+
+	cut := CutPoint(buf)
+
+	return string(buf[:cut]), bytes.Clone(buf[cut:]), nil
+}
+
+// CutPoint gives the end of the part in b: after the last empty line, after the last new
+// line, or before the last character.
+func CutPoint(b []byte) int {
+	if i := bytes.LastIndex(b, []byte(EmptyLine)); i > 0 {
+		return i + len(EmptyLine)
+	}
+
+	if i := bytes.LastIndexByte(b, '\n'); i > 0 {
+		return i + 1
+	}
+
+	for i := len(b) - 1; i > 0; i-- {
+		if utf8.RuneStart(b[i]) {
+			return i
+		}
+	}
+
+	return len(b)
+}
+
+// EncodePart gives the token ids of a text as uint16 values, and the number of tokens.
+func EncodePart(vocab *tokenizer.Vocab, text string) ([]byte, int, error) {
+	ids, err := vocab.Encode(text)
+	if err != nil {
+		return nil, 0, fmt.Errorf("encode: %w", err)
+	}
+
+	raw := make([]byte, 0, TokenBytes*len(ids))
+	for _, id := range ids {
+		//nolint:gosec // Run checks that the vocabulary has at most MaxTokens tokens
+		raw = binary.LittleEndian.AppendUint16(raw, uint16(id))
+	}
+
+	return raw, len(ids), nil
+}
+
+// Speed gives the speed in MB/s.
+func Speed(n int64, d time.Duration) float64 {
+	return float64(n) / MegaByte / max(d, time.Millisecond).Seconds()
+}
