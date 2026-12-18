@@ -14,6 +14,8 @@
 #   python tools/compare_tokenizers.py --tokenizers bytebpe superbpe
 #   python tools/compare_tokenizers.py --name shk4k --vocab_size 4000
 #   python tools/compare_tokenizers.py --name shksame --block_bytes 160
+#   python tools/compare_tokenizers.py --name owt --input ../nanogpt/data/owt_text/input.txt \
+#       --max_bytes 100000000 --max_iters 20000 --eval_interval 1000
 import argparse
 import hashlib
 import json
@@ -85,6 +87,7 @@ def settings_of(args):
         text = hashlib.sha256(f.read()).hexdigest()
     names = [
         "vocab_size",
+        "max_bytes",
         "max_iters",
         "eval_interval",
         "eval_iters",
@@ -123,6 +126,7 @@ def make_data(args):
         "tokens",
         f"--input={args.input}",
         f"--vocab_size={args.vocab_size}",
+        f"--max_bytes={args.max_bytes}",
         f"--save={args.name}",
     ]
     out = subprocess.run(command, capture_output=True, text=True)
@@ -229,6 +233,7 @@ def parse():
     p.add_argument("--name", default="shk", help="start of the names of the data sets and the models")
     p.add_argument("--tokenizers", nargs="+", choices=TOKENIZERS, default=TOKENIZERS)
     p.add_argument("--vocab_size", type=int, default=1000)
+    p.add_argument("--max_bytes", type=int, default=10_000_000, help="use this part of the text")
     p.add_argument("--max_iters", type=int, default=2000)
     p.add_argument("--eval_interval", type=int, default=250)
     p.add_argument("--eval_iters", type=int, default=20, help="batches of an evaluation in the training")

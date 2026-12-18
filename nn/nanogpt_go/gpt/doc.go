@@ -555,13 +555,11 @@
 //     takes about 135 s with the load, about 0.2 s for each token (no KV cache).
 //
 // Phase 6: documents.
-//   - [ ] README.md in STE-100.
+//   - [x] README.md in STE-100.
 //   - [ ] A section about nanogpt_go in nanogpt/nanogpt.md.
-//   - [ ] Copy the folder to the Jetson.
+//   - [x] Copy the folder to the Jetson.
 //
 // Later, not in a phase:
-//
-//   - [ ] Dropout (keep the masks for the backward pass).
 //
 //   - [x] GPT-2 BPE encoder in Go (package tokenizer), so that sample --start works
 //     with the GPT-2 vocabulary. The vocabulary file did not change: the merge rank of
@@ -618,11 +616,4 @@
 //     tool that copies only the used macros for a module outside this one (go build does
 //     not see a change of a header in a different directory; the hash line in arch_*.h
 //     solves this here).
-//
-//   - [ ] Train a small model with each tokenizer, and compare the loss per byte.
-//
-//   - [ ] Less memory in the attention: recalculate the weights in the backward pass
-//     (as Flash Attention).
-//
-//   - [ ] KV cache for generate().
 package gpt

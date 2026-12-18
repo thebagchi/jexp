@@ -6,6 +6,8 @@
 #   vocab  : write the vocabulary of a character data set (meta.pkl), of GPT-2 or GPT-4
 #            (tiktoken), or of Llama 3 or Qwen (tokenizer.json)
 #   encode : write the GPT-2 token ids of a text (tiktoken), to compare with the Go encoder
+#   text   : write the first documents of a GPT-2 data set (for example openwebtext) as text,
+#            to train other tokenizers on it
 #   greedy : write the greedy continuation (top_k=1) of PyTorch, in the format of sample.py
 #
 # --gpt2 NAME (gpt2, gpt2-medium, gpt2-large, gpt2-xl) in place of --ckpt loads the OpenAI
@@ -17,6 +19,7 @@
 #   python tools/export.py weights --ckpt ../nanogpt/out-shakespeare-char/ckpt.pt --out out-shakespeare-char/ckpt.bin
 #   python tools/export.py vocab --dataset shakespeare_char
 #   python tools/export.py vocab --gpt2
+#   python tools/export.py text --dataset openwebtext --max_bytes 100000000 --out ../nanogpt/data/owt_text/input.txt
 #   python tools/export.py vocab --tokenizer qwen3/tokenizer.json --out vocab/qwen3.bin
 #   python tools/export.py greedy --ckpt ../nanogpt/out-shakespeare-char/ckpt.pt --max_new_tokens 500
 #   python tools/export.py weights --gpt2 gpt2 --out out-gpt2/ckpt.bin
@@ -47,6 +50,7 @@ VOCAB_GPT4    = 6
 VOCAB_QWEN2   = 7
 VOCAB_QWEN35  = 8
 DATASET_LEN   = 64
+TEXT_PART     = 1 << 22
 
 # a part of the split pattern in tokenizer.json that only one kind has
 SPLIT_KINDS = {
@@ -351,6 +355,48 @@ def cmd_encode(args):
     print(",".join(str(i) for i in enc.encode(args.text, allowed_special={"<|endoftext|>"})))
 
 
+# give the GPT-2 token ids of each document of a token file, one document after the other;
+# the file can be larger than the memory, so the function reads it in parts
+def documents(ids, end_token):
+    start = 0
+    size  = TEXT_PART
+    while start < len(ids):
+        part = np.asarray(ids[start:start + size])
+        ends = np.flatnonzero(part == end_token)
+        if len(ends) == 0 and start + size < len(ids):
+            size *= 2  # a document that is longer than the part
+            continue
+        if len(ends) == 0:
+            yield part.tolist()
+            return
+        for i, end in enumerate(ends):
+            first = 0 if i == 0 else ends[i - 1] + 1
+            yield part[first:end].tolist()
+        start += int(ends[-1]) + 1
+
+
+# write the first documents of the GPT-2 tokens of a data set as text, at most max_bytes bytes;
+# an empty line separates two documents, and the text has only complete documents
+def cmd_text(args):
+    import tiktoken
+    enc  = tiktoken.get_encoding("gpt2")
+    ids  = np.memmap(os.path.join(NANOGPT, "data", args.dataset, "train.bin"), dtype=np.uint16, mode="r")
+    size = 0
+    docs = 0
+    with open(args.out, "wb") as f:
+        for doc in documents(ids, enc.eot_token):
+            raw = enc.decode(doc).encode()
+            if size + len(raw) + 2 > args.max_bytes:
+                break
+            if docs > 0:
+                f.write(b"\n\n")
+                size += 2
+            f.write(raw)
+            size += len(raw)
+            docs += 1
+    print(f"wrote {args.out}: {docs:,} documents, {size:,} bytes")
+
+
 # the encode and decode functions of sample.py for a data set
 def codec(dataset):
     meta_path = os.path.join(NANOGPT, "data", dataset, "meta.pkl")
@@ -418,6 +464,12 @@ def parse_args():
     encode = sub.add_parser("encode", help="write the GPT-2 token ids of a text")
     encode.add_argument("text")
     encode.set_defaults(func=cmd_encode)
+
+    text = sub.add_parser("text", help="write the first documents of a GPT-2 data set as text")
+    text.add_argument("--dataset", default="openwebtext")
+    text.add_argument("--max_bytes", type=int, default=100_000_000)
+    text.add_argument("--out", required=True)
+    text.set_defaults(func=cmd_text)
 
     greedy = sub.add_parser("greedy", help="write the PyTorch greedy continuation of a checkpoint")
     greedy.add_argument("--ckpt", default="")
