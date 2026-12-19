@@ -1,4 +1,7 @@
 // Package internal is the code of package check.
+//
+// No benchmark: a tool that compares the model with PyTorch; package gpt has the benchmarks of the
+// work.
 package internal
 
 import (

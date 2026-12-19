@@ -24,6 +24,8 @@ type WordPiece struct {
 
 // NewWordPiece makes the encoder of a vocabulary. The tokens of one character are for all
 // positions of a word.
+//
+// Benchmark: BenchmarkNewVocab.
 func NewWordPiece(v *Vocab) (*WordPiece, error) {
 	start, inside := Texts(v.tokens), Texts(v.tokens)
 

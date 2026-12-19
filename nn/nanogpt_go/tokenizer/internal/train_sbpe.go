@@ -70,6 +70,8 @@ func DefaultTransition(size int) int {
 
 // TrainSuper makes a vocabulary of at most size tokens from a text; transition is the number
 // of tokens of stage 1.
+//
+// Benchmark: BenchmarkTrain.
 func TrainSuper(text string, words []Word, o Options) (*Vocab, error) {
 	if o.transition < ByteValues || o.transition > o.size {
 		return nil, fmt.Errorf("%w: the transition must be %d to %d", ErrTrain,
@@ -103,6 +105,8 @@ func TrainSuper(text string, words []Word, o Options) (*Vocab, error) {
 }
 
 // NewSuperTrainer encodes the text with the tokens of stage 1 and counts the pairs.
+//
+// Benchmark: BenchmarkTrain.
 func NewSuperTrainer(stage1 *Vocab, text string) (*SuperTrainer, error) {
 	p, err := NewSuperBPE(stage1)
 	if err != nil {
@@ -146,6 +150,8 @@ func NewSuperTrainer(stage1 *Vocab, text string) (*SuperTrainer, error) {
 }
 
 // Vocab gives the vocabulary with the tokens up to now.
+//
+// Benchmark: BenchmarkTrain.
 func (t *SuperTrainer) Vocab() (*Vocab, error) {
 	var (
 		tokens = make([][]byte, len(t.tokens))
@@ -163,6 +169,8 @@ func (t *SuperTrainer) Vocab() (*Vocab, error) {
 }
 
 // Link links each token to the tokens beside it, but not over a cut.
+//
+// Benchmark: BenchmarkTrain.
 func (t *SuperTrainer) Link(cuts []int) {
 	n := len(t.seq)
 
@@ -225,6 +233,8 @@ func (t *SuperTrainer) Valid(p Pair) bool {
 }
 
 // CountSpaced gives the number of words of a text: the parts between spaces.
+//
+// Benchmark: BenchmarkTrain.
 func CountSpaced(text string) int {
 	n := 0
 
@@ -238,6 +248,8 @@ func CountSpaced(text string) int {
 }
 
 // Queue puts the pairs with a new count in the queue.
+//
+// Benchmark: BenchmarkTrain.
 func (t *SuperTrainer) Queue() {
 	for _, pair := range t.changed {
 		s := t.pairs[pair]
@@ -254,6 +266,8 @@ func (t *SuperTrainer) Queue() {
 
 // JoinAll makes a token of a pair and joins the pair at all its positions, from the start of
 // the text.
+//
+// Benchmark: BenchmarkTrain.
 func (t *SuperTrainer) JoinAll(item PairItem) {
 	id, ok := t.ids[item.text]
 	if !ok {

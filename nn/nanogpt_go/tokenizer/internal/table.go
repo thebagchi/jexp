@@ -205,6 +205,8 @@ func KeyOf(text string, at, end int) WordKey {
 
 // Load gives the n bytes of text from position at (1 to WordBytes) as an integer. If the
 // text has WordBytes bytes there, it reads them all at once and clears the others.
+//
+// Benchmark: BenchmarkWordTable.
 func Load(text string, at, n int) uint64 {
 	if at+WordBytes <= len(text) {
 		var (

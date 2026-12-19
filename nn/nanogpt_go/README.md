@@ -596,6 +596,7 @@ go run ./tools/convention .
 
 The linter must report 0 issues.
 Also run the linter with `GOOS` and `GOARCH` set for linux and darwin, amd64 and arm64.
+`tools/convention` also shows each function with a loop that no benchmark uses. Each function that does work on data must have a benchmark.
 
 ## 13. License
 

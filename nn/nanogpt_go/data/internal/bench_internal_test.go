@@ -1,0 +1,99 @@
+package internal
+
+import (
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// BenchTokens is the number of tokens of the token file of the benchmarks.
+const (
+	BenchTokens = 1 << 20
+)
+
+// BenchShape is a batch shape of a model: rows of seqLen tokens.
+type BenchShape struct {
+	name         string
+	rows, seqLen int
+}
+
+// BenchShapes gives the batch shapes of the OpenWebText model and of GPT-2.
+func BenchShapes() []BenchShape {
+	return []BenchShape{
+		{name: "owt", rows: 12, seqLen: 64},
+		{name: "gpt2", rows: 1, seqLen: 1024},
+	}
+}
+
+// BenchFile writes a token file of BenchTokens random tokens and opens it.
+func BenchFile(b *testing.B) *Tokens {
+	b.Helper()
+
+	raw := make([]byte, BenchTokens*TokenBytes)
+	_, _ = rand.NewChaCha8([32]byte{}).Read(raw)
+
+	path := filepath.Join(b.TempDir(), "train.bin")
+	if err := os.WriteFile(path, raw, 0o600); err != nil {
+		b.Fatal(err)
+	}
+
+	toks, err := OpenTokens(path)
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	b.Cleanup(func() {
+		_ = toks.Close()
+	})
+
+	return toks
+}
+
+// BenchmarkBatch measures Tokens.Batch for each shape of BenchShapes. The bytes are the
+// bytes of the tokens of x.
+func BenchmarkBatch(b *testing.B) {
+	var (
+		toks = BenchFile(b)
+		rng  = rand.New(rand.NewPCG(1, 2))
+	)
+
+	for _, s := range BenchShapes() {
+		b.Run(s.name, func(b *testing.B) {
+			x, y := make([]int32, s.rows*s.seqLen), make([]int32, s.rows*s.seqLen)
+
+			b.SetBytes(int64(len(x) * TokenBytes))
+
+			for b.Loop() {
+				toks.Batch(rng, x, y, s.seqLen)
+			}
+		})
+	}
+}
+
+// BenchmarkWindow measures Tokens.Window for each shape of BenchShapes, at the positions of
+// one pass over the file, as the exact evaluation reads it.
+func BenchmarkWindow(b *testing.B) {
+	toks := BenchFile(b)
+
+	for _, s := range BenchShapes() {
+		b.Run(s.name, func(b *testing.B) {
+			var (
+				n     = s.rows * s.seqLen
+				x, y  = make([]int32, n), make([]int32, n)
+				start = 0
+			)
+
+			b.SetBytes(int64(n * TokenBytes))
+
+			for b.Loop() {
+				if start+n >= toks.Len() {
+					start = 0
+				}
+
+				toks.Window(x, y, start)
+				start += n
+			}
+		})
+	}
+}

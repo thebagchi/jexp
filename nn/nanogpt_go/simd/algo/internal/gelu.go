@@ -12,6 +12,8 @@ const (
 )
 
 // GeluForwardGo is the GELU forward pass in pure Go: out = x * Phi(x).
+//
+// Benchmark: BenchmarkGeluForward.
 func GeluForwardGo(out, inp []float32) {
 	out = out[:len(inp)]
 	for i, x := range inp {
@@ -21,6 +23,8 @@ func GeluForwardGo(out, inp []float32) {
 
 // GeluBackwardGo is the GELU backward pass in pure Go: dinp = (Phi(x) + x * phi(x)) *
 // dout.
+//
+// Benchmark: BenchmarkGeluBackward.
 func GeluBackwardGo(dinp, inp, dout []float32) {
 	dinp, dout = dinp[:len(inp)], dout[:len(inp)]
 	for i, x := range inp {

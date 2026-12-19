@@ -92,6 +92,8 @@ func TrainWith(text string, o Options) (*Vocab, error) {
 
 // TrainChars makes a vocabulary of the characters of a text, in the order of their codes, as
 // prepare.py of shakespeare_char.
+//
+// Benchmark: BenchmarkTrain.
 func TrainChars(text string) (*Vocab, error) {
 	chars := strings.Split(text, "")
 	slices.Sort(chars)
@@ -122,6 +124,8 @@ func CountWords(split *Splitter, text string) []Word {
 }
 
 // SortedWords gives the content of a map in the order of the count and then of the text.
+//
+// Benchmark: BenchmarkCountWords.
 func SortedWords(counts map[string]int) []Word {
 	words := make([]Word, 0, len(counts))
 	for w, n := range counts {
@@ -138,6 +142,8 @@ func SortedWords(counts map[string]int) []Word {
 // BaseTokens gives the first tokens of a vocabulary: the bytes, and the most frequent
 // characters of the words that have more than one byte, up to CharCoverage. The characters
 // use at most half of the places after the bytes.
+//
+// Benchmark: BenchmarkTrain.
 func BaseTokens(words []Word, size int) []string {
 	tokens := make([]string, 0, size)
 	for c := range ByteValues {
@@ -190,6 +196,8 @@ type Scripts struct {
 }
 
 // NewScripts gives the rules with no characters seen.
+//
+// Benchmark: BenchmarkTrain.
 func NewScripts() *Scripts {
 	names := make([]string, 0, len(unicode.Scripts))
 	for name := range unicode.Scripts {
@@ -203,6 +211,8 @@ func NewScripts() *Scripts {
 
 // ScriptOf gives the number of the script of a character. The Japanese scripts are Han, as
 // in SentencePiece.
+//
+// Benchmark: BenchmarkTrain.
 func (s *Scripts) ScriptOf(r rune) int {
 	if n, ok := s.seen[r]; ok {
 		return n
@@ -230,6 +240,8 @@ func (s *Scripts) ScriptOf(r rune) int {
 
 // Valid tells if a token has at most MaxChars characters, of one script. A white space
 // character at the start goes with all scripts.
+//
+// Benchmark: BenchmarkTrain.
 func (s *Scripts) Valid(text string) bool {
 	if !utf8.ValidString(text) || utf8.RuneCountInString(text) > MaxChars {
 		return false

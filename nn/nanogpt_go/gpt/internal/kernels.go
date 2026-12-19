@@ -306,6 +306,8 @@ func (d MatmulDims) ForwardAdd(out, inp, res []float32, p Affine) {
 }
 
 // AddColumns adds the columns sp of res to out, for all rows (nothing if res is empty).
+//
+// Benchmark: BenchmarkMatmulForward.
 func (d MatmulDims) AddColumns(sp Span, out, res []float32) {
 	if len(res) == 0 {
 		return
@@ -328,6 +330,8 @@ type DotTile struct {
 }
 
 // ForwardColumns calculates the output columns in sp for all rows.
+//
+// Benchmark: BenchmarkMatmulForward.
 func (d MatmulDims) ForwardColumns(sp Span, out, inp []float32, p Affine) {
 	t := new(DotTile)
 
@@ -369,6 +373,8 @@ func (d MatmulDims) Dot4(p Affine, o int, x []float32, t *DotTile) {
 }
 
 // Dot calculates one output value of the matmul: row i, column o.
+//
+// Benchmark: BenchmarkMatmulForward.
 func (d MatmulDims) Dot(i, o int, inp []float32, p Affine) float32 {
 	x := RowOf(inp, i, d.c)
 
@@ -529,6 +535,8 @@ func (d Dims) AttentionForward(out, att, qkv []float32) {
 // HeadForward calculates the attention of one head, block after block of AttnBlock
 // rows: the scores S = Q . K^T * scale, the weights P = softmax(S) with the causal
 // mask, and out = P . V.
+//
+// Benchmark: BenchmarkAttentionForward.
 func (w *AttnWork) HeadForward(hd AttnHead, out, att, qkv []float32) {
 	d := w.d
 	hs, s3, sc := d.c/d.nh, QkvParts*d.c, d.Scale()
@@ -560,6 +568,8 @@ func (w *AttnWork) HeadForward(hd AttnHead, out, att, qkv []float32) {
 // SoftmaxCausal changes the scores a[0..t], times scale, into weights that add up to 1;
 // the tokens after t (the causal mask) get the weight 0. The exp and the sum are the
 // ExpSum kernel of the set.
+//
+// Benchmark: BenchmarkAttentionForward.
 func (p Pool) SoftmaxCausal(a []float32, t int, scale float32) {
 	var (
 		row = a[:t+1]
@@ -574,6 +584,8 @@ func (p Pool) SoftmaxCausal(a []float32, t int, scale float32) {
 }
 
 // RowMax gives the largest value of x (not empty).
+//
+// Benchmark: BenchmarkAttentionForward.
 func RowMax(x []float32) float32 {
 	m0, m1, m2, m3 := x[0], x[0], x[0], x[0]
 
@@ -615,6 +627,8 @@ func (d Dims) AttentionBackward(g GradIO, qkv, att []float32) {
 
 // ScoreGrads writes the gradient of the scores of one head into w.datt: dP = dout . V^T,
 // then dS = P * (dP - sum of P * dP over the row) * scale, 0 after the token of the row.
+//
+// Benchmark: BenchmarkAttentionBackward.
 func (w *AttnWork) ScoreGrads(hd AttnHead, g GradIO, sv AttSaved) {
 	d := w.d
 	s3, sc := QkvParts*d.c, d.Scale()
@@ -651,6 +665,8 @@ func (w *AttnWork) ScoreGrads(hd AttnHead, g GradIO, sv AttSaved) {
 // HeadGrads writes the gradients of q, k and v of one head, with dS in w.datt:
 // dV = P^T . dout, dK = dS^T . Q, dQ = dS . K. Row i of P and dS is 0 after token i,
 // so the block of tokens r0..r1-1 of dV and dK needs only the rows r0..T-1.
+//
+// Benchmark: BenchmarkAttentionBackward.
 func (w *AttnWork) HeadGrads(hd AttnHead, g GradIO, sv AttSaved) {
 	d := w.d
 	hs, s3, t := d.c/d.nh, QkvParts*d.c, d.t
@@ -724,6 +740,8 @@ func (r Rows) CrossEntropyLoss(losses, logits []float32, targets []int32) {
 
 // RowLoss gives the cross-entropy loss of one row of logits for the target:
 // log(sum(exp(l))) - l[target], with the largest value taken out first.
+//
+// Benchmark: BenchmarkCrossEntropy.
 func RowLoss(l []float32, target int) float32 {
 	maxv := l[0]
 	for _, v := range l {
@@ -739,6 +757,8 @@ func RowLoss(l []float32, target int) float32 {
 }
 
 // SoftmaxLoss writes the probabilities of row i and returns its loss for the target.
+//
+// Benchmark: BenchmarkCrossEntropy.
 func (r Rows) SoftmaxLoss(i int, probs, logits []float32, target int) float32 {
 	var (
 		l = RowOf(logits, i, r.c)

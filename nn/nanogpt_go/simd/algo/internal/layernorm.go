@@ -55,6 +55,8 @@ const (
 
 // NormForwardGo normalizes the row to mean 0 and variance 1 (in float64), then applies
 // the weight and the bias.
+//
+// Benchmark: BenchmarkNormForward.
 func NormForwardGo(a *NormArgs) {
 	var (
 		x = a.x
@@ -80,6 +82,8 @@ func NormForwardGo(a *NormArgs) {
 }
 
 // MeanVar gives the mean and the variance (divided by n, not n-1) of x.
+//
+// Benchmark: BenchmarkNormForward.
 func MeanVar(x []float32) (float64, float64) {
 	var s0, s1, s2, s3 float64
 
@@ -122,6 +126,8 @@ func MeanVar(x []float32) (float64, float64) {
 
 // NormBackwardGo adds the input gradient of the row to dinp, and the weight and bias
 // gradients of the row to dw and db.
+//
+// Benchmark: BenchmarkNormBackward.
 func NormBackwardGo(a *NormArgs) {
 	var (
 		x  = a.x
@@ -147,6 +153,8 @@ func NormBackwardGo(a *NormArgs) {
 
 // NormGradSums gives the sums over a row of the layernorm backward pass: of
 // dnorm = w*d and of dnorm*(x - m).
+//
+// Benchmark: BenchmarkNormBackward.
 func NormGradSums(x, d, w []float32, m float32) (float32, float32) {
 	var s0, s1, c0, c1 float32
 

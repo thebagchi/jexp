@@ -79,6 +79,8 @@ func (t *TileArgs) CheckTile(rows, width int) {
 
 // PackRowsGo copies len(ap)/k rows of A, k values each, into the packed layout of the
 // tile kernels: ap[kk*rows + r] = a[r*row + kk].
+//
+// Benchmark: BenchmarkPackRows, BenchmarkPackColumns.
 func PackRowsGo(ap, a []float32, row, k int) {
 	if k == 0 {
 		return
@@ -95,6 +97,8 @@ func PackRowsGo(ap, a []float32, row, k int) {
 
 // TileGoFull is the tile kernel of the go set: 4 rows, TileWidthGo columns, in blocks
 // of 2 rows and 4 columns (8 sums: few enough for the registers of amd64 and arm64).
+//
+// Benchmark: BenchmarkTile.
 func TileGoFull(t *TileArgs) {
 	t.CheckTile(TileRows, TileWidthGo)
 
@@ -110,6 +114,8 @@ func TileGoFull(t *TileArgs) {
 }
 
 // Tile2x4 does the rows r and r+1 and the columns j..j+3 of a tile.
+//
+// Benchmark: BenchmarkTile.
 func Tile2x4(t *TileArgs, r, j int) {
 	c0, c1 := t.c[r*t.cStride+j:], t.c[(r+1)*t.cStride+j:]
 	x0, x1 := Load4(c0), Load4(c1)
@@ -154,6 +160,8 @@ type Vec4 struct {
 
 // PackPanelGo copies len(panel)/k columns of B, k rows, into the packed layout of the
 // tile kernels: panel[kk*width + j] = b[kk*stride + j].
+//
+// Benchmark: BenchmarkPackPanel.
 func PackPanelGo(panel, b []float32, stride, k int) {
 	if k == 0 {
 		return

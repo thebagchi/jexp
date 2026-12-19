@@ -39,6 +39,8 @@ func KindFor(t Type) (algo.QKind, bool) {
 
 // ReadQuants reads the matrix tensors of the file that are quantized, all layers in one
 // matrix for each tensor of package gpt; a float tensor gives nil.
+//
+// Benchmark: BenchmarkLoad.
 func ReadQuants(g *File, cfg gpt.Config) ([gpt.NumTensors]*algo.QMatrix, error) {
 	var out [gpt.NumTensors]*algo.QMatrix
 
@@ -67,6 +69,8 @@ type QuantParts struct {
 
 // ReadQuant reads the tensor of spec for all layers as one quantized matrix; the type of
 // layer 0 gives the kind. It gives nil if layer 0 is a float type.
+//
+// Benchmark: BenchmarkLoad.
 func ReadQuant(g *File, cfg gpt.Config, spec TensorSpec) (*algo.QMatrix, error) {
 	var (
 		rows, cols, _ = gpt.QuantShape(cfg, spec.index)
@@ -117,6 +121,8 @@ func ReadQuant(g *File, cfg gpt.Config, spec TensorSpec) (*algo.QMatrix, error) 
 
 // Add appends the blocks of one tensor (rows rows): the blocks as they are if the type
 // has the kind of p, else the tensor quantized again from its float32 values.
+//
+// Benchmark: BenchmarkLoad.
 func (p *QuantParts) Add(t Tensor, raw []byte, rows int) error {
 	if k, ok := DirectKinds()[t.Type()]; ok && k == p.kind {
 		size := TypeInfos()[t.Type()].blockBytes

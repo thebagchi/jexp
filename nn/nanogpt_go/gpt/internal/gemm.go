@@ -155,6 +155,8 @@ func (p Pool) Gemm(job *GemmJob) {
 // PackPanels packs the panels sp of B: panel n is panel n%panels of block n/panels
 // (blocks in the order jb, kb). The panels after the end of C pack nothing; with
 // DirectB, only the panels with fewer columns than a tile are packed.
+//
+// Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
 func (p Pool) PackPanels(job *GemmJob, packed []float32, sp Span) {
 	var (
 		width   = p.kern.TileWidth()
@@ -215,6 +217,8 @@ func (p Pool) ColumnGroups(job *GemmJob, tiles int) int {
 // GemmItems does the items its of a product with column groups: item i is column group
 // i%groups of tile i/groups. The groups of one tile next to each other are one call of
 // GemmRange.
+//
+// Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
 func (p Pool) GemmItems(job *GemmJob, pk Packed, packed []float32, its Span) {
 	var (
 		tiles  = (job.rows + p.kern.TileRows() - 1) / p.kern.TileRows()
@@ -265,6 +269,8 @@ func (p Pool) RangeBuffers(job *GemmJob, n int, own *GemmBuffers) Packed {
 
 // GemmRange does the tiles and columns w of C for all packed blocks of B, in parts of
 // GemmMC rows; pk holds the own buffers (RangeBuffers).
+//
+// Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
 func (p Pool) GemmRange(job *GemmJob, pk Packed, packed []float32, w GemmWork) {
 	var (
 		tr        = pk.tr
@@ -293,6 +299,8 @@ func (p Pool) GemmRange(job *GemmJob, pk Packed, packed []float32, w GemmWork) {
 }
 
 // InitC writes the start values of C (GemmInit) into the rows sp and the columns cols.
+//
+// Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
 func (job *GemmJob) InitC(sp, cols Span) {
 	in := job.init
 
@@ -414,6 +422,8 @@ func Grow(buf *[]float32, n int) []float32 {
 // jb+q*width..jb+q*width+width-1, k after k; the columns after the end of C are zero.
 // Full panels of B with the columns or the k values next to each other use the
 // PackPanel or PackColumns kernel of the set.
+//
+// Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
 func (p Pool) PackB(job *GemmJob, packed []float32, blk Block, sp Span) {
 	width := p.kern.TileWidth()
 
@@ -447,6 +457,8 @@ func (p Pool) PackB(job *GemmJob, packed []float32, blk Block, sp Span) {
 // kb..kb+kc-1 of its rows of bq (the columns of B) into a buffer, then writes them with
 // the PackColumns kernel (a full panel) or in Go (fewer columns than a tile). kb and kc
 // are multiples of the block of bq, because GemmKC and k (the columns of bq) are.
+//
+// Benchmark: BenchmarkQuantForward.
 func (p Pool) PackQuant(job *GemmJob, packed []float32, blk Block, sp Span) {
 	var (
 		width = p.kern.TileWidth()
@@ -483,6 +495,8 @@ func (p Pool) PackQuant(job *GemmJob, packed []float32, blk Block, sp Span) {
 
 // PackRowsOfB is PackB for one panel with fewer columns than a tile (at the end of C)
 // and any strides of B: the panel starts at column j0 of the block and has cols columns.
+//
+// Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
 func (job *GemmJob) PackRowsOfB(panel []float32, blk Block, j0, cols int) {
 	width := len(panel) / blk.kc
 
@@ -534,6 +548,8 @@ func CopyRow(dst, src []float32) {
 // PackColumns is PackRowsOfB for B with columns in memory order (bK = 1, as the weight
 // in the forward pass): it reads each column in order and writes it with a stride of
 // width. The panel starts at column j0 of the block and has cols columns.
+//
+// Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
 func (job *GemmJob) PackColumns(panel []float32, blk Block, j0, cols int) {
 	width := len(panel) / blk.kc
 
@@ -556,6 +572,8 @@ func (job *GemmJob) PackColumns(panel []float32, blk Block, j0, cols int) {
 // GemmTiles does the tiles of C in the rows sp for one packed block; pk.a holds the rows
 // sp of A for the k values of the block (PackPart). The full tiles of a row of tiles
 // with packed B are one call of the kernel (FullPanels); the others one call each.
+//
+// Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
 func (p Pool) GemmTiles(job *GemmJob, pk Packed, blk Block, sp Span) {
 	var (
 		width = p.kern.TileWidth()
@@ -673,6 +691,8 @@ func (job *GemmJob) TileA(pk Packed, blk Block, sp Span, part int) TileOfA {
 // PackPart copies the rows sp of A for the k values of the block: tile after tile, each
 // as PackA. A full tile of A with the rows in memory order (aK 1) uses the PackRows
 // kernel of the set (a transpose in registers with neon).
+//
+// Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
 func (p Pool) PackPart(job *GemmJob, ap []float32, sp Span, blk Block) {
 	tr := p.kern.TileRows()
 
@@ -695,6 +715,8 @@ func (p Pool) PackPart(job *GemmJob, ap []float32, sp Span, blk Block) {
 
 // PackA copies the rows i..i+rows-1 of A for the k values of the block: ap[k*tr + r];
 // the rows after the end of C are zero.
+//
+// Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
 func (job *GemmJob) PackA(ap []float32, i, rows int, blk Block) {
 	tr := len(ap) / blk.kc
 
@@ -718,6 +740,8 @@ func (job *GemmJob) PackA(ap []float32, i, rows int, blk Block) {
 // PackRows is PackA for A with rows in memory order (aK = 1): it reads each row in order
 // and writes it with a stride of the tile rows. PackPart uses it for the tiles at the
 // end of C (fewer rows than a tile).
+//
+// Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
 func (job *GemmJob) PackRows(ap []float32, i, rows int, blk Block) {
 	tr := len(ap) / blk.kc
 
@@ -738,6 +762,8 @@ func (job *GemmJob) PackRows(ap []float32, i, rows int, blk Block) {
 }
 
 // PackAStrided is PackA for any strides of A.
+//
+// Benchmark: BenchmarkGemm.
 func (job *GemmJob) PackAStrided(ap []float32, i, rows int, blk Block) {
 	tr := len(ap) / blk.kc
 
@@ -759,6 +785,8 @@ func (job *GemmJob) PackAStrided(ap []float32, i, rows int, blk Block) {
 // kernel of the set (the narrow kernel if the columns fit): it copies the part of C into
 // the tile buf, runs the kernel and copies the part back. Packed A and B are zero after
 // the end of C, so the other values of buf are not used.
+//
+// Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
 func (p Pool) EdgeTile(t *algo.TileArgs, buf []float32, rows, cols int) {
 	var (
 		width = p.kern.TileWidth()

@@ -85,6 +85,8 @@ func PreKinds() map[string]tokenizer.Kind {
 }
 
 // ByteRunes gives the character of each byte in the byte-to-unicode form of GPT-2.
+//
+// Benchmark: BenchmarkVocab.
 func ByteRunes() [ByteCount]rune {
 	var runes [ByteCount]rune
 
@@ -108,6 +110,8 @@ func ByteRunes() [ByteCount]rune {
 }
 
 // RuneBytes gives the byte of each character of the byte-to-unicode form.
+//
+// Benchmark: BenchmarkVocab.
 func RuneBytes() map[rune]byte {
 	bytes := make(map[rune]byte, ByteCount)
 
@@ -119,6 +123,8 @@ func RuneBytes() map[rune]byte {
 }
 
 // ToUnicode gives the byte-to-unicode form of the bytes of a token.
+//
+// Benchmark: BenchmarkVocab.
 func ToUnicode(runes *[ByteCount]rune, tok []byte) string {
 	var b strings.Builder
 
@@ -131,6 +137,8 @@ func ToUnicode(runes *[ByteCount]rune, tok []byte) string {
 
 // FromUnicode gives the bytes of a token in the byte-to-unicode form; false if a character
 // is not in the form.
+//
+// Benchmark: BenchmarkVocab.
 func FromUnicode(bytes map[rune]byte, s string) ([]byte, bool) {
 	out := make([]byte, 0, utf8.RuneCountInString(s))
 
@@ -176,6 +184,8 @@ func SetVocabKeys(b *Builder, vocab *tokenizer.Vocab, vocabSize int) {
 }
 
 // TokenList gives the text and the type of each token id below vocabSize.
+//
+// Benchmark: BenchmarkVocab.
 func TokenList(vocab *tokenizer.Vocab, vocabSize int) ([]string, []int32) {
 	var (
 		runes  = ByteRunes()
@@ -199,6 +209,8 @@ func TokenList(vocab *tokenizer.Vocab, vocabSize int) ([]string, []int32) {
 
 // Merges gives the merge rules "left right" in the order of the token ids: each pair of
 // tokens that makes a token, as the encoder of package tokenizer joins them.
+//
+// Benchmark: BenchmarkVocab.
 func Merges(vocab *tokenizer.Vocab) []string {
 	var (
 		runes = ByteRunes()
@@ -286,6 +298,8 @@ func BPEVocab(g *File) (*tokenizer.Vocab, error) {
 
 // TokenBytes gives the bytes of each token. A control token keeps its text; an unused token
 // has no text.
+//
+// Benchmark: BenchmarkVocab.
 func TokenBytes(g *File, names []string) ([][]byte, error) {
 	types, _ := g.Value(KeyTokenTypes)
 	typeOf, _ := types.([]int32)
@@ -326,6 +340,8 @@ func TokenBytes(g *File, names []string) ([][]byte, error) {
 
 // CheckMergeOrder makes sure that the merge rules make tokens in the order of their ids:
 // package tokenizer uses the token id as the rank of a pair.
+//
+// Benchmark: BenchmarkVocab.
 func CheckMergeOrder(g *File, names []string) error {
 	merges, _ := g.Strings(KeyMerges)
 	id := make(map[string]int, len(names))

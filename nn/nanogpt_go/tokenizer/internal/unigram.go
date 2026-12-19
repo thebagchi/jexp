@@ -78,6 +78,8 @@ func (u *Unigram) Append(ids []int32, text string) ([]int32, error) {
 }
 
 // AppendBytes adds the tokens of the bytes of text to ids.
+//
+// Benchmark: BenchmarkEncodeKind.
 func AppendBytes(ids []int32, bytes *[ByteValues]int32, text string) []int32 {
 	for i := range len(text) {
 		ids = append(ids, bytes[text[i]])

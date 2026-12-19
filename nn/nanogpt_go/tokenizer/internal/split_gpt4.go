@@ -60,6 +60,8 @@ func (r Rule) Digits() int {
 
 // MarkModern sets the start bits from the class bits. It does not cut the numbers, and it
 // does not know the new lines.
+//
+// Benchmark: BenchmarkSplit.
 func (s *Splitter) MarkModern() {
 	var letter, number, other, space, blank, single uint64 // the masks of the block before
 
@@ -105,6 +107,8 @@ func (s *Splitter) SetStart(pos int) {
 }
 
 // CutNewLines corrects the start bits in all white space that has a new line.
+//
+// Benchmark: BenchmarkSplit.
 func (s *Splitter) CutNewLines() {
 	done := 0
 
@@ -128,6 +132,8 @@ func IsNewLine(c byte) bool {
 
 // CutSpace corrects the start bits of the white space around the position at. It gives the
 // end of the white space.
+//
+// Benchmark: BenchmarkSplit.
 func (s *Splitter) CutSpace(at int) int {
 	start, end := s.SpaceAround(at)
 
@@ -161,6 +167,8 @@ func (s *Splitter) CutSpace(at int) int {
 }
 
 // SpaceAround gives the start and the end of the white space around a position.
+//
+// Benchmark: BenchmarkSplit.
 func (s *Splitter) SpaceAround(at int) (int, int) {
 	start, end := at, at+1
 
@@ -182,6 +190,8 @@ func (s *Splitter) OtherBefore(pos int) bool {
 }
 
 // CutNumbers sets a start bit after each group of digits.
+//
+// Benchmark: BenchmarkSplit.
 func (s *Splitter) CutNumbers() {
 	var (
 		group  = s.rule.Digits()
@@ -200,6 +210,8 @@ func (s *Splitter) CutNumbers() {
 }
 
 // CutNumber sets the start bits in the number at a position.
+//
+// Benchmark: BenchmarkSplit.
 func (s *Splitter) CutNumber(at, group int) {
 	for n := 0; at < len(s.text) && s.ClassAt(at, algo.MaskNumber); n++ {
 		if n%group == 0 {

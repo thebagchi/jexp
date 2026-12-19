@@ -2,6 +2,8 @@
 // finds the instructions of each intrinsic with a C compiler, writes the Go assembler
 // macros, checks them against a reference assembler, and translates the pseudocode of
 // each intrinsic to Go.
+//
+// No benchmark: a tool of the developers, not a part of the models.
 package x86
 
 import (

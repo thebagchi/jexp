@@ -81,6 +81,8 @@ func NewSuperBPE(v *Vocab) (*SuperBPE, error) {
 }
 
 // FirstSuperword gives the id of the first token of stage 2, or the number of tokens.
+//
+// Benchmark: BenchmarkNewVocab.
 func FirstSuperword(values []float32) int {
 	for id, v := range values {
 		if v == Superword {
@@ -98,6 +100,8 @@ type Ends struct {
 
 // NearEntries gives an entry for each pair of tokens of stage 1 that can be side by side in a
 // token of stage 2. entries has the joins of stage 2.
+//
+// Benchmark: BenchmarkNewVocab.
 func NearEntries(v *Vocab, entries []uint64) []uint64 {
 	// A token comes after its parts, because they are shorter.
 	slices.SortFunc(entries, func(x, y uint64) int {
@@ -180,6 +184,8 @@ func (p *SuperBPE) Append(ids []int32, text string) ([]int32, error) {
 
 // AddWords does stage 1: e.words.out gets the tokens of a text, and e.cuts the start and the
 // end of each number.
+//
+// Benchmark: BenchmarkEncodeKind.
 func (e *SuperEncoder) AddWords(text string) error {
 	w := e.words
 	w.split.Reset(text)
@@ -205,6 +211,8 @@ func (e *SuperEncoder) AddWords(text string) error {
 }
 
 // AddSuperwords does stage 2: it adds the tokens to e.super.out.
+//
+// Benchmark: BenchmarkEncodeKind.
 func (e *SuperEncoder) AddSuperwords() {
 	var (
 		ids   = e.words.out

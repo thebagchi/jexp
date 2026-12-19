@@ -147,6 +147,8 @@ func Run(opt Options) error {
 }
 
 // Show writes the keys and the tensors of a GGUF file to w.
+//
+// No benchmark: it shows a file to a person (`gguf --show`).
 func Show(w io.Writer, path string) error {
 	g, err := Open(path)
 	if err != nil {
@@ -174,6 +176,8 @@ func Show(w io.Writer, path string) error {
 
 // FormatValue gives the text of a value: an array as its length, its element type and its
 // first values.
+//
+// No benchmark: it shows a value to a person (`gguf --show`).
 func FormatValue(v any) string {
 	if s, ok := v.(string); ok {
 		return fmt.Sprintf("%q", s)

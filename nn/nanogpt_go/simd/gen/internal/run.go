@@ -1,6 +1,8 @@
 // Package internal is the code of the command gen: it reads the command line and runs
 // the stages of the generator: x86 for the Intel intrinsics, arm for the macros of the
 // NEON intrinsics, and asl for their Go equivalents.
+//
+// No benchmark: a tool of the developers, not a part of the models.
 package internal
 
 import (

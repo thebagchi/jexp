@@ -1,4 +1,7 @@
 // Package internal is the code of package tokens.
+//
+// No benchmark: the tokens command measures the tokenizers itself; package tokenizer has the
+// benchmarks of the work.
 package internal
 
 import (

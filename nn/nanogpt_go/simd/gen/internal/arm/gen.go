@@ -1,6 +1,8 @@
 // Package arm is the NEON stage of the generator: it reads the intrinsic list of Arm,
 // assembles the instruction of each intrinsic with the reference assembler, writes the
 // Go assembler macros, and checks them.
+//
+// No benchmark: a tool of the developers, not a part of the models.
 package arm
 
 import (

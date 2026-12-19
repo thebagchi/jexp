@@ -115,6 +115,8 @@ func NewLattice(trie *Trie, values []float32, unknown float32) *Lattice {
 
 // Split gives the tokens of the best split of a word. The result is valid until the next
 // call.
+//
+// Benchmark: BenchmarkEncodeKind.
 func (l *Lattice) Split(word string) []LatticeEnd {
 	l.Reset(len(word))
 
@@ -170,6 +172,8 @@ func (l *Lattice) Try(end, start int, id int32) {
 }
 
 // Path gives the tokens of the best split of the text before end.
+//
+// Benchmark: BenchmarkEncodeKind.
 func (l *Lattice) Path(end int) []LatticeEnd {
 	l.path = l.path[:0]
 

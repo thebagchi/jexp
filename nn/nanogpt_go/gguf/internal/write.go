@@ -60,6 +60,8 @@ func (b *Builder) Set(key string, value any) {
 
 // AddTensor adds a tensor with the sizes dims (the first dimension changes fastest) and the
 // values x, written as type t.
+//
+// Benchmark: BenchmarkExport.
 func (b *Builder) AddTensor(name string, dims []int, t Type, x []float32) error {
 	var (
 		n  = 1
@@ -176,6 +178,8 @@ func (b *Builder) Alignment() uint64 {
 }
 
 // Put writes fixed-size values (numbers, or slices of numbers) in little-endian order.
+//
+// Benchmark: BenchmarkEncodeFile.
 func (w *Writer) Put(values ...any) {
 	for _, v := range values {
 		if w.err != nil {
@@ -205,6 +209,8 @@ func (w *Writer) Pad(align uint64) {
 }
 
 // Value writes the type and the value of a key.
+//
+// Benchmark: BenchmarkEncodeFile.
 func (w *Writer) Value(v any) error {
 	if s, ok := v.([]string); ok {
 		w.Put(uint32(ValueArray), uint32(ValueString), uint64(len(s)))

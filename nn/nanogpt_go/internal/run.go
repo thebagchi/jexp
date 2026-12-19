@@ -117,6 +117,8 @@ func Run(errOut io.Writer, args []string) int {
 
 // GlobalOptions reads --threads=N and --kernels=NAME at the start of the arguments; it
 // returns them and the other arguments.
+//
+// No benchmark: it reads the command line one time.
 func GlobalOptions(args []string) (gpt.Exec, []string, error) {
 	ex := gpt.NewExec()
 

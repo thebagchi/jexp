@@ -99,6 +99,8 @@ type Kernels struct {
 }
 
 // KernelNames gives the names of the kernel sets of this CPU and build, best first.
+//
+// No benchmark: a loop over the kernel sets, not over data.
 func KernelNames() []string {
 	all := AllKernels()
 
@@ -247,6 +249,8 @@ func AllKernels() []*Kernels {
 }
 
 // FindKernels gives the kernel set with this name; "" gives the best set.
+//
+// No benchmark: a loop over the kernel sets, not over data.
 func FindKernels(name string) (*Kernels, error) {
 	all := AllKernels()
 	if name == "" {
@@ -302,6 +306,8 @@ func Dot4Go(x []float32, stride int, w []float32, sums *[TileRows]float32) {
 
 // Dot4Add adds x row k . w to sums[k]. The SIMD wrappers use it for the last n%8
 // floats, with x and w sliced from the first float that the assembly code did not use.
+//
+// Benchmark: BenchmarkDot4Q (f32).
 func Dot4Add(x []float32, stride int, w []float32, sums *[TileRows]float32) {
 	n := len(w)
 	x0, x1 := x[:n], x[stride:stride+n]
@@ -319,6 +325,8 @@ func Dot4Add(x []float32, stride int, w []float32, sums *[TileRows]float32) {
 }
 
 // Axpy4Go is axpy4 in pure Go.
+//
+// Benchmark: BenchmarkAxpy4.
 func Axpy4Go(dst, w []float32, stride int, c *[TileRows]float32) {
 	n := len(dst)
 	w0, w1 := w[:n], w[stride:stride+n]
@@ -331,6 +339,8 @@ func Axpy4Go(dst, w []float32, stride int, c *[TileRows]float32) {
 }
 
 // Ger4Go is ger4 in pure Go.
+//
+// Benchmark: BenchmarkGer4.
 func Ger4Go(g []float32, stride int, x []float32, c *[TileRows]float32) {
 	n := len(x)
 	g0, g1 := g[:n], g[stride:stride+n]

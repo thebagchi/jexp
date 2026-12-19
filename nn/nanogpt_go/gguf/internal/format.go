@@ -136,6 +136,8 @@ func (t Type) String() string {
 }
 
 // ParseType gives the type with a name, for example "q8_0" or "F16".
+//
+// No benchmark: it reads a command option; the loop is over the 14 types.
 func ParseType(name string) (Type, error) {
 	for t, info := range TypeInfos() {
 		if strings.EqualFold(info.name, name) {

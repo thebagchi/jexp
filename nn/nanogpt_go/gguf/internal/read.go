@@ -142,6 +142,8 @@ func (r *Reader) Start() (uint64, uint64, error) {
 }
 
 // Keys reads n keys and their values.
+//
+// Benchmark: BenchmarkOpen.
 func (r *Reader) Keys(n uint64) error {
 	for range n {
 		key, err := r.String()
@@ -175,6 +177,8 @@ func (r *Reader) Keys(n uint64) error {
 }
 
 // Tensors reads the list of n tensors.
+//
+// Benchmark: BenchmarkOpen.
 func (r *Reader) Tensors(n uint64) error {
 	for range n {
 		t, err := r.Tensor()
@@ -194,6 +198,8 @@ func (r *Reader) Tensors(n uint64) error {
 }
 
 // Tensor reads the name, the size, the type and the offset of one tensor.
+//
+// Benchmark: BenchmarkOpen.
 func (r *Reader) Tensor() (Tensor, error) {
 	var t Tensor
 
@@ -231,6 +237,8 @@ func (r *Reader) Tensor() (Tensor, error) {
 }
 
 // CheckTensors makes sure that the data of each tensor is in the file and has a known type.
+//
+// Benchmark: BenchmarkOpen.
 func CheckTensors(g *File) error {
 	for _, t := range g.tensors {
 		n, ok := t.Elements()
@@ -386,6 +394,8 @@ func SliceReaders() map[ValueType]func(*Reader, uint64) (any, error) {
 }
 
 // ReadSlice reads n values with read.
+//
+// Benchmark: BenchmarkOpen.
 func ReadSlice[T any](r *Reader, n uint64, read func(*Reader) (T, error)) ([]T, error) {
 	out := make([]T, 0, n)
 
@@ -416,6 +426,8 @@ func (g *File) Version() int {
 }
 
 // Keys gives the names of the keys in the order of the file.
+//
+// No benchmark: a list of the key names for `gguf --show`.
 func (g *File) Keys() []string {
 	names := make([]string, len(g.keys))
 	for i, kv := range g.keys {
@@ -573,6 +585,8 @@ func (t Tensor) Name() string {
 }
 
 // Dims gives the size of each dimension; the first dimension changes fastest (ne of ggml).
+//
+// Benchmark: BenchmarkLoad.
 func (t Tensor) Dims() []int {
 	dims := make([]int, len(t.dims))
 	for i, d := range t.dims {
@@ -588,6 +602,8 @@ func (t Tensor) Type() Type {
 }
 
 // Elements gives the number of values; false if the number does not fit in an int.
+//
+// Benchmark: BenchmarkLoad.
 func (t Tensor) Elements() (int, bool) {
 	n := uint64(1)
 

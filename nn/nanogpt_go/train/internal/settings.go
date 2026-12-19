@@ -164,6 +164,8 @@ func Defaults() Options {
 // Parse applies the arguments to the defaults, in order: an argument with "=" is
 // --key=value, another argument is a config file. It returns the settings and the
 // messages of configurator.py (the config files and each override). Run checks the ranges.
+//
+// No benchmark: it reads the settings one time, at the start.
 func Parse(args []string) (Options, []string, error) {
 	s := Defaults()
 
@@ -285,6 +287,8 @@ func Fields(s *Options) []Field {
 
 // Set gives a value to the setting name. The type of the value must be the type of the
 // setting; an integer is also a correct value for a float setting.
+//
+// No benchmark: it reads the settings one time, at the start.
 func Set(s *Options, name string, v any) error {
 	for _, f := range Fields(s) {
 		if f.name != name {
@@ -326,6 +330,8 @@ func Assign(ptr, v any) bool {
 
 // ApplyFile applies a config file. It returns the messages: the name and the text of
 // the file, as configurator.py prints them.
+//
+// No benchmark: it reads the settings one time, at the start.
 func ApplyFile(s *Options, path string) ([]string, error) {
 	if strings.HasPrefix(path, "--") {
 		return nil, fmt.Errorf("%w: %q: use --key=value", ErrSyntax, path)
@@ -361,6 +367,8 @@ func ApplyFile(s *Options, path string) ([]string, error) {
 }
 
 // Validate checks the ranges of the settings.
+//
+// No benchmark: it reads the settings one time, at the start.
 func Validate(s *Options) error {
 	positive := []Field{
 		{"eval_interval", &s.evalInterval},
@@ -428,6 +436,8 @@ func Literal(text string) (any, bool) {
 }
 
 // Product reads a product of integers, for example "5 * 8".
+//
+// No benchmark: it reads the settings one time, at the start.
 func Product(text string) (any, bool) {
 	parts := strings.Split(text, "*")
 	if len(parts) < MinFactors {
@@ -449,6 +459,8 @@ func Product(text string) (any, bool) {
 }
 
 // StripComment removes a "#" comment that is not in a quoted string.
+//
+// No benchmark: it reads the settings one time, at the start.
 func StripComment(line string) string {
 	var quote rune
 

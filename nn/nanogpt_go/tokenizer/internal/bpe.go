@@ -100,6 +100,8 @@ func NewBPE(v *Vocab) (*BPE, error) {
 }
 
 // ByteTokens gives the token of each byte, or NoToken.
+//
+// Benchmark: BenchmarkNewVocab.
 func ByteTokens(v *Vocab) [ByteValues]int32 {
 	var ids [ByteValues]int32
 
@@ -116,6 +118,8 @@ func ByteTokens(v *Vocab) [ByteValues]int32 {
 // KeepReachable removes the tokens from the word table that the joins do not make from
 // their own text. tiktoken takes a piece that is a token at once, but SentencePiece always
 // does the joins.
+//
+// Benchmark: BenchmarkNewVocab.
 func (p *BPE) KeepReachable(v *Vocab) {
 	var (
 		tokens = make([][]byte, len(v.tokens))
@@ -174,6 +178,8 @@ func (p *BPE) Append(ids []int32, text string) ([]int32, error) {
 }
 
 // AddText adds the token ids of a text that has no EndOfText.
+//
+// Benchmark: BenchmarkEncode, BenchmarkEncodeKind.
 func (e *Encoder) AddText(text string) error {
 	if text == "" {
 		return nil
@@ -219,6 +225,8 @@ func (p *BPE) FindWord(text string, at, end int) (int32, bool) {
 // AddPiece adds the token ids of a piece that is not one token. It starts with one token
 // for each byte (or character), and joins the pair with the lowest rank (the first one, if
 // some are equal) until no pair is a token.
+//
+// Benchmark: BenchmarkEncode, BenchmarkEncodeKind.
 func (e *Encoder) AddPiece(piece string) error {
 	e.ids = e.ids[:0]
 
@@ -244,6 +252,8 @@ func (e *Encoder) AddPiece(piece string) error {
 }
 
 // JoinPairs joins the pairs of e.ids and adds the tokens that stay to the result.
+//
+// Benchmark: BenchmarkEncode, BenchmarkEncodeKind.
 func (e *Encoder) JoinPairs() {
 	e.ranks = e.ranks[:0]
 
@@ -287,6 +297,8 @@ func (e *Encoder) AddChar(text string) int {
 }
 
 // BestPair gives the position of the pair with the lowest rank.
+//
+// Benchmark: BenchmarkEncode, BenchmarkEncodeKind.
 func (e *Encoder) BestPair() int {
 	if len(e.ranks) > ShortPiece {
 		return e.bpe.kernels.MinIndex(e.ranks)

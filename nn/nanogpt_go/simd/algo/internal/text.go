@@ -62,6 +62,8 @@ func ByteClass(c byte) int {
 }
 
 // ClassifyGo is classify in pure Go.
+//
+// Benchmark: BenchmarkClassify.
 func ClassifyGo(masks []ByteMasks, text string) {
 	for b := range masks {
 		m := ByteMasks{}
@@ -81,6 +83,8 @@ func ClassifyGo(masks []ByteMasks, text string) {
 }
 
 // MinIndexGo is minIndex in pure Go.
+//
+// Benchmark: BenchmarkMinIndex.
 func MinIndexGo(x []int32) int {
 	best := 0
 

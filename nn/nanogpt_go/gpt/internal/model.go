@@ -155,6 +155,8 @@ func New(cfg Config) *GPT {
 
 // NewSized makes a model with float32 tensors of these sizes, set to zero (a quantized
 // tensor has the size 0).
+//
+// Benchmark: BenchmarkNew.
 func NewSized(cfg Config, sizes [NumTensors]int) *GPT {
 	if cfg.nEmbd%cfg.nHead != 0 {
 		panic(fmt.Sprintf("n_embd %d is not a multiple of n_head %d",
@@ -249,6 +251,8 @@ func TensorName(i int) string {
 
 // MemoryBytes estimates the memory for training: the parameters, the gradients, the
 // AdamW state, the activations and the gradient buffers.
+//
+// No benchmark: a sum over the list of buffers, not over data.
 func MemoryBytes(cfg Config, batch, seqLen int) int {
 	var (
 		s      = SizesOf(cfg, batch, seqLen)
@@ -268,6 +272,8 @@ func MemoryBytes(cfg Config, batch, seqLen int) int {
 
 // EvalMemoryBytes estimates the memory for evaluation and sampling (eval mode): the
 // parameters and the activations of one block.
+//
+// No benchmark: a sum over the list of buffers, not over data.
 func EvalMemoryBytes(cfg Config, batch, seqLen int) int {
 	floats := ParamCount(cfg)
 
@@ -394,6 +400,8 @@ func (m *GPT) Train() {
 
 // FreeActs removes the activation and gradient buffers; the next Forward call makes
 // them again for the mode of the model.
+//
+// No benchmark: frees the buffers (one time for each change of mode).
 func FreeActs(m *GPT) {
 	for _, b := range m.acts.Buffers(SizesOf(m.cfg, 0, 0)) {
 		*b.p = nil
@@ -561,6 +569,8 @@ func (m *GPT) CropBlockSize(blockSize int) *GPT {
 }
 
 // AllocActs makes the activation buffers for a batch size and a maximum sequence length.
+//
+// No benchmark: makes the buffers (one time for each shape of the batch).
 func AllocActs(m *GPT, batch, seqLen int) {
 	for _, b := range m.acts.Buffers(ActSizesOf(m, batch, seqLen)) {
 		*b.p = make([]float32, b.n)
@@ -673,6 +683,8 @@ func BlockForward(m *GPT, l int) {
 }
 
 // LastLogits calculates the logits of the last position of each row.
+//
+// Benchmark: BenchmarkForward.
 func LastLogits(m *GPT) {
 	c, vocab := m.cfg.nEmbd, m.cfg.vocabSize
 
@@ -686,6 +698,8 @@ func LastLogits(m *GPT) {
 }
 
 // Loss calculates the logits of all positions and returns the mean loss.
+//
+// Benchmark: BenchmarkForward.
 func Loss(m *GPT, targets []int32) float32 {
 	bt, c, vocab := m.curB*m.curT, m.cfg.nEmbd, m.cfg.vocabSize
 	copy(m.targets, targets[:bt])
@@ -707,6 +721,8 @@ func Loss(m *GPT, targets []int32) float32 {
 
 // EvalLoss calculates the logits and the losses in parts of rows, as many as the logits
 // buffer holds, and returns the mean loss (eval mode).
+//
+// Benchmark: BenchmarkForward.
 func EvalLoss(m *GPT, targets []int32) float32 {
 	bt, c, vocab := m.curB*m.curT, m.cfg.nEmbd, m.cfg.vocabSize
 
@@ -737,6 +753,8 @@ func EvalLoss(m *GPT, targets []int32) float32 {
 }
 
 // EnsureGrads makes the parameter gradients and the gradient buffers if they do not exist.
+//
+// No benchmark: makes the gradient buffers (one time for each model).
 func EnsureGrads(m *GPT) {
 	if m.grad == nil {
 		m.ZeroGrad()
@@ -780,6 +798,8 @@ func BlockBackward(m *GPT, l int, dres []float32) {
 }
 
 // NewParams cuts the flat block mem into the tensors.
+//
+// Benchmark: BenchmarkNew.
 func NewParams(mem []float32, sizes [NumTensors]int) Params {
 	var p Params
 

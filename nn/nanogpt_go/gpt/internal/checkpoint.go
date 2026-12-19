@@ -88,6 +88,8 @@ func HeaderValues(h *FileHeader, pad *[HeaderPad]byte) []any {
 }
 
 // ReadHeader reads the 256 bytes of the header.
+//
+// Benchmark: BenchmarkLoad.
 func ReadHeader(r io.Reader) (FileHeader, error) {
 	var (
 		h   FileHeader
@@ -104,6 +106,8 @@ func ReadHeader(r io.Reader) (FileHeader, error) {
 }
 
 // WriteHeader writes the 256 bytes of the header.
+//
+// Benchmark: BenchmarkSave.
 func WriteHeader(w io.Writer, h *FileHeader) error {
 	var pad [HeaderPad]byte
 
@@ -191,6 +195,8 @@ func (m *GPT) Save(path string, info Info) error {
 }
 
 // Header makes the file header of the model.
+//
+// Benchmark: BenchmarkSave.
 func Header(m *GPT, info Info) (FileHeader, error) {
 	var h FileHeader
 
@@ -244,6 +250,8 @@ func Header(m *GPT, info Info) (FileHeader, error) {
 }
 
 // WriteState writes the header, the parameters and, if the header says so, the AdamW state.
+//
+// Benchmark: BenchmarkSave.
 func WriteState(m *GPT, f io.Writer, h FileHeader) error {
 	w := bufio.NewWriter(f)
 
@@ -271,6 +279,8 @@ func WriteState(m *GPT, f io.Writer, h FileHeader) error {
 
 // ReadState reads the parameters and, if info has it set, the AdamW state;
 // then it makes sure that the file has no more bytes.
+//
+// Benchmark: BenchmarkLoad.
 func ReadState(m *GPT, r *bufio.Reader, info Info) error {
 	parts := []*[]float32{&m.mem}
 	if info.hasOptimizer {
@@ -315,6 +325,8 @@ func (h *FileHeader) Info() Info {
 }
 
 // WriteFloats writes x in parts of IoChunk floats, so that no large byte buffer is needed.
+//
+// Benchmark: BenchmarkSave.
 func WriteFloats(w io.Writer, x []float32) error {
 	for start := 0; start < len(x); start += IoChunk {
 		part := x[start:min(start+IoChunk, len(x))]
@@ -327,6 +339,8 @@ func WriteFloats(w io.Writer, x []float32) error {
 }
 
 // ReadFloats fills x in parts of IoChunk floats.
+//
+// Benchmark: BenchmarkLoad.
 func ReadFloats(r io.Reader, x []float32) error {
 	for start := 0; start < len(x); start += IoChunk {
 		part := x[start:min(start+IoChunk, len(x))]

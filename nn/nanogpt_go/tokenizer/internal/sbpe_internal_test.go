@@ -205,12 +205,12 @@ func EncodeSlow(p *SuperBPE, text string) ([]int32, error) {
 }
 
 // ReadReadme gives the text of README.md.
-func ReadReadme(t *testing.T) string {
-	t.Helper()
+func ReadReadme(tb testing.TB) string {
+	tb.Helper()
 
 	raw, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
 	if err != nil {
-		t.Fatal(err)
+		tb.Fatal(err)
 	}
 
 	return string(raw)

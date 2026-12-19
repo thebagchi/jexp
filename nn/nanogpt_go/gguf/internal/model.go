@@ -309,6 +309,8 @@ type LayerSpec struct {
 
 // OrderedSpecs gives the tensors in the order of llama.cpp: the embeddings, the tensors of
 // layer 0, of layer 1, ..., then the last layernorm.
+//
+// Benchmark: BenchmarkExport, BenchmarkLoad.
 func OrderedSpecs(layers int) []LayerSpec {
 	var first, blocks, last []LayerSpec
 
@@ -445,6 +447,8 @@ func ModelConfig(g *File) (gpt.Config, error) {
 }
 
 // ReadSizes reads the keys of the model size.
+//
+// Benchmark: BenchmarkLoad.
 func ReadSizes(g *File) (map[string]int, error) {
 	sizes := map[string]int{}
 
@@ -483,6 +487,8 @@ func CheckShape(g *File, sizes map[string]int) error {
 
 // HasBias tells if one of the bias tensors has a value that is not zero. A model of
 // package gpt without biases is faster.
+//
+// Benchmark: BenchmarkLoad.
 func HasBias(g *File, layers int) (bool, error) {
 	for _, s := range OrderedSpecs(layers) {
 		if !s.spec.bias {
@@ -505,6 +511,8 @@ func HasBias(g *File, layers int) (bool, error) {
 }
 
 // ReadTensors reads all tensors into the parameters of m.
+//
+// Benchmark: BenchmarkLoad.
 func ReadTensors(g *File, m *gpt.GPT) error {
 	cfg := m.Config()
 	c, v, ctx := cfg.NEmbd(), cfg.VocabSize(), cfg.BlockSize()

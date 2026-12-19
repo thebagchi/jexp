@@ -220,6 +220,8 @@ func Ger4AVX2(g []float32, stride int, x []float32, c *[TileRows]float32) {
 }
 
 // Dot4SSE is dot4 with SSE.
+//
+// Benchmark: BenchmarkDot4Q (f32).
 func Dot4SSE(x []float32, stride int, w []float32, sums *[TileRows]float32) {
 	var (
 		n  = len(w)
@@ -273,6 +275,8 @@ func Ger4SSE(g []float32, stride int, x []float32, c *[TileRows]float32) {
 }
 
 // TileAVX2 is the tile kernel with AVX2 and FMA: 4 rows, 16 columns.
+//
+// Benchmark: BenchmarkTile.
 func TileAVX2(t *TileArgs) {
 	t.CheckTile(TileRows, TileWidthWide)
 
@@ -283,6 +287,8 @@ func TileAVX2(t *TileArgs) {
 }
 
 // TileSSE is the tile kernel with SSE: 4 rows, 8 columns.
+//
+// Benchmark: BenchmarkTile.
 func TileSSE(t *TileArgs) {
 	t.CheckTile(TileRows, TileWidthGo)
 

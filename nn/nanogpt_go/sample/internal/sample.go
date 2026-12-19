@@ -1,4 +1,6 @@
 // Package internal is the code of package sample.
+//
+// No benchmark: the command code of sample; the work is in package gpt (BenchmarkGenerate).
 package internal
 
 import (

@@ -106,6 +106,8 @@ func (q *PairQueue) Pop() any {
 
 // TrainJoins makes a vocabulary of at most size tokens from the words. base has the first
 // tokens.
+//
+// Benchmark: BenchmarkTrain.
 func TrainJoins(kind Kind, words []Word, base []string, size int) (*Vocab, error) {
 	j := NewJoiner(kind, words, base)
 
@@ -136,6 +138,8 @@ func TrainJoins(kind Kind, words []Word, base []string, size int) (*Vocab, error
 }
 
 // NewJoiner counts the pairs of the words.
+//
+// Benchmark: BenchmarkTrain.
 func NewJoiner(kind Kind, words []Word, base []string) *Joiner {
 	j := &Joiner{
 		kind:    kind,
@@ -179,6 +183,8 @@ func (j *Joiner) TokenID(tok Token) int32 {
 
 // FirstTokens gives the characters of a word as tokens. A character that is not in the
 // vocabulary (with KindBytes, each one that is not ASCII) becomes its bytes.
+//
+// Benchmark: BenchmarkTrain.
 func (j *Joiner) FirstTokens(word string) []int32 {
 	ids := make([]int32, 0, len(word))
 
@@ -232,6 +238,8 @@ func (j *Joiner) Text(p Pair) string {
 
 // Valid tells if a pair can become a token of the kind. With the kinds that start with
 // characters, a byte that is not a full character never joins.
+//
+// Benchmark: BenchmarkTrain.
 func (j *Joiner) Valid(p Pair) bool {
 	if j.kind.IsBytes() {
 		return true
@@ -247,6 +255,8 @@ func (j *Joiner) Valid(p Pair) bool {
 }
 
 // Queue puts the pairs with a new count in the queue.
+//
+// Benchmark: BenchmarkTrain.
 func (j *Joiner) Queue() {
 	for _, pair := range j.changed {
 		c := j.pairs[pair]
@@ -262,6 +272,8 @@ func (j *Joiner) Queue() {
 }
 
 // JoinAll makes a token of a pair and joins the pair in all words.
+//
+// Benchmark: BenchmarkTrain.
 func (j *Joiner) JoinAll(item PairItem) {
 	id := j.TokenID(Token{text: item.text, inside: item.pair.inside})
 
@@ -273,6 +285,8 @@ func (j *Joiner) JoinAll(item PairItem) {
 }
 
 // JoinWord joins a pair in word w. It corrects the counts of the pairs beside it.
+//
+// Benchmark: BenchmarkTrain.
 func (j *Joiner) JoinWord(w int, pair Pair, id int32) {
 	n := j.counts[w]
 

@@ -128,6 +128,8 @@ func LoadVocab(path string) (*Vocab, error) {
 }
 
 // ReadVocab reads the content of a vocabulary file.
+//
+// Benchmark: BenchmarkVocabFile.
 func ReadVocab(r io.Reader) (*Vocab, error) {
 	var raw [VocabHeaderLen]int32
 	if err := binary.Read(r, binary.LittleEndian, &raw); err != nil {

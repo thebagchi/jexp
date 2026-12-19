@@ -100,6 +100,8 @@ type Trainer struct {
 }
 
 // RunArgs reads the command line arguments of train.py and trains a model.
+//
+// No benchmark: it reads the command line; the work is in Trainer.Loop.
 func RunArgs(args []string, ex gpt.Exec) error {
 	opt, log, err := Parse(args)
 
@@ -117,6 +119,8 @@ func RunArgs(args []string, ex gpt.Exec) error {
 }
 
 // Run trains a model. ex has the goroutines and the kernel set of the model.
+//
+// No benchmark: the command; the work is in Trainer.Loop (BenchmarkStep).
 func Run(opt Options, ex gpt.Exec) error {
 	if err := Validate(&opt); err != nil {
 		return fmt.Errorf("train: %w", err)
@@ -156,6 +160,8 @@ func Run(opt Options, ex gpt.Exec) error {
 }
 
 // Setup opens the data, makes or loads the model and makes the batch buffers.
+//
+// No benchmark: it opens the 2 token files and makes the model one time.
 func (t *Trainer) Setup(ex gpt.Exec) error {
 	var (
 		s      = &t.s
@@ -318,6 +324,8 @@ func (t *Trainer) VocabSize() (int, error) {
 }
 
 // Loop is the training loop of train.py.
+//
+// Benchmark: BenchmarkStep.
 func (t *Trainer) Loop() error {
 	var (
 		s      = &t.s
@@ -398,6 +406,8 @@ func (t *Trainer) Step(lr float64) float32 {
 // Evaluate prints the mean loss of eval_iters batches of each split, as estimate_loss in
 // train.py, and saves the model if the validation loss is better (or always, if
 // always_save_checkpoint is set).
+//
+// Benchmark: BenchmarkMeanLoss, BenchmarkExactLoss.
 func (t *Trainer) Evaluate() error {
 	s := &t.s
 
@@ -488,6 +498,8 @@ func (t *Trainer) Printf(format string, args ...any) {
 }
 
 // Close closes the token files.
+//
+// No benchmark: it closes the 2 token files.
 func (t *Trainer) Close() {
 	for _, split := range t.splits {
 		if split != nil {
@@ -506,6 +518,8 @@ func SeedOf(n int) uint64 {
 }
 
 // Commas writes n with a comma between each group of three digits, as {:,} in Python.
+//
+// No benchmark: it formats a number for the log.
 func Commas(n int) string {
 	var (
 		digits = strconv.Itoa(n)

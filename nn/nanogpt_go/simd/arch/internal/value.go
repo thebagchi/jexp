@@ -1,6 +1,8 @@
 // Package internal is the runtime that the Go equivalents of the intrinsics of package
 // simd use: the values, operators and helpers of the pseudocode of the Intel Intrinsics
 // Guide and of the Arm architecture.
+//
+// No benchmark: the models do not use package simd/arch (go list -deps ./gpt).
 package internal
 
 import (

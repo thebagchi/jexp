@@ -1,5 +1,7 @@
 // Package asl translates the ASL of the NEON operations of the Arm data to Go, and writes
 // the Go equivalent of each NEON intrinsic and a test of them for an arm64 CPU.
+//
+// No benchmark: a tool of the developers, not a part of the models.
 package asl
 
 import (

@@ -45,6 +45,8 @@ type UnigramTrainer struct {
 
 // TrainUnigram makes a vocabulary of at most size tokens from the words. base has the first
 // tokens.
+//
+// Benchmark: BenchmarkTrain.
 func TrainUnigram(words []Word, base []string, size int) (*Vocab, error) {
 	var (
 		t = &UnigramTrainer{
@@ -86,6 +88,8 @@ func IsChar(text string) bool {
 
 // SeedPieces gives the characters of the words that are in base, and the valid texts of
 // these characters. The first value is the count times the length.
+//
+// Benchmark: BenchmarkTrain.
 func SeedPieces(words []Word, base []string) []Piece {
 	var (
 		counts  = map[string]int{}
@@ -129,6 +133,8 @@ func SeedPieces(words []Word, base []string) []Piece {
 
 // CountStarts adds n to the count of each text of at most MaxChars known characters at the
 // start of word.
+//
+// Benchmark: BenchmarkTrain.
 func CountStarts(counts map[string]int, word string, n int, known map[string]bool) {
 	end := 0
 
@@ -151,6 +157,8 @@ func SortPieces(pieces []Piece) {
 }
 
 // Lowest gives the lowest value of the pieces.
+//
+// Benchmark: BenchmarkTrain.
 func Lowest(pieces []Piece) float64 {
 	low := 0.0
 	for _, p := range pieces {
@@ -161,6 +169,8 @@ func Lowest(pieces []Piece) float64 {
 }
 
 // Build makes the trie and the lattice of the pieces.
+//
+// Benchmark: BenchmarkTrain.
 func (t *UnigramTrainer) Build() error {
 	var (
 		texts  = make([]string, len(t.pieces))
@@ -190,6 +200,8 @@ type Edge struct {
 }
 
 // Edges adds all tokens of a word to edges, in the order of their starts.
+//
+// Benchmark: BenchmarkTrain.
 func (t *UnigramTrainer) Edges(edges []Edge, word string) []Edge {
 	for at := 0; at < len(word); {
 		var (
@@ -240,6 +252,8 @@ func LogAdd(a, b float64) float64 {
 
 // Expect gives how often the splits of all words use each piece, weighted with the
 // probability of each split (the forward-backward algorithm).
+//
+// Benchmark: BenchmarkTrain.
 func (t *UnigramTrainer) Expect() []float64 {
 	expected := make([]float64, len(t.pieces))
 
@@ -289,6 +303,8 @@ const (
 )
 
 // Digamma gives the derivative of log(gamma(x)) for x > 0.
+//
+// Benchmark: BenchmarkTrain.
 func Digamma(x float64) float64 {
 	result := 0.0
 	for ; x < DigammaMin; x++ {
@@ -305,6 +321,8 @@ func Digamma(x float64) float64 {
 // Maximize makes the values of the pieces from the expected counts. It removes the pieces
 // with a count less than MinExpected, but not the characters. The digamma function makes
 // rare pieces less probable (the Bayesian EM of SentencePiece).
+//
+// Benchmark: BenchmarkTrain.
 func (t *UnigramTrainer) Maximize(expected []float64) {
 	var (
 		pieces = t.pieces[:0]
@@ -338,6 +356,8 @@ type Usage struct {
 }
 
 // Usages gives the usage of each piece, and the sum of the counts of all words.
+//
+// Benchmark: BenchmarkTrain.
 func (t *UnigramTrainer) Usages() ([]Usage, float64) {
 	var (
 		usages = make([]Usage, len(t.pieces))
@@ -368,6 +388,8 @@ func (t *UnigramTrainer) Usages() ([]Usage, float64) {
 
 // Prune keeps the size pieces whose removal makes the text least probable. It removes a
 // piece that no best split uses. It keeps all characters.
+//
+// Benchmark: BenchmarkTrain.
 func (t *UnigramTrainer) Prune(size int) {
 	usages, total := t.Usages()
 	sum := 0.0
@@ -429,6 +451,8 @@ func (t *UnigramTrainer) IsBest(text string, i int) bool {
 
 // Others gives the pieces of the best split of the text of piece i that does not use the
 // piece. There is always one: the characters.
+//
+// Benchmark: BenchmarkTrain.
 func (t *UnigramTrainer) Others(text string, i int) []int32 {
 	t.lattice.skip = int32(i) //nolint:gosec // less than IDMask
 	path := t.lattice.Split(text)
@@ -445,6 +469,8 @@ func (t *UnigramTrainer) Others(text string, i int) []int32 {
 
 // Finish makes the vocabulary: the base tokens with their values, then the most probable
 // pieces. A byte that is not in the text gets the value of an unknown character.
+//
+// Benchmark: BenchmarkTrain.
 func (t *UnigramTrainer) Finish(base []string, size int) (*Vocab, error) {
 	SortPieces(t.pieces)
 

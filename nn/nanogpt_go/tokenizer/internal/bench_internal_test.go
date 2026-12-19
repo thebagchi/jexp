@@ -9,6 +9,104 @@ import (
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
+// BenchSize is the size of the vocabularies that the benchmarks train; BenchCopies is the
+// number of copies of README.md in the text that they encode and split; WideCopies is the
+// number of copies of WideText.
+const (
+	BenchSize   = 1024
+	BenchCopies = 16
+	WideCopies  = 8192
+)
+
+// EntryBytes is the number of bytes of an entry of a PairTable.
+const (
+	EntryBytes = 8
+)
+
+// WideText has characters that are not ASCII, white space that is not ASCII, numbers and
+// contractions: the slow paths of the split rules.
+const (
+	WideText = "café naïve Straße 12345678 " +
+		"\u65e5\u672c\u8a9e\u306e\u6587\u7ae0\u3067\u3059\u3002" +
+		"\u00a0 x\n\n  y's\tΩμέγα 3.14\r\n"
+)
+
+// BenchKind is a kind of vocabulary with the name that the tokens command gives it.
+type BenchKind struct {
+	name string
+	kind Kind
+}
+
+// BenchVocab is a vocabulary with its name.
+type BenchVocab struct {
+	name  string
+	vocab *Vocab
+}
+
+// BenchKinds gives the kinds that the benchmarks train.
+func BenchKinds() []BenchKind {
+	return []BenchKind{
+		{name: "char", kind: KindChars},
+		{name: "bytebpe", kind: KindBytes},
+		{name: "spbpe", kind: KindSentenceBPE},
+		{name: "unigram", kind: KindUnigram},
+		{name: "wordpiece", kind: KindWordPiece},
+		{name: "superbpe", kind: KindSuperBPE},
+		{name: "gpt4bpe", kind: KindGPT4},
+		{name: "qwen2", kind: KindQwen2},
+		{name: "qwen35", kind: KindQwen35},
+	}
+}
+
+// BenchTexts gives the texts that the benchmarks encode and split: copies of README.md, and
+// copies of WideText.
+func BenchTexts(tb testing.TB) map[string]string {
+	tb.Helper()
+
+	return map[string]string{
+		"readme": strings.Repeat(ReadReadme(tb), BenchCopies),
+		"wide":   strings.Repeat(WideText, WideCopies),
+	}
+}
+
+// Gpt2 gives the vocabulary of GPT-2, or skips the benchmark if vocab/gpt2.bin is not there.
+func Gpt2(tb testing.TB) *Vocab {
+	tb.Helper()
+
+	v, err := LoadVocab(filepath.Join("..", "..", "vocab", "gpt2.bin"))
+	if err != nil {
+		tb.Skip(err)
+	}
+
+	return v
+}
+
+// BenchVocabs trains a vocabulary of BenchSize tokens of each kind on README.md, and adds
+// the vocabulary of GPT-2 if vocab/gpt2.bin is there.
+func BenchVocabs(tb testing.TB) []BenchVocab {
+	tb.Helper()
+
+	var (
+		text   = ReadReadme(tb)
+		vocabs []BenchVocab
+	)
+
+	for _, k := range BenchKinds() {
+		v, err := Train(k.kind, text, BenchSize)
+		if err != nil {
+			tb.Fatal(err)
+		}
+
+		vocabs = append(vocabs, BenchVocab{name: k.name, vocab: v})
+	}
+
+	if v, err := LoadVocab(filepath.Join("..", "..", "vocab", "gpt2.bin")); err == nil {
+		vocabs = append(vocabs, BenchVocab{name: "gpt2", vocab: v})
+	}
+
+	return vocabs
+}
+
 // BenchmarkEncode measures BPE.Append with the GPT-2 vocabulary for each kernel set: the
 // text of README.md, and one long piece. It needs vocab/gpt2.bin.
 func BenchmarkEncode(b *testing.B) {
@@ -47,6 +145,259 @@ func BenchmarkEncode(b *testing.B) {
 					}
 				}
 			})
+		}
+	}
+}
+
+// BenchmarkEncodeKind measures Vocab.Encode with a vocabulary of each kind (BenchVocabs) on
+// the texts of BenchTexts. The char vocabulary encodes only README.md.
+func BenchmarkEncodeKind(b *testing.B) {
+	texts := BenchTexts(b)
+
+	for _, v := range BenchVocabs(b) {
+		for name, text := range texts {
+			if v.vocab.kind == KindChars && name != "readme" {
+				continue // only the characters of README.md are tokens
+			}
+
+			b.Run(v.name+"/"+name, func(b *testing.B) {
+				b.SetBytes(int64(len(text)))
+
+				for b.Loop() {
+					if _, err := v.vocab.Encode(text); err != nil {
+						b.Fatal(err)
+					}
+				}
+			})
+		}
+	}
+}
+
+// BenchmarkDecode measures Vocab.Decode with a vocabulary of each kind on the tokens of
+// README.md. The bytes are the bytes of the text.
+func BenchmarkDecode(b *testing.B) {
+	text := BenchTexts(b)["readme"]
+
+	for _, v := range BenchVocabs(b) {
+		ids, err := v.vocab.Encode(text)
+		if err != nil {
+			b.Fatal(err)
+		}
+
+		b.Run(v.name, func(b *testing.B) {
+			b.SetBytes(int64(len(text)))
+
+			for b.Loop() {
+				_ = v.vocab.Decode(ids)
+			}
+		})
+	}
+}
+
+// BenchmarkTrain measures Train for each kind on README.md, with BenchSize tokens.
+func BenchmarkTrain(b *testing.B) {
+	text := ReadReadme(b)
+
+	for _, k := range BenchKinds() {
+		b.Run(k.name, func(b *testing.B) {
+			b.SetBytes(int64(len(text)))
+
+			for b.Loop() {
+				if _, err := Train(k.kind, text, BenchSize); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
+// BenchmarkCountWords measures CountWords with each split rule on README.md.
+func BenchmarkCountWords(b *testing.B) {
+	text := BenchTexts(b)["readme"]
+
+	for _, rule := range []Rule{RuleGPT2, RuleWords, RuleGPT4, RuleQwen2, RuleQwen35} {
+		b.Run(RuleName(rule), func(b *testing.B) {
+			split := NewSplitter(algo.AllKernels()[0], rule)
+
+			b.SetBytes(int64(len(text)))
+
+			for b.Loop() {
+				_ = CountWords(split, text)
+			}
+		})
+	}
+}
+
+// RuleName gives the name of a split rule for the name of a benchmark.
+func RuleName(rule Rule) string {
+	return [...]string{"gpt2", "words", "gpt4", "qwen2", "qwen35"}[rule]
+}
+
+// BenchmarkSplit measures Splitter.Reset and Splitter.Next with each split rule and kernel
+// set on the texts of BenchTexts.
+func BenchmarkSplit(b *testing.B) {
+	texts := BenchTexts(b)
+
+	for _, rule := range []Rule{RuleGPT2, RuleWords, RuleGPT4, RuleQwen2, RuleQwen35} {
+		for name, text := range texts {
+			for _, k := range algo.AllKernels() {
+				b.Run(RuleName(rule)+"/"+name+"/"+k.Name(), func(b *testing.B) {
+					split := NewSplitter(k, rule)
+
+					b.SetBytes(int64(len(text)))
+
+					for b.Loop() {
+						split.Reset(text)
+
+						for at := 0; at < len(text); {
+							at = split.Next(at)
+						}
+					}
+				})
+			}
+		}
+	}
+}
+
+// BenchmarkNewVocab measures NewVocab, which makes the encoder, for each vocabulary of
+// BenchVocabs. The bytes are the bytes of the tokens.
+func BenchmarkNewVocab(b *testing.B) {
+	for _, v := range BenchVocabs(b) {
+		b.Run(v.name, func(b *testing.B) {
+			b.SetBytes(int64(TokenLen(v.vocab)))
+
+			for b.Loop() {
+				_, err := NewVocab(v.vocab.kind, v.vocab.tokens, v.vocab.values)
+				if err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
+// TokenLen gives the number of bytes of all tokens of a vocabulary.
+func TokenLen(v *Vocab) int {
+	n := 0
+
+	for _, tok := range v.tokens {
+		n += len(tok)
+	}
+
+	return n
+}
+
+// BenchmarkVocabFile measures Vocab.Bytes and ParseVocab (which makes the encoder) with the
+// vocabulary of GPT-2 and a unigram vocabulary, which has values.
+func BenchmarkVocabFile(b *testing.B) {
+	unigram, err := Train(KindUnigram, ReadReadme(b), BenchSize)
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	for _, v := range []BenchVocab{
+		{name: "gpt2", vocab: Gpt2(b)},
+		{name: "unigram", vocab: unigram},
+	} {
+		data := v.vocab.Bytes()
+
+		b.Run("bytes/"+v.name, func(b *testing.B) {
+			b.SetBytes(int64(len(data)))
+
+			for b.Loop() {
+				_ = v.vocab.Bytes()
+			}
+		})
+
+		b.Run("parse/"+v.name, func(b *testing.B) {
+			b.SetBytes(int64(len(data)))
+
+			for b.Loop() {
+				if _, err := ParseVocab(data); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
+// BenchmarkTokenBytes measures Vocab.TokenBytes with the vocabulary of GPT-2.
+func BenchmarkTokenBytes(b *testing.B) {
+	v := Gpt2(b)
+
+	b.SetBytes(int64(TokenLen(v)))
+
+	for b.Loop() {
+		_ = v.TokenBytes()
+	}
+}
+
+// BenchmarkPairTable measures PairTable.Find for all pairs of the GPT-2 vocabulary. The
+// bytes are the bytes of the entries.
+func BenchmarkPairTable(b *testing.B) {
+	entries, err := PairEntries(Gpt2(b))
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	table := NewPairTable(entries)
+
+	b.SetBytes(int64(len(entries) * EntryBytes))
+
+	for b.Loop() {
+		for _, e := range entries {
+			a, c, _ := PairOf(e)
+			_ = table.Find(a, c)
+		}
+	}
+}
+
+// BenchmarkWordTable measures KeyOf and WordTable.Find for the tokens of the GPT-2
+// vocabulary that have at most MaxWord bytes.
+func BenchmarkWordTable(b *testing.B) {
+	var (
+		v     = Gpt2(b)
+		table = NewWordTable(v.tokens)
+		words []string
+		n     int
+	)
+
+	for _, tok := range v.tokens {
+		if len(tok) > 0 && len(tok) <= MaxWord {
+			words = append(words, string(tok))
+			n += len(tok)
+		}
+	}
+
+	b.SetBytes(int64(n))
+
+	for b.Loop() {
+		for _, w := range words {
+			_, _ = table.Find(KeyOf(w, 0, len(w)))
+		}
+	}
+}
+
+// BenchmarkTrie measures Trie.Longest at each position of README.md with the tokens of a
+// unigram vocabulary.
+func BenchmarkTrie(b *testing.B) {
+	text := ReadReadme(b)
+
+	v, err := Train(KindUnigram, text, BenchSize)
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	trie, err := NewTrie(Texts(v.tokens))
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	b.SetBytes(int64(len(text)))
+
+	for b.Loop() {
+		for at := range len(text) {
+			_, _ = trie.Longest(text[at:])
 		}
 	}
 }

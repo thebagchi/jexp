@@ -142,6 +142,8 @@ func QKinds() []QKind {
 
 // ParseQKind gives the kind with this name ("q8_0", "Q4_0", "q1_0"; the case does not
 // matter).
+//
+// No benchmark: a loop over the 3 kinds, not over data.
 func ParseQKind(name string) (QKind, error) {
 	for _, k := range QKinds() {
 		if strings.EqualFold(name, k.String()) {
@@ -205,6 +207,8 @@ func Quantize(kind QKind, x []float32, rows, cols int) (*QMatrix, error) {
 }
 
 // EncodeQ8 writes the q of one Q8 block and gives its scale: d = max|x| / 127.
+//
+// Benchmark: BenchmarkQuantize.
 func EncodeQ8(x []float32, q []byte) float32 {
 	var amax float32
 
@@ -231,6 +235,8 @@ func EncodeQ8(x []float32, q []byte) float32 {
 
 // EncodeQ4 writes the q of one Q4 block and gives its scale: d = -m / 8 for the value m
 // with the largest size.
+//
+// Benchmark: BenchmarkQuantize.
 func EncodeQ4(x []float32, q []byte) float32 {
 	var amax, top float32
 
@@ -264,6 +270,8 @@ func EncodeQ4(x []float32, q []byte) float32 {
 }
 
 // EncodeQ1 writes the sign bits of one Q1 block and gives its scale: d = mean |x|.
+//
+// Benchmark: BenchmarkQuantize.
 func EncodeQ1(x []float32, q []byte) float32 {
 	var sum float32
 
@@ -358,6 +366,8 @@ func DecodeBlock(kind QKind, y []float32, q []byte, d float32) {
 
 // DecodeQ8 decodes a Q8 block. A byte loop: the load with sign extension is one
 // instruction, so SWAR was slower here (BenchmarkDecodeRow).
+//
+// Benchmark: BenchmarkDecodeRow.
 func DecodeQ8(y []float32, q []byte, d float32) {
 	y = y[:len(q)]
 
@@ -374,6 +384,8 @@ func Q4Signed(c uint64) uint64 {
 }
 
 // DecodeQ4 decodes a Q4 block (SWAR: the low and the high 4 bits of 8 bytes at a time).
+//
+// Benchmark: BenchmarkDecodeRow.
 func DecodeQ4(y []float32, q []byte, d float32) {
 	half := len(q)
 
@@ -396,6 +408,8 @@ func DecodeQ4(y []float32, q []byte, d float32) {
 
 // DecodeQ1 decodes a Q1 block (SWAR: 64 bits from one uint64): each value is d with the
 // sign bit flipped where the bit is 0, without a branch.
+//
+// Benchmark: BenchmarkDecodeRow.
 func DecodeQ1(y []float32, q []byte, d float32) {
 	db := math.Float32bits(d)
 
@@ -427,6 +441,8 @@ func DotBlock(kind QKind, q []byte, x []float32) float32 {
 }
 
 // DotQ8 is DotBlock for a Q8 block (a byte loop, as DecodeQ8).
+//
+// Benchmark: BenchmarkDot4Q, BenchmarkDotRow.
 func DotQ8(q []byte, x []float32) float32 {
 	var s float32
 
@@ -440,6 +456,8 @@ func DotQ8(q []byte, x []float32) float32 {
 }
 
 // DotQ4 is DotBlock for a Q4 block (SWAR as DecodeQ4).
+//
+// Benchmark: BenchmarkDot4Q, BenchmarkDotRow.
 func DotQ4(q []byte, x []float32) float32 {
 	var (
 		s    float32
@@ -466,6 +484,8 @@ func DotQ4(q []byte, x []float32) float32 {
 
 // DotQ1 is DotBlock for a Q1 block: the sum of x with the sign bit flipped where the bit
 // is 0 (SWAR as DecodeQ1, no branch and no multiplication).
+//
+// Benchmark: BenchmarkDot4Q, BenchmarkDotRow.
 func DotQ1(q []byte, x []float32) float32 {
 	var s float32
 
@@ -528,6 +548,8 @@ func (m *QMatrix) Dot4QArgs(a *QDotArgs, r int, x []float32, sums *[TileRows]flo
 }
 
 // Dot4QGo does the quantized dot4 of a in pure Go for the kind of block (Q8, Q4 or Q1).
+//
+// Benchmark: BenchmarkDot4Q.
 func Dot4QGo(kind QKind, a *QDotArgs) {
 	var (
 		block, bytes = kind.QInfo()

@@ -280,6 +280,8 @@ func DecodeBF16(b []byte, y []float32) {
 }
 
 // DecodeQ4_0 decodes a block of Q4_0: float16 d, 16 bytes of 4-bit values q; y = (q-8)*d.
+//
+// Benchmark: BenchmarkBlocks.
 func DecodeQ4_0(b []byte, y []float32) {
 	d, qs := Half(b, 0), b[HalfBytes:]
 
@@ -290,6 +292,8 @@ func DecodeQ4_0(b []byte, y []float32) {
 }
 
 // DecodeQ4_1 decodes a block of Q4_1: float16 d and m, 16 bytes of q; y = q*d + m.
+//
+// Benchmark: BenchmarkBlocks.
 func DecodeQ4_1(b []byte, y []float32) {
 	d, m, qs := Half(b, 0), Half(b, HalfBytes), b[2*HalfBytes:]
 
@@ -301,6 +305,8 @@ func DecodeQ4_1(b []byte, y []float32) {
 
 // DecodeQ5_0 decodes a block of Q5_0: float16 d, 32 fifth bits, 16 bytes of the low 4 bits;
 // y = (q-16)*d.
+//
+// Benchmark: BenchmarkBlocks.
 func DecodeQ5_0(b []byte, y []float32) {
 	d, qh, qs := Half(
 		b,
@@ -317,6 +323,8 @@ func DecodeQ5_0(b []byte, y []float32) {
 }
 
 // DecodeQ5_1 decodes a block of Q5_1: float16 d and m, 32 fifth bits, 16 bytes; y = q*d + m.
+//
+// Benchmark: BenchmarkBlocks.
 func DecodeQ5_1(b []byte, y []float32) {
 	d, m := Half(b, 0), Half(b, HalfBytes)
 	qh, qs := binary.LittleEndian.Uint32(b[2*HalfBytes:]), b[2*HalfBytes+Q5HighBytes:]
@@ -340,6 +348,8 @@ func Q5Values(q byte, qh uint32, j int) (int, int) {
 }
 
 // DecodeQ8_0 decodes a block of Q8_0: float16 d, 32 int8 values q; y = q*d.
+//
+// Benchmark: BenchmarkBlocks.
 func DecodeQ8_0(b []byte, y []float32) {
 	d, qs := Half(b, 0), b[HalfBytes:]
 
@@ -350,6 +360,8 @@ func DecodeQ8_0(b []byte, y []float32) {
 
 // DecodeQ1_0 decodes a block of Q1_0: float16 d, 128 bits; y = d where the bit is 1, else
 // -d (value j is bit j%8 of byte j/8).
+//
+// Benchmark: BenchmarkBlocks.
 func DecodeQ1_0(b []byte, y []float32) {
 	d, qs := Half(b, 0), b[HalfBytes:]
 
@@ -363,6 +375,8 @@ func DecodeQ1_0(b []byte, y []float32) {
 
 // DecodeQ2K decodes a block of Q2_K: 16 scale bytes (4-bit scale, 4-bit min), 64 bytes of
 // 2-bit values, float16 d and dmin.
+//
+// Benchmark: BenchmarkBlocks.
 func DecodeQ2K(b []byte, y []float32) {
 	scales, qs := b[:SubLen16], b[SubLen16:SubLen16+SuperLen/Crumbs]
 	d, dmin := Half(b, SubLen16+SuperLen/Crumbs), Half(b, SubLen16+SuperLen/Crumbs+HalfBytes)
@@ -381,6 +395,8 @@ func DecodeQ2K(b []byte, y []float32) {
 
 // DecodeQ3K decodes a block of Q3_K: 32 bytes of high bits, 64 bytes of 2-bit values, 12
 // bytes of 6-bit scales, float16 d. A value is q - 4, or q if its high bit is set.
+//
+// Benchmark: BenchmarkBlocks.
 func DecodeQ3K(b []byte, y []float32) {
 	hmask, qs := b[:SubLen32], b[SubLen32:SubLen32+SuperLen/Crumbs]
 
@@ -428,6 +444,8 @@ func ScaleMin(scales []byte, j int) (float32, float32) {
 
 // DecodeQ4K decodes a block of Q4_K: float16 d and dmin, 12 bytes of scales, 128 bytes of
 // 4-bit values. Sub-block j (32 values) is d*scale*q - dmin*min.
+//
+// Benchmark: BenchmarkBlocks.
 func DecodeQ4K(b []byte, y []float32) {
 	d, dmin := Half(b, 0), Half(b, HalfBytes)
 	scales, qs := b[KHead:KHead+ScaleBytes], b[KHead+ScaleBytes:]
@@ -442,6 +460,8 @@ func DecodeQ4K(b []byte, y []float32) {
 
 // DecodeQ5K decodes a block of Q5_K: as Q4_K, with 32 bytes of fifth bits before the
 // 4-bit values.
+//
+// Benchmark: BenchmarkBlocks.
 func DecodeQ5K(b []byte, y []float32) {
 	d, dmin := Half(b, 0), Half(b, HalfBytes)
 	scales, qh := b[KHead:KHead+ScaleBytes], b[KHead+ScaleBytes:KHead+ScaleBytes+SubLen32]
@@ -457,6 +477,8 @@ func DecodeQ5K(b []byte, y []float32) {
 
 // DecodeQ6K decodes a block of Q6_K: 128 bytes of the low 4 bits, 64 bytes of the high 2
 // bits, 16 int8 scales, float16 d. y = d*scale*(q-32).
+//
+// Benchmark: BenchmarkBlocks.
 func DecodeQ6K(b []byte, y []float32) {
 	var (
 		at     = SuperLen/Nibbles + SuperLen/Crumbs // the start of the scales
@@ -523,6 +545,8 @@ func EncodeF16(x []float32, b []byte) {
 }
 
 // EncodeQ8_0 writes a block of Q8_0: d = max|x| / 127, q = round(x / d).
+//
+// Benchmark: BenchmarkBlocks.
 func EncodeQ8_0(x []float32, b []byte) {
 	var amax float32
 
@@ -549,6 +573,8 @@ func EncodeQ8_0(x []float32, b []byte) {
 
 // EncodeQ4_0 writes a block of Q4_0: d = -m / 8 for the value m with the largest size,
 // q = min(15, int(x/d + 8.5)).
+//
+// Benchmark: BenchmarkBlocks.
 func EncodeQ4_0(x []float32, b []byte) {
 	var amax, top float32
 
@@ -581,6 +607,8 @@ func EncodeQ4_0(x []float32, b []byte) {
 
 // EncodeQ1_0 writes a block of Q1_0: d = the mean of |x| (summed in order, as ggml), and
 // bit j = 1 if x[j] >= 0.
+//
+// Benchmark: BenchmarkBlocks.
 func EncodeQ1_0(x []float32, b []byte) {
 	var sum float32
 

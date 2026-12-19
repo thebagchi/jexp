@@ -80,6 +80,8 @@ func NewTeam(n int) *Team {
 }
 
 // Resize stops the goroutines of the Team and starts n new ones.
+//
+// No benchmark: starts or stops goroutines (one time for each change of the threads).
 func (t *Team) Resize(n int) {
 	t.Stop()
 
@@ -151,6 +153,8 @@ func WakeWorker(w *TeamWorker) {
 
 // TeamLoop is the loop of a worker: it waits for a job that is not seen, and takes
 // parts of it, until quit is set.
+//
+// Benchmark: BenchmarkTeam.
 func TeamLoop(t *Team, w *TeamWorker, seen *TeamJob) {
 	for {
 		j := NextJob(t, w, seen)
@@ -190,6 +194,8 @@ func NextJob(t *Team, w *TeamWorker, seen *TeamJob) *TeamJob {
 
 // WorkJob takes parts of j until none is left. The goroutine that does the last part
 // wakes Run if it sleeps.
+//
+// Benchmark: BenchmarkTeam.
 func WorkJob(t *Team, j *TeamJob) {
 	for {
 		s := j.next.Add(j.chunk) - j.chunk
@@ -227,6 +233,8 @@ func WaitJob(t *Team, j *TeamJob) {
 
 // Spin calls ready until it gives true (Spin gives true) or SpinTime has passed (Spin
 // gives false).
+//
+// Benchmark: BenchmarkTeam.
 func Spin(ready func() bool) bool {
 	start := time.Now()
 

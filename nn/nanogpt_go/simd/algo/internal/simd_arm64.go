@@ -72,6 +72,8 @@ func PackRows8NEONAsm(ap, a []float32, row, k int)
 
 // PackRowsNEON is PackRowsGo for 8 rows (TileRowsNEON) with NEON: 4 k values a step,
 // the rest in Go.
+//
+// Benchmark: BenchmarkPackRows.
 func PackRowsNEON(ap, a []float32, row, k int) {
 	if k == 0 {
 		return
@@ -102,6 +104,8 @@ func PackRows12NEONAsm(ap, a []float32, row, k int)
 
 // PackColumnsNEON is PackRowsGo for 12 rows (TileWidthNEON: the columns of a panel of B
 // stored as rows) with NEON: 4 k values a step, the rest in Go.
+//
+// Benchmark: BenchmarkPackColumns.
 func PackColumnsNEON(panel, b []float32, col, k int) {
 	if k == 0 {
 		return
@@ -244,6 +248,8 @@ func TileNEON(t *TileArgs) {
 }
 
 // TileNEON8x8 is the narrow tile kernel with NEON: 8 rows, 8 columns.
+//
+// Benchmark: BenchmarkTile.
 func TileNEON8x8(t *TileArgs) {
 	if t.aRow != 1 {
 		panic(ErrTileLayout)

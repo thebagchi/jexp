@@ -1,4 +1,7 @@
 // Package internal is the code of package bench.
+//
+// No benchmark: the bench command measures the speed of the model itself; package gpt has the
+// benchmarks of the work.
 package internal
 
 import (

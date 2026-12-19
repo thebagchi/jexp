@@ -160,6 +160,8 @@ func (s *Splitter) Reset(text string) {
 }
 
 // MoveWide corrects the start bits of the white space characters that are not ASCII.
+//
+// Benchmark: BenchmarkSplit.
 func (s *Splitter) MoveWide() {
 	// The rule for the last white space of a run gives its last byte: move the bit to the
 	// first byte of the character.
@@ -176,6 +178,8 @@ func (s *Splitter) MoveWide() {
 
 // MarkRunes sets the class bits of the characters that are not ASCII, for all their bytes.
 // A byte that is not UTF-8 is a character with no class.
+//
+// Benchmark: BenchmarkSplit.
 func (s *Splitter) MarkRunes() {
 	s.wide = s.wide[:0]
 	next := 0
@@ -196,6 +200,8 @@ func (s *Splitter) MarkRunes() {
 }
 
 // MarkRune sets the bits of a character r with the bytes at to end-1.
+//
+// Benchmark: BenchmarkSplit.
 func (s *Splitter) MarkRune(r rune, at, end int) {
 	if s.rule.Modern() {
 		for i := at + 1; i < end; i++ {
@@ -222,6 +228,8 @@ func (s *Splitter) MarkRune(r rune, at, end int) {
 }
 
 // MarkStarts sets the start bits from the class bits.
+//
+// Benchmark: BenchmarkSplit.
 func (s *Splitter) MarkStarts() {
 	var letter, number, other, space, blank uint64 // the masks of the block before
 
@@ -298,6 +306,8 @@ func (s *Splitter) Next(pos int) int {
 
 // ContractionLen gives the number of bytes of an English word end ('s, 'll) at the start of
 // text, or 0. Such a word end is a piece of its own.
+//
+// Benchmark: BenchmarkSplit.
 func ContractionLen(text string) int {
 	for _, c := range [...]string{"'s", "'d", "'m", "'t", "'ll", "'ve", "'re"} {
 		if strings.HasPrefix(text, c) {

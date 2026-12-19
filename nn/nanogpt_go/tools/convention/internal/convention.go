@@ -1,6 +1,9 @@
 // Package internal is the code of the command convention. It checks two rules of go.md:
 // no block on one line, and two or more local variables that get a value one after the
-// other are in one var block.
+// other are in one var block. A third rule: each function of the code that has a loop has
+// a benchmark (bench.go).
+//
+// No benchmark: a tool of the developers, not a part of the models.
 package internal
 
 import (
@@ -34,20 +37,29 @@ const (
 )
 
 // Options is what the command line asks: whether to put the blocks on lines of their own,
-// and whether to check the generated files too.
+// whether to check the generated files too, and whether to check the benchmarks.
 type Options struct {
 	fix       bool
 	generated bool
+	bench     bool
 }
 
-// NewOptions gives the default options: show the blocks of the files that are not generated.
+// NewOptions gives the default options: show the blocks of the files that are not
+// generated, and the functions without a benchmark.
 func NewOptions() Options {
-	return Options{fix: false, generated: false}
+	return Options{fix: false, generated: false, bench: true}
 }
 
 // WithFix gives o with or without the change of the files.
 func (o Options) WithFix(fix bool) Options {
 	o.fix = fix
+
+	return o
+}
+
+// WithBench gives o with or without the check of the benchmarks (CheckBench).
+func (o Options) WithBench(bench bool) Options {
+	o.bench = bench
 
 	return o
 }
@@ -60,8 +72,9 @@ func (o Options) WithGenerated(generated bool) Options {
 }
 
 // Run checks the Go files under each directory of dirs (the current directory when there
-// is none), writes each block on one line to out, and with fix puts each on lines of its
-// own. Generated files are left out unless the options ask for them.
+// is none), writes each block on one line, each run of := statements and each function
+// without a benchmark to out, and with fix changes the first two. Generated files are left
+// out unless the options ask for them.
 func Run(out io.Writer, dirs []string, o Options) int {
 	if len(dirs) == 0 {
 		dirs = []string{"."}
@@ -70,28 +83,47 @@ func Run(out io.Writer, dirs []string, o Options) int {
 	code := ExitOK
 
 	for _, dir := range dirs {
-		files, err := GoFiles(dir)
+		found, err := CheckDir(out, dir, o)
 		if err != nil {
 			_, _ = fmt.Fprintln(out, err)
 
 			return ExitError
 		}
 
-		for _, file := range files {
-			found, err := CheckFile(out, file, o)
-			if err != nil {
-				_, _ = fmt.Fprintln(out, err)
-
-				return ExitError
-			}
-
-			if found && !o.fix {
-				code = ExitFound
-			}
+		if found {
+			code = ExitFound
 		}
 	}
 
 	return code
+}
+
+// CheckDir checks the Go files under dir (CheckFile, and CheckBench when the options ask)
+// and tells whether it found something that -fix does not change.
+func CheckDir(out io.Writer, dir string, o Options) (bool, error) {
+	files, err := GoFiles(dir)
+	if err != nil {
+		return false, err
+	}
+
+	result := false
+
+	for _, file := range files {
+		found, err := CheckFile(out, file, o)
+		if err != nil {
+			return false, err
+		}
+
+		result = result || found && !o.fix
+	}
+
+	if !o.bench {
+		return result, nil
+	}
+
+	found, err := CheckBench(out, files, o)
+
+	return result || found, err
 }
 
 // GoFiles gives the Go files under dir, without the directories whose name starts with a

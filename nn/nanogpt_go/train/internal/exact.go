@@ -94,6 +94,8 @@ func (t *Trainer) ExactLoss(split *data.Tokens) Exact {
 }
 
 // Score runs the model on the rows of the evaluation batch and adds the losses to e.
+//
+// Benchmark: BenchmarkExactLoss.
 func (t *Trainer) Score(e *Exact, rows, seqLen int) {
 	t.m.Forward(t.ex[:rows*seqLen], t.ey[:rows*seqLen], rows, seqLen)
 

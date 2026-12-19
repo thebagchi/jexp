@@ -271,6 +271,8 @@ func Encode(j Job) (Stats, error) {
 
 // Split reads the parts of the text and gives part i to goroutine i mod workers. A read
 // error goes to the goroutine of the next part.
+//
+// Benchmark: BenchmarkEncode.
 func (j Job) Split(ctx context.Context, ins []chan Piece) {
 	defer func() {
 		for _, in := range ins {
@@ -305,6 +307,8 @@ func (j Job) Split(ctx context.Context, ins []chan Piece) {
 }
 
 // Work encodes the parts of one goroutine, in their order.
+//
+// Benchmark: BenchmarkEncode.
 func (j Job) Work(ctx context.Context, in <-chan Piece, out chan<- Piece) {
 	defer close(out)
 
@@ -324,6 +328,8 @@ func (j Job) Work(ctx context.Context, in <-chan Piece, out chan<- Piece) {
 
 // Collect writes the token ids of the parts in the order of the text, and a progress line
 // for each ProgressBytes of text.
+//
+// Benchmark: BenchmarkEncode.
 func (j Job) Collect(outs []chan Piece) (Stats, error) {
 	var (
 		s     Stats
@@ -387,6 +393,8 @@ func NextPart(r io.Reader, carry []byte, size int) (string, []byte, error) {
 
 // CutPoint gives the end of the part in b: after the last empty line, after the last new
 // line, or before the last character.
+//
+// Benchmark: BenchmarkEncode.
 func CutPoint(b []byte) int {
 	if i := bytes.LastIndex(b, []byte(EmptyLine)); i > 0 {
 		return i + len(EmptyLine)
@@ -406,6 +414,8 @@ func CutPoint(b []byte) int {
 }
 
 // EncodePart gives the token ids of a text as uint16 values, and the number of tokens.
+//
+// Benchmark: BenchmarkEncode.
 func EncodePart(vocab *tokenizer.Vocab, text string) ([]byte, int, error) {
 	ids, err := vocab.Encode(text)
 	if err != nil {

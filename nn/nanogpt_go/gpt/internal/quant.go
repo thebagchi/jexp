@@ -128,6 +128,8 @@ func (m *GPT) Quantize(kind algo.QKind) error {
 }
 
 // Quantized tells if the model has a quantized tensor.
+//
+// No benchmark: a loop over the list of tensors, not over data.
 func (m *GPT) Quantized() bool {
 	for _, t := range m.quant {
 		if t != nil {
@@ -188,6 +190,8 @@ func LmHead(m *GPT) Affine {
 }
 
 // QuantParams gives the number of weights in the quantized tensors.
+//
+// No benchmark: a sum over the list of tensors, not over data.
 func (m *GPT) QuantParams() int {
 	n := 0
 

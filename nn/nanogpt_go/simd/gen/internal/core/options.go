@@ -1,6 +1,8 @@
 // Package core holds what the stages of the generator share: the options, the files and
 // errors, the external tools (zig, the C compilers, the Go assembler), the templates, and
 // the views of the headers and calls.
+//
+// No benchmark: a tool of the developers, not a part of the models.
 package core
 
 import (

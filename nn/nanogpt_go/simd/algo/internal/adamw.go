@@ -73,6 +73,8 @@ func (a *AdamArgs) Part(s, e int) AdamArgs {
 
 // AdamWGo is the AdamW step in pure Go, as torch.optim.AdamW: p = p*(1 - lr*wd) -
 // lr/bc1 * m / (sqrt(v)/sqrt(bc2) + eps), after the update of m and v.
+//
+// Benchmark: BenchmarkAdamW.
 func AdamWGo(a *AdamArgs) {
 	n := len(a.p)
 	p, g, m, v := a.p, a.g[:n], a.m[:n], a.v[:n]
