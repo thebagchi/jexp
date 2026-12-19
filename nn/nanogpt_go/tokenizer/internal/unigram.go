@@ -54,8 +54,10 @@ func Texts(tokens [][]byte) []string {
 
 // Append adds the token ids of a text to ids.
 func (u *Unigram) Append(ids []int32, text string) ([]int32, error) {
-	lattice := NewLattice(u.trie, u.values, u.unknown)
-	split := NewSplitter(u.kernels, RuleWords)
+	var (
+		lattice = NewLattice(u.trie, u.values, u.unknown)
+		split   = NewSplitter(u.kernels, RuleWords)
+	)
 	split.Reset(text)
 
 	for at := 0; at < len(text); {

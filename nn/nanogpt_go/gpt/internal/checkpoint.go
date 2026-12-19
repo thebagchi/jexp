@@ -155,6 +155,10 @@ func Load(path string) (*GPT, Info, error) {
 // Save writes the model to path: first to a temporary file in the same folder, then it
 // renames the file, so that a crash never leaves a half-written model file.
 func (m *GPT) Save(path string, info Info) error {
+	if m.Quantized() {
+		return fmt.Errorf("%w: a model file has float32 tensors only", ErrQuantized)
+	}
+
 	h, err := Header(m, info)
 	if err != nil {
 		return err
@@ -190,24 +194,26 @@ func (m *GPT) Save(path string, info Info) error {
 func Header(m *GPT, info Info) (FileHeader, error) {
 	var h FileHeader
 
-	values := []int{
-		m.cfg.blockSize,
-		m.cfg.vocabSize,
-		m.cfg.nLayer,
-		m.cfg.nHead,
-		m.cfg.nEmbd,
-		info.iterNum,
-		m.step,
-	}
-	targets := []*int32{
-		&h.blockSize,
-		&h.vocabSize,
-		&h.nLayer,
-		&h.nHead,
-		&h.nEmbd,
-		&h.iterNum,
-		&h.step,
-	}
+	var (
+		values = []int{
+			m.cfg.blockSize,
+			m.cfg.vocabSize,
+			m.cfg.nLayer,
+			m.cfg.nHead,
+			m.cfg.nEmbd,
+			info.iterNum,
+			m.step,
+		}
+		targets = []*int32{
+			&h.blockSize,
+			&h.vocabSize,
+			&h.nLayer,
+			&h.nHead,
+			&h.nEmbd,
+			&h.iterNum,
+			&h.step,
+		}
+	)
 
 	for i, v := range values {
 		if v < 0 || v > math.MaxInt32 {

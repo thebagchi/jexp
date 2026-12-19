@@ -10,8 +10,10 @@ import (
 func TestModuleRoot(t *testing.T) {
 	t.Parallel()
 
-	root := t.TempDir()
-	below := filepath.Join(root, "a", "b")
+	var (
+		root  = t.TempDir()
+		below = filepath.Join(root, "a", "b")
+	)
 
 	if err := MakeDir(below); err != nil {
 		t.Fatal(err)

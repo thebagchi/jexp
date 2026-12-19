@@ -19,8 +19,10 @@ func AdamWNEONAsm(a *AdamArgs)
 
 // AdamWNEON is AdamWGo with NEON.
 func AdamWNEON(a *AdamArgs) {
-	n := len(a.p)
-	n4 := n &^ (AdamLanes - 1)
+	var (
+		n  = len(a.p)
+		n4 = n &^ (AdamLanes - 1)
+	)
 
 	if n4 > 0 {
 		part := a.Part(0, n4)

@@ -71,9 +71,11 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 		AllocActs(m, max(1, m.maxB), m.cfg.blockSize)
 	}
 
-	vocab := m.cfg.vocabSize
-	seq := slices.Clone(prompt)
-	scores := make([]float64, vocab)
+	var (
+		vocab  = m.cfg.vocabSize
+		seq    = slices.Clone(prompt)
+		scores = make([]float64, vocab)
+	)
 
 	for range opt.maxNewTokens {
 		cond := seq[max(0, len(seq)-m.cfg.blockSize):]
@@ -119,8 +121,10 @@ func DrawToken(scores []float64, rng *rand.Rand) int32 {
 		sum += scores[i]
 	}
 
-	target := rng.Float64() * sum
-	last := int32(0)
+	var (
+		target = rng.Float64() * sum
+		last   = int32(0)
+	)
 
 	for i, p := range scores {
 		if p == 0 {

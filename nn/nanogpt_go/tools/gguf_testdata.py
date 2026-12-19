@@ -12,7 +12,7 @@ import numpy as np
 OUT        = "gguf/internal/testdata/ref.gguf"
 BLOCKS     = 4
 SEED       = 1
-SRC_SHAPE  = (2, 64)
+SRC_SHAPE  = (2, 128)
 
 # The byte offsets of the float16 fields (d, dmin or m) in a block of each type.
 HALF_FIELDS = {
@@ -26,6 +26,7 @@ HALF_FIELDS = {
     "Q4_K": [0, 2],
     "Q5_K": [0, 2],
     "Q6_K": [208],
+    "Q1_0": [0],
 }
 
 # The types that nanogpt_go writes, other than F32.
@@ -33,6 +34,7 @@ WRITE_TYPES = [
     "F16",
     "Q8_0",
     "Q4_0",
+    "Q1_0",
 ]
 
 

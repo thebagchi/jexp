@@ -136,8 +136,10 @@ func (g *Gen) WriteGo(ctx context.Context) error {
 		return err
 	}
 
-	set := Translate(rt, all)
-	version := IntelVersion(g.o.Intel())
+	var (
+		set     = Translate(rt, all)
+		version = IntelVersion(g.o.Intel())
+	)
 
 	for round := 0; ; round++ {
 		if err := set.Write(inner, version); err != nil {

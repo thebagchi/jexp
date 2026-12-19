@@ -177,9 +177,11 @@ func SetVocabKeys(b *Builder, vocab *tokenizer.Vocab, vocabSize int) {
 
 // TokenList gives the text and the type of each token id below vocabSize.
 func TokenList(vocab *tokenizer.Vocab, vocabSize int) ([]string, []int32) {
-	runes := ByteRunes()
-	tokens := make([]string, vocabSize)
-	types := make([]int32, vocabSize)
+	var (
+		runes  = ByteRunes()
+		tokens = make([]string, vocabSize)
+		types  = make([]int32, vocabSize)
+	)
 
 	for id := range vocabSize {
 		switch {
@@ -198,8 +200,10 @@ func TokenList(vocab *tokenizer.Vocab, vocabSize int) ([]string, []int32) {
 // Merges gives the merge rules "left right" in the order of the token ids: each pair of
 // tokens that makes a token, as the encoder of package tokenizer joins them.
 func Merges(vocab *tokenizer.Vocab) []string {
-	runes := ByteRunes()
-	index := make(map[string]bool, vocab.Size())
+	var (
+		runes = ByteRunes()
+		index = make(map[string]bool, vocab.Size())
+	)
 
 	for id := range vocab.Size() {
 		index[string(vocab.Token(id))] = true
@@ -285,8 +289,11 @@ func BPEVocab(g *File) (*tokenizer.Vocab, error) {
 func TokenBytes(g *File, names []string) ([][]byte, error) {
 	types, _ := g.Value(KeyTokenTypes)
 	typeOf, _ := types.([]int32)
-	bytes := RuneBytes()
-	tokens := make([][]byte, len(names))
+
+	var (
+		bytes  = RuneBytes()
+		tokens = make([][]byte, len(names))
+	)
 
 	for id, name := range names {
 		typ := TokenNormal

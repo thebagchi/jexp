@@ -29,6 +29,7 @@ const (
 	TypeF16  = internal.TypeF16
 	TypeQ8_0 = internal.TypeQ8_0
 	TypeQ4_0 = internal.TypeQ4_0
+	TypeQ1_0 = internal.TypeQ1_0
 )
 
 // The errors of Open, Load and Export.
@@ -65,7 +66,9 @@ func Open(path string) (*File, error) {
 }
 
 // Load reads a GGUF file of the architecture "gpt2" into a model and its vocabulary. The
-// quantized tensors become float32 values.
+// Q8_0, Q4_0 and Q1_0 matrices stay quantized (the model needs about the memory of the
+// file); the matrices of the other quantized types become Q8_0, and the float matrices
+// float32. A quantized model can only do the forward pass.
 //
 // Example:
 //
@@ -85,6 +88,24 @@ func Open(path string) (*File, error) {
 //	fmt.Println(vocab.Decode(model.Generate(ids, opt)))
 func Load(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
 	return internal.Load(path)
+}
+
+// LoadFloat reads a GGUF file as Load, but all tensors become float32 values: the model
+// can be trained, saved and exported.
+//
+// Example:
+//
+//	model, vocab, err := gguf.LoadFloat("gpt2-q4_k_m.gguf")
+//	if err != nil {
+//		return err
+//	}
+//
+//	opt := gguf.NewExportOptions("gpt2-q8_0.gguf").WithType(gguf.TypeQ8_0)
+//	if err := gguf.Export(model, vocab, opt); err != nil {
+//		return err
+//	}
+func LoadFloat(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
+	return internal.LoadFloat(path)
 }
 
 // Export writes a model and its vocabulary as a GGUF file that llama.cpp can read.

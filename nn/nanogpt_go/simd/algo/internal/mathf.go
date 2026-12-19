@@ -71,9 +71,12 @@ func Expf(x float32) float32 {
 		return 0
 	}
 
-	n := float32(math.Floor(float64(x*Log2e + Half)))
-	r := x - n*Ln2Hi - n*Ln2Lo
-	p := ((((ExpP0*r+ExpP1)*r+ExpP2)*r+ExpP3)*r+ExpP4)*r + ExpP5
+	var (
+		n = float32(math.Floor(float64(x*Log2e + Half)))
+		r = x - n*Ln2Hi - n*Ln2Lo
+		p = ((((ExpP0*r+ExpP1)*r+ExpP2)*r+ExpP3)*r+ExpP4)*r + ExpP5
+	)
+
 	p = p*r*r + r + 1
 
 	// n is -126..128; 2^128 is not a float32, so that case uses 2^127 * 2
@@ -111,8 +114,10 @@ func NormCDF(x float32) float32 {
 
 // ErfcPos gives erfc(x) = 1 - erf(x) for x >= 0.
 func ErfcPos(x float32) float32 {
-	t := 1 / (1 + ErfP*x)
-	poly := ((((ErfA5*t+ErfA4)*t+ErfA3)*t+ErfA2)*t + ErfA1) * t
+	var (
+		t    = 1 / (1 + ErfP*x)
+		poly = ((((ErfA5*t+ErfA4)*t+ErfA3)*t+ErfA2)*t + ErfA1) * t
+	)
 
 	return poly * Expf(-x*x)
 }

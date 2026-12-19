@@ -25,8 +25,10 @@ func TestClassify(t *testing.T) {
 	_, _ = rand.NewChaCha8([32]byte{}).Read(random)
 	raw = append(raw, random...)
 
-	text := string(raw)
-	want := make([]ByteMasks, values+blocks)
+	var (
+		text = string(raw)
+		want = make([]ByteMasks, values+blocks)
+	)
 	ClassifyGo(want, text)
 
 	for _, k := range AllKernels() {

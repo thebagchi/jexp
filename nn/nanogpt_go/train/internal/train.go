@@ -157,8 +157,10 @@ func Run(opt Options, ex gpt.Exec) error {
 
 // Setup opens the data, makes or loads the model and makes the batch buffers.
 func (t *Trainer) Setup(ex gpt.Exec) error {
-	s := &t.s
-	tokens := s.gradientAccumulationSteps * s.batchSize * s.blockSize
+	var (
+		s      = &t.s
+		tokens = s.gradientAccumulationSteps * s.batchSize * s.blockSize
+	)
 	t.Printf("tokens per iteration will be: %s\n", Commas(tokens))
 
 	if err := os.MkdirAll(s.outDir, DirMode); err != nil {
@@ -252,8 +254,10 @@ func (t *Trainer) InitModel() error {
 
 // LoadModel loads the model of init_from (resume or a model file).
 func (t *Trainer) LoadModel() error {
-	s := &t.s
-	resume := s.initFrom == InitResume
+	var (
+		s      = &t.s
+		resume = s.initFrom == InitResume
+	)
 
 	path := s.initFrom
 	if resume {
@@ -315,8 +319,10 @@ func (t *Trainer) VocabSize() (int, error) {
 
 // Loop is the training loop of train.py.
 func (t *Trainer) Loop() error {
-	s := &t.s
-	tokens := s.gradientAccumulationSteps * s.batchSize * s.blockSize
+	var (
+		s      = &t.s
+		tokens = s.gradientAccumulationSteps * s.batchSize * s.blockSize
+	)
 	t.splits[SplitTrain].Batch(t.rng, t.x, t.y, s.blockSize)
 
 	t0 := time.Now()
@@ -334,9 +340,12 @@ func (t *Trainer) Loop() error {
 			return nil
 		}
 
-		loss := t.Step(lr)
-		t1 := time.Now()
-		dt := t1.Sub(t0)
+		var (
+			loss = t.Step(lr)
+			t1   = time.Now()
+			dt   = t1.Sub(t0)
+		)
+
 		t0 = t1
 
 		if t.iterNum%s.logInterval == 0 {
@@ -463,8 +472,10 @@ func (t *Trainer) LearningRate(it int) float64 {
 		return s.minLR
 	}
 
-	ratio := float64(it-s.warmupIters) / float64(s.lRDecayIters-s.warmupIters)
-	coeff := Half * (1 + math.Cos(math.Pi*ratio))
+	var (
+		ratio = float64(it-s.warmupIters) / float64(s.lRDecayIters-s.warmupIters)
+		coeff = Half * (1 + math.Cos(math.Pi*ratio))
+	)
 
 	return s.minLR + coeff*(s.learningRate-s.minLR)
 }
@@ -496,8 +507,10 @@ func SeedOf(n int) uint64 {
 
 // Commas writes n with a comma between each group of three digits, as {:,} in Python.
 func Commas(n int) string {
-	digits := strconv.Itoa(n)
-	start := 0
+	var (
+		digits = strconv.Itoa(n)
+		start  = 0
+	)
 
 	if n < 0 {
 		start = 1

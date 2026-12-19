@@ -52,8 +52,10 @@ func TestTransition(t *testing.T) {
 
 	const size = 500
 
-	text := ReadReadme(t)
-	opt := NewOptions(KindSuperBPE, size)
+	var (
+		text = ReadReadme(t)
+		opt  = NewOptions(KindSuperBPE, size)
+	)
 
 	got, err := TrainWith(text, opt.WithTransition(size))
 	if err != nil {
@@ -140,9 +142,11 @@ func TestSuperCuts(t *testing.T) {
 
 	const random = 300
 
-	readme := ReadReadme(t)
-	rng := rand.New(rand.NewPCG(1, 2))
-	words := strings.SplitAfter(readme, " ")
+	var (
+		readme = ReadReadme(t)
+		rng    = rand.New(rand.NewPCG(1, 2))
+		words  = strings.SplitAfter(readme, " ")
+	)
 
 	texts := make([]string, 0, random)
 	texts = append(texts, readme, strings.Repeat("the ", 300), strings.Repeat(" ", 300))

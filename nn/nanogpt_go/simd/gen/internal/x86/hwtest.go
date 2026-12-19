@@ -177,8 +177,10 @@ func (b *HwBuild) AddParam(p Param) error {
 
 // Entries gives an entry for each choice of the immediates.
 func (b *HwBuild) Entries() []HwEntry {
-	combos := Combos(b.imms)
-	out := make([]HwEntry, 0, len(combos))
+	var (
+		combos = Combos(b.imms)
+		out    = make([]HwEntry, 0, len(combos))
+	)
 
 	for _, k := range combos {
 		e := b.base

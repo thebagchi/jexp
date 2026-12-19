@@ -35,11 +35,32 @@ wandb_run_name='mini-gpt'
 		t.Fatal(err)
 	}
 
-	got := []any{
-		s.outDir, s.gradientAccumulationSteps, s.batchSize, s.dropout, s.learningRate,
-		s.alwaysSaveCheckpoint, s.wandbRunName, s.device, s.minLR, s.initFrom,
-	}
-	want := []any{"out-test", 40, 12, 0.2, 1e-3, false, "mini-gpt", "cpu", 1.0, "resume"}
+	var (
+		got = []any{
+			s.outDir,
+			s.gradientAccumulationSteps,
+			s.batchSize,
+			s.dropout,
+			s.learningRate,
+			s.alwaysSaveCheckpoint,
+			s.wandbRunName,
+			s.device,
+			s.minLR,
+			s.initFrom,
+		}
+		want = []any{
+			"out-test",
+			40,
+			12,
+			0.2,
+			1e-3,
+			false,
+			"mini-gpt",
+			"cpu",
+			1.0,
+			"resume",
+		}
+	)
 
 	for i := range want {
 		if got[i] != want[i] {

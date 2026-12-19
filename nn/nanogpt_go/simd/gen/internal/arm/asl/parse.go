@@ -96,8 +96,10 @@ func LexAslLine(line string, ln int) ([]Token, error) {
 			continue
 		}
 
-		tok := Token{kind: Punct, text: "", line: ln, col: i, space: space}
-		n := TokenLen(line[i:], &tok)
+		var (
+			tok = Token{kind: Punct, text: "", line: ln, col: i, space: space}
+			n   = TokenLen(line[i:], &tok)
+		)
 
 		if n == 0 {
 			return nil, fmt.Errorf("%w: line %d: %q", core.ErrAsl, ln, line[i:])
@@ -471,8 +473,10 @@ func (p *Parser) Body(line, col int) ([]*Stmt, error) {
 
 // If parses an if statement with its elsif and else arms.
 func (p *Parser) If() (*Stmt, error) {
-	head := p.Next()
-	s := NewAslStmt(IfStmt, head.line)
+	var (
+		head = p.Next()
+		s    = NewAslStmt(IfStmt, head.line)
+	)
 
 	for {
 		cond, err := p.Expr()
@@ -539,8 +543,11 @@ func (p *Parser) ArmHere(word string, head Token) bool {
 
 // For parses a loop: for v = a to b, or downto.
 func (p *Parser) For() (*Stmt, error) {
-	head := p.Next()
-	s := NewAslStmt(For, head.line)
+	var (
+		head = p.Next()
+		s    = NewAslStmt(For, head.line)
+	)
+
 	s.names = []string{p.Next().text}
 
 	if err := p.Expect("="); err != nil {
@@ -577,8 +584,10 @@ func (p *Parser) For() (*Stmt, error) {
 
 // Case parses a case statement: case e of, then its when and otherwise arms.
 func (p *Parser) Case() (*Stmt, error) {
-	head := p.Next()
-	s := NewAslStmt(Case, head.line)
+	var (
+		head = p.Next()
+		s    = NewAslStmt(Case, head.line)
+	)
 
 	var err error
 

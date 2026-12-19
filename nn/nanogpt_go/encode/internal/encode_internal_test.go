@@ -32,8 +32,10 @@ func TestEncode(t *testing.T) {
 
 	for _, workers := range []int{1, 3, 8} {
 		for _, chunk := range []int{MinChunk, 5000, 1 << 20} {
-			opt := NewOptions("", "", "").WithWorkers(workers).WithChunk(chunk)
-			got := EncodeText(t, vocab, text, opt)
+			var (
+				opt = NewOptions("", "", "").WithWorkers(workers).WithChunk(chunk)
+				got = EncodeText(t, vocab, text, opt)
+			)
 
 			if vocab.Decode(got) != text {
 				t.Errorf("workers %d, chunk %d: no round trip", workers, chunk)

@@ -97,8 +97,10 @@ func ArmBytes(x any) V {
 
 // ArmInto writes the low bits of v into the Go value that out points to.
 func ArmInto(v V, out any) {
-	e := reflect.ValueOf(out).Elem()
-	b := make([]byte, len(ArmAppend(nil, e)))
+	var (
+		e = reflect.ValueOf(out).Elem()
+		b = make([]byte, len(ArmAppend(nil, e)))
+	)
 	ToBytes(Fit(v, len(b)*ByteBits), b, KU)
 	ArmFill(b, e)
 }
@@ -116,8 +118,10 @@ func (s *ArmState) ArmMap(at uint64, x any) {
 
 // ArmUnmap reads the bytes of memory at the address back into a slice.
 func (s *ArmState) ArmUnmap(at uint64, x any) {
-	v := reflect.ValueOf(x)
-	b := make([]byte, len(ArmAppend(nil, v)))
+	var (
+		v = reflect.ValueOf(x)
+		b = make([]byte, len(ArmAppend(nil, v)))
+	)
 	s.ReadBytes(at, b)
 	ArmFill(b, v)
 }

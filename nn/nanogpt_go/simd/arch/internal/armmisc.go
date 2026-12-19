@@ -119,8 +119,20 @@ func MatMulAdd(addend, op1, op2 V, unsigned1, unsigned2 bool) V {
 			sum := IntOf(UInt(Elem(addend, MatRows*i+j, MatElem)))
 
 			for k := range MatBytes {
-				a := IntOf(ArmInt(Elem(op1, MatBytes*i+k, ByteBits), unsigned1))
-				b := IntOf(ArmInt(Elem(op2, MatBytes*j+k, ByteBits), unsigned2))
+				var (
+					a = IntOf(
+						ArmInt(
+							Elem(op1, MatBytes*i+k, ByteBits),
+							unsigned1,
+						),
+					)
+					b = IntOf(
+						ArmInt(
+							Elem(op2, MatBytes*j+k, ByteBits),
+							unsigned2,
+						),
+					)
+				)
 				sum.Add(sum, new(big.Int).Mul(a, b))
 			}
 

@@ -56,8 +56,12 @@ func NewAdamState(rng *rand.Rand, n int) AdamState {
 // AdamExact does the AdamW step of step count step in float64.
 func AdamExact(s AdamState, step int) {
 	lr, wd, b1, b2, eps := TestLR, TestDecay, TestBeta1, TestBeta2, TestAdamEp
-	bc1 := 1 - math.Pow(b1, float64(step))
-	bc2 := 1 - math.Pow(b2, float64(step))
+
+	var (
+		bc1 = 1 - math.Pow(b1, float64(step))
+		bc2 = 1 - math.Pow(b2, float64(step))
+	)
+
 	p, g, m, v := s.f64[0], s.f64[1], s.f64[2], s.f64[3]
 
 	for i := range p {

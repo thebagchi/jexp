@@ -185,8 +185,10 @@ func (e *SuperEncoder) AddWords(text string) error {
 	w.split.Reset(text)
 
 	for at := 0; at < len(text); {
-		end := w.split.Next(at)
-		start := len(w.out)
+		var (
+			end   = w.split.Next(at)
+			start = len(w.out)
+		)
 
 		if err := w.AddWord(text, at, end); err != nil {
 			return err

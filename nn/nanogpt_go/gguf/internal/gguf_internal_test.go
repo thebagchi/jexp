@@ -5,10 +5,12 @@ import (
 	"math"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -43,24 +45,26 @@ func OpenRef(t *testing.T) *File {
 func TestReadKeys(t *testing.T) {
 	t.Parallel()
 
-	g := OpenRef(t)
-	want := map[string]any{
-		"test.string":   "GGUF ä",
-		"test.uint8":    uint8(200),
-		"test.int8":     int8(-100),
-		"test.uint16":   uint16(60000),
-		"test.int16":    int16(-30000),
-		"test.uint32":   uint32(4000000000),
-		"test.int32":    int32(-2000000000),
-		"test.float32":  float32(1.5),
-		"test.uint64":   uint64(1 << 40),
-		"test.int64":    int64(-(1 << 40)),
-		"test.float64":  0.1,
-		"test.bool":     true,
-		"test.strings":  []string{"a", "bc", ""},
-		"test.int32s":   []int32{1, -2, 3},
-		"test.float32s": []float32{0.5, 1.5},
-	}
+	var (
+		g    = OpenRef(t)
+		want = map[string]any{
+			"test.string":   "GGUF ä",
+			"test.uint8":    uint8(200),
+			"test.int8":     int8(-100),
+			"test.uint16":   uint16(60000),
+			"test.int16":    int16(-30000),
+			"test.uint32":   uint32(4000000000),
+			"test.int32":    int32(-2000000000),
+			"test.float32":  float32(1.5),
+			"test.uint64":   uint64(1 << 40),
+			"test.int64":    int64(-(1 << 40)),
+			"test.float64":  0.1,
+			"test.bool":     true,
+			"test.strings":  []string{"a", "bc", ""},
+			"test.int32s":   []int32{1, -2, 3},
+			"test.float32s": []float32{0.5, 1.5},
+		}
+	)
 
 	for key, w := range want {
 		if v, ok := g.Value(key); !ok || !reflect.DeepEqual(v, w) {
@@ -133,7 +137,7 @@ func TestQuantize(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	for _, typ := range []Type{TypeF16, TypeQ8_0, TypeQ4_0} {
+	for _, typ := range []Type{TypeF16, TypeQ8_0, TypeQ4_0, TypeQ1_0} {
 		_, want, err := g.RawTensor("quant." + typ.String())
 		if err != nil {
 			t.Fatal(err)
@@ -188,17 +192,19 @@ func TestHalf(t *testing.T) {
 func TestWriteRead(t *testing.T) {
 	t.Parallel()
 
-	path := filepath.Join(t.TempDir(), "test.gguf")
-	keys := map[string]any{
-		"a.string":  "text",
-		"a.uint32":  uint32(7),
-		"a.int64":   int64(-3),
-		"a.float32": float32(0.25),
-		"a.bool":    true,
-		"a.strings": []string{"x", "yz"},
-		"a.bytes":   []uint8{1, 2, 3},
-		"a.int32s":  []int32{-1, 5},
-	}
+	var (
+		path = filepath.Join(t.TempDir(), "test.gguf")
+		keys = map[string]any{
+			"a.string":  "text",
+			"a.uint32":  uint32(7),
+			"a.int64":   int64(-3),
+			"a.float32": float32(0.25),
+			"a.bool":    true,
+			"a.strings": []string{"x", "yz"},
+			"a.bytes":   []uint8{1, 2, 3},
+			"a.int32s":  []int32{-1, 5},
+		}
+	)
 
 	b := NewBuilder()
 	for k, v := range keys {
@@ -281,8 +287,12 @@ func TestModel(t *testing.T) {
 	vocab := SmallVocab(t)
 
 	for _, bias := range []bool{false, true} {
-		cfg := gpt.NewConfig(16, vocab.Size()+3).WithLayers(2, 2, BlockLen).WithBias(bias)
-		m := gpt.New(cfg)
+		var (
+			cfg = gpt.NewConfig(16, vocab.Size()+3).
+				WithLayers(2, 2, BlockLen).
+				WithBias(bias)
+			m = gpt.New(cfg)
+		)
 		m.InitWeights(1)
 
 		for i := range m.Params() { // biases that are not zero
@@ -309,6 +319,61 @@ func TestModel(t *testing.T) {
 	}
 }
 
+// TestQuantModel writes a model with quantized matrices and reads it with Load (the
+// matrices stay quantized) and with float (all float32): the decoded rows of each
+// quantized matrix must be the float32 values.
+func TestQuantModel(t *testing.T) {
+	t.Parallel()
+
+	var (
+		vocab = SmallVocab(t)
+		cfg   = gpt.NewConfig(16, vocab.Size()+3).WithLayers(2, 2, Q1Len).WithBias(true)
+		m     = gpt.New(cfg)
+	)
+
+	m.InitWeights(2)
+
+	for _, typ := range []Type{TypeQ8_0, TypeQ4_0, TypeQ1_0} {
+		path := filepath.Join(t.TempDir(), "model.gguf")
+		if err := Export(m, vocab, NewExportOptions(path).WithType(typ)); err != nil {
+			t.Fatal(err)
+		}
+
+		q, _, err := Load(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		f, _, err := LoadFloat(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if !q.Quantized() || f.Quantized() {
+			t.Fatalf("%v: quantized %v, float %v", typ, q.Quantized(), f.Quantized())
+		}
+
+		for _, i := range gpt.QuantTensors() {
+			CompareDecoded(t, q.QuantTensor(i), f.Tensor(i))
+		}
+	}
+}
+
+// CompareDecoded compares the decoded rows of a quantized matrix with float32 values.
+func CompareDecoded(t *testing.T, qm *algo.QMatrix, want []float32) {
+	t.Helper()
+
+	row := make([]float32, qm.Cols())
+
+	for r := range qm.Rows() {
+		qm.DecodeRow(row, r, 0)
+
+		if !slices.Equal(row, want[r*qm.Cols():(r+1)*qm.Cols()]) {
+			t.Fatalf("%v: row %d is not the float32 row", qm.Kind(), r)
+		}
+	}
+}
+
 // SmallVocab trains a small byte-level BPE vocabulary.
 func SmallVocab(t *testing.T) *tokenizer.Vocab {
 	t.Helper()
@@ -328,8 +393,10 @@ func SmallVocab(t *testing.T) *tokenizer.Vocab {
 func TestBPEVocab(t *testing.T) {
 	t.Parallel()
 
-	vocab := SmallVocab(t)
-	b := NewBuilder()
+	var (
+		vocab = SmallVocab(t)
+		b     = NewBuilder()
+	)
 	SetVocabKeys(b, vocab, vocab.Size()+2)
 
 	b.keys = b.keys[1:] // the first key is nanogpt_go.vocab
@@ -372,8 +439,10 @@ func TestBPEVocab(t *testing.T) {
 func TestByteRunes(t *testing.T) {
 	t.Parallel()
 
-	runes := ByteRunes()
-	seen := map[rune]bool{}
+	var (
+		runes = ByteRunes()
+		seen  = map[rune]bool{}
+	)
 
 	for _, r := range runes {
 		seen[r] = true
@@ -386,5 +455,47 @@ func TestByteRunes(t *testing.T) {
 			runes[' '],
 			runes['\n'],
 		)
+	}
+}
+
+// F32Bytes is the size of a float32 value.
+const (
+	F32Bytes = 4
+)
+
+// BenchmarkBlocks measures Dequantize and Quantize of 768 x 768 values for each type that
+// Export writes; the bytes are the float32 values.
+func BenchmarkBlocks(b *testing.B) {
+	const n = 768 * 768
+
+	x := make([]float32, n)
+	for i := range x {
+		x[i] = float32(math.Sin(float64(i)))
+	}
+
+	for _, typ := range []Type{TypeF16, TypeQ8_0, TypeQ4_0, TypeQ1_0} {
+		raw, err := Quantize(typ, x)
+		if err != nil {
+			b.Fatal(err)
+		}
+
+		b.Run("decode/"+typ.String(), func(b *testing.B) {
+			b.SetBytes(n * F32Bytes)
+
+			for b.Loop() {
+				if _, err := Dequantize(typ, raw, n); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+		b.Run("encode/"+typ.String(), func(b *testing.B) {
+			b.SetBytes(n * F32Bytes)
+
+			for b.Loop() {
+				if _, err := Quantize(typ, x); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
 	}
 }

@@ -180,13 +180,18 @@ func SimdKernels() []*Kernels {
 		normBackward: NormBackwardNEON,
 		classify:     ClassifyNEON,
 		minIndex:     MinIndexNEON,
+		dot4q8:       Dot4Q8NEON,
+		dot4q4:       Dot4Q4NEON,
+		dot4q1:       Dot4Q1NEON,
 	}}
 }
 
 // Dot4NEON is dot4 with NEON.
 func Dot4NEON(x []float32, stride int, w []float32, sums *[TileRows]float32) {
-	n := len(w)
-	n8 := n &^ (SimdBlock - 1)
+	var (
+		n  = len(w)
+		n8 = n &^ (SimdBlock - 1)
+	)
 	CheckRows(x, stride, n)
 
 	*sums = [TileRows]float32{}
@@ -199,8 +204,10 @@ func Dot4NEON(x []float32, stride int, w []float32, sums *[TileRows]float32) {
 
 // Axpy4NEON is axpy4 with NEON.
 func Axpy4NEON(dst, w []float32, stride int, c *[TileRows]float32) {
-	n := len(dst)
-	n8 := n &^ (SimdBlock - 1)
+	var (
+		n  = len(dst)
+		n8 = n &^ (SimdBlock - 1)
+	)
 	CheckRows(w, stride, n)
 
 	if n8 > 0 {
@@ -212,8 +219,10 @@ func Axpy4NEON(dst, w []float32, stride int, c *[TileRows]float32) {
 
 // Ger4NEON is ger4 with NEON.
 func Ger4NEON(g []float32, stride int, x []float32, c *[TileRows]float32) {
-	n := len(x)
-	n8 := n &^ (SimdBlock - 1)
+	var (
+		n  = len(x)
+		n8 = n &^ (SimdBlock - 1)
+	)
 	CheckRows(g, stride, n)
 
 	if n8 > 0 {

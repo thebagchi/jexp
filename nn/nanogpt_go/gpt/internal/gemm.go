@@ -67,7 +67,8 @@ type GemmInit struct {
 }
 
 // GemmJob is one product C (rows, cols) += A (rows, k) . B (k, cols), or C = A . B
-// with a start value (init).
+// with a start value (init). With bq, B is a quantized weight (B(k, j) is value k of row
+// j of bq; b is not used), as in the forward pass of a quantized model.
 type GemmJob struct {
 	c       []float32
 	cStride int
@@ -81,6 +82,7 @@ type GemmJob struct {
 	cols    int
 	k       int
 	init    GemmInit
+	bq      *algo.QMatrix
 }
 
 // Block is one packed block: the columns jb..jb+nc-1 and the k values kb..kb+kc-1.
@@ -104,7 +106,7 @@ type Packed struct {
 // tile, are packed: the kernel reads a full tile width, and in the last row of B that
 // would be past the end of b.
 func (p Pool) DirectB(job *GemmJob) bool {
-	return job.bJ == 1 && p.kern.ReadsB()
+	return job.bq == nil && job.bJ == 1 && p.kern.ReadsB()
 }
 
 // Scratch holds the buffers that a Pool keeps between calls, so that a call does not
@@ -130,12 +132,14 @@ type GemmBuffers struct {
 // (One region, with the tile items waiting for the packed panels, was not faster; nor
 // were the two products of a backward pass in the same two regions.)
 func (p Pool) Gemm(job *GemmJob) {
-	jBlocks := (job.cols + GemmNC - 1) / GemmNC
-	kBlocks := (job.k + GemmKC - 1) / GemmKC
-	packItems := jBlocks * kBlocks * (GemmNC / p.kern.TileWidth())
-	packed := p.scratch.Floats(jBlocks * kBlocks * GemmKC * GemmNC)
-	tiles := (job.rows + p.kern.TileRows() - 1) / p.kern.TileRows()
-	groups := p.ColumnGroups(job, tiles)
+	var (
+		jBlocks   = (job.cols + GemmNC - 1) / GemmNC
+		kBlocks   = (job.k + GemmKC - 1) / GemmKC
+		packItems = jBlocks * kBlocks * (GemmNC / p.kern.TileWidth())
+		packed    = p.scratch.Floats(jBlocks * kBlocks * GemmKC * GemmNC)
+		tiles     = (job.rows + p.kern.TileRows() - 1) / p.kern.TileRows()
+		groups    = p.ColumnGroups(job, tiles)
+	)
 
 	if !p.DirectB(job) || job.cols%p.kern.TileWidth() != 0 {
 		p.ParallelFor(packItems, func(s, e int) {
@@ -152,13 +156,17 @@ func (p Pool) Gemm(job *GemmJob) {
 // (blocks in the order jb, kb). The panels after the end of C pack nothing; with
 // DirectB, only the panels with fewer columns than a tile are packed.
 func (p Pool) PackPanels(job *GemmJob, packed []float32, sp Span) {
-	width := p.kern.TileWidth()
-	kBlocks := (job.k + GemmKC - 1) / GemmKC
-	panels := GemmNC / width
+	var (
+		width   = p.kern.TileWidth()
+		kBlocks = (job.k + GemmKC - 1) / GemmKC
+		panels  = GemmNC / width
+	)
 
 	for n := sp.start; n < sp.end; n++ {
-		blk := BlockOf(job, n/panels/kBlocks, n/panels%kBlocks)
-		q := n % panels
+		var (
+			blk = BlockOf(job, n/panels/kBlocks, n/panels%kBlocks)
+			q   = n % panels
+		)
 
 		if q*width < blk.nc && (!p.DirectB(job) || (q+1)*width > blk.nc) {
 			p.PackB(job, BlockFloats(packed, job, blk), blk, Span{q, q + 1})
@@ -208,10 +216,12 @@ func (p Pool) ColumnGroups(job *GemmJob, tiles int) int {
 // i%groups of tile i/groups. The groups of one tile next to each other are one call of
 // GemmRange.
 func (p Pool) GemmItems(job *GemmJob, pk Packed, packed []float32, its Span) {
-	tiles := (job.rows + p.kern.TileRows() - 1) / p.kern.TileRows()
-	groups := p.ColumnGroups(job, tiles)
-	width := p.kern.TileWidth()
-	panels := (job.cols + width - 1) / width
+	var (
+		tiles  = (job.rows + p.kern.TileRows() - 1) / p.kern.TileRows()
+		groups = p.ColumnGroups(job, tiles)
+		width  = p.kern.TileWidth()
+		panels = (job.cols + width - 1) / width
+	)
 
 	for i := its.start; i < its.end; {
 		tile, g := i/groups, i%groups
@@ -232,8 +242,10 @@ func (p Pool) GemmItems(job *GemmJob, pk Packed, packed []float32, its Span) {
 // RangeBuffers gives the own buffers of a goroutine for n tiles, from own: the packed
 // rows of A of a part (one tile if the kernel reads A without a copy) and the edge tile.
 func (p Pool) RangeBuffers(job *GemmJob, n int, own *GemmBuffers) Packed {
-	tr := p.kern.TileRows()
-	direct := p.kern.ReadsA(job.aRow)
+	var (
+		tr     = p.kern.TileRows()
+		direct = p.kern.ReadsA(job.aRow)
+	)
 
 	aTiles := min(n, GemmMC/tr)
 	if direct {
@@ -285,8 +297,10 @@ func (job *GemmJob) InitC(sp, cols Span) {
 	in := job.init
 
 	for r := sp.start; r < sp.end; r++ {
-		at := r*job.cStride + cols.start
-		row := job.c[at : at+cols.end-cols.start]
+		var (
+			at  = r*job.cStride + cols.start
+			row = job.c[at : at+cols.end-cols.start]
+		)
 
 		if len(in.res) > 0 {
 			copy(row, in.res[at:])
@@ -305,9 +319,11 @@ func (job *GemmJob) InitC(sp, cols Span) {
 // SubBlock gives the part of block blk in the columns cols, and the index of its first
 // packed float in the packed block.
 func (p Pool) SubBlock(job *GemmJob, blk Block, cols Span) (Block, int) {
-	start := max(blk.jb, cols.start)
-	end := min(blk.jb+blk.nc, cols.end)
-	sub := Block{jb: start, nc: end - start, kb: blk.kb, kc: blk.kc}
+	var (
+		start = max(blk.jb, cols.start)
+		end   = min(blk.jb+blk.nc, cols.end)
+		sub   = Block{jb: start, nc: end - start, kb: blk.kb, kc: blk.kc}
+	)
 
 	return sub, (start - blk.jb) * blk.kc
 }
@@ -327,8 +343,10 @@ func BlockOf(job *GemmJob, jb, kb int) Block {
 // space of a full block, in the order (jb, kb). A part of a block (SubBlock) gives the
 // buffer of its block.
 func BlockFloats(packed []float32, job *GemmJob, blk Block) []float32 {
-	kBlocks := (job.k + GemmKC - 1) / GemmKC
-	n := (blk.jb/GemmNC*kBlocks + blk.kb/GemmKC) * GemmKC * GemmNC
+	var (
+		kBlocks = (job.k + GemmKC - 1) / GemmKC
+		n       = (blk.jb/GemmNC*kBlocks + blk.kb/GemmKC) * GemmKC * GemmNC
+	)
 
 	return packed[n : n+GemmKC*GemmNC]
 }
@@ -399,10 +417,18 @@ func Grow(buf *[]float32, n int) []float32 {
 func (p Pool) PackB(job *GemmJob, packed []float32, blk Block, sp Span) {
 	width := p.kern.TileWidth()
 
+	if job.bq != nil {
+		p.PackQuant(job, packed, blk, sp)
+
+		return
+	}
+
 	for q := sp.start; q < sp.end; q++ {
-		panel := packed[q*blk.kc*width : (q+1)*blk.kc*width]
-		cols := min(width, blk.nc-q*width)
-		at := blk.kb*job.bK + (blk.jb+q*width)*job.bJ
+		var (
+			panel = packed[q*blk.kc*width : (q+1)*blk.kc*width]
+			cols  = min(width, blk.nc-q*width)
+			at    = blk.kb*job.bK + (blk.jb+q*width)*job.bJ
+		)
 
 		switch {
 		case cols == width && job.bJ == 1:
@@ -417,14 +443,54 @@ func (p Pool) PackB(job *GemmJob, packed []float32, blk Block, sp Span) {
 	}
 }
 
+// PackQuant is PackB for a quantized B (job.bq): for each panel it decodes the k values
+// kb..kb+kc-1 of its rows of bq (the columns of B) into a buffer, then writes them with
+// the PackColumns kernel (a full panel) or in Go (fewer columns than a tile). kb and kc
+// are multiples of the block of bq, because GemmKC and k (the columns of bq) are.
+func (p Pool) PackQuant(job *GemmJob, packed []float32, blk Block, sp Span) {
+	var (
+		width = p.kern.TileWidth()
+		rows  = make([]float32, width*blk.kc)
+	)
+
+	for q := sp.start; q < sp.end; q++ {
+		var (
+			panel = packed[q*blk.kc*width : (q+1)*blk.kc*width]
+			j0    = blk.jb + q*width
+			cols  = min(width, blk.nc-q*width)
+		)
+
+		for jj := range cols {
+			job.bq.DecodeRow(rows[jj*blk.kc:(jj+1)*blk.kc], j0+jj, blk.kb)
+		}
+
+		if cols == width {
+			p.kern.PackColumns(panel, rows, blk.kc, blk.kc)
+
+			continue
+		}
+
+		for kk := range blk.kc {
+			row := panel[kk*width : (kk+1)*width]
+			for jj := range cols {
+				row[jj] = rows[jj*blk.kc+kk]
+			}
+
+			clear(row[cols:])
+		}
+	}
+}
+
 // PackRowsOfB is PackB for one panel with fewer columns than a tile (at the end of C)
 // and any strides of B: the panel starts at column j0 of the block and has cols columns.
 func (job *GemmJob) PackRowsOfB(panel []float32, blk Block, j0, cols int) {
 	width := len(panel) / blk.kc
 
 	for kk := range blk.kc {
-		row := panel[kk*width : (kk+1)*width]
-		src := (blk.kb+kk)*job.bK + (blk.jb+j0)*job.bJ
+		var (
+			row = panel[kk*width : (kk+1)*width]
+			src = (blk.kb+kk)*job.bK + (blk.jb+j0)*job.bJ
+		)
 
 		if job.bJ == 1 {
 			copy(row[:cols], job.b[src:src+cols])
@@ -491,8 +557,10 @@ func (job *GemmJob) PackColumns(panel []float32, blk Block, j0, cols int) {
 // sp of A for the k values of the block (PackPart). The full tiles of a row of tiles
 // with packed B are one call of the kernel (FullPanels); the others one call each.
 func (p Pool) GemmTiles(job *GemmJob, pk Packed, blk Block, sp Span) {
-	width := p.kern.TileWidth()
-	tr := p.kern.TileRows()
+	var (
+		width = p.kern.TileWidth()
+		tr    = p.kern.TileRows()
+	)
 	// one TileArgs for all tiles: the kernel is a function value, so the TileArgs is on
 	// the heap, and one for each tile would be a new heap object for each tile
 	row := TileRow{
@@ -609,8 +677,10 @@ func (p Pool) PackPart(job *GemmJob, ap []float32, sp Span, blk Block) {
 	tr := p.kern.TileRows()
 
 	for i := sp.start; i < sp.end; i += tr {
-		n := (i - sp.start) * blk.kc
-		rows := min(tr, sp.end-i)
+		var (
+			n    = (i - sp.start) * blk.kc
+			rows = min(tr, sp.end-i)
+		)
 
 		if rows == tr && job.aK == 1 {
 			a := job.a[i*job.aRow+blk.kb:]
@@ -631,8 +701,10 @@ func (job *GemmJob) PackA(ap []float32, i, rows int, blk Block) {
 	switch {
 	case job.aRow == 1:
 		for kk := range blk.kc {
-			src := i + (blk.kb+kk)*job.aK
-			dst := ap[kk*tr : (kk+1)*tr]
+			var (
+				src = i + (blk.kb+kk)*job.aK
+				dst = ap[kk*tr : (kk+1)*tr]
+			)
 			CopyRow(dst[:rows], job.a[src:src+rows])
 			clear(dst[rows:])
 		}
@@ -670,8 +742,10 @@ func (job *GemmJob) PackAStrided(ap []float32, i, rows int, blk Block) {
 	tr := len(ap) / blk.kc
 
 	for kk := range blk.kc {
-		dst := ap[kk*tr : (kk+1)*tr]
-		src := i*job.aRow + (blk.kb+kk)*job.aK
+		var (
+			dst = ap[kk*tr : (kk+1)*tr]
+			src = i*job.aRow + (blk.kb+kk)*job.aK
+		)
 
 		for r := range rows {
 			dst[r] = job.a[src+r*job.aRow]
@@ -686,8 +760,10 @@ func (job *GemmJob) PackAStrided(ap []float32, i, rows int, blk Block) {
 // the tile buf, runs the kernel and copies the part back. Packed A and B are zero after
 // the end of C, so the other values of buf are not used.
 func (p Pool) EdgeTile(t *algo.TileArgs, buf []float32, rows, cols int) {
-	width := p.kern.TileWidth()
-	tile := p.kern.Tile
+	var (
+		width = p.kern.TileWidth()
+		tile  = p.kern.Tile
+	)
 
 	if cols <= p.kern.NarrowWidth() {
 		width = p.kern.NarrowWidth()

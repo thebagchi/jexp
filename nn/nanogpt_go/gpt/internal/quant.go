@@ -1,0 +1,214 @@
+package internal
+
+// Quantized models: the five matrix tensors (wte, which is also the lm_head, and the
+// c_attn, attn c_proj, c_fc and mlp c_proj weights of all layers) can be quantized
+// matrices (algo.QMatrix, Q8_0, Q4_0 or Q1_0) in place of float32. The other tensors stay
+// float32. A quantized tensor has the size 0 in the flat memory; the forward pass uses
+// the quantized kernels (Dot4Q for few rows, decode in PackB for the blocked product,
+// decode of the wte rows in the encoder). The activations stay float32. A quantized model
+// can only do the forward pass: no Backward, no AdamW and no Save.
+
+import (
+	"errors"
+	"fmt"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
+)
+
+// The indices of the matrix tensors (TensorSpecs) that can be quantized.
+const (
+	TensorWte      = 0
+	TensorQkvW     = 4
+	TensorAttProjW = 6
+	TensorFcW      = 10
+	TensorFcProjW  = 12
+)
+
+// ErrQuantized is the error for an operation that a quantized model cannot do, or for a
+// quantized tensor that does not fit the model.
+var (
+	ErrQuantized = errors.New("quantized model")
+)
+
+// QuantTensors gives the indices of the tensors that can be quantized.
+func QuantTensors() []int {
+	return []int{TensorWte, TensorQkvW, TensorAttProjW, TensorFcW, TensorFcProjW}
+}
+
+// QuantShape gives the rows and the columns of tensor i as a matrix (all layers one
+// after the other), and false if tensor i cannot be quantized.
+func QuantShape(cfg Config, i int) (int, int, bool) {
+	c, l := cfg.nEmbd, cfg.nLayer
+
+	switch i {
+	case TensorWte:
+		return cfg.vocabSize, c, true
+	case TensorQkvW:
+		return l * QkvParts * c, c, true
+	case TensorAttProjW:
+		return l * c, c, true
+	case TensorFcW:
+		return l * MlpRatio * c, c, true
+	case TensorFcProjW:
+		return l * c, MlpRatio * c, true
+	default:
+		return 0, 0, false
+	}
+}
+
+// NewQuantized makes a model with the quantized tensors q (nil for a float32 tensor); the
+// float32 tensors are zero. Each quantized tensor must have the shape of QuantShape.
+func NewQuantized(cfg Config, q [NumTensors]*algo.QMatrix) (*GPT, error) {
+	sizes := TensorSizes(cfg)
+
+	for i, t := range q {
+		if t == nil {
+			continue
+		}
+
+		rows, cols, ok := QuantShape(cfg, i)
+		if !ok || t.Rows() != rows || t.Cols() != cols {
+			return nil, fmt.Errorf(
+				"%w: tensor %s as %d x %d",
+				ErrQuantized,
+				TensorName(i),
+				t.Rows(),
+				t.Cols(),
+			)
+		}
+
+		sizes[i] = 0
+	}
+
+	m := NewSized(cfg, sizes)
+	m.quant = q
+
+	return m, nil
+}
+
+// Quantize changes the matrix tensors of m into quantized matrices of the kind, in place;
+// the float32 memory of these tensors is freed. The gradients and the AdamW state are
+// removed.
+func (m *GPT) Quantize(kind algo.QKind) error {
+	var q [NumTensors]*algo.QMatrix
+
+	for _, i := range QuantTensors() {
+		if m.quant[i] != nil {
+			return fmt.Errorf("%w: tensor %s is already quantized", ErrQuantized,
+				TensorName(i))
+		}
+
+		rows, cols, _ := QuantShape(m.cfg, i)
+
+		t, err := algo.Quantize(kind, m.p.tensors[i], rows, cols)
+		if err != nil {
+			return fmt.Errorf("tensor %s: %w", TensorName(i), err)
+		}
+
+		q[i] = t
+	}
+
+	out, err := NewQuantized(m.cfg, q)
+	if err != nil {
+		return err
+	}
+
+	for i, t := range out.p.tensors {
+		copy(t, m.p.tensors[i])
+	}
+
+	m.sizes, m.mem, m.p, m.quant = out.sizes, out.mem, out.p, out.quant
+
+	var none Params
+
+	m.grad, m.m, m.v, m.g = nil, nil, nil, none
+	FreeActs(m)
+
+	return nil
+}
+
+// Quantized tells if the model has a quantized tensor.
+func (m *GPT) Quantized() bool {
+	for _, t := range m.quant {
+		if t != nil {
+			return true
+		}
+	}
+
+	return false
+}
+
+// QuantTensor gives tensor i as a quantized matrix, or nil if it is float32.
+func (m *GPT) QuantTensor(i int) *algo.QMatrix {
+	return m.quant[i]
+}
+
+// Tensor gives the float32 values of tensor i (all layers); a quantized tensor gives an
+// empty slice.
+func (m *GPT) Tensor(i int) []float32 {
+	return m.p.tensors[i]
+}
+
+// MustTrain panics if the model is quantized: op (for example "Backward") needs the
+// float32 weights.
+func (m *GPT) MustTrain(op string) {
+	if m.Quantized() {
+		panic(op + " of a quantized model")
+	}
+}
+
+// QuantRows gives the rows of layer l of the quantized tensor i (n rows for each layer),
+// or nil if tensor i is float32.
+func (m *GPT) QuantRows(i, l, n int) *algo.QMatrix {
+	if m.quant[i] == nil {
+		return nil
+	}
+
+	return m.quant[i].SubRows(l*n, (l+1)*n)
+}
+
+// LayerParams gives the weights and biases of block l, with the quantized matrices.
+func LayerParams(m *GPT, l int) BlockParams {
+	var (
+		c  = m.cfg.nEmbd
+		bp = m.p.Block(l, c)
+	)
+
+	bp.attn.q = m.QuantRows(TensorQkvW, l, QkvParts*c)
+	bp.attnProj.q = m.QuantRows(TensorAttProjW, l, c)
+	bp.fc.q = m.QuantRows(TensorFcW, l, MlpRatio*c)
+	bp.fcProj.q = m.QuantRows(TensorFcProjW, l, c)
+
+	return bp
+}
+
+// LmHead gives the weight of the lm_head: wte, float32 or quantized.
+func LmHead(m *GPT) Affine {
+	return Affine{weight: m.p.wte, bias: nil, q: m.quant[TensorWte]}
+}
+
+// QuantParams gives the number of weights in the quantized tensors.
+func (m *GPT) QuantParams() int {
+	n := 0
+
+	for _, t := range m.quant {
+		if t != nil {
+			n += t.Rows() * t.Cols()
+		}
+	}
+
+	return n
+}
+
+// QuantBytes gives the memory of the quantized tensors.
+func (m *GPT) QuantBytes() int {
+	n := 0
+
+	for _, t := range m.quant {
+		if t != nil {
+			n += t.Bytes()
+		}
+	}
+
+	return n
+}

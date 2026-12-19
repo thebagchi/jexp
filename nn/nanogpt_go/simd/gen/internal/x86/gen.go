@@ -42,8 +42,10 @@ func (g *Gen) Analyze(ctx context.Context) error {
 	g.all, g.units = all, UnitsOf(all)
 	_, _ = fmt.Fprintf(g.log, "intel: %d intrinsics, %d units\n", len(all), len(g.units))
 
-	code := g.Compile(ctx, "narrow", g.units)
-	wide := g.Widen()
+	var (
+		code = g.Compile(ctx, "narrow", g.units)
+		wide = g.Widen()
+	)
 	maps.Copy(code, g.Compile(ctx, "wide", wide))
 	_, _ = fmt.Fprintf(g.log, "intel: %d units compiled with more features\n", len(wide))
 	Report(g.log, g.units, code)

@@ -517,8 +517,16 @@ func GoFuncOf(rt *Runtime, in *Intrinsic) (GoFunc, error) {
 		t.Linef("return %s", strings.ReplaceAll(t.ret, "RESULT", t.GoName(in.ret.name)))
 	}
 
-	head := fmt.Sprintf("func %s(%s) %s {", f.name, strings.Join(f.params, ", "), f.result)
-	lines := append(append(append([]string{head, "\t{"}, t.lines...), "\t}"), "}")
+	var (
+		head = fmt.Sprintf(
+			"func %s(%s) %s {",
+			f.name,
+			strings.Join(f.params, ", "),
+			f.result,
+		)
+		lines = append(append(append([]string{head, "\t{"}, t.lines...), "\t}"), "}")
+	)
+
 	f.code = strings.Join(append(f.doc, lines...), "\n")
 
 	return f, nil
@@ -580,8 +588,10 @@ func GoDoc(in *Intrinsic) []string {
 	text := GoFuncName(in) + " does the same as the intrinsic " + in.name + " (" +
 		InstrList(in) + ")."
 
-	lines := core.Wrap(text, GoDocWidth)
-	out := make([]string, 0, len(lines))
+	var (
+		lines = core.Wrap(text, GoDocWidth)
+		out   = make([]string, 0, len(lines))
+	)
 
 	for _, line := range lines {
 		out = append(out, "// "+line)

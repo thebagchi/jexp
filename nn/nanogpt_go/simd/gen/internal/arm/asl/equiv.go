@@ -79,9 +79,12 @@ func ArmFeatures(dir string) (map[string]string, error) {
 // text by id), and whose features are in features (by macro name).
 func ArmGoEquivs(all []*arm.In, ops, features map[string]string) (ArmGoEquiv, string, []error) {
 	src, errs := ArmGoSource(ops)
-	b := NewArmGoBuild(ops, features)
-	forms := b.Forms(all)
-	byInstr := ArmOpsByInstr(forms)
+
+	var (
+		b       = NewArmGoBuild(ops, features)
+		forms   = b.Forms(all)
+		byInstr = ArmOpsByInstr(forms)
+	)
 
 	for _, f := range forms {
 		b.Add(f, byInstr)

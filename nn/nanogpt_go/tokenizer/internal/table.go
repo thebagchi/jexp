@@ -57,12 +57,14 @@ type PairTable struct {
 
 // NewPairTable makes the table of a list of entries (PairEntry).
 func NewPairTable(entries []uint64) PairTable {
-	size := TableBits(len(entries))
-	t := PairTable{
-		entries: slices.Repeat([]uint64{NoEntry}, 1<<size),
-		mask:    1<<size - 1,
-		shift:   bits.UintSize - size,
-	}
+	var (
+		size = TableBits(len(entries))
+		t    = PairTable{
+			entries: slices.Repeat([]uint64{NoEntry}, 1<<size),
+			mask:    1<<size - 1,
+			shift:   bits.UintSize - size,
+		}
+	)
 
 	for _, e := range entries {
 		i := (e >> IDBits) * HashFactor >> t.shift
@@ -133,12 +135,14 @@ type WordTable struct {
 // NewWordTable makes the table of the tokens; the id of a token is its position. It
 // leaves out the tokens with more than MaxWord bytes.
 func NewWordTable(tokens [][]byte) WordTable {
-	size := TableBits(len(tokens))
-	t := WordTable{
-		entries: make([]WordEntry, 1<<size),
-		mask:    1<<size - 1,
-		shift:   bits.UintSize - size,
-	}
+	var (
+		size = TableBits(len(tokens))
+		t    = WordTable{
+			entries: make([]WordEntry, 1<<size),
+			mask:    1<<size - 1,
+			shift:   bits.UintSize - size,
+		}
+	)
 
 	for id, tok := range tokens {
 		if len(tok) == 0 || len(tok) > MaxWord {
@@ -203,8 +207,10 @@ func KeyOf(text string, at, end int) WordKey {
 // text has WordBytes bytes there, it reads them all at once and clears the others.
 func Load(text string, at, n int) uint64 {
 	if at+WordBytes <= len(text) {
-		v := binary.LittleEndian.Uint64([]byte(text[at : at+WordBytes]))
-		other := ByteBits * (WordBytes - n)
+		var (
+			v     = binary.LittleEndian.Uint64([]byte(text[at : at+WordBytes]))
+			other = ByteBits * (WordBytes - n)
+		)
 
 		return v << other >> other
 	}

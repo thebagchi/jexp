@@ -38,10 +38,13 @@ func TestNorm(t *testing.T) {
 // NormRun runs the forward and the backward kernel of k on one row and gives the
 // output with the mean and rstd, and the gradients dinp, dw and db.
 func NormRun(k *Kernels, x, w, b []float32) [4][]float32 {
-	n := len(x)
-	rng := rand.New(rand.NewPCG(7, 8))
-	out := make([]float32, n)
-	dout := RandomSlice(rng, n)
+	var (
+		n    = len(x)
+		rng  = rand.New(rand.NewPCG(7, 8))
+		out  = make([]float32, n)
+		dout = RandomSlice(rng, n)
+	)
+
 	dinp, dw, db := RandomSlice(rng, n), RandomSlice(rng, n), RandomSlice(rng, n)
 	a := new(NormArgs)
 

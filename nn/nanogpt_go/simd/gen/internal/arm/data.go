@@ -170,8 +170,10 @@ func List(v any) []any {
 
 // Strs gives the strings of the list v.
 func Strs(v any) []string {
-	list := List(v)
-	out := make([]string, 0, len(list))
+	var (
+		list = List(v)
+		out  = make([]string, 0, len(list))
+	)
 
 	for _, x := range list {
 		out = append(out, Str(x))

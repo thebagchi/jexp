@@ -76,6 +76,11 @@ const (
 	HalfBlock = BlockLen / 2
 )
 
+// BitsPerByte is the number of Q1_0 values in one byte.
+const (
+	BitsPerByte = 8
+)
+
 // Q8Max and Q4Steps are the largest value of Q8_0 and the number of steps of Q4_0.
 const (
 	Q8Max   = 127
@@ -117,9 +122,11 @@ const (
 
 // HalfToFloat changes a float16 into a float32.
 func HalfToFloat(h uint16) float32 {
-	sign := uint32(h&HalfSign) << BF16Shift
-	exp := int(h>>HalfFracBits) & HalfExp
-	frac := uint32(h & HalfFrac)
+	var (
+		sign = uint32(h&HalfSign) << BF16Shift
+		exp  = int(h>>HalfFracBits) & HalfExp
+		frac = uint32(h & HalfFrac)
+	)
 
 	switch exp {
 	case 0:
@@ -141,10 +148,12 @@ func HalfToFloat(h uint16) float32 {
 // FloatToHalf changes a float32 into the nearest float16 (ties to even), as the hardware
 // conversion of ggml.
 func FloatToHalf(f float32) uint16 {
-	b := math.Float32bits(f)
-	sign := uint16(b>>BF16Shift) & HalfSign
-	exp := int(b>>FloatFracBits) & FloatExp
-	frac := b & FloatFrac
+	var (
+		b    = math.Float32bits(f)
+		sign = uint16(b>>BF16Shift) & HalfSign
+		exp  = int(b>>FloatFracBits) & FloatExp
+		frac = b & FloatFrac
+	)
 
 	if exp == FloatExp {
 		if frac != 0 {
@@ -182,8 +191,10 @@ func SubnormalHalf(frac uint32, e int) uint16 {
 // RoundHalf rounds the cut value r up if the bits that the shift removed from frac are more
 // than half a step, or exactly half a step and r is odd. A carry into the exponent is right.
 func RoundHalf(r, frac uint32, shift int) uint16 {
-	half := uint32(1) << (shift - 1)
-	rest := frac & (half<<1 - 1)
+	var (
+		half = uint32(1) << (shift - 1)
+		rest = frac & (half<<1 - 1)
+	)
 
 	if rest > half || (rest == half && r&1 == 1) {
 		r++
@@ -214,9 +225,11 @@ func Dequantize(t Type, raw []byte, n int) ([]float32, error) {
 		)
 	}
 
-	out := make([]float32, n)
-	info := TypeInfos()[t]
-	block := BlockDecoder(t)
+	var (
+		out   = make([]float32, n)
+		info  = TypeInfos()[t]
+		block = BlockDecoder(t)
+	)
 
 	for i := range n / info.blockLen {
 		block(raw[i*info.blockBytes:(i+1)*info.blockBytes],
@@ -242,6 +255,7 @@ func BlockDecoder(t Type) func(b []byte, y []float32) {
 		TypeQ4_K: DecodeQ4K,
 		TypeQ5_K: DecodeQ5K,
 		TypeQ6_K: DecodeQ6K,
+		TypeQ1_0: DecodeQ1_0,
 	}[t]
 }
 
@@ -317,8 +331,10 @@ func DecodeQ5_1(b []byte, y []float32) {
 // Q5Values gives the 5-bit values j and j+16 of a Q5 block from their low bits q and the
 // fifth bits qh.
 func Q5Values(q byte, qh uint32, j int) (int, int) {
-	lo := int(q&Mask4) | int(qh>>j&Mask1)<<Bit5
-	hi := int(q>>Nibble) | int(qh>>(j+HalfBlock)&Mask1)<<Bit5
+	var (
+		lo = int(q&Mask4) | int(qh>>j&Mask1)<<Bit5
+		hi = int(q>>Nibble) | int(qh>>(j+HalfBlock)&Mask1)<<Bit5
+	)
 
 	return lo, hi
 }
@@ -332,6 +348,19 @@ func DecodeQ8_0(b []byte, y []float32) {
 	}
 }
 
+// DecodeQ1_0 decodes a block of Q1_0: float16 d, 128 bits; y = d where the bit is 1, else
+// -d (value j is bit j%8 of byte j/8).
+func DecodeQ1_0(b []byte, y []float32) {
+	d, qs := Half(b, 0), b[HalfBytes:]
+
+	for j := range Q1Len {
+		y[j] = -d
+		if qs[j/BitsPerByte]>>(j%BitsPerByte)&1 != 0 {
+			y[j] = d
+		}
+	}
+}
+
 // DecodeQ2K decodes a block of Q2_K: 16 scale bytes (4-bit scale, 4-bit min), 64 bytes of
 // 2-bit values, float16 d and dmin.
 func DecodeQ2K(b []byte, y []float32) {
@@ -340,8 +369,12 @@ func DecodeQ2K(b []byte, y []float32) {
 
 	for k := range SuperLen {
 		h, s, l := k/Q6Group, k/SubLen32%Crumbs, k%SubLen32
-		q := qs[h*SubLen32+l] >> (Bits2 * s) & Mask2
-		sc := scales[k/SubLen16]
+
+		var (
+			q  = qs[h*SubLen32+l] >> (Bits2 * s) & Mask2
+			sc = scales[k/SubLen16]
+		)
+
 		y[k] = d*float32(sc&Mask4)*float32(q) - dmin*float32(sc>>Nibble)
 	}
 }
@@ -350,8 +383,11 @@ func DecodeQ2K(b []byte, y []float32) {
 // bytes of 6-bit scales, float16 d. A value is q - 4, or q if its high bit is set.
 func DecodeQ3K(b []byte, y []float32) {
 	hmask, qs := b[:SubLen32], b[SubLen32:SubLen32+SuperLen/Crumbs]
-	scales := b[SubLen32+SuperLen/Crumbs : SubLen32+SuperLen/Crumbs+ScaleBytes]
-	d := Half(b, SubLen32+SuperLen/Crumbs+ScaleBytes)
+
+	var (
+		scales = b[SubLen32+SuperLen/Crumbs : SubLen32+SuperLen/Crumbs+ScaleBytes]
+		d      = Half(b, SubLen32+SuperLen/Crumbs+ScaleBytes)
+	)
 
 	for k := range SuperLen {
 		h, s, l := k/Q6Group, k/SubLen32%Crumbs, k%SubLen32
@@ -368,8 +404,10 @@ func DecodeQ3K(b []byte, y []float32) {
 // Q3Scale gives the 6-bit scale i of Q3_K, minus 32: the low 4 bits are in the first 8
 // bytes, the high 2 bits in the last 4 bytes.
 func Q3Scale(scales []byte, i int) int {
-	lo := scales[i%ScaleLow] >> (Nibble * (i / ScaleLow)) & Mask4
-	hi := scales[ScaleLow+i%ScaleHalf] >> (Bits2 * (i / ScaleHalf)) & Mask2
+	var (
+		lo = scales[i%ScaleLow] >> (Nibble * (i / ScaleLow)) & Mask4
+		hi = scales[ScaleLow+i%ScaleHalf] >> (Bits2 * (i / ScaleHalf)) & Mask2
+	)
 
 	return int(lo|hi<<Nibble) - Q6Offset
 }
@@ -380,8 +418,10 @@ func ScaleMin(scales []byte, j int) (float32, float32) {
 		return float32(scales[j] & Mask6), float32(scales[j+ScaleHalf] & Mask6)
 	}
 
-	sc := scales[j+ScaleHalf]&Mask4 | scales[j-ScaleHalf]>>2&High2
-	m := scales[j+ScaleHalf]>>Nibble | scales[j]>>2&High2
+	var (
+		sc = scales[j+ScaleHalf]&Mask4 | scales[j-ScaleHalf]>>2&High2
+		m  = scales[j+ScaleHalf]>>Nibble | scales[j]>>2&High2
+	)
 
 	return float32(sc), float32(m)
 }
@@ -418,21 +458,29 @@ func DecodeQ5K(b []byte, y []float32) {
 // DecodeQ6K decodes a block of Q6_K: 128 bytes of the low 4 bits, 64 bytes of the high 2
 // bits, 16 int8 scales, float16 d. y = d*scale*(q-32).
 func DecodeQ6K(b []byte, y []float32) {
-	ql, qh := b[:SuperLen/Nibbles], b[SuperLen/Nibbles:SuperLen/Nibbles+SuperLen/Crumbs]
-	scales := b[SuperLen/Nibbles+SuperLen/Crumbs : SuperLen/Nibbles+SuperLen/Crumbs+SubLen16]
-	d := Half(b, SuperLen/Nibbles+SuperLen/Crumbs+SubLen16)
+	var (
+		at     = SuperLen/Nibbles + SuperLen/Crumbs // the start of the scales
+		ql     = b[:SuperLen/Nibbles]
+		qh     = b[SuperLen/Nibbles : at]
+		scales = b[at : at+SubLen16]
+		d      = Half(b, at+SubLen16)
+	)
 
 	for k := range SuperLen {
 		h, r := k/Q6Group, k%Q6Group
-		lo := ql[h*Q6Half+r%Q6Half] >> (Nibble * (r / Q6Half)) & Mask4
-		hi := qh[h*SubLen32+r%SubLen32] >> (Bits2 * (r / SubLen32)) & Mask2
-		sc := float32(int8(scales[k/SubLen16])) //nolint:gosec // the bits of an int8
+
+		var (
+			lo = ql[h*Q6Half+r%Q6Half] >> (Nibble * (r / Q6Half)) & Mask4
+			hi = qh[h*SubLen32+r%SubLen32] >> (Bits2 * (r / SubLen32)) & Mask2
+			sc = float32(int8(scales[k/SubLen16])) //nolint:gosec // int8 bits
+		)
+
 		y[k] = d * sc * float32(int(lo|hi<<Nibble)-Q6Offset)
 	}
 }
 
-// Quantize changes float32 values into the raw bytes of type t: TypeF32, TypeF16, TypeQ8_0
-// or TypeQ4_0, as the reference code of ggml (quantize_row_*_ref).
+// Quantize changes float32 values into the raw bytes of type t: TypeF32, TypeF16, TypeQ8_0,
+// TypeQ4_0 or TypeQ1_0, as the reference code of ggml (quantize_row_*_ref).
 func Quantize(t Type, x []float32) ([]byte, error) {
 	size, err := RowBytes(t, len(x))
 	if err != nil {
@@ -444,14 +492,17 @@ func Quantize(t Type, x []float32) ([]byte, error) {
 		TypeF16:  EncodeF16,
 		TypeQ8_0: EncodeQ8_0,
 		TypeQ4_0: EncodeQ4_0,
+		TypeQ1_0: EncodeQ1_0,
 	}[t]
 
 	if encode == nil {
 		return nil, fmt.Errorf("%w: cannot write %v", ErrType, t)
 	}
 
-	info := TypeInfos()[t]
-	out := make([]byte, size)
+	var (
+		info = TypeInfos()[t]
+		out  = make([]byte, size)
+	)
 
 	for i := range len(x) / info.blockLen {
 		encode(x[i*info.blockLen:(i+1)*info.blockLen],
@@ -479,8 +530,10 @@ func EncodeQ8_0(x []float32, b []byte) {
 		amax = max(amax, float32(math.Abs(float64(v))))
 	}
 
-	d := amax / Q8Max
-	id := float32(0)
+	var (
+		d  = amax / Q8Max
+		id = float32(0)
+	)
 
 	if d != 0 {
 		id = 1 / d
@@ -505,8 +558,10 @@ func EncodeQ4_0(x []float32, b []byte) {
 		}
 	}
 
-	d := top / Q4Steps
-	id := float32(0)
+	var (
+		d  = top / Q4Steps
+		id = float32(0)
+	)
 
 	if d != 0 {
 		id = 1 / d
@@ -515,8 +570,30 @@ func EncodeQ4_0(x []float32, b []byte) {
 	binary.LittleEndian.PutUint16(b, FloatToHalf(d))
 
 	for j := range HalfBlock {
-		lo := min(Q4Top, int8(float32(x[j]*id)+Q4Round))
-		hi := min(Q4Top, int8(float32(x[j+HalfBlock]*id)+Q4Round))
+		var (
+			lo = min(Q4Top, int8(float32(x[j]*id)+Q4Round))
+			hi = min(Q4Top, int8(float32(x[j+HalfBlock]*id)+Q4Round))
+		)
+
 		b[HalfBytes+j] = byte(lo) | byte(hi)<<Nibble //nolint:gosec // 0..15
+	}
+}
+
+// EncodeQ1_0 writes a block of Q1_0: d = the mean of |x| (summed in order, as ggml), and
+// bit j = 1 if x[j] >= 0.
+func EncodeQ1_0(x []float32, b []byte) {
+	var sum float32
+
+	for _, v := range x {
+		sum += float32(math.Abs(float64(v)))
+	}
+
+	binary.LittleEndian.PutUint16(b, FloatToHalf(sum/Q1Len))
+	clear(b[HalfBytes:])
+
+	for j, v := range x {
+		if v >= 0 {
+			b[HalfBytes+j/BitsPerByte] |= 1 << (j % BitsPerByte)
+		}
 	}
 }

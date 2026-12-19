@@ -116,8 +116,11 @@ func Tile2x4(t *TileArgs, r, j int) {
 	a, b := t.a[r*t.aRow:], t.b[j:]
 
 	for k := range t.k {
-		bk := Load4(b[k*t.bStride:])
-		ak := a[k*t.aK:]
+		var (
+			bk = Load4(b[k*t.bStride:])
+			ak = a[k*t.aK:]
+		)
+
 		x0 = x0.Madd(ak[0], bk)
 		x1 = x1.Madd(ak[t.aRow], bk)
 	}

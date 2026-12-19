@@ -61,8 +61,10 @@ func (b *Builder) Set(key string, value any) {
 // AddTensor adds a tensor with the sizes dims (the first dimension changes fastest) and the
 // values x, written as type t.
 func (b *Builder) AddTensor(name string, dims []int, t Type, x []float32) error {
-	n := 1
-	ds := make([]uint64, len(dims))
+	var (
+		n  = 1
+		ds = make([]uint64, len(dims))
+	)
 
 	for i, d := range dims {
 		n *= d
@@ -119,8 +121,10 @@ func (b *Builder) Write(path string) error {
 
 // Encode writes the file to out.
 func (b *Builder) Encode(out io.Writer) error {
-	w := &Writer{w: bufio.NewWriter(out), n: 0, err: nil}
-	align := b.Alignment()
+	var (
+		w     = &Writer{w: bufio.NewWriter(out), n: 0, err: nil}
+		align = b.Alignment()
+	)
 
 	w.Put(uint32(Magic), uint32(Version), uint64(len(b.tensors)), uint64(len(b.keys)))
 

@@ -40,8 +40,14 @@ func TestFetchData(t *testing.T) {
 
 	var hits atomic.Int32
 
-	srv := DataServer(t, &hits)
-	ok := NewDataFile(filepath.Join(t.TempDir(), "data", "arm.json"), srv.URL+"/ok.json", "")
+	var (
+		srv = DataServer(t, &hits)
+		ok  = NewDataFile(
+			filepath.Join(t.TempDir(), "data", "arm.json"),
+			srv.URL+"/ok.json",
+			"",
+		)
+	)
 
 	for range 2 {
 		if err := ok.Fetch(context.Background(), io.Discard); err != nil {
@@ -61,8 +67,10 @@ func TestFetchDataErrors(t *testing.T) {
 
 	var hits atomic.Int32
 
-	srv := DataServer(t, &hits)
-	dir := t.TempDir()
+	var (
+		srv = DataServer(t, &hits)
+		dir = t.TempDir()
+	)
 
 	for _, c := range []struct {
 		name, path, sum string

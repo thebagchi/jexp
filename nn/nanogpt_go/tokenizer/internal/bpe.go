@@ -117,9 +117,11 @@ func ByteTokens(v *Vocab) [ByteValues]int32 {
 // their own text. tiktoken takes a piece that is a token at once, but SentencePiece always
 // does the joins.
 func (p *BPE) KeepReachable(v *Vocab) {
-	tokens := make([][]byte, len(v.tokens))
-	long := map[string]int32{}
-	e := p.NewEncoder(nil)
+	var (
+		tokens = make([][]byte, len(v.tokens))
+		long   = map[string]int32{}
+		e      = p.NewEncoder(nil)
+	)
 
 	for id, tok := range v.tokens {
 		e.out = e.out[:0]

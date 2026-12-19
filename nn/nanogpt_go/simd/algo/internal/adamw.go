@@ -79,10 +79,13 @@ func AdamWGo(a *AdamArgs) {
 	u := &a.u
 
 	for i := range p {
-		gi := g[i]
-		mi := u[AdamB1]*m[i] + u[AdamOneMinusB1]*gi
-		vi := u[AdamB2]*v[i] + u[AdamOneMinusB2]*gi*gi
-		den := float32(math.Sqrt(float64(vi)))*u[AdamInvSqrtBC2] + u[AdamEps]
+		var (
+			gi  = g[i]
+			mi  = u[AdamB1]*m[i] + u[AdamOneMinusB1]*gi
+			vi  = u[AdamB2]*v[i] + u[AdamOneMinusB2]*gi*gi
+			den = float32(math.Sqrt(float64(vi)))*u[AdamInvSqrtBC2] + u[AdamEps]
+		)
+
 		m[i], v[i] = mi, vi
 		p[i] = p[i]*u[AdamDecay] - u[AdamStepSize]*(mi/den)
 	}

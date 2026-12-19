@@ -14,8 +14,10 @@ const (
 
 // GeluExact gives the GELU x * Phi(x) and its gradient Phi(x) + x * phi(x) in float64.
 func GeluExact(x float64) (float64, float64) {
-	cdf := 0.5 * math.Erfc(-x/math.Sqrt2)
-	pdf := math.Exp(-0.5*x*x) / math.Sqrt(2*math.Pi)
+	var (
+		cdf = 0.5 * math.Erfc(-x/math.Sqrt2)
+		pdf = math.Exp(-0.5*x*x) / math.Sqrt(2*math.Pi)
+	)
 
 	return x * cdf, cdf + x*pdf
 }
@@ -36,9 +38,12 @@ func TestGelu(t *testing.T) {
 			}
 
 			inp[0] = 0
-			out := make([]float32, n)
-			dout := make([]float32, n)
-			dinp := make([]float32, n)
+
+			var (
+				out  = make([]float32, n)
+				dout = make([]float32, n)
+				dinp = make([]float32, n)
+			)
 
 			for i := range dout {
 				// GeluBackward writes dinp: 0.5 must not stay
@@ -50,8 +55,11 @@ func TestGelu(t *testing.T) {
 
 			for i, x := range inp {
 				y, dy := GeluExact(float64(x))
-				errY := math.Abs(float64(out[i])-y) / (1 + math.Abs(y))
-				errDy := math.Abs(float64(dinp[i])-dy) / (1 + math.Abs(dy))
+
+				var (
+					errY  = math.Abs(float64(out[i])-y) / (1 + math.Abs(y))
+					errDy = math.Abs(float64(dinp[i])-dy) / (1 + math.Abs(dy))
+				)
 
 				if errY > GeluTol || errDy > GeluTol {
 					t.Fatalf(

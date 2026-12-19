@@ -275,21 +275,22 @@ OpenWebText is a larger text than Shakespeare. Use the first 100 MB of it.
 
 This is the result on our Jetson Orin Nano:
 
-| Tokenizer | Vocabulary | Parameters (M) | Bytes per token | Best step | Loss per token | Bits per byte | ms per iteration |
-|---|---|---|---|---|---|---|---|
-| `bytebpe` | 1,000 | 0.92 | 2.453 | 20,000 | 3.4219 | 2.013 | 46.4 |
-| `spbpe` | 1,000 | 0.92 | 2.436 | 20,000 | 3.3986 | 2.013 | 46.6 |
-| `gpt4bpe` | 1,000 | 0.92 | 2.488 | 20,000 | 3.4710 | 2.013 | 46.6 |
-| `unigram` | 1,000 | 0.92 | 2.396 | 20,000 | 3.3507 | 2.018 | 46.4 |
-| `wordpiece` | 1,000 | 0.92 | 2.424 | 19,000 | 3.3949 | 2.020 | 46.4 |
-| `superbpe` | 1,000 | 0.92 | 2.548 | 20,000 | 3.5754 | 2.024 | 46.7 |
-| `byte` | 256 | 0.82 | 1.000 | 19,000 | 1.5378 | 2.219 | 41.2 |
-| `char` | 3,113 | 1.19 | 1.008 | 19,000 | 1.5667 | 2.242 | 61.5 |
+| Tokenizer | Vocabulary | Parameters (M) | Bytes per token | Best step | Loss per token | Bits per byte | Bits per byte, `--seed=1` | ms per iteration |
+|---|---|---|---|---|---|---|---|---|
+| `bytebpe` | 1,000 | 0.92 | 2.453 | 20,000 | 3.4219 | 2.013 | 2.012 | 46.4 |
+| `spbpe` | 1,000 | 0.92 | 2.436 | 20,000 | 3.3986 | 2.013 | 2.025 | 46.6 |
+| `gpt4bpe` | 1,000 | 0.92 | 2.488 | 20,000 | 3.4710 | 2.013 | 2.013 | 46.6 |
+| `unigram` | 1,000 | 0.92 | 2.396 | 20,000 | 3.3507 | 2.018 | 2.016 | 46.4 |
+| `wordpiece` | 1,000 | 0.92 | 2.424 | 19,000 | 3.3949 | 2.020 | 2.025 | 46.4 |
+| `superbpe` | 1,000 | 0.92 | 2.548 | 20,000 | 3.5754 | 2.024 | 2.038 | 46.7 |
+| `byte` | 256 | 0.82 | 1.000 | 19,000 | 1.5378 | 2.219 | 2.240 | 41.2 |
+| `char` | 3,113 | 1.19 | 1.008 | 19,000 | 1.5667 | 2.242 | 2.224 | 61.5 |
 
 The result shows these points:
 
 - The 6 tokenizers with parts of words are approximately 10% better than `byte` and `char`. The same is true for Shakespeare.
-- The difference between the 6 tokenizers with parts of words is less than 1%. Their order is different for Shakespeare. The evaluation is exact, but the training uses random batches. Thus, this difference is possibly only the effect of the random numbers of the training.
+- The difference between the 6 tokenizers with parts of words is less than 1%. Their order is different for Shakespeare.
+- A second training with other random numbers (`--seed=1`) changes the bits per byte of one tokenizer by up to 0.021 (1%). This change is as large as the difference between the 6 tokenizers with parts of words. Thus, the data does not give one best tokenizer. With the two seeds, `bytebpe` and `gpt4bpe` are at 2.012 to 2.013, and `superbpe` is the worst of the 6. The order of `byte` and `char` also changes with the seed.
 - The text has 3,113 different characters. Thus, the `char` model has a larger vocabulary and more parameters, and each iteration takes more time.
 - Almost all models were best at the last evaluation. More iterations will make all models better.
 
@@ -413,7 +414,8 @@ GGUF is the model file format of llama.cpp. The `gguf` command writes a model fi
 ./nanogpt_go gguf --model=out-gpt2/ckpt.bin --vocab=vocab/gpt2.bin --out=gpt2-q8_0.gguf --type=q8_0
 ```
 
-- `--type` sets the type of the matrices: `f32` (the default), `f16`, `q8_0` or `q4_0`.
+- `--type` sets the type of the matrices: `f32` (the default), `f16`, `q8_0`, `q4_0` or `q1_0`.
+  `q1_0` keeps only the sign of each weight and one scale for 128 weights. It needs a width (`n_embd`) that is a multiple of 128.
   The layernorms, the biases and the position embedding stay `f32`.
 - The default vocabulary is `vocab/<dataset>.bin`, as for `sample`.
 - The default output file is the model file with the extension `.gguf`.
@@ -436,8 +438,10 @@ The `sample` command reads a GGUF file if the name ends with `.gguf`. The file c
 ./nanogpt_go sample --init_from=gpt2-q4_k_m.gguf --start="The city council" --num_samples=1
 ```
 
-- `sample` reads the types F32, F16, BF16, Q4_0, Q4_1, Q5_0, Q5_1, Q8_0, Q2_K, Q3_K, Q4_K, Q5_K and Q6_K.
-  It changes all values into float32. Thus, the model needs the same memory as a float32 model and has the same speed.
+- `sample` reads the types F32, F16, BF16, Q1_0, Q4_0, Q4_1, Q5_0, Q5_1, Q8_0, Q2_K, Q3_K, Q4_K, Q5_K and Q6_K.
+- The Q8_0, Q4_0 and Q1_0 matrices stay quantized in memory. The matrix products use them directly.
+  The matrices of the other quantized types change into Q8_0. The F32, F16 and BF16 matrices change into float32.
+- `--quant=f32` changes all values into float32. `--quant=q8_0`, `q4_0` or `q1_0` quantizes the matrices of a float model, also of a model file of nanogpt_go.
 - The vocabulary comes from the file: the key `nanogpt_go.vocab`, or the tokens and the merge rules of a byte-level BPE.
   The merge rules must make the tokens in the order of their ids, as in GPT-2.
 - The file must have the architecture `gpt2`. Other architectures, for example Llama, are not available.
@@ -459,6 +463,25 @@ The result shows these points:
 - With `f32` matrices, the difference is less than 0.01%. llama.cpp uses the tanh form of GELU. nanogpt_go uses the exact form.
 - The `q8_0` file of nanogpt_go is the same, byte for byte, as the `q8_0` file that `llama-quantize` makes from the `f32` file.
 - With the quantized matrices of GPT-2, llama.cpp has a higher perplexity. A possible cause: llama.cpp also changes the inputs of the matrix products into 8-bit values. nanogpt_go calculates in float32.
+
+We measured the memory and the speed of GPT-2 124M on a PC (Intel i7-12800H, 8 threads).
+The speed is in tokens per second. "Prompt" is one forward pass over the tokens.
+"One token" is a forward pass with one token. llama.cpp uses `llama-bench` (`pp64`, `pp1024`, `tg16`).
+The values can change by approximately 20% from run to run.
+
+| Matrices | Memory of the weights | Prompt 64, ours / llama.cpp | Prompt 1,024, ours / llama.cpp | One token, ours / llama.cpp |
+|---|---|---|---|---|
+| `f32` | 474 MB | 513 / 703 | 962 / 671 | 39 / 25 |
+| `q8_0` | 153 MB | 336 / 832 | 813 / 819 | 76 / 145 |
+| `q4_0` | 104 MB | 363 / 1,569 | 877 / 1,568 | 85 / 269 |
+| `q1_0` | 59 MB | 240 / 1,005 | 785 / 1,095 | 120 / 218 |
+
+The result shows these points:
+
+- The quantized matrices need less memory. For one token, they are 2 to 3 times faster than `f32`, because the CPU reads fewer bytes.
+- For the prompt, nanogpt_go changes the quantized weights into float32 before the matrix product. This costs time, mostly with few tokens.
+- llama.cpp is faster with quantized matrices: it calculates with 8-bit inputs and integer products.
+- `sample` has no KV cache. Thus, for each new token it calculates all tokens again. The column "One token" does not show this cost.
 
 ## 8. Speed
 

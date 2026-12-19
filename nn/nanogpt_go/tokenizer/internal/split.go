@@ -118,8 +118,12 @@ func ClassOf(r rune) int {
 // Reset finds the pieces of a text.
 func (s *Splitter) Reset(text string) {
 	s.text = text
-	full := len(text) / algo.TextBlock
-	blocks := (len(text) + algo.TextBlock - 1) / algo.TextBlock
+
+	var (
+		full   = len(text) / algo.TextBlock
+		blocks = (len(text) + algo.TextBlock - 1) / algo.TextBlock
+	)
+
 	s.masks = slices.Grow(s.masks[:0], blocks)[:blocks]
 	s.starts = slices.Grow(s.starts[:0], blocks)[:blocks]
 	s.kernels.Classify(s.masks[:full], text)
@@ -160,8 +164,11 @@ func (s *Splitter) MoveWide() {
 	// The rule for the last white space of a run gives its last byte: move the bit to the
 	// first byte of the character.
 	for _, w := range s.wide {
-		last := &s.starts[(w.end-1)>>WordShift]
-		bit := *last >> ((w.end - 1) & WordMask) & 1
+		var (
+			last = &s.starts[(w.end-1)>>WordShift]
+			bit  = *last >> ((w.end - 1) & WordMask) & 1
+		)
+
 		*last &^= bit << ((w.end - 1) & WordMask)
 		s.starts[w.at>>WordShift] |= bit << (w.at & WordMask)
 	}
@@ -230,10 +237,13 @@ func (s *Splitter) MarkStarts() {
 			after = s.masks[b+1][algo.MaskSpace]
 		}
 
-		same := l&Shift(l, letter) | n&Shift(n, number) | o&Shift(o, other)
-		word := ^sp &^ same &^ Shift(m[algo.MaskBlank], blank)
-		first := sp &^ Shift(sp, space)
-		last := sp &^ (sp>>1 | after<<TopBit)
+		var (
+			same  = l&Shift(l, letter) | n&Shift(n, number) | o&Shift(o, other)
+			word  = ^sp &^ same &^ Shift(m[algo.MaskBlank], blank)
+			first = sp &^ Shift(sp, space)
+			last  = sp &^ (sp>>1 | after<<TopBit)
+		)
+
 		s.starts[b] = word | first | last
 		letter, number, other, space, blank = l, n, o, sp, m[algo.MaskBlank]
 	}
@@ -264,8 +274,10 @@ func (s *Splitter) Next(pos int) int {
 		}
 	}
 
-	i := pos + 1
-	w := i >> WordShift
+	var (
+		i = pos + 1
+		w = i >> WordShift
+	)
 
 	if w >= len(s.starts) {
 		return len(s.text)

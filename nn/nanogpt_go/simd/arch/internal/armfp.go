@@ -154,8 +154,10 @@ func (a ArmFloat) IsNaNClass() bool {
 
 // FPDefaultNaN gives the default NaN of w bits: positive, quiet, no payload.
 func FPDefaultNaN(w int) V {
-	l := LayoutOf(FPKindOf(w))
-	b := new(big.Int).Lsh(Mask(l.exp+1), uint(FPQuietBit(l)))
+	var (
+		l = LayoutOf(FPKindOf(w))
+		b = new(big.Int).Lsh(Mask(l.exp+1), uint(FPQuietBit(l)))
+	)
 
 	return Stored(b, w, KU)
 }
@@ -174,8 +176,10 @@ func FPZero(sign V, w int) V {
 
 // FPMaxNormal gives the largest finite float of the sign in w bits.
 func FPMaxNormal(neg bool, w int) V {
-	l := LayoutOf(FPKindOf(w))
-	b := new(big.Int).Sub(new(big.Int).Lsh(Mask(l.exp), uint(l.mant-1)), big.NewInt(1))
+	var (
+		l = LayoutOf(FPKindOf(w))
+		b = new(big.Int).Sub(new(big.Int).Lsh(Mask(l.exp), uint(l.mant-1)), big.NewInt(1))
+	)
 
 	return FPSign(Stored(b, w, KU), neg)
 }
@@ -223,8 +227,10 @@ func FPRoundK(f *big.Float, k Kind, fpcr V, mode int) V {
 		return FPSign(Zeros(w), f.Signbit())
 	}
 
-	l := LayoutOf(k)
-	tiny := NewFloat().SetMantExp(NewFloat().SetInt64(1), l.emin)
+	var (
+		l    = LayoutOf(k)
+		tiny = NewFloat().SetMantExp(NewFloat().SetInt64(1), l.emin)
+	)
 
 	if FlushToZeroK(fpcr, k) && NewFloat().Abs(f).Cmp(tiny) < 0 {
 		return FPSign(Zeros(w), f.Signbit())
@@ -641,8 +647,10 @@ func FPRoundInt(a, fpcr V, mode int, _ bool) V {
 // FPRoundIntN rounds the float to an integral float that fits a signed integer of n bits;
 // a NaN, an infinity or a value out of range gives -2^(n-1).
 func FPRoundIntN(a, fpcr V, mode, n int) V {
-	x := FPUnpack(a, fpcr)
-	low := NewFloat().Neg(NewFloat().SetMantExp(NewFloat().SetInt64(1), n-1))
+	var (
+		x   = FPUnpack(a, fpcr)
+		low = NewFloat().Neg(NewFloat().SetMantExp(NewFloat().SetInt64(1), n-1))
+	)
 
 	if x.IsNaNClass() || x.class == FPClassInf {
 		return FPRoundValue(low, x.w, fpcr, RoundNearest)
@@ -666,8 +674,10 @@ func FPRoundIntN(a, fpcr V, mode, n int) V {
 
 // RoundSigned rounds a value to an integer in a rounding mode.
 func RoundSigned(f *big.Float, mode int) *big.Float {
-	neg := f.Signbit()
-	r := RoundIntMode(NewFloat().Abs(f), mode, neg)
+	var (
+		neg = f.Signbit()
+		r   = RoundIntMode(NewFloat().Abs(f), mode, neg)
+	)
 
 	if neg {
 		r.Neg(r)

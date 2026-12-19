@@ -39,16 +39,20 @@ func CloseTo(got, want []float32) bool {
 func TestKernels(t *testing.T) {
 	t.Parallel()
 
-	ref := GoKernels()
-	rng := rand.New(rand.NewPCG(3, 4))
+	var (
+		ref = GoKernels()
+		rng = rand.New(rand.NewPCG(3, 4))
+	)
 
 	for _, k := range AllKernels() {
 		lengths := []int{0, 1, 7, 8, 9, 15, 16, 17, 24, 33, 64, 127, 128, 131, 384}
 		for _, n := range lengths {
-			stride := n + 5
-			x := RandomSlice(rng, 3*stride+n)
-			w := RandomSlice(rng, n)
-			c := [TileRows]float32(RandomSlice(rng, TileRows))
+			var (
+				stride = n + 5
+				x      = RandomSlice(rng, 3*stride+n)
+				w      = RandomSlice(rng, n)
+				c      = [TileRows]float32(RandomSlice(rng, TileRows))
+			)
 
 			var got, want [TileRows]float32
 
@@ -117,8 +121,10 @@ func TestTiles(t *testing.T) {
 	rng := rand.New(rand.NewPCG(3, 4))
 
 	for _, k := range AllKernels() {
-		kernels := []func(*TileArgs){k.Tile, k.Narrow}
-		widths := []int{k.TileWidth(), k.NarrowWidth()}
+		var (
+			kernels = []func(*TileArgs){k.Tile, k.Narrow}
+			widths  = []int{k.TileWidth(), k.NarrowWidth()}
+		)
 
 		for i, tile := range kernels {
 			for _, n := range []int{1, 2, 7, 64} {
@@ -149,10 +155,12 @@ type TileShape struct {
 // CheckTile runs tile on random A, B and C of the shape s with panels tiles side by
 // side, and tells if it agrees with TileWant.
 func CheckTile(rng *rand.Rand, tile func(*TileArgs), s TileShape, panels int) bool {
-	a := RandomSlice(rng, s.rows*s.k)
-	b := RandomSlice(rng, panels*s.bStride*s.k)
-	c := RandomSlice(rng, s.rows*s.cStride)
-	want := slices.Clone(c)
+	var (
+		a    = RandomSlice(rng, s.rows*s.k)
+		b    = RandomSlice(rng, panels*s.bStride*s.k)
+		c    = RandomSlice(rng, s.rows*s.cStride)
+		want = slices.Clone(c)
+	)
 
 	for p := range panels {
 		TileWant(a, b[p*s.k*s.bStride:], want[p*s.width:], s)

@@ -119,6 +119,9 @@ func SimdKernels() []*Kernels {
 			normBackward: NormBackwardGo,
 			classify:     ClassifyAVX2,
 			minIndex:     MinIndexAVX2,
+			dot4q8:       Dot4Q8AVX2,
+			dot4q4:       Dot4Q4AVX2,
+			dot4q1:       Dot4Q1AVX2,
 		})
 	}
 
@@ -145,6 +148,9 @@ func SimdKernels() []*Kernels {
 		normBackward: NormBackwardGo,
 		classify:     ClassifySSE,
 		minIndex:     MinIndexSSE,
+		dot4q8:       Dot4Q8Go,
+		dot4q4:       Dot4Q4Go,
+		dot4q1:       Dot4Q1Go,
 	})
 }
 
@@ -169,8 +175,10 @@ func HasAVX2FMA() bool {
 
 // Dot4AVX2 is dot4 with AVX2 and FMA.
 func Dot4AVX2(x []float32, stride int, w []float32, sums *[TileRows]float32) {
-	n := len(w)
-	n8 := n &^ (SimdBlock - 1)
+	var (
+		n  = len(w)
+		n8 = n &^ (SimdBlock - 1)
+	)
 	CheckRows(x, stride, n)
 
 	*sums = [TileRows]float32{}
@@ -183,8 +191,10 @@ func Dot4AVX2(x []float32, stride int, w []float32, sums *[TileRows]float32) {
 
 // Axpy4AVX2 is axpy4 with AVX2 and FMA.
 func Axpy4AVX2(dst, w []float32, stride int, c *[TileRows]float32) {
-	n := len(dst)
-	n8 := n &^ (SimdBlock - 1)
+	var (
+		n  = len(dst)
+		n8 = n &^ (SimdBlock - 1)
+	)
 	CheckRows(w, stride, n)
 
 	if n8 > 0 {
@@ -196,8 +206,10 @@ func Axpy4AVX2(dst, w []float32, stride int, c *[TileRows]float32) {
 
 // Ger4AVX2 is ger4 with AVX2 and FMA.
 func Ger4AVX2(g []float32, stride int, x []float32, c *[TileRows]float32) {
-	n := len(x)
-	n8 := n &^ (SimdBlock - 1)
+	var (
+		n  = len(x)
+		n8 = n &^ (SimdBlock - 1)
+	)
 	CheckRows(g, stride, n)
 
 	if n8 > 0 {
@@ -209,8 +221,10 @@ func Ger4AVX2(g []float32, stride int, x []float32, c *[TileRows]float32) {
 
 // Dot4SSE is dot4 with SSE.
 func Dot4SSE(x []float32, stride int, w []float32, sums *[TileRows]float32) {
-	n := len(w)
-	n8 := n &^ (SimdBlock - 1)
+	var (
+		n  = len(w)
+		n8 = n &^ (SimdBlock - 1)
+	)
 	CheckRows(x, stride, n)
 
 	*sums = [TileRows]float32{}
@@ -230,8 +244,10 @@ func Dot4SSE(x []float32, stride int, w []float32, sums *[TileRows]float32) {
 
 // Axpy4SSE is axpy4 with SSE.
 func Axpy4SSE(dst, w []float32, stride int, c *[TileRows]float32) {
-	n := len(dst)
-	n8 := n &^ (SimdBlock - 1)
+	var (
+		n  = len(dst)
+		n8 = n &^ (SimdBlock - 1)
+	)
 	CheckRows(w, stride, n)
 
 	if n8 > 0 {
@@ -243,8 +259,10 @@ func Axpy4SSE(dst, w []float32, stride int, c *[TileRows]float32) {
 
 // Ger4SSE is ger4 with SSE.
 func Ger4SSE(g []float32, stride int, x []float32, c *[TileRows]float32) {
-	n := len(x)
-	n8 := n &^ (SimdBlock - 1)
+	var (
+		n  = len(x)
+		n8 = n &^ (SimdBlock - 1)
+	)
 	CheckRows(g, stride, n)
 
 	if n8 > 0 {

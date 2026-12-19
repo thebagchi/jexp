@@ -223,8 +223,10 @@ func CutText(text string, n int) string {
 // Compare trains each tokenizer on the first part of the text, and measures it on the last
 // part.
 func Compare(w io.Writer, opt Options, text string) error {
-	train := CutText(text, len(text)-len(text)/ValPart)
-	c := &Comparison{opt: opt, w: w, train: train, test: text[len(train):]}
+	var (
+		train = CutText(text, len(text)-len(text)/ValPart)
+		c     = &Comparison{opt: opt, w: w, train: train, test: text[len(train):]}
+	)
 
 	_, err := fmt.Fprintf(w, "train: %d bytes, test: %d bytes\n\n%s\n", len(c.train),
 		len(c.test), Title)

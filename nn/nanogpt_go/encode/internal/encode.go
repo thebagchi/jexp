@@ -254,8 +254,10 @@ func Encode(j Job) (Stats, error) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	ins := make([]chan Piece, j.opt.workers)
-	outs := make([]chan Piece, j.opt.workers)
+	var (
+		ins  = make([]chan Piece, j.opt.workers)
+		outs = make([]chan Piece, j.opt.workers)
+	)
 
 	for w := range ins {
 		ins[w], outs[w] = make(chan Piece, 1), make(chan Piece, 1)

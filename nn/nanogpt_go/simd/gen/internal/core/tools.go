@@ -47,14 +47,16 @@ func ZigSums() map[string]string {
 // ZigHost gives the name of this host in the names of the zig archives, such as
 // x86_64-linux.
 func ZigHost() string {
-	arch := map[string]string{
-		"amd64": "x86_64",
-		"arm64": "aarch64",
-	}
-	system := map[string]string{
-		"linux":  "linux",
-		"darwin": "macos",
-	}
+	var (
+		arch = map[string]string{
+			"amd64": "x86_64",
+			"arm64": "aarch64",
+		}
+		system = map[string]string{
+			"linux":  "linux",
+			"darwin": "macos",
+		}
+	)
 
 	return arch[runtime.GOARCH] + "-" + system[runtime.GOOS]
 }

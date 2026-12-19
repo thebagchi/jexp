@@ -56,9 +56,12 @@ const (
 // NormForwardGo normalizes the row to mean 0 and variance 1 (in float64), then applies
 // the weight and the bias.
 func NormForwardGo(a *NormArgs) {
-	x := a.x
-	o := a.out[:len(x)]
-	w := a.w[:len(x)]
+	var (
+		x = a.x
+		o = a.out[:len(x)]
+		w = a.w[:len(x)]
+	)
+
 	mean, variance := MeanVar(x)
 	rstd := 1.0 / math.Sqrt(variance+a.eps)
 
@@ -120,10 +123,13 @@ func MeanVar(x []float32) (float64, float64) {
 // NormBackwardGo adds the input gradient of the row to dinp, and the weight and bias
 // gradients of the row to dw and db.
 func NormBackwardGo(a *NormArgs) {
-	x := a.x
-	d := a.dout[:len(x)]
-	di := a.dinp[:len(x)]
-	w := a.w[:len(x)]
+	var (
+		x  = a.x
+		d  = a.dout[:len(x)]
+		di = a.dinp[:len(x)]
+		w  = a.w[:len(x)]
+	)
+
 	dw, db := a.dw[:len(x)], a.db[:len(x)]
 	m, rs := a.mean, a.rstd
 	n := float32(len(x))

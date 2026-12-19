@@ -30,11 +30,22 @@ const (
 	NumTensors = internal.NumTensors
 )
 
-// The errors of Load, Save and Apply.
+// The errors of Load, Save and Apply; ErrQuantized for an operation that a quantized
+// model cannot do (Save, Backward, Update) or a quantized tensor that does not fit.
 var (
 	ErrModelFile   = internal.ErrModelFile
 	ErrHeaderValue = internal.ErrHeaderValue
 	ErrKernels     = algo.ErrKernels
+	ErrQuantized   = internal.ErrQuantized
+)
+
+// The indices of the matrix tensors that can be quantized (see TensorName).
+const (
+	TensorWte      = internal.TensorWte
+	TensorQkvW     = internal.TensorQkvW
+	TensorAttProjW = internal.TensorAttProjW
+	TensorFcW      = internal.TensorFcW
+	TensorFcProjW  = internal.TensorFcProjW
 )
 
 // New makes a model with all parameters set to zero.
@@ -207,4 +218,54 @@ func TensorName(i int) string {
 //	fmt.Println(gpt.KernelNames()) // [neon go] on an arm64 CPU
 func KernelNames() []string {
 	return internal.KernelNames()
+}
+
+// NewQuantized makes a model with the quantized tensors q (nil for a float32 tensor); the
+// float32 tensors are zero. A quantized tensor has the shape of QuantShape. The model can
+// do the forward pass only.
+//
+// Example:
+//
+//	cfg := gpt.NewConfig(256, 65).WithLayers(6, 6, 384)
+//	rows, cols, _ := gpt.QuantShape(cfg, gpt.TensorFcW)
+//
+//	fc, err := algo.Quantize(algo.QKindQ8, make([]float32, rows*cols), rows, cols)
+//	if err != nil {
+//		return err
+//	}
+//
+//	var q [gpt.NumTensors]*algo.QMatrix
+//	q[gpt.TensorFcW] = fc
+//
+//	model, err := gpt.NewQuantized(cfg, q)
+//	if err != nil {
+//		return err
+//	}
+//
+//	fmt.Println(model.Quantized()) // true
+func NewQuantized(cfg Config, q [NumTensors]*algo.QMatrix) (*GPT, error) {
+	return internal.NewQuantized(cfg, q)
+}
+
+// QuantShape gives the rows and the columns of tensor i as a matrix (all layers one
+// after the other), and false if tensor i cannot be quantized.
+//
+// Example:
+//
+//	cfg := gpt.NewConfig(1024, 50257).WithLayers(12, 12, 768)
+//	rows, cols, ok := gpt.QuantShape(cfg, gpt.TensorQkvW)
+//	fmt.Println(rows, cols, ok) // 27648 768 true
+func QuantShape(cfg Config, i int) (int, int, bool) {
+	return internal.QuantShape(cfg, i)
+}
+
+// QuantTensors gives the indices of the tensors that can be quantized.
+//
+// Example:
+//
+//	for _, i := range gpt.QuantTensors() {
+//		fmt.Println(gpt.TensorName(i))
+//	}
+func QuantTensors() []int {
+	return internal.QuantTensors()
 }

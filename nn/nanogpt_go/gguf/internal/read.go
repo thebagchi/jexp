@@ -82,19 +82,21 @@ func ReadHeader(f *os.File) (*File, error) {
 		return nil, fmt.Errorf("read the GGUF file: %w", err)
 	}
 
-	g := &File{
-		f:        f,
-		version:  0,
-		keys:     nil,
-		index:    map[string]int{},
-		tensors:  nil,
-		byName:   map[string]int{},
-		dataAt:   0,
-		size:     uint64(st.Size()), //nolint:gosec // a file size is not negative
-		alignTo:  DefaultAlignment,
-		position: 0,
-	}
-	r := &Reader{r: bufio.NewReader(f), file: g}
+	var (
+		g = &File{
+			f:        f,
+			version:  0,
+			keys:     nil,
+			index:    map[string]int{},
+			tensors:  nil,
+			byName:   map[string]int{},
+			dataAt:   0,
+			size:     uint64(st.Size()), //nolint:gosec // a file size is not negative
+			alignTo:  DefaultAlignment,
+			position: 0,
+		}
+		r = &Reader{r: bufio.NewReader(f), file: g}
+	)
 
 	nTensors, nKeys, err := r.Start()
 	if err != nil {
@@ -553,8 +555,10 @@ func (g *File) RawTensor(name string) (Tensor, []byte, error) {
 		return t, nil, fmt.Errorf("tensor %s: %w", name, err)
 	}
 
-	raw := make([]byte, size)
-	at := int64(g.dataAt + t.offset) //nolint:gosec // CheckTensors: in the file
+	var (
+		raw = make([]byte, size)
+		at  = int64(g.dataAt + t.offset) //nolint:gosec // CheckTensors: in the file
+	)
 
 	if _, err := g.f.ReadAt(raw, at); err != nil {
 		return t, nil, fmt.Errorf("read the tensor %s: %w", name, err)

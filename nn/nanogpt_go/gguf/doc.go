@@ -69,6 +69,12 @@
 //	value j      = (low 4 bits of qs[j]  - 8) * d
 //	value j + 16 = (high 4 bits of qs[j] - 8) * d
 //
+//	Q1_0 block, 128 values, 18 bytes:
+//	+------------+--------------------------------+
+//	| float16 d  | uint8 qs[16]                   |   d = mean of |x|
+//	+------------+--------------------------------+
+//	value j      = d if bit j%8 of qs[j/8] is 1, else -d
+//
 //	Q4_K block, 256 values, 144 bytes (8 sub-blocks of 32 values):
 //	+------------+---------------+------------------+---------------------+
 //	| float16 d  | float16 dmin  | uint8 scales[12] | uint8 qs[128]       |

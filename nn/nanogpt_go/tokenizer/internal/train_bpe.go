@@ -94,8 +94,11 @@ func (q *PairQueue) Push(x any) {
 
 // Pop removes the pair at the end.
 func (q *PairQueue) Pop() any {
-	last := len(*q) - 1
-	item := (*q)[last]
+	var (
+		last = len(*q) - 1
+		item = (*q)[last]
+	)
+
 	*q = (*q)[:last]
 
 	return item
@@ -199,8 +202,10 @@ func (j *Joiner) FirstTokens(word string) []int32 {
 
 // Count adds n to the count of the pair at position i of word w.
 func (j *Joiner) Count(w, i, n int) {
-	word := j.words[w]
-	pair := Pair{a: word[i], b: word[i+1], inside: j.kind == KindWordPiece && i > 0}
+	var (
+		word = j.words[w]
+		pair = Pair{a: word[i], b: word[i+1], inside: j.kind == KindWordPiece && i > 0}
+	)
 
 	c, ok := j.pairs[pair]
 	if !ok {
@@ -278,8 +283,10 @@ func (j *Joiner) JoinWord(w int, pair Pair, id int32) {
 			continue
 		}
 
-		next := i + 1
-		last := next+1 == len(word)
+		var (
+			next = i + 1
+			last = next+1 == len(word)
+		)
 
 		j.Count(w, i, -n)
 

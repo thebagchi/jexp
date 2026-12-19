@@ -28,8 +28,11 @@ func TestSaveLoad(t *testing.T) {
 	}
 
 	m.step = 42
-	want := NewInfo("shakespeare_char").WithProgress(41, 1.25).WithOptimizer()
-	path := filepath.Join(t.TempDir(), "ckpt.bin")
+
+	var (
+		want = NewInfo("shakespeare_char").WithProgress(41, 1.25).WithOptimizer()
+		path = filepath.Join(t.TempDir(), "ckpt.bin")
+	)
 
 	if err := m.Save(path, want); err != nil {
 		t.Fatal(err)

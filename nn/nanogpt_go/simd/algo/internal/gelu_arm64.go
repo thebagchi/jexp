@@ -26,8 +26,10 @@ func GeluBackwardNEONAsm(dinp, inp, dout []float32)
 
 // GeluForwardNEON is GeluForwardGo with NEON.
 func GeluForwardNEON(out, inp []float32) {
-	n := len(inp)
-	n4 := n &^ (GeluLanes - 1)
+	var (
+		n  = len(inp)
+		n4 = n &^ (GeluLanes - 1)
+	)
 
 	if n4 > 0 {
 		GeluForwardNEONAsm(out[:n4], inp[:n4])
@@ -38,8 +40,10 @@ func GeluForwardNEON(out, inp []float32) {
 
 // GeluBackwardNEON is GeluBackwardGo with NEON.
 func GeluBackwardNEON(dinp, inp, dout []float32) {
-	n := len(inp)
-	n4 := n &^ (GeluLanes - 1)
+	var (
+		n  = len(inp)
+		n4 = n &^ (GeluLanes - 1)
+	)
 
 	if n4 > 0 {
 		GeluBackwardNEONAsm(dinp[:n4], inp[:n4], dout[:n4])

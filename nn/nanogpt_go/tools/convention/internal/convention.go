@@ -1,7 +1,10 @@
-// Package internal is the code of the command convention.
+// Package internal is the code of the command convention. It checks two rules of go.md:
+// no block on one line, and two or more local variables that get a value one after the
+// other are in one var block.
 package internal
 
 import (
+	"bytes"
 	"fmt"
 	"go/ast"
 	"go/format"
@@ -23,11 +26,11 @@ const (
 	ExitError = 2
 )
 
-// FileMode is the mode of a file that -fix writes, and BracesPerBlock the braces of a
-// block.
+// FileMode is the mode of a file that -fix writes; MinRun is the number of := statements
+// one after the other that must be a var block.
 const (
-	FileMode       = 0o644
-	BracesPerBlock = 2
+	FileMode = 0o644
+	MinRun   = 2
 )
 
 // Options is what the command line asks: whether to put the blocks on lines of their own,
@@ -139,16 +142,176 @@ func CheckFile(out io.Writer, file string, o Options) (bool, error) {
 		return false, nil
 	}
 
-	bodies := OneLineBlocks(fset, f)
-	for _, b := range bodies {
+	var edits []Edit
+
+	for _, b := range OneLineBlocks(fset, f) {
 		_, _ = fmt.Fprintf(out, "%s: block on one line\n", fset.Position(b.open))
+		edits = append(edits, b.Edits(fset)...)
 	}
 
-	if len(bodies) == 0 || !o.fix {
-		return len(bodies) > 0, nil
+	for _, run := range AssignRuns(fset, f) {
+		_, _ = fmt.Fprintf(out, "%s: %d := statements, not a var block\n",
+			fset.Position(run[0].Pos()), len(run))
+		edits = append(edits, VarBlockEdits(fset, src, run)...)
 	}
 
-	return true, WriteExpanded(file, src, fset, bodies)
+	if len(edits) == 0 || !o.fix {
+		return len(edits) > 0, nil
+	}
+
+	return true, WriteEdited(file, src, edits)
+}
+
+// Edit puts text in place of the bytes at..end-1 of a file (nothing when end is at).
+type Edit struct {
+	at, end int
+	text    string
+}
+
+// Edits gives the line breaks after the opening brace and before the closing brace.
+func (b Block) Edits(fset *token.FileSet) []Edit {
+	open, closing := fset.Position(b.open).Offset+1, fset.Position(b.close).Offset
+
+	return []Edit{
+		{at: open, end: open, text: "\n"},
+		{at: closing, end: closing, text: "\n"},
+	}
+}
+
+// AssignRuns gives the runs of MinRun or more statements "name := value" (one name, one
+// value) on lines one after the other, in the statement lists of the file.
+func AssignRuns(fset *token.FileSet, f *ast.File) [][]*ast.AssignStmt {
+	var runs [][]*ast.AssignStmt
+
+	ast.Inspect(f, func(n ast.Node) bool {
+		if list, ok := StmtList(n); ok {
+			runs = append(runs, RunsOf(fset, list)...)
+		}
+
+		return true
+	})
+
+	return runs
+}
+
+// StmtList gives the statements of a block, a case or a select case.
+func StmtList(n ast.Node) ([]ast.Stmt, bool) {
+	switch x := n.(type) {
+	case *ast.BlockStmt:
+		return x.List, true
+	case *ast.CaseClause:
+		return x.Body, true
+	case *ast.CommClause:
+		return x.Body, true
+	default:
+		return nil, false
+	}
+}
+
+// RunsOf gives the runs of AssignRuns in one statement list.
+func RunsOf(fset *token.FileSet, list []ast.Stmt) [][]*ast.AssignStmt {
+	var (
+		runs [][]*ast.AssignStmt
+		cur  []*ast.AssignStmt
+	)
+
+	flush := func() {
+		if len(cur) >= MinRun {
+			runs = append(runs, cur)
+		}
+
+		cur = nil
+	}
+
+	for _, st := range list {
+		a, ok := st.(*ast.AssignStmt)
+		if !ok || a.Tok != token.DEFINE || len(a.Lhs) != 1 || len(a.Rhs) != 1 {
+			flush()
+
+			continue
+		}
+
+		if len(cur) > 0 && !NextLine(fset, cur[len(cur)-1], a) {
+			flush()
+		}
+
+		cur = append(cur, a)
+	}
+
+	flush()
+
+	return runs
+}
+
+// NextLine tells if statement b starts on the line after the end of statement a.
+func NextLine(fset *token.FileSet, a, b ast.Node) bool {
+	return fset.Position(b.Pos()).Line == fset.Position(a.End()).Line+1
+}
+
+// VarBlockEdits changes a run of := statements into a var block: "var (" before the
+// first, "=" for each ":=", and ")" after the line of the last.
+func VarBlockEdits(fset *token.FileSet, src []byte, run []*ast.AssignStmt) []Edit {
+	var (
+		first = fset.Position(run[0].Pos()).Offset
+		open  = "var (\n"
+	)
+
+	if prev := LastByte(src[:first]); prev != '{' && prev != ':' && prev != '\n' {
+		open = "\n" + open // a declaration is not cuddled (wsl)
+	}
+
+	edits := []Edit{{at: first, end: first, text: open}}
+
+	for _, a := range run {
+		at := fset.Position(a.TokPos).Offset
+		edits = append(edits, Edit{at: at, end: at + len(":="), text: "="})
+	}
+
+	last := fset.Position(run[len(run)-1].End()).Offset
+	for last < len(src) && src[last] != '\n' {
+		last++
+	}
+
+	closing := "\n)"
+	if next := FirstByte(src[last:]); next != '}' && next != '\n' && !CaseNext(src[last:]) {
+		closing += "\n" // the next statement is not cuddled with the declaration
+	}
+
+	return append(edits, Edit{at: last, end: last, text: closing})
+}
+
+// LastByte gives the last byte before the line of the end of b that is not a space or a
+// tab: '\n' if that line is empty, 0 if there is none.
+func LastByte(b []byte) byte {
+	t := bytes.TrimRight(b, " \t")
+	if !bytes.HasSuffix(t, []byte("\n")) {
+		return 0
+	}
+
+	t = bytes.TrimRight(t[:len(t)-1], " \t")
+	if len(t) == 0 || t[len(t)-1] == '\n' {
+		return '\n'
+	}
+
+	return t[len(t)-1]
+}
+
+// FirstByte gives the first byte of the line after the start of b that is not a space or
+// a tab: '\n' if that line is empty, 0 if there is none.
+func FirstByte(b []byte) byte {
+	t := bytes.TrimLeft(bytes.TrimPrefix(b, []byte("\n")), " \t")
+	if len(t) == 0 {
+		return 0
+	}
+
+	return t[0]
+}
+
+// CaseNext tells if the line after the start of b is a case or the default of a switch.
+func CaseNext(b []byte) bool {
+	t := bytes.TrimLeft(bytes.TrimPrefix(b, []byte("\n")), " \t")
+
+	return bytes.HasPrefix(t, []byte("case ")) || bytes.HasPrefix(t, []byte("default:"))
 }
 
 // Block is a pair of braces that may not be on one line: the positions of its braces.
@@ -198,19 +361,15 @@ func BlockOf(n ast.Node) Block {
 	return Block{open: token.NoPos, close: token.NoPos}
 }
 
-// WriteExpanded writes the file with a line break after the opening brace and before the
-// closing brace of each block, formatted.
-func WriteExpanded(file string, src []byte, fset *token.FileSet, blocks []Block) error {
-	cuts := make([]int, 0, BracesPerBlock*len(blocks))
-	for _, b := range blocks {
-		cuts = append(cuts, fset.Position(b.open).Offset+1, fset.Position(b.close).Offset)
-	}
-
-	sort.Sort(sort.Reverse(sort.IntSlice(cuts)))
+// WriteEdited writes the file with the edits (they do not overlap), formatted.
+func WriteEdited(file string, src []byte, edits []Edit) error {
+	sort.SliceStable(edits, func(i, j int) bool {
+		return edits[i].at > edits[j].at
+	})
 
 	text := string(src)
-	for _, at := range cuts {
-		text = text[:at] + "\n" + text[at:]
+	for _, e := range edits {
+		text = text[:e.at] + e.text + text[e.end:]
 	}
 
 	code, err := format.Source([]byte(text))

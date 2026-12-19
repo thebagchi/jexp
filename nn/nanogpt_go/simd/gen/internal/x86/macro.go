@@ -536,10 +536,13 @@ func (b *MacroBinder) KeyOf(p string) Reg {
 // Written gives the registers that the instructions write: the first operand of each
 // instruction, except for the instructions that only read it.
 func Written(core []Ins) map[Reg]bool {
-	readOnly := regexp.MustCompile(
-		`^(v?u?comis[sdh]|v?ptest|vtestp[sd]|kortest[bwdq]|ktest[bwdq]|cmp|test|bt)$`,
+	var (
+		readOnly = regexp.MustCompile(
+			`^(v?u?comis[sdh]|v?ptest|vtestp[sd]|` +
+				`kortest[bwdq]|ktest[bwdq]|cmp|test|bt)$`,
+		)
+		out = map[Reg]bool{}
 	)
-	out := map[Reg]bool{}
 
 	for _, ins := range core {
 		if len(ins.ops) == 0 || readOnly.MatchString(ins.mnem) ||

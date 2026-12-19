@@ -114,18 +114,20 @@ func NewSuperTrainer(stage1 *Vocab, text string) (*SuperTrainer, error) {
 		return nil, err
 	}
 
-	n := len(e.words.out)
-	t := &SuperTrainer{
-		tokens:  make([]string, stage1.Size()),
-		ids:     make(map[string]int32, stage1.Size()),
-		first:   stage1.Size(),
-		seq:     e.words.out,
-		prev:    make([]int, n),
-		next:    make([]int, n),
-		pairs:   map[Pair]*Spots{},
-		changed: nil,
-		queue:   nil,
-	}
+	var (
+		n = len(e.words.out)
+		t = &SuperTrainer{
+			tokens:  make([]string, stage1.Size()),
+			ids:     make(map[string]int32, stage1.Size()),
+			first:   stage1.Size(),
+			seq:     e.words.out,
+			prev:    make([]int, n),
+			next:    make([]int, n),
+			pairs:   map[Pair]*Spots{},
+			changed: nil,
+			queue:   nil,
+		}
+	)
 
 	for id, tok := range stage1.tokens {
 		t.tokens[id] = string(tok)
@@ -260,8 +262,11 @@ func (t *SuperTrainer) JoinAll(item PairItem) {
 		t.tokens = append(t.tokens, item.text)
 	}
 
-	spots := t.pairs[item.pair]
-	at := spots.at
+	var (
+		spots = t.pairs[item.pair]
+		at    = spots.at
+	)
+
 	spots.at = nil
 
 	slices.Sort(at)

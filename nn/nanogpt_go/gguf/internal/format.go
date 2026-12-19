@@ -53,7 +53,7 @@ const (
 )
 
 // The tensor types (ggml_type) that this package reads. Write also writes TypeF32, TypeF16,
-// TypeQ8_0 and TypeQ4_0.
+// TypeQ8_0, TypeQ4_0 and TypeQ1_0.
 const (
 	TypeF32  Type = 0
 	TypeF16  Type = 1
@@ -68,13 +68,15 @@ const (
 	TypeQ5_K Type = 13
 	TypeQ6_K Type = 14
 	TypeBF16 Type = 30
+	TypeQ1_0 Type = 41
 )
 
 // BlockLen is the number of values in a block of the small block types; SuperLen is the
-// number of values in a block of the K types (QK_K of ggml).
+// number of values in a block of the K types (QK_K of ggml); Q1Len in a block of Q1_0.
 const (
 	BlockLen = 32
 	SuperLen = 256
+	Q1Len    = 128
 )
 
 // MaxDims is the largest number of dimensions of a tensor (GGML_MAX_DIMS).
@@ -120,6 +122,7 @@ func TypeInfos() map[Type]TypeInfo {
 		TypeQ4_K: {"Q4_K", SuperLen, 144},
 		TypeQ5_K: {"Q5_K", SuperLen, 176},
 		TypeQ6_K: {"Q6_K", SuperLen, 210},
+		TypeQ1_0: {"Q1_0", Q1Len, 18},
 	}
 }
 

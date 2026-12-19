@@ -134,8 +134,10 @@ func TestRareCharacter(t *testing.T) {
 func TestLattice(t *testing.T) {
 	t.Parallel()
 
-	tokens := []string{"a", "b", "ab", "ba", "aab", "bab"}
-	values := []float32{-2, -2.5, -3, -3.5, -4.75, -5.25}
+	var (
+		tokens = []string{"a", "b", "ab", "ba", "aab", "bab"}
+		values = []float32{-2, -2.5, -3, -3.5, -4.75, -5.25}
+	)
 
 	trie, err := NewTrie(tokens)
 	if err != nil {

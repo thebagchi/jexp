@@ -46,13 +46,15 @@ type UnigramTrainer struct {
 // TrainUnigram makes a vocabulary of at most size tokens from the words. base has the first
 // tokens.
 func TrainUnigram(words []Word, base []string, size int) (*Vocab, error) {
-	t := &UnigramTrainer{
-		words:   words,
-		pieces:  SeedPieces(words, base),
-		trie:    nil,
-		lattice: nil,
-	}
-	want := int(float64(size) * SizeMargin)
+	var (
+		t = &UnigramTrainer{
+			words:   words,
+			pieces:  SeedPieces(words, base),
+			trie:    nil,
+			lattice: nil,
+		}
+		want = int(float64(size) * SizeMargin)
+	)
 
 	for {
 		for range EMSteps {
@@ -85,8 +87,10 @@ func IsChar(text string) bool {
 // SeedPieces gives the characters of the words that are in base, and the valid texts of
 // these characters. The first value is the count times the length.
 func SeedPieces(words []Word, base []string) []Piece {
-	counts := map[string]int{}
-	scripts := NewScripts()
+	var (
+		counts  = map[string]int{}
+		scripts = NewScripts()
+	)
 
 	known := map[string]bool{}
 	for _, text := range base {
@@ -158,8 +162,10 @@ func Lowest(pieces []Piece) float64 {
 
 // Build makes the trie and the lattice of the pieces.
 func (t *UnigramTrainer) Build() error {
-	texts := make([]string, len(t.pieces))
-	values := make([]float32, len(t.pieces))
+	var (
+		texts  = make([]string, len(t.pieces))
+		values = make([]float32, len(t.pieces))
+	)
 
 	for i, p := range t.pieces {
 		texts[i], values[i] = p.text, float32(p.value)
@@ -186,8 +192,10 @@ type Edge struct {
 // Edges adds all tokens of a word to edges, in the order of their starts.
 func (t *UnigramTrainer) Edges(edges []Edge, word string) []Edge {
 	for at := 0; at < len(word); {
-		next := at + len(FirstChar(word[at:]))
-		known := false
+		var (
+			next  = at + len(FirstChar(word[at:]))
+			known = false
+		)
 
 		for i, node := at, int32(0); i < len(word); i++ {
 			if node = t.trie.Step(node, word[i]); node == NoRank {
@@ -298,8 +306,10 @@ func Digamma(x float64) float64 {
 // with a count less than MinExpected, but not the characters. The digamma function makes
 // rare pieces less probable (the Bayesian EM of SentencePiece).
 func (t *UnigramTrainer) Maximize(expected []float64) {
-	pieces := t.pieces[:0]
-	sum := 0.0
+	var (
+		pieces = t.pieces[:0]
+		sum    = 0.0
+	)
 
 	for i, p := range t.pieces {
 		n := expected[i]
@@ -329,8 +339,10 @@ type Usage struct {
 
 // Usages gives the usage of each piece, and the sum of the counts of all words.
 func (t *UnigramTrainer) Usages() ([]Usage, float64) {
-	usages := make([]Usage, len(t.pieces))
-	total := 0.0
+	var (
+		usages = make([]Usage, len(t.pieces))
+		total  = 0.0
+	)
 
 	for i, w := range t.words {
 		n := float64(w.count)
@@ -383,8 +395,10 @@ func (t *UnigramTrainer) Prune(size int) {
 		other := t.Others(p.text, i)
 
 		// Without the piece, its count goes to the pieces of its second best split.
-		logSum := math.Log(sum + u.count*float64(len(other)-1))
-		without := 0.0
+		var (
+			logSum  = math.Log(sum + u.count*float64(len(other)-1))
+			without = 0.0
+		)
 
 		for _, id := range other {
 			without += math.Log(usages[id].count+u.count) - logSum
@@ -439,9 +453,11 @@ func (t *UnigramTrainer) Finish(base []string, size int) (*Vocab, error) {
 		known[p.text] = p.value
 	}
 
-	low := Lowest(t.pieces) - UnknownCost
-	tokens := make([][]byte, 0, size)
-	values := make([]float32, 0, size)
+	var (
+		low    = Lowest(t.pieces) - UnknownCost
+		tokens = make([][]byte, 0, size)
+		values = make([]float32, 0, size)
+	)
 
 	for _, text := range base {
 		value, ok := known[text]

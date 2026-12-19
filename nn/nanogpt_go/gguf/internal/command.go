@@ -48,7 +48,7 @@ func (o Options) WithOut(path string) Options {
 	return o
 }
 
-// WithType gives o with the type of the matrices: "f32", "f16", "q8_0" or "q4_0".
+// WithType gives o with the type of the matrices: "f32", "f16", "q8_0", "q4_0" or "q1_0".
 func (o Options) WithType(name string) Options {
 	o.typ = name
 
@@ -78,13 +78,15 @@ func RunArgs(args []string) error {
 
 // ParseOptions reads the options of the command line.
 func ParseOptions(args []string) (Options, error) {
-	opt := NewOptions(DefaultModel)
-	fs := flag.NewFlagSet("gguf", flag.ContinueOnError)
+	var (
+		opt = NewOptions(DefaultModel)
+		fs  = flag.NewFlagSet("gguf", flag.ContinueOnError)
+	)
 
 	fs.StringVar(&opt.model, "model", DefaultModel, "model file of nanogpt_go")
 	fs.StringVar(&opt.vocab, "vocab", "", "vocabulary file (default vocab/<dataset>.bin)")
 	fs.StringVar(&opt.out, "out", "", "GGUF file to write (default: model file with .gguf)")
-	fs.StringVar(&opt.typ, "type", opt.typ, "type of the matrices: f32, f16, q8_0, q4_0")
+	fs.StringVar(&opt.typ, "type", opt.typ, "type of the matrices: f32, f16, q8_0, q4_0, q1_0")
 	fs.StringVar(&opt.name, "name", "", "model name in the file (default: the data set)")
 	fs.StringVar(&opt.show, "show", "", "show the keys and the tensors of a GGUF file")
 

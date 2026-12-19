@@ -34,8 +34,10 @@ func TestDownloadUnpack(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	sum := sha256.Sum256(data)
-	path := filepath.Join(dir, name+".tar.xz")
+	var (
+		sum  = sha256.Sum256(data)
+		path = filepath.Join(dir, name+".tar.xz")
+	)
 
 	err := Download(ctx, srv.URL, path, hex.EncodeToString(sum[:4]))
 	if !errors.Is(err, ErrChecksum) {

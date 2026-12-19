@@ -92,6 +92,10 @@ type Kernels struct {
 	// classify and minIndex are the text kernels of the tokenizers (see text.go).
 	classify func(masks []ByteMasks, text string)
 	minIndex func(x []int32) int
+	// dot4q8, dot4q4 and dot4q1 are dot4 with the rows of a quantized matrix (quant.go).
+	dot4q8 func(a *QDotArgs)
+	dot4q4 func(a *QDotArgs)
+	dot4q1 func(a *QDotArgs)
 }
 
 // KernelNames gives the names of the kernel sets of this CPU and build, best first.
@@ -119,6 +123,19 @@ func (k *Kernels) Dot4(x []float32, stride int, w []float32, sums *[TileRows]flo
 // Axpy4 adds sum over k of c[k] * w[k*stride : k*stride+n] to dst.
 func (k *Kernels) Axpy4(dst, w []float32, stride int, c *[TileRows]float32) {
 	k.axpy4(dst, w, stride, c)
+}
+
+// Dot4Q does the quantized dot4 of a (see QMatrix.Dot4QArgs): sums[k] = row r+k of m . x
+// for k = 0..3.
+func (k *Kernels) Dot4Q(a *QDotArgs) {
+	switch a.kind {
+	case QKindQ8:
+		k.dot4q8(a)
+	case QKindQ4:
+		k.dot4q4(a)
+	case QKindQ1:
+		k.dot4q1(a)
+	}
 }
 
 // Ger4 adds c[k] * x to g[k*stride : k*stride+n].
@@ -271,6 +288,9 @@ func GoKernels() *Kernels {
 		normBackward: NormBackwardGo,
 		classify:     ClassifyGo,
 		minIndex:     MinIndexGo,
+		dot4q8:       Dot4Q8Go,
+		dot4q4:       Dot4Q4Go,
+		dot4q1:       Dot4Q1Go,
 	}
 }
 

@@ -14,6 +14,7 @@ import (
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gguf"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -30,6 +31,11 @@ const (
 // GGUFExt is the extension of a GGUF file: sample reads it with package gguf.
 const (
 	GGUFExt = ".gguf"
+)
+
+// QuantF32 is the quant value that makes all weights float32.
+const (
+	QuantF32 = "f32"
 )
 
 // FilePrefix starts a start value that is the name of a file with the prompt.
@@ -70,6 +76,7 @@ type Options struct {
 	numSamples, maxNewTokens, topK int
 	temperature                    float64
 	seed                           uint64
+	quant                          string
 }
 
 // NewOptions gives the options to write text with a model file. All other options have the
@@ -85,6 +92,7 @@ func NewOptions(model string) Options {
 		topK:         DefaultTopK,
 		temperature:  DefaultTemperature,
 		seed:         DefaultSeed,
+		quant:        "",
 	}
 }
 
@@ -137,6 +145,15 @@ func (o Options) WithTopK(k int) Options {
 // WithSeed gives o with the seed of the random numbers. The default is 1337.
 func (o Options) WithSeed(seed uint64) Options {
 	o.seed = seed
+
+	return o
+}
+
+// WithQuant gives o with the weights of the model: "" as in the file, "f32" all float32
+// (a quantized GGUF file is decoded), or "q8_0", "q4_0", "q1_0" (the matrices of a float
+// model are quantized after the load).
+func (o Options) WithQuant(quant string) Options {
+	o.quant = quant
 
 	return o
 }
@@ -195,9 +212,12 @@ func LoadModel(opt *Options) (*gpt.GPT, *tokenizer.Vocab, error) {
 		err     error
 	)
 
-	if strings.HasSuffix(opt.model, GGUFExt) {
+	switch {
+	case strings.HasSuffix(opt.model, GGUFExt) && opt.quant != "":
+		m, vocab, err = gguf.LoadFloat(opt.model)
+	case strings.HasSuffix(opt.model, GGUFExt):
 		m, vocab, err = gguf.Load(opt.model)
-	} else {
+	default:
 		var info gpt.Info
 
 		m, info, err = gpt.Load(opt.model)
@@ -206,6 +226,10 @@ func LoadModel(opt *Options) (*gpt.GPT, *tokenizer.Vocab, error) {
 
 	if err != nil {
 		return nil, nil, err //nolint:wrapcheck // Run adds the command name
+	}
+
+	if err := QuantizeModel(m, opt.quant); err != nil {
+		return nil, nil, err
 	}
 
 	if vocab == nil || opt.vocab != "" {
@@ -225,6 +249,35 @@ func Validate(opt *Options) error {
 			ErrOption)
 	}
 
+	if opt.quant != "" && opt.quant != QuantF32 {
+		if _, err := algo.ParseQKind(opt.quant); err != nil {
+			return fmt.Errorf(
+				"%w: quant %q (f32, q8_0, q4_0 or q1_0)",
+				ErrOption,
+				opt.quant,
+			)
+		}
+	}
+
+	return nil
+}
+
+// QuantizeModel quantizes the matrices of m for a quant value of a kind ("q8_0", "q4_0",
+// "q1_0"); "" and "f32" change nothing.
+func QuantizeModel(m *gpt.GPT, quant string) error {
+	if quant == "" || quant == QuantF32 {
+		return nil
+	}
+
+	kind, err := algo.ParseQKind(quant)
+	if err != nil {
+		return fmt.Errorf("quant: %w", err)
+	}
+
+	if err := m.Quantize(kind); err != nil {
+		return fmt.Errorf("quantize the model: %w", err)
+	}
+
 	return nil
 }
 
@@ -241,6 +294,7 @@ func ParseOptions(args []string) (Options, error) {
 	fs.Float64Var(&opt.temperature, "temperature", DefaultTemperature, "more than 0")
 	fs.IntVar(&opt.topK, "top_k", DefaultTopK, "keep the top_k tokens; 0 keeps all")
 	fs.Uint64Var(&opt.seed, "seed", DefaultSeed, "seed of the random numbers")
+	fs.StringVar(&opt.quant, "quant", "", "weights: as in the file, f32, q8_0, q4_0 or q1_0")
 
 	var (
 		outDir   = fs.String("out_dir", "out", "folder of ckpt.bin (init_from=resume)")
@@ -319,8 +373,10 @@ func ReadPrompt(start string) (string, error) {
 
 // ParseIDs reads a list of token ids separated by commas.
 func ParseIDs(list string) ([]int32, error) {
-	fields := strings.Split(list, ",")
-	ids := make([]int32, 0, len(fields))
+	var (
+		fields = strings.Split(list, ",")
+		ids    = make([]int32, 0, len(fields))
+	)
 
 	for _, f := range fields {
 		n, err := strconv.ParseInt(strings.TrimSpace(f), 10, 32)

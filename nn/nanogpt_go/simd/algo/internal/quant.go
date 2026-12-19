@@ -1,0 +1,566 @@
+package internal
+
+// Quantized weight matrices: QMatrix keeps each row as blocks of small integers and one
+// float32 scale for each block. The block contents are the blocks of ggml (Q8_0, Q4_0,
+// Q1_0), with the float16 scale changed into a float32 in a separate slice:
+//
+//	Q8: 32 values, 32 int8 q;               value = d * q
+//	Q4: 32 values, 16 bytes; value j has the low 4 bits of byte j, value j+16 the high 4
+//	    bits;                               value = d * (q - 8)
+//	Q1: 128 values, 16 bytes; value j is bit j%8 of byte j/8;
+//	                                        value = d if the bit is 1, else -d
+//
+// The products keep the activations in float32: the kernels change the weights of a block
+// into float32 and multiply them with x. Thus the result is the product with the decoded
+// weights (only the order of the additions is different).
+
+import (
+	"encoding/binary"
+	"errors"
+	"fmt"
+	"math"
+	"strings"
+)
+
+// The kinds of quantized matrices.
+const (
+	QKindQ8 QKind = iota + 1
+	QKindQ4
+	QKindQ1
+)
+
+// The number of values in one block of each kind.
+const (
+	QBlock8 = 32
+	QBlock4 = 32
+	QBlock1 = 128
+)
+
+// Q4Zero is the value of a 4-bit q that stands for 0; Q4Max is the largest 4-bit q;
+// Q4Half is the rounding of EncodeQ4 (as quantize_row_q4_0_ref of ggml).
+const (
+	Q4Zero = 8
+	Q4Max  = 15
+	Q4Half = 8.5
+)
+
+// Q8Max is the largest size of an 8-bit q.
+const (
+	Q8Max = 127
+)
+
+// BytesPerFloat is the size of a float32.
+const (
+	BytesPerFloat = 4
+)
+
+// The SWAR constants: Lanes8 is the number of bytes in a uint64; LowNibbles has 0x0f in
+// each byte, HighBits 0x80, Eights 0x08; SignShift is the place of the sign bit of a
+// float32.
+const (
+	Lanes8     = 8
+	LowNibbles = 0x0f0f0f0f0f0f0f0f
+	HighBits   = 0x8080808080808080
+	Eights     = 0x0808080808080808
+	SignShift  = 31
+)
+
+// BitsPerByte is the number of values of Q1 in one byte, NibblesPerByte of Q4; NibbleBits
+// is the shift of the high 4 bits; NibbleMask the mask of the low 4 bits.
+const (
+	BitsPerByte    = 8
+	NibblesPerByte = 2
+	NibbleBits     = 4
+	NibbleMask     = 0x0f
+)
+
+// ErrQuant is the error for a quantized matrix with sizes or data that do not fit.
+var (
+	ErrQuant = errors.New("quantized matrix")
+)
+
+// QKind is the kind of a quantized matrix.
+type QKind int
+
+// QMatrix is a matrix of rows x cols weights in blocks: q has the blocks of each row one
+// after the other (RowBytes bytes for each row), scales one float32 for each block.
+type QMatrix struct {
+	kind   QKind
+	rows   int
+	cols   int
+	q      []byte
+	scales []float32
+}
+
+// QDotArgs are the arguments of a quantized dot4 kernel: 4 rows of q (rowBytes apart) and
+// of scales (len(x)/block apart), the vector x and the 4 sums. The assembly code reads the
+// fields at fixed offsets (quant_*.s): q 0, rowBytes 24, scales 32, x 56, sums 80. The
+// kind (last, so that the offsets stay) selects the kernel. The caller owns the arguments
+// and uses them again for each call: a call through a func field of Kernels makes its
+// argument escape, so arguments made for each call are a heap object for each call.
+type QDotArgs struct {
+	q        []byte
+	rowBytes int
+	scales   []float32
+	x        []float32
+	sums     *[TileRows]float32
+	kind     QKind
+}
+
+// QInfo gives the number of values in a block and the number of bytes of q for a block.
+func (k QKind) QInfo() (int, int) {
+	switch k {
+	case QKindQ8:
+		return QBlock8, QBlock8
+	case QKindQ4:
+		return QBlock4, QBlock4 / NibblesPerByte
+	case QKindQ1:
+		return QBlock1, QBlock1 / BitsPerByte
+	default:
+		return 0, 0
+	}
+}
+
+// String gives the name of the kind as ggml writes it.
+func (k QKind) String() string {
+	switch k {
+	case QKindQ8:
+		return "Q8_0"
+	case QKindQ4:
+		return "Q4_0"
+	case QKindQ1:
+		return "Q1_0"
+	default:
+		return fmt.Sprintf("QKind(%d)", int(k))
+	}
+}
+
+// QKinds gives the kinds of quantized matrices.
+func QKinds() []QKind {
+	return []QKind{QKindQ8, QKindQ4, QKindQ1}
+}
+
+// ParseQKind gives the kind with this name ("q8_0", "Q4_0", "q1_0"; the case does not
+// matter).
+func ParseQKind(name string) (QKind, error) {
+	for _, k := range QKinds() {
+		if strings.EqualFold(name, k.String()) {
+			return k, nil
+		}
+	}
+
+	return 0, fmt.Errorf("%w: no kind %q (q8_0, q4_0 or q1_0)", ErrQuant, name)
+}
+
+// NewQMatrix makes a quantized matrix with rows of cols values from its parts: q (the
+// blocks of each row one after the other) and one scale for each block. cols must be a
+// multiple of the block length; the number of rows is len(scales) / (cols / block).
+func NewQMatrix(kind QKind, cols int, q []byte, scales []float32) (*QMatrix, error) {
+	block, bytes := kind.QInfo()
+
+	switch {
+	case block == 0:
+		return nil, fmt.Errorf("%w: kind %d", ErrQuant, kind)
+	case cols <= 0 || cols%block != 0:
+		return nil, fmt.Errorf("%w: rows of %d values for blocks of %d", ErrQuant, cols,
+			block)
+	case len(scales)%(cols/block) != 0 || len(q) != len(scales)*bytes:
+		return nil, fmt.Errorf(
+			"%w: %d bytes and %d scales for rows of %d values",
+			ErrQuant,
+			len(q),
+			len(scales),
+			cols,
+		)
+	}
+
+	rows := len(scales) / (cols / block)
+
+	return &QMatrix{kind: kind, rows: rows, cols: cols, q: q, scales: scales}, nil
+}
+
+// Quantize encodes a matrix of rows x cols float32 values (one row after the other), as
+// the reference code of ggml (quantize_row_q8_0_ref, _q4_0_ref, _q1_0_ref) but with a
+// float32 scale.
+func Quantize(kind QKind, x []float32, rows, cols int) (*QMatrix, error) {
+	block, bytes := kind.QInfo()
+	if block == 0 || cols <= 0 || cols%block != 0 || len(x) != rows*cols {
+		return nil, fmt.Errorf("%w: %d values as %d x %d of %v", ErrQuant, len(x), rows,
+			cols, kind)
+	}
+
+	n := len(x) / block
+	q, scales := make([]byte, n*bytes), make([]float32, n)
+	encode := map[QKind]func(x []float32, q []byte) float32{
+		QKindQ8: EncodeQ8,
+		QKindQ4: EncodeQ4,
+		QKindQ1: EncodeQ1,
+	}[kind]
+
+	for b := range n {
+		scales[b] = encode(x[b*block:(b+1)*block], q[b*bytes:(b+1)*bytes])
+	}
+
+	return NewQMatrix(kind, cols, q, scales)
+}
+
+// EncodeQ8 writes the q of one Q8 block and gives its scale: d = max|x| / 127.
+func EncodeQ8(x []float32, q []byte) float32 {
+	var amax float32
+
+	for _, v := range x {
+		amax = max(amax, float32(math.Abs(float64(v))))
+	}
+
+	var (
+		d  = amax / Q8Max
+		id = float32(0)
+	)
+
+	if d != 0 {
+		id = 1 / d
+	}
+
+	for j, v := range x {
+		r := int8(math.Round(float64(v * id)))
+		q[j] = byte(r) //nolint:gosec // the bits of an int8
+	}
+
+	return d
+}
+
+// EncodeQ4 writes the q of one Q4 block and gives its scale: d = -m / 8 for the value m
+// with the largest size.
+func EncodeQ4(x []float32, q []byte) float32 {
+	var amax, top float32
+
+	for _, v := range x {
+		if a := float32(math.Abs(float64(v))); a > amax {
+			amax, top = a, v
+		}
+	}
+
+	var (
+		d  = top / -Q4Zero
+		id = float32(0)
+	)
+
+	if d != 0 {
+		id = 1 / d
+	}
+
+	half := len(q)
+
+	for j := range half {
+		var (
+			lo = min(Q4Max, int8(float32(x[j]*id)+Q4Half))
+			hi = min(Q4Max, int8(float32(x[j+half]*id)+Q4Half))
+		)
+
+		q[j] = byte(lo) | byte(hi)<<NibbleBits //nolint:gosec // 0..15
+	}
+
+	return d
+}
+
+// EncodeQ1 writes the sign bits of one Q1 block and gives its scale: d = mean |x|.
+func EncodeQ1(x []float32, q []byte) float32 {
+	var sum float32
+
+	for _, v := range x {
+		sum += float32(math.Abs(float64(v)))
+	}
+
+	clear(q)
+
+	for j, v := range x {
+		if v >= 0 {
+			q[j/BitsPerByte] |= 1 << (j % BitsPerByte)
+		}
+	}
+
+	return sum / float32(len(x))
+}
+
+// Kind gives the kind of the matrix.
+func (m *QMatrix) Kind() QKind {
+	return m.kind
+}
+
+// Rows gives the number of rows.
+func (m *QMatrix) Rows() int {
+	return m.rows
+}
+
+// Cols gives the number of values in a row.
+func (m *QMatrix) Cols() int {
+	return m.cols
+}
+
+// RowBytes gives the number of bytes of q for one row.
+func (m *QMatrix) RowBytes() int {
+	block, bytes := m.kind.QInfo()
+
+	return m.cols / block * bytes
+}
+
+// Bytes gives the memory of the matrix: q and the scales.
+func (m *QMatrix) Bytes() int {
+	return len(m.q) + BytesPerFloat*len(m.scales)
+}
+
+// Parts gives q and the scales; the caller must not change them.
+func (m *QMatrix) Parts() ([]byte, []float32) {
+	return m.q, m.scales
+}
+
+// SubRows gives the rows r0..r1-1 as a matrix; it shares the memory of m.
+func (m *QMatrix) SubRows(r0, r1 int) *QMatrix {
+	block, bytes := m.kind.QInfo()
+	nb := m.cols / block
+
+	if r0 < 0 || r1 < r0 || r1 > m.rows {
+		panic(fmt.Sprintf("rows %d..%d of %d", r0, r1-1, m.rows))
+	}
+
+	return &QMatrix{
+		kind:   m.kind,
+		rows:   r1 - r0,
+		cols:   m.cols,
+		q:      m.q[r0*nb*bytes : r1*nb*bytes : r1*nb*bytes],
+		scales: m.scales[r0*nb : r1*nb : r1*nb],
+	}
+}
+
+// DecodeRow writes the values n0..n0+len(dst)-1 of row r into dst. n0 and len(dst) must be
+// multiples of the block length.
+func (m *QMatrix) DecodeRow(dst []float32, r, n0 int) {
+	block, bytes := m.kind.QInfo()
+	first := (r*m.cols + n0) / block
+
+	for b := range len(dst) / block {
+		q := m.q[(first+b)*bytes : (first+b+1)*bytes]
+		DecodeBlock(m.kind, dst[b*block:(b+1)*block], q, m.scales[first+b])
+	}
+}
+
+// DecodeBlock writes the values of one block with the bytes q and the scale d into y.
+func DecodeBlock(kind QKind, y []float32, q []byte, d float32) {
+	switch kind {
+	case QKindQ8:
+		DecodeQ8(y, q, d)
+	case QKindQ4:
+		DecodeQ4(y, q, d)
+	case QKindQ1:
+		DecodeQ1(y, q, d)
+	}
+}
+
+// DecodeQ8 decodes a Q8 block. A byte loop: the load with sign extension is one
+// instruction, so SWAR was slower here (BenchmarkDecodeRow).
+func DecodeQ8(y []float32, q []byte, d float32) {
+	y = y[:len(q)]
+
+	for j, v := range q {
+		y[j] = d * float32(int8(v)) //nolint:gosec // the bits of an int8
+	}
+}
+
+// Q4Signed changes 8 codes c (0..15, one in each byte) into the int8 values c - 8 (SWAR:
+// after the OR each byte is at least 0x80, so the subtraction takes nothing from the next
+// byte; the XOR sets the top bit again).
+func Q4Signed(c uint64) uint64 {
+	return ((c | HighBits) - Eights) ^ HighBits
+}
+
+// DecodeQ4 decodes a Q4 block (SWAR: the low and the high 4 bits of 8 bytes at a time).
+func DecodeQ4(y []float32, q []byte, d float32) {
+	half := len(q)
+
+	for i := 0; i+Lanes8 <= half; i += Lanes8 {
+		var (
+			w      = binary.LittleEndian.Uint64(q[i:])
+			lo, hi = Q4Signed(w & LowNibbles), Q4Signed(w >> NibbleBits & LowNibbles)
+			ol     = y[i : i+Lanes8 : i+Lanes8]
+			oh     = y[half+i : half+i+Lanes8 : half+i+Lanes8]
+		)
+
+		for k := range ol {
+			ol[k] = d * float32(int8(lo))
+			oh[k] = d * float32(int8(hi))
+			lo >>= BitsPerByte
+			hi >>= BitsPerByte
+		}
+	}
+}
+
+// DecodeQ1 decodes a Q1 block (SWAR: 64 bits from one uint64): each value is d with the
+// sign bit flipped where the bit is 0, without a branch.
+func DecodeQ1(y []float32, q []byte, d float32) {
+	db := math.Float32bits(d)
+
+	for i := 0; i+Lanes8 <= len(q); i += Lanes8 {
+		var (
+			neg = ^binary.LittleEndian.Uint64(q[i:])
+			o   = y[i*BitsPerByte : (i+Lanes8)*BitsPerByte : (i+Lanes8)*BitsPerByte]
+		)
+
+		for k := range o {
+			o[k] = math.Float32frombits(db ^ uint32(neg&1)<<SignShift)
+			neg >>= 1
+		}
+	}
+}
+
+// DotBlock gives the dot product of the values of one block (the bytes q, scale 1) with x.
+func DotBlock(kind QKind, q []byte, x []float32) float32 {
+	switch kind {
+	case QKindQ8:
+		return DotQ8(q, x)
+	case QKindQ4:
+		return DotQ4(q, x)
+	case QKindQ1:
+		return DotQ1(q, x)
+	default:
+		return 0
+	}
+}
+
+// DotQ8 is DotBlock for a Q8 block (a byte loop, as DecodeQ8).
+func DotQ8(q []byte, x []float32) float32 {
+	var s float32
+
+	x = x[:len(q)]
+
+	for j, v := range q {
+		s += float32(int8(v)) * x[j] //nolint:gosec // the bits of an int8
+	}
+
+	return s
+}
+
+// DotQ4 is DotBlock for a Q4 block (SWAR as DecodeQ4).
+func DotQ4(q []byte, x []float32) float32 {
+	var (
+		s    float32
+		half = len(q)
+	)
+
+	for i := 0; i+Lanes8 <= half; i += Lanes8 {
+		var (
+			w      = binary.LittleEndian.Uint64(q[i:])
+			lo, hi = Q4Signed(w & LowNibbles), Q4Signed(w >> NibbleBits & LowNibbles)
+			vl     = x[i : i+Lanes8 : i+Lanes8]
+			vh     = x[half+i : half+i+Lanes8 : half+i+Lanes8]
+		)
+
+		for k := range vl {
+			s += float32(int8(lo))*vl[k] + float32(int8(hi))*vh[k]
+			lo >>= BitsPerByte
+			hi >>= BitsPerByte
+		}
+	}
+
+	return s
+}
+
+// DotQ1 is DotBlock for a Q1 block: the sum of x with the sign bit flipped where the bit
+// is 0 (SWAR as DecodeQ1, no branch and no multiplication).
+func DotQ1(q []byte, x []float32) float32 {
+	var s float32
+
+	for i := 0; i+Lanes8 <= len(q); i += Lanes8 {
+		var (
+			neg = ^binary.LittleEndian.Uint64(q[i:])
+			v   = x[i*BitsPerByte : (i+Lanes8)*BitsPerByte : (i+Lanes8)*BitsPerByte]
+		)
+
+		for k := range v {
+			s += math.Float32frombits(
+				math.Float32bits(v[k]) ^ uint32(neg&1)<<SignShift,
+			)
+			neg >>= 1
+		}
+	}
+
+	return s
+}
+
+// DotRow gives row r . x in pure Go; len(x) is Cols().
+func (m *QMatrix) DotRow(r int, x []float32) float32 {
+	var (
+		block, bytes = m.kind.QInfo()
+		nb           = m.cols / block
+		sum          float32
+	)
+
+	for b := range nb {
+		at := r*nb + b
+		sum += m.scales[at] * DotBlock(
+			m.kind,
+			m.q[at*bytes:(at+1)*bytes],
+			x[b*block:(b+1)*block],
+		)
+	}
+
+	return sum
+}
+
+// Dot4QArgs sets a to the arguments of a dot4 kernel for the rows r..r+3, x and sums; it
+// panics if the rows or x do not fit.
+func (m *QMatrix) Dot4QArgs(a *QDotArgs, r int, x []float32, sums *[TileRows]float32) {
+	block, _ := m.kind.QInfo()
+	nb, rb := m.cols/block, m.RowBytes()
+
+	if r < 0 || r+TileRows > m.rows || len(x) != m.cols {
+		panic(fmt.Sprintf("dot4 of rows %d..%d of %d, x %d of %d", r, r+TileRows-1, m.rows,
+			len(x), m.cols))
+	}
+
+	*a = QDotArgs{
+		q:        m.q[r*rb : (r+TileRows)*rb],
+		rowBytes: rb,
+		scales:   m.scales[r*nb : (r+TileRows)*nb],
+		x:        x,
+		sums:     sums,
+		kind:     m.kind,
+	}
+}
+
+// Dot4QGo does the quantized dot4 of a in pure Go for the kind of block (Q8, Q4 or Q1).
+func Dot4QGo(kind QKind, a *QDotArgs) {
+	var (
+		block, bytes = kind.QInfo()
+		nb           = len(a.x) / block
+	)
+
+	for k := range TileRows {
+		var sum float32
+
+		for b := range nb {
+			at := k*a.rowBytes + b*bytes
+			sum += a.scales[k*nb+b] * DotBlock(
+				kind,
+				a.q[at:at+bytes],
+				a.x[b*block:(b+1)*block],
+			)
+		}
+
+		a.sums[k] = sum
+	}
+}
+
+// Dot4Q8Go is the Q8 dot4 kernel of the go set.
+func Dot4Q8Go(a *QDotArgs) {
+	Dot4QGo(QKindQ8, a)
+}
+
+// Dot4Q4Go is the Q4 dot4 kernel of the go set.
+func Dot4Q4Go(a *QDotArgs) {
+	Dot4QGo(QKindQ4, a)
+}
+
+// Dot4Q1Go is the Q1 dot4 kernel of the go set.
+func Dot4Q1Go(a *QDotArgs) {
+	Dot4QGo(QKindQ1, a)
+}

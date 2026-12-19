@@ -16,8 +16,10 @@ type Trie struct {
 // NewTrie makes the trie of the tokens; the id of a token is its position. It leaves out
 // the empty tokens and the bytes that are not a character of their own.
 func NewTrie(tokens []string) (*Trie, error) {
-	t := &Trie{next: NewPairTable(nil), tokens: []int32{NoToken}}
-	nodes := map[uint64]int32{}
+	var (
+		t     = &Trie{next: NewPairTable(nil), tokens: []int32{NoToken}}
+		nodes = map[uint64]int32{}
+	)
 
 	var entries []uint64
 

@@ -122,10 +122,12 @@ func (f *Form) GNU(inst Inst) string {
 
 // GNUOp gives one operand of the instance in the syntax of the reference assembler.
 func (f *Form) GNUOp(op Op, inst Inst) string {
-	num := func(k int) string {
-		return strconv.Itoa(inst.num[f.SlotOf(op)] + k)
-	}
-	lower := strings.ToLower
+	var (
+		num = func(k int) string {
+			return strconv.Itoa(inst.num[f.SlotOf(op)] + k)
+		}
+		lower = strings.ToLower
+	)
 
 	switch op.kind {
 	case Vec:

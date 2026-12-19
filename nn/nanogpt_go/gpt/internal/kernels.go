@@ -77,8 +77,22 @@ type MatmulDims struct {
 }
 
 // Affine is the weight and the bias of a layer; the bias is empty if the model has no bias.
+// A quantized weight is in q (then weight is empty).
 type Affine struct {
 	weight, bias []float32
+	q            *algo.QMatrix
+}
+
+// NewAffine gives the float32 weight and the bias of a layer.
+func NewAffine(weight, bias []float32) Affine {
+	return Affine{weight: weight, bias: bias, q: nil}
+}
+
+// Embedding is the token embedding (wte, float32 or quantized in q) and the position
+// embedding (wpe).
+type Embedding struct {
+	wte, wpe []float32
+	q        *algo.QMatrix
 }
 
 // GradIO is the gradient that comes into a layer (dout) and the gradient that the layer
@@ -141,14 +155,26 @@ func RowOf(x []float32, i, n int) []float32 {
 }
 
 // EncoderForward adds the token embedding and the position embedding:
-// out[b,t,:] = wte[inp[b,t],:] + wpe[t,:].
-func (d Dims) EncoderForward(out, wte, wpe []float32, inp []int32) {
-	d.pool.ParallelFor(d.b*d.t, func(s, e int) {
-		for i := s; i < e; i++ {
-			o := RowOf(out, i, d.c)
-			w := RowOf(wte, int(inp[i]), d.c)[:len(o)]
-			p := RowOf(wpe, i%d.t, d.c)[:len(o)]
+// out[b,t,:] = wte[inp[b,t],:] + wpe[t,:]. A quantized wte row is decoded into out first.
+func (d Dims) EncoderForward(out []float32, e Embedding, inp []int32) {
+	d.pool.ParallelFor(d.b*d.t, func(s, end int) {
+		for i := s; i < end; i++ {
+			var (
+				o = RowOf(out, i, d.c)
+				p = RowOf(e.wpe, i%d.t, d.c)[:len(o)]
+			)
 
+			if e.q != nil {
+				e.q.DecodeRow(o, int(inp[i]), 0)
+
+				for j := range o {
+					o[j] += p[j]
+				}
+
+				continue
+			}
+
+			w := RowOf(e.wte, int(inp[i]), d.c)[:len(o)]
 			for j := range o {
 				o[j] = w[j] + p[j]
 			}
@@ -160,9 +186,11 @@ func (d Dims) EncoderForward(out, wte, wpe []float32, inp []int32) {
 // the position used.
 func (d Dims) EncoderBackward(dwte, dwpe, dout []float32, inp []int32) {
 	for i := range d.b * d.t {
-		g := RowOf(dout, i, d.c)
-		w := RowOf(dwte, int(inp[i]), d.c)[:len(g)]
-		p := RowOf(dwpe, i%d.t, d.c)[:len(g)]
+		var (
+			g = RowOf(dout, i, d.c)
+			w = RowOf(dwte, int(inp[i]), d.c)[:len(g)]
+			p = RowOf(dwpe, i%d.t, d.c)[:len(g)]
+		)
 
 		for j, v := range g {
 			w[j] += v
@@ -198,8 +226,10 @@ func (r Rows) LayernormForward(out []float32, sv NormSaved, p Affine) {
 // each part adds the weight and bias gradients of its rows into its own two rows of a
 // buffer (Scratch.NormSums), and the caller adds these rows to dp at the end.
 func (r Rows) LayernormBackward(g GradIO, dp, p Affine, sv NormSaved) {
-	parts := min(r.n, r.pool.threads*ChunksPerThread)
-	sums := r.pool.scratch.NormSums(NormSumRows * parts * r.c)
+	var (
+		parts = min(r.n, r.pool.threads*ChunksPerThread)
+		sums  = r.pool.scratch.NormSums(NormSumRows * parts * r.c)
+	)
 
 	r.pool.ParallelFor(parts, func(s, e int) {
 		for b := s; b < e; b++ {
@@ -271,7 +301,7 @@ func (d MatmulDims) ForwardAdd(out, inp, res []float32, p Affine) {
 	d.pool.Gemm(&GemmJob{
 		c: out[:d.n*d.oc], cStride: d.oc, a: inp, aRow: d.c, aK: 1,
 		b: p.weight, bK: 1, bJ: d.c, rows: d.n, cols: d.oc, k: d.c,
-		init: GemmInit{res: res, bias: p.bias, set: true},
+		init: GemmInit{res: res, bias: p.bias, set: true}, bq: p.q,
 	})
 }
 
@@ -289,20 +319,26 @@ func (d MatmulDims) AddColumns(sp Span, out, res []float32) {
 	}
 }
 
+// DotTile holds the 4 sums of a dot4 and the arguments of the quantized dot4 kernel; one
+// tile for each call of ForwardColumns, so that the kernel arguments are one heap object
+// for the call and not one for each dot4.
+type DotTile struct {
+	Sums [TileRows]float32
+	Q    algo.QDotArgs
+}
+
 // ForwardColumns calculates the output columns in sp for all rows.
 func (d MatmulDims) ForwardColumns(sp Span, out, inp []float32, p Affine) {
-	sums := new([TileRows]float32)
+	t := new(DotTile)
 
 	o := sp.start
 	for ; o+TileRows <= sp.end; o += TileRows {
 		// the 4 weight rows o..o+3 stay in the cache for all input rows
-		w := p.weight[o*d.c:]
-
 		for i := range d.n {
-			d.pool.kern.Dot4(w, d.c, RowOf(inp, i, d.c), sums)
+			d.Dot4(p, o, RowOf(inp, i, d.c), t)
 			row := out[i*d.oc+o : i*d.oc+o+TileRows]
 
-			for k, v := range sums {
+			for k, v := range t.Sums {
 				if len(p.bias) > 0 {
 					v += p.bias[o+k]
 				}
@@ -319,16 +355,33 @@ func (d MatmulDims) ForwardColumns(sp Span, out, inp []float32, p Affine) {
 	}
 }
 
+// Dot4 sets t.Sums to the output columns o..o+3 of the input row x: the dot4 kernel of the
+// set, or the quantized dot4 kernel for a quantized weight.
+func (d MatmulDims) Dot4(p Affine, o int, x []float32, t *DotTile) {
+	if p.q != nil {
+		p.q.Dot4QArgs(&t.Q, o, x, &t.Sums)
+		d.pool.kern.Dot4Q(&t.Q)
+
+		return
+	}
+
+	d.pool.kern.Dot4(p.weight[o*d.c:], d.c, x, &t.Sums)
+}
+
 // Dot calculates one output value of the matmul: row i, column o.
 func (d MatmulDims) Dot(i, o int, inp []float32, p Affine) float32 {
 	x := RowOf(inp, i, d.c)
-	w := RowOf(p.weight, o, d.c)[:len(x)]
 
 	var sum float32
 	if len(p.bias) > 0 {
 		sum = p.bias[o]
 	}
 
+	if p.q != nil {
+		return sum + p.q.DotRow(o, x)
+	}
+
+	w := RowOf(p.weight, o, d.c)[:len(x)]
 	for j, v := range x {
 		sum += v * w[j]
 	}
@@ -343,12 +396,12 @@ func (d MatmulDims) Backward(g GradIO, dp Affine, inp, weight []float32) {
 	d.pool.Gemm(&GemmJob{
 		c: g.dinp, cStride: d.c, a: g.dout, aRow: d.oc, aK: 1,
 		b: weight, bK: d.c, bJ: 1, rows: d.n, cols: d.c, k: d.oc,
-		init: GemmInit{res: nil, bias: nil, set: true},
+		init: GemmInit{res: nil, bias: nil, set: true}, bq: nil,
 	})
 	d.pool.Gemm(&GemmJob{
 		c: dp.weight, cStride: d.c, a: g.dout, aRow: 1, aK: d.oc,
 		b: inp, bK: d.c, bJ: 1, rows: d.oc, cols: d.c, k: d.n,
-		init: GemmInit{res: nil, bias: nil, set: false},
+		init: GemmInit{res: nil, bias: nil, set: false}, bq: nil,
 	})
 
 	if len(dp.bias) > 0 {
@@ -482,12 +535,14 @@ func (w *AttnWork) HeadForward(hd AttnHead, out, att, qkv []float32) {
 	a := att[hd.a : hd.a+d.t*d.t]
 
 	for r0 := 0; r0 < d.t; r0 += AttnBlock {
-		r1 := min(r0+AttnBlock, d.t)
-		n := r1 - r0
+		var (
+			r1 = min(r0+AttnBlock, d.t)
+			n  = r1 - r0
+		)
 		w.Product(GemmJob{
 			c: a[r0*d.t:], cStride: d.t, a: qkv[hd.q+r0*s3:], aRow: s3, aK: 1,
 			b: qkv[hd.k:], bK: 1, bJ: s3, rows: n, cols: r1, k: hs,
-			init: GemmInit{res: nil, bias: nil, set: true},
+			init: GemmInit{res: nil, bias: nil, set: true}, bq: nil,
 		})
 
 		for i := r0; i < r1; i++ {
@@ -497,7 +552,7 @@ func (w *AttnWork) HeadForward(hd AttnHead, out, att, qkv []float32) {
 		w.Product(GemmJob{
 			c: out[hd.o+r0*d.c:], cStride: d.c, a: a[r0*d.t:], aRow: d.t, aK: 1,
 			b: qkv[hd.v:], bK: s3, bJ: 1, rows: n, cols: hs, k: r1,
-			init: GemmInit{res: nil, bias: nil, set: true},
+			init: GemmInit{res: nil, bias: nil, set: true}, bq: nil,
 		})
 	}
 }
@@ -506,8 +561,10 @@ func (w *AttnWork) HeadForward(hd AttnHead, out, att, qkv []float32) {
 // the tokens after t (the causal mask) get the weight 0. The exp and the sum are the
 // ExpSum kernel of the set.
 func (p Pool) SoftmaxCausal(a []float32, t int, scale float32) {
-	row := a[:t+1]
-	inv := 1 / p.kern.ExpSum(row, RowMax(row), scale)
+	var (
+		row = a[:t+1]
+		inv = 1 / p.kern.ExpSum(row, RowMax(row), scale)
+	)
 
 	for j := range row {
 		row[j] *= inv
@@ -564,12 +621,14 @@ func (w *AttnWork) ScoreGrads(hd AttnHead, g GradIO, sv AttSaved) {
 	a, ds := sv.att[hd.a:hd.a+d.t*d.t], w.datt
 
 	for r0 := 0; r0 < d.t; r0 += AttnBlock {
-		r1 := min(r0+AttnBlock, d.t)
-		n := r1 - r0
+		var (
+			r1 = min(r0+AttnBlock, d.t)
+			n  = r1 - r0
+		)
 		w.Product(GemmJob{
 			c: ds[r0*d.t:], cStride: d.t, a: g.dout[hd.o+r0*d.c:], aRow: d.c, aK: 1,
 			b: sv.qkv[hd.v:], bK: 1, bJ: s3, rows: n, cols: r1, k: d.c / d.nh,
-			init: GemmInit{res: nil, bias: nil, set: true},
+			init: GemmInit{res: nil, bias: nil, set: true}, bq: nil,
 		})
 
 		for i := r0; i < r1; i++ {
@@ -598,22 +657,24 @@ func (w *AttnWork) HeadGrads(hd AttnHead, g GradIO, sv AttSaved) {
 	a, ds := sv.att[hd.a:hd.a+t*t], w.datt
 
 	for r0 := 0; r0 < t; r0 += AttnBlock {
-		r1 := min(r0+AttnBlock, t)
-		n := r1 - r0
+		var (
+			r1 = min(r0+AttnBlock, t)
+			n  = r1 - r0
+		)
 		w.Product(GemmJob{
 			c: g.dinp[hd.v+r0*s3:], cStride: s3, a: a[r0*t+r0:], aRow: 1, aK: t,
 			b: g.dout[hd.o+r0*d.c:], bK: d.c, bJ: 1, rows: n, cols: hs, k: t - r0,
-			init: GemmInit{res: nil, bias: nil, set: true},
+			init: GemmInit{res: nil, bias: nil, set: true}, bq: nil,
 		})
 		w.Product(GemmJob{
 			c: g.dinp[hd.k+r0*s3:], cStride: s3, a: ds[r0*t+r0:], aRow: 1, aK: t,
 			b: sv.qkv[hd.q+r0*s3:], bK: s3, bJ: 1, rows: n, cols: hs, k: t - r0,
-			init: GemmInit{res: nil, bias: nil, set: true},
+			init: GemmInit{res: nil, bias: nil, set: true}, bq: nil,
 		})
 		w.Product(GemmJob{
 			c: g.dinp[hd.q+r0*s3:], cStride: s3, a: ds[r0*t:], aRow: t, aK: 1,
 			b: sv.qkv[hd.k:], bK: s3, bJ: 1, rows: n, cols: hs, k: r1,
-			init: GemmInit{res: nil, bias: nil, set: true},
+			init: GemmInit{res: nil, bias: nil, set: true}, bq: nil,
 		})
 	}
 }
@@ -679,8 +740,10 @@ func RowLoss(l []float32, target int) float32 {
 
 // SoftmaxLoss writes the probabilities of row i and returns its loss for the target.
 func (r Rows) SoftmaxLoss(i int, probs, logits []float32, target int) float32 {
-	l := RowOf(logits, i, r.c)
-	p := RowOf(probs, i, r.c)[:len(l)]
+	var (
+		l = RowOf(logits, i, r.c)
+		p = RowOf(probs, i, r.c)[:len(l)]
+	)
 
 	maxv := l[0]
 	for _, v := range l {
@@ -708,8 +771,10 @@ func (r Rows) SoftmaxLoss(i int, probs, logits []float32, target int) float32 {
 func (r Rows) CrossEntropyBackward(dlogits, probs []float32, targets []int32, scale float32) {
 	r.pool.ParallelFor(r.n, func(s, e int) {
 		for i := s; i < e; i++ {
-			d := RowOf(dlogits, i, r.c)
-			p := RowOf(probs, i, r.c)[:len(d)]
+			var (
+				d = RowOf(dlogits, i, r.c)
+				p = RowOf(probs, i, r.c)[:len(d)]
+			)
 
 			for j := range d {
 				d[j] = p[j] * scale

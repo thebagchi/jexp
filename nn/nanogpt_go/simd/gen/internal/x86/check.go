@@ -276,17 +276,19 @@ func IntelReg(r Reg) string {
 
 // IntelGPR gives the Intel name of a general purpose register view.
 func IntelGPR(r Reg) string {
-	low := [][]string{
-		{"rax", "eax", "ax", "al"},
-		{"rcx", "ecx", "cx", "cl"},
-		{"rdx", "edx", "dx", "dl"},
-		{"rbx", "ebx", "bx", "bl"},
-		{"rsp", "esp", "sp", "spl"},
-		{"rbp", "ebp", "bp", "bpl"},
-		{"rsi", "esi", "si", "sil"},
-		{"rdi", "edi", "di", "dil"},
-	}
-	col := slices.Index([]int{QwordBits, DwordBits, WordBits, ByteBits}, r.bits)
+	var (
+		low = [][]string{
+			{"rax", "eax", "ax", "al"},
+			{"rcx", "ecx", "cx", "cl"},
+			{"rdx", "edx", "dx", "dl"},
+			{"rbx", "ebx", "bx", "bl"},
+			{"rsp", "esp", "sp", "spl"},
+			{"rbp", "ebp", "bp", "bpl"},
+			{"rsi", "esi", "si", "sil"},
+			{"rdi", "edi", "di", "dil"},
+		}
+		col = slices.Index([]int{QwordBits, DwordBits, WordBits, ByteBits}, r.bits)
+	)
 
 	if r.num < len(low) {
 		return low[r.num][col]

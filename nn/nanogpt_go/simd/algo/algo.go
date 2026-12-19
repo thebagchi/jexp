@@ -31,9 +31,19 @@ const (
 	KernelsGo = internal.KernelsGo
 )
 
-// ErrKernels is the error for a kernel set name that this CPU or build does not have.
+// ErrKernels is the error for a kernel set name that this CPU or build does not have;
+// ErrQuant for a quantized matrix with sizes or data that do not fit.
 var (
 	ErrKernels = internal.ErrKernels
+	ErrQuant   = internal.ErrQuant
+)
+
+// The kinds of quantized matrices: the blocks of ggml Q8_0 (32 int8 values), Q4_0 (32
+// 4-bit values) and Q1_0 (128 sign bits), each with a float32 scale.
+const (
+	QKindQ8 = internal.QKindQ8
+	QKindQ4 = internal.QKindQ4
+	QKindQ1 = internal.QKindQ1
 )
 
 // Kernels is a set of kernels.
@@ -47,6 +57,17 @@ type NormArgs = internal.NormArgs
 
 // AdamArgs are the arguments of the AdamW kernel of a set.
 type AdamArgs = internal.AdamArgs
+
+// QKind is the kind of a quantized matrix.
+type QKind = internal.QKind
+
+// QMatrix is a quantized weight matrix: blocks of small integers and a float32 scale for
+// each block (see Kernels.Dot4Q).
+type QMatrix = internal.QMatrix
+
+// QDotArgs are the arguments of a quantized dot4 kernel (QMatrix.Dot4QArgs sets them). Make
+// them once and use them again for each call: they are a heap object.
+type QDotArgs = internal.QDotArgs
 
 // ByteMasks are the classes of TextBlock bytes of a text, one bit for each byte.
 type ByteMasks = internal.ByteMasks
@@ -113,4 +134,57 @@ func Expf(x float32) float32 {
 //	fmt.Println(algo.NormCDF(0)) // 0.5
 func NormCDF(x float32) float32 {
 	return internal.NormCDF(x)
+}
+
+// Quantize encodes a matrix of rows x cols float32 values (one row after the other) in
+// blocks of the kind; cols must be a multiple of the block (32, or 128 for Q1).
+//
+// Example:
+//
+//	w := make([]float32, 4*64) // 4 rows of 64 weights
+//	m, err := algo.Quantize(algo.QKindQ8, w, 4, 64)
+//	if err != nil {
+//		return err
+//	}
+//
+//	var (
+//		a    algo.QDotArgs
+//		sums [algo.TileRows]float32
+//	)
+//
+//	m.Dot4QArgs(&a, 0, make([]float32, 64), &sums) // rows 0..3
+//	algo.GoKernels().Dot4Q(&a)
+func Quantize(kind QKind, x []float32, rows, cols int) (*QMatrix, error) {
+	return internal.Quantize(kind, x, rows, cols)
+}
+
+// NewQMatrix makes a quantized matrix with rows of cols values from its parts: q (the
+// blocks of each row one after the other) and one scale for each block. The number of
+// rows is len(scales) / (cols / block).
+//
+// Example:
+//
+//	// 2 rows of 32 Q8 values: 32 bytes and one scale for each row
+//	m, err := algo.NewQMatrix(algo.QKindQ8, 32, make([]byte, 64), []float32{1, 1})
+//	if err != nil {
+//		return err
+//	}
+//
+//	fmt.Println(m.Rows(), m.Cols(), m.Bytes()) // 2 32 72
+func NewQMatrix(kind QKind, cols int, q []byte, scales []float32) (*QMatrix, error) {
+	return internal.NewQMatrix(kind, cols, q, scales)
+}
+
+// ParseQKind gives the kind with this name: "q8_0", "q4_0" or "q1_0" (any case).
+//
+// Example:
+//
+//	kind, err := algo.ParseQKind("q4_0")
+//	if err != nil {
+//		return err
+//	}
+//
+//	fmt.Println(kind) // Q4_0
+func ParseQKind(name string) (QKind, error) {
+	return internal.ParseQKind(name)
 }

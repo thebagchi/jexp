@@ -123,6 +123,7 @@ type GPT struct {
 	inputs  []int32
 	targets []int32
 	eval    bool
+	quant   [NumTensors]*algo.QMatrix
 }
 
 // Buffer is one activation buffer and its size in floats.
@@ -149,17 +150,28 @@ type LayerActs struct {
 
 // New makes a model with all parameters set to zero.
 func New(cfg Config) *GPT {
+	return NewSized(cfg, TensorSizes(cfg))
+}
+
+// NewSized makes a model with float32 tensors of these sizes, set to zero (a quantized
+// tensor has the size 0).
+func NewSized(cfg Config, sizes [NumTensors]int) *GPT {
 	if cfg.nEmbd%cfg.nHead != 0 {
 		panic(fmt.Sprintf("n_embd %d is not a multiple of n_head %d",
 			cfg.nEmbd, cfg.nHead))
 	}
 
+	total := 0
+	for _, n := range sizes {
+		total += n
+	}
+
 	m := new(GPT)
 	m.cfg = cfg
-	m.sizes = TensorSizes(cfg)
+	m.sizes = sizes
 	m.workers = NewPool(runtime.NumCPU(), algo.AllKernels()[0])
 	runtime.AddCleanup(m, (*Team).Stop, m.workers.team)
-	m.mem = make([]float32, ParamCount(cfg))
+	m.mem = make([]float32, total)
 	m.p = NewParams(m.mem, m.sizes)
 
 	return m
@@ -238,8 +250,10 @@ func TensorName(i int) string {
 // MemoryBytes estimates the memory for training: the parameters, the gradients, the
 // AdamW state, the activations and the gradient buffers.
 func MemoryBytes(cfg Config, batch, seqLen int) int {
-	s := SizesOf(cfg, batch, seqLen)
-	floats := ParamCopies * ParamCount(cfg)
+	var (
+		s      = SizesOf(cfg, batch, seqLen)
+		floats = ParamCopies * ParamCount(cfg)
+	)
 
 	for _, b := range new(Acts).Buffers(s) {
 		floats += b.n
@@ -265,9 +279,9 @@ func EvalMemoryBytes(cfg Config, batch, seqLen int) int {
 }
 
 // NumParams counts the parameters without the position embedding, as get_num_params
-// in model.py.
+// in model.py; the weights of the quantized tensors count too.
 func (m *GPT) NumParams() int {
-	return len(m.mem) - m.sizes[1]
+	return len(m.mem) - m.sizes[1] + m.QuantParams()
 }
 
 // SetThreads sets the number of goroutines of the kernels; a value less than 1 means one
@@ -290,8 +304,10 @@ func (m *GPT) Threads() int {
 
 // InitWeights sets random start values, as _init_weights in model.py.
 func (m *GPT) InitWeights(seed uint64) {
-	rng := rand.New(rand.NewPCG(seed, seed))
-	projStd := InitStd / math.Sqrt(ResidualPaths*float64(m.cfg.nLayer))
+	var (
+		rng     = rand.New(rand.NewPCG(seed, seed))
+		projStd = InitStd / math.Sqrt(ResidualPaths*float64(m.cfg.nLayer))
+	)
 
 	specs := TensorSpecs()
 
@@ -334,14 +350,15 @@ func (m *GPT) Forward(inputs, targets []int32, batch, seqLen int) float32 {
 	Prepare(m, inputs, batch, seqLen)
 	bt, c := batch*seqLen, m.cfg.nEmbd
 
-	DimsOf(m).EncoderForward(m.acts.encoded, m.p.wte, m.p.wpe, inputs)
+	emb := Embedding{wte: m.p.wte, wpe: m.p.wpe, q: m.quant[TensorWte]}
+	DimsOf(m).EncoderForward(m.acts.encoded, emb, inputs)
 
 	for l := range m.cfg.nLayer {
 		BlockForward(m, l)
 	}
 
 	lnf := m.acts.lnf[:bt*c]
-	RowShape(m, bt, c).LayernormForward(lnf, FinalNorm(m), Affine{m.p.lnfw, m.p.lnfb})
+	RowShape(m, bt, c).LayernormForward(lnf, FinalNorm(m), NewAffine(m.p.lnfw, m.p.lnfb))
 
 	if targets == nil {
 		LastLogits(m)
@@ -392,6 +409,8 @@ func FreeActs(m *GPT) {
 // ZeroGrad sets all parameter gradients to zero; it makes the gradient memory at the
 // first call.
 func (m *GPT) ZeroGrad() {
+	m.MustTrain("ZeroGrad")
+
 	if m.grad == nil {
 		m.grad = make([]float32, len(m.mem))
 		m.g = NewParams(m.grad, m.sizes)
@@ -407,6 +426,8 @@ func (m *GPT) Backward(scale float32) {
 		panic("Backward in eval mode: call Train() first")
 	}
 
+	m.MustTrain("Backward")
+
 	EnsureGrads(m)
 	bt, c, vocab := m.curB*m.curT, m.cfg.nEmbd, m.cfg.vocabSize
 	gr := &m.grads
@@ -415,14 +436,16 @@ func (m *GPT) Backward(scale float32) {
 	dlogits := m.acts.logits[:bt*vocab]
 	RowShape(m, bt, vocab).CrossEntropyBackward(dlogits, m.acts.probs, m.targets, scale)
 
-	dln := gr.dln[:bt*c]
-	lmHead := Matmul(m, bt, c, vocab)
-	lmHeadGrad := Affine{weight: m.g.wte, bias: nil}
+	var (
+		dln        = gr.dln[:bt*c]
+		lmHead     = Matmul(m, bt, c, vocab)
+		lmHeadGrad = NewAffine(m.g.wte, nil)
+	)
 	lmHead.Backward(GradIO{dln, dlogits}, lmHeadGrad, m.acts.lnf[:bt*c], m.p.wte)
 
 	// ln_f; dres is the gradient of the residual stream
 	dres := m.workers.Zeroed(gr.dres[:bt*c])
-	lnfGrad, lnf := Affine{m.g.lnfw, m.g.lnfb}, Affine{m.p.lnfw, m.p.lnfb}
+	lnfGrad, lnf := NewAffine(m.g.lnfw, m.g.lnfb), NewAffine(m.p.lnfw, m.p.lnfb)
 	RowShape(m, bt, c).LayernormBackward(GradIO{dres, dln}, lnfGrad, lnf, FinalNorm(m))
 
 	for l := m.cfg.nLayer - 1; l >= 0; l-- {
@@ -435,9 +458,11 @@ func (m *GPT) Backward(scale float32) {
 // ClipGradNorm scales the gradients down if their total norm is more than maxNorm, as
 // clip_grad_norm_ in PyTorch. It returns the norm before the clip.
 func (m *GPT) ClipGradNorm(maxNorm float64) float64 {
-	g := m.grad
-	blocks := (len(g) + NormBlock - 1) / NormBlock
-	sums := make([]float64, blocks)
+	var (
+		g      = m.grad
+		blocks = (len(g) + NormBlock - 1) / NormBlock
+		sums   = make([]float64, blocks)
+	)
 
 	// a sum for each fixed block, then the blocks in order: the same result for each
 	// thread count
@@ -476,6 +501,8 @@ func (m *GPT) ClipGradNorm(maxNorm float64) float64 {
 // Update does one AdamW step, as torch.optim.AdamW. The weight decay applies only to
 // the matrices.
 func (m *GPT) Update(opt AdamW) {
+	m.MustTrain("Update")
+
 	if m.m == nil {
 		m.m = make([]float32, len(m.mem))
 		m.v = make([]float32, len(m.mem))
@@ -487,8 +514,10 @@ func (m *GPT) Update(opt AdamW) {
 
 	args.SetBetas(opt.beta1, opt.beta2, AdamEps, m.step)
 
-	specs := TensorSpecs()
-	off := 0
+	var (
+		specs = TensorSpecs()
+		off   = 0
+	)
 
 	for i, n := range m.sizes {
 		wd := 0.0
@@ -511,8 +540,18 @@ func (m *GPT) Update(opt AdamW) {
 func (m *GPT) CropBlockSize(blockSize int) *GPT {
 	cfg := m.cfg
 	cfg.blockSize = blockSize
-	out := New(cfg)
+	out := NewSized(cfg, TensorSizes(cfg))
 	out.workers = m.workers
+
+	if m.Quantized() {
+		q, err := NewQuantized(cfg, m.quant)
+		if err != nil {
+			panic(err) // the same shapes as m
+		}
+
+		out = q
+		out.workers = m.workers
+	}
 
 	for i := range m.p.tensors {
 		copy(out.p.tensors[i], m.p.tensors[i])
@@ -587,28 +626,30 @@ func Layer(m *GPT, l int) LayerActs {
 		resid = RowOf(a.residual3, KeptLayer(m, l-1), btc)
 	}
 
-	k := KeptLayer(m, l)
-	la := LayerActs{
-		ln1:       RowOf(a.ln1, k, btc),
-		qkv:       RowOf(a.qkv, k, QkvParts*btc),
-		atty:      RowOf(a.atty, k, btc),
-		att:       RowOf(a.att, k, d.b*d.nh*d.t*d.t),
-		residual2: RowOf(a.residual2, k, btc),
-		ln2:       RowOf(a.ln2, k, btc),
-		fch:       RowOf(a.fch, k, MlpRatio*btc),
-		fchGelu:   RowOf(a.fchGelu, k, MlpRatio*btc),
-		residual3: RowOf(a.residual3, k, btc),
-		norm1: NormSaved{
-			inp:  resid,
-			mean: RowOf(a.ln1Mean, k, bt),
-			rstd: RowOf(a.ln1Rstd, k, bt),
-		},
-		norm2: NormSaved{
-			inp:  RowOf(a.residual2, k, btc),
-			mean: RowOf(a.ln2Mean, k, bt),
-			rstd: RowOf(a.ln2Rstd, k, bt),
-		},
-	}
+	var (
+		k  = KeptLayer(m, l)
+		la = LayerActs{
+			ln1:       RowOf(a.ln1, k, btc),
+			qkv:       RowOf(a.qkv, k, QkvParts*btc),
+			atty:      RowOf(a.atty, k, btc),
+			att:       RowOf(a.att, k, d.b*d.nh*d.t*d.t),
+			residual2: RowOf(a.residual2, k, btc),
+			ln2:       RowOf(a.ln2, k, btc),
+			fch:       RowOf(a.fch, k, MlpRatio*btc),
+			fchGelu:   RowOf(a.fchGelu, k, MlpRatio*btc),
+			residual3: RowOf(a.residual3, k, btc),
+			norm1: NormSaved{
+				inp:  resid,
+				mean: RowOf(a.ln1Mean, k, bt),
+				rstd: RowOf(a.ln1Rstd, k, bt),
+			},
+			norm2: NormSaved{
+				inp:  RowOf(a.residual2, k, btc),
+				mean: RowOf(a.ln2Mean, k, bt),
+				rstd: RowOf(a.ln2Rstd, k, bt),
+			},
+		}
+	)
 
 	return la
 }
@@ -617,7 +658,7 @@ func Layer(m *GPT, l int) LayerActs {
 // residual2 = x + c_proj(attention(c_attn(ln_1(x)))),
 // residual3 = residual2 + c_proj(gelu(c_fc(ln_2(residual2)))).
 func BlockForward(m *GPT, l int) {
-	d, la, bp := DimsOf(m), Layer(m, l), m.p.Block(l, m.cfg.nEmbd)
+	d, la, bp := DimsOf(m), Layer(m, l), LayerParams(m, l)
 	bt, c := d.b*d.t, d.c
 
 	RowShape(m, bt, c).LayernormForward(la.ln1, la.norm1, bp.ln1)
@@ -636,9 +677,11 @@ func LastLogits(m *GPT) {
 	c, vocab := m.cfg.nEmbd, m.cfg.vocabSize
 
 	for b := range m.curB {
-		row := RowOf(m.acts.lnf, b*m.curT+m.curT-1, c)
-		out := RowOf(m.acts.logits, b, vocab)
-		Matmul(m, 1, c, vocab).Forward(out, row, Affine{weight: m.p.wte, bias: nil})
+		var (
+			row = RowOf(m.acts.lnf, b*m.curT+m.curT-1, c)
+			out = RowOf(m.acts.logits, b, vocab)
+		)
+		Matmul(m, 1, c, vocab).Forward(out, row, LmHead(m))
 	}
 }
 
@@ -647,8 +690,10 @@ func Loss(m *GPT, targets []int32) float32 {
 	bt, c, vocab := m.curB*m.curT, m.cfg.nEmbd, m.cfg.vocabSize
 	copy(m.targets, targets[:bt])
 
-	logits := m.acts.logits[:bt*vocab]
-	lmHead := Affine{weight: m.p.wte, bias: nil}
+	var (
+		logits = m.acts.logits[:bt*vocab]
+		lmHead = LmHead(m)
+	)
 	Matmul(m, bt, c, vocab).Forward(logits, m.acts.lnf[:bt*c], lmHead)
 	RowShape(m, bt, vocab).CrossEntropyForward(m.acts.probs, m.acts.losses, logits, targets)
 
@@ -664,12 +709,17 @@ func Loss(m *GPT, targets []int32) float32 {
 // buffer holds, and returns the mean loss (eval mode).
 func EvalLoss(m *GPT, targets []int32) float32 {
 	bt, c, vocab := m.curB*m.curT, m.cfg.nEmbd, m.cfg.vocabSize
-	lmHead := Affine{weight: m.p.wte, bias: nil}
-	part := len(m.acts.logits) / vocab
+
+	var (
+		lmHead = LmHead(m)
+		part   = len(m.acts.logits) / vocab
+	)
 
 	for s := 0; s < bt; s += part {
-		n := min(part, bt-s)
-		logits := m.acts.logits[:n*vocab]
+		var (
+			n      = min(part, bt-s)
+			logits = m.acts.logits[:n*vocab]
+		)
 		Matmul(m, n, c, vocab).Forward(logits, m.acts.lnf[s*c:(s+n)*c], lmHead)
 		RowShape(
 			m,
@@ -751,21 +801,21 @@ func NewParams(mem []float32, sizes [NumTensors]int) Params {
 // Block gives the weights and biases of block l (c is n_embd).
 func (p *Params) Block(l, c int) BlockParams {
 	return BlockParams{
-		ln1: Affine{LayerSlice(p.ln1w, l, c), LayerSlice(p.ln1b, l, c)},
-		attn: Affine{
+		ln1: NewAffine(LayerSlice(p.ln1w, l, c), LayerSlice(p.ln1b, l, c)),
+		attn: NewAffine(
 			LayerSlice(p.qkvw, l, QkvParts*c*c),
 			LayerSlice(p.qkvb, l, QkvParts*c),
-		},
-		attnProj: Affine{LayerSlice(p.attprojw, l, c*c), LayerSlice(p.attprojb, l, c)},
-		ln2:      Affine{LayerSlice(p.ln2w, l, c), LayerSlice(p.ln2b, l, c)},
-		fc: Affine{
+		),
+		attnProj: NewAffine(LayerSlice(p.attprojw, l, c*c), LayerSlice(p.attprojb, l, c)),
+		ln2:      NewAffine(LayerSlice(p.ln2w, l, c), LayerSlice(p.ln2b, l, c)),
+		fc: NewAffine(
 			LayerSlice(p.fcw, l, MlpRatio*c*c),
 			LayerSlice(p.fcb, l, MlpRatio*c),
-		},
-		fcProj: Affine{
+		),
+		fcProj: NewAffine(
 			LayerSlice(p.fcprojw, l, MlpRatio*c*c),
 			LayerSlice(p.fcprojb, l, c),
-		},
+		),
 	}
 }
 
@@ -809,8 +859,10 @@ func (g *GradActs) Buffers(btc int) []Buffer {
 
 // SizesOf gives the sizes of the activation buffers for a batch size and a sequence length.
 func SizesOf(cfg Config, batch, seqLen int) ActSizes {
-	bt := batch * seqLen
-	btc := bt * cfg.nEmbd
+	var (
+		bt  = batch * seqLen
+		btc = bt * cfg.nEmbd
+	)
 
 	return ActSizes{
 		btc:      btc,
@@ -828,8 +880,11 @@ func SizesOf(cfg Config, batch, seqLen int) ActSizes {
 // EvalSizesOf gives the sizes of the activation buffers in eval mode: one block of
 // activations for all blocks, logits for max(B, T) rows, and no probabilities.
 func EvalSizesOf(cfg Config, batch, seqLen int) ActSizes {
-	s := SizesOf(cfg, batch, seqLen)
-	l := cfg.nLayer
+	var (
+		s = SizesOf(cfg, batch, seqLen)
+		l = cfg.nLayer
+	)
+
 	s.layerBTC /= l
 	s.layerBT /= l
 	s.qkv /= l

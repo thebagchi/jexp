@@ -144,8 +144,10 @@ func BaseTokens(words []Word, size int) []string {
 		tokens = append(tokens, string([]byte{byte(c)}))
 	}
 
-	counts := map[string]int{}
-	total := 0
+	var (
+		counts = map[string]int{}
+		total  = 0
+	)
 
 	for _, w := range words {
 		for _, r := range w.text {
@@ -157,8 +159,10 @@ func BaseTokens(words []Word, size int) []string {
 		}
 	}
 
-	chars := SortedWords(counts)
-	rest := 0
+	var (
+		chars = SortedWords(counts)
+		rest  = 0
+	)
 
 	for _, c := range chars {
 		rest += c.count

@@ -1,0 +1,202 @@
+//go:build arm64 && !purego
+
+// The NEON kernels of quant_arm64.go: dot4 with 4 rows of a quantized matrix (quant.go).
+// The weights of a block become float32 (SSHLL, SCVTF); the block sum of each row is
+// multiplied with the scale of the block and added to the row sum.
+//
+// The registers: R0 the arguments (QDotArgs), R1 R8 R9 R10 q of rows 0..3, R2 the bytes of
+// a row of q, R3 R11 R12 R13 the scales of rows 0..3, R4 the bytes of a row of scales,
+// R5 x, R6 the blocks, R7 sums. V24..V27 are the sums of the 4 rows.
+
+#include "textflag.h"
+#include "lanes_arm64.h"
+
+// The bit masks of the 8 values of one byte of Q1: bits 0..3 in V30, bits 4..7 in V31.
+DATA q1bitsarm<>+0(SB)/4, $1
+DATA q1bitsarm<>+4(SB)/4, $2
+DATA q1bitsarm<>+8(SB)/4, $4
+DATA q1bitsarm<>+12(SB)/4, $8
+DATA q1bitsarm<>+16(SB)/4, $16
+DATA q1bitsarm<>+20(SB)/4, $32
+DATA q1bitsarm<>+24(SB)/4, $64
+DATA q1bitsarm<>+28(SB)/4, $128
+GLOBL q1bitsarm<>(SB), RODATA|NOPTR, $32
+
+// QSTART reads the arguments, sets the row pointers and sets the row sums to zero; R6
+// gets len(x) / block.
+#define QSTART(BLOCKSHIFT) \
+	MOVD	a+0(FP), R0; \
+	MOVD	0(R0), R1; \
+	MOVD	24(R0), R2; \
+	MOVD	32(R0), R3; \
+	MOVD	56(R0), R5; \
+	MOVD	64(R0), R6; \
+	MOVD	80(R0), R7; \
+	LSR	$(BLOCKSHIFT), R6, R6; \
+	ADD	R2, R1, R8; \
+	ADD	R2, R8, R9; \
+	ADD	R2, R9, R10; \
+	LSL	$2, R6, R4; \
+	ADD	R4, R3, R11; \
+	ADD	R4, R11, R12; \
+	ADD	R4, R12, R13; \
+	F_ZERO(V24); \
+	F_ZERO(V25); \
+	F_ZERO(V26); \
+	F_ZERO(V27)
+
+// QEND adds the 4 lanes of each row sum and writes the 4 sums.
+#define QEND \
+	NEON_VPADDQ_F32(V28, V24, V25); \
+	NEON_VPADDQ_F32(V29, V26, V27); \
+	NEON_VPADDQ_F32(V28, V28, V29); \
+	VST1	[V28.S4], (R7)
+
+// QQUAD adds 8 int16 values of H times x in XA (the low 4) and XB (the high 4) to V28 and
+// V29.
+#define QQUAD(H, XA, XB) \
+	NEON_VMOVL_S16(V22, H); \
+	NEON_VMOVL_HIGH_S16(V23, H); \
+	NEON_VCVTQ_F32_S32(V22, V22); \
+	NEON_VCVTQ_F32_S32(V23, V23); \
+	F_FMA(V28, V22, XA); \
+	F_FMA(V29, V23, XB)
+
+// QBLOCK is one block of 32 int8 values of a row, V16 (values 0..15) and V17 (values
+// 16..31), times x in V0..V7: ACC += the scale at SPTR times the block sum; SPTR += 4.
+#define QBLOCK(SPTR, ACC) \
+	NEON_VMOVL_S8(V18, V16); \
+	NEON_VMOVL_HIGH_S8(V19, V16); \
+	NEON_VMOVL_S8(V20, V17); \
+	NEON_VMOVL_HIGH_S8(V21, V17); \
+	F_ZERO(V28); \
+	F_ZERO(V29); \
+	QQUAD(V18, V0, V1); \
+	QQUAD(V19, V2, V3); \
+	QQUAD(V20, V4, V5); \
+	QQUAD(V21, V6, V7); \
+	F_ADD(V28, V28, V29); \
+	F_UNIFORM(V30, SPTR); \
+	F_FMA(ACC, V28, V30)
+
+// Q4SPLIT makes the 32 int8 values of a Q4 block from its 16 bytes in V16: the low 4 bits
+// (values 0..15) to V16, the high 4 bits (values 16..31) to V17, minus 8. V31 has 15 in
+// each byte, V9 has 8.
+#define Q4SPLIT \
+	NEON_VSHRQ_N_U8(V17, V16, 4); \
+	NEON_VANDQ_U8(V16, V16, V31); \
+	NEON_VSUBQ_S8(V16, V16, V9); \
+	NEON_VSUBQ_S8(V17, V17, V9)
+
+// Q1BYTE adds the x values (V0, V1) of the bits of the byte at Q that are 1 to POSA and
+// POSB; Q += 1.
+#define Q1BYTE(Q, POSA, POSB) \
+	VLD1R.P	1(Q), [V16.B16]; \
+	NEON_VTSTQ_U32(V17, V16, V30); \
+	NEON_VTSTQ_U32(V18, V16, V31); \
+	NEON_VANDQ_U8(V17, V17, V0); \
+	NEON_VANDQ_U8(V18, V18, V1); \
+	F_ADD(POSA, POSA, V17); \
+	F_ADD(POSB, POSB, V18)
+
+// Q1ROW adds the block of a row to its sum: d * (2*pos - sum), pos = POSA + POSB, the sum
+// of x in V4; SPTR += 4.
+#define Q1ROW(POSA, POSB, SPTR, ACC) \
+	F_ADD(POSA, POSA, POSB); \
+	F_ADD(POSA, POSA, POSA); \
+	F_SUB(POSA, POSA, V4); \
+	F_UNIFORM(V5, SPTR); \
+	F_FMA(ACC, POSA, V5)
+
+// func Dot4Q8NEONAsm(a *QDotArgs)
+TEXT ·Dot4Q8NEONAsm(SB), NOSPLIT, $0-8
+	QSTART(5)
+
+q8loop:
+	VLD1.P	64(R5), [V0.S4, V1.S4, V2.S4, V3.S4]
+	VLD1.P	64(R5), [V4.S4, V5.S4, V6.S4, V7.S4]
+	VLD1.P	32(R1), [V16.B16, V17.B16]
+	QBLOCK(R3, V24)
+	VLD1.P	32(R8), [V16.B16, V17.B16]
+	QBLOCK(R11, V25)
+	VLD1.P	32(R9), [V16.B16, V17.B16]
+	QBLOCK(R12, V26)
+	VLD1.P	32(R10), [V16.B16, V17.B16]
+	QBLOCK(R13, V27)
+	SUBS	$1, R6, R6
+	BNE	q8loop
+
+	QEND
+	RET
+
+// func Dot4Q4NEONAsm(a *QDotArgs)
+TEXT ·Dot4Q4NEONAsm(SB), NOSPLIT, $0-8
+	QSTART(5)
+	MOVD	$15, R14
+	NEON_VDUPQ_N_U8(V31, R14)
+	MOVD	$8, R14
+	NEON_VDUPQ_N_U8(V9, R14)
+
+q4loop:
+	VLD1.P	64(R5), [V0.S4, V1.S4, V2.S4, V3.S4]
+	VLD1.P	64(R5), [V4.S4, V5.S4, V6.S4, V7.S4]
+	VLD1.P	16(R1), [V16.B16]
+	Q4SPLIT
+	QBLOCK(R3, V24)
+	VLD1.P	16(R8), [V16.B16]
+	Q4SPLIT
+	QBLOCK(R11, V25)
+	VLD1.P	16(R9), [V16.B16]
+	Q4SPLIT
+	QBLOCK(R12, V26)
+	VLD1.P	16(R10), [V16.B16]
+	Q4SPLIT
+	QBLOCK(R13, V27)
+	SUBS	$1, R6, R6
+	BNE	q4loop
+
+	QEND
+	RET
+
+// func Dot4Q1NEONAsm(a *QDotArgs)
+// For each block: V2 + V3 the sum of x, V8..V15 the sums of x where the bit is 1 (2 for
+// each row); then the row sum gets d * (2*pos - sum).
+TEXT ·Dot4Q1NEONAsm(SB), NOSPLIT, $0-8
+	QSTART(7)
+	MOVD	$q1bitsarm<>(SB), R14
+	VLD1	(R14), [V30.S4, V31.S4]
+
+q1block:
+	F_ZERO(V2)
+	F_ZERO(V3)
+	F_ZERO(V8)
+	F_ZERO(V9)
+	F_ZERO(V10)
+	F_ZERO(V11)
+	F_ZERO(V12)
+	F_ZERO(V13)
+	F_ZERO(V14)
+	F_ZERO(V15)
+	MOVD	$16, R15
+
+q1byte:
+	VLD1.P	32(R5), [V0.S4, V1.S4]
+	F_ADD(V2, V2, V0)
+	F_ADD(V3, V3, V1)
+	Q1BYTE(R1, V8, V9)
+	Q1BYTE(R8, V10, V11)
+	Q1BYTE(R9, V12, V13)
+	Q1BYTE(R10, V14, V15)
+	SUBS	$1, R15, R15
+	BNE	q1byte
+
+	F_ADD(V4, V2, V3)
+	Q1ROW(V8, V9, R3, V24)
+	Q1ROW(V10, V11, R11, V25)
+	Q1ROW(V12, V13, R12, V26)
+	Q1ROW(V14, V15, R13, V27)
+	SUBS	$1, R6, R6
+	BNE	q1block
+
+	QEND
+	RET

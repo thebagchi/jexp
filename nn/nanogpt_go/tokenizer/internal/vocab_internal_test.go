@@ -16,8 +16,10 @@ func TestTokenBytes(t *testing.T) {
 
 	v.tokens = append(v.tokens, []byte(EndOfText), []byte("abc"))
 
-	got := v.TokenBytes()
-	want := make([]int, 0, len(v.tokens))
+	var (
+		got  = v.TokenBytes()
+		want = make([]int, 0, len(v.tokens))
+	)
 
 	for _, tok := range v.tokens[:len(v.tokens)-2] {
 		want = append(want, len(tok))

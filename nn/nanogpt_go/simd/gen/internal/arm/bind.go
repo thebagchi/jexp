@@ -78,10 +78,18 @@ func FormOf(in *In) (*Form, string) {
 
 	ops = DropZeroFraction(ins.mnem, ops)
 
-	f := &Form{
-		in: in, mnem: ins.mnem, ops: ops, slots: nil, result: -1, tied: -1, params: nil,
-	}
-	keys := f.BindSlots()
+	var (
+		f = &Form{
+			in:     in,
+			mnem:   ins.mnem,
+			ops:    ops,
+			slots:  nil,
+			result: -1,
+			tied:   -1,
+			params: nil,
+		}
+		keys = f.BindSlots()
+	)
 
 	owner, why := f.Bind(keys)
 	if why != "" {

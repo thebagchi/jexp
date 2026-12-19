@@ -30,9 +30,11 @@ type ArmHwEntry struct {
 // ArmHwKnown gives the intrinsics where gcc compiles another instruction than the one of
 // the Arm data, so that some results differ, and why.
 func ArmHwKnown() map[string]string {
-	fused := "gcc does not fuse the multiply and the add"
-	nanMax := "gcc gives the number for a quiet NaN, as FMAXNM and FMINNM do"
-	order := "gcc swaps the operands, which changes which NaN the result is or its sign"
+	var (
+		fused  = "gcc does not fuse the multiply and the add"
+		nanMax = "gcc gives the number for a quiet NaN, as FMAXNM and FMINNM do"
+		order  = "gcc swaps the operands: the NaN of the result, or its sign, can change"
+	)
 
 	return map[string]string{
 		"vfma_n_f64": fused, "vfms_n_f64": fused, "vmaxh_f16": nanMax, "vminh_f16": nanMax,

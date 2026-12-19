@@ -1,0 +1,43 @@
+//go:build amd64 && !purego
+
+package internal
+
+// The quantized dot4 kernels of the avx2 set (quant_avx2_amd64.s). Dot4QArgs checks the
+// bounds, and len(a.x) is a multiple of the block (32 or 128 values), thus the assembly
+// has no tail.
+
+// Dot4Q8AVX2Asm is the assembly part of Dot4Q8AVX2.
+//
+//go:noescape
+func Dot4Q8AVX2Asm(a *QDotArgs)
+
+// Dot4Q4AVX2Asm is the assembly part of Dot4Q4AVX2.
+//
+//go:noescape
+func Dot4Q4AVX2Asm(a *QDotArgs)
+
+// Dot4Q1AVX2Asm is the assembly part of Dot4Q1AVX2.
+//
+//go:noescape
+func Dot4Q1AVX2Asm(a *QDotArgs)
+
+// Dot4Q8AVX2 is the Q8 dot4 kernel of the avx2 set.
+func Dot4Q8AVX2(a *QDotArgs) {
+	if len(a.x) > 0 {
+		Dot4Q8AVX2Asm(a)
+	}
+}
+
+// Dot4Q4AVX2 is the Q4 dot4 kernel of the avx2 set.
+func Dot4Q4AVX2(a *QDotArgs) {
+	if len(a.x) > 0 {
+		Dot4Q4AVX2Asm(a)
+	}
+}
+
+// Dot4Q1AVX2 is the Q1 dot4 kernel of the avx2 set.
+func Dot4Q1AVX2(a *QDotArgs) {
+	if len(a.x) > 0 {
+		Dot4Q1AVX2Asm(a)
+	}
+}

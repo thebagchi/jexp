@@ -11,6 +11,7 @@ import (
 	"slices"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -57,6 +58,7 @@ const (
 	FileF16  uint32 = 1
 	FileQ4_0 uint32 = 2
 	FileQ8_0 uint32 = 7
+	FileQ1_0 uint32 = 40
 )
 
 // EmbedTensors is the number of tensors of package gpt before the layer tensors (wte and
@@ -106,7 +108,8 @@ func NewExportOptions(out string) ExportOptions {
 	return ExportOptions{out: out, typ: TypeF32, name: ""}
 }
 
-// WithType gives o with the type of the matrices: TypeF32, TypeF16, TypeQ8_0 or TypeQ4_0.
+// WithType gives o with the type of the matrices: TypeF32, TypeF16, TypeQ8_0, TypeQ4_0 or
+// TypeQ1_0.
 // The vectors (layernorms and biases) and the position embedding stay float32.
 func (o ExportOptions) WithType(t Type) ExportOptions {
 	o.typ = t
@@ -196,25 +199,13 @@ func (s TensorSpec) Layers(cfg gpt.Config) int {
 	return 1
 }
 
-// Offsets gives the start of each tensor of package gpt in GPT.Params.
-func Offsets(cfg gpt.Config) [gpt.NumTensors]int {
-	var at [gpt.NumTensors]int
-
-	sum := 0
-
-	for i, n := range gpt.TensorSizes(cfg) {
-		at[i] = sum
-		sum += n
-	}
-
-	return at
-}
-
 // Export writes a model and its vocabulary as a GGUF file. A model without biases gets
 // biases of zero, because llama.cpp needs them.
 func Export(m *gpt.GPT, vocab *tokenizer.Vocab, opt ExportOptions) error {
-	b := NewBuilder()
-	cfg := m.Config()
+	var (
+		b   = NewBuilder()
+		cfg = m.Config()
+	)
 
 	if vocab.Size() > cfg.VocabSize() {
 		return fmt.Errorf("%w: %d tokens for vocab_size %d", ErrModel, vocab.Size(),
@@ -271,6 +262,7 @@ func FileType(t Type) uint32 {
 		TypeF16:  FileF16,
 		TypeQ4_0: FileQ4_0,
 		TypeQ8_0: FileQ8_0,
+		TypeQ1_0: FileQ1_0,
 	}[t]
 }
 
@@ -278,17 +270,22 @@ func FileType(t Type) uint32 {
 // float32.
 func AddTensors(b *Builder, m *gpt.GPT, t Type) error {
 	cfg := m.Config()
-	params, at := m.Params(), Offsets(cfg)
+	if m.Quantized() {
+		return fmt.Errorf("%w: export a float32 model (gguf.LoadFloat)", gpt.ErrQuantized)
+	}
+
 	c, v, ctx := cfg.NEmbd(), cfg.VocabSize(), cfg.BlockSize()
 
 	for _, s := range OrderedSpecs(cfg.NLayer()) {
 		spec, l := s.spec, s.layer
-		n := spec.Size(cfg)
-		x := make([]float32, n) // zero biases for a model without biases
+
+		var (
+			n = spec.Size(cfg)
+			x = make([]float32, n) // zero biases for a model without biases
+		)
 
 		if !spec.bias || cfg.Bias() {
-			start := at[spec.index] + l*n
-			copy(x, params[start:start+n])
+			copy(x, m.Tensor(spec.index)[l*n:(l+1)*n])
 		}
 
 		typ := TypeF32
@@ -338,8 +335,30 @@ func OrderedSpecs(layers int) []LayerSpec {
 }
 
 // Load reads a GGUF file of the architecture "gpt2" into a model of package gpt, and its
-// vocabulary: the key nanogpt_go.vocab, or the tokens of a byte-level BPE.
+// vocabulary: the key nanogpt_go.vocab, or the tokens of a byte-level BPE. The quantized
+// matrices stay quantized (qload.go).
 func Load(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
+	return LoadWith(path, ReadQuants)
+}
+
+// LoadFloat reads a GGUF file as Load; all tensors become float32.
+func LoadFloat(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
+	return LoadWith(path, NoQuants)
+}
+
+// QuantReader gives the quantized matrices of a GGUF file for a model of size cfg:
+// ReadQuants, or NoQuants for a float32 model.
+type QuantReader func(g *File, cfg gpt.Config) ([gpt.NumTensors]*algo.QMatrix, error)
+
+// NoQuants gives no quantized matrices: all tensors become float32.
+func NoQuants(*File, gpt.Config) ([gpt.NumTensors]*algo.QMatrix, error) {
+	var none [gpt.NumTensors]*algo.QMatrix
+
+	return none, nil
+}
+
+// LoadWith reads a GGUF file as Load, with the quantized matrices of read.
+func LoadWith(path string, read QuantReader) (*gpt.GPT, *tokenizer.Vocab, error) {
 	g, err := Open(path)
 	if err != nil {
 		return nil, nil, err
@@ -349,7 +368,7 @@ func Load(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
 		_ = g.Close()
 	}()
 
-	m, err := LoadModel(g)
+	m, err := LoadModel(g, read)
 	if err != nil {
 		return nil, nil, fmt.Errorf("%s: %w", path, err)
 	}
@@ -362,8 +381,8 @@ func Load(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
 	return m, vocab, nil
 }
 
-// LoadModel makes the model of an open GGUF file.
-func LoadModel(g *File) (*gpt.GPT, error) {
+// LoadModel makes the model of an open GGUF file, with the quantized matrices of read.
+func LoadModel(g *File, read QuantReader) (*gpt.GPT, error) {
 	cfg, err := ModelConfig(g)
 	if err != nil {
 		return nil, err
@@ -374,13 +393,23 @@ func LoadModel(g *File) (*gpt.GPT, error) {
 		return nil, err
 	}
 
-	m := gpt.New(cfg.WithBias(bias))
+	cfg = cfg.WithBias(bias)
+
+	q, err := read(g, cfg)
+	if err != nil {
+		return nil, err
+	}
+
+	m, err := gpt.NewQuantized(cfg, q)
+	if err != nil {
+		return nil, fmt.Errorf("make the model: %w", err)
+	}
 
 	if err := ReadTensors(g, m); err != nil {
 		return nil, err
 	}
 
-	if err := CheckOutput(g, m); err != nil {
+	if err := CheckOutput(g); err != nil {
 		return nil, err
 	}
 
@@ -478,12 +507,11 @@ func HasBias(g *File, layers int) (bool, error) {
 // ReadTensors reads all tensors into the parameters of m.
 func ReadTensors(g *File, m *gpt.GPT) error {
 	cfg := m.Config()
-	params, at := m.Params(), Offsets(cfg)
 	c, v, ctx := cfg.NEmbd(), cfg.VocabSize(), cfg.BlockSize()
 
 	for _, s := range OrderedSpecs(cfg.NLayer()) {
 		spec, l := s.spec, s.layer
-		if spec.bias && !cfg.Bias() {
+		if (spec.bias && !cfg.Bias()) || m.QuantTensor(spec.index) != nil {
 			continue
 		}
 
@@ -504,15 +532,15 @@ func ReadTensors(g *File, m *gpt.GPT) error {
 			return err
 		}
 
-		copy(params[at[spec.index]+l*len(x):], x)
+		copy(m.Tensor(spec.index)[l*len(x):], x)
 	}
 
 	return nil
 }
 
-// CheckOutput makes sure that output.weight, if the file has it, is the same as the token
-// embedding: package gpt uses one matrix for both.
-func CheckOutput(g *File, m *gpt.GPT) error {
+// CheckOutput makes sure that output.weight, if the file has it, has the values of the
+// token embedding: package gpt uses one matrix for both.
+func CheckOutput(g *File) error {
 	if _, ok := g.Tensor(OutputWeight); !ok {
 		return nil
 	}
@@ -522,8 +550,12 @@ func CheckOutput(g *File, m *gpt.GPT) error {
 		return err
 	}
 
-	cfg := m.Config()
-	if !slices.Equal(out, m.Params()[:cfg.VocabSize()*cfg.NEmbd()]) {
+	wte, err := g.ReadTensor(TensorSpecs()[0].Name(0))
+	if err != nil {
+		return err
+	}
+
+	if !slices.Equal(out, wte) {
 		return fmt.Errorf("%w: output.weight is not token_embd.weight", ErrModel)
 	}
 

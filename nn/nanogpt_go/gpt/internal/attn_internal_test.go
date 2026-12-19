@@ -41,16 +41,21 @@ func NewAttnRef(d Dims, qkv, dout []float32) AttnRef {
 // Head calculates one head of the reference.
 func (ref AttnRef) Head(d Dims, hd AttnHead, qkv, dout []float32) {
 	hs, s3 := d.c/d.nh, QkvParts*d.c
-	sc := 1 / math.Sqrt(float64(hs))
-	at := func(start, i, stride, x int) float64 {
-		return float64(qkv[start+i*stride+x])
-	}
-	p := ref.att[hd.a : hd.a+d.t*d.t]
-	ds := make([]float64, d.t*d.t)
+
+	var (
+		sc = 1 / math.Sqrt(float64(hs))
+		at = func(start, i, stride, x int) float64 {
+			return float64(qkv[start+i*stride+x])
+		}
+		p  = ref.att[hd.a : hd.a+d.t*d.t]
+		ds = make([]float64, d.t*d.t)
+	)
 
 	for i := range d.t {
-		row := p[i*d.t : i*d.t+i+1]
-		maxv := math.Inf(-1)
+		var (
+			row  = p[i*d.t : i*d.t+i+1]
+			maxv = math.Inf(-1)
+		)
 
 		for j := range row {
 			for x := range hs {
@@ -125,9 +130,12 @@ func TestAttention(t *testing.T) {
 		for _, seqLen := range []int{1, 5, AttnBlock, AttnBlock + 1, 150} {
 			pool := NewPool(3, k)
 			t.Cleanup(pool.team.Stop)
-			d := Dims{pool: pool, b: 2, t: seqLen, c: 24, nh: 2}
-			qkv := make([]float32, d.b*d.t*QkvParts*d.c)
-			dout := make([]float32, d.b*d.t*d.c)
+
+			var (
+				d    = Dims{pool: pool, b: 2, t: seqLen, c: 24, nh: 2}
+				qkv  = make([]float32, d.b*d.t*QkvParts*d.c)
+				dout = make([]float32, d.b*d.t*d.c)
+			)
 
 			for i := range qkv {
 				qkv[i] = rng.Float32()*4 - 2
@@ -137,15 +145,19 @@ func TestAttention(t *testing.T) {
 				dout[i] = rng.Float32()*2 - 1
 			}
 
-			out := make([]float32, len(dout))
-			att := make([]float32, d.b*d.nh*d.t*d.t)
-			dqkv := make([]float32, len(qkv))
+			var (
+				out  = make([]float32, len(dout))
+				att  = make([]float32, d.b*d.nh*d.t*d.t)
+				dqkv = make([]float32, len(qkv))
+			)
 
 			d.AttentionForward(out, att, qkv)
 			d.AttentionBackward(GradIO{dinp: dqkv, dout: dout}, qkv, att)
 
-			ref := NewAttnRef(d, qkv, dout)
-			label := fmt.Sprintf("%s T=%d", k.Name(), seqLen)
+			var (
+				ref   = NewAttnRef(d, qkv, dout)
+				label = fmt.Sprintf("%s T=%d", k.Name(), seqLen)
+			)
 			ExpectClose(t, label+" out", out, ref.out)
 			ExpectClose(t, label+" att", att, ref.att)
 			ExpectClose(t, label+" dqkv", dqkv, ref.dqkv)

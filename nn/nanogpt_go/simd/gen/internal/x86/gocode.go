@@ -608,8 +608,10 @@ func (t *Translator) CaseLabel(sel string, label *PNode) (bool, error) {
 // Define writes a DEFINE as a closure of values with a value result. The variables
 // that it assigns are its own, even when the body of the intrinsic has the same names.
 func (t *Translator) Define(s *Stmt) error {
-	outer := t.scope
-	inner := NewScope(outer)
+	var (
+		outer = t.scope
+		inner = NewScope(outer)
+	)
 
 	t.Linef("%s = func(args ...V) V {", t.GoName(s.name))
 	t.depth++

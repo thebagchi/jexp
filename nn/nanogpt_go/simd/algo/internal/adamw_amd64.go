@@ -26,8 +26,10 @@ func AdamWSSEAsm(a *AdamArgs)
 
 // AdamWAVX2 is AdamWGo with AVX2, then SSE and Go for the rest.
 func AdamWAVX2(a *AdamArgs) {
-	n := len(a.p)
-	n8 := n &^ (AdamLanesAVX2 - 1)
+	var (
+		n  = len(a.p)
+		n8 = n &^ (AdamLanesAVX2 - 1)
+	)
 
 	if n8 > 0 {
 		part := a.Part(0, n8)
@@ -40,8 +42,10 @@ func AdamWAVX2(a *AdamArgs) {
 
 // AdamWSSE is AdamWGo with SSE, then Go for the rest.
 func AdamWSSE(a *AdamArgs) {
-	n := len(a.p)
-	n4 := n &^ (AdamLanesSSE - 1)
+	var (
+		n  = len(a.p)
+		n4 = n &^ (AdamLanesSSE - 1)
+	)
 
 	if n4 > 0 {
 		part := a.Part(0, n4)

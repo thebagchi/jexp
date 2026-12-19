@@ -52,12 +52,14 @@ func TestSplitRandom(t *testing.T) {
 
 	const texts, longest = 20000, 100
 
-	parts := []string{
-		"a", "B", "s", "ll", "'", "'s", "'RE", "ſ", "1", "23", "٤", "½",
-		"!", ".", " ", " ", "  ", "\n", "\r\n", "\t", " ", " ", "́",
-		"—", "é", "ก", "\U0001f642", "�",
-	}
-	rng := rand.New(rand.NewPCG(3, 4))
+	var (
+		parts = []string{
+			"a", "B", "s", "ll", "'", "'s", "'RE", "ſ", "1", "23", "٤", "½",
+			"!", ".", " ", " ", "  ", "\n", "\r\n", "\t", " ", " ", "́",
+			"—", "é", "ก", "\U0001f642", "�",
+		}
+		rng = rand.New(rand.NewPCG(3, 4))
+	)
 
 	for _, rule := range ModernRules() {
 		s := NewSplitter(algo.AllKernels()[0], rule)

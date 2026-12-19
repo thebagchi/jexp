@@ -75,16 +75,21 @@ func (s *Splitter) MarkModern() {
 
 		// one has all bytes of a character that starts a piece and is not in a class. A
 		// word after it goes with it.
-		first := o &^ Shift(o, other) &^ Shift(m[algo.MaskBlank], blank)
-		one := first
+		var (
+			first = o &^ Shift(o, other) &^ Shift(m[algo.MaskBlank], blank)
+			one   = first
+		)
 
 		for range utf8.UTFMax - 1 {
 			one |= Shift(one, single) & s.inner[b]
 		}
 
-		word := l &^ Shift(l, letter) &^ Shift(sp, space) &^ Shift(one, single)
-		digit := n &^ Shift(n, number)
-		blanks := sp&^Shift(sp, space) | sp&^(sp>>1|after<<TopBit)
+		var (
+			word   = l &^ Shift(l, letter) &^ Shift(sp, space) &^ Shift(one, single)
+			digit  = n &^ Shift(n, number)
+			blanks = sp&^Shift(sp, space) | sp&^(sp>>1|after<<TopBit)
+		)
+
 		s.starts[b] = first | word | digit | blanks
 		letter, number, other, space, blank, single = l, n, o, sp, m[algo.MaskBlank], one
 	}
@@ -178,8 +183,10 @@ func (s *Splitter) OtherBefore(pos int) bool {
 
 // CutNumbers sets a start bit after each group of digits.
 func (s *Splitter) CutNumbers() {
-	group := s.rule.Digits()
-	before := uint64(0)
+	var (
+		group  = s.rule.Digits()
+		before = uint64(0)
+	)
 
 	for b := range s.masks {
 		n := s.masks[b][algo.MaskNumber]

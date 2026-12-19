@@ -351,12 +351,14 @@ func (c *Checker) CheckForwardBackward(m *gpt.GPT, d *Data) {
 // CheckAdamW runs the AdamW steps with gradient clip from the same start values, and
 // compares the losses and the gradient norms.
 func (c *Checker) CheckAdamW(m *gpt.GPT, d *Data) {
-	h := d.adamw
-	adamW := gpt.NewAdamW(h.learningRate).
-		WithBetas(h.beta1, h.beta2).
-		WithWeightDecay(h.weightDecay)
-	losses := make([]float32, len(d.losses))
-	norms := make([]float32, len(d.norms))
+	var (
+		h     = d.adamw
+		adamW = gpt.NewAdamW(h.learningRate).
+			WithBetas(h.beta1, h.beta2).
+			WithWeightDecay(h.weightDecay)
+		losses = make([]float32, len(d.losses))
+		norms  = make([]float32, len(d.norms))
+	)
 
 	copy(m.Params(), d.params)
 

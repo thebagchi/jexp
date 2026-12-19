@@ -39,8 +39,10 @@ func GeluBackwardSSEAsm(dinp, inp, dout []float32)
 
 // GeluForwardAVX2 is GeluForwardGo with AVX2, then SSE and Go for the rest.
 func GeluForwardAVX2(out, inp []float32) {
-	n := len(inp)
-	n8 := n &^ (GeluLanesAVX2 - 1)
+	var (
+		n  = len(inp)
+		n8 = n &^ (GeluLanesAVX2 - 1)
+	)
 
 	if n8 > 0 {
 		GeluForwardAVX2Asm(out[:n8], inp[:n8])
@@ -51,8 +53,10 @@ func GeluForwardAVX2(out, inp []float32) {
 
 // GeluBackwardAVX2 is GeluBackwardGo with AVX2, then SSE and Go for the rest.
 func GeluBackwardAVX2(dinp, inp, dout []float32) {
-	n := len(inp)
-	n8 := n &^ (GeluLanesAVX2 - 1)
+	var (
+		n  = len(inp)
+		n8 = n &^ (GeluLanesAVX2 - 1)
+	)
 
 	if n8 > 0 {
 		GeluBackwardAVX2Asm(dinp[:n8], inp[:n8], dout[:n8])
@@ -63,8 +67,10 @@ func GeluBackwardAVX2(dinp, inp, dout []float32) {
 
 // GeluForwardSSE is GeluForwardGo with SSE, then Go for the rest.
 func GeluForwardSSE(out, inp []float32) {
-	n := len(inp)
-	n4 := n &^ (GeluLanesSSE - 1)
+	var (
+		n  = len(inp)
+		n4 = n &^ (GeluLanesSSE - 1)
+	)
 
 	if n4 > 0 {
 		GeluForwardSSEAsm(out[:n4], inp[:n4])
@@ -75,8 +81,10 @@ func GeluForwardSSE(out, inp []float32) {
 
 // GeluBackwardSSE is GeluBackwardGo with SSE, then Go for the rest.
 func GeluBackwardSSE(dinp, inp, dout []float32) {
-	n := len(inp)
-	n4 := n &^ (GeluLanesSSE - 1)
+	var (
+		n  = len(inp)
+		n4 = n &^ (GeluLanesSSE - 1)
+	)
 
 	if n4 > 0 {
 		GeluBackwardSSEAsm(dinp[:n4], inp[:n4], dout[:n4])

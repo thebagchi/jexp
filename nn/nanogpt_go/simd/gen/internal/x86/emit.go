@@ -176,8 +176,11 @@ func WriteHeader(dir, feature, version string, macros []Macro) error {
 		views = append(views, ViewOf(m))
 	}
 
-	compiler := core.CompilerGCC + " (" + core.CompilerClang + " for MMX)"
-	h := core.NewHeaderView(FileOf(feature), feature, views).From(version, compiler)
+	var (
+		compiler = core.CompilerGCC + " (" + core.CompilerClang + " for MMX)"
+		h        = core.NewHeaderView(FileOf(feature), feature, views).
+				From(version, compiler)
+	)
 
 	text, err := Render("header.h.tmpl", h)
 	if err != nil {

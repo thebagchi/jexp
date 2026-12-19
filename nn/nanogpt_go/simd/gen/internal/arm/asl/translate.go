@@ -564,8 +564,10 @@ func (tr *Tr) Decl(s *Stmt) {
 	init, t := tr.DeclInit(s)
 
 	for _, n := range s.names {
-		g := GoName(n)
-		op := "="
+		var (
+			g  = GoName(n)
+			op = "="
+		)
 
 		if tr.Declare(g, t) {
 			op = ":="
@@ -636,8 +638,10 @@ func (tr *Tr) SliceWidth(n *Node) string {
 		return "1"
 	}
 
-	hi := tr.Want(tr.Expr(n.args[1], ""), GoInt, "")
-	lo := tr.Want(tr.Expr(n.args[2], ""), GoInt, "")
+	var (
+		hi = tr.Want(tr.Expr(n.args[1], ""), GoInt, "")
+		lo = tr.Want(tr.Expr(n.args[2], ""), GoInt, "")
+	)
 
 	return "(" + hi + ")-(" + lo + ")+1"
 }
@@ -664,8 +668,10 @@ func (tr *Tr) AssignTuple(lhs, rhs *Node) {
 		at := t + ".Width()"
 
 		for _, part := range lhs.args {
-			w := tr.HintOf(part)
-			slice := fmt.Sprintf("Slice(%s, %s-1, %s-(%s))", t, at, at, w)
+			var (
+				w     = tr.HintOf(part)
+				slice = fmt.Sprintf("Slice(%s, %s-1, %s-(%s))", t, at, at, w)
+			)
 			tr.Store(part, GoXOf(slice, GoBits))
 
 			at = at + "-(" + w + ")"
@@ -701,8 +707,10 @@ func (tr *Tr) Store(lhs *Node, x GoX) {
 			return
 		}
 
-		hi := tr.Want(tr.Expr(lhs.args[1], ""), GoInt, "")
-		lo := hi
+		var (
+			hi = tr.Want(tr.Expr(lhs.args[1], ""), GoInt, "")
+			lo = hi
+		)
 
 		if lhs.args[2] != nil {
 			lo = tr.Want(tr.Expr(lhs.args[2], ""), GoInt, "")
@@ -1213,8 +1221,10 @@ func (tr *Tr) IndexX(n *Node, w string) GoX {
 
 	switch n.text {
 	case Elem:
-		x := tr.Want(tr.Expr(n.args[0], ""), GoBits, "")
-		a := ints(1)
+		var (
+			x = tr.Want(tr.Expr(n.args[0], ""), GoBits, "")
+			a = ints(1)
+		)
 
 		return GoXW(fmt.Sprintf("Elem(%s, %s, %s)", x, a[0], a[1]), GoBits, a[1])
 	case "V", "X":
@@ -1247,9 +1257,11 @@ func (tr *Tr) IndexX(n *Node, w string) GoX {
 
 // SliceX translates x<hi:lo> and x<i>.
 func (tr *Tr) SliceX(n *Node) GoX {
-	x := tr.Expr(n.args[0], "")
-	hi := tr.Want(tr.Expr(n.args[1], ""), GoInt, "")
-	lo := hi
+	var (
+		x  = tr.Expr(n.args[0], "")
+		hi = tr.Want(tr.Expr(n.args[1], ""), GoInt, "")
+		lo = hi
+	)
 
 	if n.args[2] != nil {
 		lo = tr.Want(tr.Expr(n.args[2], ""), GoInt, "")

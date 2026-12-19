@@ -12,8 +12,11 @@ func TestExpf(t *testing.T) {
 	var worst float64
 
 	for x := float32(ExpMin); x <= ExpMax; x += 1e-3 {
-		want := math.Exp(float64(x))
-		got := float64(Expf(x))
+		var (
+			want = math.Exp(float64(x))
+			got  = float64(Expf(x))
+		)
+
 		worst = max(worst, math.Abs(got-want)/want)
 	}
 
@@ -70,9 +73,11 @@ func TestExpSum(t *testing.T) {
 
 	for _, k := range AllKernels() {
 		for _, n := range []int{1, 3, 4, 9, 64} {
-			x := make([]float32, n)
-			want := make([]float32, n)
-			m := float32(n) / 4
+			var (
+				x    = make([]float32, n)
+				want = make([]float32, n)
+				m    = float32(n) / 4
+			)
 
 			var sum float64
 

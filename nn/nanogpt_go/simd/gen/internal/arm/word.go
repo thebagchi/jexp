@@ -290,8 +290,13 @@ func ImmField(p Param, s Samples) (Field, uint32, error) {
 		return f, 0, nil
 	}
 
-	pos := bits.TrailingZeros32(mask)
-	span := Span{pos: pos, full: uint32(1<<(WordBits-bits.LeadingZeros32(mask)-pos) - 1)}
+	var (
+		pos  = bits.TrailingZeros32(mask)
+		span = Span{
+			pos:  pos,
+			full: uint32(1<<(WordBits-bits.LeadingZeros32(mask)-pos) - 1),
+		}
+	)
 
 	if mask>>pos == span.full {
 		for _, sign := range []int{1, -1} {

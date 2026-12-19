@@ -116,10 +116,16 @@ func ParseIns(text string) (Ins, bool) {
 // with predicate 1, vpcmpnequd is vpcmpud with predicate 4. The real instructions
 // pcmpeq* and pcmpgt* are not aliases.
 func CmpAlias(mnem string) (string, int, bool) {
-	floats := strings.Split("eq,lt,le,unord,neq,nlt,nle,ord,eq_uq,nge,ngt,false,neq_oq,"+
-		"ge,gt,true,eq_os,lt_oq,le_oq,unord_s,neq_us,nlt_uq,nle_uq,ord_s,eq_us,nge_uq,"+
-		"ngt_uq,false_os,neq_os,ge_oq,gt_oq,true_us", ",")
-	ints := strings.Split("eq,lt,le,false,neq,nlt,nle,true", ",")
+	var (
+		floats = strings.Split(
+			"eq,lt,le,unord,neq,nlt,nle,ord,eq_uq,nge,ngt,false,neq_oq,"+
+				"ge,gt,true,eq_os,lt_oq,le_oq,unord_s,neq_us,"+
+				"nlt_uq,nle_uq,ord_s,eq_us,nge_uq,"+
+				"ngt_uq,false_os,neq_os,ge_oq,gt_oq,true_us",
+			",",
+		)
+		ints = strings.Split("eq,lt,le,false,neq,nlt,nle,true", ",")
+	)
 
 	m := regexp.MustCompile(`^(v?)cmp([a-z_]+?)(ps|pd|ss|sd|ph|sh)$`).FindStringSubmatch(mnem)
 	if m != nil {
@@ -313,17 +319,19 @@ const (
 
 // GPRNumber gives the number and width of a general purpose register name.
 func GPRNumber(name string) (int, int, bool) {
-	names := [][]string{
-		{"rax", "eax", "ax", "al"},
-		{"rcx", "ecx", "cx", "cl"},
-		{"rdx", "edx", "dx", "dl"},
-		{"rbx", "ebx", "bx", "bl"},
-		{"rsp", "esp", "sp", "spl"},
-		{"rbp", "ebp", "bp", "bpl"},
-		{"rsi", "esi", "si", "sil"},
-		{"rdi", "edi", "di", "dil"},
-	}
-	widths := []int{QwordBits, DwordBits, WordBits, ByteBits}
+	var (
+		names = [][]string{
+			{"rax", "eax", "ax", "al"},
+			{"rcx", "ecx", "cx", "cl"},
+			{"rdx", "edx", "dx", "dl"},
+			{"rbx", "ebx", "bx", "bl"},
+			{"rsp", "esp", "sp", "spl"},
+			{"rbp", "ebp", "bp", "bpl"},
+			{"rsi", "esi", "si", "sil"},
+			{"rdi", "edi", "di", "dil"},
+		}
+		widths = []int{QwordBits, DwordBits, WordBits, ByteBits}
+	)
 
 	for n, row := range names {
 		for w, s := range row {

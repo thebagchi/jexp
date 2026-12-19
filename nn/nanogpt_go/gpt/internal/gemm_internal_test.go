@@ -54,16 +54,18 @@ func NaiveGemm(job *GemmJob) {
 func TestGemm(t *testing.T) {
 	t.Parallel()
 
-	rng := rand.New(rand.NewPCG(5, 6))
-	sizes := [][3]int{
-		{4, 16, 1},
-		{8, 32, 7},
-		{70, 48, 33},
-		{13, 19, 5},
-		{64, 128, 96},
-		{9, 300, 270},
-		{300, 40, 600},
-	}
+	var (
+		rng   = rand.New(rand.NewPCG(5, 6))
+		sizes = [][3]int{
+			{4, 16, 1},
+			{8, 32, 7},
+			{70, 48, 33},
+			{13, 19, 5},
+			{64, 128, 96},
+			{9, 300, 270},
+			{300, 40, 600},
+		}
+	)
 
 	for _, k := range algo.AllKernels() {
 		p := NewPool(3, k)
@@ -80,8 +82,10 @@ func TestGemm(t *testing.T) {
 					aRow, aK = 1, rows
 				}
 
-				c := RandomSlice(rng, rows*cols)
-				want := make([]float32, len(c))
+				var (
+					c    = RandomSlice(rng, rows*cols)
+					want = make([]float32, len(c))
+				)
 				copy(want, c)
 
 				b := RandomSlice(rng, inner*cols)
@@ -91,12 +95,29 @@ func TestGemm(t *testing.T) {
 					bK, bJ = 1, inner
 				}
 
-				job := GemmJob{
-					c: c, cStride: cols, a: a, aRow: aRow, aK: aK,
-					b: b, bK: bK, bJ: bJ, rows: rows, cols: cols, k: inner,
-					init: GemmInit{res: nil, bias: nil, set: false},
-				}
-				ref := job
+				var (
+					job = GemmJob{
+						c:       c,
+						cStride: cols,
+						a:       a,
+						aRow:    aRow,
+						aK:      aK,
+						b:       b,
+						bK:      bK,
+						bJ:      bJ,
+						rows:    rows,
+						cols:    cols,
+						k:       inner,
+						init: GemmInit{
+							res:  nil,
+							bias: nil,
+							set:  false,
+						},
+						bq: nil,
+					}
+					ref = job
+				)
+
 				ref.c = want
 
 				p.Gemm(&job)
@@ -120,13 +141,15 @@ func TestGemm(t *testing.T) {
 func TestGemmInit(t *testing.T) {
 	t.Parallel()
 
-	rng := rand.New(rand.NewPCG(7, 8))
-	sizes := [][3]int{
-		{8, 32, 7},
-		{70, 48, 33},
-		{13, 19, 5},
-		{9, 300, 270},
-	}
+	var (
+		rng   = rand.New(rand.NewPCG(7, 8))
+		sizes = [][3]int{
+			{8, 32, 7},
+			{70, 48, 33},
+			{13, 19, 5},
+			{9, 300, 270},
+		}
+	)
 
 	for _, k := range algo.AllKernels() {
 		p := NewPool(3, k)
@@ -156,8 +179,11 @@ func TestGemmInit(t *testing.T) {
 // with random values, and tells if it agrees with NaiveGemm on the start value.
 func CheckGemmInit(p Pool, rng *rand.Rand, sz [3]int, in GemmInit) bool {
 	rows, cols, inner := sz[0], sz[1], sz[2]
-	c := RandomSlice(rng, rows*cols)
-	want := make([]float32, len(c))
+
+	var (
+		c    = RandomSlice(rng, rows*cols)
+		want = make([]float32, len(c))
+	)
 
 	if len(in.res) > 0 {
 		for i := range want {
@@ -165,12 +191,15 @@ func CheckGemmInit(p Pool, rng *rand.Rand, sz [3]int, in GemmInit) bool {
 		}
 	}
 
-	job := GemmJob{
-		c: c, cStride: cols, a: RandomSlice(rng, rows*inner), aRow: inner, aK: 1,
-		b: RandomSlice(rng, inner*cols), bK: cols, bJ: 1,
-		rows: rows, cols: cols, k: inner, init: in,
-	}
-	ref := job
+	var (
+		job = GemmJob{
+			c: c, cStride: cols, a: RandomSlice(rng, rows*inner), aRow: inner, aK: 1,
+			b: RandomSlice(rng, inner*cols), bK: cols, bJ: 1,
+			rows: rows, cols: cols, k: inner, init: in, bq: nil,
+		}
+		ref = job
+	)
+
 	ref.c = want
 
 	p.Gemm(&job)

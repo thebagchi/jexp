@@ -214,10 +214,12 @@ func ParseOptions(args []string) (Options, error) {
 		return Options{}, fmt.Errorf("%w: unexpected argument %q", ErrOption, fs.Arg(0))
 	}
 
-	cfg := gpt.NewConfig(*blockSize, *vocabSize).
-		WithLayers(*nLayer, *nHead, *nEmbd).
-		WithBias(*bias)
-	opt := NewOptions(cfg, *batch).WithIters(*iters, *warmup).WithProfile(*profile)
+	var (
+		cfg = gpt.NewConfig(*blockSize, *vocabSize).
+			WithLayers(*nLayer, *nHead, *nEmbd).
+			WithBias(*bias)
+		opt = NewOptions(cfg, *batch).WithIters(*iters, *warmup).WithProfile(*profile)
+	)
 
 	if *kernelSweep != "" {
 		opt.kernels = strings.Split(*kernelSweep, ",")
@@ -237,8 +239,10 @@ func ParseOptions(args []string) (Options, error) {
 
 // ParseCounts reads a list of thread counts separated by commas.
 func ParseCounts(list string) ([]int, error) {
-	fields := strings.Split(list, ",")
-	counts := make([]int, 0, len(fields))
+	var (
+		fields = strings.Split(list, ",")
+		counts = make([]int, 0, len(fields))
+	)
 
 	for _, f := range fields {
 		n, err := strconv.Atoi(strings.TrimSpace(f))
@@ -357,8 +361,10 @@ func (w *Writer) Printf(format string, args ...any) {
 
 // Header writes the model size and the column names.
 func (w *Writer) Header(m *gpt.GPT, opt Options) {
-	c := opt.cfg
-	mem := gpt.MemoryBytes(c, opt.batch, c.BlockSize()) / BytesPerMiB
+	var (
+		c   = opt.cfg
+		mem = gpt.MemoryBytes(c, opt.batch, c.BlockSize()) / BytesPerMiB
+	)
 	w.Printf("model: n_layer %d, n_head %d, n_embd %d, block_size %d, vocab_size %d, "+
 		"bias %t; batch_size %d\n", c.NLayer(), c.NHead(), c.NEmbd(), c.BlockSize(),
 		c.VocabSize(),
@@ -371,12 +377,14 @@ func (w *Writer) Header(m *gpt.GPT, opt Options) {
 
 // Result writes the line of one thread count.
 func (w *Writer) Result(m *gpt.GPT, opt Options, r Times) {
-	c := opt.cfg
-	tokens := float64(opt.batch * c.BlockSize())
-	n := float64(m.NumParams())
-	flops := tokens * (FlopsPerParam*n +
-		FlopsAttention*float64(c.NLayer()*c.NEmbd()*c.BlockSize()))
-	iter := Median(r.iter).Seconds()
+	var (
+		c      = opt.cfg
+		tokens = float64(opt.batch * c.BlockSize())
+		n      = float64(m.NumParams())
+		flops  = tokens * (FlopsPerParam*n +
+			FlopsAttention*float64(c.NLayer()*c.NEmbd()*c.BlockSize()))
+		iter = Median(r.iter).Seconds()
+	)
 
 	w.Printf(
 		"%7s %7d %10.2f %10.2f %10.2f %10.2f %10.0f %9.2f\n",
