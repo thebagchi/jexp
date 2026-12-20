@@ -26,7 +26,6 @@ package internal
 // encode all texts.
 
 import (
-	"bufio"
 	"bytes"
 	"encoding/binary"
 	"errors"
@@ -34,7 +33,9 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
+	"unicode/utf8"
 )
 
 // The kinds of vocabulary.
@@ -89,6 +90,11 @@ const (
 	VocabHeaderLen = 4
 )
 
+// TokenLenBytes is the number of bytes of the length before each token in a vocabulary file.
+const (
+	TokenLenBytes = 2
+)
+
 // VocabDir is the folder of the vocabulary files; Gpt2Vocab is the name of the vocabulary of
 // a data set without its own vocabulary file.
 const (
@@ -110,16 +116,12 @@ type VocabHeader struct {
 
 // LoadVocab reads a vocabulary file.
 func LoadVocab(path string) (*Vocab, error) {
-	f, err := os.Open(path)
+	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, fmt.Errorf("load the vocabulary: %w", err)
 	}
 
-	defer func() {
-		_ = f.Close()
-	}()
-
-	v, err := ReadVocab(bufio.NewReader(f))
+	v, err := ReadVocab(data)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
@@ -127,13 +129,22 @@ func LoadVocab(path string) (*Vocab, error) {
 	return v, nil
 }
 
-// ReadVocab reads the content of a vocabulary file.
+// ParseVocab reads a vocabulary from the content of a vocabulary file. The vocabulary has a
+// copy of data.
+func ParseVocab(data []byte) (*Vocab, error) {
+	return ReadVocab(bytes.Clone(data))
+}
+
+// ReadVocab reads the content of a vocabulary file. The tokens are parts of data, thus data
+// must not change after this.
 //
 // Benchmark: BenchmarkVocabFile.
-func ReadVocab(r io.Reader) (*Vocab, error) {
+func ReadVocab(data []byte) (*Vocab, error) {
 	var raw [VocabHeaderLen]int32
-	if err := binary.Read(r, binary.LittleEndian, &raw); err != nil {
-		return nil, fmt.Errorf("read the header: %w", err)
+
+	n, err := binary.Decode(data, binary.LittleEndian, &raw)
+	if err != nil {
+		return nil, fmt.Errorf("read the header: %w", io.ErrUnexpectedEOF)
 	}
 
 	h := VocabHeader{magic: raw[0], version: raw[1], kind: Kind(raw[2]), count: raw[3]}
@@ -142,27 +153,52 @@ func ReadVocab(r io.Reader) (*Vocab, error) {
 		return nil, ErrVocabFile
 	}
 
-	tokens := make([][]byte, h.count)
-
-	for i := range tokens {
-		tok, err := ReadToken(r)
-		if err != nil {
-			return nil, fmt.Errorf("token %d: %w", i, err)
-		}
-
-		tokens[i] = tok
+	tokens, rest, err := SplitTokens(data[n:], int(h.count))
+	if err != nil {
+		return nil, err
 	}
 
 	var values []float32
 
 	if h.kind.HasValues() {
 		values = make([]float32, h.count)
-		if err := binary.Read(r, binary.LittleEndian, values); err != nil {
-			return nil, fmt.Errorf("read the values: %w", err)
+		if _, err := binary.Decode(rest, binary.LittleEndian, values); err != nil {
+			return nil, fmt.Errorf("read the values: %w", io.ErrUnexpectedEOF)
 		}
 	}
 
 	return NewVocab(h.kind, tokens, values)
+}
+
+// SplitTokens gives the tokens at the start of data, and the data after them. Each token has
+// its length before it. The tokens are parts of data.
+//
+// Benchmark: BenchmarkVocabFile.
+func SplitTokens(data []byte, count int) ([][]byte, []byte, error) {
+	// A damaged file can have a very large count: do not make a list for it.
+	if count > len(data)/TokenLenBytes {
+		return nil, nil, fmt.Errorf("%d tokens: %w", count, io.ErrUnexpectedEOF)
+	}
+
+	tokens := make([][]byte, count)
+
+	for i := range tokens {
+		if len(data) < TokenLenBytes {
+			return nil, nil, fmt.Errorf("token %d: read the length: %w", i,
+				io.ErrUnexpectedEOF)
+		}
+
+		end := TokenLenBytes + int(binary.LittleEndian.Uint16(data))
+		if len(data) < end {
+			return nil, nil, fmt.Errorf("token %d: read the bytes: %w", i,
+				io.ErrUnexpectedEOF)
+		}
+
+		// The capacity ends at the token: an append to it does not change the next one.
+		tokens[i], data = data[TokenLenBytes:end:end], data[end:]
+	}
+
+	return tokens, data, nil
 }
 
 // HasValues tells if each token of this kind has a value.
@@ -194,7 +230,7 @@ func NewVocab(kind Kind, tokens [][]byte, values []float32) (*Vocab, error) {
 
 	switch kind {
 	case KindChars:
-		v.model = &Chars{index: v.index}
+		v.model = NewChars(v.index)
 	case KindBytes, KindSentenceBPE, KindGPT4, KindQwen2, KindQwen35:
 		v.model, err = NewBPE(v)
 	case KindUnigram:
@@ -224,9 +260,9 @@ func (v *Vocab) Save(path string) error {
 }
 
 // Bytes gives the content of the vocabulary file.
+//
+// Benchmark: BenchmarkVocabFile.
 func (v *Vocab) Bytes() []byte {
-	var b bytes.Buffer
-
 	header := []int32{
 		VocabMagic,
 		VocabVersion,
@@ -234,23 +270,22 @@ func (v *Vocab) Bytes() []byte {
 		int32(len(v.tokens)), //nolint:gosec // less than IDMask tokens
 	}
 
-	for _, x := range header {
-		_ = binary.Write(&b, binary.LittleEndian, x)
+	size := binary.Size(header) + binary.Size(v.values)
+	for _, tok := range v.tokens {
+		size += TokenLenBytes + len(tok)
 	}
+
+	// The only error of binary.Append is for a type without a fixed size.
+	b, _ := binary.Append(make([]byte, 0, size), binary.LittleEndian, header)
 
 	for _, tok := range v.tokens {
-		_ = binary.Write(&b, binary.LittleEndian, uint16(len(tok))) //nolint:gosec // short
-		b.Write(tok)
+		b = binary.LittleEndian.AppendUint16(b, uint16(len(tok))) //nolint:gosec // short
+		b = append(b, tok...)
 	}
 
-	_ = binary.Write(&b, binary.LittleEndian, v.values)
+	b, _ = binary.Append(b, binary.LittleEndian, v.values)
 
-	return b.Bytes()
-}
-
-// ParseVocab reads a vocabulary from the content of a vocabulary file.
-func ParseVocab(data []byte) (*Vocab, error) {
-	return ReadVocab(bytes.NewReader(data))
+	return b
 }
 
 // VocabPath gives the vocabulary file of a model: path if it is set, else
@@ -298,9 +333,23 @@ func (v *Vocab) Kind() Kind {
 }
 
 // Decode gives the text of a token sequence. An id that is not in the vocabulary (the
-// padding ids of a model with vocab_size 50304) gives no text.
+// padding ids of a model with vocab_size 50304) gives no text. The first loop adds the
+// lengths, thus the text needs only one heap object.
+//
+// Benchmark: BenchmarkDecode.
 func (v *Vocab) Decode(ids []int32) string {
-	var b strings.Builder
+	var (
+		b    strings.Builder
+		size = 0
+	)
+
+	for _, id := range ids {
+		if id >= 0 && int(id) < len(v.tokens) {
+			size += len(v.tokens[id])
+		}
+	}
+
+	b.Grow(size)
 
 	for _, id := range ids {
 		if id >= 0 && int(id) < len(v.tokens) {
@@ -316,36 +365,67 @@ func (v *Vocab) Encode(text string) ([]int32, error) {
 	return v.model.Append(make([]int32, 0, len(text)/TokenBytes+1), text)
 }
 
-// Chars is the encoder of KindChars: a character is a token.
+// Chars is the encoder of KindChars: a character is a token. ascii has the id of each ASCII
+// character, or NoToken; index has the other characters.
 type Chars struct {
+	ascii [utf8.RuneSelf]int32
 	index map[string]int32
 }
 
-// Append adds the token ids of a text to ids.
+// NewChars makes the encoder of the tokens of index.
+//
+// Benchmark: BenchmarkNewVocab.
+func NewChars(index map[string]int32) *Chars {
+	c := &Chars{ascii: [utf8.RuneSelf]int32{}, index: index}
+
+	for b := range utf8.RuneSelf {
+		id, ok := index[string(rune(b))]
+		if !ok {
+			id = NoToken
+		}
+
+		c.ascii[b] = id
+	}
+
+	return c
+}
+
+// Append adds the token ids of a text to ids. An ASCII character needs no map lookup. A byte
+// that is not UTF-8 is the character U+FFFD, as in a range loop over the text. A text has at
+// most one character for each byte, thus ids grows only one time.
+//
+// Benchmark: BenchmarkEncodeKind.
 func (c *Chars) Append(ids []int32, text string) ([]int32, error) {
-	for _, r := range text {
-		id, ok := c.index[string(r)]
+	ids = slices.Grow(ids, len(text))
+
+	for i := 0; i < len(text); {
+		if b := text[i]; b < utf8.RuneSelf {
+			id := c.ascii[b]
+			if id == NoToken {
+				return nil, fmt.Errorf("%w: %q", ErrUnknownChar, rune(b))
+			}
+
+			ids = append(ids, id)
+			i++
+
+			continue
+		}
+
+		r, size := utf8.DecodeRuneInString(text[i:])
+
+		key := text[i : i+size]
+		if r == utf8.RuneError && size == 1 {
+			key = string(r)
+		}
+
+		id, ok := c.index[key]
 		if !ok {
 			return nil, fmt.Errorf("%w: %q", ErrUnknownChar, r)
 		}
 
 		ids = append(ids, id)
+		i += size
 	}
 
 	return ids, nil
-}
-
-// ReadToken reads the length and the bytes of one token.
-func ReadToken(r io.Reader) ([]byte, error) {
-	var n uint16
-	if err := binary.Read(r, binary.LittleEndian, &n); err != nil {
-		return nil, fmt.Errorf("read the length: %w", err)
-	}
-
-	tok := make([]byte, n)
-	if _, err := io.ReadFull(r, tok); err != nil {
-		return nil, fmt.Errorf("read the bytes: %w", err)
-	}
-
-	return tok, nil
 }
