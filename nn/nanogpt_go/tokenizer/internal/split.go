@@ -19,7 +19,6 @@ import (
 	"math/bits"
 	"slices"
 	"strings"
-	"unicode"
 	"unicode/utf8"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
@@ -30,12 +29,6 @@ const (
 	WordShift = 6
 	WordMask  = 1<<WordShift - 1
 	TopBit    = algo.TextBlock - 1
-)
-
-// NoClass is the class of a character that is not a letter, a number or white space. It
-// has no mask.
-const (
-	NoClass = -1
 )
 
 // Rule says where a piece starts.
@@ -64,19 +57,21 @@ type Splitter struct {
 	text    string
 	rule    Rule
 	kernels *algo.Kernels
+	classes func() *RuneClasses
 	masks   []algo.ByteMasks
 	starts  []uint64
 	inner   []uint64
 	wide    []Wide
 }
 
-// NewSplitter gives a splitter that uses the kernels and a split rule; Reset sets its
-// text.
-func NewSplitter(k *algo.Kernels, rule Rule) *Splitter {
+// NewSplitter gives a splitter that uses the kernels, a split rule and the classes of
+// LazyClasses (nil for RuleWords, which does not use them); Reset sets its text.
+func NewSplitter(k *algo.Kernels, rule Rule, classes func() *RuneClasses) *Splitter {
 	return &Splitter{
 		text:    "",
 		rule:    rule,
 		kernels: k,
+		classes: classes,
 		masks:   nil,
 		starts:  nil,
 		inner:   nil,
@@ -99,20 +94,6 @@ func RuleOf(kind Kind) Rule {
 	}
 
 	return RuleGPT2
-}
-
-// ClassOf gives the mask of the class of a character that is not ASCII.
-func ClassOf(r rune) int {
-	switch {
-	case unicode.IsLetter(r):
-		return algo.MaskLetter
-	case unicode.IsNumber(r):
-		return algo.MaskNumber
-	case unicode.IsSpace(r):
-		return algo.MaskSpace
-	}
-
-	return NoClass
 }
 
 // Reset finds the pieces of a text.
@@ -182,48 +163,62 @@ func (s *Splitter) MoveWide() {
 // Benchmark: BenchmarkSplit.
 func (s *Splitter) MarkRunes() {
 	s.wide = s.wide[:0]
-	next := 0
 
 	for b := range s.masks {
-		for high := s.masks[b][algo.MaskHigh]; high != 0; high &= high - 1 {
-			at := b<<WordShift + bits.TrailingZeros64(high)
-			if at < next {
-				continue
-			}
+		// The first bits can be the last bytes of a character of the block before. These
+		// are not UTF-8 without their first byte, thus they change nothing.
+		high := s.masks[b][algo.MaskHigh]
+		if high == 0 {
+			continue
+		}
 
-			r, size := utf8.DecodeRuneInString(s.text[at:])
-			next = at + size
+		for classes := s.classes(); high != 0; {
+			var (
+				i       = bits.TrailingZeros64(high)
+				at      = b<<WordShift + i
+				r, size = utf8.DecodeRuneInString(s.text[at:])
+			)
 
-			s.MarkRune(r, at, next)
+			s.MarkRune(classes.Of(r), at, size)
+
+			high = high >> (i + size) << (i + size)
 		}
 	}
 }
 
-// MarkRune sets the bits of a character r with the bytes at to end-1.
-//
-// Benchmark: BenchmarkSplit.
-func (s *Splitter) MarkRune(r rune, at, end int) {
+// RunBits gives the bits of a run that starts at a position of the text: in the block of the
+// position, and in the block after it.
+func RunBits(run uint64, at int) (uint64, uint64) {
+	i := at & WordMask
+
+	return run << i, run >> (algo.TextBlock - i)
+}
+
+// MarkRune sets the bits of a character at a position, with its value in RuneClasses and its
+// number of bytes.
+func (s *Splitter) MarkRune(value uint8, at, size int) {
+	run := uint64(1)<<size - 1
+
 	if s.rule.Modern() {
-		for i := at + 1; i < end; i++ {
-			s.inner[i>>WordShift] |= 1 << (i & WordMask)
-		}
+		low, high := RunBits(run-1, at)
+		s.inner[at>>WordShift] |= low
+		s.inner[(at+size-1)>>WordShift] |= high
 	}
 
-	class := ClassOf(r)
-	if s.rule == RuleQwen35 && unicode.IsMark(r) {
-		class = algo.MaskLetter
+	if value == MarkValue && s.rule == RuleQwen35 {
+		value = LetterValue
 	}
 
-	if class == NoClass {
+	if value == NoValue || value == MarkValue {
 		return
 	}
 
-	for i := at; i < end; i++ {
-		s.masks[i>>WordShift].Set(class, i&WordMask)
-	}
+	low, high := RunBits(run, at)
+	s.masks[at>>WordShift][value-1] |= low
+	s.masks[(at+size-1)>>WordShift][value-1] |= high
 
-	if class == algo.MaskSpace {
-		s.wide = append(s.wide, Wide{at: at, end: end})
+	if value == SpaceValue {
+		s.wide = append(s.wide, Wide{at: at, end: at + size})
 	}
 }
 

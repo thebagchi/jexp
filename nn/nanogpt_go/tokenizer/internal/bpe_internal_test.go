@@ -65,7 +65,7 @@ func TestSplit(t *testing.T) {
 		{"a", "\xff\xfe", "b", " \U0001f642"},
 	} {
 		for _, k := range algo.AllKernels() {
-			s := NewSplitter(k, RuleGPT2)
+			s := NewSplitter(k, RuleGPT2, LazyClasses())
 
 			for n := range 2 * algo.TextBlock {
 				// A word before the text, and a digit that ends it.

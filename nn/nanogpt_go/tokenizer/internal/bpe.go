@@ -63,6 +63,7 @@ type BPE struct {
 	chars   bool
 	rule    Rule
 	kernels *algo.Kernels
+	classes func() *RuneClasses
 }
 
 // Encoder does one call of BPE.Append: the result, and the tokens of the current piece
@@ -92,6 +93,7 @@ func NewBPE(v *Vocab) (*BPE, error) {
 		chars:   v.kind == KindSentenceBPE,
 		rule:    RuleOf(v.kind),
 		kernels: algo.AllKernels()[0],
+		classes: LazyClasses(),
 	}
 
 	if p.chars {
@@ -146,7 +148,7 @@ func (p *BPE) KeepReachable(v *Vocab) {
 func (p *BPE) NewEncoder(ids []int32) *Encoder {
 	return &Encoder{
 		bpe:   p,
-		split: NewSplitter(p.kernels, p.rule),
+		split: NewSplitter(p.kernels, p.rule, p.classes),
 		out:   ids,
 		ids:   nil,
 		ranks: nil,

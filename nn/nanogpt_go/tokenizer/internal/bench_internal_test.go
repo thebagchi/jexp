@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"unicode"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
@@ -217,7 +218,7 @@ func BenchmarkCountWords(b *testing.B) {
 
 	for _, rule := range []Rule{RuleGPT2, RuleWords, RuleGPT4, RuleQwen2, RuleQwen35} {
 		b.Run(RuleName(rule), func(b *testing.B) {
-			split := NewSplitter(algo.AllKernels()[0], rule)
+			split := NewSplitter(algo.AllKernels()[0], rule, LazyClasses())
 
 			b.SetBytes(int64(len(text)))
 
@@ -242,7 +243,7 @@ func BenchmarkSplit(b *testing.B) {
 		for name, text := range texts {
 			for _, k := range algo.AllKernels() {
 				b.Run(RuleName(rule)+"/"+name+"/"+k.Name(), func(b *testing.B) {
-					split := NewSplitter(k, rule)
+					split := NewSplitter(k, rule, LazyClasses())
 
 					b.SetBytes(int64(len(text)))
 
@@ -256,6 +257,15 @@ func BenchmarkSplit(b *testing.B) {
 				})
 			}
 		}
+	}
+}
+
+// BenchmarkRuneClasses measures NewRuneClasses. The bytes are the characters of Unicode.
+func BenchmarkRuneClasses(b *testing.B) {
+	b.SetBytes(unicode.MaxRune + 1)
+
+	for b.Loop() {
+		_ = NewRuneClasses()
 	}
 }
 

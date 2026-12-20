@@ -63,7 +63,7 @@ func Texts(tokens [][]byte) []string {
 func (u *Unigram) Append(ids []int32, text string) ([]int32, error) {
 	var (
 		lattice = NewLattice(u.trie, u.values, u.unknown)
-		split   = NewSplitter(u.kernels, RuleWords)
+		split   = NewSplitter(u.kernels, RuleWords, nil)
 	)
 	split.Reset(text)
 

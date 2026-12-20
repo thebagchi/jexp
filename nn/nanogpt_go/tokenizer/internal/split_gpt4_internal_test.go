@@ -31,7 +31,7 @@ func TestSplitModern(t *testing.T) {
 		{"—a", " ", "　b", " ", "!"},
 	} {
 		for _, k := range algo.AllKernels() {
-			s := NewSplitter(k, RuleGPT4)
+			s := NewSplitter(k, RuleGPT4, LazyClasses())
 
 			for n := range 2 * algo.TextBlock {
 				// A word before the text, and a digit that ends it.
@@ -62,7 +62,7 @@ func TestSplitRandom(t *testing.T) {
 	)
 
 	for _, rule := range ModernRules() {
-		s := NewSplitter(algo.AllKernels()[0], rule)
+		s := NewSplitter(algo.AllKernels()[0], rule, LazyClasses())
 
 		for range texts {
 			var b strings.Builder

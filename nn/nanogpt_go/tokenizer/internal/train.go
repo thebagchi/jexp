@@ -73,7 +73,10 @@ func TrainWith(text string, o Options) (*Vocab, error) {
 			ByteValues, IDMask)
 	}
 
-	words := CountWords(NewSplitter(algo.AllKernels()[0], RuleOf(kind)), text)
+	var (
+		split = NewSplitter(algo.AllKernels()[0], RuleOf(kind), LazyClasses())
+		words = CountWords(split, text)
+	)
 
 	switch kind {
 	case KindBytes, KindGPT4, KindQwen2, KindQwen35:

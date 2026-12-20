@@ -20,6 +20,7 @@ type WordPiece struct {
 	start   *Trie
 	inside  *Trie
 	kernels *algo.Kernels
+	classes func() *RuneClasses
 }
 
 // NewWordPiece makes the encoder of a vocabulary. The tokens of one character are for all
@@ -43,6 +44,7 @@ func NewWordPiece(v *Vocab) (*WordPiece, error) {
 		start:   nil,
 		inside:  nil,
 		kernels: algo.AllKernels()[0],
+		classes: LazyClasses(),
 	}
 
 	var err error
@@ -59,7 +61,7 @@ func NewWordPiece(v *Vocab) (*WordPiece, error) {
 
 // Append adds the token ids of a text to ids.
 func (w *WordPiece) Append(ids []int32, text string) ([]int32, error) {
-	split := NewSplitter(w.kernels, RuleGPT2)
+	split := NewSplitter(w.kernels, RuleGPT2, w.classes)
 	split.Reset(text)
 
 	for at := 0; at < len(text); {
