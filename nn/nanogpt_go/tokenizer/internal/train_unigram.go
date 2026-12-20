@@ -91,28 +91,18 @@ func IsChar(text string) bool {
 //
 // Benchmark: BenchmarkTrain.
 func SeedPieces(words []Word, base []string) []Piece {
-	var (
-		counts  = map[string]int{}
-		scripts = NewScripts()
-	)
-
-	known := map[string]bool{}
-	for _, text := range base {
-		known[text] = true
-	}
-
+	counts := NewTextCounts(base)
 	for _, w := range words {
-		for at := range w.text {
-			CountStarts(counts, w.text[at:], w.count, known)
-		}
+		counts.Add(w)
 	}
 
-	pieces := make([]Piece, 0, len(counts))
+	var pieces []Piece
 
-	for text, n := range counts {
-		chars := utf8.RuneCountInString(text)
-		if (IsChar(text) || n >= MinCount) && scripts.Valid(text) {
-			pieces = append(pieces, Piece{text: text, value: float64(n * chars)})
+	for node, n := range counts.counts {
+		text := counts.texts[node]
+		if n >= MinCount || n > 0 && IsChar(text) {
+			value := float64(n * utf8.RuneCountInString(text))
+			pieces = append(pieces, Piece{text: text, value: value})
 		}
 	}
 
@@ -129,24 +119,6 @@ func SeedPieces(words []Word, base []string) []Piece {
 	}
 
 	return pieces
-}
-
-// CountStarts adds n to the count of each text of at most MaxChars known characters at the
-// start of word.
-//
-// Benchmark: BenchmarkTrain.
-func CountStarts(counts map[string]int, word string, n int, known map[string]bool) {
-	end := 0
-
-	for chars := 0; chars < MaxChars && end < len(word); chars++ {
-		char := FirstChar(word[end:])
-		if !known[char] {
-			return
-		}
-
-		end += len(char)
-		counts[word[:end]] += n
-	}
 }
 
 // SortPieces puts the pieces in the order of the value, highest first, and then of the text.
