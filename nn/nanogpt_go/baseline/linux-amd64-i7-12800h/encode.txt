@@ -1,0 +1,26 @@
+goos: linux
+goarch: amd64
+pkg: github.com/thebagchi/jexp/nn/nanogpt_go/encode/internal
+cpu: 12th Gen Intel(R) Core(TM) i7-12800H
+BenchmarkEncode/workers=1-8         	      18	  66713923 ns/op	  56.47 MB/s	22312412 B/op	     635 allocs/op
+BenchmarkEncode/workers=1-8         	      18	  66769336 ns/op	  56.42 MB/s	22311863 B/op	     634 allocs/op
+BenchmarkEncode/workers=1-8         	      16	  67599679 ns/op	  55.73 MB/s	22311778 B/op	     634 allocs/op
+BenchmarkEncode/workers=1-8         	      19	  69585460 ns/op	  54.14 MB/s	22311728 B/op	     634 allocs/op
+BenchmarkEncode/workers=1-8         	      16	  66371442 ns/op	  56.76 MB/s	22311758 B/op	     634 allocs/op
+BenchmarkEncode/workers=1-8         	      20	  64482086 ns/op	  58.42 MB/s	22311882 B/op	     633 allocs/op
+BenchmarkEncode/workers=1-8         	      18	  63719248 ns/op	  59.12 MB/s	22311702 B/op	     633 allocs/op
+BenchmarkEncode/workers=1-8         	      18	  68796795 ns/op	  54.76 MB/s	22311704 B/op	     633 allocs/op
+BenchmarkEncode/workers=1-8         	      15	  70151462 ns/op	  53.70 MB/s	22311621 B/op	     633 allocs/op
+BenchmarkEncode/workers=1-8         	      22	  63879423 ns/op	  58.98 MB/s	22311669 B/op	     633 allocs/op
+BenchmarkEncode/workers=8-8         	      55	  21224346 ns/op	 177.50 MB/s	22316535 B/op	     671 allocs/op
+BenchmarkEncode/workers=8-8         	      58	  21664204 ns/op	 173.89 MB/s	22316150 B/op	     671 allocs/op
+BenchmarkEncode/workers=8-8         	      69	  17880470 ns/op	 210.69 MB/s	22315615 B/op	     669 allocs/op
+BenchmarkEncode/workers=8-8         	      44	  24920304 ns/op	 151.17 MB/s	22315792 B/op	     670 allocs/op
+BenchmarkEncode/workers=8-8         	      55	  21468169 ns/op	 175.48 MB/s	22315559 B/op	     669 allocs/op
+BenchmarkEncode/workers=8-8         	      66	  21256610 ns/op	 177.23 MB/s	22315542 B/op	     669 allocs/op
+BenchmarkEncode/workers=8-8         	      58	  19859724 ns/op	 189.70 MB/s	22315673 B/op	     670 allocs/op
+BenchmarkEncode/workers=8-8         	      62	  20839408 ns/op	 180.78 MB/s	22315667 B/op	     669 allocs/op
+BenchmarkEncode/workers=8-8         	      60	  20859176 ns/op	 180.61 MB/s	22315490 B/op	     669 allocs/op
+BenchmarkEncode/workers=8-8         	      50	  20217667 ns/op	 186.34 MB/s	22320621 B/op	     670 allocs/op
+PASS
+ok  	github.com/thebagchi/jexp/nn/nanogpt_go/encode/internal	24.278s

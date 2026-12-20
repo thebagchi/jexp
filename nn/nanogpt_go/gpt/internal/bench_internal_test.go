@@ -49,8 +49,10 @@ type BenchModel struct {
 
 // BenchModels gives the models of the benchmarks: the OpenWebText model of
 // tools/compare_tokenizers.py (batch 12 x 64 tokens) and GPT-2 124M (1 x 1024 tokens).
+// With -short it gives only the OpenWebText model: GPT-2 124M needs about 5.3 GB, too much
+// for a machine with 8 GB and no swap.
 func BenchModels() []BenchModel {
-	return []BenchModel{
+	models := []BenchModel{
 		{
 			name:   "owt",
 			cfg:    NewConfig(64, 1000).WithLayers(4, 4, 128),
@@ -65,6 +67,12 @@ func BenchModels() []BenchModel {
 			seqLen: BenchT,
 		},
 	}
+
+	if testing.Short() {
+		return models[:1]
+	}
+
+	return models
 }
 
 // Tokens gives random inputs and targets for the batch of bm.

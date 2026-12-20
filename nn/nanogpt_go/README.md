@@ -375,7 +375,7 @@ NOTE: The Qwen tokenizers first change the text to the Unicode form NFC. The Go 
    To give token ids in place of text, use `--start_ids`, for example `--start_ids=15496,11`.
    On our Jetson Orin Nano, 3 samples of 200 tokens take approximately 135 seconds.
 
-CAUTION: Training of GPT-2 124M with batch 8 and block 1024 needs more than 15 GiB of memory.
+CAUTION: Training of GPT-2 124M with batch 8 and block 1024 needs more than 15 GB (14.3 GiB) of memory.
 A device with 8 GB of memory can only evaluate the model and write text with it.
 
 ### 6.1 Results
@@ -543,6 +543,7 @@ With one thread and the `schedutil` governor, the program needs up to 24% more t
 | `tools/gguf_testdata.py` | Writes the reference file of the `gguf` tests with `gguf-py`, the Python package of llama.cpp. |
 | `tools/compare_tokenizers.py` | Trains and evaluates one model for each tokenizer. It needs only Python 3. |
 | `tools/convention/` | Checks the code rules that the linter does not check. |
+| `tools/benchcheck/`, `baseline/` | Compares the benchmarks with the baseline of each machine. |
 | `checks/` | The reference files of the `check` command: JSON text with the settings, the start values and the PyTorch results of a small random model. |
 | `out-*/ckpt.bin`, `vocab/*.bin` | Model files and vocabulary files. `tools/export.py` and `train` make them. |
 | `LICENSE` | The MIT license. |
@@ -597,6 +598,38 @@ go run ./tools/convention .
 The linter must report 0 issues.
 Also run the linter with `GOOS` and `GOARCH` set for linux and darwin, amd64 and arm64.
 `tools/convention` also shows each function with a loop that no benchmark uses. Each function that does work on data must have a benchmark.
+
+### 12.1 Benchmarks
+
+`tools/benchcheck` runs the benchmarks of each package 10 times and compares the results with the baseline of the machine.
+The baseline of a machine is in `baseline/<machine>/`, one file for each package.
+The name of the machine has the operating system, the architecture and the model of the CPU or the board, for example `linux-amd64-i7-12800h`.
+
+```bash
+go run ./tools/benchcheck                              # all packages
+go run ./tools/benchcheck gpt tokenizer               # two packages
+go run ./tools/benchcheck -bench=Gemm gpt              # some benchmarks only
+go run ./tools/benchcheck -update gguf                 # write the baseline again
+```
+
+The tool compares the time (`sec/op`) and the heap objects (`allocs/op`) of each benchmark with `go tool benchstat`.
+If a value is more than 5% worse and benchstat finds the change real (p < 0.05), the tool shows the line `slower` and the exit code is 1.
+Use `-threshold` and `-alpha` to change these limits.
+
+The tool keeps the results, the test binary and a CPU and a memory profile of each package in `-out` (default: `benchcheck` in the temporary directory).
+To find the cause of a slower benchmark, open the profile:
+
+```bash
+go tool pprof -top /tmp/benchcheck/gpt.test /tmp/benchcheck/gpt.cpu
+```
+
+Run the tool before each commit that changes code that a benchmark measures.
+Write the baseline again (`-update`) only when you change the speed on purpose.
+On a machine with less than 12 GiB of memory, the tool sets `-short`: the benchmarks of the full GPT-2 124M model need about 5.3 GB, so they do not run.
+
+A run of all packages takes about 70 minutes on a laptop CPU.
+For a check of one change, give only the packages of the change.
+Stop other programs during a run: other programs make the results less accurate, mostly for the benchmarks with many threads.
 
 ## 13. License
 

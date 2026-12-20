@@ -1,0 +1,35 @@
+goos: linux
+goarch: arm64
+pkg: github.com/thebagchi/jexp/nn/nanogpt_go/train/internal
+BenchmarkStep-6        	      22	  49922105 ns/op	   0.03 MB/s	     15384 tokens/s	 3606362 B/op	    7997 allocs/op
+BenchmarkStep-6        	      21	  49379764 ns/op	   0.03 MB/s	     15553 tokens/s	 3757729 B/op	    8000 allocs/op
+BenchmarkStep-6        	      21	  52269796 ns/op	   0.03 MB/s	     14693 tokens/s	 3735540 B/op	    7998 allocs/op
+BenchmarkStep-6        	      21	  51090789 ns/op	   0.03 MB/s	     15032 tokens/s	 3755923 B/op	    7999 allocs/op
+BenchmarkStep-6        	      22	  52994845 ns/op	   0.03 MB/s	     14492 tokens/s	 3617285 B/op	    7997 allocs/op
+BenchmarkStep-6        	      22	  51953373 ns/op	   0.03 MB/s	     14782 tokens/s	 3609664 B/op	    7997 allocs/op
+BenchmarkStep-6        	      24	  50259230 ns/op	   0.03 MB/s	     15281 tokens/s	 3392331 B/op	    7997 allocs/op
+BenchmarkStep-6        	      22	  50728224 ns/op	   0.03 MB/s	     15140 tokens/s	 3633238 B/op	    8000 allocs/op
+BenchmarkStep-6        	      20	  50084720 ns/op	   0.03 MB/s	     15334 tokens/s	 3878522 B/op	    7999 allocs/op
+BenchmarkStep-6        	      22	  50441259 ns/op	   0.03 MB/s	     15226 tokens/s	 3647315 B/op	    7999 allocs/op
+BenchmarkMeanLoss-6    	      16	  70224626 ns/op	   0.09 MB/s	     43745 tokens/s	 2226727 B/op	   12041 allocs/op
+BenchmarkMeanLoss-6    	      15	  72744605 ns/op	   0.08 MB/s	     42230 tokens/s	 2303029 B/op	   12044 allocs/op
+BenchmarkMeanLoss-6    	      16	  69463293 ns/op	   0.09 MB/s	     44225 tokens/s	 2228061 B/op	   12042 allocs/op
+BenchmarkMeanLoss-6    	      15	  70877708 ns/op	   0.09 MB/s	     43342 tokens/s	 2356053 B/op	   12045 allocs/op
+BenchmarkMeanLoss-6    	      14	  71556103 ns/op	   0.09 MB/s	     42931 tokens/s	 2472087 B/op	   12049 allocs/op
+BenchmarkMeanLoss-6    	      15	  72633364 ns/op	   0.08 MB/s	     42295 tokens/s	 2283077 B/op	   12042 allocs/op
+BenchmarkMeanLoss-6    	      15	  74203848 ns/op	   0.08 MB/s	     41399 tokens/s	 2272543 B/op	   12041 allocs/op
+BenchmarkMeanLoss-6    	      15	  71302382 ns/op	   0.09 MB/s	     43084 tokens/s	 2304012 B/op	   12043 allocs/op
+BenchmarkMeanLoss-6    	      14	  72435819 ns/op	   0.08 MB/s	     42410 tokens/s	 2425992 B/op	   12046 allocs/op
+BenchmarkMeanLoss-6    	      14	  74839488 ns/op	   0.08 MB/s	     41048 tokens/s	 2349061 B/op	   12044 allocs/op
+BenchmarkExactLoss-6   	       4	 287949466 ns/op	   0.09 MB/s	     42688 tokens/s	 8961886 B/op	   48703 allocs/op
+BenchmarkExactLoss-6   	       4	 298179260 ns/op	   0.08 MB/s	     41224 tokens/s	 8984906 B/op	   48709 allocs/op
+BenchmarkExactLoss-6   	       4	 285672944 ns/op	   0.09 MB/s	     43028 tokens/s	 9085398 B/op	   48714 allocs/op
+BenchmarkExactLoss-6   	       4	 287595248 ns/op	   0.09 MB/s	     42741 tokens/s	 9018658 B/op	   48708 allocs/op
+BenchmarkExactLoss-6   	       4	 303817186 ns/op	   0.08 MB/s	     40459 tokens/s	 9123514 B/op	   48712 allocs/op
+BenchmarkExactLoss-6   	       4	 298477227 ns/op	   0.08 MB/s	     41182 tokens/s	 8983274 B/op	   48710 allocs/op
+BenchmarkExactLoss-6   	       4	 291462074 ns/op	   0.08 MB/s	     42174 tokens/s	 9091934 B/op	   48713 allocs/op
+BenchmarkExactLoss-6   	       4	 289221001 ns/op	   0.09 MB/s	     42500 tokens/s	 9240094 B/op	   48718 allocs/op
+BenchmarkExactLoss-6   	       4	 280830693 ns/op	   0.09 MB/s	     43770 tokens/s	 9179926 B/op	   48711 allocs/op
+BenchmarkExactLoss-6   	       4	 289980604 ns/op	   0.08 MB/s	     42389 tokens/s	 9082186 B/op	   48716 allocs/op
+PASS
+ok  	github.com/thebagchi/jexp/nn/nanogpt_go/train/internal	33.976s

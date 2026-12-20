@@ -1,0 +1,46 @@
+goos: linux
+goarch: amd64
+pkg: github.com/thebagchi/jexp/nn/nanogpt_go/data/internal
+cpu: 12th Gen Intel(R) Core(TM) i7-12800H
+BenchmarkBatch/owt-8         	  397324	      2771 ns/op	 554.41 MB/s	       0 B/op	       0 allocs/op
+BenchmarkBatch/owt-8         	  443919	      2673 ns/op	 574.65 MB/s	       0 B/op	       0 allocs/op
+BenchmarkBatch/owt-8         	  401559	      2803 ns/op	 547.93 MB/s	       0 B/op	       0 allocs/op
+BenchmarkBatch/owt-8         	  389716	      2583 ns/op	 594.67 MB/s	       0 B/op	       0 allocs/op
+BenchmarkBatch/owt-8         	  426616	      2796 ns/op	 549.44 MB/s	       0 B/op	       0 allocs/op
+BenchmarkBatch/owt-8         	  472801	      2730 ns/op	 562.60 MB/s	       0 B/op	       0 allocs/op
+BenchmarkBatch/owt-8         	  431253	      2678 ns/op	 573.54 MB/s	       0 B/op	       0 allocs/op
+BenchmarkBatch/owt-8         	  463075	      2714 ns/op	 565.97 MB/s	       0 B/op	       0 allocs/op
+BenchmarkBatch/owt-8         	  436069	      2692 ns/op	 570.52 MB/s	       0 B/op	       0 allocs/op
+BenchmarkBatch/owt-8         	  411259	      2831 ns/op	 542.61 MB/s	       0 B/op	       0 allocs/op
+BenchmarkBatch/gpt2-8        	  415287	      2891 ns/op	 708.37 MB/s	       0 B/op	       0 allocs/op
+BenchmarkBatch/gpt2-8        	  384752	      3121 ns/op	 656.21 MB/s	       0 B/op	       0 allocs/op
+BenchmarkBatch/gpt2-8        	  366474	      2966 ns/op	 690.55 MB/s	       0 B/op	       0 allocs/op
+BenchmarkBatch/gpt2-8        	  442945	      3097 ns/op	 661.31 MB/s	       0 B/op	       0 allocs/op
+BenchmarkBatch/gpt2-8        	  389677	      3077 ns/op	 665.64 MB/s	       0 B/op	       0 allocs/op
+BenchmarkBatch/gpt2-8        	  436816	      3110 ns/op	 658.50 MB/s	       0 B/op	       0 allocs/op
+BenchmarkBatch/gpt2-8        	  405086	      3279 ns/op	 624.66 MB/s	       0 B/op	       0 allocs/op
+BenchmarkBatch/gpt2-8        	  345459	      3073 ns/op	 666.35 MB/s	       0 B/op	       0 allocs/op
+BenchmarkBatch/gpt2-8        	  471304	      3091 ns/op	 662.58 MB/s	       0 B/op	       0 allocs/op
+BenchmarkBatch/gpt2-8        	  481207	      3224 ns/op	 635.27 MB/s	       0 B/op	       0 allocs/op
+BenchmarkWindow/owt-8        	  444309	      2271 ns/op	 676.37 MB/s	       0 B/op	       0 allocs/op
+BenchmarkWindow/owt-8        	  517152	      2365 ns/op	 649.58 MB/s	       0 B/op	       0 allocs/op
+BenchmarkWindow/owt-8        	  559137	      2153 ns/op	 713.49 MB/s	       0 B/op	       0 allocs/op
+BenchmarkWindow/owt-8        	  685750	      2238 ns/op	 686.30 MB/s	       0 B/op	       0 allocs/op
+BenchmarkWindow/owt-8        	  592731	      2333 ns/op	 658.37 MB/s	       0 B/op	       0 allocs/op
+BenchmarkWindow/owt-8        	  552630	      2187 ns/op	 702.44 MB/s	       0 B/op	       0 allocs/op
+BenchmarkWindow/owt-8        	  692254	      2212 ns/op	 694.31 MB/s	       0 B/op	       0 allocs/op
+BenchmarkWindow/owt-8        	  464970	      2407 ns/op	 638.04 MB/s	       0 B/op	       0 allocs/op
+BenchmarkWindow/owt-8        	  531344	      2233 ns/op	 687.76 MB/s	       0 B/op	       0 allocs/op
+BenchmarkWindow/owt-8        	  551395	      2203 ns/op	 697.38 MB/s	       0 B/op	       0 allocs/op
+BenchmarkWindow/gpt2-8       	  445770	      2944 ns/op	 695.54 MB/s	       0 B/op	       0 allocs/op
+BenchmarkWindow/gpt2-8       	  379852	      3259 ns/op	 628.36 MB/s	       0 B/op	       0 allocs/op
+BenchmarkWindow/gpt2-8       	  366303	      3041 ns/op	 673.38 MB/s	       0 B/op	       0 allocs/op
+BenchmarkWindow/gpt2-8       	  380014	      3057 ns/op	 669.95 MB/s	       0 B/op	       0 allocs/op
+BenchmarkWindow/gpt2-8       	  370591	      3312 ns/op	 618.32 MB/s	       0 B/op	       0 allocs/op
+BenchmarkWindow/gpt2-8       	  462326	      3148 ns/op	 650.52 MB/s	       0 B/op	       0 allocs/op
+BenchmarkWindow/gpt2-8       	  343240	      3362 ns/op	 609.09 MB/s	       0 B/op	       0 allocs/op
+BenchmarkWindow/gpt2-8       	  348696	      3232 ns/op	 633.63 MB/s	       0 B/op	       0 allocs/op
+BenchmarkWindow/gpt2-8       	  442780	      3345 ns/op	 612.19 MB/s	       0 B/op	       0 allocs/op
+BenchmarkWindow/gpt2-8       	  326082	      3074 ns/op	 666.14 MB/s	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/thebagchi/jexp/nn/nanogpt_go/data/internal	49.534s

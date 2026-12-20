@@ -1,0 +1,545 @@
+goos: linux
+goarch: arm64
+pkg: github.com/thebagchi/jexp/nn/nanogpt_go/gpt/internal
+BenchmarkNew/owt-6             	      86	  13615291 ns/op	 271.39 MB/s	 3708607 B/op	      31 allocs/op
+BenchmarkNew/owt-6             	      84	  13580505 ns/op	 272.09 MB/s	 3707711 B/op	      28 allocs/op
+BenchmarkNew/owt-6             	      88	  13568026 ns/op	 272.34 MB/s	 3707616 B/op	      28 allocs/op
+BenchmarkNew/owt-6             	      88	  13613767 ns/op	 271.42 MB/s	 3707524 B/op	      28 allocs/op
+BenchmarkNew/owt-6             	      86	  13592108 ns/op	 271.86 MB/s	 3707690 B/op	      28 allocs/op
+BenchmarkNew/owt-6             	      87	  13613187 ns/op	 271.44 MB/s	 3707497 B/op	      28 allocs/op
+BenchmarkNew/owt-6             	      87	  13580440 ns/op	 272.09 MB/s	 3707484 B/op	      28 allocs/op
+BenchmarkNew/owt-6             	      84	  13600515 ns/op	 271.69 MB/s	 3707482 B/op	      28 allocs/op
+BenchmarkNew/owt-6             	      87	  13613186 ns/op	 271.44 MB/s	 3707533 B/op	      28 allocs/op
+BenchmarkNew/owt-6             	      87	  13562832 ns/op	 272.44 MB/s	 3707523 B/op	      28 allocs/op
+BenchmarkForward/owt/train-6   	      68	  17139286 ns/op	     44809 tokens/s	  865035 B/op	    2380 allocs/op
+BenchmarkForward/owt/train-6   	      75	  17874831 ns/op	     42965 tokens/s	  282034 B/op	    2379 allocs/op
+BenchmarkForward/owt/train-6   	      74	  17184662 ns/op	     44691 tokens/s	  281600 B/op	    2379 allocs/op
+BenchmarkForward/owt/train-6   	      74	  18095321 ns/op	     42442 tokens/s	  293059 B/op	    2379 allocs/op
+BenchmarkForward/owt/train-6   	      74	  17935869 ns/op	     42819 tokens/s	  286860 B/op	    2379 allocs/op
+BenchmarkForward/owt/train-6   	      74	  17576251 ns/op	     43695 tokens/s	  284819 B/op	    2379 allocs/op
+BenchmarkForward/owt/train-6   	      73	  17250477 ns/op	     44521 tokens/s	  286690 B/op	    2379 allocs/op
+BenchmarkForward/owt/train-6   	      74	  17387421 ns/op	     44170 tokens/s	  281593 B/op	    2379 allocs/op
+BenchmarkForward/owt/train-6   	      67	  18481889 ns/op	     41554 tokens/s	  283518 B/op	    2379 allocs/op
+BenchmarkForward/owt/train-6   	      73	  17149609 ns/op	     44782 tokens/s	  282278 B/op	    2379 allocs/op
+BenchmarkForward/owt/eval-6    	      70	  18024012 ns/op	     42610 tokens/s	  489405 B/op	    3009 allocs/op
+BenchmarkForward/owt/eval-6    	      68	  17847472 ns/op	     43031 tokens/s	  362206 B/op	    3008 allocs/op
+BenchmarkForward/owt/eval-6    	      70	  18454359 ns/op	     41616 tokens/s	  372926 B/op	    3009 allocs/op
+BenchmarkForward/owt/eval-6    	      73	  18297505 ns/op	     41973 tokens/s	  373150 B/op	    3009 allocs/op
+BenchmarkForward/owt/eval-6    	      66	  17881407 ns/op	     42950 tokens/s	  377376 B/op	    3009 allocs/op
+BenchmarkForward/owt/eval-6    	      67	  17556304 ns/op	     43745 tokens/s	  369883 B/op	    3009 allocs/op
+BenchmarkForward/owt/eval-6    	      62	  17636522 ns/op	     43546 tokens/s	  383121 B/op	    3009 allocs/op
+BenchmarkForward/owt/eval-6    	      55	  18885407 ns/op	     40666 tokens/s	  361657 B/op	    3008 allocs/op
+BenchmarkForward/owt/eval-6    	      62	  19477789 ns/op	     39430 tokens/s	  372483 B/op	    3009 allocs/op
+BenchmarkForward/owt/eval-6    	      62	  17922100 ns/op	     42852 tokens/s	  362401 B/op	    3008 allocs/op
+BenchmarkForward/owt/logits-6  	      90	  13690921 ns/op	     56096 tokens/s	  301762 B/op	    2552 allocs/op
+BenchmarkForward/owt/logits-6  	      94	  13526683 ns/op	     56777 tokens/s	  302590 B/op	    2552 allocs/op
+BenchmarkForward/owt/logits-6  	      87	  14053054 ns/op	     54650 tokens/s	  304033 B/op	    2552 allocs/op
+BenchmarkForward/owt/logits-6  	      94	  13792528 ns/op	     55682 tokens/s	  306443 B/op	    2552 allocs/op
+BenchmarkForward/owt/logits-6  	      69	  14505375 ns/op	     52946 tokens/s	  304633 B/op	    2552 allocs/op
+BenchmarkForward/owt/logits-6  	      85	  13686254 ns/op	     56115 tokens/s	  306312 B/op	    2553 allocs/op
+BenchmarkForward/owt/logits-6  	      85	  13999700 ns/op	     54858 tokens/s	  314020 B/op	    2553 allocs/op
+BenchmarkForward/owt/logits-6  	      91	  14034056 ns/op	     54724 tokens/s	  307079 B/op	    2552 allocs/op
+BenchmarkForward/owt/logits-6  	      87	  13910291 ns/op	     55211 tokens/s	  304222 B/op	    2552 allocs/op
+BenchmarkForward/owt/logits-6  	      85	  13889784 ns/op	     55292 tokens/s	  304749 B/op	    2552 allocs/op
+BenchmarkBackward/owt-6        	      22	  49532743 ns/op	     15505 tokens/s	 3248465 B/op	    7747 allocs/op
+BenchmarkBackward/owt-6        	      21	  50256323 ns/op	     15282 tokens/s	 3355297 B/op	    7748 allocs/op
+BenchmarkBackward/owt-6        	      22	  49953044 ns/op	     15374 tokens/s	 3239620 B/op	    7747 allocs/op
+BenchmarkBackward/owt-6        	      21	  49159351 ns/op	     15623 tokens/s	 3422241 B/op	    7750 allocs/op
+BenchmarkBackward/owt-6        	      21	  48590236 ns/op	     15806 tokens/s	 3368570 B/op	    7749 allocs/op
+BenchmarkBackward/owt-6        	      24	  48621184 ns/op	     15796 tokens/s	 3057366 B/op	    7747 allocs/op
+BenchmarkBackward/owt-6        	      24	  49790307 ns/op	     15425 tokens/s	 3047250 B/op	    7747 allocs/op
+BenchmarkBackward/owt-6        	      20	  50270437 ns/op	     15277 tokens/s	 3486928 B/op	    7748 allocs/op
+BenchmarkBackward/owt-6        	      20	  50222980 ns/op	     15292 tokens/s	 3470489 B/op	    7747 allocs/op
+BenchmarkBackward/owt-6        	      24	  49486300 ns/op	     15519 tokens/s	 3046958 B/op	    7747 allocs/op
+BenchmarkUpdate/owt-6          	    1758	    646653 ns/op	5714.20 MB/s	   33249 B/op	     247 allocs/op
+BenchmarkUpdate/owt-6          	    1773	    584507 ns/op	6321.74 MB/s	   33168 B/op	     247 allocs/op
+BenchmarkUpdate/owt-6          	    1974	    571374 ns/op	6467.05 MB/s	   33168 B/op	     247 allocs/op
+BenchmarkUpdate/owt-6          	    2040	    606563 ns/op	6091.87 MB/s	   33168 B/op	     247 allocs/op
+BenchmarkUpdate/owt-6          	    2154	    573953 ns/op	6437.99 MB/s	   33168 B/op	     247 allocs/op
+BenchmarkUpdate/owt-6          	    1818	    582648 ns/op	6341.92 MB/s	   33168 B/op	     247 allocs/op
+BenchmarkUpdate/owt-6          	    2204	    603590 ns/op	6121.88 MB/s	   33168 B/op	     247 allocs/op
+BenchmarkUpdate/owt-6          	    2004	    578331 ns/op	6389.26 MB/s	   33168 B/op	     247 allocs/op
+BenchmarkUpdate/owt-6          	    1918	    605267 ns/op	6104.92 MB/s	   33168 B/op	     247 allocs/op
+BenchmarkUpdate/owt-6          	    1940	    590982 ns/op	6252.48 MB/s	   33246 B/op	     247 allocs/op
+BenchmarkClipGradNorm/owt-6    	    2562	    529500 ns/op	6978.48 MB/s	     336 B/op	       5 allocs/op
+BenchmarkClipGradNorm/owt-6    	    2358	    513714 ns/op	7192.92 MB/s	     336 B/op	       5 allocs/op
+BenchmarkClipGradNorm/owt-6    	    2506	    514661 ns/op	7179.68 MB/s	     336 B/op	       5 allocs/op
+BenchmarkClipGradNorm/owt-6    	    2304	    525919 ns/op	7026.00 MB/s	     336 B/op	       5 allocs/op
+BenchmarkClipGradNorm/owt-6    	    2436	    519065 ns/op	7118.77 MB/s	     336 B/op	       5 allocs/op
+BenchmarkClipGradNorm/owt-6    	    2426	    510880 ns/op	7232.82 MB/s	     336 B/op	       5 allocs/op
+BenchmarkClipGradNorm/owt-6    	    2211	    537044 ns/op	6880.44 MB/s	     336 B/op	       5 allocs/op
+BenchmarkClipGradNorm/owt-6    	    2293	    511190 ns/op	7228.44 MB/s	     336 B/op	       5 allocs/op
+BenchmarkClipGradNorm/owt-6    	    2478	    506338 ns/op	7297.70 MB/s	     336 B/op	       5 allocs/op
+BenchmarkClipGradNorm/owt-6    	    2419	    524563 ns/op	7044.15 MB/s	     346 B/op	       5 allocs/op
+BenchmarkGenerate/owt-6        	     110	  11395388 ns/op	      1404 tokens/s	 1387641 B/op	    9259 allocs/op
+BenchmarkGenerate/owt-6        	     106	  10963764 ns/op	      1459 tokens/s	 1373082 B/op	    9258 allocs/op
+BenchmarkGenerate/owt-6        	     106	  11021194 ns/op	      1452 tokens/s	 1364026 B/op	    9259 allocs/op
+BenchmarkGenerate/owt-6        	     100	  11011789 ns/op	      1453 tokens/s	 1352012 B/op	    9258 allocs/op
+BenchmarkGenerate/owt-6        	     100	  11229401 ns/op	      1425 tokens/s	 1357188 B/op	    9258 allocs/op
+BenchmarkGenerate/owt-6        	     100	  11566727 ns/op	      1383 tokens/s	 1359209 B/op	    9258 allocs/op
+BenchmarkGenerate/owt-6        	     109	  11036465 ns/op	      1450 tokens/s	 1361298 B/op	    9258 allocs/op
+BenchmarkGenerate/owt-6        	      99	  11080840 ns/op	      1444 tokens/s	 1350133 B/op	    9258 allocs/op
+BenchmarkGenerate/owt-6        	      97	  11160153 ns/op	      1434 tokens/s	 1350697 B/op	    9258 allocs/op
+BenchmarkGenerate/owt-6        	     105	  11116523 ns/op	      1439 tokens/s	 1355078 B/op	    9258 allocs/op
+BenchmarkSampleToken-6         	     189	   6302179 ns/op	  31.90 MB/s	  409600 B/op	       1 allocs/op
+BenchmarkSampleToken-6         	     188	   6324565 ns/op	  31.79 MB/s	  409600 B/op	       1 allocs/op
+BenchmarkSampleToken-6         	     189	   6322800 ns/op	  31.79 MB/s	  409600 B/op	       1 allocs/op
+BenchmarkSampleToken-6         	     189	   6321158 ns/op	  31.80 MB/s	  409600 B/op	       1 allocs/op
+BenchmarkSampleToken-6         	     189	   6323401 ns/op	  31.79 MB/s	  409600 B/op	       1 allocs/op
+BenchmarkSampleToken-6         	     188	   6325845 ns/op	  31.78 MB/s	  409600 B/op	       1 allocs/op
+BenchmarkSampleToken-6         	     189	   6326420 ns/op	  31.78 MB/s	  409600 B/op	       1 allocs/op
+BenchmarkSampleToken-6         	     189	   6328070 ns/op	  31.77 MB/s	  409600 B/op	       1 allocs/op
+BenchmarkSampleToken-6         	     188	   6331464 ns/op	  31.75 MB/s	  409600 B/op	       1 allocs/op
+BenchmarkSampleToken-6         	     188	   6337401 ns/op	  31.72 MB/s	  409600 B/op	       1 allocs/op
+BenchmarkCropBlockSize/owt-6   	     954	   1271409 ns/op	2906.31 MB/s	 3691115 B/op	      27 allocs/op
+BenchmarkCropBlockSize/owt-6   	     996	   1320669 ns/op	2797.90 MB/s	 3691101 B/op	      27 allocs/op
+BenchmarkCropBlockSize/owt-6   	     890	   1306125 ns/op	2829.06 MB/s	 3691107 B/op	      27 allocs/op
+BenchmarkCropBlockSize/owt-6   	     910	   1365773 ns/op	2705.50 MB/s	 3691106 B/op	      27 allocs/op
+BenchmarkCropBlockSize/owt-6   	     876	   1346341 ns/op	2744.55 MB/s	 3691107 B/op	      27 allocs/op
+BenchmarkCropBlockSize/owt-6   	     796	   1354926 ns/op	2727.16 MB/s	 3691129 B/op	      27 allocs/op
+BenchmarkCropBlockSize/owt-6   	     806	   1336826 ns/op	2764.09 MB/s	 3691106 B/op	      27 allocs/op
+BenchmarkCropBlockSize/owt-6   	     913	   1315577 ns/op	2808.73 MB/s	 3691109 B/op	      27 allocs/op
+BenchmarkCropBlockSize/owt-6   	     903	   1320946 ns/op	2797.32 MB/s	 3691324 B/op	      27 allocs/op
+BenchmarkCropBlockSize/owt-6   	     842	   1289952 ns/op	2864.53 MB/s	 3691105 B/op	      27 allocs/op
+BenchmarkNewQuantized/owt-6    	    9447	    560783 ns/op	1834.46 MB/s	   45859 B/op	      28 allocs/op
+BenchmarkNewQuantized/owt-6    	   10000	    537592 ns/op	1913.60 MB/s	   45757 B/op	      28 allocs/op
+BenchmarkNewQuantized/owt-6    	   10000	    598749 ns/op	1718.14 MB/s	   45799 B/op	      28 allocs/op
+BenchmarkNewQuantized/owt-6    	   10000	    612958 ns/op	1678.31 MB/s	   45773 B/op	      28 allocs/op
+BenchmarkNewQuantized/owt-6    	   10000	    579915 ns/op	1773.94 MB/s	   45795 B/op	      28 allocs/op
+BenchmarkNewQuantized/owt-6    	   10000	    612522 ns/op	1679.51 MB/s	   45771 B/op	      28 allocs/op
+BenchmarkNewQuantized/owt-6    	   10000	    571770 ns/op	1799.21 MB/s	   45769 B/op	      28 allocs/op
+BenchmarkNewQuantized/owt-6    	   10000	    603313 ns/op	1705.15 MB/s	   45761 B/op	      28 allocs/op
+BenchmarkNewQuantized/owt-6    	   10000	    618345 ns/op	1663.69 MB/s	   45827 B/op	      28 allocs/op
+BenchmarkNewQuantized/owt-6    	   10000	    615052 ns/op	1672.60 MB/s	   45765 B/op	      28 allocs/op
+BenchmarkSave/owt-6            	      45	  28999880 ns/op	 509.67 MB/s	11113692 B/op	      34 allocs/op
+BenchmarkSave/owt-6            	      44	  28690201 ns/op	 515.17 MB/s	11113689 B/op	      34 allocs/op
+BenchmarkSave/owt-6            	      44	  29060596 ns/op	 508.61 MB/s	11113689 B/op	      34 allocs/op
+BenchmarkSave/owt-6            	      43	  28973266 ns/op	 510.14 MB/s	11113689 B/op	      34 allocs/op
+BenchmarkSave/owt-6            	      44	  29500470 ns/op	 501.02 MB/s	11113689 B/op	      34 allocs/op
+BenchmarkSave/owt-6            	      44	  29433800 ns/op	 502.16 MB/s	11113689 B/op	      34 allocs/op
+BenchmarkSave/owt-6            	      43	  29697510 ns/op	 497.70 MB/s	11113689 B/op	      34 allocs/op
+BenchmarkSave/owt-6            	      43	  29214454 ns/op	 505.93 MB/s	11113689 B/op	      34 allocs/op
+BenchmarkSave/owt-6            	      44	  29842031 ns/op	 495.29 MB/s	11113689 B/op	      34 allocs/op
+BenchmarkSave/owt-6            	      44	  28371236 ns/op	 520.96 MB/s	11113689 B/op	      34 allocs/op
+BenchmarkLoad/owt-6            	      60	  19937379 ns/op	 741.34 MB/s	22226057 B/op	      53 allocs/op
+BenchmarkLoad/owt-6            	      58	  20017084 ns/op	 738.39 MB/s	22226085 B/op	      53 allocs/op
+BenchmarkLoad/owt-6            	      61	  19571896 ns/op	 755.19 MB/s	22226895 B/op	      53 allocs/op
+BenchmarkLoad/owt-6            	      60	  19452575 ns/op	 759.82 MB/s	22226101 B/op	      53 allocs/op
+BenchmarkLoad/owt-6            	      57	  20413526 ns/op	 724.05 MB/s	22226100 B/op	      53 allocs/op
+BenchmarkLoad/owt-6            	      58	  20145145 ns/op	 733.70 MB/s	22226085 B/op	      53 allocs/op
+BenchmarkLoad/owt-6            	      56	  20220101 ns/op	 730.98 MB/s	22226040 B/op	      53 allocs/op
+BenchmarkLoad/owt-6            	      62	  19669498 ns/op	 751.44 MB/s	22226025 B/op	      53 allocs/op
+BenchmarkLoad/owt-6            	      63	  19444988 ns/op	 760.11 MB/s	22226129 B/op	      54 allocs/op
+BenchmarkLoad/owt-6            	      57	  20550245 ns/op	 719.23 MB/s	22226114 B/op	      53 allocs/op
+BenchmarkEncoderForward-6      	    3760	    355229 ns/op	8855.49 MB/s	     224 B/op	       2 allocs/op
+BenchmarkEncoderForward-6      	    3544	    343326 ns/op	9162.52 MB/s	     224 B/op	       2 allocs/op
+BenchmarkEncoderForward-6      	    3790	    350757 ns/op	8968.41 MB/s	     224 B/op	       2 allocs/op
+BenchmarkEncoderForward-6      	    3685	    363399 ns/op	8656.40 MB/s	     224 B/op	       2 allocs/op
+BenchmarkEncoderForward-6      	    3652	    345482 ns/op	9105.34 MB/s	     224 B/op	       2 allocs/op
+BenchmarkEncoderForward-6      	    3210	    350756 ns/op	8968.43 MB/s	     224 B/op	       2 allocs/op
+BenchmarkEncoderForward-6      	    3336	    348092 ns/op	9037.07 MB/s	     224 B/op	       2 allocs/op
+BenchmarkEncoderForward-6      	    3420	    349594 ns/op	8998.24 MB/s	     260 B/op	       2 allocs/op
+BenchmarkEncoderForward-6      	    3637	    368749 ns/op	8530.82 MB/s	     224 B/op	       2 allocs/op
+BenchmarkEncoderForward-6      	    3628	    316278 ns/op	9946.08 MB/s	     224 B/op	       2 allocs/op
+BenchmarkEncoderBackward-6     	    1129	   1047427 ns/op	3003.29 MB/s	       0 B/op	       0 allocs/op
+BenchmarkEncoderBackward-6     	    1130	   1053159 ns/op	2986.95 MB/s	       0 B/op	       0 allocs/op
+BenchmarkEncoderBackward-6     	    1112	   1046184 ns/op	3006.86 MB/s	       0 B/op	       0 allocs/op
+BenchmarkEncoderBackward-6     	    1120	   1050346 ns/op	2994.94 MB/s	       0 B/op	       0 allocs/op
+BenchmarkEncoderBackward-6     	    1131	   1056752 ns/op	2976.79 MB/s	       0 B/op	       0 allocs/op
+BenchmarkEncoderBackward-6     	    1125	   1046484 ns/op	3006.00 MB/s	       0 B/op	       0 allocs/op
+BenchmarkEncoderBackward-6     	    1123	   1056886 ns/op	2976.41 MB/s	       0 B/op	       0 allocs/op
+BenchmarkEncoderBackward-6     	    1114	   1055292 ns/op	2980.91 MB/s	       0 B/op	       0 allocs/op
+BenchmarkEncoderBackward-6     	    1108	   1057081 ns/op	2975.86 MB/s	       0 B/op	       0 allocs/op
+BenchmarkEncoderBackward-6     	    1122	   1048725 ns/op	2999.57 MB/s	       0 B/op	       0 allocs/op
+BenchmarkLayernormForward-6    	    5984	    205591 ns/op	15300.89 MB/s	    5248 B/op	      26 allocs/op
+BenchmarkLayernormForward-6    	    5936	    207051 ns/op	15193.00 MB/s	    5248 B/op	      26 allocs/op
+BenchmarkLayernormForward-6    	    5949	    202444 ns/op	15538.75 MB/s	    5248 B/op	      26 allocs/op
+BenchmarkLayernormForward-6    	    5943	    199548 ns/op	15764.29 MB/s	    5248 B/op	      26 allocs/op
+BenchmarkLayernormForward-6    	    5673	    204569 ns/op	15377.38 MB/s	    5248 B/op	      26 allocs/op
+BenchmarkLayernormForward-6    	    6163	    201799 ns/op	15588.42 MB/s	    5268 B/op	      26 allocs/op
+BenchmarkLayernormForward-6    	    6272	    214559 ns/op	14661.34 MB/s	    5248 B/op	      26 allocs/op
+BenchmarkLayernormForward-6    	    6817	    194083 ns/op	16208.20 MB/s	    5248 B/op	      26 allocs/op
+BenchmarkLayernormForward-6    	    6828	    210784 ns/op	14923.98 MB/s	    5248 B/op	      26 allocs/op
+BenchmarkLayernormForward-6    	    6793	    207587 ns/op	15153.80 MB/s	    5248 B/op	      26 allocs/op
+BenchmarkLayernormBackward-6   	    3021	    432743 ns/op	7269.27 MB/s	    5376 B/op	      26 allocs/op
+BenchmarkLayernormBackward-6   	    2842	    441997 ns/op	7117.08 MB/s	    5379 B/op	      26 allocs/op
+BenchmarkLayernormBackward-6   	    2850	    436806 ns/op	7201.66 MB/s	    5379 B/op	      26 allocs/op
+BenchmarkLayernormBackward-6   	    2384	    424483 ns/op	7410.72 MB/s	    5389 B/op	      26 allocs/op
+BenchmarkLayernormBackward-6   	    2583	    430846 ns/op	7301.29 MB/s	    5426 B/op	      26 allocs/op
+BenchmarkLayernormBackward-6   	    2623	    420778 ns/op	7475.97 MB/s	    5384 B/op	      26 allocs/op
+BenchmarkLayernormBackward-6   	    2644	    420805 ns/op	7475.51 MB/s	    5383 B/op	      26 allocs/op
+BenchmarkLayernormBackward-6   	    2474	    431036 ns/op	7298.06 MB/s	    5387 B/op	      26 allocs/op
+BenchmarkLayernormBackward-6   	    2401	    430973 ns/op	7299.14 MB/s	    5389 B/op	      26 allocs/op
+BenchmarkLayernormBackward-6   	    2781	    451521 ns/op	6966.96 MB/s	    5381 B/op	      26 allocs/op
+BenchmarkMatmulForward/qkv/1-6 	    6109	    206091 ns/op	34343.56 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/qkv/1-6 	    5379	    208449 ns/op	33955.02 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/qkv/1-6 	    6326	    204264 ns/op	34650.73 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/qkv/1-6 	    5610	    213014 ns/op	33227.38 MB/s	    2937 B/op	      26 allocs/op
+BenchmarkMatmulForward/qkv/1-6 	    6126	    209918 ns/op	33717.42 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/qkv/1-6 	    5926	    199215 ns/op	35528.98 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/qkv/1-6 	    5886	    201495 ns/op	35126.93 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/qkv/1-6 	    5744	    210342 ns/op	33649.41 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/qkv/1-6 	    6493	    203009 ns/op	34864.86 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/qkv/1-6 	    6484	    205432 ns/op	34453.73 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/qkv/1024-6         	      40	  28346857 ns/op	 249.69 MB/s	  276746 B/op	     665 allocs/op
+BenchmarkMatmulForward/qkv/1024-6         	      42	  28803804 ns/op	 245.73 MB/s	   85571 B/op	     665 allocs/op
+BenchmarkMatmulForward/qkv/1024-6         	      42	  28362832 ns/op	 249.55 MB/s	   84982 B/op	     665 allocs/op
+BenchmarkMatmulForward/qkv/1024-6         	      43	  28227294 ns/op	 250.75 MB/s	   86130 B/op	     665 allocs/op
+BenchmarkMatmulForward/qkv/1024-6         	      43	  28207164 ns/op	 250.93 MB/s	   84985 B/op	     665 allocs/op
+BenchmarkMatmulForward/qkv/1024-6         	      43	  28346094 ns/op	 249.70 MB/s	   86134 B/op	     665 allocs/op
+BenchmarkMatmulForward/qkv/1024-6         	      43	  28519618 ns/op	 248.18 MB/s	   84985 B/op	     665 allocs/op
+BenchmarkMatmulForward/qkv/1024-6         	      42	  28221783 ns/op	 250.80 MB/s	   84986 B/op	     665 allocs/op
+BenchmarkMatmulForward/qkv/1024-6         	      42	  28076151 ns/op	 252.10 MB/s	   84978 B/op	     665 allocs/op
+BenchmarkMatmulForward/qkv/1024-6         	      43	  28200953 ns/op	 250.98 MB/s	   84981 B/op	     665 allocs/op
+BenchmarkMatmulForward/qkv/add-6          	      40	  28416478 ns/op	 249.08 MB/s	   84979 B/op	     665 allocs/op
+BenchmarkMatmulForward/qkv/add-6          	      42	  28978394 ns/op	 244.25 MB/s	   84980 B/op	     665 allocs/op
+BenchmarkMatmulForward/qkv/add-6          	      42	  28518471 ns/op	 248.19 MB/s	   84982 B/op	     665 allocs/op
+BenchmarkMatmulForward/qkv/add-6          	      42	  28498796 ns/op	 248.36 MB/s	   84983 B/op	     665 allocs/op
+BenchmarkMatmulForward/qkv/add-6          	      42	  28459782 ns/op	 248.70 MB/s	   85563 B/op	     665 allocs/op
+BenchmarkMatmulForward/qkv/add-6          	      42	  28381341 ns/op	 249.39 MB/s	   84979 B/op	     665 allocs/op
+BenchmarkMatmulForward/qkv/add-6          	      42	  28675793 ns/op	 246.82 MB/s	   84994 B/op	     665 allocs/op
+BenchmarkMatmulForward/qkv/add-6          	      42	  28417124 ns/op	 249.07 MB/s	   84982 B/op	     665 allocs/op
+BenchmarkMatmulForward/qkv/add-6          	      39	  28699660 ns/op	 246.62 MB/s	   84980 B/op	     665 allocs/op
+BenchmarkMatmulForward/qkv/add-6          	      40	  28473461 ns/op	 248.58 MB/s	   84984 B/op	     665 allocs/op
+BenchmarkMatmulForward/proj/1-6           	   26529	     44248 ns/op	53320.26 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/proj/1-6           	   25723	     44416 ns/op	53118.71 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/proj/1-6           	   24588	     46204 ns/op	51062.39 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/proj/1-6           	   24850	     46697 ns/op	50523.07 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/proj/1-6           	   25029	     45855 ns/op	51451.46 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/proj/1-6           	   26224	     45436 ns/op	51925.80 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/proj/1-6           	   29323	     44872 ns/op	52578.57 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/proj/1-6           	   25750	     44872 ns/op	52578.62 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/proj/1-6           	   26407	     46362 ns/op	50888.84 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/proj/1-6           	   27718	     45626 ns/op	51709.35 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/proj/1024-6        	     123	   9610173 ns/op	 245.50 MB/s	   37225 B/op	     269 allocs/op
+BenchmarkMatmulForward/proj/1024-6        	     123	   9555885 ns/op	 246.89 MB/s	   34269 B/op	     269 allocs/op
+BenchmarkMatmulForward/proj/1024-6        	     123	   9714070 ns/op	 242.87 MB/s	   34267 B/op	     269 allocs/op
+BenchmarkMatmulForward/proj/1024-6        	     126	   9564353 ns/op	 246.68 MB/s	   34267 B/op	     269 allocs/op
+BenchmarkMatmulForward/proj/1024-6        	     124	   9539075 ns/op	 247.33 MB/s	   34271 B/op	     269 allocs/op
+BenchmarkMatmulForward/proj/1024-6        	     122	   9745408 ns/op	 242.09 MB/s	   34267 B/op	     269 allocs/op
+BenchmarkMatmulForward/proj/1024-6        	     124	   9514349 ns/op	 247.97 MB/s	   34668 B/op	     269 allocs/op
+BenchmarkMatmulForward/proj/1024-6        	     121	   9841536 ns/op	 239.73 MB/s	   34336 B/op	     269 allocs/op
+BenchmarkMatmulForward/proj/1024-6        	     123	   9743220 ns/op	 242.15 MB/s	   34269 B/op	     269 allocs/op
+BenchmarkMatmulForward/proj/1024-6        	     123	   9632603 ns/op	 244.93 MB/s	   34267 B/op	     269 allocs/op
+BenchmarkMatmulForward/proj/add-6         	     122	   9727458 ns/op	 242.54 MB/s	   34675 B/op	     269 allocs/op
+BenchmarkMatmulForward/proj/add-6         	     123	   9606784 ns/op	 245.59 MB/s	   34267 B/op	     269 allocs/op
+BenchmarkMatmulForward/proj/add-6         	     123	   9582352 ns/op	 246.21 MB/s	   34270 B/op	     269 allocs/op
+BenchmarkMatmulForward/proj/add-6         	     123	   9794581 ns/op	 240.88 MB/s	   34267 B/op	     269 allocs/op
+BenchmarkMatmulForward/proj/add-6         	     123	   9618969 ns/op	 245.28 MB/s	   34335 B/op	     269 allocs/op
+BenchmarkMatmulForward/proj/add-6         	     121	   9815456 ns/op	 240.37 MB/s	   34267 B/op	     269 allocs/op
+BenchmarkMatmulForward/proj/add-6         	     122	   9758734 ns/op	 241.76 MB/s	   34675 B/op	     269 allocs/op
+BenchmarkMatmulForward/proj/add-6         	     123	   9644684 ns/op	 244.62 MB/s	   34266 B/op	     269 allocs/op
+BenchmarkMatmulForward/proj/add-6         	     122	   9913231 ns/op	 237.99 MB/s	   34266 B/op	     269 allocs/op
+BenchmarkMatmulForward/proj/add-6         	     121	   9770848 ns/op	 241.46 MB/s	   34677 B/op	     269 allocs/op
+BenchmarkMatmulForward/fc/1-6             	    4208	    300871 ns/op	31366.17 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/fc/1-6             	    4174	    291413 ns/op	32384.18 MB/s	    2929 B/op	      26 allocs/op
+BenchmarkMatmulForward/fc/1-6             	    3748	    293331 ns/op	32172.46 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/fc/1-6             	    4032	    303189 ns/op	31126.36 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/fc/1-6             	    3468	    305329 ns/op	30908.21 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/fc/1-6             	    3816	    300457 ns/op	31409.39 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/fc/1-6             	    3459	    299196 ns/op	31541.81 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/fc/1-6             	    4170	    297362 ns/op	31736.37 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/fc/1-6             	    4098	    295677 ns/op	31917.24 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/fc/1-6             	    3962	    320778 ns/op	29419.70 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/fc/1024-6          	      28	  37826451 ns/op	 249.49 MB/s	  463279 B/op	     864 allocs/op
+BenchmarkMatmulForward/fc/1024-6          	      31	  37635075 ns/op	 250.76 MB/s	  110339 B/op	     863 allocs/op
+BenchmarkMatmulForward/fc/1024-6          	      31	  37790992 ns/op	 249.72 MB/s	  110339 B/op	     863 allocs/op
+BenchmarkMatmulForward/fc/1024-6          	      31	  37630089 ns/op	 250.79 MB/s	  110334 B/op	     863 allocs/op
+BenchmarkMatmulForward/fc/1024-6          	      32	  37655613 ns/op	 250.62 MB/s	  110338 B/op	     863 allocs/op
+BenchmarkMatmulForward/fc/1024-6          	      30	  37878338 ns/op	 249.14 MB/s	  110341 B/op	     863 allocs/op
+BenchmarkMatmulForward/fc/1024-6          	      31	  37558196 ns/op	 251.27 MB/s	  111950 B/op	     863 allocs/op
+BenchmarkMatmulForward/fc/1024-6          	      31	  37510330 ns/op	 251.59 MB/s	  110322 B/op	     863 allocs/op
+BenchmarkMatmulForward/fc/1024-6          	      32	  37505574 ns/op	 251.62 MB/s	  110343 B/op	     863 allocs/op
+BenchmarkMatmulForward/fc/1024-6          	      27	  38280551 ns/op	 246.53 MB/s	  110334 B/op	     863 allocs/op
+BenchmarkMatmulForward/fc/add-6           	      31	  37727607 ns/op	 250.14 MB/s	  110328 B/op	     863 allocs/op
+BenchmarkMatmulForward/fc/add-6           	      31	  38289778 ns/op	 246.47 MB/s	  111928 B/op	     863 allocs/op
+BenchmarkMatmulForward/fc/add-6           	      31	  38339845 ns/op	 246.15 MB/s	  110351 B/op	     863 allocs/op
+BenchmarkMatmulForward/fc/add-6           	      30	  38001741 ns/op	 248.34 MB/s	  110341 B/op	     863 allocs/op
+BenchmarkMatmulForward/fc/add-6           	      30	  37978596 ns/op	 248.49 MB/s	  110876 B/op	     863 allocs/op
+BenchmarkMatmulForward/fc/add-6           	      31	  37808833 ns/op	 249.60 MB/s	  110334 B/op	     863 allocs/op
+BenchmarkMatmulForward/fc/add-6           	      31	  37662774 ns/op	 250.57 MB/s	  110334 B/op	     863 allocs/op
+BenchmarkMatmulForward/fc/add-6           	      31	  38062060 ns/op	 247.94 MB/s	  110339 B/op	     863 allocs/op
+BenchmarkMatmulForward/fc/add-6           	      31	  38795879 ns/op	 243.25 MB/s	  110334 B/op	     863 allocs/op
+BenchmarkMatmulForward/fc/add-6           	      31	  38122404 ns/op	 247.55 MB/s	  110339 B/op	     863 allocs/op
+BenchmarkMatmulForward/fcproj/1-6         	    4731	    269692 ns/op	34992.51 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/fcproj/1-6         	    4713	    269715 ns/op	34989.50 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/fcproj/1-6         	    4224	    284015 ns/op	33227.79 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/fcproj/1-6         	    4932	    263306 ns/op	35841.08 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/fcproj/1-6         	    4130	    269420 ns/op	35027.83 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/fcproj/1-6         	    4515	    284915 ns/op	33122.79 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/fcproj/1-6         	    4639	    283721 ns/op	33262.24 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/fcproj/1-6         	    4032	    266204 ns/op	35450.94 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/fcproj/1-6         	    4810	    262106 ns/op	36005.27 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/fcproj/1-6         	    4435	    271462 ns/op	34764.27 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/fcproj/1024-6      	      30	  37497538 ns/op	 251.67 MB/s	  538818 B/op	    1061 allocs/op
+BenchmarkMatmulForward/fcproj/1024-6      	      32	  37739221 ns/op	 250.06 MB/s	  135682 B/op	    1061 allocs/op
+BenchmarkMatmulForward/fcproj/1024-6      	      31	  37869514 ns/op	 249.20 MB/s	  135689 B/op	    1061 allocs/op
+BenchmarkMatmulForward/fcproj/1024-6      	      32	  37372551 ns/op	 252.52 MB/s	  137231 B/op	    1061 allocs/op
+BenchmarkMatmulForward/fcproj/1024-6      	      28	  37524599 ns/op	 251.49 MB/s	  135683 B/op	    1061 allocs/op
+BenchmarkMatmulForward/fcproj/1024-6      	      32	  37178249 ns/op	 253.84 MB/s	  135665 B/op	    1061 allocs/op
+BenchmarkMatmulForward/fcproj/1024-6      	      32	  37386080 ns/op	 252.43 MB/s	  135938 B/op	    1061 allocs/op
+BenchmarkMatmulForward/fcproj/1024-6      	      32	  37588318 ns/op	 251.07 MB/s	  137231 B/op	    1061 allocs/op
+BenchmarkMatmulForward/fcproj/1024-6      	      28	  37336823 ns/op	 252.76 MB/s	  135683 B/op	    1061 allocs/op
+BenchmarkMatmulForward/fcproj/1024-6      	      30	  37317060 ns/op	 252.89 MB/s	  135673 B/op	    1061 allocs/op
+BenchmarkMatmulForward/fcproj/add-6       	      30	  37877766 ns/op	 249.15 MB/s	  135685 B/op	    1061 allocs/op
+BenchmarkMatmulForward/fcproj/add-6       	      31	  37640285 ns/op	 250.72 MB/s	  135683 B/op	    1061 allocs/op
+BenchmarkMatmulForward/fcproj/add-6       	      31	  37536626 ns/op	 251.41 MB/s	  135678 B/op	    1061 allocs/op
+BenchmarkMatmulForward/fcproj/add-6       	      32	  37561321 ns/op	 251.25 MB/s	  135687 B/op	    1061 allocs/op
+BenchmarkMatmulForward/fcproj/add-6       	      27	  37734455 ns/op	 250.09 MB/s	  135678 B/op	    1061 allocs/op
+BenchmarkMatmulForward/fcproj/add-6       	      31	  37940509 ns/op	 248.74 MB/s	  137289 B/op	    1061 allocs/op
+BenchmarkMatmulForward/fcproj/add-6       	      31	  37566956 ns/op	 251.21 MB/s	  135695 B/op	    1061 allocs/op
+BenchmarkMatmulForward/fcproj/add-6       	      31	  37427256 ns/op	 252.15 MB/s	  135683 B/op	    1061 allocs/op
+BenchmarkMatmulForward/fcproj/add-6       	      32	  37867530 ns/op	 249.22 MB/s	  135671 B/op	    1061 allocs/op
+BenchmarkMatmulForward/fcproj/add-6       	      32	  37736740 ns/op	 250.08 MB/s	  135665 B/op	    1061 allocs/op
+BenchmarkMatmulForward/lmhead/1-6         	     205	   5394941 ns/op	28617.46 MB/s	    2967 B/op	      26 allocs/op
+BenchmarkMatmulForward/lmhead/1-6         	     231	   5105082 ns/op	30242.32 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/lmhead/1-6         	     235	   5170497 ns/op	29859.70 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/lmhead/1-6         	     241	   5043634 ns/op	30610.77 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/lmhead/1-6         	     241	   5108999 ns/op	30219.13 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/lmhead/1-6         	     232	   5083950 ns/op	30368.02 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/lmhead/1-6         	     231	   5118447 ns/op	30163.35 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/lmhead/1-6         	     236	   5168259 ns/op	29872.63 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/lmhead/1-6         	     235	   5121560 ns/op	30145.02 MB/s	    2962 B/op	      26 allocs/op
+BenchmarkMatmulForward/lmhead/1-6         	     240	   5070722 ns/op	30447.24 MB/s	    2928 B/op	      26 allocs/op
+BenchmarkMatmulForward/lmhead/1024-6      	       2	 627188299 ns/op	 246.16 MB/s	79338324 B/op	   13877 allocs/op
+BenchmarkMatmulForward/lmhead/1024-6      	       2	 645767758 ns/op	 239.08 MB/s	 1775084 B/op	   13867 allocs/op
+BenchmarkMatmulForward/lmhead/1024-6      	       2	 640863111 ns/op	 240.91 MB/s	 1775172 B/op	   13868 allocs/op
+BenchmarkMatmulForward/lmhead/1024-6      	       2	 633337312 ns/op	 243.77 MB/s	 1775172 B/op	   13868 allocs/op
+BenchmarkMatmulForward/lmhead/1024-6      	       2	 642112005 ns/op	 240.44 MB/s	 1775172 B/op	   13868 allocs/op
+BenchmarkMatmulForward/lmhead/1024-6      	       2	 636434972 ns/op	 242.58 MB/s	 1775172 B/op	   13868 allocs/op
+BenchmarkMatmulForward/lmhead/1024-6      	       2	 644236712 ns/op	 239.65 MB/s	 1775172 B/op	   13868 allocs/op
+BenchmarkMatmulForward/lmhead/1024-6      	       2	 633844812 ns/op	 243.58 MB/s	 1775084 B/op	   13867 allocs/op
+BenchmarkMatmulForward/lmhead/1024-6      	       2	 647488359 ns/op	 238.44 MB/s	 1775172 B/op	   13868 allocs/op
+BenchmarkMatmulForward/lmhead/1024-6      	       2	 636249222 ns/op	 242.66 MB/s	 1774996 B/op	   13866 allocs/op
+BenchmarkMatmulForward/lmhead/add-6       	       2	 633793804 ns/op	 243.60 MB/s	 1824756 B/op	   13871 allocs/op
+BenchmarkMatmulForward/lmhead/add-6       	       2	 643164030 ns/op	 240.05 MB/s	 1775172 B/op	   13868 allocs/op
+BenchmarkMatmulForward/lmhead/add-6       	       2	 645468630 ns/op	 239.19 MB/s	 1775172 B/op	   13868 allocs/op
+BenchmarkMatmulForward/lmhead/add-6       	       2	 648457439 ns/op	 238.09 MB/s	 1775172 B/op	   13868 allocs/op
+BenchmarkMatmulForward/lmhead/add-6       	       2	 644850904 ns/op	 239.42 MB/s	 1775172 B/op	   13868 allocs/op
+BenchmarkMatmulForward/lmhead/add-6       	       2	 663807858 ns/op	 232.58 MB/s	 1800052 B/op	   13870 allocs/op
+BenchmarkMatmulForward/lmhead/add-6       	       2	 642728948 ns/op	 240.21 MB/s	 1775172 B/op	   13868 allocs/op
+BenchmarkMatmulForward/lmhead/add-6       	       2	 639737036 ns/op	 241.33 MB/s	 1775172 B/op	   13868 allocs/op
+BenchmarkMatmulForward/lmhead/add-6       	       2	 644122870 ns/op	 239.69 MB/s	 1775172 B/op	   13868 allocs/op
+BenchmarkMatmulForward/lmhead/add-6       	       2	 648742774 ns/op	 237.98 MB/s	 1775260 B/op	   13869 allocs/op
+BenchmarkMatmulBackward/qkv-6             	      18	  58561392 ns/op	 120.86 MB/s	  659797 B/op	    1189 allocs/op
+BenchmarkMatmulBackward/qkv-6             	      20	  57090646 ns/op	 123.98 MB/s	  151739 B/op	    1188 allocs/op
+BenchmarkMatmulBackward/qkv-6             	      20	  57214412 ns/op	 123.71 MB/s	  151742 B/op	    1188 allocs/op
+BenchmarkMatmulBackward/qkv-6             	      20	  57550998 ns/op	 122.98 MB/s	  154631 B/op	    1188 allocs/op
+BenchmarkMatmulBackward/qkv-6             	      20	  59180991 ns/op	 119.60 MB/s	  152962 B/op	    1188 allocs/op
+BenchmarkMatmulBackward/qkv-6             	      20	  57556998 ns/op	 122.97 MB/s	  151734 B/op	    1188 allocs/op
+BenchmarkMatmulBackward/qkv-6             	      21	  57226915 ns/op	 123.68 MB/s	  151739 B/op	    1188 allocs/op
+BenchmarkMatmulBackward/qkv-6             	      21	  57773272 ns/op	 122.51 MB/s	  151761 B/op	    1188 allocs/op
+BenchmarkMatmulBackward/qkv-6             	      21	  56531971 ns/op	 125.20 MB/s	  151731 B/op	    1188 allocs/op
+BenchmarkMatmulBackward/qkv-6             	      20	  58146308 ns/op	 121.73 MB/s	  155071 B/op	    1188 allocs/op
+BenchmarkMatmulBackward/proj-6            	      61	  20040331 ns/op	 117.73 MB/s	   84925 B/op	     660 allocs/op
+BenchmarkMatmulBackward/proj-6            	      61	  20031674 ns/op	 117.78 MB/s	   84250 B/op	     660 allocs/op
+BenchmarkMatmulBackward/proj-6            	      60	  19547220 ns/op	 120.70 MB/s	   84119 B/op	     660 allocs/op
+BenchmarkMatmulBackward/proj-6            	      55	  19711603 ns/op	 119.69 MB/s	   84124 B/op	     660 allocs/op
+BenchmarkMatmulBackward/proj-6            	      50	  20158303 ns/op	 117.04 MB/s	   85123 B/op	     660 allocs/op
+BenchmarkMatmulBackward/proj-6            	      58	  19833898 ns/op	 118.95 MB/s	   84125 B/op	     660 allocs/op
+BenchmarkMatmulBackward/proj-6            	      57	  20076436 ns/op	 117.52 MB/s	   84118 B/op	     660 allocs/op
+BenchmarkMatmulBackward/proj-6            	      54	  19717403 ns/op	 119.66 MB/s	   85189 B/op	     660 allocs/op
+BenchmarkMatmulBackward/proj-6            	      64	  19604630 ns/op	 120.34 MB/s	   84121 B/op	     660 allocs/op
+BenchmarkMatmulBackward/proj-6            	      61	  19582127 ns/op	 120.48 MB/s	   84259 B/op	     660 allocs/op
+BenchmarkMatmulBackward/fc-6              	      14	  77924171 ns/op	 121.11 MB/s	 1098594 B/op	    1838 allocs/op
+BenchmarkMatmulBackward/fc-6              	      14	  77155302 ns/op	 122.31 MB/s	  234726 B/op	    1836 allocs/op
+BenchmarkMatmulBackward/fc-6              	      14	  77338649 ns/op	 122.02 MB/s	  234726 B/op	    1836 allocs/op
+BenchmarkMatmulBackward/fc-6              	      13	  77823030 ns/op	 121.26 MB/s	  234747 B/op	    1836 allocs/op
+BenchmarkMatmulBackward/fc-6              	      14	  77623629 ns/op	 121.58 MB/s	  234713 B/op	    1836 allocs/op
+BenchmarkMatmulBackward/fc-6              	      13	  78098030 ns/op	 120.84 MB/s	  234734 B/op	    1836 allocs/op
+BenchmarkMatmulBackward/fc-6              	      14	  77671294 ns/op	 121.50 MB/s	  234701 B/op	    1836 allocs/op
+BenchmarkMatmulBackward/fc-6              	      15	  77014491 ns/op	 122.54 MB/s	  234719 B/op	    1836 allocs/op
+BenchmarkMatmulBackward/fc-6              	      14	  78354045 ns/op	 120.44 MB/s	  234726 B/op	    1836 allocs/op
+BenchmarkMatmulBackward/fc-6              	      15	  76553432 ns/op	 123.28 MB/s	  234750 B/op	    1836 allocs/op
+BenchmarkMatmulBackward/fcproj-6          	      15	  75408854 ns/op	 125.15 MB/s	 1122810 B/op	    2118 allocs/op
+BenchmarkMatmulBackward/fcproj-6          	      14	  75837883 ns/op	 124.44 MB/s	  270797 B/op	    2118 allocs/op
+BenchmarkMatmulBackward/fcproj-6          	      15	  76022115 ns/op	 124.14 MB/s	  270827 B/op	    2118 allocs/op
+BenchmarkMatmulBackward/fcproj-6          	      15	  78137644 ns/op	 120.78 MB/s	  270803 B/op	    2118 allocs/op
+BenchmarkMatmulBackward/fcproj-6          	      14	  76215307 ns/op	 123.82 MB/s	  270822 B/op	    2118 allocs/op
+BenchmarkMatmulBackward/fcproj-6          	      13	  77073038 ns/op	 122.44 MB/s	  270825 B/op	    2118 allocs/op
+BenchmarkMatmulBackward/fcproj-6          	      14	  76076218 ns/op	 124.05 MB/s	  270838 B/op	    2118 allocs/op
+BenchmarkMatmulBackward/fcproj-6          	      15	  76132400 ns/op	 123.96 MB/s	  270838 B/op	    2118 allocs/op
+BenchmarkMatmulBackward/fcproj-6          	      14	  75909309 ns/op	 124.32 MB/s	  270822 B/op	    2118 allocs/op
+BenchmarkMatmulBackward/fcproj-6          	      16	  75865542 ns/op	 124.39 MB/s	  270809 B/op	    2118 allocs/op
+BenchmarkMatmulBackward/lmhead-6          	       1	1239374189 ns/op	 124.57 MB/s	197259144 B/op	   25821 allocs/op
+BenchmarkMatmulBackward/lmhead-6          	       1	1219947638 ns/op	 126.55 MB/s	 3319144 B/op	   25804 allocs/op
+BenchmarkMatmulBackward/lmhead-6          	       1	1246494937 ns/op	 123.86 MB/s	 3302936 B/op	   25804 allocs/op
+BenchmarkMatmulBackward/lmhead-6          	       1	1220312958 ns/op	 126.52 MB/s	 3302760 B/op	   25802 allocs/op
+BenchmarkMatmulBackward/lmhead-6          	       1	1209245394 ns/op	 127.67 MB/s	 3302408 B/op	   25798 allocs/op
+BenchmarkMatmulBackward/lmhead-6          	       1	1199796494 ns/op	 128.68 MB/s	 3302584 B/op	   25800 allocs/op
+BenchmarkMatmulBackward/lmhead-6          	       1	1226227374 ns/op	 125.91 MB/s	 3302584 B/op	   25800 allocs/op
+BenchmarkMatmulBackward/lmhead-6          	       1	1214610676 ns/op	 127.11 MB/s	 3302760 B/op	   25802 allocs/op
+BenchmarkMatmulBackward/lmhead-6          	       1	1224557637 ns/op	 126.08 MB/s	 3302760 B/op	   25802 allocs/op
+BenchmarkMatmulBackward/lmhead-6          	       1	1221156403 ns/op	 126.43 MB/s	 3302760 B/op	   25802 allocs/op
+BenchmarkGemm/rows-6                      	      98	  10917497 ns/op	 504.24 MB/s	   67697 B/op	     268 allocs/op
+BenchmarkGemm/rows-6                      	     123	   9622002 ns/op	 572.13 MB/s	   34061 B/op	     268 allocs/op
+BenchmarkGemm/rows-6                      	     126	   9478421 ns/op	 580.80 MB/s	   34061 B/op	     268 allocs/op
+BenchmarkGemm/rows-6                      	     124	   9475854 ns/op	 580.95 MB/s	   34460 B/op	     268 allocs/op
+BenchmarkGemm/rows-6                      	     124	   9530847 ns/op	 577.60 MB/s	   34128 B/op	     268 allocs/op
+BenchmarkGemm/rows-6                      	     124	   9531845 ns/op	 577.54 MB/s	   34061 B/op	     268 allocs/op
+BenchmarkGemm/rows-6                      	     124	   9479277 ns/op	 580.74 MB/s	   34062 B/op	     268 allocs/op
+BenchmarkGemm/rows-6                      	     124	   9790001 ns/op	 562.31 MB/s	   34060 B/op	     268 allocs/op
+BenchmarkGemm/rows-6                      	     127	   9373490 ns/op	 587.30 MB/s	   34057 B/op	     268 allocs/op
+BenchmarkGemm/rows-6                      	     124	   9562797 ns/op	 575.67 MB/s	   34061 B/op	     268 allocs/op
+BenchmarkGemm/columns-6                   	     100	  10160794 ns/op	 541.79 MB/s	   34064 B/op	     268 allocs/op
+BenchmarkGemm/columns-6                   	     120	   9884128 ns/op	 556.96 MB/s	   34058 B/op	     268 allocs/op
+BenchmarkGemm/columns-6                   	     120	   9971869 ns/op	 552.06 MB/s	   34204 B/op	     268 allocs/op
+BenchmarkGemm/columns-6                   	     100	  10000327 ns/op	 550.48 MB/s	   34063 B/op	     268 allocs/op
+BenchmarkGemm/columns-6                   	     100	  10095891 ns/op	 545.27 MB/s	   34058 B/op	     268 allocs/op
+BenchmarkGemm/columns-6                   	     120	  10094776 ns/op	 545.33 MB/s	   34137 B/op	     268 allocs/op
+BenchmarkGemm/columns-6                   	     121	   9855433 ns/op	 558.58 MB/s	   34063 B/op	     268 allocs/op
+BenchmarkGemm/columns-6                   	     120	   9924150 ns/op	 554.71 MB/s	   34057 B/op	     268 allocs/op
+BenchmarkGemm/columns-6                   	     120	   9943178 ns/op	 553.65 MB/s	   34135 B/op	     268 allocs/op
+BenchmarkGemm/columns-6                   	     100	  10120074 ns/op	 543.97 MB/s	   34142 B/op	     268 allocs/op
+BenchmarkGemm/strided-6                   	     122	   9699929 ns/op	 567.53 MB/s	   35274 B/op	     268 allocs/op
+BenchmarkGemm/strided-6                   	     122	   9844746 ns/op	 559.18 MB/s	   34062 B/op	     268 allocs/op
+BenchmarkGemm/strided-6                   	     123	   9638336 ns/op	 571.16 MB/s	   34061 B/op	     268 allocs/op
+BenchmarkGemm/strided-6                   	     122	   9689615 ns/op	 568.14 MB/s	   34058 B/op	     268 allocs/op
+BenchmarkGemm/strided-6                   	     122	   9697006 ns/op	 567.70 MB/s	   34059 B/op	     268 allocs/op
+BenchmarkGemm/strided-6                   	     124	   9558925 ns/op	 575.90 MB/s	   34459 B/op	     268 allocs/op
+BenchmarkGemm/strided-6                   	     123	   9811699 ns/op	 561.07 MB/s	   34061 B/op	     268 allocs/op
+BenchmarkGemm/strided-6                   	     124	   9565969 ns/op	 575.48 MB/s	   34059 B/op	     268 allocs/op
+BenchmarkGemm/strided-6                   	     124	   9549778 ns/op	 576.46 MB/s	   34063 B/op	     268 allocs/op
+BenchmarkGemm/strided-6                   	     123	   9577290 ns/op	 574.80 MB/s	   34062 B/op	     268 allocs/op
+BenchmarkAttentionForward-6               	      50	  22683678 ns/op	 416.03 MB/s	  206840 B/op	    1779 allocs/op
+BenchmarkAttentionForward-6               	      51	  22882869 ns/op	 412.41 MB/s	  204608 B/op	    1779 allocs/op
+BenchmarkAttentionForward-6               	      56	  22594443 ns/op	 417.68 MB/s	  284174 B/op	    1779 allocs/op
+BenchmarkAttentionForward-6               	      54	  22045563 ns/op	 428.08 MB/s	  213301 B/op	    1779 allocs/op
+BenchmarkAttentionForward-6               	      56	  22154028 ns/op	 425.98 MB/s	  205667 B/op	    1778 allocs/op
+BenchmarkAttentionForward-6               	      55	  22216660 ns/op	 424.78 MB/s	  205358 B/op	    1779 allocs/op
+BenchmarkAttentionForward-6               	      54	  22144244 ns/op	 426.17 MB/s	  208700 B/op	    1779 allocs/op
+BenchmarkAttentionForward-6               	      55	  22063025 ns/op	 427.74 MB/s	  213759 B/op	    1779 allocs/op
+BenchmarkAttentionForward-6               	      55	  23247824 ns/op	 405.94 MB/s	  223152 B/op	    1779 allocs/op
+BenchmarkAttentionForward-6               	      52	  22492845 ns/op	 419.56 MB/s	  296165 B/op	    1780 allocs/op
+BenchmarkAttentionBackward-6              	      25	  45989749 ns/op	 205.20 MB/s	 1399155 B/op	    3507 allocs/op
+BenchmarkAttentionBackward-6              	      24	  44981026 ns/op	 209.80 MB/s	 1521068 B/op	    3512 allocs/op
+BenchmarkAttentionBackward-6              	      25	  44790964 ns/op	 210.69 MB/s	 1910892 B/op	    3511 allocs/op
+BenchmarkAttentionBackward-6              	      26	  45482303 ns/op	 207.49 MB/s	 1414418 B/op	    3511 allocs/op
+BenchmarkAttentionBackward-6              	      24	  45442558 ns/op	 207.67 MB/s	 1488363 B/op	    3510 allocs/op
+BenchmarkAttentionBackward-6              	      25	  44625417 ns/op	 211.48 MB/s	 1472443 B/op	    3511 allocs/op
+BenchmarkAttentionBackward-6              	      25	  44935919 ns/op	 210.01 MB/s	 1448080 B/op	    3510 allocs/op
+BenchmarkAttentionBackward-6              	      25	  44556589 ns/op	 211.80 MB/s	 1461699 B/op	    3510 allocs/op
+BenchmarkAttentionBackward-6              	      26	  45413899 ns/op	 207.80 MB/s	 1386295 B/op	    3509 allocs/op
+BenchmarkAttentionBackward-6              	      25	  45206680 ns/op	 208.76 MB/s	 1478947 B/op	    3511 allocs/op
+BenchmarkCrossEntropy/forward-6           	       8	 140006492 ns/op	1470.31 MB/s	     208 B/op	       2 allocs/op
+BenchmarkCrossEntropy/forward-6           	       8	 133216916 ns/op	1545.24 MB/s	     208 B/op	       2 allocs/op
+BenchmarkCrossEntropy/forward-6           	       8	 133135418 ns/op	1546.19 MB/s	     208 B/op	       2 allocs/op
+BenchmarkCrossEntropy/forward-6           	       8	 132967662 ns/op	1548.14 MB/s	     208 B/op	       2 allocs/op
+BenchmarkCrossEntropy/forward-6           	       8	 134272901 ns/op	1533.09 MB/s	     208 B/op	       2 allocs/op
+BenchmarkCrossEntropy/forward-6           	       8	 132121301 ns/op	1558.06 MB/s	     208 B/op	       2 allocs/op
+BenchmarkCrossEntropy/forward-6           	       8	 133553260 ns/op	1541.35 MB/s	     208 B/op	       2 allocs/op
+BenchmarkCrossEntropy/forward-6           	       8	 133396680 ns/op	1543.16 MB/s	     208 B/op	       2 allocs/op
+BenchmarkCrossEntropy/forward-6           	       8	 132989654 ns/op	1547.88 MB/s	     208 B/op	       2 allocs/op
+BenchmarkCrossEntropy/forward-6           	       8	 132964286 ns/op	1548.18 MB/s	     208 B/op	       2 allocs/op
+BenchmarkCrossEntropy/loss-6              	       9	 118279513 ns/op	1740.39 MB/s	    3816 B/op	       2 allocs/op
+BenchmarkCrossEntropy/loss-6              	       9	 116889570 ns/op	1761.09 MB/s	     176 B/op	       2 allocs/op
+BenchmarkCrossEntropy/loss-6              	       9	 115970209 ns/op	1775.05 MB/s	     176 B/op	       2 allocs/op
+BenchmarkCrossEntropy/loss-6              	       9	 117663402 ns/op	1749.50 MB/s	     176 B/op	       2 allocs/op
+BenchmarkCrossEntropy/loss-6              	       9	 117171945 ns/op	1756.84 MB/s	     176 B/op	       2 allocs/op
+BenchmarkCrossEntropy/loss-6              	       9	 116916714 ns/op	1760.68 MB/s	     176 B/op	       2 allocs/op
+BenchmarkCrossEntropy/loss-6              	       9	 118032922 ns/op	1744.03 MB/s	     176 B/op	       2 allocs/op
+BenchmarkCrossEntropy/loss-6              	       9	 118332787 ns/op	1739.61 MB/s	     176 B/op	       2 allocs/op
+BenchmarkCrossEntropy/loss-6              	       9	 116879365 ns/op	1761.24 MB/s	     176 B/op	       2 allocs/op
+BenchmarkCrossEntropy/loss-6              	       9	 118139453 ns/op	1742.45 MB/s	     176 B/op	       2 allocs/op
+BenchmarkCrossEntropy/backward-6          	     100	  11021338 ns/op	18677.65 MB/s	     192 B/op	       2 allocs/op
+BenchmarkCrossEntropy/backward-6          	     133	   8955068 ns/op	22987.28 MB/s	     192 B/op	       2 allocs/op
+BenchmarkCrossEntropy/backward-6          	     133	   8911012 ns/op	23100.93 MB/s	     253 B/op	       2 allocs/op
+BenchmarkCrossEntropy/backward-6          	     133	   8942969 ns/op	23018.38 MB/s	     192 B/op	       2 allocs/op
+BenchmarkCrossEntropy/backward-6          	     132	   9069821 ns/op	22696.44 MB/s	     192 B/op	       2 allocs/op
+BenchmarkCrossEntropy/backward-6          	     135	   8967527 ns/op	22955.35 MB/s	     193 B/op	       2 allocs/op
+BenchmarkCrossEntropy/backward-6          	     132	   8985633 ns/op	22909.09 MB/s	     192 B/op	       2 allocs/op
+BenchmarkCrossEntropy/backward-6          	     133	   9043523 ns/op	22762.44 MB/s	     192 B/op	       2 allocs/op
+BenchmarkCrossEntropy/backward-6          	     132	   9026739 ns/op	22804.77 MB/s	     193 B/op	       2 allocs/op
+BenchmarkCrossEntropy/backward-6          	     133	   8995430 ns/op	22884.14 MB/s	     192 B/op	       2 allocs/op
+BenchmarkTeam-6                           	  149290	      8552 ns/op	      80 B/op	       2 allocs/op
+BenchmarkTeam-6                           	  126831	      9543 ns/op	      80 B/op	       2 allocs/op
+BenchmarkTeam-6                           	  126577	      9424 ns/op	      80 B/op	       2 allocs/op
+BenchmarkTeam-6                           	  125086	      9482 ns/op	      80 B/op	       2 allocs/op
+BenchmarkTeam-6                           	  107248	      9899 ns/op	      80 B/op	       2 allocs/op
+BenchmarkTeam-6                           	  105278	      9851 ns/op	      80 B/op	       2 allocs/op
+BenchmarkTeam-6                           	  119367	      9770 ns/op	      80 B/op	       2 allocs/op
+BenchmarkTeam-6                           	  118152	      9836 ns/op	      80 B/op	       2 allocs/op
+BenchmarkTeam-6                           	  124006	      9631 ns/op	      80 B/op	       2 allocs/op
+BenchmarkTeam-6                           	  127462	      9615 ns/op	      80 B/op	       2 allocs/op
+BenchmarkQuantForward/f32/1-6             	     316	   3860568 ns/op	   48127 B/op	     397 allocs/op
+BenchmarkQuantForward/f32/1-6             	     350	   3038409 ns/op	   43122 B/op	     397 allocs/op
+BenchmarkQuantForward/f32/1-6             	     424	   2845611 ns/op	   44884 B/op	     397 allocs/op
+BenchmarkQuantForward/f32/1-6             	     446	   2878412 ns/op	   43118 B/op	     397 allocs/op
+BenchmarkQuantForward/f32/1-6             	     386	   2876216 ns/op	   43163 B/op	     397 allocs/op
+BenchmarkQuantForward/f32/1-6             	     406	   2882636 ns/op	   44970 B/op	     397 allocs/op
+BenchmarkQuantForward/f32/1-6             	     416	   2913804 ns/op	   43119 B/op	     397 allocs/op
+BenchmarkQuantForward/f32/1-6             	     436	   2873527 ns/op	   45406 B/op	     397 allocs/op
+BenchmarkQuantForward/f32/1-6             	     411	   2960646 ns/op	   45552 B/op	     397 allocs/op
+BenchmarkQuantForward/f32/1-6             	     400	   2935877 ns/op	   43119 B/op	     397 allocs/op
+BenchmarkQuantForward/f32/64-6            	      45	  22367281 ns/op	 1168621 B/op	    3077 allocs/op
+BenchmarkQuantForward/f32/64-6            	      40	  26772005 ns/op	  424107 B/op	    3077 allocs/op
+BenchmarkQuantForward/f32/64-6            	      45	  26450102 ns/op	  420404 B/op	    3077 allocs/op
+BenchmarkQuantForward/f32/64-6            	      40	  26386331 ns/op	  409711 B/op	    3076 allocs/op
+BenchmarkQuantForward/f32/64-6            	      45	  25779354 ns/op	  395897 B/op	    3076 allocs/op
+BenchmarkQuantForward/f32/64-6            	      48	  25677993 ns/op	  395887 B/op	    3076 allocs/op
+BenchmarkQuantForward/f32/64-6            	      44	  26208842 ns/op	  414600 B/op	    3076 allocs/op
+BenchmarkQuantForward/f32/64-6            	      45	  26778478 ns/op	  419652 B/op	    3077 allocs/op
+BenchmarkQuantForward/f32/64-6            	      46	  26111866 ns/op	  397877 B/op	    3076 allocs/op
+BenchmarkQuantForward/f32/64-6            	      46	  25969361 ns/op	  396089 B/op	    3076 allocs/op
+BenchmarkQuantForward/Q8_0/1-6            	     446	   2412274 ns/op	   47303 B/op	     405 allocs/op
+BenchmarkQuantForward/Q8_0/1-6            	     471	   2468999 ns/op	   45346 B/op	     405 allocs/op
+BenchmarkQuantForward/Q8_0/1-6            	     514	   2378815 ns/op	   45212 B/op	     405 allocs/op
+BenchmarkQuantForward/Q8_0/1-6            	     496	   2445358 ns/op	   45772 B/op	     405 allocs/op
+BenchmarkQuantForward/Q8_0/1-6            	     524	   2373150 ns/op	   44235 B/op	     405 allocs/op
+BenchmarkQuantForward/Q8_0/1-6            	     442	   2418725 ns/op	   44326 B/op	     405 allocs/op
+BenchmarkQuantForward/Q8_0/1-6            	     423	   2421798 ns/op	   45095 B/op	     405 allocs/op
+BenchmarkQuantForward/Q8_0/1-6            	     450	   2477532 ns/op	   43758 B/op	     405 allocs/op
+BenchmarkQuantForward/Q8_0/1-6            	     495	   2453776 ns/op	   43757 B/op	     405 allocs/op
+BenchmarkQuantForward/Q8_0/1-6            	     488	   2471192 ns/op	   43757 B/op	     405 allocs/op
+BenchmarkQuantForward/Q8_0/64-6           	      30	  36697398 ns/op	58677136 B/op	    7730 allocs/op
+BenchmarkQuantForward/Q8_0/64-6           	      32	  36484403 ns/op	57302443 B/op	    7721 allocs/op
+BenchmarkQuantForward/Q8_0/64-6           	      32	  35900799 ns/op	57441194 B/op	    7726 allocs/op
+BenchmarkQuantForward/Q8_0/64-6           	      31	  38550541 ns/op	57477594 B/op	    7728 allocs/op
+BenchmarkQuantForward/Q8_0/64-6           	      30	  38432970 ns/op	57389922 B/op	    7725 allocs/op
+BenchmarkQuantForward/Q8_0/64-6           	      32	  37037875 ns/op	57497063 B/op	    7729 allocs/op
+BenchmarkQuantForward/Q8_0/64-6           	      33	  36685466 ns/op	57309003 B/op	    7722 allocs/op
+BenchmarkQuantForward/Q8_0/64-6           	      36	  37642929 ns/op	57570131 B/op	    7728 allocs/op
+BenchmarkQuantForward/Q8_0/64-6           	      36	  35668493 ns/op	57398803 B/op	    7725 allocs/op
+BenchmarkQuantForward/Q8_0/64-6           	      37	  35282140 ns/op	57477932 B/op	    7728 allocs/op
+BenchmarkQuantForward/Q4_0/1-6            	     565	   2185541 ns/op	   47653 B/op	     405 allocs/op
+BenchmarkQuantForward/Q4_0/1-6            	     553	   2186181 ns/op	   44227 B/op	     405 allocs/op
+BenchmarkQuantForward/Q4_0/1-6            	     554	   2230695 ns/op	   43767 B/op	     405 allocs/op
+BenchmarkQuantForward/Q4_0/1-6            	     500	   2209824 ns/op	   45779 B/op	     405 allocs/op
+BenchmarkQuantForward/Q4_0/1-6            	     486	   2201297 ns/op	   45310 B/op	     405 allocs/op
+BenchmarkQuantForward/Q4_0/1-6            	     500	   2248113 ns/op	   44287 B/op	     405 allocs/op
+BenchmarkQuantForward/Q4_0/1-6            	     548	   2177250 ns/op	   46499 B/op	     405 allocs/op
+BenchmarkQuantForward/Q4_0/1-6            	     566	   2203366 ns/op	   45542 B/op	     405 allocs/op
+BenchmarkQuantForward/Q4_0/1-6            	     574	   2204072 ns/op	   44335 B/op	     405 allocs/op
+BenchmarkQuantForward/Q4_0/1-6            	     476	   2239922 ns/op	   44298 B/op	     405 allocs/op
+BenchmarkQuantForward/Q4_0/64-6           	      30	  39038311 ns/op	58864710 B/op	    7741 allocs/op
+BenchmarkQuantForward/Q4_0/64-6           	      32	  37568209 ns/op	57471062 B/op	    7734 allocs/op
+BenchmarkQuantForward/Q4_0/64-6           	      30	  36252881 ns/op	57576948 B/op	    7736 allocs/op
+BenchmarkQuantForward/Q4_0/64-6           	      34	  37464113 ns/op	57534071 B/op	    7737 allocs/op
+BenchmarkQuantForward/Q4_0/64-6           	      37	  36318923 ns/op	57463979 B/op	    7732 allocs/op
+BenchmarkQuantForward/Q4_0/64-6           	      31	  38167581 ns/op	57585795 B/op	    7736 allocs/op
+BenchmarkQuantForward/Q4_0/64-6           	      38	  37110885 ns/op	57478725 B/op	    7734 allocs/op
+BenchmarkQuantForward/Q4_0/64-6           	      37	  35989746 ns/op	57498436 B/op	    7731 allocs/op
+BenchmarkQuantForward/Q4_0/64-6           	      37	  38204710 ns/op	57485819 B/op	    7735 allocs/op
+BenchmarkQuantForward/Q4_0/64-6           	      34	  35919870 ns/op	57457121 B/op	    7730 allocs/op
+BenchmarkQuantForward/Q1_0/1-6            	     860	   1352456 ns/op	   47970 B/op	     405 allocs/op
+BenchmarkQuantForward/Q1_0/1-6            	     934	   1354741 ns/op	   45672 B/op	     405 allocs/op
+BenchmarkQuantForward/Q1_0/1-6            	     898	   1360570 ns/op	   44991 B/op	     405 allocs/op
+BenchmarkQuantForward/Q1_0/1-6            	     848	   1351917 ns/op	   44383 B/op	     405 allocs/op
+BenchmarkQuantForward/Q1_0/1-6            	     891	   1380266 ns/op	   45474 B/op	     405 allocs/op
+BenchmarkQuantForward/Q1_0/1-6            	     930	   1335189 ns/op	   45674 B/op	     405 allocs/op
+BenchmarkQuantForward/Q1_0/1-6            	     961	   1382140 ns/op	   44822 B/op	     405 allocs/op
+BenchmarkQuantForward/Q1_0/1-6            	     915	   1370886 ns/op	   45426 B/op	     405 allocs/op
+BenchmarkQuantForward/Q1_0/1-6            	     740	   1357033 ns/op	   44810 B/op	     405 allocs/op
+BenchmarkQuantForward/Q1_0/1-6            	     904	   1345875 ns/op	   46361 B/op	     405 allocs/op
+BenchmarkQuantForward/Q1_0/64-6           	      33	  36028311 ns/op	58680955 B/op	    7744 allocs/op
+BenchmarkQuantForward/Q1_0/64-6           	      33	  35076412 ns/op	57568055 B/op	    7739 allocs/op
+BenchmarkQuantForward/Q1_0/64-6           	      36	  35431531 ns/op	57431498 B/op	    7738 allocs/op
+BenchmarkQuantForward/Q1_0/64-6           	      36	  35057593 ns/op	57451809 B/op	    7738 allocs/op
+BenchmarkQuantForward/Q1_0/64-6           	      33	  36296116 ns/op	57607427 B/op	    7742 allocs/op
+BenchmarkQuantForward/Q1_0/64-6           	      33	  35515519 ns/op	57504041 B/op	    7739 allocs/op
+BenchmarkQuantForward/Q1_0/64-6           	      34	  35564766 ns/op	57513955 B/op	    7739 allocs/op
+BenchmarkQuantForward/Q1_0/64-6           	      37	  34724407 ns/op	57419085 B/op	    7737 allocs/op
+BenchmarkQuantForward/Q1_0/64-6           	      32	  35485505 ns/op	57483770 B/op	    7739 allocs/op
+BenchmarkQuantForward/Q1_0/64-6           	      32	  37354394 ns/op	57466411 B/op	    7738 allocs/op
+PASS
+ok  	github.com/thebagchi/jexp/nn/nanogpt_go/gpt/internal	702.533s
