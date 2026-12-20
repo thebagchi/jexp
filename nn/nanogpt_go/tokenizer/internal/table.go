@@ -1,15 +1,17 @@
 package internal
 
-// The hash tables of the encoder. Both have integer keys and one array of entries with
-// linear search, so that most lookups read one cache line. A Go map with string keys has
-// to hash the string and to compare it with the stored string.
+// The hash tables of the encoder. Both have integer keys and one array of entries. A Go map
+// with string keys has to hash the string and to compare it with the stored string.
+//
+//   - WordTable has a linear search, so that most lookups read one cache line.
+//   - PairTable has two places for each key (a cuckoo table), thus a lookup has no loop and
+//     no branch. Many pairs are not in the table, and the CPU can not predict which ones.
 
 import (
 	"encoding/binary"
 	"errors"
 	"fmt"
 	"math/bits"
-	"slices"
 )
 
 // ErrVocabSize is the error for a vocabulary with too many tokens for a PairTable.
@@ -49,34 +51,93 @@ func TableBits(n int) int {
 	return bits.Len(uint(n + n/SpareKeys))
 }
 
-// PairTable gives the token that two tokens make together.
+// MaxMoves is the number of entries that NewPairTable moves for a new entry before it starts
+// again with a different factor. SecondShift selects the bits of a hash for the second place.
+const (
+	MaxMoves    = 500
+	SecondShift = 24
+)
+
+// PairTable gives the token that two tokens make together. Each entry is in one of the two
+// places of its key.
 type PairTable struct {
 	entries []uint64
-	mask    uint64
+	factor  uint64
 	shift   int
 }
 
-// NewPairTable makes the table of a list of entries (PairEntry).
+// NewPairTable makes the table of a list of entries (PairEntry). If some have the same pair,
+// it keeps the first one. Less than half of the places are full, thus almost always one of
+// the first factors is good.
 func NewPairTable(entries []uint64) PairTable {
 	var (
-		size = TableBits(len(entries))
+		size = bits.Len(uint(len(entries) + len(entries)))
 		t    = PairTable{
-			entries: slices.Repeat([]uint64{NoEntry}, 1<<size),
-			mask:    1<<size - 1,
+			entries: make([]uint64, 1<<size),
+			factor:  HashFactor,
 			shift:   bits.UintSize - size,
 		}
 	)
 
-	for _, e := range entries {
-		i := (e >> IDBits) * HashFactor >> t.shift
-		for t.entries[i] != NoEntry {
-			i = (i + 1) & t.mask
-		}
-
-		t.entries[i] = e
+	for !t.Fill(entries) {
+		t.factor *= HashFactor
 	}
 
 	return t
+}
+
+// Fill puts the entries into the empty table. It gives false if one has no place.
+//
+// Benchmark: BenchmarkNewVocab.
+func (t *PairTable) Fill(entries []uint64) bool {
+	for i := range t.entries {
+		t.entries[i] = NoEntry
+	}
+
+	for _, e := range entries {
+		key := e >> IDBits
+
+		first, second := t.Places(key)
+		if t.entries[first]>>IDBits == key || t.entries[second]>>IDBits == key {
+			continue
+		}
+
+		place := first
+		if t.entries[first] != NoEntry {
+			place = second
+		}
+
+		if !t.Put(e, place) {
+			return false
+		}
+	}
+
+	return true
+}
+
+// Put puts an entry into a place. The entry that was there moves to its other place, and so
+// on. It gives false after MaxMoves moves.
+//
+// Benchmark: BenchmarkNewVocab.
+func (t *PairTable) Put(e, place uint64) bool {
+	for range MaxMoves {
+		e, t.entries[place] = t.entries[place], e
+		if e == NoEntry {
+			return true
+		}
+
+		first, second := t.Places(e >> IDBits)
+		place ^= first ^ second
+	}
+
+	return false
+}
+
+// Places gives the two places of a key. They can be equal.
+func (t *PairTable) Places(key uint64) (uint64, uint64) {
+	hash := key * t.factor
+
+	return hash >> t.shift, hash << SecondShift >> t.shift
 }
 
 // JoinBits puts a token id after the bits of a key. An id is never negative.
@@ -96,20 +157,22 @@ func PairOf(e uint64) (int32, int32, int32) {
 	return int32(a), int32(b), int32(e & IDMask)
 }
 
-// Find gives the token that the tokens a and b make, or NoRank.
+// Find gives the token that the tokens a and b make, or NoRank. The entry of the pair has the
+// bits of key, thus the XOR of the two is the id. For all other entries it is more than IDMask.
+// The function is small enough for the compiler to put it into its callers.
 func (t *PairTable) Find(a, b int32) int32 {
-	key := JoinBits(JoinBits(0, a), b)
+	var (
+		pair          = uint64(a)<<IDBits | uint64(b) //nolint:gosec // ids are >= 0
+		first, second = t.Places(pair)
+		key           = pair << IDBits
+		id            = min(t.entries[first]^key, t.entries[second]^key)
+	)
 
-	for i := key * HashFactor >> t.shift; ; i = (i + 1) & t.mask {
-		e := t.entries[i]
-		if e>>IDBits == key {
-			return int32(e & IDMask)
-		}
-
-		if e == NoEntry {
-			return NoRank
-		}
+	if id > IDMask {
+		id = NoRank
 	}
+
+	return int32(id)
 }
 
 // WordKey is a piece of at most MaxWord bytes as integers: the bytes in little-endian

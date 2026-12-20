@@ -1,6 +1,7 @@
 package internal
 
 import (
+	"math/rand/v2"
 	"slices"
 	"strings"
 	"testing"
@@ -74,5 +75,79 @@ func TestPairEntries(t *testing.T) {
 		if want := OldPairEntries(v.vocab); !slices.Equal(got, want) {
 			t.Errorf("%s: got %d pairs, want other %d", v.name, len(got), len(want))
 		}
+	}
+}
+
+// RandomEntries gives n entries with ids below limit. With a small limit, some have the same
+// pair.
+func RandomEntries(rng *rand.Rand, n int, limit int32) []uint64 {
+	entries := make([]uint64, n)
+	for i := range entries {
+		entries[i] = PairEntry(rng.Int32N(limit), rng.Int32N(limit), rng.Int32N(limit))
+	}
+
+	return entries
+}
+
+// CheckPairTable checks the table of a list of entries against a map: the pairs of the list,
+// the same pairs in the opposite order, and pairs with one other token.
+func CheckPairTable(t *testing.T, entries []uint64) PairTable {
+	t.Helper()
+
+	var (
+		table = NewPairTable(entries)
+		want  = map[[2]int32]int32{}
+	)
+
+	for _, e := range entries {
+		a, b, id := PairOf(e)
+		if _, ok := want[[2]int32{a, b}]; !ok {
+			want[[2]int32{a, b}] = id
+		}
+	}
+
+	for _, e := range append(entries, PairEntry(0, 0, 0), PairEntry(IDMask, IDMask, 0)) {
+		a, b, _ := PairOf(e)
+
+		for _, pair := range [][2]int32{{a, b}, {b, a}, {a ^ 1, b}, {a, b ^ 1}} {
+			id, ok := want[pair]
+			if !ok {
+				id = NoRank
+			}
+
+			if got := table.Find(pair[0], pair[1]); got != id {
+				t.Fatalf("%d, %d: got %d, want %d", len(entries), pair, got, id)
+			}
+		}
+	}
+
+	return table
+}
+
+// TestPairTable checks tables of many sizes, with small and with large ids. Some of the small
+// tables must need more than one factor, so that the test also checks the new start.
+func TestPairTable(t *testing.T) {
+	t.Parallel()
+
+	var (
+		rng   = rand.New(rand.NewPCG(1, 2))
+		again = 0
+	)
+
+	for n := range 300 {
+		for _, limit := range []int32{4, 1024, IDMask + 1} {
+			table := CheckPairTable(t, RandomEntries(rng, n, limit))
+			if table.factor != HashFactor {
+				again++
+			}
+		}
+	}
+
+	if again == 0 {
+		t.Error("no table needed a second factor")
+	}
+
+	for _, n := range []int{1 << 10, 1<<15 - 1, 1 << 15, 100_000} {
+		CheckPairTable(t, RandomEntries(rng, n, IDMask+1))
 	}
 }
