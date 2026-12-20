@@ -77,7 +77,9 @@ type Encoder struct {
 
 // NewBPE makes the tables of a vocabulary, with the best kernel set of this CPU.
 func NewBPE(v *Vocab) (*BPE, error) {
-	entries, err := PairEntries(v)
+	words := NewWordTable(v.tokens)
+
+	entries, err := PairEntries(v, &words)
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +87,7 @@ func NewBPE(v *Vocab) (*BPE, error) {
 	p := &BPE{
 		bytes:   ByteTokens(v),
 		pairs:   NewPairTable(entries),
-		words:   NewWordTable(v.tokens),
+		words:   words,
 		long:    v.index,
 		chars:   v.kind == KindSentenceBPE,
 		rule:    RuleOf(v.kind),
@@ -123,18 +125,18 @@ func ByteTokens(v *Vocab) [ByteValues]int32 {
 func (p *BPE) KeepReachable(v *Vocab) {
 	var (
 		tokens = make([][]byte, len(v.tokens))
-		long   = map[string]int32{}
+		long   = make(map[string]int32, len(v.tokens))
 		e      = p.NewEncoder(nil)
 	)
 
-	for id, tok := range v.tokens {
+	for id, text := range Texts(v.tokens) {
 		e.out = e.out[:0]
-		if len(tok) == 0 || e.AddPiece(string(tok)) != nil || len(e.out) != 1 {
+		if text == "" || e.AddPiece(text) != nil || len(e.out) != 1 {
 			continue
 		}
 
-		tokens[id] = tok
-		long[string(tok)] = e.out[0]
+		tokens[id] = v.tokens[id]
+		long[text] = e.out[0]
 	}
 
 	p.words, p.long = NewWordTable(tokens), long

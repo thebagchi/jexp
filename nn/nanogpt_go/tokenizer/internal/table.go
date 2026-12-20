@@ -35,6 +35,7 @@ const (
 	WordBytes = 8
 	MaxWord   = 2 * WordBytes
 	ByteBits  = 8
+	WordBits  = WordBytes * ByteBits
 )
 
 // SpareKeys sets the size of a table: one entry more for each SpareKeys keys. Then at least
@@ -225,8 +226,29 @@ func Load(text string, at, n int) uint64 {
 	return v
 }
 
-// PairEntries gives the entries of all pairs of tokens that make a token.
-func PairEntries(v *Vocab) ([]uint64, error) {
+// Cut gives the keys of the first at bytes and of the other bytes. Both must have 1 byte or
+// more.
+func (k *WordKey) Cut(at int) (WordKey, WordKey) {
+	shift := at * ByteBits
+
+	if at <= WordBytes {
+		low := k.lo>>shift | k.hi<<(WordBits-shift)
+
+		return WordKey{lo: k.lo & (1<<shift - 1), hi: 0, n: at},
+			WordKey{lo: low, hi: k.hi >> shift, n: k.n - at}
+	}
+
+	shift -= WordBits
+
+	return WordKey{lo: k.lo, hi: k.hi & (1<<shift - 1), n: at},
+		WordKey{lo: k.hi >> shift, hi: 0, n: k.n - at}
+}
+
+// PairEntries gives the entries of all pairs of tokens that make a token. words is the table
+// of the tokens of v.
+//
+// Benchmark: BenchmarkNewVocab.
+func PairEntries(v *Vocab, words *WordTable) ([]uint64, error) {
 	if len(v.tokens) > IDMask {
 		return nil, fmt.Errorf("%w: %d", ErrVocabSize, len(v.tokens))
 	}
@@ -234,15 +256,62 @@ func PairEntries(v *Vocab) ([]uint64, error) {
 	entries := make([]uint64, 0, len(v.tokens))
 
 	for id, tok := range v.tokens {
-		for cut := 1; cut < len(tok); cut++ {
-			a, okA := v.index[string(tok[:cut])]
-			b, okB := v.index[string(tok[cut:])]
+		if len(tok) > MaxWord {
+			entries = AppendLongPairs(entries, v.index, tok, int32(id))
 
-			if okA && okB {
-				entries = append(entries, PairEntry(a, b, int32(id)))
-			}
+			continue
+		}
+
+		if len(tok) > 1 {
+			key := KeyOf(string(tok), 0, len(tok))
+			entries = words.AppendPairs(entries, key, int32(id))
 		}
 	}
 
 	return entries, nil
+}
+
+// AppendPairs adds the entries of the pairs of tokens that make the token id with a key. Most
+// first parts are not tokens, thus it looks for the second part only after the first one.
+//
+// Benchmark: BenchmarkNewVocab.
+func (t *WordTable) AppendPairs(entries []uint64, key WordKey, id int32) []uint64 {
+	for at := 1; at < key.n; at++ {
+		first, second := key.Cut(at)
+
+		a, ok := t.Find(first)
+		if !ok {
+			continue
+		}
+
+		if b, ok := t.Find(second); ok {
+			entries = append(entries, PairEntry(a, b, id))
+		}
+	}
+
+	return entries
+}
+
+// AppendLongPairs is AppendPairs for a token of more than MaxWord bytes, with the ids of all
+// tokens.
+//
+// Benchmark: BenchmarkNewVocab.
+func AppendLongPairs(
+	entries []uint64,
+	index map[string]int32,
+	tok []byte,
+	id int32,
+) []uint64 {
+	for at := 1; at < len(tok); at++ {
+		a, ok := index[string(tok[:at])]
+		if !ok {
+			continue
+		}
+
+		if b, ok := index[string(tok[at:])]; ok {
+			entries = append(entries, PairEntry(a, b, id))
+		}
+	}
+
+	return entries
 }

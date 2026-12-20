@@ -49,17 +49,14 @@ type SuperEncoder struct {
 func NewSuperBPE(v *Vocab) (*SuperBPE, error) {
 	first := FirstSuperword(v.values)
 
-	part, err := NewVocab(KindBytes, v.tokens[:first], nil)
+	words, err := NewBPE(NewTokens(KindBytes, v.tokens[:first], nil))
 	if err != nil {
 		return nil, err
 	}
 
-	words, err := NewBPE(part)
-	if err != nil {
-		return nil, err
-	}
+	table := NewWordTable(v.tokens)
 
-	entries, err := PairEntries(v)
+	entries, err := PairEntries(v, &table)
 	if err != nil {
 		return nil, err
 	}

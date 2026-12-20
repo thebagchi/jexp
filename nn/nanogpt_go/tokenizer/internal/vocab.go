@@ -211,9 +211,10 @@ func (k Kind) IsBytes() bool {
 	return k == KindBytes || RuleOf(k).Modern()
 }
 
-// NewVocab makes a vocabulary and its encoder from the tokens, and from their values if
-// the kind has values.
-func NewVocab(kind Kind, tokens [][]byte, values []float32) (*Vocab, error) {
+// NewTokens makes a vocabulary without its encoder.
+//
+// Benchmark: BenchmarkNewVocab.
+func NewTokens(kind Kind, tokens [][]byte, values []float32) *Vocab {
 	v := &Vocab{
 		tokens: tokens,
 		values: values,
@@ -222,11 +223,20 @@ func NewVocab(kind Kind, tokens [][]byte, values []float32) (*Vocab, error) {
 		model:  nil,
 	}
 
-	for i, tok := range tokens {
-		v.index[string(tok)] = int32(i)
+	for i, text := range Texts(tokens) {
+		v.index[text] = int32(i)
 	}
 
-	var err error
+	return v
+}
+
+// NewVocab makes a vocabulary and its encoder from the tokens, and from their values if
+// the kind has values.
+func NewVocab(kind Kind, tokens [][]byte, values []float32) (*Vocab, error) {
+	var (
+		v   = NewTokens(kind, tokens, values)
+		err error
+	)
 
 	switch kind {
 	case KindChars:

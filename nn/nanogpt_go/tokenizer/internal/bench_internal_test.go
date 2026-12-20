@@ -335,7 +335,12 @@ func BenchmarkTokenBytes(b *testing.B) {
 // BenchmarkPairTable measures PairTable.Find for all pairs of the GPT-2 vocabulary. The
 // bytes are the bytes of the entries.
 func BenchmarkPairTable(b *testing.B) {
-	entries, err := PairEntries(Gpt2(b))
+	var (
+		v     = Gpt2(b)
+		words = NewWordTable(v.tokens)
+	)
+
+	entries, err := PairEntries(v, &words)
 	if err != nil {
 		b.Fatal(err)
 	}

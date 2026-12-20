@@ -42,11 +42,18 @@ func NewUnigram(v *Vocab) (*Unigram, error) {
 	return u, nil
 }
 
-// Texts gives the tokens as strings.
+// Texts gives the tokens as strings. They are parts of one string, thus there is not one heap
+// object for each token.
+//
+// Benchmark: BenchmarkNewVocab.
 func Texts(tokens [][]byte) []string {
-	texts := make([]string, len(tokens))
+	var (
+		all   = string(slices.Concat(tokens...))
+		texts = make([]string, len(tokens))
+	)
+
 	for i, tok := range tokens {
-		texts[i] = string(tok)
+		texts[i], all = all[:len(tok)], all[len(tok):]
 	}
 
 	return texts
