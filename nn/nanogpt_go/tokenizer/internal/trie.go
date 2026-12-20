@@ -1,78 +1,268 @@
 package internal
 
 import (
+	"cmp"
 	"math"
+	"math/bits"
 	"slices"
+	"strings"
 	"unicode/utf8"
 )
 
-// Trie finds all tokens that start at a position of a text, in one pass. Node 0 is the
-// root. The children are in a PairTable: the key is the node and the next byte.
+// The layout of a Node: the token id in the low half, then the base of the children, then
+// the label. The label is the byte of the node plus 1; an empty place has the label 0.
+// RootLabel is no byte, thus no step goes to the root.
+const (
+	LabelBits  = 9
+	BaseShift  = 32
+	LabelShift = bits.UintSize - LabelBits
+	BaseMask   = 1<<(LabelShift-BaseShift) - 1
+	RootLabel  = 1<<LabelBits - 1
+)
+
+// Node is a node of a Trie.
+type Node uint64
+
+// NewNode gives a node without children.
+func NewNode(label int, id int32) Node {
+	return Node(label)<<LabelShift | Node(uint32(id)) //nolint:gosec // the id can be NoToken
+}
+
+// Token gives the token that ends at the node, or NoToken.
+func (n Node) Token() int32 {
+	return int32(uint32(n)) //nolint:gosec // the low half is the id
+}
+
+// Trie finds all tokens that start at a position of a text, in one pass. It is a double-array
+// trie: the child of a node for the byte c is at the place base XOR c, thus one step reads one
+// node. All nodes have different bases, thus the label of a place shows if the child is from
+// this node. The base 0 is for the nodes without children. Place 0 has the root.
 type Trie struct {
-	next   PairTable
-	tokens []int32
+	nodes []Node
 }
 
 // NewTrie makes the trie of the tokens; the id of a token is its position. It leaves out
 // the empty tokens and the bytes that are not a character of their own.
 func NewTrie(tokens []string) (*Trie, error) {
-	var (
-		t     = &Trie{next: NewPairTable(nil), tokens: []int32{NoToken}}
-		nodes = map[uint64]int32{}
-	)
+	b := NewTrieBuilder(tokens)
 
-	var entries []uint64
+	for len(b.work) > 0 {
+		w := b.work[len(b.work)-1]
+		b.work = b.work[:len(b.work)-1]
 
-	for id, tok := range tokens {
-		if !utf8.ValidString(tok) || tok == "" {
-			continue
+		if err := b.AddChildren(w); err != nil {
+			return nil, err
 		}
-
-		node := int32(0)
-
-		for i := range len(tok) {
-			key := JoinBits(JoinBits(0, node), int32(tok[i]))
-
-			child, ok := nodes[key]
-			if !ok {
-				if len(t.tokens) > IDMask {
-					return nil, ErrVocabSize
-				}
-
-				child = int32(len(t.tokens)) //nolint:gosec // at most IDMask
-				nodes[key] = child
-
-				t.tokens = append(t.tokens, NoToken)
-				entries = append(entries, JoinBits(key, child))
-			}
-
-			node = child
-		}
-
-		t.tokens[node] = int32(id)
 	}
 
-	t.next = NewPairTable(entries)
-
-	return t, nil
+	return &Trie{nodes: b.nodes}, nil
 }
 
-// Step gives the child of a node for the next byte, or NoRank.
-func (t *Trie) Step(node int32, c byte) int32 {
-	return t.next.Find(node, int32(c))
+// Root gives the node of the empty text.
+func (t *Trie) Root() Node {
+	return t.nodes[0]
+}
+
+// Step gives the child of a node for the next byte, and false if there is none.
+func (t *Trie) Step(node Node, c byte) (Node, bool) {
+	next := t.nodes[node>>BaseShift&BaseMask^Node(c)]
+
+	return next, next>>LabelShift == Node(c)+1
+}
+
+// A TrieBuilder has one bit for each place, in groups of PlaceBits. It looks for the children
+// of a node in the last SearchGroups groups. A larger number gives a smaller trie in more time.
+const (
+	PlaceBits    = 64
+	ByteGroups   = ByteValues / PlaceBits
+	SearchGroups = 4 * ByteGroups
+)
+
+// TrieBuilder makes a Trie. texts are the sorted tokens, and ids their ids.
+type TrieBuilder struct {
+	texts []string
+	ids   []int32
+	nodes []Node
+	// used tells which bases have a node.
+	used []bool
+	// free has a bit for each empty place.
+	free []uint64
+	// labels are the bytes of the children of the current node.
+	labels []byte
+	work   []TrieWork
+}
+
+// TrieWork is a node that has no children yet. The texts from lo to hi go through it, and
+// they are longer than depth bytes.
+type TrieWork struct {
+	place, lo, hi, depth int
+}
+
+// NewTrieBuilder sorts the tokens and adds the root. Equal tokens stay in the order of their
+// ids.
+//
+// Benchmark: BenchmarkNewVocab.
+func NewTrieBuilder(tokens []string) *TrieBuilder {
+	b := &TrieBuilder{
+		texts:  make([]string, 0, len(tokens)),
+		ids:    make([]int32, 0, len(tokens)),
+		nodes:  nil,
+		used:   nil,
+		free:   nil,
+		labels: nil,
+		work:   nil,
+	}
+
+	for id, tok := range tokens {
+		if tok != "" && utf8.ValidString(tok) {
+			b.ids = append(b.ids, int32(id))
+		}
+	}
+
+	slices.SortFunc(b.ids, func(x, y int32) int {
+		return cmp.Or(strings.Compare(tokens[x], tokens[y]), cmp.Compare(x, y))
+	})
+
+	for _, id := range b.ids {
+		b.texts = append(b.texts, tokens[id])
+	}
+
+	b.Grow()
+	b.Put(0, NewNode(RootLabel, NoToken))
+	b.used[0] = true
+
+	if len(b.texts) > 0 {
+		b.work = append(b.work, TrieWork{place: 0, lo: 0, hi: len(b.texts), depth: 0})
+	}
+
+	return b
+}
+
+// Grow adds ByteValues empty places.
+//
+// Benchmark: BenchmarkNewVocab.
+func (b *TrieBuilder) Grow() {
+	b.nodes = append(b.nodes, make([]Node, ByteValues)...)
+	b.used = append(b.used, make([]bool, ByteValues)...)
+
+	for range ByteGroups {
+		b.free = append(b.free, math.MaxUint64)
+	}
+}
+
+// Put puts a node into an empty place.
+func (b *TrieBuilder) Put(place int, node Node) {
+	b.nodes[place] = node
+	b.free[place/PlaceBits] &^= 1 << (place % PlaceBits)
+}
+
+// AddChildren adds the children of a node.
+//
+// Benchmark: BenchmarkNewVocab.
+func (b *TrieBuilder) AddChildren(w TrieWork) error {
+	b.labels = b.labels[:0]
+
+	for _, text := range b.texts[w.lo:w.hi] {
+		c := text[w.depth]
+		if len(b.labels) == 0 || b.labels[len(b.labels)-1] != c {
+			b.labels = append(b.labels, c)
+		}
+	}
+
+	base := b.FindBase(b.labels)
+	if base > BaseMask {
+		return ErrVocabSize
+	}
+
+	b.used[base] = true
+	b.nodes[w.place] |= Node(base) << BaseShift //nolint:gosec // at most BaseMask
+
+	for w.lo < w.hi {
+		w.lo = b.AddChild(base, w)
+	}
+
+	return nil
+}
+
+// AddChild adds the child of a node for the first text of w. It gives the position of the
+// first text that does not go through this child.
+//
+// Benchmark: BenchmarkNewVocab.
+func (b *TrieBuilder) AddChild(base int, w TrieWork) int {
+	var (
+		c     = b.texts[w.lo][w.depth]
+		id    = int32(NoToken)
+		child = TrieWork{place: base ^ int(c), lo: w.lo, hi: w.lo, depth: w.depth + 1}
+	)
+
+	for child.hi < w.hi && b.texts[child.hi][w.depth] == c {
+		child.hi++
+	}
+
+	// The texts that end at the child are the first ones.
+	for child.lo < child.hi && len(b.texts[child.lo]) == child.depth {
+		id = b.ids[child.lo]
+		child.lo++
+	}
+
+	b.Put(child.place, NewNode(int(c)+1, id))
+
+	if child.lo < child.hi {
+		b.work = append(b.work, child)
+	}
+
+	return child.hi
+}
+
+// FindBase gives a base that no node has, with an empty place for each label.
+//
+// Benchmark: BenchmarkNewVocab.
+func (b *TrieBuilder) FindBase(labels []byte) int {
+	for group := max(0, len(b.free)-SearchGroups); group < len(b.free); group++ {
+		for free := b.free[group]; free != 0; free &= free - 1 {
+			place := group*PlaceBits + bits.TrailingZeros64(free)
+			if base := place ^ int(labels[0]); b.IsFree(base, labels) {
+				return base
+			}
+		}
+	}
+
+	base := len(b.nodes)
+	b.Grow()
+
+	return base
+}
+
+// IsFree tells if a base has no node and an empty place for each label.
+//
+// Benchmark: BenchmarkNewVocab.
+func (b *TrieBuilder) IsFree(base int, labels []byte) bool {
+	if b.used[base] {
+		return false
+	}
+
+	for _, c := range labels {
+		if b.nodes[base^int(c)] != 0 {
+			return false
+		}
+	}
+
+	return true
 }
 
 // Longest gives the longest token at the start of text, and its number of bytes; 0 bytes if
 // no token is there.
 func (t *Trie) Longest(text string) (int32, int) {
-	best, size := int32(NoToken), 0
+	best, size, node := int32(NoToken), 0, t.Root()
 
-	for i, node := 0, int32(0); i < len(text); i++ {
-		if node = t.Step(node, text[i]); node == NoRank {
+	for i := range len(text) {
+		child, ok := t.Step(node, text[i])
+		if !ok {
 			break
 		}
 
-		if id := t.tokens[node]; id != NoToken {
+		node = child
+		if id := node.Token(); id != NoToken {
 			best, size = id, i+1
 		}
 	}
@@ -124,12 +314,14 @@ func (l *Lattice) Split(word string) []LatticeEnd {
 		_, size := utf8.DecodeRuneInString(word[at:])
 		known := false
 
-		for i, node := at, int32(0); i < len(word); i++ {
-			if node = l.trie.Step(node, word[i]); node == NoRank {
+		for i, node := at, l.trie.Root(); i < len(word); i++ {
+			child, ok := l.trie.Step(node, word[i])
+			if !ok {
 				break
 			}
 
-			if id := l.trie.tokens[node]; id != NoToken && id != l.skip {
+			node = child
+			if id := node.Token(); id != NoToken && id != l.skip {
 				l.Try(i+1, at, id)
 
 				known = known || i+1 == at+size

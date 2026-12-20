@@ -209,12 +209,14 @@ func (t *UnigramTrainer) Edges(edges []Edge, word string) []Edge {
 			known = false
 		)
 
-		for i, node := at, int32(0); i < len(word); i++ {
-			if node = t.trie.Step(node, word[i]); node == NoRank {
+		for i, node := at, t.trie.Root(); i < len(word); i++ {
+			child, ok := t.trie.Step(node, word[i])
+			if !ok {
 				break
 			}
 
-			if id := t.trie.tokens[node]; id != NoToken {
+			node = child
+			if id := node.Token(); id != NoToken {
 				end, value := i+1, t.pieces[id].value
 				edge := Edge{start: at, end: end, id: id, value: value}
 				edges = append(edges, edge)
