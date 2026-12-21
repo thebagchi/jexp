@@ -1,35 +1,35 @@
 goos: linux
 goarch: arm64
 pkg: github.com/thebagchi/jexp/nn/nanogpt_go/train/internal
-BenchmarkStep-6        	      22	  49922105 ns/op	   0.03 MB/s	     15384 tokens/s	 3606362 B/op	    7997 allocs/op
-BenchmarkStep-6        	      21	  49379764 ns/op	   0.03 MB/s	     15553 tokens/s	 3757729 B/op	    8000 allocs/op
-BenchmarkStep-6        	      21	  52269796 ns/op	   0.03 MB/s	     14693 tokens/s	 3735540 B/op	    7998 allocs/op
-BenchmarkStep-6        	      21	  51090789 ns/op	   0.03 MB/s	     15032 tokens/s	 3755923 B/op	    7999 allocs/op
-BenchmarkStep-6        	      22	  52994845 ns/op	   0.03 MB/s	     14492 tokens/s	 3617285 B/op	    7997 allocs/op
-BenchmarkStep-6        	      22	  51953373 ns/op	   0.03 MB/s	     14782 tokens/s	 3609664 B/op	    7997 allocs/op
-BenchmarkStep-6        	      24	  50259230 ns/op	   0.03 MB/s	     15281 tokens/s	 3392331 B/op	    7997 allocs/op
-BenchmarkStep-6        	      22	  50728224 ns/op	   0.03 MB/s	     15140 tokens/s	 3633238 B/op	    8000 allocs/op
-BenchmarkStep-6        	      20	  50084720 ns/op	   0.03 MB/s	     15334 tokens/s	 3878522 B/op	    7999 allocs/op
-BenchmarkStep-6        	      22	  50441259 ns/op	   0.03 MB/s	     15226 tokens/s	 3647315 B/op	    7999 allocs/op
-BenchmarkMeanLoss-6    	      16	  70224626 ns/op	   0.09 MB/s	     43745 tokens/s	 2226727 B/op	   12041 allocs/op
-BenchmarkMeanLoss-6    	      15	  72744605 ns/op	   0.08 MB/s	     42230 tokens/s	 2303029 B/op	   12044 allocs/op
-BenchmarkMeanLoss-6    	      16	  69463293 ns/op	   0.09 MB/s	     44225 tokens/s	 2228061 B/op	   12042 allocs/op
-BenchmarkMeanLoss-6    	      15	  70877708 ns/op	   0.09 MB/s	     43342 tokens/s	 2356053 B/op	   12045 allocs/op
-BenchmarkMeanLoss-6    	      14	  71556103 ns/op	   0.09 MB/s	     42931 tokens/s	 2472087 B/op	   12049 allocs/op
-BenchmarkMeanLoss-6    	      15	  72633364 ns/op	   0.08 MB/s	     42295 tokens/s	 2283077 B/op	   12042 allocs/op
-BenchmarkMeanLoss-6    	      15	  74203848 ns/op	   0.08 MB/s	     41399 tokens/s	 2272543 B/op	   12041 allocs/op
-BenchmarkMeanLoss-6    	      15	  71302382 ns/op	   0.09 MB/s	     43084 tokens/s	 2304012 B/op	   12043 allocs/op
-BenchmarkMeanLoss-6    	      14	  72435819 ns/op	   0.08 MB/s	     42410 tokens/s	 2425992 B/op	   12046 allocs/op
-BenchmarkMeanLoss-6    	      14	  74839488 ns/op	   0.08 MB/s	     41048 tokens/s	 2349061 B/op	   12044 allocs/op
-BenchmarkExactLoss-6   	       4	 287949466 ns/op	   0.09 MB/s	     42688 tokens/s	 8961886 B/op	   48703 allocs/op
-BenchmarkExactLoss-6   	       4	 298179260 ns/op	   0.08 MB/s	     41224 tokens/s	 8984906 B/op	   48709 allocs/op
-BenchmarkExactLoss-6   	       4	 285672944 ns/op	   0.09 MB/s	     43028 tokens/s	 9085398 B/op	   48714 allocs/op
-BenchmarkExactLoss-6   	       4	 287595248 ns/op	   0.09 MB/s	     42741 tokens/s	 9018658 B/op	   48708 allocs/op
-BenchmarkExactLoss-6   	       4	 303817186 ns/op	   0.08 MB/s	     40459 tokens/s	 9123514 B/op	   48712 allocs/op
-BenchmarkExactLoss-6   	       4	 298477227 ns/op	   0.08 MB/s	     41182 tokens/s	 8983274 B/op	   48710 allocs/op
-BenchmarkExactLoss-6   	       4	 291462074 ns/op	   0.08 MB/s	     42174 tokens/s	 9091934 B/op	   48713 allocs/op
-BenchmarkExactLoss-6   	       4	 289221001 ns/op	   0.09 MB/s	     42500 tokens/s	 9240094 B/op	   48718 allocs/op
-BenchmarkExactLoss-6   	       4	 280830693 ns/op	   0.09 MB/s	     43770 tokens/s	 9179926 B/op	   48711 allocs/op
-BenchmarkExactLoss-6   	       4	 289980604 ns/op	   0.08 MB/s	     42389 tokens/s	 9082186 B/op	   48716 allocs/op
 PASS
 ok  	github.com/thebagchi/jexp/nn/nanogpt_go/train/internal	33.976s
+BenchmarkStep-6        	      22	  49981028 ns/op	   0.03 MB/s	     15366 tokens/s	 3605613 B/op	    7996 allocs/op
+BenchmarkStep-6        	      21	  48896959 ns/op	   0.03 MB/s	     15706 tokens/s	 3753673 B/op	    7999 allocs/op
+BenchmarkStep-6        	      22	  50634028 ns/op	   0.03 MB/s	     15168 tokens/s	 3607570 B/op	    7997 allocs/op
+BenchmarkStep-6        	      21	  49569335 ns/op	   0.03 MB/s	     15493 tokens/s	 3731121 B/op	    7997 allocs/op
+BenchmarkStep-6        	      24	  51407540 ns/op	   0.03 MB/s	     14939 tokens/s	 3409679 B/op	    7997 allocs/op
+BenchmarkStep-6        	      24	  50104716 ns/op	   0.03 MB/s	     15328 tokens/s	 3386604 B/op	    7997 allocs/op
+BenchmarkStep-6        	      22	  49186572 ns/op	   0.03 MB/s	     15614 tokens/s	 3613636 B/op	    7998 allocs/op
+BenchmarkStep-6        	      21	  48656281 ns/op	   0.03 MB/s	     15784 tokens/s	 3762121 B/op	    8000 allocs/op
+BenchmarkStep-6        	      24	  48915848 ns/op	   0.03 MB/s	     15700 tokens/s	 3386341 B/op	    7996 allocs/op
+BenchmarkStep-6        	      22	  50480554 ns/op	   0.03 MB/s	     15214 tokens/s	 3624260 B/op	    7998 allocs/op
+BenchmarkMeanLoss-6    	      14	  72207567 ns/op	   0.09 MB/s	     42544 tokens/s	 2343843 B/op	   12043 allocs/op
+BenchmarkMeanLoss-6    	      14	  72367608 ns/op	   0.08 MB/s	     42450 tokens/s	 2391855 B/op	   12045 allocs/op
+BenchmarkMeanLoss-6    	      16	  69990910 ns/op	   0.09 MB/s	     43891 tokens/s	 2300108 B/op	   12045 allocs/op
+BenchmarkMeanLoss-6    	      15	  71365474 ns/op	   0.09 MB/s	     43046 tokens/s	 2339659 B/op	   12045 allocs/op
+BenchmarkMeanLoss-6    	      16	  71849762 ns/op	   0.09 MB/s	     42756 tokens/s	 2261799 B/op	   12044 allocs/op
+BenchmarkMeanLoss-6    	      14	  74513097 ns/op	   0.08 MB/s	     41228 tokens/s	 2341260 B/op	   12042 allocs/op
+BenchmarkMeanLoss-6    	      15	  71636578 ns/op	   0.09 MB/s	     42883 tokens/s	 2291009 B/op	   12044 allocs/op
+BenchmarkMeanLoss-6    	      15	  70852373 ns/op	   0.09 MB/s	     43358 tokens/s	 2280897 B/op	   12042 allocs/op
+BenchmarkMeanLoss-6    	      16	  70774376 ns/op	   0.09 MB/s	     43406 tokens/s	 2226205 B/op	   12041 allocs/op
+BenchmarkMeanLoss-6    	      16	  70032185 ns/op	   0.09 MB/s	     43866 tokens/s	 2310609 B/op	   12045 allocs/op
+BenchmarkExactLoss-6   	       4	 296270549 ns/op	   0.08 MB/s	     41489 tokens/s	 9018620 B/op	   48719 allocs/op
+BenchmarkExactLoss-6   	       4	 294490227 ns/op	   0.08 MB/s	     41740 tokens/s	 9082890 B/op	   48713 allocs/op
+BenchmarkExactLoss-6   	       4	 287385414 ns/op	   0.09 MB/s	     42772 tokens/s	 9239264 B/op	   48721 allocs/op
+BenchmarkExactLoss-6   	       4	 289965446 ns/op	   0.08 MB/s	     42391 tokens/s	 9040234 B/op	   48708 allocs/op
+BenchmarkExactLoss-6   	       4	 286214205 ns/op	   0.09 MB/s	     42947 tokens/s	 9228416 B/op	   48725 allocs/op
+BenchmarkExactLoss-6   	       4	 296251765 ns/op	   0.08 MB/s	     41492 tokens/s	 8970466 B/op	   48706 allocs/op
+BenchmarkExactLoss-6   	       4	 289854779 ns/op	   0.08 MB/s	     42407 tokens/s	 9331446 B/op	   48721 allocs/op
+BenchmarkExactLoss-6   	       4	 295994555 ns/op	   0.08 MB/s	     41528 tokens/s	 9217370 B/op	   48719 allocs/op
+BenchmarkExactLoss-6   	       4	 283612935 ns/op	   0.09 MB/s	     43341 tokens/s	 9484184 B/op	   48729 allocs/op
+BenchmarkExactLoss-6   	       4	 286943370 ns/op	   0.09 MB/s	     42838 tokens/s	 9004178 B/op	   48710 allocs/op
