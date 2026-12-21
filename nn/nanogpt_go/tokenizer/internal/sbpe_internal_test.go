@@ -45,6 +45,31 @@ func TestTrainSuper(t *testing.T) {
 	}
 }
 
+// TestSuperRule checks each rule of a token of stage 2 at its limit.
+func TestSuperRule(t *testing.T) {
+	t.Parallel()
+
+	rule := SuperRule{ids: map[Token]int32{
+		{text: "last of stage 1", inside: false}:  9,
+		{text: "first of stage 2", inside: false}: 10,
+	}, first: 10}
+
+	for text, want := range map[string]bool{
+		"last of stage 1":                    false,
+		"first of stage 2":                   true,
+		" one two  three four":               true,
+		"one two three four 5":               false,
+		"a :b":                               true,
+		"a: b":                               false,
+		strings.Repeat("x", MaxSuperBytes):   true,
+		strings.Repeat("x", MaxSuperBytes+1): false,
+	} {
+		if got := rule.Valid(Pair{a: 0, b: 0, inside: false}, []byte(text)); got != want {
+			t.Errorf("%.30q: got %v, want %v", text, got, want)
+		}
+	}
+}
+
 // TestTransition checks the two ends: a transition at the size gives the tokens of KindBytes,
 // and a transition out of the range gives an error.
 func TestTransition(t *testing.T) {

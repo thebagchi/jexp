@@ -1,6 +1,7 @@
 package internal
 
 import (
+	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"strings"
@@ -374,6 +375,55 @@ func BenchmarkPairTable(b *testing.B) {
 		for _, e := range entries {
 			a, c, _ := PairOf(e)
 			_ = table.Find(a, c)
+		}
+	}
+}
+
+// BenchmarkPairNumbers measures PairNumbers.Number for all pairs of GPT-2 tokens of README.md,
+// in a new small table: it grows, as the trainer needs it.
+func BenchmarkPairNumbers(b *testing.B) {
+	text := ReadReadme(b)
+
+	ids, err := Gpt2(b).Encode(text)
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	b.SetBytes(int64(len(text)))
+
+	for b.Loop() {
+		numbers := NewPairNumbers(NumberBits / 2)
+		for i := range len(ids) - 1 {
+			numbers.Number(Pair{a: ids[i], b: ids[i+1], inside: false}.Key())
+		}
+	}
+}
+
+// BenchmarkPairQueue measures PairQueue.Push and PairQueue.Pop: all tokens of GPT-2 as the
+// texts of the pairs, with counts that are often equal. The bytes are the bytes of the items.
+func BenchmarkPairQueue(b *testing.B) {
+	var (
+		tokens = Gpt2(b).tokens
+		rng    = rand.New(rand.NewPCG(1, 2))
+		items  = make([]QueueItem, len(tokens))
+		queue  = PairQueue{items: nil, compare: func(x, y int32) int {
+			return CompareTexts(tokens[x], tokens[y])
+		}}
+	)
+
+	for i, tok := range tokens {
+		items[i] = NewQueueItem(int32(i), MinCount+rng.IntN(100), tok)
+	}
+
+	b.SetBytes(int64(len(items) * 3 * WordBytes))
+
+	for b.Loop() {
+		for _, item := range items {
+			queue.Push(item)
+		}
+
+		for range items {
+			queue.Pop()
 		}
 	}
 }
