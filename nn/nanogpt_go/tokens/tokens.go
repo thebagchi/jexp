@@ -3,6 +3,7 @@
 package tokens
 
 import (
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokens/internal"
 )
 
@@ -25,6 +26,7 @@ var (
 //	opt := tokens.NewOptions("../nanogpt/data/shakespeare/input.txt", 1000).
 //		WithTransition(800).                // one-word tokens of SuperBPE
 //		WithMaxBytes(500_000).              // use this part of the text
+//		WithThreads(4).                     // goroutines of the training
 //		WithSave("shk", "../nanogpt/data")  // write the data sets shk_<tokenizer>
 //	if err := tokens.Run(opt); err != nil {
 //		return err
@@ -45,14 +47,15 @@ func Run(opt Options) error {
 	return internal.Run(opt)
 }
 
-// RunArgs is Run for the command line: args are the options of the command tokens.
+// RunArgs is Run for the command line: args are the options of the command tokens, and ex has
+// the number of goroutines.
 //
 // Example:
 //
 //	args := []string{"--input=../nanogpt/data/shakespeare/input.txt", "--vocab_size=1000"}
-//	if err := tokens.RunArgs(args); err != nil {
+//	if err := tokens.RunArgs(args, gpt.NewExec().WithThreads(4)); err != nil {
 //		return err
 //	}
-func RunArgs(args []string) error {
-	return internal.RunArgs(args)
+func RunArgs(args []string, ex gpt.Exec) error {
+	return internal.RunArgs(args, ex)
 }

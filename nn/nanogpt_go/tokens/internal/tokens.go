@@ -16,6 +16,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -74,7 +75,7 @@ var (
 type Options struct {
 	input, save, dataRoot string
 	vocabSize, maxBytes   int
-	transition            int
+	transition, threads   int
 }
 
 // NewOptions gives the options to compare the tokenizers on a text file, with vocabSize
@@ -87,6 +88,7 @@ func NewOptions(input string, vocabSize int) Options {
 		vocabSize:  vocabSize,
 		maxBytes:   DefMaxBytes,
 		transition: 0,
+		threads:    0,
 	}
 }
 
@@ -94,6 +96,14 @@ func NewOptions(input string, vocabSize int) Options {
 // for the default, 90% of the vocabulary.
 func (o Options) WithTransition(tokens int) Options {
 	o.transition = tokens
+
+	return o
+}
+
+// WithThreads gives o with n goroutines for the training; less than 1 gives one for each CPU,
+// as the default.
+func (o Options) WithThreads(n int) Options {
+	o.threads = n
 
 	return o
 }
@@ -142,14 +152,15 @@ func Methods() []Method {
 	}
 }
 
-// RunArgs reads the command line arguments and compares the tokenizers.
-func RunArgs(args []string) error {
+// RunArgs reads the command line arguments and compares the tokenizers. The training uses the
+// number of goroutines of ex.
+func RunArgs(args []string, ex gpt.Exec) error {
 	opt, err := ParseOptions(args)
 	if err != nil {
 		return err
 	}
 
-	return Run(opt)
+	return Run(opt.WithThreads(ex.Threads()))
 }
 
 // Run compares the tokenizers and writes the table to standard output.
@@ -258,7 +269,7 @@ func (c *Comparison) Measure(m Method) error {
 		source = c.train + c.test // it has no token for a character that it did not see
 	}
 
-	opt := tokenizer.NewOptions(m.kind, m.size)
+	opt := tokenizer.NewOptions(m.kind, m.size).WithThreads(c.opt.threads)
 	if c.opt.transition > 0 {
 		opt = opt.WithTransition(c.opt.transition)
 	}

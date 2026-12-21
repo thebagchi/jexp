@@ -17,7 +17,7 @@ import (
 	"math"
 	"slices"
 	"strings"
-	"unicode/utf8"
+	"sync"
 )
 
 // The settings of the trainer, as in SentencePiece.
@@ -29,31 +29,48 @@ const (
 	UnknownCost  = 10
 )
 
-// Piece is a token with its value: the logarithm of its probability.
+// Piece is a token with its value: the logarithm of its probability. rank is its position in
+// the order of the texts of all first pieces.
 type Piece struct {
 	text  string
 	value float64
+	rank  int32
 }
 
-// UnigramTrainer is the state of the trainer.
+// UnigramTrainer is the state of the trainer. unknown is the value of a character that is not
+// a piece. There is one worker for each goroutine.
 type UnigramTrainer struct {
 	words   []Word
 	pieces  []Piece
+	first   int
 	trie    *Trie
-	lattice *Lattice
+	unknown float64
+	workers []UnigramWorker
+}
+
+// UnigramWorker has the buffers of a goroutine.
+type UnigramWorker struct {
+	lattice           *Lattice
+	edges             []Edge
+	forward, backward []float64
 }
 
 // TrainUnigram makes a vocabulary of at most size tokens from the words. base has the first
-// tokens.
+// tokens. The options give the size and the number of goroutines.
 //
-// Benchmark: BenchmarkTrain.
-func TrainUnigram(words []Word, base []string, size int) (*Vocab, error) {
+// Benchmark: BenchmarkTrain, BenchmarkTrainThreads.
+func TrainUnigram(words []Word, base []string, o Options) (*Vocab, error) {
 	var (
-		t = &UnigramTrainer{
+		threads = ThreadCount(o.threads)
+		size    = o.size
+		pieces  = SeedPieces(words, base, threads)
+		t       = &UnigramTrainer{
 			words:   words,
-			pieces:  SeedPieces(words, base),
+			pieces:  pieces,
+			first:   len(pieces),
 			trie:    nil,
-			lattice: nil,
+			unknown: 0,
+			workers: make([]UnigramWorker, threads),
 		}
 		want = int(float64(size) * SizeMargin)
 	)
@@ -87,25 +104,31 @@ func IsChar(text string) bool {
 }
 
 // SeedPieces gives the characters of the words that are in base, and the valid texts of
-// these characters. The first value is the count times the length.
+// these characters. The first value is the count times the length. Each goroutine counts the
+// texts with other first characters.
 //
-// Benchmark: BenchmarkTrain.
-func SeedPieces(words []Word, base []string) []Piece {
-	counts := NewTextCounts(base)
-	for _, w := range words {
-		counts.Add(w)
+// Benchmark: BenchmarkTrain, BenchmarkTrainThreads.
+func SeedPieces(words []Word, base []string, threads int) []Piece {
+	var (
+		parts = make([][]Piece, threads)
+		wg    sync.WaitGroup
+	)
+
+	for i := range parts {
+		wg.Go(func() {
+			counts := NewTextCounts(base, i, threads)
+			for _, w := range words {
+				counts.Add(w)
+			}
+
+			parts[i] = counts.Pieces()
+		})
 	}
 
-	var pieces []Piece
+	wg.Wait()
 
-	for node, n := range counts.counts {
-		text := counts.texts[node]
-		if n >= MinCount || n > 0 && IsChar(text) {
-			value := float64(n * utf8.RuneCountInString(text))
-			pieces = append(pieces, Piece{text: text, value: value})
-		}
-	}
-
+	pieces := slices.Concat(parts...)
+	RankPieces(pieces)
 	SortPieces(pieces)
 
 	sum := 0.0
@@ -121,10 +144,23 @@ func SeedPieces(words []Word, base []string) []Piece {
 	return pieces
 }
 
+// RankPieces sets the ranks of the pieces: it puts them in the order of the texts.
+//
+// Benchmark: BenchmarkTrain.
+func RankPieces(pieces []Piece) {
+	slices.SortFunc(pieces, func(a, b Piece) int {
+		return strings.Compare(a.text, b.text)
+	})
+
+	for i := range pieces {
+		pieces[i].rank = int32(i)
+	}
+}
+
 // SortPieces puts the pieces in the order of the value, highest first, and then of the text.
 func SortPieces(pieces []Piece) {
 	slices.SortFunc(pieces, func(a, b Piece) int {
-		return cmp.Or(cmp.Compare(b.value, a.value), strings.Compare(a.text, b.text))
+		return cmp.Or(cmp.Compare(b.value, a.value), cmp.Compare(a.rank, b.rank))
 	})
 }
 
@@ -140,7 +176,27 @@ func Lowest(pieces []Piece) float64 {
 	return low
 }
 
-// Build makes the trie and the lattice of the pieces.
+// Order gives the ids of the pieces in the order of their texts.
+//
+// Benchmark: BenchmarkTrain.
+func (t *UnigramTrainer) Order() []int32 {
+	places := make([]int32, t.first)
+	for id, p := range t.pieces {
+		places[p.rank] = int32(id) + 1
+	}
+
+	ids := make([]int32, 0, len(t.pieces))
+
+	for _, place := range places {
+		if place > 0 {
+			ids = append(ids, place-1)
+		}
+	}
+
+	return ids
+}
+
+// Build makes the trie of the pieces, and the lattice of each goroutine.
 //
 // Benchmark: BenchmarkTrain.
 func (t *UnigramTrainer) Build() error {
@@ -154,11 +210,16 @@ func (t *UnigramTrainer) Build() error {
 	}
 
 	var err error
-	if t.trie, err = NewTrie(texts); err != nil {
+	if t.trie, err = NewSortedTrie(texts, t.Order()); err != nil {
 		return err
 	}
 
-	t.lattice = NewLattice(t.trie, values, float32(Lowest(t.pieces)-UnknownCost))
+	unknown := float32(Lowest(t.pieces) - UnknownCost)
+	t.unknown = float64(unknown)
+
+	for i := range t.workers {
+		t.workers[i].lattice = NewLattice(t.trie, values, unknown)
+	}
 
 	return nil
 }
@@ -201,7 +262,7 @@ func (t *UnigramTrainer) Edges(edges []Edge, word string) []Edge {
 				start: at,
 				end:   next,
 				id:    NoToken,
-				value: float64(t.lattice.unknown),
+				value: t.unknown,
 			})
 		}
 
@@ -227,43 +288,68 @@ func LogAdd(a, b float64) float64 {
 // Expect gives how often the splits of all words use each piece, weighted with the
 // probability of each split (the forward-backward algorithm).
 //
-// Benchmark: BenchmarkTrain.
+// Benchmark: BenchmarkTrain, BenchmarkTrainThreads.
 func (t *UnigramTrainer) Expect() []float64 {
-	expected := make([]float64, len(t.pieces))
-
 	var (
-		edges             []Edge
-		forward, backward []float64
+		expected = make([]float64, len(t.pieces))
+		order    = NewInOrder(func(shares []Share) {
+			for _, s := range shares {
+				n := float64(t.words[s.word].count)
+				// Not in Shares: arm64 rounds the product and the sum in one step.
+				expected[s.id] += n * s.part
+			}
+		})
 	)
 
-	for _, w := range t.words {
-		edges = t.Edges(edges[:0], w.text)
-		forward, backward = forward[:0], backward[:0]
-
-		for range len(w.text) + 1 {
-			forward = append(forward, math.Inf(-1))
-			backward = append(backward, math.Inf(-1))
+	RunBlocks(len(t.workers), len(t.words), func(worker, start, end int) {
+		shares := order.Buffer()
+		for i := start; i < end; i++ {
+			shares = t.Shares(&t.workers[worker], shares, i)
 		}
 
-		forward[0], backward[len(w.text)] = 0, 0
+		order.Put(start/BlockItems, shares)
+	})
 
-		for _, e := range edges {
-			forward[e.end] = LogAdd(forward[e.end], forward[e.start]+e.value)
-		}
+	return expected
+}
 
-		for _, e := range slices.Backward(edges) {
-			backward[e.start] = LogAdd(backward[e.start], backward[e.end]+e.value)
-		}
+// Shares adds the share of each piece in the splits of word i to shares.
+//
+// Benchmark: BenchmarkTrain, BenchmarkTrainThreads.
+func (t *UnigramTrainer) Shares(w *UnigramWorker, shares []Share, i int) []Share {
+	var (
+		word              = t.words[i].text
+		number            = int32(i) //nolint:gosec // the text has less words
+		forward, backward = w.forward[:0], w.backward[:0]
+	)
 
-		for _, e := range edges {
-			if e.id != NoToken {
-				p := forward[e.start] + e.value + backward[e.end] - backward[0]
-				expected[e.id] += float64(w.count) * math.Exp(p)
-			}
+	w.edges = t.Edges(w.edges[:0], word)
+
+	for range len(word) + 1 {
+		forward = append(forward, math.Inf(-1))
+		backward = append(backward, math.Inf(-1))
+	}
+
+	forward[0], backward[len(word)] = 0, 0
+
+	for _, e := range w.edges {
+		forward[e.end] = LogAdd(forward[e.end], forward[e.start]+e.value)
+	}
+
+	for _, e := range slices.Backward(w.edges) {
+		backward[e.start] = LogAdd(backward[e.start], backward[e.end]+e.value)
+	}
+
+	for _, e := range w.edges {
+		if e.id != NoToken {
+			p := forward[e.start] + e.value + backward[e.end] - backward[0]
+			shares = append(shares, Share{id: e.id, word: number, part: math.Exp(p)})
 		}
 	}
 
-	return expected
+	w.forward, w.backward = forward, backward
+
+	return shares
 }
 
 // The constants of Digamma: the series is good for x from DigammaMin.
@@ -310,7 +396,8 @@ func (t *UnigramTrainer) Maximize(expected []float64) {
 		}
 
 		if n >= MinExpected {
-			pieces = append(pieces, Piece{text: p.text, value: Digamma(n)})
+			p.value = Digamma(n)
+			pieces = append(pieces, p)
 			sum += n
 		}
 	}
@@ -329,116 +416,166 @@ type Usage struct {
 	last         int
 }
 
-// Usages gives the usage of each piece, and the sum of the counts of all words.
+// Usages has the usage of each piece, the sum of their counts, and the sum of the counts of all
+// words.
+type Usages struct {
+	pieces     []Usage
+	sum, total float64
+}
+
+// Usages gives the usage of each piece.
 //
-// Benchmark: BenchmarkTrain.
-func (t *UnigramTrainer) Usages() ([]Usage, float64) {
+// Benchmark: BenchmarkTrain, BenchmarkTrainThreads.
+func (t *UnigramTrainer) Usages() *Usages {
 	var (
-		usages = make([]Usage, len(t.pieces))
-		total  = 0.0
+		usages = &Usages{pieces: make([]Usage, len(t.pieces)), sum: 0, total: 0}
+		order  = NewInOrder(func(shares []Share) {
+			for _, s := range shares {
+				n := float64(t.words[s.word].count)
+				usages.pieces[s.id].Add(n, int(s.word)+1)
+			}
+		})
 	)
 
-	for i, w := range t.words {
-		n := float64(w.count)
-		total += n
+	for _, w := range t.words {
+		usages.total += float64(w.count)
+	}
 
-		for _, tok := range t.lattice.Split(w.text) {
-			if tok.id == NoToken {
-				continue
-			}
+	RunBlocks(len(t.workers), len(t.words), func(worker, start, end int) {
+		shares := order.Buffer()
+		for i := start; i < end; i++ {
+			shares = t.workers[worker].lattice.Shares(shares, t.words[i].text, i)
+		}
 
-			u := &usages[tok.id]
-			u.count += n
+		order.Put(start/BlockItems, shares)
+	})
 
-			if u.last != i+1 {
-				u.words += n
-				u.last = i + 1
-			}
+	for _, u := range usages.pieces {
+		usages.sum += u.count
+	}
+
+	return usages
+}
+
+// Shares adds the tokens of the best split of word i, with a text, to shares.
+//
+// Benchmark: BenchmarkTrain, BenchmarkTrainThreads.
+func (l *Lattice) Shares(shares []Share, text string, i int) []Share {
+	number := int32(i) //nolint:gosec // the text has less words
+
+	for _, tok := range l.Split(text) {
+		if tok.id != NoToken {
+			shares = append(shares, Share{id: tok.id, word: number, part: 1})
 		}
 	}
 
-	return usages, total
+	return shares
+}
+
+// Add adds one use of the piece in a word with the count n. word is the number of the word,
+// from 1.
+func (u *Usage) Add(n float64, word int) {
+	u.count += n
+
+	if u.last != word {
+		u.words += n
+		u.last = word
+	}
 }
 
 // Prune keeps the size pieces whose removal makes the text least probable. It removes a
 // piece that no best split uses. It keeps all characters.
 //
-// Benchmark: BenchmarkTrain.
+// Benchmark: BenchmarkTrain, BenchmarkTrainThreads.
 func (t *UnigramTrainer) Prune(size int) {
-	usages, total := t.Usages()
-	sum := 0.0
+	var (
+		usages = t.Usages()
+		losses = make([]float64, len(t.pieces))
+	)
 
-	for _, u := range usages {
-		sum += u.count
-	}
+	RunBlocks(len(t.workers), len(t.pieces), func(worker, start, end int) {
+		lattice := t.workers[worker].lattice
+		for i := start; i < end; i++ {
+			losses[i] = usages.Loss(t.pieces[i].text, i, lattice)
+		}
+	})
 
-	var keep, rest []Piece
-
-	losses := map[string]float64{}
+	var (
+		keep []Piece
+		rest []int
+	)
 
 	for i, p := range t.pieces {
 		if IsChar(p.text) {
 			keep = append(keep, p)
-
-			continue
+		} else if losses[i] != NoLoss() {
+			rest = append(rest, i)
 		}
-
-		u := usages[i]
-		if u.count == 0 || !t.IsBest(p.text, i) {
-			continue
-		}
-
-		other := t.Others(p.text, i)
-
-		// Without the piece, its count goes to the pieces of its second best split.
-		var (
-			logSum  = math.Log(sum + u.count*float64(len(other)-1))
-			without = 0.0
-		)
-
-		for _, id := range other {
-			without += math.Log(usages[id].count+u.count) - logSum
-		}
-
-		with := math.Log(u.count) - math.Log(sum)
-		losses[p.text] = u.words / total * (with - without)
-		rest = append(rest, p)
 	}
 
-	slices.SortFunc(rest, func(a, b Piece) int {
+	slices.SortFunc(rest, func(a, b int) int {
 		return cmp.Or(
-			cmp.Compare(losses[b.text], losses[a.text]),
-			strings.Compare(a.text, b.text),
+			cmp.Compare(losses[b], losses[a]),
+			cmp.Compare(t.pieces[a].rank, t.pieces[b].rank),
 		)
 	})
 
-	rest = rest[:min(len(rest), max(0, size-len(keep)))]
-	t.pieces = slices.Concat(keep, rest)
+	for _, i := range rest[:min(len(rest), max(0, size-len(keep)))] {
+		keep = append(keep, t.pieces[i])
+	}
+
+	t.pieces = keep
 }
 
-// IsBest tells if the best split of the text of piece i is the piece itself.
-func (t *UnigramTrainer) IsBest(text string, i int) bool {
-	path := t.lattice.Split(text)
+// Loss gives how much less probable the text is without piece i, which has a text. It gives
+// NoLoss for a character, and for a piece that no best split uses.
+//
+// Benchmark: BenchmarkTrain, BenchmarkTrainThreads.
+func (u *Usages) Loss(text string, i int, lattice *Lattice) float64 {
+	use := u.pieces[i]
+	if IsChar(text) || use.count == 0 || !lattice.IsBest(text, i) {
+		return NoLoss()
+	}
+
+	other := lattice.Others(text, i)
+
+	// Without the piece, its count goes to the pieces of its second best split.
+	var (
+		logSum  = math.Log(u.sum + use.count*float64(len(other)-1))
+		without = 0.0
+	)
+
+	for _, tok := range other {
+		without += math.Log(u.pieces[tok.id].count+use.count) - logSum
+	}
+
+	with := math.Log(use.count) - math.Log(u.sum)
+
+	return use.words / u.total * (with - without)
+}
+
+// NoLoss is the loss of a piece that is not in the list to compare.
+func NoLoss() float64 {
+	return math.Inf(-1)
+}
+
+// IsBest tells if the best split of the text of token i is the token itself.
+func (l *Lattice) IsBest(text string, i int) bool {
+	path := l.Split(text)
 
 	return len(path) == 1 && int(path[0].id) == i
 }
 
-// Others gives the pieces of the best split of the text of piece i that does not use the
-// piece. There is always one: the characters.
+// Others gives the best split of the text of token i that does not use the token. For a piece
+// there is always one: the characters.
 //
-// Benchmark: BenchmarkTrain.
-func (t *UnigramTrainer) Others(text string, i int) []int32 {
-	t.lattice.skip = int32(i) //nolint:gosec // less than IDMask
-	path := t.lattice.Split(text)
-	t.lattice.skip = NoToken
+// Benchmark: BenchmarkTrain, BenchmarkTrainThreads.
+func (l *Lattice) Others(text string, i int) []LatticeEnd {
+	l.skip = int32(i) //nolint:gosec // less than IDMask
+	path := l.Split(text)
+	l.skip = NoToken
 
-	ids := make([]int32, 0, len(path))
-
-	for _, tok := range path {
-		ids = append(ids, tok.id)
-	}
-
-	return ids
+	return path
 }
 
 // Finish makes the vocabulary: the base tokens with their values, then the most probable

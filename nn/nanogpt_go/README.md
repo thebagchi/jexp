@@ -183,14 +183,18 @@ nanogpt_go has 8 tokenizers. All of them are Go code in `tokenizer/`:
 
    | Tokenizer | Vocabulary | Tokens | Bytes per token | Training (s) | Encoding (MB/s) |
    |---|---|---|---|---|---|
-   | `char` | 65 | 111,539 | 1.000 | 0.10 | 34.4 |
-   | `byte` | 256 | 111,539 | 1.000 | 0.03 | 33.8 |
-   | `bytebpe` | 1,000 | 49,643 | 2.247 | 0.07 | 25.4 |
-   | `spbpe` | 1,000 | 47,358 | 2.355 | 0.13 | 20.9 |
-   | `unigram` | 1,000 | 49,449 | 2.256 | 1.85 | 20.1 |
-   | `wordpiece` | 1,000 | 49,977 | 2.232 | 0.08 | 49.7 |
-   | `superbpe` | 1,000 | 44,072 | 2.531 | 0.30 | 17.9 |
-   | `gpt4bpe` | 1,000 | 45,917 | 2.429 | 0.08 | 24.6 |
+   | `char` | 65 | 111,539 | 1.000 | 0.10 | 482 |
+   | `byte` | 256 | 111,539 | 1.000 | 0.03 | 33.2 |
+   | `bytebpe` | 1,000 | 49,643 | 2.247 | 0.05 | 34.0 |
+   | `spbpe` | 1,000 | 47,358 | 2.355 | 0.07 | 29.6 |
+   | `unigram` | 1,000 | 49,449 | 2.256 | 0.47 | 28.7 |
+   | `wordpiece` | 1,000 | 49,977 | 2.232 | 0.05 | 75.0 |
+   | `superbpe` | 1,000 | 44,072 | 2.531 | 0.16 | 25.3 |
+   | `gpt4bpe` | 1,000 | 45,917 | 2.429 | 0.05 | 33.7 |
+
+   The training of `unigram` uses all CPU cores (6 in this table). With one core, it takes 1.44 s.
+   The global option `--threads=N` sets the number of cores, for example `./nanogpt_go --threads=2 tokens --input=...`.
+   The tokens are the same for each number of cores.
 
    `superbpe` makes the first 90% of its tokens inside words, as `bytebpe`.
    Then it makes tokens that can have more than one word.

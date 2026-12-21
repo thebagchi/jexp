@@ -1,9 +1,11 @@
 package internal
 
 import (
+	"fmt"
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"unicode"
@@ -206,6 +208,26 @@ func BenchmarkTrain(b *testing.B) {
 
 			for b.Loop() {
 				if _, err := Train(k.kind, text, BenchSize); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
+// BenchmarkTrainThreads measures the training of KindUnigram on README.md with different
+// numbers of goroutines.
+func BenchmarkTrainThreads(b *testing.B) {
+	text := ReadReadme(b)
+
+	for _, threads := range []int{1, 2, 4, runtime.NumCPU()} {
+		b.Run(fmt.Sprintf("threads=%d", threads), func(b *testing.B) {
+			opt := NewOptions(KindUnigram, BenchSize).WithThreads(threads)
+
+			b.SetBytes(int64(len(text)))
+
+			for b.Loop() {
+				if _, err := TrainWith(text, opt); err != nil {
 					b.Fatal(err)
 				}
 			}

@@ -40,11 +40,17 @@ type Word struct {
 type Options struct {
 	kind             Kind
 	size, transition int
+	threads          int
 }
 
 // NewOptions gives the options for a vocabulary of at most size tokens.
 func NewOptions(kind Kind, size int) Options {
-	return Options{kind: kind, size: size, transition: DefaultTransition(size)}
+	return Options{
+		kind:       kind,
+		size:       size,
+		transition: DefaultTransition(size),
+		threads:    0,
+	}
 }
 
 // WithTransition gives o with the number of tokens of stage 1 of KindSuperBPE: the tokens that
@@ -52,6 +58,15 @@ func NewOptions(kind Kind, size int) Options {
 // of the vocabulary; the default is 90% of the size. The other kinds do not use it.
 func (o Options) WithTransition(tokens int) Options {
 	o.transition = tokens
+
+	return o
+}
+
+// WithThreads gives o with n goroutines; less than 1 gives one for each CPU, as the default.
+// Only the training of KindUnigram uses more than one. The vocabulary is the same for each
+// number.
+func (o Options) WithThreads(n int) Options {
+	o.threads = n
 
 	return o
 }
@@ -84,7 +99,7 @@ func TrainWith(text string, o Options) (*Vocab, error) {
 	case KindSentenceBPE, KindWordPiece:
 		return TrainJoins(kind, words, BaseTokens(words, size), size)
 	case KindUnigram:
-		return TrainUnigram(words, BaseTokens(words, size), size)
+		return TrainUnigram(words, BaseTokens(words, size), o)
 	case KindSuperBPE:
 		return TrainSuper(text, words, o)
 	case KindChars:

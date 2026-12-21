@@ -22,8 +22,8 @@ import (
 const (
 	Usage = `usage: nanogpt_go [--threads=N] [--kernels=NAME] <command> [arguments]
 
-  --threads=N      goroutines of the model, and to read and write model files
-                   (default: one for each CPU)
+  --threads=N      goroutines of the model, to read and write model files, and
+                   to train a tokenizer (default: one for each CPU)
   --kernels=NAME   matmul kernels: avx2, sse (amd64), neon (arm64), go
                    (default: the best of this CPU)
 
@@ -92,10 +92,8 @@ func Run(errOut io.Writer, args []string) int {
 		},
 		"gguf":   gguf.RunArgs,
 		"sample": sample.RunArgs,
-		"tokens": func(args []string, _ gpt.Exec) error {
-			return tokens.RunArgs(args)
-		},
-		"train": train.RunArgs,
+		"tokens": tokens.RunArgs,
+		"train":  train.RunArgs,
 	}
 
 	run, ok := commands[args[0]]

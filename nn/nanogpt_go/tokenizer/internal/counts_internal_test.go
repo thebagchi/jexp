@@ -75,21 +75,30 @@ func TestTextCounts(t *testing.T) {
 		"readme": CountWords(split, ReadReadme(t)),
 		"random": random,
 	} {
-		counts := NewTextCounts(known)
-		for _, w := range words {
-			counts.Add(w)
-		}
+		var (
+			parts = 3
+			got   = map[string]int{}
+			nodes = 0
+		)
 
-		got := map[string]int{}
-		for node, text := range counts.texts[1:] {
-			got[text] = counts.counts[node+1]
+		// Each of the parts has other texts.
+		for part := range parts {
+			counts := NewTextCounts(known, part, parts)
+			for _, w := range words {
+				counts.Add(w)
+			}
+
+			for node, text := range counts.texts[1:] {
+				got[text] = counts.counts[node+1]
+				nodes++
+			}
 		}
 
 		if want := SlowCounts(words, known); !maps.Equal(got, want) {
 			t.Errorf("%s: got %d texts, want other %d", name, len(got), len(want))
 		}
 
-		if len(got) != len(counts.texts)-1 {
+		if len(got) != nodes {
 			t.Errorf("%s: a text has two nodes", name)
 		}
 	}

@@ -31,8 +31,11 @@ type TextNode struct {
 }
 
 // TextCounts counts the valid texts (Scripts.Valid) of known characters. Node 0 is the empty
-// text.
+// text. It counts only the texts whose first character has the remainder part after a division
+// by parts, thus more goroutines can share the work.
 type TextCounts struct {
+	part    rune
+	parts   rune
 	scripts *Scripts
 	known   map[string]bool
 	word    []WordChar
@@ -48,10 +51,13 @@ const (
 )
 
 // NewTextCounts gives the counts of no words. known has the characters that a text can have.
+// With part 0 of 1 it counts all texts.
 //
 // Benchmark: BenchmarkTrain.
-func NewTextCounts(known []string) *TextCounts {
+func NewTextCounts(known []string, part, parts int) *TextCounts {
 	c := &TextCounts{
+		part:    rune(part),  //nolint:gosec // less than parts
+		parts:   rune(parts), //nolint:gosec // the number of goroutines
 		scripts: NewScripts(),
 		known:   make(map[string]bool, len(known)),
 		word:    nil,
@@ -77,9 +83,30 @@ func (c *TextCounts) Add(w Word) {
 	start := 0
 
 	for i := range c.word {
-		c.AddStarts(w, start, c.word[i:min(len(c.word), i+MaxChars)])
+		if c.word[i].char%c.parts == c.part {
+			c.AddStarts(w, start, c.word[i:min(len(c.word), i+MaxChars)])
+		}
+
 		start = c.word[i].end
 	}
+}
+
+// Pieces gives the texts that occur MinCount times and the characters. The value is the count
+// times the length.
+//
+// Benchmark: BenchmarkTrain.
+func (c *TextCounts) Pieces() []Piece {
+	var pieces []Piece
+
+	for node, n := range c.counts {
+		text := c.texts[node]
+		if n >= MinCount || n > 0 && IsChar(text) {
+			value := float64(n * utf8.RuneCountInString(text))
+			pieces = append(pieces, Piece{text: text, value: value, rank: 0})
+		}
+	}
+
+	return pieces
 }
 
 // ReadChars sets c.word to the characters of a text.

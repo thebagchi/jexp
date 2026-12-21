@@ -44,7 +44,15 @@ type Trie struct {
 // NewTrie makes the trie of the tokens; the id of a token is its position. It leaves out
 // the empty tokens and the bytes that are not a character of their own.
 func NewTrie(tokens []string) (*Trie, error) {
-	b := NewTrieBuilder(tokens)
+	return NewSortedTrie(tokens, SortedIDs(tokens))
+}
+
+// NewSortedTrie makes the trie of the tokens with the ids. The ids are in the order of the
+// texts of the tokens.
+//
+// Benchmark: BenchmarkNewVocab, BenchmarkTrain.
+func NewSortedTrie(tokens []string, ids []int32) (*Trie, error) {
+	b := NewTrieBuilder(tokens, ids)
 
 	for len(b.work) > 0 {
 		w := b.work[len(b.work)-1]
@@ -98,30 +106,39 @@ type TrieWork struct {
 	place, lo, hi, depth int
 }
 
-// NewTrieBuilder sorts the tokens and adds the root. Equal tokens stay in the order of their
-// ids.
+// SortedIDs gives the ids of the tokens that a trie can have, in the order of the texts. Equal
+// tokens stay in the order of their ids.
 //
 // Benchmark: BenchmarkNewVocab.
-func NewTrieBuilder(tokens []string) *TrieBuilder {
+func SortedIDs(tokens []string) []int32 {
+	ids := make([]int32, 0, len(tokens))
+
+	for id, tok := range tokens {
+		if tok != "" && utf8.ValidString(tok) {
+			ids = append(ids, int32(id))
+		}
+	}
+
+	slices.SortFunc(ids, func(x, y int32) int {
+		return cmp.Or(strings.Compare(tokens[x], tokens[y]), cmp.Compare(x, y))
+	})
+
+	return ids
+}
+
+// NewTrieBuilder gives a builder with the root. The ids are in the order of the texts.
+//
+// Benchmark: BenchmarkNewVocab.
+func NewTrieBuilder(tokens []string, ids []int32) *TrieBuilder {
 	b := &TrieBuilder{
-		texts:  make([]string, 0, len(tokens)),
-		ids:    make([]int32, 0, len(tokens)),
+		texts:  make([]string, 0, len(ids)),
+		ids:    ids,
 		nodes:  nil,
 		used:   nil,
 		free:   nil,
 		labels: nil,
 		work:   nil,
 	}
-
-	for id, tok := range tokens {
-		if tok != "" && utf8.ValidString(tok) {
-			b.ids = append(b.ids, int32(id))
-		}
-	}
-
-	slices.SortFunc(b.ids, func(x, y int32) int {
-		return cmp.Or(strings.Compare(tokens[x], tokens[y]), cmp.Compare(x, y))
-	})
 
 	for _, id := range b.ids {
 		b.texts = append(b.texts, tokens[id])

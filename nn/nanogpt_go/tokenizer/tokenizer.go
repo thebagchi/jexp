@@ -34,7 +34,7 @@ const (
 type Merge = internal.Merge
 
 // Options are the settings of TrainWith. WithTransition gives a copy with another number of
-// tokens for stage 1 of SuperBPE.
+// tokens for stage 1 of SuperBPE, and WithThreads one with another number of goroutines.
 type Options = internal.Options
 
 // The errors of LoadVocab, Encode and Train.
@@ -67,7 +67,9 @@ func Train(kind Kind, text string, size int) (*Vocab, error) {
 }
 
 // NewOptions gives the options of TrainWith for a vocabulary of at most size tokens. For
-// KindSuperBPE, 90% of the tokens are in one word; WithTransition changes this.
+// KindSuperBPE, 90% of the tokens are in one word; WithTransition changes this. The training of
+// KindUnigram uses one goroutine for each CPU; WithThreads changes this. The vocabulary is the
+// same for each number of goroutines.
 //
 // Example:
 //
@@ -81,6 +83,8 @@ func Train(kind Kind, text string, size int) (*Vocab, error) {
 //	}
 //
 //	fmt.Println(vocab.Size(), "tokens")
+//
+//	opt = tokenizer.NewOptions(tokenizer.KindUnigram, 270).WithThreads(2)
 func NewOptions(kind Kind, size int) Options {
 	return internal.NewOptions(kind, size)
 }
