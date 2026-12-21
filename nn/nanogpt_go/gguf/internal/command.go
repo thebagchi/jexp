@@ -127,7 +127,9 @@ func Run(opt Options) error {
 		return fmt.Errorf("gguf: %w", err)
 	}
 
-	m, info, err := gpt.Load(opt.model)
+	m, info, err := gpt.LoadWith(gpt.NewLoadOptions(opt.model).
+		WithExec(gpt.NewExec().WithThreads(opt.threads)).
+		WithoutOptimizer())
 	if err != nil {
 		return fmt.Errorf("gguf: %w", err)
 	}

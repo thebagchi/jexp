@@ -19,6 +19,9 @@ type Info = internal.Info
 // Exec is the number of goroutines and the kernel set of a model.
 type Exec = internal.Exec
 
+// LoadOptions are the settings of LoadWith.
+type LoadOptions = internal.LoadOptions
+
 // AdamW are the settings of one step of the optimizer, GPT.Update.
 type AdamW = internal.AdamW
 
@@ -71,6 +74,43 @@ func New(cfg Config) *GPT {
 //	fmt.Println(info.Dataset(), model.Config().VocabSize())
 func Load(path string) (*GPT, Info, error) {
 	return internal.Load(path)
+}
+
+// NewLoadOptions gives the settings of LoadWith to read a file as Load. WithExec sets the
+// goroutines and the kernel set; WithoutOptimizer leaves out the AdamW state, which has twice the
+// size of the parameters.
+//
+// Example:
+//
+//	opt := gpt.NewLoadOptions("out/ckpt.bin").
+//		WithExec(gpt.NewExec().WithThreads(4)).
+//		WithoutOptimizer()
+//
+//	model, info, err := gpt.LoadWith(opt)
+//	if err != nil {
+//		return err
+//	}
+//
+//	fmt.Println(model.Threads(), info.HasOptimizer()) // 4 false
+func NewLoadOptions(path string) LoadOptions {
+	return internal.NewLoadOptions(path)
+}
+
+// LoadWith reads a model file with the settings opt. It also applies the goroutines and the
+// kernel set of opt to the model.
+//
+// Example:
+//
+//	opt := gpt.NewLoadOptions("out/ckpt.bin").WithoutOptimizer()
+//
+//	model, _, err := gpt.LoadWith(opt)
+//	if err != nil {
+//		return err
+//	}
+//
+//	model.Eval()
+func LoadWith(opt LoadOptions) (*GPT, Info, error) {
+	return internal.LoadWith(opt)
 }
 
 // NewConfig gives the size of a model with the block size and the vocabulary size; the

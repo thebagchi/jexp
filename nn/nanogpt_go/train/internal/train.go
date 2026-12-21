@@ -191,7 +191,7 @@ func (t *Trainer) Setup(ex gpt.Exec) error {
 		}
 	}
 
-	if err := t.InitModel(); err != nil {
+	if err := t.InitModel(ex); err != nil {
 		return err
 	}
 
@@ -231,7 +231,7 @@ func (t *Trainer) Setup(ex gpt.Exec) error {
 
 // InitModel makes the model as init_from says: scratch, resume, or a model file. Then
 // it crops the block size if block_size is smaller than the block size of the model.
-func (t *Trainer) InitModel() error {
+func (t *Trainer) InitModel(ex gpt.Exec) error {
 	s := &t.s
 
 	switch s.initFrom {
@@ -255,11 +255,11 @@ func (t *Trainer) InitModel() error {
 		t.Printf("Initializing from the model file %s\n", s.initFrom)
 	}
 
-	return t.LoadModel()
+	return t.LoadModel(ex)
 }
 
-// LoadModel loads the model of init_from (resume or a model file).
-func (t *Trainer) LoadModel() error {
+// LoadModel loads the model of init_from (resume or a model file) with the goroutines of ex.
+func (t *Trainer) LoadModel(ex gpt.Exec) error {
 	var (
 		s      = &t.s
 		resume = s.initFrom == InitResume
@@ -270,15 +270,18 @@ func (t *Trainer) LoadModel() error {
 		path = filepath.Join(s.outDir, ModelFile)
 	}
 
-	m, info, err := gpt.Load(path)
+	opt := gpt.NewLoadOptions(path).WithExec(ex)
+	if !resume {
+		opt = opt.WithoutOptimizer() // a new run: no AdamW state
+	}
+
+	m, info, err := gpt.LoadWith(opt)
 	if err != nil {
 		return fmt.Errorf("init_from: %w", err)
 	}
 
 	if resume {
 		t.iterNum, t.bestVal = info.IterNum(), float64(info.BestValLoss())
-	} else {
-		m.ResetOptimizer() // a new run: no AdamW state
 	}
 
 	// the size of the model comes from the file, as model_args in train.py

@@ -205,8 +205,8 @@ func Run(opt Options, ex gpt.Exec) error {
 
 // LoadModel loads the model and its vocabulary: a GGUF file (extension .gguf) with its
 // own vocabulary, or a model file of nanogpt_go with the vocabulary of its data set. The
-// option vocab replaces the vocabulary of both. ex has the number of goroutines that read a GGUF
-// file.
+// option vocab replaces the vocabulary of both. ex has the number of goroutines that read
+// the file.
 func LoadModel(opt *Options, ex gpt.Exec) (*gpt.GPT, *tokenizer.Vocab, error) {
 	var (
 		m       *gpt.GPT
@@ -225,7 +225,9 @@ func LoadModel(opt *Options, ex gpt.Exec) (*gpt.GPT, *tokenizer.Vocab, error) {
 	default:
 		var info gpt.Info
 
-		m, info, err = gpt.Load(opt.model)
+		m, info, err = gpt.LoadWith(gpt.NewLoadOptions(opt.model).
+			WithExec(ex).
+			WithoutOptimizer())
 		dataset = info.Dataset()
 	}
 

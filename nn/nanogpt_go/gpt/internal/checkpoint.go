@@ -13,6 +13,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"sync"
 )
 
 // FileMagic and FileVersion are the first two values of a model file.
@@ -26,14 +27,16 @@ const (
 	DatasetLen = 64
 )
 
-// HeaderPad fills the header up to 256 bytes.
+// HeaderLen is the size of the header; HeaderPad fills it up.
 const (
+	HeaderLen = 256
 	HeaderPad = 144
 )
 
-// IoChunk is the number of floats that one read or one write moves.
+// IoChunk is the number of floats that one read or one write moves: 256 KiB, which fit in the
+// L2 cache.
 const (
-	IoChunk = 1 << 20
+	IoChunk = 1 << 16
 )
 
 // ErrModelFile is the error for a file that is not a model file of this version.
@@ -56,6 +59,36 @@ type Info struct {
 	bestValLoss float32
 	// hasOptimizer tells Save to write the AdamW state; Load sets it if the file has it.
 	hasOptimizer bool
+}
+
+// LoadOptions are the settings of LoadWith: the file, the run-time settings of the model, and
+// whether the AdamW state of the file is left out.
+type LoadOptions struct {
+	path        string
+	exec        Exec
+	noOptimizer bool
+}
+
+// NewLoadOptions gives the settings to read a model file as Load: all of the file, with one
+// goroutine for each CPU and the best kernel set.
+func NewLoadOptions(path string) LoadOptions {
+	return LoadOptions{path: path, exec: NewExec(), noOptimizer: false}
+}
+
+// WithExec gives o with run-time settings: LoadWith reads the file with the goroutines of e, and
+// applies e to the model.
+func (o LoadOptions) WithExec(e Exec) LoadOptions {
+	o.exec = e
+
+	return o
+}
+
+// WithoutOptimizer gives o without the AdamW state and its step count: it has twice the size of
+// the parameters, and only a training that continues needs it.
+func (o LoadOptions) WithoutOptimizer() LoadOptions {
+	o.noOptimizer = true
+
+	return o
 }
 
 // FileHeader is the first 256 bytes of a model file.
@@ -122,38 +155,66 @@ func WriteHeader(w io.Writer, h *FileHeader) error {
 
 // Load reads a model file.
 func Load(path string) (*GPT, Info, error) {
-	var info Info
+	return LoadWith(NewLoadOptions(path))
+}
 
-	raw, err := os.Open(path)
+// LoadWith reads a model file with the settings opt.
+func LoadWith(opt LoadOptions) (*GPT, Info, error) {
+	f, err := os.Open(opt.path)
 	if err != nil {
-		return nil, info, fmt.Errorf("load the model: %w", err)
+		return nil, Info{}, fmt.Errorf("load the model: %w", err)
 	}
 
 	defer func() {
-		_ = raw.Close()
+		_ = f.Close()
 	}()
 
-	r := bufio.NewReader(raw)
-
-	h, err := ReadHeader(r)
+	m, info, err := ReadModel(f, opt)
 	if err != nil {
-		return nil, info, fmt.Errorf("%s: %w", path, err)
-	}
-
-	if h.magic != FileMagic || h.version != FileVersion {
-		return nil, info, fmt.Errorf("%s: %w (magic %d, version %d)", path, ErrModelFile,
-			h.magic, h.version)
-	}
-
-	m := New(h.Config())
-	m.step = int(h.step)
-	info = h.Info()
-
-	if err := ReadState(m, r, info); err != nil {
-		return nil, info, fmt.Errorf("%s: %w", path, err)
+		return nil, Info{}, fmt.Errorf("%s: %w", opt.path, err)
 	}
 
 	return m, info, nil
+}
+
+// ReadModel reads the model of an open model file. It checks the size of the file before it
+// makes the model.
+func ReadModel(f *os.File, opt LoadOptions) (*GPT, Info, error) {
+	var info Info
+
+	st, err := f.Stat()
+	if err != nil {
+		return nil, info, fmt.Errorf("read the model: %w", err)
+	}
+
+	h, err := ReadHeader(f)
+	if err != nil {
+		return nil, info, err
+	}
+
+	if h.magic != FileMagic || h.version != FileVersion {
+		return nil, info, fmt.Errorf("%w (magic %d, version %d)", ErrModelFile, h.magic,
+			h.version)
+	}
+
+	if err := h.Check(st.Size()); err != nil {
+		return nil, info, err
+	}
+
+	m := New(h.Config())
+	if err := m.Apply(opt.exec); err != nil {
+		return nil, info, err
+	}
+
+	info = h.Info()
+
+	if opt.noOptimizer {
+		info.hasOptimizer = false // the step count stays 0
+	} else {
+		m.step = int(h.step)
+	}
+
+	return m, info, ReadState(m, f, info)
 }
 
 // Save writes the model to path: first to a temporary file in the same folder, then it
@@ -277,26 +338,55 @@ func WriteState(m *GPT, f io.Writer, h FileHeader) error {
 	return nil
 }
 
-// ReadState reads the parameters and, if info has it set, the AdamW state;
-// then it makes sure that the file has no more bytes.
+// ReadState reads the parameters and, if info has it set, the AdamW state.
 //
 // Benchmark: BenchmarkLoad.
-func ReadState(m *GPT, r *bufio.Reader, info Info) error {
-	parts := []*[]float32{&m.mem}
+func ReadState(m *GPT, r io.ReaderAt, info Info) error {
+	parts := [][]float32{m.mem}
+
 	if info.hasOptimizer {
 		m.m = make([]float32, len(m.mem))
 		m.v = make([]float32, len(m.mem))
-		parts = append(parts, &m.m, &m.v)
+		parts = append(parts, m.m, m.v)
 	}
+
+	at := int64(HeaderLen)
 
 	for _, p := range parts {
-		if err := ReadFloats(r, *p); err != nil {
+		if err := m.workers.ReadFloats(r, at, p); err != nil {
 			return err
 		}
+
+		at += int64(len(p) * BytesPerFloat)
 	}
 
-	if _, err := r.ReadByte(); !errors.Is(err, io.EOF) {
-		return fmt.Errorf("%w: extra bytes at the end", ErrModelFile)
+	return nil
+}
+
+// Check makes sure that the model size in the header is a possible one, and that it gives the
+// size of the file. The estimate with float64 values cannot overflow, as the sizes of a damaged
+// header could.
+func (h *FileHeader) Check(size int64) error {
+	var (
+		cfg    = h.Config()
+		c      = float64(cfg.nEmbd)
+		rows   = float64(cfg.vocabSize) + float64(cfg.blockSize) + c*float64(cfg.nLayer)
+		about  = c * rows
+		copies = 1
+	)
+
+	low := min(cfg.vocabSize, cfg.blockSize, cfg.nLayer, cfg.nHead, cfg.nEmbd)
+	if low < 1 || cfg.nEmbd%cfg.nHead != 0 || about > float64(size) {
+		return fmt.Errorf("%w: model size %+v", ErrModelFile, cfg)
+	}
+
+	if h.hasOptimizer != 0 {
+		copies = ParamCopies - 1 // no gradients
+	}
+
+	want := int64(HeaderLen + copies*ParamCount(cfg)*BytesPerFloat)
+	if size != want {
+		return fmt.Errorf("%w: %d bytes, not %d", ErrModelFile, size, want)
 	}
 
 	return nil
@@ -324,13 +414,20 @@ func (h *FileHeader) Info() Info {
 	}
 }
 
-// WriteFloats writes x in parts of IoChunk floats, so that no large byte buffer is needed.
+// WriteFloats writes x in parts of IoChunk floats, with one buffer for all parts.
 //
 // Benchmark: BenchmarkSave.
 func WriteFloats(w io.Writer, x []float32) error {
+	buf := make([]byte, min(len(x), IoChunk)*BytesPerFloat)
+
 	for start := 0; start < len(x); start += IoChunk {
 		part := x[start:min(start+IoChunk, len(x))]
-		if err := binary.Write(w, binary.LittleEndian, part); err != nil {
+
+		for i, v := range part {
+			binary.LittleEndian.PutUint32(buf[i*BytesPerFloat:], math.Float32bits(v))
+		}
+
+		if _, err := w.Write(buf[:len(part)*BytesPerFloat]); err != nil {
 			return fmt.Errorf("write the floats: %w", err)
 		}
 	}
@@ -338,15 +435,47 @@ func WriteFloats(w io.Writer, x []float32) error {
 	return nil
 }
 
-// ReadFloats fills x in parts of IoChunk floats.
+// ReadFloats fills x with the floats from position at of r. The goroutines read parts of IoChunk
+// floats, each into its own buffer.
 //
 // Benchmark: BenchmarkLoad.
-func ReadFloats(r io.Reader, x []float32) error {
-	for start := 0; start < len(x); start += IoChunk {
-		part := x[start:min(start+IoChunk, len(x))]
-		if err := binary.Read(r, binary.LittleEndian, part); err != nil {
-			return fmt.Errorf("read the floats: %w", err)
+func (p Pool) ReadFloats(r io.ReaderAt, at int64, x []float32) error {
+	var (
+		once   sync.Once
+		failed error
+	)
+
+	p.ParallelFor((len(x)+IoChunk-1)/IoChunk, func(s, e int) {
+		buf := make([]byte, min(len(x), IoChunk)*BytesPerFloat)
+
+		for i := s; i < e; i++ {
+			part := x[i*IoChunk : min((i+1)*IoChunk, len(x))]
+
+			err := ReadPart(r, at+int64(i*IoChunk*BytesPerFloat), part, buf)
+			if err != nil {
+				once.Do(func() {
+					failed = err
+				})
+
+				return
+			}
 		}
+	})
+
+	return failed
+}
+
+// ReadPart fills x with the floats from position at of r. buf has space for their bytes.
+//
+// Benchmark: BenchmarkLoad.
+func ReadPart(r io.ReaderAt, at int64, x []float32, buf []byte) error {
+	raw := buf[:len(x)*BytesPerFloat]
+	if _, err := r.ReadAt(raw, at); err != nil {
+		return fmt.Errorf("read the floats: %w", err)
+	}
+
+	for i := range x {
+		x[i] = math.Float32frombits(binary.LittleEndian.Uint32(raw[i*BytesPerFloat:]))
 	}
 
 	return nil

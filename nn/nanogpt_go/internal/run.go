@@ -22,7 +22,7 @@ import (
 const (
 	Usage = `usage: nanogpt_go [--threads=N] [--kernels=NAME] <command> [arguments]
 
-  --threads=N      goroutines of the model, and to read and write GGUF files
+  --threads=N      goroutines of the model, and to read and write model files
                    (default: one for each CPU)
   --kernels=NAME   matmul kernels: avx2, sse (amd64), neon (arm64), go
                    (default: the best of this CPU)

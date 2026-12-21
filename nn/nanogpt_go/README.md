@@ -422,7 +422,7 @@ GGUF is the model file format of llama.cpp. The `gguf` command writes a model fi
 - `--show=FILE` writes the keys and the tensors of a GGUF file.
 - The global option `--threads=N` sets the number of CPU cores for the conversion, for example `./nanogpt_go --threads=2 gguf --model=out-gpt2/ckpt.bin`.
   The default is all cores. The file is the same for each number of cores.
-  `sample` also uses this option when it reads a GGUF file.
+  `sample` and `train` also use this option when they read a model.
 
 The file has the architecture `gpt2` of llama.cpp. Thus, the programs of llama.cpp can use it, for example:
 
