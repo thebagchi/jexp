@@ -177,7 +177,7 @@ func Run(opt Options, ex gpt.Exec) error {
 		return err
 	}
 
-	m, vocab, err := LoadModel(&opt)
+	m, vocab, err := LoadModel(&opt, ex)
 	if err != nil {
 		return fmt.Errorf("sample: %w", err)
 	}
@@ -205,8 +205,9 @@ func Run(opt Options, ex gpt.Exec) error {
 
 // LoadModel loads the model and its vocabulary: a GGUF file (extension .gguf) with its
 // own vocabulary, or a model file of nanogpt_go with the vocabulary of its data set. The
-// option vocab replaces the vocabulary of both.
-func LoadModel(opt *Options) (*gpt.GPT, *tokenizer.Vocab, error) {
+// option vocab replaces the vocabulary of both. ex has the number of goroutines that read a GGUF
+// file.
+func LoadModel(opt *Options, ex gpt.Exec) (*gpt.GPT, *tokenizer.Vocab, error) {
 	var (
 		m       *gpt.GPT
 		vocab   *tokenizer.Vocab
@@ -214,11 +215,13 @@ func LoadModel(opt *Options) (*gpt.GPT, *tokenizer.Vocab, error) {
 		err     error
 	)
 
+	load := gguf.NewLoadOptions(opt.model).WithThreads(ex.Threads())
+
 	switch {
 	case strings.HasSuffix(opt.model, GGUFExt) && opt.quant != "":
-		m, vocab, err = gguf.LoadFloat(opt.model)
+		m, vocab, err = gguf.LoadWith(load.WithFloat())
 	case strings.HasSuffix(opt.model, GGUFExt):
-		m, vocab, err = gguf.Load(opt.model)
+		m, vocab, err = gguf.LoadWith(load)
 	default:
 		var info gpt.Info
 

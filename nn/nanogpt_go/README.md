@@ -420,6 +420,9 @@ GGUF is the model file format of llama.cpp. The `gguf` command writes a model fi
 - The default vocabulary is `vocab/<dataset>.bin`, as for `sample`.
 - The default output file is the model file with the extension `.gguf`.
 - `--show=FILE` writes the keys and the tensors of a GGUF file.
+- The global option `--threads=N` sets the number of CPU cores for the conversion, for example `./nanogpt_go --threads=2 gguf --model=out-gpt2/ckpt.bin`.
+  The default is all cores. The file is the same for each number of cores.
+  `sample` also uses this option when it reads a GGUF file.
 
 The file has the architecture `gpt2` of llama.cpp. Thus, the programs of llama.cpp can use it, for example:
 

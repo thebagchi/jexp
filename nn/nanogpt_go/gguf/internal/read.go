@@ -43,6 +43,7 @@ type File struct {
 	size     uint64
 	alignTo  uint64
 	position uint64
+	threads  int
 }
 
 // KeyValue is one key of the file and its value: uint8 ... float64, bool, string, a slice of
@@ -102,6 +103,7 @@ func ReadHeader(f *os.File) (*File, error) {
 			size:     uint64(st.Size()), //nolint:gosec // a file size is not negative
 			alignTo:  DefaultAlignment,
 			position: 0,
+			threads:  ThreadCount(0),
 		}
 		r = &Reader{r: bufio.NewReaderSize(f, ReadBuffer), file: g}
 	)
@@ -611,16 +613,21 @@ func (g *File) Tensor(name string) (Tensor, bool) {
 
 // ReadTensor reads the data of a tensor and changes it into float32 values.
 func (g *File) ReadTensor(name string) ([]float32, error) {
-	t, raw, err := g.RawTensor(name) // it checks the type and the size
-	if err != nil {
-		return nil, err
+	t, ok := g.Tensor(name)
+	if !ok {
+		return nil, fmt.Errorf("%w: tensor %s", ErrMissing, name)
 	}
 
 	n, _ := t.Elements()
 
-	x, err := Dequantize(t.typ, raw, n)
-	if err != nil {
+	// The size of a tensor of a known type is less than the file size (CheckTensors).
+	if _, err := RowBytes(t.typ, n); err != nil {
 		return nil, fmt.Errorf("tensor %s: %w", name, err)
+	}
+
+	x := make([]float32, n)
+	if err := g.ReadInto(name, x); err != nil {
+		return nil, err
 	}
 
 	return x, nil
@@ -629,16 +636,64 @@ func (g *File) ReadTensor(name string) ([]float32, error) {
 // ReadInto reads the data of a tensor as float32 values into x, which must have the size of
 // the tensor.
 func (g *File) ReadInto(name string, x []float32) error {
-	t, raw, err := g.RawTensor(name)
-	if err != nil {
-		return err
+	t, ok := g.Tensor(name)
+	if !ok {
+		return fmt.Errorf("%w: tensor %s", ErrMissing, name)
 	}
 
-	if err := Decode(t.typ, raw, x); err != nil {
-		return fmt.Errorf("tensor %s: %w", name, err)
+	if n, _ := t.Elements(); n != len(x) {
+		return fmt.Errorf(
+			"%w: tensor %s has %d values, not %d",
+			ErrFormat,
+			name,
+			n,
+			len(x),
+		)
 	}
 
-	return nil
+	return g.ReadParts(t, func(raw []byte, start, end int) error {
+		return DecodeInto(t.typ, raw, x[start:end])
+	})
+}
+
+// SetThreads sets the number of goroutines that read and convert a tensor; less than 1 gives
+// one for each CPU, as Open does.
+func (g *File) SetThreads(n int) {
+	g.threads = ThreadCount(n)
+}
+
+// ReadParts reads the data of a tensor in parts, with the goroutines of g, and calls fn with
+// the raw bytes of the values start..end-1. fn must not keep raw.
+func (g *File) ReadParts(t Tensor, fn func(raw []byte, start, end int) error) error {
+	n, _ := t.Elements()
+	if _, err := RowBytes(t.typ, n); err != nil {
+		return fmt.Errorf("tensor %s: %w", t.name, err)
+	}
+
+	var (
+		info = TypeInfos()[t.typ]
+		data = int64(g.dataAt + t.offset) //nolint:gosec // CheckTensors: in the file
+		bufs = make([][]byte, g.threads)
+	)
+
+	return RunParts(g.threads, n, func(worker, start, end int) error {
+		from, to := info.Bytes(start), info.Bytes(end)
+
+		if cap(bufs[worker]) < to-from {
+			bufs[worker] = make([]byte, to-from)
+		}
+
+		raw := bufs[worker][:to-from]
+		if _, err := g.f.ReadAt(raw, data+int64(from)); err != nil {
+			return fmt.Errorf("read the tensor %s: %w", t.name, err)
+		}
+
+		if err := fn(raw, start, end); err != nil {
+			return fmt.Errorf("tensor %s: %w", t.name, err)
+		}
+
+		return nil
+	})
 }
 
 // RawTensor gives a tensor and the bytes of its data, as they are in the file.

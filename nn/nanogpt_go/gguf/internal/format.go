@@ -106,6 +106,11 @@ type TypeInfo struct {
 	blockBytes int
 }
 
+// Bytes gives the number of bytes of n values; n is a multiple of the block length.
+func (i TypeInfo) Bytes(n int) int {
+	return n / i.blockLen * i.blockBytes
+}
+
 // TypeInfos gives the information about each tensor type that this package reads.
 func TypeInfos() map[Type]TypeInfo {
 	return map[Type]TypeInfo{
@@ -161,7 +166,7 @@ func RowBytes(t Type, n int) (int, error) {
 			t, info.blockLen)
 	}
 
-	return n / info.blockLen * info.blockBytes, nil
+	return info.Bytes(n), nil
 }
 
 // Align gives the smallest multiple of align that is not less than n.

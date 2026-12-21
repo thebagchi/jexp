@@ -77,7 +77,8 @@ func TestUnknownType(t *testing.T) {
 		name: "x",
 		dims: []uint64{1 << 31, 1 << 31},
 		typ:  1 << 20,
-		data: nil,
+		x:    nil,
+		size: 0,
 	}}
 
 	g, err := OpenBytes(t, EncodeKeys(t, b))

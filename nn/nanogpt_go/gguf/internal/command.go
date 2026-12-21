@@ -32,13 +32,22 @@ const (
 // Options are the options of the gguf command.
 type Options struct {
 	model, vocab, out, typ, name, show string
+	threads                            int
 }
 
 // NewOptions gives the options to write the GGUF file of a model file: out is the model file
 // with the extension .gguf, the matrices are float32, and the vocabulary is the one of the
 // data set of the model.
 func NewOptions(model string) Options {
-	return Options{model: model, vocab: "", out: "", typ: "f32", name: "", show: ""}
+	return Options{
+		model:   model,
+		vocab:   "",
+		out:     "",
+		typ:     "f32",
+		name:    "",
+		show:    "",
+		threads: 0,
+	}
 }
 
 // WithOut gives o with the GGUF file to write.
@@ -62,12 +71,22 @@ func (o Options) WithVocab(path string) Options {
 	return o
 }
 
-// RunArgs reads the command line arguments and runs the command.
-func RunArgs(args []string) error {
+// WithThreads gives o with n goroutines that convert the values; less than 1 gives one for each
+// CPU.
+func (o Options) WithThreads(n int) Options {
+	o.threads = n
+
+	return o
+}
+
+// RunArgs reads the command line arguments and runs the command with the goroutines of ex.
+func RunArgs(args []string, ex gpt.Exec) error {
 	opt, err := ParseOptions(args)
 	if err != nil {
 		return err
 	}
+
+	opt = opt.WithThreads(ex.Threads())
 
 	if opt.show != "" {
 		return Show(os.Stdout, opt.show)
@@ -131,7 +150,7 @@ func Run(opt Options) error {
 	if err := Export(
 		m,
 		vocab,
-		NewExportOptions(out).WithType(typ).WithName(name),
+		NewExportOptions(out).WithType(typ).WithName(name).WithThreads(opt.threads),
 	); err != nil {
 		return fmt.Errorf("gguf: %w", err)
 	}

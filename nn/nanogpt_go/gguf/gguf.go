@@ -18,6 +18,9 @@ type Type = internal.Type
 // ExportOptions are the settings of Export.
 type ExportOptions = internal.ExportOptions
 
+// LoadOptions are the settings of LoadWith.
+type LoadOptions = internal.LoadOptions
+
 // Options are the options of the gguf command. Each With method gives a copy with other
 // values.
 type Options = internal.Options
@@ -108,6 +111,39 @@ func LoadFloat(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
 	return internal.LoadFloat(path)
 }
 
+// NewLoadOptions gives the settings of LoadWith to read a file as Load, with one goroutine for
+// each CPU. WithThreads sets the number of goroutines, WithFloat gives a float32 model.
+//
+// Example:
+//
+//	opt := gguf.NewLoadOptions("gpt2-q8_0.gguf").WithThreads(4)
+//
+//	model, vocab, err := gguf.LoadWith(opt)
+//	if err != nil {
+//		return err
+//	}
+//
+//	fmt.Println(model.Quantized(), vocab.Size())
+func NewLoadOptions(path string) LoadOptions {
+	return internal.NewLoadOptions(path)
+}
+
+// LoadWith reads a GGUF file as Load, with the settings opt.
+//
+// Example:
+//
+//	opt := gguf.NewLoadOptions("gpt2-q8_0.gguf").WithFloat().WithThreads(2)
+//
+//	model, _, err := gguf.LoadWith(opt)
+//	if err != nil {
+//		return err
+//	}
+//
+//	fmt.Println(model.Quantized()) // false
+func LoadWith(opt LoadOptions) (*gpt.GPT, *tokenizer.Vocab, error) {
+	return internal.LoadWith(opt)
+}
+
 // Export writes a model and its vocabulary as a GGUF file that llama.cpp can read.
 //
 // Example:
@@ -131,7 +167,8 @@ func Export(m *gpt.GPT, vocab *tokenizer.Vocab, opt ExportOptions) error {
 }
 
 // NewExportOptions gives the settings of Export to write out, with float32 matrices.
-// WithType sets the type of the matrices, WithName the model name.
+// WithType sets the type of the matrices, WithName the model name, WithThreads the number of
+// goroutines (one for each CPU if it is not set).
 //
 // Example:
 //
@@ -169,7 +206,7 @@ func ParseType(name string) (Type, error) {
 
 // NewOptions gives the options of the gguf command to write the GGUF file of a model file:
 // the model file with the extension .gguf, float32 matrices, and the vocabulary of the data
-// set of the model. WithOut, WithType and WithVocab change them.
+// set of the model. WithOut, WithType, WithVocab and WithThreads change them.
 //
 // Example:
 //
@@ -195,15 +232,16 @@ func Run(opt Options) error {
 	return internal.Run(opt)
 }
 
-// RunArgs is Run for the command line: args are the options of the command gguf. With
+// RunArgs is Run for the command line: args are the options of the command gguf, and ex
+// has the number of goroutines. With
 // --show=FILE it writes the keys and the tensors of a GGUF file.
 //
 // Example:
 //
 //	args := []string{"--model=out/ckpt.bin", "--type=q8_0"}
-//	if err := gguf.RunArgs(args); err != nil {
+//	if err := gguf.RunArgs(args, gpt.NewExec().WithThreads(4)); err != nil {
 //		return err
 //	}
-func RunArgs(args []string) error {
-	return internal.RunArgs(args)
+func RunArgs(args []string, ex gpt.Exec) error {
+	return internal.RunArgs(args, ex)
 }

@@ -83,12 +83,21 @@ var (
 	ErrModel = errors.New("GGUF model not supported")
 )
 
-// ExportOptions are the settings of Export: the output file, the type of the matrices and
-// the model name.
+// ExportOptions are the settings of Export: the output file, the type of the matrices, the
+// model name and the number of goroutines.
 type ExportOptions struct {
-	out  string
-	typ  Type
-	name string
+	out     string
+	typ     Type
+	name    string
+	threads int
+}
+
+// LoadOptions are the settings of LoadWith: the file, the reader of the quantized matrices and
+// the number of goroutines.
+type LoadOptions struct {
+	path    string
+	read    QuantReader
+	threads int
 }
 
 // TensorSpec is a tensor of the GGUF file for tensor index of package gpt: its name (with
@@ -102,10 +111,10 @@ type TensorSpec struct {
 	dims   func(c, v, t int) []int
 }
 
-// NewExportOptions gives the settings to write a GGUF file to out: float32 values and no
-// name.
+// NewExportOptions gives the settings to write a GGUF file to out: float32 values, no name,
+// and one goroutine for each CPU.
 func NewExportOptions(out string) ExportOptions {
-	return ExportOptions{out: out, typ: TypeF32, name: ""}
+	return ExportOptions{out: out, typ: TypeF32, name: "", threads: 0}
 }
 
 // WithType gives o with the type of the matrices: TypeF32, TypeF16, TypeQ8_0, TypeQ4_0 or
@@ -120,6 +129,35 @@ func (o ExportOptions) WithType(t Type) ExportOptions {
 // WithName gives o with the model name (general.name).
 func (o ExportOptions) WithName(name string) ExportOptions {
 	o.name = name
+
+	return o
+}
+
+// WithThreads gives o with n goroutines that convert the values; less than 1 gives one for each
+// CPU.
+func (o ExportOptions) WithThreads(n int) ExportOptions {
+	o.threads = n
+
+	return o
+}
+
+// NewLoadOptions gives the settings to read a GGUF file as Load: the quantized matrices stay
+// quantized, and one goroutine for each CPU.
+func NewLoadOptions(path string) LoadOptions {
+	return LoadOptions{path: path, read: ReadQuants, threads: 0}
+}
+
+// WithFloat gives o for a model with float32 values only, as LoadFloat.
+func (o LoadOptions) WithFloat() LoadOptions {
+	o.read = NoQuants
+
+	return o
+}
+
+// WithThreads gives o with n goroutines that read and convert the values; less than 1 gives one
+// for each CPU.
+func (o LoadOptions) WithThreads(n int) LoadOptions {
+	o.threads = n
 
 	return o
 }
@@ -212,6 +250,7 @@ func Export(m *gpt.GPT, vocab *tokenizer.Vocab, opt ExportOptions) error {
 			cfg.VocabSize())
 	}
 
+	b.SetThreads(opt.threads)
 	SetModelKeys(b, cfg, opt)
 	SetVocabKeys(b, vocab, cfg.VocabSize())
 
@@ -342,12 +381,12 @@ func OrderedSpecs(layers int) []LayerSpec {
 // vocabulary: the key nanogpt_go.vocab, or the tokens of a byte-level BPE. The quantized
 // matrices stay quantized (qload.go).
 func Load(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
-	return LoadWith(path, ReadQuants)
+	return LoadWith(NewLoadOptions(path))
 }
 
 // LoadFloat reads a GGUF file as Load; all tensors become float32.
 func LoadFloat(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
-	return LoadWith(path, NoQuants)
+	return LoadWith(NewLoadOptions(path).WithFloat())
 }
 
 // QuantReader gives the quantized matrices of a GGUF file for a model of size cfg:
@@ -361,25 +400,27 @@ func NoQuants(*File, gpt.Config) ([gpt.NumTensors]*algo.QMatrix, error) {
 	return none, nil
 }
 
-// LoadWith reads a GGUF file as Load, with the quantized matrices of read.
-func LoadWith(path string, read QuantReader) (*gpt.GPT, *tokenizer.Vocab, error) {
-	g, err := Open(path)
+// LoadWith reads a GGUF file as Load, with the settings opt.
+func LoadWith(opt LoadOptions) (*gpt.GPT, *tokenizer.Vocab, error) {
+	g, err := Open(opt.path)
 	if err != nil {
 		return nil, nil, err
 	}
+
+	g.SetThreads(opt.threads)
 
 	defer func() {
 		_ = g.Close()
 	}()
 
-	m, err := LoadModel(g, read)
+	m, err := LoadModel(g, opt.read)
 	if err != nil {
-		return nil, nil, fmt.Errorf("%s: %w", path, err)
+		return nil, nil, fmt.Errorf("%s: %w", opt.path, err)
 	}
 
 	vocab, err := LoadVocab(g)
 	if err != nil {
-		return nil, nil, fmt.Errorf("%s: %w", path, err)
+		return nil, nil, fmt.Errorf("%s: %w", opt.path, err)
 	}
 
 	return m, vocab, nil

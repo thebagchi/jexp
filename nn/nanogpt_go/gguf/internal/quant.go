@@ -236,14 +236,14 @@ func BF16ToFloat(h uint16) float32 {
 func Dequantize(t Type, raw []byte, n int) ([]float32, error) {
 	out := make([]float32, n)
 
-	return out, Decode(t, raw, out)
+	return out, DecodeInto(t, raw, out)
 }
 
-// Decode changes the raw bytes of len(out) values of type t into float32 values. The decoder of
-// a type without blocks (blocks of one value) decodes all values in one call.
+// DecodeInto changes the raw bytes of len(out) values of type t into float32 values. The
+// decoder of a type without blocks (blocks of one value) decodes all values in one call.
 //
 // Benchmark: BenchmarkBlocks.
-func Decode(t Type, raw []byte, out []float32) error {
+func DecodeInto(t Type, raw []byte, out []float32) error {
 	size, err := RowBytes(t, len(out))
 	if err != nil {
 		return err
@@ -611,40 +611,59 @@ func SplitWord(ql []byte, i int) uint64 {
 // Quantize changes float32 values into the raw bytes of type t: TypeF32, TypeF16, TypeQ8_0,
 // TypeQ4_0 or TypeQ1_0, as the reference code of ggml (quantize_row_*_ref).
 func Quantize(t Type, x []float32) ([]byte, error) {
-	size, err := RowBytes(t, len(x))
+	size, err := OutBytes(t, len(x))
 	if err != nil {
 		return nil, err
 	}
 
-	encode := map[Type]func(x []float32, b []byte){
+	out := make([]byte, size)
+	EncodeInto(t, x, out)
+
+	return out, nil
+}
+
+// OutBytes gives the number of bytes of n values of type t, or an error if Quantize cannot
+// write the type.
+func OutBytes(t Type, n int) (int, error) {
+	if BlockEncoder(t) == nil {
+		return 0, fmt.Errorf("%w: cannot write %v", ErrType, t)
+	}
+
+	return RowBytes(t, n)
+}
+
+// BlockEncoder gives the function that encodes one block of type t, or all values of a type
+// without blocks; nil for a type that Quantize cannot write.
+func BlockEncoder(t Type) func(x []float32, b []byte) {
+	return map[Type]func(x []float32, b []byte){
 		TypeF32:  EncodeF32,
 		TypeF16:  EncodeF16,
 		TypeQ8_0: EncodeQ8_0,
 		TypeQ4_0: EncodeQ4_0,
 		TypeQ1_0: EncodeQ1_0,
 	}[t]
+}
 
-	if encode == nil {
-		return nil, fmt.Errorf("%w: cannot write %v", ErrType, t)
-	}
-
+// EncodeInto is Quantize into out, which must have OutBytes bytes. The encoder of a type
+// without blocks encodes all values in one call.
+//
+// Benchmark: BenchmarkBlocks.
+func EncodeInto(t Type, x []float32, out []byte) {
 	var (
-		info = TypeInfos()[t]
-		out  = make([]byte, size)
+		info   = TypeInfos()[t]
+		encode = BlockEncoder(t)
 	)
 
 	if info.blockLen == 1 {
 		encode(x, out)
 
-		return out, nil
+		return
 	}
 
 	for i := range len(x) / info.blockLen {
 		encode(x[i*info.blockLen:(i+1)*info.blockLen],
 			out[i*info.blockBytes:(i+1)*info.blockBytes])
 	}
-
-	return out, nil
 }
 
 // EncodeF32 writes float32 values.

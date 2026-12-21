@@ -23,26 +23,49 @@ type Builder struct {
 	keys    []KeyValue
 	index   map[string]int
 	tensors []OutTensor
+	threads int
 }
 
-// OutTensor is a tensor for Write: the name, the sizes, the type and the bytes.
+// OutTensor is a tensor for Write: the name, the sizes, the type, the values and the number of
+// bytes in the file. Write changes the values into the type.
 type OutTensor struct {
 	name string
 	dims []uint64
 	typ  Type
-	data []byte
+	x    []float32
+	size int
 }
 
-// Writer writes the values of the file and counts the bytes.
+// WindowParts is the number of parts for each goroutine that the writer converts before it
+// writes them.
+const (
+	WindowParts = 4
+)
+
+// Writer writes the values of the file and counts the bytes. threads is the number of
+// goroutines that convert the tensors; buf has the bytes of the parts of a tensor.
 type Writer struct {
-	w   *bufio.Writer
-	n   uint64
-	err error
+	w       *bufio.Writer
+	n       uint64
+	err     error
+	threads int
+	buf     []byte
 }
 
 // NewBuilder gives an empty GGUF file.
 func NewBuilder() *Builder {
-	return &Builder{keys: nil, index: map[string]int{}, tensors: nil}
+	return &Builder{
+		keys:    nil,
+		index:   map[string]int{},
+		tensors: nil,
+		threads: ThreadCount(0),
+	}
+}
+
+// SetThreads sets the number of goroutines that convert the tensors; less than 1 gives one for
+// each CPU, as NewBuilder does.
+func (b *Builder) SetThreads(n int) {
+	b.threads = ThreadCount(n)
 }
 
 // Set sets a key. The value must be a type that Open gives: uint8 ... float64, bool,
@@ -59,7 +82,7 @@ func (b *Builder) Set(key string, value any) {
 }
 
 // AddTensor adds a tensor with the sizes dims (the first dimension changes fastest) and the
-// values x, written as type t.
+// values x, written as type t. x must not change before Write.
 //
 // Benchmark: BenchmarkExport.
 func (b *Builder) AddTensor(name string, dims []int, t Type, x []float32) error {
@@ -78,12 +101,12 @@ func (b *Builder) AddTensor(name string, dims []int, t Type, x []float32) error 
 			len(x), dims)
 	}
 
-	data, err := Quantize(t, x)
+	size, err := OutBytes(t, n)
 	if err != nil {
 		return fmt.Errorf("tensor %s: %w", name, err)
 	}
 
-	b.tensors = append(b.tensors, OutTensor{name: name, dims: ds, typ: t, data: data})
+	b.tensors = append(b.tensors, OutTensor{name: name, dims: ds, typ: t, x: x, size: size})
 
 	return nil
 }
@@ -124,7 +147,7 @@ func (b *Builder) Write(path string) error {
 // Encode writes the file to out.
 func (b *Builder) Encode(out io.Writer) error {
 	var (
-		w     = &Writer{w: bufio.NewWriter(out), n: 0, err: nil}
+		w     = NewWriter(out, b.threads)
 		align = b.Alignment()
 	)
 
@@ -145,13 +168,13 @@ func (b *Builder) Encode(out io.Writer) error {
 		w.Put(uint32(len(t.dims))) //nolint:gosec // at most MaxDims
 		w.Put(t.dims)
 		w.Put(uint32(t.typ), offset)
-		offset = Align(offset+uint64(len(t.data)), align)
+		offset = Align(offset+uint64(t.size), align) //nolint:gosec // not negative
 	}
 
 	w.Pad(align)
 
 	for _, t := range b.tensors {
-		w.Put(t.data)
+		w.Tensor(&t)
 		w.Pad(align)
 	}
 
@@ -175,6 +198,43 @@ func (b *Builder) Alignment() uint64 {
 	}
 
 	return DefaultAlignment
+}
+
+// NewWriter gives a writer to out that converts the tensors with threads goroutines.
+func NewWriter(out io.Writer, threads int) *Writer {
+	return &Writer{w: bufio.NewWriter(out), n: 0, err: nil, threads: threads, buf: nil}
+}
+
+// Tensor writes the values of a tensor as its type: the goroutines convert a window of some
+// parts, then the window goes to the file.
+//
+// Benchmark: BenchmarkEncodeFile, BenchmarkThreads.
+func (w *Writer) Tensor(t *OutTensor) {
+	var (
+		info   = TypeInfos()[t.typ]
+		window = w.threads * WindowParts * PartValues
+	)
+
+	for at := 0; at < len(t.x) && w.err == nil; at += window {
+		var (
+			x    = t.x[at:min(at+window, len(t.x))]
+			size = info.Bytes(len(x))
+		)
+
+		if cap(w.buf) < size {
+			w.buf = make([]byte, size)
+		}
+
+		out := w.buf[:size]
+
+		_ = RunParts(w.threads, len(x), func(_, start, end int) error {
+			EncodeInto(t.typ, x[start:end], out[info.Bytes(start):info.Bytes(end)])
+
+			return nil // the encoders have no errors
+		})
+
+		w.Put(out)
+	}
 }
 
 // Put writes fixed-size values (numbers, or slices of numbers) in little-endian order. It

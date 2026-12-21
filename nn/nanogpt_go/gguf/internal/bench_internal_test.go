@@ -2,11 +2,13 @@ package internal
 
 import (
 	"bytes"
+	"fmt"
 	"io"
 	"math"
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"testing"
 
@@ -234,6 +236,64 @@ func BenchmarkLoad(b *testing.B) {
 
 				for b.Loop() {
 					if _, _, err := load(path); err != nil {
+						b.Fatal(err)
+					}
+				}
+			})
+		}
+	}
+}
+
+// ThreadsLayers and ThreadsEmbd are the size of the model of BenchmarkThreads: the vocabulary
+// of GPT-2 and 32 million values.
+const (
+	ThreadsLayers = 4
+	ThreadsEmbd   = 512
+)
+
+// BenchmarkThreads measures Export and Load of a larger model with 1 goroutine, 2 and one for
+// each CPU. The bytes are the bytes of the file.
+func BenchmarkThreads(b *testing.B) {
+	var (
+		v = BenchVocab(b)
+		m = gpt.New(gpt.NewConfig(BenchContext, v.Size()).
+			WithLayers(ThreadsLayers, BenchHeads, ThreadsEmbd).
+			WithBias(true))
+		dir = b.TempDir()
+	)
+
+	m.InitWeights(1)
+
+	for _, typ := range []Type{TypeF16, TypeQ8_0} {
+		for _, threads := range []int{1, 2, runtime.NumCPU()} {
+			var (
+				path = filepath.Join(dir, typ.String()+".gguf")
+				name = fmt.Sprintf("%v/threads=%d", typ, threads)
+				opt  = NewExportOptions(path).WithType(typ).WithThreads(threads)
+				load = NewLoadOptions(path).WithThreads(threads)
+			)
+
+			if err := Export(m, v, opt); err != nil {
+				b.Fatal(err)
+			}
+
+			size := FileSize(b, path)
+
+			b.Run("export/"+name, func(b *testing.B) {
+				b.SetBytes(size)
+
+				for b.Loop() {
+					if err := Export(m, v, opt); err != nil {
+						b.Fatal(err)
+					}
+				}
+			})
+
+			b.Run("load/"+name, func(b *testing.B) {
+				b.SetBytes(size)
+
+				for b.Loop() {
+					if _, _, err := LoadWith(load); err != nil {
 						b.Fatal(err)
 					}
 				}

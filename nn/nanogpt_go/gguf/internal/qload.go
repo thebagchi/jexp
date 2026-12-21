@@ -6,7 +6,6 @@ package internal
 // Q2_K ... Q6_K) changes into Q8_0; a float matrix (F32, F16, BF16) stays float32.
 
 import (
-	"encoding/binary"
 	"fmt"
 	"slices"
 
@@ -93,15 +92,15 @@ func ReadQuant(g *File, cfg gpt.Config, spec TensorSpec) (*algo.QMatrix, error) 
 		blocks       = rows * cols / block
 		parts        = QuantParts{
 			kind:   kind,
-			q:      make([]byte, 0, blocks*bytes),
-			scales: make([]float32, 0, blocks),
+			q:      make([]byte, blocks*bytes),
+			scales: make([]float32, blocks),
 		}
 	)
 
 	for l := range layers {
-		t, raw, err := g.RawTensor(spec.Name(l))
-		if err != nil {
-			return nil, err
+		t, ok := g.Tensor(spec.Name(l))
+		if !ok {
+			return nil, fmt.Errorf("%w: tensor %s", ErrMissing, spec.Name(l))
 		}
 
 		if !slices.Equal(t.Dims(), want) {
@@ -109,8 +108,13 @@ func ReadQuant(g *File, cfg gpt.Config, spec TensorSpec) (*algo.QMatrix, error) 
 				t.Name(), t.Dims(), want)
 		}
 
-		if err := parts.Add(t, raw, rows/layers); err != nil {
-			return nil, fmt.Errorf("tensor %s: %w", t.Name(), err)
+		at := l * (rows / layers) * cols // the first value of the layer
+
+		err := g.ReadParts(t, func(raw []byte, start, end int) error {
+			return parts.Put(t.Type(), raw, at+start, at+end)
+		})
+		if err != nil {
+			return nil, err
 		}
 	}
 
@@ -127,39 +131,42 @@ func ReadQuant(g *File, cfg gpt.Config, spec TensorSpec) (*algo.QMatrix, error) 
 	return m, nil
 }
 
-// Add appends the blocks of one tensor (rows rows): the blocks as they are if the type
-// has the kind of p, else the tensor quantized again from its float32 values.
+// Put sets the blocks of the values start..end-1 from the raw bytes of type t: the blocks as
+// they are if the type has the kind of p, else the values quantized again.
 //
 // Benchmark: BenchmarkLoad.
-func (p *QuantParts) Add(t Tensor, raw []byte, rows int) error {
-	if k, ok := DirectKinds()[t.Type()]; ok && k == p.kind {
-		size := TypeInfos()[t.Type()].blockBytes
+func (p *QuantParts) Put(t Type, raw []byte, start, end int) error {
+	var (
+		block, bytes = p.kind.QInfo()
+		q            = p.q[start/block*bytes : end/block*bytes]
+		scales       = p.scales[start/block : end/block]
+	)
 
-		for at := 0; at < len(raw); at += size {
-			p.scales = append(
-				p.scales,
-				HalfToFloat(binary.LittleEndian.Uint16(raw[at:])),
-			)
-			p.q = append(p.q, raw[at+HalfBytes:at+size]...)
+	if k, ok := DirectKinds()[t]; ok && k == p.kind {
+		size := HalfBytes + bytes
+
+		for i := range scales {
+			b := raw[i*size : (i+1)*size]
+			scales[i] = Half(b, 0)
+			copy(q[i*bytes:], b[HalfBytes:])
 		}
 
 		return nil
 	}
 
-	n, _ := t.Elements()
-
-	x, err := Dequantize(t.Type(), raw, n)
+	x, err := Dequantize(t, raw, end-start)
 	if err != nil {
 		return err
 	}
 
-	m, err := algo.Quantize(p.kind, x, rows, n/rows)
+	m, err := algo.Quantize(p.kind, x, 1, len(x))
 	if err != nil {
 		return fmt.Errorf("quantize: %w", err)
 	}
 
-	q, scales := m.Parts()
-	p.q, p.scales = append(p.q, q...), append(p.scales, scales...)
+	mq, ms := m.Parts()
+	copy(q, mq)
+	copy(scales, ms)
 
 	return nil
 }
