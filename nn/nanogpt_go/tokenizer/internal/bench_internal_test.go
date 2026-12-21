@@ -342,6 +342,17 @@ func BenchmarkTokenBytes(b *testing.B) {
 	}
 }
 
+// BenchmarkMerges measures Vocab.Merges with the vocabulary of GPT-2.
+func BenchmarkMerges(b *testing.B) {
+	v := Gpt2(b)
+
+	b.SetBytes(int64(TokenLen(v)))
+
+	for b.Loop() {
+		_ = v.Merges()
+	}
+}
+
 // BenchmarkPairTable measures PairTable.Find for all pairs of the GPT-2 vocabulary. The
 // bytes are the bytes of the entries.
 func BenchmarkPairTable(b *testing.B) {

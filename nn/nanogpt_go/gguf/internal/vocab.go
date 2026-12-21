@@ -60,6 +60,13 @@ const (
 	ByteCount  = 256
 )
 
+// RuneCount is more than each character of the byte-to-unicode form: 68 bytes are not their
+// own character. NoByte is the mark of a character that is not in the form.
+const (
+	RuneCount = ByteShift + 68
+	NoByte    = -1
+)
+
 // PreNames gives tokenizer.ggml.pre for each byte-level BPE kind.
 func PreNames() map[tokenizer.Kind]string {
 	return map[tokenizer.Kind]string{
@@ -109,49 +116,48 @@ func ByteRunes() [ByteCount]rune {
 	return runes
 }
 
-// RuneBytes gives the byte of each character of the byte-to-unicode form.
+// RuneBytes gives the byte of each character of the byte-to-unicode form, or NoByte.
 //
 // Benchmark: BenchmarkVocab.
-func RuneBytes() map[rune]byte {
-	bytes := make(map[rune]byte, ByteCount)
+func RuneBytes() [RuneCount]int16 {
+	var bytes [RuneCount]int16
+
+	for r := range bytes {
+		bytes[r] = NoByte
+	}
 
 	for b, r := range ByteRunes() {
-		bytes[r] = byte(b)
+		bytes[r] = int16(b)
 	}
 
 	return bytes
 }
 
-// ToUnicode gives the byte-to-unicode form of the bytes of a token.
+// AppendUnicode adds the byte-to-unicode form of the bytes of a token to buf.
 //
 // Benchmark: BenchmarkVocab.
-func ToUnicode(runes *[ByteCount]rune, tok []byte) string {
-	var b strings.Builder
-
+func AppendUnicode(buf []byte, runes *[ByteCount]rune, tok []byte) []byte {
 	for _, c := range tok {
-		b.WriteRune(runes[c])
+		buf = utf8.AppendRune(buf, runes[c])
 	}
 
-	return b.String()
+	return buf
 }
 
-// FromUnicode gives the bytes of a token in the byte-to-unicode form; false if a character
-// is not in the form.
+// AppendBytes adds the bytes of a token in the byte-to-unicode form to buf; false if a
+// character is not in the form.
 //
 // Benchmark: BenchmarkVocab.
-func FromUnicode(bytes map[rune]byte, s string) ([]byte, bool) {
-	out := make([]byte, 0, utf8.RuneCountInString(s))
-
+func AppendBytes(buf []byte, bytes *[RuneCount]int16, s string) ([]byte, bool) {
 	for _, r := range s {
-		c, ok := bytes[r]
-		if !ok {
-			return nil, false
+		if r >= RuneCount || bytes[r] == NoByte {
+			return buf, false
 		}
 
-		out = append(out, c)
+		buf = append(buf, byte(bytes[r])) //nolint:gosec // 0 to 255
 	}
 
-	return out, true
+	return buf, true
 }
 
 // SetVocabKeys sets the keys of the vocabulary, with tokens up to vocabSize (the padding
@@ -172,7 +178,7 @@ func SetVocabKeys(b *Builder, vocab *tokenizer.Vocab, vocabSize int) {
 	b.Set(KeyTokPre, pre)
 	b.Set(KeyTokens, tokens)
 	b.Set(KeyTokenTypes, types)
-	b.Set(KeyMerges, Merges(vocab))
+	b.Set(KeyMerges, Merges(vocab, tokens))
 	b.Set(KeyAddBOS, false)
 
 	for id, tok := range tokens {
@@ -188,56 +194,51 @@ func SetVocabKeys(b *Builder, vocab *tokenizer.Vocab, vocabSize int) {
 // Benchmark: BenchmarkVocab.
 func TokenList(vocab *tokenizer.Vocab, vocabSize int) ([]string, []int32) {
 	var (
-		runes  = ByteRunes()
-		tokens = make([]string, vocabSize)
-		types  = make([]int32, vocabSize)
+		runes = ByteRunes()
+		list  = NewTextList(vocabSize)
+		types = make([]int32, vocabSize)
 	)
 
 	for id := range vocabSize {
 		switch {
 		case id >= vocab.Size():
-			tokens[id], types[id] = fmt.Sprintf(PadFormat, id), TokenUnused
+			list.buf, types[id] = fmt.Appendf(list.buf, PadFormat, id), TokenUnused
 		case string(vocab.Token(id)) == EndOfText:
-			tokens[id], types[id] = EndOfText, TokenControl
+			list.buf, types[id] = append(list.buf, EndOfText...), TokenControl
 		default:
-			tokens[id], types[id] = ToUnicode(&runes, vocab.Token(id)), TokenNormal
+			list.buf = AppendUnicode(list.buf, &runes, vocab.Token(id))
+			types[id] = TokenNormal
 		}
+
+		list.End()
 	}
 
-	return tokens, types
+	return list.Strings(), types
 }
 
 // Merges gives the merge rules "left right" in the order of the token ids: each pair of
-// tokens that makes a token, as the encoder of package tokenizer joins them.
+// tokens that makes a token, as the encoder of package tokenizer joins them. names has the
+// text of each token (TokenList).
 //
 // Benchmark: BenchmarkVocab.
-func Merges(vocab *tokenizer.Vocab) []string {
+func Merges(vocab *tokenizer.Vocab, names []string) []string {
 	var (
-		runes = ByteRunes()
-		index = make(map[string]bool, vocab.Size())
+		merges = vocab.Merges()
+		list   = NewTextList(len(merges))
 	)
 
-	for id := range vocab.Size() {
-		index[string(vocab.Token(id))] = true
-	}
-
-	var merges []string
-
-	for id := range vocab.Size() {
-		tok := vocab.Token(id)
-		if string(tok) == EndOfText {
+	for _, m := range merges {
+		if names[m.Made()] == EndOfText {
 			continue
 		}
 
-		for cut := 1; cut < len(tok); cut++ {
-			if index[string(tok[:cut])] && index[string(tok[cut:])] {
-				merges = append(merges, ToUnicode(&runes, tok[:cut])+" "+
-					ToUnicode(&runes, tok[cut:]))
-			}
-		}
+		list.buf = append(list.buf, names[m.Left()]...)
+		list.buf = append(list.buf, ' ')
+		list.buf = append(list.buf, names[m.Right()]...)
+		list.End()
 	}
 
-	return merges
+	return list.Strings()
 }
 
 // LoadVocab gives the vocabulary of an open GGUF file: the key nanogpt_go.vocab, or the
@@ -304,9 +305,15 @@ func TokenBytes(g *File, names []string) ([][]byte, error) {
 	types, _ := g.Value(KeyTokenTypes)
 	typeOf, _ := types.([]int32)
 
+	size := 0
+	for _, name := range names {
+		size += len(name)
+	}
+
 	var (
 		bytes  = RuneBytes()
 		tokens = make([][]byte, len(names))
+		buf    = make([]byte, 0, size) // a token has not more bytes than its name
 	)
 
 	for id, name := range names {
@@ -315,48 +322,49 @@ func TokenBytes(g *File, names []string) ([][]byte, error) {
 			typ = typeOf[id]
 		}
 
+		at, ok := len(buf), true
+
 		switch typ {
 		case TokenUnused:
-			tokens[id] = nil
+			continue
 		case TokenControl:
-			tokens[id] = []byte(name)
+			buf = append(buf, name...)
 		default:
-			tok, ok := FromUnicode(bytes, name)
-			if !ok {
-				return nil, fmt.Errorf(
-					"%w: token %d %q is not in the byte-to-unicode form",
-					ErrModel,
-					id,
-					name,
-				)
-			}
-
-			tokens[id] = tok
+			buf, ok = AppendBytes(buf, &bytes, name)
 		}
+
+		if !ok {
+			return nil, fmt.Errorf(
+				"%w: token %d %q is not in the byte-to-unicode form",
+				ErrModel,
+				id,
+				name,
+			)
+		}
+
+		// The capacity ends at the token: an append to it does not change the next one.
+		tokens[id] = buf[at:len(buf):len(buf)]
 	}
 
 	return tokens, nil
 }
 
 // CheckMergeOrder makes sure that the merge rules make tokens in the order of their ids:
-// package tokenizer uses the token id as the rank of a pair.
+// package tokenizer uses the token id as the rank of a pair. Thus the token of a rule is the
+// token of the rule before it, or a later one, and one pass over names finds all of them.
 //
 // Benchmark: BenchmarkVocab.
 func CheckMergeOrder(g *File, names []string) error {
 	merges, _ := g.Strings(KeyMerges)
-	id := make(map[string]int, len(names))
-
-	for i, name := range names {
-		id[name] = i
-	}
-
-	last := -1
+	made := 0
 
 	for rank, merge := range merges {
 		left, right, ok := strings.Cut(merge, " ")
-		made, known := id[left+right]
+		for ok && made < len(names) && !IsJoin(names[made], left, right) {
+			made++
+		}
 
-		if !ok || !known || made < last {
+		if !ok || made == len(names) {
 			return fmt.Errorf(
 				"%w: merge rule %d %q is not in the order of the token ids",
 				ErrModel,
@@ -364,9 +372,13 @@ func CheckMergeOrder(g *File, names []string) error {
 				merge,
 			)
 		}
-
-		last = made
 	}
 
 	return nil
+}
+
+// IsJoin tells if name is left and then right.
+func IsJoin(name, left, right string) bool {
+	return len(name) == len(left)+len(right) && strings.HasPrefix(name, left) &&
+		strings.HasSuffix(name, right)
 }

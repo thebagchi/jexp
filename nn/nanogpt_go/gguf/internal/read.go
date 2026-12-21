@@ -10,6 +10,7 @@ import (
 	"io"
 	"math"
 	"os"
+	"slices"
 )
 
 // AlignmentKey is the key of the alignment of the tensor data.
@@ -21,6 +22,13 @@ const (
 // ask for too much memory.
 const (
 	MaxString = 1 << 30
+)
+
+// LengthBytes is the size of the length before a string. ReadBuffer is the size of the buffer
+// for the header.
+const (
+	LengthBytes = 8
+	ReadBuffer  = 1 << 16
 )
 
 // File is an open GGUF file: its keys and its tensor list.
@@ -95,7 +103,7 @@ func ReadHeader(f *os.File) (*File, error) {
 			alignTo:  DefaultAlignment,
 			position: 0,
 		}
-		r = &Reader{r: bufio.NewReader(f), file: g}
+		r = &Reader{r: bufio.NewReaderSize(f, ReadBuffer), file: g}
 	)
 
 	nTensors, nKeys, err := r.Start()
@@ -280,23 +288,44 @@ func ReadNumber[T uint8 | int8 | uint16 | int16 | uint32 | int32 | uint64 | int6
 
 // String reads a string: a uint64 length and the bytes.
 func (r *Reader) String() (string, error) {
-	n, err := ReadNumber[uint64](r)
+	b, err := r.AppendString(nil)
+
+	return string(b), err
+}
+
+// AppendString reads a string and adds its bytes to buf.
+func (r *Reader) AppendString(buf []byte) ([]byte, error) {
+	head, err := r.r.Peek(LengthBytes)
 	if err != nil {
-		return "", err
+		return nil, fmt.Errorf("%w: %w", ErrFormat, err)
 	}
 
-	if n > MaxString || n > r.file.size-r.file.position {
-		return "", fmt.Errorf("%w: string of %d bytes", ErrFormat, n)
+	n := binary.LittleEndian.Uint64(head)
+	_, _ = r.r.Discard(LengthBytes) // Peek has these bytes
+	r.file.position += LengthBytes
+
+	if n > MaxString || n > r.Rest() {
+		return nil, fmt.Errorf("%w: string of %d bytes", ErrFormat, n)
 	}
 
-	b := make([]byte, n)
-	if _, err := io.ReadFull(r.r, b); err != nil {
-		return "", fmt.Errorf("%w: %w", ErrFormat, err)
+	var (
+		at  = len(buf)
+		end = at + int(n)
+	)
+
+	buf = slices.Grow(buf, int(n))[:end]
+	if _, err := io.ReadFull(r.r, buf[at:]); err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrFormat, err)
 	}
 
 	r.file.position += n
 
-	return string(b), nil
+	return buf, nil
+}
+
+// Rest gives the number of bytes of the file after the position.
+func (r *Reader) Rest() uint64 {
+	return r.file.size - min(r.file.position, r.file.size)
 }
 
 // Value reads one value of type vt.
@@ -358,7 +387,7 @@ func (r *Reader) Array() (any, error) {
 		return nil, err
 	}
 
-	if n > r.file.size-r.file.position { // each value has at least one byte
+	if n > r.Rest() { // each value has at least one byte
 		return nil, fmt.Errorf("%w: array of %d values", ErrFormat, n)
 	}
 
@@ -376,21 +405,65 @@ func (r *Reader) Array() (any, error) {
 func SliceReaders() map[ValueType]func(*Reader, uint64) (any, error) {
 	return map[ValueType]func(*Reader, uint64) (any, error){
 		ValueString: func(r *Reader, n uint64) (any, error) {
-			return ReadSlice(r, n, (*Reader).String)
+			return r.Strings(n)
 		},
 		ValueUint8: func(r *Reader, n uint64) (any, error) {
-			return ReadSlice(r, n, ReadNumber[uint8])
+			return ReadNumbers[uint8](r, n)
 		},
 		ValueInt32: func(r *Reader, n uint64) (any, error) {
-			return ReadSlice(r, n, ReadNumber[int32])
+			return ReadNumbers[int32](r, n)
 		},
 		ValueUint32: func(r *Reader, n uint64) (any, error) {
-			return ReadSlice(r, n, ReadNumber[uint32])
+			return ReadNumbers[uint32](r, n)
 		},
 		ValueFloat32: func(r *Reader, n uint64) (any, error) {
-			return ReadSlice(r, n, ReadNumber[float32])
+			return ReadNumbers[float32](r, n)
 		},
 	}
+}
+
+// Strings reads n strings. They are parts of one string.
+//
+// Benchmark: BenchmarkOpen.
+func (r *Reader) Strings(n uint64) ([]string, error) {
+	if n > r.Rest()/LengthBytes {
+		return nil, fmt.Errorf("%w: array of %d strings", ErrFormat, n)
+	}
+
+	var (
+		count = int(n) //nolint:gosec // less than the file size
+		list  = NewTextList(count)
+		err   error
+	)
+
+	for range n {
+		if list.buf, err = r.AppendString(list.buf); err != nil {
+			return nil, err
+		}
+
+		list.End()
+	}
+
+	return list.Strings(), nil
+}
+
+// ReadNumbers reads n little-endian numbers of type T.
+func ReadNumbers[T uint8 | int32 | uint32 | float32](r *Reader, n uint64) ([]T, error) {
+	var zero T
+
+	size := uint64(binary.Size(zero)) //nolint:gosec // 1 or 4
+	if n > r.Rest()/size {
+		return nil, fmt.Errorf("%w: array of %d numbers", ErrFormat, n)
+	}
+
+	out := make([]T, n)
+	if err := binary.Read(r.r, binary.LittleEndian, out); err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrFormat, err)
+	}
+
+	r.file.position += n * size
+
+	return out, nil
 }
 
 // ReadSlice reads n values with read.

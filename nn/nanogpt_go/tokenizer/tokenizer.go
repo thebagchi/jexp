@@ -30,6 +30,9 @@ const (
 	KindQwen35      = internal.KindQwen35
 )
 
+// Merge is a pair of tokens that the encoder of a byte-level BPE can join (Vocab.Merges).
+type Merge = internal.Merge
+
 // Options are the settings of TrainWith. WithTransition gives a copy with another number of
 // tokens for stage 1 of SuperBPE.
 type Options = internal.Options

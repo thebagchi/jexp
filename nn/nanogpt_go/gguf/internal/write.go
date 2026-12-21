@@ -177,7 +177,8 @@ func (b *Builder) Alignment() uint64 {
 	return DefaultAlignment
 }
 
-// Put writes fixed-size values (numbers, or slices of numbers) in little-endian order.
+// Put writes fixed-size values (numbers, or slices of numbers) in little-endian order. It
+// writes bytes as they are: binary.Write makes a copy, which is large for a tensor.
 //
 // Benchmark: BenchmarkEncodeFile.
 func (w *Writer) Put(values ...any) {
@@ -186,19 +187,27 @@ func (w *Writer) Put(values ...any) {
 			return
 		}
 
-		w.err = binary.Write(w.w, binary.LittleEndian, v)
+		if raw, ok := v.([]byte); ok {
+			_, w.err = w.w.Write(raw)
+		} else {
+			w.err = binary.Write(w.w, binary.LittleEndian, v)
+		}
+
 		w.n += uint64(binary.Size(v)) //nolint:gosec // not negative
 	}
 }
 
 // String writes a string: a uint64 length and the bytes.
 func (w *Writer) String(s string) {
-	w.Put(uint64(len(s)))
-
-	if w.err == nil {
-		_, w.err = w.w.WriteString(s)
-		w.n += uint64(len(s))
+	if w.err != nil {
+		return
 	}
+
+	// An error of a bufio.Writer stays: the next write gives it again.
+	head := binary.LittleEndian.AppendUint64(w.w.AvailableBuffer(), uint64(len(s)))
+	_, _ = w.w.Write(head)
+	_, w.err = w.w.WriteString(s)
+	w.n += LengthBytes + uint64(len(s))
 }
 
 // Pad writes zero bytes up to a multiple of align.

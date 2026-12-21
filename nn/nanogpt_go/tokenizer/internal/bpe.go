@@ -66,6 +66,12 @@ type BPE struct {
 	classes func() *RuneClasses
 }
 
+// Merge is a pair of tokens that the encoder can join: the two token ids, and the id of the
+// token that they make.
+type Merge struct {
+	left, right, made int32
+}
+
 // Encoder does one call of BPE.Append: the result, and the tokens of the current piece
 // with the rank of each pair (token i with token i+1).
 type Encoder struct {
@@ -101,6 +107,43 @@ func NewBPE(v *Vocab) (*BPE, error) {
 	}
 
 	return p, nil
+}
+
+// Merges gives all pairs of tokens that the encoder can join, in the order of the token that
+// they make, then in the order of the length of the left token. They are the merge rules of a
+// byte-level BPE in one stage; for the other kinds the list is empty.
+//
+// Benchmark: BenchmarkMerges.
+func (v *Vocab) Merges() []Merge {
+	p, ok := v.model.(*BPE)
+	if !ok || p.chars {
+		return nil
+	}
+
+	// The only error is for too many tokens, and NewVocab did not have it.
+	entries, _ := PairEntries(v, &p.words)
+	merges := make([]Merge, len(entries))
+
+	for i, e := range entries {
+		merges[i].left, merges[i].right, merges[i].made = PairOf(e)
+	}
+
+	return merges
+}
+
+// Left gives the id of the first token.
+func (m Merge) Left() int {
+	return int(m.left)
+}
+
+// Right gives the id of the second token.
+func (m Merge) Right() int {
+	return int(m.right)
+}
+
+// Made gives the id of the token that the two tokens make.
+func (m Merge) Made() int {
+	return int(m.made)
 }
 
 // ByteTokens gives the token of each byte, or NoToken.

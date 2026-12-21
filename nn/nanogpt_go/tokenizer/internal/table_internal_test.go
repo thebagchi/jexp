@@ -78,6 +78,34 @@ func TestPairEntries(t *testing.T) {
 	}
 }
 
+// TestMerges checks that the two tokens of each merge rule make its token, that the rules
+// are in the order of the token ids, and that only the kinds of IsBytes have rules.
+func TestMerges(t *testing.T) {
+	t.Parallel()
+
+	for _, v := range BenchVocabs(t) {
+		var (
+			merges = v.vocab.Merges()
+			last   = 0
+		)
+
+		if v.vocab.Kind().IsBytes() != (len(merges) > 0) {
+			t.Errorf("%s: %d merge rules", v.name, len(merges))
+		}
+
+		for i, m := range merges {
+			left, right := v.vocab.Token(m.Left()), v.vocab.Token(m.Right())
+
+			got, want := string(left)+string(right), string(v.vocab.Token(m.Made()))
+			if got != want || m.Made() < last {
+				t.Fatalf("%s: rule %d: %q makes %q", v.name, i, got, want)
+			}
+
+			last = m.Made()
+		}
+	}
+}
+
 // RandomEntries gives n entries with ids below limit. With a small limit, some have the same
 // pair.
 func RandomEntries(rng *rand.Rand, n int, limit int32) []uint64 {
