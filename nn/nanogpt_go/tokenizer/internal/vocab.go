@@ -344,7 +344,8 @@ func (v *Vocab) Kind() Kind {
 
 // Decode gives the text of a token sequence. An id that is not in the vocabulary (the
 // padding ids of a model with vocab_size 50304) gives no text. The first loop adds the
-// lengths, thus the text needs only one heap object.
+// lengths, thus the text needs only one heap object. A token of one byte needs no copy call:
+// most tokens of KindChars have one byte.
 //
 // Benchmark: BenchmarkDecode.
 func (v *Vocab) Decode(ids []int32) string {
@@ -362,8 +363,14 @@ func (v *Vocab) Decode(ids []int32) string {
 	b.Grow(size)
 
 	for _, id := range ids {
-		if id >= 0 && int(id) < len(v.tokens) {
-			b.Write(v.tokens[id])
+		if id < 0 || int(id) >= len(v.tokens) {
+			continue
+		}
+
+		if tok := v.tokens[id]; len(tok) == 1 {
+			b.WriteByte(tok[0])
+		} else {
+			b.Write(tok)
 		}
 	}
 

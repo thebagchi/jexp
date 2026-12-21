@@ -128,10 +128,9 @@ func CheckChars(t *testing.T, v *Vocab, text string) {
 func TestDecode(t *testing.T) {
 	t.Parallel()
 
-	v, err := NewVocab(KindChars, [][]byte{[]byte("a"), []byte("é"), []byte("\xff")}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	v := NewTokens(KindBytes, [][]byte{
+		[]byte("a"), []byte("é"), []byte("\xff"), {}, []byte(" the "),
+	}, nil)
 
 	tests := []struct {
 		ids  []int32
@@ -140,8 +139,10 @@ func TestDecode(t *testing.T) {
 		{ids: nil, want: ""},
 		{ids: []int32{0, 1, 0}, want: "aéa"},
 		{ids: []int32{2, 1}, want: "\xffé"},
-		{ids: []int32{-1, 0, 3, 1, 50303}, want: "aé"},
-		{ids: []int32{-1, 3}, want: ""},
+		{ids: []int32{-1, 0, 5, 1, 50303}, want: "aé"},
+		{ids: []int32{-1, 5}, want: ""},
+		{ids: []int32{3}, want: ""},
+		{ids: []int32{4, 0, 3, 4, 2}, want: " the a the \xff"},
 	}
 
 	for _, test := range tests {
