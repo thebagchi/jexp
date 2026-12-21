@@ -611,7 +611,7 @@ func (g *File) Tensor(name string) (Tensor, bool) {
 
 // ReadTensor reads the data of a tensor and changes it into float32 values.
 func (g *File) ReadTensor(name string) ([]float32, error) {
-	t, raw, err := g.RawTensor(name)
+	t, raw, err := g.RawTensor(name) // it checks the type and the size
 	if err != nil {
 		return nil, err
 	}
@@ -624,6 +624,21 @@ func (g *File) ReadTensor(name string) ([]float32, error) {
 	}
 
 	return x, nil
+}
+
+// ReadInto reads the data of a tensor as float32 values into x, which must have the size of
+// the tensor.
+func (g *File) ReadInto(name string, x []float32) error {
+	t, raw, err := g.RawTensor(name)
+	if err != nil {
+		return err
+	}
+
+	if err := Decode(t.typ, raw, x); err != nil {
+		return fmt.Errorf("tensor %s: %w", name, err)
+	}
+
+	return nil
 }
 
 // RawTensor gives a tensor and the bytes of its data, as they are in the file.

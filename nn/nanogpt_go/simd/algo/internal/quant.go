@@ -19,6 +19,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"math/bits"
 	"strings"
 )
 
@@ -63,6 +64,7 @@ const (
 	HighBits   = 0x8080808080808080
 	Eights     = 0x0808080808080808
 	SignShift  = 31
+	AbsMask    = 1<<SignShift - 1
 )
 
 // BitsPerByte is the number of values of Q1 in one byte, NibblesPerByte of Q4; NibbleBits
@@ -206,18 +208,22 @@ func Quantize(kind QKind, x []float32, rows, cols int) (*QMatrix, error) {
 	return NewQMatrix(kind, cols, q, scales)
 }
 
-// EncodeQ8 writes the q of one Q8 block and gives its scale: d = max|x| / 127.
+// EncodeQ8 writes the q of one Q8 block and gives its scale: d = max|x| / 127. The bits of
+// |x| have the order of the values, and two maxima let the CPU do two values at a time. The
+// rounding is the one of math.Round: k is 2*x/d without its fraction, and the result is
+// (k + 1) / 2 for k >= 0, and k / 2 rounded down for k < 0.
 //
 // Benchmark: BenchmarkQuantize.
 func EncodeQ8(x []float32, q []byte) float32 {
-	var amax float32
+	var even, odd uint32
 
-	for _, v := range x {
-		amax = max(amax, float32(math.Abs(float64(v))))
+	for i := 0; i+1 < len(x); i += 2 {
+		even = max(even, math.Float32bits(x[i])&AbsMask)
+		odd = max(odd, math.Float32bits(x[i+1])&AbsMask)
 	}
 
 	var (
-		d  = amax / Q8Max
+		d  = math.Float32frombits(max(even, odd)) / Q8Max
 		id = float32(0)
 	)
 
@@ -225,9 +231,15 @@ func EncodeQ8(x []float32, q []byte) float32 {
 		id = 1 / d
 	}
 
+	q = q[:len(x)]
+
 	for j, v := range x {
-		r := int8(math.Round(float64(v * id)))
-		q[j] = byte(r) //nolint:gosec // the bits of an int8
+		var (
+			r = float32(v * id)
+			k = int32(r + r)
+		)
+
+		q[j] = byte((k + 1 + k>>SignShift) >> 1) //nolint:gosec // the bits of an int8
 	}
 
 	return d
@@ -269,22 +281,26 @@ func EncodeQ4(x []float32, q []byte) float32 {
 	return d
 }
 
-// EncodeQ1 writes the sign bits of one Q1 block and gives its scale: d = mean |x|.
+// EncodeQ1 writes the sign bits of one Q1 block and gives its scale: d = mean |x|. It collects
+// the bits of 64 values in one uint64.
 //
 // Benchmark: BenchmarkQuantize.
 func EncodeQ1(x []float32, q []byte) float32 {
 	var sum float32
 
-	for _, v := range x {
-		sum += float32(math.Abs(float64(v)))
-	}
+	for i := 0; i+Lanes8 <= len(q); i += Lanes8 {
+		w := uint64(0)
 
-	clear(q)
+		for _, v := range x[i*BitsPerByte : (i+Lanes8)*BitsPerByte] {
+			sum += math.Float32frombits(math.Float32bits(v) & AbsMask)
+			w >>= 1
 
-	for j, v := range x {
-		if v >= 0 {
-			q[j/BitsPerByte] |= 1 << (j % BitsPerByte)
+			if v >= 0 {
+				w |= 1 << (bits.UintSize - 1)
+			}
 		}
+
+		binary.LittleEndian.PutUint64(q[i:], w)
 	}
 
 	return sum / float32(len(x))

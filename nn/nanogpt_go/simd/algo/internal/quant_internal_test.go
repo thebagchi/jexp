@@ -123,6 +123,109 @@ func TestQuantize(t *testing.T) {
 	}
 }
 
+// RoundQ8 is EncodeQ8 with math.Round.
+func RoundQ8(x []float32, q []byte) float32 {
+	var amax float64
+
+	for _, v := range x {
+		amax = max(amax, math.Abs(float64(v)))
+	}
+
+	var (
+		d  = float32(amax) / Q8Max
+		id = float32(0)
+	)
+
+	if d != 0 {
+		id = 1 / d
+	}
+
+	for j, v := range x {
+		q[j] = byte(int8(math.Round(float64(float32(v * id))))) //nolint:gosec // int8 bits
+	}
+
+	return d
+}
+
+// TestRoundQ8 compares EncodeQ8 with RoundQ8: for all values k/4 with the scale 1, near them,
+// and for random values of many sizes. The largest value has each place in the block.
+func TestRoundQ8(t *testing.T) {
+	t.Parallel()
+
+	var (
+		rng    = rand.New(rand.NewPCG(7, 8))
+		blocks = [][]float32{make([]float32, QBlock8)}
+	)
+
+	for k := range 4 * Q8Max {
+		var (
+			v = float32(k) / 4
+			x = make([]float32, QBlock8)
+		)
+
+		copy(x, []float32{
+			v,
+			-v,
+			math.Nextafter32(v, 0),
+			math.Nextafter32(v, Q8Max),
+			-math.Nextafter32(v, 0),
+			-math.Nextafter32(v, Q8Max),
+		})
+
+		x[6+k%(QBlock8-6)] = Q8Max
+		blocks = append(blocks, x)
+	}
+
+	for e := -30; e <= 30; e++ {
+		x := RandomSlice(rng, QBlock8)
+		for j := range x {
+			x[j] = float32(math.Ldexp(float64(x[j]), e))
+		}
+
+		blocks = append(blocks, x)
+	}
+
+	for _, x := range blocks {
+		got, want := make([]byte, QBlock8), make([]byte, QBlock8)
+
+		if d, w := EncodeQ8(x, got), RoundQ8(x, want); d != w || !slices.Equal(got, want) {
+			t.Fatalf("%v: scale %g, want %g; %v, want %v", x, d, w, got, want)
+		}
+	}
+}
+
+// TestSignQ1 checks the bits of EncodeQ1 for the special values: 1 for +0 and -0, 0 for a
+// negative value and for NaN.
+func TestSignQ1(t *testing.T) {
+	t.Parallel()
+
+	var (
+		x = make([]float32, QBlock1)
+		q = make([]byte, QBlock1/BitsPerByte)
+	)
+
+	for j := range x {
+		x[j] = -1
+	}
+
+	x[1], x[63], x[64], x[127] = 0, 2, float32(math.Copysign(0, -1)), 3
+
+	var (
+		d    = EncodeQ1(x, q)
+		want = []byte{2, 0, 0, 0, 0, 0, 0, 0x80, 1, 0, 0, 0, 0, 0, 0, 0x80}
+	)
+
+	if !slices.Equal(q, want) || d != float32(QBlock1-4+2+3)/QBlock1 {
+		t.Errorf("bits %x, want %x; scale %g", q, want, d)
+	}
+
+	x[0] = float32(math.NaN())
+
+	if EncodeQ1(x, q); !slices.Equal(q, want) {
+		t.Errorf("with NaN: bits %x, want %x", q, want)
+	}
+}
+
 // TestNewQMatrix checks the sizes that NewQMatrix accepts.
 func TestNewQMatrix(t *testing.T) {
 	t.Parallel()

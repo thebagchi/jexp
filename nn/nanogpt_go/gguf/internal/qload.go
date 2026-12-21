@@ -88,7 +88,15 @@ func ReadQuant(g *File, cfg gpt.Config, spec TensorSpec) (*algo.QMatrix, error) 
 		return nil, nil //nolint:nilnil // a float tensor: no quantized matrix
 	}
 
-	parts := QuantParts{kind: kind, q: nil, scales: nil}
+	var (
+		block, bytes = kind.QInfo()
+		blocks       = rows * cols / block
+		parts        = QuantParts{
+			kind:   kind,
+			q:      make([]byte, 0, blocks*bytes),
+			scales: make([]float32, 0, blocks),
+		}
+	)
 
 	for l := range layers {
 		t, raw, err := g.RawTensor(spec.Name(l))

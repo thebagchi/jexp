@@ -8,6 +8,8 @@ import (
 	"encoding/binary"
 	"fmt"
 	"math"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
 // The fields of a float16: the sign bit, the exponent bits, the bits of the fraction, the
@@ -46,13 +48,30 @@ const (
 	BF16Shift = 16
 )
 
-// The offsets of the small block types: Q4Offset for Q4_0, Q5Offset for Q5_0, Q3Offset for
-// the high bit of Q3_K, Q6Offset for Q6_K.
+// HalfMin and HalfMax are the bits of the smallest and of the largest float16 that is a normal
+// number, HalfAbs all bits but the sign; NormalMin and NormalEnd are the bits of the float32
+// values 2^-14 and 65536: between them, a float32 is a normal number as float16.
+const (
+	HalfMin    = 1 << HalfFracBits
+	HalfMax    = 0x7bff
+	HalfAbs    = 0x7fff
+	HalfRebase = FloatBias - HalfBias
+	NormalMin  = (HalfRebase + 1) << FloatFracBits
+	NormalEnd  = (HalfRebase + HalfExp) << FloatFracBits
+	FloatAbs   = 0x7fffffff
+	HalfRound  = 1<<(HalfShift-1) - 1
+)
+
+// The offsets of the small block types: Q4Offset for Q4_0, Q5Offset for Q5_0.
 const (
 	Q4Offset = 8
 	Q5Offset = 16
-	Q3Offset = 4
-	Q6Offset = 32
+)
+
+// The offsets of the K types, in each byte of a word: Q3Offset for Q3_K, Q6Offset for Q6_K.
+const (
+	Q3Offset = 4 * Low1
+	Q6Offset = 32 * Low1
 )
 
 // The bit masks of the packed values.
@@ -62,6 +81,16 @@ const (
 	Mask4 = 0x0f
 	Mask6 = 0x3f
 	High2 = 0x30
+)
+
+// The masks for a word of WordLen bytes: the lowest bit, the lowest 2 bits, the lowest 4 bits
+// and the top bit of each byte.
+const (
+	WordLen = 8
+	Low1    = 0x0101010101010101
+	Low2    = 0x0303030303030303
+	Low4    = 0x0f0f0f0f0f0f0f0f
+	TopBit  = 0x8080808080808080
 )
 
 // Shift values of the packed values: Nibble for 4 bits, Bit5 for the fifth bit.
@@ -76,25 +105,18 @@ const (
 	HalfBlock = BlockLen / 2
 )
 
-// BitsPerByte is the number of Q1_0 values in one byte.
+// BitsPerByte is the number of bits in one byte.
 const (
 	BitsPerByte = 8
 )
 
-// Q8Max and Q4Steps are the largest value of Q8_0 and the number of steps of Q4_0.
+// FloatBytes is the size of a float32; HalfBytes is the size of a float16; Nibbles is the
+// number of 4-bit values in a byte; Crumbs is the number of 2-bit values in a byte.
 const (
-	Q8Max   = 127
-	Q4Steps = -8
-	Q4Top   = 15
-	Q4Round = 8.5
-)
-
-// HalfBytes is the size of a float16; Nibbles is the number of 4-bit values in a byte;
-// Crumbs is the number of 2-bit values in a byte.
-const (
-	HalfBytes = 2
-	Nibbles   = 2
-	Crumbs    = 4
+	FloatBytes = 4
+	HalfBytes  = 2
+	Nibbles    = 2
+	Crumbs     = 4
 )
 
 // Q5HighBytes is the size of the fifth bits of a Q5 block; KHead is the size of d and dmin
@@ -105,8 +127,10 @@ const (
 )
 
 // ScaleLow is the number of bytes with the low 4 bits of the scales of Q3_K.
+// Q3ScaleZero is the scale that stands for 0.
 const (
-	ScaleLow = 8
+	ScaleLow    = 8
+	Q3ScaleZero = 32
 )
 
 // The K types: SubLen16 and SubLen32 are the sizes of their sub-blocks; ScaleBytes is the
@@ -210,36 +234,52 @@ func BF16ToFloat(h uint16) float32 {
 
 // Dequantize changes the raw bytes of n values of type t into float32 values.
 func Dequantize(t Type, raw []byte, n int) ([]float32, error) {
-	size, err := RowBytes(t, n)
+	out := make([]float32, n)
+
+	return out, Decode(t, raw, out)
+}
+
+// Decode changes the raw bytes of len(out) values of type t into float32 values. The decoder of
+// a type without blocks (blocks of one value) decodes all values in one call.
+//
+// Benchmark: BenchmarkBlocks.
+func Decode(t Type, raw []byte, out []float32) error {
+	size, err := RowBytes(t, len(out))
 	if err != nil {
-		return nil, err
+		return err
 	}
 
 	if len(raw) != size {
-		return nil, fmt.Errorf(
+		return fmt.Errorf(
 			"%w: %d bytes for %d values of %v",
 			ErrFormat,
 			len(raw),
-			n,
+			len(out),
 			t,
 		)
 	}
 
 	var (
-		out   = make([]float32, n)
 		info  = TypeInfos()[t]
 		block = BlockDecoder(t)
 	)
 
-	for i := range n / info.blockLen {
+	if info.blockLen == 1 {
+		block(raw, out)
+
+		return nil
+	}
+
+	for i := range len(out) / info.blockLen {
 		block(raw[i*info.blockBytes:(i+1)*info.blockBytes],
 			out[i*info.blockLen:(i+1)*info.blockLen])
 	}
 
-	return out, nil
+	return nil
 }
 
-// BlockDecoder gives the function that decodes one block of type t.
+// BlockDecoder gives the function that decodes one block of type t, or all values of a type
+// without blocks.
 func BlockDecoder(t Type) func(b []byte, y []float32) {
 	return map[Type]func(b []byte, y []float32){
 		TypeF32:  DecodeF32,
@@ -264,19 +304,62 @@ func Half(b []byte, at int) float32 {
 	return HalfToFloat(binary.LittleEndian.Uint16(b[at:]))
 }
 
-// DecodeF32 decodes one float32.
+// Word reads the WordLen bytes at b[at:].
+func Word(b []byte, at int) uint64 {
+	return binary.LittleEndian.Uint64(b[at:])
+}
+
+// Spread writes the WordLen values d*q - m, where the int8 values q are the bytes of w. The
+// conversions make the compiler round each product, thus all CPUs give the same bits.
+//
+// Benchmark: BenchmarkBlocks.
+func Spread(y []float32, w uint64, d, m float32) {
+	for i := range (*[WordLen]float32)(y) {
+		y[i] = float32(d*float32(int8(w))) - m
+		w >>= BitsPerByte
+	}
+}
+
+// Signed gives the int8 values q - offset for the bytes q of w; offset has the same value in
+// each byte. With the top bit set, no byte takes from the next one.
+func Signed(w, offset uint64) uint64 {
+	return (w | TopBit) - offset ^ TopBit
+}
+
+// DecodeF32 decodes float32 values.
+//
+// Benchmark: BenchmarkBlocks.
 func DecodeF32(b []byte, y []float32) {
-	y[0] = math.Float32frombits(binary.LittleEndian.Uint32(b))
+	for i := range y {
+		y[i] = math.Float32frombits(binary.LittleEndian.Uint32(b[i*FloatBytes:]))
+	}
 }
 
-// DecodeF16 decodes one float16.
+// DecodeF16 decodes float16 values. A normal number needs only a new exponent.
+//
+// Benchmark: BenchmarkBlocks.
 func DecodeF16(b []byte, y []float32) {
-	y[0] = Half(b, 0)
+	for i := range y {
+		h := binary.LittleEndian.Uint16(b[i*HalfBytes:])
+
+		if abs := h & HalfAbs; abs < HalfMin || abs > HalfMax {
+			y[i] = HalfToFloat(h)
+
+			continue
+		}
+
+		y[i] = math.Float32frombits(uint32(h&HalfSign)<<BF16Shift |
+			(uint32(h&HalfAbs)<<HalfShift + HalfRebase<<FloatFracBits))
+	}
 }
 
-// DecodeBF16 decodes one bfloat16.
+// DecodeBF16 decodes bfloat16 values.
+//
+// Benchmark: BenchmarkBlocks.
 func DecodeBF16(b []byte, y []float32) {
-	y[0] = BF16ToFloat(binary.LittleEndian.Uint16(b))
+	for i := range y {
+		y[i] = BF16ToFloat(binary.LittleEndian.Uint16(b[i*HalfBytes:]))
+	}
 }
 
 // DecodeQ4_0 decodes a block of Q4_0: float16 d, 16 bytes of 4-bit values q; y = (q-8)*d.
@@ -360,18 +443,17 @@ func DecodeQ8_0(b []byte, y []float32) {
 
 // DecodeQ1_0 decodes a block of Q1_0: float16 d, 128 bits; y = d where the bit is 1, else
 // -d (value j is bit j%8 of byte j/8).
-//
-// Benchmark: BenchmarkBlocks.
 func DecodeQ1_0(b []byte, y []float32) {
-	d, qs := Half(b, 0), b[HalfBytes:]
-
-	for j := range Q1Len {
-		y[j] = -d
-		if qs[j/BitsPerByte]>>(j%BitsPerByte)&1 != 0 {
-			y[j] = d
-		}
-	}
+	algo.DecodeQ1(y, b[HalfBytes:], Half(b, 0))
 }
+
+// The K types have 256 values in 8 rows of 32. The values of a row are in the same bits of 32
+// bytes, thus a word has 8 values of a row. RowWords is the number of words of a row, KRows the
+// number of rows.
+const (
+	RowWords = SubLen32 / WordLen
+	KRows    = SuperLen / SubLen32
+)
 
 // DecodeQ2K decodes a block of Q2_K: 16 scale bytes (4-bit scale, 4-bit min), 64 bytes of
 // 2-bit values, float16 d and dmin.
@@ -381,16 +463,22 @@ func DecodeQ2K(b []byte, y []float32) {
 	scales, qs := b[:SubLen16], b[SubLen16:SubLen16+SuperLen/Crumbs]
 	d, dmin := Half(b, SubLen16+SuperLen/Crumbs), Half(b, SubLen16+SuperLen/Crumbs+HalfBytes)
 
-	for k := range SuperLen {
-		h, s, l := k/Q6Group, k/SubLen32%Crumbs, k%SubLen32
-
+	for i := range KRows * RowWords {
 		var (
-			q  = qs[h*SubLen32+l] >> (Bits2 * s) & Mask2
-			sc = scales[k/SubLen16]
+			sc = scales[i*WordLen/SubLen16]
+			m  = dmin * float32(sc>>Nibble)
 		)
 
-		y[k] = d*float32(sc&Mask4)*float32(q) - dmin*float32(sc>>Nibble)
+		Spread(y[i*WordLen:], CrumbWord(qs, i), d*float32(sc&Mask4), m)
 	}
+}
+
+// CrumbWord gives word i of the 2-bit values of a K type: the rows 0 to 3 are in the first 32
+// bytes, 2 bits for each row, the rows 4 to 7 in the next 32 bytes.
+func CrumbWord(qs []byte, i int) uint64 {
+	row, word := i/RowWords, i%RowWords
+
+	return Word(qs, row/Crumbs*SubLen32+word*WordLen) >> (row % Crumbs * Bits2) & Low2
 }
 
 // DecodeQ3K decodes a block of Q3_K: 32 bytes of high bits, 64 bytes of 2-bit values, 12
@@ -405,15 +493,13 @@ func DecodeQ3K(b []byte, y []float32) {
 		d      = Half(b, SubLen32+SuperLen/Crumbs+ScaleBytes)
 	)
 
-	for k := range SuperLen {
-		h, s, l := k/Q6Group, k/SubLen32%Crumbs, k%SubLen32
-		q := int(qs[h*SubLen32+l] >> (Bits2 * s) & Mask2)
+	for i := range KRows * RowWords {
+		var (
+			high = Word(hmask, i%RowWords*WordLen) >> (i / RowWords) & Low1
+			w    = Signed(CrumbWord(qs, i)|high<<Bits2, Q3Offset)
+		)
 
-		if hmask[l]>>(k/SubLen32)&Mask1 == 0 {
-			q -= Q3Offset
-		}
-
-		y[k] = d * float32(Q3Scale(scales, k/SubLen16)) * float32(q)
+		Spread(y[i*WordLen:], w, d*float32(Q3Scale(scales, i*WordLen/SubLen16)), 0)
 	}
 }
 
@@ -425,7 +511,7 @@ func Q3Scale(scales []byte, i int) int {
 		hi = scales[ScaleLow+i%ScaleHalf] >> (Bits2 * (i / ScaleHalf)) & Mask2
 	)
 
-	return int(lo|hi<<Nibble) - Q6Offset
+	return int(lo|hi<<Nibble) - Q3ScaleZero
 }
 
 // ScaleMin gives the 6-bit scale and min of sub-block j of Q4_K and Q5_K (get_scale_min_k4).
@@ -443,19 +529,26 @@ func ScaleMin(scales []byte, j int) (float32, float32) {
 }
 
 // DecodeQ4K decodes a block of Q4_K: float16 d and dmin, 12 bytes of scales, 128 bytes of
-// 4-bit values. Sub-block j (32 values) is d*scale*q - dmin*min.
+// 4-bit values. Row j (32 values) is d*scale*q - dmin*min.
 //
 // Benchmark: BenchmarkBlocks.
 func DecodeQ4K(b []byte, y []float32) {
 	d, dmin := Half(b, 0), Half(b, HalfBytes)
 	scales, qs := b[KHead:KHead+ScaleBytes], b[KHead+ScaleBytes:]
 
-	for k := range SuperLen {
-		j, l := k/SubLen32, k%SubLen32
-		q := qs[j/Nibbles*SubLen32+l] >> (Nibble * (j % Nibbles)) & Mask4
+	for j := range KRows {
 		sc, m := ScaleMin(scales, j)
-		y[k] = d*sc*float32(q) - dmin*m
+
+		for i := range RowWords {
+			Spread(y[(j*RowWords+i)*WordLen:], NibbleWord(qs, j, i), d*sc, dmin*m)
+		}
 	}
+}
+
+// NibbleWord gives word i of row j of the 4-bit values of Q4_K and Q5_K: two rows are in the
+// same 32 bytes, the first one in the low 4 bits.
+func NibbleWord(qs []byte, j, i int) uint64 {
+	return Word(qs, j/Nibbles*SubLen32+i*WordLen) >> (j % Nibbles * Nibble) & Low4
 }
 
 // DecodeQ5K decodes a block of Q5_K: as Q4_K, with 32 bytes of fifth bits before the
@@ -467,16 +560,23 @@ func DecodeQ5K(b []byte, y []float32) {
 	scales, qh := b[KHead:KHead+ScaleBytes], b[KHead+ScaleBytes:KHead+ScaleBytes+SubLen32]
 	qs := b[KHead+ScaleBytes+SubLen32:]
 
-	for k := range SuperLen {
-		j, l := k/SubLen32, k%SubLen32
-		q := qs[j/Nibbles*SubLen32+l]>>(Nibble*(j%Nibbles))&Mask4 | (qh[l]>>j&Mask1)<<Bit5
+	for j := range KRows {
 		sc, m := ScaleMin(scales, j)
-		y[k] = d*sc*float32(q) - dmin*m
+
+		for i := range RowWords {
+			var (
+				high = Word(qh, i*WordLen) >> j & Low1
+				w    = NibbleWord(qs, j, i) | high<<Bit5
+			)
+
+			Spread(y[(j*RowWords+i)*WordLen:], w, d*sc, dmin*m)
+		}
 	}
 }
 
 // DecodeQ6K decodes a block of Q6_K: 128 bytes of the low 4 bits, 64 bytes of the high 2
-// bits, 16 int8 scales, float16 d. y = d*scale*(q-32).
+// bits, 16 int8 scales, float16 d. y = d*scale*(q-32). The low bits of the rows 0 to 3 are in
+// the first 64 bytes: the rows 0 and 1 in the low 4 bits, the rows 2 and 3 in the high 4 bits.
 //
 // Benchmark: BenchmarkBlocks.
 func DecodeQ6K(b []byte, y []float32) {
@@ -488,17 +588,24 @@ func DecodeQ6K(b []byte, y []float32) {
 		d      = Half(b, at+SubLen16)
 	)
 
-	for k := range SuperLen {
-		h, r := k/Q6Group, k%Q6Group
-
+	for i := range KRows * RowWords {
 		var (
-			lo = ql[h*Q6Half+r%Q6Half] >> (Nibble * (r / Q6Half)) & Mask4
-			hi = qh[h*SubLen32+r%SubLen32] >> (Bits2 * (r / SubLen32)) & Mask2
-			sc = float32(int8(scales[k/SubLen16])) //nolint:gosec // int8 bits
+			w  = Signed(SplitWord(ql, i)|CrumbWord(qh, i)<<Nibble, Q6Offset)
+			sc = float32(int8(scales[i*WordLen/SubLen16])) //nolint:gosec // int8 bits
 		)
 
-		y[k] = d * sc * float32(int(lo|hi<<Nibble)-Q6Offset)
+		Spread(y[i*WordLen:], w, d*sc, 0)
 	}
+}
+
+// SplitWord gives word i of the low 4 bits of Q6_K: a half has 64 values, and two halves are in
+// the same 64 bytes, the first one in the low 4 bits.
+func SplitWord(ql []byte, i int) uint64 {
+	const words = Q6Half / WordLen
+
+	half := i / words
+
+	return Word(ql, half/Nibbles*Q6Half+i%words*WordLen) >> (half % Nibbles * Nibble) & Low4
 }
 
 // Quantize changes float32 values into the raw bytes of type t: TypeF32, TypeF16, TypeQ8_0,
@@ -526,6 +633,12 @@ func Quantize(t Type, x []float32) ([]byte, error) {
 		out  = make([]byte, size)
 	)
 
+	if info.blockLen == 1 {
+		encode(x, out)
+
+		return out, nil
+	}
+
 	for i := range len(x) / info.blockLen {
 		encode(x[i*info.blockLen:(i+1)*info.blockLen],
 			out[i*info.blockBytes:(i+1)*info.blockBytes])
@@ -534,94 +647,53 @@ func Quantize(t Type, x []float32) ([]byte, error) {
 	return out, nil
 }
 
-// EncodeF32 writes one float32.
+// EncodeF32 writes float32 values.
+//
+// Benchmark: BenchmarkBlocks.
 func EncodeF32(x []float32, b []byte) {
-	binary.LittleEndian.PutUint32(b, math.Float32bits(x[0]))
+	for i, v := range x {
+		binary.LittleEndian.PutUint32(b[i*FloatBytes:], math.Float32bits(v))
+	}
 }
 
-// EncodeF16 writes one float16.
+// EncodeF16 writes float16 values. A value that is a normal number as float16 needs only a new
+// exponent and the rounding: to add HalfRound, and 1 if the last bit that stays is 1, gives the
+// nearest value, and the even one of two.
+//
+// Benchmark: BenchmarkBlocks.
 func EncodeF16(x []float32, b []byte) {
-	binary.LittleEndian.PutUint16(b, FloatToHalf(x[0]))
+	for i, v := range x {
+		var (
+			f    = math.Float32bits(v)
+			abs  = f & FloatAbs
+			half uint16
+		)
+
+		if abs < NormalMin || abs >= NormalEnd {
+			half = FloatToHalf(v)
+		} else {
+			r := abs - HalfRebase<<FloatFracBits + HalfRound + f>>HalfShift&1
+			r >>= HalfShift
+			half = uint16(f>>BF16Shift&HalfSign | r) //nolint:gosec // at most HalfInf
+		}
+
+		binary.LittleEndian.PutUint16(b[i*HalfBytes:], half)
+	}
 }
 
 // EncodeQ8_0 writes a block of Q8_0: d = max|x| / 127, q = round(x / d).
-//
-// Benchmark: BenchmarkBlocks.
 func EncodeQ8_0(x []float32, b []byte) {
-	var amax float32
-
-	for _, v := range x {
-		amax = max(amax, float32(math.Abs(float64(v))))
-	}
-
-	var (
-		d  = amax / Q8Max
-		id = float32(0)
-	)
-
-	if d != 0 {
-		id = 1 / d
-	}
-
-	binary.LittleEndian.PutUint16(b, FloatToHalf(d))
-
-	for j, v := range x {
-		q := int8(math.Round(float64(v * id)))
-		b[HalfBytes+j] = byte(q) //nolint:gosec // the bits of an int8
-	}
+	binary.LittleEndian.PutUint16(b, FloatToHalf(algo.EncodeQ8(x, b[HalfBytes:])))
 }
 
 // EncodeQ4_0 writes a block of Q4_0: d = -m / 8 for the value m with the largest size,
 // q = min(15, int(x/d + 8.5)).
-//
-// Benchmark: BenchmarkBlocks.
 func EncodeQ4_0(x []float32, b []byte) {
-	var amax, top float32
-
-	for _, v := range x {
-		if a := float32(math.Abs(float64(v))); a > amax {
-			amax, top = a, v
-		}
-	}
-
-	var (
-		d  = top / Q4Steps
-		id = float32(0)
-	)
-
-	if d != 0 {
-		id = 1 / d
-	}
-
-	binary.LittleEndian.PutUint16(b, FloatToHalf(d))
-
-	for j := range HalfBlock {
-		var (
-			lo = min(Q4Top, int8(float32(x[j]*id)+Q4Round))
-			hi = min(Q4Top, int8(float32(x[j+HalfBlock]*id)+Q4Round))
-		)
-
-		b[HalfBytes+j] = byte(lo) | byte(hi)<<Nibble //nolint:gosec // 0..15
-	}
+	binary.LittleEndian.PutUint16(b, FloatToHalf(algo.EncodeQ4(x, b[HalfBytes:])))
 }
 
 // EncodeQ1_0 writes a block of Q1_0: d = the mean of |x| (summed in order, as ggml), and
 // bit j = 1 if x[j] >= 0.
-//
-// Benchmark: BenchmarkBlocks.
 func EncodeQ1_0(x []float32, b []byte) {
-	var sum float32
-
-	for _, v := range x {
-		sum += float32(math.Abs(float64(v)))
-	}
-
-	binary.LittleEndian.PutUint16(b, FloatToHalf(sum/Q1Len))
-	clear(b[HalfBytes:])
-
-	for j, v := range x {
-		if v >= 0 {
-			b[HalfBytes+j/BitsPerByte] |= 1 << (j % BitsPerByte)
-		}
-	}
+	binary.LittleEndian.PutUint16(b, FloatToHalf(algo.EncodeQ1(x, b[HalfBytes:])))
 }

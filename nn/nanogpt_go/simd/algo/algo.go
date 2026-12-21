@@ -158,6 +158,72 @@ func Quantize(kind QKind, x []float32, rows, cols int) (*QMatrix, error) {
 	return internal.Quantize(kind, x, rows, cols)
 }
 
+// EncodeQ8 writes the 32 bytes of a Q8 block of 32 values into q and gives its scale.
+//
+// Example:
+//
+//	x := make([]float32, 32)
+//	x[0], x[1] = 127, -2
+//
+//	q := make([]byte, 32)
+//	d := algo.EncodeQ8(x, q)
+//
+//	fmt.Println(d, int8(q[0]), int8(q[1])) // 1 127 -2
+func EncodeQ8(x []float32, q []byte) float32 {
+	return internal.EncodeQ8(x, q)
+}
+
+// EncodeQ4 writes the 16 bytes of a Q4 block of 32 values into q and gives its scale. The
+// first 16 values are in the low 4 bits, as q + 8.
+//
+// Example:
+//
+//	x := make([]float32, 32)
+//	x[0] = -8
+//
+//	q := make([]byte, 16)
+//	d := algo.EncodeQ4(x, q)
+//
+//	fmt.Println(d, q[0]) // 1 128: 0 for -8, and 8<<4 for x[16] = 0
+func EncodeQ4(x []float32, q []byte) float32 {
+	return internal.EncodeQ4(x, q)
+}
+
+// EncodeQ1 writes the 16 bytes of a Q1 block of 128 values into q and gives its scale, the
+// mean size of the values. A bit is 1 for a value that is not negative.
+//
+// Example:
+//
+//	x := make([]float32, 128)
+//	for i := range x {
+//		x[i] = -0.5
+//	}
+//
+//	x[1] = 0.5
+//
+//	q := make([]byte, 16)
+//	d := algo.EncodeQ1(x, q)
+//
+//	fmt.Println(d, q[0]) // 0.5 2
+func EncodeQ1(x []float32, q []byte) float32 {
+	return internal.EncodeQ1(x, q)
+}
+
+// DecodeQ1 writes the 128 values of a Q1 block into y: d for a 1 bit in q, else -d.
+//
+// Example:
+//
+//	q := make([]byte, 16)
+//	q[0] = 2
+//
+//	y := make([]float32, 128)
+//	algo.DecodeQ1(y, q, 0.5)
+//
+//	fmt.Println(y[0], y[1]) // -0.5 0.5
+func DecodeQ1(y []float32, q []byte, d float32) {
+	internal.DecodeQ1(y, q, d)
+}
+
 // NewQMatrix makes a quantized matrix with rows of cols values from its parts: q (the
 // blocks of each row one after the other) and one scale for each block. The number of
 // rows is len(scales) / (cols / block).

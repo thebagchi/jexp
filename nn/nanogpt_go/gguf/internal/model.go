@@ -280,15 +280,17 @@ func AddTensors(b *Builder, m *gpt.GPT, t Type) error {
 		spec, l := s.spec, s.layer
 
 		var (
-			n = spec.Size(cfg)
-			x = make([]float32, n) // zero biases for a model without biases
+			n   = spec.Size(cfg)
+			x   []float32
+			typ = TypeF32
 		)
 
-		if !spec.bias || cfg.Bias() {
-			copy(x, m.Tensor(spec.index)[l*n:(l+1)*n])
+		if spec.bias && !cfg.Bias() {
+			x = make([]float32, n) // a model without biases gets zeros
+		} else {
+			x = m.Tensor(spec.index)[l*n : (l+1)*n]
 		}
 
-		typ := TypeF32
 		if spec.matrix {
 			typ = t
 		}
@@ -535,12 +537,10 @@ func ReadTensors(g *File, m *gpt.GPT) error {
 				t.Dims(), want)
 		}
 
-		x, err := g.ReadTensor(name)
-		if err != nil {
+		n := spec.Size(cfg)
+		if err := g.ReadInto(name, m.Tensor(spec.index)[l*n:(l+1)*n]); err != nil {
 			return err
 		}
-
-		copy(m.Tensor(spec.index)[l*len(x):], x)
 	}
 
 	return nil
