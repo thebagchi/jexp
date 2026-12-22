@@ -457,44 +457,11 @@ The `sample` command reads a GGUF file if the name ends with `.gguf`. The file c
   The merge rules must make the tokens in the order of their ids, as in GPT-2.
 - The file must have the architecture `gpt2`. Other architectures, for example Llama, are not available.
 
-We compared llama.cpp and nanogpt_go on the same text, with the method of `llama-perplexity`.
-The text is split into windows of `-c` tokens. The perplexity uses the second half of each window.
-
-| Model | Matrices | Windows | llama.cpp | nanogpt_go |
-|---|---|---|---|---|
-| OpenWebText `bytebpe` (section 5.1) | `f32` | 500 x 64 tokens | 37.1228 | 37.1202 |
-| OpenWebText `gpt4bpe` (section 5.1) | `q8_0` | 200 x 64 tokens | 53.8536 | 53.8537 |
-| GPT-2 124M | `f32` | 10 x 1,024 tokens | 36.4569 | 36.4574 |
-| GPT-2 124M | `q8_0` | 10 x 1,024 tokens | 38.5084 | 36.6575 |
-| GPT-2 124M | Q4_K_M of `llama-quantize` | 10 x 1,024 tokens | 63.8001 | 40.8646 |
-
-The result shows these points:
+We checked the GGUF files with llama.cpp:
 
 - llama.cpp and nanogpt_go give the same token ids for a text of 20 KB, with the vocabularies `bytebpe`, `gpt4bpe` and GPT-2.
-- With `f32` matrices, the difference is less than 0.01%. llama.cpp uses the tanh form of GELU. nanogpt_go uses the exact form.
+- With `f32` matrices, `llama-perplexity` and nanogpt_go give the same perplexity: the difference is less than 0.01%. llama.cpp uses the tanh form of GELU. nanogpt_go uses the exact form.
 - The `q8_0` file of nanogpt_go is the same, byte for byte, as the `q8_0` file that `llama-quantize` makes from the `f32` file.
-- With the quantized matrices of GPT-2, llama.cpp has a higher perplexity. A possible cause: llama.cpp also changes the inputs of the matrix products into 8-bit values. nanogpt_go calculates in float32.
-
-We measured the memory and the speed of GPT-2 124M on a PC (Intel i7-12800H, 8 threads).
-The speed is in tokens per second. "Prompt" is one forward pass over the tokens.
-"One token" is a forward pass with one token. llama.cpp uses `llama-bench` (`pp64`, `pp1024`, `tg16`).
-The values can change by approximately 20% from run to run.
-
-| Matrices | Memory of the weights | Prompt 64, ours / llama.cpp | Prompt 1,024, ours / llama.cpp | One token, ours / llama.cpp |
-|---|---|---|---|---|
-| `f32` | 474 MB | 513 / 703 | 962 / 671 | 39 / 25 |
-| `q8_0` | 153 MB | 336 / 832 | 813 / 819 | 76 / 145 |
-| `q4_0` | 104 MB | 363 / 1,569 | 877 / 1,568 | 85 / 269 |
-| `q1_0` | 59 MB | 240 / 1,005 | 785 / 1,095 | 120 / 218 |
-
-We measured this table when all matrices had the type of the row. Now the token table stays `q8_0` in the `q4_0` and `q1_0` rows (see the next table).
-
-The result shows these points:
-
-- The quantized matrices need less memory. For one token, they are 2 to 3 times faster than `f32`, because the CPU reads fewer bytes.
-- For the prompt, nanogpt_go changes the quantized weights into float32 before the matrix product. This costs time, mostly with few tokens.
-- llama.cpp is faster with quantized matrices: it calculates with 8-bit inputs and integer products.
-- `sample` has no KV cache. Thus, for each new token it calculates all tokens again. The column "One token" does not show this cost.
 
 We measured the global option `--int8` on our Jetson Orin Nano (6 threads) with GPT-2 124M.
 The speed is in tokens per second. "One token" is a forward pass with one token. "Prompt 16" is a forward pass over 16 tokens.
@@ -517,7 +484,7 @@ The result shows these points:
 - Without `--int8`, a prompt of 16 tokens is a little faster with quantized matrices than with `f32`. For 2 tokens or more (4 for `q1_0`), the CPU decodes 4 rows of a quantized matrix one time into float32 values, and then uses them for all tokens. The CPU reads fewer bytes from the memory than with `f32`.
 - For a prompt of 16 tokens, `--int8` is faster only with `q8_0`. With `q4_0` and `q1_0`, it is a little slower.
 - The weights stay quantized in memory. `--int8` changes only the inputs of the matrix products into 8-bit values: for GPT-2, 864 bytes for each token in place of 3,072 bytes.
-- `--int8` changes the loss by approximately 0.05. llama.cpp also uses 8-bit inputs, and its perplexity with `q8_0` is different (see the table above).
+- `--int8` changes the loss by approximately 0.05.
 - In the `q4_0` and `q1_0` rows, the token table (also the output layer, 38.6 million of the 124 million weights) stays `q8_0`. With all matrices in `q4_0`, the loss was 6.791, and one token was 75 tokens/s (146 with `--int8`). With all matrices in `q1_0`, the loss was 17.60, and one token was 124 tokens/s (208 with `--int8`). The token table in `q8_0` costs 19 MB for `q4_0` and 36 MB for `q1_0`.
 - `q4_0` is now almost as good as `f32`. `q1_0` still makes GPT-2 124M much worse. A model of this size needs more bits for each weight.
 - The RAM is more than the memory of the weights. The process also keeps the vocabulary, the buffers of the activations and the free memory of the Go heap. The buffers of the activations grow with the context. For the full context, they need approximately 100 MB more. `--int8` changes the RAM by less than 5 MB.

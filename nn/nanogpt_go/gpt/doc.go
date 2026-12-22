@@ -633,9 +633,8 @@
 //     of llama.cpp. sample reads a GGUF file of the architecture "gpt2" with the types F32,
 //     F16, BF16, Q4_0, Q4_1, Q5_0, Q5_1, Q8_0 and Q2_K to Q6_K, as float32 values. The
 //     decoders give the values of gguf-py; our q8_0 file is the same, byte for byte, as the
-//     q8_0 of llama-quantize. llama-perplexity: f32 the same within 0.01% (GPT-2 36.4569,
-//     nanogpt_go 36.4574); quantized GPT-2 is worse in llama.cpp (q8_0 38.51, Q4_K_M 63.80)
-//     than in nanogpt_go (36.66, 40.86). The same token ids as llama-tokenize.
+//     q8_0 of llama-quantize. llama-perplexity: f32 the same within 0.01%. The same token
+//     ids as llama-tokenize.
 //
 //   - [x] Quantized matrices (2026-12-19): algo.QMatrix keeps the blocks of Q8_0, Q4_0 and
 //     Q1_0 (128 sign bits and d = mean |x|) with a float32 scale; the activations stay
@@ -645,10 +644,9 @@
 //     give float32; sample --quant=q8_0|q4_0|q1_0 quantizes a float model. The gguf
 //     command writes q1_0 (the bytes of gguf-py). GPT-2 on the PC, 8 threads: weights
 //     474 MB (f32), 153 (Q8_0), 104 (Q4_0), 59 MB (Q1_0); one token 39, 76, 85, 120
-//     tokens/s (llama.cpp tg16 25, 145, 269, 218); prompt of 1,024 tokens 962, 813, 877,
-//     785 tokens/s (llama.cpp 671, 819, 1568, 1095). Perplexity with the quantized path
-//     is the same as with the decoded float32 weights (Q8_0 36.6575). Open: a SIMD decode
-//     for PackQuant, int8 activations with integer dot products, a KV cache.
+//     tokens/s; prompt of 1,024 tokens 962, 813, 877, 785 tokens/s. Perplexity with the
+//     quantized path is the same as with the decoded float32 weights (Q8_0 36.6575). Open:
+//     a SIMD decode for PackQuant, int8 activations with integer dot products, a KV cache.
 //
 //   - [x] The encode command (2026-12-18): a text file of any size, or the standard
 //     input, into a token file. Parts of 4 MiB that end after an empty line; goroutine w
