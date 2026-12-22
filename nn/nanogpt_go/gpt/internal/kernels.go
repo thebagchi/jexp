@@ -94,6 +94,7 @@ func NewAffine(weight, bias []float32) Affine {
 type Embedding struct {
 	wte, wpe []float32
 	q        *algo.QMatrix
+	start    int
 }
 
 // GradIO is the gradient that comes into a layer (dout) and the gradient that the layer
@@ -157,13 +158,14 @@ func RowOf(x []float32, i, n int) []float32 {
 }
 
 // EncoderForward adds the token embedding and the position embedding:
-// out[b,t,:] = wte[inp[b,t],:] + wpe[t,:]. A quantized wte row is decoded into out first.
+// out[b,t,:] = wte[inp[b,t],:] + wpe[start+t,:]. A quantized wte row is decoded into out
+// first.
 func (d Dims) EncoderForward(out []float32, e Embedding, inp []int32) {
 	d.pool.ParallelFor(d.b*d.t, func(s, end int) {
 		for i := s; i < end; i++ {
 			var (
 				o = RowOf(out, i, d.c)
-				p = RowOf(e.wpe, i%d.t, d.c)[:len(o)]
+				p = RowOf(e.wpe, e.start+i%d.t, d.c)[:len(o)]
 			)
 
 			if e.q != nil {
@@ -554,13 +556,14 @@ const (
 
 // AttnWork is the state of one attention goroutine: a Pool of one goroutine for the
 // products of a head (with its own scratch buffers), the arguments of the current
-// product, and the gradient of the softmax weights of a head. The Pool scratch keeps
-// it for the next call.
+// product, the gradient of the softmax weights of a head, and the weights of one row
+// with the KV cache. The Pool scratch keeps it for the next call.
 type AttnWork struct {
 	d    Dims
 	pool Pool
 	job  *GemmJob
 	datt []float32
+	row  []float32
 }
 
 // AttnHead are the start indices of the vectors of one head: q, k and v in qkv (and in
@@ -585,6 +588,7 @@ func GetAttnWork(d Dims) *AttnWork {
 			},
 			job:  new(GemmJob),
 			datt: nil,
+			row:  nil,
 		}
 	}
 

@@ -129,6 +129,7 @@ type GPT struct {
 	targets []int32
 	eval    bool
 	quant   [NumTensors]*algo.QMatrix
+	kv      KVCache
 }
 
 // Buffer is one activation buffer and its size in floats.
@@ -359,17 +360,7 @@ func (m *GPT) Losses() []float32 {
 // the last position of each row, into Logits()[b*V : (b+1)*V], and returns 0.
 func (m *GPT) Forward(inputs, targets []int32, batch, seqLen int) float32 {
 	Prepare(m, inputs, batch, seqLen)
-	bt, c := batch*seqLen, m.cfg.nEmbd
-
-	emb := Embedding{wte: m.p.wte, wpe: m.p.wpe, q: m.quant[TensorWte]}
-	DimsOf(m).EncoderForward(m.acts.encoded, emb, inputs)
-
-	for l := range m.cfg.nLayer {
-		BlockForward(m, l)
-	}
-
-	lnf := m.acts.lnf[:bt*c]
-	RowShape(m, bt, c).LayernormForward(lnf, FinalNorm(m), NewAffine(m.p.lnfw, m.p.lnfb))
+	RunBlocks(m, inputs, 0)
 
 	if targets == nil {
 		LastLogits(m)
@@ -382,6 +373,24 @@ func (m *GPT) Forward(inputs, targets []int32, batch, seqLen int) float32 {
 	}
 
 	return Loss(m, targets)
+}
+
+// RunBlocks runs the embedding (the first position is start), all blocks and ln_f on the
+// inputs of the current batch (Prepare).
+//
+// Benchmark: BenchmarkForward.
+func RunBlocks(m *GPT, inputs []int32, start int) {
+	bt, c := m.curB*m.curT, m.cfg.nEmbd
+
+	emb := Embedding{wte: m.p.wte, wpe: m.p.wpe, q: m.quant[TensorWte], start: start}
+	DimsOf(m).EncoderForward(m.acts.encoded, emb, inputs)
+
+	for l := range m.cfg.nLayer {
+		BlockForward(m, l)
+	}
+
+	lnf := m.acts.lnf[:bt*c]
+	RowShape(m, bt, c).LayernormForward(lnf, FinalNorm(m), NewAffine(m.p.lnfw, m.p.lnfb))
 }
 
 // Eval switches the model to eval mode, as model.eval() in PyTorch: the forward pass
@@ -403,8 +412,8 @@ func (m *GPT) Train() {
 	}
 }
 
-// FreeActs removes the activation and gradient buffers; the next Forward call makes
-// them again for the mode of the model.
+// FreeActs removes the activation and gradient buffers and the KV cache; the next Forward
+// call makes them again for the mode of the model.
 //
 // No benchmark: frees the buffers (one time for each change of mode).
 func FreeActs(m *GPT) {
@@ -417,6 +426,10 @@ func FreeActs(m *GPT) {
 	}
 
 	m.maxB, m.maxT = 0, 0
+
+	var none KVCache
+
+	m.kv = none
 }
 
 // ZeroGrad sets all parameter gradients to zero; it makes the gradient memory at the
@@ -675,13 +688,14 @@ func Layer(m *GPT, l int) LayerActs {
 // BlockForward runs block l:
 // residual2 = x + c_proj(attention(c_attn(ln_1(x)))),
 // residual3 = residual2 + c_proj(gelu(c_fc(ln_2(residual2)))).
+// The attention uses the KV cache in ForwardCached (Attend).
 func BlockForward(m *GPT, l int) {
 	d, la, bp := DimsOf(m), Layer(m, l), LayerParams(m, l)
 	bt, c := d.b*d.t, d.c
 
 	RowShape(m, bt, c).LayernormForward(la.ln1, la.norm1, bp.ln1)
 	Matmul(m, bt, c, QkvParts*c).Forward(la.qkv, la.ln1, bp.attn)
-	d.AttentionForward(la.atty, la.att, la.qkv)
+	Attend(m, l, la)
 	Matmul(m, bt, c, c).ForwardAdd(la.residual2, la.atty, la.norm1.inp, bp.attnProj)
 
 	RowShape(m, bt, c).LayernormForward(la.ln2, la.norm2, bp.ln2)

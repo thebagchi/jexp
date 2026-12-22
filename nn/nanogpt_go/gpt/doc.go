@@ -213,7 +213,8 @@
 //   - The attention keeps the full (B, n_head, T, T) weight matrix. nanoGPT uses
 //     Flash Attention.
 //   - GELU is the exact form (erf), as nn.GELU() in nanoGPT. llm.c uses the tanh form.
-//   - generate() has no KV cache, the same as nanoGPT.
+//   - generate() has a KV cache; nanoGPT has none. The logits are the same as without
+//     the cache, within the rounding of float32.
 //   - The random batches come from math/rand/v2 (PCG), not from torch.randint. The same
 //     seed gives the same run in Go, but not the same batches as PyTorch.
 //   - A config file can have only simple values (True, False, numbers, strings, products

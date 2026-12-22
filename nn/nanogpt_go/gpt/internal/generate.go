@@ -1,7 +1,7 @@
 package internal
 
-// Text generation, as generate() in model.py: no KV cache, so each new token runs the
-// model on the full context again.
+// Text generation, as generate() in model.py, with a KV cache: the prompt runs one time,
+// then each new token runs as one row (kvcache.go).
 
 import (
 	"math"
@@ -64,24 +64,36 @@ func (o GenerateOptions) WithTemperature(temperature float64) GenerateOptions {
 }
 
 // Generate continues the prompt by maxNewTokens tokens and returns the prompt with
-// the new tokens. If the sequence is longer than block_size, the model sees only the last
-// block_size tokens. The buffers are made once, for the longest sequence that the model
-// sees (not more than block_size).
+// the new tokens. The KV cache keeps the keys and the values of the earlier positions:
+// the prompt runs one time, then each new token runs as one row. If the sequence is
+// longer than block_size, the model sees only the last block_size tokens; the positions
+// then move, so each new token runs the full window again. The activations are made for
+// the prompt (not more than block_size), the cache for all tokens (not more than
+// block_size).
 func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
-	if longest := min(m.cfg.blockSize, len(prompt)+opt.maxNewTokens); m.maxT < longest {
-		AllocActs(m, max(1, m.maxB), longest)
-	}
-
 	var (
+		block  = m.cfg.blockSize
 		vocab  = m.cfg.vocabSize
 		seq    = slices.Clone(prompt)
 		scores = make([]float64, vocab)
 		sorted = make([]float64, vocab)
 	)
 
+	if first := min(block, len(prompt)); m.maxT < first {
+		AllocActs(m, max(1, m.maxB), first)
+	}
+
+	cached := len(prompt) < block // a full window never uses the cache
+	if cached {
+		m.ResetCache(len(prompt) + opt.maxNewTokens)
+	}
+
 	for range opt.maxNewTokens {
-		cond := seq[max(0, len(seq)-m.cfg.blockSize):]
-		m.Forward(cond, nil, 1, len(cond))
+		if cached && len(seq) <= block {
+			m.ForwardCached(seq[m.kv.n:])
+		} else {
+			m.Forward(seq[len(seq)-block:], nil, 1, block)
+		}
 
 		for i, v := range m.Logits()[:vocab] {
 			scores[i] = float64(v) / opt.temperature

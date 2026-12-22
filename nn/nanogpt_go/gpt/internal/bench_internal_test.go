@@ -387,9 +387,10 @@ func BenchmarkEncoderForward(b *testing.B) {
 	var (
 		d = BenchDims(b)
 		e = Embedding{
-			wte: BenchRandom(BenchV * BenchC),
-			wpe: BenchRandom(BenchT * BenchC),
-			q:   nil,
+			wte:   BenchRandom(BenchV * BenchC),
+			wpe:   BenchRandom(BenchT * BenchC),
+			q:     nil,
+			start: 0,
 		}
 		inp = make([]int32, BenchT)
 		out = make([]float32, BenchT*BenchC)
@@ -638,6 +639,31 @@ func BenchmarkAttentionForward(b *testing.B) {
 
 	for b.Loop() {
 		a.d.AttentionForward(a.out, a.att, a.qkv)
+	}
+}
+
+// BenchmarkCachedAttention measures Store and the attention of one new GPT-2 row with the
+// KV cache at the last position (BenchT-1 positions before it); the bytes are the bytes
+// of the keys and the values.
+func BenchmarkCachedAttention(b *testing.B) {
+	var (
+		d   = BenchDims(b)
+		qkv = BenchRandom(QkvParts * BenchC)
+		out = make([]float32, BenchC)
+		r   = CacheRows{
+			k:     BenchRandom(BenchT * BenchC),
+			v:     BenchRandom(BenchT * BenchC),
+			start: BenchT - 1,
+		}
+	)
+
+	d.t = 1
+
+	b.SetBytes(int64(len(r.k) * 2 * BytesPerFloat))
+
+	for b.Loop() {
+		r.Store(qkv, d.t, d.c)
+		d.CachedAttention(out, qkv, r)
 	}
 }
 
