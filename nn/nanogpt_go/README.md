@@ -570,6 +570,7 @@ With one thread and the `schedutil` governor, the program needs up to 24% more t
 | `tools/compare_tokenizers.py` | Trains and evaluates one model for each tokenizer. It needs only Python 3. |
 | `tools/convention/` | Checks the code rules that the linter does not check. |
 | `tools/benchcheck/`, `baseline/` | Compares the benchmarks with the baseline of each machine. |
+| `tools/hotloops/` | Finds the hot loops in a CPU profile and counts the instructions of each loop. |
 | `docs/` | The algorithms as pictures (SVG), with the steps in text. Start at `docs/README.md`. The other pages are in subfolders. |
 | `checks/` | The reference files of the `check` command: JSON text with the settings, the start values and the PyTorch results of a small random model. |
 | `out-*/ckpt.bin`, `vocab/*.bin` | Model files and vocabulary files. `tools/export.py` and `train` make them. |
@@ -658,6 +659,18 @@ On a machine with less than 12 GiB of memory, the tool sets `-short`: the benchm
 A run of all packages takes about 70 minutes on a laptop CPU.
 For a check of one change, give only the packages of the change.
 Stop other programs during a run: other programs make the results less accurate, mostly for the benchmarks with many threads.
+
+To find the hot loops of a profile, use `tools/hotloops`.
+It finds each loop in the functions with the most samples and counts the instructions of the loop: loads, stores, vector, float and integer operations, branches, calls and bounds checks.
+It also shows the instructions with the most samples, each with the instruction before it, because a sample often comes at the instruction after the one that waits.
+The binary and the profile can come from another machine, for example a binary for linux/arm64 and a profile from the Jetson:
+
+```bash
+go run ./tools/hotloops -bin /tmp/benchcheck/gpt.test -prof /tmp/benchcheck/gpt.cpu
+go run ./tools/hotloops -bin /tmp/benchcheck/gpt.test -prof /tmp/benchcheck/gpt.cpu -func Dot4 -show
+```
+
+On amd64, the disassembler of Go does not decode AVX instructions, so the counts of an assembly function with AVX are not correct.
 
 ## 13. License
 
