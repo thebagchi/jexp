@@ -9,7 +9,7 @@ import (
 )
 
 // TestDot4Int compares the integer dot4 kernel of each kernel set, and DotRowInt, with a
-// float64 sum of the decoded weights times the decoded x, for Q8 and Q4 and several
+// float64 sum of the decoded weights times the decoded x, for Q8, Q4 and Q1 and several
 // widths. It also checks the error against the float32 x: at most half a step of x for
 // each value.
 func TestDot4Int(t *testing.T) {
@@ -17,8 +17,10 @@ func TestDot4Int(t *testing.T) {
 
 	rng := rand.New(rand.NewPCG(3, 4))
 
-	for _, kind := range []QKind{QKindQ8, QKindQ4} {
-		for _, cols := range []int{32, 96, 768, 3072} {
+	for _, kind := range QKinds() {
+		block, _ := kind.QInfo()
+
+		for _, cols := range []int{block, 3 * block, 768, 3072} {
 			m, err := Quantize(kind, RandomSlice(rng, 8*cols), 8, cols)
 			if err != nil {
 				t.Fatal(err)
@@ -153,7 +155,8 @@ func TestQVector(t *testing.T) {
 func CheckQVectorPanics(t *testing.T, v QVector) {
 	t.Helper()
 
-	m, err := Quantize(QKindQ1, make([]float32, TileRows*QBlock1), TileRows, QBlock1)
+	// x has 3 blocks, the rows 2
+	m, err := Quantize(QKindQ8, make([]float32, TileRows*2*QBlock8), TileRows, 2*QBlock8)
 	if err != nil {
 		t.Fatal(err)
 	}

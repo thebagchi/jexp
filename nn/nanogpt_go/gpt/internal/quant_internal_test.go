@@ -140,10 +140,9 @@ const (
 )
 
 // TestIntDotForward compares quantized models with the integer dot products on with their
-// float32 twins. The logits without targets have few rows (dot4 path): for Q8 and Q4 they
-// come from the integer kernels, and they are near the float32 ones, but not the same; Q1
-// has no integer kernel. The loss of B*T = 64 rows takes the blocked product: it is the
-// float32 one (QuantTol).
+// float32 twins. The logits without targets have few rows (dot4 path): they come from the
+// integer kernels, and they are near the float32 ones, but not the same. The loss of B*T =
+// 64 rows takes the blocked product: it is the float32 one (QuantTol).
 func TestIntDotForward(t *testing.T) {
 	t.Parallel()
 
@@ -174,9 +173,8 @@ func TestIntDotForward(t *testing.T) {
 			q.Forward(x, nil, b, tt)
 			f.Forward(x, nil, b, tt)
 
-			same := CheckIntLogits(t, name, q.Logits(), f.Logits()[:b*67])
-			if same != (kind == algo.QKindQ1) {
-				t.Fatalf("%s: the same logits as float32: %v", name, same)
+			if CheckIntLogits(t, name, q.Logits(), f.Logits()[:b*67]) {
+				t.Fatalf("%s: the same logits as float32", name)
 			}
 		}
 	}

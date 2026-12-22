@@ -69,8 +69,8 @@ type QMatrix = internal.QMatrix
 // them once and use them again for each call: they are a heap object.
 type QDotArgs = internal.QDotArgs
 
-// QVector is a vector as 8-bit blocks, for the integer dot products of Q8 and Q4 rows
-// (QMatrix.Dot4IntArgs, Kernels.Dot4Int). The zero value is empty; Set gives it values.
+// QVector is a vector as 8-bit blocks, for the integer dot products of Q8, Q4 and Q1
+// rows (QMatrix.Dot4IntArgs, Kernels.Dot4Int). The zero value is empty; Set gives it values.
 type QVector = internal.QVector
 
 // ByteMasks are the classes of TextBlock bytes of a text, one bit for each byte.

@@ -124,6 +124,7 @@ func SimdKernels() []*Kernels {
 			dot4q1:       Dot4Q1AVX2,
 			dot4i8:       Dot4IntQ8Go,
 			dot4i4:       Dot4IntQ4Go,
+			dot4i1:       Dot4IntQ1Go,
 		})
 	}
 
@@ -155,6 +156,7 @@ func SimdKernels() []*Kernels {
 		dot4q1:       Dot4Q1Go,
 		dot4i8:       Dot4IntQ8Go,
 		dot4i4:       Dot4IntQ4Go,
+		dot4i1:       Dot4IntQ1Go,
 	})
 }
 

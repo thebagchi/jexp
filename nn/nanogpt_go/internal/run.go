@@ -26,8 +26,9 @@ const (
                    to train a tokenizer (default: one for each CPU)
   --kernels=NAME   matmul kernels: avx2, sse (amd64), neon (arm64), go
                    (default: the best of this CPU)
-  --int8           8-bit activations for the Q8_0 and Q4_0 weights when the
-                   model writes text: faster, but not the same results
+  --int8           8-bit activations for the quantized weights (q8_0, q4_0,
+                   q1_0) when the model writes text: faster, but not the
+                   same results
 
 commands:
   check <file> [<file> ...]   compare the Go model with PyTorch

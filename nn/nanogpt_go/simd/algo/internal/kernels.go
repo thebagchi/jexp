@@ -96,9 +96,11 @@ type Kernels struct {
 	dot4q8 func(a *QDotArgs)
 	dot4q4 func(a *QDotArgs)
 	dot4q1 func(a *QDotArgs)
-	// dot4i8 and dot4i4 are the integer dot4 kernels of Q8 and Q4 rows (qvector.go).
+	// dot4i8, dot4i4 and dot4i1 are the integer dot4 kernels of Q8, Q4 and Q1 rows
+	// (qvector.go).
 	dot4i8 func(a *QDotArgs)
 	dot4i4 func(a *QDotArgs)
+	dot4i1 func(a *QDotArgs)
 }
 
 // KernelNames gives the names of the kernel sets of this CPU and build, best first.
@@ -146,10 +148,13 @@ func (k *Kernels) Dot4Q(a *QDotArgs) {
 // Dot4Int does the integer dot4 of a (see QMatrix.Dot4IntArgs): sums[k] = row r+k of m . x
 // for k = 0..3, with x as Q8 blocks.
 func (k *Kernels) Dot4Int(a *QDotArgs) {
-	if a.kind == QKindQ4 {
-		k.dot4i4(a)
-	} else {
+	switch a.kind {
+	case QKindQ8:
 		k.dot4i8(a)
+	case QKindQ4:
+		k.dot4i4(a)
+	case QKindQ1:
+		k.dot4i1(a)
 	}
 }
 
@@ -310,6 +315,7 @@ func GoKernels() *Kernels {
 		dot4q1:       Dot4Q1Go,
 		dot4i8:       Dot4IntQ8Go,
 		dot4i4:       Dot4IntQ4Go,
+		dot4i1:       Dot4IntQ1Go,
 	}
 }
 

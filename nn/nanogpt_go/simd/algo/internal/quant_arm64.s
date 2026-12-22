@@ -213,8 +213,9 @@ q1byte:
 // V12..V15 the int32 sums of rows 0..3, V20..V23 their d_w * d_x, V30 V31 the constants of
 // Q4INTSPLIT.
 
-// QINTSTART is QSTART for the integer kernels: R5 gets xq, R14 xs, R6 len(xq) / 32.
-#define QINTSTART \
+// QINTSTART is QSTART for the integer kernels: R5 gets xq, R14 xs, R6 the number of
+// blocks of a row, len(xq) >> SHIFT (5 for blocks of 32 values, 7 for 128).
+#define QINTSTART(SHIFT) \
 	MOVD	a+0(FP), R0; \
 	MOVD	0(R0), R1; \
 	MOVD	24(R0), R2; \
@@ -223,7 +224,7 @@ q1byte:
 	MOVD	104(R0), R6; \
 	MOVD	120(R0), R14; \
 	MOVD	80(R0), R7; \
-	LSR	$5, R6, R6; \
+	LSR	$SHIFT, R6, R6; \
 	ADD	R2, R1, R8; \
 	ADD	R2, R8, R9; \
 	ADD	R2, R9, R10; \
@@ -280,7 +281,7 @@ q1byte:
 
 // func Dot4IntQ8NEONAsm(a *QDotArgs)
 TEXT ·Dot4IntQ8NEONAsm(SB), NOSPLIT, $0-8
-	QINTSTART
+	QINTSTART(5)
 
 i8loop:
 	QINTX
@@ -297,7 +298,7 @@ i8loop:
 
 // func Dot4IntQ4NEONAsm(a *QDotArgs)
 TEXT ·Dot4IntQ4NEONAsm(SB), NOSPLIT, $0-8
-	QINTSTART
+	QINTSTART(5)
 	MOVD	$15, R15
 	NEON_VDUPQ_N_U8(V30, R15)
 	MOVD	$8, R15
@@ -316,6 +317,98 @@ i4loop:
 	QINTROWS
 	SUBS	$1, R6, R6
 	BNE	i4loop
+
+	QEND
+	RET
+
+// The Q1 integer kernel: a block of 128 values has 16 bytes of sign bits and one d_w; x
+// has a scale for each 32 values, thus a block is 4 parts of 32 values (Q1INTPART). In a
+// part, TBL copies each of the 4 sign bytes into 8 bytes, CMTST keeps bit k of byte k
+// (all ones if the bit is 1), and ORN of 1 with that mask gives +1 or -1 in each byte;
+// SDOT adds the products with x.
+//
+// The registers: as the integer kernels, but V4..V7 the 16 sign bytes of rows 0..3, V8 V10
+// V16 V18 the signs of a row, V20..V23 the d_w of the rows, V3 and V28 the TBL indices of
+// values 0..15 and 16..31 of the part (bytes 0 1 and 2 3, +4 for each part), V29 4 in
+// each byte, V9 15 in each byte, V30 1 in each byte, V31 the bits 1, 2, 4, ... 128.
+
+// Q1INTSIGNS sets M to +1 or -1 for the 16 values of the sign bytes in W at the indices IDX.
+#define Q1INTSIGNS(M, W, IDX) \
+	NEON_VQTBL1Q_U8(M, W, IDX); \
+	NEON_VTSTQ_U8(M, M, V31); \
+	NEON_VORNQ_U8(M, V30, M)
+
+// Q1INTROW sets the int32 sum S (number SN) to the products of the signs of a row (sign
+// bytes in W, signs to M, number MN) with x.
+#define Q1INTROW(W, M, MN, S, SN) \
+	F_ZERO(S); \
+	Q1INTSIGNS(M, W, V3); \
+	DOTPROD_VDOTQ_S32(SN, 0, MN); \
+	Q1INTSIGNS(M, W, V28); \
+	DOTPROD_VDOTQ_S32(SN, 1, MN)
+
+// Q1INTADD adds the 4 int32 sums times d_x times d_w to the row sums.
+#define Q1INTADD \
+	NEON_VCVTQ_F32_S32(V12, V12); \
+	NEON_VCVTQ_F32_S32(V13, V13); \
+	NEON_VCVTQ_F32_S32(V14, V14); \
+	NEON_VCVTQ_F32_S32(V15, V15); \
+	F_MUL(V12, V12, V2); \
+	F_MUL(V13, V13, V2); \
+	F_MUL(V14, V14, V2); \
+	F_MUL(V15, V15, V2); \
+	F_FMA(V24, V12, V20); \
+	F_FMA(V25, V13, V21); \
+	F_FMA(V26, V14, V22); \
+	F_FMA(V27, V15, V23)
+
+// Q1INTPART does one part of 32 values of the 4 rows and moves the indices to the next part.
+#define Q1INTPART \
+	QINTX; \
+	Q1INTROW(V4, V8, 8, V12, 12); \
+	Q1INTROW(V5, V10, 10, V13, 13); \
+	Q1INTROW(V6, V16, 16, V14, 14); \
+	Q1INTROW(V7, V18, 18, V15, 15); \
+	Q1INTADD; \
+	NEON_VADDQ_U8(V3, V3, V29); \
+	NEON_VADDQ_U8(V28, V28, V29)
+
+// func Dot4IntQ1NEONAsm(a *QDotArgs)
+TEXT ·Dot4IntQ1NEONAsm(SB), NOSPLIT, $0-8
+	QINTSTART(7)
+	MOVD	$1, R15
+	NEON_VDUPQ_N_U8(V30, R15)
+	MOVD	$4, R15
+	NEON_VDUPQ_N_U8(V29, R15)
+	MOVD	$15, R15
+	NEON_VDUPQ_N_U8(V9, R15)
+	MOVD	$0x8040201008040201, R15
+	VDUP	R15, V31.D2
+	F_ZERO(V3)
+	MOVD	$0x0101010101010101, R15
+	VMOV	R15, V3.D[1]
+	MOVD	$0x0202020202020202, R15
+	VMOV	R15, V28.D[0]
+	MOVD	$0x0303030303030303, R15
+	VMOV	R15, V28.D[1]
+
+i1loop:
+	VLD1.P	16(R1), [V4.B16]
+	VLD1.P	16(R8), [V5.B16]
+	VLD1.P	16(R9), [V6.B16]
+	VLD1.P	16(R10), [V7.B16]
+	F_UNIFORM(V20, R3)
+	F_UNIFORM(V21, R11)
+	F_UNIFORM(V22, R12)
+	F_UNIFORM(V23, R13)
+	Q1INTPART
+	Q1INTPART
+	Q1INTPART
+	Q1INTPART
+	NEON_VANDQ_U8(V3, V3, V9)
+	NEON_VANDQ_U8(V28, V28, V9)
+	SUBS	$1, R6, R6
+	BNE	i1loop
 
 	QEND
 	RET

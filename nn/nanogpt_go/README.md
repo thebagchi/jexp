@@ -103,7 +103,7 @@ The three global options:
 - `--threads=N` sets the number of goroutines. The default is one goroutine for each CPU.
 - `--kernels=NAME` selects the matrix kernels: `neon` (arm64), `avx2` or `sse` (amd64), or `go` (all platforms).
   The default is the fastest set for the CPU.
-- `--int8` changes the activations into 8-bit values for the Q8_0 and Q4_0 weights when the model writes text, as llama.cpp does.
+- `--int8` changes the activations into 8-bit values for the Q8_0, Q4_0 and Q1_0 weights when the model writes text, as llama.cpp does.
   The matrix products are then faster, but the results are not the same as with float32 activations.
 
 The `train` command reads the same config files and `--key=value` arguments as `train.py`.
@@ -491,6 +491,28 @@ The result shows these points:
 - For the prompt, nanogpt_go changes the quantized weights into float32 before the matrix product. This costs time, mostly with few tokens.
 - llama.cpp is faster with quantized matrices: it calculates with 8-bit inputs and integer products.
 - `sample` has no KV cache. Thus, for each new token it calculates all tokens again. The column "One token" does not show this cost.
+
+We measured the global option `--int8` on our Jetson Orin Nano (6 threads) with GPT-2 124M.
+The speed is in tokens per second. "One token" is a forward pass with one token. "Prompt 16" is a forward pass over 16 tokens.
+"Loss" is the mean loss of the next token for 400 windows of 16 tokens of `testdata/readme.txt`.
+The `f16` row uses a GGUF file with F16 matrices. `sample` changes F16 into float32 when it reads the file.
+
+| Matrices | Memory of the weights | One token | One token, `--int8` | Prompt 16 | Prompt 16, `--int8` | Loss | Loss, `--int8` |
+|---|---|---|---|---|---|---|---|
+| `f32` | 474 MB | 55 | 55 | 334 | 340 | 4.797 | 4.797 |
+| `f16` | 474 MB | 56 | 56 | 345 | 344 | 4.797 | 4.797 |
+| `q8_0` | 153 MB | 66 | 99 | 140 | 438 | 4.802 | 4.744 |
+| `q4_0` | 104 MB | 74 | 146 | 123 | 362 | 6.791 | 6.848 |
+| `q1_0` | 59 MB | 124 | 207 | 202 | 354 | 17.60 | 17.61 |
+
+The result shows these points:
+
+- `--int8` has no effect on `f32` and `f16`, because their matrices are float32 values.
+- With `--int8`, one token is 1.5 to 2 times faster. A prompt of 16 tokens is approximately 2 to 3 times faster.
+- The weights stay quantized in memory. `--int8` changes only the inputs of the matrix products into 8-bit values: for GPT-2, 864 bytes for each token in place of 3,072 bytes.
+- `--int8` changes the loss by approximately 0.05. llama.cpp also uses 8-bit inputs, and its perplexity with `q8_0` is different (see the table above).
+- `q4_0` and `q1_0` make GPT-2 124M much worse. A model of this size needs more bits for each weight.
+- `--int8` applies only to forward passes with few tokens: fewer than 4 tokens for each thread. `sample` has no KV cache. Thus, after approximately 24 tokens, the blocks of the model use the float32 matrix product again. With `--int8`, a sample of 100 tokens is only 7% to 9% faster.
 
 ## 8. Speed
 

@@ -184,9 +184,9 @@ func HasDotProd() bool {
 // SimdKernels gives neon. Its integer kernels are the ones of the go set if the CPU has no
 // dot product instructions.
 func SimdKernels() []*Kernels {
-	dot4i8, dot4i4 := Dot4IntQ8Go, Dot4IntQ4Go
+	dot4i8, dot4i4, dot4i1 := Dot4IntQ8Go, Dot4IntQ4Go, Dot4IntQ1Go
 	if HasDotProd() {
-		dot4i8, dot4i4 = Dot4IntQ8NEON, Dot4IntQ4NEON
+		dot4i8, dot4i4, dot4i1 = Dot4IntQ8NEON, Dot4IntQ4NEON, Dot4IntQ1NEON
 	}
 
 	return []*Kernels{{
@@ -217,6 +217,7 @@ func SimdKernels() []*Kernels {
 		dot4q1:       Dot4Q1NEON,
 		dot4i8:       dot4i8,
 		dot4i4:       dot4i4,
+		dot4i1:       dot4i1,
 	}}
 }
 

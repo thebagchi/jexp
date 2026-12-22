@@ -65,3 +65,17 @@ func Dot4IntQ4NEON(a *QDotArgs) {
 		Dot4IntQ4NEONAsm(a)
 	}
 }
+
+// Dot4IntQ1NEONAsm is the assembly part of Dot4IntQ1NEON: len(a.xq) a multiple of 128, not
+// 0.
+//
+//go:noescape
+func Dot4IntQ1NEONAsm(a *QDotArgs)
+
+// Dot4IntQ1NEON is the integer Q1 dot4 kernel of the neon set (TBL, CMTST and ORN make
+// the signs +1 or -1, SDOT of dotprod adds the products).
+func Dot4IntQ1NEON(a *QDotArgs) {
+	if len(a.xq) > 0 {
+		Dot4IntQ1NEONAsm(a)
+	}
+}

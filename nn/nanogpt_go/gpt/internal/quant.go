@@ -6,8 +6,8 @@ package internal
 // float32. A quantized tensor has the size 0 in the flat memory; the forward pass uses
 // the quantized kernels (Dot4Q for few rows, decode in PackB for the blocked product,
 // decode of the wte rows in the encoder). The activations stay float32, except in the
-// products of few rows with Q8_0 and Q4_0 weights when Exec.WithIntDot is on. A quantized model
-// can only do the forward pass: no Backward, no AdamW and no Save.
+// products of few rows when Exec.WithIntDot is on. A quantized model can only do the
+// forward pass: no Backward, no AdamW and no Save.
 
 import (
 	"errors"

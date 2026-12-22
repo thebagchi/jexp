@@ -125,7 +125,7 @@ func (e Exec) WithKernels(name string) Exec {
 }
 
 // WithIntDot gives e with the integer dot products (on) or without them: the products of
-// few rows (the generation of text, one token at a time) with Q8_0 and Q4_0 weights then
+// few rows (the generation of text, one token at a time) with quantized weights then
 // change the activations into 8-bit values too, as llama.cpp does. This is faster, but the
 // results are not the same as with the float32 activations.
 func (e Exec) WithIntDot(on bool) Exec {
