@@ -43,6 +43,11 @@ const (
 	NormBlock = 1 << 16
 )
 
+// ActGrowth is the factor of the sequence length when Prepare makes larger buffers.
+const (
+	ActGrowth = 2
+)
+
 // BytesPerFloat is the size of a float32.
 const (
 	BytesPerFloat = 4
@@ -583,15 +588,22 @@ func AllocActs(m *GPT, batch, seqLen int) {
 }
 
 // Prepare checks the shape of a forward pass, makes larger buffers if necessary and keeps
-// a copy of the inputs for the backward pass.
+// a copy of the inputs for the backward pass. A longer sequence makes buffers for at
+// least twice the earlier length (at most block_size): a sequence that grows by one
+// token for each call then makes new buffers only a few times.
 func Prepare(m *GPT, inputs []int32, batch, seqLen int) {
 	if seqLen > m.cfg.blockSize {
 		panic(fmt.Sprintf("sequence length %d is more than block_size %d", seqLen,
 			m.cfg.blockSize))
 	}
 
-	if batch > m.maxB || seqLen > m.maxT {
-		AllocActs(m, max(batch, m.maxB), max(seqLen, m.maxT))
+	t := m.maxT
+	if seqLen > t {
+		t = max(seqLen, min(ActGrowth*t, m.cfg.blockSize))
+	}
+
+	if batch > m.maxB || t > m.maxT {
+		AllocActs(m, max(batch, m.maxB), t)
 	}
 
 	m.curB, m.curT = batch, seqLen

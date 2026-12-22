@@ -496,14 +496,15 @@ We measured the global option `--int8` on our Jetson Orin Nano (6 threads) with 
 The speed is in tokens per second. "One token" is a forward pass with one token. "Prompt 16" is a forward pass over 16 tokens.
 "Loss" is the mean loss of the next token for 400 windows of 16 tokens of `testdata/readme.txt`.
 The `f16` row uses a GGUF file with F16 matrices. `sample` changes F16 into float32 when it reads the file.
+"RAM" is the largest resident memory of the `sample` process for one sample: 64 new tokens after a prompt of one token, and 4 new tokens after the text of `testdata/readme.txt` (the model sees the last 1,024 tokens, the full context).
 
-| Matrices | Memory of the weights | One token | One token, `--int8` | Prompt 16 | Prompt 16, `--int8` | Loss | Loss, `--int8` |
-|---|---|---|---|---|---|---|---|
-| `f32` | 474 MB | 55 | 55 | 334 | 340 | 4.797 | 4.797 |
-| `f16` | 474 MB | 56 | 56 | 345 | 344 | 4.797 | 4.797 |
-| `q8_0` | 153 MB | 66 | 100 | 370 | 446 | 4.802 | 4.744 |
-| `q4_0` | 104 MB | 75 | 146 | 382 | 366 | 6.791 | 6.848 |
-| `q1_0` | 59 MB | 124 | 208 | 366 | 353 | 17.60 | 17.61 |
+| Matrices | Memory of the weights | RAM, 64 tokens | RAM, 1,024 tokens | One token | One token, `--int8` | Prompt 16 | Prompt 16, `--int8` | Loss | Loss, `--int8` |
+|---|---|---|---|---|---|---|---|---|---|
+| `f32` | 474 MB | 625 MB | 741 MB | 55 | 55 | 334 | 340 | 4.797 | 4.797 |
+| `f16` | 474 MB | 593 MB | 705 MB | 56 | 56 | 345 | 344 | 4.797 | 4.797 |
+| `q8_0` | 153 MB | 217 MB | 319 MB | 66 | 100 | 370 | 446 | 4.802 | 4.744 |
+| `q4_0` | 104 MB | 155 MB | 255 MB | 75 | 146 | 382 | 366 | 6.791 | 6.848 |
+| `q1_0` | 59 MB | 88 MB | 205 MB | 124 | 208 | 366 | 353 | 17.60 | 17.61 |
 
 The result shows these points:
 
@@ -514,6 +515,7 @@ The result shows these points:
 - The weights stay quantized in memory. `--int8` changes only the inputs of the matrix products into 8-bit values: for GPT-2, 864 bytes for each token in place of 3,072 bytes.
 - `--int8` changes the loss by approximately 0.05. llama.cpp also uses 8-bit inputs, and its perplexity with `q8_0` is different (see the table above).
 - `q4_0` and `q1_0` make GPT-2 124M much worse. A model of this size needs more bits for each weight.
+- The RAM is more than the memory of the weights. The process also keeps the vocabulary, the buffers of the activations and the free memory of the Go heap. The buffers of the activations grow with the context. For the full context, they need approximately 100 MB more. `--int8` changes the RAM by less than 5 MB.
 - `--int8` applies only to forward passes with few tokens: fewer than 4 tokens for each thread. `sample` has no KV cache. Thus, after approximately 24 tokens, the blocks of the model use the float32 matrix product again. With `--int8`, a sample of 100 tokens is only 7% to 9% faster.
 
 ## 8. Speed

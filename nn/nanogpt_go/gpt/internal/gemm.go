@@ -96,6 +96,7 @@ type Block struct {
 // tr is the number of rows of the tile kernel.
 type Packed struct {
 	b, a, edge []float32
+	tile       *algo.TileArgs
 	direct     bool
 	tr         int
 }
@@ -125,9 +126,11 @@ type Scratch struct {
 }
 
 // GemmBuffers are the own buffers of a goroutine in a product: the packed rows of A
-// (part) and the edge tile (edge).
+// (part), the edge tile (edge), the decoded rows of a quantized B (rows) and the
+// arguments of the tile kernel (tile).
 type GemmBuffers struct {
-	part, edge []float32
+	part, edge, rows []float32
+	tile             algo.TileArgs
 }
 
 // Gemm does the product. It packs all blocks of B first (all goroutines), then each
@@ -265,6 +268,7 @@ func (p Pool) RangeBuffers(job *GemmJob, n int, own *GemmBuffers) Packed {
 		b:      nil,
 		a:      own.Part(aLen),
 		edge:   own.Edge(edgeLen),
+		tile:   &own.tile,
 		direct: direct,
 		tr:     tr,
 	}
@@ -392,7 +396,7 @@ func (s *Scratch) OwnBuffers() *GemmBuffers {
 		}
 	}
 
-	return &GemmBuffers{part: nil, edge: nil}
+	return &GemmBuffers{part: nil, edge: nil, rows: nil, tile: algo.TileArgs{}}
 }
 
 // PutBuffers keeps the own buffers of a goroutine for the next product.
@@ -410,6 +414,12 @@ func (b *GemmBuffers) Part(n int) []float32 {
 // Edge gives the buffer of the edge tile with n floats; the values are not set.
 func (b *GemmBuffers) Edge(n int) []float32 {
 	return Grow(&b.edge, n)
+}
+
+// Rows gives the buffer of the decoded rows of a quantized B with n floats; the values
+// are not set.
+func (b *GemmBuffers) Rows(n int) []float32 {
+	return Grow(&b.rows, n)
 }
 
 // Grow gives (*buf)[:n]; it makes a new buffer if *buf has fewer than n floats.
@@ -459,14 +469,18 @@ func (p Pool) PackB(job *GemmJob, packed []float32, blk Block, sp Span) {
 // PackQuant is PackB for a quantized B (job.bq): for each panel it decodes the k values
 // kb..kb+kc-1 of its rows of bq (the columns of B) into a buffer, then writes them with
 // the PackColumns kernel (a full panel) or in Go (fewer columns than a tile). kb and kc
-// are multiples of the block of bq, because GemmKC and k (the columns of bq) are.
+// are multiples of the block of bq, because GemmKC and k (the columns of bq) are. The
+// buffer is one of the own buffers of the goroutine, thus a product makes no garbage.
 //
 // Benchmark: BenchmarkQuantForward.
 func (p Pool) PackQuant(job *GemmJob, packed []float32, blk Block, sp Span) {
 	var (
 		width = p.kern.TileWidth()
-		rows  = make([]float32, width*blk.kc)
+		own   = p.scratch.OwnBuffers()
+		rows  = own.Rows(width * blk.kc)
 	)
+
+	defer p.scratch.PutBuffers(own)
 
 	for q := sp.start; q < sp.end; q++ {
 		var (
@@ -582,10 +596,11 @@ func (p Pool) GemmTiles(job *GemmJob, pk Packed, blk Block, sp Span) {
 		width = p.kern.TileWidth()
 		tr    = p.kern.TileRows()
 	)
-	// one TileArgs for all tiles: the kernel is a function value, so the TileArgs is on
-	// the heap, and one for each tile would be a new heap object for each tile
+	// one TileArgs for all tiles, from the own buffers of the goroutine: the kernel is a
+	// function value, so the TileArgs is on the heap, and one for each call would be a new
+	// heap object for each call
 	row := TileRow{
-		t:    new(algo.TileArgs),
+		t:    pk.tile,
 		a:    TileOfA{a: nil, row: 0, step: 0},
 		i:    0,
 		rows: 0,

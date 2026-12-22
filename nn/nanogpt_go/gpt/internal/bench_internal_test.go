@@ -257,6 +257,7 @@ func BenchmarkSampleToken(b *testing.B) {
 		rng    = rand.New(rand.NewPCG(1, 2))
 		logits = make([]float64, BenchV)
 		scores = make([]float64, BenchV)
+		sorted = make([]float64, BenchV)
 	)
 
 	for i := range logits {
@@ -267,7 +268,7 @@ func BenchmarkSampleToken(b *testing.B) {
 
 	for b.Loop() {
 		copy(scores, logits)
-		KeepTopK(scores, BenchTopK)
+		KeepTopK(scores, sorted, BenchTopK)
 		_ = DrawToken(scores, rng)
 	}
 }

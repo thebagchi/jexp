@@ -65,16 +65,18 @@ func (o GenerateOptions) WithTemperature(temperature float64) GenerateOptions {
 
 // Generate continues the prompt by maxNewTokens tokens and returns the prompt with
 // the new tokens. If the sequence is longer than block_size, the model sees only the last
-// block_size tokens.
+// block_size tokens. The buffers are made once, for the longest sequence that the model
+// sees (not more than block_size).
 func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
-	if m.maxT < m.cfg.blockSize {
-		AllocActs(m, max(1, m.maxB), m.cfg.blockSize)
+	if longest := min(m.cfg.blockSize, len(prompt)+opt.maxNewTokens); m.maxT < longest {
+		AllocActs(m, max(1, m.maxB), longest)
 	}
 
 	var (
 		vocab  = m.cfg.vocabSize
 		seq    = slices.Clone(prompt)
 		scores = make([]float64, vocab)
+		sorted = make([]float64, vocab)
 	)
 
 	for range opt.maxNewTokens {
@@ -85,7 +87,7 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 			scores[i] = float64(v) / opt.temperature
 		}
 
-		KeepTopK(scores, opt.topK)
+		KeepTopK(scores, sorted, opt.topK)
 		seq = append(seq, DrawToken(scores, opt.rng))
 	}
 
@@ -93,12 +95,15 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 }
 
 // KeepTopK sets all scores below the k-th largest score to -Inf; k <= 0 keeps all scores.
-func KeepTopK(scores []float64, k int) {
+// buf (len(scores) floats or more) holds a sorted copy of the scores, thus it makes no
+// garbage.
+func KeepTopK(scores, buf []float64, k int) {
 	if k <= 0 || k >= len(scores) {
 		return
 	}
 
-	sorted := slices.Clone(scores)
+	sorted := buf[:len(scores)]
+	copy(sorted, scores)
 	slices.Sort(sorted)
 	limit := sorted[len(sorted)-k]
 

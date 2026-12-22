@@ -516,7 +516,7 @@
 //
 //   - [x] Eval mode (GPT.Eval(), as model.eval()): the forward pass keeps one block of
 //     activations, and the loss is calculated in parts of max(B, T) rows without
-//     probabilities. For GPT-2 at B=8, T=1024: about 1.5 GiB (train mode needs 14.7
+//     probabilities. For GPT-2 at B=8, T=1024: about 1.5 GiB (train mode needs 14.3
 //     GiB). train uses it with eval_only=True, and sample always.
 //     gpt/internal/eval_internal_test.go compares eval mode with train mode.
 //
