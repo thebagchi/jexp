@@ -260,8 +260,7 @@ func BenchmarkSplit(b *testing.B) {
 					for b.Loop() {
 						split.Reset(text)
 
-						for at := 0; at < len(text); {
-							at = split.Next(at)
+						for range split.Pieces() {
 						}
 					}
 				})

@@ -132,10 +132,8 @@ func CountWords(split *Splitter, text string) []Word {
 
 	split.Reset(text)
 
-	for at := 0; at < len(text); {
-		end := split.Next(at)
+	for at, end := range split.Pieces() {
 		counts[text[at:end]]++
-		at = end
 	}
 
 	return SortedWords(counts)

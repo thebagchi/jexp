@@ -16,6 +16,7 @@ package internal
 // Only characters that are not ASCII, and the contractions ('s, 'll), need a loop.
 
 import (
+	"iter"
 	"math/bits"
 	"slices"
 	"strings"
@@ -96,7 +97,7 @@ func RuleOf(kind Kind) Rule {
 	return RuleGPT2
 }
 
-// Reset finds the pieces of a text.
+// Reset finds the pieces of a text; Pieces and Next give them.
 func (s *Splitter) Reset(text string) {
 	s.text = text
 
@@ -131,6 +132,7 @@ func (s *Splitter) Reset(text string) {
 		s.MoveWide()
 		s.CutNewLines()
 		s.CutNumbers()
+		s.MarkContractions()
 
 		return
 	}
@@ -138,6 +140,7 @@ func (s *Splitter) Reset(text string) {
 	s.MarkRunes()
 	s.MarkStarts()
 	s.MoveWide()
+	s.MarkContractions()
 }
 
 // MoveWide corrects the start bits of the white space characters that are not ASCII.
@@ -263,20 +266,45 @@ func (s *Splitter) ClassAt(pos, class int) bool {
 	return s.masks[pos>>WordShift][class]>>(pos&WordMask)&1 != 0
 }
 
-// Next gives the end of the piece that starts at pos: the start of the next piece, or the
-// end of the text.
-func (s *Splitter) Next(pos int) int {
-	if s.text[pos] == '\'' && s.rule != RuleWords {
-		length := ContractionLen
-		if s.rule.Modern() {
-			length = FoldedLen
+// Pieces gives the start and the end of each piece of the text, in order.
+//
+// Benchmark: BenchmarkSplit.
+func (s *Splitter) Pieces() iter.Seq2[int, int] {
+	return func(yield func(int, int) bool) {
+		var (
+			n    = len(s.text)
+			at   = 0
+			skip = uint64(1) // the first piece starts at 0
+		)
+
+		for w, word := range s.starts {
+			for word &^= skip; word != 0; word &= word - 1 {
+				end := w<<WordShift + bits.TrailingZeros64(word)
+				if end >= n {
+					break
+				}
+
+				if !yield(at, end) {
+					return
+				}
+
+				at = end
+			}
+
+			skip = 0
 		}
 
-		if n := length(s.text[pos:]); n > 0 {
-			return pos + n
+		if at < n {
+			yield(at, n)
 		}
 	}
+}
 
+// Next gives the end of the piece that starts at pos: the start of the next piece, or the
+// end of the text. Pieces is faster for a loop over all pieces.
+//
+// Benchmark: BenchmarkEncodeKind (unigram).
+func (s *Splitter) Next(pos int) int {
 	var (
 		i = pos + 1
 		w = i >> WordShift
@@ -297,6 +325,51 @@ func (s *Splitter) Next(pos int) int {
 	}
 
 	return min(w<<WordShift+bits.TrailingZeros64(word), len(s.text))
+}
+
+// MarkContractions makes each English word end ('s, 'll) at the start of a piece a piece of
+// its own: no piece starts inside it, and a piece starts after it. A word end has only
+// letters after the quote, thus a quote is never inside the word end before it.
+//
+// Benchmark: BenchmarkSplit.
+func (s *Splitter) MarkContractions() {
+	length := ContractionLen
+	if s.rule.Modern() {
+		length = FoldedLen
+	}
+
+	for at := strings.IndexByte(s.text, '\''); at >= 0; at = NextQuote(s.text, at) {
+		if at > 0 && s.starts[at>>WordShift]>>(at&WordMask)&1 == 0 {
+			continue
+		}
+
+		if n := length(s.text[at:]); n > 0 {
+			s.CutPiece(at, at+n)
+		}
+	}
+}
+
+// NextQuote gives the position of the next quote after the one at at, or -1.
+func NextQuote(text string, at int) int {
+	n := strings.IndexByte(text[at+1:], '\'')
+	if n < 0 {
+		return n
+	}
+
+	return at + 1 + n
+}
+
+// CutPiece makes text[at:end] one piece, for a piece that starts at at.
+//
+// Benchmark: BenchmarkSplit.
+func (s *Splitter) CutPiece(at, end int) {
+	for i := at + 1; i < end; i++ {
+		s.starts[i>>WordShift] &^= 1 << (i & WordMask)
+	}
+
+	if end < len(s.text) {
+		s.starts[end>>WordShift] |= 1 << (end & WordMask)
+	}
 }
 
 // ContractionLen gives the number of bytes of an English word end ('s, 'll) at the start of

@@ -64,22 +64,30 @@ func (w *WordPiece) Append(ids []int32, text string) ([]int32, error) {
 	split := NewSplitter(w.kernels, RuleGPT2, w.classes)
 	split.Reset(text)
 
-	for at := 0; at < len(text); {
-		end := split.Next(at)
-
-		for trie := w.start; at < end; trie = w.inside {
-			id, n := trie.Longest(text[at:end])
-			if n > 0 {
-				ids = append(ids, id)
-			} else {
-				char := FirstChar(text[at:end])
-				ids = AppendBytes(ids, &w.bytes, char)
-				n = len(char)
-			}
-
-			at += n
-		}
+	for at, end := range split.Pieces() {
+		ids = w.AppendWord(ids, text[at:end])
 	}
 
 	return ids, nil
+}
+
+// AppendWord adds the token ids of one piece to ids. A loop body of this size in Append would
+// be a call of a closure for each piece, with ids in memory.
+//
+// Benchmark: BenchmarkEncodeKind.
+func (w *WordPiece) AppendWord(ids []int32, word string) []int32 {
+	for at, trie := 0, w.start; at < len(word); trie = w.inside {
+		id, n := trie.Longest(word[at:])
+		if n > 0 {
+			ids = append(ids, id)
+		} else {
+			char := FirstChar(word[at:])
+			ids = AppendBytes(ids, &w.bytes, char)
+			n = len(char)
+		}
+
+		at += n
+	}
+
+	return ids
 }

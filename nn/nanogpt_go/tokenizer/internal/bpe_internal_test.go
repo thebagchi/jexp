@@ -2,11 +2,14 @@ package internal
 
 import (
 	"errors"
+	"fmt"
+	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
+	"unicode"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
@@ -34,16 +37,151 @@ func NewByteVocab(t *testing.T, tokens ...string) *Vocab {
 	return v
 }
 
-// SplitText gives the pieces of a text.
+// SplitText gives the pieces of a text from Pieces, and panics if Next gives other pieces.
 func SplitText(s *Splitter, text string) []string {
 	var pieces []string
 
 	s.Reset(text)
 
-	for at := 0; at < len(text); {
-		end := s.Next(at)
+	for at, end := range s.Pieces() {
 		pieces = append(pieces, text[at:end])
+	}
+
+	for i, at := 0, 0; at < len(text); i++ {
+		end := s.Next(at)
+		if i >= len(pieces) || text[at:end] != pieces[i] {
+			panic(fmt.Sprintf("Next: piece %d %q, Pieces %q", i, text[at:end], pieces))
+		}
+
 		at = end
+	}
+
+	return pieces
+}
+
+// TestSplitRandomGPT2 compares the splitter with SlowSplitGPT2 and SlowSplitWords on random
+// texts, with each kernel set.
+func TestSplitRandomGPT2(t *testing.T) {
+	t.Parallel()
+
+	const texts, longest = 20000, 100
+
+	var (
+		parts = []string{
+			"a", "B", "s", "ll", "'", "'s", "'RE", "'re", "'d", "'ve",
+			"1", "23", "٤", "½",
+			"!", ".", " ", "  ", "\n", "\r\n", "\t", "—", "é", "\U0001f642",
+		}
+		rng = rand.New(rand.NewPCG(5, 6))
+	)
+
+	for _, k := range algo.AllKernels() {
+		var (
+			gpt2  = NewSplitter(k, RuleGPT2, LazyClasses())
+			words = NewSplitter(k, RuleWords, nil)
+		)
+
+		for range texts {
+			var b strings.Builder
+			for range rng.IntN(longest) {
+				b.WriteString(parts[rng.IntN(len(parts))])
+			}
+
+			var (
+				text      = b.String()
+				got, want = SplitText(gpt2, text), SlowSplitGPT2(text)
+			)
+
+			if !slices.Equal(got, want) {
+				t.Fatalf("%s, GPT-2: got %q, want %q", k.Name(), got, want)
+			}
+
+			got, want = SplitText(words, text), SlowSplitWords(text)
+			if !slices.Equal(got, want) {
+				t.Fatalf("%s, words: got %q, want %q", k.Name(), got, want)
+			}
+		}
+	}
+}
+
+// SlowSplitGPT2 gives the pieces of a text as the split pattern of GPT-2 (split.go). It tries
+// the parts of the pattern one after the other, as a program for regular expressions does.
+func SlowSplitGPT2(text string) []string {
+	var (
+		pieces []string
+		other  = func(r rune) bool {
+			return !unicode.IsSpace(r) && !unicode.IsLetter(r) && !unicode.IsNumber(r)
+		}
+	)
+
+	for rest := []rune(text); len(rest) > 0; {
+		n := SlowContractionGPT2(rest)
+
+		for _, in := range []func(rune) bool{unicode.IsLetter, unicode.IsNumber, other} {
+			if n == 0 {
+				n = SpaceThen(rest, in)
+			}
+		}
+
+		if n == 0 {
+			n = SlowSpaceGPT2(rest)
+		}
+
+		pieces = append(pieces, string(rest[:n]))
+		rest = rest[n:]
+	}
+
+	return pieces
+}
+
+// SlowContractionGPT2 is '(?:[sdmt]|ll|ve|re).
+func SlowContractionGPT2(text []rune) int {
+	for _, c := range []string{"'s", "'d", "'m", "'t", "'ll", "'ve", "'re"} {
+		if strings.HasPrefix(string(text), c) {
+			return len(c)
+		}
+	}
+
+	return 0
+}
+
+// SpaceThen is " ?X+", for the characters X of a class.
+func SpaceThen(text []rune, in func(rune) bool) int {
+	at := 0
+	if text[0] == ' ' {
+		at = 1
+	}
+
+	if n := Run(text[at:], in); n > 0 {
+		return at + n
+	}
+
+	return 0
+}
+
+// SlowSpaceGPT2 is \s+(?!\S)|\s.
+func SlowSpaceGPT2(text []rune) int {
+	n := Run(text, unicode.IsSpace)
+	if n > 1 && n < len(text) {
+		return n - 1
+	}
+
+	return n
+}
+
+// SlowSplitWords gives the pieces of a text for RuleWords: each ASCII white space character
+// starts a piece.
+func SlowSplitWords(text string) []string {
+	var pieces []string
+
+	for len(text) > 0 {
+		n := 1 + strings.IndexAny(text[1:], " \t\n\v\f\r")
+		if n == 0 {
+			n = len(text)
+		}
+
+		pieces = append(pieces, text[:n])
+		text = text[n:]
 	}
 
 	return pieces

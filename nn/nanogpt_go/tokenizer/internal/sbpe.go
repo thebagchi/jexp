@@ -187,11 +187,8 @@ func (e *SuperEncoder) AddWords(text string) error {
 	w := e.words
 	w.split.Reset(text)
 
-	for at := 0; at < len(text); {
-		var (
-			end   = w.split.Next(at)
-			start = len(w.out)
-		)
+	for at, end := range w.split.Pieces() {
+		start := len(w.out)
 
 		if err := w.AddWord(text, at, end); err != nil {
 			return err
@@ -200,8 +197,6 @@ func (e *SuperEncoder) AddWords(text string) error {
 		if w.split.ClassAt(end-1, algo.MaskNumber) {
 			e.cuts = append(e.cuts, start, len(w.out))
 		}
-
-		at = end
 	}
 
 	return nil

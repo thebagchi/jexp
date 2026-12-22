@@ -234,14 +234,10 @@ func (e *Encoder) AddText(text string) error {
 
 	e.split.Reset(text)
 
-	for at := 0; at < len(text); {
-		end := e.split.Next(at)
-
+	for at, end := range e.split.Pieces() {
 		if err := e.AddWord(text, at, end); err != nil {
 			return err
 		}
-
-		at = end
 	}
 
 	return nil

@@ -67,6 +67,8 @@ func (u *Unigram) Append(ids []int32, text string) ([]int32, error) {
 	)
 	split.Reset(text)
 
+	// A loop over Pieces made the encoder 7 % slower on the Jetson Orin Nano, also with the
+	// body in a method of its own; the cause is not known.
 	for at := 0; at < len(text); {
 		end := split.Next(at)
 
