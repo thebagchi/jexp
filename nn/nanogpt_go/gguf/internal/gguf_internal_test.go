@@ -356,6 +356,25 @@ func TestQuantModel(t *testing.T) {
 		for _, i := range gpt.QuantTensors() {
 			CompareDecoded(t, q.QuantTensor(i), f.Tensor(i))
 		}
+
+		CheckKinds(t, q, typ)
+	}
+}
+
+// CheckKinds checks the kinds of the quantized tensors of q from a file of type typ:
+// token_embd is Q8_0, the other matrices have the kind of typ.
+func CheckKinds(t *testing.T, q *gpt.GPT, typ Type) {
+	t.Helper()
+
+	for _, i := range gpt.QuantTensors() {
+		want := DirectKinds()[typ]
+		if i == gpt.TensorWte {
+			want = algo.QKindQ8
+		}
+
+		if got := q.QuantTensor(i).Kind(); got != want {
+			t.Errorf("%v: tensor %s is %v, want %v", typ, gpt.TensorName(i), got, want)
+		}
 	}
 }
 

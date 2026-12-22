@@ -553,18 +553,14 @@ func (m *GPT) Update(opt AdamW) {
 func (m *GPT) CropBlockSize(blockSize int) *GPT {
 	cfg := m.cfg
 	cfg.blockSize = blockSize
-	out := NewSized(cfg, TensorSizes(cfg))
-	out.workers = m.workers
 
-	if m.Quantized() {
-		q, err := NewQuantized(cfg, m.quant)
-		if err != nil {
-			panic(err) // the same shapes as m
-		}
-
-		out = q
-		out.workers = m.workers
+	out, err := NewQuantized(cfg, m.quant)
+	if err != nil {
+		panic(err) // the same shapes as m
 	}
+
+	out.SetThreads(m.workers.threads)
+	out.workers.kern, out.workers.intDot = m.workers.kern, m.workers.intDot
 
 	for i := range m.p.tensors {
 		copy(out.p.tensors[i], m.p.tensors[i])

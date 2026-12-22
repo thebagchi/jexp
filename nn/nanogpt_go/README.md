@@ -423,6 +423,7 @@ GGUF is the model file format of llama.cpp. The `gguf` command writes a model fi
 - `--type` sets the type of the matrices: `f32` (the default), `f16`, `q8_0`, `q4_0` or `q1_0`.
   `q1_0` keeps only the sign of each weight and one scale for 128 weights. It needs a width (`n_embd`) that is a multiple of 128.
   The layernorms, the biases and the position embedding stay `f32`.
+  With `q4_0` and `q1_0`, the token table (`token_embd`, also the output layer) stays `q8_0`. llama.cpp also keeps the output layer in more bits.
 - The default vocabulary is `vocab/<dataset>.bin`, as for `sample`.
 - The default output file is the model file with the extension `.gguf`.
 - `--show=FILE` writes the keys and the tensors of a GGUF file.
@@ -451,6 +452,7 @@ The `sample` command reads a GGUF file if the name ends with `.gguf`. The file c
 - The Q8_0, Q4_0 and Q1_0 matrices stay quantized in memory. The matrix products use them directly.
   The matrices of the other quantized types change into Q8_0. The F32, F16 and BF16 matrices change into float32.
 - `--quant=f32` changes all values into float32. `--quant=q8_0`, `q4_0` or `q1_0` quantizes the matrices of a float model, also of a model file of nanogpt_go.
+  With `q4_0` and `q1_0`, the token table stays Q8_0, as in the `gguf` command.
 - The vocabulary comes from the file: the key `nanogpt_go.vocab`, or the tokens and the merge rules of a byte-level BPE.
   The merge rules must make the tokens in the order of their ids, as in GPT-2.
 - The file must have the architecture `gpt2`. Other architectures, for example Llama, are not available.
@@ -485,6 +487,8 @@ The values can change by approximately 20% from run to run.
 | `q4_0` | 104 MB | 363 / 1,569 | 877 / 1,568 | 85 / 269 |
 | `q1_0` | 59 MB | 240 / 1,005 | 785 / 1,095 | 120 / 218 |
 
+We measured this table when all matrices had the type of the row. Now the token table stays `q8_0` in the `q4_0` and `q1_0` rows (see the next table).
+
 The result shows these points:
 
 - The quantized matrices need less memory. For one token, they are 2 to 3 times faster than `f32`, because the CPU reads fewer bytes.
@@ -503,8 +507,8 @@ The `f16` row uses a GGUF file with F16 matrices. `sample` changes F16 into floa
 | `f32` | 474 MB | 625 MB | 741 MB | 55 | 55 | 334 | 340 | 4.797 | 4.797 |
 | `f16` | 474 MB | 593 MB | 705 MB | 56 | 56 | 345 | 344 | 4.797 | 4.797 |
 | `q8_0` | 153 MB | 217 MB | 319 MB | 66 | 100 | 370 | 446 | 4.802 | 4.744 |
-| `q4_0` | 104 MB | 155 MB | 255 MB | 75 | 146 | 382 | 366 | 6.791 | 6.848 |
-| `q1_0` | 59 MB | 88 MB | 205 MB | 124 | 208 | 366 | 353 | 17.60 | 17.61 |
+| `q4_0` | 123 MB | 167 MB | 275 MB | 71 | 122 | 365 | 350 | 4.829 | 4.774 |
+| `q1_0` | 95 MB | 124 MB | 237 MB | 96 | 151 | 359 | 334 | 11.15 | 11.20 |
 
 The result shows these points:
 
@@ -514,7 +518,8 @@ The result shows these points:
 - For a prompt of 16 tokens, `--int8` is faster only with `q8_0`. With `q4_0` and `q1_0`, it is a little slower.
 - The weights stay quantized in memory. `--int8` changes only the inputs of the matrix products into 8-bit values: for GPT-2, 864 bytes for each token in place of 3,072 bytes.
 - `--int8` changes the loss by approximately 0.05. llama.cpp also uses 8-bit inputs, and its perplexity with `q8_0` is different (see the table above).
-- `q4_0` and `q1_0` make GPT-2 124M much worse. A model of this size needs more bits for each weight.
+- In the `q4_0` and `q1_0` rows, the token table (also the output layer, 38.6 million of the 124 million weights) stays `q8_0`. With all matrices in `q4_0`, the loss was 6.791, and one token was 75 tokens/s (146 with `--int8`). With all matrices in `q1_0`, the loss was 17.60, and one token was 124 tokens/s (208 with `--int8`). The token table in `q8_0` costs 19 MB for `q4_0` and 36 MB for `q1_0`.
+- `q4_0` is now almost as good as `f32`. `q1_0` still makes GPT-2 124M much worse. A model of this size needs more bits for each weight.
 - The RAM is more than the memory of the weights. The process also keeps the vocabulary, the buffers of the activations and the free memory of the Go heap. The buffers of the activations grow with the context. For the full context, they need approximately 100 MB more. `--int8` changes the RAM by less than 5 MB.
 - `--int8` applies only to forward passes with few tokens: fewer than 4 tokens for each thread. `sample` has no KV cache. Thus, after approximately 24 tokens, the blocks of the model use the float32 matrix product again. With `--int8`, a sample of 100 tokens is only 7% to 9% faster.
 

@@ -2,12 +2,13 @@ package internal
 
 // Quantized models: the five matrix tensors (wte, which is also the lm_head, and the
 // c_attn, attn c_proj, c_fc and mlp c_proj weights of all layers) can be quantized
-// matrices (algo.QMatrix, Q8_0, Q4_0 or Q1_0) in place of float32. The other tensors stay
-// float32. A quantized tensor has the size 0 in the flat memory; the forward pass uses
-// the quantized kernels (Dot4Q for few rows, decode in PackB for the blocked product,
-// decode of the wte rows in the encoder). The activations stay float32, except in the
-// products of few rows when Exec.WithIntDot is on. A quantized model can only do the
-// forward pass: no Backward, no AdamW and no Save.
+// matrices (algo.QMatrix, Q8_0, Q4_0 or Q1_0) in place of float32; Quantize keeps wte in
+// Q8_0 for Q4_0 and Q1_0 (TensorKind). The other tensors stay float32. A quantized tensor
+// has the size 0 in the flat memory; the forward pass uses the quantized kernels (Dot4Q
+// for few rows, decode in PackB for the blocked product, decode of the wte rows in the
+// encoder). The activations stay float32, except in the products of few rows when
+// Exec.WithIntDot is on. A quantized model can only do the forward pass: no Backward, no
+// AdamW and no Save.
 
 import (
 	"errors"
@@ -87,9 +88,20 @@ func NewQuantized(cfg Config, q [NumTensors]*algo.QMatrix) (*GPT, error) {
 	return m, nil
 }
 
-// Quantize changes the matrix tensors of m into quantized matrices of the kind, in place;
-// the float32 memory of these tensors is freed. The gradients and the AdamW state are
-// removed.
+// TensorKind gives the kind of quantized matrix for tensor i in a model quantized with
+// kind: wte (the token table, also the lm_head) stays Q8_0 when kind is Q4_0 or Q1_0, as
+// llama.cpp keeps the output matrix in more bits; the other tensors get kind.
+func TensorKind(i int, kind algo.QKind) algo.QKind {
+	if i == TensorWte && (kind == algo.QKindQ4 || kind == algo.QKindQ1) {
+		return algo.QKindQ8
+	}
+
+	return kind
+}
+
+// Quantize changes the matrix tensors of m into quantized matrices of the kind (the kind
+// of TensorKind for each tensor), in place; the float32 memory of these tensors is freed.
+// The gradients and the AdamW state are removed.
 func (m *GPT) Quantize(kind algo.QKind) error {
 	var q [NumTensors]*algo.QMatrix
 
@@ -101,7 +113,7 @@ func (m *GPT) Quantize(kind algo.QKind) error {
 
 		rows, cols, _ := QuantShape(m.cfg, i)
 
-		t, err := algo.Quantize(kind, m.p.tensors[i], rows, cols)
+		t, err := algo.Quantize(TensorKind(i, kind), m.p.tensors[i], rows, cols)
 		if err != nil {
 			return fmt.Errorf("tensor %s: %w", TensorName(i), err)
 		}

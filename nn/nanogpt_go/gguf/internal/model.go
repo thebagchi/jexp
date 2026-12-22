@@ -305,8 +305,30 @@ func FileType(t Type) uint32 {
 	}[t]
 }
 
-// AddTensors adds all tensors of the model. The matrices get type t, the other tensors
-// float32.
+// MatrixType gives the type of the matrix tensor i of package gpt in a file of type t: for
+// a quantized t the type of gpt.TensorKind (token_embd stays Q8_0 in a Q4_0 or Q1_0 file),
+// else t.
+//
+// No benchmark: a loop over the 3 quantized types, not over data.
+func MatrixType(i int, t Type) Type {
+	kind, ok := DirectKinds()[t]
+	if !ok {
+		return t
+	}
+
+	want := gpt.TensorKind(i, kind)
+
+	for typ, k := range DirectKinds() {
+		if k == want {
+			return typ
+		}
+	}
+
+	return t
+}
+
+// AddTensors adds all tensors of the model. The matrices get the type of MatrixType, the
+// other tensors float32.
 func AddTensors(b *Builder, m *gpt.GPT, t Type) error {
 	cfg := m.Config()
 	if m.Quantized() {
@@ -331,7 +353,7 @@ func AddTensors(b *Builder, m *gpt.GPT, t Type) error {
 		}
 
 		if spec.matrix {
-			typ = t
+			typ = MatrixType(spec.index, t)
 		}
 
 		if err := b.AddTensor(spec.Name(l), spec.dims(c, v, ctx), typ, x); err != nil {

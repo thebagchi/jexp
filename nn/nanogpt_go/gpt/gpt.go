@@ -309,3 +309,15 @@ func QuantShape(cfg Config, i int) (int, int, bool) {
 func QuantTensors() []int {
 	return internal.QuantTensors()
 }
+
+// TensorKind gives the kind of quantized matrix for tensor i in a model quantized with
+// kind (GPT.Quantize): wte (the token table, also the lm_head) stays Q8_0 when kind is
+// Q4_0 or Q1_0; the other tensors get kind.
+//
+// Example:
+//
+//	fmt.Println(gpt.TensorKind(gpt.TensorWte, algo.QKindQ4)) // Q8_0
+//	fmt.Println(gpt.TensorKind(gpt.TensorFcW, algo.QKindQ4)) // Q4_0
+func TensorKind(i int, kind algo.QKind) algo.QKind {
+	return internal.TensorKind(i, kind)
+}

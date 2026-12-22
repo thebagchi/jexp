@@ -233,6 +233,28 @@ func TestQuantLimits(t *testing.T) {
 	q.Backward(1)
 }
 
+// TestQuantKinds checks the kind of each quantized tensor: wte is Q8_0 when the kind is
+// Q4_0 or Q1_0, the other tensors have the kind.
+func TestQuantKinds(t *testing.T) {
+	t.Parallel()
+
+	for _, kind := range []algo.QKind{algo.QKindQ8, algo.QKindQ4, algo.QKindQ1} {
+		q, _ := QuantPair(t, kind)
+
+		for _, i := range QuantTensors() {
+			want := kind
+			if i == TensorWte {
+				want = algo.QKindQ8
+			}
+
+			if got := q.QuantTensor(i).Kind(); got != want {
+				t.Errorf("%v: tensor %s is %v, want %v", kind, TensorName(i), got,
+					want)
+			}
+		}
+	}
+}
+
 // TestCropQuantized crops the context of a quantized model and compares the logits.
 func TestCropQuantized(t *testing.T) {
 	t.Parallel()
@@ -251,6 +273,30 @@ func TestCropQuantized(t *testing.T) {
 
 	if !slices.Equal(c.Logits()[:67], want) {
 		t.Error("the cropped model gives other logits")
+	}
+}
+
+// TestCropTeam checks that a cropped model has its own Team with the settings of the
+// model: the cleanup of the model stops the Team of the model, also while the cropped
+// model still runs.
+func TestCropTeam(t *testing.T) {
+	t.Parallel()
+
+	m := New(QuantConfig())
+	if err := m.Apply(NewExec().WithThreads(3).WithIntDot(true)); err != nil {
+		t.Fatal(err)
+	}
+
+	c := m.CropBlockSize(8)
+
+	if c.workers.team == m.workers.team {
+		t.Error("the cropped model uses the Team of the model")
+	}
+
+	if len(c.workers.team.workers) != 2 || c.Threads() != 3 || !c.workers.intDot ||
+		c.Kernels() != m.Kernels() {
+		t.Errorf("cropped: %d workers, %d threads, intDot %v, kernels %s",
+			len(c.workers.team.workers), c.Threads(), c.workers.intDot, c.Kernels())
 	}
 }
 
