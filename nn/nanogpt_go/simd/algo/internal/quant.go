@@ -371,6 +371,48 @@ func (m *QMatrix) DecodeRow(dst []float32, r, n0 int) {
 	}
 }
 
+// DecodeCheck panics if y and q do not hold len(scales) blocks of this kind; it tells if
+// there is a block (for the decode kernels).
+func DecodeCheck(kind QKind, y []float32, q []byte, scales []float32) bool {
+	block, bytes := kind.QInfo()
+	if block == 0 || len(y) != len(scales)*block || len(q) != len(scales)*bytes {
+		panic(fmt.Sprintf(
+			"decode of %d %v blocks into %d values from %d bytes",
+			len(scales), kind, len(y), len(q),
+		))
+	}
+
+	return len(scales) > 0
+}
+
+// DecodeBlocksGo writes the values of the blocks of q, with one scale for each block, into
+// y: the decode kernels of the go set.
+//
+// Benchmark: BenchmarkDecodeRow.
+func DecodeBlocksGo(kind QKind, y []float32, q []byte, scales []float32) {
+	DecodeCheck(kind, y, q, scales)
+
+	block, bytes := kind.QInfo()
+	for b, d := range scales {
+		DecodeBlock(kind, y[b*block:(b+1)*block], q[b*bytes:(b+1)*bytes], d)
+	}
+}
+
+// DecodeQ8Go is the Q8 decode kernel of the go set.
+func DecodeQ8Go(y []float32, q []byte, scales []float32) {
+	DecodeBlocksGo(QKindQ8, y, q, scales)
+}
+
+// DecodeQ4Go is the Q4 decode kernel of the go set.
+func DecodeQ4Go(y []float32, q []byte, scales []float32) {
+	DecodeBlocksGo(QKindQ4, y, q, scales)
+}
+
+// DecodeQ1Go is the Q1 decode kernel of the go set.
+func DecodeQ1Go(y []float32, q []byte, scales []float32) {
+	DecodeBlocksGo(QKindQ1, y, q, scales)
+}
+
 // DecodeBlock writes the values of one block with the bytes q and the scale d into y.
 func DecodeBlock(kind QKind, y []float32, q []byte, d float32) {
 	switch kind {

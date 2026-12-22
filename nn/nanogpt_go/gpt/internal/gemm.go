@@ -476,7 +476,7 @@ func (p Pool) PackQuant(job *GemmJob, packed []float32, blk Block, sp Span) {
 		)
 
 		for jj := range cols {
-			job.bq.DecodeRow(rows[jj*blk.kc:(jj+1)*blk.kc], j0+jj, blk.kb)
+			p.kern.DecodeRow(job.bq, rows[jj*blk.kc:(jj+1)*blk.kc], j0+jj, blk.kb)
 		}
 
 		if cols == width {

@@ -412,3 +412,114 @@ i1loop:
 
 	QEND
 	RET
+
+// The decode kernels (QMatrix.DecodeRow): y = d * the values of len(scales) blocks of q.
+// DEC16 widens 16 int8 values to int32, changes them into float32, multiplies them by d
+// and stores them; the Q4 and Q1 kernels first make the int8 values (Q4INTSPLIT, the
+// signs +1 or -1 of Q1INTSIGNS). The results are the same as the Go decoders.
+//
+// The registers: R0 y, R1 q, R2 scales, R3 the blocks left; V2 d in all lanes; DEC16A
+// uses V16..V21, DEC16B V22..V27, so that two DEC16 do not wait for each other.
+
+// DEC16 writes the 16 int8 values in S times d (V2) to y as float32, with the int16
+// values in H0 H1 and the float32 values in F0..F3; R0 += 64.
+#define DEC16(S, H0, H1, F0, F1, F2, F3) \
+	NEON_VMOVL_S8(H0, S); \
+	NEON_VMOVL_HIGH_S8(H1, S); \
+	NEON_VMOVL_S16(F0, H0); \
+	NEON_VMOVL_HIGH_S16(F1, H0); \
+	NEON_VMOVL_S16(F2, H1); \
+	NEON_VMOVL_HIGH_S16(F3, H1); \
+	NEON_VCVTQ_F32_S32(F0, F0); \
+	NEON_VCVTQ_F32_S32(F1, F1); \
+	NEON_VCVTQ_F32_S32(F2, F2); \
+	NEON_VCVTQ_F32_S32(F3, F3); \
+	F_MUL(F0, F0, V2); \
+	F_MUL(F1, F1, V2); \
+	F_MUL(F2, F2, V2); \
+	F_MUL(F3, F3, V2); \
+	VST1.P	[F0.S4, F1.S4, F2.S4, F3.S4], 64(R0)
+
+// DEC16A and DEC16B are DEC16 with two sets of registers.
+#define DEC16A(S) DEC16(S, V20, V21, V16, V17, V18, V19)
+#define DEC16B(S) DEC16(S, V26, V27, V22, V23, V24, V25)
+
+// func DecodeQ8NEONAsm(y []float32, q []byte, scales []float32)
+TEXT ·DecodeQ8NEONAsm(SB), NOSPLIT, $0-72
+	MOVD	y+0(FP), R0
+	MOVD	q+24(FP), R1
+	MOVD	scales+48(FP), R2
+	MOVD	scales_len+56(FP), R3
+
+d8loop:
+	F_UNIFORM(V2, R2)
+	VLD1.P	32(R1), [V0.B16, V1.B16]
+	DEC16A(V0)
+	DEC16B(V1)
+	SUBS	$1, R3, R3
+	BNE	d8loop
+	RET
+
+// func DecodeQ4NEONAsm(y []float32, q []byte, scales []float32)
+TEXT ·DecodeQ4NEONAsm(SB), NOSPLIT, $0-72
+	MOVD	y+0(FP), R0
+	MOVD	q+24(FP), R1
+	MOVD	scales+48(FP), R2
+	MOVD	scales_len+56(FP), R3
+	MOVD	$15, R4
+	NEON_VDUPQ_N_U8(V30, R4)
+	MOVD	$8, R4
+	NEON_VDUPQ_N_U8(V31, R4)
+
+d4loop:
+	F_UNIFORM(V2, R2)
+	VLD1.P	16(R1), [V0.B16]
+	Q4INTSPLIT(V0, V1)
+	DEC16A(V0)
+	DEC16B(V1)
+	SUBS	$1, R3, R3
+	BNE	d4loop
+	RET
+
+// DEC1PART writes the 32 values of the next 4 sign bytes of V4 (indices in V5 and V6)
+// and moves the indices to the next 4 bytes.
+#define DEC1PART \
+	Q1INTSIGNS(V0, V4, V5); \
+	Q1INTSIGNS(V1, V4, V6); \
+	DEC16A(V0); \
+	DEC16B(V1); \
+	NEON_VADDQ_U8(V5, V5, V29); \
+	NEON_VADDQ_U8(V6, V6, V29)
+
+// func DecodeQ1NEONAsm(y []float32, q []byte, scales []float32)
+TEXT ·DecodeQ1NEONAsm(SB), NOSPLIT, $0-72
+	MOVD	y+0(FP), R0
+	MOVD	q+24(FP), R1
+	MOVD	scales+48(FP), R2
+	MOVD	scales_len+56(FP), R3
+	MOVD	$1, R4
+	NEON_VDUPQ_N_U8(V30, R4)
+	MOVD	$4, R4
+	NEON_VDUPQ_N_U8(V29, R4)
+	MOVD	$0x8040201008040201, R4
+	VDUP	R4, V31.D2
+	F_ZERO(V3)
+	MOVD	$0x0101010101010101, R4
+	VMOV	R4, V3.D[1]
+	MOVD	$0x0202020202020202, R4
+	VMOV	R4, V7.D[0]
+	MOVD	$0x0303030303030303, R4
+	VMOV	R4, V7.D[1]
+
+d1loop:
+	F_UNIFORM(V2, R2)
+	VLD1.P	16(R1), [V4.B16]
+	NEON_VORRQ_U8(V5, V3, V3)
+	NEON_VORRQ_U8(V6, V7, V7)
+	DEC1PART
+	DEC1PART
+	DEC1PART
+	DEC1PART
+	SUBS	$1, R3, R3
+	BNE	d1loop
+	RET

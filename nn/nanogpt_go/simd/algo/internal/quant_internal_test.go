@@ -467,8 +467,66 @@ func BenchmarkQuantize(b *testing.B) {
 	}
 }
 
-// BenchmarkDecodeRow measures DecodeRow over all rows of a GPT-2 MLP matrix (3072 x 768)
-// for each kind, as PackQuant decodes the weights; the bytes are the float32 output.
+// TestDecodeKernels compares the decode kernel of each set with QMatrix.DecodeRow, bit
+// for bit, for each kind: whole rows, parts of rows, and nothing; and checks the panic
+// for a wrong length.
+func TestDecodeKernels(t *testing.T) {
+	t.Parallel()
+
+	rng := rand.New(rand.NewPCG(11, 12))
+
+	for _, kind := range QKinds() {
+		block, _ := kind.QInfo()
+		cols := 6 * block
+
+		m, err := Quantize(kind, RandomSlice(rng, 5*cols), 5, cols)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		parts := [][2]int{{0, cols}, {block, 4 * block}, {2 * block, 0}}
+
+		for _, k := range AllKernels() {
+			for _, part := range parts {
+				CheckDecode(t, k, m, part)
+			}
+
+			wrong := func() {
+				k.decode8(make([]float32, 3), nil, make([]float32, 1))
+			}
+			if !Panics(wrong) {
+				t.Fatalf("%s: no panic", k.Name())
+			}
+		}
+	}
+}
+
+// CheckDecode compares k.DecodeRow with m.DecodeRow for the values part[0] ..
+// part[0]+part[1]-1 of each row.
+func CheckDecode(t *testing.T, k *Kernels, m *QMatrix, part [2]int) {
+	t.Helper()
+
+	var (
+		got  = make([]float32, part[1])
+		want = make([]float32, part[1])
+	)
+
+	for r := range m.rows {
+		k.DecodeRow(m, got, r, part[0])
+		m.DecodeRow(want, r, part[0])
+
+		for j, w := range want {
+			if math.Float32bits(got[j]) != math.Float32bits(w) {
+				t.Fatalf("%s %v row %d value %d: %v, want %v", k.Name(), m.kind, r,
+					part[0]+j, got[j], w)
+			}
+		}
+	}
+}
+
+// BenchmarkDecodeRow measures the decode of all rows of a GPT-2 MLP matrix (3072 x 768)
+// for each kind: QMatrix.DecodeRow (matrix) and the decode kernel of each set; the bytes
+// are the float32 output.
 func BenchmarkDecodeRow(b *testing.B) {
 	const rows, cols = 3072, 768
 
@@ -480,7 +538,7 @@ func BenchmarkDecodeRow(b *testing.B) {
 			b.Fatal(err)
 		}
 
-		b.Run(kind.String(), func(b *testing.B) {
+		b.Run(kind.String()+"/matrix", func(b *testing.B) {
 			row := make([]float32, cols)
 
 			b.SetBytes(int64(len(w) * BytesPerFloat))
@@ -491,5 +549,19 @@ func BenchmarkDecodeRow(b *testing.B) {
 				}
 			}
 		})
+
+		for _, k := range AllKernels() {
+			b.Run(kind.String()+"/"+k.Name(), func(b *testing.B) {
+				row := make([]float32, cols)
+
+				b.SetBytes(int64(len(w) * BytesPerFloat))
+
+				for b.Loop() {
+					for r := range rows {
+						k.DecodeRow(m, row, r, 0)
+					}
+				}
+			})
+		}
 	}
 }

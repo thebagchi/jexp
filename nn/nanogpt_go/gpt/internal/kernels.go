@@ -167,7 +167,7 @@ func (d Dims) EncoderForward(out []float32, e Embedding, inp []int32) {
 			)
 
 			if e.q != nil {
-				e.q.DecodeRow(o, int(inp[i]), 0)
+				d.pool.kern.DecodeRow(e.q, o, int(inp[i]), 0)
 
 				for j := range o {
 					o[j] += p[j]
@@ -332,13 +332,26 @@ func (d MatmulDims) AddColumns(sp Span, out, res []float32) {
 	}
 }
 
-// DotTile holds the 4 sums of a dot4 and the arguments of the quantized dot4 kernel; one
-// tile for each call of ForwardColumns, so that the kernel arguments are one heap object
-// for the call and not one for each dot4.
+// DotTile holds the 4 sums of a dot4, the arguments of the quantized dot4 kernel, the 4
+// weight rows of the dot4 as float32 values (Rows, nil for the quantized kernel) and the
+// memory for decoded rows (Decoded); one tile for each call of ForwardColumns, so that
+// the kernel arguments are one heap object for the call and not one for each dot4.
 type DotTile struct {
-	Sums [TileRows]float32
-	Q    algo.QDotArgs
+	Sums    [TileRows]float32
+	Q       algo.QDotArgs
+	Rows    []float32
+	Decoded []float32
 }
+
+// DecodeRows and DecodeRowsQ1 are the smallest numbers of input rows for which
+// ForwardColumns decodes the 4 rows of a quantized weight one time into float32 values
+// (then the float32 dot4 kernel for each input row): Q8 and Q4, and Q1. With fewer input
+// rows the quantized dot4 kernel is faster: it decodes the weights in registers again for
+// each input row. Measured on the Jetson Orin Nano with the NEON decode kernels.
+const (
+	DecodeRows   = 2
+	DecodeRowsQ1 = 4
+)
 
 // IntInput gives the input rows as 8-bit blocks for the integer dot products, or an
 // empty QVector for the float32 products. The blocks are made here, one time for all the
@@ -379,6 +392,8 @@ func (d MatmulDims) ForwardColumns(sp Span, out, inp []float32, p Affine) {
 	o := sp.start
 	for ; o+TileRows <= sp.end; o += TileRows {
 		// the 4 weight rows o..o+3 stay in the cache for all input rows
+		d.SetRows(p, o, t)
+
 		for i := range d.n {
 			d.Dot4(p, o, RowOf(inp, i, d.c), t)
 			row := out[i*d.oc+o : i*d.oc+o+TileRows]
@@ -437,17 +452,37 @@ func (p Affine) Bias(o int) float32 {
 	return p.bias[o]
 }
 
+// SetRows sets t.Rows to the weight rows o..o+3 as float32 values: the rows of a float32
+// weight, or, with at least DecodeRows input rows (DecodeRowsQ1 for Q1), the rows of a
+// quantized weight decoded into t.Decoded. With fewer input rows t.Rows is nil for a
+// quantized weight.
+//
+// Benchmark: BenchmarkQuantForward.
+func (d MatmulDims) SetRows(p Affine, o int, t *DotTile) {
+	switch {
+	case p.q == nil:
+		t.Rows = p.weight[o*d.c:]
+	case d.n >= DecodeRows && (d.n >= DecodeRowsQ1 || p.q.Kind() != algo.QKindQ1):
+		t.Rows = Grow(&t.Decoded, TileRows*d.c)
+		for k := range TileRows {
+			d.pool.kern.DecodeRow(p.q, t.Rows[k*d.c:(k+1)*d.c], o+k, 0)
+		}
+	default:
+		t.Rows = nil
+	}
+}
+
 // Dot4 sets t.Sums to the output columns o..o+3 of the input row x: the dot4 kernel of the
-// set, or the quantized dot4 kernel for a quantized weight.
+// set with the rows t.Rows (SetRows), or the quantized dot4 kernel if t.Rows is nil.
 func (d MatmulDims) Dot4(p Affine, o int, x []float32, t *DotTile) {
-	if p.q != nil {
+	if t.Rows == nil {
 		p.q.Dot4QArgs(&t.Q, o, x, &t.Sums)
 		d.pool.kern.Dot4Q(&t.Q)
 
 		return
 	}
 
-	d.pool.kern.Dot4(p.weight[o*d.c:], d.c, x, &t.Sums)
+	d.pool.kern.Dot4(t.Rows, d.c, x, &t.Sums)
 }
 
 // Dot calculates one output value of the matmul: row i, column o.

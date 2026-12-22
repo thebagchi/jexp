@@ -79,3 +79,40 @@ func Dot4IntQ1NEON(a *QDotArgs) {
 		Dot4IntQ1NEONAsm(a)
 	}
 }
+
+// DecodeQ8NEONAsm is the assembly part of DecodeQ8NEON: len(scales) blocks, not 0. The
+// caller checks the bounds.
+//
+//go:noescape
+func DecodeQ8NEONAsm(y []float32, q []byte, scales []float32)
+
+// DecodeQ4NEONAsm is DecodeQ8NEONAsm for Q4 blocks.
+//
+//go:noescape
+func DecodeQ4NEONAsm(y []float32, q []byte, scales []float32)
+
+// DecodeQ1NEONAsm is DecodeQ8NEONAsm for Q1 blocks.
+//
+//go:noescape
+func DecodeQ1NEONAsm(y []float32, q []byte, scales []float32)
+
+// DecodeQ8NEON is the Q8 decode kernel of the neon set.
+func DecodeQ8NEON(y []float32, q []byte, scales []float32) {
+	if DecodeCheck(QKindQ8, y, q, scales) {
+		DecodeQ8NEONAsm(y, q, scales)
+	}
+}
+
+// DecodeQ4NEON is the Q4 decode kernel of the neon set.
+func DecodeQ4NEON(y []float32, q []byte, scales []float32) {
+	if DecodeCheck(QKindQ4, y, q, scales) {
+		DecodeQ4NEONAsm(y, q, scales)
+	}
+}
+
+// DecodeQ1NEON is the Q1 decode kernel of the neon set.
+func DecodeQ1NEON(y []float32, q []byte, scales []float32) {
+	if DecodeCheck(QKindQ1, y, q, scales) {
+		DecodeQ1NEONAsm(y, q, scales)
+	}
+}

@@ -94,41 +94,53 @@ func TileSSEAsm(t *TileArgs)
 
 // SimdKernels gives avx2 (if the CPU has it) and sse.
 func SimdKernels() []*Kernels {
-	sets := make([]*Kernels, 0, 2) //nolint:mnd // avx2 and sse
 	if HasAVX2FMA() {
-		sets = append(sets, &Kernels{
-			name:         "avx2",
-			dot4:         Dot4AVX2,
-			axpy4:        Axpy4AVX2,
-			ger4:         Ger4AVX2,
-			tile:         TileAVX2,
-			tileRows:     TileRows,
-			tileWidth:    TileWidthWide,
-			narrow:       TileAVX2,
-			narrowWidth:  TileWidthWide,
-			rowA:         0,
-			packRows:     PackRowsGo,
-			packPanel:    PackPanelGo,
-			packColumns:  PackRowsGo,
-			directB:      true,
-			geluForward:  GeluForwardAVX2,
-			geluBackward: GeluBackwardAVX2,
-			adamW:        AdamWAVX2,
-			expSum:       ExpSumGo,
-			normForward:  NormForwardGo,
-			normBackward: NormBackwardGo,
-			classify:     ClassifyAVX2,
-			minIndex:     MinIndexAVX2,
-			dot4q8:       Dot4Q8AVX2,
-			dot4q4:       Dot4Q4AVX2,
-			dot4q1:       Dot4Q1AVX2,
-			dot4i8:       Dot4IntQ8Go,
-			dot4i4:       Dot4IntQ4Go,
-			dot4i1:       Dot4IntQ1Go,
-		})
+		return []*Kernels{AVX2Kernels(), SSEKernels()}
 	}
 
-	return append(sets, &Kernels{
+	return []*Kernels{SSEKernels()}
+}
+
+// AVX2Kernels gives the kernel set avx2 (AVX2 and FMA).
+func AVX2Kernels() *Kernels {
+	return &Kernels{
+		name:         "avx2",
+		dot4:         Dot4AVX2,
+		axpy4:        Axpy4AVX2,
+		ger4:         Ger4AVX2,
+		tile:         TileAVX2,
+		tileRows:     TileRows,
+		tileWidth:    TileWidthWide,
+		narrow:       TileAVX2,
+		narrowWidth:  TileWidthWide,
+		rowA:         0,
+		packRows:     PackRowsGo,
+		packPanel:    PackPanelGo,
+		packColumns:  PackRowsGo,
+		directB:      true,
+		geluForward:  GeluForwardAVX2,
+		geluBackward: GeluBackwardAVX2,
+		adamW:        AdamWAVX2,
+		expSum:       ExpSumGo,
+		normForward:  NormForwardGo,
+		normBackward: NormBackwardGo,
+		classify:     ClassifyAVX2,
+		minIndex:     MinIndexAVX2,
+		dot4q8:       Dot4Q8AVX2,
+		dot4q4:       Dot4Q4AVX2,
+		dot4q1:       Dot4Q1AVX2,
+		dot4i8:       Dot4IntQ8Go,
+		dot4i4:       Dot4IntQ4Go,
+		dot4i1:       Dot4IntQ1Go,
+		decode8:      DecodeQ8Go,
+		decode4:      DecodeQ4Go,
+		decode1:      DecodeQ1Go,
+	}
+}
+
+// SSEKernels gives the kernel set sse (SSE2).
+func SSEKernels() *Kernels {
+	return &Kernels{
 		name:         "sse",
 		dot4:         Dot4SSE,
 		axpy4:        Axpy4SSE,
@@ -157,7 +169,10 @@ func SimdKernels() []*Kernels {
 		dot4i8:       Dot4IntQ8Go,
 		dot4i4:       Dot4IntQ4Go,
 		dot4i1:       Dot4IntQ1Go,
-	})
+		decode8:      DecodeQ8Go,
+		decode4:      DecodeQ4Go,
+		decode1:      DecodeQ1Go,
+	}
 }
 
 // HasAVX2FMA tells if the CPU has AVX2 and FMA and the operating system saves the AVX

@@ -101,6 +101,11 @@ type Kernels struct {
 	dot4i8 func(a *QDotArgs)
 	dot4i4 func(a *QDotArgs)
 	dot4i1 func(a *QDotArgs)
+	// decode8, decode4 and decode1 write the values of Q8, Q4 and Q1 blocks as float32
+	// (QMatrix.DecodeRow).
+	decode8 func(y []float32, q []byte, scales []float32)
+	decode4 func(y []float32, q []byte, scales []float32)
+	decode1 func(y []float32, q []byte, scales []float32)
 }
 
 // KernelNames gives the names of the kernel sets of this CPU and build, best first.
@@ -155,6 +160,29 @@ func (k *Kernels) Dot4Int(a *QDotArgs) {
 		k.dot4i4(a)
 	case QKindQ1:
 		k.dot4i1(a)
+	}
+}
+
+// DecodeRow writes the values n0..n0+len(dst)-1 of row r of m into dst, as
+// QMatrix.DecodeRow, with the decode kernel of the set. n0 and len(dst) must be multiples
+// of the block length.
+func (k *Kernels) DecodeRow(m *QMatrix, dst []float32, r, n0 int) {
+	block, bytes := m.kind.QInfo()
+
+	var (
+		first = (r*m.cols + n0) / block
+		nb    = len(dst) / block
+		q     = m.q[first*bytes : (first+nb)*bytes]
+		s     = m.scales[first : first+nb]
+	)
+
+	switch m.kind {
+	case QKindQ8:
+		k.decode8(dst, q, s)
+	case QKindQ4:
+		k.decode4(dst, q, s)
+	case QKindQ1:
+		k.decode1(dst, q, s)
 	}
 }
 
@@ -316,6 +344,9 @@ func GoKernels() *Kernels {
 		dot4i8:       Dot4IntQ8Go,
 		dot4i4:       Dot4IntQ4Go,
 		dot4i1:       Dot4IntQ1Go,
+		decode8:      DecodeQ8Go,
+		decode4:      DecodeQ4Go,
+		decode1:      DecodeQ1Go,
 	}
 }
 

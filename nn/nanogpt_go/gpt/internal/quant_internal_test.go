@@ -71,7 +71,8 @@ func Close(got, want float32) bool {
 }
 
 // TestQuantForward compares the losses and the last logits of quantized models with
-// their float32 twins: B*T = 3 rows (dot4 path) and 64 rows (blocked product), each kind.
+// their float32 twins, each kind: B*T = 1 row (quantized dot4), 5 rows (dot4 with the
+// decoded rows, DecodeRows) and 64 rows (blocked product).
 func TestQuantForward(t *testing.T) {
 	t.Parallel()
 
@@ -80,7 +81,7 @@ func TestQuantForward(t *testing.T) {
 	for _, kind := range []algo.QKind{algo.QKindQ8, algo.QKindQ4, algo.QKindQ1} {
 		q, f := QuantPair(t, kind)
 
-		for _, shape := range [][2]int{{1, 3}, {4, 16}} {
+		for _, shape := range [][2]int{{1, 1}, {1, DecodeRowsQ1 + 1}, {4, 16}} {
 			b, tt := shape[0], shape[1]
 			x, y := make([]int32, b*tt), make([]int32, b*tt)
 
@@ -254,8 +255,8 @@ func TestCropQuantized(t *testing.T) {
 }
 
 // BenchmarkQuantForward measures Forward of a model with n_embd 768 (2 layers, vocabulary
-// 8192) for one token and for 64 tokens (last logits), float32 and each kind; for Q8_0 and
-// Q4_0 also with the integer dot products (<kind>int) for 1 and 16 tokens (few rows).
+// 8192) for 1, 16 and 64 tokens (last logits), float32 and each kind; for the kinds also
+// with the integer dot products (<kind>int) for 1 and 16 tokens (few rows).
 func BenchmarkQuantForward(b *testing.B) {
 	const tokens = 64
 
@@ -282,7 +283,7 @@ func BenchmarkQuantForward(b *testing.B) {
 
 		m.Eval()
 
-		for _, n := range []int{1, tokens} {
+		for _, n := range []int{1, 16, tokens} {
 			b.Run(fmt.Sprintf("%s/%d", name, n), func(b *testing.B) {
 				for b.Loop() {
 					m.Forward(x[:n], nil, 1, n)

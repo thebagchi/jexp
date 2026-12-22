@@ -218,6 +218,9 @@ func SimdKernels() []*Kernels {
 		dot4i8:       dot4i8,
 		dot4i4:       dot4i4,
 		dot4i1:       dot4i1,
+		decode8:      DecodeQ8NEON,
+		decode4:      DecodeQ4NEON,
+		decode1:      DecodeQ1NEON,
 	}}
 }
 

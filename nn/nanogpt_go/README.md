@@ -501,14 +501,16 @@ The `f16` row uses a GGUF file with F16 matrices. `sample` changes F16 into floa
 |---|---|---|---|---|---|---|---|
 | `f32` | 474 MB | 55 | 55 | 334 | 340 | 4.797 | 4.797 |
 | `f16` | 474 MB | 56 | 56 | 345 | 344 | 4.797 | 4.797 |
-| `q8_0` | 153 MB | 66 | 99 | 140 | 438 | 4.802 | 4.744 |
-| `q4_0` | 104 MB | 74 | 146 | 123 | 362 | 6.791 | 6.848 |
-| `q1_0` | 59 MB | 124 | 207 | 202 | 354 | 17.60 | 17.61 |
+| `q8_0` | 153 MB | 66 | 100 | 370 | 446 | 4.802 | 4.744 |
+| `q4_0` | 104 MB | 75 | 146 | 382 | 366 | 6.791 | 6.848 |
+| `q1_0` | 59 MB | 124 | 208 | 366 | 353 | 17.60 | 17.61 |
 
 The result shows these points:
 
 - `--int8` has no effect on `f32` and `f16`, because their matrices are float32 values.
-- With `--int8`, one token is 1.5 to 2 times faster. A prompt of 16 tokens is approximately 2 to 3 times faster.
+- With `--int8`, one token is 1.5 to 2 times faster.
+- Without `--int8`, a prompt of 16 tokens is a little faster with quantized matrices than with `f32`. For 2 tokens or more (4 for `q1_0`), the CPU decodes 4 rows of a quantized matrix one time into float32 values, and then uses them for all tokens. The CPU reads fewer bytes from the memory than with `f32`.
+- For a prompt of 16 tokens, `--int8` is faster only with `q8_0`. With `q4_0` and `q1_0`, it is a little slower.
 - The weights stay quantized in memory. `--int8` changes only the inputs of the matrix products into 8-bit values: for GPT-2, 864 bytes for each token in place of 3,072 bytes.
 - `--int8` changes the loss by approximately 0.05. llama.cpp also uses 8-bit inputs, and its perplexity with `q8_0` is different (see the table above).
 - `q4_0` and `q1_0` make GPT-2 124M much worse. A model of this size needs more bits for each weight.
