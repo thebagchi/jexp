@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="530" viewBox="0 0 1000 530">
+  <title>4 Rows Share One Read of x</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .good { fill: #e8f5ec; stroke: #2a8a4a; stroke-width: 1.5; }
+      .zoom { stroke: #3b5b92; stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .tv { fill: #dcefe1; stroke: #2a8a4a; stroke-width: 1.2; }
+      .tx { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.2; }
+      .tsh { fill: #f4f6fa; stroke: #c3cbd8; stroke-width: 1; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+    </style>
+  </defs>
+  <rect width="1000" height="530" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">4 Rows Share One Read of x</text>
+  <text x="136" y="90" class="r">x</text>
+  <rect x="150" y="70" width="150" height="40" rx="0" class="tx"/>
+  <text x="225" y="90" class="c sm">x block 1</text>
+  <rect x="300" y="70" width="150" height="40" rx="0" class="tk"/>
+  <text x="375" y="90" class="c sm">x block 2</text>
+  <rect x="450" y="70" width="150" height="40" rx="0" class="tx"/>
+  <text x="525" y="90" class="c sm">…</text>
+  <rect x="600" y="70" width="150" height="40" rx="0" class="tx"/>
+  <text x="675" y="90" class="c sm">x block n</text>
+  <text x="764" y="90" class="l sm">float32, 32 or 128 values in a block</text>
+  <path d="M375,114 L375,140" class="zoom"/>
+  <text x="136" y="166" class="r">row 1</text>
+  <rect x="150" y="146" width="150" height="40" rx="0" class="tsh"/>
+  <text x="200" y="166" class="c sm">q</text>
+  <rect x="248" y="154" width="44" height="24" rx="3" class="tv"/>
+  <text x="270" y="166" class="c sm">d</text>
+  <rect x="300" y="146" width="150" height="40" rx="0" class="tq"/>
+  <text x="350" y="166" class="c sm">q</text>
+  <rect x="398" y="154" width="44" height="24" rx="3" class="tv"/>
+  <text x="420" y="166" class="c sm">d</text>
+  <rect x="450" y="146" width="150" height="40" rx="0" class="tsh"/>
+  <text x="525" y="166" class="c sm">…</text>
+  <rect x="600" y="146" width="150" height="40" rx="0" class="tsh"/>
+  <text x="650" y="166" class="c sm">q</text>
+  <rect x="698" y="154" width="44" height="24" rx="3" class="tv"/>
+  <text x="720" y="166" class="c sm">d</text>
+  <path d="M756,166 L810,166" class="line" marker-end="url(#arrow)"/>
+  <rect x="814" y="146" width="70" height="40" rx="4" class="good"/>
+  <text x="849" y="166" class="c sm">sum 1</text>
+  <text x="136" y="216" class="r">row 2</text>
+  <rect x="150" y="196" width="150" height="40" rx="0" class="tsh"/>
+  <text x="200" y="216" class="c sm">q</text>
+  <rect x="248" y="204" width="44" height="24" rx="3" class="tv"/>
+  <text x="270" y="216" class="c sm">d</text>
+  <rect x="300" y="196" width="150" height="40" rx="0" class="tq"/>
+  <text x="350" y="216" class="c sm">q</text>
+  <rect x="398" y="204" width="44" height="24" rx="3" class="tv"/>
+  <text x="420" y="216" class="c sm">d</text>
+  <rect x="450" y="196" width="150" height="40" rx="0" class="tsh"/>
+  <text x="525" y="216" class="c sm">…</text>
+  <rect x="600" y="196" width="150" height="40" rx="0" class="tsh"/>
+  <text x="650" y="216" class="c sm">q</text>
+  <rect x="698" y="204" width="44" height="24" rx="3" class="tv"/>
+  <text x="720" y="216" class="c sm">d</text>
+  <path d="M756,216 L810,216" class="line" marker-end="url(#arrow)"/>
+  <rect x="814" y="196" width="70" height="40" rx="4" class="good"/>
+  <text x="849" y="216" class="c sm">sum 2</text>
+  <text x="136" y="266" class="r">row 3</text>
+  <rect x="150" y="246" width="150" height="40" rx="0" class="tsh"/>
+  <text x="200" y="266" class="c sm">q</text>
+  <rect x="248" y="254" width="44" height="24" rx="3" class="tv"/>
+  <text x="270" y="266" class="c sm">d</text>
+  <rect x="300" y="246" width="150" height="40" rx="0" class="tq"/>
+  <text x="350" y="266" class="c sm">q</text>
+  <rect x="398" y="254" width="44" height="24" rx="3" class="tv"/>
+  <text x="420" y="266" class="c sm">d</text>
+  <rect x="450" y="246" width="150" height="40" rx="0" class="tsh"/>
+  <text x="525" y="266" class="c sm">…</text>
+  <rect x="600" y="246" width="150" height="40" rx="0" class="tsh"/>
+  <text x="650" y="266" class="c sm">q</text>
+  <rect x="698" y="254" width="44" height="24" rx="3" class="tv"/>
+  <text x="720" y="266" class="c sm">d</text>
+  <path d="M756,266 L810,266" class="line" marker-end="url(#arrow)"/>
+  <rect x="814" y="246" width="70" height="40" rx="4" class="good"/>
+  <text x="849" y="266" class="c sm">sum 3</text>
+  <text x="136" y="316" class="r">row 4</text>
+  <rect x="150" y="296" width="150" height="40" rx="0" class="tsh"/>
+  <text x="200" y="316" class="c sm">q</text>
+  <rect x="248" y="304" width="44" height="24" rx="3" class="tv"/>
+  <text x="270" y="316" class="c sm">d</text>
+  <rect x="300" y="296" width="150" height="40" rx="0" class="tq"/>
+  <text x="350" y="316" class="c sm">q</text>
+  <rect x="398" y="304" width="44" height="24" rx="3" class="tv"/>
+  <text x="420" y="316" class="c sm">d</text>
+  <rect x="450" y="296" width="150" height="40" rx="0" class="tsh"/>
+  <text x="525" y="316" class="c sm">…</text>
+  <rect x="600" y="296" width="150" height="40" rx="0" class="tsh"/>
+  <text x="650" y="316" class="c sm">q</text>
+  <rect x="698" y="304" width="44" height="24" rx="3" class="tv"/>
+  <text x="720" y="316" class="c sm">d</text>
+  <path d="M756,316 L810,316" class="line" marker-end="url(#arrow)"/>
+  <rect x="814" y="296" width="70" height="40" rx="4" class="good"/>
+  <text x="849" y="316" class="c sm">sum 4</text>
+  <text x="849" y="136" class="c sm">4 sums</text>
+  <rect x="30" y="360" width="940" height="150" rx="8" class="leg"/>
+  <text x="46" y="382" class="lgt">Steps</text>
+  <text x="46" y="406" class="l">For each block b (orange: block 2): read the block of x once, then for each of the 4 rows:</text>
+  <text x="46" y="428" class="l">      sum k += d(k, b) × (q(k, b) · x block b)</text>
+  <text x="46" y="450" class="l">The dot product of a block uses the small integers q; the scale d multiplies its result once.</text>
+  <text x="46" y="472" class="l">Q1: the bit sets the sign of x, and each term is an addition.</text>
+  <text x="46" y="494" class="l">The activations x stay float32: the result is the product with the decoded weights.</text>
+</svg>

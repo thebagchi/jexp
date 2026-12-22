@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650">
+  <title>Causal Self-Attention of One Head, with Numbers</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .cell { fill: #ffffff; stroke: #9aa7bd; stroke-width: 1; }
+      .cmsk { fill: #e6e6e6; stroke: #9aa7bd; stroke-width: 1; }
+      .chot { fill: none; stroke: #c0661c; stroke-width: 2.5; }
+      .num { font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+      .mskt { font-size: 12px; fill: #999; text-anchor: middle; dominant-baseline: middle; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .big { font-size: 22px; fill: #777; }
+    </style>
+  </defs>
+  <rect width="1000" height="650" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">Causal Self-Attention of One Head, with Numbers</text>
+  <rect x="120" y="110" width="40" height="40" rx="0" class="cell"/>
+  <text x="140" y="130" class="num">1</text>
+  <rect x="160" y="110" width="40" height="40" rx="0" class="cell"/>
+  <text x="180" y="130" class="num">0</text>
+  <rect x="120" y="150" width="40" height="40" rx="0" class="cell"/>
+  <text x="140" y="170" class="num">0</text>
+  <rect x="160" y="150" width="40" height="40" rx="0" class="cell"/>
+  <text x="180" y="170" class="num">1</text>
+  <rect x="120" y="190" width="40" height="40" rx="0" class="cell"/>
+  <text x="140" y="210" class="num">1</text>
+  <rect x="160" y="190" width="40" height="40" rx="0" class="cell"/>
+  <text x="180" y="210" class="num">1</text>
+  <rect x="120" y="230" width="40" height="40" rx="0" class="cell"/>
+  <text x="140" y="250" class="num">0</text>
+  <rect x="160" y="230" width="40" height="40" rx="0" class="cell"/>
+  <text x="180" y="250" class="num">2</text>
+  <text x="114" y="130" class="r sm">The</text>
+  <text x="114" y="170" class="r sm">cat</text>
+  <text x="114" y="210" class="r sm">sat</text>
+  <text x="114" y="250" class="r sm">on</text>
+  <text x="140" y="101" class="c sm">1</text>
+  <text x="180" y="101" class="c sm">2</text>
+  <rect x="118" y="188" width="84" height="44" rx="3" class="chot"/>
+  <text x="160" y="288" class="c">Q (queries)</text>
+  <text x="232" y="190" class="c big">×</text>
+  <rect x="260" y="150" width="40" height="40" rx="0" class="cell"/>
+  <text x="280" y="170" class="num">1</text>
+  <rect x="300" y="150" width="40" height="40" rx="0" class="cell"/>
+  <text x="320" y="170" class="num">1</text>
+  <rect x="340" y="150" width="40" height="40" rx="0" class="cell"/>
+  <text x="360" y="170" class="num">0</text>
+  <rect x="380" y="150" width="40" height="40" rx="0" class="cell"/>
+  <text x="400" y="170" class="num">1</text>
+  <rect x="260" y="190" width="40" height="40" rx="0" class="cell"/>
+  <text x="280" y="210" class="num">0</text>
+  <rect x="300" y="190" width="40" height="40" rx="0" class="cell"/>
+  <text x="320" y="210" class="num">1</text>
+  <rect x="340" y="190" width="40" height="40" rx="0" class="cell"/>
+  <text x="360" y="210" class="num">1</text>
+  <rect x="380" y="190" width="40" height="40" rx="0" class="cell"/>
+  <text x="400" y="210" class="num">−1</text>
+  <text x="254" y="170" class="r sm">1</text>
+  <text x="254" y="210" class="r sm">2</text>
+  <text x="280" y="141" class="c sm">The</text>
+  <text x="320" y="141" class="c sm">cat</text>
+  <text x="360" y="141" class="c sm">sat</text>
+  <text x="400" y="141" class="c sm">on</text>
+  <text x="340" y="248" class="c">Kᵀ (keys)</text>
+  <path d="M440,190 L528,190" class="line" marker-end="url(#arrow)"/>
+  <text x="484" y="174" class="c sm">× 1/√d</text>
+  <text x="484" y="210" class="c sm">causal mask</text>
+  <rect x="560" y="110" width="40" height="40" rx="0" class="cell"/>
+  <text x="580" y="130" class="num">0.7</text>
+  <rect x="600" y="110" width="40" height="40" rx="0" class="cmsk"/>
+  <text x="620" y="130" class="mskt">−∞</text>
+  <rect x="640" y="110" width="40" height="40" rx="0" class="cmsk"/>
+  <text x="660" y="130" class="mskt">−∞</text>
+  <rect x="680" y="110" width="40" height="40" rx="0" class="cmsk"/>
+  <text x="700" y="130" class="mskt">−∞</text>
+  <rect x="560" y="150" width="40" height="40" rx="0" class="cell"/>
+  <text x="580" y="170" class="num">0.0</text>
+  <rect x="600" y="150" width="40" height="40" rx="0" class="cell"/>
+  <text x="620" y="170" class="num">0.7</text>
+  <rect x="640" y="150" width="40" height="40" rx="0" class="cmsk"/>
+  <text x="660" y="170" class="mskt">−∞</text>
+  <rect x="680" y="150" width="40" height="40" rx="0" class="cmsk"/>
+  <text x="700" y="170" class="mskt">−∞</text>
+  <rect x="560" y="190" width="40" height="40" rx="0" class="cell"/>
+  <text x="580" y="210" class="num">0.7</text>
+  <rect x="600" y="190" width="40" height="40" rx="0" class="cell"/>
+  <text x="620" y="210" class="num">1.4</text>
+  <rect x="640" y="190" width="40" height="40" rx="0" class="cell"/>
+  <text x="660" y="210" class="num">0.7</text>
+  <rect x="680" y="190" width="40" height="40" rx="0" class="cmsk"/>
+  <text x="700" y="210" class="mskt">−∞</text>
+  <rect x="560" y="230" width="40" height="40" rx="0" class="cell"/>
+  <text x="580" y="250" class="num">0.0</text>
+  <rect x="600" y="230" width="40" height="40" rx="0" class="cell"/>
+  <text x="620" y="250" class="num">1.4</text>
+  <rect x="640" y="230" width="40" height="40" rx="0" class="cell"/>
+  <text x="660" y="250" class="num">1.4</text>
+  <rect x="680" y="230" width="40" height="40" rx="0" class="cell"/>
+  <text x="700" y="250" class="num">−1.4</text>
+  <text x="554" y="130" class="r sm">The</text>
+  <text x="554" y="170" class="r sm">cat</text>
+  <text x="554" y="210" class="r sm">sat</text>
+  <text x="554" y="250" class="r sm">on</text>
+  <text x="580" y="101" class="c sm">The</text>
+  <text x="620" y="101" class="c sm">cat</text>
+  <text x="660" y="101" class="c sm">sat</text>
+  <text x="700" y="101" class="c sm">on</text>
+  <rect x="558" y="188" width="164" height="44" rx="3" class="chot"/>
+  <text x="640" y="288" class="c">S (scores)</text>
+  <text x="760" y="150" class="l sm">rows: queries</text>
+  <text x="760" y="168" class="l sm">columns: keys</text>
+  <text x="760" y="186" class="l sm">−∞: a later token</text>
+  <text x="760" y="204" class="l sm">(e^−∞ = 0 in the softmax)</text>
+  <path d="M640,300 L640,396" class="line" marker-end="url(#arrow)"/>
+  <text x="650" y="348" class="l sm">softmax of each row</text>
+  <rect x="560" y="420" width="40" height="40" rx="0" class="cell"/>
+  <text x="580" y="440" class="num">1.00</text>
+  <rect x="600" y="420" width="40" height="40" rx="0" class="cmsk"/>
+  <text x="620" y="440" class="mskt">0</text>
+  <rect x="640" y="420" width="40" height="40" rx="0" class="cmsk"/>
+  <text x="660" y="440" class="mskt">0</text>
+  <rect x="680" y="420" width="40" height="40" rx="0" class="cmsk"/>
+  <text x="700" y="440" class="mskt">0</text>
+  <rect x="560" y="460" width="40" height="40" rx="0" class="cell"/>
+  <text x="580" y="480" class="num">0.33</text>
+  <rect x="600" y="460" width="40" height="40" rx="0" class="cell"/>
+  <text x="620" y="480" class="num">0.67</text>
+  <rect x="640" y="460" width="40" height="40" rx="0" class="cmsk"/>
+  <text x="660" y="480" class="mskt">0</text>
+  <rect x="680" y="460" width="40" height="40" rx="0" class="cmsk"/>
+  <text x="700" y="480" class="mskt">0</text>
+  <rect x="560" y="500" width="40" height="40" rx="0" class="cell"/>
+  <text x="580" y="520" class="num">0.25</text>
+  <rect x="600" y="500" width="40" height="40" rx="0" class="cell"/>
+  <text x="620" y="520" class="num">0.50</text>
+  <rect x="640" y="500" width="40" height="40" rx="0" class="cell"/>
+  <text x="660" y="520" class="num">0.25</text>
+  <rect x="680" y="500" width="40" height="40" rx="0" class="cmsk"/>
+  <text x="700" y="520" class="mskt">0</text>
+  <rect x="560" y="540" width="40" height="40" rx="0" class="cell"/>
+  <text x="580" y="560" class="num">0.11</text>
+  <rect x="600" y="540" width="40" height="40" rx="0" class="cell"/>
+  <text x="620" y="560" class="num">0.43</text>
+  <rect x="640" y="540" width="40" height="40" rx="0" class="cell"/>
+  <text x="660" y="560" class="num">0.43</text>
+  <rect x="680" y="540" width="40" height="40" rx="0" class="cell"/>
+  <text x="700" y="560" class="num">0.03</text>
+  <text x="554" y="440" class="r sm">The</text>
+  <text x="554" y="480" class="r sm">cat</text>
+  <text x="554" y="520" class="r sm">sat</text>
+  <text x="554" y="560" class="r sm">on</text>
+  <text x="580" y="411" class="c sm">The</text>
+  <text x="620" y="411" class="c sm">cat</text>
+  <text x="660" y="411" class="c sm">sat</text>
+  <text x="700" y="411" class="c sm">on</text>
+  <rect x="558" y="498" width="164" height="44" rx="3" class="chot"/>
+  <text x="640" y="598" class="c">P (weights)</text>
+  <text x="744" y="500" class="c big">×</text>
+  <rect x="772" y="420" width="40" height="40" rx="0" class="cell"/>
+  <text x="792" y="440" class="num">1</text>
+  <rect x="812" y="420" width="40" height="40" rx="0" class="cell"/>
+  <text x="832" y="440" class="num">0</text>
+  <rect x="772" y="460" width="40" height="40" rx="0" class="cell"/>
+  <text x="792" y="480" class="num">0</text>
+  <rect x="812" y="460" width="40" height="40" rx="0" class="cell"/>
+  <text x="832" y="480" class="num">1</text>
+  <rect x="772" y="500" width="40" height="40" rx="0" class="cell"/>
+  <text x="792" y="520" class="num">2</text>
+  <rect x="812" y="500" width="40" height="40" rx="0" class="cell"/>
+  <text x="832" y="520" class="num">1</text>
+  <rect x="772" y="540" width="40" height="40" rx="0" class="cell"/>
+  <text x="792" y="560" class="num">1</text>
+  <rect x="812" y="540" width="40" height="40" rx="0" class="cell"/>
+  <text x="832" y="560" class="num">2</text>
+  <text x="792" y="411" class="c sm">1</text>
+  <text x="832" y="411" class="c sm">2</text>
+  <text x="812" y="598" class="c">V (values)</text>
+  <text x="870" y="500" class="c big">=</text>
+  <rect x="898" y="420" width="36" height="36" rx="0" class="cell"/>
+  <text x="916" y="438" class="num">1.00</text>
+  <rect x="934" y="420" width="36" height="36" rx="0" class="cell"/>
+  <text x="952" y="438" class="num">0.00</text>
+  <rect x="898" y="456" width="36" height="36" rx="0" class="cell"/>
+  <text x="916" y="474" class="num">0.33</text>
+  <rect x="934" y="456" width="36" height="36" rx="0" class="cell"/>
+  <text x="952" y="474" class="num">0.67</text>
+  <rect x="898" y="492" width="36" height="36" rx="0" class="cell"/>
+  <text x="916" y="510" class="num">0.75</text>
+  <rect x="934" y="492" width="36" height="36" rx="0" class="cell"/>
+  <text x="952" y="510" class="num">0.75</text>
+  <rect x="898" y="528" width="36" height="36" rx="0" class="cell"/>
+  <text x="916" y="546" class="num">1.00</text>
+  <rect x="934" y="528" width="36" height="36" rx="0" class="cell"/>
+  <text x="952" y="546" class="num">0.92</text>
+  <text x="916" y="411" class="c sm">1</text>
+  <text x="952" y="411" class="c sm">2</text>
+  <rect x="896" y="490" width="76" height="40" rx="3" class="chot"/>
+  <text x="934" y="582" class="c">out</text>
+  <text x="40" y="426" class="l">The token “sat” (orange row):</text>
+  <text x="40" y="450" class="l">1. Its query meets the keys of The, cat, sat.</text>
+  <text x="40" y="474" class="l">   Scores: 0.71, 1.41, 0.71. “on” comes later: −∞ (masked).</text>
+  <text x="40" y="498" class="l">2. Softmax: the weights 0.25, 0.50, 0.25. Their sum is 1.</text>
+  <text x="40" y="522" class="l">3. out = 0.25·v(The) + 0.50·v(cat) + 0.25·v(sat)</text>
+  <text x="40" y="546" class="l">   = (0.75, 0.75)</text>
+  <text x="40" y="570" class="l"></text>
+  <text x="40" y="594" class="l">Grey: the weight of a later token is 0.</text>
+  <text x="40" y="620" class="l sm">d = 2 numbers for each head here; GPT-2 124M: d = 64.</text>
+  <text x="40" y="640" class="l sm">Each row of out is a mix of the values of the tokens up to it.</text>
+</svg>

@@ -1,0 +1,539 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="602" viewBox="0 0 1000 602">
+  <title>A Small GGUF File, All 160 Bytes</title>
+  <defs>
+    <style>
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .tv { fill: #dcefe1; stroke: #2a8a4a; stroke-width: 1.2; }
+      .grad { fill: #fbeceb; stroke: #b03a2e; stroke-width: 1.5; }
+      .fwd { fill: #f7f7f7; stroke: #aaa; stroke-width: 1.2; }
+      .num { font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+    </style>
+  </defs>
+  <rect width="1000" height="602" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">A Small GGUF File, All 160 Bytes</text>
+  <rect x="100" y="70" width="30" height="30" rx="0" class="tq"/>
+  <text x="115" y="85" class="num">47</text>
+  <text x="604" y="85" class="c sm">G</text>
+  <rect x="130" y="70" width="30" height="30" rx="0" class="tq"/>
+  <text x="145" y="85" class="num">47</text>
+  <text x="615" y="85" class="c sm">G</text>
+  <rect x="160" y="70" width="30" height="30" rx="0" class="tq"/>
+  <text x="175" y="85" class="num">55</text>
+  <text x="626" y="85" class="c sm">U</text>
+  <rect x="190" y="70" width="30" height="30" rx="0" class="tq"/>
+  <text x="205" y="85" class="num">46</text>
+  <text x="637" y="85" class="c sm">F</text>
+  <rect x="220" y="70" width="30" height="30" rx="0" class="tq"/>
+  <text x="235" y="85" class="num">03</text>
+  <text x="648" y="85" class="c sm">·</text>
+  <rect x="250" y="70" width="30" height="30" rx="0" class="tq"/>
+  <text x="265" y="85" class="num">00</text>
+  <text x="659" y="85" class="c sm">·</text>
+  <rect x="280" y="70" width="30" height="30" rx="0" class="tq"/>
+  <text x="295" y="85" class="num">00</text>
+  <text x="670" y="85" class="c sm">·</text>
+  <rect x="310" y="70" width="30" height="30" rx="0" class="tq"/>
+  <text x="325" y="85" class="num">00</text>
+  <text x="681" y="85" class="c sm">·</text>
+  <rect x="340" y="70" width="30" height="30" rx="0" class="tq"/>
+  <text x="355" y="85" class="num">01</text>
+  <text x="692" y="85" class="c sm">·</text>
+  <rect x="370" y="70" width="30" height="30" rx="0" class="tq"/>
+  <text x="385" y="85" class="num">00</text>
+  <text x="703" y="85" class="c sm">·</text>
+  <rect x="400" y="70" width="30" height="30" rx="0" class="tq"/>
+  <text x="415" y="85" class="num">00</text>
+  <text x="714" y="85" class="c sm">·</text>
+  <rect x="430" y="70" width="30" height="30" rx="0" class="tq"/>
+  <text x="445" y="85" class="num">00</text>
+  <text x="725" y="85" class="c sm">·</text>
+  <rect x="460" y="70" width="30" height="30" rx="0" class="tq"/>
+  <text x="475" y="85" class="num">00</text>
+  <text x="736" y="85" class="c sm">·</text>
+  <rect x="490" y="70" width="30" height="30" rx="0" class="tq"/>
+  <text x="505" y="85" class="num">00</text>
+  <text x="747" y="85" class="c sm">·</text>
+  <rect x="520" y="70" width="30" height="30" rx="0" class="tq"/>
+  <text x="535" y="85" class="num">00</text>
+  <text x="758" y="85" class="c sm">·</text>
+  <rect x="550" y="70" width="30" height="30" rx="0" class="tq"/>
+  <text x="565" y="85" class="num">00</text>
+  <text x="769" y="85" class="c sm">·</text>
+  <rect x="100" y="100" width="30" height="30" rx="0" class="tq"/>
+  <text x="115" y="115" class="num">01</text>
+  <text x="604" y="115" class="c sm">·</text>
+  <rect x="130" y="100" width="30" height="30" rx="0" class="tq"/>
+  <text x="145" y="115" class="num">00</text>
+  <text x="615" y="115" class="c sm">·</text>
+  <rect x="160" y="100" width="30" height="30" rx="0" class="tq"/>
+  <text x="175" y="115" class="num">00</text>
+  <text x="626" y="115" class="c sm">·</text>
+  <rect x="190" y="100" width="30" height="30" rx="0" class="tq"/>
+  <text x="205" y="115" class="num">00</text>
+  <text x="637" y="115" class="c sm">·</text>
+  <rect x="220" y="100" width="30" height="30" rx="0" class="tq"/>
+  <text x="235" y="115" class="num">00</text>
+  <text x="648" y="115" class="c sm">·</text>
+  <rect x="250" y="100" width="30" height="30" rx="0" class="tq"/>
+  <text x="265" y="115" class="num">00</text>
+  <text x="659" y="115" class="c sm">·</text>
+  <rect x="280" y="100" width="30" height="30" rx="0" class="tq"/>
+  <text x="295" y="115" class="num">00</text>
+  <text x="670" y="115" class="c sm">·</text>
+  <rect x="310" y="100" width="30" height="30" rx="0" class="tq"/>
+  <text x="325" y="115" class="num">00</text>
+  <text x="681" y="115" class="c sm">·</text>
+  <rect x="340" y="100" width="30" height="30" rx="0" class="tk"/>
+  <text x="355" y="115" class="num">14</text>
+  <text x="692" y="115" class="c sm">·</text>
+  <rect x="370" y="100" width="30" height="30" rx="0" class="tk"/>
+  <text x="385" y="115" class="num">00</text>
+  <text x="703" y="115" class="c sm">·</text>
+  <rect x="400" y="100" width="30" height="30" rx="0" class="tk"/>
+  <text x="415" y="115" class="num">00</text>
+  <text x="714" y="115" class="c sm">·</text>
+  <rect x="430" y="100" width="30" height="30" rx="0" class="tk"/>
+  <text x="445" y="115" class="num">00</text>
+  <text x="725" y="115" class="c sm">·</text>
+  <rect x="460" y="100" width="30" height="30" rx="0" class="tk"/>
+  <text x="475" y="115" class="num">00</text>
+  <text x="736" y="115" class="c sm">·</text>
+  <rect x="490" y="100" width="30" height="30" rx="0" class="tk"/>
+  <text x="505" y="115" class="num">00</text>
+  <text x="747" y="115" class="c sm">·</text>
+  <rect x="520" y="100" width="30" height="30" rx="0" class="tk"/>
+  <text x="535" y="115" class="num">00</text>
+  <text x="758" y="115" class="c sm">·</text>
+  <rect x="550" y="100" width="30" height="30" rx="0" class="tk"/>
+  <text x="565" y="115" class="num">00</text>
+  <text x="769" y="115" class="c sm">·</text>
+  <rect x="100" y="130" width="30" height="30" rx="0" class="tk"/>
+  <text x="115" y="145" class="num">67</text>
+  <text x="604" y="145" class="c sm">g</text>
+  <rect x="130" y="130" width="30" height="30" rx="0" class="tk"/>
+  <text x="145" y="145" class="num">65</text>
+  <text x="615" y="145" class="c sm">e</text>
+  <rect x="160" y="130" width="30" height="30" rx="0" class="tk"/>
+  <text x="175" y="145" class="num">6e</text>
+  <text x="626" y="145" class="c sm">n</text>
+  <rect x="190" y="130" width="30" height="30" rx="0" class="tk"/>
+  <text x="205" y="145" class="num">65</text>
+  <text x="637" y="145" class="c sm">e</text>
+  <rect x="220" y="130" width="30" height="30" rx="0" class="tk"/>
+  <text x="235" y="145" class="num">72</text>
+  <text x="648" y="145" class="c sm">r</text>
+  <rect x="250" y="130" width="30" height="30" rx="0" class="tk"/>
+  <text x="265" y="145" class="num">61</text>
+  <text x="659" y="145" class="c sm">a</text>
+  <rect x="280" y="130" width="30" height="30" rx="0" class="tk"/>
+  <text x="295" y="145" class="num">6c</text>
+  <text x="670" y="145" class="c sm">l</text>
+  <rect x="310" y="130" width="30" height="30" rx="0" class="tk"/>
+  <text x="325" y="145" class="num">2e</text>
+  <text x="681" y="145" class="c sm">.</text>
+  <rect x="340" y="130" width="30" height="30" rx="0" class="tk"/>
+  <text x="355" y="145" class="num">61</text>
+  <text x="692" y="145" class="c sm">a</text>
+  <rect x="370" y="130" width="30" height="30" rx="0" class="tk"/>
+  <text x="385" y="145" class="num">72</text>
+  <text x="703" y="145" class="c sm">r</text>
+  <rect x="400" y="130" width="30" height="30" rx="0" class="tk"/>
+  <text x="415" y="145" class="num">63</text>
+  <text x="714" y="145" class="c sm">c</text>
+  <rect x="430" y="130" width="30" height="30" rx="0" class="tk"/>
+  <text x="445" y="145" class="num">68</text>
+  <text x="725" y="145" class="c sm">h</text>
+  <rect x="460" y="130" width="30" height="30" rx="0" class="tk"/>
+  <text x="475" y="145" class="num">69</text>
+  <text x="736" y="145" class="c sm">i</text>
+  <rect x="490" y="130" width="30" height="30" rx="0" class="tk"/>
+  <text x="505" y="145" class="num">74</text>
+  <text x="747" y="145" class="c sm">t</text>
+  <rect x="520" y="130" width="30" height="30" rx="0" class="tk"/>
+  <text x="535" y="145" class="num">65</text>
+  <text x="758" y="145" class="c sm">e</text>
+  <rect x="550" y="130" width="30" height="30" rx="0" class="tk"/>
+  <text x="565" y="145" class="num">63</text>
+  <text x="769" y="145" class="c sm">c</text>
+  <rect x="100" y="160" width="30" height="30" rx="0" class="tk"/>
+  <text x="115" y="175" class="num">74</text>
+  <text x="604" y="175" class="c sm">t</text>
+  <rect x="130" y="160" width="30" height="30" rx="0" class="tk"/>
+  <text x="145" y="175" class="num">75</text>
+  <text x="615" y="175" class="c sm">u</text>
+  <rect x="160" y="160" width="30" height="30" rx="0" class="tk"/>
+  <text x="175" y="175" class="num">72</text>
+  <text x="626" y="175" class="c sm">r</text>
+  <rect x="190" y="160" width="30" height="30" rx="0" class="tk"/>
+  <text x="205" y="175" class="num">65</text>
+  <text x="637" y="175" class="c sm">e</text>
+  <rect x="220" y="160" width="30" height="30" rx="0" class="tk"/>
+  <text x="235" y="175" class="num">08</text>
+  <text x="648" y="175" class="c sm">·</text>
+  <rect x="250" y="160" width="30" height="30" rx="0" class="tk"/>
+  <text x="265" y="175" class="num">00</text>
+  <text x="659" y="175" class="c sm">·</text>
+  <rect x="280" y="160" width="30" height="30" rx="0" class="tk"/>
+  <text x="295" y="175" class="num">00</text>
+  <text x="670" y="175" class="c sm">·</text>
+  <rect x="310" y="160" width="30" height="30" rx="0" class="tk"/>
+  <text x="325" y="175" class="num">00</text>
+  <text x="681" y="175" class="c sm">·</text>
+  <rect x="340" y="160" width="30" height="30" rx="0" class="tk"/>
+  <text x="355" y="175" class="num">04</text>
+  <text x="692" y="175" class="c sm">·</text>
+  <rect x="370" y="160" width="30" height="30" rx="0" class="tk"/>
+  <text x="385" y="175" class="num">00</text>
+  <text x="703" y="175" class="c sm">·</text>
+  <rect x="400" y="160" width="30" height="30" rx="0" class="tk"/>
+  <text x="415" y="175" class="num">00</text>
+  <text x="714" y="175" class="c sm">·</text>
+  <rect x="430" y="160" width="30" height="30" rx="0" class="tk"/>
+  <text x="445" y="175" class="num">00</text>
+  <text x="725" y="175" class="c sm">·</text>
+  <rect x="460" y="160" width="30" height="30" rx="0" class="tk"/>
+  <text x="475" y="175" class="num">00</text>
+  <text x="736" y="175" class="c sm">·</text>
+  <rect x="490" y="160" width="30" height="30" rx="0" class="tk"/>
+  <text x="505" y="175" class="num">00</text>
+  <text x="747" y="175" class="c sm">·</text>
+  <rect x="520" y="160" width="30" height="30" rx="0" class="tk"/>
+  <text x="535" y="175" class="num">00</text>
+  <text x="758" y="175" class="c sm">·</text>
+  <rect x="550" y="160" width="30" height="30" rx="0" class="tk"/>
+  <text x="565" y="175" class="num">00</text>
+  <text x="769" y="175" class="c sm">·</text>
+  <rect x="100" y="190" width="30" height="30" rx="0" class="tk"/>
+  <text x="115" y="205" class="num">67</text>
+  <text x="604" y="205" class="c sm">g</text>
+  <rect x="130" y="190" width="30" height="30" rx="0" class="tk"/>
+  <text x="145" y="205" class="num">70</text>
+  <text x="615" y="205" class="c sm">p</text>
+  <rect x="160" y="190" width="30" height="30" rx="0" class="tk"/>
+  <text x="175" y="205" class="num">74</text>
+  <text x="626" y="205" class="c sm">t</text>
+  <rect x="190" y="190" width="30" height="30" rx="0" class="tk"/>
+  <text x="205" y="205" class="num">32</text>
+  <text x="637" y="205" class="c sm">2</text>
+  <rect x="220" y="190" width="30" height="30" rx="0" class="tv"/>
+  <text x="235" y="205" class="num">0d</text>
+  <text x="648" y="205" class="c sm">·</text>
+  <rect x="250" y="190" width="30" height="30" rx="0" class="tv"/>
+  <text x="265" y="205" class="num">00</text>
+  <text x="659" y="205" class="c sm">·</text>
+  <rect x="280" y="190" width="30" height="30" rx="0" class="tv"/>
+  <text x="295" y="205" class="num">00</text>
+  <text x="670" y="205" class="c sm">·</text>
+  <rect x="310" y="190" width="30" height="30" rx="0" class="tv"/>
+  <text x="325" y="205" class="num">00</text>
+  <text x="681" y="205" class="c sm">·</text>
+  <rect x="340" y="190" width="30" height="30" rx="0" class="tv"/>
+  <text x="355" y="205" class="num">00</text>
+  <text x="692" y="205" class="c sm">·</text>
+  <rect x="370" y="190" width="30" height="30" rx="0" class="tv"/>
+  <text x="385" y="205" class="num">00</text>
+  <text x="703" y="205" class="c sm">·</text>
+  <rect x="400" y="190" width="30" height="30" rx="0" class="tv"/>
+  <text x="415" y="205" class="num">00</text>
+  <text x="714" y="205" class="c sm">·</text>
+  <rect x="430" y="190" width="30" height="30" rx="0" class="tv"/>
+  <text x="445" y="205" class="num">00</text>
+  <text x="725" y="205" class="c sm">·</text>
+  <rect x="460" y="190" width="30" height="30" rx="0" class="tv"/>
+  <text x="475" y="205" class="num">6f</text>
+  <text x="736" y="205" class="c sm">o</text>
+  <rect x="490" y="190" width="30" height="30" rx="0" class="tv"/>
+  <text x="505" y="205" class="num">75</text>
+  <text x="747" y="205" class="c sm">u</text>
+  <rect x="520" y="190" width="30" height="30" rx="0" class="tv"/>
+  <text x="535" y="205" class="num">74</text>
+  <text x="758" y="205" class="c sm">t</text>
+  <rect x="550" y="190" width="30" height="30" rx="0" class="tv"/>
+  <text x="565" y="205" class="num">70</text>
+  <text x="769" y="205" class="c sm">p</text>
+  <rect x="100" y="220" width="30" height="30" rx="0" class="tv"/>
+  <text x="115" y="235" class="num">75</text>
+  <text x="604" y="235" class="c sm">u</text>
+  <rect x="130" y="220" width="30" height="30" rx="0" class="tv"/>
+  <text x="145" y="235" class="num">74</text>
+  <text x="615" y="235" class="c sm">t</text>
+  <rect x="160" y="220" width="30" height="30" rx="0" class="tv"/>
+  <text x="175" y="235" class="num">2e</text>
+  <text x="626" y="235" class="c sm">.</text>
+  <rect x="190" y="220" width="30" height="30" rx="0" class="tv"/>
+  <text x="205" y="235" class="num">77</text>
+  <text x="637" y="235" class="c sm">w</text>
+  <rect x="220" y="220" width="30" height="30" rx="0" class="tv"/>
+  <text x="235" y="235" class="num">65</text>
+  <text x="648" y="235" class="c sm">e</text>
+  <rect x="250" y="220" width="30" height="30" rx="0" class="tv"/>
+  <text x="265" y="235" class="num">69</text>
+  <text x="659" y="235" class="c sm">i</text>
+  <rect x="280" y="220" width="30" height="30" rx="0" class="tv"/>
+  <text x="295" y="235" class="num">67</text>
+  <text x="670" y="235" class="c sm">g</text>
+  <rect x="310" y="220" width="30" height="30" rx="0" class="tv"/>
+  <text x="325" y="235" class="num">68</text>
+  <text x="681" y="235" class="c sm">h</text>
+  <rect x="340" y="220" width="30" height="30" rx="0" class="tv"/>
+  <text x="355" y="235" class="num">74</text>
+  <text x="692" y="235" class="c sm">t</text>
+  <rect x="370" y="220" width="30" height="30" rx="0" class="tv"/>
+  <text x="385" y="235" class="num">02</text>
+  <text x="703" y="235" class="c sm">·</text>
+  <rect x="400" y="220" width="30" height="30" rx="0" class="tv"/>
+  <text x="415" y="235" class="num">00</text>
+  <text x="714" y="235" class="c sm">·</text>
+  <rect x="430" y="220" width="30" height="30" rx="0" class="tv"/>
+  <text x="445" y="235" class="num">00</text>
+  <text x="725" y="235" class="c sm">·</text>
+  <rect x="460" y="220" width="30" height="30" rx="0" class="tv"/>
+  <text x="475" y="235" class="num">00</text>
+  <text x="736" y="235" class="c sm">·</text>
+  <rect x="490" y="220" width="30" height="30" rx="0" class="tv"/>
+  <text x="505" y="235" class="num">04</text>
+  <text x="747" y="235" class="c sm">·</text>
+  <rect x="520" y="220" width="30" height="30" rx="0" class="tv"/>
+  <text x="535" y="235" class="num">00</text>
+  <text x="758" y="235" class="c sm">·</text>
+  <rect x="550" y="220" width="30" height="30" rx="0" class="tv"/>
+  <text x="565" y="235" class="num">00</text>
+  <text x="769" y="235" class="c sm">·</text>
+  <rect x="100" y="250" width="30" height="30" rx="0" class="tv"/>
+  <text x="115" y="265" class="num">00</text>
+  <text x="604" y="265" class="c sm">·</text>
+  <rect x="130" y="250" width="30" height="30" rx="0" class="tv"/>
+  <text x="145" y="265" class="num">00</text>
+  <text x="615" y="265" class="c sm">·</text>
+  <rect x="160" y="250" width="30" height="30" rx="0" class="tv"/>
+  <text x="175" y="265" class="num">00</text>
+  <text x="626" y="265" class="c sm">·</text>
+  <rect x="190" y="250" width="30" height="30" rx="0" class="tv"/>
+  <text x="205" y="265" class="num">00</text>
+  <text x="637" y="265" class="c sm">·</text>
+  <rect x="220" y="250" width="30" height="30" rx="0" class="tv"/>
+  <text x="235" y="265" class="num">00</text>
+  <text x="648" y="265" class="c sm">·</text>
+  <rect x="250" y="250" width="30" height="30" rx="0" class="tv"/>
+  <text x="265" y="265" class="num">02</text>
+  <text x="659" y="265" class="c sm">·</text>
+  <rect x="280" y="250" width="30" height="30" rx="0" class="tv"/>
+  <text x="295" y="265" class="num">00</text>
+  <text x="670" y="265" class="c sm">·</text>
+  <rect x="310" y="250" width="30" height="30" rx="0" class="tv"/>
+  <text x="325" y="265" class="num">00</text>
+  <text x="681" y="265" class="c sm">·</text>
+  <rect x="340" y="250" width="30" height="30" rx="0" class="tv"/>
+  <text x="355" y="265" class="num">00</text>
+  <text x="692" y="265" class="c sm">·</text>
+  <rect x="370" y="250" width="30" height="30" rx="0" class="tv"/>
+  <text x="385" y="265" class="num">00</text>
+  <text x="703" y="265" class="c sm">·</text>
+  <rect x="400" y="250" width="30" height="30" rx="0" class="tv"/>
+  <text x="415" y="265" class="num">00</text>
+  <text x="714" y="265" class="c sm">·</text>
+  <rect x="430" y="250" width="30" height="30" rx="0" class="tv"/>
+  <text x="445" y="265" class="num">00</text>
+  <text x="725" y="265" class="c sm">·</text>
+  <rect x="460" y="250" width="30" height="30" rx="0" class="tv"/>
+  <text x="475" y="265" class="num">00</text>
+  <text x="736" y="265" class="c sm">·</text>
+  <rect x="490" y="250" width="30" height="30" rx="0" class="tv"/>
+  <text x="505" y="265" class="num">00</text>
+  <text x="747" y="265" class="c sm">·</text>
+  <rect x="520" y="250" width="30" height="30" rx="0" class="tv"/>
+  <text x="535" y="265" class="num">00</text>
+  <text x="758" y="265" class="c sm">·</text>
+  <rect x="550" y="250" width="30" height="30" rx="0" class="tv"/>
+  <text x="565" y="265" class="num">00</text>
+  <text x="769" y="265" class="c sm">·</text>
+  <rect x="100" y="280" width="30" height="30" rx="0" class="tv"/>
+  <text x="115" y="295" class="num">00</text>
+  <text x="604" y="295" class="c sm">·</text>
+  <rect x="130" y="280" width="30" height="30" rx="0" class="tv"/>
+  <text x="145" y="295" class="num">00</text>
+  <text x="615" y="295" class="c sm">·</text>
+  <rect x="160" y="280" width="30" height="30" rx="0" class="tv"/>
+  <text x="175" y="295" class="num">00</text>
+  <text x="626" y="295" class="c sm">·</text>
+  <rect x="190" y="280" width="30" height="30" rx="0" class="tv"/>
+  <text x="205" y="295" class="num">00</text>
+  <text x="637" y="295" class="c sm">·</text>
+  <rect x="220" y="280" width="30" height="30" rx="0" class="tv"/>
+  <text x="235" y="295" class="num">00</text>
+  <text x="648" y="295" class="c sm">·</text>
+  <rect x="250" y="280" width="30" height="30" rx="0" class="tv"/>
+  <text x="265" y="295" class="num">00</text>
+  <text x="659" y="295" class="c sm">·</text>
+  <rect x="280" y="280" width="30" height="30" rx="0" class="tv"/>
+  <text x="295" y="295" class="num">00</text>
+  <text x="670" y="295" class="c sm">·</text>
+  <rect x="310" y="280" width="30" height="30" rx="0" class="tv"/>
+  <text x="325" y="295" class="num">00</text>
+  <text x="681" y="295" class="c sm">·</text>
+  <rect x="340" y="280" width="30" height="30" rx="0" class="tv"/>
+  <text x="355" y="295" class="num">00</text>
+  <text x="692" y="295" class="c sm">·</text>
+  <rect x="370" y="280" width="30" height="30" rx="0" class="fwd"/>
+  <text x="385" y="295" class="num">00</text>
+  <text x="703" y="295" class="c sm">·</text>
+  <rect x="400" y="280" width="30" height="30" rx="0" class="fwd"/>
+  <text x="415" y="295" class="num">00</text>
+  <text x="714" y="295" class="c sm">·</text>
+  <rect x="430" y="280" width="30" height="30" rx="0" class="fwd"/>
+  <text x="445" y="295" class="num">00</text>
+  <text x="725" y="295" class="c sm">·</text>
+  <rect x="460" y="280" width="30" height="30" rx="0" class="fwd"/>
+  <text x="475" y="295" class="num">00</text>
+  <text x="736" y="295" class="c sm">·</text>
+  <rect x="490" y="280" width="30" height="30" rx="0" class="fwd"/>
+  <text x="505" y="295" class="num">00</text>
+  <text x="747" y="295" class="c sm">·</text>
+  <rect x="520" y="280" width="30" height="30" rx="0" class="fwd"/>
+  <text x="535" y="295" class="num">00</text>
+  <text x="758" y="295" class="c sm">·</text>
+  <rect x="550" y="280" width="30" height="30" rx="0" class="fwd"/>
+  <text x="565" y="295" class="num">00</text>
+  <text x="769" y="295" class="c sm">·</text>
+  <rect x="100" y="310" width="30" height="30" rx="0" class="grad"/>
+  <text x="115" y="325" class="num">00</text>
+  <text x="604" y="325" class="c sm">·</text>
+  <rect x="130" y="310" width="30" height="30" rx="0" class="grad"/>
+  <text x="145" y="325" class="num">00</text>
+  <text x="615" y="325" class="c sm">·</text>
+  <rect x="160" y="310" width="30" height="30" rx="0" class="grad"/>
+  <text x="175" y="325" class="num">00</text>
+  <text x="626" y="325" class="c sm">·</text>
+  <rect x="190" y="310" width="30" height="30" rx="0" class="grad"/>
+  <text x="205" y="325" class="num">3f</text>
+  <text x="637" y="325" class="c sm">?</text>
+  <rect x="220" y="310" width="30" height="30" rx="0" class="grad"/>
+  <text x="235" y="325" class="num">00</text>
+  <text x="648" y="325" class="c sm">·</text>
+  <rect x="250" y="310" width="30" height="30" rx="0" class="grad"/>
+  <text x="265" y="325" class="num">00</text>
+  <text x="659" y="325" class="c sm">·</text>
+  <rect x="280" y="310" width="30" height="30" rx="0" class="grad"/>
+  <text x="295" y="325" class="num">80</text>
+  <text x="670" y="325" class="c sm">·</text>
+  <rect x="310" y="310" width="30" height="30" rx="0" class="grad"/>
+  <text x="325" y="325" class="num">3f</text>
+  <text x="681" y="325" class="c sm">?</text>
+  <rect x="340" y="310" width="30" height="30" rx="0" class="grad"/>
+  <text x="355" y="325" class="num">00</text>
+  <text x="692" y="325" class="c sm">·</text>
+  <rect x="370" y="310" width="30" height="30" rx="0" class="grad"/>
+  <text x="385" y="325" class="num">00</text>
+  <text x="703" y="325" class="c sm">·</text>
+  <rect x="400" y="310" width="30" height="30" rx="0" class="grad"/>
+  <text x="415" y="325" class="num">80</text>
+  <text x="714" y="325" class="c sm">·</text>
+  <rect x="430" y="310" width="30" height="30" rx="0" class="grad"/>
+  <text x="445" y="325" class="num">bf</text>
+  <text x="725" y="325" class="c sm">·</text>
+  <rect x="460" y="310" width="30" height="30" rx="0" class="grad"/>
+  <text x="475" y="325" class="num">00</text>
+  <text x="736" y="325" class="c sm">·</text>
+  <rect x="490" y="310" width="30" height="30" rx="0" class="grad"/>
+  <text x="505" y="325" class="num">00</text>
+  <text x="747" y="325" class="c sm">·</text>
+  <rect x="520" y="310" width="30" height="30" rx="0" class="grad"/>
+  <text x="535" y="325" class="num">00</text>
+  <text x="758" y="325" class="c sm">·</text>
+  <rect x="550" y="310" width="30" height="30" rx="0" class="grad"/>
+  <text x="565" y="325" class="num">40</text>
+  <text x="769" y="325" class="c sm">@</text>
+  <rect x="100" y="340" width="30" height="30" rx="0" class="grad"/>
+  <text x="115" y="355" class="num">00</text>
+  <text x="604" y="355" class="c sm">·</text>
+  <rect x="130" y="340" width="30" height="30" rx="0" class="grad"/>
+  <text x="145" y="355" class="num">00</text>
+  <text x="615" y="355" class="c sm">·</text>
+  <rect x="160" y="340" width="30" height="30" rx="0" class="grad"/>
+  <text x="175" y="355" class="num">80</text>
+  <text x="626" y="355" class="c sm">·</text>
+  <rect x="190" y="340" width="30" height="30" rx="0" class="grad"/>
+  <text x="205" y="355" class="num">3e</text>
+  <text x="637" y="355" class="c sm">&gt;</text>
+  <rect x="220" y="340" width="30" height="30" rx="0" class="grad"/>
+  <text x="235" y="355" class="num">00</text>
+  <text x="648" y="355" class="c sm">·</text>
+  <rect x="250" y="340" width="30" height="30" rx="0" class="grad"/>
+  <text x="265" y="355" class="num">00</text>
+  <text x="659" y="355" class="c sm">·</text>
+  <rect x="280" y="340" width="30" height="30" rx="0" class="grad"/>
+  <text x="295" y="355" class="num">00</text>
+  <text x="670" y="355" class="c sm">·</text>
+  <rect x="310" y="340" width="30" height="30" rx="0" class="grad"/>
+  <text x="325" y="355" class="num">00</text>
+  <text x="681" y="355" class="c sm">·</text>
+  <rect x="340" y="340" width="30" height="30" rx="0" class="grad"/>
+  <text x="355" y="355" class="num">00</text>
+  <text x="692" y="355" class="c sm">·</text>
+  <rect x="370" y="340" width="30" height="30" rx="0" class="grad"/>
+  <text x="385" y="355" class="num">00</text>
+  <text x="703" y="355" class="c sm">·</text>
+  <rect x="400" y="340" width="30" height="30" rx="0" class="grad"/>
+  <text x="415" y="355" class="num">40</text>
+  <text x="714" y="355" class="c sm">@</text>
+  <rect x="430" y="340" width="30" height="30" rx="0" class="grad"/>
+  <text x="445" y="355" class="num">40</text>
+  <text x="725" y="355" class="c sm">@</text>
+  <rect x="460" y="340" width="30" height="30" rx="0" class="grad"/>
+  <text x="475" y="355" class="num">00</text>
+  <text x="736" y="355" class="c sm">·</text>
+  <rect x="490" y="340" width="30" height="30" rx="0" class="grad"/>
+  <text x="505" y="355" class="num">00</text>
+  <text x="747" y="355" class="c sm">·</text>
+  <rect x="520" y="340" width="30" height="30" rx="0" class="grad"/>
+  <text x="535" y="355" class="num">00</text>
+  <text x="758" y="355" class="c sm">·</text>
+  <rect x="550" y="340" width="30" height="30" rx="0" class="grad"/>
+  <text x="565" y="355" class="num">bf</text>
+  <text x="769" y="355" class="c sm">·</text>
+  <text x="90" y="85" class="r sm">0</text>
+  <text x="90" y="115" class="r sm">16</text>
+  <text x="90" y="145" class="r sm">32</text>
+  <text x="90" y="175" class="r sm">48</text>
+  <text x="90" y="205" class="r sm">64</text>
+  <text x="90" y="235" class="r sm">80</text>
+  <text x="90" y="265" class="r sm">96</text>
+  <text x="90" y="295" class="r sm">112</text>
+  <text x="90" y="325" class="r sm">128</text>
+  <text x="90" y="355" class="r sm">144</text>
+  <text x="90" y="58" class="r sm">offset</text>
+  <text x="340" y="58" class="c sm">the bytes (hexadecimal)</text>
+  <text x="692" y="58" class="c sm">as text</text>
+  <rect x="30" y="394" width="940" height="164" rx="8" class="leg"/>
+  <text x="46" y="416" class="lgt">The parts</text>
+  <rect x="46" y="432" width="22" height="16" rx="0" class="tq"/>
+  <text x="80" y="440" class="l">Header</text>
+  <text x="220" y="440" class="l sm">bytes 0 to 23</text>
+  <text x="360" y="440" class="l">magic GGUF, version 3, 1 tensor, 1 key</text>
+  <rect x="46" y="456" width="22" height="16" rx="0" class="tk"/>
+  <text x="80" y="464" class="l">Key and value</text>
+  <text x="220" y="464" class="l sm">bytes 24 to 67</text>
+  <text x="360" y="464" class="l">general.architecture = gpt2 (type 8: string)</text>
+  <rect x="46" y="480" width="22" height="16" rx="0" class="tv"/>
+  <text x="80" y="488" class="l">Tensor info</text>
+  <text x="220" y="488" class="l sm">bytes 68 to 120</text>
+  <text x="360" y="488" class="l">output.weight: 2 sizes [4, 2], type 0 (F32), offset 0</text>
+  <rect x="46" y="504" width="22" height="16" rx="0" class="fwd"/>
+  <text x="80" y="512" class="l">Padding</text>
+  <text x="220" y="512" class="l sm">bytes 121 to 127</text>
+  <text x="360" y="512" class="l">zero bytes up to a multiple of 32</text>
+  <rect x="46" y="528" width="22" height="16" rx="0" class="grad"/>
+  <text x="80" y="536" class="l">Tensor data</text>
+  <text x="220" y="536" class="l sm">bytes 128 to 159</text>
+  <text x="360" y="536" class="l">8 float32 values: 0.5, 1, −1, 2, 0.25, 0, 3, −0.5</text>
+  <text x="46" y="582" class="l sm">All numbers are little-endian: the lowest byte first. 03 00 00 00 is the uint32 3.</text>
+</svg>

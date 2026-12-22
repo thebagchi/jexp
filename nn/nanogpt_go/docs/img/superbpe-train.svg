@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="670" viewBox="0 0 1000 670">
+  <title>Stage 2 Training: One List of Tokens</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <marker id="arrowo" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c0661c"/>
+    </marker>
+    <style>
+      .box { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.5; }
+      .attn { fill: #fdf1e3; stroke: #b7712a; stroke-width: 1.5; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .hot { stroke: #c0661c; stroke-width: 2; fill: none; }
+      .gt { font-size: 12px; fill: #b03a2e; }
+      .cmsk { fill: #e6e6e6; stroke: #9aa7bd; stroke-width: 1; }
+      .num { font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+      .mskt { font-size: 12px; fill: #999; text-anchor: middle; dominant-baseline: middle; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .rl { font-size: 12px; fill: #2a8a4a; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .lgk { font-weight: bold; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1000" height="670" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">Stage 2 Training: One List of Tokens</text>
+  <text x="30" y="62" class="l sm">In the whole text, the pair , + ␣my has 463 places when it becomes token 915. The picture shows one line.</text>
+  <text x="30" y="132" class="l lbl">Before</text>
+  <text x="120" y="82" class="c sm">0</text>
+  <rect x="90" y="112" width="60" height="40" rx="5" class="box"/>
+  <text x="120" y="132" class="num">Y</text>
+  <text x="120" y="166" class="c sm">89</text>
+  <text x="196" y="82" class="c sm">1</text>
+  <rect x="166" y="112" width="60" height="40" rx="5" class="box"/>
+  <text x="196" y="132" class="num">es</text>
+  <text x="196" y="166" class="c sm">278</text>
+  <text x="272" y="82" class="c sm">2</text>
+  <rect x="242" y="112" width="60" height="40" rx="5" class="attn"/>
+  <text x="272" y="132" class="num">,</text>
+  <text x="272" y="166" class="c sm">44</text>
+  <text x="348" y="82" class="c sm">3</text>
+  <rect x="318" y="112" width="60" height="40" rx="5" class="box"/>
+  <text x="348" y="132" class="num">␣my</text>
+  <text x="348" y="166" class="c sm">307</text>
+  <text x="424" y="82" class="c sm">4</text>
+  <rect x="394" y="112" width="60" height="40" rx="5" class="box"/>
+  <text x="424" y="132" class="num">␣lord</text>
+  <text x="424" y="166" class="c sm">436</text>
+  <text x="500" y="82" class="c sm">5</text>
+  <rect x="470" y="112" width="60" height="40" rx="5" class="attn"/>
+  <text x="500" y="132" class="num">,</text>
+  <text x="500" y="166" class="c sm">44</text>
+  <text x="576" y="82" class="c sm">6</text>
+  <rect x="546" y="112" width="60" height="40" rx="5" class="box"/>
+  <text x="576" y="132" class="num">␣my</text>
+  <text x="576" y="166" class="c sm">307</text>
+  <text x="652" y="82" class="c sm">7</text>
+  <rect x="622" y="112" width="60" height="40" rx="5" class="box"/>
+  <text x="652" y="132" class="num">␣li</text>
+  <text x="652" y="166" class="c sm">357</text>
+  <text x="728" y="82" class="c sm">8</text>
+  <rect x="698" y="112" width="60" height="40" rx="5" class="box"/>
+  <text x="728" y="132" class="num">e</text>
+  <text x="728" y="166" class="c sm">101</text>
+  <text x="804" y="82" class="c sm">9</text>
+  <rect x="774" y="112" width="60" height="40" rx="5" class="box"/>
+  <text x="804" y="132" class="num">ge</text>
+  <text x="804" y="166" class="c sm">389</text>
+  <text x="880" y="82" class="c sm">10</text>
+  <rect x="850" y="112" width="60" height="40" rx="5" class="box"/>
+  <text x="880" y="132" class="num">.</text>
+  <text x="880" y="166" class="c sm">46</text>
+  <path d="M150,132 L166,132" class="line" marker-end="url(#arrow)"/>
+  <path d="M226,132 L242,132" class="line" marker-end="url(#arrow)"/>
+  <path d="M302,132 L318,132" class="line" marker-end="url(#arrow)"/>
+  <path d="M378,132 L394,132" class="line" marker-end="url(#arrow)"/>
+  <path d="M454,132 L470,132" class="line" marker-end="url(#arrow)"/>
+  <path d="M530,132 L546,132" class="line" marker-end="url(#arrow)"/>
+  <path d="M606,132 L622,132" class="line" marker-end="url(#arrow)"/>
+  <path d="M682,132 L698,132" class="line" marker-end="url(#arrow)"/>
+  <path d="M758,132 L774,132" class="line" marker-end="url(#arrow)"/>
+  <path d="M834,132 L850,132" class="line" marker-end="url(#arrow)"/>
+  <text x="30" y="256" class="l lbl">After</text>
+  <text x="120" y="206" class="c sm">0</text>
+  <rect x="90" y="236" width="60" height="40" rx="5" class="box"/>
+  <text x="120" y="256" class="num">Y</text>
+  <text x="120" y="290" class="c sm">89</text>
+  <text x="196" y="206" class="c sm">1</text>
+  <rect x="166" y="236" width="60" height="40" rx="5" class="box"/>
+  <text x="196" y="256" class="num">es</text>
+  <text x="196" y="290" class="c sm">278</text>
+  <text x="272" y="206" class="c sm">2</text>
+  <rect x="242" y="236" width="60" height="40" rx="5" class="attn"/>
+  <text x="272" y="256" class="num">,␣my</text>
+  <text x="272" y="290" class="c sm">915</text>
+  <text x="348" y="206" class="c sm">3</text>
+  <rect x="318" y="236" width="60" height="40" rx="5" class="cmsk"/>
+  <text x="348" y="256" class="mskt">empty</text>
+  <text x="424" y="206" class="c sm">4</text>
+  <rect x="394" y="236" width="60" height="40" rx="5" class="box"/>
+  <text x="424" y="256" class="num">␣lord</text>
+  <text x="424" y="290" class="c sm">436</text>
+  <text x="500" y="206" class="c sm">5</text>
+  <rect x="470" y="236" width="60" height="40" rx="5" class="attn"/>
+  <text x="500" y="256" class="num">,␣my</text>
+  <text x="500" y="290" class="c sm">915</text>
+  <text x="576" y="206" class="c sm">6</text>
+  <rect x="546" y="236" width="60" height="40" rx="5" class="cmsk"/>
+  <text x="576" y="256" class="mskt">empty</text>
+  <text x="652" y="206" class="c sm">7</text>
+  <rect x="622" y="236" width="60" height="40" rx="5" class="box"/>
+  <text x="652" y="256" class="num">␣li</text>
+  <text x="652" y="290" class="c sm">357</text>
+  <text x="728" y="206" class="c sm">8</text>
+  <rect x="698" y="236" width="60" height="40" rx="5" class="box"/>
+  <text x="728" y="256" class="num">e</text>
+  <text x="728" y="290" class="c sm">101</text>
+  <text x="804" y="206" class="c sm">9</text>
+  <rect x="774" y="236" width="60" height="40" rx="5" class="box"/>
+  <text x="804" y="256" class="num">ge</text>
+  <text x="804" y="290" class="c sm">389</text>
+  <text x="880" y="206" class="c sm">10</text>
+  <rect x="850" y="236" width="60" height="40" rx="5" class="box"/>
+  <text x="880" y="256" class="num">.</text>
+  <text x="880" y="290" class="c sm">46</text>
+  <path d="M150,256 L166,256" class="line" marker-end="url(#arrow)"/>
+  <path d="M226,256 L242,256" class="line" marker-end="url(#arrow)"/>
+  <path d="M302,256 C332,220 364,220 394,256" class="hot" marker-end="url(#arrowo)"/>
+  <path d="M454,256 L470,256" class="line" marker-end="url(#arrow)"/>
+  <path d="M530,256 C560,220 592,220 622,256" class="hot" marker-end="url(#arrowo)"/>
+  <path d="M682,256 L698,256" class="line" marker-end="url(#arrow)"/>
+  <path d="M758,256 L774,256" class="line" marker-end="url(#arrow)"/>
+  <path d="M834,256 L850,256" class="line" marker-end="url(#arrow)"/>
+  <text x="30" y="330" class="l lbl">The pair counts that each join changes: only the pairs beside it</text>
+  <text x="50" y="356" class="l">The join at position 2:</text>
+  <text x="70" y="380" class="l gt">−1   es + ,</text>
+  <text x="70" y="400" class="l gt">−1   , + ␣my</text>
+  <text x="70" y="420" class="l gt">−1   ␣my + ␣lord</text>
+  <text x="70" y="440" class="l rl">+1   es + ,␣my</text>
+  <text x="70" y="460" class="l rl">+1   ,␣my + ␣lord</text>
+  <text x="520" y="356" class="l">The join at position 5:</text>
+  <text x="540" y="380" class="l gt">−1   ␣lord + ,</text>
+  <text x="540" y="400" class="l gt">−1   , + ␣my</text>
+  <text x="540" y="420" class="l gt">−1   ␣my + ␣li</text>
+  <text x="540" y="440" class="l rl">+1   ␣lord + ,␣my</text>
+  <text x="540" y="460" class="l rl">+1   ,␣my + ␣li</text>
+  <rect x="30" y="506" width="940" height="144" rx="8" class="leg"/>
+  <text x="46" y="528" class="lgt">Legend</text>
+  <text x="46" y="550" class="lgk">→</text>
+  <text x="110" y="550" class="">the link from a token to the next token of the list; orange: a new link over an empty position</text>
+  <text x="46" y="572" class="lgk">orange</text>
+  <text x="110" y="572" class="">the two places of the pair, and the new token</text>
+  <text x="46" y="594" class="lgk">empty</text>
+  <text x="110" y="594" class="">the second token of a join: the list skips it</text>
+  <text x="46" y="616" class="lgk">id</text>
+  <text x="110" y="616" class="">the id of the token; the ids of stage 1 are below 900</text>
+  <text x="46" y="638" class="lgk">␣</text>
+  <text x="110" y="638" class="">a space</text>
+</svg>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520">
+  <title>The First Design (December 11 and 12)</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .box { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.5; }
+      .attn { fill: #fdf1e3; stroke: #b7712a; stroke-width: 1.5; }
+      .out { fill: #f2f2f2; stroke: #555; stroke-width: 1.5; }
+      .good { fill: #e8f5ec; stroke: #2a8a4a; stroke-width: 1.5; }
+      .blk { fill: none; stroke: #3b5b92; stroke-width: 1.2; stroke-dasharray: 6 4; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .thin { stroke: #b8b8b8; stroke-width: 1; fill: none; }
+      .tsh { fill: #f4f6fa; stroke: #c3cbd8; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1000" height="520" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The First Design (December 11 and 12)</text>
+  <rect x="40" y="90" width="230" height="80" rx="6" class="out"/>
+  <text x="155" y="112" class="c">nanoGPT in PyTorch</text>
+  <text x="155" y="131" class="c sm">the model, the training,</text>
+  <text x="155" y="146" class="c sm">the data preparation</text>
+  <rect x="40" y="230" width="230" height="80" rx="6" class="out"/>
+  <text x="155" y="252" class="c">Export Script</text>
+  <text x="155" y="271" class="c sm">writes plain files</text>
+  <text x="155" y="286" class="c sm">for Go to read</text>
+  <path d="M155,170 L155,230" class="line" marker-end="url(#arrow)"/>
+  <text x="155" y="340" class="c lbl">Python</text>
+  <rect x="330" y="80" width="250" height="66" rx="4" class="tsh"/>
+  <text x="455" y="102" class="c">Check File</text>
+  <text x="455" y="124" class="c sm">inputs and results of PyTorch</text>
+  <path d="M270,270 L330,113" class="thin" marker-end="url(#arrow)"/>
+  <rect x="330" y="164" width="250" height="66" rx="4" class="tsh"/>
+  <text x="455" y="186" class="c">Model File</text>
+  <text x="455" y="208" class="c sm">a header, then all parameters</text>
+  <path d="M270,270 L330,197" class="thin" marker-end="url(#arrow)"/>
+  <rect x="330" y="248" width="250" height="66" rx="4" class="tsh"/>
+  <text x="455" y="270" class="c">Vocabulary File</text>
+  <text x="455" y="292" class="c sm">the bytes of each token</text>
+  <path d="M270,270 L330,281" class="thin" marker-end="url(#arrow)"/>
+  <rect x="330" y="332" width="250" height="66" rx="4" class="tsh"/>
+  <text x="455" y="354" class="c">Token Files</text>
+  <text x="455" y="376" class="c sm">train and val token ids</text>
+  <path d="M270,130 L294,130 L294,365 L330,365" class="thin" marker-end="url(#arrow)"/>
+  <rect x="640" y="74" width="320" height="300" rx="8" class="blk"/>
+  <text x="800" y="94" class="c lbl">One Go Program</text>
+  <rect x="656" y="112" width="88" height="44" rx="6" class="box"/>
+  <text x="700" y="134" class="c">Check</text>
+  <rect x="756" y="112" width="88" height="44" rx="6" class="box"/>
+  <text x="800" y="134" class="c">Sample</text>
+  <rect x="856" y="112" width="88" height="44" rx="6" class="box"/>
+  <text x="900" y="134" class="c">Train</text>
+  <rect x="656" y="190" width="288" height="90" rx="6" class="good"/>
+  <text x="800" y="208" class="c">The Model</text>
+  <text x="800" y="227" class="c sm">all parameters in one float32 array</text>
+  <text x="800" y="242" class="c sm">the gradients and the moments</text>
+  <text x="800" y="257" class="c sm">in the same order</text>
+  <path d="M700,156 L700,190" class="thin" marker-end="url(#arrow)"/>
+  <path d="M800,156 L800,190" class="thin" marker-end="url(#arrow)"/>
+  <path d="M900,156 L900,190" class="thin" marker-end="url(#arrow)"/>
+  <text x="800" y="312" class="c sm">forward, backward, AdamW</text>
+  <text x="800" y="332" class="c sm">in plain Go loops</text>
+  <path d="M580,113 L640,113" class="thin" marker-end="url(#arrow)"/>
+  <path d="M580,197 L640,197" class="thin" marker-end="url(#arrow)"/>
+  <path d="M580,281 L640,281" class="thin" marker-end="url(#arrow)"/>
+  <path d="M580,365 L640,365" class="thin" marker-end="url(#arrow)"/>
+  <rect x="330" y="420" width="630" height="70" rx="6" class="attn"/>
+  <text x="645" y="446" class="c">The Check: Go Against PyTorch</text>
+  <text x="645" y="465" class="c sm">largest difference: logits 1.9e-7, gradients 9e-8, losses after 5 AdamW steps 3.6e-6</text>
+</svg>

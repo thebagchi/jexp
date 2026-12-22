@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="800" viewBox="0 0 1000 800">
+  <title>Multi-Head Attention: H Heads of d Numbers</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .box { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.5; }
+      .attn { fill: #fdf1e3; stroke: #b7712a; stroke-width: 1.5; }
+      .out { fill: #f2f2f2; stroke: #555; stroke-width: 1.5; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .tv { fill: #dcefe1; stroke: #2a8a4a; stroke-width: 1.2; }
+      .tx { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.2; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .lgk { font-weight: bold; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1000" height="800" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">Multi-Head Attention: H Heads of d Numbers</text>
+  <rect x="200" y="70" width="600" height="30" rx="0" class="tx"/>
+  <text x="500" y="85" class="c">x: the embedding of the token (C numbers)</text>
+  <text x="186" y="85" class="r">x</text>
+  <path d="M500,104 L500,158" class="line" marker-end="url(#arrow)"/>
+  <rect x="340.9" y="121" width="318.2" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="500" y="130" class="c sm">QKV Projection: C numbers in, 3 × C numbers out</text>
+  <text x="186" y="181" class="r">q</text>
+  <rect x="200" y="166" width="150" height="30" rx="0" class="tq"/>
+  <text x="275" y="181" class="c sm">head 1: d numbers</text>
+  <rect x="350" y="166" width="150" height="30" rx="0" class="tq"/>
+  <text x="425" y="181" class="c sm">head 2: d numbers</text>
+  <rect x="500" y="166" width="150" height="30" rx="0" class="tq"/>
+  <text x="575" y="181" class="c sm">head 3: d numbers</text>
+  <rect x="650" y="166" width="150" height="30" rx="0" class="tq"/>
+  <text x="725" y="181" class="c sm">head 4: d numbers</text>
+  <text x="814" y="181" class="l sm">query: C numbers</text>
+  <text x="186" y="219" class="r">k</text>
+  <rect x="200" y="204" width="150" height="30" rx="0" class="tk"/>
+  <text x="275" y="219" class="c sm">head 1: d numbers</text>
+  <rect x="350" y="204" width="150" height="30" rx="0" class="tk"/>
+  <text x="425" y="219" class="c sm">head 2: d numbers</text>
+  <rect x="500" y="204" width="150" height="30" rx="0" class="tk"/>
+  <text x="575" y="219" class="c sm">head 3: d numbers</text>
+  <rect x="650" y="204" width="150" height="30" rx="0" class="tk"/>
+  <text x="725" y="219" class="c sm">head 4: d numbers</text>
+  <text x="814" y="219" class="l sm">key: C numbers</text>
+  <text x="186" y="257" class="r">v</text>
+  <rect x="200" y="242" width="150" height="30" rx="0" class="tv"/>
+  <text x="275" y="257" class="c sm">head 1: d numbers</text>
+  <rect x="350" y="242" width="150" height="30" rx="0" class="tv"/>
+  <text x="425" y="257" class="c sm">head 2: d numbers</text>
+  <rect x="500" y="242" width="150" height="30" rx="0" class="tv"/>
+  <text x="575" y="257" class="c sm">head 3: d numbers</text>
+  <rect x="650" y="242" width="150" height="30" rx="0" class="tv"/>
+  <text x="725" y="257" class="c sm">head 4: d numbers</text>
+  <text x="814" y="257" class="l sm">value: C numbers</text>
+  <path d="M275,276 L275,328" class="line" marker-end="url(#arrow)"/>
+  <rect x="205" y="332" width="140" height="74" rx="6" class="attn"/>
+  <text x="275" y="351" class="c">Head 1</text>
+  <text x="275" y="370" class="c sm">attention over this</text>
+  <text x="275" y="385" class="c sm">token and earlier ones</text>
+  <path d="M425,276 L425,328" class="line" marker-end="url(#arrow)"/>
+  <rect x="355" y="332" width="140" height="74" rx="6" class="attn"/>
+  <text x="425" y="351" class="c">Head 2</text>
+  <text x="425" y="370" class="c sm">attention over this</text>
+  <text x="425" y="385" class="c sm">token and earlier ones</text>
+  <path d="M575,276 L575,328" class="line" marker-end="url(#arrow)"/>
+  <rect x="505" y="332" width="140" height="74" rx="6" class="attn"/>
+  <text x="575" y="351" class="c">Head 3</text>
+  <text x="575" y="370" class="c sm">attention over this</text>
+  <text x="575" y="385" class="c sm">token and earlier ones</text>
+  <path d="M725,276 L725,328" class="line" marker-end="url(#arrow)"/>
+  <rect x="655" y="332" width="140" height="74" rx="6" class="attn"/>
+  <text x="725" y="351" class="c">Head 4</text>
+  <text x="725" y="370" class="c sm">attention over this</text>
+  <text x="725" y="385" class="c sm">token and earlier ones</text>
+  <text x="814" y="294" class="l sm">head h takes only its</text>
+  <text x="814" y="310" class="l sm">own d numbers of q, k, v</text>
+  <path d="M275,410 L275,462" class="line" marker-end="url(#arrow)"/>
+  <rect x="200" y="466" width="150" height="30" rx="0" class="out"/>
+  <text x="275" y="481" class="c sm">out of head 1</text>
+  <path d="M425,410 L425,462" class="line" marker-end="url(#arrow)"/>
+  <rect x="350" y="466" width="150" height="30" rx="0" class="out"/>
+  <text x="425" y="481" class="c sm">out of head 2</text>
+  <path d="M575,410 L575,462" class="line" marker-end="url(#arrow)"/>
+  <rect x="500" y="466" width="150" height="30" rx="0" class="out"/>
+  <text x="575" y="481" class="c sm">out of head 3</text>
+  <path d="M725,410 L725,462" class="line" marker-end="url(#arrow)"/>
+  <rect x="650" y="466" width="150" height="30" rx="0" class="out"/>
+  <text x="725" y="481" class="c sm">out of head 4</text>
+  <text x="186" y="481" class="r">out</text>
+  <text x="814" y="481" class="l sm">H × d = C numbers</text>
+  <text x="814" y="436" class="l sm">the outputs join side by side</text>
+  <path d="M500,500 L500,542" class="line" marker-end="url(#arrow)"/>
+  <rect x="350" y="546" width="300" height="54" rx="6" class="box"/>
+  <text x="500" y="564" class="c">Output Projection</text>
+  <text x="500" y="583" class="c sm">C numbers in, C numbers out: mixes the heads</text>
+  <text x="200" y="634" class="l sm">d = C / H. Here H = 4. GPT-2 124M: C = 768, H = 12, d = 64.</text>
+  <text x="200" y="652" class="l sm">All heads of all rows run at the same time: B × H heads.</text>
+  <rect x="30" y="680" width="940" height="100" rx="8" class="leg"/>
+  <text x="46" y="702" class="lgt">Legend</text>
+  <text x="46" y="724" class="lgk">C</text>
+  <text x="66" y="724" class="">numbers for each token (model width)</text>
+  <text x="46" y="746" class="lgk">H</text>
+  <text x="66" y="746" class="">attention heads</text>
+  <text x="46" y="768" class="lgk">d</text>
+  <text x="66" y="768" class="">numbers of each head (C / H)</text>
+  <text x="486" y="724" class="lgk">q</text>
+  <text x="506" y="724" class="">query: what the token looks for</text>
+  <text x="486" y="746" class="lgk">k</text>
+  <text x="506" y="746" class="">key: what the token offers</text>
+  <text x="486" y="768" class="lgk">v</text>
+  <text x="506" y="768" class="">value: what the token passes on</text>
+</svg>

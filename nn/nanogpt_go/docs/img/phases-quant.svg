@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="646" viewBox="0 0 1000 646">
+  <title>The Paths of a Quantized Product</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <marker id="arrowr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b03a2e"/>
+    </marker>
+    <style>
+      .box { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.5; }
+      .attn { fill: #fdf1e3; stroke: #b7712a; stroke-width: 1.5; }
+      .out { fill: #f2f2f2; stroke: #555; stroke-width: 1.5; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .gd { stroke: #b03a2e; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .lgk { font-weight: bold; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1000" height="646" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The Paths of a Quantized Product</text>
+  <rect x="300" y="64" width="400" height="70" rx="6" class="out"/>
+  <text x="500" y="90" class="c">A Product with Quantized Weights</text>
+  <text x="500" y="109" class="c sm">the weights stay in blocks of 8, 4 or 1 bits</text>
+  <path d="M500,134 L500,160 L180,160 L180,186" class="line" marker-end="url(#arrow)"/>
+  <text x="180" y="200" class="c lgk">1 Row</text>
+  <text x="180" y="220" class="c lbl">Dec 19</text>
+  <rect x="40" y="240" width="280" height="84" rx="6" class="box"/>
+  <text x="180" y="273" class="c">Dot Product on the Blocks</text>
+  <text x="180" y="292" class="c sm">decode while it multiplies</text>
+  <path d="M500,134 L500,160 L500,160 L500,186" class="line" marker-end="url(#arrow)"/>
+  <text x="500" y="200" class="c lgk">2 Rows or More (4 for Q1)</text>
+  <text x="500" y="220" class="c lbl">Dec 22</text>
+  <rect x="360" y="240" width="280" height="84" rx="6" class="attn"/>
+  <text x="500" y="273" class="c">Decode 4 Rows Once</text>
+  <text x="500" y="292" class="c sm">into float32, for this tile</text>
+  <rect x="360" y="360" width="280" height="84" rx="6" class="box"/>
+  <text x="500" y="393" class="c">Float Dot Product</text>
+  <text x="500" y="412" class="c sm">for all input rows</text>
+  <path d="M500,324 L500,360" class="line" marker-end="url(#arrow)"/>
+  <path d="M500,134 L500,160 L820,160 L820,186" class="line" marker-end="url(#arrow)"/>
+  <text x="820" y="200" class="c lgk">4 Rows for Each Thread, or More</text>
+  <text x="820" y="220" class="c lbl">Dec 19 and Dec 22</text>
+  <rect x="680" y="240" width="280" height="84" rx="6" class="box"/>
+  <text x="820" y="264" class="c">The Matrix Product</text>
+  <text x="820" y="283" class="c sm">decode each panel of the weights</text>
+  <text x="820" y="298" class="c sm">into the packed buffer</text>
+  <rect x="680" y="360" width="280" height="84" rx="6" class="attn"/>
+  <text x="820" y="384" class="c">No New Buffers</text>
+  <text x="820" y="403" class="c sm">the decode buffer is kept</text>
+  <text x="820" y="418" class="c sm">from call to call</text>
+  <path d="M820,324 L820,360" class="line" marker-end="url(#arrow)"/>
+  <rect x="40" y="474" width="600" height="70" rx="6" class="attn"/>
+  <text x="340" y="496" class="c">Or, with the 8-Bit Option (Dec 22)</text>
+  <text x="340" y="518" class="c sm">inputs in 8 bits and integer dot products, for fewer than 4 rows for each thread</text>
+  <path d="M180,324 L180,474" class="gd" marker-end="url(#arrowr)"/>
+  <path d="M500,444 L500,474" class="gd" marker-end="url(#arrowr)"/>
+  <rect x="30" y="570" width="940" height="56" rx="8" class="leg"/>
+  <text x="46" y="592" class="lgt">Legend</text>
+  <rect x="46" y="604" width="26" height="14" rx="2" class="out"/>
+  <text x="80" y="611" class="l">the product</text>
+  <rect x="250" y="604" width="26" height="14" rx="2" class="box"/>
+  <text x="284" y="611" class="l">from Dec 19 or before</text>
+  <rect x="520" y="604" width="26" height="14" rx="2" class="attn"/>
+  <text x="554" y="611" class="l">added on Dec 22</text>
+</svg>

@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="604" viewBox="0 0 1000 604">
+  <title>Where to Cut: The Same Text, Other Tokens</title>
+  <defs>
+    <style>
+      .hot { stroke: #c0661c; stroke-width: 2; fill: none; }
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .ol { font-size: 12px; fill: #c0661c; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .lgk { font-weight: bold; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1000" height="604" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">Where to Cut: The Same Text, Other Tokens</text>
+  <text x="30" y="74" class="l lbl">Cut after an empty line: the text “revenge.↵↵Second”</text>
+  <text x="30" y="112" class="l">the text in one part</text>
+  <rect x="250" y="90" width="86" height="44" rx="6" class="tq"/>
+  <text x="293" y="103" class="c">re</text>
+  <text x="293" y="122" class="c sm">260</text>
+  <rect x="342" y="90" width="86" height="44" rx="6" class="tq"/>
+  <text x="385" y="103" class="c">venge</text>
+  <text x="385" y="122" class="c sm">18674</text>
+  <rect x="434" y="90" width="86" height="44" rx="6" class="tq"/>
+  <text x="477" y="103" class="c">.</text>
+  <text x="477" y="122" class="c sm">13</text>
+  <rect x="526" y="90" width="86" height="44" rx="6" class="tk"/>
+  <text x="569" y="103" class="c">↵</text>
+  <text x="569" y="122" class="c sm">198</text>
+  <rect x="618" y="90" width="86" height="44" rx="6" class="tk"/>
+  <text x="661" y="103" class="c">↵</text>
+  <text x="661" y="122" class="c sm">198</text>
+  <rect x="710" y="90" width="86" height="44" rx="6" class="tq"/>
+  <text x="753" y="103" class="c">Second</text>
+  <text x="753" y="122" class="c sm">12211</text>
+  <text x="30" y="196" class="l">the text in two parts</text>
+  <rect x="250" y="174" width="86" height="44" rx="6" class="tq"/>
+  <text x="293" y="187" class="c">re</text>
+  <text x="293" y="206" class="c sm">260</text>
+  <rect x="342" y="174" width="86" height="44" rx="6" class="tq"/>
+  <text x="385" y="187" class="c">venge</text>
+  <text x="385" y="206" class="c sm">18674</text>
+  <rect x="434" y="174" width="86" height="44" rx="6" class="tq"/>
+  <text x="477" y="187" class="c">.</text>
+  <text x="477" y="206" class="c sm">13</text>
+  <rect x="526" y="174" width="86" height="44" rx="6" class="tk"/>
+  <text x="569" y="187" class="c">↵↵</text>
+  <text x="569" y="206" class="c sm">628</text>
+  <path d="M624,164 L624,228" class="hot"/>
+  <text x="624" y="156" class="c ol">cut</text>
+  <rect x="630" y="174" width="86" height="44" rx="6" class="tq"/>
+  <text x="673" y="187" class="c">Second</text>
+  <text x="673" y="206" class="c sm">12211</text>
+  <text x="250" y="242" class="l sm">only the empty line changes: one token ↵↵ in place of two ↵; the words stay</text>
+  <text x="30" y="282" class="l lbl">Cut in a word: the text “Before␣we␣proceed”</text>
+  <text x="30" y="320" class="l">the text in one part</text>
+  <rect x="250" y="298" width="86" height="44" rx="6" class="tq"/>
+  <text x="293" y="311" class="c">Before</text>
+  <text x="293" y="330" class="c sm">8421</text>
+  <rect x="342" y="298" width="86" height="44" rx="6" class="tq"/>
+  <text x="385" y="311" class="c">␣we</text>
+  <text x="385" y="330" class="c sm">356</text>
+  <rect x="434" y="298" width="86" height="44" rx="6" class="tk"/>
+  <text x="477" y="311" class="c">␣proceed</text>
+  <text x="477" y="330" class="c sm">5120</text>
+  <text x="30" y="404" class="l">the text in two parts</text>
+  <rect x="250" y="382" width="86" height="44" rx="6" class="tq"/>
+  <text x="293" y="395" class="c">Before</text>
+  <text x="293" y="414" class="c sm">8421</text>
+  <rect x="342" y="382" width="86" height="44" rx="6" class="tq"/>
+  <text x="385" y="395" class="c">␣we</text>
+  <text x="385" y="414" class="c sm">356</text>
+  <rect x="434" y="382" width="86" height="44" rx="6" class="tk"/>
+  <text x="477" y="395" class="c">␣pro</text>
+  <text x="477" y="414" class="c sm">386</text>
+  <path d="M532,372 L532,436" class="hot"/>
+  <text x="532" y="364" class="c ol">cut</text>
+  <rect x="538" y="382" width="86" height="44" rx="6" class="tk"/>
+  <text x="581" y="395" class="c">ceed</text>
+  <text x="581" y="414" class="c sm">2707</text>
+  <text x="250" y="450" class="l sm">the word ␣proceed becomes two tokens: ␣pro and ceed</text>
+  <rect x="30" y="484" width="940" height="100" rx="8" class="leg"/>
+  <text x="46" y="506" class="lgt">Legend</text>
+  <rect x="46" y="521" width="26" height="14" rx="2" class="tq"/>
+  <text x="80" y="528" class="l">a token of both rows; the number is the token id of GPT-2</text>
+  <rect x="46" y="543" width="26" height="14" rx="2" class="tk"/>
+  <text x="80" y="550" class="l">a token of one row only</text>
+  <text x="46" y="572" class="lgk">␣</text>
+  <text x="80" y="572" class="l">a space</text>
+  <text x="330" y="572" class="lgk">↵</text>
+  <text x="350" y="572" class="l">a new line</text>
+</svg>

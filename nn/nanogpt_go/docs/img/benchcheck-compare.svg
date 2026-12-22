@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560">
+  <title>Two Runs on the Same Machine: a Real Change and Noise</title>
+  <defs>
+    <style>
+      .out { fill: #f2f2f2; stroke: #555; stroke-width: 1.5; }
+      .good { fill: #e8f5ec; stroke: #2a8a4a; stroke-width: 1.5; }
+      .hot { stroke: #c0661c; stroke-width: 2; fill: none; }
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .grid { stroke: #ececec; stroke-width: 1; fill: none; }
+      .axis { stroke: #999; stroke-width: 1; fill: none; }
+      .gdot { fill: #b5b5b5; stroke: #ffffff; stroke-width: 1; }
+    </style>
+  </defs>
+  <rect width="1000" height="560" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">Two Runs on the Same Machine: a Real Change and Noise</text>
+  <text x="30" y="62" class="l sm">The same work, run again a short time later</text>
+  <text x="30" y="100" class="l lbl">Encode, 8 workers</text>
+  <text x="156" y="130" class="r">baseline</text>
+  <path d="M170,130 L690,130" class="grid"/>
+  <circle cx="483.05499333333336" cy="130" r="5" class="gdot"/>
+  <circle cx="502.1155066666667" cy="130" r="5" class="gdot"/>
+  <circle cx="338.15369999999996" cy="130" r="5" class="gdot"/>
+  <circle cx="643.2131733333334" cy="130" r="5" class="gdot"/>
+  <circle cx="493.6206566666666" cy="130" r="5" class="gdot"/>
+  <circle cx="484.45309999999995" cy="130" r="5" class="gdot"/>
+  <circle cx="423.92137333333335" cy="130" r="5" class="gdot"/>
+  <circle cx="466.3743466666666" cy="130" r="5" class="gdot"/>
+  <circle cx="467.2309600000001" cy="130" r="5" class="gdot"/>
+  <circle cx="439.4322366666666" cy="130" r="5" class="gdot"/>
+  <path d="M475.1429766666667,117 L475.1429766666667,143" class="hot"/>
+  <text x="156" y="170" class="r">new run</text>
+  <path d="M170,170 L690,170" class="grid"/>
+  <circle cx="398.02225333333337" cy="170" r="5" class="tq"/>
+  <circle cx="484.47056333333336" cy="170" r="5" class="tq"/>
+  <circle cx="269.4227" cy="170" r="5" class="tq"/>
+  <circle cx="411.7956666666666" cy="170" r="5" class="tq"/>
+  <circle cx="243.51374333333337" cy="170" r="5" class="tq"/>
+  <circle cx="315.90294333333327" cy="170" r="5" class="tq"/>
+  <circle cx="354.32201666666674" cy="170" r="5" class="tq"/>
+  <circle cx="293.8739233333334" cy="170" r="5" class="tq"/>
+  <circle cx="343.3176033333333" cy="170" r="5" class="tq"/>
+  <circle cx="282.7126433333334" cy="170" r="5" class="tq"/>
+  <path d="M329.61027333333334,157 L329.61027333333334,183" class="hot"/>
+  <path d="M170,200 L690,200" class="axis"/>
+  <path d="M170,200 L170,204" class="axis"/>
+  <text x="170" y="216" class="c sm">14</text>
+  <path d="M256.66666666666663,200 L256.66666666666663,204" class="axis"/>
+  <text x="256.66666666666663" y="216" class="c sm">16</text>
+  <path d="M343.3333333333333,200 L343.3333333333333,204" class="axis"/>
+  <text x="343.3333333333333" y="216" class="c sm">18</text>
+  <path d="M430,200 L430,204" class="axis"/>
+  <text x="430" y="216" class="c sm">20</text>
+  <path d="M516.6666666666666,200 L516.6666666666666,204" class="axis"/>
+  <text x="516.6666666666666" y="216" class="c sm">22</text>
+  <path d="M603.3333333333334,200 L603.3333333333334,204" class="axis"/>
+  <text x="603.3333333333334" y="216" class="c sm">24</text>
+  <path d="M690,200 L690,204" class="axis"/>
+  <text x="690" y="216" class="c sm">26</text>
+  <text x="430" y="234" class="c sm">ms for each loop</text>
+  <rect x="730" y="104" width="240" height="112" rx="8" class="good"/>
+  <text x="746" y="130" class="l">median 21.04 → 17.68 ms</text>
+  <text x="746" y="152" class="l">change −16.0%</text>
+  <text x="746" y="174" class="l">p = 0.002</text>
+  <text x="746" y="196" class="l lgt">result: faster</text>
+  <text x="30" y="270" class="l lbl">Step of the training</text>
+  <text x="156" y="300" class="r">baseline</text>
+  <path d="M170,300 L690,300" class="grid"/>
+  <circle cx="518.579424" cy="300" r="5" class="gdot"/>
+  <circle cx="255.21486399999998" cy="300" r="5" class="gdot"/>
+  <circle cx="504.530528" cy="300" r="5" class="gdot"/>
+  <circle cx="428.98088" cy="300" r="5" class="gdot"/>
+  <circle cx="462.092048" cy="300" r="5" class="gdot"/>
+  <circle cx="628.228504" cy="300" r="5" class="gdot"/>
+  <circle cx="562.8514" cy="300" r="5" class="gdot"/>
+  <circle cx="623.451088" cy="300" r="5" class="gdot"/>
+  <circle cx="213.427248" cy="300" r="5" class="gdot"/>
+  <circle cx="402.451168" cy="300" r="5" class="gdot"/>
+  <path d="M483.311288,287 L483.311288,313" class="hot"/>
+  <text x="156" y="340" class="r">new run</text>
+  <path d="M170,340 L690,340" class="grid"/>
+  <circle cx="298.732848" cy="340" r="5" class="tq"/>
+  <circle cx="240.40013599999997" cy="340" r="5" class="tq"/>
+  <circle cx="469.677088" cy="340" r="5" class="tq"/>
+  <circle cx="270.987008" cy="340" r="5" class="tq"/>
+  <circle cx="241.82960000000003" cy="340" r="5" class="tq"/>
+  <circle cx="378.585904" cy="340" r="5" class="tq"/>
+  <circle cx="303.18492" cy="340" r="5" class="tq"/>
+  <circle cx="408.722944" cy="340" r="5" class="tq"/>
+  <circle cx="644.362264" cy="340" r="5" class="tq"/>
+  <circle cx="477.704056" cy="340" r="5" class="tq"/>
+  <path d="M340.885412,327 L340.885412,353" class="hot"/>
+  <path d="M170,370 L690,370" class="axis"/>
+  <path d="M210,370 L210,374" class="axis"/>
+  <text x="210" y="386" class="c sm">30</text>
+  <path d="M290,370 L290,374" class="axis"/>
+  <text x="290" y="386" class="c sm">40</text>
+  <path d="M370,370 L370,374" class="axis"/>
+  <text x="370" y="386" class="c sm">50</text>
+  <path d="M450,370 L450,374" class="axis"/>
+  <text x="450" y="386" class="c sm">60</text>
+  <path d="M530,370 L530,374" class="axis"/>
+  <text x="530" y="386" class="c sm">70</text>
+  <path d="M610,370 L610,374" class="axis"/>
+  <text x="610" y="386" class="c sm">80</text>
+  <path d="M690,370 L690,374" class="axis"/>
+  <text x="690" y="386" class="c sm">90</text>
+  <text x="430" y="404" class="c sm">ms for each loop</text>
+  <rect x="730" y="274" width="240" height="112" rx="8" class="out"/>
+  <text x="746" y="300" class="l">median 64.16 → 46.36 ms</text>
+  <text x="746" y="322" class="l">change −27.7%</text>
+  <text x="746" y="344" class="l">p = 0.218</text>
+  <text x="746" y="366" class="l lgt">result: the same</text>
+  <rect x="30" y="440" width="940" height="100" rx="8" class="leg"/>
+  <text x="46" y="462" class="lgt">Legend</text>
+  <circle cx="56" cy="482" r="5" class="gdot"/>
+  <text x="72" y="482" class="l">one of the 10 values of the baseline</text>
+  <circle cx="56" cy="504" r="5" class="tq"/>
+  <text x="72" y="504" class="l">one of the 10 values of the new run</text>
+  <path d="M56,516 L56,536" class="hot"/>
+  <text x="72" y="526" class="l">the median of the 10 values</text>
+  <text x="500" y="482" class="l">p: the Mann–Whitney U test of the 20 values</text>
+  <text x="500" y="504" class="l">faster or slower: p &lt; 0.05 and a change of more than 5%</text>
+</svg>

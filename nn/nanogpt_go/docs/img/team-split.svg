@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="570" viewBox="0 0 1000 570">
+  <title>The Work Split of a Region</title>
+  <defs>
+    <marker id="arrowg" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#999"/>
+    </marker>
+    <style>
+      .thin { stroke: #b8b8b8; stroke-width: 1; fill: none; }
+      .hot { stroke: #c0661c; stroke-width: 2; fill: none; }
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .fl { stroke: #999; stroke-width: 1.2; fill: none; }
+      .cell { fill: #ffffff; stroke: #9aa7bd; stroke-width: 1; }
+      .num { font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .ol { font-size: 12px; fill: #c0661c; }
+    </style>
+  </defs>
+  <rect width="1000" height="570" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The Work Split of a Region</text>
+  <text x="500" y="60" class="c sm">Example: a layer norm of B · T = 12 · 64 = 768 rows, 6 workers.</text>
+  <text x="20" y="98" class="l lbl">The range: 768 rows; 6 workers × 4 = 24 parts of ⌈768 / 24⌉ = 32 rows</text>
+  <rect x="150" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="166.875" y="129" class="num">0</text>
+  <rect x="183.75" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="200.625" y="129" class="num">1</text>
+  <rect x="217.5" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="234.375" y="129" class="num">2</text>
+  <rect x="251.25" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="268.125" y="129" class="num">3</text>
+  <rect x="285" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="301.875" y="129" class="num">4</text>
+  <rect x="318.75" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="335.625" y="129" class="num">5</text>
+  <rect x="352.5" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="369.375" y="129" class="num">6</text>
+  <rect x="386.25" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="403.125" y="129" class="num">7</text>
+  <rect x="420" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="436.875" y="129" class="num">8</text>
+  <rect x="453.75" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="470.625" y="129" class="num">9</text>
+  <rect x="487.5" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="504.375" y="129" class="num">10</text>
+  <rect x="521.25" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="538.125" y="129" class="num">11</text>
+  <rect x="555" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="571.875" y="129" class="num">12</text>
+  <rect x="588.75" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="605.625" y="129" class="num">13</text>
+  <rect x="622.5" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="639.375" y="129" class="num">14</text>
+  <rect x="656.25" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="673.125" y="129" class="num">15</text>
+  <rect x="690" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="706.875" y="129" class="num">16</text>
+  <rect x="723.75" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="740.625" y="129" class="num">17</text>
+  <rect x="757.5" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="774.375" y="129" class="num">18</text>
+  <rect x="791.25" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="808.125" y="129" class="num">19</text>
+  <rect x="825" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="841.875" y="129" class="num">20</text>
+  <rect x="858.75" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="875.625" y="129" class="num">21</text>
+  <rect x="892.5" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="909.375" y="129" class="num">22</text>
+  <rect x="926.25" y="116" width="33.75" height="26" rx="0" class="cell"/>
+  <text x="943.125" y="129" class="num">23</text>
+  <text x="138" y="129" class="r sm">parts</text>
+  <text x="150" y="158" class="l sm">part k = rows 32·k to 32·k + 31</text>
+  <text x="20" y="208" class="l lbl">Each worker takes the next part: next = next + 32, until no part is left (a simulated example)</text>
+  <text x="138" y="245" class="r sm">worker 0 (caller)</text>
+  <path d="M150,245 L620,245" class="thin"/>
+  <text x="138" y="287" class="r sm">worker 1</text>
+  <path d="M150,287 L620,287" class="thin"/>
+  <text x="138" y="329" class="r sm">worker 2</text>
+  <path d="M150,329 L620,329" class="thin"/>
+  <text x="138" y="371" class="r sm">worker 3</text>
+  <path d="M150,371 L620,371" class="thin"/>
+  <text x="138" y="413" class="r sm">worker 4</text>
+  <path d="M150,413 L620,413" class="thin"/>
+  <text x="138" y="455" class="r sm">worker 5</text>
+  <path d="M150,455 L620,455" class="thin"/>
+  <rect x="151" y="228" width="90" height="34" rx="3" class="tq"/>
+  <text x="196" y="245" class="num">0</text>
+  <rect x="151" y="270" width="90" height="34" rx="3" class="tq"/>
+  <text x="196" y="287" class="num">1</text>
+  <rect x="151" y="312" width="90" height="34" rx="3" class="tq"/>
+  <text x="196" y="329" class="num">2</text>
+  <rect x="151" y="354" width="90" height="34" rx="3" class="tq"/>
+  <text x="196" y="371" class="num">3</text>
+  <rect x="151" y="396" width="90" height="34" rx="3" class="tq"/>
+  <text x="196" y="413" class="num">4</text>
+  <rect x="243" y="228" width="90" height="34" rx="3" class="tq"/>
+  <text x="288" y="245" class="num">5</text>
+  <rect x="243" y="270" width="90" height="34" rx="3" class="tq"/>
+  <text x="288" y="287" class="num">6</text>
+  <rect x="243" y="312" width="90" height="34" rx="3" class="tq"/>
+  <text x="288" y="329" class="num">7</text>
+  <rect x="243" y="354" width="90" height="34" rx="3" class="tq"/>
+  <text x="288" y="371" class="num">8</text>
+  <rect x="243" y="396" width="310.8" height="34" rx="3" class="tk"/>
+  <text x="398.4" y="413" class="num">9</text>
+  <rect x="298.20000000000005" y="438" width="90" height="34" rx="3" class="tq"/>
+  <text x="343.20000000000005" y="455" class="num">10</text>
+  <rect x="335" y="228" width="90" height="34" rx="3" class="tq"/>
+  <text x="380" y="245" class="num">11</text>
+  <rect x="335" y="270" width="90" height="34" rx="3" class="tq"/>
+  <text x="380" y="287" class="num">12</text>
+  <rect x="335" y="312" width="90" height="34" rx="3" class="tq"/>
+  <text x="380" y="329" class="num">13</text>
+  <rect x="335" y="354" width="90" height="34" rx="3" class="tq"/>
+  <text x="380" y="371" class="num">14</text>
+  <rect x="390.20000000000005" y="438" width="90" height="34" rx="3" class="tq"/>
+  <text x="435.2" y="455" class="num">15</text>
+  <rect x="427" y="228" width="90" height="34" rx="3" class="tq"/>
+  <text x="472" y="245" class="num">16</text>
+  <rect x="427" y="270" width="90" height="34" rx="3" class="tq"/>
+  <text x="472" y="287" class="num">17</text>
+  <rect x="427" y="312" width="90" height="34" rx="3" class="tq"/>
+  <text x="472" y="329" class="num">18</text>
+  <rect x="427" y="354" width="90" height="34" rx="3" class="tq"/>
+  <text x="472" y="371" class="num">19</text>
+  <rect x="482.2" y="438" width="89.99999999999996" height="34" rx="3" class="tq"/>
+  <text x="527.2" y="455" class="num">20</text>
+  <rect x="519" y="228" width="90" height="34" rx="3" class="tq"/>
+  <text x="564" y="245" class="num">21</text>
+  <rect x="519" y="270" width="90" height="34" rx="3" class="tq"/>
+  <text x="564" y="287" class="num">22</text>
+  <rect x="519" y="312" width="90" height="34" rx="3" class="tq"/>
+  <text x="564" y="329" class="num">23</text>
+  <text x="223.60000000000002" y="445" class="c ol">wakes late</text>
+  <path d="M610,222 L610,480" class="hot"/>
+  <text x="616" y="484" class="l ol">all parts done</text>
+  <path d="M150,486 L270,486" class="fl" marker-end="url(#arrowg)"/>
+  <text x="276" y="486" class="l sm">time</text>
+  <text x="20" y="514" class="l sm">Orange part: the operating system stopped this worker. The other workers take the parts after it.</text>
+  <text x="20" y="534" class="l sm">With one part for each worker (6 parts), every worker waits for the slowest one.</text>
+</svg>

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="432" viewBox="0 0 1000 432">
+  <title>Where the Workers Wait</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <marker id="arrowr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b03a2e"/>
+    </marker>
+    <style>
+      .out { fill: #f2f2f2; stroke: #555; stroke-width: 1.5; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .fwd { fill: #f7f7f7; stroke: #aaa; stroke-width: 1.2; }
+      .gd { stroke: #b03a2e; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+      .gt { font-size: 12px; fill: #b03a2e; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .ol { font-size: 12px; fill: #c0661c; }
+    </style>
+  </defs>
+  <rect width="1000" height="432" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">Where the Workers Wait</text>
+  <text x="500" y="60" class="c sm">Worker 0 starts each parallel region; the other workers wait for the next job (not to scale).</text>
+  <text x="158" y="130" class="r">worker 0 (caller)</text>
+  <rect x="170" y="110" width="55" height="40" rx="3" class="fwd"/>
+  <rect x="227" y="110" width="150" height="40" rx="3" class="tq"/>
+  <text x="303" y="130" class="c sm">region 1</text>
+  <rect x="379" y="110" width="26.5" height="40" rx="3" class="tk"/>
+  <rect x="407.5" y="110" width="45.5" height="40" rx="3" class="fwd"/>
+  <rect x="455" y="110" width="121.5" height="40" rx="3" class="tq"/>
+  <text x="516.75" y="130" class="c sm">region 2</text>
+  <rect x="578.5" y="110" width="36" height="40" rx="3" class="tk"/>
+  <rect x="616.5" y="110" width="159.5" height="40" rx="6" class="fwd"/>
+  <text x="696.25" y="121" class="c sm">a long gap</text>
+  <text x="696.25" y="140" class="c sm">(more than 1 ms)</text>
+  <rect x="778" y="110" width="112" height="40" rx="3" class="tq"/>
+  <text x="835" y="130" class="c sm">region 3</text>
+  <rect x="892" y="110" width="26.5" height="40" rx="3" class="tk"/>
+  <text x="158" y="220" class="r">a worker</text>
+  <rect x="170" y="200" width="60.69999999999999" height="40" rx="3" class="tk"/>
+  <rect x="232.7" y="200" width="153.8" height="40" rx="3" class="tq"/>
+  <text x="310.6" y="220" class="c sm">region 1</text>
+  <rect x="388.5" y="200" width="70.19999999999999" height="40" rx="3" class="tk"/>
+  <rect x="460.7" y="200" width="125.30000000000001" height="40" rx="3" class="tq"/>
+  <text x="524.35" y="220" class="c sm">region 2</text>
+  <rect x="588" y="200" width="112" height="40" rx="3" class="tk"/>
+  <text x="645" y="220" class="c sm">1 ms</text>
+  <rect x="702" y="200" width="112" height="40" rx="3" class="out"/>
+  <rect x="816" y="200" width="102.5" height="40" rx="3" class="tq"/>
+  <text x="868.25" y="220" class="c sm">region 3</text>
+  <path d="M227,152 L231,196" class="line" marker-end="url(#arrow)"/>
+  <text x="235" y="175" class="l sm">new job</text>
+  <path d="M455,152 L459,196" class="line" marker-end="url(#arrow)"/>
+  <text x="463" y="175" class="l sm">new job</text>
+  <path d="M778,152 L782,196" class="line" marker-end="url(#arrow)"/>
+  <text x="786" y="175" class="l sm">new job, wake</text>
+  <text x="816" y="256" class="c ol">starts late: a wake takes longer than a spin</text>
+  <path d="M388.5,198 L394.2,154" class="gd" marker-end="url(#arrowr)"/>
+  <text x="382.5" y="175" class="r gt">last part done</text>
+  <rect x="170" y="286" width="26" height="18" rx="3" class="tq"/>
+  <text x="204" y="295" class="l sm">work on parts</text>
+  <rect x="313.2" y="286" width="26" height="18" rx="3" class="tk"/>
+  <text x="347.2" y="295" class="l sm">spin (up to 1 ms)</text>
+  <rect x="482" y="286" width="26" height="18" rx="3" class="out"/>
+  <text x="516" y="295" class="l sm">sleep until a wake</text>
+  <rect x="657.2" y="286" width="26" height="18" rx="3" class="fwd"/>
+  <text x="691.2" y="295" class="l sm">between regions</text>
+  <text x="30" y="338" class="l sm">The caller spins until every part is done. Another worker may still hold the last part.</text>
+  <text x="30" y="358" class="l sm">After 1 ms the caller sleeps, until that last part sends a wake.</text>
+  <text x="30" y="378" class="l sm">A worker spins for the next job, then sleeps. A late wake finds fewer parts left.</text>
+  <text x="30" y="398" class="l sm">A spin of 1 ms covers the gap between short regions. A longer gap ends in sleep.</text>
+</svg>

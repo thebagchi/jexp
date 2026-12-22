@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="416" viewBox="0 0 1000 416">
+  <title>Stage 2 Joins Short Parts Alone</title>
+  <defs>
+    <style>
+      .box { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.5; }
+      .attn { fill: #fdf1e3; stroke: #b7712a; stroke-width: 1.5; }
+      .gl { stroke: #b03a2e; stroke-width: 1.5; fill: none; }
+      .gt { font-size: 12px; fill: #b03a2e; }
+      .num { font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .rl { font-size: 12px; fill: #2a8a4a; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .lgk { font-weight: bold; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1000" height="416" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">Stage 2 Joins Short Parts Alone</text>
+  <text x="30" y="89" class="l">Stage 1</text>
+  <text x="30" y="107" class="l sm">15 tokens</text>
+  <rect x="122" y="80" width="84" height="34" rx="5" class="box"/>
+  <text x="164" y="97" class="num">What</text>
+  <rect x="210" y="80" width="62" height="34" rx="5" class="box"/>
+  <text x="241" y="97" class="num">␣is</text>
+  <rect x="276" y="80" width="84" height="34" rx="5" class="box"/>
+  <text x="318" y="97" class="num">␣the</text>
+  <rect x="364" y="80" width="40" height="34" rx="5" class="box"/>
+  <text x="384" y="97" class="num">␣m</text>
+  <rect x="408" y="80" width="40" height="34" rx="5" class="box"/>
+  <text x="428" y="97" class="num">at</text>
+  <rect x="452" y="80" width="62" height="34" rx="5" class="box"/>
+  <text x="483" y="97" class="num">ter</text>
+  <rect x="518" y="80" width="18" height="34" rx="5" class="box"/>
+  <text x="527" y="97" class="num">,</text>
+  <rect x="540" y="80" width="62" height="34" rx="5" class="box"/>
+  <text x="571" y="97" class="num">␣my</text>
+  <rect x="606" y="80" width="106" height="34" rx="5" class="box"/>
+  <text x="659" y="97" class="num">␣lord</text>
+  <rect x="716" y="80" width="18" height="34" rx="5" class="box"/>
+  <text x="725" y="97" class="num">?</text>
+  <rect x="738" y="80" width="18" height="34" rx="5" class="box"/>
+  <text x="747" y="97" class="num">↵</text>
+  <rect x="760" y="80" width="62" height="34" rx="5" class="box"/>
+  <text x="791" y="97" class="num">The</text>
+  <rect x="826" y="80" width="18" height="34" rx="5" class="box"/>
+  <text x="835" y="97" class="num">␣</text>
+  <rect x="848" y="80" width="18" height="34" rx="5" class="box"/>
+  <text x="857" y="97" class="num">3</text>
+  <rect x="870" y="80" width="84" height="34" rx="5" class="box"/>
+  <text x="912" y="97" class="num">␣men</text>
+  <path d="M208,66 L208,144" class="gl"/>
+  <path d="M274,66 L274,144" class="gl"/>
+  <path d="M362,66 L362,144" class="gl"/>
+  <path d="M406,66 L406,144" class="gl"/>
+  <path d="M450,66 L450,144" class="gl"/>
+  <path d="M516,66 L516,144" class="gl"/>
+  <text x="538" y="64" class="c rl">✓</text>
+  <text x="604" y="64" class="c rl">✓</text>
+  <path d="M714,66 L714,144" class="gl"/>
+  <text x="736" y="64" class="c rl">✓</text>
+  <text x="758" y="64" class="c rl">✓</text>
+  <path d="M824,66 L824,144" class="gl"/>
+  <path d="M846,66 L846,144" class="gl"/>
+  <path d="M868,66 L868,144" class="gl"/>
+  <text x="846" y="156" class="c gt">a number</text>
+  <text x="30" y="164" class="l lbl">10 cuts, 11 parts: only 2 parts have more than one token, and only these go to stage 2</text>
+  <text x="30" y="195" class="l">Stage 2</text>
+  <text x="30" y="213" class="l sm">12 tokens</text>
+  <rect x="122" y="186" width="84" height="34" rx="5" class="box"/>
+  <text x="164" y="203" class="num">What</text>
+  <rect x="210" y="186" width="62" height="34" rx="5" class="box"/>
+  <text x="241" y="203" class="num">␣is</text>
+  <rect x="276" y="186" width="84" height="34" rx="5" class="box"/>
+  <text x="318" y="203" class="num">␣the</text>
+  <rect x="364" y="186" width="40" height="34" rx="5" class="box"/>
+  <text x="384" y="203" class="num">␣m</text>
+  <rect x="408" y="186" width="40" height="34" rx="5" class="box"/>
+  <text x="428" y="203" class="num">at</text>
+  <rect x="452" y="186" width="62" height="34" rx="5" class="box"/>
+  <text x="483" y="203" class="num">ter</text>
+  <rect x="518" y="186" width="194" height="34" rx="5" class="attn"/>
+  <text x="615" y="203" class="num">,␣my␣lord</text>
+  <rect x="716" y="186" width="40" height="34" rx="5" class="attn"/>
+  <text x="736" y="203" class="num">?↵</text>
+  <rect x="760" y="186" width="62" height="34" rx="5" class="box"/>
+  <text x="791" y="203" class="num">The</text>
+  <rect x="826" y="186" width="18" height="34" rx="5" class="box"/>
+  <text x="835" y="203" class="num">␣</text>
+  <rect x="848" y="186" width="18" height="34" rx="5" class="box"/>
+  <text x="857" y="203" class="num">3</text>
+  <rect x="870" y="186" width="84" height="34" rx="5" class="box"/>
+  <text x="912" y="203" class="num">␣men</text>
+  <text x="30" y="252" class="l">In the part ?↵The, two pairs can join: ? + ↵ (token 914) and ↵ + The (token 934).</text>
+  <text x="30" y="274" class="l">The lower id joins first: ?↵. No token has ?↵ and The side by side, thus The stays a token of its own.</text>
+  <rect x="30" y="296" width="940" height="100" rx="8" class="leg"/>
+  <text x="46" y="318" class="lgt">Legend</text>
+  <text x="46" y="340" class="lgk">✓</text>
+  <text x="100" y="340" class="">a token of stage 2 can have these two tokens side by side: no cut</text>
+  <text x="46" y="362" class="lgk">|</text>
+  <text x="100" y="362" class="">a cut: no token of stage 2 has these two tokens side by side, or a number starts or ends</text>
+  <text x="46" y="384" class="lgk">␣ ↵</text>
+  <text x="100" y="384" class="">a space, a new line</text>
+</svg>

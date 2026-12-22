@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640">
+  <title>The Layers of the Fast Path (Phase 4)</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .box { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.5; }
+      .attn { fill: #fdf1e3; stroke: #b7712a; stroke-width: 1.5; }
+      .out { fill: #f2f2f2; stroke: #555; stroke-width: 1.5; }
+      .good { fill: #e8f5ec; stroke: #2a8a4a; stroke-width: 1.5; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .thin { stroke: #b8b8b8; stroke-width: 1; fill: none; }
+      .tsh { fill: #f4f6fa; stroke: #c3cbd8; stroke-width: 1; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+    </style>
+  </defs>
+  <rect width="1000" height="640" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The Layers of the Fast Path (Phase 4)</text>
+  <rect x="140" y="70" width="560" height="70" rx="6" class="out"/>
+  <text x="420" y="96" class="c">The Model</text>
+  <text x="420" y="115" class="c sm">forward, backward, AdamW, sampling</text>
+  <text x="730" y="105" class="l sm">uses the products and the kernels</text>
+  <rect x="140" y="170" width="560" height="70" rx="6" class="box"/>
+  <text x="420" y="187" class="c">A Team of Goroutines</text>
+  <text x="420" y="206" class="c sm">the goroutines stay alive between the parallel regions</text>
+  <text x="420" y="221" class="c sm">each takes the next part from one counter</text>
+  <text x="730" y="205" class="l sm">a region cost about 50 µs before</text>
+  <path d="M420,140 L420,170" class="line" marker-end="url(#arrow)"/>
+  <rect x="140" y="270" width="560" height="70" rx="6" class="box"/>
+  <text x="420" y="287" class="c">The Matrix Product (GEMM)</text>
+  <text x="420" y="306" class="c sm">blocks that stay in the cache</text>
+  <text x="420" y="321" class="c sm">the inputs and the weights packed in memory order</text>
+  <text x="730" y="305" class="l sm">one copy, many uses</text>
+  <path d="M420,240 L420,270" class="line" marker-end="url(#arrow)"/>
+  <rect x="140" y="370" width="560" height="70" rx="6" class="attn"/>
+  <text x="420" y="387" class="c">A Kernel Set</text>
+  <text x="420" y="406" class="c sm">chosen once at the start: NEON, AVX2, SSE or Go</text>
+  <text x="420" y="421" class="c sm">tile, dot, GELU, layer norm, AdamW</text>
+  <text x="730" y="405" class="l sm">the same results, to float32 rounding</text>
+  <path d="M420,340 L420,370" class="line" marker-end="url(#arrow)"/>
+  <rect x="140" y="470" width="560" height="70" rx="6" class="good"/>
+  <text x="420" y="487" class="c">The Tile Kernel</text>
+  <text x="420" y="506" class="c sm">8 × 12 = 96 sums stay in 24 vector registers</text>
+  <text x="420" y="521" class="c sm">2 loads and 24 vector multiply-adds for each step</text>
+  <text x="730" y="505" class="l sm">about 76% of the time</text>
+  <path d="M420,440 L420,470" class="line" marker-end="url(#arrow)"/>
+  <rect x="30" y="270" width="92" height="70" rx="4" class="tsh"/>
+  <text x="76" y="296" class="c sm">Kept</text>
+  <text x="76" y="314" class="c sm">Buffers</text>
+  <path d="M122,305 L140,305" class="thin" marker-end="url(#arrow)"/>
+  <rect x="30" y="564" width="940" height="56" rx="8" class="leg"/>
+  <text x="46" y="586" class="lgt">Legend</text>
+  <rect x="46" y="598" width="26" height="14" rx="2" class="out"/>
+  <text x="80" y="605" class="l">the user of the layers</text>
+  <rect x="290" y="598" width="26" height="14" rx="2" class="box"/>
+  <text x="324" y="605" class="l">parallel work</text>
+  <rect x="500" y="598" width="26" height="14" rx="2" class="attn"/>
+  <text x="534" y="605" class="l">chosen for the CPU</text>
+  <rect x="730" y="598" width="26" height="14" rx="2" class="good"/>
+  <text x="764" y="605" class="l">the inner loop</text>
+</svg>

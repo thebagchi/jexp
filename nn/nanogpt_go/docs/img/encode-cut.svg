@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="556" viewBox="0 0 1000 556">
+  <title>Parts of 1,024 Bytes: Cut After the Last Empty Line</title>
+  <defs>
+    <marker id="arrowg" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#999"/>
+    </marker>
+    <style>
+      .out { fill: #f2f2f2; stroke: #555; stroke-width: 1.5; }
+      .hot { stroke: #c0661c; stroke-width: 2; fill: none; }
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .brk { fill: #ffffff; stroke: none; }
+      .fl { stroke: #999; stroke-width: 1.2; fill: none; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+    </style>
+  </defs>
+  <rect width="1000" height="556" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">Parts of 1,024 Bytes: Cut After the Last Empty Line</text>
+  <text x="30" y="62" class="l sm">The first 4 parts of the Shakespeare text, cut after the last empty line</text>
+  <path d="M605.4000000000001,122 C605.4000000000001,158 155.4,136 155.4,186" class="fl" marker-end="url(#arrowg)"/>
+  <path d="M617.7750000000001,214 C617.7750000000001,250 153.825,228 153.825,278" class="fl" marker-end="url(#arrowg)"/>
+  <path d="M529.575,306 C529.575,342 238.875,320 238.875,370" class="fl" marker-end="url(#arrowg)"/>
+  <text x="30" y="101" class="l">part 0</text>
+  <text x="30" y="119" class="l sm">byte 0</text>
+  <rect x="150" y="96" width="450" height="26" rx="0" class="tq"/>
+  <rect x="600" y="96" width="10.8" height="26" rx="0" class="tk"/>
+  <path d="M600,88 L600,130" class="hot"/>
+  <text x="620.8" y="109" class="l sm">0 + 1,024 bytes read</text>
+  <rect x="146" y="135" width="611.9" height="18" rx="0" class="brk"/>
+  <text x="150" y="144" class="l sm">the part: 1,000 bytes, 285 tokens; the cut comes after “…for revenge.↵↵”, before “Second Citizen:…”</text>
+  <text x="30" y="193" class="l">part 1</text>
+  <text x="30" y="211" class="l sm">byte 1,000</text>
+  <rect x="150" y="188" width="10.8" height="26" rx="0" class="out"/>
+  <rect x="160.8" y="188" width="453.15000000000003" height="26" rx="0" class="tq"/>
+  <rect x="613.95" y="188" width="7.65" height="26" rx="0" class="tk"/>
+  <path d="M613.95,180 L613.95,222" class="hot"/>
+  <text x="631.6" y="201" class="l sm">24 + 1,024 bytes read</text>
+  <rect x="146" y="227" width="605.8" height="18" rx="0" class="brk"/>
+  <text x="150" y="236" class="l sm">the part: 1,031 bytes, 282 tokens; the cut comes after “…comes here?↵↵”, before “Second Citizen:…”</text>
+  <text x="30" y="285" class="l">part 2</text>
+  <text x="30" y="303" class="l sm">byte 2,031</text>
+  <rect x="150" y="280" width="7.65" height="26" rx="0" class="out"/>
+  <rect x="157.65" y="280" width="283.05" height="26" rx="0" class="tq"/>
+  <rect x="440.7" y="280" width="177.75" height="26" rx="0" class="tk"/>
+  <path d="M440.7,272 L440.7,314" class="hot"/>
+  <text x="628.45" y="293" class="l sm">17 + 1,024 bytes read</text>
+  <rect x="146" y="319" width="624.0999999999999" height="18" rx="0" class="brk"/>
+  <text x="150" y="328" class="l sm">the part: 646 bytes, 181 tokens; the cut comes after “…undone already.↵↵”, before “MENENIUS:↵I tell…”</text>
+  <text x="30" y="377" class="l">part 3</text>
+  <text x="30" y="395" class="l sm">byte 2,677</text>
+  <rect x="150" y="372" width="177.75" height="26" rx="0" class="out"/>
+  <rect x="327.75" y="372" width="444.6" height="26" rx="0" class="tq"/>
+  <rect x="772.35" y="372" width="16.2" height="26" rx="0" class="tk"/>
+  <path d="M772.35,364 L772.35,406" class="hot"/>
+  <text x="798.5500000000001" y="385" class="l sm">395 + 1,024 bytes read</text>
+  <rect x="146" y="411" width="618" height="18" rx="0" class="brk"/>
+  <text x="150" y="420" class="l sm">the part: 1,383 bytes, 382 tokens; the cut comes after “…you, deliver.↵↵”, before “MENENIUS:↵There…”</text>
+  <rect x="30" y="454" width="940" height="82" rx="8" class="leg"/>
+  <text x="46" y="476" class="lgt">Legend</text>
+  <rect x="46" y="487" width="26" height="14" rx="0" class="out"/>
+  <text x="80" y="494" class="l">bytes from the part before (the carry)</text>
+  <rect x="506" y="487" width="26" height="14" rx="0" class="tq"/>
+  <text x="540" y="494" class="l">new bytes of the part</text>
+  <rect x="46" y="509" width="26" height="14" rx="0" class="tk"/>
+  <text x="80" y="516" class="l">the rest after the cut: it goes to the next part</text>
+  <path d="M506,509 L506,523" class="hot"/>
+  <text x="540" y="516" class="l">the cut: after the last empty line (↵↵)</text>
+</svg>

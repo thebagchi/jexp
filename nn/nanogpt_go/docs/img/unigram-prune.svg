@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="578" viewBox="0 0 1000 578">
+  <title>Unigram Training: From 66,811 Pieces to 1,000 Tokens</title>
+  <defs>
+    <style>
+      .out { fill: #f2f2f2; stroke: #555; stroke-width: 1.5; }
+      .good { fill: #e8f5ec; stroke: #2a8a4a; stroke-width: 1.5; }
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .grid { stroke: #ececec; stroke-width: 1; fill: none; }
+      .axis { stroke: #999; stroke-width: 1; fill: none; }
+    </style>
+  </defs>
+  <rect width="1000" height="578" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">Unigram Training: From 66,811 Pieces to 1,000 Tokens</text>
+  <text x="30" y="62" class="l sm">1,000 tokens, the first 90% of the Shakespeare text</text>
+  <path d="M230.17904949799387,80 L230.17904949799387,448" class="grid"/>
+  <text x="230.17904949799387" y="464" class="c sm">1,000</text>
+  <path d="M430.08952474899695,80 L430.08952474899695,448" class="grid"/>
+  <text x="430.08952474899695" y="464" class="c sm">10,000</text>
+  <path d="M630,80 L630,448" class="grid"/>
+  <text x="630" y="464" class="c sm">100,000</text>
+  <path d="M170,448 L630,448" class="axis"/>
+  <text x="400" y="484" class="c sm">pieces (log scale)</text>
+  <text x="140" y="96" class="r">first pieces</text>
+  <rect x="170" y="87" width="424.9852748705964" height="18" rx="2" class="out"/>
+  <text x="602.9852748705964" y="96" class="l sm">66,811</text>
+  <text x="654.9852748705964" y="96" class="l sm">the texts that occur 2 or more times in the words</text>
+  <text x="140" y="124" class="r">EM step 1</text>
+  <rect x="170" y="115" width="284.2658365237019" height="18" rx="2" class="tq"/>
+  <text x="462.2658365237019" y="124" class="l sm">13,211</text>
+  <text x="514.2658365237019" y="124" class="l sm">removes the pieces with an expected count below 0.5</text>
+  <text x="140" y="152" class="r">EM step 2</text>
+  <rect x="170" y="143" width="275.359795143254" height="18" rx="2" class="tq"/>
+  <text x="453.359795143254" y="152" class="l sm">11,923</text>
+  <text x="140" y="180" class="r">prune 1</text>
+  <rect x="170" y="171" width="250.38080565477776" height="18" rx="2" class="tk"/>
+  <text x="428.38080565477776" y="180" class="l sm">8,942</text>
+  <text x="480.38080565477776" y="180" class="l sm">keeps 75% of the pieces</text>
+  <text x="140" y="208" class="r">prune 2</text>
+  <rect x="170" y="199" width="225.3200558987947" height="18" rx="2" class="tk"/>
+  <text x="403.3200558987947" y="208" class="l sm">6,700</text>
+  <text x="455.3200558987947" y="208" class="l sm">two EM steps before each prune</text>
+  <text x="140" y="236" class="r">prune 3</text>
+  <rect x="170" y="227" width="200.34349368616955" height="18" rx="2" class="tk"/>
+  <text x="378.34349368616955" y="236" class="l sm">5,025</text>
+  <text x="140" y="264" class="r">prune 4</text>
+  <rect x="170" y="255" width="175.3496521389713" height="18" rx="2" class="tk"/>
+  <text x="353.3496521389713" y="264" class="l sm">3,768</text>
+  <text x="140" y="292" class="r">prune 5</text>
+  <rect x="170" y="283" width="150.3730899263461" height="18" rx="2" class="tk"/>
+  <text x="328.3730899263461" y="292" class="l sm">2,826</text>
+  <text x="140" y="320" class="r">prune 6</text>
+  <rect x="170" y="311" width="125.37604404811316" height="18" rx="2" class="tk"/>
+  <text x="303.37604404811316" y="320" class="l sm">2,119</text>
+  <text x="140" y="348" class="r">prune 7</text>
+  <rect x="170" y="339" width="100.38582337305502" height="18" rx="2" class="tk"/>
+  <text x="278.385823373055" y="348" class="l sm">1,589</text>
+  <text x="140" y="376" class="r">prune 8</text>
+  <rect x="170" y="367" width="75.3546058131567" height="18" rx="2" class="tk"/>
+  <text x="253.3546058131567" y="376" class="l sm">1,191</text>
+  <text x="140" y="404" class="r">prune 9</text>
+  <rect x="170" y="395" width="68.45388085988975" height="18" rx="2" class="tk"/>
+  <text x="246.45388085988975" y="404" class="l sm">1,100</text>
+  <text x="298.45388085988975" y="404" class="l sm">stops at 10% more than the size</text>
+  <text x="140" y="432" class="r">vocabulary</text>
+  <rect x="170" y="423" width="60.17904949799387" height="18" rx="2" class="good"/>
+  <text x="238.17904949799387" y="432" class="l sm">1,000</text>
+  <text x="290.1790494979939" y="432" class="l sm">256 bytes and the 744 most probable pieces</text>
+  <rect x="30" y="502" width="940" height="56" rx="8" class="leg"/>
+  <text x="46" y="524" class="lgt">Legend</text>
+  <rect x="46" y="536" width="26" height="14" rx="2" class="out"/>
+  <text x="80" y="543" class="l">the first pieces</text>
+  <rect x="261" y="536" width="26" height="14" rx="2" class="tq"/>
+  <text x="295" y="543" class="l">after an EM step</text>
+  <rect x="476" y="536" width="26" height="14" rx="2" class="tk"/>
+  <text x="510" y="543" class="l">after a prune step</text>
+  <rect x="691" y="536" width="26" height="14" rx="2" class="good"/>
+  <text x="725" y="543" class="l">the tokens of the vocabulary</text>
+</svg>

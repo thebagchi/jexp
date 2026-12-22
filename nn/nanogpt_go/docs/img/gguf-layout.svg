@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="586" viewBox="0 0 1000 586">
+  <title>The Parts of a GGUF File</title>
+  <defs>
+    <style>
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .tv { fill: #dcefe1; stroke: #2a8a4a; stroke-width: 1.2; }
+      .tx { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.2; }
+      .grad { fill: #fbeceb; stroke: #b03a2e; stroke-width: 1.5; }
+      .fwd { fill: #f7f7f7; stroke: #aaa; stroke-width: 1.2; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1000" height="586" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The Parts of a GGUF File</text>
+  <text x="40" y="60" class="l sm">All numbers are little-endian.</text>
+  <rect x="40" y="76" width="520" height="106" rx="4" class="tq"/>
+  <text x="54" y="94" class="l">Header</text>
+  <text x="68" y="114" class="l sm">magic: the 4 bytes GGUF</text>
+  <text x="68" y="133" class="l sm">version: 3 (4 bytes)</text>
+  <text x="68" y="152" class="l sm">the number of tensors T (8 bytes)</text>
+  <text x="68" y="171" class="l sm">the number of keys K (8 bytes)</text>
+  <rect x="40" y="190" width="520" height="87" rx="4" class="tk"/>
+  <text x="54" y="208" class="l">Keys and Values (K times)</text>
+  <text x="68" y="228" class="l sm">key: a string, for example general.architecture</text>
+  <text x="68" y="247" class="l sm">value type: 4 bytes (see the table)</text>
+  <text x="68" y="266" class="l sm">value: its size comes from the value type</text>
+  <rect x="40" y="285" width="520" height="125" rx="4" class="tv"/>
+  <text x="54" y="303" class="l">Tensor Infos (T times)</text>
+  <text x="68" y="323" class="l sm">name: a string, for example output.weight</text>
+  <text x="68" y="342" class="l sm">number of sizes: 4 bytes, 1 to 4</text>
+  <text x="68" y="361" class="l sm">sizes: 8 bytes each; the first is the row length</text>
+  <text x="68" y="380" class="l sm">type: 4 bytes: F32, F16, Q8, Q4, Q1, …</text>
+  <text x="68" y="399" class="l sm">offset: 8 bytes, from the start of the tensor data</text>
+  <rect x="40" y="418" width="520" height="68" rx="4" class="fwd"/>
+  <text x="54" y="436" class="l">Padding</text>
+  <text x="68" y="456" class="l sm">zero bytes up to a multiple of the alignment</text>
+  <text x="68" y="475" class="l sm">(the key general.alignment, else 32)</text>
+  <rect x="40" y="494" width="520" height="68" rx="4" class="grad"/>
+  <text x="54" y="512" class="l">Tensor Data</text>
+  <text x="68" y="532" class="l sm">tensor 1 | padding | tensor 2 | padding | …</text>
+  <text x="68" y="551" class="l sm">each offset is a multiple of the alignment</text>
+  <text x="600" y="90" class="l lbl">A string</text>
+  <rect x="600" y="102" width="130" height="30" rx="0" class="tx"/>
+  <text x="665" y="117" class="c sm">length: 8 bytes</text>
+  <rect x="730" y="102" width="230" height="30" rx="0" class="tx"/>
+  <text x="845" y="117" class="c sm">the bytes (UTF-8, no 0 at the end)</text>
+  <text x="600" y="164" class="l lbl">An array</text>
+  <rect x="600" y="176" width="110" height="30" rx="0" class="tx"/>
+  <text x="655" y="191" class="c sm">type: 4 bytes</text>
+  <rect x="710" y="176" width="110" height="30" rx="0" class="tx"/>
+  <text x="765" y="191" class="c sm">count: 8 bytes</text>
+  <rect x="820" y="176" width="140" height="30" rx="0" class="tx"/>
+  <text x="890" y="191" class="c sm">count values</text>
+  <text x="600" y="238" class="l lbl">The value types</text>
+  <text x="618" y="262" class="r sm">0</text>
+  <text x="626" y="262" class="l sm">uint8</text>
+  <text x="743" y="262" class="r sm">1</text>
+  <text x="751" y="262" class="l sm">int8</text>
+  <text x="868" y="262" class="r sm">2</text>
+  <text x="876" y="262" class="l sm">uint16</text>
+  <text x="618" y="282" class="r sm">3</text>
+  <text x="626" y="282" class="l sm">int16</text>
+  <text x="743" y="282" class="r sm">4</text>
+  <text x="751" y="282" class="l sm">uint32</text>
+  <text x="868" y="282" class="r sm">5</text>
+  <text x="876" y="282" class="l sm">int32</text>
+  <text x="618" y="302" class="r sm">6</text>
+  <text x="626" y="302" class="l sm">float32</text>
+  <text x="743" y="302" class="r sm">7</text>
+  <text x="751" y="302" class="l sm">bool</text>
+  <text x="868" y="302" class="r sm">8</text>
+  <text x="876" y="302" class="l sm">string</text>
+  <text x="618" y="322" class="r sm">9</text>
+  <text x="626" y="322" class="l sm">array</text>
+  <text x="743" y="322" class="r sm">10</text>
+  <text x="751" y="322" class="l sm">uint64</text>
+  <text x="868" y="322" class="r sm">11</text>
+  <text x="876" y="322" class="l sm">int64</text>
+  <text x="618" y="342" class="r sm">12</text>
+  <text x="626" y="342" class="l sm">float64</text>
+  <text x="600" y="386" class="l lbl">A matrix</text>
+  <text x="600" y="408" class="l sm">PyTorch: shape (out, in).</text>
+  <text x="600" y="427" class="l sm">GGUF: sizes [in, out], the row length first.</text>
+  <text x="600" y="446" class="l sm">The same bytes: one row of in values</text>
+  <text x="600" y="465" class="l sm">after the other. A quantized row is a</text>
+  <text x="600" y="484" class="l sm">sequence of blocks (see quant.md).</text>
+</svg>

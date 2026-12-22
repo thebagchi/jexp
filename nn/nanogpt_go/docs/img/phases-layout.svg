@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520">
+  <title>The Package Layout (December 12 and 13)</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .box { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.5; }
+      .attn { fill: #fdf1e3; stroke: #b7712a; stroke-width: 1.5; }
+      .out { fill: #f2f2f2; stroke: #555; stroke-width: 1.5; }
+      .good { fill: #e8f5ec; stroke: #2a8a4a; stroke-width: 1.5; }
+      .blk { fill: none; stroke: #3b5b92; stroke-width: 1.2; stroke-dasharray: 6 4; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .tsh { fill: #f4f6fa; stroke: #c3cbd8; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1000" height="520" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The Package Layout (December 12 and 13)</text>
+  <rect x="30" y="70" width="440" height="330" rx="8" class="blk"/>
+  <text x="250" y="92" class="c lbl">Each Package</text>
+  <rect x="70" y="112" width="360" height="90" rx="6" class="good"/>
+  <text x="250" y="130" class="c">The Facade</text>
+  <text x="250" y="149" class="c sm">the names that a user calls</text>
+  <text x="250" y="164" class="c sm">each name has an example</text>
+  <text x="250" y="179" class="c sm">small: types and calls only</text>
+  <rect x="70" y="270" width="360" height="100" rx="6" class="box"/>
+  <text x="250" y="293" class="c">The Internal Package</text>
+  <text x="250" y="312" class="c sm">all the code and all the tests</text>
+  <text x="250" y="327" class="c sm">other packages cannot import it</text>
+  <text x="250" y="342" class="c sm">all its names are exported</text>
+  <path d="M250,202 L250,270" class="line" marker-end="url(#arrow)"/>
+  <rect x="229.5" y="227" width="41" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="250" y="236" class="c sm">calls</text>
+  <rect x="530" y="70" width="440" height="420" rx="8" class="blk"/>
+  <text x="750" y="92" class="c lbl">The SIMD Library</text>
+  <rect x="570" y="110" width="360" height="62" rx="6" class="tsh"/>
+  <text x="750" y="132" class="c">Instruction Data</text>
+  <text x="750" y="151" class="c sm">Intel and Arm tables, downloaded</text>
+  <rect x="570" y="202" width="360" height="62" rx="6" class="attn"/>
+  <text x="750" y="224" class="c">The Generator</text>
+  <text x="750" y="243" class="c sm">writes one macro for each intrinsic</text>
+  <path d="M750,172 L750,202" class="line" marker-end="url(#arrow)"/>
+  <rect x="570" y="294" width="360" height="62" rx="6" class="box"/>
+  <text x="750" y="316" class="c">The Macro Headers</text>
+  <text x="750" y="335" class="c sm">one header for each instruction set</text>
+  <path d="M750,264 L750,294" class="line" marker-end="url(#arrow)"/>
+  <rect x="570" y="386" width="360" height="62" rx="6" class="good"/>
+  <text x="750" y="408" class="c">The Kernels</text>
+  <text x="750" y="427" class="c sm">Go assembly that uses the macros</text>
+  <path d="M750,356 L750,386" class="line" marker-end="url(#arrow)"/>
+  <text x="750" y="470" class="c sm">the model, the tokenizers and GGUF use the kernels</text>
+  <rect x="30" y="420" width="440" height="70" rx="6" class="out"/>
+  <text x="250" y="437" class="c">The Convention Check</text>
+  <text x="250" y="456" class="c sm">no block on one line, var blocks,</text>
+  <text x="250" y="471" class="c sm">a benchmark for each function with a loop</text>
+</svg>

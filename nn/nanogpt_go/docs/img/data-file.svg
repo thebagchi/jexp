@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="486" viewBox="0 0 1000 486">
+  <title>The Token Files of the Shakespeare Characters</title>
+  <defs>
+    <style>
+      .good { fill: #e8f5ec; stroke: #2a8a4a; stroke-width: 1.5; }
+      .thin { stroke: #b8b8b8; stroke-width: 1; fill: none; }
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .cell { fill: #ffffff; stroke: #9aa7bd; stroke-width: 1; }
+      .num { font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .lgk { font-weight: bold; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1000" height="486" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The Token Files of the Shakespeare Characters</text>
+  <text x="80" y="70" class="l lbl">The text: 1,115,394 bytes; one character is one token</text>
+  <rect x="80" y="84" width="755.9995481417329" height="34" rx="0" class="tq"/>
+  <rect x="835.9995481417329" y="84" width="84.00045185826707" height="34" rx="0" class="tk"/>
+  <text x="457.99977407086647" y="101" class="c">the first 90%</text>
+  <text x="877.9997740708665" y="101" class="c sm">the last 10%</text>
+  <text x="457.99977407086647" y="138" class="c">train.bin: 1,003,854 tokens = 2,007,708 bytes</text>
+  <text x="920" y="162" class="r">val.bin: 111,540 tokens = 223,080 bytes</text>
+  <path d="M877.9997740708665,119 L877.9997740708665,150" class="thin"/>
+  <text x="80" y="202" class="l lbl">The first 16 bytes of train.bin: no header, only token ids</text>
+  <rect x="140" y="218" width="26" height="30" rx="0" class="cell"/>
+  <text x="153" y="233" class="num">12</text>
+  <rect x="166" y="218" width="26" height="30" rx="0" class="cell"/>
+  <text x="179" y="233" class="num">00</text>
+  <rect x="192" y="218" width="26" height="30" rx="0" class="cell"/>
+  <text x="205" y="233" class="num">2f</text>
+  <rect x="218" y="218" width="26" height="30" rx="0" class="cell"/>
+  <text x="231" y="233" class="num">00</text>
+  <rect x="244" y="218" width="26" height="30" rx="0" class="cell"/>
+  <text x="257" y="233" class="num">38</text>
+  <rect x="270" y="218" width="26" height="30" rx="0" class="cell"/>
+  <text x="283" y="233" class="num">00</text>
+  <rect x="296" y="218" width="26" height="30" rx="0" class="cell"/>
+  <text x="309" y="233" class="num">39</text>
+  <rect x="322" y="218" width="26" height="30" rx="0" class="cell"/>
+  <text x="335" y="233" class="num">00</text>
+  <rect x="348" y="218" width="26" height="30" rx="0" class="cell"/>
+  <text x="361" y="233" class="num">3a</text>
+  <rect x="374" y="218" width="26" height="30" rx="0" class="cell"/>
+  <text x="387" y="233" class="num">00</text>
+  <rect x="400" y="218" width="26" height="30" rx="0" class="cell"/>
+  <text x="413" y="233" class="num">01</text>
+  <rect x="426" y="218" width="26" height="30" rx="0" class="cell"/>
+  <text x="439" y="233" class="num">00</text>
+  <rect x="452" y="218" width="26" height="30" rx="0" class="cell"/>
+  <text x="465" y="233" class="num">0f</text>
+  <rect x="478" y="218" width="26" height="30" rx="0" class="cell"/>
+  <text x="491" y="233" class="num">00</text>
+  <rect x="504" y="218" width="26" height="30" rx="0" class="cell"/>
+  <text x="517" y="233" class="num">2f</text>
+  <rect x="530" y="218" width="26" height="30" rx="0" class="cell"/>
+  <text x="543" y="233" class="num">00</text>
+  <rect x="141" y="262" width="50" height="30" rx="0" class="tq"/>
+  <text x="166" y="277" class="num">18</text>
+  <rect x="141" y="306" width="50" height="30" rx="0" class="good"/>
+  <text x="166" y="321" class="num">F</text>
+  <path d="M166,249 L166,261" class="thin"/>
+  <rect x="193" y="262" width="50" height="30" rx="0" class="tq"/>
+  <text x="218" y="277" class="num">47</text>
+  <rect x="193" y="306" width="50" height="30" rx="0" class="good"/>
+  <text x="218" y="321" class="num">i</text>
+  <path d="M218,249 L218,261" class="thin"/>
+  <rect x="245" y="262" width="50" height="30" rx="0" class="tq"/>
+  <text x="270" y="277" class="num">56</text>
+  <rect x="245" y="306" width="50" height="30" rx="0" class="good"/>
+  <text x="270" y="321" class="num">r</text>
+  <path d="M270,249 L270,261" class="thin"/>
+  <rect x="297" y="262" width="50" height="30" rx="0" class="tq"/>
+  <text x="322" y="277" class="num">57</text>
+  <rect x="297" y="306" width="50" height="30" rx="0" class="good"/>
+  <text x="322" y="321" class="num">s</text>
+  <path d="M322,249 L322,261" class="thin"/>
+  <rect x="349" y="262" width="50" height="30" rx="0" class="tq"/>
+  <text x="374" y="277" class="num">58</text>
+  <rect x="349" y="306" width="50" height="30" rx="0" class="good"/>
+  <text x="374" y="321" class="num">t</text>
+  <path d="M374,249 L374,261" class="thin"/>
+  <rect x="401" y="262" width="50" height="30" rx="0" class="tq"/>
+  <text x="426" y="277" class="num">1</text>
+  <rect x="401" y="306" width="50" height="30" rx="0" class="good"/>
+  <text x="426" y="321" class="num">␣</text>
+  <path d="M426,249 L426,261" class="thin"/>
+  <rect x="453" y="262" width="50" height="30" rx="0" class="tq"/>
+  <text x="478" y="277" class="num">15</text>
+  <rect x="453" y="306" width="50" height="30" rx="0" class="good"/>
+  <text x="478" y="321" class="num">C</text>
+  <path d="M478,249 L478,261" class="thin"/>
+  <rect x="505" y="262" width="50" height="30" rx="0" class="tq"/>
+  <text x="530" y="277" class="num">47</text>
+  <rect x="505" y="306" width="50" height="30" rx="0" class="good"/>
+  <text x="530" y="321" class="num">i</text>
+  <path d="M530,249 L530,261" class="thin"/>
+  <text x="130" y="233" class="r">bytes</text>
+  <text x="130" y="277" class="r">token id</text>
+  <text x="130" y="321" class="r">character</text>
+  <text x="586" y="228" class="l sm">bytes 12 00: 0x0012 = 18, the id of "F"</text>
+  <text x="586" y="252" class="l sm">the low byte comes first (little-endian)</text>
+  <text x="586" y="276" class="l sm">file size = 2 × the number of tokens</text>
+  <text x="586" y="300" class="l sm">an id is at most 65,535: at most 65,536 tokens</text>
+  <rect x="30" y="366" width="940" height="100" rx="8" class="leg"/>
+  <text x="46" y="388" class="lgt">Legend</text>
+  <text x="46" y="410" class="lgk">train.bin</text>
+  <text x="140" y="410" class="">the tokens that the training uses</text>
+  <text x="46" y="432" class="lgk">val.bin</text>
+  <text x="140" y="432" class="">the tokens that the training does not see: for the val loss</text>
+  <text x="46" y="454" class="lgk">↵ ␣</text>
+  <text x="140" y="454" class="">a new line, a space</text>
+</svg>

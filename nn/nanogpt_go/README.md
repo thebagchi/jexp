@@ -579,6 +579,7 @@ With one thread and the `schedutil` governor, the program needs up to 24% more t
 | `tools/compare_tokenizers.py` | Trains and evaluates one model for each tokenizer. It needs only Python 3. |
 | `tools/convention/` | Checks the code rules that the linter does not check. |
 | `tools/benchcheck/`, `baseline/` | Compares the benchmarks with the baseline of each machine. |
+| `docs/` | The algorithms as pictures (SVG), with the steps in text. Start at `docs/README.md`. The other pages are in subfolders. |
 | `checks/` | The reference files of the `check` command: JSON text with the settings, the start values and the PyTorch results of a small random model. |
 | `out-*/ckpt.bin`, `vocab/*.bin` | Model files and vocabulary files. `tools/export.py` and `train` make them. |
 | `LICENSE` | The MIT license. |

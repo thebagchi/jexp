@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="636" viewBox="0 0 1000 636">
+  <title>The Phases of the Work</title>
+  <defs>
+    <style>
+      .box { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.5; }
+      .attn { fill: #fdf1e3; stroke: #b7712a; stroke-width: 1.5; }
+      .out { fill: #f2f2f2; stroke: #555; stroke-width: 1.5; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .shp { font-size: 13px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .grid { stroke: #ececec; stroke-width: 1; fill: none; }
+    </style>
+  </defs>
+  <rect width="1000" height="636" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The Phases of the Work</text>
+  <path d="M360,86 L360,536" class="grid"/>
+  <text x="385" y="74" class="c sm">11</text>
+  <path d="M410,86 L410,536" class="grid"/>
+  <text x="435" y="74" class="c sm">12</text>
+  <path d="M460,86 L460,536" class="grid"/>
+  <text x="485" y="74" class="c sm">13</text>
+  <path d="M510,86 L510,536" class="grid"/>
+  <text x="535" y="74" class="c sm">14</text>
+  <path d="M560,86 L560,536" class="grid"/>
+  <text x="585" y="74" class="c sm">15</text>
+  <path d="M610,86 L610,536" class="grid"/>
+  <text x="635" y="74" class="c sm">16</text>
+  <path d="M660,86 L660,536" class="grid"/>
+  <text x="685" y="74" class="c sm">17</text>
+  <path d="M710,86 L710,536" class="grid"/>
+  <text x="735" y="74" class="c sm">18</text>
+  <path d="M760,86 L760,536" class="grid"/>
+  <text x="785" y="74" class="c sm">19</text>
+  <path d="M810,86 L810,536" class="grid"/>
+  <text x="835" y="74" class="c sm">20</text>
+  <path d="M860,86 L860,536" class="grid"/>
+  <text x="885" y="74" class="c sm">21</text>
+  <path d="M910,86 L910,536" class="grid"/>
+  <text x="935" y="74" class="c sm">22</text>
+  <path d="M960,86 L960,536" class="grid"/>
+  <text x="660" y="52" class="c shp">Day of December 2026</text>
+  <text x="40" y="116" class="l">Phase 1: The Model Maths</text>
+  <rect x="363" y="104" width="44" height="24" rx="4" class="box"/>
+  <text x="40" y="156" class="l">Phase 2: Model Files and Sampling</text>
+  <rect x="363" y="144" width="44" height="24" rx="4" class="box"/>
+  <text x="40" y="196" class="l">Phase 3: Training</text>
+  <rect x="413" y="184" width="44" height="24" rx="4" class="box"/>
+  <text x="40" y="236" class="l">Phase 4: Speed</text>
+  <rect x="413" y="224" width="144" height="24" rx="4" class="attn"/>
+  <text x="40" y="276" class="l">Phase 4: Package Layout, SIMD Library</text>
+  <rect x="413" y="264" width="94" height="24" rx="4" class="out"/>
+  <text x="40" y="316" class="l">Phase 5: GPT-2 124M</text>
+  <rect x="413" y="304" width="144" height="24" rx="4" class="box"/>
+  <text x="40" y="356" class="l">Later: Tokenizers</text>
+  <rect x="563" y="344" width="194" height="24" rx="4" class="box"/>
+  <text x="40" y="396" class="l">Later: GGUF Files</text>
+  <rect x="763" y="384" width="144" height="24" rx="4" class="box"/>
+  <text x="40" y="436" class="l">Later: Checks and Benchmarks</text>
+  <rect x="763" y="424" width="94" height="24" rx="4" class="out"/>
+  <text x="40" y="476" class="l">Later: Faster Tokenizers and Files</text>
+  <rect x="813" y="464" width="144" height="24" rx="4" class="attn"/>
+  <text x="40" y="516" class="l">Later: Quantized Weights</text>
+  <rect x="763" y="504" width="194" height="24" rx="4" class="box"/>
+  <rect x="30" y="560" width="940" height="56" rx="8" class="leg"/>
+  <text x="46" y="582" class="lgt">Legend</text>
+  <rect x="46" y="594" width="26" height="14" rx="2" class="box"/>
+  <text x="80" y="601" class="l">new parts of the program</text>
+  <rect x="330" y="594" width="26" height="14" rx="2" class="attn"/>
+  <text x="364" y="601" class="l">the same results, in less time</text>
+  <rect x="650" y="594" width="26" height="14" rx="2" class="out"/>
+  <text x="684" y="601" class="l">the structure and the checks</text>
+</svg>

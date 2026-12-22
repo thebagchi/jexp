@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="530" viewBox="0 0 1000 530">
+  <title>Encode and Decode, with Numbers</title>
+  <defs>
+    <style>
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tv { fill: #dcefe1; stroke: #2a8a4a; stroke-width: 1.2; }
+      .tx { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.2; }
+      .num { font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+    </style>
+  </defs>
+  <rect width="1000" height="530" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">Encode and Decode, with Numbers</text>
+  <text x="40" y="70" class="l lbl">One block of 8 values here (a real block has 32 or 128 values)</text>
+  <text x="158" y="105" class="r">the values x</text>
+  <rect x="170" y="90" width="70" height="30" rx="0" class="tx"/>
+  <text x="205" y="105" class="num">0.42</text>
+  <rect x="240" y="90" width="70" height="30" rx="0" class="tx"/>
+  <text x="275" y="105" class="num">−1.60</text>
+  <rect x="310" y="90" width="70" height="30" rx="0" class="tx"/>
+  <text x="345" y="105" class="num">0.07</text>
+  <rect x="380" y="90" width="70" height="30" rx="0" class="tx"/>
+  <text x="415" y="105" class="num">0.90</text>
+  <rect x="450" y="90" width="70" height="30" rx="0" class="tx"/>
+  <text x="485" y="105" class="num">−0.33</text>
+  <rect x="520" y="90" width="70" height="30" rx="0" class="tx"/>
+  <text x="555" y="105" class="num">1.20</text>
+  <rect x="590" y="90" width="70" height="30" rx="0" class="tx"/>
+  <text x="625" y="105" class="num">−0.05</text>
+  <rect x="660" y="90" width="70" height="30" rx="0" class="tx"/>
+  <text x="695" y="105" class="num">0.60</text>
+  <text x="158" y="165" class="r">Q8: q</text>
+  <rect x="170" y="150" width="70" height="30" rx="0" class="tq"/>
+  <text x="205" y="165" class="num">33</text>
+  <rect x="240" y="150" width="70" height="30" rx="0" class="tq"/>
+  <text x="275" y="165" class="num">−127</text>
+  <rect x="310" y="150" width="70" height="30" rx="0" class="tq"/>
+  <text x="345" y="165" class="num">6</text>
+  <rect x="380" y="150" width="70" height="30" rx="0" class="tq"/>
+  <text x="415" y="165" class="num">71</text>
+  <rect x="450" y="150" width="70" height="30" rx="0" class="tq"/>
+  <text x="485" y="165" class="num">−26</text>
+  <rect x="520" y="150" width="70" height="30" rx="0" class="tq"/>
+  <text x="555" y="165" class="num">95</text>
+  <rect x="590" y="150" width="70" height="30" rx="0" class="tq"/>
+  <text x="625" y="165" class="num">−4</text>
+  <rect x="660" y="150" width="70" height="30" rx="0" class="tq"/>
+  <text x="695" y="165" class="num">48</text>
+  <text x="158" y="195" class="r">Q8: value</text>
+  <rect x="170" y="180" width="70" height="30" rx="0" class="tv"/>
+  <text x="205" y="195" class="num">0.42</text>
+  <rect x="240" y="180" width="70" height="30" rx="0" class="tv"/>
+  <text x="275" y="195" class="num">−1.60</text>
+  <rect x="310" y="180" width="70" height="30" rx="0" class="tv"/>
+  <text x="345" y="195" class="num">0.08</text>
+  <rect x="380" y="180" width="70" height="30" rx="0" class="tv"/>
+  <text x="415" y="195" class="num">0.89</text>
+  <rect x="450" y="180" width="70" height="30" rx="0" class="tv"/>
+  <text x="485" y="195" class="num">−0.33</text>
+  <rect x="520" y="180" width="70" height="30" rx="0" class="tv"/>
+  <text x="555" y="195" class="num">1.20</text>
+  <rect x="590" y="180" width="70" height="30" rx="0" class="tv"/>
+  <text x="625" y="195" class="num">−0.05</text>
+  <rect x="660" y="180" width="70" height="30" rx="0" class="tv"/>
+  <text x="695" y="195" class="num">0.60</text>
+  <text x="746" y="165" class="l sm">d = 1.6 / 127 = 0.0126</text>
+  <text x="746" y="195" class="l sm">largest error: 0.01</text>
+  <text x="158" y="245" class="r">Q4: q</text>
+  <rect x="170" y="230" width="70" height="30" rx="0" class="tq"/>
+  <text x="205" y="245" class="num">10</text>
+  <rect x="240" y="230" width="70" height="30" rx="0" class="tq"/>
+  <text x="275" y="245" class="num">0</text>
+  <rect x="310" y="230" width="70" height="30" rx="0" class="tq"/>
+  <text x="345" y="245" class="num">8</text>
+  <rect x="380" y="230" width="70" height="30" rx="0" class="tq"/>
+  <text x="415" y="245" class="num">13</text>
+  <rect x="450" y="230" width="70" height="30" rx="0" class="tq"/>
+  <text x="485" y="245" class="num">6</text>
+  <rect x="520" y="230" width="70" height="30" rx="0" class="tq"/>
+  <text x="555" y="245" class="num">14</text>
+  <rect x="590" y="230" width="70" height="30" rx="0" class="tq"/>
+  <text x="625" y="245" class="num">8</text>
+  <rect x="660" y="230" width="70" height="30" rx="0" class="tq"/>
+  <text x="695" y="245" class="num">11</text>
+  <text x="158" y="275" class="r">Q4: value</text>
+  <rect x="170" y="260" width="70" height="30" rx="0" class="tv"/>
+  <text x="205" y="275" class="num">0.40</text>
+  <rect x="240" y="260" width="70" height="30" rx="0" class="tv"/>
+  <text x="275" y="275" class="num">−1.60</text>
+  <rect x="310" y="260" width="70" height="30" rx="0" class="tv"/>
+  <text x="345" y="275" class="num">0.00</text>
+  <rect x="380" y="260" width="70" height="30" rx="0" class="tv"/>
+  <text x="415" y="275" class="num">1.00</text>
+  <rect x="450" y="260" width="70" height="30" rx="0" class="tv"/>
+  <text x="485" y="275" class="num">−0.40</text>
+  <rect x="520" y="260" width="70" height="30" rx="0" class="tv"/>
+  <text x="555" y="275" class="num">1.20</text>
+  <rect x="590" y="260" width="70" height="30" rx="0" class="tv"/>
+  <text x="625" y="275" class="num">0.00</text>
+  <rect x="660" y="260" width="70" height="30" rx="0" class="tv"/>
+  <text x="695" y="275" class="num">0.60</text>
+  <text x="746" y="245" class="l sm">d = −(−1.6) / 8 = 0.2</text>
+  <text x="746" y="275" class="l sm">largest error: 0.10</text>
+  <text x="158" y="325" class="r">Q1: q</text>
+  <rect x="170" y="310" width="70" height="30" rx="0" class="tq"/>
+  <text x="205" y="325" class="num">1</text>
+  <rect x="240" y="310" width="70" height="30" rx="0" class="tq"/>
+  <text x="275" y="325" class="num">0</text>
+  <rect x="310" y="310" width="70" height="30" rx="0" class="tq"/>
+  <text x="345" y="325" class="num">1</text>
+  <rect x="380" y="310" width="70" height="30" rx="0" class="tq"/>
+  <text x="415" y="325" class="num">1</text>
+  <rect x="450" y="310" width="70" height="30" rx="0" class="tq"/>
+  <text x="485" y="325" class="num">0</text>
+  <rect x="520" y="310" width="70" height="30" rx="0" class="tq"/>
+  <text x="555" y="325" class="num">1</text>
+  <rect x="590" y="310" width="70" height="30" rx="0" class="tq"/>
+  <text x="625" y="325" class="num">0</text>
+  <rect x="660" y="310" width="70" height="30" rx="0" class="tq"/>
+  <text x="695" y="325" class="num">1</text>
+  <text x="158" y="355" class="r">Q1: value</text>
+  <rect x="170" y="340" width="70" height="30" rx="0" class="tv"/>
+  <text x="205" y="355" class="num">0.65</text>
+  <rect x="240" y="340" width="70" height="30" rx="0" class="tv"/>
+  <text x="275" y="355" class="num">−0.65</text>
+  <rect x="310" y="340" width="70" height="30" rx="0" class="tv"/>
+  <text x="345" y="355" class="num">0.65</text>
+  <rect x="380" y="340" width="70" height="30" rx="0" class="tv"/>
+  <text x="415" y="355" class="num">0.65</text>
+  <rect x="450" y="340" width="70" height="30" rx="0" class="tv"/>
+  <text x="485" y="355" class="num">−0.65</text>
+  <rect x="520" y="340" width="70" height="30" rx="0" class="tv"/>
+  <text x="555" y="355" class="num">0.65</text>
+  <rect x="590" y="340" width="70" height="30" rx="0" class="tv"/>
+  <text x="625" y="355" class="num">−0.65</text>
+  <rect x="660" y="340" width="70" height="30" rx="0" class="tv"/>
+  <text x="695" y="355" class="num">0.65</text>
+  <text x="746" y="325" class="l sm">d = mean |x| = 0.646</text>
+  <text x="746" y="355" class="l sm">largest error: 0.95</text>
+  <rect x="30" y="390" width="940" height="120" rx="8" class="leg"/>
+  <text x="46" y="412" class="lgt">How</text>
+  <text x="46" y="436" class="l">Q8: q = round(x / d). The largest value, −1.6, becomes −127. The error is at most d / 2.</text>
+  <text x="46" y="456" class="l">Q4: q = x / d + 8.5, rounded down, at most 15. −1.6 becomes 0, so q − 8 = −8; a value near 0 becomes 8.</text>
+  <text x="46" y="476" class="l">Q1: only the sign stays. All values get the same size: the mean size of the block.</text>
+  <text x="46" y="496" class="l">Q1 loses the most. It is for models that are trained for 1-bit weights.</text>
+</svg>

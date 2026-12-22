@@ -1,0 +1,274 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="574" viewBox="0 0 1000 574">
+  <title>BPE Training: Join the Most Frequent Pair</title>
+  <defs>
+    <style>
+      .tv { fill: #dcefe1; stroke: #2a8a4a; stroke-width: 1.2; }
+      .cell { fill: #ffffff; stroke: #9aa7bd; stroke-width: 1; }
+      .num { font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+    </style>
+  </defs>
+  <rect width="1000" height="574" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">BPE Training: Join the Most Frequent Pair</text>
+  <text x="500" y="60" class="c sm">A text with 5 different words; each word is in the text as often as its count. ␣ is a space. Green: the new token.</text>
+  <text x="60" y="100" class="l">Join: token = id, count</text>
+  <text x="294" y="100" class="l">␣hug × 10</text>
+  <text x="429" y="100" class="l">␣pug × 5</text>
+  <text x="564" y="100" class="l">␣pun × 12</text>
+  <text x="699" y="100" class="l">␣bun × 4</text>
+  <text x="834" y="100" class="l">␣hugs × 5</text>
+  <text x="60" y="129" class="l sm">start: one token for each byte</text>
+  <rect x="290" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="300.5" y="129" class="num">␣</text>
+  <rect x="314" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="324.5" y="129" class="num">h</text>
+  <rect x="338" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="348.5" y="129" class="num">u</text>
+  <rect x="362" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="372.5" y="129" class="num">g</text>
+  <rect x="425" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="435.5" y="129" class="num">␣</text>
+  <rect x="449" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="459.5" y="129" class="num">p</text>
+  <rect x="473" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="483.5" y="129" class="num">u</text>
+  <rect x="497" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="507.5" y="129" class="num">g</text>
+  <rect x="560" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="570.5" y="129" class="num">␣</text>
+  <rect x="584" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="594.5" y="129" class="num">p</text>
+  <rect x="608" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="618.5" y="129" class="num">u</text>
+  <rect x="632" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="642.5" y="129" class="num">n</text>
+  <rect x="695" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="705.5" y="129" class="num">␣</text>
+  <rect x="719" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="729.5" y="129" class="num">b</text>
+  <rect x="743" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="753.5" y="129" class="num">u</text>
+  <rect x="767" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="777.5" y="129" class="num">n</text>
+  <rect x="830" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="840.5" y="129" class="num">␣</text>
+  <rect x="854" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="864.5" y="129" class="num">h</text>
+  <rect x="878" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="888.5" y="129" class="num">u</text>
+  <rect x="902" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="912.5" y="129" class="num">g</text>
+  <rect x="926" y="116" width="21" height="26" rx="3" class="cell"/>
+  <text x="936.5" y="129" class="num">s</text>
+  <text x="40" y="169" class="l sm">1</text>
+  <text x="60" y="169" class="l">ug = 256, count 20</text>
+  <rect x="290" y="156" width="21" height="26" rx="3" class="cell"/>
+  <text x="300.5" y="169" class="num">␣</text>
+  <rect x="314" y="156" width="21" height="26" rx="3" class="cell"/>
+  <text x="324.5" y="169" class="num">h</text>
+  <rect x="338" y="156" width="30" height="26" rx="3" class="tv"/>
+  <text x="353" y="169" class="num">ug</text>
+  <rect x="425" y="156" width="21" height="26" rx="3" class="cell"/>
+  <text x="435.5" y="169" class="num">␣</text>
+  <rect x="449" y="156" width="21" height="26" rx="3" class="cell"/>
+  <text x="459.5" y="169" class="num">p</text>
+  <rect x="473" y="156" width="30" height="26" rx="3" class="tv"/>
+  <text x="488" y="169" class="num">ug</text>
+  <rect x="560" y="156" width="21" height="26" rx="3" class="cell"/>
+  <text x="570.5" y="169" class="num">␣</text>
+  <rect x="584" y="156" width="21" height="26" rx="3" class="cell"/>
+  <text x="594.5" y="169" class="num">p</text>
+  <rect x="608" y="156" width="21" height="26" rx="3" class="cell"/>
+  <text x="618.5" y="169" class="num">u</text>
+  <rect x="632" y="156" width="21" height="26" rx="3" class="cell"/>
+  <text x="642.5" y="169" class="num">n</text>
+  <rect x="695" y="156" width="21" height="26" rx="3" class="cell"/>
+  <text x="705.5" y="169" class="num">␣</text>
+  <rect x="719" y="156" width="21" height="26" rx="3" class="cell"/>
+  <text x="729.5" y="169" class="num">b</text>
+  <rect x="743" y="156" width="21" height="26" rx="3" class="cell"/>
+  <text x="753.5" y="169" class="num">u</text>
+  <rect x="767" y="156" width="21" height="26" rx="3" class="cell"/>
+  <text x="777.5" y="169" class="num">n</text>
+  <rect x="830" y="156" width="21" height="26" rx="3" class="cell"/>
+  <text x="840.5" y="169" class="num">␣</text>
+  <rect x="854" y="156" width="21" height="26" rx="3" class="cell"/>
+  <text x="864.5" y="169" class="num">h</text>
+  <rect x="878" y="156" width="30" height="26" rx="3" class="tv"/>
+  <text x="893" y="169" class="num">ug</text>
+  <rect x="911" y="156" width="21" height="26" rx="3" class="cell"/>
+  <text x="921.5" y="169" class="num">s</text>
+  <text x="40" y="209" class="l sm">2</text>
+  <text x="60" y="209" class="l">␣p = 257, count 17</text>
+  <rect x="290" y="196" width="21" height="26" rx="3" class="cell"/>
+  <text x="300.5" y="209" class="num">␣</text>
+  <rect x="314" y="196" width="21" height="26" rx="3" class="cell"/>
+  <text x="324.5" y="209" class="num">h</text>
+  <rect x="338" y="196" width="30" height="26" rx="3" class="cell"/>
+  <text x="353" y="209" class="num">ug</text>
+  <rect x="425" y="196" width="30" height="26" rx="3" class="tv"/>
+  <text x="440" y="209" class="num">␣p</text>
+  <rect x="458" y="196" width="30" height="26" rx="3" class="cell"/>
+  <text x="473" y="209" class="num">ug</text>
+  <rect x="560" y="196" width="30" height="26" rx="3" class="tv"/>
+  <text x="575" y="209" class="num">␣p</text>
+  <rect x="593" y="196" width="21" height="26" rx="3" class="cell"/>
+  <text x="603.5" y="209" class="num">u</text>
+  <rect x="617" y="196" width="21" height="26" rx="3" class="cell"/>
+  <text x="627.5" y="209" class="num">n</text>
+  <rect x="695" y="196" width="21" height="26" rx="3" class="cell"/>
+  <text x="705.5" y="209" class="num">␣</text>
+  <rect x="719" y="196" width="21" height="26" rx="3" class="cell"/>
+  <text x="729.5" y="209" class="num">b</text>
+  <rect x="743" y="196" width="21" height="26" rx="3" class="cell"/>
+  <text x="753.5" y="209" class="num">u</text>
+  <rect x="767" y="196" width="21" height="26" rx="3" class="cell"/>
+  <text x="777.5" y="209" class="num">n</text>
+  <rect x="830" y="196" width="21" height="26" rx="3" class="cell"/>
+  <text x="840.5" y="209" class="num">␣</text>
+  <rect x="854" y="196" width="21" height="26" rx="3" class="cell"/>
+  <text x="864.5" y="209" class="num">h</text>
+  <rect x="878" y="196" width="30" height="26" rx="3" class="cell"/>
+  <text x="893" y="209" class="num">ug</text>
+  <rect x="911" y="196" width="21" height="26" rx="3" class="cell"/>
+  <text x="921.5" y="209" class="num">s</text>
+  <text x="40" y="249" class="l sm">3</text>
+  <text x="60" y="249" class="l">un = 258, count 16</text>
+  <rect x="290" y="236" width="21" height="26" rx="3" class="cell"/>
+  <text x="300.5" y="249" class="num">␣</text>
+  <rect x="314" y="236" width="21" height="26" rx="3" class="cell"/>
+  <text x="324.5" y="249" class="num">h</text>
+  <rect x="338" y="236" width="30" height="26" rx="3" class="cell"/>
+  <text x="353" y="249" class="num">ug</text>
+  <rect x="425" y="236" width="30" height="26" rx="3" class="cell"/>
+  <text x="440" y="249" class="num">␣p</text>
+  <rect x="458" y="236" width="30" height="26" rx="3" class="cell"/>
+  <text x="473" y="249" class="num">ug</text>
+  <rect x="560" y="236" width="30" height="26" rx="3" class="cell"/>
+  <text x="575" y="249" class="num">␣p</text>
+  <rect x="593" y="236" width="30" height="26" rx="3" class="tv"/>
+  <text x="608" y="249" class="num">un</text>
+  <rect x="695" y="236" width="21" height="26" rx="3" class="cell"/>
+  <text x="705.5" y="249" class="num">␣</text>
+  <rect x="719" y="236" width="21" height="26" rx="3" class="cell"/>
+  <text x="729.5" y="249" class="num">b</text>
+  <rect x="743" y="236" width="30" height="26" rx="3" class="tv"/>
+  <text x="758" y="249" class="num">un</text>
+  <rect x="830" y="236" width="21" height="26" rx="3" class="cell"/>
+  <text x="840.5" y="249" class="num">␣</text>
+  <rect x="854" y="236" width="21" height="26" rx="3" class="cell"/>
+  <text x="864.5" y="249" class="num">h</text>
+  <rect x="878" y="236" width="30" height="26" rx="3" class="cell"/>
+  <text x="893" y="249" class="num">ug</text>
+  <rect x="911" y="236" width="21" height="26" rx="3" class="cell"/>
+  <text x="921.5" y="249" class="num">s</text>
+  <text x="40" y="289" class="l sm">4</text>
+  <text x="60" y="289" class="l">␣h = 259, count 15</text>
+  <rect x="290" y="276" width="30" height="26" rx="3" class="tv"/>
+  <text x="305" y="289" class="num">␣h</text>
+  <rect x="323" y="276" width="30" height="26" rx="3" class="cell"/>
+  <text x="338" y="289" class="num">ug</text>
+  <rect x="425" y="276" width="30" height="26" rx="3" class="cell"/>
+  <text x="440" y="289" class="num">␣p</text>
+  <rect x="458" y="276" width="30" height="26" rx="3" class="cell"/>
+  <text x="473" y="289" class="num">ug</text>
+  <rect x="560" y="276" width="30" height="26" rx="3" class="cell"/>
+  <text x="575" y="289" class="num">␣p</text>
+  <rect x="593" y="276" width="30" height="26" rx="3" class="cell"/>
+  <text x="608" y="289" class="num">un</text>
+  <rect x="695" y="276" width="21" height="26" rx="3" class="cell"/>
+  <text x="705.5" y="289" class="num">␣</text>
+  <rect x="719" y="276" width="21" height="26" rx="3" class="cell"/>
+  <text x="729.5" y="289" class="num">b</text>
+  <rect x="743" y="276" width="30" height="26" rx="3" class="cell"/>
+  <text x="758" y="289" class="num">un</text>
+  <rect x="830" y="276" width="30" height="26" rx="3" class="tv"/>
+  <text x="845" y="289" class="num">␣h</text>
+  <rect x="863" y="276" width="30" height="26" rx="3" class="cell"/>
+  <text x="878" y="289" class="num">ug</text>
+  <rect x="896" y="276" width="21" height="26" rx="3" class="cell"/>
+  <text x="906.5" y="289" class="num">s</text>
+  <text x="40" y="329" class="l sm">5</text>
+  <text x="60" y="329" class="l">␣hug = 260, count 15</text>
+  <rect x="290" y="316" width="48" height="26" rx="3" class="tv"/>
+  <text x="314" y="329" class="num">␣hug</text>
+  <rect x="425" y="316" width="30" height="26" rx="3" class="cell"/>
+  <text x="440" y="329" class="num">␣p</text>
+  <rect x="458" y="316" width="30" height="26" rx="3" class="cell"/>
+  <text x="473" y="329" class="num">ug</text>
+  <rect x="560" y="316" width="30" height="26" rx="3" class="cell"/>
+  <text x="575" y="329" class="num">␣p</text>
+  <rect x="593" y="316" width="30" height="26" rx="3" class="cell"/>
+  <text x="608" y="329" class="num">un</text>
+  <rect x="695" y="316" width="21" height="26" rx="3" class="cell"/>
+  <text x="705.5" y="329" class="num">␣</text>
+  <rect x="719" y="316" width="21" height="26" rx="3" class="cell"/>
+  <text x="729.5" y="329" class="num">b</text>
+  <rect x="743" y="316" width="30" height="26" rx="3" class="cell"/>
+  <text x="758" y="329" class="num">un</text>
+  <rect x="830" y="316" width="48" height="26" rx="3" class="tv"/>
+  <text x="854" y="329" class="num">␣hug</text>
+  <rect x="881" y="316" width="21" height="26" rx="3" class="cell"/>
+  <text x="891.5" y="329" class="num">s</text>
+  <text x="40" y="369" class="l sm">6</text>
+  <text x="60" y="369" class="l">␣pun = 261, count 12</text>
+  <rect x="290" y="356" width="48" height="26" rx="3" class="cell"/>
+  <text x="314" y="369" class="num">␣hug</text>
+  <rect x="425" y="356" width="30" height="26" rx="3" class="cell"/>
+  <text x="440" y="369" class="num">␣p</text>
+  <rect x="458" y="356" width="30" height="26" rx="3" class="cell"/>
+  <text x="473" y="369" class="num">ug</text>
+  <rect x="560" y="356" width="48" height="26" rx="3" class="tv"/>
+  <text x="584" y="369" class="num">␣pun</text>
+  <rect x="695" y="356" width="21" height="26" rx="3" class="cell"/>
+  <text x="705.5" y="369" class="num">␣</text>
+  <rect x="719" y="356" width="21" height="26" rx="3" class="cell"/>
+  <text x="729.5" y="369" class="num">b</text>
+  <rect x="743" y="356" width="30" height="26" rx="3" class="cell"/>
+  <text x="758" y="369" class="num">un</text>
+  <rect x="830" y="356" width="48" height="26" rx="3" class="cell"/>
+  <text x="854" y="369" class="num">␣hug</text>
+  <rect x="881" y="356" width="21" height="26" rx="3" class="cell"/>
+  <text x="891.5" y="369" class="num">s</text>
+  <text x="40" y="409" class="l sm">7</text>
+  <text x="60" y="409" class="l">␣pug = 262, count 5</text>
+  <rect x="290" y="396" width="48" height="26" rx="3" class="cell"/>
+  <text x="314" y="409" class="num">␣hug</text>
+  <rect x="425" y="396" width="48" height="26" rx="3" class="tv"/>
+  <text x="449" y="409" class="num">␣pug</text>
+  <rect x="560" y="396" width="48" height="26" rx="3" class="cell"/>
+  <text x="584" y="409" class="num">␣pun</text>
+  <rect x="695" y="396" width="21" height="26" rx="3" class="cell"/>
+  <text x="705.5" y="409" class="num">␣</text>
+  <rect x="719" y="396" width="21" height="26" rx="3" class="cell"/>
+  <text x="729.5" y="409" class="num">b</text>
+  <rect x="743" y="396" width="30" height="26" rx="3" class="cell"/>
+  <text x="758" y="409" class="num">un</text>
+  <rect x="830" y="396" width="48" height="26" rx="3" class="cell"/>
+  <text x="854" y="409" class="num">␣hug</text>
+  <rect x="881" y="396" width="21" height="26" rx="3" class="cell"/>
+  <text x="891.5" y="409" class="num">s</text>
+  <text x="40" y="449" class="l sm">8</text>
+  <text x="60" y="449" class="l">␣hugs = 263, count 5</text>
+  <rect x="290" y="436" width="48" height="26" rx="3" class="cell"/>
+  <text x="314" y="449" class="num">␣hug</text>
+  <rect x="425" y="436" width="48" height="26" rx="3" class="cell"/>
+  <text x="449" y="449" class="num">␣pug</text>
+  <rect x="560" y="436" width="48" height="26" rx="3" class="cell"/>
+  <text x="584" y="449" class="num">␣pun</text>
+  <rect x="695" y="436" width="21" height="26" rx="3" class="cell"/>
+  <text x="705.5" y="449" class="num">␣</text>
+  <rect x="719" y="436" width="21" height="26" rx="3" class="cell"/>
+  <text x="729.5" y="449" class="num">b</text>
+  <rect x="743" y="436" width="30" height="26" rx="3" class="cell"/>
+  <text x="758" y="449" class="num">un</text>
+  <rect x="830" y="436" width="57" height="26" rx="3" class="tv"/>
+  <text x="858.5" y="449" class="num">␣hugs</text>
+  <text x="40" y="500" class="l sm">Each round counts the pairs of tokens next to each other, with the count of each word, and joins the pair with the highest count in all words.</text>
+  <text x="40" y="520" class="l sm">Join 4: ␣h and hug both have the count 15; ␣h is shorter. Join 7: ␣pug and ␣hugs both have 5; ␣pug is shorter.</text>
+  <text x="40" y="540" class="l sm">After join 8, ␣bun is still ␣ b un: the vocabulary is full (264 tokens), so ␣b (count 4) gets no token.</text>
+</svg>

@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="452" viewBox="0 0 1000 452">
+  <title>One Text, Four Split Rules</title>
+  <defs>
+    <style>
+      .box { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.5; }
+      .attn { fill: #fdf1e3; stroke: #b7712a; stroke-width: 1.5; }
+      .cell { fill: #ffffff; stroke: #9aa7bd; stroke-width: 1; }
+      .num { font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .lgk { font-weight: bold; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1000" height="452" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">One Text, Four Split Rules</text>
+  <text x="30" y="81" class="l lbl">The text</text>
+  <rect x="236" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="252" y="81" class="num">I</text>
+  <text x="252" y="110" class="c sm">0</text>
+  <rect x="268" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="284" y="81" class="num">'</text>
+  <text x="284" y="110" class="c sm">1</text>
+  <rect x="300" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="316" y="81" class="num">M</text>
+  <text x="316" y="110" class="c sm">2</text>
+  <rect x="332" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="348" y="81" class="num">␣</text>
+  <text x="348" y="110" class="c sm">3</text>
+  <rect x="364" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="380" y="81" class="num">␣</text>
+  <text x="380" y="110" class="c sm">4</text>
+  <rect x="396" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="412" y="81" class="num">a</text>
+  <text x="412" y="110" class="c sm">5</text>
+  <rect x="428" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="444" y="81" class="num">t</text>
+  <text x="444" y="110" class="c sm">6</text>
+  <rect x="460" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="476" y="81" class="num">␣</text>
+  <text x="476" y="110" class="c sm">7</text>
+  <rect x="492" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="508" y="81" class="num">1</text>
+  <text x="508" y="110" class="c sm">8</text>
+  <rect x="524" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="540" y="81" class="num">2</text>
+  <text x="540" y="110" class="c sm">9</text>
+  <rect x="556" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="572" y="81" class="num">3</text>
+  <text x="572" y="110" class="c sm">10</text>
+  <rect x="588" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="604" y="81" class="num">4</text>
+  <text x="604" y="110" class="c sm">11</text>
+  <rect x="620" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="636" y="81" class="num">5</text>
+  <text x="636" y="110" class="c sm">12</text>
+  <rect x="652" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="668" y="81" class="num">.</text>
+  <text x="668" y="110" class="c sm">13</text>
+  <rect x="684" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="700" y="81" class="num">↵</text>
+  <text x="700" y="110" class="c sm">14</text>
+  <rect x="716" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="732" y="81" class="num">(</text>
+  <text x="732" y="110" class="c sm">15</text>
+  <rect x="748" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="764" y="81" class="num">n</text>
+  <text x="764" y="110" class="c sm">16</text>
+  <rect x="780" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="796" y="81" class="num">o</text>
+  <text x="796" y="110" class="c sm">17</text>
+  <rect x="812" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="828" y="81" class="num">w</text>
+  <text x="828" y="110" class="c sm">18</text>
+  <rect x="844" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="860" y="81" class="num">)</text>
+  <text x="860" y="110" class="c sm">19</text>
+  <rect x="876" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="892" y="81" class="num">␣</text>
+  <text x="892" y="110" class="c sm">20</text>
+  <rect x="908" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="924" y="81" class="num">O</text>
+  <text x="924" y="110" class="c sm">21</text>
+  <rect x="940" y="64" width="32" height="34" rx="0" class="cell"/>
+  <text x="956" y="81" class="num">K</text>
+  <text x="956" y="110" class="c sm">22</text>
+  <text x="30" y="133" class="l">GPT-2</text>
+  <text x="30" y="151" class="l sm">12 pieces</text>
+  <rect x="238" y="124" width="28" height="34" rx="5" class="box"/>
+  <text x="252" y="141" class="num">I</text>
+  <rect x="270" y="124" width="28" height="34" rx="5" class="box"/>
+  <text x="284" y="141" class="num">'</text>
+  <rect x="302" y="124" width="28" height="34" rx="5" class="box"/>
+  <text x="316" y="141" class="num">M</text>
+  <rect x="334" y="124" width="28" height="34" rx="5" class="box"/>
+  <text x="348" y="141" class="num">␣</text>
+  <rect x="366" y="124" width="92" height="34" rx="5" class="box"/>
+  <text x="412" y="141" class="num">␣at</text>
+  <rect x="462" y="124" width="188" height="34" rx="5" class="box"/>
+  <text x="556" y="141" class="num">␣12345</text>
+  <rect x="654" y="124" width="28" height="34" rx="5" class="box"/>
+  <text x="668" y="141" class="num">.</text>
+  <rect x="686" y="124" width="28" height="34" rx="5" class="box"/>
+  <text x="700" y="141" class="num">↵</text>
+  <rect x="718" y="124" width="28" height="34" rx="5" class="box"/>
+  <text x="732" y="141" class="num">(</text>
+  <rect x="750" y="124" width="92" height="34" rx="5" class="box"/>
+  <text x="796" y="141" class="num">now</text>
+  <rect x="846" y="124" width="28" height="34" rx="5" class="box"/>
+  <text x="860" y="141" class="num">)</text>
+  <rect x="878" y="124" width="92" height="34" rx="5" class="box"/>
+  <text x="924" y="141" class="num">␣OK</text>
+  <text x="30" y="187" class="l">GPT-4</text>
+  <text x="30" y="205" class="l sm">11 pieces</text>
+  <rect x="238" y="178" width="28" height="34" rx="5" class="box"/>
+  <text x="252" y="195" class="num">I</text>
+  <rect x="270" y="178" width="60" height="34" rx="5" class="attn"/>
+  <text x="300" y="195" class="num">'M</text>
+  <rect x="334" y="178" width="28" height="34" rx="5" class="box"/>
+  <text x="348" y="195" class="num">␣</text>
+  <rect x="366" y="178" width="92" height="34" rx="5" class="box"/>
+  <text x="412" y="195" class="num">␣at</text>
+  <rect x="462" y="178" width="28" height="34" rx="5" class="attn"/>
+  <text x="476" y="195" class="num">␣</text>
+  <rect x="494" y="178" width="92" height="34" rx="5" class="attn"/>
+  <text x="540" y="195" class="num">123</text>
+  <rect x="590" y="178" width="60" height="34" rx="5" class="attn"/>
+  <text x="620" y="195" class="num">45</text>
+  <rect x="654" y="178" width="60" height="34" rx="5" class="attn"/>
+  <text x="684" y="195" class="num">.↵</text>
+  <rect x="718" y="178" width="124" height="34" rx="5" class="attn"/>
+  <text x="780" y="195" class="num">(now</text>
+  <rect x="846" y="178" width="28" height="34" rx="5" class="box"/>
+  <text x="860" y="195" class="num">)</text>
+  <rect x="878" y="178" width="92" height="34" rx="5" class="box"/>
+  <text x="924" y="195" class="num">␣OK</text>
+  <text x="30" y="241" class="l">Qwen 2, Qwen 3.5</text>
+  <text x="30" y="259" class="l sm">14 pieces</text>
+  <rect x="238" y="232" width="28" height="34" rx="5" class="box"/>
+  <text x="252" y="249" class="num">I</text>
+  <rect x="270" y="232" width="60" height="34" rx="5" class="attn"/>
+  <text x="300" y="249" class="num">'M</text>
+  <rect x="334" y="232" width="28" height="34" rx="5" class="box"/>
+  <text x="348" y="249" class="num">␣</text>
+  <rect x="366" y="232" width="92" height="34" rx="5" class="box"/>
+  <text x="412" y="249" class="num">␣at</text>
+  <rect x="462" y="232" width="28" height="34" rx="5" class="attn"/>
+  <text x="476" y="249" class="num">␣</text>
+  <rect x="494" y="232" width="28" height="34" rx="5" class="attn"/>
+  <text x="508" y="249" class="num">1</text>
+  <rect x="526" y="232" width="28" height="34" rx="5" class="attn"/>
+  <text x="540" y="249" class="num">2</text>
+  <rect x="558" y="232" width="28" height="34" rx="5" class="attn"/>
+  <text x="572" y="249" class="num">3</text>
+  <rect x="590" y="232" width="28" height="34" rx="5" class="attn"/>
+  <text x="604" y="249" class="num">4</text>
+  <rect x="622" y="232" width="28" height="34" rx="5" class="attn"/>
+  <text x="636" y="249" class="num">5</text>
+  <rect x="654" y="232" width="60" height="34" rx="5" class="attn"/>
+  <text x="684" y="249" class="num">.↵</text>
+  <rect x="718" y="232" width="124" height="34" rx="5" class="attn"/>
+  <text x="780" y="249" class="num">(now</text>
+  <rect x="846" y="232" width="28" height="34" rx="5" class="box"/>
+  <text x="860" y="249" class="num">)</text>
+  <rect x="878" y="232" width="92" height="34" rx="5" class="box"/>
+  <text x="924" y="249" class="num">␣OK</text>
+  <text x="30" y="295" class="l">SentencePiece</text>
+  <text x="30" y="313" class="l sm">6 pieces</text>
+  <rect x="238" y="286" width="92" height="34" rx="5" class="attn"/>
+  <text x="284" y="303" class="num">I'M</text>
+  <rect x="334" y="286" width="28" height="34" rx="5" class="box"/>
+  <text x="348" y="303" class="num">␣</text>
+  <rect x="366" y="286" width="92" height="34" rx="5" class="box"/>
+  <text x="412" y="303" class="num">␣at</text>
+  <rect x="462" y="286" width="220" height="34" rx="5" class="attn"/>
+  <text x="572" y="303" class="num">␣12345.</text>
+  <rect x="686" y="286" width="188" height="34" rx="5" class="attn"/>
+  <text x="780" y="303" class="num">↵(now)</text>
+  <rect x="878" y="286" width="92" height="34" rx="5" class="box"/>
+  <text x="924" y="303" class="num">␣OK</text>
+  <rect x="30" y="350" width="940" height="82" rx="8" class="leg"/>
+  <text x="46" y="372" class="lgt">Legend</text>
+  <text x="46" y="396" class="lgk">␣</text>
+  <text x="66" y="396" class="">a space</text>
+  <text x="46" y="418" class="lgk">↵</text>
+  <text x="66" y="418" class="">a new line</text>
+  <rect x="330" y="386" width="30" height="20" rx="4" class="box"/>
+  <text x="370" y="396" class="l">the same piece as GPT-2</text>
+  <rect x="330" y="408" width="30" height="20" rx="4" class="attn"/>
+  <text x="370" y="418" class="l">a piece that GPT-2 does not have</text>
+</svg>

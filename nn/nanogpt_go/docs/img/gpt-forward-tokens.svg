@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="960" viewBox="0 0 960 960">
+  <title>GPT-2 Forward Pass: One Column for Each Token</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <marker id="arrowo" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c0661c"/>
+    </marker>
+    <style>
+      .box { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.5; }
+      .out { fill: #f2f2f2; stroke: #555; stroke-width: 1.5; }
+      .good { fill: #e8f5ec; stroke: #2a8a4a; stroke-width: 1.5; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .thin { stroke: #b8b8b8; stroke-width: 1; fill: none; }
+      .hot { stroke: #c0661c; stroke-width: 2; fill: none; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .lgk { font-weight: bold; fill: #3b5b92; }
+      .big { font-size: 22px; fill: #777; }
+    </style>
+  </defs>
+  <rect width="960" height="960" fill="#ffffff"/>
+  <text x="480" y="32" class="ttl">GPT-2 Forward Pass: One Column for Each Token</text>
+  <rect x="258" y="683" width="84" height="34" rx="6" class="out"/>
+  <text x="300" y="700" class="c">The</text>
+  <rect x="403" y="683" width="84" height="34" rx="6" class="out"/>
+  <text x="445" y="700" class="c">cat</text>
+  <rect x="548" y="683" width="84" height="34" rx="6" class="out"/>
+  <text x="590" y="700" class="c">sat</text>
+  <rect x="693" y="683" width="84" height="34" rx="6" class="out"/>
+  <text x="735" y="700" class="c">on</text>
+  <rect x="838" y="683" width="84" height="34" rx="6" class="out"/>
+  <text x="880" y="700" class="c">the</text>
+  <text x="250" y="692" class="r">Token Ids</text>
+  <text x="250" y="710" class="r sm">one row of T = 5 tokens</text>
+  <rect x="258" y="598" width="84" height="34" rx="6" class="box"/>
+  <text x="300" y="615" class="c">x</text>
+  <rect x="403" y="598" width="84" height="34" rx="6" class="box"/>
+  <text x="445" y="615" class="c">x</text>
+  <rect x="548" y="598" width="84" height="34" rx="6" class="box"/>
+  <text x="590" y="615" class="c">x</text>
+  <rect x="693" y="598" width="84" height="34" rx="6" class="box"/>
+  <text x="735" y="615" class="c">x</text>
+  <rect x="838" y="598" width="84" height="34" rx="6" class="box"/>
+  <text x="880" y="615" class="c">x</text>
+  <text x="250" y="607" class="r">Token + Position</text>
+  <text x="250" y="625" class="r sm">Embedding</text>
+  <rect x="258" y="438" width="84" height="34" rx="6" class="box"/>
+  <text x="300" y="455" class="c">x</text>
+  <rect x="403" y="438" width="84" height="34" rx="6" class="box"/>
+  <text x="445" y="455" class="c">x</text>
+  <rect x="548" y="438" width="84" height="34" rx="6" class="box"/>
+  <text x="590" y="455" class="c">x</text>
+  <rect x="693" y="438" width="84" height="34" rx="6" class="box"/>
+  <text x="735" y="455" class="c">x</text>
+  <rect x="838" y="438" width="84" height="34" rx="6" class="box"/>
+  <text x="880" y="455" class="c">x</text>
+  <text x="250" y="447" class="r">Block 1</text>
+  <text x="250" y="465" class="r sm">attention, then MLP</text>
+  <rect x="258" y="298" width="84" height="34" rx="6" class="box"/>
+  <text x="300" y="315" class="c">x</text>
+  <rect x="403" y="298" width="84" height="34" rx="6" class="box"/>
+  <text x="445" y="315" class="c">x</text>
+  <rect x="548" y="298" width="84" height="34" rx="6" class="box"/>
+  <text x="590" y="315" class="c">x</text>
+  <rect x="693" y="298" width="84" height="34" rx="6" class="box"/>
+  <text x="735" y="315" class="c">x</text>
+  <rect x="838" y="298" width="84" height="34" rx="6" class="box"/>
+  <text x="880" y="315" class="c">x</text>
+  <text x="250" y="307" class="r">Block N</text>
+  <text x="250" y="325" class="r sm">the same steps</text>
+  <rect x="258" y="198" width="84" height="34" rx="6" class="box"/>
+  <text x="300" y="215" class="c">logits</text>
+  <rect x="403" y="198" width="84" height="34" rx="6" class="box"/>
+  <text x="445" y="215" class="c">logits</text>
+  <rect x="548" y="198" width="84" height="34" rx="6" class="box"/>
+  <text x="590" y="215" class="c">logits</text>
+  <rect x="693" y="198" width="84" height="34" rx="6" class="box"/>
+  <text x="735" y="215" class="c">logits</text>
+  <rect x="838" y="198" width="84" height="34" rx="6" class="box"/>
+  <text x="880" y="215" class="c">logits</text>
+  <text x="250" y="207" class="r">Layer Normalization</text>
+  <text x="250" y="225" class="r sm">and Output Layer</text>
+  <rect x="258" y="103" width="84" height="34" rx="6" class="good"/>
+  <text x="300" y="120" class="c">cat</text>
+  <rect x="403" y="103" width="84" height="34" rx="6" class="good"/>
+  <text x="445" y="120" class="c">sat</text>
+  <rect x="548" y="103" width="84" height="34" rx="6" class="good"/>
+  <text x="590" y="120" class="c">on</text>
+  <rect x="693" y="103" width="84" height="34" rx="6" class="good"/>
+  <text x="735" y="120" class="c">the</text>
+  <rect x="838" y="103" width="84" height="34" rx="6" class="good"/>
+  <text x="880" y="120" class="c">mat</text>
+  <text x="250" y="112" class="r">Next token</text>
+  <text x="250" y="130" class="r sm">the highest score</text>
+  <text x="250" y="385" class="r">Blocks 2 … N−1</text>
+  <path d="M300,683 L300,634" class="line" marker-end="url(#arrow)"/>
+  <path d="M300,598 L300,474" class="line" marker-end="url(#arrow)"/>
+  <path d="M300,438 V399" class="line"/>
+  <text x="300" y="385" class="c big">⋮</text>
+  <path d="M300,369 L300,334" class="line" marker-end="url(#arrow)"/>
+  <path d="M300,298 L300,234" class="line" marker-end="url(#arrow)"/>
+  <path d="M300,198 L300,139" class="line" marker-end="url(#arrow)"/>
+  <path d="M445,683 L445,634" class="line" marker-end="url(#arrow)"/>
+  <path d="M445,598 L445,474" class="line" marker-end="url(#arrow)"/>
+  <path d="M445,438 V399" class="line"/>
+  <text x="445" y="385" class="c big">⋮</text>
+  <path d="M445,369 L445,334" class="line" marker-end="url(#arrow)"/>
+  <path d="M445,298 L445,234" class="line" marker-end="url(#arrow)"/>
+  <path d="M445,198 L445,139" class="line" marker-end="url(#arrow)"/>
+  <path d="M590,683 L590,634" class="line" marker-end="url(#arrow)"/>
+  <path d="M590,598 L590,474" class="line" marker-end="url(#arrow)"/>
+  <path d="M590,438 V399" class="line"/>
+  <text x="590" y="385" class="c big">⋮</text>
+  <path d="M590,369 L590,334" class="line" marker-end="url(#arrow)"/>
+  <path d="M590,298 L590,234" class="line" marker-end="url(#arrow)"/>
+  <path d="M590,198 L590,139" class="line" marker-end="url(#arrow)"/>
+  <path d="M735,683 L735,634" class="line" marker-end="url(#arrow)"/>
+  <path d="M735,598 L735,474" class="hot" marker-end="url(#arrowo)"/>
+  <path d="M735,438 V399" class="line"/>
+  <text x="735" y="385" class="c big">⋮</text>
+  <path d="M735,369 L735,334" class="line" marker-end="url(#arrow)"/>
+  <path d="M735,298 L735,234" class="line" marker-end="url(#arrow)"/>
+  <path d="M735,198 L735,139" class="line" marker-end="url(#arrow)"/>
+  <path d="M880,683 L880,634" class="line" marker-end="url(#arrow)"/>
+  <path d="M880,598 L880,474" class="line" marker-end="url(#arrow)"/>
+  <path d="M880,438 V399" class="line"/>
+  <text x="880" y="385" class="c big">⋮</text>
+  <path d="M880,369 L880,334" class="line" marker-end="url(#arrow)"/>
+  <path d="M880,298 L880,234" class="line" marker-end="url(#arrow)"/>
+  <path d="M880,198 L880,139" class="line" marker-end="url(#arrow)"/>
+  <path d="M300,598 L437,474" class="thin"/>
+  <path d="M300,598 L574,474" class="thin"/>
+  <path d="M445,598 L582,474" class="thin"/>
+  <path d="M300,598 L711,474" class="hot" marker-end="url(#arrowo)"/>
+  <path d="M445,598 L719,474" class="hot" marker-end="url(#arrowo)"/>
+  <path d="M590,598 L727,474" class="hot" marker-end="url(#arrowo)"/>
+  <path d="M300,598 L848,474" class="thin"/>
+  <path d="M445,598 L856,474" class="thin"/>
+  <path d="M590,598 L864,474" class="thin"/>
+  <path d="M735,598 L872,474" class="thin"/>
+  <text x="40" y="760" class="l">Orange: in Block 1, the token “on” takes information from “The”, “cat”, “sat” and itself.</text>
+  <text x="40" y="782" class="l">Grey: the same for the other tokens. No line goes to an earlier token: the attention is causal.</text>
+  <text x="40" y="804" class="l">Each block does this again. The B rows of the batch go through the model side by side.</text>
+  <rect x="30" y="840" width="900" height="100" rx="8" class="leg"/>
+  <text x="46" y="862" class="lgt">Legend</text>
+  <text x="46" y="884" class="lgk">B</text>
+  <text x="66" y="884" class="">rows in the batch</text>
+  <text x="46" y="906" class="lgk">T</text>
+  <text x="66" y="906" class="">tokens in each row</text>
+  <text x="46" y="928" class="lgk">C</text>
+  <text x="66" y="928" class="">numbers for each token (model width)</text>
+  <text x="486" y="884" class="lgk">V</text>
+  <text x="506" y="884" class="">tokens in the vocabulary</text>
+  <text x="486" y="906" class="lgk">N</text>
+  <text x="506" y="906" class="">blocks (layers)</text>
+  <text x="486" y="928" class="lgk">H</text>
+  <text x="506" y="928" class="">attention heads</text>
+</svg>

@@ -1,0 +1,223 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="714" viewBox="0 0 1000 714">
+  <title>The Tile Kernel: a Small Block of Y in Registers</title>
+  <defs>
+    <style>
+      .cell { fill: #ffffff; stroke: #9aa7bd; stroke-width: 1; }
+      .chot { fill: none; stroke: #c0661c; stroke-width: 2.5; }
+      .num { font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .lgk { font-weight: bold; fill: #3b5b92; }
+      .big { font-size: 22px; fill: #777; }
+    </style>
+  </defs>
+  <rect width="1000" height="714" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The Tile Kernel: a Small Block of Y in Registers</text>
+  <rect x="90" y="80" width="38" height="38" rx="0" class="cell"/>
+  <text x="109" y="99" class="num">1</text>
+  <rect x="128" y="80" width="38" height="38" rx="0" class="cell"/>
+  <text x="147" y="99" class="num">2</text>
+  <rect x="166" y="80" width="38" height="38" rx="0" class="cell"/>
+  <text x="185" y="99" class="num">0</text>
+  <rect x="90" y="118" width="38" height="38" rx="0" class="cell"/>
+  <text x="109" y="137" class="num">0</text>
+  <rect x="128" y="118" width="38" height="38" rx="0" class="cell"/>
+  <text x="147" y="137" class="num">1</text>
+  <rect x="166" y="118" width="38" height="38" rx="0" class="cell"/>
+  <text x="185" y="137" class="num">1</text>
+  <rect x="90" y="156" width="38" height="38" rx="0" class="cell"/>
+  <text x="109" y="175" class="num">2</text>
+  <rect x="128" y="156" width="38" height="38" rx="0" class="cell"/>
+  <text x="147" y="175" class="num">0</text>
+  <rect x="166" y="156" width="38" height="38" rx="0" class="cell"/>
+  <text x="185" y="175" class="num">1</text>
+  <rect x="90" y="194" width="38" height="38" rx="0" class="cell"/>
+  <text x="109" y="213" class="num">1</text>
+  <rect x="128" y="194" width="38" height="38" rx="0" class="cell"/>
+  <text x="147" y="213" class="num">1</text>
+  <rect x="166" y="194" width="38" height="38" rx="0" class="cell"/>
+  <text x="185" y="213" class="num">1</text>
+  <text x="84" y="99" class="r sm">r1</text>
+  <text x="84" y="137" class="r sm">r2</text>
+  <text x="84" y="175" class="r sm">r3</text>
+  <text x="84" y="213" class="r sm">r4</text>
+  <text x="109" y="71" class="c sm">k1</text>
+  <text x="147" y="71" class="c sm">k2</text>
+  <text x="185" y="71" class="c sm">k3</text>
+  <text x="147" y="250" class="c">X: 4 rows, k = 3</text>
+  <rect x="88" y="78" width="42" height="156" rx="3" class="chot"/>
+  <text x="230" y="156" class="c big">×</text>
+  <rect x="270" y="99" width="38" height="38" rx="0" class="cell"/>
+  <text x="289" y="118" class="num">1</text>
+  <rect x="308" y="99" width="38" height="38" rx="0" class="cell"/>
+  <text x="327" y="118" class="num">0</text>
+  <rect x="346" y="99" width="38" height="38" rx="0" class="cell"/>
+  <text x="365" y="118" class="num">2</text>
+  <rect x="384" y="99" width="38" height="38" rx="0" class="cell"/>
+  <text x="403" y="118" class="num">1</text>
+  <rect x="270" y="137" width="38" height="38" rx="0" class="cell"/>
+  <text x="289" y="156" class="num">0</text>
+  <rect x="308" y="137" width="38" height="38" rx="0" class="cell"/>
+  <text x="327" y="156" class="num">1</text>
+  <rect x="346" y="137" width="38" height="38" rx="0" class="cell"/>
+  <text x="365" y="156" class="num">1</text>
+  <rect x="384" y="137" width="38" height="38" rx="0" class="cell"/>
+  <text x="403" y="156" class="num">0</text>
+  <rect x="270" y="175" width="38" height="38" rx="0" class="cell"/>
+  <text x="289" y="194" class="num">1</text>
+  <rect x="308" y="175" width="38" height="38" rx="0" class="cell"/>
+  <text x="327" y="194" class="num">1</text>
+  <rect x="346" y="175" width="38" height="38" rx="0" class="cell"/>
+  <text x="365" y="194" class="num">0</text>
+  <rect x="384" y="175" width="38" height="38" rx="0" class="cell"/>
+  <text x="403" y="194" class="num">2</text>
+  <text x="264" y="118" class="r sm">k1</text>
+  <text x="264" y="156" class="r sm">k2</text>
+  <text x="264" y="194" class="r sm">k3</text>
+  <text x="289" y="90" class="c sm">j1</text>
+  <text x="327" y="90" class="c sm">j2</text>
+  <text x="365" y="90" class="c sm">j3</text>
+  <text x="403" y="90" class="c sm">j4</text>
+  <text x="346" y="231" class="c">W: one panel, 4 columns</text>
+  <rect x="268" y="97" width="156" height="42" rx="3" class="chot"/>
+  <text x="462" y="156" class="c big">=</text>
+  <rect x="500" y="80" width="38" height="38" rx="0" class="cell"/>
+  <text x="519" y="99" class="num">1</text>
+  <rect x="538" y="80" width="38" height="38" rx="0" class="cell"/>
+  <text x="557" y="99" class="num">2</text>
+  <rect x="576" y="80" width="38" height="38" rx="0" class="cell"/>
+  <text x="595" y="99" class="num">4</text>
+  <rect x="614" y="80" width="38" height="38" rx="0" class="cell"/>
+  <text x="633" y="99" class="num">1</text>
+  <rect x="500" y="118" width="38" height="38" rx="0" class="cell"/>
+  <text x="519" y="137" class="num">1</text>
+  <rect x="538" y="118" width="38" height="38" rx="0" class="cell"/>
+  <text x="557" y="137" class="num">2</text>
+  <rect x="576" y="118" width="38" height="38" rx="0" class="cell"/>
+  <text x="595" y="137" class="num">1</text>
+  <rect x="614" y="118" width="38" height="38" rx="0" class="cell"/>
+  <text x="633" y="137" class="num">2</text>
+  <rect x="500" y="156" width="38" height="38" rx="0" class="cell"/>
+  <text x="519" y="175" class="num">3</text>
+  <rect x="538" y="156" width="38" height="38" rx="0" class="cell"/>
+  <text x="557" y="175" class="num">1</text>
+  <rect x="576" y="156" width="38" height="38" rx="0" class="cell"/>
+  <text x="595" y="175" class="num">4</text>
+  <rect x="614" y="156" width="38" height="38" rx="0" class="cell"/>
+  <text x="633" y="175" class="num">4</text>
+  <rect x="500" y="194" width="38" height="38" rx="0" class="cell"/>
+  <text x="519" y="213" class="num">2</text>
+  <rect x="538" y="194" width="38" height="38" rx="0" class="cell"/>
+  <text x="557" y="213" class="num">2</text>
+  <rect x="576" y="194" width="38" height="38" rx="0" class="cell"/>
+  <text x="595" y="213" class="num">3</text>
+  <rect x="614" y="194" width="38" height="38" rx="0" class="cell"/>
+  <text x="633" y="213" class="num">3</text>
+  <text x="519" y="71" class="c sm">j1</text>
+  <text x="557" y="71" class="c sm">j2</text>
+  <text x="595" y="71" class="c sm">j3</text>
+  <text x="633" y="71" class="c sm">j4</text>
+  <text x="576" y="250" class="c">Y: the tile, 4 × 4 sums</text>
+  <text x="680" y="100" class="l sm">The 16 sums of the tile stay in</text>
+  <text x="680" y="118" class="l sm">registers while k goes from 1 to 3.</text>
+  <text x="680" y="136" class="l sm">The kernel writes the tile to Y once,</text>
+  <text x="680" y="154" class="l sm">at the end.</text>
+  <text x="40" y="304" class="l lbl">Step k1: the column k1 of X (orange) times the row k1 of W (orange)</text>
+  <rect x="90" y="330" width="38" height="38" rx="0" class="cell"/>
+  <text x="109" y="349" class="num">1</text>
+  <rect x="90" y="368" width="38" height="38" rx="0" class="cell"/>
+  <text x="109" y="387" class="num">0</text>
+  <rect x="90" y="406" width="38" height="38" rx="0" class="cell"/>
+  <text x="109" y="425" class="num">2</text>
+  <rect x="90" y="444" width="38" height="38" rx="0" class="cell"/>
+  <text x="109" y="463" class="num">1</text>
+  <text x="84" y="349" class="r sm">r1</text>
+  <text x="84" y="387" class="r sm">r2</text>
+  <text x="84" y="425" class="r sm">r3</text>
+  <text x="84" y="463" class="r sm">r4</text>
+  <text x="109" y="500" class="c">4 numbers</text>
+  <text x="160" y="406" class="c big">×</text>
+  <rect x="190" y="387" width="38" height="38" rx="0" class="cell"/>
+  <text x="209" y="406" class="num">1</text>
+  <rect x="228" y="387" width="38" height="38" rx="0" class="cell"/>
+  <text x="247" y="406" class="num">0</text>
+  <rect x="266" y="387" width="38" height="38" rx="0" class="cell"/>
+  <text x="285" y="406" class="num">2</text>
+  <rect x="304" y="387" width="38" height="38" rx="0" class="cell"/>
+  <text x="323" y="406" class="num">1</text>
+  <text x="266" y="443" class="c">4 numbers</text>
+  <text x="372" y="406" class="c big">→</text>
+  <rect x="400" y="330" width="38" height="38" rx="0" class="cell"/>
+  <text x="419" y="349" class="num">1</text>
+  <rect x="438" y="330" width="38" height="38" rx="0" class="cell"/>
+  <text x="457" y="349" class="num">0</text>
+  <rect x="476" y="330" width="38" height="38" rx="0" class="cell"/>
+  <text x="495" y="349" class="num">2</text>
+  <rect x="514" y="330" width="38" height="38" rx="0" class="cell"/>
+  <text x="533" y="349" class="num">1</text>
+  <rect x="400" y="368" width="38" height="38" rx="0" class="cell"/>
+  <text x="419" y="387" class="num">0</text>
+  <rect x="438" y="368" width="38" height="38" rx="0" class="cell"/>
+  <text x="457" y="387" class="num">0</text>
+  <rect x="476" y="368" width="38" height="38" rx="0" class="cell"/>
+  <text x="495" y="387" class="num">0</text>
+  <rect x="514" y="368" width="38" height="38" rx="0" class="cell"/>
+  <text x="533" y="387" class="num">0</text>
+  <rect x="400" y="406" width="38" height="38" rx="0" class="cell"/>
+  <text x="419" y="425" class="num">2</text>
+  <rect x="438" y="406" width="38" height="38" rx="0" class="cell"/>
+  <text x="457" y="425" class="num">0</text>
+  <rect x="476" y="406" width="38" height="38" rx="0" class="cell"/>
+  <text x="495" y="425" class="num">4</text>
+  <rect x="514" y="406" width="38" height="38" rx="0" class="cell"/>
+  <text x="533" y="425" class="num">2</text>
+  <rect x="400" y="444" width="38" height="38" rx="0" class="cell"/>
+  <text x="419" y="463" class="num">1</text>
+  <rect x="438" y="444" width="38" height="38" rx="0" class="cell"/>
+  <text x="457" y="463" class="num">0</text>
+  <rect x="476" y="444" width="38" height="38" rx="0" class="cell"/>
+  <text x="495" y="463" class="num">2</text>
+  <rect x="514" y="444" width="38" height="38" rx="0" class="cell"/>
+  <text x="533" y="463" class="num">1</text>
+  <text x="476" y="500" class="c">16 multiply-adds</text>
+  <text x="580" y="350" class="l">Each step: read 4 + 4 numbers,</text>
+  <text x="580" y="372" class="l">do 4 × 4 = 16 multiply-adds.</text>
+  <text x="580" y="404" class="l sm">A larger tile does more work for each</text>
+  <text x="580" y="422" class="l sm">number that it reads: 8 × 12 reads 20</text>
+  <text x="580" y="440" class="l sm">numbers for 96 multiply-adds.</text>
+  <text x="580" y="458" class="l sm">The limit: the sums must fit in the registers.</text>
+  <rect x="30" y="530" width="940" height="164" rx="8" class="leg"/>
+  <text x="46" y="552" class="lgt">The tile that fits in the registers</text>
+  <text x="46" y="578" class="l lgk">Registers</text>
+  <text x="170" y="578" class="l lgk">Tile</text>
+  <text x="280" y="578" class="l lgk">Read for each k</text>
+  <text x="440" y="578" class="l lgk">Multiply-adds</text>
+  <text x="600" y="578" class="l lgk">The sums of the tile</text>
+  <text x="46" y="602" class="l">4-wide × 24</text>
+  <text x="170" y="602" class="l">8 × 12</text>
+  <text x="280" y="602" class="l">8 + 12 = 20</text>
+  <text x="440" y="602" class="l">96</text>
+  <text x="600" y="602" class="l">24 registers of 4 numbers</text>
+  <text x="46" y="626" class="l">8-wide × 8</text>
+  <text x="170" y="626" class="l">4 × 16</text>
+  <text x="280" y="626" class="l">4 + 16 = 20</text>
+  <text x="440" y="626" class="l">64</text>
+  <text x="600" y="626" class="l">8 registers of 8 numbers</text>
+  <text x="46" y="650" class="l">4-wide × 8</text>
+  <text x="170" y="650" class="l">4 × 8</text>
+  <text x="280" y="650" class="l">4 + 8 = 12</text>
+  <text x="440" y="650" class="l">32</text>
+  <text x="600" y="650" class="l">8 registers of 4 numbers</text>
+  <text x="46" y="674" class="l">scalar × 8</text>
+  <text x="170" y="674" class="l">4 × 8</text>
+  <text x="280" y="674" class="l">4 + 8 = 12</text>
+  <text x="440" y="674" class="l">32</text>
+  <text x="600" y="674" class="l">pieces of 2 × 4: 8 sums at a time</text>
+</svg>

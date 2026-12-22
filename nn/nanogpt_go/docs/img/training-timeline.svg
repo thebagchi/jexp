@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520">
+  <title>The Training Loop</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .good { fill: #e8f5ec; stroke: #2a8a4a; stroke-width: 1.5; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .thin { stroke: #b8b8b8; stroke-width: 1; fill: none; }
+      .hot { stroke: #c0661c; stroke-width: 2; fill: none; }
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .grad { fill: #fbeceb; stroke: #b03a2e; stroke-width: 1.5; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .axis { stroke: #999; stroke-width: 1; fill: none; }
+    </style>
+  </defs>
+  <rect width="1000" height="520" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The Training Loop</text>
+  <text x="60" y="70" class="l lbl">One iteration with 4 micro-steps, to scale (forward 12.6 ms, backward 26.5 ms, AdamW 0.6 ms)</text>
+  <rect x="60" y="110" width="66.78" height="40" rx="0" class="tq"/>
+  <text x="93.39" y="130" class="c sm">Forward</text>
+  <rect x="126.78" y="110" width="140.45" height="40" rx="0" class="grad"/>
+  <text x="197.005" y="130" class="c sm">Backward</text>
+  <text x="163.615" y="98" class="c sm">micro-step 1: batch 1</text>
+  <rect x="267.23" y="110" width="66.78" height="40" rx="0" class="tq"/>
+  <text x="300.62" y="130" class="c sm">Forward</text>
+  <rect x="334.01" y="110" width="140.45" height="40" rx="0" class="grad"/>
+  <text x="404.235" y="130" class="c sm">Backward</text>
+  <text x="370.845" y="98" class="c sm">micro-step 2: batch 2</text>
+  <rect x="474.46" y="110" width="66.77999999999997" height="40" rx="0" class="tq"/>
+  <text x="507.85" y="130" class="c sm">Forward</text>
+  <rect x="541.24" y="110" width="140.45" height="40" rx="0" class="grad"/>
+  <text x="611.4649999999999" y="130" class="c sm">Backward</text>
+  <text x="578.0749999999999" y="98" class="c sm">micro-step 3: batch 3</text>
+  <rect x="681.69" y="110" width="66.77999999999997" height="40" rx="0" class="tq"/>
+  <text x="715.08" y="130" class="c sm">Forward</text>
+  <rect x="748.47" y="110" width="140.45" height="40" rx="0" class="grad"/>
+  <text x="818.6949999999999" y="130" class="c sm">Backward</text>
+  <text x="785.3050000000001" y="98" class="c sm">micro-step 4: batch 4</text>
+  <path d="M891.92,106 L891.92,154" class="hot"/>
+  <rect x="894.22" y="110" width="3.17999999999997" height="40" rx="0" class="good"/>
+  <text x="890.92" y="166" class="c sm">clip</text>
+  <text x="905.4" y="130" class="l sm">AdamW</text>
+  <path d="M60,176 L60,181" class="axis"/>
+  <text x="60" y="194" class="c sm">0</text>
+  <path d="M166,176 L166,181" class="axis"/>
+  <text x="166" y="194" class="c sm">20</text>
+  <path d="M272,176 L272,181" class="axis"/>
+  <text x="272" y="194" class="c sm">40</text>
+  <path d="M378,176 L378,181" class="axis"/>
+  <text x="378" y="194" class="c sm">60</text>
+  <path d="M484,176 L484,181" class="axis"/>
+  <text x="484" y="194" class="c sm">80</text>
+  <path d="M590,176 L590,181" class="axis"/>
+  <text x="590" y="194" class="c sm">100</text>
+  <path d="M696,176 L696,181" class="axis"/>
+  <text x="696" y="194" class="c sm">120</text>
+  <path d="M802,176 L802,181" class="axis"/>
+  <text x="802" y="194" class="c sm">140</text>
+  <path d="M60,176 L908,176" class="axis"/>
+  <text x="918" y="194" class="l sm">ms</text>
+  <text x="60" y="224" class="l">Before micro-step 1: set all gradients to 0. Each backward pass adds its gradients.</text>
+  <text x="60" y="244" class="l">After the 4 micro-steps the gradients are the gradients of all 4 batches together: the scale of each is 1 / (B · T · 4).</text>
+  <text x="60" y="264" class="l">Then the clip (the norm of all gradients at most 1) and one AdamW step with the learning rate of this iteration.</text>
+  <text x="60" y="324" class="l lbl">The whole run (a usual recipe; not to scale)</text>
+  <path d="M60,394 L960,394" class="line" marker-end="url(#arrow)"/>
+  <text x="960" y="412" class="r sm">iteration</text>
+  <rect x="70" y="364" width="130" height="30" rx="3" class="tk"/>
+  <text x="135" y="379" class="c sm">Evaluate</text>
+  <text x="70" y="412" class="l sm">0</text>
+  <path d="M213.33333333333334,380 L213.33333333333334,394" class="thin"/>
+  <path d="M226.66666666666666,380 L226.66666666666666,394" class="thin"/>
+  <path d="M240,380 L240,394" class="thin"/>
+  <path d="M253.33333333333334,380 L253.33333333333334,394" class="thin"/>
+  <path d="M266.6666666666667,380 L266.6666666666667,394" class="thin"/>
+  <path d="M280,380 L280,394" class="thin"/>
+  <path d="M293.3333333333333,380 L293.3333333333333,394" class="thin"/>
+  <path d="M306.6666666666667,380 L306.6666666666667,394" class="thin"/>
+  <path d="M320,380 L320,394" class="thin"/>
+  <path d="M333.33333333333337,380 L333.33333333333337,394" class="thin"/>
+  <path d="M346.66666666666663,380 L346.66666666666663,394" class="thin"/>
+  <text x="280" y="372" class="c sm">2,000 iterations</text>
+  <rect x="360" y="364" width="130" height="30" rx="3" class="tk"/>
+  <text x="425" y="379" class="c sm">Evaluate</text>
+  <text x="360" y="412" class="l sm">2,000</text>
+  <path d="M503.3333333333333,380 L503.3333333333333,394" class="thin"/>
+  <path d="M516.6666666666666,380 L516.6666666666666,394" class="thin"/>
+  <path d="M530,380 L530,394" class="thin"/>
+  <path d="M543.3333333333334,380 L543.3333333333334,394" class="thin"/>
+  <path d="M556.6666666666666,380 L556.6666666666666,394" class="thin"/>
+  <path d="M570,380 L570,394" class="thin"/>
+  <path d="M583.3333333333334,380 L583.3333333333334,394" class="thin"/>
+  <path d="M596.6666666666666,380 L596.6666666666666,394" class="thin"/>
+  <path d="M610,380 L610,394" class="thin"/>
+  <path d="M623.3333333333334,380 L623.3333333333334,394" class="thin"/>
+  <path d="M636.6666666666666,380 L636.6666666666666,394" class="thin"/>
+  <text x="570" y="372" class="c sm">2,000 iterations</text>
+  <rect x="650" y="364" width="130" height="30" rx="3" class="tk"/>
+  <text x="715" y="379" class="c sm">Evaluate</text>
+  <text x="650" y="412" class="l sm">4,000</text>
+  <text x="810" y="379" class="l sm">… up to 600,000</text>
+  <text x="60" y="440" class="l">Evaluate at iteration 0, then every 2,000: 200 random batches of each stream.</text>
+  <text x="60" y="460" class="l">Forward pass only. Save after an iteration that changed the weights: every time,</text>
+  <text x="60" y="480" class="l">or only when the validation loss is lower. Iteration 0 measures the start.</text>
+</svg>

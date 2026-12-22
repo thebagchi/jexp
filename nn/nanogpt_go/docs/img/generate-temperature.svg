@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="450" viewBox="0 0 1000 450">
+  <title>The Temperature</title>
+  <defs>
+    <style>
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .grid { stroke: #ececec; stroke-width: 1; fill: none; }
+      .axis { stroke: #999; stroke-width: 1; fill: none; }
+    </style>
+  </defs>
+  <rect width="1000" height="450" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The Temperature</text>
+  <path d="M92,310 L282,310" class="grid"/>
+  <text x="86" y="310" class="r sm">0.0</text>
+  <path d="M92,266 L282,266" class="grid"/>
+  <text x="86" y="266" class="r sm">0.2</text>
+  <path d="M92,222 L282,222" class="grid"/>
+  <text x="86" y="222" class="r sm">0.4</text>
+  <path d="M92,178 L282,178" class="grid"/>
+  <text x="86" y="178" class="r sm">0.6</text>
+  <path d="M92,134 L282,134" class="grid"/>
+  <text x="86" y="134" class="r sm">0.8</text>
+  <path d="M92,90 L282,90" class="grid"/>
+  <text x="86" y="90" class="r sm">1.0</text>
+  <path d="M92,310 L282,310" class="axis"/>
+  <rect x="96.83333333333333" y="152.58869332413755" width="22" height="157.41130667586245" rx="0" class="tq"/>
+  <text x="107.83333333333333" y="143.58869332413755" class="c sm">0.72</text>
+  <text x="107.83333333333333" y="324" class="c sm" transform="rotate(-40 107.83333333333333 324)" text-anchor="end">mat</text>
+  <rect x="128.5" y="271.1828496836512" width="22" height="38.81715031634877" rx="0" class="tq"/>
+  <text x="139.5" y="324" class="c sm" transform="rotate(-40 139.5 324)" text-anchor="end">floor</text>
+  <rect x="160.16666666666669" y="292.5583300583725" width="22" height="17.44166994162748" rx="0" class="tq"/>
+  <text x="171.16666666666669" y="324" class="c sm" transform="rotate(-40 171.16666666666669 324)" text-anchor="end">bed</text>
+  <rect x="191.83333333333334" y="305.6989371463231" width="22" height="4.30106285367691" rx="0" class="tq"/>
+  <text x="202.83333333333334" y="324" class="c sm" transform="rotate(-40 202.83333333333334 324)" text-anchor="end">roof</text>
+  <rect x="223.5" y="308.0674078833543" width="22" height="1.9325921166457078" rx="0" class="tq"/>
+  <text x="234.5" y="324" class="c sm" transform="rotate(-40 234.5 324)" text-anchor="end">table</text>
+  <rect x="255.16666666666663" y="309.90378190416135" width="22" height="0.09621809583865115" rx="0" class="tq"/>
+  <text x="266.16666666666663" y="300.90378190416135" class="c sm">0.0004</text>
+  <text x="266.16666666666663" y="324" class="c sm" transform="rotate(-40 266.16666666666663 324)" text-anchor="end">dog</text>
+  <text x="187" y="74" class="c">temperature 0.5</text>
+  <path d="M318,310 L508,310" class="grid"/>
+  <text x="312" y="310" class="r sm"></text>
+  <path d="M318,266 L508,266" class="grid"/>
+  <text x="312" y="266" class="r sm"></text>
+  <path d="M318,222 L508,222" class="grid"/>
+  <text x="312" y="222" class="r sm"></text>
+  <path d="M318,178 L508,178" class="grid"/>
+  <text x="312" y="178" class="r sm"></text>
+  <path d="M318,134 L508,134" class="grid"/>
+  <text x="312" y="134" class="r sm"></text>
+  <path d="M318,90 L508,90" class="grid"/>
+  <text x="312" y="90" class="r sm"></text>
+  <path d="M318,310 L508,310" class="axis"/>
+  <rect x="322.8333333333333" y="191.0059769606436" width="22" height="118.99402303935639" rx="0" class="tq"/>
+  <text x="333.8333333333333" y="182.0059769606436" class="c sm">0.54</text>
+  <text x="333.8333333333333" y="324" class="c sm" transform="rotate(-40 333.8333333333333 324)" text-anchor="end">mat</text>
+  <rect x="354.5" y="260.3959112261429" width="22" height="49.604088773857086" rx="0" class="tq"/>
+  <text x="365.5" y="324" class="c sm" transform="rotate(-40 365.5 324)" text-anchor="end">floor</text>
+  <rect x="386.1666666666667" y="279.91359931154847" width="22" height="30.086400688451533" rx="0" class="tq"/>
+  <text x="397.1666666666667" y="324" class="c sm" transform="rotate(-40 397.1666666666667 324)" text-anchor="end">bed</text>
+  <rect x="417.83333333333337" y="297.4581222441552" width="22" height="12.54187775584478" rx="0" class="tq"/>
+  <text x="428.83333333333337" y="324" class="c sm" transform="rotate(-40 428.83333333333337 324)" text-anchor="end">roof</text>
+  <rect x="449.5" y="302.3929666107123" width="22" height="7.6070333892877215" rx="0" class="tq"/>
+  <text x="460.5" y="324" class="c sm" transform="rotate(-40 460.5 324)" text-anchor="end">table</text>
+  <rect x="481.16666666666663" y="308.83342364679754" width="22" height="1.1665763532024584" rx="0" class="tq"/>
+  <text x="492.16666666666663" y="299.83342364679754" class="c sm">0.005</text>
+  <text x="492.16666666666663" y="324" class="c sm" transform="rotate(-40 492.16666666666663 324)" text-anchor="end">dog</text>
+  <text x="413" y="74" class="c">temperature 0.8 (default)</text>
+  <path d="M544,310 L734,310" class="grid"/>
+  <text x="538" y="310" class="r sm"></text>
+  <path d="M544,266 L734,266" class="grid"/>
+  <text x="538" y="266" class="r sm"></text>
+  <path d="M544,222 L734,222" class="grid"/>
+  <text x="538" y="222" class="r sm"></text>
+  <path d="M544,178 L734,178" class="grid"/>
+  <text x="538" y="178" class="r sm"></text>
+  <path d="M544,134 L734,134" class="grid"/>
+  <text x="538" y="134" class="r sm"></text>
+  <path d="M544,90 L734,90" class="grid"/>
+  <text x="538" y="90" class="r sm"></text>
+  <path d="M544,310 L734,310" class="axis"/>
+  <rect x="548.8333333333334" y="206.72728583598126" width="22" height="103.27271416401874" rx="0" class="tq"/>
+  <text x="559.8333333333334" y="197.72728583598126" class="c sm">0.47</text>
+  <text x="559.8333333333334" y="324" class="c sm" transform="rotate(-40 559.8333333333334 324)" text-anchor="end">mat</text>
+  <rect x="580.5" y="258.71628786349737" width="22" height="51.28371213650263" rx="0" class="tq"/>
+  <text x="591.5" y="324" class="c sm" transform="rotate(-40 591.5 324)" text-anchor="end">floor</text>
+  <rect x="612.1666666666666" y="275.6234997197811" width="22" height="34.37650028021892" rx="0" class="tq"/>
+  <text x="623.1666666666666" y="324" class="c sm" transform="rotate(-40 623.1666666666666 324)" text-anchor="end">bed</text>
+  <rect x="643.8333333333334" y="292.929135165062" width="22" height="17.070864834937993" rx="0" class="tq"/>
+  <text x="654.8333333333334" y="324" class="c sm" transform="rotate(-40 654.8333333333334 324)" text-anchor="end">roof</text>
+  <rect x="675.5" y="298.5570570979762" width="22" height="11.442942902023788" rx="0" class="tq"/>
+  <text x="686.5" y="324" class="c sm" transform="rotate(-40 686.5 324)" text-anchor="end">table</text>
+  <rect x="707.1666666666666" y="307.44673431770207" width="22" height="2.5532656822979334" rx="0" class="tq"/>
+  <text x="718.1666666666666" y="298.44673431770207" class="c sm">0.01</text>
+  <text x="718.1666666666666" y="324" class="c sm" transform="rotate(-40 718.1666666666666 324)" text-anchor="end">dog</text>
+  <text x="639" y="74" class="c">temperature 1.0</text>
+  <path d="M770,310 L960,310" class="grid"/>
+  <text x="764" y="310" class="r sm"></text>
+  <path d="M770,266 L960,266" class="grid"/>
+  <text x="764" y="266" class="r sm"></text>
+  <path d="M770,222 L960,222" class="grid"/>
+  <text x="764" y="222" class="r sm"></text>
+  <path d="M770,178 L960,178" class="grid"/>
+  <text x="764" y="178" class="r sm"></text>
+  <path d="M770,134 L960,134" class="grid"/>
+  <text x="764" y="134" class="r sm"></text>
+  <path d="M770,90 L960,90" class="grid"/>
+  <text x="764" y="90" class="r sm"></text>
+  <path d="M770,310 L960,310" class="axis"/>
+  <rect x="774.8333333333334" y="229.2408362410328" width="22" height="80.75916375896719" rx="0" class="tq"/>
+  <text x="785.8333333333334" y="220.2408362410328" class="c sm">0.37</text>
+  <text x="785.8333333333334" y="324" class="c sm" transform="rotate(-40 785.8333333333334 324)" text-anchor="end">mat</text>
+  <rect x="806.5" y="259.3568098709723" width="22" height="50.64319012902769" rx="0" class="tq"/>
+  <text x="817.5" y="324" class="c sm" transform="rotate(-40 817.5 324)" text-anchor="end">floor</text>
+  <rect x="838.1666666666666" y="271.21094553498887" width="22" height="38.789054465011134" rx="0" class="tq"/>
+  <text x="849.1666666666666" y="324" class="c sm" transform="rotate(-40 849.1666666666666 324)" text-anchor="end">bed</text>
+  <rect x="869.8333333333334" y="285.6758073169294" width="22" height="24.324192683070578" rx="0" class="tq"/>
+  <text x="880.8333333333334" y="324" class="c sm" transform="rotate(-40 880.8333333333334 324)" text-anchor="end">roof</text>
+  <rect x="901.5" y="291.3694115161942" width="22" height="18.63058848380581" rx="0" class="tq"/>
+  <text x="912.5" y="324" class="c sm" transform="rotate(-40 912.5 324)" text-anchor="end">table</text>
+  <rect x="933.1666666666666" y="303.1461895198824" width="22" height="6.853810480117602" rx="0" class="tq"/>
+  <text x="944.1666666666666" y="294.1461895198824" class="c sm">0.03</text>
+  <text x="944.1666666666666" y="324" class="c sm" transform="rotate(-40 944.1666666666666 324)" text-anchor="end">dog</text>
+  <text x="865" y="74" class="c">temperature 1.5</text>
+  <text x="52" y="200" class="c sm" transform="rotate(-90 52 200)">probability</text>
+  <text x="52" y="380" class="l sm">The made-up logits of the first picture; top-k is off, so all 6 tokens stay.</text>
+  <text x="52" y="400" class="l sm">A low temperature makes the large logits larger against the small ones: the most probable token gets more of the probability.</text>
+  <text x="52" y="420" class="l sm">A high temperature makes the probabilities more equal: the text is more random.</text>
+</svg>

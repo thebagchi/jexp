@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="704" viewBox="0 0 1160 704">
+  <title>GPT-2 Forward Pass</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .box { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.5; }
+      .attn { fill: #fdf1e3; stroke: #b7712a; stroke-width: 1.5; }
+      .out { fill: #f2f2f2; stroke: #555; stroke-width: 1.5; }
+      .blk { fill: none; stroke: #3b5b92; stroke-width: 1.2; stroke-dasharray: 6 4; }
+      .pnl { fill: #fbfcfe; stroke: #3b5b92; stroke-width: 1.2; stroke-dasharray: 6 4; }
+      .zoom { stroke: #3b5b92; stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .res { stroke: #2a8a4a; stroke-width: 1.5; fill: none; }
+      .add { fill: #fff; stroke: #2a8a4a; stroke-width: 1.5; }
+      .dot { fill: #333; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .rl { font-size: 12px; fill: #2a8a4a; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .lgk { font-weight: bold; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1160" height="704" fill="#ffffff"/>
+  <text x="580" y="32" class="ttl">GPT-2 Forward Pass</text>
+  <rect x="40" y="84" width="160" height="60" rx="6" class="out"/>
+  <text x="120" y="105" class="c">Token Ids</text>
+  <text x="120" y="124" class="c sm">B × T</text>
+  <rect x="224" y="84" width="160" height="60" rx="6" class="box"/>
+  <text x="304" y="105" class="c">Embedding</text>
+  <text x="304" y="124" class="c sm">token + position</text>
+  <path d="M200,114 L222,114" class="line" marker-end="url(#arrow)"/>
+  <rect x="408" y="84" width="160" height="60" rx="6" class="box"/>
+  <text x="488" y="105" class="c">Block × N</text>
+  <text x="488" y="124" class="c sm">details below</text>
+  <rect x="404" y="80" width="168" height="68" rx="9" class="blk"/>
+  <path d="M384,114 L406,114" class="line" marker-end="url(#arrow)"/>
+  <rect x="592" y="84" width="160" height="60" rx="6" class="box"/>
+  <text x="672" y="105" class="c">Layer Normalization</text>
+  <text x="672" y="124" class="c sm">final</text>
+  <path d="M568,114 L590,114" class="line" marker-end="url(#arrow)"/>
+  <rect x="776" y="84" width="160" height="60" rx="6" class="box"/>
+  <text x="856" y="105" class="c">Output Layer</text>
+  <text x="856" y="124" class="c sm">logits: B × T × V</text>
+  <path d="M752,114 L774,114" class="line" marker-end="url(#arrow)"/>
+  <rect x="960" y="84" width="160" height="60" rx="6" class="out"/>
+  <text x="1040" y="105" class="c">Cross-Entropy Loss</text>
+  <text x="1040" y="124" class="c sm">one number</text>
+  <path d="M936,114 L958,114" class="line" marker-end="url(#arrow)"/>
+  <text x="1040" y="64" class="c sm">Targets</text>
+  <path d="M1040,72 L1040,82" class="line" marker-end="url(#arrow)"/>
+  <rect x="40" y="210" width="1080" height="300" rx="10" class="pnl"/>
+  <text x="56" y="232" class="lbl">Inside One Block</text>
+  <path d="M404,148 L40,210" class="zoom"/>
+  <path d="M572,148 L1120,210" class="zoom"/>
+  <text x="62" y="305" class="c">x</text>
+  <circle cx="80" cy="305" r="3.5" class="dot"/>
+  <path d="M80,305 L108,305" class="line" marker-end="url(#arrow)"/>
+  <rect x="110" y="280" width="180" height="50" rx="6" class="box"/>
+  <text x="200" y="296" class="c">Layer Normalization</text>
+  <text x="200" y="315" class="c sm">mean 0, variance 1</text>
+  <path d="M290,305 L332,305" class="line" marker-end="url(#arrow)"/>
+  <rect x="334" y="280" width="180" height="50" rx="6" class="box"/>
+  <text x="424" y="296" class="c">Query, Key, Value</text>
+  <text x="424" y="315" class="c sm">C → 3C</text>
+  <path d="M514,305 L556,305" class="line" marker-end="url(#arrow)"/>
+  <rect x="558" y="280" width="180" height="50" rx="6" class="attn"/>
+  <text x="648" y="296" class="c">Causal Self-Attention</text>
+  <text x="648" y="315" class="c sm">H heads in parallel</text>
+  <path d="M738,305 L780,305" class="line" marker-end="url(#arrow)"/>
+  <rect x="782" y="280" width="180" height="50" rx="6" class="box"/>
+  <text x="872" y="296" class="c">Projection</text>
+  <text x="872" y="315" class="c sm">C → C</text>
+  <path d="M962,305 L996,305" class="line" marker-end="url(#arrow)"/>
+  <circle cx="1010" cy="305" r="12" class="add"/>
+  <text x="1010" y="306" class="c">+</text>
+  <path d="M80,305 V255 H1010 V291" class="res" marker-end="url(#arrow)"/>
+  <text x="560" y="248" class="c rl">residual</text>
+  <text x="110" y="263" class="lbl">Attention part</text>
+  <path d="M1010,317 V365 H80 V425" class="line"/>
+  <text x="110" y="388" class="lbl">MLP part</text>
+  <circle cx="80" cy="425" r="3.5" class="dot"/>
+  <path d="M80,425 L108,425" class="line" marker-end="url(#arrow)"/>
+  <rect x="110" y="400" width="180" height="50" rx="6" class="box"/>
+  <text x="200" y="416" class="c">Layer Normalization</text>
+  <text x="200" y="435" class="c sm">mean 0, variance 1</text>
+  <path d="M290,425 L332,425" class="line" marker-end="url(#arrow)"/>
+  <rect x="334" y="400" width="180" height="50" rx="6" class="box"/>
+  <text x="424" y="416" class="c">Expand</text>
+  <text x="424" y="435" class="c sm">C → 4C</text>
+  <path d="M514,425 L556,425" class="line" marker-end="url(#arrow)"/>
+  <rect x="558" y="400" width="180" height="50" rx="6" class="box"/>
+  <text x="648" y="425" class="c">GELU Activation</text>
+  <path d="M738,425 L780,425" class="line" marker-end="url(#arrow)"/>
+  <rect x="782" y="400" width="180" height="50" rx="6" class="box"/>
+  <text x="872" y="416" class="c">Project Back</text>
+  <text x="872" y="435" class="c sm">4C → C</text>
+  <path d="M962,425 L996,425" class="line" marker-end="url(#arrow)"/>
+  <circle cx="1010" cy="425" r="12" class="add"/>
+  <text x="1010" y="426" class="c">+</text>
+  <path d="M80,425 V475 H1010 V439" class="res" marker-end="url(#arrow)"/>
+  <text x="560" y="489" class="c rl">residual</text>
+  <path d="M1022,425 L1090,425" class="line" marker-end="url(#arrow)"/>
+  <text x="1100" y="425" class="l">x</text>
+  <rect x="30" y="540" width="1100" height="144" rx="8" class="leg"/>
+  <text x="46" y="562" class="lgt">Legend</text>
+  <text x="46" y="584" class="lgk">B</text>
+  <text x="66" y="584" class="">rows in the batch</text>
+  <text x="46" y="606" class="lgk">T</text>
+  <text x="66" y="606" class="">tokens in each row</text>
+  <text x="46" y="628" class="lgk">C</text>
+  <text x="66" y="628" class="">numbers for each token (model width)</text>
+  <text x="46" y="650" class="lgk">V</text>
+  <text x="66" y="650" class="">tokens in the vocabulary</text>
+  <text x="46" y="672" class="lgk">N</text>
+  <text x="66" y="672" class="">blocks (layers)</text>
+  <text x="586" y="584" class="lgk">H</text>
+  <text x="606" y="584" class="">attention heads</text>
+  <text x="586" y="606" class="lgk">x</text>
+  <text x="606" y="606" class="">the C numbers of each token</text>
+  <text x="586" y="628" class="lgk">q</text>
+  <text x="606" y="628" class="">query: what the token looks for</text>
+  <text x="586" y="650" class="lgk">k</text>
+  <text x="606" y="650" class="">key: what the token offers</text>
+  <text x="586" y="672" class="lgk">v</text>
+  <text x="606" y="672" class="">value: what the token passes on</text>
+</svg>

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="784" viewBox="0 0 1000 784">
+  <title>BPE Encode: From Text to Token Ids</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .box { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.5; }
+      .attn { fill: #fdf1e3; stroke: #b7712a; stroke-width: 1.5; }
+      .good { fill: #e8f5ec; stroke: #2a8a4a; stroke-width: 1.5; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .tv { fill: #dcefe1; stroke: #2a8a4a; stroke-width: 1.2; }
+      .tx { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.2; }
+      .fwd { fill: #f7f7f7; stroke: #aaa; stroke-width: 1.2; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1000" height="784" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">BPE Encode: From Text to Token Ids</text>
+  <rect x="350" y="60" width="300" height="44" rx="6" class="tx"/>
+  <text x="500" y="82" class="c">“Hello Jetson!”</text>
+  <path d="M500,108 L500,130" class="line" marker-end="url(#arrow)"/>
+  <rect x="350" y="134" width="300" height="54" rx="6" class="box"/>
+  <text x="500" y="152" class="c">Split into Pieces</text>
+  <text x="500" y="171" class="c sm">the split pattern of GPT-2</text>
+  <path d="M500,192 L500,204 L215,204 L215,222" class="line" marker-end="url(#arrow)"/>
+  <rect x="120" y="226" width="190" height="40" rx="6" class="tx"/>
+  <text x="215" y="246" class="c">“Hello”</text>
+  <path d="M215,270 L215,290" class="line" marker-end="url(#arrow)"/>
+  <rect x="120" y="294" width="190" height="62" rx="6" class="box"/>
+  <text x="215" y="316" class="c">Whole Piece</text>
+  <text x="215" y="335" class="c sm">is the piece one token?</text>
+  <path d="M215,360 L215,476" class="line" marker-end="url(#arrow)"/>
+  <rect x="161.5" y="391" width="107" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="215" y="400" class="c sm">yes: one lookup</text>
+  <rect x="120" y="480" width="190" height="40" rx="6" class="good"/>
+  <text x="215" y="500" class="c">15496</text>
+  <path d="M500,192 L500,204 L495,204 L495,222" class="line" marker-end="url(#arrow)"/>
+  <rect x="400" y="226" width="190" height="40" rx="6" class="tx"/>
+  <text x="495" y="246" class="c">“␣Jetson”</text>
+  <path d="M495,270 L495,290" class="line" marker-end="url(#arrow)"/>
+  <rect x="400" y="294" width="190" height="62" rx="6" class="box"/>
+  <text x="495" y="316" class="c">Whole Piece</text>
+  <text x="495" y="335" class="c sm">is the piece one token?</text>
+  <path d="M495,360 L495,380" class="line" marker-end="url(#arrow)"/>
+  <text x="505" y="370" class="l sm">no</text>
+  <rect x="400" y="384" width="190" height="70" rx="6" class="attn"/>
+  <text x="495" y="401" class="c">Bytes, Then Joins</text>
+  <text x="495" y="420" class="c sm">7 tokens, 5 joins</text>
+  <text x="495" y="435" class="c sm">(the next picture)</text>
+  <path d="M495,458 L495,476" class="line" marker-end="url(#arrow)"/>
+  <rect x="400" y="480" width="190" height="40" rx="6" class="good"/>
+  <text x="495" y="500" class="c">14728, 261</text>
+  <path d="M500,192 L500,204 L775,204 L775,222" class="line" marker-end="url(#arrow)"/>
+  <rect x="680" y="226" width="190" height="40" rx="6" class="tx"/>
+  <text x="775" y="246" class="c">“!”</text>
+  <path d="M775,270 L775,290" class="line" marker-end="url(#arrow)"/>
+  <rect x="680" y="294" width="190" height="62" rx="6" class="box"/>
+  <text x="775" y="316" class="c">Whole Piece</text>
+  <text x="775" y="335" class="c sm">is the piece one token?</text>
+  <path d="M775,360 L775,476" class="line" marker-end="url(#arrow)"/>
+  <rect x="721.5" y="391" width="107" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="775" y="400" class="c sm">yes: one lookup</text>
+  <rect x="680" y="480" width="190" height="40" rx="6" class="good"/>
+  <text x="775" y="500" class="c">0</text>
+  <text x="500" y="546" class="c">Result: 15496, 14728, 261, 0</text>
+  <text x="40" y="590" class="l lbl">The pair table: one 64-bit number for each pair</text>
+  <rect x="60" y="606" width="60" height="36" rx="0" class="fwd"/>
+  <text x="90" y="624" class="c sm">empty</text>
+  <text x="90" y="656" class="c sm">1 bit</text>
+  <rect x="120" y="606" width="273" height="36" rx="0" class="tq"/>
+  <text x="256.5" y="624" class="c sm">token a</text>
+  <text x="256.5" y="656" class="c sm">21 bits</text>
+  <rect x="393" y="606" width="273" height="36" rx="0" class="tk"/>
+  <text x="529.5" y="624" class="c sm">token b</text>
+  <text x="529.5" y="656" class="c sm">21 bits</text>
+  <rect x="666" y="606" width="273" height="36" rx="0" class="tv"/>
+  <text x="802.5" y="624" class="c sm">the token of a + b</text>
+  <text x="802.5" y="656" class="c sm">21 bits</text>
+  <text x="60" y="686" class="l">Find(a, b): the hash of the key a, b gives two places. The entry is in one of them.</text>
+  <text x="60" y="708" class="l">Find reads both places, with no loop and no branch. No entry with the key a, b: not a pair.</text>
+  <text x="60" y="730" class="l">Fewer than half of the places are full.</text>
+  <text x="60" y="752" class="l">Example: e (68) and t (83) give et (316).</text>
+</svg>

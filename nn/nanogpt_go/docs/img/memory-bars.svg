@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="550" viewBox="0 0 1000 550">
+  <title>The Memory of GPT-2 124M</title>
+  <defs>
+    <style>
+      .out { fill: #f2f2f2; stroke: #555; stroke-width: 1.5; }
+      .good { fill: #e8f5ec; stroke: #2a8a4a; stroke-width: 1.5; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .hot { stroke: #c0661c; stroke-width: 2; fill: none; }
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .tri { fill: #f3c99b; stroke: none; }
+      .brk { fill: #ffffff; stroke: none; }
+      .grad { fill: #fbeceb; stroke: #b03a2e; stroke-width: 1.5; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .ol { font-size: 12px; fill: #c0661c; }
+      .axis { stroke: #999; stroke-width: 1; fill: none; }
+    </style>
+  </defs>
+  <rect width="1000" height="550" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The Memory of GPT-2 124M</text>
+  <path d="M60,430 L892,430" class="axis"/>
+  <path d="M60,430 L60,435" class="axis"/>
+  <text x="60" y="448" class="c sm">0</text>
+  <path d="M164,430 L164,435" class="axis"/>
+  <text x="164" y="448" class="c sm">2</text>
+  <path d="M268,430 L268,435" class="axis"/>
+  <text x="268" y="448" class="c sm">4</text>
+  <path d="M372,430 L372,435" class="axis"/>
+  <text x="372" y="448" class="c sm">6</text>
+  <path d="M476,430 L476,435" class="axis"/>
+  <text x="476" y="448" class="c sm">8</text>
+  <path d="M580,430 L580,435" class="axis"/>
+  <text x="580" y="448" class="c sm">10</text>
+  <path d="M684,430 L684,435" class="axis"/>
+  <text x="684" y="448" class="c sm">12</text>
+  <path d="M788,430 L788,435" class="axis"/>
+  <text x="788" y="448" class="c sm">14</text>
+  <path d="M892,430 L892,435" class="axis"/>
+  <text x="892" y="448" class="c sm">16</text>
+  <text x="902" y="448" class="l sm">GB</text>
+  <path d="M476,90 L476,430" class="hot"/>
+  <rect x="459.6" y="71" width="32.8" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="476" y="80" class="c ol">8 GB</text>
+  <text x="60" y="130" class="l lbl">Training: B = 8, T = 1,024</text>
+  <path d="M60,168 L60,162 L163.533920256,162 L163.533920256,168" class="line"/>
+  <text x="60" y="150" class="l sm">Weights, gradients, m, v: 4 × 498 MB</text>
+  <path d="M837.4,168 L837.4,162 L858.3,162 L858.3,168" class="line"/>
+  <text x="858.339383296" y="150" class="r sm">Gradient buffers 352 MB</text>
+  <rect x="60" y="174" width="24.883480064" height="40" rx="0" class="tq"/>
+  <rect x="85.883480064" y="174" width="24.883480064" height="40" rx="0" class="grad"/>
+  <rect x="111.766960128" y="174" width="24.883480064" height="40" rx="0" class="good"/>
+  <rect x="137.650440192" y="174" width="24.883480064" height="40" rx="0" class="good"/>
+  <rect x="163.533920256" y="174" width="250.25558681599998" height="40" rx="0" class="tri"/>
+  <text x="289.161713664" y="186" class="c sm">Attention weights P</text>
+  <text x="289.161713664" y="202" class="c sm">4,832 MB</text>
+  <rect x="414.789507072" y="174" width="250.33737574399998" height="40" rx="0" class="tk"/>
+  <text x="540.458194944" y="186" class="c sm">Other activations</text>
+  <text x="540.458194944" y="202" class="c sm">4,833 MB</text>
+  <rect x="666.126882816" y="174" width="170.269423104" height="40" rx="0" class="out"/>
+  <text x="751.761594368" y="186" class="c sm">Logits and probabilities</text>
+  <text x="751.761594368" y="202" class="c sm">3,294 MB</text>
+  <rect x="837.39630592" y="174" width="17.320719871999998" height="40" rx="0" class="grad"/>
+  <rect x="855.7170257920001" y="174" width="1.622357504" height="40" rx="0" class="out"/>
+  <text x="866.339383296" y="194" class="l">15,353 MB</text>
+  <text x="60" y="258" class="l lbl">Evaluation (eval mode): B = 8, T = 1,024</text>
+  <rect x="60" y="270" width="24.883480064" height="40" rx="0" class="tq"/>
+  <rect x="85.883480064" y="270" width="19.937965568" height="40" rx="0" class="tri"/>
+  <rect x="106.82144563199999" y="270" width="19.944781312" height="40" rx="0" class="tk"/>
+  <rect x="127.766226944" y="270" width="9.704338944" height="40" rx="0" class="out"/>
+  <rect x="138.470565888" y="270" width="1.622357504" height="40" rx="0" class="out"/>
+  <text x="149.09292339200002" y="290" class="l">1,559 MB</text>
+  <rect x="227.09292339200002" y="280" width="366.40000000000003" height="20" rx="0" class="brk"/>
+  <text x="231.09292339200002" y="290" class="l sm">= weights 498 + one block 805 + logits 206 + other 50 MB</text>
+  <text x="60" y="344" class="l lbl">Write text (eval mode): B = 1, T = 1,024</text>
+  <rect x="60" y="356" width="24.883480064" height="40" rx="0" class="tq"/>
+  <rect x="85.883480064" y="356" width="1.617245696" height="40" rx="0" class="tri"/>
+  <rect x="88.50072576" y="356" width="1.618097664" height="40" rx="0" class="tk"/>
+  <rect x="91.118823424" y="356" width="9.704338944" height="40" rx="0" class="out"/>
+  <rect x="101.823162368" y="356" width="0.5" height="40" rx="0" class="out"/>
+  <text x="110.150957056" y="376" class="l">811 MB</text>
+  <rect x="188.15095705599998" y="366" width="360" height="20" rx="0" class="brk"/>
+  <text x="192.15095705599998" y="376" class="l sm">= weights 498 + one block 101 + logits 206 + other 6 MB</text>
+  <text x="60" y="480" class="l sm">To scale: the estimates of the program (the parameters, the activation buffers and the gradient buffers; MB = 1,000,000 bytes).</text>
+  <text x="60" y="500" class="l sm">In the training, the attention weights P of the 12 blocks and the other activations of the 12 blocks are almost equal: 16 · C = H · T.</text>
+  <text x="60" y="520" class="l sm">Eval mode keeps the activations of one block only, and the logits of at most 1,024 rows at a time.</text>
+</svg>

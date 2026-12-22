@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="648" viewBox="0 0 1000 648">
+  <title>Attention of One Head, Backward</title>
+  <defs>
+    <marker id="arrowr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b03a2e"/>
+    </marker>
+    <marker id="arrowg" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#999"/>
+    </marker>
+    <style>
+      .grad { fill: #fbeceb; stroke: #b03a2e; stroke-width: 1.5; }
+      .fwd { fill: #f7f7f7; stroke: #aaa; stroke-width: 1.2; }
+      .gl { stroke: #b03a2e; stroke-width: 1.5; fill: none; }
+      .fl { stroke: #999; stroke-width: 1.2; fill: none; }
+      .ft { fill: #888; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+    </style>
+  </defs>
+  <rect width="1000" height="648" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">Attention of One Head, Backward</text>
+  <text x="40" y="64" class="l sm">Red: gradients. The steps run for each of the B × H heads.</text>
+  <rect x="40" y="130" width="210" height="76" rx="6" class="grad"/>
+  <text x="145" y="150" class="c">dout</text>
+  <text x="145" y="169" class="c sm">gradient of out</text>
+  <text x="145" y="184" class="c sm">comes from the Projection</text>
+  <rect x="290" y="130" width="210" height="76" rx="6" class="grad"/>
+  <text x="395" y="159" class="c">1. dP = dout × Vᵀ</text>
+  <text x="395" y="178" class="c sm">gradient of the weights P</text>
+  <rect x="540" y="130" width="210" height="76" rx="6" class="grad"/>
+  <text x="645" y="150" class="c">2. dS: softmax backward</text>
+  <text x="645" y="169" class="c sm">dS = P · (dP − m) · 1/√d</text>
+  <text x="645" y="184" class="c sm">m: row sum of P · dP</text>
+  <rect x="40" y="310" width="210" height="76" rx="6" class="grad"/>
+  <text x="145" y="339" class="c">3. dV = Pᵀ × dout</text>
+  <text x="145" y="358" class="c sm">gradient of the values</text>
+  <rect x="290" y="310" width="210" height="76" rx="6" class="grad"/>
+  <text x="395" y="339" class="c">4. dK = dSᵀ × Q</text>
+  <text x="395" y="358" class="c sm">gradient of the keys</text>
+  <rect x="540" y="310" width="210" height="76" rx="6" class="grad"/>
+  <text x="645" y="339" class="c">5. dQ = dS × K</text>
+  <text x="645" y="358" class="c sm">gradient of the queries</text>
+  <path d="M254,168 L284,168" class="gl" marker-end="url(#arrowr)"/>
+  <path d="M504,168 L534,168" class="gl" marker-end="url(#arrowr)"/>
+  <path d="M145,210 L145,304" class="gl" marker-end="url(#arrowr)"/>
+  <path d="M645,210 L645,236 L395,236 L395,304" class="gl" marker-end="url(#arrowr)"/>
+  <path d="M645,236 L645,304" class="gl" marker-end="url(#arrowr)"/>
+  <rect x="373" y="77" width="44" height="26" rx="4" class="fwd"/>
+  <text x="395" y="90" class="c ft">V</text>
+  <path d="M395,105 L395,126" class="fl" marker-end="url(#arrowg)"/>
+  <rect x="623" y="77" width="44" height="26" rx="4" class="fwd"/>
+  <text x="645" y="90" class="c ft">P</text>
+  <path d="M645,105 L645,126" class="fl" marker-end="url(#arrowg)"/>
+  <rect x="58" y="263" width="44" height="26" rx="4" class="fwd"/>
+  <text x="80" y="276" class="c ft">P</text>
+  <path d="M80,291 L80,306" class="fl" marker-end="url(#arrowg)"/>
+  <rect x="308" y="263" width="44" height="26" rx="4" class="fwd"/>
+  <text x="330" y="276" class="c ft">Q</text>
+  <path d="M330,291 L330,306" class="fl" marker-end="url(#arrowg)"/>
+  <rect x="558" y="263" width="44" height="26" rx="4" class="fwd"/>
+  <text x="580" y="276" class="c ft">K</text>
+  <path d="M580,291 L580,306" class="fl" marker-end="url(#arrowg)"/>
+  <path d="M145,390 L145,418" class="gl" marker-end="url(#arrowr)"/>
+  <rect x="40" y="422" width="210" height="28" rx="4" class="grad"/>
+  <text x="145" y="436" class="c sm">dv: the v part</text>
+  <path d="M395,390 L395,418" class="gl" marker-end="url(#arrowr)"/>
+  <rect x="290" y="422" width="210" height="28" rx="4" class="grad"/>
+  <text x="395" y="436" class="c sm">dk: the k part</text>
+  <path d="M645,390 L645,418" class="gl" marker-end="url(#arrowr)"/>
+  <rect x="540" y="422" width="210" height="28" rx="4" class="grad"/>
+  <text x="645" y="436" class="c sm">dq: the q part</text>
+  <text x="790" y="150" class="l sm">Grey: saved by the</text>
+  <text x="790" y="166" class="l sm">forward pass.</text>
+  <text x="790" y="428" class="l sm">Together: the gradient</text>
+  <text x="790" y="444" class="l sm">of qkv (3 × C numbers),</text>
+  <text x="790" y="460" class="l sm">to the QKV Projection.</text>
+  <rect x="30" y="482" width="940" height="146" rx="8" class="leg"/>
+  <text x="46" y="504" class="lgt">With numbers</text>
+  <text x="46" y="528" class="l">The token “sat” of the first picture: its weights P = 0.25, 0.50, 0.25 for The, cat, sat.</text>
+  <text x="46" y="550" class="l">Say dout = (1, 0). Step 1: dP = dout · v of each token = 1.00, 0.00, 2.00.</text>
+  <text x="46" y="572" class="l">m = 0.25·1 + 0.50·0 + 0.25·2 = 0.75. Step 2: dS = P · (dP − m) · 0.71 = 0.04, −0.27, 0.22.</text>
+  <text x="46" y="594" class="l">The sum of dS is 0.00: the softmax keeps the sum of the weights at 1.</text>
+  <text x="46" y="616" class="l">dS is the gradient of the loss: the update moves each score the other way (dP above m: down, below m: up).</text>
+</svg>

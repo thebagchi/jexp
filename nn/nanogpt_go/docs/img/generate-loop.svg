@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="566" viewBox="0 0 1000 566">
+  <title>The Loop: One Token at a Time</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <marker id="arrowg" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#999"/>
+    </marker>
+    <style>
+      .box { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.5; }
+      .attn { fill: #fdf1e3; stroke: #b7712a; stroke-width: 1.5; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .tv { fill: #dcefe1; stroke: #2a8a4a; stroke-width: 1.2; }
+      .fl { stroke: #999; stroke-width: 1.2; fill: none; }
+      .cell { fill: #ffffff; stroke: #9aa7bd; stroke-width: 1; }
+      .cmsk { fill: #e6e6e6; stroke: #9aa7bd; stroke-width: 1; }
+      .chot { fill: none; stroke: #c0661c; stroke-width: 2.5; }
+      .num { font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+      .mskt { font-size: 12px; fill: #999; text-anchor: middle; dominant-baseline: middle; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+    </style>
+  </defs>
+  <rect width="1000" height="566" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The Loop: One Token at a Time</text>
+  <text x="500" y="62" class="c sm">One character is one token; ␣ is a space. Block size 8 (GPT-2: 1,024). The numbers under the window are the positions.</text>
+  <text x="58" y="117" class="r sm">step 1</text>
+  <rect x="70" y="100" width="34" height="34" rx="0" class="cell"/>
+  <text x="87" y="117" class="num">T</text>
+  <text x="87" y="146" class="c sm">0</text>
+  <rect x="104" y="100" width="34" height="34" rx="0" class="cell"/>
+  <text x="121" y="117" class="num">o</text>
+  <text x="121" y="146" class="c sm">1</text>
+  <rect x="138" y="100" width="34" height="34" rx="0" class="cell"/>
+  <text x="155" y="117" class="num">␣</text>
+  <text x="155" y="146" class="c sm">2</text>
+  <rect x="172" y="100" width="34" height="34" rx="0" class="cell"/>
+  <text x="189" y="117" class="num">b</text>
+  <text x="189" y="146" class="c sm">3</text>
+  <rect x="206" y="100" width="34" height="34" rx="0" class="cell"/>
+  <text x="223" y="117" class="num">e</text>
+  <text x="223" y="146" class="c sm">4</text>
+  <rect x="240" y="100" width="34" height="34" rx="0" class="cell"/>
+  <text x="257" y="117" class="num">,</text>
+  <text x="257" y="146" class="c sm">5</text>
+  <rect x="274" y="100" width="34" height="34" rx="0" class="cell"/>
+  <text x="291" y="117" class="num">␣</text>
+  <text x="291" y="146" class="c sm">6</text>
+  <rect x="67" y="96" width="244" height="42" rx="4" class="chot"/>
+  <path d="M314,117 L480,117" class="line" marker-end="url(#arrow)"/>
+  <rect x="484" y="94" width="210" height="46" rx="6" class="box"/>
+  <text x="589" y="117" class="c sm">Forward pass: B = 1, T = 7</text>
+  <path d="M698,117 L730,117" class="line" marker-end="url(#arrow)"/>
+  <rect x="734" y="94" width="150" height="46" rx="6" class="attn"/>
+  <text x="809" y="108" class="c sm">Logits of the last</text>
+  <text x="809" y="127" class="c sm">position, draw</text>
+  <path d="M888,117 L920,117" class="line" marker-end="url(#arrow)"/>
+  <rect x="924" y="100" width="34" height="34" rx="0" class="tv"/>
+  <text x="941" y="117" class="num">o</text>
+  <path d="M941,136 L941,164 L325,164 L325,192" class="fl" marker-end="url(#arrowg)"/>
+  <rect x="620.7" y="155" width="47.599999999999994" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="644.5" y="164" class="c sm">append</text>
+  <text x="58" y="213" class="r sm">step 2</text>
+  <rect x="70" y="196" width="34" height="34" rx="0" class="cell"/>
+  <text x="87" y="213" class="num">T</text>
+  <text x="87" y="242" class="c sm">0</text>
+  <rect x="104" y="196" width="34" height="34" rx="0" class="cell"/>
+  <text x="121" y="213" class="num">o</text>
+  <text x="121" y="242" class="c sm">1</text>
+  <rect x="138" y="196" width="34" height="34" rx="0" class="cell"/>
+  <text x="155" y="213" class="num">␣</text>
+  <text x="155" y="242" class="c sm">2</text>
+  <rect x="172" y="196" width="34" height="34" rx="0" class="cell"/>
+  <text x="189" y="213" class="num">b</text>
+  <text x="189" y="242" class="c sm">3</text>
+  <rect x="206" y="196" width="34" height="34" rx="0" class="cell"/>
+  <text x="223" y="213" class="num">e</text>
+  <text x="223" y="242" class="c sm">4</text>
+  <rect x="240" y="196" width="34" height="34" rx="0" class="cell"/>
+  <text x="257" y="213" class="num">,</text>
+  <text x="257" y="242" class="c sm">5</text>
+  <rect x="274" y="196" width="34" height="34" rx="0" class="cell"/>
+  <text x="291" y="213" class="num">␣</text>
+  <text x="291" y="242" class="c sm">6</text>
+  <rect x="308" y="196" width="34" height="34" rx="0" class="tv"/>
+  <text x="325" y="213" class="num">o</text>
+  <text x="325" y="242" class="c sm">7</text>
+  <rect x="67" y="192" width="278" height="42" rx="4" class="chot"/>
+  <path d="M348,213 L480,213" class="line" marker-end="url(#arrow)"/>
+  <rect x="484" y="190" width="210" height="46" rx="6" class="box"/>
+  <text x="589" y="213" class="c sm">Forward pass: B = 1, T = 8</text>
+  <path d="M698,213 L730,213" class="line" marker-end="url(#arrow)"/>
+  <rect x="734" y="190" width="150" height="46" rx="6" class="attn"/>
+  <text x="809" y="204" class="c sm">Logits of the last</text>
+  <text x="809" y="223" class="c sm">position, draw</text>
+  <path d="M888,213 L920,213" class="line" marker-end="url(#arrow)"/>
+  <rect x="924" y="196" width="34" height="34" rx="0" class="tv"/>
+  <text x="941" y="213" class="num">r</text>
+  <path d="M941,232 L941,260 L359,260 L359,288" class="fl" marker-end="url(#arrowg)"/>
+  <rect x="637.7" y="251" width="47.599999999999994" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="661.5" y="260" class="c sm">append</text>
+  <text x="58" y="309" class="r sm">step 3</text>
+  <rect x="70" y="292" width="34" height="34" rx="0" class="cmsk"/>
+  <text x="87" y="309" class="mskt">T</text>
+  <rect x="104" y="292" width="34" height="34" rx="0" class="cell"/>
+  <text x="121" y="309" class="num">o</text>
+  <text x="121" y="338" class="c sm">0</text>
+  <rect x="138" y="292" width="34" height="34" rx="0" class="cell"/>
+  <text x="155" y="309" class="num">␣</text>
+  <text x="155" y="338" class="c sm">1</text>
+  <rect x="172" y="292" width="34" height="34" rx="0" class="cell"/>
+  <text x="189" y="309" class="num">b</text>
+  <text x="189" y="338" class="c sm">2</text>
+  <rect x="206" y="292" width="34" height="34" rx="0" class="cell"/>
+  <text x="223" y="309" class="num">e</text>
+  <text x="223" y="338" class="c sm">3</text>
+  <rect x="240" y="292" width="34" height="34" rx="0" class="cell"/>
+  <text x="257" y="309" class="num">,</text>
+  <text x="257" y="338" class="c sm">4</text>
+  <rect x="274" y="292" width="34" height="34" rx="0" class="cell"/>
+  <text x="291" y="309" class="num">␣</text>
+  <text x="291" y="338" class="c sm">5</text>
+  <rect x="308" y="292" width="34" height="34" rx="0" class="tv"/>
+  <text x="325" y="309" class="num">o</text>
+  <text x="325" y="338" class="c sm">6</text>
+  <rect x="342" y="292" width="34" height="34" rx="0" class="tv"/>
+  <text x="359" y="309" class="num">r</text>
+  <text x="359" y="338" class="c sm">7</text>
+  <rect x="101" y="288" width="278" height="42" rx="4" class="chot"/>
+  <path d="M382,309 L480,309" class="line" marker-end="url(#arrow)"/>
+  <rect x="484" y="286" width="210" height="46" rx="6" class="box"/>
+  <text x="589" y="309" class="c sm">Forward pass: B = 1, T = 8</text>
+  <path d="M698,309 L730,309" class="line" marker-end="url(#arrow)"/>
+  <rect x="734" y="286" width="150" height="46" rx="6" class="attn"/>
+  <text x="809" y="300" class="c sm">Logits of the last</text>
+  <text x="809" y="319" class="c sm">position, draw</text>
+  <path d="M888,309 L920,309" class="line" marker-end="url(#arrow)"/>
+  <rect x="924" y="292" width="34" height="34" rx="0" class="tv"/>
+  <text x="941" y="309" class="num">␣</text>
+  <path d="M941,328 L941,356 L393,356 L393,384" class="fl" marker-end="url(#arrowg)"/>
+  <rect x="654.7" y="347" width="47.599999999999994" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="678.5" y="356" class="c sm">append</text>
+  <text x="58" y="405" class="r sm">step 4</text>
+  <rect x="70" y="388" width="34" height="34" rx="0" class="cmsk"/>
+  <text x="87" y="405" class="mskt">T</text>
+  <rect x="104" y="388" width="34" height="34" rx="0" class="cmsk"/>
+  <text x="121" y="405" class="mskt">o</text>
+  <rect x="138" y="388" width="34" height="34" rx="0" class="cell"/>
+  <text x="155" y="405" class="num">␣</text>
+  <text x="155" y="434" class="c sm">0</text>
+  <rect x="172" y="388" width="34" height="34" rx="0" class="cell"/>
+  <text x="189" y="405" class="num">b</text>
+  <text x="189" y="434" class="c sm">1</text>
+  <rect x="206" y="388" width="34" height="34" rx="0" class="cell"/>
+  <text x="223" y="405" class="num">e</text>
+  <text x="223" y="434" class="c sm">2</text>
+  <rect x="240" y="388" width="34" height="34" rx="0" class="cell"/>
+  <text x="257" y="405" class="num">,</text>
+  <text x="257" y="434" class="c sm">3</text>
+  <rect x="274" y="388" width="34" height="34" rx="0" class="cell"/>
+  <text x="291" y="405" class="num">␣</text>
+  <text x="291" y="434" class="c sm">4</text>
+  <rect x="308" y="388" width="34" height="34" rx="0" class="tv"/>
+  <text x="325" y="405" class="num">o</text>
+  <text x="325" y="434" class="c sm">5</text>
+  <rect x="342" y="388" width="34" height="34" rx="0" class="tv"/>
+  <text x="359" y="405" class="num">r</text>
+  <text x="359" y="434" class="c sm">6</text>
+  <rect x="376" y="388" width="34" height="34" rx="0" class="tv"/>
+  <text x="393" y="405" class="num">␣</text>
+  <text x="393" y="434" class="c sm">7</text>
+  <rect x="135" y="384" width="278" height="42" rx="4" class="chot"/>
+  <path d="M416,405 L480,405" class="line" marker-end="url(#arrow)"/>
+  <rect x="484" y="382" width="210" height="46" rx="6" class="box"/>
+  <text x="589" y="405" class="c sm">Forward pass: B = 1, T = 8</text>
+  <path d="M698,405 L730,405" class="line" marker-end="url(#arrow)"/>
+  <rect x="734" y="382" width="150" height="46" rx="6" class="attn"/>
+  <text x="809" y="396" class="c sm">Logits of the last</text>
+  <text x="809" y="415" class="c sm">position, draw</text>
+  <path d="M888,405 L920,405" class="line" marker-end="url(#arrow)"/>
+  <rect x="924" y="388" width="34" height="34" rx="0" class="tv"/>
+  <text x="941" y="405" class="num">n</text>
+  <text x="70" y="484" class="l">Result after 4 steps: To␣be,␣or␣n</text>
+  <text x="70" y="512" class="l sm">Orange frame: the window, the last 8 tokens at most. Grey: the tokens before the window stay in the text, but the model does not see them.</text>
+  <text x="70" y="532" class="l sm">Green: the new tokens. Each step does the forward pass of the whole window again (no KV cache), and calculates the logits of the last position only.</text>
+</svg>

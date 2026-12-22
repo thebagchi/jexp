@@ -1,0 +1,218 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="730" viewBox="0 0 1000 730">
+  <title>The Q4 Decode with SWAR</title>
+  <defs>
+    <style>
+      .good { fill: #e8f5ec; stroke: #2a8a4a; stroke-width: 1.5; }
+      .tv { fill: #dcefe1; stroke: #2a8a4a; stroke-width: 1.2; }
+      .tx { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.2; }
+      .cell { fill: #ffffff; stroke: #9aa7bd; stroke-width: 1; }
+      .chot { fill: none; stroke: #c0661c; stroke-width: 2.5; }
+      .num { font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1000" height="730" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The Q4 Decode with SWAR</text>
+  <text x="500" y="60" class="c sm">8 bytes of one Q4 block in one uint64 (byte 7 on the left, as in the first picture); all values in hex, except the last rows.</text>
+  <text x="40" y="100" class="l lbl">The low 4 bits: values 0 to 7</text>
+  <text x="368" y="122" class="c sm">value 7</text>
+  <text x="444" y="122" class="c sm">value 6</text>
+  <text x="520" y="122" class="c sm">value 5</text>
+  <text x="596" y="122" class="c sm">value 4</text>
+  <text x="672" y="122" class="c sm">value 3</text>
+  <text x="748" y="122" class="c sm">value 2</text>
+  <text x="824" y="122" class="c sm">value 1</text>
+  <text x="900" y="122" class="c sm">value 0</text>
+  <text x="40" y="147" class="l">w (the 8 bytes)</text>
+  <rect x="330" y="132" width="76" height="30" rx="0" class="tx"/>
+  <text x="368" y="147" class="num">47</text>
+  <rect x="406" y="132" width="76" height="30" rx="0" class="tx"/>
+  <text x="444" y="147" class="num">b5</text>
+  <rect x="482" y="132" width="76" height="30" rx="0" class="tx"/>
+  <text x="520" y="147" class="num">1c</text>
+  <rect x="558" y="132" width="76" height="30" rx="0" class="tx"/>
+  <text x="596" y="147" class="num">69</text>
+  <rect x="634" y="132" width="76" height="30" rx="0" class="tx"/>
+  <text x="672" y="147" class="num">e0</text>
+  <rect x="710" y="132" width="76" height="30" rx="0" class="tx"/>
+  <text x="748" y="147" class="num">8f</text>
+  <rect x="786" y="132" width="76" height="30" rx="0" class="tx"/>
+  <text x="824" y="147" class="num">28</text>
+  <rect x="862" y="132" width="76" height="30" rx="0" class="tx"/>
+  <text x="900" y="147" class="num">a3</text>
+  <text x="40" y="189" class="l">c = w AND 0x0f0f…0f</text>
+  <rect x="330" y="174" width="76" height="30" rx="0" class="cell"/>
+  <text x="368" y="189" class="num">07</text>
+  <rect x="406" y="174" width="76" height="30" rx="0" class="cell"/>
+  <text x="444" y="189" class="num">05</text>
+  <rect x="482" y="174" width="76" height="30" rx="0" class="cell"/>
+  <text x="520" y="189" class="num">0c</text>
+  <rect x="558" y="174" width="76" height="30" rx="0" class="cell"/>
+  <text x="596" y="189" class="num">09</text>
+  <rect x="634" y="174" width="76" height="30" rx="0" class="cell"/>
+  <text x="672" y="189" class="num">00</text>
+  <rect x="710" y="174" width="76" height="30" rx="0" class="cell"/>
+  <text x="748" y="189" class="num">0f</text>
+  <rect x="786" y="174" width="76" height="30" rx="0" class="cell"/>
+  <text x="824" y="189" class="num">08</text>
+  <rect x="862" y="174" width="76" height="30" rx="0" class="cell"/>
+  <text x="900" y="189" class="num">03</text>
+  <text x="40" y="231" class="l">c OR 0x8080…80</text>
+  <rect x="330" y="216" width="76" height="30" rx="0" class="cell"/>
+  <text x="368" y="231" class="num">87</text>
+  <rect x="406" y="216" width="76" height="30" rx="0" class="cell"/>
+  <text x="444" y="231" class="num">85</text>
+  <rect x="482" y="216" width="76" height="30" rx="0" class="cell"/>
+  <text x="520" y="231" class="num">8c</text>
+  <rect x="558" y="216" width="76" height="30" rx="0" class="cell"/>
+  <text x="596" y="231" class="num">89</text>
+  <rect x="634" y="216" width="76" height="30" rx="0" class="cell"/>
+  <text x="672" y="231" class="num">80</text>
+  <rect x="710" y="216" width="76" height="30" rx="0" class="cell"/>
+  <text x="748" y="231" class="num">8f</text>
+  <rect x="786" y="216" width="76" height="30" rx="0" class="cell"/>
+  <text x="824" y="231" class="num">88</text>
+  <rect x="862" y="216" width="76" height="30" rx="0" class="cell"/>
+  <text x="900" y="231" class="num">83</text>
+  <text x="40" y="273" class="l">− 0x0808…08</text>
+  <rect x="330" y="258" width="76" height="30" rx="0" class="cell"/>
+  <text x="368" y="273" class="num">7f</text>
+  <rect x="406" y="258" width="76" height="30" rx="0" class="cell"/>
+  <text x="444" y="273" class="num">7d</text>
+  <rect x="482" y="258" width="76" height="30" rx="0" class="cell"/>
+  <text x="520" y="273" class="num">84</text>
+  <rect x="558" y="258" width="76" height="30" rx="0" class="cell"/>
+  <text x="596" y="273" class="num">81</text>
+  <rect x="634" y="258" width="76" height="30" rx="0" class="cell"/>
+  <text x="672" y="273" class="num">78</text>
+  <rect x="710" y="258" width="76" height="30" rx="0" class="cell"/>
+  <text x="748" y="273" class="num">87</text>
+  <rect x="786" y="258" width="76" height="30" rx="0" class="cell"/>
+  <text x="824" y="273" class="num">80</text>
+  <rect x="862" y="258" width="76" height="30" rx="0" class="cell"/>
+  <text x="900" y="273" class="num">7b</text>
+  <text x="40" y="315" class="l">XOR 0x8080…80</text>
+  <rect x="330" y="300" width="76" height="30" rx="0" class="tv"/>
+  <text x="368" y="315" class="num">ff</text>
+  <rect x="406" y="300" width="76" height="30" rx="0" class="tv"/>
+  <text x="444" y="315" class="num">fd</text>
+  <rect x="482" y="300" width="76" height="30" rx="0" class="tv"/>
+  <text x="520" y="315" class="num">04</text>
+  <rect x="558" y="300" width="76" height="30" rx="0" class="tv"/>
+  <text x="596" y="315" class="num">01</text>
+  <rect x="634" y="300" width="76" height="30" rx="0" class="tv"/>
+  <text x="672" y="315" class="num">f8</text>
+  <rect x="710" y="300" width="76" height="30" rx="0" class="tv"/>
+  <text x="748" y="315" class="num">07</text>
+  <rect x="786" y="300" width="76" height="30" rx="0" class="tv"/>
+  <text x="824" y="315" class="num">00</text>
+  <rect x="862" y="300" width="76" height="30" rx="0" class="tv"/>
+  <text x="900" y="315" class="num">fb</text>
+  <text x="40" y="357" class="l">as int8: c − 8</text>
+  <rect x="330" y="342" width="76" height="30" rx="0" class="tv"/>
+  <text x="368" y="357" class="num">−1</text>
+  <rect x="406" y="342" width="76" height="30" rx="0" class="tv"/>
+  <text x="444" y="357" class="num">−3</text>
+  <rect x="482" y="342" width="76" height="30" rx="0" class="tv"/>
+  <text x="520" y="357" class="num">4</text>
+  <rect x="558" y="342" width="76" height="30" rx="0" class="tv"/>
+  <text x="596" y="357" class="num">1</text>
+  <rect x="634" y="342" width="76" height="30" rx="0" class="tv"/>
+  <text x="672" y="357" class="num">−8</text>
+  <rect x="710" y="342" width="76" height="30" rx="0" class="tv"/>
+  <text x="748" y="357" class="num">7</text>
+  <rect x="786" y="342" width="76" height="30" rx="0" class="tv"/>
+  <text x="824" y="357" class="num">0</text>
+  <rect x="862" y="342" width="76" height="30" rx="0" class="tv"/>
+  <text x="900" y="357" class="num">−5</text>
+  <text x="40" y="399" class="l">× d (d = 0.25)</text>
+  <rect x="330" y="384" width="76" height="30" rx="0" class="good"/>
+  <text x="368" y="399" class="num">−0.25</text>
+  <rect x="406" y="384" width="76" height="30" rx="0" class="good"/>
+  <text x="444" y="399" class="num">−0.75</text>
+  <rect x="482" y="384" width="76" height="30" rx="0" class="good"/>
+  <text x="520" y="399" class="num">1</text>
+  <rect x="558" y="384" width="76" height="30" rx="0" class="good"/>
+  <text x="596" y="399" class="num">0.25</text>
+  <rect x="634" y="384" width="76" height="30" rx="0" class="good"/>
+  <text x="672" y="399" class="num">−2</text>
+  <rect x="710" y="384" width="76" height="30" rx="0" class="good"/>
+  <text x="748" y="399" class="num">1.75</text>
+  <rect x="786" y="384" width="76" height="30" rx="0" class="good"/>
+  <text x="824" y="399" class="num">0</text>
+  <rect x="862" y="384" width="76" height="30" rx="0" class="good"/>
+  <text x="900" y="399" class="num">−1.25</text>
+  <text x="40" y="452" class="l lbl">The high 4 bits: values 16 to 23, the same steps after a shift</text>
+  <text x="368" y="474" class="c sm">value 23</text>
+  <text x="444" y="474" class="c sm">value 22</text>
+  <text x="520" y="474" class="c sm">value 21</text>
+  <text x="596" y="474" class="c sm">value 20</text>
+  <text x="672" y="474" class="c sm">value 19</text>
+  <text x="748" y="474" class="c sm">value 18</text>
+  <text x="824" y="474" class="c sm">value 17</text>
+  <text x="900" y="474" class="c sm">value 16</text>
+  <text x="40" y="499" class="l">c = (w &gt;&gt; 4) AND 0x0f0f…0f</text>
+  <rect x="330" y="484" width="76" height="30" rx="0" class="cell"/>
+  <text x="368" y="499" class="num">04</text>
+  <rect x="406" y="484" width="76" height="30" rx="0" class="cell"/>
+  <text x="444" y="499" class="num">0b</text>
+  <rect x="482" y="484" width="76" height="30" rx="0" class="cell"/>
+  <text x="520" y="499" class="num">01</text>
+  <rect x="558" y="484" width="76" height="30" rx="0" class="cell"/>
+  <text x="596" y="499" class="num">06</text>
+  <rect x="634" y="484" width="76" height="30" rx="0" class="cell"/>
+  <text x="672" y="499" class="num">0e</text>
+  <rect x="710" y="484" width="76" height="30" rx="0" class="cell"/>
+  <text x="748" y="499" class="num">08</text>
+  <rect x="786" y="484" width="76" height="30" rx="0" class="cell"/>
+  <text x="824" y="499" class="num">02</text>
+  <rect x="862" y="484" width="76" height="30" rx="0" class="cell"/>
+  <text x="900" y="499" class="num">0a</text>
+  <text x="40" y="541" class="l">the 3 steps, as int8: c − 8</text>
+  <rect x="330" y="526" width="76" height="30" rx="0" class="tv"/>
+  <text x="368" y="541" class="num">−4</text>
+  <rect x="406" y="526" width="76" height="30" rx="0" class="tv"/>
+  <text x="444" y="541" class="num">3</text>
+  <rect x="482" y="526" width="76" height="30" rx="0" class="tv"/>
+  <text x="520" y="541" class="num">−7</text>
+  <rect x="558" y="526" width="76" height="30" rx="0" class="tv"/>
+  <text x="596" y="541" class="num">−2</text>
+  <rect x="634" y="526" width="76" height="30" rx="0" class="tv"/>
+  <text x="672" y="541" class="num">6</text>
+  <rect x="710" y="526" width="76" height="30" rx="0" class="tv"/>
+  <text x="748" y="541" class="num">0</text>
+  <rect x="786" y="526" width="76" height="30" rx="0" class="tv"/>
+  <text x="824" y="541" class="num">−6</text>
+  <rect x="862" y="526" width="76" height="30" rx="0" class="tv"/>
+  <text x="900" y="541" class="num">2</text>
+  <text x="40" y="594" class="l lbl">Without the OR: one subtraction of the whole uint64 is wrong</text>
+  <text x="40" y="625" class="l">c − 0x0808…08</text>
+  <rect x="330" y="610" width="76" height="30" rx="0" class="cell"/>
+  <text x="368" y="625" class="num">fe</text>
+  <rect x="332" y="612" width="72" height="26" rx="2" class="chot"/>
+  <rect x="406" y="610" width="76" height="30" rx="0" class="cell"/>
+  <text x="444" y="625" class="num">fd</text>
+  <rect x="482" y="610" width="76" height="30" rx="0" class="cell"/>
+  <text x="520" y="625" class="num">04</text>
+  <rect x="558" y="610" width="76" height="30" rx="0" class="cell"/>
+  <text x="596" y="625" class="num">00</text>
+  <rect x="560" y="612" width="72" height="26" rx="2" class="chot"/>
+  <rect x="634" y="610" width="76" height="30" rx="0" class="cell"/>
+  <text x="672" y="625" class="num">f8</text>
+  <rect x="710" y="610" width="76" height="30" rx="0" class="cell"/>
+  <text x="748" y="625" class="num">06</text>
+  <rect x="712" y="612" width="72" height="26" rx="2" class="chot"/>
+  <rect x="786" y="610" width="76" height="30" rx="0" class="cell"/>
+  <text x="824" y="625" class="num">ff</text>
+  <rect x="788" y="612" width="72" height="26" rx="2" class="chot"/>
+  <rect x="862" y="610" width="76" height="30" rx="0" class="cell"/>
+  <text x="900" y="625" class="num">fb</text>
+  <text x="40" y="660" class="l sm">Byte 0 is 3 − 8: it borrows 1 from byte 1. Byte 1 is then 8 − 8 − 1 = 0xff in place of 0x00, and it borrows from byte 2 (orange).</text>
+  <text x="40" y="678" class="l sm">Each byte that goes below 0 borrows from the byte on its left. The OR sets the top bit of each byte first: each byte is at least 0x80, so no byte borrows.</text>
+  <text x="40" y="696" class="l sm">The XOR then sets the top bits back: the byte is the int8 c − 8 (two's complement).</text>
+</svg>

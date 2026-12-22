@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="614" viewBox="0 0 1000 614">
+  <title>The E Step: All Splits of One Word</title>
+  <defs>
+    <style>
+      .box { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.5; }
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .num { font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .lgk { font-weight: bold; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1000" height="614" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The E Step: All Splits of One Word</text>
+  <text x="40" y="62" class="l lbl">The word ␣pug is 5 times in the text; it has 8 splits</text>
+  <text x="320" y="84" class="r sm">sum</text>
+  <text x="360" y="84" class="l sm">share</text>
+  <rect x="41" y="96" width="182" height="22" rx="4" class="box"/>
+  <text x="132" y="107" class="num">␣pug</text>
+  <text x="320" y="107" class="r">−3.683</text>
+  <rect x="360" y="99" width="437.157902584597" height="16" rx="2" class="tq"/>
+  <text x="805.157902584597" y="107" class="l sm">84.1%</text>
+  <rect x="41" y="122" width="90" height="22" rx="4" class="box"/>
+  <text x="86" y="133" class="num">␣p</text>
+  <rect x="133" y="122" width="90" height="22" rx="4" class="box"/>
+  <text x="178" y="133" class="num">ug</text>
+  <text x="320" y="133" class="r">−6.141</text>
+  <rect x="360" y="125" width="37.39212248522341" height="16" rx="2" class="tq"/>
+  <text x="405.3921224852234" y="133" class="l sm">7.2%</text>
+  <rect x="41" y="148" width="136" height="22" rx="4" class="box"/>
+  <text x="109" y="159" class="num">␣pu</text>
+  <rect x="179" y="148" width="44" height="22" rx="4" class="box"/>
+  <text x="201" y="159" class="num">g</text>
+  <text x="320" y="159" class="r">−6.429</text>
+  <rect x="360" y="151" width="28.04409186391754" height="16" rx="2" class="tq"/>
+  <text x="396.0440918639175" y="159" class="l sm">5.4%</text>
+  <rect x="41" y="174" width="44" height="22" rx="4" class="box"/>
+  <text x="63" y="185" class="num">␣</text>
+  <rect x="87" y="174" width="136" height="22" rx="4" class="box"/>
+  <text x="155" y="185" class="num">pug</text>
+  <text x="320" y="185" class="r">−7.065</text>
+  <rect x="360" y="177" width="14.846872163250456" height="16" rx="2" class="tq"/>
+  <text x="382.84687216325045" y="185" class="l sm">2.9%</text>
+  <rect x="41" y="200" width="44" height="22" rx="4" class="box"/>
+  <text x="63" y="211" class="num">␣</text>
+  <rect x="87" y="200" width="44" height="22" rx="4" class="box"/>
+  <text x="109" y="211" class="num">p</text>
+  <rect x="133" y="200" width="90" height="22" rx="4" class="box"/>
+  <text x="178" y="211" class="num">ug</text>
+  <text x="320" y="211" class="r">−9.929</text>
+  <rect x="360" y="203" width="1" height="16" rx="2" class="tq"/>
+  <text x="368.8466140940051" y="211" class="l sm">0.2%</text>
+  <rect x="41" y="226" width="44" height="22" rx="4" class="box"/>
+  <text x="63" y="237" class="num">␣</text>
+  <rect x="87" y="226" width="90" height="22" rx="4" class="box"/>
+  <text x="132" y="237" class="num">pu</text>
+  <rect x="179" y="226" width="44" height="22" rx="4" class="box"/>
+  <text x="201" y="237" class="num">g</text>
+  <text x="320" y="237" class="r">−9.929</text>
+  <rect x="360" y="229" width="1" height="16" rx="2" class="tq"/>
+  <text x="368.8466140940051" y="237" class="l sm">0.2%</text>
+  <rect x="41" y="252" width="90" height="22" rx="4" class="box"/>
+  <text x="86" y="263" class="num">␣p</text>
+  <rect x="133" y="252" width="44" height="22" rx="4" class="box"/>
+  <text x="155" y="263" class="num">u</text>
+  <rect x="179" y="252" width="44" height="22" rx="4" class="box"/>
+  <text x="201" y="263" class="num">g</text>
+  <text x="320" y="263" class="r">−9.929</text>
+  <rect x="360" y="255" width="1" height="16" rx="2" class="tq"/>
+  <text x="368.8466140940051" y="263" class="l sm">0.2%</text>
+  <rect x="41" y="278" width="44" height="22" rx="4" class="box"/>
+  <text x="63" y="289" class="num">␣</text>
+  <rect x="87" y="278" width="44" height="22" rx="4" class="box"/>
+  <text x="109" y="289" class="num">p</text>
+  <rect x="133" y="278" width="44" height="22" rx="4" class="box"/>
+  <text x="155" y="289" class="num">u</text>
+  <rect x="179" y="278" width="44" height="22" rx="4" class="box"/>
+  <text x="201" y="289" class="num">g</text>
+  <text x="320" y="289" class="r">−13.717</text>
+  <rect x="360" y="281" width="1" height="16" rx="2" class="tq"/>
+  <text x="368.01916862099637" y="289" class="l sm">0.004%</text>
+  <text x="40" y="338" class="l lbl">The expected count of each piece from ␣pug: 5 × the shares of the splits that have it</text>
+  <text x="60" y="366" class="l">␣pug</text>
+  <text x="210" y="366" class="r">4.203</text>
+  <text x="60" y="388" class="l">␣p</text>
+  <text x="210" y="388" class="r">0.368</text>
+  <text x="60" y="410" class="l">ug</text>
+  <text x="210" y="410" class="r">0.368</text>
+  <text x="60" y="432" class="l">g</text>
+  <text x="210" y="432" class="r">0.286</text>
+  <text x="60" y="454" class="l">␣pu</text>
+  <text x="210" y="454" class="r">0.270</text>
+  <text x="380" y="366" class="l">␣</text>
+  <text x="530" y="366" class="r">0.159</text>
+  <text x="380" y="388" class="l">pug</text>
+  <text x="530" y="388" class="r">0.143</text>
+  <text x="380" y="410" class="l">p</text>
+  <text x="530" y="410" class="r">0.008</text>
+  <text x="380" y="432" class="l">u</text>
+  <text x="530" y="432" class="r">0.008</text>
+  <text x="380" y="454" class="l">pu</text>
+  <text x="530" y="454" class="r">0.008</text>
+  <rect x="30" y="494" width="940" height="100" rx="8" class="leg"/>
+  <text x="46" y="516" class="lgt">Legend</text>
+  <text x="46" y="538" class="lgk">sum</text>
+  <text x="110" y="538" class="">the sum of the first values of the pieces: the log of the probability of the split</text>
+  <text x="46" y="560" class="lgk">share</text>
+  <text x="110" y="560" class="">the probability of the split, over the sum for all 8 splits</text>
+  <text x="46" y="582" class="lgk">␣</text>
+  <text x="110" y="582" class="">a space</text>
+</svg>

@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520">
+  <title>Packing: W in the Order That the Tile Kernel Reads It</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .tv { fill: #dcefe1; stroke: #2a8a4a; stroke-width: 1.2; }
+      .num { font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+    </style>
+  </defs>
+  <rect width="1000" height="520" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">Packing: W in the Order That the Tile Kernel Reads It</text>
+  <text x="102" y="120" class="r sm">output 1</text>
+  <rect x="110" y="100" width="40" height="40" rx="0" class="tq"/>
+  <text x="130" y="120" class="num">1</text>
+  <rect x="150" y="100" width="40" height="40" rx="0" class="tk"/>
+  <text x="170" y="120" class="num">2</text>
+  <rect x="190" y="100" width="40" height="40" rx="0" class="tv"/>
+  <text x="210" y="120" class="num">3</text>
+  <text x="102" y="160" class="r sm">output 2</text>
+  <rect x="110" y="140" width="40" height="40" rx="0" class="tq"/>
+  <text x="130" y="160" class="num">4</text>
+  <rect x="150" y="140" width="40" height="40" rx="0" class="tk"/>
+  <text x="170" y="160" class="num">5</text>
+  <rect x="190" y="140" width="40" height="40" rx="0" class="tv"/>
+  <text x="210" y="160" class="num">6</text>
+  <text x="102" y="200" class="r sm">output 3</text>
+  <rect x="110" y="180" width="40" height="40" rx="0" class="tq"/>
+  <text x="130" y="200" class="num">7</text>
+  <rect x="150" y="180" width="40" height="40" rx="0" class="tk"/>
+  <text x="170" y="200" class="num">8</text>
+  <rect x="190" y="180" width="40" height="40" rx="0" class="tv"/>
+  <text x="210" y="200" class="num">9</text>
+  <text x="102" y="240" class="r sm">output 4</text>
+  <rect x="110" y="220" width="40" height="40" rx="0" class="tq"/>
+  <text x="130" y="240" class="num">10</text>
+  <rect x="150" y="220" width="40" height="40" rx="0" class="tk"/>
+  <text x="170" y="240" class="num">11</text>
+  <rect x="190" y="220" width="40" height="40" rx="0" class="tv"/>
+  <text x="210" y="240" class="num">12</text>
+  <text x="130" y="90" class="c sm">k1</text>
+  <text x="170" y="90" class="c sm">k2</text>
+  <text x="210" y="90" class="c sm">k3</text>
+  <text x="170" y="280" class="c">the weights W</text>
+  <text x="170" y="298" class="c sm">(4 outputs × 3 inputs)</text>
+  <text x="330" y="96" class="l">In memory: output after output</text>
+  <rect x="330" y="110" width="40" height="40" rx="0" class="tq"/>
+  <text x="350" y="130" class="num">1</text>
+  <rect x="370" y="110" width="40" height="40" rx="0" class="tk"/>
+  <text x="390" y="130" class="num">2</text>
+  <rect x="410" y="110" width="40" height="40" rx="0" class="tv"/>
+  <text x="430" y="130" class="num">3</text>
+  <rect x="460" y="110" width="40" height="40" rx="0" class="tq"/>
+  <text x="480" y="130" class="num">4</text>
+  <rect x="500" y="110" width="40" height="40" rx="0" class="tk"/>
+  <text x="520" y="130" class="num">5</text>
+  <rect x="540" y="110" width="40" height="40" rx="0" class="tv"/>
+  <text x="560" y="130" class="num">6</text>
+  <rect x="590" y="110" width="40" height="40" rx="0" class="tq"/>
+  <text x="610" y="130" class="num">7</text>
+  <rect x="630" y="110" width="40" height="40" rx="0" class="tk"/>
+  <text x="650" y="130" class="num">8</text>
+  <rect x="670" y="110" width="40" height="40" rx="0" class="tv"/>
+  <text x="690" y="130" class="num">9</text>
+  <rect x="720" y="110" width="40" height="40" rx="0" class="tq"/>
+  <text x="740" y="130" class="num">10</text>
+  <rect x="760" y="110" width="40" height="40" rx="0" class="tk"/>
+  <text x="780" y="130" class="num">11</text>
+  <rect x="800" y="110" width="40" height="40" rx="0" class="tv"/>
+  <text x="820" y="130" class="num">12</text>
+  <text x="330" y="168" class="l sm">For k1 the kernel needs 1, 4, 7, 10: far apart (in GPT-2 124M, 768 or more numbers apart).</text>
+  <path d="M560,190 L560,236" class="line" marker-end="url(#arrow)"/>
+  <rect x="397.6" y="204" width="324.79999999999995" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="560" y="213" class="c sm">pack: once for each block, used by all tile rows</text>
+  <text x="330" y="256" class="l">The panel: k after k</text>
+  <rect x="330" y="270" width="40" height="40" rx="0" class="tq"/>
+  <text x="350" y="290" class="num">1</text>
+  <rect x="370" y="270" width="40" height="40" rx="0" class="tq"/>
+  <text x="390" y="290" class="num">4</text>
+  <rect x="410" y="270" width="40" height="40" rx="0" class="tq"/>
+  <text x="430" y="290" class="num">7</text>
+  <rect x="450" y="270" width="40" height="40" rx="0" class="tq"/>
+  <text x="470" y="290" class="num">10</text>
+  <rect x="500" y="270" width="40" height="40" rx="0" class="tk"/>
+  <text x="520" y="290" class="num">2</text>
+  <rect x="540" y="270" width="40" height="40" rx="0" class="tk"/>
+  <text x="560" y="290" class="num">5</text>
+  <rect x="580" y="270" width="40" height="40" rx="0" class="tk"/>
+  <text x="600" y="290" class="num">8</text>
+  <rect x="620" y="270" width="40" height="40" rx="0" class="tk"/>
+  <text x="640" y="290" class="num">11</text>
+  <rect x="670" y="270" width="40" height="40" rx="0" class="tv"/>
+  <text x="690" y="290" class="num">3</text>
+  <rect x="710" y="270" width="40" height="40" rx="0" class="tv"/>
+  <text x="730" y="290" class="num">6</text>
+  <rect x="750" y="270" width="40" height="40" rx="0" class="tv"/>
+  <text x="770" y="290" class="num">9</text>
+  <rect x="790" y="270" width="40" height="40" rx="0" class="tv"/>
+  <text x="810" y="290" class="num">12</text>
+  <text x="330" y="328" class="l sm">For k1 the kernel reads 1, 4, 7, 10 next to each other; then k2, then k3.</text>
+  <rect x="30" y="390" width="940" height="110" rx="8" class="leg"/>
+  <text x="46" y="412" class="lgt">Notes</text>
+  <text x="46" y="436" class="l">A real panel has 8, 12 or 16 columns (the tile width) and up to 256 k values.</text>
+  <text x="46" y="458" class="l">The rows of X of a tile pack the same way: the 4 or 8 numbers of each k next to each other.</text>
+  <text x="46" y="480" class="l sm">Colors: the k of each number.</text>
+</svg>

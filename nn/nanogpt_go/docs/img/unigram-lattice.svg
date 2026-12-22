@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="612" viewBox="0 0 1000 612">
+  <title>The Lattice of a Word: Each Piece Is an Edge</title>
+  <defs>
+    <style>
+      .hot { stroke: #c0661c; stroke-width: 2; fill: none; }
+      .dot { fill: #333; }
+      .fl { stroke: #999; stroke-width: 1.2; fill: none; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .ol { font-size: 12px; fill: #c0661c; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .lgk { font-weight: bold; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1000" height="612" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The Lattice of a Word: Each Piece Is an Edge</text>
+  <text x="30" y="62" class="l sm">The word ␣bug is not in the text. The edges are the pieces that the trainer found in the 5 words.</text>
+  <path d="M160,270 C160,200.66666666666669 350,200.66666666666669 350,270" class="fl"/>
+  <rect x="224.6" y="209" width="60.8" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="255" y="218" class="c sm">␣ −3.095</text>
+  <path d="M160,270 C160,62 730,62 730,270" class="fl"/>
+  <rect x="408" y="105" width="74" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="445" y="114" class="c sm">␣bu −4.193</text>
+  <path d="M350,270 C350,200.66666666666669 540,200.66666666666669 540,270" class="fl"/>
+  <rect x="414.6" y="209" width="60.8" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="445" y="218" class="c sm">b −5.292</text>
+  <path d="M350,270 C350,131.33333333333334 730,131.33333333333334 730,270" class="fl"/>
+  <rect x="506.3" y="157" width="67.4" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="540" y="166" class="c sm">bu −4.599</text>
+  <path d="M540,270 C540,200.66666666666669 730,200.66666666666669 730,270" class="fl"/>
+  <rect x="604.6" y="209" width="60.8" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="635" y="218" class="c sm">u −3.095</text>
+  <path d="M730,270 C730,200.66666666666669 920,200.66666666666669 920,270" class="fl"/>
+  <rect x="794.6" y="209" width="60.8" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="825" y="218" class="c sm">g −3.683</text>
+  <path d="M160,270 C160,131.33333333333334 540,131.33333333333334 540,270" class="hot"/>
+  <rect x="316.3" y="157" width="67.4" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="350" y="166" class="c ol">␣b −4.599</text>
+  <path d="M540,270 C540,131.33333333333334 920,131.33333333333334 920,270" class="hot"/>
+  <rect x="696.3" y="157" width="67.4" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="730" y="166" class="c ol">ug −2.989</text>
+  <circle cx="160" cy="270" r="6" class="dot"/>
+  <text x="160" y="292" class="c sm">0</text>
+  <text x="160" y="316" class="c sm">best 0</text>
+  <circle cx="350" cy="270" r="6" class="dot"/>
+  <text x="350" y="292" class="c sm">1</text>
+  <text x="350" y="316" class="c sm">best −3.095</text>
+  <text x="350" y="334" class="c sm">last ␣, from 0</text>
+  <circle cx="540" cy="270" r="6" class="dot"/>
+  <text x="540" y="292" class="c sm">2</text>
+  <text x="540" y="316" class="c sm">best −4.599</text>
+  <text x="540" y="334" class="c sm">last ␣b, from 0</text>
+  <circle cx="730" cy="270" r="6" class="dot"/>
+  <text x="730" y="292" class="c sm">3</text>
+  <text x="730" y="316" class="c sm">best −4.193</text>
+  <text x="730" y="334" class="c sm">last ␣bu, from 0</text>
+  <circle cx="920" cy="270" r="6" class="dot"/>
+  <text x="920" y="292" class="c sm">4</text>
+  <text x="920" y="316" class="c sm">best −7.588</text>
+  <text x="920" y="334" class="c sm">last ug, from 2</text>
+  <text x="255" y="284" class="c lbl">␣</text>
+  <text x="445" y="284" class="c lbl">b</text>
+  <text x="635" y="284" class="c lbl">u</text>
+  <text x="825" y="284" class="c lbl">g</text>
+  <text x="60" y="378" class="l lbl">The best split of the text before position 4: try each piece that ends there</text>
+  <text x="80" y="404" class="l sm">best at 3 + g = −4.193 + (−3.683) = −7.876</text>
+  <text x="80" y="426" class="l ol">best at 2 + ug = −4.599 + (−2.989) = −7.588: the best, keep it</text>
+  <rect x="30" y="470" width="940" height="122" rx="8" class="leg"/>
+  <text x="46" y="492" class="lgt">Legend</text>
+  <text x="46" y="514" class="lgk">value</text>
+  <text x="110" y="514" class="">the log of the probability of a piece: the first values of the trainer, before EM</text>
+  <text x="46" y="536" class="lgk">best</text>
+  <text x="110" y="536" class="">the highest sum of values for the text before a position</text>
+  <text x="46" y="558" class="lgk">last</text>
+  <text x="110" y="558" class="">the last piece of that split, and where it starts</text>
+  <text x="46" y="580" class="lgk">␣</text>
+  <text x="110" y="580" class="">a space</text>
+</svg>

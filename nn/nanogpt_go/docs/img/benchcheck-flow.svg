@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="690" viewBox="0 0 1000 690">
+  <title>One Compare of a Group of Benchmarks</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <marker id="arrowo" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c0661c"/>
+    </marker>
+    <style>
+      .box { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.5; }
+      .attn { fill: #fdf1e3; stroke: #b7712a; stroke-width: 1.5; }
+      .out { fill: #f2f2f2; stroke: #555; stroke-width: 1.5; }
+      .good { fill: #e8f5ec; stroke: #2a8a4a; stroke-width: 1.5; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .hot { stroke: #c0661c; stroke-width: 2; fill: none; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .ol { font-size: 12px; fill: #c0661c; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+    </style>
+  </defs>
+  <rect width="1000" height="690" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">One Compare of a Group of Benchmarks</text>
+  <rect x="60" y="70" width="520" height="74" rx="6" class="box"/>
+  <text x="320" y="89" class="c">Run the Benchmarks</text>
+  <text x="320" y="108" class="c sm">10 runs of each benchmark</text>
+  <text x="320" y="123" class="c sm">the time of one loop, and the heap objects of one loop</text>
+  <rect x="60" y="178" width="520" height="74" rx="6" class="box"/>
+  <text x="320" y="197" class="c">Keep the Results</text>
+  <text x="320" y="216" class="c sm">the 10 runs of each benchmark</text>
+  <text x="320" y="231" class="c sm">a CPU and a memory profile of each package</text>
+  <path d="M320,144 L320,178" class="line" marker-end="url(#arrow)"/>
+  <rect x="60" y="286" width="520" height="74" rx="6" class="box"/>
+  <text x="320" y="305" class="c">Compare with the Baseline</text>
+  <text x="320" y="324" class="c sm">the old median, the new median, and a p-value</text>
+  <text x="320" y="339" class="c sm">the Mann–Whitney U test of the 10 + 10 values</text>
+  <path d="M320,252 L320,286" class="line" marker-end="url(#arrow)"/>
+  <rect x="60" y="394" width="520" height="74" rx="6" class="box"/>
+  <text x="320" y="413" class="c">Judge Each Row</text>
+  <text x="320" y="432" class="c sm">the time (sec/op) and the heap objects (allocs/op)</text>
+  <text x="320" y="447" class="c sm">slower, faster or the same (see the rule picture)</text>
+  <path d="M320,360 L320,394" class="line" marker-end="url(#arrow)"/>
+  <rect x="60" y="502" width="520" height="74" rx="6" class="good"/>
+  <text x="320" y="521" class="c">Report</text>
+  <text x="320" y="540" class="c sm">a line for each row that changed</text>
+  <text x="320" y="555" class="c sm">a slower row is a failure; a faster row is reported</text>
+  <path d="M320,468 L320,502" class="line" marker-end="url(#arrow)"/>
+  <rect x="650" y="178" width="300" height="74" rx="6" class="attn"/>
+  <text x="800" y="197" class="c">Update: Write the Baseline</text>
+  <text x="800" y="216" class="c sm">store these runs as the new baseline</text>
+  <text x="800" y="231" class="c sm">benchmarks this run skipped stay</text>
+  <path d="M580,215 L650,215" class="hot" marker-end="url(#arrowo)"/>
+  <rect x="591.2" y="192" width="47.599999999999994" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="615" y="201" class="c ol">update</text>
+  <rect x="650" y="286" width="300" height="74" rx="6" class="out"/>
+  <text x="800" y="305" class="c">The Baseline</text>
+  <text x="800" y="324" class="c sm">earlier runs on this same machine</text>
+  <text x="800" y="339" class="c sm">one set of results for each group</text>
+  <path d="M800,252 L800,286" class="hot" marker-end="url(#arrowo)"/>
+  <path d="M650,323 L580,323" class="line" marker-end="url(#arrow)"/>
+  <rect x="30" y="614" width="940" height="56" rx="8" class="leg"/>
+  <text x="46" y="636" class="lgt">Legend</text>
+  <rect x="46" y="648" width="26" height="14" rx="2" class="box"/>
+  <text x="80" y="655" class="l">a step of each run</text>
+  <rect x="250" y="648" width="26" height="14" rx="2" class="attn"/>
+  <text x="284" y="655" class="l">update mode only: no compare</text>
+  <rect x="530" y="648" width="26" height="14" rx="2" class="out"/>
+  <text x="564" y="655" class="l">the baseline of this machine</text>
+  <rect x="770" y="648" width="26" height="14" rx="2" class="good"/>
+  <text x="804" y="655" class="l">the result</text>
+</svg>

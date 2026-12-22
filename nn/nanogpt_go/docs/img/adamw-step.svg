@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="586" viewBox="0 0 1000 586">
+  <title>One AdamW Step of One Parameter, with Numbers</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .box { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.5; }
+      .good { fill: #e8f5ec; stroke: #2a8a4a; stroke-width: 1.5; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .grad { fill: #fbeceb; stroke: #b03a2e; stroke-width: 1.5; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .lgk { font-weight: bold; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1000" height="586" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">One AdamW Step of One Parameter, with Numbers</text>
+  <rect x="30" y="150" width="170" height="96" rx="6" class="grad"/>
+  <text x="115" y="171" class="c">Gradient</text>
+  <text x="115" y="190" class="c sm">g = 0.2</text>
+  <text x="115" y="205" class="c sm">from the</text>
+  <text x="115" y="220" class="c sm">backward pass</text>
+  <rect x="225" y="90" width="170" height="96" rx="6" class="box"/>
+  <text x="310" y="111" class="c">First Moment</text>
+  <text x="310" y="130" class="c sm">m = β1·m + (1 − β1)·g</text>
+  <text x="310" y="145" class="c sm">= 0.9·0 + 0.1·0.2</text>
+  <text x="310" y="160" class="c sm">= 0.02</text>
+  <rect x="225" y="210" width="170" height="96" rx="6" class="box"/>
+  <text x="310" y="231" class="c">Second Moment</text>
+  <text x="310" y="250" class="c sm">v = β2·v + (1 − β2)·g²</text>
+  <text x="310" y="265" class="c sm">= 0.95·0 + 0.05·0.04</text>
+  <text x="310" y="280" class="c sm">= 0.002</text>
+  <rect x="420" y="90" width="170" height="96" rx="6" class="box"/>
+  <text x="505" y="111" class="c">Bias Correction</text>
+  <text x="505" y="130" class="c sm">m̂ = m / (1 − β1ᵗ)</text>
+  <text x="505" y="145" class="c sm">= 0.02 / 0.1</text>
+  <text x="505" y="160" class="c sm">= 0.2</text>
+  <rect x="420" y="210" width="170" height="96" rx="6" class="box"/>
+  <text x="505" y="231" class="c">Bias Correction</text>
+  <text x="505" y="250" class="c sm">v̂ = v / (1 − β2ᵗ)</text>
+  <text x="505" y="265" class="c sm">= 0.002 / 0.05</text>
+  <text x="505" y="280" class="c sm">= 0.04</text>
+  <rect x="615" y="150" width="170" height="96" rx="6" class="box"/>
+  <text x="700" y="171" class="c">Change</text>
+  <text x="700" y="190" class="c sm">lr · m̂ / (√v̂ + ε)</text>
+  <text x="700" y="205" class="c sm">= 0.01 · 0.2 / 0.2</text>
+  <text x="700" y="220" class="c sm">= 0.01</text>
+  <rect x="810" y="150" width="170" height="96" rx="6" class="good"/>
+  <text x="895" y="171" class="c">New Parameter</text>
+  <text x="895" y="190" class="c sm">p · (1 − lr·wd) − change</text>
+  <text x="895" y="205" class="c sm">= 0.5 · 0.999 − 0.01</text>
+  <text x="895" y="220" class="c sm">= 0.4895</text>
+  <path d="M204,198 L212,198 L212,138 L219,138" class="line" marker-end="url(#arrow)"/>
+  <path d="M399,138 L414,138" class="line" marker-end="url(#arrow)"/>
+  <path d="M594,138 L602,138 L602,198 L609,198" class="line" marker-end="url(#arrow)"/>
+  <path d="M204,198 L212,198 L212,258 L219,258" class="line" marker-end="url(#arrow)"/>
+  <path d="M399,258 L414,258" class="line" marker-end="url(#arrow)"/>
+  <path d="M594,258 L602,258 L602,198 L609,198" class="line" marker-end="url(#arrow)"/>
+  <path d="M789,198 L804,198" class="line" marker-end="url(#arrow)"/>
+  <text x="30" y="66" class="l lbl">Step 1 of one parameter p = 0.5: lr = 0.01, wd = 0.1, β1 = 0.9, β2 = 0.95, m and v start at 0</text>
+  <text x="30" y="340" class="l">In step 1 the change is lr · g / |g| = 0.01: the size of g does not matter, only its sign.</text>
+  <text x="30" y="362" class="l">Without the bias correction, m = 0.02 and v = 0.002 (they start at 0), and the change is only 0.0045.</text>
+  <rect x="30" y="390" width="940" height="176" rx="8" class="leg"/>
+  <text x="46" y="412" class="lgt">The first 5 steps</text>
+  <text x="100" y="436" class="c lgk">step t</text>
+  <text x="212" y="436" class="c lgk">g</text>
+  <text x="324" y="436" class="c lgk">m</text>
+  <text x="436" y="436" class="c lgk">v</text>
+  <text x="548" y="436" class="c lgk">m̂</text>
+  <text x="660" y="436" class="c lgk">v̂</text>
+  <text x="772" y="436" class="c lgk">change</text>
+  <text x="884" y="436" class="c lgk">p</text>
+  <text x="100" y="458" class="c">1</text>
+  <text x="212" y="458" class="c">0.2</text>
+  <text x="324" y="458" class="c">0.02</text>
+  <text x="436" y="458" class="c">0.002</text>
+  <text x="548" y="458" class="c">0.2</text>
+  <text x="660" y="458" class="c">0.04</text>
+  <text x="772" y="458" class="c">0.01</text>
+  <text x="884" y="458" class="c">0.4895</text>
+  <text x="100" y="480" class="c">2</text>
+  <text x="212" y="480" class="c">0.1</text>
+  <text x="324" y="480" class="c">0.028</text>
+  <text x="436" y="480" class="c">0.0024</text>
+  <text x="548" y="480" class="c">0.1474</text>
+  <text x="660" y="480" class="c">0.0246</text>
+  <text x="772" y="480" class="c">0.0094</text>
+  <text x="884" y="480" class="c">0.4796</text>
+  <text x="100" y="502" class="c">3</text>
+  <text x="212" y="502" class="c">−0.1</text>
+  <text x="324" y="502" class="c">0.0152</text>
+  <text x="436" y="502" class="c">0.0028</text>
+  <text x="548" y="502" class="c">0.0561</text>
+  <text x="660" y="502" class="c">0.0195</text>
+  <text x="772" y="502" class="c">0.004</text>
+  <text x="884" y="502" class="c">0.4751</text>
+  <text x="100" y="524" class="c">4</text>
+  <text x="212" y="524" class="c">0.2</text>
+  <text x="324" y="524" class="c">0.0337</text>
+  <text x="436" y="524" class="c">0.0046</text>
+  <text x="548" y="524" class="c">0.0979</text>
+  <text x="660" y="524" class="c">0.025</text>
+  <text x="772" y="524" class="c">0.0062</text>
+  <text x="884" y="524" class="c">0.4685</text>
+  <text x="100" y="546" class="c">5</text>
+  <text x="212" y="546" class="c">0.05</text>
+  <text x="324" y="546" class="c">0.0353</text>
+  <text x="436" y="546" class="c">0.0045</text>
+  <text x="548" y="546" class="c">0.0862</text>
+  <text x="660" y="546" class="c">0.02</text>
+  <text x="772" y="546" class="c">0.0061</text>
+  <text x="884" y="546" class="c">0.4619</text>
+</svg>

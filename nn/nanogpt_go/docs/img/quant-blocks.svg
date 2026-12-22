@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="636" viewBox="0 0 1000 636">
+  <title>The Bytes of One Block: Q8, Q4 and Q1</title>
+  <defs>
+    <style>
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .tv { fill: #dcefe1; stroke: #2a8a4a; stroke-width: 1.2; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .lgk { font-weight: bold; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1000" height="636" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The Bytes of One Block: Q8, Q4 and Q1</text>
+  <text x="60" y="70" class="l lbl">Q8: 32 values, one byte each (an integer −127 to 127)</text>
+  <rect x="60" y="84" width="24" height="34" rx="0" class="tq"/>
+  <text x="72" y="101" class="c sm">0</text>
+  <rect x="84" y="84" width="24" height="34" rx="0" class="tq"/>
+  <text x="96" y="101" class="c sm">1</text>
+  <rect x="108" y="84" width="24" height="34" rx="0" class="tq"/>
+  <text x="120" y="101" class="c sm">2</text>
+  <rect x="132" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="156" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="180" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="204" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="228" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="252" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="276" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="300" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="324" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="348" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="372" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="396" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="420" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="444" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="468" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="492" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="516" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="540" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="564" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="588" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="612" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="636" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="660" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="684" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="708" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="732" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="756" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="780" y="84" width="24" height="34" rx="0" class="tq"/>
+  <rect x="804" y="84" width="24" height="34" rx="0" class="tq"/>
+  <text x="816" y="101" class="c sm">31</text>
+  <text x="420" y="101" class="c sm">…</text>
+  <rect x="842" y="84" width="86" height="34" rx="0" class="tv"/>
+  <text x="885" y="101" class="c sm">scale d</text>
+  <text x="60" y="136" class="l">value = d × q</text>
+  <text x="360" y="136" class="l sm">d = (the largest size in the block) / 127</text>
+  <text x="60" y="180" class="l lbl">Q4: 32 values, 4 bits each (0 to 15): two values in each byte</text>
+  <rect x="60" y="194" width="24" height="34" rx="0" class="tk"/>
+  <rect x="84" y="194" width="24" height="34" rx="0" class="tq"/>
+  <text x="72" y="211" class="c sm">16</text>
+  <text x="96" y="211" class="c sm">0</text>
+  <rect x="108" y="194" width="24" height="34" rx="0" class="tk"/>
+  <rect x="132" y="194" width="24" height="34" rx="0" class="tq"/>
+  <text x="120" y="211" class="c sm">17</text>
+  <text x="144" y="211" class="c sm">1</text>
+  <rect x="156" y="194" width="24" height="34" rx="0" class="tk"/>
+  <rect x="180" y="194" width="24" height="34" rx="0" class="tq"/>
+  <rect x="204" y="194" width="24" height="34" rx="0" class="tk"/>
+  <rect x="228" y="194" width="24" height="34" rx="0" class="tq"/>
+  <rect x="252" y="194" width="24" height="34" rx="0" class="tk"/>
+  <rect x="276" y="194" width="24" height="34" rx="0" class="tq"/>
+  <rect x="300" y="194" width="24" height="34" rx="0" class="tk"/>
+  <rect x="324" y="194" width="24" height="34" rx="0" class="tq"/>
+  <rect x="348" y="194" width="24" height="34" rx="0" class="tk"/>
+  <rect x="372" y="194" width="24" height="34" rx="0" class="tq"/>
+  <rect x="396" y="194" width="24" height="34" rx="0" class="tk"/>
+  <rect x="420" y="194" width="24" height="34" rx="0" class="tq"/>
+  <rect x="444" y="194" width="24" height="34" rx="0" class="tk"/>
+  <rect x="468" y="194" width="24" height="34" rx="0" class="tq"/>
+  <rect x="492" y="194" width="24" height="34" rx="0" class="tk"/>
+  <rect x="516" y="194" width="24" height="34" rx="0" class="tq"/>
+  <rect x="540" y="194" width="24" height="34" rx="0" class="tk"/>
+  <rect x="564" y="194" width="24" height="34" rx="0" class="tq"/>
+  <rect x="588" y="194" width="24" height="34" rx="0" class="tk"/>
+  <rect x="612" y="194" width="24" height="34" rx="0" class="tq"/>
+  <rect x="636" y="194" width="24" height="34" rx="0" class="tk"/>
+  <rect x="660" y="194" width="24" height="34" rx="0" class="tq"/>
+  <rect x="684" y="194" width="24" height="34" rx="0" class="tk"/>
+  <rect x="708" y="194" width="24" height="34" rx="0" class="tq"/>
+  <rect x="732" y="194" width="24" height="34" rx="0" class="tk"/>
+  <rect x="756" y="194" width="24" height="34" rx="0" class="tq"/>
+  <rect x="780" y="194" width="24" height="34" rx="0" class="tk"/>
+  <rect x="804" y="194" width="24" height="34" rx="0" class="tq"/>
+  <text x="792" y="211" class="c sm">31</text>
+  <text x="816" y="211" class="c sm">15</text>
+  <text x="444" y="211" class="c sm">…</text>
+  <rect x="842" y="194" width="86" height="34" rx="0" class="tv"/>
+  <text x="885" y="211" class="c sm">scale d</text>
+  <text x="60" y="246" class="l">value = d × (q − 8)</text>
+  <text x="360" y="246" class="l sm">byte j: the low 4 bits are value j, the high 4 bits value j + 16</text>
+  <text x="360" y="264" class="l sm">d = −(the value with the largest size) / 8</text>
+  <text x="60" y="300" class="l lbl">Q1: 128 values, 1 bit each: eight values in each byte</text>
+  <rect x="60" y="314" width="48" height="34" rx="0" class="tq"/>
+  <text x="84" y="331" class="c sm">0–7</text>
+  <rect x="108" y="314" width="48" height="34" rx="0" class="tq"/>
+  <text x="132" y="331" class="c sm">8–15</text>
+  <rect x="156" y="314" width="48" height="34" rx="0" class="tq"/>
+  <rect x="204" y="314" width="48" height="34" rx="0" class="tq"/>
+  <rect x="252" y="314" width="48" height="34" rx="0" class="tq"/>
+  <rect x="300" y="314" width="48" height="34" rx="0" class="tq"/>
+  <rect x="348" y="314" width="48" height="34" rx="0" class="tq"/>
+  <rect x="396" y="314" width="48" height="34" rx="0" class="tq"/>
+  <rect x="444" y="314" width="48" height="34" rx="0" class="tq"/>
+  <rect x="492" y="314" width="48" height="34" rx="0" class="tq"/>
+  <rect x="540" y="314" width="48" height="34" rx="0" class="tq"/>
+  <rect x="588" y="314" width="48" height="34" rx="0" class="tq"/>
+  <rect x="636" y="314" width="48" height="34" rx="0" class="tq"/>
+  <rect x="684" y="314" width="48" height="34" rx="0" class="tq"/>
+  <rect x="732" y="314" width="48" height="34" rx="0" class="tq"/>
+  <rect x="780" y="314" width="48" height="34" rx="0" class="tq"/>
+  <text x="804" y="331" class="c sm">120–127</text>
+  <text x="444" y="331" class="c sm">…</text>
+  <rect x="842" y="314" width="86" height="34" rx="0" class="tv"/>
+  <text x="885" y="331" class="c sm">scale d</text>
+  <text x="60" y="366" class="l">value = d if the bit is 1, −d if it is 0</text>
+  <text x="360" y="366" class="l sm">byte 0 holds the values 0 to 7: the lowest bit is value 0</text>
+  <text x="360" y="384" class="l sm">d = the mean size of the values; the bit is the sign</text>
+  <text x="60" y="418" class="l sm">Numbers in the cells: the value of the block that the bits hold, from 0. The scales of all blocks are in a separate array.</text>
+  <rect x="30" y="440" width="940" height="176" rx="8" class="leg"/>
+  <text x="46" y="462" class="lgt">Memory (the scale is a float32 here, a float16 in a GGUF file)</text>
+  <text x="46" y="486" class="l lgk">Kind</text>
+  <text x="130" y="486" class="l lgk">Block</text>
+  <text x="230" y="486" class="l lgk">Bytes of q</text>
+  <text x="330" y="486" class="l lgk">Bytes for each value</text>
+  <text x="540" y="486" class="l lgk">In a GGUF file</text>
+  <text x="760" y="486" class="l lgk">Heap after the load</text>
+  <text x="46" y="508" class="l">F32</text>
+  <text x="130" y="508" class="l">1</text>
+  <text x="230" y="508" class="l">4</text>
+  <text x="330" y="508" class="l">4</text>
+  <text x="540" y="508" class="l">4</text>
+  <text x="760" y="508" class="l">474 MB</text>
+  <text x="46" y="530" class="l">Q8</text>
+  <text x="130" y="530" class="l">32</text>
+  <text x="230" y="530" class="l">32</text>
+  <text x="330" y="530" class="l">(32 + 4) / 32 = 1.125</text>
+  <text x="540" y="530" class="l">(32 + 2) / 32 = 1.0625</text>
+  <text x="760" y="530" class="l">153 MB</text>
+  <text x="46" y="552" class="l">Q4</text>
+  <text x="130" y="552" class="l">32</text>
+  <text x="230" y="552" class="l">16</text>
+  <text x="330" y="552" class="l">(16 + 4) / 32 = 0.625</text>
+  <text x="540" y="552" class="l">(16 + 2) / 32 = 0.5625</text>
+  <text x="760" y="552" class="l">104 MB</text>
+  <text x="46" y="574" class="l">Q1</text>
+  <text x="130" y="574" class="l">128</text>
+  <text x="230" y="574" class="l">16</text>
+  <text x="330" y="574" class="l">(16 + 4) / 128 = 0.156</text>
+  <text x="540" y="574" class="l">(16 + 2) / 128 = 0.141</text>
+  <text x="760" y="574" class="l">59 MB</text>
+  <text x="46" y="602" class="l sm">Heap after the load: measured for GPT-2 124M, not computed from the bytes. It holds more than the weights.</text>
+</svg>

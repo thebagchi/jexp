@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="834" viewBox="0 0 1200 834">
+  <title>GPT-2 Forward Pass: The Tensor Shapes</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .out { fill: #f2f2f2; stroke: #555; stroke-width: 1.5; }
+      .blk { fill: none; stroke: #3b5b92; stroke-width: 1.2; stroke-dasharray: 6 4; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .res { stroke: #2a8a4a; stroke-width: 1.5; fill: none; }
+      .add { fill: #fff; stroke: #2a8a4a; stroke-width: 1.5; }
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .tv { fill: #dcefe1; stroke: #2a8a4a; stroke-width: 1.2; }
+      .tx { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.2; }
+      .tsh { fill: #f4f6fa; stroke: #c3cbd8; stroke-width: 1; }
+      .tri { fill: #f3c99b; stroke: none; }
+      .brk { fill: #ffffff; stroke: none; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .rl { font-size: 12px; fill: #2a8a4a; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .lgk { font-weight: bold; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1200" height="834" fill="#ffffff"/>
+  <text x="600" y="32" class="ttl">GPT-2 Forward Pass: The Tensor Shapes</text>
+  <rect x="64" y="106" width="14" height="140" rx="2" class="tsh"/>
+  <rect x="57" y="113" width="14" height="140" rx="2" class="tsh"/>
+  <rect x="50" y="120" width="14" height="140" rx="2" class="out"/>
+  <text x="57" y="278" class="c">Token Ids</text>
+  <text x="57" y="296" class="c sm">B × T</text>
+  <path d="M68,190 L210,190" class="line" marker-end="url(#arrow)"/>
+  <text x="139" y="178" class="c sm">Embedding</text>
+  <rect x="228" y="106" width="36" height="140" rx="2" class="tsh"/>
+  <rect x="221" y="113" width="36" height="140" rx="2" class="tsh"/>
+  <rect x="214" y="120" width="36" height="140" rx="2" class="tx"/>
+  <text x="232" y="278" class="c">x</text>
+  <text x="232" y="296" class="c sm">B × T × C</text>
+  <path d="M268,190 L396,190" class="line" marker-end="url(#arrow)"/>
+  <text x="332" y="178" class="c sm">Query, Key, Value</text>
+  <text x="332" y="162" class="c sm">Layer Normalization</text>
+  <rect x="414" y="106" width="36" height="140" rx="2" class="tsh"/>
+  <rect x="407" y="113" width="36" height="140" rx="2" class="tsh"/>
+  <rect x="400" y="120" width="36" height="140" rx="2" class="tq"/>
+  <text x="418" y="190" class="c">q</text>
+  <rect x="454" y="106" width="36" height="140" rx="2" class="tsh"/>
+  <rect x="447" y="113" width="36" height="140" rx="2" class="tsh"/>
+  <rect x="440" y="120" width="36" height="140" rx="2" class="tk"/>
+  <text x="458" y="190" class="c">k</text>
+  <rect x="494" y="106" width="36" height="140" rx="2" class="tsh"/>
+  <rect x="487" y="113" width="36" height="140" rx="2" class="tsh"/>
+  <rect x="480" y="120" width="36" height="140" rx="2" class="tv"/>
+  <text x="498" y="190" class="c">v</text>
+  <text x="458" y="278" class="c">q, k, v</text>
+  <text x="458" y="296" class="c sm">B × T × 3C</text>
+  <path d="M534,190 L662,190" class="line" marker-end="url(#arrow)"/>
+  <text x="598" y="178" class="c sm">causal</text>
+  <text x="598" y="162" class="c sm">softmax(q·kᵀ / √d)</text>
+  <rect x="680" y="106" width="140" height="140" rx="2" class="tsh"/>
+  <rect x="673" y="113" width="140" height="140" rx="2" class="tsh"/>
+  <rect x="666" y="120" width="140" height="140" rx="2" class="tsh"/>
+  <text x="736" y="278" class="c">weights</text>
+  <text x="736" y="296" class="c sm">B × H × T × T</text>
+  <polygon points="666,120 666,260 806,260" class="tri"/>
+  <rect x="666" y="120" width="140" height="140" rx="2" class="blk"/>
+  <text x="764" y="150" class="c sm">row: query</text>
+  <text x="764" y="166" class="c sm">column: key</text>
+  <path d="M824,190 L952,190" class="line" marker-end="url(#arrow)"/>
+  <text x="888" y="178" class="c sm">Projection</text>
+  <text x="888" y="162" class="c sm">weights · v</text>
+  <rect x="970" y="106" width="36" height="140" rx="2" class="tsh"/>
+  <rect x="963" y="113" width="36" height="140" rx="2" class="tsh"/>
+  <rect x="956" y="120" width="36" height="140" rx="2" class="tx"/>
+  <text x="974" y="278" class="c">attention out</text>
+  <text x="974" y="296" class="c sm">B × T × C</text>
+  <path d="M1010,190 L1033,190" class="line" marker-end="url(#arrow)"/>
+  <circle cx="1046" cy="190" r="11" class="add"/>
+  <text x="1046" y="191" class="c">+</text>
+  <path d="M1057,190 L1092,190" class="line" marker-end="url(#arrow)"/>
+  <rect x="1110" y="106" width="36" height="140" rx="2" class="tsh"/>
+  <rect x="1103" y="113" width="36" height="140" rx="2" class="tsh"/>
+  <rect x="1096" y="120" width="36" height="140" rx="2" class="tx"/>
+  <text x="1114" y="278" class="c">x</text>
+  <text x="1114" y="296" class="c sm">B × T × C</text>
+  <path d="M232,104 V80 H1046 V177" class="res" marker-end="url(#arrow)"/>
+  <text x="639" y="74" class="c rl">residual</text>
+  <path d="M1114,322 V350 H58 V432" class="line" marker-end="url(#arrow)"/>
+  <rect x="64" y="436" width="36" height="140" rx="2" class="tsh"/>
+  <rect x="57" y="443" width="36" height="140" rx="2" class="tsh"/>
+  <rect x="50" y="450" width="36" height="140" rx="2" class="tx"/>
+  <text x="68" y="608" class="c">x</text>
+  <text x="68" y="626" class="c sm">B × T × C</text>
+  <path d="M104,520 L232,520" class="line" marker-end="url(#arrow)"/>
+  <text x="168" y="508" class="c sm">Expand</text>
+  <text x="168" y="492" class="c sm">Layer Normalization</text>
+  <rect x="250" y="436" width="144" height="140" rx="2" class="tsh"/>
+  <rect x="243" y="443" width="144" height="140" rx="2" class="tsh"/>
+  <rect x="236" y="450" width="144" height="140" rx="2" class="tx"/>
+  <text x="308" y="608" class="c">hidden</text>
+  <text x="308" y="626" class="c sm">B × T × 4C</text>
+  <text x="308" y="520" class="c">GELU</text>
+  <path d="M398,520 L526,520" class="line" marker-end="url(#arrow)"/>
+  <text x="462" y="508" class="c sm">Project Back</text>
+  <rect x="544" y="436" width="36" height="140" rx="2" class="tsh"/>
+  <rect x="537" y="443" width="36" height="140" rx="2" class="tsh"/>
+  <rect x="530" y="450" width="36" height="140" rx="2" class="tx"/>
+  <text x="548" y="608" class="c">MLP out</text>
+  <text x="548" y="626" class="c sm">B × T × C</text>
+  <path d="M584,520 L607,520" class="line" marker-end="url(#arrow)"/>
+  <circle cx="620" cy="520" r="11" class="add"/>
+  <text x="620" y="521" class="c">+</text>
+  <path d="M631,520 L666,520" class="line" marker-end="url(#arrow)"/>
+  <rect x="684" y="436" width="36" height="140" rx="2" class="tsh"/>
+  <rect x="677" y="443" width="36" height="140" rx="2" class="tsh"/>
+  <rect x="670" y="450" width="36" height="140" rx="2" class="tx"/>
+  <text x="688" y="608" class="c">x</text>
+  <text x="688" y="626" class="c sm">B × T × C</text>
+  <path d="M80,434 V410 H620 V507" class="res" marker-end="url(#arrow)"/>
+  <text x="350" y="404" class="c rl">residual</text>
+  <path d="M724,520 L852,520" class="line" marker-end="url(#arrow)"/>
+  <text x="788" y="508" class="c sm">Output Layer</text>
+  <text x="788" y="492" class="c sm">Layer Normalization</text>
+  <rect x="870" y="436" width="200" height="140" rx="2" class="tsh"/>
+  <rect x="863" y="443" width="200" height="140" rx="2" class="tsh"/>
+  <rect x="856" y="450" width="200" height="140" rx="2" class="tx"/>
+  <text x="956" y="608" class="c">logits</text>
+  <text x="956" y="626" class="c sm">B × T × V</text>
+  <rect x="950" y="434" width="12" height="158" rx="0" class="brk"/>
+  <text x="956" y="520" class="c">…</text>
+  <path d="M1074,520 L1142,520" class="line" marker-end="url(#arrow)"/>
+  <text x="1108" y="508" class="c sm">Entropy</text>
+  <text x="1108" y="492" class="c sm">Cross-</text>
+  <rect x="1146" y="510" width="20" height="20" rx="2" class="out"/>
+  <text x="1156" y="550" class="c">loss</text>
+  <text x="40" y="650" class="l sm">Block × N: the two parts of the block repeat N times. Height of a tensor: T tokens. Width: the numbers of each token. Copies behind: the B rows.</text>
+  <rect x="30" y="670" width="1140" height="144" rx="8" class="leg"/>
+  <text x="46" y="692" class="lgt">Legend</text>
+  <text x="46" y="714" class="lgk">B</text>
+  <text x="66" y="714" class="">rows in the batch</text>
+  <text x="46" y="736" class="lgk">T</text>
+  <text x="66" y="736" class="">tokens in each row</text>
+  <text x="46" y="758" class="lgk">C</text>
+  <text x="66" y="758" class="">numbers for each token (model width)</text>
+  <text x="46" y="780" class="lgk">V</text>
+  <text x="66" y="780" class="">tokens in the vocabulary</text>
+  <text x="46" y="802" class="lgk">N</text>
+  <text x="66" y="802" class="">blocks (layers)</text>
+  <text x="606" y="714" class="lgk">H</text>
+  <text x="626" y="714" class="">attention heads</text>
+  <text x="606" y="736" class="lgk">x</text>
+  <text x="626" y="736" class="">the C numbers of each token</text>
+  <text x="606" y="758" class="lgk">q</text>
+  <text x="626" y="758" class="">query: what the token looks for</text>
+  <text x="606" y="780" class="lgk">k</text>
+  <text x="626" y="780" class="">key: what the token offers</text>
+  <text x="606" y="802" class="lgk">v</text>
+  <text x="626" y="802" class="">value: what the token passes on</text>
+</svg>

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="522" viewBox="0 0 1000 522">
+  <title>Phase 4: One Training Step of the Small Model</title>
+  <defs>
+    <style>
+      .box { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.5; }
+      .out { fill: #f2f2f2; stroke: #555; stroke-width: 1.5; }
+      .gd { stroke: #b03a2e; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+      .gt { font-size: 12px; fill: #b03a2e; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .shp { font-size: 13px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .grid { stroke: #ececec; stroke-width: 1; fill: none; }
+    </style>
+  </defs>
+  <rect width="1000" height="522" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">Phase 4: One Training Step of the Small Model</text>
+  <path d="M420,64 L420,430" class="grid"/>
+  <text x="420" y="446" class="c sm">0</text>
+  <path d="M487.1428571428571,64 L487.1428571428571,430" class="grid"/>
+  <text x="487.1428571428571" y="446" class="c sm">40</text>
+  <path d="M554.2857142857142,64 L554.2857142857142,430" class="grid"/>
+  <text x="554.2857142857142" y="446" class="c sm">80</text>
+  <path d="M621.4285714285714,64 L621.4285714285714,430" class="grid"/>
+  <text x="621.4285714285714" y="446" class="c sm">120</text>
+  <path d="M688.5714285714286,64 L688.5714285714286,430" class="grid"/>
+  <text x="688.5714285714286" y="446" class="c sm">160</text>
+  <path d="M755.7142857142858,64 L755.7142857142858,430" class="grid"/>
+  <text x="755.7142857142858" y="446" class="c sm">200</text>
+  <path d="M822.8571428571429,64 L822.8571428571429,430" class="grid"/>
+  <text x="822.8571428571429" y="446" class="c sm">240</text>
+  <path d="M890,64 L890,430" class="grid"/>
+  <text x="890" y="446" class="c sm">280</text>
+  <text x="655" y="468" class="c shp">Milliseconds for One Training Step</text>
+  <path d="M547.5714285714286,64 L547.5714285714286,430" class="gd"/>
+  <rect x="463.57142857142856" y="47" width="168" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="547.5714285714286" y="56" class="c gt">PyTorch on the CPU: 76 ms</text>
+  <text x="40" y="88" class="l">Plain Go Loops</text>
+  <rect x="420" y="77" width="443.1428571428571" height="22" rx="3" class="out"/>
+  <rect x="869.1428571428571" y="79" width="46.400000000000006" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="892.3428571428572" y="88" class="c sm">264 ms</text>
+  <text x="40" y="124" class="l">SIMD Kernels and Tiles</text>
+  <rect x="420" y="113" width="188" height="22" rx="3" class="box"/>
+  <rect x="614" y="115" width="46.400000000000006" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="637.2" y="124" class="c sm">112 ms</text>
+  <text x="40" y="160" class="l">Faster Exp and Erf</text>
+  <rect x="420" y="149" width="175.9142857142857" height="22" rx="3" class="box"/>
+  <rect x="601.9142857142857" y="151" width="59.2" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="631.5142857142857" y="160" class="c sm">104.8 ms</text>
+  <text x="40" y="196" class="l">Less Waiting of the Threads</text>
+  <rect x="420" y="185" width="164.5" height="22" rx="3" class="box"/>
+  <rect x="590.5" y="187" width="40" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="610.5" y="196" class="c sm">98 ms</text>
+  <text x="40" y="232" class="l">A Larger Tile: 8 × 12</text>
+  <rect x="420" y="221" width="161.1428571428571" height="22" rx="3" class="box"/>
+  <rect x="587.1428571428571" y="223" width="40" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="607.1428571428571" y="232" class="c sm">96 ms</text>
+  <text x="40" y="268" class="l">The GELU in SIMD</text>
+  <rect x="420" y="257" width="141" height="22" rx="3" class="box"/>
+  <rect x="567" y="259" width="40" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="587" y="268" class="c sm">84 ms</text>
+  <text x="40" y="304" class="l">No Heap Objects in the Loops</text>
+  <rect x="420" y="293" width="131.7678571428571" height="22" rx="3" class="box"/>
+  <rect x="557.7678571428571" y="295" width="52.800000000000004" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="584.1678571428571" y="304" class="c sm">78.5 ms</text>
+  <text x="40" y="340" class="l">Edge Tiles, Products of Few Rows</text>
+  <rect x="420" y="329" width="108.26785714285711" height="22" rx="3" class="box"/>
+  <rect x="534.2678571428571" y="331" width="52.800000000000004" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="560.6678571428571" y="340" class="c sm">64.5 ms</text>
+  <text x="40" y="376" class="l">A Team of Goroutines</text>
+  <rect x="420" y="365" width="89.63571428571424" height="22" rx="3" class="box"/>
+  <rect x="515.6357142857142" y="367" width="52.800000000000004" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="542.0357142857142" y="376" class="c sm">53.4 ms</text>
+  <text x="40" y="412" class="l">Fewer Copies and Passes, Kept Buffers</text>
+  <rect x="420" y="401" width="66.97500000000002" height="22" rx="3" class="box"/>
+  <rect x="492.975" y="403" width="52.800000000000004" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="519.375" y="412" class="c sm">39.9 ms</text>
+  <text x="500" y="500" class="c sm">Jetson Orin Nano, 6 threads. Each bar is the time after that change.</text>
+</svg>

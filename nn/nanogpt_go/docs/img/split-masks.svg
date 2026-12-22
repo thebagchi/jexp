@@ -1,0 +1,341 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="710" viewBox="0 0 1120 710">
+  <title>The GPT-2 Split Rules as Bit Operations</title>
+  <defs>
+    <style>
+      .attn { fill: #fdf1e3; stroke: #b7712a; stroke-width: 1.5; }
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .cell { fill: #ffffff; stroke: #9aa7bd; stroke-width: 1; }
+      .num { font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .lgk { font-weight: bold; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1120" height="710" fill="#ffffff"/>
+  <text x="560" y="32" class="ttl">The GPT-2 Split Rules as Bit Operations</text>
+  <text x="30" y="98" class="l lbl">The text</text>
+  <text x="219" y="74" class="c sm">0</text>
+  <rect x="200" y="84" width="38" height="28" rx="0" class="cell"/>
+  <text x="219" y="98" class="num">H</text>
+  <text x="257" y="74" class="c sm">1</text>
+  <rect x="238" y="84" width="38" height="28" rx="0" class="cell"/>
+  <text x="257" y="98" class="num">i</text>
+  <text x="295" y="74" class="c sm">2</text>
+  <rect x="276" y="84" width="38" height="28" rx="0" class="cell"/>
+  <text x="295" y="98" class="num">␣</text>
+  <text x="333" y="74" class="c sm">3</text>
+  <rect x="314" y="84" width="38" height="28" rx="0" class="cell"/>
+  <text x="333" y="98" class="num">␣</text>
+  <text x="371" y="74" class="c sm">4</text>
+  <rect x="352" y="84" width="38" height="28" rx="0" class="cell"/>
+  <text x="371" y="98" class="num">y</text>
+  <text x="409" y="74" class="c sm">5</text>
+  <rect x="390" y="84" width="38" height="28" rx="0" class="cell"/>
+  <text x="409" y="98" class="num">o</text>
+  <text x="447" y="74" class="c sm">6</text>
+  <rect x="428" y="84" width="38" height="28" rx="0" class="cell"/>
+  <text x="447" y="98" class="num">u</text>
+  <text x="485" y="74" class="c sm">7</text>
+  <rect x="466" y="84" width="38" height="28" rx="0" class="cell"/>
+  <text x="485" y="98" class="num">?</text>
+  <text x="523" y="74" class="c sm">8</text>
+  <rect x="504" y="84" width="38" height="28" rx="0" class="cell"/>
+  <text x="523" y="98" class="num">!</text>
+  <text x="561" y="74" class="c sm">9</text>
+  <rect x="542" y="84" width="38" height="28" rx="0" class="cell"/>
+  <text x="561" y="98" class="num">␣</text>
+  <text x="599" y="74" class="c sm">10</text>
+  <rect x="580" y="84" width="38" height="28" rx="0" class="cell"/>
+  <text x="599" y="98" class="num">4</text>
+  <text x="637" y="74" class="c sm">11</text>
+  <rect x="618" y="84" width="38" height="28" rx="0" class="cell"/>
+  <text x="637" y="98" class="num">2</text>
+  <text x="30" y="138" class="l lbl">Classify: one SIMD step gives each mask for 64 bytes</text>
+  <text x="30" y="164" class="l">letter l</text>
+  <rect x="200" y="150" width="38" height="28" rx="0" class="tq"/>
+  <text x="219" y="164" class="num">1</text>
+  <rect x="238" y="150" width="38" height="28" rx="0" class="tq"/>
+  <text x="257" y="164" class="num">1</text>
+  <rect x="276" y="150" width="38" height="28" rx="0" class="cell"/>
+  <text x="295" y="164" class="num">0</text>
+  <rect x="314" y="150" width="38" height="28" rx="0" class="cell"/>
+  <text x="333" y="164" class="num">0</text>
+  <rect x="352" y="150" width="38" height="28" rx="0" class="tq"/>
+  <text x="371" y="164" class="num">1</text>
+  <rect x="390" y="150" width="38" height="28" rx="0" class="tq"/>
+  <text x="409" y="164" class="num">1</text>
+  <rect x="428" y="150" width="38" height="28" rx="0" class="tq"/>
+  <text x="447" y="164" class="num">1</text>
+  <rect x="466" y="150" width="38" height="28" rx="0" class="cell"/>
+  <text x="485" y="164" class="num">0</text>
+  <rect x="504" y="150" width="38" height="28" rx="0" class="cell"/>
+  <text x="523" y="164" class="num">0</text>
+  <rect x="542" y="150" width="38" height="28" rx="0" class="cell"/>
+  <text x="561" y="164" class="num">0</text>
+  <rect x="580" y="150" width="38" height="28" rx="0" class="cell"/>
+  <text x="599" y="164" class="num">0</text>
+  <rect x="618" y="150" width="38" height="28" rx="0" class="cell"/>
+  <text x="637" y="164" class="num">0</text>
+  <text x="680" y="164" class="l sm">A to Z, a to z</text>
+  <text x="30" y="198" class="l">digit n</text>
+  <rect x="200" y="184" width="38" height="28" rx="0" class="cell"/>
+  <text x="219" y="198" class="num">0</text>
+  <rect x="238" y="184" width="38" height="28" rx="0" class="cell"/>
+  <text x="257" y="198" class="num">0</text>
+  <rect x="276" y="184" width="38" height="28" rx="0" class="cell"/>
+  <text x="295" y="198" class="num">0</text>
+  <rect x="314" y="184" width="38" height="28" rx="0" class="cell"/>
+  <text x="333" y="198" class="num">0</text>
+  <rect x="352" y="184" width="38" height="28" rx="0" class="cell"/>
+  <text x="371" y="198" class="num">0</text>
+  <rect x="390" y="184" width="38" height="28" rx="0" class="cell"/>
+  <text x="409" y="198" class="num">0</text>
+  <rect x="428" y="184" width="38" height="28" rx="0" class="cell"/>
+  <text x="447" y="198" class="num">0</text>
+  <rect x="466" y="184" width="38" height="28" rx="0" class="cell"/>
+  <text x="485" y="198" class="num">0</text>
+  <rect x="504" y="184" width="38" height="28" rx="0" class="cell"/>
+  <text x="523" y="198" class="num">0</text>
+  <rect x="542" y="184" width="38" height="28" rx="0" class="cell"/>
+  <text x="561" y="198" class="num">0</text>
+  <rect x="580" y="184" width="38" height="28" rx="0" class="tq"/>
+  <text x="599" y="198" class="num">1</text>
+  <rect x="618" y="184" width="38" height="28" rx="0" class="tq"/>
+  <text x="637" y="198" class="num">1</text>
+  <text x="680" y="198" class="l sm">0 to 9</text>
+  <text x="30" y="232" class="l">white space s</text>
+  <rect x="200" y="218" width="38" height="28" rx="0" class="cell"/>
+  <text x="219" y="232" class="num">0</text>
+  <rect x="238" y="218" width="38" height="28" rx="0" class="cell"/>
+  <text x="257" y="232" class="num">0</text>
+  <rect x="276" y="218" width="38" height="28" rx="0" class="tq"/>
+  <text x="295" y="232" class="num">1</text>
+  <rect x="314" y="218" width="38" height="28" rx="0" class="tq"/>
+  <text x="333" y="232" class="num">1</text>
+  <rect x="352" y="218" width="38" height="28" rx="0" class="cell"/>
+  <text x="371" y="232" class="num">0</text>
+  <rect x="390" y="218" width="38" height="28" rx="0" class="cell"/>
+  <text x="409" y="232" class="num">0</text>
+  <rect x="428" y="218" width="38" height="28" rx="0" class="cell"/>
+  <text x="447" y="232" class="num">0</text>
+  <rect x="466" y="218" width="38" height="28" rx="0" class="cell"/>
+  <text x="485" y="232" class="num">0</text>
+  <rect x="504" y="218" width="38" height="28" rx="0" class="cell"/>
+  <text x="523" y="232" class="num">0</text>
+  <rect x="542" y="218" width="38" height="28" rx="0" class="tq"/>
+  <text x="561" y="232" class="num">1</text>
+  <rect x="580" y="218" width="38" height="28" rx="0" class="cell"/>
+  <text x="599" y="232" class="num">0</text>
+  <rect x="618" y="218" width="38" height="28" rx="0" class="cell"/>
+  <text x="637" y="232" class="num">0</text>
+  <text x="680" y="232" class="l sm">tab to carriage return (9 to 13), space (32)</text>
+  <text x="30" y="266" class="l">space b</text>
+  <rect x="200" y="252" width="38" height="28" rx="0" class="cell"/>
+  <text x="219" y="266" class="num">0</text>
+  <rect x="238" y="252" width="38" height="28" rx="0" class="cell"/>
+  <text x="257" y="266" class="num">0</text>
+  <rect x="276" y="252" width="38" height="28" rx="0" class="tq"/>
+  <text x="295" y="266" class="num">1</text>
+  <rect x="314" y="252" width="38" height="28" rx="0" class="tq"/>
+  <text x="333" y="266" class="num">1</text>
+  <rect x="352" y="252" width="38" height="28" rx="0" class="cell"/>
+  <text x="371" y="266" class="num">0</text>
+  <rect x="390" y="252" width="38" height="28" rx="0" class="cell"/>
+  <text x="409" y="266" class="num">0</text>
+  <rect x="428" y="252" width="38" height="28" rx="0" class="cell"/>
+  <text x="447" y="266" class="num">0</text>
+  <rect x="466" y="252" width="38" height="28" rx="0" class="cell"/>
+  <text x="485" y="266" class="num">0</text>
+  <rect x="504" y="252" width="38" height="28" rx="0" class="cell"/>
+  <text x="523" y="266" class="num">0</text>
+  <rect x="542" y="252" width="38" height="28" rx="0" class="tq"/>
+  <text x="561" y="266" class="num">1</text>
+  <rect x="580" y="252" width="38" height="28" rx="0" class="cell"/>
+  <text x="599" y="266" class="num">0</text>
+  <rect x="618" y="252" width="38" height="28" rx="0" class="cell"/>
+  <text x="637" y="266" class="num">0</text>
+  <text x="680" y="266" class="l sm">the space character (32)</text>
+  <text x="30" y="306" class="l lbl">Operations on 64 bits at a time: no loop over the bytes</text>
+  <text x="30" y="332" class="l">other o</text>
+  <rect x="200" y="318" width="38" height="28" rx="0" class="cell"/>
+  <text x="219" y="332" class="num">0</text>
+  <rect x="238" y="318" width="38" height="28" rx="0" class="cell"/>
+  <text x="257" y="332" class="num">0</text>
+  <rect x="276" y="318" width="38" height="28" rx="0" class="cell"/>
+  <text x="295" y="332" class="num">0</text>
+  <rect x="314" y="318" width="38" height="28" rx="0" class="cell"/>
+  <text x="333" y="332" class="num">0</text>
+  <rect x="352" y="318" width="38" height="28" rx="0" class="cell"/>
+  <text x="371" y="332" class="num">0</text>
+  <rect x="390" y="318" width="38" height="28" rx="0" class="cell"/>
+  <text x="409" y="332" class="num">0</text>
+  <rect x="428" y="318" width="38" height="28" rx="0" class="cell"/>
+  <text x="447" y="332" class="num">0</text>
+  <rect x="466" y="318" width="38" height="28" rx="0" class="tq"/>
+  <text x="485" y="332" class="num">1</text>
+  <rect x="504" y="318" width="38" height="28" rx="0" class="tq"/>
+  <text x="523" y="332" class="num">1</text>
+  <rect x="542" y="318" width="38" height="28" rx="0" class="cell"/>
+  <text x="561" y="332" class="num">0</text>
+  <rect x="580" y="318" width="38" height="28" rx="0" class="cell"/>
+  <text x="599" y="332" class="num">0</text>
+  <rect x="618" y="318" width="38" height="28" rx="0" class="cell"/>
+  <text x="637" y="332" class="num">0</text>
+  <text x="680" y="332" class="l sm">not (l or n or s)</text>
+  <text x="30" y="366" class="l">same</text>
+  <rect x="200" y="352" width="38" height="28" rx="0" class="cell"/>
+  <text x="219" y="366" class="num">0</text>
+  <rect x="238" y="352" width="38" height="28" rx="0" class="tq"/>
+  <text x="257" y="366" class="num">1</text>
+  <rect x="276" y="352" width="38" height="28" rx="0" class="cell"/>
+  <text x="295" y="366" class="num">0</text>
+  <rect x="314" y="352" width="38" height="28" rx="0" class="cell"/>
+  <text x="333" y="366" class="num">0</text>
+  <rect x="352" y="352" width="38" height="28" rx="0" class="cell"/>
+  <text x="371" y="366" class="num">0</text>
+  <rect x="390" y="352" width="38" height="28" rx="0" class="tq"/>
+  <text x="409" y="366" class="num">1</text>
+  <rect x="428" y="352" width="38" height="28" rx="0" class="tq"/>
+  <text x="447" y="366" class="num">1</text>
+  <rect x="466" y="352" width="38" height="28" rx="0" class="cell"/>
+  <text x="485" y="366" class="num">0</text>
+  <rect x="504" y="352" width="38" height="28" rx="0" class="tq"/>
+  <text x="523" y="366" class="num">1</text>
+  <rect x="542" y="352" width="38" height="28" rx="0" class="cell"/>
+  <text x="561" y="366" class="num">0</text>
+  <rect x="580" y="352" width="38" height="28" rx="0" class="cell"/>
+  <text x="599" y="366" class="num">0</text>
+  <rect x="618" y="352" width="38" height="28" rx="0" class="tq"/>
+  <text x="637" y="366" class="num">1</text>
+  <text x="680" y="366" class="l sm">(l and l before) or (n and n before) or (o and o before)</text>
+  <text x="30" y="400" class="l">word</text>
+  <rect x="200" y="386" width="38" height="28" rx="0" class="tq"/>
+  <text x="219" y="400" class="num">1</text>
+  <rect x="238" y="386" width="38" height="28" rx="0" class="cell"/>
+  <text x="257" y="400" class="num">0</text>
+  <rect x="276" y="386" width="38" height="28" rx="0" class="cell"/>
+  <text x="295" y="400" class="num">0</text>
+  <rect x="314" y="386" width="38" height="28" rx="0" class="cell"/>
+  <text x="333" y="400" class="num">0</text>
+  <rect x="352" y="386" width="38" height="28" rx="0" class="cell"/>
+  <text x="371" y="400" class="num">0</text>
+  <rect x="390" y="386" width="38" height="28" rx="0" class="cell"/>
+  <text x="409" y="400" class="num">0</text>
+  <rect x="428" y="386" width="38" height="28" rx="0" class="cell"/>
+  <text x="447" y="400" class="num">0</text>
+  <rect x="466" y="386" width="38" height="28" rx="0" class="tq"/>
+  <text x="485" y="400" class="num">1</text>
+  <rect x="504" y="386" width="38" height="28" rx="0" class="cell"/>
+  <text x="523" y="400" class="num">0</text>
+  <rect x="542" y="386" width="38" height="28" rx="0" class="cell"/>
+  <text x="561" y="400" class="num">0</text>
+  <rect x="580" y="386" width="38" height="28" rx="0" class="cell"/>
+  <text x="599" y="400" class="num">0</text>
+  <rect x="618" y="386" width="38" height="28" rx="0" class="cell"/>
+  <text x="637" y="400" class="num">0</text>
+  <text x="680" y="400" class="l sm">not s, not same, not b before</text>
+  <text x="30" y="434" class="l">first</text>
+  <rect x="200" y="420" width="38" height="28" rx="0" class="cell"/>
+  <text x="219" y="434" class="num">0</text>
+  <rect x="238" y="420" width="38" height="28" rx="0" class="cell"/>
+  <text x="257" y="434" class="num">0</text>
+  <rect x="276" y="420" width="38" height="28" rx="0" class="tq"/>
+  <text x="295" y="434" class="num">1</text>
+  <rect x="314" y="420" width="38" height="28" rx="0" class="cell"/>
+  <text x="333" y="434" class="num">0</text>
+  <rect x="352" y="420" width="38" height="28" rx="0" class="cell"/>
+  <text x="371" y="434" class="num">0</text>
+  <rect x="390" y="420" width="38" height="28" rx="0" class="cell"/>
+  <text x="409" y="434" class="num">0</text>
+  <rect x="428" y="420" width="38" height="28" rx="0" class="cell"/>
+  <text x="447" y="434" class="num">0</text>
+  <rect x="466" y="420" width="38" height="28" rx="0" class="cell"/>
+  <text x="485" y="434" class="num">0</text>
+  <rect x="504" y="420" width="38" height="28" rx="0" class="cell"/>
+  <text x="523" y="434" class="num">0</text>
+  <rect x="542" y="420" width="38" height="28" rx="0" class="tq"/>
+  <text x="561" y="434" class="num">1</text>
+  <rect x="580" y="420" width="38" height="28" rx="0" class="cell"/>
+  <text x="599" y="434" class="num">0</text>
+  <rect x="618" y="420" width="38" height="28" rx="0" class="cell"/>
+  <text x="637" y="434" class="num">0</text>
+  <text x="680" y="434" class="l sm">s and not s before: the first white space of a run</text>
+  <text x="30" y="468" class="l">last</text>
+  <rect x="200" y="454" width="38" height="28" rx="0" class="cell"/>
+  <text x="219" y="468" class="num">0</text>
+  <rect x="238" y="454" width="38" height="28" rx="0" class="cell"/>
+  <text x="257" y="468" class="num">0</text>
+  <rect x="276" y="454" width="38" height="28" rx="0" class="cell"/>
+  <text x="295" y="468" class="num">0</text>
+  <rect x="314" y="454" width="38" height="28" rx="0" class="tq"/>
+  <text x="333" y="468" class="num">1</text>
+  <rect x="352" y="454" width="38" height="28" rx="0" class="cell"/>
+  <text x="371" y="468" class="num">0</text>
+  <rect x="390" y="454" width="38" height="28" rx="0" class="cell"/>
+  <text x="409" y="468" class="num">0</text>
+  <rect x="428" y="454" width="38" height="28" rx="0" class="cell"/>
+  <text x="447" y="468" class="num">0</text>
+  <rect x="466" y="454" width="38" height="28" rx="0" class="cell"/>
+  <text x="485" y="468" class="num">0</text>
+  <rect x="504" y="454" width="38" height="28" rx="0" class="cell"/>
+  <text x="523" y="468" class="num">0</text>
+  <rect x="542" y="454" width="38" height="28" rx="0" class="tq"/>
+  <text x="561" y="468" class="num">1</text>
+  <rect x="580" y="454" width="38" height="28" rx="0" class="cell"/>
+  <text x="599" y="468" class="num">0</text>
+  <rect x="618" y="454" width="38" height="28" rx="0" class="cell"/>
+  <text x="637" y="468" class="num">0</text>
+  <text x="680" y="468" class="l sm">s and not s after: the last white space goes with the word</text>
+  <text x="30" y="502" class="l">start</text>
+  <rect x="200" y="488" width="38" height="28" rx="0" class="tk"/>
+  <text x="219" y="502" class="num">1</text>
+  <rect x="238" y="488" width="38" height="28" rx="0" class="cell"/>
+  <text x="257" y="502" class="num">0</text>
+  <rect x="276" y="488" width="38" height="28" rx="0" class="tk"/>
+  <text x="295" y="502" class="num">1</text>
+  <rect x="314" y="488" width="38" height="28" rx="0" class="tk"/>
+  <text x="333" y="502" class="num">1</text>
+  <rect x="352" y="488" width="38" height="28" rx="0" class="cell"/>
+  <text x="371" y="502" class="num">0</text>
+  <rect x="390" y="488" width="38" height="28" rx="0" class="cell"/>
+  <text x="409" y="502" class="num">0</text>
+  <rect x="428" y="488" width="38" height="28" rx="0" class="cell"/>
+  <text x="447" y="502" class="num">0</text>
+  <rect x="466" y="488" width="38" height="28" rx="0" class="tk"/>
+  <text x="485" y="502" class="num">1</text>
+  <rect x="504" y="488" width="38" height="28" rx="0" class="cell"/>
+  <text x="523" y="502" class="num">0</text>
+  <rect x="542" y="488" width="38" height="28" rx="0" class="tk"/>
+  <text x="561" y="502" class="num">1</text>
+  <rect x="580" y="488" width="38" height="28" rx="0" class="cell"/>
+  <text x="599" y="502" class="num">0</text>
+  <rect x="618" y="488" width="38" height="28" rx="0" class="cell"/>
+  <text x="637" y="502" class="num">0</text>
+  <text x="680" y="502" class="l sm">word or first or last</text>
+  <text x="30" y="550" class="l lbl">The pieces</text>
+  <rect x="202" y="536" width="72" height="28" rx="5" class="attn"/>
+  <text x="238" y="550" class="num">Hi</text>
+  <rect x="278" y="536" width="34" height="28" rx="5" class="attn"/>
+  <text x="295" y="550" class="num">␣</text>
+  <rect x="316" y="536" width="148" height="28" rx="5" class="attn"/>
+  <text x="390" y="550" class="num">␣you</text>
+  <rect x="468" y="536" width="72" height="28" rx="5" class="attn"/>
+  <text x="504" y="550" class="num">?!</text>
+  <rect x="544" y="536" width="110" height="28" rx="5" class="attn"/>
+  <text x="599" y="550" class="num">␣42</text>
+  <rect x="30" y="590" width="1060" height="100" rx="8" class="leg"/>
+  <text x="46" y="612" class="lgt">Legend</text>
+  <text x="46" y="634" class="lgk">x before</text>
+  <text x="130" y="634" class="">the bit of the byte before: in the program, a shift of the 64-bit mask by one bit (m &lt;&lt; 1), and the top bit of the mask before</text>
+  <text x="46" y="656" class="lgk">x after</text>
+  <text x="130" y="656" class="">the bit of the byte after (m &gt;&gt; 1); after the text there is white space</text>
+  <text x="46" y="678" class="lgk">␣</text>
+  <text x="130" y="678" class="">a space</text>
+</svg>

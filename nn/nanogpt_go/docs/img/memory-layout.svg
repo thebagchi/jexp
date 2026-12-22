@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="708" viewBox="0 0 1000 708">
+  <title>All Parameters in One Block of Floats</title>
+  <defs>
+    <style>
+      .attn { fill: #fdf1e3; stroke: #b7712a; stroke-width: 1.5; }
+      .out { fill: #f2f2f2; stroke: #555; stroke-width: 1.5; }
+      .good { fill: #e8f5ec; stroke: #2a8a4a; stroke-width: 1.5; }
+      .thin { stroke: #b8b8b8; stroke-width: 1; fill: none; }
+      .hot { stroke: #c0661c; stroke-width: 2; fill: none; }
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .tv { fill: #dcefe1; stroke: #2a8a4a; stroke-width: 1.2; }
+      .tx { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.2; }
+      .grad { fill: #fbeceb; stroke: #b03a2e; stroke-width: 1.5; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .ol { font-size: 12px; fill: #c0661c; }
+    </style>
+  </defs>
+  <rect width="1000" height="708" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">All Parameters in One Block of Floats</text>
+  <text x="158" y="127" class="r">Weights</text>
+  <rect x="170" y="110" width="241.93185254673483" height="34" rx="0" class="tq"/>
+  <text x="290.9659262733674" y="84" class="c sm">Token Embedding</text>
+  <text x="290.9659262733674" y="99" class="c sm">V × C</text>
+  <rect x="411.93185254673483" y="110" width="4.929427084940585" height="34" rx="0" class="tv"/>
+  <rect x="416.9768130789787" y="110" width="133.09453129339454" height="34" rx="0" class="tk"/>
+  <text x="483.52407872567596" y="84" class="c sm">Query, Key, Value</text>
+  <text x="483.52407872567596" y="99" class="c sm">N × 3C × C</text>
+  <rect x="550.2446445433281" y="110" width="44.36484376446481" height="34" rx="0" class="attn"/>
+  <text x="572.4270664255605" y="84" class="c sm">Projection</text>
+  <text x="572.4270664255605" y="99" class="c sm">N × C × C</text>
+  <rect x="594.7827884787479" y="110" width="177.45937505785935" height="34" rx="0" class="tv"/>
+  <text x="683.5124760076776" y="84" class="c sm">Expand</text>
+  <text x="683.5124760076776" y="99" class="c sm">N × 4C × C</text>
+  <rect x="772.4732304312138" y="110" width="177.45937505785923" height="34" rx="0" class="tq"/>
+  <text x="861.2029179601434" y="84" class="c sm">Project Back</text>
+  <text x="861.2029179601434" y="99" class="c sm">N × C × 4C</text>
+  <path d="M416.9,106 L416.9,148" class="hot"/>
+  <path d="M416.9,106 L416.9,148" class="hot"/>
+  <path d="M550.1,106 L550.1,148" class="hot"/>
+  <path d="M594.6,106 L594.6,148" class="hot"/>
+  <path d="M594.7,106 L594.7,148" class="hot"/>
+  <path d="M594.7,106 L594.7,148" class="hot"/>
+  <path d="M772.2,106 L772.2,148" class="hot"/>
+  <path d="M949.9,106 L949.9,148" class="hot"/>
+  <path d="M950,106 L950,148" class="hot"/>
+  <path d="M950,106 L950,148" class="hot"/>
+  <text x="170" y="162" class="c sm">0</text>
+  <text x="950" y="162" class="r sm">124,439,808</text>
+  <path d="M414.93185254673483,150 L414.93185254673483,170" class="thin"/>
+  <text x="419.93185254673483" y="174" class="l sm">Position Embedding (1,024 × C)</text>
+  <text x="170" y="196" class="l sm">Orange lines: the 10 small tensors (the layer norms and the biases), 121,344 floats together.</text>
+  <text x="170" y="214" class="l sm">To scale for GPT-2 124M: N = 12, C = 768, V = 50,257.</text>
+  <text x="170" y="260" class="l lbl">The gradients, m and v: blocks of the same size and the same order</text>
+  <rect x="170" y="284" width="780" height="26" rx="0" class="tx"/>
+  <path d="M411.9,284 L411.9,310" class="thin"/>
+  <path d="M416.9,284 L416.9,310" class="thin"/>
+  <path d="M416.9,284 L416.9,310" class="thin"/>
+  <path d="M417,284 L417,310" class="thin"/>
+  <path d="M550.1,284 L550.1,310" class="thin"/>
+  <path d="M550.2,284 L550.2,310" class="thin"/>
+  <path d="M594.6,284 L594.6,310" class="thin"/>
+  <path d="M594.7,284 L594.7,310" class="thin"/>
+  <path d="M594.7,284 L594.7,310" class="thin"/>
+  <path d="M594.8,284 L594.8,310" class="thin"/>
+  <path d="M772.2,284 L772.2,310" class="thin"/>
+  <path d="M772.5,284 L772.5,310" class="thin"/>
+  <path d="M949.9,284 L949.9,310" class="thin"/>
+  <path d="M950,284 L950,310" class="thin"/>
+  <path d="M950,284 L950,310" class="thin"/>
+  <text x="158" y="297" class="r">Weights</text>
+  <text x="178" y="297" class="l sm">the parameters</text>
+  <rect x="170" y="320" width="780" height="26" rx="0" class="grad"/>
+  <path d="M411.9,320 L411.9,346" class="thin"/>
+  <path d="M416.9,320 L416.9,346" class="thin"/>
+  <path d="M416.9,320 L416.9,346" class="thin"/>
+  <path d="M417,320 L417,346" class="thin"/>
+  <path d="M550.1,320 L550.1,346" class="thin"/>
+  <path d="M550.2,320 L550.2,346" class="thin"/>
+  <path d="M594.6,320 L594.6,346" class="thin"/>
+  <path d="M594.7,320 L594.7,346" class="thin"/>
+  <path d="M594.7,320 L594.7,346" class="thin"/>
+  <path d="M594.8,320 L594.8,346" class="thin"/>
+  <path d="M772.2,320 L772.2,346" class="thin"/>
+  <path d="M772.5,320 L772.5,346" class="thin"/>
+  <path d="M949.9,320 L949.9,346" class="thin"/>
+  <path d="M950,320 L950,346" class="thin"/>
+  <path d="M950,320 L950,346" class="thin"/>
+  <text x="158" y="333" class="r">Gradients</text>
+  <text x="178" y="333" class="l sm">0 at the start of each iteration</text>
+  <rect x="170" y="356" width="780" height="26" rx="0" class="good"/>
+  <path d="M411.9,356 L411.9,382" class="thin"/>
+  <path d="M416.9,356 L416.9,382" class="thin"/>
+  <path d="M416.9,356 L416.9,382" class="thin"/>
+  <path d="M417,356 L417,382" class="thin"/>
+  <path d="M550.1,356 L550.1,382" class="thin"/>
+  <path d="M550.2,356 L550.2,382" class="thin"/>
+  <path d="M594.6,356 L594.6,382" class="thin"/>
+  <path d="M594.7,356 L594.7,382" class="thin"/>
+  <path d="M594.7,356 L594.7,382" class="thin"/>
+  <path d="M594.8,356 L594.8,382" class="thin"/>
+  <path d="M772.2,356 L772.2,382" class="thin"/>
+  <path d="M772.5,356 L772.5,382" class="thin"/>
+  <path d="M949.9,356 L949.9,382" class="thin"/>
+  <path d="M950,356 L950,382" class="thin"/>
+  <path d="M950,356 L950,382" class="thin"/>
+  <text x="158" y="369" class="r">m</text>
+  <text x="178" y="369" class="l sm">the mean of recent gradients</text>
+  <rect x="170" y="392" width="780" height="26" rx="0" class="good"/>
+  <path d="M411.9,392 L411.9,418" class="thin"/>
+  <path d="M416.9,392 L416.9,418" class="thin"/>
+  <path d="M416.9,392 L416.9,418" class="thin"/>
+  <path d="M417,392 L417,418" class="thin"/>
+  <path d="M550.1,392 L550.1,418" class="thin"/>
+  <path d="M550.2,392 L550.2,418" class="thin"/>
+  <path d="M594.6,392 L594.6,418" class="thin"/>
+  <path d="M594.7,392 L594.7,418" class="thin"/>
+  <path d="M594.7,392 L594.7,418" class="thin"/>
+  <path d="M594.8,392 L594.8,418" class="thin"/>
+  <path d="M772.2,392 L772.2,418" class="thin"/>
+  <path d="M772.5,392 L772.5,418" class="thin"/>
+  <path d="M949.9,392 L949.9,418" class="thin"/>
+  <path d="M950,392 L950,418" class="thin"/>
+  <path d="M950,392 L950,418" class="thin"/>
+  <text x="158" y="405" class="r">v</text>
+  <text x="178" y="405" class="l sm">the mean of recent squares</text>
+  <path d="M505.4,276 L505.4,426" class="hot"/>
+  <rect x="478.29999999999995" y="267" width="54.199999999999996" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="505.4" y="276" class="c ol">index i</text>
+  <text x="170" y="442" class="l sm">AdamW changes weight i with gradient i, m i and v i: the same index in all four blocks.</text>
+  <text x="170" y="460" class="l sm">The clip reads all gradients as one block.</text>
+  <text x="170" y="506" class="l lbl">One layer tensor holds all N = 12 blocks: the Query, Key, Value Weight</text>
+  <rect x="170" y="524" width="65" height="30" rx="0" class="tk"/>
+  <text x="202.5" y="539" class="c sm">block 1</text>
+  <rect x="235" y="524" width="65" height="30" rx="0" class="tk"/>
+  <text x="267.5" y="539" class="c sm">block 2</text>
+  <rect x="300" y="524" width="65" height="30" rx="0" class="tk"/>
+  <text x="332.5" y="539" class="c sm">block 3</text>
+  <rect x="365" y="524" width="65" height="30" rx="0" class="tk"/>
+  <text x="397.5" y="539" class="c sm">block 4</text>
+  <rect x="430" y="524" width="65" height="30" rx="0" class="tk"/>
+  <text x="462.5" y="539" class="c sm">block 5</text>
+  <rect x="495" y="524" width="65" height="30" rx="0" class="tk"/>
+  <text x="527.5" y="539" class="c sm">block 6</text>
+  <rect x="560" y="524" width="65" height="30" rx="0" class="tk"/>
+  <text x="592.5" y="539" class="c sm">block 7</text>
+  <rect x="625" y="524" width="65" height="30" rx="0" class="tk"/>
+  <text x="657.5" y="539" class="c sm">block 8</text>
+  <rect x="690" y="524" width="65" height="30" rx="0" class="tk"/>
+  <text x="722.5" y="539" class="c sm">block 9</text>
+  <rect x="755" y="524" width="65" height="30" rx="0" class="tk"/>
+  <text x="787.5" y="539" class="c sm">block 10</text>
+  <rect x="820" y="524" width="65" height="30" rx="0" class="tk"/>
+  <text x="852.5" y="539" class="c sm">block 11</text>
+  <rect x="885" y="524" width="65" height="30" rx="0" class="tk"/>
+  <text x="917.5" y="539" class="c sm">block 12</text>
+  <text x="158" y="539" class="r sm">N × 3C × C</text>
+  <text x="170" y="572" class="l sm">Each part has 3C × C = 1,769,472 floats (3C rows of C). Block k uses part k: the floats from (k − 1) · 3C · C.</text>
+  <text x="170" y="618" class="l lbl">The model file: the same order</text>
+  <rect x="170" y="636" width="90" height="30" rx="0" class="out"/>
+  <text x="215" y="651" class="c sm">Header</text>
+  <rect x="260" y="636" width="230" height="30" rx="0" class="tx"/>
+  <text x="375" y="651" class="c sm">Weights</text>
+  <rect x="490" y="636" width="230" height="30" rx="0" class="good"/>
+  <text x="605" y="651" class="c sm">m</text>
+  <rect x="720" y="636" width="230" height="30" rx="0" class="good"/>
+  <text x="835" y="651" class="c sm">v</text>
+  <text x="170" y="684" class="l sm">m and v are stored when training will resume. The file holds no gradients.</text>
+</svg>

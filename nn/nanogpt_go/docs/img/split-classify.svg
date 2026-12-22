@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="708" viewBox="0 0 1040 708">
+  <title>Eight Bytes to Eight Bits: the Letter Mask</title>
+  <defs>
+    <style>
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .cell { fill: #ffffff; stroke: #9aa7bd; stroke-width: 1; }
+      .num { font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .lgk { font-weight: bold; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1040" height="708" fill="#ffffff"/>
+  <text x="520" y="32" class="ttl">Eight Bytes to Eight Bits: the Letter Mask</text>
+  <text x="30" y="99" class="l lbl">The text</text>
+  <text x="281" y="74" class="c sm">lane 0</text>
+  <rect x="251" y="84" width="60" height="30" rx="0" class="cell"/>
+  <text x="281" y="99" class="num">H</text>
+  <text x="343" y="74" class="c sm">lane 1</text>
+  <rect x="313" y="84" width="60" height="30" rx="0" class="cell"/>
+  <text x="343" y="99" class="num">i</text>
+  <text x="405" y="74" class="c sm">lane 2</text>
+  <rect x="375" y="84" width="60" height="30" rx="0" class="cell"/>
+  <text x="405" y="99" class="num">␣</text>
+  <text x="467" y="74" class="c sm">lane 3</text>
+  <rect x="437" y="84" width="60" height="30" rx="0" class="cell"/>
+  <text x="467" y="99" class="num">␣</text>
+  <text x="529" y="74" class="c sm">lane 4</text>
+  <rect x="499" y="84" width="60" height="30" rx="0" class="cell"/>
+  <text x="529" y="99" class="num">y</text>
+  <text x="591" y="74" class="c sm">lane 5</text>
+  <rect x="561" y="84" width="60" height="30" rx="0" class="cell"/>
+  <text x="591" y="99" class="num">o</text>
+  <text x="653" y="74" class="c sm">lane 6</text>
+  <rect x="623" y="84" width="60" height="30" rx="0" class="cell"/>
+  <text x="653" y="99" class="num">u</text>
+  <text x="715" y="74" class="c sm">lane 7</text>
+  <rect x="685" y="84" width="60" height="30" rx="0" class="cell"/>
+  <text x="715" y="99" class="num">?</text>
+  <text x="30" y="138" class="l lbl">The letter test: one operation on every byte</text>
+  <text x="30" y="167" class="l">byte c</text>
+  <rect x="251" y="152" width="60" height="30" rx="0" class="tq"/>
+  <text x="281" y="167" class="num">48</text>
+  <rect x="313" y="152" width="60" height="30" rx="0" class="tq"/>
+  <text x="343" y="167" class="num">69</text>
+  <rect x="375" y="152" width="60" height="30" rx="0" class="tq"/>
+  <text x="405" y="167" class="num">20</text>
+  <rect x="437" y="152" width="60" height="30" rx="0" class="tq"/>
+  <text x="467" y="167" class="num">20</text>
+  <rect x="499" y="152" width="60" height="30" rx="0" class="tq"/>
+  <text x="529" y="167" class="num">79</text>
+  <rect x="561" y="152" width="60" height="30" rx="0" class="tq"/>
+  <text x="591" y="167" class="num">6f</text>
+  <rect x="623" y="152" width="60" height="30" rx="0" class="tq"/>
+  <text x="653" y="167" class="num">75</text>
+  <rect x="685" y="152" width="60" height="30" rx="0" class="tq"/>
+  <text x="715" y="167" class="num">3f</text>
+  <text x="770" y="167" class="l sm">the byte values of the text</text>
+  <text x="30" y="205" class="l">c or 20</text>
+  <rect x="251" y="190" width="60" height="30" rx="0" class="tq"/>
+  <text x="281" y="205" class="num">68</text>
+  <rect x="313" y="190" width="60" height="30" rx="0" class="tq"/>
+  <text x="343" y="205" class="num">69</text>
+  <rect x="375" y="190" width="60" height="30" rx="0" class="tq"/>
+  <text x="405" y="205" class="num">20</text>
+  <rect x="437" y="190" width="60" height="30" rx="0" class="tq"/>
+  <text x="467" y="205" class="num">20</text>
+  <rect x="499" y="190" width="60" height="30" rx="0" class="tq"/>
+  <text x="529" y="205" class="num">79</text>
+  <rect x="561" y="190" width="60" height="30" rx="0" class="tq"/>
+  <text x="591" y="205" class="num">6f</text>
+  <rect x="623" y="190" width="60" height="30" rx="0" class="tq"/>
+  <text x="653" y="205" class="num">75</text>
+  <rect x="685" y="190" width="60" height="30" rx="0" class="tq"/>
+  <text x="715" y="205" class="num">3f</text>
+  <text x="770" y="205" class="l sm">makes A to Z lower case</text>
+  <text x="30" y="243" class="l">minus 61</text>
+  <rect x="251" y="228" width="60" height="30" rx="0" class="tq"/>
+  <text x="281" y="243" class="num">07</text>
+  <rect x="313" y="228" width="60" height="30" rx="0" class="tq"/>
+  <text x="343" y="243" class="num">08</text>
+  <rect x="375" y="228" width="60" height="30" rx="0" class="tq"/>
+  <text x="405" y="243" class="num">bf</text>
+  <rect x="437" y="228" width="60" height="30" rx="0" class="tq"/>
+  <text x="467" y="243" class="num">bf</text>
+  <rect x="499" y="228" width="60" height="30" rx="0" class="tq"/>
+  <text x="529" y="243" class="num">18</text>
+  <rect x="561" y="228" width="60" height="30" rx="0" class="tq"/>
+  <text x="591" y="243" class="num">0e</text>
+  <rect x="623" y="228" width="60" height="30" rx="0" class="tq"/>
+  <text x="653" y="243" class="num">14</text>
+  <rect x="685" y="228" width="60" height="30" rx="0" class="tq"/>
+  <text x="715" y="243" class="num">de</text>
+  <text x="770" y="243" class="l sm">61 is a; the result wraps below 0</text>
+  <text x="30" y="281" class="l">at most 19?</text>
+  <rect x="251" y="266" width="60" height="30" rx="0" class="tk"/>
+  <text x="281" y="281" class="num">ff</text>
+  <rect x="313" y="266" width="60" height="30" rx="0" class="tk"/>
+  <text x="343" y="281" class="num">ff</text>
+  <rect x="375" y="266" width="60" height="30" rx="0" class="cell"/>
+  <text x="405" y="281" class="num">00</text>
+  <rect x="437" y="266" width="60" height="30" rx="0" class="cell"/>
+  <text x="467" y="281" class="num">00</text>
+  <rect x="499" y="266" width="60" height="30" rx="0" class="tk"/>
+  <text x="529" y="281" class="num">ff</text>
+  <rect x="561" y="266" width="60" height="30" rx="0" class="tk"/>
+  <text x="591" y="281" class="num">ff</text>
+  <rect x="623" y="266" width="60" height="30" rx="0" class="tk"/>
+  <text x="653" y="281" class="num">ff</text>
+  <rect x="685" y="266" width="60" height="30" rx="0" class="cell"/>
+  <text x="715" y="281" class="num">00</text>
+  <text x="770" y="281" class="l sm">19 hex is 25; ff: a letter, 00: not</text>
+  <text x="30" y="319" class="l">bit of lane</text>
+  <rect x="251" y="304" width="60" height="30" rx="0" class="tq"/>
+  <text x="281" y="319" class="num">01</text>
+  <rect x="313" y="304" width="60" height="30" rx="0" class="tq"/>
+  <text x="343" y="319" class="num">02</text>
+  <rect x="375" y="304" width="60" height="30" rx="0" class="tq"/>
+  <text x="405" y="319" class="num">04</text>
+  <rect x="437" y="304" width="60" height="30" rx="0" class="tq"/>
+  <text x="467" y="319" class="num">08</text>
+  <rect x="499" y="304" width="60" height="30" rx="0" class="tq"/>
+  <text x="529" y="319" class="num">10</text>
+  <rect x="561" y="304" width="60" height="30" rx="0" class="tq"/>
+  <text x="591" y="319" class="num">20</text>
+  <rect x="623" y="304" width="60" height="30" rx="0" class="tq"/>
+  <text x="653" y="319" class="num">40</text>
+  <rect x="685" y="304" width="60" height="30" rx="0" class="tq"/>
+  <text x="715" y="319" class="num">80</text>
+  <text x="770" y="319" class="l sm">a constant: lane k has bit k</text>
+  <text x="30" y="357" class="l">AND</text>
+  <rect x="251" y="342" width="60" height="30" rx="0" class="tk"/>
+  <text x="281" y="357" class="num">01</text>
+  <rect x="313" y="342" width="60" height="30" rx="0" class="tk"/>
+  <text x="343" y="357" class="num">02</text>
+  <rect x="375" y="342" width="60" height="30" rx="0" class="cell"/>
+  <text x="405" y="357" class="num">00</text>
+  <rect x="437" y="342" width="60" height="30" rx="0" class="cell"/>
+  <text x="467" y="357" class="num">00</text>
+  <rect x="499" y="342" width="60" height="30" rx="0" class="tk"/>
+  <text x="529" y="357" class="num">10</text>
+  <rect x="561" y="342" width="60" height="30" rx="0" class="tk"/>
+  <text x="591" y="357" class="num">20</text>
+  <rect x="623" y="342" width="60" height="30" rx="0" class="tk"/>
+  <text x="653" y="357" class="num">40</text>
+  <rect x="685" y="342" width="60" height="30" rx="0" class="cell"/>
+  <text x="715" y="357" class="num">00</text>
+  <text x="770" y="357" class="l sm">each lane keeps its own bit, or 0</text>
+  <text x="30" y="396" class="l lbl">Three levels of pair additions</text>
+  <text x="30" y="425" class="l">add pairs 1</text>
+  <rect x="251" y="410" width="122" height="30" rx="0" class="tq"/>
+  <text x="312" y="425" class="num">03</text>
+  <rect x="375" y="410" width="122" height="30" rx="0" class="cell"/>
+  <text x="436" y="425" class="num">00</text>
+  <rect x="499" y="410" width="122" height="30" rx="0" class="tq"/>
+  <text x="560" y="425" class="num">30</text>
+  <rect x="623" y="410" width="122" height="30" rx="0" class="tq"/>
+  <text x="684" y="425" class="num">40</text>
+  <text x="770" y="425" class="l sm">no carry: each lane has a different bit</text>
+  <text x="30" y="463" class="l">add pairs 2</text>
+  <rect x="251" y="448" width="246" height="30" rx="0" class="tq"/>
+  <text x="374" y="463" class="num">03</text>
+  <rect x="499" y="448" width="246" height="30" rx="0" class="tq"/>
+  <text x="622" y="463" class="num">70</text>
+  <text x="770" y="463" class="l sm"></text>
+  <text x="30" y="501" class="l">add pairs 3</text>
+  <rect x="251" y="486" width="494" height="30" rx="0" class="tq"/>
+  <text x="498" y="501" class="num">73</text>
+  <text x="770" y="501" class="l sm"></text>
+  <text x="30" y="547" class="l">mask bits</text>
+  <rect x="251" y="532" width="60" height="30" rx="0" class="tk"/>
+  <text x="281" y="547" class="num">1</text>
+  <rect x="313" y="532" width="60" height="30" rx="0" class="tk"/>
+  <text x="343" y="547" class="num">1</text>
+  <rect x="375" y="532" width="60" height="30" rx="0" class="cell"/>
+  <text x="405" y="547" class="num">0</text>
+  <rect x="437" y="532" width="60" height="30" rx="0" class="cell"/>
+  <text x="467" y="547" class="num">0</text>
+  <rect x="499" y="532" width="60" height="30" rx="0" class="tk"/>
+  <text x="529" y="547" class="num">1</text>
+  <rect x="561" y="532" width="60" height="30" rx="0" class="tk"/>
+  <text x="591" y="547" class="num">1</text>
+  <rect x="623" y="532" width="60" height="30" rx="0" class="tk"/>
+  <text x="653" y="547" class="num">1</text>
+  <rect x="685" y="532" width="60" height="30" rx="0" class="cell"/>
+  <text x="715" y="547" class="num">0</text>
+  <text x="770" y="547" class="l sm">73 = 01110011: bit k is lane k</text>
+  <rect x="30" y="588" width="980" height="100" rx="8" class="leg"/>
+  <text x="46" y="610" class="lgt">Legend</text>
+  <text x="46" y="632" class="lgk">lane</text>
+  <text x="100" y="632" class="">one byte; the picture shows 8</text>
+  <text x="46" y="654" class="lgk">hex</text>
+  <text x="100" y="654" class="">all values are hexadecimal bytes, except the bits of the mask</text>
+  <text x="46" y="676" class="lgk">␣</text>
+  <text x="100" y="676" class="">a space</text>
+</svg>

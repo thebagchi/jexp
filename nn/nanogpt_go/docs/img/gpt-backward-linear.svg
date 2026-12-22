@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="658" viewBox="0 0 1000 658">
+  <title>One Linear Layer: Forward and Backward</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <marker id="arrowr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b03a2e"/>
+    </marker>
+    <style>
+      .pnl { fill: #fbfcfe; stroke: #3b5b92; stroke-width: 1.2; stroke-dasharray: 6 4; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .tx { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.2; }
+      .grad { fill: #fbeceb; stroke: #b03a2e; stroke-width: 1.5; }
+      .gl { stroke: #b03a2e; stroke-width: 1.5; fill: none; }
+      .gt { font-size: 12px; fill: #b03a2e; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .lgk { font-weight: bold; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1000" height="658" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">One Linear Layer: Forward and Backward</text>
+  <rect x="30" y="70" width="450" height="400" rx="10" class="pnl"/>
+  <text x="46" y="92" class="lbl">Forward: one token, one output y</text>
+  <text x="46" y="114" class="l sm">x1, x2, x3: the input of the layer for this token (3 numbers here)</text>
+  <text x="46" y="132" class="l sm">w1, w2, w3: the weights of the output y</text>
+  <path d="M184,180 L362,275" class="line"/>
+  <path d="M184,275 L362,275" class="line"/>
+  <path d="M184,370 L362,275" class="line"/>
+  <circle cx="160" cy="180" r="24" class="tx"/>
+  <circle cx="160" cy="275" r="24" class="tx"/>
+  <circle cx="160" cy="370" r="24" class="tx"/>
+  <circle cx="390" cy="275" r="28" class="tx"/>
+  <rect x="64" y="150" width="40" height="250" rx="6" class="tx"/>
+  <text x="84" y="416" class="c sm">input</text>
+  <text x="84" y="430" class="c sm">of the layer</text>
+  <text x="160" y="180" class="c">x1</text>
+  <text x="84" y="180" class="c">2</text>
+  <path d="M106,180 L134,180" class="line" marker-end="url(#arrow)"/>
+  <rect x="226.20000000000002" y="210.9" width="60.8" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="256.6" y="219.9" class="c sm">w1 = 0.5</text>
+  <text x="160" y="275" class="c">x2</text>
+  <text x="84" y="275" class="c">1</text>
+  <path d="M106,275 L134,275" class="line" marker-end="url(#arrow)"/>
+  <rect x="229.50000000000003" y="266" width="54.199999999999996" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="256.6" y="275" class="c sm">w2 = −1</text>
+  <text x="160" y="370" class="c">x3</text>
+  <text x="84" y="370" class="c">3</text>
+  <path d="M106,370 L134,370" class="line" marker-end="url(#arrow)"/>
+  <rect x="232.8" y="321.1" width="47.599999999999994" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="256.6" y="330.1" class="c sm">w3 = 2</text>
+  <text x="390" y="275" class="c">y</text>
+  <text x="390" y="221" class="c sm">b = 1</text>
+  <path d="M390,229 L390,245" class="line" marker-end="url(#arrow)"/>
+  <text x="424" y="275" class="l">7</text>
+  <text x="320" y="424" class="c sm">y = w1·x1 + w2·x2 + w3·x3 + b</text>
+  <text x="320" y="444" class="c sm">= 0.5·2 + (−1)·1 + 2·3 + 1 = 7</text>
+  <rect x="520" y="70" width="450" height="400" rx="10" class="pnl"/>
+  <text x="536" y="92" class="lbl">Backward: the gradient of y is g = 0.1</text>
+  <text x="536" y="114" class="l sm">g comes back from the steps after this layer</text>
+  <circle cx="720" cy="180" r="24" class="tx"/>
+  <circle cx="720" cy="275" r="24" class="tx"/>
+  <circle cx="720" cy="370" r="24" class="tx"/>
+  <circle cx="920" cy="275" r="28" class="tx"/>
+  <rect x="550" y="150" width="48" height="250" rx="6" class="grad"/>
+  <text x="574" y="416" class="c sm">gradient of</text>
+  <text x="574" y="430" class="c sm">the input</text>
+  <path d="M892,275 L746,180" class="gl" marker-end="url(#arrowr)"/>
+  <text x="720" y="180" class="c">x1</text>
+  <path d="M694,180 L600,180" class="gl" marker-end="url(#arrowr)"/>
+  <text x="647" y="168" class="c gt">dx1 = g·w1</text>
+  <text x="574" y="180" class="c gt">0.05</text>
+  <rect x="763.2" y="218.5" width="113.6" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="820" y="227.5" class="c gt">dw1 = g·x1 = 0.2</text>
+  <path d="M892,275 L746,275" class="gl" marker-end="url(#arrowr)"/>
+  <text x="720" y="275" class="c">x2</text>
+  <path d="M694,275 L600,275" class="gl" marker-end="url(#arrowr)"/>
+  <text x="647" y="263" class="c gt">dx2 = g·w2</text>
+  <text x="574" y="275" class="c gt">−0.1</text>
+  <rect x="763.2" y="266" width="113.6" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="820" y="275" class="c gt">dw2 = g·x2 = 0.1</text>
+  <path d="M892,275 L746,370" class="gl" marker-end="url(#arrowr)"/>
+  <text x="720" y="370" class="c">x3</text>
+  <path d="M694,370 L600,370" class="gl" marker-end="url(#arrowr)"/>
+  <text x="647" y="358" class="c gt">dx3 = g·w3</text>
+  <text x="574" y="370" class="c gt">0.2</text>
+  <rect x="763.2" y="313.5" width="113.6" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="820" y="322.5" class="c gt">dw3 = g·x3 = 0.3</text>
+  <text x="920" y="275" class="c">y</text>
+  <text x="920" y="221" class="c gt">db = g = 0.1</text>
+  <text x="810" y="424" class="c sm">the gradient of an input: g × the weight of its edge</text>
+  <text x="810" y="444" class="c sm">the gradient of a weight: g × the input of its edge</text>
+  <rect x="30" y="494" width="940" height="144" rx="8" class="leg"/>
+  <text x="46" y="516" class="lgt">The same for all B·T tokens and all outputs at once (matrix products); inp: the input of the layer for all tokens</text>
+  <text x="120" y="542" class="r lgk">out</text>
+  <text x="150" y="542" class="c">=</text>
+  <text x="180" y="542" class="l">inp × Wᵀ + b</text>
+  <text x="520" y="542" class="l sm">forward: B·T × Out</text>
+  <text x="120" y="568" class="r lgk">dinp</text>
+  <text x="150" y="568" class="c">=</text>
+  <text x="180" y="568" class="l">dout × W</text>
+  <text x="520" y="568" class="l sm">gradient of the input, written: B·T × In</text>
+  <text x="120" y="594" class="r lgk">dW</text>
+  <text x="150" y="594" class="c">+=</text>
+  <text x="180" y="594" class="l">doutᵀ × inp</text>
+  <text x="520" y="594" class="l sm">weight gradient, added to: Out × In</text>
+  <text x="120" y="620" class="r lgk">db</text>
+  <text x="150" y="620" class="c">+=</text>
+  <text x="180" y="620" class="l">the sum of the rows of dout</text>
+  <text x="520" y="620" class="l sm">bias gradient, added to: Out</text>
+</svg>

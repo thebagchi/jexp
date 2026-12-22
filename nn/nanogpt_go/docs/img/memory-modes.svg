@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="660" viewBox="0 0 1000 660">
+  <title>The Activations in Train Mode and in Eval Mode</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <marker id="arrowr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b03a2e"/>
+    </marker>
+    <marker id="arrowg" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#999"/>
+    </marker>
+    <style>
+      .box { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.5; }
+      .pnl { fill: #fbfcfe; stroke: #3b5b92; stroke-width: 1.2; stroke-dasharray: 6 4; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .gd { stroke: #b03a2e; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+      .fl { stroke: #999; stroke-width: 1.2; fill: none; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+    </style>
+  </defs>
+  <rect width="1000" height="660" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The Activations in Train Mode and in Eval Mode</text>
+  <rect x="40" y="64" width="450" height="540" rx="10" class="pnl"/>
+  <text x="265" y="90" class="c">Train Mode: One Buffer for Each Block</text>
+  <rect x="64" y="120" width="90" height="24" rx="6" class="box"/>
+  <text x="109" y="132" class="c sm">Block 1</text>
+  <rect x="64" y="150" width="90" height="24" rx="6" class="box"/>
+  <text x="109" y="162" class="c sm">Block 2</text>
+  <rect x="64" y="180" width="90" height="24" rx="6" class="box"/>
+  <text x="109" y="192" class="c sm">Block 3</text>
+  <rect x="64" y="210" width="90" height="24" rx="6" class="box"/>
+  <text x="109" y="222" class="c sm">Block 4</text>
+  <rect x="64" y="240" width="90" height="24" rx="6" class="box"/>
+  <text x="109" y="252" class="c sm">Block 5</text>
+  <rect x="64" y="270" width="90" height="24" rx="6" class="box"/>
+  <text x="109" y="282" class="c sm">Block 6</text>
+  <rect x="64" y="300" width="90" height="24" rx="6" class="box"/>
+  <text x="109" y="312" class="c sm">Block 7</text>
+  <rect x="64" y="330" width="90" height="24" rx="6" class="box"/>
+  <text x="109" y="342" class="c sm">Block 8</text>
+  <rect x="64" y="360" width="90" height="24" rx="6" class="box"/>
+  <text x="109" y="372" class="c sm">Block 9</text>
+  <rect x="64" y="390" width="90" height="24" rx="6" class="box"/>
+  <text x="109" y="402" class="c sm">Block 10</text>
+  <rect x="64" y="420" width="90" height="24" rx="6" class="box"/>
+  <text x="109" y="432" class="c sm">Block 11</text>
+  <rect x="64" y="450" width="90" height="24" rx="6" class="box"/>
+  <text x="109" y="462" class="c sm">Block 12</text>
+  <rect x="290" y="120" width="170" height="24" rx="0" class="tk"/>
+  <text x="375" y="132" class="c sm">activations 1</text>
+  <path d="M158,128 L286,128" class="line" marker-end="url(#arrow)"/>
+  <path d="M286,136 L158,136" class="gd" marker-end="url(#arrowr)"/>
+  <rect x="290" y="150" width="170" height="24" rx="0" class="tk"/>
+  <text x="375" y="162" class="c sm">activations 2</text>
+  <path d="M158,158 L286,158" class="line" marker-end="url(#arrow)"/>
+  <path d="M286,166 L158,166" class="gd" marker-end="url(#arrowr)"/>
+  <rect x="290" y="180" width="170" height="24" rx="0" class="tk"/>
+  <text x="375" y="192" class="c sm">activations 3</text>
+  <path d="M158,188 L286,188" class="line" marker-end="url(#arrow)"/>
+  <path d="M286,196 L158,196" class="gd" marker-end="url(#arrowr)"/>
+  <rect x="290" y="210" width="170" height="24" rx="0" class="tk"/>
+  <text x="375" y="222" class="c sm">activations 4</text>
+  <path d="M158,218 L286,218" class="line" marker-end="url(#arrow)"/>
+  <path d="M286,226 L158,226" class="gd" marker-end="url(#arrowr)"/>
+  <rect x="290" y="240" width="170" height="24" rx="0" class="tk"/>
+  <text x="375" y="252" class="c sm">activations 5</text>
+  <path d="M158,248 L286,248" class="line" marker-end="url(#arrow)"/>
+  <path d="M286,256 L158,256" class="gd" marker-end="url(#arrowr)"/>
+  <rect x="290" y="270" width="170" height="24" rx="0" class="tk"/>
+  <text x="375" y="282" class="c sm">activations 6</text>
+  <path d="M158,278 L286,278" class="line" marker-end="url(#arrow)"/>
+  <path d="M286,286 L158,286" class="gd" marker-end="url(#arrowr)"/>
+  <rect x="290" y="300" width="170" height="24" rx="0" class="tk"/>
+  <text x="375" y="312" class="c sm">activations 7</text>
+  <path d="M158,308 L286,308" class="line" marker-end="url(#arrow)"/>
+  <path d="M286,316 L158,316" class="gd" marker-end="url(#arrowr)"/>
+  <rect x="290" y="330" width="170" height="24" rx="0" class="tk"/>
+  <text x="375" y="342" class="c sm">activations 8</text>
+  <path d="M158,338 L286,338" class="line" marker-end="url(#arrow)"/>
+  <path d="M286,346 L158,346" class="gd" marker-end="url(#arrowr)"/>
+  <rect x="290" y="360" width="170" height="24" rx="0" class="tk"/>
+  <text x="375" y="372" class="c sm">activations 9</text>
+  <path d="M158,368 L286,368" class="line" marker-end="url(#arrow)"/>
+  <path d="M286,376 L158,376" class="gd" marker-end="url(#arrowr)"/>
+  <rect x="290" y="390" width="170" height="24" rx="0" class="tk"/>
+  <text x="375" y="402" class="c sm">activations 10</text>
+  <path d="M158,398 L286,398" class="line" marker-end="url(#arrow)"/>
+  <path d="M286,406 L158,406" class="gd" marker-end="url(#arrowr)"/>
+  <rect x="290" y="420" width="170" height="24" rx="0" class="tk"/>
+  <text x="375" y="432" class="c sm">activations 11</text>
+  <path d="M158,428 L286,428" class="line" marker-end="url(#arrow)"/>
+  <path d="M286,436 L158,436" class="gd" marker-end="url(#arrowr)"/>
+  <rect x="290" y="450" width="170" height="24" rx="0" class="tk"/>
+  <text x="375" y="462" class="c sm">activations 12</text>
+  <path d="M158,458 L286,458" class="line" marker-end="url(#arrow)"/>
+  <path d="M286,466 L158,466" class="gd" marker-end="url(#arrowr)"/>
+  <text x="64" y="494" class="l sm">Black: the forward pass writes buffer k. Red: the backward</text>
+  <text x="64" y="510" class="l sm">pass reads it again, block 12 first. 12 × 805 MB = 9,665 MB.</text>
+  <text x="64" y="538" class="l sm">Logits and probabilities: all B · T = 8,192 rows, 3,294 MB.</text>
+  <text x="64" y="556" class="l sm">Gradient buffers: one set for all blocks.</text>
+  <text x="64" y="574" class="l sm">Gradients, m and v: as large as the weights.</text>
+  <rect x="510" y="64" width="450" height="540" rx="10" class="pnl"/>
+  <text x="735" y="90" class="c">Eval Mode: One Buffer for All Blocks</text>
+  <rect x="534" y="120" width="90" height="24" rx="6" class="box"/>
+  <text x="579" y="132" class="c sm">Block 1</text>
+  <rect x="534" y="150" width="90" height="24" rx="6" class="box"/>
+  <text x="579" y="162" class="c sm">Block 2</text>
+  <rect x="534" y="180" width="90" height="24" rx="6" class="box"/>
+  <text x="579" y="192" class="c sm">Block 3</text>
+  <rect x="534" y="210" width="90" height="24" rx="6" class="box"/>
+  <text x="579" y="222" class="c sm">Block 4</text>
+  <rect x="534" y="240" width="90" height="24" rx="6" class="box"/>
+  <text x="579" y="252" class="c sm">Block 5</text>
+  <rect x="534" y="270" width="90" height="24" rx="6" class="box"/>
+  <text x="579" y="282" class="c sm">Block 6</text>
+  <rect x="534" y="300" width="90" height="24" rx="6" class="box"/>
+  <text x="579" y="312" class="c sm">Block 7</text>
+  <rect x="534" y="330" width="90" height="24" rx="6" class="box"/>
+  <text x="579" y="342" class="c sm">Block 8</text>
+  <rect x="534" y="360" width="90" height="24" rx="6" class="box"/>
+  <text x="579" y="372" class="c sm">Block 9</text>
+  <rect x="534" y="390" width="90" height="24" rx="6" class="box"/>
+  <text x="579" y="402" class="c sm">Block 10</text>
+  <rect x="534" y="420" width="90" height="24" rx="6" class="box"/>
+  <text x="579" y="432" class="c sm">Block 11</text>
+  <rect x="534" y="450" width="90" height="24" rx="6" class="box"/>
+  <text x="579" y="462" class="c sm">Block 12</text>
+  <rect x="760" y="247" width="170" height="100" rx="0" class="tk"/>
+  <text x="845" y="289" class="c sm">activations</text>
+  <text x="845" y="307" class="c sm">805 MB</text>
+  <path d="M628,132 L756,257" class="fl" marker-end="url(#arrowg)"/>
+  <path d="M628,162 L756,264.27272727272725" class="fl" marker-end="url(#arrowg)"/>
+  <path d="M628,192 L756,271.54545454545456" class="fl" marker-end="url(#arrowg)"/>
+  <path d="M628,222 L756,278.8181818181818" class="fl" marker-end="url(#arrowg)"/>
+  <path d="M628,252 L756,286.09090909090907" class="fl" marker-end="url(#arrowg)"/>
+  <path d="M628,282 L756,293.3636363636364" class="fl" marker-end="url(#arrowg)"/>
+  <path d="M628,312 L756,300.6363636363636" class="fl" marker-end="url(#arrowg)"/>
+  <path d="M628,342 L756,307.9090909090909" class="fl" marker-end="url(#arrowg)"/>
+  <path d="M628,372 L756,315.1818181818182" class="fl" marker-end="url(#arrowg)"/>
+  <path d="M628,402 L756,322.45454545454544" class="fl" marker-end="url(#arrowg)"/>
+  <path d="M628,432 L756,329.72727272727275" class="fl" marker-end="url(#arrowg)"/>
+  <path d="M628,462 L756,337" class="fl" marker-end="url(#arrowg)"/>
+  <text x="534" y="494" class="l sm">Block k + 1 writes over the activations of block k.</text>
+  <text x="534" y="510" class="l sm">No backward pass is possible.</text>
+  <text x="534" y="538" class="l sm">Logits: max(B, T) = 1,024 rows at a time, 206 MB;</text>
+  <text x="534" y="556" class="l sm">no probabilities.</text>
+  <text x="534" y="574" class="l sm">No gradient buffers, no gradients, no m and no v.</text>
+  <text x="500" y="630" class="c sm">Sizes for GPT-2 124M with B = 8, T = 1,024 (N = 12; one block keeps 16 · B · T · C + B · H · T · T + 4 · B · T floats).</text>
+</svg>

@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="584" viewBox="0 0 1000 584">
+  <title>A Real Batch: B = 2 Rows of T = 8 Tokens</title>
+  <defs>
+    <style>
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .cell { fill: #ffffff; stroke: #9aa7bd; stroke-width: 1; }
+      .num { font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+      .lgk { font-weight: bold; fill: #3b5b92; }
+    </style>
+  </defs>
+  <rect width="1000" height="584" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">A Real Batch: B = 2 Rows of T = 8 Tokens</text>
+  <text x="80" y="70" class="l lbl">train.bin: positions 0 to 1,003,853; each row starts at a random position</text>
+  <rect x="80" y="84" width="840" height="24" rx="0" class="cell"/>
+  <rect x="799.5745178083665" y="80" width="6" height="32" rx="1" class="tq"/>
+  <text x="802.5745178083665" y="128" class="c sm">row 0: start 863,523</text>
+  <rect x="613.1435427861023" y="80" width="6" height="32" rx="1" class="tk"/>
+  <text x="616.1435427861023" y="128" class="c sm">row 1: start 640,726</text>
+  <text x="80" y="128" class="l sm">0</text>
+  <text x="80" y="158" class="l lbl">Row 0: the tokens at 863,523 to 863,531</text>
+  <text x="140" y="188" class="r lgk">x</text>
+  <rect x="161" y="175" width="44" height="26" rx="0" class="tq"/>
+  <text x="183" y="188" class="num">63</text>
+  <text x="183" y="215" class="c">y</text>
+  <rect x="207" y="175" width="44" height="26" rx="0" class="tq"/>
+  <text x="229" y="188" class="num">53</text>
+  <text x="229" y="215" class="c">o</text>
+  <rect x="253" y="175" width="44" height="26" rx="0" class="tq"/>
+  <text x="275" y="188" class="num">59</text>
+  <text x="275" y="215" class="c">u</text>
+  <rect x="299" y="175" width="44" height="26" rx="0" class="tq"/>
+  <text x="321" y="188" class="num">1</text>
+  <text x="321" y="215" class="c">␣</text>
+  <rect x="345" y="175" width="44" height="26" rx="0" class="tq"/>
+  <text x="367" y="188" class="num">39</text>
+  <text x="367" y="215" class="c">a</text>
+  <rect x="391" y="175" width="44" height="26" rx="0" class="tq"/>
+  <text x="413" y="188" class="num">52</text>
+  <text x="413" y="215" class="c">n</text>
+  <rect x="437" y="175" width="44" height="26" rx="0" class="tq"/>
+  <text x="459" y="188" class="num">42</text>
+  <text x="459" y="215" class="c">d</text>
+  <rect x="483" y="175" width="44" height="26" rx="0" class="tq"/>
+  <text x="505" y="188" class="num">1</text>
+  <text x="505" y="215" class="c">␣</text>
+  <text x="140" y="244" class="r lgk">y</text>
+  <rect x="207" y="231" width="44" height="26" rx="0" class="tq"/>
+  <text x="229" y="244" class="num">53</text>
+  <text x="229" y="271" class="c">o</text>
+  <rect x="253" y="231" width="44" height="26" rx="0" class="tq"/>
+  <text x="275" y="244" class="num">59</text>
+  <text x="275" y="271" class="c">u</text>
+  <rect x="299" y="231" width="44" height="26" rx="0" class="tq"/>
+  <text x="321" y="244" class="num">1</text>
+  <text x="321" y="271" class="c">␣</text>
+  <rect x="345" y="231" width="44" height="26" rx="0" class="tq"/>
+  <text x="367" y="244" class="num">39</text>
+  <text x="367" y="271" class="c">a</text>
+  <rect x="391" y="231" width="44" height="26" rx="0" class="tq"/>
+  <text x="413" y="244" class="num">52</text>
+  <text x="413" y="271" class="c">n</text>
+  <rect x="437" y="231" width="44" height="26" rx="0" class="tq"/>
+  <text x="459" y="244" class="num">42</text>
+  <text x="459" y="271" class="c">d</text>
+  <rect x="483" y="231" width="44" height="26" rx="0" class="tq"/>
+  <text x="505" y="244" class="num">1</text>
+  <text x="505" y="271" class="c">␣</text>
+  <rect x="529" y="231" width="44" height="26" rx="0" class="tq"/>
+  <text x="551" y="244" class="num">63</text>
+  <text x="551" y="271" class="c">y</text>
+  <text x="604" y="188" class="l sm">x: positions 863,523 to 863,530</text>
+  <text x="604" y="244" class="l sm">y: positions 863,524 to 863,531</text>
+  <text x="80" y="304" class="l lbl">Row 1: the tokens at 640,726 to 640,734</text>
+  <text x="140" y="334" class="r lgk">x</text>
+  <rect x="161" y="321" width="44" height="26" rx="0" class="tk"/>
+  <text x="183" y="334" class="num">53</text>
+  <text x="183" y="361" class="c">o</text>
+  <rect x="207" y="321" width="44" height="26" rx="0" class="tk"/>
+  <text x="229" y="334" class="num">56</text>
+  <text x="229" y="361" class="c">r</text>
+  <rect x="253" y="321" width="44" height="26" rx="0" class="tk"/>
+  <text x="275" y="334" class="num">10</text>
+  <text x="275" y="361" class="c">:</text>
+  <rect x="299" y="321" width="44" height="26" rx="0" class="tk"/>
+  <text x="321" y="334" class="num">0</text>
+  <text x="321" y="361" class="c">↵</text>
+  <rect x="345" y="321" width="44" height="26" rx="0" class="tk"/>
+  <text x="367" y="334" class="num">20</text>
+  <text x="367" y="361" class="c">H</text>
+  <rect x="391" y="321" width="44" height="26" rx="0" class="tk"/>
+  <text x="413" y="334" class="num">43</text>
+  <text x="413" y="361" class="c">e</text>
+  <rect x="437" y="321" width="44" height="26" rx="0" class="tk"/>
+  <text x="459" y="334" class="num">56</text>
+  <text x="459" y="361" class="c">r</text>
+  <rect x="483" y="321" width="44" height="26" rx="0" class="tk"/>
+  <text x="505" y="334" class="num">1</text>
+  <text x="505" y="361" class="c">␣</text>
+  <text x="140" y="390" class="r lgk">y</text>
+  <rect x="207" y="377" width="44" height="26" rx="0" class="tk"/>
+  <text x="229" y="390" class="num">56</text>
+  <text x="229" y="417" class="c">r</text>
+  <rect x="253" y="377" width="44" height="26" rx="0" class="tk"/>
+  <text x="275" y="390" class="num">10</text>
+  <text x="275" y="417" class="c">:</text>
+  <rect x="299" y="377" width="44" height="26" rx="0" class="tk"/>
+  <text x="321" y="390" class="num">0</text>
+  <text x="321" y="417" class="c">↵</text>
+  <rect x="345" y="377" width="44" height="26" rx="0" class="tk"/>
+  <text x="367" y="390" class="num">20</text>
+  <text x="367" y="417" class="c">H</text>
+  <rect x="391" y="377" width="44" height="26" rx="0" class="tk"/>
+  <text x="413" y="390" class="num">43</text>
+  <text x="413" y="417" class="c">e</text>
+  <rect x="437" y="377" width="44" height="26" rx="0" class="tk"/>
+  <text x="459" y="390" class="num">56</text>
+  <text x="459" y="417" class="c">r</text>
+  <rect x="483" y="377" width="44" height="26" rx="0" class="tk"/>
+  <text x="505" y="390" class="num">1</text>
+  <text x="505" y="417" class="c">␣</text>
+  <rect x="529" y="377" width="44" height="26" rx="0" class="tk"/>
+  <text x="551" y="390" class="num">57</text>
+  <text x="551" y="417" class="c">s</text>
+  <text x="604" y="334" class="l sm">x: positions 640,726 to 640,733</text>
+  <text x="604" y="390" class="l sm">y: positions 640,727 to 640,734</text>
+  <text x="80" y="444" class="l sm">A start is a random number from 0 to 1,003,845: thus the last token of y is in the file.</text>
+  <rect x="30" y="464" width="940" height="100" rx="8" class="leg"/>
+  <text x="46" y="486" class="lgt">Legend</text>
+  <text x="46" y="508" class="lgk">x</text>
+  <text x="110" y="508" class="">the input of the model: T tokens</text>
+  <text x="46" y="530" class="lgk">y</text>
+  <text x="110" y="530" class="">the target: for each token of x, the token after it in the file</text>
+  <text x="46" y="552" class="lgk">↵ ␣</text>
+  <text x="110" y="552" class="">a new line, a space</text>
+</svg>

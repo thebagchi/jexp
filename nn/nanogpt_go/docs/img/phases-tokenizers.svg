@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="648" viewBox="0 0 1000 648">
+  <title>How the Tokenizers Grew</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .box { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.5; }
+      .attn { fill: #fdf1e3; stroke: #b7712a; stroke-width: 1.5; }
+      .out { fill: #f2f2f2; stroke: #555; stroke-width: 1.5; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lbl { font-size: 13px; font-style: italic; fill: #3b5b92; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+    </style>
+  </defs>
+  <rect width="1000" height="648" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">How the Tokenizers Grew</text>
+  <text x="40" y="97" class="l lbl">Dec 11</text>
+  <rect x="190" y="66" width="560" height="62" rx="6" class="out"/>
+  <text x="470" y="88" class="c">Characters, and GPT-2 Decode Only</text>
+  <text x="470" y="107" class="c sm">Python gave the token ids of a prompt</text>
+  <text x="40" y="181" class="l lbl">Dec 15</text>
+  <rect x="190" y="150" width="560" height="62" rx="6" class="box"/>
+  <text x="470" y="172" class="c">The GPT-2 Encoder</text>
+  <text x="470" y="191" class="c sm">the same ids as tiktoken for all test texts</text>
+  <path d="M470,128 L470,150" class="line" marker-end="url(#arrow)"/>
+  <text x="40" y="265" class="l lbl">Dec 15</text>
+  <rect x="190" y="234" width="560" height="62" rx="6" class="box"/>
+  <text x="470" y="256" class="c">Five More Kinds, with Trainers</text>
+  <text x="470" y="275" class="c sm">bytes, byte BPE, SentencePiece BPE, Unigram, WordPiece</text>
+  <path d="M470,212 L470,234" class="line" marker-end="url(#arrow)"/>
+  <text x="40" y="349" class="l lbl">Dec 17</text>
+  <rect x="190" y="318" width="560" height="62" rx="6" class="box"/>
+  <text x="470" y="340" class="c">SuperBPE and More Split Rules</text>
+  <text x="470" y="359" class="c sm">GPT-4, Qwen 2 and 3, Qwen 3.5</text>
+  <path d="M470,296 L470,318" class="line" marker-end="url(#arrow)"/>
+  <text x="40" y="433" class="l lbl">Dec 18</text>
+  <rect x="190" y="402" width="560" height="62" rx="6" class="box"/>
+  <text x="470" y="424" class="c">Encode on All Cores, and Compare</text>
+  <text x="470" y="443" class="c sm">parts of 4 MiB in order; a small model for each kind</text>
+  <path d="M470,380 L470,402" class="line" marker-end="url(#arrow)"/>
+  <text x="40" y="517" class="l lbl">Dec 20 to 22</text>
+  <rect x="190" y="486" width="560" height="62" rx="6" class="attn"/>
+  <text x="470" y="508" class="c">The Same Tokens, Faster</text>
+  <text x="470" y="527" class="c sm">tables, a double-array trie, one trainer for all pair kinds</text>
+  <path d="M470,464 L470,486" class="line" marker-end="url(#arrow)"/>
+  <text x="774" y="200" class="l sm">Each new kind is</text>
+  <text x="774" y="218" class="l sm">checked against a</text>
+  <text x="774" y="236" class="l sm">reference: the library</text>
+  <text x="774" y="254" class="l sm">that made it first,</text>
+  <text x="774" y="272" class="l sm">or simple Python loops.</text>
+  <rect x="30" y="572" width="940" height="56" rx="8" class="leg"/>
+  <text x="46" y="594" class="lgt">Legend</text>
+  <rect x="46" y="606" width="26" height="14" rx="2" class="out"/>
+  <text x="80" y="613" class="l">the first version</text>
+  <rect x="290" y="606" width="26" height="14" rx="2" class="box"/>
+  <text x="324" y="613" class="l">new kinds and tools</text>
+  <rect x="560" y="606" width="26" height="14" rx="2" class="attn"/>
+  <text x="594" y="613" class="l">the same tokens, in less time</text>
+</svg>

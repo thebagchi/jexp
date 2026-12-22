@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="410" viewBox="0 0 1000 410">
+  <title>Phase 5: GPT-2 124M (December 12 to 14)</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .attn { fill: #fdf1e3; stroke: #b7712a; stroke-width: 1.5; }
+      .out { fill: #f2f2f2; stroke: #555; stroke-width: 1.5; }
+      .good { fill: #e8f5ec; stroke: #2a8a4a; stroke-width: 1.5; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+    </style>
+  </defs>
+  <rect width="1000" height="410" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">Phase 5: GPT-2 124M (December 12 to 14)</text>
+  <rect x="40" y="80" width="280" height="84" rx="6" class="out"/>
+  <text x="180" y="113" class="c">The OpenAI GPT-2 Weights</text>
+  <text x="180" y="132" class="c sm">124,439,808 parameters</text>
+  <rect x="360" y="80" width="280" height="84" rx="6" class="out"/>
+  <text x="500" y="113" class="c">The Export Script</text>
+  <text x="500" y="132" class="c sm">the same file format as phase 2</text>
+  <path d="M320,122 L360,122" class="line" marker-end="url(#arrow)"/>
+  <rect x="680" y="80" width="280" height="84" rx="6" class="attn"/>
+  <text x="820" y="104" class="c">Eval Mode</text>
+  <text x="820" y="123" class="c sm">keeps the activations of one block only</text>
+  <text x="820" y="138" class="c sm">1.6 GB in place of 15.4 GB</text>
+  <path d="M640,122 L680,122" class="line" marker-end="url(#arrow)"/>
+  <rect x="120" y="250" width="360" height="96" rx="6" class="good"/>
+  <text x="300" y="271" class="c">The Loss on OpenWebText</text>
+  <text x="300" y="290" class="c sm">val loss 3.1209 on the CPU of the Jetson</text>
+  <text x="300" y="305" class="c sm">PyTorch on the GPU 3.1245</text>
+  <text x="300" y="320" class="c sm">the nanoGPT README 3.12</text>
+  <rect x="540" y="250" width="360" height="96" rx="6" class="good"/>
+  <text x="720" y="280" class="c">Text from a Prompt</text>
+  <text x="720" y="299" class="c sm">with top-k 1: the same 40 tokens</text>
+  <text x="720" y="314" class="c sm">as PyTorch, byte for byte</text>
+  <path d="M820,164 L820,210 L300,210" class="line"/>
+  <path d="M300,210 L300,250" class="line" marker-end="url(#arrow)"/>
+  <path d="M720,210 L720,250" class="line" marker-end="url(#arrow)"/>
+  <text x="500" y="380" class="c sm">Batch of 8 × 1,024 tokens: Go 17.9 s, PyTorch on the CPU 19.6 s, PyTorch on the GPU 0.82 s</text>
+</svg>

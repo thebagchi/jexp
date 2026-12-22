@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="928" viewBox="0 0 1000 928">
+  <title>The Blocks of the Matrix Product Y = X × W</title>
+  <defs>
+    <style>
+      .zoom { stroke: #3b5b92; stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+      .thin { stroke: #b8b8b8; stroke-width: 1; fill: none; }
+      .hot { stroke: #c0661c; stroke-width: 2; fill: none; }
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .tsh { fill: #f4f6fa; stroke: #c3cbd8; stroke-width: 1; }
+      .tri { fill: #f3c99b; stroke: none; }
+      .leg { fill: #fafafa; stroke: #bbb; stroke-width: 1; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .lgt { font-size: 13px; font-weight: bold; fill: #444; }
+    </style>
+  </defs>
+  <rect width="1000" height="928" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The Blocks of the Matrix Product Y = X × W</text>
+  <rect x="290" y="70" width="220" height="132" rx="0" class="tsh"/>
+  <path d="M290,136 L510,136" class="thin"/>
+  <path d="M363.3333333333333,70 L363.3333333333333,202" class="thin"/>
+  <path d="M436.66666666666663,70 L436.66666666666663,202" class="thin"/>
+  <text x="400" y="220" class="c"></text>
+  <text x="400" y="236" class="c sm"></text>
+  <text x="522" y="128" class="l">W: k × columns</text>
+  <text x="522" y="146" class="l sm">blocks of 256 k values × 240 columns</text>
+  <rect x="363.3333333333333" y="70" width="73.33333333333333" height="66" rx="0" class="tk"/>
+  <rect x="373.3333333333333" y="70" width="12" height="66" rx="0" class="tri"/>
+  <rect x="60" y="300" width="132" height="220" rx="0" class="tsh"/>
+  <path d="M60,373.3333333333333 L192,373.3333333333333" class="thin"/>
+  <path d="M60,446.66666666666663 L192,446.66666666666663" class="thin"/>
+  <path d="M126,300 L126,520" class="thin"/>
+  <text x="126" y="538" class="c">X: rows × k</text>
+  <text x="126" y="554" class="c sm">parts of 96 rows</text>
+  <rect x="60" y="373.3333333333333" width="66" height="73.33333333333333" rx="0" class="tq"/>
+  <rect x="60" y="381.3333333333333" width="66" height="8" rx="0" class="tri"/>
+  <rect x="290" y="300" width="220" height="220" rx="0" class="tsh"/>
+  <path d="M290,373.3333333333333 L510,373.3333333333333" class="thin"/>
+  <path d="M290,446.66666666666663 L510,446.66666666666663" class="thin"/>
+  <path d="M363.3333333333333,300 L363.3333333333333,520" class="thin"/>
+  <path d="M436.66666666666663,300 L436.66666666666663,520" class="thin"/>
+  <text x="400" y="538" class="c">Y: rows × columns</text>
+  <text x="400" y="554" class="c sm">each worker: its own tiles</text>
+  <rect x="373.3333333333333" y="381.3333333333333" width="12" height="8" rx="0" class="tri"/>
+  <rect x="373.3333333333333" y="381.3333333333333" width="12" height="8" rx="0" class="hot"/>
+  <path d="M379.3333333333333,206 L379.3333333333333,377.3333333333333" class="zoom"/>
+  <path d="M130,385.3333333333333 L369.3333333333333,385.3333333333333" class="zoom"/>
+  <rect x="540" y="310" width="22" height="16" rx="0" class="tk"/>
+  <text x="572" y="318" class="l sm">the block of W (packed)</text>
+  <rect x="540" y="340" width="22" height="16" rx="0" class="tq"/>
+  <text x="572" y="348" class="l sm">the part of X (packed)</text>
+  <rect x="540" y="370" width="22" height="16" rx="0" class="tri"/>
+  <text x="572" y="378" class="l sm">a panel of W and a tile row of X</text>
+  <rect x="540" y="400" width="22" height="16" rx="0" class="hot"/>
+  <text x="572" y="408" class="l sm">the tile of Y: the panel meets the tile row</text>
+  <text x="540" y="450" class="l sm">Y = X × W: the k values of a row of X</text>
+  <text x="540" y="468" class="l sm">meet the k values of a column of W.</text>
+  <rect x="30" y="580" width="940" height="328" rx="8" class="leg"/>
+  <text x="46" y="602" class="lgt">The loops</text>
+  <text x="46" y="626" class="l">1. All workers pack all blocks of W into panels.</text>
+  <text x="46" y="646" class="l">2. Each worker takes its own tiles of Y. Then for each part of 96 rows:</text>
+  <text x="46" y="666" class="l">      for each block of 256 k values:</text>
+  <text x="46" y="686" class="l">          pack the rows of the part of X (96 × 256)</text>
+  <text x="46" y="706" class="l">          for each block of 240 columns:</text>
+  <text x="46" y="726" class="l">              for each tile row of the part, for each panel:</text>
+  <text x="46" y="746" class="l">                  the tile kernel adds X × W to the tile of Y</text>
+  <text x="46" y="780" class="lgt">The sizes (4 bytes for each number, 1 KiB = 1,024 bytes) and the cache where each part should stay</text>
+  <text x="46" y="804" class="l">block of W</text>
+  <text x="200" y="804" class="l">256 × 240</text>
+  <text x="380" y="804" class="l">240 KiB</text>
+  <text x="560" y="804" class="l">L2 or L3 cache</text>
+  <text x="46" y="824" class="l">part of X</text>
+  <text x="200" y="824" class="l">96 × 256</text>
+  <text x="380" y="824" class="l">96 KiB</text>
+  <text x="560" y="824" class="l">L2 cache</text>
+  <text x="46" y="844" class="l">panel of W</text>
+  <text x="200" y="844" class="l">256 × 8, 12 or 16</text>
+  <text x="380" y="844" class="l">8, 12 or 16 KiB</text>
+  <text x="560" y="844" class="l">L1 cache</text>
+  <text x="46" y="864" class="l">tile row of X</text>
+  <text x="200" y="864" class="l">4 or 8 × 256</text>
+  <text x="380" y="864" class="l">4 or 8 KiB</text>
+  <text x="560" y="864" class="l">L1 cache</text>
+  <text x="46" y="884" class="l">tile of Y</text>
+  <text x="200" y="884" class="l">4 × 8, 4 × 16 or 8 × 12</text>
+  <text x="380" y="884" class="l">32, 64 or 96 numbers</text>
+  <text x="560" y="884" class="l">registers</text>
+</svg>
