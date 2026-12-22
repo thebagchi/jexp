@@ -492,20 +492,20 @@ The result shows these points:
 
 `sample` keeps a KV cache: the keys and the values of all earlier positions. The prompt runs one time. Then each new token is a forward pass of one row.
 We measured the speed of writing 16 and 128 tokens after a prompt of one token, with `top_k` 200, on the same Jetson (6 threads), in tokens per second.
-The time includes the selection of each token: approximately 6 ms for the 50,257 scores of GPT-2.
+The time includes the selection of each token: approximately 0.35 ms for the 50,257 scores of GPT-2.
 
 | Matrices | Write 16 | Write 16, `--int8` | Write 128 | Write 128, `--int8` |
 |---|---|---|---|---|
-| `f32` | 34 | 34 | 33 | 33 |
-| `f16` | 33 | 34 | 33 | 33 |
-| `q8_0` | 45 | 61 | 44 | 58 |
-| `q4_0` | 49 | 68 | 47 | 65 |
-| `q1_0` | 60 | 76 | 58 | 74 |
+| `f32` | 55 | 55 | 55 | 55 |
+| `f16` | 54 | 55 | 54 | 54 |
+| `q8_0` | 64 | 93 | 61 | 89 |
+| `q4_0` | 69 | 114 | 66 | 106 |
+| `q1_0` | 94 | 145 | 88 | 131 |
 
 The result shows these points:
 
 - Without the KV cache, writing 128 tokens was 6 to 7 tokens/s for all types, because each new token calculated all earlier tokens again.
-- Each new token is one row. Thus, `--int8` applies to all new tokens: with `q8_0`, `q4_0` and `q1_0`, writing is 29% to 38% faster.
+- Each new token is one row. Thus, `--int8` applies to all new tokens: with `q8_0`, `q4_0` and `q1_0`, writing is 46% to 62% faster.
 - The KV cache needs 72 KiB for each token of the sample (75.5 MB for 1,024 tokens). For 512 new tokens, the RAM is 670 MB (`f32`), 268 MB (`q8_0`), 216 MB (`q4_0`) and 151 MB (`q1_0`).
 - After 1,024 tokens, the positions move. Then each new token calculates the full window again, as without the cache.
 

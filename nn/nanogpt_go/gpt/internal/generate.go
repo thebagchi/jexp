@@ -76,7 +76,7 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 		vocab  = m.cfg.vocabSize
 		seq    = slices.Clone(prompt)
 		scores = make([]float64, vocab)
-		sorted = make([]float64, vocab)
+		top    = make([]float64, max(0, min(opt.topK, vocab)))
 	)
 
 	if first := min(block, len(prompt)); m.maxT < first {
@@ -99,7 +99,7 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 			scores[i] = float64(v) / opt.temperature
 		}
 
-		KeepTopK(scores, sorted, opt.topK)
+		KeepTopK(scores, top, opt.topK)
 		seq = append(seq, DrawToken(scores, opt.rng))
 	}
 
@@ -107,33 +107,125 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 }
 
 // KeepTopK sets all scores below the k-th largest score to -Inf; k <= 0 keeps all scores.
-// buf (len(scores) floats or more) holds a sorted copy of the scores, thus it makes no
+// buf (k floats or more) holds the k largest scores (KthLargest), thus it makes no
 // garbage.
+//
+// Benchmark: BenchmarkSampleToken.
 func KeepTopK(scores, buf []float64, k int) {
 	if k <= 0 || k >= len(scores) {
 		return
 	}
 
-	sorted := buf[:len(scores)]
-	copy(sorted, scores)
-	slices.Sort(sorted)
-	limit := sorted[len(sorted)-k]
+	var (
+		limit = KthLargest(scores, buf, k)
+		low   = math.Inf(-1)
+	)
 
 	for i, v := range scores {
 		if v < limit {
-			scores[i] = math.Inf(-1)
+			scores[i] = low
 		}
 	}
 }
 
-// DrawToken changes the scores into probabilities (softmax) and selects one token at
-// random with these probabilities, as torch.multinomial.
-func DrawToken(scores []float64, rng *rand.Rand) int32 {
-	top := slices.Max(scores)
+// HeapArity is the number of children of a node of the heap of KthLargest: the children
+// of node i are HeapArity*i+1 and HeapArity*i+2.
+const (
+	HeapArity = 2
+)
 
-	var sum float64
+// KthLargest gives the k-th largest value of x (1 <= k <= len(x)), as the value at
+// len(x)-k of a sorted copy. heap (k floats or more) keeps the k largest values seen so
+// far as a min-heap: a value larger than the smallest of them takes its place. Values in
+// a random order seldom change the heap, so this is approximately one comparison for
+// each value; a sort of the 50,257 scores of GPT-2 took 6 ms on the Jetson.
+//
+// Benchmark: BenchmarkSampleToken.
+func KthLargest(x, heap []float64, k int) float64 {
+	h := heap[:k]
+	copy(h, x[:k])
+
+	for i := k/HeapArity - 1; i >= 0; i-- {
+		SiftDown(h, i)
+	}
+
+	for _, v := range x[k:] {
+		if v > h[0] {
+			h[0] = v
+			SiftDown(h, 0)
+		}
+	}
+
+	return h[0]
+}
+
+// SiftDown moves h[i] down the min-heap h until it is not larger than its children.
+//
+// Benchmark: BenchmarkSampleToken.
+func SiftDown(h []float64, i int) {
+	for {
+		c := HeapArity*i + 1
+		if c >= len(h) {
+			return
+		}
+
+		if c+1 < len(h) && h[c+1] < h[c] {
+			c++
+		}
+
+		if h[i] <= h[c] {
+			return
+		}
+
+		h[i], h[c] = h[c], h[i]
+		i = c
+	}
+}
+
+// MaxScore gives the largest of the scores (not empty, no NaN). slices.Max also checks
+// for NaN at each value, and it took half of the time of DrawToken.
+//
+// Benchmark: BenchmarkSampleToken.
+func MaxScore(x []float64) float64 {
+	m := [SumLanes]float64{x[0], x[0], x[0], x[0]}
+
+	n4 := len(x) &^ (SumLanes - 1)
+	for j := 0; j < n4; j += SumLanes {
+		v := (*[SumLanes]float64)(x[j:])
+
+		for l := range SumLanes {
+			if v[l] > m[l] {
+				m[l] = v[l]
+			}
+		}
+	}
+
+	for _, v := range x[n4:] {
+		if v > m[0] {
+			m[0] = v
+		}
+	}
+
+	return max(m[0], m[1], m[2], m[3])
+}
+
+// DrawToken changes the scores into probabilities (softmax) and selects one token at
+// random with these probabilities, as torch.multinomial. A score of -Inf (KeepTopK) gets
+// the probability 0 without a call of math.Exp.
+func DrawToken(scores []float64, rng *rand.Rand) int32 {
+	var (
+		top = MaxScore(scores)
+		low = math.Inf(-1)
+		sum float64
+	)
 
 	for i, v := range scores {
+		if v == low {
+			scores[i] = 0
+
+			continue
+		}
+
 		scores[i] = math.Exp(v - top)
 		sum += scores[i]
 	}
