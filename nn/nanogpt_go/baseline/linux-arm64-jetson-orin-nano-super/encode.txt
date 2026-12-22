@@ -3,23 +3,23 @@ goarch: arm64
 pkg: github.com/thebagchi/jexp/nn/nanogpt_go/encode/internal
 PASS
 ok  	github.com/thebagchi/jexp/nn/nanogpt_go/encode/internal	23.127s
-BenchmarkEncode/workers=1-6         	      14	  81338758 ns/op	  50.61 MB/s	24316853 B/op	     661 allocs/op
-BenchmarkEncode/workers=1-6         	      14	  81648522 ns/op	  50.42 MB/s	24315982 B/op	     658 allocs/op
-BenchmarkEncode/workers=1-6         	      14	  81173982 ns/op	  50.71 MB/s	24316052 B/op	     659 allocs/op
-BenchmarkEncode/workers=1-6         	      14	  81404223 ns/op	  50.57 MB/s	24315960 B/op	     658 allocs/op
-BenchmarkEncode/workers=1-6         	      14	  80449554 ns/op	  51.17 MB/s	24315970 B/op	     658 allocs/op
-BenchmarkEncode/workers=1-6         	      14	  81592964 ns/op	  50.45 MB/s	24316044 B/op	     658 allocs/op
-BenchmarkEncode/workers=1-6         	      14	  81227242 ns/op	  50.68 MB/s	24316256 B/op	     659 allocs/op
-BenchmarkEncode/workers=1-6         	      14	  82008446 ns/op	  50.19 MB/s	24316099 B/op	     658 allocs/op
-BenchmarkEncode/workers=1-6         	      14	  81192570 ns/op	  50.70 MB/s	24315928 B/op	     658 allocs/op
-BenchmarkEncode/workers=1-6         	      14	  80959857 ns/op	  50.84 MB/s	24316022 B/op	     658 allocs/op
-BenchmarkEncode/workers=6-6         	      60	  19720590 ns/op	 208.73 MB/s	24319429 B/op	     686 allocs/op
-BenchmarkEncode/workers=6-6         	      62	  18967055 ns/op	 217.03 MB/s	24318955 B/op	     684 allocs/op
-BenchmarkEncode/workers=6-6         	      60	  20288591 ns/op	 202.89 MB/s	24318902 B/op	     684 allocs/op
-BenchmarkEncode/workers=6-6         	      66	  19531113 ns/op	 210.76 MB/s	24318710 B/op	     684 allocs/op
-BenchmarkEncode/workers=6-6         	      66	  19705575 ns/op	 208.89 MB/s	24318912 B/op	     684 allocs/op
-BenchmarkEncode/workers=6-6         	      61	  19158029 ns/op	 214.86 MB/s	24319004 B/op	     684 allocs/op
-BenchmarkEncode/workers=6-6         	      64	  19697563 ns/op	 208.98 MB/s	24318714 B/op	     684 allocs/op
-BenchmarkEncode/workers=6-6         	      66	  19888495 ns/op	 206.97 MB/s	24322086 B/op	     684 allocs/op
-BenchmarkEncode/workers=6-6         	      67	  19407222 ns/op	 212.10 MB/s	24318716 B/op	     684 allocs/op
-BenchmarkEncode/workers=6-6         	      58	  19700877 ns/op	 208.94 MB/s	24318711 B/op	     684 allocs/op
+BenchmarkEncode/workers=1-6         	      14	  80948086 ns/op	  50.54 MB/s	24188184 B/op	     659 allocs/op
+BenchmarkEncode/workers=1-6         	      14	  80977231 ns/op	  50.52 MB/s	24187740 B/op	     659 allocs/op
+BenchmarkEncode/workers=1-6         	      14	  81456958 ns/op	  50.22 MB/s	24187920 B/op	     659 allocs/op
+BenchmarkEncode/workers=1-6         	      14	  81467917 ns/op	  50.21 MB/s	24187813 B/op	     659 allocs/op
+BenchmarkEncode/workers=1-6         	      14	  81165754 ns/op	  50.40 MB/s	24187694 B/op	     659 allocs/op
+BenchmarkEncode/workers=1-6         	      14	  81420248 ns/op	  50.24 MB/s	24187562 B/op	     658 allocs/op
+BenchmarkEncode/workers=1-6         	      14	  81492448 ns/op	  50.20 MB/s	24187538 B/op	     658 allocs/op
+BenchmarkEncode/workers=1-6         	      14	  81675271 ns/op	  50.09 MB/s	24187554 B/op	     658 allocs/op
+BenchmarkEncode/workers=1-6         	      14	  81497069 ns/op	  50.20 MB/s	24187668 B/op	     659 allocs/op
+BenchmarkEncode/workers=1-6         	      14	  81162510 ns/op	  50.40 MB/s	24187713 B/op	     659 allocs/op
+BenchmarkEncode/workers=6-6         	      64	  19392782 ns/op	 210.95 MB/s	24191060 B/op	     685 allocs/op
+BenchmarkEncode/workers=6-6         	      61	  18708645 ns/op	 218.66 MB/s	24190551 B/op	     684 allocs/op
+BenchmarkEncode/workers=6-6         	      62	  18858118 ns/op	 216.93 MB/s	24190618 B/op	     684 allocs/op
+BenchmarkEncode/workers=6-6         	      66	  19152025 ns/op	 213.60 MB/s	24190324 B/op	     684 allocs/op
+BenchmarkEncode/workers=6-6         	      66	  18536148 ns/op	 220.70 MB/s	24190331 B/op	     684 allocs/op
+BenchmarkEncode/workers=6-6         	      67	  19422609 ns/op	 210.62 MB/s	24190434 B/op	     684 allocs/op
+BenchmarkEncode/workers=6-6         	      66	  19174865 ns/op	 213.35 MB/s	24190403 B/op	     684 allocs/op
+BenchmarkEncode/workers=6-6         	      68	  19067122 ns/op	 214.55 MB/s	24193650 B/op	     684 allocs/op
+BenchmarkEncode/workers=6-6         	      64	  19319241 ns/op	 211.75 MB/s	24190325 B/op	     684 allocs/op
+BenchmarkEncode/workers=6-6         	      62	  18973163 ns/op	 215.61 MB/s	24190344 B/op	     684 allocs/op

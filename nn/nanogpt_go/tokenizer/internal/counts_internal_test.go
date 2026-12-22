@@ -42,7 +42,7 @@ func SlowCounts(words []Word, known []string) map[string]int {
 	return counts
 }
 
-// TestTextCounts compares the counts with SlowCounts: for the words of README.md, and for
+// TestTextCounts compares the counts with SlowCounts: for the words of readme.txt, and for
 // random words with more than one script, white space, unknown characters and bytes that are
 // not UTF-8.
 func TestTextCounts(t *testing.T) {

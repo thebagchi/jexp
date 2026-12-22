@@ -611,6 +611,7 @@ Also run the linter with `GOOS` and `GOARCH` set for linux and darwin, amd64 and
 `tools/benchcheck` runs the benchmarks of each package 10 times and compares the results with the baseline of the machine.
 The baseline of a machine is in `baseline/<machine>/`, one file for each package.
 The name of the machine has the operating system, the architecture and the model of the CPU or the board, for example `linux-amd64-i7-12800h`.
+The tokenizer benchmarks use the text in `testdata/readme.txt`. If you change this text, write the baselines of `tokenizer` and `encode` again.
 
 ```bash
 go run ./tools/benchcheck                              # all packages

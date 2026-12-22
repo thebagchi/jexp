@@ -12,14 +12,14 @@ import (
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
-// BenchCopies is the number of copies of README.md in the text of BenchmarkEncode;
+// BenchCopies is the number of copies of readme.txt in the text of BenchmarkEncode;
 // BenchChunk is the size of a part.
 const (
 	BenchCopies = 128
 	BenchChunk  = 256 << 10
 )
 
-// BenchmarkEncode measures Encode of copies of README.md with the GPT-2 vocabulary, with 1
+// BenchmarkEncode measures Encode of copies of readme.txt with the GPT-2 vocabulary, with 1
 // goroutine and with one for each CPU. The bytes are the bytes of the text. It needs
 // vocab/gpt2.bin.
 func BenchmarkEncode(b *testing.B) {
@@ -53,11 +53,12 @@ func BenchmarkEncode(b *testing.B) {
 	}
 }
 
-// ReadmeText gives the text of README.md.
+// ReadmeText gives the text of testdata/readme.txt: a copy of README.md that does not change.
+// The results of the benchmark depend on this text, thus an edit needs a new baseline.
 func ReadmeText(tb testing.TB) string {
 	tb.Helper()
 
-	raw, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	raw, err := os.ReadFile(filepath.Join("..", "..", "testdata", "readme.txt"))
 	if err != nil {
 		tb.Fatal(err)
 	}

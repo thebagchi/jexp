@@ -1,0 +1,643 @@
+# nanogpt_go: GPT-2 in pure Go
+
+nanogpt_go trains and runs GPT-2 models on the CPU.
+It follows nanoGPT (`model.py`, `train.py`, `sample.py`) and llm.c.
+It uses only the Go standard library and Go assembly.
+It reads the `train.bin` and `val.bin` files of nanoGPT.
+
+This guide tells you how to build the program, how to use each command and what results to expect.
+The full description of the code and the work log are in `gpt/doc.go`.
+
+## 1. What nanogpt_go does
+
+nanogpt_go can:
+
+- train a GPT model from random weights, with the settings of `train.py`;
+- continue a training run from a model file (`init_from=resume`);
+- measure the loss of a model on a data set (`eval_only=True`);
+- write new text with a model, with the settings of `sample.py`;
+- load the OpenAI GPT-2 weights and the weights of a nanoGPT `ckpt.pt`;
+- write a model as a GGUF file for llama.cpp, and write text with a GGUF file;
+- compare its results with nanoGPT in PyTorch;
+- measure its speed.
+
+The program runs on Linux arm64 (for example the Jetson Orin Nano) and on Linux amd64 (x86 PCs).
+It also builds for macOS.
+
+## 2. What you need
+
+| Item | Use |
+|---|---|
+| Go 1.27 or later | Build the program. |
+| The nanoGPT folder, next to `nanogpt_go` (`../nanogpt`) | The data sets, the config files and `model.py`. |
+| Python 3 with `torch`, `numpy` and `tiktoken` | `tools/export.py` and `tools/bench_torch.py` only. |
+| Python package `transformers` | Load the OpenAI GPT-2 weights only. |
+
+The Go program does not need Python.
+Python is necessary only to make the model files, the vocabulary files and the reference files.
+
+The program finds the data sets at `../nanogpt/data/<dataset>/`.
+To use a different folder, add `--data_root=<folder>` to the `train` command.
+
+To get nanoGPT, do this step in the `nanogpt_go` folder:
+
+```bash
+git clone https://github.com/karpathy/nanoGPT.git ../nanogpt
+```
+
+Each data set has a script, `prepare.py`, that downloads the text and writes `train.bin` and `val.bin`.
+The scripts need the Python packages `numpy` and `requests`, and `tiktoken` for the GPT-2 tokens.
+For example, prepare the Shakespeare text with one token for each character:
+
+```bash
+python ../nanogpt/data/shakespeare_char/prepare.py
+```
+
+## 3. Build and test
+
+Do these steps in the `nanogpt_go` folder.
+
+1. Build the program:
+
+   ```bash
+   go build -o nanogpt_go .
+   ```
+
+2. Run the tests:
+
+   ```bash
+   go test ./...
+   ```
+
+3. Compare the Go model with nanoGPT in PyTorch:
+
+   ```bash
+   ./nanogpt_go check checks/check_bias.json checks/check_nobias.json
+   ```
+
+   The last line must be `check: all comparisons passed`.
+   The differences must be float32 rounding only (approximately 1e-7 for the logits).
+
+## 4. The commands
+
+The command line is:
+
+```
+nanogpt_go [--threads=N] [--kernels=NAME] <command> [arguments]
+```
+
+| Command | What it does |
+|---|---|
+| `train [config.py] [--key=value ...]` | Trains a model or measures its loss, as `train.py`. |
+| `sample [options]` | Writes text with a model file or a GGUF file, as `sample.py`. |
+| `check <file> [<file> ...]` | Compares the Go model with the PyTorch results in the reference files. |
+| `bench [options]` | Measures the time of a training iteration. |
+| `tokens --input=FILE [options]` | Trains the tokenizers on a text and compares them. |
+| `encode --vocab=FILE --input=FILE --out=FILE [options]` | Changes a text file of any size into a token file. |
+| `gguf --model=FILE [options]` | Writes a model file as a GGUF file for llama.cpp. With `--show=FILE`, it shows the keys and the tensors of a GGUF file. |
+
+To see the options of `sample`, `bench`, `tokens`, `encode` and `gguf`, add `-h`, for example `./nanogpt_go sample -h`.
+
+The two global options:
+
+- `--threads=N` sets the number of goroutines. The default is one goroutine for each CPU.
+- `--kernels=NAME` selects the matrix kernels: `neon` (arm64), `avx2` or `sse` (amd64), or `go` (all platforms).
+  The default is the fastest set for the CPU.
+
+The `train` command reads the same config files and `--key=value` arguments as `train.py`.
+It also has three settings of its own: `data_root` (default `../nanogpt/data`), `seed` (default `1337`) and `eval_exact` (default `False`).
+
+With `--eval_exact=True`, the evaluation reads all tokens of `val.bin` one time, in order, in place of `eval_iters` random batches.
+Thus, two evaluations of the same model give the same validation loss.
+The log then has one more line: the number of tokens, the loss and the bits per byte.
+The bits per byte need the vocabulary file `vocab/<dataset>.bin`. The special token `<|endoftext|>` has no bytes, and the evaluation does not count it.
+The training loss still comes from `eval_iters` random batches.
+It reads `device`, `dtype`, `compile`, `backend`, `dropout` and `wandb_*`, but it does not use them.
+For each of these values, it prints a note.
+
+## 5. Train a small model on Shakespeare
+
+This example is the CPU example of the nanoGPT README: 4 layers, 4 heads, width 128, block 64, batch 12, 2,000 iterations.
+
+1. Prepare the data set (in the nanoGPT folder):
+
+   ```bash
+   python data/shakespeare_char/prepare.py
+   ```
+
+2. Write the vocabulary file `vocab/shakespeare_char.bin` (in the `nanogpt_go` folder):
+
+   ```bash
+   python tools/export.py vocab --dataset shakespeare_char
+   ```
+
+3. Train the model:
+
+   ```bash
+   ./nanogpt_go train ../nanogpt/config/train_shakespeare_char.py --device=cpu \
+     --compile=False --eval_iters=20 --log_interval=1 --block_size=64 \
+     --batch_size=12 --n_layer=4 --n_head=4 --n_embd=128 --max_iters=2000 \
+     --lr_decay_iters=2000 --dropout=0.0 --out_dir=out-cpu-test
+   ```
+
+   On our Jetson Orin Nano (6 threads), one iteration takes approximately 40 ms.
+   The nanoGPT README gives a val loss of approximately 1.88.
+   Our run gave val loss 1.9065 at step 2000.
+   The difference comes from the small number of eval batches and from the random batches.
+
+4. Write text with the model:
+
+   ```bash
+   ./nanogpt_go sample --out_dir=out-cpu-test
+   ```
+
+The program writes the model file to `<out_dir>/ckpt.bin`.
+To continue the training, add `--init_from=resume` and a larger `--max_iters`.
+
+CAUTION: Do not use the `out_dir` of a different model. The program writes over the `ckpt.bin` in it.
+
+### 5.1 Compare the tokenizers
+
+nanogpt_go has 8 tokenizers. All of them are Go code in `tokenizer/`:
+
+| Name | Method | Example of a model |
+|---|---|---|
+| `char` | Each character is a token. | nanoGPT `shakespeare_char` |
+| `byte` | Each byte is a token. | ByT5 |
+| `bytebpe` | Byte pair encoding, starts with bytes. | GPT-2 |
+| `spbpe` | Byte pair encoding of SentencePiece, starts with characters. | Llama 2 |
+| `unigram` | Unigram model of SentencePiece. It finds the most probable tokens. | T5 |
+| `wordpiece` | WordPiece. It uses the longest token first. | BERT |
+| `superbpe` | SuperBPE. Byte pair encoding in 2 stages. A token can have more than one word, for example " of the". | The models of the SuperBPE paper (arXiv 2503.13423) |
+| `gpt4bpe` | `bytebpe` with the newer rules of GPT-4 to split the text into words, numbers and other parts. | GPT-4, Llama 3 |
+
+1. Train the tokenizers on the same text and compare them:
+
+   ```bash
+   ./nanogpt_go tokens --input=../nanogpt/data/shakespeare/input.txt --vocab_size=1000
+   ```
+
+   The command trains on the first 90% of the text and measures on the last 10%.
+   It stops with an error if the tokens do not give the same text again.
+   This is the result on our Jetson Orin Nano:
+
+   | Tokenizer | Vocabulary | Tokens | Bytes per token | Training (s) | Encoding (MB/s) |
+   |---|---|---|---|---|---|
+   | `char` | 65 | 111,539 | 1.000 | 0.10 | 482 |
+   | `byte` | 256 | 111,539 | 1.000 | 0.03 | 33.2 |
+   | `bytebpe` | 1,000 | 49,643 | 2.247 | 0.05 | 34.0 |
+   | `spbpe` | 1,000 | 47,358 | 2.355 | 0.07 | 29.6 |
+   | `unigram` | 1,000 | 49,449 | 2.256 | 0.47 | 28.7 |
+   | `wordpiece` | 1,000 | 49,977 | 2.232 | 0.05 | 75.0 |
+   | `superbpe` | 1,000 | 44,072 | 2.531 | 0.16 | 25.3 |
+   | `gpt4bpe` | 1,000 | 45,917 | 2.429 | 0.05 | 33.7 |
+
+   The training of `unigram` uses all CPU cores (6 in this table). With one core, it takes 1.44 s.
+   The global option `--threads=N` sets the number of cores, for example `./nanogpt_go --threads=2 tokens --input=...`.
+   The tokens are the same for each number of cores.
+
+   `superbpe` makes the first 90% of its tokens inside words, as `bytebpe`.
+   Then it makes tokens that can have more than one word.
+   To change the number of tokens in the first stage, use `--transition`.
+   For example, `--transition=800` makes 800 tokens in the first stage.
+
+2. Train one small model for each tokenizer, and evaluate the models:
+
+   ```bash
+   python tools/compare_tokenizers.py
+   ```
+
+   The script writes the data sets `../nanogpt/data/shk_<name>` and the vocabulary files `vocab/shk_<name>.bin`.
+   Then it trains the 8 models one after the other, with the settings of section 5.
+   It evaluates the best model file of each training on all tokens of `val.bin` (`--eval_exact=True`), and prints a table.
+   On our Jetson Orin Nano, this takes approximately 20 minutes.
+   If you stop the script, start it again with the same settings. It keeps the models that are ready.
+
+3. Compare the values in the column "Bits per byte". A smaller value is better.
+
+This is the result on our Jetson Orin Nano (2,000 iterations):
+
+| Tokenizer | Vocabulary | Parameters (M) | Bytes per token | Best step | Loss per token | Bits per byte | ms per iteration |
+|---|---|---|---|---|---|---|---|
+| `gpt4bpe` | 1,000 | 0.92 | 2.429 | 1,750 | 4.0177 | 2.386 | 46.2 |
+| `wordpiece` | 1,000 | 0.92 | 2.232 | 1,750 | 3.7006 | 2.392 | 47.2 |
+| `spbpe` | 1,000 | 0.92 | 2.355 | 1,750 | 3.9175 | 2.400 | 47.4 |
+| `superbpe` | 1,000 | 0.92 | 2.531 | 2,000 | 4.2134 | 2.402 | 48.5 |
+| `bytebpe` | 1,000 | 0.92 | 2.247 | 1,750 | 3.7423 | 2.403 | 47.1 |
+| `unigram` | 1,000 | 0.92 | 2.256 | 1,750 | 3.7950 | 2.427 | 47.4 |
+| `byte` | 256 | 0.82 | 1.000 | 2,000 | 1.8835 | 2.717 | 41.4 |
+| `char` | 65 | 0.80 | 1.000 | 2,000 | 1.9048 | 2.748 | 40.5 |
+
+Most models were best at step 1,750, before the last step. Thus, the models start to learn the training text too exactly (overfitting).
+
+CAUTION: Do not compare the losses per token. A token of one tokenizer is longer than a token of a different tokenizer.
+
+The value is: the sum of the losses of all tokens / ln(2) / the number of bytes of these tokens.
+
+The comparison has these limits:
+
+- Each model sees 64 tokens at a time. Thus, a tokenizer with longer tokens sees more text. To give each model the same quantity of text, use `--block_bytes=160 --name=shksame`. The models of `char` and `byte` then need more time for each iteration.
+- The result of one training changes a little with the random numbers. To measure this change, train again with `--seed=1 --name=shkseed1`.
+- The text is small (1 MB). The result can be different for a larger text or a larger model.
+
+Other useful options are `--tokenizers`, `--vocab_size` and `--max_iters`. For a list of all options, use `--help`.
+If you change a setting, also give a new `--name`.
+
+To write text with one of the models, use its folder:
+
+```bash
+./nanogpt_go sample --out_dir=out-shk-superbpe
+```
+
+#### Compare the tokenizers on OpenWebText
+
+OpenWebText is a larger text than Shakespeare. Use the first 100 MB of it.
+
+1. Prepare OpenWebText with `data/openwebtext/prepare.py` of nanoGPT. The script writes the GPT-2 tokens to `train.bin`.
+
+2. Write the first 100 MB of OpenWebText as text (in the `nanogpt_go` folder):
+
+   ```bash
+   python tools/export.py text --dataset openwebtext --max_bytes 100000000 \
+     --out ../nanogpt/data/owt_text/input.txt
+   ```
+
+   The file has only complete documents (20,173 documents). An empty line separates two documents.
+
+3. Train and evaluate one model for each tokenizer:
+
+   ```bash
+   python tools/compare_tokenizers.py --name owt --input ../nanogpt/data/owt_text/input.txt \
+     --max_bytes 100000000 --max_iters 20000 --eval_interval 1000
+   ```
+
+   The tokenizers train on the first 90 MB. The evaluation uses the last 10 MB.
+   Each model does 20,000 iterations (15 million tokens). This is less than one pass through the training text.
+   The last evaluation uses all 4 million tokens of `val.bin` (10 million for `char` and `byte`).
+   On our Jetson Orin Nano, the script takes approximately 2 hours and 40 minutes.
+   It needs approximately 4 GiB of memory and writes approximately 850 MB of data sets.
+
+This is the result on our Jetson Orin Nano:
+
+| Tokenizer | Vocabulary | Parameters (M) | Bytes per token | Best step | Loss per token | Bits per byte | Bits per byte, `--seed=1` | ms per iteration |
+|---|---|---|---|---|---|---|---|---|
+| `bytebpe` | 1,000 | 0.92 | 2.453 | 20,000 | 3.4219 | 2.013 | 2.012 | 46.4 |
+| `spbpe` | 1,000 | 0.92 | 2.436 | 20,000 | 3.3986 | 2.013 | 2.025 | 46.6 |
+| `gpt4bpe` | 1,000 | 0.92 | 2.488 | 20,000 | 3.4710 | 2.013 | 2.013 | 46.6 |
+| `unigram` | 1,000 | 0.92 | 2.396 | 20,000 | 3.3507 | 2.018 | 2.016 | 46.4 |
+| `wordpiece` | 1,000 | 0.92 | 2.424 | 19,000 | 3.3949 | 2.020 | 2.025 | 46.4 |
+| `superbpe` | 1,000 | 0.92 | 2.548 | 20,000 | 3.5754 | 2.024 | 2.038 | 46.7 |
+| `byte` | 256 | 0.82 | 1.000 | 19,000 | 1.5378 | 2.219 | 2.240 | 41.2 |
+| `char` | 3,113 | 1.19 | 1.008 | 19,000 | 1.5667 | 2.242 | 2.224 | 61.5 |
+
+The result shows these points:
+
+- The 6 tokenizers with parts of words are approximately 10% better than `byte` and `char`. The same is true for Shakespeare.
+- The difference between the 6 tokenizers with parts of words is less than 1%. Their order is different for Shakespeare.
+- A second training with other random numbers (`--seed=1`) changes the bits per byte of one tokenizer by up to 0.021 (1%). This change is as large as the difference between the 6 tokenizers with parts of words. Thus, the data does not give one best tokenizer. With the two seeds, `bytebpe` and `gpt4bpe` are at 2.012 to 2.013, and `superbpe` is the worst of the 6. The order of `byte` and `char` also changes with the seed.
+- The text has 3,113 different characters. Thus, the `char` model has a larger vocabulary and more parameters, and each iteration takes more time.
+- Almost all models were best at the last evaluation. More iterations will make all models better.
+
+#### Encode a large text
+
+The `tokens` command keeps all of the text in memory. For a larger text, use the `encode` command.
+It reads the text in parts of 4 MiB, encodes the parts in parallel, and writes the token ids in the order of the text.
+Each part ends after an empty line (the end of a document), if the part has one.
+
+This example encodes all of OpenWebText with the SuperBPE vocabulary of the comparison above.
+The text goes from `tools/export.py` to `encode` through a pipe (`-`). Thus, the 40 GB of text are not written to the disk:
+
+```bash
+mkdir -p ../nanogpt/data/owtfull_superbpe
+cp vocab/owt_superbpe.bin vocab/owtfull_superbpe.bin
+for split in train val; do
+  python tools/export.py text --dataset openwebtext --split $split --max_bytes 0 --out - |
+    ./nanogpt_go encode --vocab=vocab/owtfull_superbpe.bin --input=- \
+      --out=../nanogpt/data/owtfull_superbpe/$split.bin
+done
+```
+
+Then use `--dataset=owtfull_superbpe` with `train`.
+
+On our Jetson Orin Nano, `encode` does 82 MB/s with 6 goroutines, and 15.6 MB/s with one.
+The result is the same for each number of goroutines.
+A token file has uint16 values. Thus, the vocabulary can have at most 65,536 tokens.
+
+### 5.2 Use the vocabulary of a different model
+
+The Go encoder can use the vocabularies of GPT-2, GPT-4, Llama 3, Qwen 2, Qwen 3 and Qwen 3.5.
+`tools/export.py` writes the vocabulary file (in the `nanogpt_go` folder):
+
+```bash
+python tools/export.py vocab --gpt2
+python tools/export.py vocab --gpt4
+python tools/export.py vocab --tokenizer=tokenizer.json --out=vocab/qwen3.bin
+```
+
+`--gpt4` gets the vocabulary `cl100k_base` from tiktoken.
+`--tokenizer` reads the `tokenizer.json` file of a Llama 3 or Qwen model from Hugging Face.
+
+In a Go program, `tokenizer.LoadVocab("vocab/qwen3.bin")` reads the file.
+
+NOTE: The encoder changes only the special token `<|endoftext|>` into one id. It reads all other special tokens, for example `<|im_start|>`, as normal text.
+
+NOTE: The Qwen tokenizers first change the text to the Unicode form NFC. The Go encoder does not do this. Most texts are in this form.
+
+## 6. GPT-2 124M
+
+1. Write the GPT-2 model file and the GPT-2 vocabulary file (in the `nanogpt_go` folder):
+
+   ```bash
+   python tools/export.py weights --gpt2 gpt2 --out out-gpt2/ckpt.bin
+   python tools/export.py vocab --gpt2
+   ```
+
+   The model file has 124,439,808 parameters (498 MB).
+
+2. Measure the loss on OpenWebText, with the settings of `config/eval_gpt2.py`:
+
+   ```bash
+   ./nanogpt_go train --init_from=out-gpt2/ckpt.bin --dataset=openwebtext \
+     --eval_only=True --eval_iters=500 --batch_size=8 --block_size=1024 \
+     --out_dir=out-gpt2-eval --device=cpu --compile=False
+   ```
+
+   The evaluation needs approximately 1.5 GiB of memory.
+   With `--eval_iters=500`, it does 500 batches on each split.
+   On our Jetson Orin Nano (6 threads), this takes approximately 5 hours.
+   For a fast test, set `--eval_iters=2`.
+
+3. Write text:
+
+   ```bash
+   ./nanogpt_go sample --init_from=out-gpt2/ckpt.bin \
+     --start="Hello, I am a language model," --num_samples=3 --max_new_tokens=200
+   ```
+
+   The program changes the prompt into GPT-2 tokens. The token ids are the same as those of `tiktoken`.
+   If you do not give `--start`, the text starts from a new line, as in `sample.py`.
+   To give token ids in place of text, use `--start_ids`, for example `--start_ids=15496,11`.
+   On our Jetson Orin Nano, 3 samples of 200 tokens take approximately 135 seconds.
+
+CAUTION: Training of GPT-2 124M with batch 8 and block 1024 needs more than 15 GB (14.3 GiB) of memory.
+A device with 8 GB of memory can only evaluate the model and write text with it.
+
+### 6.1 Results
+
+The results on our Jetson Orin Nano 8 GB, with the settings of `config/eval_gpt2.py` (1,000 batches):
+
+| Run | Train loss | Val loss | Time |
+|---|---|---|---|
+| nanogpt_go, CPU (`neon`, 6 threads) | 3.1001 | 3.1209 | 4 h 58 min |
+| nanoGPT in PyTorch, GPU (float32) | 3.1066 | 3.1245 | 13 min 42 s |
+| nanoGPT README | 3.11 | 3.12 | |
+
+Our `val.bin` comes from `prepare_by_file.py`.
+It has different documents than the `val.bin` of `prepare.py`.
+Go and PyTorch also use different random batches.
+Thus, the losses agree only within the noise of the batches.
+
+## 7. Load a nanoGPT model
+
+To use a model that `train.py` trained, change its `ckpt.pt` into a model file:
+
+```bash
+python tools/export.py weights --ckpt ../nanogpt/out-shakespeare-char/ckpt.pt \
+  --out out-shakespeare-char/ckpt.bin
+./nanogpt_go sample --out_dir=out-shakespeare-char
+```
+
+With `--top_k=1`, the Go text is the same as the PyTorch text, byte for byte.
+To get the PyTorch text, use `python tools/export.py greedy --ckpt <ckpt.pt>`.
+
+### 7.1 GGUF files for llama.cpp
+
+GGUF is the model file format of llama.cpp. The `gguf` command writes a model file as a GGUF file:
+
+```bash
+./nanogpt_go gguf --model=out-gpt2/ckpt.bin --vocab=vocab/gpt2.bin --out=gpt2-q8_0.gguf --type=q8_0
+```
+
+- `--type` sets the type of the matrices: `f32` (the default), `f16`, `q8_0`, `q4_0` or `q1_0`.
+  `q1_0` keeps only the sign of each weight and one scale for 128 weights. It needs a width (`n_embd`) that is a multiple of 128.
+  The layernorms, the biases and the position embedding stay `f32`.
+- The default vocabulary is `vocab/<dataset>.bin`, as for `sample`.
+- The default output file is the model file with the extension `.gguf`.
+- `--show=FILE` writes the keys and the tensors of a GGUF file.
+- The global option `--threads=N` sets the number of CPU cores for the conversion, for example `./nanogpt_go --threads=2 gguf --model=out-gpt2/ckpt.bin`.
+  The default is all cores. The file is the same for each number of cores.
+  `sample` and `train` also use this option when they read a model.
+
+The file has the architecture `gpt2` of llama.cpp. Thus, the programs of llama.cpp can use it, for example:
+
+```bash
+llama-completion -m gpt2-q8_0.gguf -p "The city council" -n 30
+llama-perplexity -m gpt2-q8_0.gguf -f input.txt -c 1024
+llama-quantize gpt2-f32.gguf gpt2-q4_k_m.gguf Q4_K_M
+```
+
+llama.cpp can encode a text only with these vocabularies: `bytebpe`, `gpt4bpe` and the GPT-2 vocabulary.
+For the other tokenizers, the file has the tokenizer `none`. llama.cpp then reads the weights, but it cannot encode a text.
+
+The `sample` command reads a GGUF file if the name ends with `.gguf`. The file can also come from `llama-quantize`:
+
+```bash
+./nanogpt_go sample --init_from=gpt2-q4_k_m.gguf --start="The city council" --num_samples=1
+```
+
+- `sample` reads the types F32, F16, BF16, Q1_0, Q4_0, Q4_1, Q5_0, Q5_1, Q8_0, Q2_K, Q3_K, Q4_K, Q5_K and Q6_K.
+- The Q8_0, Q4_0 and Q1_0 matrices stay quantized in memory. The matrix products use them directly.
+  The matrices of the other quantized types change into Q8_0. The F32, F16 and BF16 matrices change into float32.
+- `--quant=f32` changes all values into float32. `--quant=q8_0`, `q4_0` or `q1_0` quantizes the matrices of a float model, also of a model file of nanogpt_go.
+- The vocabulary comes from the file: the key `nanogpt_go.vocab`, or the tokens and the merge rules of a byte-level BPE.
+  The merge rules must make the tokens in the order of their ids, as in GPT-2.
+- The file must have the architecture `gpt2`. Other architectures, for example Llama, are not available.
+
+We compared llama.cpp and nanogpt_go on the same text, with the method of `llama-perplexity`.
+The text is split into windows of `-c` tokens. The perplexity uses the second half of each window.
+
+| Model | Matrices | Windows | llama.cpp | nanogpt_go |
+|---|---|---|---|---|
+| OpenWebText `bytebpe` (section 5.1) | `f32` | 500 x 64 tokens | 37.1228 | 37.1202 |
+| OpenWebText `gpt4bpe` (section 5.1) | `q8_0` | 200 x 64 tokens | 53.8536 | 53.8537 |
+| GPT-2 124M | `f32` | 10 x 1,024 tokens | 36.4569 | 36.4574 |
+| GPT-2 124M | `q8_0` | 10 x 1,024 tokens | 38.5084 | 36.6575 |
+| GPT-2 124M | Q4_K_M of `llama-quantize` | 10 x 1,024 tokens | 63.8001 | 40.8646 |
+
+The result shows these points:
+
+- llama.cpp and nanogpt_go give the same token ids for a text of 20 KB, with the vocabularies `bytebpe`, `gpt4bpe` and GPT-2.
+- With `f32` matrices, the difference is less than 0.01%. llama.cpp uses the tanh form of GELU. nanogpt_go uses the exact form.
+- The `q8_0` file of nanogpt_go is the same, byte for byte, as the `q8_0` file that `llama-quantize` makes from the `f32` file.
+- With the quantized matrices of GPT-2, llama.cpp has a higher perplexity. A possible cause: llama.cpp also changes the inputs of the matrix products into 8-bit values. nanogpt_go calculates in float32.
+
+We measured the memory and the speed of GPT-2 124M on a PC (Intel i7-12800H, 8 threads).
+The speed is in tokens per second. "Prompt" is one forward pass over the tokens.
+"One token" is a forward pass with one token. llama.cpp uses `llama-bench` (`pp64`, `pp1024`, `tg16`).
+The values can change by approximately 20% from run to run.
+
+| Matrices | Memory of the weights | Prompt 64, ours / llama.cpp | Prompt 1,024, ours / llama.cpp | One token, ours / llama.cpp |
+|---|---|---|---|---|
+| `f32` | 474 MB | 513 / 703 | 962 / 671 | 39 / 25 |
+| `q8_0` | 153 MB | 336 / 832 | 813 / 819 | 76 / 145 |
+| `q4_0` | 104 MB | 363 / 1,569 | 877 / 1,568 | 85 / 269 |
+| `q1_0` | 59 MB | 240 / 1,005 | 785 / 1,095 | 120 / 218 |
+
+The result shows these points:
+
+- The quantized matrices need less memory. For one token, they are 2 to 3 times faster than `f32`, because the CPU reads fewer bytes.
+- For the prompt, nanogpt_go changes the quantized weights into float32 before the matrix product. This costs time, mostly with few tokens.
+- llama.cpp is faster with quantized matrices: it calculates with 8-bit inputs and integer products.
+- `sample` has no KV cache. Thus, for each new token it calculates all tokens again. The column "One token" does not show this cost.
+
+## 8. Speed
+
+The `bench` command measures the time of the forward pass, the backward pass and the AdamW update.
+It also gives tokens per second and GFLOP/s.
+
+```bash
+./nanogpt_go bench
+./nanogpt_go bench --sweep=1,2,4,6
+./nanogpt_go bench --kernel_sweep=neon,go
+```
+
+`tools/bench_torch.py` measures the same model in PyTorch.
+
+The time of one iteration of the README CPU model (4 layers, width 128, block 64, batch 12) on our Jetson Orin Nano:
+
+| Run | ms per iteration |
+|---|---|
+| nanogpt_go, `neon`, 6 threads | 39.9 |
+| nanogpt_go, `neon`, 1 thread | 192.7 |
+| nanoGPT in PyTorch, CPU, float32, 6 threads | 75.8 |
+
+The GPT-2 evaluation on the CPU of the same device, for each batch of 8 x 1024 tokens:
+
+| Run | Seconds per batch | Tokens per second |
+|---|---|---|
+| nanogpt_go, `neon`, 6 threads | 17.9 | 457 |
+| nanoGPT in PyTorch, CPU, float32 | 19.6 | 417 |
+
+For the best speed on the Jetson, set the CPU governor to `performance`.
+With one thread and the `schedutil` governor, the program needs up to 24% more time.
+
+## 9. Differences from nanoGPT
+
+- nanogpt_go has no dropout.
+- It uses float32 only.
+- The attention keeps the full weight matrix. nanoGPT uses Flash Attention.
+- The random batches come from the Go generator (PCG), not from `torch.randint`.
+- A config file can have only simple values and imports.
+- The log line shows tokens per second in place of MFU.
+- `eval_only=True` also stops after the first evaluation with `init_from=resume`.
+- The vocabulary comes from `vocab/<dataset>.bin`, because Go cannot read `meta.pkl`.
+
+## 10. The files
+
+| Folder or file | Contents |
+|---|---|
+| `main.go`, `internal/` | The command line. |
+| `gpt/` | The model: layers, forward and backward pass, AdamW, model files, text generation. `gpt/doc.go` has the full description and the work log. |
+| `simd/algo/` | The kernels: matrix products, softmax, layernorm, GELU and AdamW, in Go and in Go assembly for each CPU. |
+| `simd/arch/`, `simd/gen/` | The macros of the SIMD instructions and their generator. |
+| `data/` | The token files (`train.bin`, `val.bin`). |
+| `tokenizer/` | The tokenizers: characters, GPT-2 BPE, SentencePiece BPE and Unigram, WordPiece, SuperBPE, GPT-4 BPE. Encoders and trainers. |
+| `tokens/` | The `tokens` command. It compares the tokenizers. |
+| `gguf/` | The GGUF files of llama.cpp: read, write, the tensor types, and the `gguf` command. `gguf/doc.go` has a diagram of the file format. |
+| `train/`, `sample/`, `bench/`, `check/` | The commands. In Go code, use `NewOptions` and `Run`, for example `train.Run(train.NewOptions("shakespeare_char").WithMaxIters(100), gpt.NewExec())`. The name of each package starts with `github.com/thebagchi/jexp/nn/nanogpt_go/`. |
+| `tools/export.py` | Writes the model files, the vocabulary files, the reference files and the GPT-2 token ids. |
+| `tools/bench_torch.py` | The `bench` command in PyTorch. |
+| `tools/gguf_testdata.py` | Writes the reference file of the `gguf` tests with `gguf-py`, the Python package of llama.cpp. |
+| `tools/compare_tokenizers.py` | Trains and evaluates one model for each tokenizer. It needs only Python 3. |
+| `tools/convention/` | Checks the code rules that the linter does not check. |
+| `tools/benchcheck/`, `baseline/` | Compares the benchmarks with the baseline of each machine. |
+| `checks/` | The reference files of the `check` command: JSON text with the settings, the start values and the PyTorch results of a small random model. |
+| `out-*/ckpt.bin`, `vocab/*.bin` | Model files and vocabulary files. `tools/export.py` and `train` make them. |
+| `LICENSE` | The MIT license. |
+
+## 11. The SIMD generator
+
+`simd/gen` writes the packages in `simd/arch`: one Go assembler macro for each intrinsic of Intel and of Arm NEON.
+The repository has the output of the generator.
+You need the generator only to write `simd/arch` again.
+The comment of a macro gives the C declaration and the instructions, but it does not tell what the intrinsic does.
+For the descriptions, refer to the Intel Intrinsics Guide and to the Arm documentation.
+`simd/arch/intel/skipped.txt` lists the Intel intrinsics that have no macro, with the reason.
+
+The comment of each Intel macro lists the CPU features of the intrinsic.
+If the code of the macro needs one more feature, the comment has a line with the word CAUTION.
+
+The generator reads 3 data files in `simd/gen/data/`.
+The repository does not have these files, because the terms of Intel and Arm do not allow copies.
+
+| File | Source |
+|---|---|
+| `intel.xml` | https://www.intel.com/content/dam/develop/public/us/en/include/intrinsics-guide/data-3-6-9.xml |
+| `arm.json` | https://developer.arm.com/architectures/instruction-sets/intrinsics/data/intrinsics.json |
+| `armops.json` | https://developer.arm.com/architectures/instruction-sets/intrinsics/data/operations.json |
+
+When a data file is not there, the generator downloads it.
+It checks the SHA-256 of `intel.xml` and the JSON format of the Arm files.
+If the download fails, the generator stops and shows the URL and the path of the file.
+
+CAUTION: In 2026, Arm moved its intrinsics site to support.arm.com. The two Arm URLs now give "404 Not Found". If you do not have a copy of the Arm files, use `-isa intel`. If you have a copy, keep a backup.
+
+The generator also needs `gcc-13`, `clang-14` and `objdump` for the Intel intrinsics.
+It downloads zig 0.17.1 when the `PATH` does not have it.
+
+```bash
+go run ./simd/gen -isa intel
+```
+
+## 12. Code checks
+
+Do these checks after a change to the code:
+
+```bash
+go vet ./...
+go test ./...
+go test -race ./gpt/internal/ ./simd/algo/internal/
+go tool golangci-lint run ./...
+go tool golangci-lint run --build-tags purego ./...
+go run ./tools/convention .
+```
+
+The linter must report 0 issues.
+Also run the linter with `GOOS` and `GOARCH` set for linux and darwin, amd64 and arm64.
+`tools/convention` also shows each function with a loop that no benchmark uses. Each function that does work on data must have a benchmark.
+
+### 12.1 Benchmarks
+
+`tools/benchcheck` runs the benchmarks of each package 10 times and compares the results with the baseline of the machine.
+The baseline of a machine is in `baseline/<machine>/`, one file for each package.
+The name of the machine has the operating system, the architecture and the model of the CPU or the board, for example `linux-amd64-i7-12800h`.
+
+```bash
+go run ./tools/benchcheck                              # all packages
+go run ./tools/benchcheck gpt tokenizer               # two packages
+go run ./tools/benchcheck -bench=Gemm gpt              # some benchmarks only
+go run ./tools/benchcheck -update gguf                 # write the baseline again
+```
+
+The tool compares the time (`sec/op`) and the heap objects (`allocs/op`) of each benchmark with `go tool benchstat`.
+If a value is more than 5% worse and benchstat finds the change real (p < 0.05), the tool shows the line `slower` and the exit code is 1.
+Use `-threshold` and `-alpha` to change these limits.
+
+The tool keeps the results, the test binary and a CPU and a memory profile of each package in `-out` (default: `benchcheck` in the temporary directory).
+To find the cause of a slower benchmark, open the profile:
+
+```bash
+go tool pprof -top /tmp/benchcheck/gpt.test /tmp/benchcheck/gpt.cpu
+```
+
+Run the tool before each commit that changes code that a benchmark measures.
+Write the baseline again (`-update`) only when you change the speed on purpose.
+On a machine with less than 12 GiB of memory, the tool sets `-short`: the benchmarks of the full GPT-2 124M model need about 5.3 GB, so they do not run.
+
+A run of all packages takes about 70 minutes on a laptop CPU.
+For a check of one change, give only the packages of the change.
+Stop other programs during a run: other programs make the results less accurate, mostly for the benchmarks with many threads.
+
+## 13. License
+
+nanogpt_go has the MIT license. Refer to `LICENSE`.

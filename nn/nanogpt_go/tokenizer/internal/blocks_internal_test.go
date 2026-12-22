@@ -108,7 +108,7 @@ func TestUnigramThreads(t *testing.T) {
 	}
 }
 
-// NewTestTrainer gives a trainer of the words of README.md that have only ASCII characters.
+// NewTestTrainer gives a trainer of the words of readme.txt that have only ASCII characters.
 func NewTestTrainer(t *testing.T) *UnigramTrainer {
 	t.Helper()
 

@@ -124,7 +124,7 @@ func IsSuperword(tok string) bool {
 		(number || !strings.ContainsAny(tok, Digits))
 }
 
-// TestSuperwords checks the rules for all tokens of stage 2 on README.md.
+// TestSuperwords checks the rules for all tokens of stage 2 on readme.txt.
 func TestSuperwords(t *testing.T) {
 	t.Parallel()
 
@@ -229,11 +229,12 @@ func EncodeSlow(p *SuperBPE, text string) ([]int32, error) {
 	return e.super.out, nil
 }
 
-// ReadReadme gives the text of README.md.
+// ReadReadme gives the text of testdata/readme.txt: a copy of README.md that does not change.
+// The results of the benchmarks depend on this text, thus an edit needs a new baseline.
 func ReadReadme(tb testing.TB) string {
 	tb.Helper()
 
-	raw, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	raw, err := os.ReadFile(filepath.Join("..", "..", "testdata", "readme.txt"))
 	if err != nil {
 		tb.Fatal(err)
 	}
