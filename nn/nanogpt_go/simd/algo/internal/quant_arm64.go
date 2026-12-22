@@ -41,3 +41,27 @@ func Dot4Q1NEON(a *QDotArgs) {
 		Dot4Q1NEONAsm(a)
 	}
 }
+
+// Dot4IntQ8NEONAsm is the assembly part of Dot4IntQ8NEON.
+//
+//go:noescape
+func Dot4IntQ8NEONAsm(a *QDotArgs)
+
+// Dot4IntQ4NEONAsm is the assembly part of Dot4IntQ4NEON.
+//
+//go:noescape
+func Dot4IntQ4NEONAsm(a *QDotArgs)
+
+// Dot4IntQ8NEON is the integer Q8 dot4 kernel of the neon set (SDOT of dotprod).
+func Dot4IntQ8NEON(a *QDotArgs) {
+	if len(a.xq) > 0 {
+		Dot4IntQ8NEONAsm(a)
+	}
+}
+
+// Dot4IntQ4NEON is the integer Q4 dot4 kernel of the neon set (SDOT of dotprod).
+func Dot4IntQ4NEON(a *QDotArgs) {
+	if len(a.xq) > 0 {
+		Dot4IntQ4NEONAsm(a)
+	}
+}

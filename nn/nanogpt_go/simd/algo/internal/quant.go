@@ -96,8 +96,9 @@ type QMatrix struct {
 
 // QDotArgs are the arguments of a quantized dot4 kernel: 4 rows of q (rowBytes apart) and
 // of scales (len(x)/block apart), the vector x and the 4 sums. The assembly code reads the
-// fields at fixed offsets (quant_*.s): q 0, rowBytes 24, scales 32, x 56, sums 80. The
-// kind (last, so that the offsets stay) selects the kernel. The caller owns the arguments
+// fields at fixed offsets (quant_*.s): q 0, rowBytes 24, scales 32, x 56, sums 80, xq 96,
+// xs 120. The kind selects the kernel. The integer kernels (qvector.go) read x as Q8
+// blocks from xq and xs, and not from x. The caller owns the arguments
 // and uses them again for each call: a call through a func field of Kernels makes its
 // argument escape, so arguments made for each call are a heap object for each call.
 type QDotArgs struct {
@@ -107,6 +108,8 @@ type QDotArgs struct {
 	x        []float32
 	sums     *[TileRows]float32
 	kind     QKind
+	xq       []byte
+	xs       []float32
 }
 
 // QInfo gives the number of values in a block and the number of bytes of q for a block.
@@ -560,6 +563,8 @@ func (m *QMatrix) Dot4QArgs(a *QDotArgs, r int, x []float32, sums *[TileRows]flo
 		x:        x,
 		sums:     sums,
 		kind:     m.kind,
+		xq:       nil,
+		xs:       nil,
 	}
 }
 

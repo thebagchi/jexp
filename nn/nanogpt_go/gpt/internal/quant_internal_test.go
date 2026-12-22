@@ -132,6 +132,74 @@ func TestQuantForward(t *testing.T) {
 	}
 }
 
+// IntDotTol is the largest difference between the logits of a quantized model with the
+// integer dot products and of its float32 twin, relative to 1 + |value|: the 8-bit
+// activations.
+const (
+	IntDotTol = 0.05
+)
+
+// TestIntDotForward compares quantized models with the integer dot products on with their
+// float32 twins. The logits without targets have few rows (dot4 path): for Q8 and Q4 they
+// come from the integer kernels, and they are near the float32 ones, but not the same; Q1
+// has no integer kernel. The loss of B*T = 64 rows takes the blocked product: it is the
+// float32 one (QuantTol).
+func TestIntDotForward(t *testing.T) {
+	t.Parallel()
+
+	rng := rand.New(rand.NewPCG(9, 10))
+
+	for _, kind := range []algo.QKind{algo.QKindQ8, algo.QKindQ4, algo.QKindQ1} {
+		q, f := QuantPair(t, kind)
+		if err := q.Apply(NewExec().WithThreads(2).WithIntDot(true)); err != nil {
+			t.Fatal(err)
+		}
+
+		for _, shape := range [][2]int{{1, 3}, {4, 16}} {
+			var (
+				b, tt = shape[0], shape[1]
+				x, y  = make([]int32, b*tt), make([]int32, b*tt)
+				name  = fmt.Sprintf("%v B=%d T=%d", kind, b, tt)
+			)
+
+			for i := range x {
+				x[i], y[i] = rng.Int32N(67), rng.Int32N(67)
+			}
+
+			got, want := q.Forward(x, y, b, tt), f.Forward(x, y, b, tt)
+			if b*tt > TileRows && !Close(got, want) {
+				t.Fatalf("%s: loss %v, float32 %v", name, got, want)
+			}
+
+			q.Forward(x, nil, b, tt)
+			f.Forward(x, nil, b, tt)
+
+			same := CheckIntLogits(t, name, q.Logits(), f.Logits()[:b*67])
+			if same != (kind == algo.QKindQ1) {
+				t.Fatalf("%s: the same logits as float32: %v", name, same)
+			}
+		}
+	}
+}
+
+// CheckIntLogits fails the test if a logit of got is farther than IntDotTol from want; it
+// tells if all logits are the same (Close).
+func CheckIntLogits(t *testing.T, name string, got, want []float32) bool {
+	t.Helper()
+
+	same := true
+
+	for i, w := range want {
+		same = same && Close(got[i], w)
+
+		if d := math.Abs(float64(got[i] - w)); d > IntDotTol*(1+math.Abs(float64(w))) {
+			t.Fatalf("%s: logit %d %v, float32 %v", name, i, got[i], w)
+		}
+	}
+
+	return same
+}
+
 // TestQuantLimits checks what a quantized model cannot do, and its sizes.
 func TestQuantLimits(t *testing.T) {
 	t.Parallel()
@@ -188,7 +256,8 @@ func TestCropQuantized(t *testing.T) {
 }
 
 // BenchmarkQuantForward measures Forward of a model with n_embd 768 (2 layers, vocabulary
-// 8192) for one token and for 64 tokens (last logits), float32 and each kind.
+// 8192) for one token and for 64 tokens (last logits), float32 and each kind; for Q8_0 and
+// Q4_0 also with the integer dot products (<kind>int) for 1 and 16 tokens (few rows).
 func BenchmarkQuantForward(b *testing.B) {
 	const tokens = 64
 
@@ -222,5 +291,26 @@ func BenchmarkQuantForward(b *testing.B) {
 				}
 			})
 		}
+
+		if kind.IntDot() {
+			BenchIntForward(b, m, x, name)
+		}
+	}
+}
+
+// BenchIntForward measures Forward of m with the integer dot products for 1 and 16 tokens.
+func BenchIntForward(b *testing.B, m *GPT, x []int32, name string) {
+	b.Helper()
+
+	if err := m.Apply(NewExec().WithIntDot(true)); err != nil {
+		b.Fatal(err)
+	}
+
+	for _, n := range []int{1, 16} {
+		b.Run(fmt.Sprintf("%sint/%d", name, n), func(b *testing.B) {
+			for b.Loop() {
+				m.Forward(x[:n], nil, 1, n)
+			}
+		})
 	}
 }

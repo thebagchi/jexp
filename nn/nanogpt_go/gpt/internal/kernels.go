@@ -43,6 +43,7 @@ type Pool struct {
 	kern    *algo.Kernels
 	scratch *Scratch
 	team    *Team
+	intDot  bool
 }
 
 // ChunksPerThread is the number of parts of a ParallelFor range for each thread.
@@ -121,6 +122,7 @@ func NewPool(n int, kern *algo.Kernels) Pool {
 		kern:    kern,
 		scratch: new(Scratch),
 		team:    NewTeam(n - 1),
+		intDot:  false,
 	}
 }
 
@@ -288,10 +290,19 @@ func (d MatmulDims) Forward(out, inp []float32, p Affine) {
 func (d MatmulDims) ForwardAdd(out, inp, res []float32, p Affine) {
 	// few rows (sampling, one token): each goroutine owns a range of output columns
 	if d.n < TileRows*d.pool.threads {
-		groups := (d.oc + TileRows - 1) / TileRows
+		var (
+			x      = d.IntInput(inp, p)
+			groups = (d.oc + TileRows - 1) / TileRows
+		)
+
 		d.pool.ParallelFor(groups, func(s, e int) {
 			sp := Span{s * TileRows, min(e*TileRows, d.oc)}
-			d.ForwardColumns(sp, out, inp, p)
+			if x.Len() > 0 {
+				d.ForwardColumnsInt(sp, out, x, p)
+			} else {
+				d.ForwardColumns(sp, out, inp, p)
+			}
+
 			d.AddColumns(sp, out, res)
 		})
 
@@ -329,11 +340,41 @@ type DotTile struct {
 	Q    algo.QDotArgs
 }
 
+// IntInput gives the input rows as 8-bit blocks for the integer dot products, or an
+// empty QVector for the float32 products. The blocks are made here, one time for all the
+// parts of the columns, when the integer dot products are on (Pool) and the weight is Q8
+// or Q4.
+func (d MatmulDims) IntInput(inp []float32, p Affine) algo.QVector {
+	if !d.pool.intDot || p.q == nil || !p.q.Kind().IntDot() {
+		return algo.QVector{}
+	}
+
+	d.pool.scratch.acts.Set(inp[:d.n*d.c])
+
+	return d.pool.scratch.acts
+}
+
+// Tile gives a DotTile of an earlier call, or a new one. Give it back with PutTile.
+func (s *Scratch) Tile() *DotTile {
+	t, ok := s.tiles.Get().(*DotTile)
+	if !ok {
+		t = new(DotTile)
+	}
+
+	return t
+}
+
+// PutTile keeps t for the next call.
+func (s *Scratch) PutTile(t *DotTile) {
+	s.tiles.Put(t)
+}
+
 // ForwardColumns calculates the output columns in sp for all rows.
 //
 // Benchmark: BenchmarkMatmulForward.
 func (d MatmulDims) ForwardColumns(sp Span, out, inp []float32, p Affine) {
-	t := new(DotTile)
+	t := d.pool.scratch.Tile()
+	defer d.pool.scratch.PutTile(t)
 
 	o := sp.start
 	for ; o+TileRows <= sp.end; o += TileRows {
@@ -357,6 +398,43 @@ func (d MatmulDims) ForwardColumns(sp Span, out, inp []float32, p Affine) {
 			out[i*d.oc+o] = d.Dot(i, o, inp, p)
 		}
 	}
+}
+
+// ForwardColumnsInt is ForwardColumns with the integer dot products: x holds the input
+// rows as 8-bit blocks (IntInput), p.q is Q8 or Q4.
+//
+// Benchmark: BenchmarkQuantForward.
+func (d MatmulDims) ForwardColumnsInt(sp Span, out []float32, x algo.QVector, p Affine) {
+	t := d.pool.scratch.Tile()
+	defer d.pool.scratch.PutTile(t)
+
+	o := sp.start
+	for ; o+TileRows <= sp.end; o += TileRows {
+		for i := range d.n {
+			p.q.Dot4IntArgs(&t.Q, o, x.Part(i*d.c, (i+1)*d.c), &t.Sums)
+			d.pool.kern.Dot4Int(&t.Q)
+			row := out[i*d.oc+o : i*d.oc+o+TileRows]
+
+			for k, v := range t.Sums {
+				row[k] = v + p.Bias(o+k)
+			}
+		}
+	}
+
+	for ; o < sp.end; o++ {
+		for i := range d.n {
+			out[i*d.oc+o] = p.Bias(o) + p.q.DotRowInt(o, x.Part(i*d.c, (i+1)*d.c))
+		}
+	}
+}
+
+// Bias gives the bias of output column o, or 0 without bias.
+func (p Affine) Bias(o int) float32 {
+	if len(p.bias) == 0 {
+		return 0
+	}
+
+	return p.bias[o]
 }
 
 // Dot4 sets t.Sums to the output columns o..o+3 of the input row x: the dot4 kernel of the
@@ -468,6 +546,7 @@ func GetAttnWork(d Dims) *AttnWork {
 				kern:    d.pool.kern,
 				scratch: new(Scratch),
 				team:    nil,
+				intDot:  false,
 			},
 			job:  new(GemmJob),
 			datt: nil,

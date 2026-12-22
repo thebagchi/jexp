@@ -107,7 +107,7 @@ func (i Info) HasOptimizer() bool {
 // NewExec gives the run-time settings: one goroutine for each CPU and the best kernel set of
 // this CPU.
 func NewExec() Exec {
-	return Exec{threads: 0, kernels: ""}
+	return Exec{threads: 0, kernels: "", intDot: false}
 }
 
 // WithThreads gives e with the number of goroutines; 0 stands for one for each CPU.
@@ -120,6 +120,16 @@ func (e Exec) WithThreads(threads int) Exec {
 // WithKernels gives e with a kernel set, one of KernelNames; "" stands for the best one.
 func (e Exec) WithKernels(name string) Exec {
 	e.kernels = name
+
+	return e
+}
+
+// WithIntDot gives e with the integer dot products (on) or without them: the products of
+// few rows (the generation of text, one token at a time) with Q8_0 and Q4_0 weights then
+// change the activations into 8-bit values too, as llama.cpp does. This is faster, but the
+// results are not the same as with the float32 activations.
+func (e Exec) WithIntDot(on bool) Exec {
+	e.intDot = on
 
 	return e
 }

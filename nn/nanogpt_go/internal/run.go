@@ -20,12 +20,14 @@ import (
 
 // Usage is the help text of the command line.
 const (
-	Usage = `usage: nanogpt_go [--threads=N] [--kernels=NAME] <command> [arguments]
+	Usage = `usage: nanogpt_go [--threads=N] [--kernels=NAME] [--int8] <command> [arguments]
 
   --threads=N      goroutines of the model, to read and write model files, and
                    to train a tokenizer (default: one for each CPU)
   --kernels=NAME   matmul kernels: avx2, sse (amd64), neon (arm64), go
                    (default: the best of this CPU)
+  --int8           8-bit activations for the Q8_0 and Q4_0 weights when the
+                   model writes text: faster, but not the same results
 
 commands:
   check <file> [<file> ...]   compare the Go model with PyTorch
@@ -50,10 +52,11 @@ commands:
 )
 
 // ThreadsFlag sets the number of goroutines of the kernels; KernelsFlag selects the
-// kernel set (see gpt/internal/simd.go).
+// kernel set (see gpt/internal/simd.go); IntDotFlag sets the integer dot products.
 const (
 	ThreadsFlag = "--threads="
 	KernelsFlag = "--kernels="
+	IntDotFlag  = "--int8"
 )
 
 // The exit codes: ExitOK when the command succeeds, ExitError when it fails, ExitUsage
@@ -112,25 +115,33 @@ func Run(errOut io.Writer, args []string) int {
 	return ExitOK
 }
 
-// GlobalOptions reads --threads=N and --kernels=NAME at the start of the arguments; it
-// returns them and the other arguments.
+// GlobalOptions reads --threads=N, --kernels=NAME and --int8 at the start of the
+// arguments; it returns them and the other arguments.
 //
 // No benchmark: it reads the command line one time.
 func GlobalOptions(args []string) (gpt.Exec, []string, error) {
 	ex := gpt.NewExec()
 
 	for len(args) > 0 {
-		if name, ok := strings.CutPrefix(args[0], KernelsFlag); ok {
+		var (
+			name, kernels = strings.CutPrefix(args[0], KernelsFlag)
+			v, threads    = strings.CutPrefix(args[0], ThreadsFlag)
+		)
+
+		switch {
+		case kernels:
 			ex = ex.WithKernels(name)
-		} else if v, ok := strings.CutPrefix(args[0], ThreadsFlag); ok {
+		case args[0] == IntDotFlag:
+			ex = ex.WithIntDot(true)
+		case threads:
 			n, err := strconv.Atoi(v)
 			if err != nil || n < 1 {
 				return ex, nil, fmt.Errorf("%w: %s", ErrValue, args[0])
 			}
 
 			ex = ex.WithThreads(n)
-		} else {
-			break
+		default:
+			return ex, args, nil
 		}
 
 		args = args[1:]

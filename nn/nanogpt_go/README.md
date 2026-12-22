@@ -83,7 +83,7 @@ Do these steps in the `nanogpt_go` folder.
 The command line is:
 
 ```
-nanogpt_go [--threads=N] [--kernels=NAME] <command> [arguments]
+nanogpt_go [--threads=N] [--kernels=NAME] [--int8] <command> [arguments]
 ```
 
 | Command | What it does |
@@ -98,11 +98,13 @@ nanogpt_go [--threads=N] [--kernels=NAME] <command> [arguments]
 
 To see the options of `sample`, `bench`, `tokens`, `encode` and `gguf`, add `-h`, for example `./nanogpt_go sample -h`.
 
-The two global options:
+The three global options:
 
 - `--threads=N` sets the number of goroutines. The default is one goroutine for each CPU.
 - `--kernels=NAME` selects the matrix kernels: `neon` (arm64), `avx2` or `sse` (amd64), or `go` (all platforms).
   The default is the fastest set for the CPU.
+- `--int8` changes the activations into 8-bit values for the Q8_0 and Q4_0 weights when the model writes text, as llama.cpp does.
+  The matrix products are then faster, but the results are not the same as with float32 activations.
 
 The `train` command reads the same config files and `--key=value` arguments as `train.py`.
 It also has three settings of its own: `data_root` (default `../nanogpt/data`), `seed` (default `1337`) and `eval_exact` (default `False`).

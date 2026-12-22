@@ -4,6 +4,8 @@ package internal
 
 import (
 	"errors"
+	"runtime"
+	_ "unsafe" // the linkname of RuntimeAuxv
 )
 
 // The arm64 kernel set neon: Advanced SIMD (NEON, 4 floats in a register, fused
@@ -159,8 +161,34 @@ func PackPanelNEON(panel, b []float32, stride, k int) {
 	}
 }
 
-// SimdKernels gives neon.
+// RuntimeAuxv gives the auxiliary vector that the runtime keeps from the start of the
+// process: runtime.getAuxv, which the runtime lets golang.org/x/sys/cpu use. It does not
+// read a file and does not allocate.
+//
+//go:linkname RuntimeAuxv runtime.getAuxv
+func RuntimeAuxv() []uintptr
+
+// HasDotProd tells if the CPU has the dot product instructions (SDOT): Linux gives the
+// feature bits in the auxiliary vector of the process, and all arm64 Macs have them.
+func HasDotProd() bool {
+	switch runtime.GOOS {
+	case "darwin", "ios":
+		return true
+	case "linux", "android":
+		return AuxHasBit(RuntimeAuxv(), AuxHwcap, HwcapAsimdDP)
+	}
+
+	return false
+}
+
+// SimdKernels gives neon. Its integer kernels are the ones of the go set if the CPU has no
+// dot product instructions.
 func SimdKernels() []*Kernels {
+	dot4i8, dot4i4 := Dot4IntQ8Go, Dot4IntQ4Go
+	if HasDotProd() {
+		dot4i8, dot4i4 = Dot4IntQ8NEON, Dot4IntQ4NEON
+	}
+
 	return []*Kernels{{
 		name:         "neon",
 		dot4:         Dot4NEON,
@@ -187,6 +215,8 @@ func SimdKernels() []*Kernels {
 		dot4q8:       Dot4Q8NEON,
 		dot4q4:       Dot4Q4NEON,
 		dot4q1:       Dot4Q1NEON,
+		dot4i8:       dot4i8,
+		dot4i4:       dot4i4,
 	}}
 }
 

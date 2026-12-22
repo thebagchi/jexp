@@ -414,8 +414,37 @@ func BenchmarkDot4Q(b *testing.B) {
 					}
 				}
 			})
+
+			if kind.IntDot() {
+				BenchDot4Int(b, k, m, x)
+			}
 		}
 	}
+}
+
+// BenchDot4Int runs the integer dot4 kernel of k over all rows of m, with Set of x in
+// each pass, as the model does for each input row. The bytes are the bytes of m.
+func BenchDot4Int(b *testing.B, k *Kernels, m *QMatrix, x []float32) {
+	b.Helper()
+
+	b.Run(m.kind.String()+"int/"+k.Name(), func(b *testing.B) {
+		var (
+			a    QDotArgs
+			v    QVector
+			sums [TileRows]float32
+		)
+
+		b.SetBytes(int64(m.Bytes()))
+
+		for b.Loop() {
+			v.Set(x)
+
+			for r := 0; r+TileRows <= m.rows; r += TileRows {
+				m.Dot4IntArgs(&a, r, v, &sums)
+				k.Dot4Int(&a)
+			}
+		}
+	})
 }
 
 // BenchmarkQuantize measures Quantize of a GPT-2 MLP matrix (3072 x 768) for each kind;

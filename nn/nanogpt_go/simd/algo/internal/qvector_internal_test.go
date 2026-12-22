@@ -1,0 +1,220 @@
+package internal
+
+import (
+	"math"
+	"math/rand/v2"
+	"slices"
+	"strconv"
+	"testing"
+)
+
+// TestDot4Int compares the integer dot4 kernel of each kernel set, and DotRowInt, with a
+// float64 sum of the decoded weights times the decoded x, for Q8 and Q4 and several
+// widths. It also checks the error against the float32 x: at most half a step of x for
+// each value.
+func TestDot4Int(t *testing.T) {
+	t.Parallel()
+
+	rng := rand.New(rand.NewPCG(3, 4))
+
+	for _, kind := range []QKind{QKindQ8, QKindQ4} {
+		for _, cols := range []int{32, 96, 768, 3072} {
+			m, err := Quantize(kind, RandomSlice(rng, 8*cols), 8, cols)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			var (
+				x = RandomSlice(rng, cols)
+				v QVector
+			)
+
+			v.Set(x)
+
+			var (
+				want     = NewIntWant(m, x, v)
+				exact, _ = DecodedDots(m, x)
+			)
+
+			for r := range m.rows {
+				want.Check(t, "DotRowInt", float64(m.DotRowInt(r, v)), r)
+
+				d, bound := math.Abs(want.dots[r]-exact[r]), want.bounds[r]
+				if d > bound {
+					t.Fatalf("%v row %d: error %g > %g", kind, r, d, bound)
+				}
+			}
+
+			for _, k := range AllKernels() {
+				for r := 0; r+TileRows <= m.rows; r += TileRows {
+					var (
+						a    QDotArgs
+						sums [TileRows]float32
+					)
+
+					m.Dot4IntArgs(&a, r, v, &sums)
+					k.Dot4Int(&a)
+
+					for i, s := range sums {
+						want.Check(t, k.Name(), float64(s), r+i)
+					}
+				}
+			}
+		}
+	}
+}
+
+// IntWant holds for each row of a matrix: the float64 dot of the decoded weights with
+// the decoded QVector, the sum of the sizes of its products, and the largest error
+// against the float32 x (half a step of x for each value).
+type IntWant struct {
+	dots   []float64
+	sizes  []float64
+	bounds []float64
+}
+
+// NewIntWant gives the IntWant of m with x and its QVector v.
+func NewIntWant(m *QMatrix, x []float32, v QVector) IntWant {
+	var (
+		dots   = make([]float64, m.rows)
+		sizes  = make([]float64, m.rows)
+		bounds = make([]float64, m.rows)
+		w      = make([]float32, m.cols)
+	)
+
+	for r := range m.rows {
+		m.DecodeRow(w, r, 0)
+
+		for j, wj := range w {
+			var (
+				d  = float64(v.scales[j/QBlock8])
+				xj = d * float64(int8(v.q[j])) //nolint:gosec // int8 bits
+				p  = float64(wj) * xj
+			)
+
+			dots[r] += p
+			sizes[r] += math.Abs(p)
+			bounds[r] += math.Abs(float64(wj)) * (d/2 + 1e-6*math.Abs(float64(x[j])))
+		}
+	}
+
+	return IntWant{
+		dots:   dots,
+		sizes:  sizes,
+		bounds: bounds,
+	}
+}
+
+// Check fails the test if got is not the dot of row r, with the tolerance QuantTol of its
+// size.
+func (w IntWant) Check(t *testing.T, name string, got float64, r int) {
+	t.Helper()
+
+	if math.Abs(got-w.dots[r]) > QuantTol*w.sizes[r] {
+		t.Fatalf("%s: %g, want %g", name, got, w.dots[r])
+	}
+}
+
+// TestQVector checks Set (the blocks of EncodeQ8), Part and the panics for sizes that do
+// not fit.
+func TestQVector(t *testing.T) {
+	t.Parallel()
+
+	var (
+		x    = RandomSlice(rand.New(rand.NewPCG(5, 6)), 3*QBlock8)
+		v    QVector
+		want = make([]byte, QBlock8)
+	)
+
+	v.Set(make([]float32, 5*QBlock8))
+	v.Set(x)
+
+	if v.Len() != len(x) || len(v.scales) != 3 {
+		t.Fatalf("Len %d, %d scales", v.Len(), len(v.scales))
+	}
+
+	for b := range 3 {
+		d := EncodeQ8(x[b*QBlock8:(b+1)*QBlock8], want)
+		if d != v.scales[b] || !slices.Equal(want, v.q[b*QBlock8:(b+1)*QBlock8]) {
+			t.Fatalf("block %d differs from EncodeQ8", b)
+		}
+	}
+
+	p := v.Part(QBlock8, 3*QBlock8)
+	if p.Len() != 2*QBlock8 || p.scales[0] != v.scales[1] || p.q[0] != v.q[QBlock8] {
+		t.Fatal("Part")
+	}
+
+	CheckQVectorPanics(t, v)
+}
+
+// CheckQVectorPanics checks that Set, Part and Dot4IntArgs panic for sizes and kinds that
+// do not fit.
+func CheckQVectorPanics(t *testing.T, v QVector) {
+	t.Helper()
+
+	m, err := Quantize(QKindQ1, make([]float32, TileRows*QBlock1), TileRows, QBlock1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for name, f := range map[string]func(){
+		"Set": func() {
+			v.Set(make([]float32, QBlock8+1))
+		},
+		"Part": func() {
+			v.Part(1, QBlock8)
+		},
+		"Args": func() {
+			m.Dot4IntArgs(new(QDotArgs), 0, v, new([TileRows]float32))
+		},
+	} {
+		if !Panics(f) {
+			t.Fatalf("%s does not panic", name)
+		}
+	}
+}
+
+// Panics tells if f panics.
+func Panics(f func()) bool {
+	var panicked bool
+
+	func() {
+		defer func() {
+			panicked = recover() != nil
+		}()
+
+		f()
+	}()
+
+	return panicked
+}
+
+// TestAuxHasBit reads the feature bits from an auxiliary vector.
+func TestAuxHasBit(t *testing.T) {
+	t.Parallel()
+
+	aux := []uintptr{6, 4096, AuxHwcap, HwcapAsimdDP | 1, 0, 0}
+
+	if !AuxHasBit(aux, AuxHwcap, HwcapAsimdDP) || AuxHasBit(aux, AuxHwcap, 2) ||
+		AuxHasBit(aux, 99, 1) || AuxHasBit(aux[:3], AuxHwcap, 1) {
+		t.Fatal("AuxHasBit")
+	}
+}
+
+// BenchmarkQVector measures QVector.Set for the widths of GPT-2 (768 and 3072 values).
+func BenchmarkQVector(b *testing.B) {
+	for _, n := range []int{BenchC, BenchH} {
+		x := RandomSlice(BenchRng(), n)
+
+		b.Run(strconv.Itoa(n), func(b *testing.B) {
+			var v QVector
+
+			b.SetBytes(int64(n * BytesPerFloat))
+
+			for b.Loop() {
+				v.Set(x)
+			}
+		})
+	}
+}

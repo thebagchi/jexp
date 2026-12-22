@@ -398,5 +398,22 @@ func BenchmarkDotRow(b *testing.B) {
 				}
 			}
 		})
+
+		if !kind.IntDot() {
+			continue
+		}
+
+		b.Run(kind.String()+"int", func(b *testing.B) {
+			var v QVector
+
+			v.Set(x)
+			b.SetBytes(int64(m.Bytes()))
+
+			for b.Loop() {
+				for r := range BenchH {
+					_ = m.DotRowInt(r, v)
+				}
+			}
+		})
 	}
 }
