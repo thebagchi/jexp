@@ -10,6 +10,9 @@ import (
 // Shape is the code of an intrinsic as a macro: the core instructions (the function
 // without the moves of the calling convention), their machine code, the register that
 // holds each parameter at the start of the core, and the register of the result.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Shape struct {
 	core    []Ins
 	code    [][]byte
@@ -23,6 +26,9 @@ type Shape struct {
 
 // The registers of the System V calling convention: the general purpose registers of
 // the integer arguments in order, and the number of vector argument registers.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	GPRArgs = "7,6,2,1,8,9"
 	VecArgs = 8
@@ -34,6 +40,9 @@ const (
 )
 
 // IsVecType tells whether a C type is passed in a vector register.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsVecType(ctype string) bool {
 	if strings.HasPrefix(ctype, "__mmask") || strings.Contains(ctype, "*") {
 		return false
@@ -45,6 +54,9 @@ func IsVecType(ctype string) bool {
 
 // ArgRegs gives the register of each parameter of the intrinsic (by index), as the
 // calling convention passes it to the C function of the unit. Immediates have none.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArgRegs(u *Unit) map[int]Reg {
 	var (
 		out     = map[int]Reg{}
@@ -75,11 +87,18 @@ func ArgRegs(u *Unit) map[int]Reg {
 }
 
 // Key gives the physical register of a view: the same class and number, no width.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Key(r Reg) Reg {
 	return Reg{class: r.class, num: r.num, bits: 0}
 }
 
 // ShapeOf gives the macro shape of the compiled code of a unit.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
 func ShapeOf(u *Unit, c *Compiled) Shape {
 	sh, isMove := KMovShape(u.in)
 	if isMove {
@@ -119,6 +138,9 @@ func ShapeOf(u *Unit, c *Compiled) Shape {
 // CoreOf gives the instructions of the compiled code without ret, vzeroupper and
 // endbr64, with their machine code (nil when the code is text only), or why a macro
 // cannot take them.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CoreOf(c *Compiled) ([]Ins, [][]byte, string) {
 	var (
 		core []Ins
@@ -147,6 +169,9 @@ func CoreOf(c *Compiled) ([]Ins, [][]byte, string) {
 
 // StripMoves removes the moves of the calling convention at the start and at the end of
 // the core, and records which register holds each parameter and the result.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func StripMoves(u *Unit, sh *Shape) {
 	sh.result = ReturnReg(u.in)
 
@@ -167,6 +192,9 @@ func StripMoves(u *Unit, sh *Shape) {
 
 // StripFirst tells whether the first instruction of the core is a move of a parameter
 // into the register where the core uses it; it moves the parameter to that register.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func StripFirst(u *Unit, sh *Shape) bool {
 	dst, src, ok := MoveRegs(sh.core[0])
 	if !ok {
@@ -191,6 +219,9 @@ func StripFirst(u *Unit, sh *Shape) bool {
 
 // StripLast tells whether the last instruction of the core moves the result into the
 // return register; the source of the move becomes the result.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func StripLast(u *Unit, sh *Shape) bool {
 	dst, src, ok := MoveRegs(sh.core[len(sh.core)-1])
 	if !ok || sh.void || !SameReg(dst, sh.result) {
@@ -213,6 +244,9 @@ func StripLast(u *Unit, sh *Shape) bool {
 // ConventionMove tells whether a move between the registers only follows the calling
 // convention for a value of the C type: a copy in one class, a mask moved between a
 // general register and a k register, an __m64 moved between an xmm and an mm register.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ConventionMove(ctype string, inside, outside Reg) bool {
 	switch {
 	case inside.class == outside.class:
@@ -227,6 +261,9 @@ func ConventionMove(ctype string, inside, outside Reg) bool {
 }
 
 // MoveRegs gives the destination and source of a register-to-register move.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func MoveRegs(ins Ins) (Reg, Reg, bool) {
 	moves := []string{
 		"mov", "movaps", "movups", "movapd", "movupd", "movdqa", "movdqu",
@@ -248,6 +285,9 @@ func MoveRegs(ins Ins) (Reg, Reg, bool) {
 }
 
 // Mentions tells whether an instruction of the list names the register.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Mentions(list []Ins, r Reg) bool {
 	for _, ins := range list {
 		for _, op := range ins.ops {
@@ -264,6 +304,9 @@ func Mentions(list []Ins, r Reg) bool {
 
 // ReturnReg gives the register of the result in the calling convention: AX or X0, or
 // no register for a void intrinsic.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ReturnReg(in *Intrinsic) Reg {
 	switch {
 	case in.ret.IsVoid():
@@ -280,6 +323,9 @@ func ReturnReg(in *Intrinsic) Reg {
 // compares, the legacy blends with X0, SHA256RNDS2, MULX with DX, the shifts by CL, the
 // instructions with EDX:EAX, and their kind. The macro of such a core keeps the
 // registers of the compiler.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func UsesFixedRegs(core []Ins) bool {
 	fixed := regexp.MustCompile(`^(v?pcmp[ei]str[im]|blendvp[sd]|pblendvb|sha256rnds2|` +
 		`mulx|mul|imul|div|idiv|cpuid|rdtscp?|rdpmc|xgetbv|xsetbv|xsave\w*|xrstor\w*|` +

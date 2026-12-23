@@ -11,6 +11,9 @@ import (
 
 // The pad parameter of a unit: its C type and name. Any vector type takes one vector
 // register.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	PadType = "__m128"
 	PadName = "pad"
@@ -18,6 +21,9 @@ const (
 
 // The variants of a unit: the instruction as the Intel data names it, and the VEX form of
 // an SSE intrinsic (compiled with AVX on).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	VariantBase = ""
 	VariantVEX  = "VEX"
@@ -26,6 +32,9 @@ const (
 // The immediates of the oracle: the rounding and SAE arguments, the scale of a gather,
 // and the values tried, in order, for the other immediates (each immediate of an
 // intrinsic gets a different value, so that the operand can be found by its value).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	RoundArg  = "(_MM_FROUND_TO_NEAREST_INT | _MM_FROUND_NO_EXC)"
 	SaeArg    = "_MM_FROUND_NO_EXC"
@@ -39,6 +48,10 @@ const (
 // vector register, so that the result has a register of its own; order is the order of
 // the parameters of the intrinsic (by index) in the C function, nil for their own order.
 // needs has the CPU features that the code needs and the Intel data does not name.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
 type Unit struct {
 	in       *Intrinsic
 	variant  string
@@ -52,6 +65,10 @@ type Unit struct {
 }
 
 // NewUnit gives the unit of the intrinsic and the variant, with the function name fn.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
 func NewUnit(in *Intrinsic, variant, fn string) *Unit {
 	u := &Unit{
 		in:       in,
@@ -76,6 +93,9 @@ func NewUnit(in *Intrinsic, variant, fn string) *Unit {
 }
 
 // UsesMMX tells whether the intrinsic has an __m64 parameter or result.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func UsesMMX(in *Intrinsic) bool {
 	if strings.HasPrefix(in.ret.ctype, "__m64") {
 		return true
@@ -92,6 +112,9 @@ func UsesMMX(in *Intrinsic) bool {
 
 // AssignImms gives each immediate parameter of the unit a value that no other immediate
 // of the intrinsic has, within its width.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AssignImms(u *Unit) {
 	var used []int
 
@@ -115,6 +138,9 @@ func AssignImms(u *Unit) {
 }
 
 // ImmLimit gives the largest value of an immediate parameter.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ImmLimit(p Param) int {
 	limits := map[string]int{
 		"_MM_MANTISSA_NORM": MantNormMax,
@@ -137,6 +163,9 @@ func ImmLimit(p Param) int {
 
 // The largest values of the immediates of a kind: the two parts of the immediate of
 // getmant, the predicate of an integer and of a float compare, and the rounding control.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	MantNormMax = 3
 	MantSignMax = 2
@@ -146,6 +175,9 @@ const (
 )
 
 // ByteBits is the number of bits of a byte; ByteMax is its largest value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ByteBits = 8
 	ByteMax  = 255
@@ -153,11 +185,17 @@ const (
 
 // IsRoundParam tells whether the parameter is the rounding or SAE argument of an
 // instruction with embedded rounding ({er} or {sae}).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsRoundParam(p Param) bool {
 	return p.hint && (p.immType == ImmRound || p.immType == "_MM_FROUND_SAE")
 }
 
 // CArg gives the C argument of the parameter: its name, or the constant of an immediate.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (u *Unit) CArg(i int, p Param) string {
 	switch {
 	case IsRoundParam(p) && p.immType == ImmRound:
@@ -174,21 +212,33 @@ func (u *Unit) CArg(i int, p Param) string {
 }
 
 // Fn gives the name of the C function of the unit.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (u *Unit) Fn() string {
 	return u.fn
 }
 
 // Intrinsic gives the name of the intrinsic of the unit.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (u *Unit) Intrinsic() string {
 	return u.in.name
 }
 
 // Void tells whether the intrinsic has no result.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (u *Unit) Void() bool {
 	return u.in.ret.IsVoid()
 }
 
 // Return gives "return " for an intrinsic with a result, and "" for a void one.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (u *Unit) Return() string {
 	if u.in.ret.IsVoid() {
 		return ""
@@ -198,12 +248,18 @@ func (u *Unit) Return() string {
 }
 
 // CRet gives the C result type of the function.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (u *Unit) CRet() string {
 	return CType(u.in.ret.ctype)
 }
 
 // CParams gives the C parameters of the function: one for each parameter of the
 // intrinsic that is not an immediate, in the order of the unit, after the pad parameter.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (u *Unit) CParams() []string {
 	var params []string
 
@@ -226,6 +282,9 @@ func (u *Unit) CParams() []string {
 
 // ParamOrder gives the indexes of the parameters of the intrinsic in the order of the C
 // function.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (u *Unit) ParamOrder() []int {
 	if u.order != nil {
 		return u.order
@@ -240,6 +299,9 @@ func (u *Unit) ParamOrder() []int {
 }
 
 // CArgs gives the C arguments of the call of the intrinsic.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (u *Unit) CArgs() []string {
 	args := make([]string, 0, len(u.in.params))
 
@@ -251,6 +313,9 @@ func (u *Unit) CArgs() []string {
 }
 
 // CType gives the C spelling of a type of the Intel data (which uses MSVC names).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CType(t string) string {
 	//nolint:dupword // "long long" is a C type
 	r := strings.NewReplacer(
@@ -268,12 +333,19 @@ func CType(t string) string {
 
 // GroupKey gives the key of the compiler run of the unit: units with the same compiler
 // and options compile in one file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (u *Unit) GroupKey() string {
 	return u.compiler + " " + strings.Join(u.flags, " ")
 }
 
 // FlagsOf gives the compiler options of the intrinsic: the -m option of each CPU
 // feature, -mavx for the VEX variant, and the options of more.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
 func FlagsOf(in *Intrinsic, variant, more string) []string {
 	set := map[string]bool{"-march=x86-64": true}
 
@@ -301,6 +373,10 @@ func FlagsOf(in *Intrinsic, variant, more string) []string {
 // macro with the features of the Intel data, because the compiler can then use instructions
 // that the CPU does not have. SSE intrinsics compile without AVX, so that they keep their
 // legacy encoding.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
 func WideFlags(in *Intrinsic, variant string) string {
 	switch {
 	case in.tech == "AVX-512" || HasTypePrefix(in, "__m512") || HasTypePrefix(in, "__mmask"):
@@ -314,6 +390,9 @@ func WideFlags(in *Intrinsic, variant string) string {
 
 // HasTypePrefix tells whether the C type of a parameter or of the result starts with the
 // prefix.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func HasTypePrefix(in *Intrinsic, prefix string) bool {
 	return strings.HasPrefix(in.ret.ctype, prefix) ||
 		slices.ContainsFunc(in.params, func(p Param) bool {
@@ -322,6 +401,9 @@ func HasTypePrefix(in *Intrinsic, prefix string) bool {
 }
 
 // FeatureFlag gives the gcc options that enable a CPU feature of the Intel data.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FeatureFlag(cpuid string) string {
 	special := map[string]string{
 		"AVX512IFMA52":   "-mavx512ifma",

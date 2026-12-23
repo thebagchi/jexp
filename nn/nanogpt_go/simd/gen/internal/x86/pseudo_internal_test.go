@@ -7,6 +7,9 @@ import (
 
 // TestParsePseudo parses the operation of every intrinsic of the Intel data and reports
 // the ones that fail.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestParsePseudo(t *testing.T) {
 	t.Parallel()
 
@@ -44,6 +47,9 @@ func TestParsePseudo(t *testing.T) {
 }
 
 // PseudoReportLines is the number of failures that the test shows.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	PseudoReportLines = 60
 )

@@ -19,6 +19,9 @@ import (
 // Inst is one instruction of the disassembly: its address, the CPU time of the samples at
 // the address, the text in the syntax of the Go assembler, and the source line. Word tells
 // that DecodeWord made the text (the disassembler showed "?").
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 type Inst struct {
 	Addr   uint64
 	Flat   time.Duration
@@ -29,6 +32,9 @@ type Inst struct {
 
 // Func is one function (ROUTINE) of the disassembly with the sum of the time of its
 // instructions.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 type Func struct {
 	Name  string
 	Flat  time.Duration
@@ -37,6 +43,9 @@ type Func struct {
 
 // Disasm is the parsed output of go tool pprof -disasm: the total time of the profile and
 // each function that has samples.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 type Disasm struct {
 	Total time.Duration
 	Funcs []Func
@@ -44,6 +53,9 @@ type Disasm struct {
 
 // The parts of the output of go tool pprof -disasm. An instruction line is
 // "flat cum addr: text ;source".
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 const (
 	TotalPrefix   = "Total: "
 	RoutinePrefix = "ROUTINE ======================== "
@@ -57,6 +69,9 @@ const (
 // ParseDisasm reads the output of go tool pprof -disasm.
 //
 //	d, err := ParseDisasm(strings.NewReader(text))
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func ParseDisasm(r io.Reader) (Disasm, error) {
 	var (
 		d    Disasm
@@ -96,6 +111,9 @@ func ParseDisasm(r io.Reader) (Disasm, error) {
 // the last function of d.
 //
 //	err := AddInst(&d, re.FindStringSubmatch(line))
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func AddInst(d *Disasm, m []string) error {
 	if m == nil || len(d.Funcs) == 0 {
 		return nil
@@ -133,6 +151,9 @@ func AddInst(d *Disasm, m []string) error {
 // ParseTime reads a time of pprof: "." (no samples), "10ms", "1.20s", "2.50mins", "1hrs".
 //
 //	t, err := ParseTime("890ms") // 890 * time.Millisecond
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func ParseTime(s string) (time.Duration, error) {
 	if s == NoSamples {
 		return 0, nil

@@ -15,6 +15,9 @@ import (
 )
 
 // TestRunParts checks RunParts for sizes near the size of a part.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func TestRunParts(t *testing.T) {
 	t.Parallel()
 
@@ -34,6 +37,9 @@ func TestRunParts(t *testing.T) {
 
 // CheckParts checks that RunParts gives each of n values to fn one time, with parts of
 // PartValues values and not more goroutines than threads.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func CheckParts(t *testing.T, threads, n int) {
 	t.Helper()
 
@@ -63,6 +69,9 @@ func CheckParts(t *testing.T, threads, n int) {
 }
 
 // TestPartError checks that RunParts gives the error of a part, and starts no new parts.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func TestPartError(t *testing.T) {
 	t.Parallel()
 
@@ -84,6 +93,9 @@ func TestPartError(t *testing.T) {
 
 // ModelTensors gives the values of all tensors of a model; the blocks and scales of the
 // quantized ones as float32 values.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func ModelTensors(m *gpt.GPT) [][]float32 {
 	out := make([][]float32, gpt.NumTensors)
 
@@ -106,6 +118,9 @@ func ModelTensors(m *gpt.GPT) [][]float32 {
 
 // TestThreads writes and reads a model with tensors of several parts: the file and the model
 // must be the same for each number of goroutines.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func TestThreads(t *testing.T) {
 	t.Parallel()
 
@@ -142,12 +157,18 @@ func TestThreads(t *testing.T) {
 
 // Loaded has the bytes of a GGUF file, and the tensors of its model with quantized and with
 // float32 matrices.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 type Loaded struct {
 	file         []byte
 	quant, float [][]float32
 }
 
 // ExportLoad writes a model and reads it, with the number of goroutines of opt.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func ExportLoad(t *testing.T, m *gpt.GPT, vocab *tokenizer.Vocab, opt ExportOptions) Loaded {
 	t.Helper()
 
@@ -170,6 +191,9 @@ func ExportLoad(t *testing.T, m *gpt.GPT, vocab *tokenizer.Vocab, opt ExportOpti
 }
 
 // LoadTensors loads a model and gives its tensors.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func LoadTensors(t *testing.T, opt LoadOptions) [][]float32 {
 	t.Helper()
 
@@ -182,6 +206,9 @@ func LoadTensors(t *testing.T, opt LoadOptions) [][]float32 {
 }
 
 // TestReadInto gives ReadInto a slice with the wrong size, and a file that became shorter.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func TestReadInto(t *testing.T) {
 	t.Parallel()
 
@@ -215,6 +242,9 @@ func TestReadInto(t *testing.T) {
 
 // TestPut quantizes the values of a Q6_K tensor again in two parts: the blocks must be the
 // blocks of the full tensor.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func TestPut(t *testing.T) {
 	t.Parallel()
 
@@ -264,6 +294,9 @@ func TestPut(t *testing.T) {
 }
 
 // TestPartValues writes and reads a tensor of several parts for each type.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func TestPartValues(t *testing.T) {
 	t.Parallel()
 
@@ -297,6 +330,9 @@ func TestPartValues(t *testing.T) {
 
 // CheckTensor checks the tensor with the name of typ: its bytes must be the bytes of Quantize
 // for all values x in one call, and its values those of Dequantize.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func CheckTensor(t *testing.T, g *File, typ Type, x []float32) {
 	t.Helper()
 

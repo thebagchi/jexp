@@ -12,6 +12,9 @@ import (
 
 // Generate writes the reference for the options, and the includes of the reference for
 // the kernels of simd/algo.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Generate(ctx context.Context, log io.Writer, o core.Options) error {
 	o, err := Prepare(ctx, log, o)
 	if err != nil {
@@ -36,6 +39,9 @@ func Generate(ctx context.Context, log io.Writer, o core.Options) error {
 // Prepare downloads the data files that are not there, checks that the tools of the run
 // are there, and gives the options with the zig command, which it downloads when -zig is
 // not set and the PATH has no zig of the generator's release.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Prepare(ctx context.Context, log io.Writer, o core.Options) (core.Options, error) {
 	if err := core.FetchData(ctx, log, o); err != nil {
 		return o, err
@@ -58,6 +64,9 @@ func Prepare(ctx context.Context, log io.Writer, o core.Options) (core.Options, 
 }
 
 // NEON writes the macros of the NEON intrinsics, unless -goonly, and their Go equivalents.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NEON(ctx context.Context, o core.Options, log io.Writer) error {
 	if !o.GoOnly() {
 		if err := arm.Arm(ctx, o, log); err != nil {

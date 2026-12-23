@@ -2,6 +2,9 @@ package internal
 
 // NewOptions gives the options to train on a data set: the folder dataset in the data root.
 // All other options have the defaults of train.py.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewOptions(dataset string) Options {
 	o := Defaults()
 	o.dataset = dataset
@@ -10,6 +13,9 @@ func NewOptions(dataset string) Options {
 }
 
 // WithOutDir gives o with the folder of the model file ckpt.bin. The default is "out".
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithOutDir(dir string) Options {
 	o.outDir = dir
 
@@ -18,6 +24,9 @@ func (o Options) WithOutDir(dir string) Options {
 
 // WithDataRoot gives o with the folder that contains the data sets. The default is
 // "../nanogpt/data".
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithDataRoot(dir string) Options {
 	o.dataRoot = dir
 
@@ -26,6 +35,9 @@ func (o Options) WithDataRoot(dir string) Options {
 
 // WithModelFile gives o with a model file to start from, for example "out-gpt2/ckpt.bin". The
 // size of the model then comes from the file. The default is a new model.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithModelFile(path string) Options {
 	o.initFrom = path
 
@@ -33,6 +45,9 @@ func (o Options) WithModelFile(path string) Options {
 }
 
 // WithResume gives o set to continue the training of the model file in the out folder.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithResume() Options {
 	o.initFrom = InitResume
 
@@ -41,6 +56,9 @@ func (o Options) WithResume() Options {
 
 // WithLayers gives o with the number of layers, the number of heads and the width of a new
 // model. The default is 12, 12, 768.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithLayers(nLayer, nHead, nEmbd int) Options {
 	o.nLayer, o.nHead, o.nEmbd = nLayer, nHead, nEmbd
 
@@ -48,6 +66,9 @@ func (o Options) WithLayers(nLayer, nHead, nEmbd int) Options {
 }
 
 // WithBias gives o with or without the bias vectors of a new model. The default is false.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithBias(bias bool) Options {
 	o.bias = bias
 
@@ -56,6 +77,9 @@ func (o Options) WithBias(bias bool) Options {
 
 // WithBatch gives o with the number of sequences in a batch and the tokens in a sequence. The
 // default is 12, 1024.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithBatch(batchSize, blockSize int) Options {
 	o.batchSize, o.blockSize = batchSize, blockSize
 
@@ -63,6 +87,9 @@ func (o Options) WithBatch(batchSize, blockSize int) Options {
 }
 
 // WithAccumulation gives o with the number of batches in one iteration. The default is 40.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithAccumulation(steps int) Options {
 	o.gradientAccumulationSteps = steps
 
@@ -70,6 +97,9 @@ func (o Options) WithAccumulation(steps int) Options {
 }
 
 // WithMaxIters gives o with the number of the last iteration. The default is 600000.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithMaxIters(n int) Options {
 	o.maxIters = n
 
@@ -78,6 +108,9 @@ func (o Options) WithMaxIters(n int) Options {
 
 // WithLearningRate gives o with the learning rate: the highest value of the schedule. The
 // default is 6e-4.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithLearningRate(rate float64) Options {
 	o.learningRate = rate
 
@@ -85,6 +118,9 @@ func (o Options) WithLearningRate(rate float64) Options {
 }
 
 // WithMinLR gives o with the learning rate at the end of the schedule. The default is 6e-5.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithMinLR(rate float64) Options {
 	o.minLR = rate
 
@@ -93,6 +129,9 @@ func (o Options) WithMinLR(rate float64) Options {
 
 // WithWarmup gives o with the number of iterations in which the learning rate goes up from 0.
 // The default is 2000.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithWarmup(iters int) Options {
 	o.warmupIters = iters
 
@@ -101,6 +140,9 @@ func (o Options) WithWarmup(iters int) Options {
 
 // WithDecayIters gives o with the iteration at which the learning rate arrives at its lowest
 // value. The default is 600000.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithDecayIters(iters int) Options {
 	o.lRDecayIters = iters
 
@@ -109,6 +151,9 @@ func (o Options) WithDecayIters(iters int) Options {
 
 // WithConstantRate gives o set to use the same learning rate in all iterations, without the
 // schedule.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithConstantRate() Options {
 	o.decayLR = false
 
@@ -116,6 +161,9 @@ func (o Options) WithConstantRate() Options {
 }
 
 // WithAdamW gives o with the settings of the AdamW optimizer. The default is 0.9, 0.95, 0.1.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithAdamW(beta1, beta2, weightDecay float64) Options {
 	o.beta1, o.beta2, o.weightDecay = beta1, beta2, weightDecay
 
@@ -124,6 +172,9 @@ func (o Options) WithAdamW(beta1, beta2, weightDecay float64) Options {
 
 // WithGradClip gives o with the largest norm of the gradients; 0 does not clip. The default
 // is 1.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithGradClip(norm float64) Options {
 	o.gradClip = norm
 
@@ -132,6 +183,9 @@ func (o Options) WithGradClip(norm float64) Options {
 
 // WithEval gives o with an evaluation each interval iterations, on iters batches of the
 // training data and of the validation data. The default is 2000, 200.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithEval(interval, iters int) Options {
 	o.evalInterval, o.evalIters = interval, iters
 
@@ -139,6 +193,9 @@ func (o Options) WithEval(interval, iters int) Options {
 }
 
 // WithEvalOnly gives o set to stop after the first evaluation, without training.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithEvalOnly() Options {
 	o.evalOnly = true
 
@@ -148,6 +205,9 @@ func (o Options) WithEvalOnly() Options {
 // WithExactEval gives o set to evaluate all tokens of val.bin one time, in order, in place of
 // eval_iters random batches of val.bin. The log then also gives the bits per byte, if the
 // vocabulary file vocab/<dataset>.bin exists. The training data still uses random batches.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func (o Options) WithExactEval() Options {
 	o.evalExact = true
 
@@ -156,6 +216,9 @@ func (o Options) WithExactEval() Options {
 
 // WithSaveBest gives o set to write the model file only when the validation loss is better.
 // The default is to write it after each evaluation.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithSaveBest() Options {
 	o.alwaysSaveCheckpoint = false
 
@@ -163,6 +226,9 @@ func (o Options) WithSaveBest() Options {
 }
 
 // WithLogInterval gives o with a log line each n iterations. The default is 1.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithLogInterval(n int) Options {
 	o.logInterval = n
 
@@ -170,6 +236,9 @@ func (o Options) WithLogInterval(n int) Options {
 }
 
 // WithSeed gives o with the seed of the random numbers. The default is 1337.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithSeed(seed int) Options {
 	o.seed = seed
 

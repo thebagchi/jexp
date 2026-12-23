@@ -11,33 +11,52 @@ import (
 )
 
 // TileRows is the number of rows that a matmul kernel does in one pass.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	TileRows = algo.TileRows
 )
 
 // QkvParts is the number of vectors that c_attn makes for each token: q, k and v.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	QkvParts = 3
 )
 
 // PartK and PartV are the positions of k and v in the output of c_attn (q is 0).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	PartK = 1
 	PartV = 2
 )
 
 // MlpRatio is the width of the MLP hidden layer, as a multiple of n_embd.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	MlpRatio = 4
 )
 
 // LnEps is the epsilon of layernorm, as in nn.LayerNorm.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	LnEps = 1e-5
 )
 
 // Pool is the number of goroutines of a kernel, the kernel set and the buffers. The
 // goroutines after the first one are in team; a Pool without a team uses one goroutine.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
 type Pool struct {
 	threads int
 	kern    *algo.Kernels
@@ -47,16 +66,25 @@ type Pool struct {
 }
 
 // ChunksPerThread is the number of parts of a ParallelFor range for each thread.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ChunksPerThread = 4
 )
 
 // Span is the range start..end-1 of rows (or columns) that one goroutine does.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Span struct {
 	start, end int
 }
 
 // Dims is the shape of a batch: B rows of T tokens, C channels and NH attention heads.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Dims struct {
 	pool Pool
 
@@ -64,6 +92,9 @@ type Dims struct {
 }
 
 // Rows is the shape of a matrix with N rows of C values.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Rows struct {
 	pool Pool
 
@@ -71,6 +102,9 @@ type Rows struct {
 }
 
 // MatmulDims is the shape of a matmul: N rows of C inputs give N rows of OC outputs.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type MatmulDims struct {
 	pool Pool
 
@@ -79,18 +113,29 @@ type MatmulDims struct {
 
 // Affine is the weight and the bias of a layer; the bias is empty if the model has no bias.
 // A quantized weight is in q (then weight is empty).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 type Affine struct {
 	weight, bias []float32
 	q            *algo.QMatrix
 }
 
 // NewAffine gives the float32 weight and the bias of a layer.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func NewAffine(weight, bias []float32) Affine {
 	return Affine{weight: weight, bias: bias, q: nil}
 }
 
 // Embedding is the token embedding (wte, float32 or quantized in q) and the position
 // embedding (wpe).
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-22 22:23: KV cache for Generate
 type Embedding struct {
 	wte, wpe []float32
 	q        *algo.QMatrix
@@ -99,24 +144,37 @@ type Embedding struct {
 
 // GradIO is the gradient that comes into a layer (dout) and the gradient that the layer
 // adds for its input (dinp).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type GradIO struct {
 	dinp, dout []float32
 }
 
 // NormSaved is the input of a layernorm, and the mean and 1/std that its forward pass
 // keeps for the backward pass.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type NormSaved struct {
 	inp, mean, rstd []float32
 }
 
 // AttSaved is what the attention backward pass reads: the q, k, v vectors and the
 // softmax weights of the forward pass.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type AttSaved struct {
 	qkv, att []float32
 }
 
 // NewPool makes a Pool of n goroutines with the kernel set kern; the goroutines after
 // the first one are in a new Team.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
 func NewPool(n int, kern *algo.Kernels) Pool {
 	return Pool{
 		threads: n,
@@ -131,6 +189,9 @@ func NewPool(n int, kern *algo.Kernels) Pool {
 // fn on the parts: each goroutine of the Pool (the caller is one of them) takes the next
 // part until none is left. A goroutine that the OS stops for a time thus does fewer
 // parts, and the others do not wait for it.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p Pool) ParallelFor(n int, fn func(start, end int)) {
 	workers := min(p.threads, n)
 	if workers <= 1 || p.team == nil {
@@ -144,6 +205,9 @@ func (p Pool) ParallelFor(n int, fn func(start, end int)) {
 }
 
 // Zeroed sets all values of x to zero with all goroutines and returns x.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p Pool) Zeroed(x []float32) []float32 {
 	p.ParallelFor(len(x), func(s, e int) {
 		clear(x[s:e])
@@ -153,6 +217,9 @@ func (p Pool) Zeroed(x []float32) []float32 {
 }
 
 // RowOf gives row i of a matrix with rows of n values.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RowOf(x []float32, i, n int) []float32 {
 	return x[i*n : (i+1)*n : (i+1)*n]
 }
@@ -160,6 +227,12 @@ func RowOf(x []float32, i, n int) []float32 {
 // EncoderForward adds the token embedding and the position embedding:
 // out[b,t,:] = wte[inp[b,t],:] + wpe[start+t,:]. A quantized wte row is decoded into out
 // first.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-22 17:55: decode quantized rows once for prompts (NEON decode kernels)
+//   - 2026-12-22 22:23: KV cache for Generate
 func (d Dims) EncoderForward(out []float32, e Embedding, inp []int32) {
 	d.pool.ParallelFor(d.b*d.t, func(s, end int) {
 		for i := s; i < end; i++ {
@@ -188,6 +261,10 @@ func (d Dims) EncoderForward(out []float32, e Embedding, inp []int32) {
 
 // EncoderBackward adds the gradient of each position to the rows of wte and wpe that
 // the position used.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (d Dims) EncoderBackward(dwte, dwpe, dout []float32, inp []int32) {
 	for i := range d.b * d.t {
 		var (
@@ -205,6 +282,9 @@ func (d Dims) EncoderBackward(dwte, dwpe, dout []float32, inp []int32) {
 
 // SumLanes is the number of partial maxima in RowMax: the CPU compares into independent
 // values at the same time.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	SumLanes = 4
 )
@@ -212,6 +292,9 @@ const (
 // LayernormForward normalizes each row of sv.inp to mean 0 and variance 1, then applies
 // the weight and the bias (the NormForward kernel of the set). It writes the mean and
 // 1/std of each row into sv.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (r Rows) LayernormForward(out []float32, sv NormSaved, p Affine) {
 	r.pool.ParallelFor(r.n, func(s, e int) {
 		a := new(algo.NormArgs)
@@ -229,6 +312,10 @@ func (r Rows) LayernormForward(out []float32, sv NormSaved, p Affine) {
 // the weight and the bias. One parallel region does both: the rows are cut into parts,
 // each part adds the weight and bias gradients of its rows into its own two rows of a
 // buffer (Scratch.NormSums), and the caller adds these rows to dp at the end.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (r Rows) LayernormBackward(g GradIO, dp, p Affine, sv NormSaved) {
 	var (
 		parts = min(r.n, r.pool.threads*ChunksPerThread)
@@ -269,12 +356,18 @@ func (r Rows) LayernormBackward(g GradIO, dp, p Affine, sv NormSaved) {
 
 // NormSumRows is the number of rows of each part in the partial sums of
 // LayernormBackward: the weight gradient and the bias gradient.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	NormSumRows = 2
 )
 
 // NormPart gives the two rows of part b in the partial sums of LayernormBackward: the
 // weight gradient and the bias gradient.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (r Rows) NormPart(sums []float32, b int) ([]float32, []float32) {
 	at := NormSumRows * b * r.c
 
@@ -283,12 +376,20 @@ func (r Rows) NormPart(sums []float32, b int) ([]float32, []float32) {
 
 // Forward calculates out = inp x weight^T + bias, with inp (N, C), weight (OC, C),
 // bias (OC) or empty, out (N, OC).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (d MatmulDims) Forward(out, inp []float32, p Affine) {
 	d.ForwardAdd(out, inp, nil, p)
 }
 
 // ForwardAdd calculates out = res + inp x weight^T + bias, as Forward; res (N, OC) is
 // the residual stream, or empty.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
 func (d MatmulDims) ForwardAdd(out, inp, res []float32, p Affine) {
 	// few rows (sampling, one token): each goroutine owns a range of output columns
 	if d.n < TileRows*d.pool.threads {
@@ -321,6 +422,10 @@ func (d MatmulDims) ForwardAdd(out, inp, res []float32, p Affine) {
 // AddColumns adds the columns sp of res to out, for all rows (nothing if res is empty).
 //
 // Benchmark: BenchmarkMatmulForward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (d MatmulDims) AddColumns(sp Span, out, res []float32) {
 	if len(res) == 0 {
 		return
@@ -338,6 +443,10 @@ func (d MatmulDims) AddColumns(sp Span, out, res []float32) {
 // weight rows of the dot4 as float32 values (Rows, nil for the quantized kernel) and the
 // memory for decoded rows (Decoded); one tile for each call of ForwardColumns, so that
 // the kernel arguments are one heap object for the call and not one for each dot4.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-22 17:55: decode quantized rows once for prompts (NEON decode kernels)
 type DotTile struct {
 	Sums    [TileRows]float32
 	Q       algo.QDotArgs
@@ -350,6 +459,9 @@ type DotTile struct {
 // (then the float32 dot4 kernel for each input row): Q8 and Q4, and Q1. With fewer input
 // rows the quantized dot4 kernel is faster: it decodes the weights in registers again for
 // each input row. Measured on the Jetson Orin Nano with the NEON decode kernels.
+//
+// Revisions:
+//   - 2026-12-22 17:55: initial creation
 const (
 	DecodeRows   = 2
 	DecodeRowsQ1 = 4
@@ -359,6 +471,10 @@ const (
 // empty QVector for the float32 products. The blocks are made here, one time for all the
 // parts of the columns, when the integer dot products are on (Pool) and the weight is Q8
 // or Q4.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
+//   - 2026-12-23 19:48: GELU and the Q8 blocks of c_proj in the parts of c_fc
 func (d MatmulDims) IntInput(inp []float32, p Affine) algo.QVector {
 	if !d.pool.intDot || p.q == nil || !p.q.Kind().IntDot() {
 		return algo.QVector{}
@@ -389,6 +505,9 @@ func (d MatmulDims) IntInput(inp []float32, p Affine) algo.QVector {
 // of this one.
 //
 // Benchmark: BenchmarkQuantForward.
+//
+// Revisions:
+//   - 2026-12-23 19:48: initial creation
 func (d MatmulDims) ForwardGelu(out, gelu, inp []float32, p Affine) {
 	if d.n >= TileRows*d.pool.threads || d.oc%algo.QBlock8 != 0 {
 		d.Forward(out, inp, p)
@@ -435,6 +554,9 @@ func (d MatmulDims) ForwardGelu(out, gelu, inp []float32, p Affine) {
 }
 
 // Tile gives a DotTile of an earlier call, or a new one. Give it back with PutTile.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
 func (s *Scratch) Tile() *DotTile {
 	t, ok := s.tiles.Get().(*DotTile)
 	if !ok {
@@ -445,6 +567,9 @@ func (s *Scratch) Tile() *DotTile {
 }
 
 // PutTile keeps t for the next call.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
 func (s *Scratch) PutTile(t *DotTile) {
 	s.tiles.Put(t)
 }
@@ -452,6 +577,13 @@ func (s *Scratch) PutTile(t *DotTile) {
 // ForwardColumns calculates the output columns in sp for all rows.
 //
 // Benchmark: BenchmarkMatmulForward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
+//   - 2026-12-22 17:55: decode quantized rows once for prompts (NEON decode kernels)
 func (d MatmulDims) ForwardColumns(sp Span, out, inp []float32, p Affine) {
 	t := d.pool.scratch.Tile()
 	defer d.pool.scratch.PutTile(t)
@@ -486,6 +618,10 @@ func (d MatmulDims) ForwardColumns(sp Span, out, inp []float32, p Affine) {
 // rows as 8-bit blocks (IntInput), p.q is Q8 or Q4.
 //
 // Benchmark: BenchmarkQuantForward.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
+//   - 2026-12-23 17:46: integer dot4 writes the sums into the output
 func (d MatmulDims) ForwardColumnsInt(sp Span, out []float32, x algo.QVector, p Affine) {
 	t := d.pool.scratch.Tile()
 	defer d.pool.scratch.PutTile(t)
@@ -527,6 +663,9 @@ func (d MatmulDims) ForwardColumnsInt(sp Span, out []float32, x algo.QVector, p 
 // AddBias adds bias to row; len(bias) must be len(row).
 //
 // No benchmark: BenchmarkQuantForward measures it with ForwardColumnsInt.
+//
+// Revisions:
+//   - 2026-12-23 17:46: initial creation
 func AddBias(row, bias []float32) {
 	bias = bias[:len(row)]
 	for k := range row {
@@ -540,6 +679,9 @@ func AddBias(row, bias []float32) {
 // quantized weight.
 //
 // Benchmark: BenchmarkQuantForward.
+//
+// Revisions:
+//   - 2026-12-22 17:55: initial creation
 func (d MatmulDims) SetRows(p Affine, o int, t *DotTile) {
 	switch {
 	case p.q == nil:
@@ -556,6 +698,10 @@ func (d MatmulDims) SetRows(p Affine, o int, t *DotTile) {
 
 // Dot4 sets t.Sums to the output columns o..o+3 of the input row x: the dot4 kernel of the
 // set with the rows t.Rows (SetRows), or the quantized dot4 kernel if t.Rows is nil.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-22 17:55: decode quantized rows once for prompts (NEON decode kernels)
 func (d MatmulDims) Dot4(p Affine, o int, x []float32, t *DotTile) {
 	if t.Rows == nil {
 		p.q.Dot4QArgs(&t.Q, o, x, &t.Sums)
@@ -570,6 +716,11 @@ func (d MatmulDims) Dot4(p Affine, o int, x []float32, t *DotTile) {
 // Dot calculates one output value of the matmul: row i, column o.
 //
 // Benchmark: BenchmarkMatmulForward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (d MatmulDims) Dot(i, o int, inp []float32, p Affine) float32 {
 	x := RowOf(inp, i, d.c)
 
@@ -593,6 +744,10 @@ func (d MatmulDims) Dot(i, o int, inp []float32, p Affine) float32 {
 // Backward calculates the gradients of out = inp . weight^T + bias: it sets dinp =
 // dout . weight, and adds dweight += dout^T . inp, dbias += the sum of the dout rows
 // (see gemm.go).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (d MatmulDims) Backward(g GradIO, dp Affine, inp, weight []float32) {
 	d.pool.Gemm(&GemmJob{
 		c: g.dinp, cStride: d.c, a: g.dout, aRow: d.oc, aK: 1,
@@ -619,17 +774,26 @@ func (d MatmulDims) Backward(g GradIO, dp Affine, inp, weight []float32) {
 // HeadAt gives the index of the first value of head h of batch row b in a tensor of
 // (B, T, stride) values: q, k or v (part 0, PartK or PartV) of qkv with stride 3C, or
 // part 0 of a tensor with stride C.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (d Dims) HeadAt(b, h, part, stride int) int {
 	return b*d.t*stride + part*d.c + h*(d.c/d.nh)
 }
 
 // Scale is 1/sqrt(head size), the factor of the attention scores.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (d Dims) Scale() float32 {
 	return float32(1.0 / math.Sqrt(float64(d.c/d.nh)))
 }
 
 // AttnBlock is the number of rows in one block of the attention products. Because of
 // the causal mask, the block of the rows r0..r1-1 needs only the tokens 0..r1-1.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	AttnBlock = 64
 )
@@ -639,6 +803,11 @@ const (
 // product, the gradient of the softmax weights of a head, the weights of one row with the
 // KV cache, and the 4 sums of a dot4 or the 4 weights of an axpy4 (in w, so that they are
 // not a heap object for each call). The Pool scratch keeps it for the next call.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-22 22:23: KV cache for Generate
+//   - 2026-12-23 17:08: the cached attention without the packing of the blocked product
 type AttnWork struct {
 	d    Dims
 	pool Pool
@@ -651,11 +820,20 @@ type AttnWork struct {
 // AttnHead are the start indices of the vectors of one head: q, k and v in qkv (and in
 // its gradient), o in out (and in its gradient); a is the start of the T x T weights in
 // att.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type AttnHead struct {
 	q, k, v, o, a int
 }
 
 // GetAttnWork gives an AttnWork for the shape d.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
+//   - 2026-12-22 22:23: KV cache for Generate
+//   - 2026-12-23 17:08: the cached attention without the packing of the blocked product
 func GetAttnWork(d Dims) *AttnWork {
 	w, ok := d.pool.scratch.AttnWork()
 	if !ok {
@@ -681,6 +859,9 @@ func GetAttnWork(d Dims) *AttnWork {
 }
 
 // AttnWork gives an AttnWork of an earlier call, if there is one.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (s *Scratch) AttnWork() (*AttnWork, bool) {
 	if s == nil {
 		return nil, false
@@ -692,6 +873,9 @@ func (s *Scratch) AttnWork() (*AttnWork, bool) {
 }
 
 // PutAttnWork keeps w for the next attention call.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (s *Scratch) PutAttnWork(w *AttnWork) {
 	if s != nil {
 		s.attn.Put(w)
@@ -699,6 +883,9 @@ func (s *Scratch) PutAttnWork(w *AttnWork) {
 }
 
 // HeadOf gives the start indices of head h of batch row b.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (d Dims) HeadOf(b, h int) AttnHead {
 	s3 := QkvParts * d.c
 
@@ -713,6 +900,9 @@ func (d Dims) HeadOf(b, h int) AttnHead {
 
 // Product does the product job on the goroutine of w (job is copied into w.job, so
 // that it is not a new heap object for each product).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *AttnWork) Product(job GemmJob) {
 	*w.job = job
 	w.pool.Gemm(w.job)
@@ -721,6 +911,9 @@ func (w *AttnWork) Product(job GemmJob) {
 // AttentionForward calculates causal self-attention: qkv (B, T, 3C) holds q, k and v,
 // out is (B, T, C), att (B, NH, T, T) keeps the softmax weights for the backward pass.
 // Each goroutine does whole heads, with the blocked product (gemm.go) on one goroutine.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (d Dims) AttentionForward(out, att, qkv []float32) {
 	d.pool.ParallelFor(d.b*d.nh, func(s, e int) {
 		w := GetAttnWork(d)
@@ -738,6 +931,11 @@ func (d Dims) AttentionForward(out, att, qkv []float32) {
 // mask, and out = P . V.
 //
 // Benchmark: BenchmarkAttentionForward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (w *AttnWork) HeadForward(hd AttnHead, out, att, qkv []float32) {
 	d := w.d
 	hs, s3, sc := d.c/d.nh, QkvParts*d.c, d.Scale()
@@ -771,6 +969,11 @@ func (w *AttnWork) HeadForward(hd AttnHead, out, att, qkv []float32) {
 // ExpSum kernel of the set.
 //
 // Benchmark: BenchmarkAttentionForward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (p Pool) SoftmaxCausal(a []float32, t int, scale float32) {
 	var (
 		row = a[:t+1]
@@ -787,6 +990,10 @@ func (p Pool) SoftmaxCausal(a []float32, t int, scale float32) {
 // RowMax gives the largest value of x (not empty).
 //
 // Benchmark: BenchmarkAttentionForward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func RowMax(x []float32) float32 {
 	m0, m1, m2, m3 := x[0], x[0], x[0], x[0]
 
@@ -809,6 +1016,9 @@ func RowMax(x []float32) float32 {
 
 // AttentionBackward calculates the gradients of AttentionForward: g.dout is the gradient
 // of out (B, T, C), g.dinp (written, not added to) is the gradient of qkv (B, T, 3C).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (d Dims) AttentionBackward(g GradIO, qkv, att []float32) {
 	sv := AttSaved{qkv: qkv, att: att}
 
@@ -830,6 +1040,11 @@ func (d Dims) AttentionBackward(g GradIO, qkv, att []float32) {
 // then dS = P * (dP - sum of P * dP over the row) * scale, 0 after the token of the row.
 //
 // Benchmark: BenchmarkAttentionBackward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (w *AttnWork) ScoreGrads(hd AttnHead, g GradIO, sv AttSaved) {
 	d := w.d
 	s3, sc := QkvParts*d.c, d.Scale()
@@ -868,6 +1083,11 @@ func (w *AttnWork) ScoreGrads(hd AttnHead, g GradIO, sv AttSaved) {
 // so the block of tokens r0..r1-1 of dV and dK needs only the rows r0..T-1.
 //
 // Benchmark: BenchmarkAttentionBackward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (w *AttnWork) HeadGrads(hd AttnHead, g GradIO, sv AttSaved) {
 	d := w.d
 	hs, s3, t := d.c/d.nh, QkvParts*d.c, d.t
@@ -897,6 +1117,9 @@ func (w *AttnWork) HeadGrads(hd AttnHead, g GradIO, sv AttSaved) {
 }
 
 // AdamW does the AdamW step of the tensor in a, in parts on the goroutines of the pool.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p Pool) AdamW(a *algo.AdamArgs) {
 	p.ParallelFor(a.Len(), func(s, e int) {
 		part := a.Part(s, e)
@@ -905,6 +1128,9 @@ func (p Pool) AdamW(a *algo.AdamArgs) {
 }
 
 // GeluForward applies the exact GELU, x * Phi(x), as nn.GELU() in PyTorch.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p Pool) GeluForward(out, inp []float32) {
 	p.ParallelFor(len(inp), func(s, e int) {
 		p.kern.GeluForward(out[s:e], inp[s:e])
@@ -913,6 +1139,9 @@ func (p Pool) GeluForward(out, inp []float32) {
 
 // GeluBackward writes the gradient of GeluForward: d/dx (x * Phi(x)) = Phi(x) + x *
 // phi(x), times dout.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p Pool) GeluBackward(dinp, inp, dout []float32) {
 	p.ParallelFor(len(inp), func(s, e int) {
 		p.kern.GeluBackward(dinp[s:e], inp[s:e], dout[s:e])
@@ -921,6 +1150,9 @@ func (p Pool) GeluBackward(dinp, inp, dout []float32) {
 
 // CrossEntropyForward changes each row of logits (N rows of C = vocab_size values) into
 // probabilities (softmax), and calculates the loss -log(p[target]) of each row.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (r Rows) CrossEntropyForward(probs, losses, logits []float32, targets []int32) {
 	r.pool.ParallelFor(r.n, func(s, e int) {
 		for i := s; i < e; i++ {
@@ -931,6 +1163,9 @@ func (r Rows) CrossEntropyForward(probs, losses, logits []float32, targets []int
 
 // CrossEntropyLoss writes the loss of each row for its target; it keeps no
 // probabilities (eval mode).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (r Rows) CrossEntropyLoss(losses, logits []float32, targets []int32) {
 	r.pool.ParallelFor(r.n, func(s, e int) {
 		for i := s; i < e; i++ {
@@ -943,6 +1178,10 @@ func (r Rows) CrossEntropyLoss(losses, logits []float32, targets []int32) {
 // log(sum(exp(l))) - l[target], with the largest value taken out first.
 //
 // Benchmark: BenchmarkCrossEntropy.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func RowLoss(l []float32, target int) float32 {
 	maxv := l[0]
 	for _, v := range l {
@@ -960,6 +1199,11 @@ func RowLoss(l []float32, target int) float32 {
 // SoftmaxLoss writes the probabilities of row i and returns its loss for the target.
 //
 // Benchmark: BenchmarkCrossEntropy.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (r Rows) SoftmaxLoss(i int, probs, logits []float32, target int) float32 {
 	var (
 		l = RowOf(logits, i, r.c)
@@ -989,6 +1233,10 @@ func (r Rows) SoftmaxLoss(i int, probs, logits []float32, target int) float32 {
 
 // CrossEntropyBackward writes the gradient of (scale * the sum of the losses) for the
 // logits: scale * (p - onehot(target)).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (r Rows) CrossEntropyBackward(dlogits, probs []float32, targets []int32, scale float32) {
 	r.pool.ParallelFor(r.n, func(s, e int) {
 		for i := s; i < e; i++ {

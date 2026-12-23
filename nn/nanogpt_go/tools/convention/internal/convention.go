@@ -23,6 +23,9 @@ import (
 
 // The exit codes: ExitOK when every file keeps the conventions, ExitFound when some file
 // does not, ExitError when a file cannot be read or written.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ExitOK    = 0
 	ExitFound = 1
@@ -31,6 +34,10 @@ const (
 
 // FileMode is the mode of a file that -fix writes; MinRun is the number of := statements
 // one after the other that must be a var block.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 const (
 	FileMode = 0o644
 	MinRun   = 2
@@ -38,6 +45,10 @@ const (
 
 // Options is what the command line asks: whether to put the blocks on lines of their own,
 // whether to check the generated files too, and whether to check the benchmarks.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 type Options struct {
 	fix       bool
 	generated bool
@@ -46,11 +57,18 @@ type Options struct {
 
 // NewOptions gives the default options: show the blocks of the files that are not
 // generated, and the functions without a benchmark.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func NewOptions() Options {
 	return Options{fix: false, generated: false, bench: true}
 }
 
 // WithFix gives o with or without the change of the files.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithFix(fix bool) Options {
 	o.fix = fix
 
@@ -58,6 +76,9 @@ func (o Options) WithFix(fix bool) Options {
 }
 
 // WithBench gives o with or without the check of the benchmarks (CheckBench).
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func (o Options) WithBench(bench bool) Options {
 	o.bench = bench
 
@@ -65,6 +86,9 @@ func (o Options) WithBench(bench bool) Options {
 }
 
 // WithGenerated gives o with or without the generated files.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithGenerated(generated bool) Options {
 	o.generated = generated
 
@@ -75,6 +99,10 @@ func (o Options) WithGenerated(generated bool) Options {
 // is none), writes each block on one line, each run of := statements and each function
 // without a benchmark to out, and with fix changes the first two. Generated files are left
 // out unless the options ask for them.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func Run(out io.Writer, dirs []string, o Options) int {
 	if len(dirs) == 0 {
 		dirs = []string{"."}
@@ -100,6 +128,9 @@ func Run(out io.Writer, dirs []string, o Options) int {
 
 // CheckDir checks the Go files under dir (CheckFile, and CheckBench when the options ask)
 // and tells whether it found something that -fix does not change.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func CheckDir(out io.Writer, dir string, o Options) (bool, error) {
 	files, err := GoFiles(dir)
 	if err != nil {
@@ -128,6 +159,9 @@ func CheckDir(out io.Writer, dir string, o Options) (bool, error) {
 
 // GoFiles gives the Go files under dir, without the directories whose name starts with a
 // dot or is testdata or vendor.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func GoFiles(dir string) ([]string, error) {
 	var files []string
 
@@ -157,6 +191,10 @@ func GoFiles(dir string) ([]string, error) {
 
 // CheckFile writes each block of the file that is on one line to out, puts each on lines
 // of its own when the options ask, and tells whether it found any.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func CheckFile(out io.Writer, file string, o Options) (bool, error) {
 	src, err := os.ReadFile(file)
 	if err != nil {
@@ -195,12 +233,18 @@ func CheckFile(out io.Writer, file string, o Options) (bool, error) {
 }
 
 // Edit puts text in place of the bytes at..end-1 of a file (nothing when end is at).
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 type Edit struct {
 	at, end int
 	text    string
 }
 
 // Edits gives the line breaks after the opening brace and before the closing brace.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func (b Block) Edits(fset *token.FileSet) []Edit {
 	open, closing := fset.Position(b.open).Offset+1, fset.Position(b.close).Offset
 
@@ -212,6 +256,9 @@ func (b Block) Edits(fset *token.FileSet) []Edit {
 
 // AssignRuns gives the runs of MinRun or more statements "name := value" (one name, one
 // value) on lines one after the other, in the statement lists of the file.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func AssignRuns(fset *token.FileSet, f *ast.File) [][]*ast.AssignStmt {
 	var runs [][]*ast.AssignStmt
 
@@ -227,6 +274,9 @@ func AssignRuns(fset *token.FileSet, f *ast.File) [][]*ast.AssignStmt {
 }
 
 // StmtList gives the statements of a block, a case or a select case.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func StmtList(n ast.Node) ([]ast.Stmt, bool) {
 	switch x := n.(type) {
 	case *ast.BlockStmt:
@@ -241,6 +291,9 @@ func StmtList(n ast.Node) ([]ast.Stmt, bool) {
 }
 
 // RunsOf gives the runs of AssignRuns in one statement list.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func RunsOf(fset *token.FileSet, list []ast.Stmt) [][]*ast.AssignStmt {
 	var (
 		runs [][]*ast.AssignStmt
@@ -276,12 +329,18 @@ func RunsOf(fset *token.FileSet, list []ast.Stmt) [][]*ast.AssignStmt {
 }
 
 // NextLine tells if statement b starts on the line after the end of statement a.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func NextLine(fset *token.FileSet, a, b ast.Node) bool {
 	return fset.Position(b.Pos()).Line == fset.Position(a.End()).Line+1
 }
 
 // VarBlockEdits changes a run of := statements into a var block: "var (" before the
 // first, "=" for each ":=", and ")" after the line of the last.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func VarBlockEdits(fset *token.FileSet, src []byte, run []*ast.AssignStmt) []Edit {
 	var (
 		first = fset.Position(run[0].Pos()).Offset
@@ -314,6 +373,9 @@ func VarBlockEdits(fset *token.FileSet, src []byte, run []*ast.AssignStmt) []Edi
 
 // LastByte gives the last byte before the line of the end of b that is not a space or a
 // tab: '\n' if that line is empty, 0 if there is none.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func LastByte(b []byte) byte {
 	t := bytes.TrimRight(b, " \t")
 	if !bytes.HasSuffix(t, []byte("\n")) {
@@ -330,6 +392,9 @@ func LastByte(b []byte) byte {
 
 // FirstByte gives the first byte of the line after the start of b that is not a space or
 // a tab: '\n' if that line is empty, 0 if there is none.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func FirstByte(b []byte) byte {
 	t := bytes.TrimLeft(bytes.TrimPrefix(b, []byte("\n")), " \t")
 	if len(t) == 0 {
@@ -340,6 +405,9 @@ func FirstByte(b []byte) byte {
 }
 
 // CaseNext tells if the line after the start of b is a case or the default of a switch.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func CaseNext(b []byte) bool {
 	t := bytes.TrimLeft(bytes.TrimPrefix(b, []byte("\n")), " \t")
 
@@ -347,6 +415,9 @@ func CaseNext(b []byte) bool {
 }
 
 // Block is a pair of braces that may not be on one line: the positions of its braces.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Block struct {
 	open  token.Pos
 	close token.Pos
@@ -355,6 +426,9 @@ type Block struct {
 // OneLineBlocks gives the blocks of the file that are on one line and not empty: the
 // bodies of functions, function literals, if, for, switch, select and plain blocks, and
 // struct and interface types.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func OneLineBlocks(fset *token.FileSet, f *ast.File) []Block {
 	var out []Block
 
@@ -374,6 +448,9 @@ func OneLineBlocks(fset *token.FileSet, f *ast.File) []Block {
 }
 
 // BlockOf gives the braces of a node that is a block, or a block with no positions.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func BlockOf(n ast.Node) Block {
 	switch x := n.(type) {
 	case *ast.BlockStmt:
@@ -394,6 +471,10 @@ func BlockOf(n ast.Node) Block {
 }
 
 // WriteEdited writes the file with the edits (they do not overlap), formatted.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func WriteEdited(file string, src []byte, edits []Edit) error {
 	sort.SliceStable(edits, func(i, j int) bool {
 		return edits[i].at > edits[j].at

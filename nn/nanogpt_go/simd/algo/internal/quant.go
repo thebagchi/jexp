@@ -24,6 +24,9 @@ import (
 )
 
 // The kinds of quantized matrices.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 const (
 	QKindQ8 QKind = iota + 1
 	QKindQ4
@@ -31,6 +34,9 @@ const (
 )
 
 // The number of values in one block of each kind.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 const (
 	QBlock8 = 32
 	QBlock4 = 32
@@ -39,6 +45,9 @@ const (
 
 // Q4Zero is the value of a 4-bit q that stands for 0; Q4Max is the largest 4-bit q;
 // Q4Half is the rounding of EncodeQ4 (as quantize_row_q4_0_ref of ggml).
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 const (
 	Q4Zero = 8
 	Q4Max  = 15
@@ -46,11 +55,17 @@ const (
 )
 
 // Q8Max is the largest size of an 8-bit q.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 const (
 	Q8Max = 127
 )
 
 // BytesPerFloat is the size of a float32.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 const (
 	BytesPerFloat = 4
 )
@@ -58,6 +73,10 @@ const (
 // The SWAR constants: Lanes8 is the number of bytes in a uint64; LowNibbles has 0x0f in
 // each byte, HighBits 0x80, Eights 0x08; SignShift is the place of the sign bit of a
 // float32.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 const (
 	Lanes8     = 8
 	LowNibbles = 0x0f0f0f0f0f0f0f0f
@@ -69,6 +88,9 @@ const (
 
 // BitsPerByte is the number of values of Q1 in one byte, NibblesPerByte of Q4; NibbleBits
 // is the shift of the high 4 bits; NibbleMask the mask of the low 4 bits.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 const (
 	BitsPerByte    = 8
 	NibblesPerByte = 2
@@ -77,11 +99,17 @@ const (
 )
 
 // ErrQuant is the error for a quantized matrix with sizes or data that do not fit.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 var (
 	ErrQuant = errors.New("quantized matrix")
 )
 
 // QKind is the kind of a quantized matrix.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 type QKind int
 
 // QMatrix is a matrix of rows x cols weights in blocks: q has the blocks of each row one
@@ -89,7 +117,7 @@ type QKind int
 //
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
-//   - 2026-12-23 20:15: the packed copy of PackInt (pq, ps)
+//   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 type QMatrix struct {
 	kind   QKind
 	rows   int
@@ -111,7 +139,8 @@ type QMatrix struct {
 //
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
-//   - 2026-12-23 20:15: packed selects the kernel of the packed Q4 rows
+//   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
+//   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 type QDotArgs struct {
 	q        []byte
 	rowBytes int
@@ -125,6 +154,9 @@ type QDotArgs struct {
 }
 
 // QInfo gives the number of values in a block and the number of bytes of q for a block.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func (k QKind) QInfo() (int, int) {
 	switch k {
 	case QKindQ8:
@@ -139,6 +171,9 @@ func (k QKind) QInfo() (int, int) {
 }
 
 // String gives the name of the kind as ggml writes it.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func (k QKind) String() string {
 	switch k {
 	case QKindQ8:
@@ -153,6 +188,9 @@ func (k QKind) String() string {
 }
 
 // QKinds gives the kinds of quantized matrices.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func QKinds() []QKind {
 	return []QKind{QKindQ8, QKindQ4, QKindQ1}
 }
@@ -161,6 +199,10 @@ func QKinds() []QKind {
 // matter).
 //
 // No benchmark: a loop over the 3 kinds, not over data.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func ParseQKind(name string) (QKind, error) {
 	for _, k := range QKinds() {
 		if strings.EqualFold(name, k.String()) {
@@ -174,6 +216,10 @@ func ParseQKind(name string) (QKind, error) {
 // NewQMatrix makes a quantized matrix with rows of cols values from its parts: q (the
 // blocks of each row one after the other) and one scale for each block. cols must be a
 // multiple of the block length; the number of rows is len(scales) / (cols / block).
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 func NewQMatrix(kind QKind, cols int, q []byte, scales []float32) (*QMatrix, error) {
 	block, bytes := kind.QInfo()
 
@@ -209,6 +255,9 @@ func NewQMatrix(kind QKind, cols int, q []byte, scales []float32) (*QMatrix, err
 // Quantize encodes a matrix of rows x cols float32 values (one row after the other), as
 // the reference code of ggml (quantize_row_q8_0_ref, _q4_0_ref, _q1_0_ref) but with a
 // float32 scale.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func Quantize(kind QKind, x []float32, rows, cols int) (*QMatrix, error) {
 	block, bytes := kind.QInfo()
 	if block == 0 || cols <= 0 || cols%block != 0 || len(x) != rows*cols {
@@ -237,6 +286,11 @@ func Quantize(kind QKind, x []float32, rows, cols int) (*QMatrix, error) {
 // (k + 1) / 2 for k >= 0, and k / 2 rounded down for k < 0.
 //
 // Benchmark: BenchmarkQuantize.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 func EncodeQ8(x []float32, q []byte) float32 {
 	var even, odd uint32
 
@@ -272,6 +326,10 @@ func EncodeQ8(x []float32, q []byte) float32 {
 // with the largest size.
 //
 // Benchmark: BenchmarkQuantize.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func EncodeQ4(x []float32, q []byte) float32 {
 	var amax, top float32
 
@@ -308,6 +366,11 @@ func EncodeQ4(x []float32, q []byte) float32 {
 // the bits of 64 values in one uint64.
 //
 // Benchmark: BenchmarkQuantize.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 func EncodeQ1(x []float32, q []byte) float32 {
 	var sum float32
 
@@ -330,21 +393,33 @@ func EncodeQ1(x []float32, q []byte) float32 {
 }
 
 // Kind gives the kind of the matrix.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func (m *QMatrix) Kind() QKind {
 	return m.kind
 }
 
 // Rows gives the number of rows.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func (m *QMatrix) Rows() int {
 	return m.rows
 }
 
 // Cols gives the number of values in a row.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func (m *QMatrix) Cols() int {
 	return m.cols
 }
 
 // RowBytes gives the number of bytes of q for one row.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func (m *QMatrix) RowBytes() int {
 	block, bytes := m.kind.QInfo()
 
@@ -355,12 +430,15 @@ func (m *QMatrix) RowBytes() int {
 //
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
-//   - 2026-12-23 20:15: counts the packed copy
+//   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 func (m *QMatrix) Bytes() int {
 	return len(m.q) + len(m.pq) + BytesPerFloat*(len(m.scales)+len(m.ps))
 }
 
 // Parts gives q and the scales; the caller must not change them.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func (m *QMatrix) Parts() ([]byte, []float32) {
 	return m.q, m.scales
 }
@@ -369,7 +447,7 @@ func (m *QMatrix) Parts() ([]byte, []float32) {
 //
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
-//   - 2026-12-23 20:15: keeps the packed copy from the start of a group
+//   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 func (m *QMatrix) SubRows(r0, r1 int) *QMatrix {
 	block, bytes := m.kind.QInfo()
 	nb := m.cols / block
@@ -400,6 +478,9 @@ func (m *QMatrix) SubRows(r0, r1 int) *QMatrix {
 
 // DecodeRow writes the values n0..n0+len(dst)-1 of row r into dst. n0 and len(dst) must be
 // multiples of the block length.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func (m *QMatrix) DecodeRow(dst []float32, r, n0 int) {
 	block, bytes := m.kind.QInfo()
 	first := (r*m.cols + n0) / block
@@ -412,6 +493,9 @@ func (m *QMatrix) DecodeRow(dst []float32, r, n0 int) {
 
 // DecodeCheck panics if y and q do not hold len(scales) blocks of this kind; it tells if
 // there is a block (for the decode kernels).
+//
+// Revisions:
+//   - 2026-12-22 17:55: initial creation
 func DecodeCheck(kind QKind, y []float32, q []byte, scales []float32) bool {
 	block, bytes := kind.QInfo()
 	if block == 0 || len(y) != len(scales)*block || len(q) != len(scales)*bytes {
@@ -428,6 +512,9 @@ func DecodeCheck(kind QKind, y []float32, q []byte, scales []float32) bool {
 // y: the decode kernels of the go set.
 //
 // Benchmark: BenchmarkDecodeRow.
+//
+// Revisions:
+//   - 2026-12-22 17:55: initial creation
 func DecodeBlocksGo(kind QKind, y []float32, q []byte, scales []float32) {
 	DecodeCheck(kind, y, q, scales)
 
@@ -438,21 +525,33 @@ func DecodeBlocksGo(kind QKind, y []float32, q []byte, scales []float32) {
 }
 
 // DecodeQ8Go is the Q8 decode kernel of the go set.
+//
+// Revisions:
+//   - 2026-12-22 17:55: initial creation
 func DecodeQ8Go(y []float32, q []byte, scales []float32) {
 	DecodeBlocksGo(QKindQ8, y, q, scales)
 }
 
 // DecodeQ4Go is the Q4 decode kernel of the go set.
+//
+// Revisions:
+//   - 2026-12-22 17:55: initial creation
 func DecodeQ4Go(y []float32, q []byte, scales []float32) {
 	DecodeBlocksGo(QKindQ4, y, q, scales)
 }
 
 // DecodeQ1Go is the Q1 decode kernel of the go set.
+//
+// Revisions:
+//   - 2026-12-22 17:55: initial creation
 func DecodeQ1Go(y []float32, q []byte, scales []float32) {
 	DecodeBlocksGo(QKindQ1, y, q, scales)
 }
 
 // DecodeBlock writes the values of one block with the bytes q and the scale d into y.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func DecodeBlock(kind QKind, y []float32, q []byte, d float32) {
 	switch kind {
 	case QKindQ8:
@@ -468,6 +567,10 @@ func DecodeBlock(kind QKind, y []float32, q []byte, d float32) {
 // instruction, so SWAR was slower here (BenchmarkDecodeRow).
 //
 // Benchmark: BenchmarkDecodeRow.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func DecodeQ8(y []float32, q []byte, d float32) {
 	y = y[:len(q)]
 
@@ -479,6 +582,9 @@ func DecodeQ8(y []float32, q []byte, d float32) {
 // Q4Signed changes 8 codes c (0..15, one in each byte) into the int8 values c - 8 (SWAR:
 // after the OR each byte is at least 0x80, so the subtraction takes nothing from the next
 // byte; the XOR sets the top bit again).
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func Q4Signed(c uint64) uint64 {
 	return ((c | HighBits) - Eights) ^ HighBits
 }
@@ -486,6 +592,10 @@ func Q4Signed(c uint64) uint64 {
 // DecodeQ4 decodes a Q4 block (SWAR: the low and the high 4 bits of 8 bytes at a time).
 //
 // Benchmark: BenchmarkDecodeRow.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func DecodeQ4(y []float32, q []byte, d float32) {
 	half := len(q)
 
@@ -510,6 +620,10 @@ func DecodeQ4(y []float32, q []byte, d float32) {
 // sign bit flipped where the bit is 0, without a branch.
 //
 // Benchmark: BenchmarkDecodeRow.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func DecodeQ1(y []float32, q []byte, d float32) {
 	db := math.Float32bits(d)
 
@@ -527,6 +641,9 @@ func DecodeQ1(y []float32, q []byte, d float32) {
 }
 
 // DotBlock gives the dot product of the values of one block (the bytes q, scale 1) with x.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func DotBlock(kind QKind, q []byte, x []float32) float32 {
 	switch kind {
 	case QKindQ8:
@@ -543,6 +660,10 @@ func DotBlock(kind QKind, q []byte, x []float32) float32 {
 // DotQ8 is DotBlock for a Q8 block (a byte loop, as DecodeQ8).
 //
 // Benchmark: BenchmarkDot4Q, BenchmarkDotRow.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func DotQ8(q []byte, x []float32) float32 {
 	var s float32
 
@@ -558,6 +679,10 @@ func DotQ8(q []byte, x []float32) float32 {
 // DotQ4 is DotBlock for a Q4 block (SWAR as DecodeQ4).
 //
 // Benchmark: BenchmarkDot4Q, BenchmarkDotRow.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func DotQ4(q []byte, x []float32) float32 {
 	var (
 		s    float32
@@ -586,6 +711,10 @@ func DotQ4(q []byte, x []float32) float32 {
 // is 0 (SWAR as DecodeQ1, no branch and no multiplication).
 //
 // Benchmark: BenchmarkDot4Q, BenchmarkDotRow.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func DotQ1(q []byte, x []float32) float32 {
 	var s float32
 
@@ -607,6 +736,9 @@ func DotQ1(q []byte, x []float32) float32 {
 }
 
 // DotRow gives row r . x in pure Go; len(x) is Cols().
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func (m *QMatrix) DotRow(r int, x []float32) float32 {
 	var (
 		block, bytes = m.kind.QInfo()
@@ -628,6 +760,11 @@ func (m *QMatrix) DotRow(r int, x []float32) float32 {
 
 // Dot4QArgs sets a to the arguments of a dot4 kernel for the rows r..r+3, x and sums; it
 // panics if the rows or x do not fit.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
+//   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 func (m *QMatrix) Dot4QArgs(a *QDotArgs, r int, x []float32, sums *[TileRows]float32) {
 	block, _ := m.kind.QInfo()
 	nb, rb := m.cols/block, m.RowBytes()
@@ -653,6 +790,10 @@ func (m *QMatrix) Dot4QArgs(a *QDotArgs, r int, x []float32, sums *[TileRows]flo
 // Dot4QGo does the quantized dot4 of a in pure Go for the kind of block (Q8, Q4 or Q1).
 //
 // Benchmark: BenchmarkDot4Q.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func Dot4QGo(kind QKind, a *QDotArgs) {
 	var (
 		block, bytes = kind.QInfo()
@@ -676,16 +817,25 @@ func Dot4QGo(kind QKind, a *QDotArgs) {
 }
 
 // Dot4Q8Go is the Q8 dot4 kernel of the go set.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func Dot4Q8Go(a *QDotArgs) {
 	Dot4QGo(QKindQ8, a)
 }
 
 // Dot4Q4Go is the Q4 dot4 kernel of the go set.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func Dot4Q4Go(a *QDotArgs) {
 	Dot4QGo(QKindQ4, a)
 }
 
 // Dot4Q1Go is the Q1 dot4 kernel of the go set.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func Dot4Q1Go(a *QDotArgs) {
 	Dot4QGo(QKindQ1, a)
 }

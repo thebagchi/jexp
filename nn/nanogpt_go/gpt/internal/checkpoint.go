@@ -17,17 +17,27 @@ import (
 )
 
 // FileMagic and FileVersion are the first two values of a model file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	FileMagic   = 20261211
 	FileVersion = 1
 )
 
 // DatasetLen is the size of the dataset name in the header.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	DatasetLen = 64
 )
 
 // HeaderLen is the size of the header; HeaderPad fills it up.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-21 21:29: read the model file in parts, on several cores
 const (
 	HeaderLen = 256
 	HeaderPad = 144
@@ -35,21 +45,34 @@ const (
 
 // IoChunk is the number of floats that one read or one write moves: 256 KiB, which fit in the
 // L2 cache.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-21 21:29: read the model file in parts, on several cores
 const (
 	IoChunk = 1 << 16
 )
 
 // ErrModelFile is the error for a file that is not a model file of this version.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrModelFile = errors.New("not a nanogpt_go model file")
 )
 
 // ErrHeaderValue is the error for a value that does not fit in the header.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrHeaderValue = errors.New("value does not fit in the model file header")
 )
 
 // Info is the content of a model file other than the parameters.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Info struct {
 	// dataset is the name of the data folder, for example "shakespeare_char".
 	dataset string
@@ -63,6 +86,9 @@ type Info struct {
 
 // LoadOptions are the settings of LoadWith: the file, the run-time settings of the model, and
 // whether the AdamW state of the file is left out.
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 type LoadOptions struct {
 	path        string
 	exec        Exec
@@ -71,12 +97,18 @@ type LoadOptions struct {
 
 // NewLoadOptions gives the settings to read a model file as Load: all of the file, with one
 // goroutine for each CPU and the best kernel set.
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 func NewLoadOptions(path string) LoadOptions {
 	return LoadOptions{path: path, exec: NewExec(), noOptimizer: false}
 }
 
 // WithExec gives o with run-time settings: LoadWith reads the file with the goroutines of e, and
 // applies e to the model.
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 func (o LoadOptions) WithExec(e Exec) LoadOptions {
 	o.exec = e
 
@@ -85,6 +117,9 @@ func (o LoadOptions) WithExec(e Exec) LoadOptions {
 
 // WithoutOptimizer gives o without the AdamW state and its step count: it has twice the size of
 // the parameters, and only a training that continues needs it.
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 func (o LoadOptions) WithoutOptimizer() LoadOptions {
 	o.noOptimizer = true
 
@@ -92,6 +127,9 @@ func (o LoadOptions) WithoutOptimizer() LoadOptions {
 }
 
 // FileHeader is the first 256 bytes of a model file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type FileHeader struct {
 	magic, version, blockSize, vocabSize, nLayer, nHead, nEmbd, bias int32
 	hasOptimizer, iterNum, step                                      int32
@@ -101,6 +139,9 @@ type FileHeader struct {
 
 // HeaderValues gives pointers to the values of the header in file order, then pad (the
 // zero bytes at the end), for encoding/binary: it cannot set unexported struct fields.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func HeaderValues(h *FileHeader, pad *[HeaderPad]byte) []any {
 	return []any{
 		&h.magic,
@@ -123,6 +164,10 @@ func HeaderValues(h *FileHeader, pad *[HeaderPad]byte) []any {
 // ReadHeader reads the 256 bytes of the header.
 //
 // Benchmark: BenchmarkLoad.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func ReadHeader(r io.Reader) (FileHeader, error) {
 	var (
 		h   FileHeader
@@ -141,6 +186,10 @@ func ReadHeader(r io.Reader) (FileHeader, error) {
 // WriteHeader writes the 256 bytes of the header.
 //
 // Benchmark: BenchmarkSave.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func WriteHeader(w io.Writer, h *FileHeader) error {
 	var pad [HeaderPad]byte
 
@@ -154,11 +203,18 @@ func WriteHeader(w io.Writer, h *FileHeader) error {
 }
 
 // Load reads a model file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-21 21:29: read the model file in parts, on several cores
 func Load(path string) (*GPT, Info, error) {
 	return LoadWith(NewLoadOptions(path))
 }
 
 // LoadWith reads a model file with the settings opt.
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 func LoadWith(opt LoadOptions) (*GPT, Info, error) {
 	f, err := os.Open(opt.path)
 	if err != nil {
@@ -179,6 +235,9 @@ func LoadWith(opt LoadOptions) (*GPT, Info, error) {
 
 // ReadModel reads the model of an open model file. It checks the size of the file before it
 // makes the model.
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 func ReadModel(f *os.File, opt LoadOptions) (*GPT, Info, error) {
 	var info Info
 
@@ -219,6 +278,10 @@ func ReadModel(f *os.File, opt LoadOptions) (*GPT, Info, error) {
 
 // Save writes the model to path: first to a temporary file in the same folder, then it
 // renames the file, so that a crash never leaves a half-written model file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (m *GPT) Save(path string, info Info) error {
 	if m.Quantized() {
 		return fmt.Errorf("%w: a model file has float32 tensors only", ErrQuantized)
@@ -258,6 +321,11 @@ func (m *GPT) Save(path string, info Info) error {
 // Header makes the file header of the model.
 //
 // Benchmark: BenchmarkSave.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func Header(m *GPT, info Info) (FileHeader, error) {
 	var h FileHeader
 
@@ -313,6 +381,10 @@ func Header(m *GPT, info Info) (FileHeader, error) {
 // WriteState writes the header, the parameters and, if the header says so, the AdamW state.
 //
 // Benchmark: BenchmarkSave.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func WriteState(m *GPT, f io.Writer, h FileHeader) error {
 	w := bufio.NewWriter(f)
 
@@ -341,6 +413,11 @@ func WriteState(m *GPT, f io.Writer, h FileHeader) error {
 // ReadState reads the parameters and, if info has it set, the AdamW state.
 //
 // Benchmark: BenchmarkLoad.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 21:29: read the model file in parts, on several cores
 func ReadState(m *GPT, r io.ReaderAt, info Info) error {
 	parts := [][]float32{m.mem}
 
@@ -366,6 +443,9 @@ func ReadState(m *GPT, r io.ReaderAt, info Info) error {
 // Check makes sure that the model size in the header is a possible one, and that it gives the
 // size of the file. The estimate with float64 values cannot overflow, as the sizes of a damaged
 // header could.
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 func (h *FileHeader) Check(size int64) error {
 	var (
 		cfg    = h.Config()
@@ -393,6 +473,9 @@ func (h *FileHeader) Check(size int64) error {
 }
 
 // Config gives the model size in the header.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (h *FileHeader) Config() Config {
 	return Config{
 		blockSize: int(h.blockSize),
@@ -405,6 +488,9 @@ func (h *FileHeader) Config() Config {
 }
 
 // Info gives the values of the header other than the model size.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (h *FileHeader) Info() Info {
 	return Info{
 		dataset:      string(bytes.TrimRight(h.dataset[:], "\x00")),
@@ -417,6 +503,11 @@ func (h *FileHeader) Info() Info {
 // WriteFloats writes x in parts of IoChunk floats, with one buffer for all parts.
 //
 // Benchmark: BenchmarkSave.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 21:29: read the model file in parts, on several cores
 func WriteFloats(w io.Writer, x []float32) error {
 	buf := make([]byte, min(len(x), IoChunk)*BytesPerFloat)
 
@@ -439,6 +530,9 @@ func WriteFloats(w io.Writer, x []float32) error {
 // floats, each into its own buffer.
 //
 // Benchmark: BenchmarkLoad.
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 func (p Pool) ReadFloats(r io.ReaderAt, at int64, x []float32) error {
 	var (
 		once   sync.Once
@@ -468,6 +562,11 @@ func (p Pool) ReadFloats(r io.ReaderAt, at int64, x []float32) error {
 // ReadPart fills x with the floats from position at of r. buf has space for their bytes.
 //
 // Benchmark: BenchmarkLoad.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 21:29: read the model file in parts, on several cores
 func ReadPart(r io.ReaderAt, at int64, x []float32, buf []byte) error {
 	raw := buf[:len(x)*BytesPerFloat]
 	if _, err := r.ReadAt(raw, at); err != nil {

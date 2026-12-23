@@ -6,6 +6,10 @@ import (
 )
 
 // SlowValue gives the value of a character with the functions of package unicode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-20 21:44: split text with wide characters faster
 func SlowValue(r rune) uint8 {
 	switch {
 	case unicode.IsLetter(r):
@@ -22,6 +26,9 @@ func SlowValue(r rune) uint8 {
 }
 
 // TestRuneClasses checks the value of all characters.
+//
+// Revisions:
+//   - 2026-12-20 21:44: initial creation
 func TestRuneClasses(t *testing.T) {
 	t.Parallel()
 

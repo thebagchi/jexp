@@ -10,6 +10,10 @@ import (
 // download whose SHA-256 is wrong, ErrAsl for ASL that the parser does not take, ErrAslGo
 // for an ASL operation that has no Go translation, ErrBadData for a downloaded data file
 // that is not JSON, ErrNoModule when no folder above the current one has a go.mod file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-17 21:47: Use one module: github.com/thebagchi/jexp
 var (
 	ErrAsl      = errors.New("asl")
 	ErrAslGo    = errors.New("asl to go")

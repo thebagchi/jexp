@@ -9,10 +9,16 @@ import (
 
 // Options are the settings of the samples. NewOptions gives the defaults of sample.py; each
 // With method gives a copy with other values.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Options = internal.Options
 
 // The errors of Run and RunArgs: ErrOption for a value that is not correct, and ErrPrompt for
 // a prompt that the model cannot use.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrOption = internal.ErrOption
 	ErrPrompt = internal.ErrPrompt
@@ -32,6 +38,9 @@ var (
 //	if err := sample.Run(opt, gpt.NewExec()); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewOptions(model string) Options {
 	return internal.NewOptions(model)
 }
@@ -45,6 +54,9 @@ func NewOptions(model string) Options {
 //	if err := sample.Run(opt, gpt.NewExec()); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Run(opt Options, ex gpt.Exec) error {
 	return internal.Run(opt, ex)
 }
@@ -57,6 +69,9 @@ func Run(opt Options, ex gpt.Exec) error {
 //	if err := sample.RunArgs(args, gpt.NewExec()); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RunArgs(args []string, ex gpt.Exec) error {
 	return internal.RunArgs(args, ex)
 }

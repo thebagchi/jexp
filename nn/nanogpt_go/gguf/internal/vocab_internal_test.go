@@ -13,6 +13,9 @@ import (
 )
 
 // SmallKeys gives a file with the keys of SmallVocab, 2 padding tokens and some numbers.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func SmallKeys(t *testing.T) *Builder {
 	t.Helper()
 
@@ -30,6 +33,9 @@ func SmallKeys(t *testing.T) *Builder {
 }
 
 // EncodeKeys gives the bytes of a file.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func EncodeKeys(t *testing.T, b *Builder) []byte {
 	t.Helper()
 
@@ -42,6 +48,9 @@ func EncodeKeys(t *testing.T, b *Builder) []byte {
 }
 
 // OpenBytes opens a file with the content data.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func OpenBytes(t *testing.T, data []byte) (*File, error) {
 	t.Helper()
 
@@ -61,6 +70,9 @@ func OpenBytes(t *testing.T, data []byte) (*File, error) {
 }
 
 // SlowMerges gives the merge rules with a search for each cut of each token in a map.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func SlowMerges(vocab *tokenizer.Vocab) []string {
 	var (
 		runes  = ByteRunes()
@@ -91,6 +103,9 @@ func SlowMerges(vocab *tokenizer.Vocab) []string {
 
 // TestMerges compares the merge rules of the file with SlowMerges. The vocabulary also has
 // <|endoftext|> and tokens that make it, for which there must be no rule.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func TestMerges(t *testing.T) {
 	t.Parallel()
 
@@ -133,6 +148,9 @@ func TestMerges(t *testing.T) {
 
 // TestShortFile opens a file that stops after each number of bytes: the result must be an
 // error, until the file has all keys.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func TestShortFile(t *testing.T) {
 	t.Parallel()
 
@@ -161,6 +179,9 @@ func TestShortFile(t *testing.T) {
 
 // TestLargeCount opens files with an array or a string that is larger than the file. Open
 // must give an error before it asks for the memory.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func TestLargeCount(t *testing.T) {
 	t.Parallel()
 
@@ -195,6 +216,9 @@ func TestLargeCount(t *testing.T) {
 
 // TestMergeOrder changes the merge rules of a file: only rules in the order of the token
 // ids, for tokens that are in the file, make a vocabulary.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func TestMergeOrder(t *testing.T) {
 	t.Parallel()
 
@@ -229,6 +253,9 @@ func TestMergeOrder(t *testing.T) {
 }
 
 // TestTokenBytes reads the tokens of a file, with unused tokens at the end.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func TestTokenBytes(t *testing.T) {
 	t.Parallel()
 
@@ -262,6 +289,9 @@ func TestTokenBytes(t *testing.T) {
 
 // TestBadNames gives TokenBytes tokens with a character that is not in the byte-to-unicode
 // form.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func TestBadNames(t *testing.T) {
 	t.Parallel()
 

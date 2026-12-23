@@ -21,6 +21,9 @@ import (
 )
 
 // Default values of the options.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	DefVocabSize = 1000
 	DefMaxBytes  = 10_000_000
@@ -28,50 +31,79 @@ const (
 )
 
 // VocabDir is the folder of the vocabulary files, as in the commands train and sample.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	VocabDir = "vocab"
 )
 
 // ValPart is the part of the text that the training does not see: one of ValPart bytes, at
 // the end of the text, as prepare.py of nanoGPT.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ValPart = 10
 )
 
 // The modes of new files and folders.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	FileMode = 0o644
 	DirMode  = 0o755
 )
 
 // Title is the first line of the table, and Line the format of the other lines.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	Title = "tokenizer    vocab    tokens bytes/token   train s encode MB/s"
 	Line  = "%-10s %7d %9d %11.3f %9.2f %11.1f\n"
 )
 
 // MinTime is the time that the measurement of an encoder takes at least.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	MinTime = 200 * time.Millisecond
 )
 
 // ByteSize is the size of the vocabulary of the byte tokenizer.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ByteSize = 256
 )
 
 // MegaByte is the number of bytes of 1 MB.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	MegaByte = 1e6
 )
 
 // The errors of the command.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrOption = errors.New("bad option")
 	ErrText   = errors.New("the decoded text is different")
 )
 
 // Options are the settings of the comparison. save "" writes no files.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 type Options struct {
 	input, save, dataRoot string
 	vocabSize, maxBytes   int
@@ -80,6 +112,11 @@ type Options struct {
 
 // NewOptions gives the options to compare the tokenizers on a text file, with vocabSize
 // tokens in each vocabulary.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func NewOptions(input string, vocabSize int) Options {
 	return Options{
 		input:      input,
@@ -94,6 +131,9 @@ func NewOptions(input string, vocabSize int) Options {
 
 // WithTransition gives o with the number of tokens of SuperBPE that are in one word; 0 stands
 // for the default, 90% of the vocabulary.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func (o Options) WithTransition(tokens int) Options {
 	o.transition = tokens
 
@@ -102,6 +142,9 @@ func (o Options) WithTransition(tokens int) Options {
 
 // WithThreads gives o with n goroutines for the training; less than 1 gives one for each CPU,
 // as the default.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func (o Options) WithThreads(n int) Options {
 	o.threads = n
 
@@ -110,6 +153,9 @@ func (o Options) WithThreads(n int) Options {
 
 // WithMaxBytes gives o set to use only the first n bytes of the text. The default is
 // 10,000,000.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithMaxBytes(n int) Options {
 	o.maxBytes = n
 
@@ -118,6 +164,9 @@ func (o Options) WithMaxBytes(n int) Options {
 
 // WithSave gives o set to write the vocabulary vocab/<name>_<tokenizer>.bin and the data set
 // <dataRoot>/<name>_<tokenizer> of each tokenizer.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithSave(name, dataRoot string) Options {
 	o.save, o.dataRoot = name, dataRoot
 
@@ -125,6 +174,9 @@ func (o Options) WithSave(name, dataRoot string) Options {
 }
 
 // Comparison is one comparison: the options, the output, and the two parts of the text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Comparison struct {
 	opt         Options
 	w           io.Writer
@@ -132,6 +184,9 @@ type Comparison struct {
 }
 
 // Method is a tokenizer of the comparison. size 0 stands for the option vocab_size.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Method struct {
 	name string
 	kind tokenizer.Kind
@@ -139,6 +194,10 @@ type Method struct {
 }
 
 // Methods gives the tokenizers of the comparison.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
 func Methods() []Method {
 	return []Method{
 		{name: "char", kind: tokenizer.KindChars, size: 0},
@@ -154,6 +213,10 @@ func Methods() []Method {
 
 // RunArgs reads the command line arguments and compares the tokenizers. The training uses the
 // number of goroutines of ex.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func RunArgs(args []string, ex gpt.Exec) error {
 	opt, err := ParseOptions(args)
 	if err != nil {
@@ -164,6 +227,9 @@ func RunArgs(args []string, ex gpt.Exec) error {
 }
 
 // Run compares the tokenizers and writes the table to standard output.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Run(opt Options) error {
 	if err := Validate(&opt); err != nil {
 		return err
@@ -178,6 +244,10 @@ func Run(opt Options) error {
 }
 
 // Validate checks the ranges of the options.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
 func Validate(opt *Options) error {
 	switch {
 	case opt.input == "":
@@ -195,6 +265,10 @@ func Validate(opt *Options) error {
 }
 
 // ParseOptions reads the options of the command line.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
 func ParseOptions(args []string) (Options, error) {
 	fs := flag.NewFlagSet("tokens", flag.ContinueOnError)
 
@@ -222,6 +296,9 @@ func ParseOptions(args []string) (Options, error) {
 }
 
 // CutText gives the first n bytes of a text, or less, so that it does not cut a character.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CutText(text string, n int) string {
 	if n >= len(text) {
 		return text
@@ -236,6 +313,10 @@ func CutText(text string, n int) string {
 
 // Compare trains each tokenizer on the first part of the text, and measures it on the last
 // part.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func Compare(w io.Writer, opt Options, text string) error {
 	var (
 		train = CutText(text, len(text)-len(text)/ValPart)
@@ -263,6 +344,11 @@ func Compare(w io.Writer, opt Options, text string) error {
 
 // Measure trains one tokenizer and writes its line of the table, and its files if the option
 // save is set.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func (c *Comparison) Measure(m Method) error {
 	source := c.train
 	if m.kind == tokenizer.KindChars {
@@ -308,6 +394,9 @@ func (c *Comparison) Measure(m Method) error {
 
 // Encode encodes a text again and again for MinTime. It gives the tokens and the highest
 // speed in MB/s, and checks that the tokens give the same text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Encode(vocab *tokenizer.Vocab, text string) ([]int32, float64, error) {
 	var (
 		ids  []int32
@@ -334,6 +423,9 @@ func Encode(vocab *tokenizer.Vocab, text string) ([]int32, float64, error) {
 
 // Save writes the vocabulary file and the data set of a tokenizer, for the commands train
 // and sample with --dataset=<name>.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (c *Comparison) Save(name string, vocab *tokenizer.Vocab, train, val []int32) error {
 	dir := filepath.Join(c.opt.dataRoot, name)
 

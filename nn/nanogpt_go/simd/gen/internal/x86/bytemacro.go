@@ -16,6 +16,9 @@ import (
 )
 
 // ByteSeed is the seed of the random register numbers of the encodings and the checks.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ByteSeed = 1
 )
@@ -23,6 +26,9 @@ const (
 // ByteUnit is a unit whose macro writes its machine code with BYTE: its shape, the
 // binder of its parameters, the Go candidates of its core, and the encoding job and the
 // encoding of each core instruction; why tells why it has no macro.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type ByteUnit struct {
 	unit  *Unit
 	sh    *Shape
@@ -35,6 +41,9 @@ type ByteUnit struct {
 
 // NewByteUnit gives the BYTE unit of a unit, with the encoding job of each core
 // instruction.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewByteUnit(u *Unit, sh *Shape, cands []Cand, rng *rand.Rand) *ByteUnit {
 	bu := &ByteUnit{
 		unit:  u,
@@ -73,12 +82,18 @@ func NewByteUnit(u *Unit, sh *Shape, cands []Cand, rng *rand.Rand) *ByteUnit {
 }
 
 // IsEVEX tells whether the machine code is an EVEX instruction.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsEVEX(code []byte) bool {
 	return len(code) > 0 && code[0] == EVEXPrefix
 }
 
 // UsesScaleArg tells whether the scale of a memory index of the instruction is a
 // parameter; a BYTE macro cannot take it, since the code holds its logarithm.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (bu *ByteUnit) UsesScaleArg(ins Ins) bool {
 	if bu.b.scale == "" {
 		return false
@@ -92,6 +107,9 @@ func (bu *ByteUnit) UsesScaleArg(ins Ins) bool {
 // IsArg tells whether a macro argument sets the field: a register (unless the registers
 // are fixed), an immediate that a parameter of the intrinsic gives, or a rounding control
 // that a parameter gives.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (bu *ByteUnit) IsArg(ins Ins, f Field) bool {
 	switch f.kind {
 	case FieldImm:
@@ -107,6 +125,9 @@ func (bu *ByteUnit) IsArg(ins Ins, f Field) bool {
 
 // Limits gives the field of each register of the unit with the fewest bits and all its
 // roles, over all core instructions.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (bu *ByteUnit) Limits() map[Reg]Field {
 	out := map[Reg]Field{}
 
@@ -128,6 +149,9 @@ func (bu *ByteUnit) Limits() map[Reg]Field {
 }
 
 // Macro gives the BYTE macro of the unit.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (bu *ByteUnit) Macro() Macro {
 	var (
 		limits = bu.Limits()
@@ -168,6 +192,9 @@ func (bu *ByteUnit) Macro() Macro {
 }
 
 // Missing gives the mnemonics of the core instructions that have no Go form.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (bu *ByteUnit) Missing() string {
 	var out []string
 
@@ -183,6 +210,9 @@ func (bu *ByteUnit) Missing() string {
 
 // FieldName gives the expression of a field in the BYTE lines: the parameter of a
 // register, the constant parameter of an immediate, or the rounding parameter.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (bu *ByteUnit) FieldName(ins Ins, f, limit Field) string {
 	switch f.kind {
 	case FieldImm:
@@ -199,6 +229,9 @@ func (bu *ByteUnit) FieldName(ins Ins, f, limit Field) string {
 }
 
 // NumNote gives the note of a register number parameter.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NumNote(f Field) string {
 	top := strconv.Itoa(1<<f.bits - 1)
 
@@ -226,6 +259,9 @@ func NumNote(f Field) string {
 
 // Check gives the check of the BYTE macro: the call with random register numbers, and
 // the Intel lines with the same numbers for the reference assembler.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (bu *ByteUnit) Check(m Macro, rng *rand.Rand) MacroCheck {
 	nums := bu.CheckNums(rng)
 
@@ -241,6 +277,9 @@ func (bu *ByteUnit) Check(m Macro, rng *rand.Rand) MacroCheck {
 
 // CheckNums gives each register of the core a random number that its fields allow,
 // different from the numbers of the other registers of its class.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (bu *ByteUnit) CheckNums(rng *rand.Rand) map[Reg]int {
 	var (
 		limits = bu.Limits()
@@ -268,6 +307,9 @@ func (bu *ByteUnit) CheckNums(rng *rand.Rand) map[Reg]int {
 
 // CheckArgs gives the arguments of the check call: the register numbers, and the values
 // of the constants and of the rounding that the oracle used.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (bu *ByteUnit) CheckArgs(m Macro, nums map[Reg]int) []string {
 	args := make([]string, len(m.params))
 
@@ -288,6 +330,9 @@ func (bu *ByteUnit) CheckArgs(m Macro, nums map[Reg]int) []string {
 }
 
 // CheckIntel gives the core instructions in Intel syntax with the register numbers.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (bu *ByteUnit) CheckIntel(nums map[Reg]int) []string {
 	intel := make([]string, len(bu.jobs))
 
@@ -314,6 +359,9 @@ func (bu *ByteUnit) CheckIntel(nums map[Reg]int) []string {
 // ByteMacros gives the BYTE macros, with their checks, of the units whose core has an
 // instruction without a Go form; it writes the units without a macro, with the reason,
 // in work/encode/failures.txt.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (g *Gen) ByteMacros(ctx context.Context) ([]MacroCheck, error) {
 	var (
 		rng = rand.New(rand.NewPCG(ByteSeed, ByteSeed))
@@ -340,6 +388,9 @@ func (g *Gen) ByteMacros(ctx context.Context) ([]MacroCheck, error) {
 
 // ByteUnits gives the BYTE units of the units with a shape whose core has an instruction
 // without a Go form, and whose macro name is not taken.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (g *Gen) ByteUnits(rng *rand.Rand) []*ByteUnit {
 	var bus []*ByteUnit
 
@@ -359,6 +410,9 @@ func (g *Gen) ByteUnits(rng *rand.Rand) []*ByteUnit {
 
 // ReportBytes writes the units without a BYTE macro, with the reason, in the file, and
 // the count of each reason in the log.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ReportBytes(log io.Writer, file string, bus []*ByteUnit) error {
 	var (
 		failed []string
@@ -380,6 +434,9 @@ func ReportBytes(log io.Writer, file string, bus []*ByteUnit) error {
 
 // SolveAll assembles the lines of every job with the reference assembler, one function
 // for each line, and solves the encodings.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SolveAll(ctx context.Context, zig, dir string, bus []*ByteUnit) error {
 	var funcs [][]string
 
@@ -409,6 +466,9 @@ func SolveAll(ctx context.Context, zig, dir string, bus []*ByteUnit) error {
 }
 
 // Jobs gives the encoding jobs of the unit, or none when it has no macro.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (bu *ByteUnit) Jobs() []*EncodeJob {
 	if bu.why != "" {
 		return nil
@@ -419,6 +479,9 @@ func (bu *ByteUnit) Jobs() []*EncodeJob {
 
 // SolveWhy solves the encoding of the job from the code of its lines, and gives why it
 // has none.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (j *EncodeJob) SolveWhy(code [][]byte) (Encoding, string) {
 	enc, ok := j.Solve(code)
 
@@ -435,6 +498,9 @@ func (j *EncodeJob) SolveWhy(code [][]byte) (Encoding, string) {
 }
 
 // FirstRejected gives the first line that has no code.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FirstRejected(lines []string, code [][]byte) string {
 	for i, c := range code {
 		if c == nil {
@@ -447,6 +513,9 @@ func FirstRejected(lines []string, code [][]byte) string {
 
 // FillCode gives the shapes without machine code (the assembler of the compiler does not
 // know an instruction) the code of the reference assembler, and marks them.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FillCode(ctx context.Context, zig, dir string, shapes map[string]*Shape) error {
 	var (
 		fns   []string

@@ -17,49 +17,76 @@ import (
 
 // CheckFormat and CheckVersion are the values of "format" and "version" in a reference
 // file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	CheckFormat  = "nanogpt_go check"
 	CheckVersion = 2
 )
 
 // TolForward is the tolerance of the logits and of the AdamW losses.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	TolForward = 1e-5
 )
 
 // TolLoss is the tolerance of the loss of one forward pass.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	TolLoss = 1e-6
 )
 
 // TolGrad is the tolerance of the gradients and of the gradient norms.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	TolGrad = 1e-4
 )
 
 // ResultOK and ResultFail are the words at the end of each result line.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ResultOK   = "ok"
 	ResultFail = "FAIL"
 )
 
 // ErrUsage is the error when no file is given.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrUsage = errors.New("usage: nanogpt_go check <file> [<file> ...]")
 )
 
 // ErrFormat is the error for a file that is not a reference file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrFormat = errors.New("not a check file")
 )
 
 // ErrFailed is the error when one or more comparisons fail.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrFailed = errors.New("comparisons FAILED")
 )
 
 // Data is the content of a reference file: the model size, the batch, the settings of
 // AdamW, the start values, and the results of PyTorch.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Data struct {
 	cfg    gpt.Config
 	b, t   int
@@ -74,12 +101,18 @@ type Data struct {
 }
 
 // AdamW are the settings of the AdamW steps.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type AdamW struct {
 	learningRate, weightDecay, beta1, beta2, gradClip float64
 }
 
 // Fields are the values of the JSON object of a reference file, by name. err is the first
 // error of Read.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Fields struct {
 	values map[string]json.RawMessage
 	err    error
@@ -87,6 +120,9 @@ type Fields struct {
 
 // Checker counts the failed comparisons and prints one line for each comparison to out.
 // ex has the goroutines and the kernel set of the model.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Checker struct {
 	out    io.Writer
 	err    error
@@ -96,6 +132,9 @@ type Checker struct {
 
 // Run compares the Go model with each reference file. ex has the goroutines and the kernel
 // set of the model.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Run(files []string, ex gpt.Exec) error {
 	if len(files) == 0 {
 		return ErrUsage
@@ -119,6 +158,9 @@ func Run(files []string, ex gpt.Exec) error {
 }
 
 // Printf writes formatted text to c.out; it keeps the first write error in c.err.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (c *Checker) Printf(format string, args ...any) {
 	if _, err := fmt.Fprintf(c.out, format, args...); err != nil && c.err == nil {
 		c.err = fmt.Errorf("write the result: %w", err)
@@ -127,6 +169,9 @@ func (c *Checker) Printf(format string, args ...any) {
 
 // Compare prints one result line; the test passes if the difference is at most
 // tol * (1 + the largest reference value).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (c *Checker) Compare(name string, got, want []float32, tol float64) {
 	maxDiff, maxRef := Diff(got, want)
 	result := ResultOK
@@ -141,6 +186,9 @@ func (c *Checker) Compare(name string, got, want []float32, tol float64) {
 }
 
 // Read puts the value with the name key into dst, unless an earlier Read failed.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Fields) Read(key string, dst any) {
 	if f.err != nil {
 		return
@@ -159,6 +207,9 @@ func (f *Fields) Read(key string, dst any) {
 }
 
 // ReadFile reads a reference file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ReadFile(path string) (*Data, error) {
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -174,6 +225,9 @@ func ReadFile(path string) (*Data, error) {
 }
 
 // ParseData reads the JSON text of a reference file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ParseData(raw []byte) (*Data, error) {
 	f := &Fields{values: nil, err: nil}
 	if err := json.Unmarshal(raw, &f.values); err != nil {
@@ -204,6 +258,9 @@ func ParseData(raw []byte) (*Data, error) {
 }
 
 // ReadSettings reads the size of the model and of the batch, and the settings of AdamW.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (d *Data) ReadSettings(f *Fields) {
 	var (
 		blockSize, vocabSize, nLayer, nHead, nEmbd int
@@ -230,6 +287,9 @@ func (d *Data) ReadSettings(f *Fields) {
 }
 
 // ReadArrays reads the tokens, the start values and the results of PyTorch.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (d *Data) ReadArrays(f *Fields) {
 	f.Read("x", &d.x)
 	f.Read("y", &d.y)
@@ -244,6 +304,9 @@ func (d *Data) ReadArrays(f *Fields) {
 
 // ReadTensors reads an object with one list for each tensor, and gives all tensors in one
 // slice, in the order of the parameter memory.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Fields) ReadTensors(key string, cfg gpt.Config) []float32 {
 	var (
 		tensors map[string][]float32
@@ -273,6 +336,9 @@ func (f *Fields) ReadTensors(key string, cfg gpt.Config) []float32 {
 
 // CheckSizes gives an error when a list does not have the size of the batch or of the
 // AdamW steps.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (d *Data) CheckSizes() error {
 	bt := d.b * d.t
 
@@ -289,6 +355,9 @@ func (d *Data) CheckSizes() error {
 }
 
 // RunFile runs all comparisons for one reference file; it adds the failures to c.failed.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (c *Checker) RunFile(path string) error {
 	d, err := ReadFile(path)
 	if err != nil {
@@ -317,6 +386,9 @@ func (c *Checker) RunFile(path string) error {
 }
 
 // CheckForwardBackward compares the logits, the loss and the gradients of one pass.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (c *Checker) CheckForwardBackward(m *gpt.GPT, d *Data) {
 	b, t, vocab := d.b, d.t, d.cfg.VocabSize()
 
@@ -353,6 +425,10 @@ func (c *Checker) CheckForwardBackward(m *gpt.GPT, d *Data) {
 
 // CheckAdamW runs the AdamW steps with gradient clip from the same start values, and
 // compares the losses and the gradient norms.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (c *Checker) CheckAdamW(m *gpt.GPT, d *Data) {
 	var (
 		h     = d.adamw
@@ -384,6 +460,9 @@ func (c *Checker) CheckAdamW(m *gpt.GPT, d *Data) {
 }
 
 // Diff gives the largest absolute difference and the largest absolute reference value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Diff(got, want []float32) (float64, float64) {
 	var maxDiff, maxRef float64
 

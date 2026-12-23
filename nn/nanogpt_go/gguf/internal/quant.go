@@ -14,6 +14,9 @@ import (
 
 // The fields of a float16: the sign bit, the exponent bits, the bits of the fraction, the
 // exponent bias, and the exponent of the largest value.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	HalfSign     = 0x8000
 	HalfFracBits = 10
@@ -25,6 +28,9 @@ const (
 )
 
 // The fields of a float32.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	FloatFracBits = 23
 	FloatFrac     = 0x7fffff
@@ -34,16 +40,25 @@ const (
 )
 
 // HalfSubnormal is the exponent of the smallest float16 step (2^-24).
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	HalfSubnormal = -24
 )
 
 // HalfShift is the number of fraction bits that a float32 has more than a float16.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	HalfShift = FloatFracBits - HalfFracBits
 )
 
 // BF16Shift moves a bfloat16 into the upper 16 bits of a float32.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	BF16Shift = 16
 )
@@ -51,6 +66,9 @@ const (
 // HalfMin and HalfMax are the bits of the smallest and of the largest float16 that is a normal
 // number, HalfAbs all bits but the sign; NormalMin and NormalEnd are the bits of the float32
 // values 2^-14 and 65536: between them, a float32 is a normal number as float16.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 const (
 	HalfMin    = 1 << HalfFracBits
 	HalfMax    = 0x7bff
@@ -63,18 +81,28 @@ const (
 )
 
 // The offsets of the small block types: Q4Offset for Q4_0, Q5Offset for Q5_0.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 const (
 	Q4Offset = 8
 	Q5Offset = 16
 )
 
 // The offsets of the K types, in each byte of a word: Q3Offset for Q3_K, Q6Offset for Q6_K.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 const (
 	Q3Offset = 4 * Low1
 	Q6Offset = 32 * Low1
 )
 
 // The bit masks of the packed values.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	Mask1 = 0x01
 	Mask2 = 0x03
@@ -85,6 +113,9 @@ const (
 
 // The masks for a word of WordLen bytes: the lowest bit, the lowest 2 bits, the lowest 4 bits
 // and the top bit of each byte.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 const (
 	WordLen = 8
 	Low1    = 0x0101010101010101
@@ -94,6 +125,9 @@ const (
 )
 
 // Shift values of the packed values: Nibble for 4 bits, Bit5 for the fifth bit.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	Nibble = 4
 	Bit5   = 4
@@ -101,17 +135,28 @@ const (
 )
 
 // HalfBlock is half of a small block: the low nibbles are the first half.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	HalfBlock = BlockLen / 2
 )
 
 // BitsPerByte is the number of bits in one byte.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 const (
 	BitsPerByte = 8
 )
 
 // FloatBytes is the size of a float32; HalfBytes is the size of a float16; Nibbles is the
 // number of 4-bit values in a byte; Crumbs is the number of 2-bit values in a byte.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 const (
 	FloatBytes = 4
 	HalfBytes  = 2
@@ -121,6 +166,9 @@ const (
 
 // Q5HighBytes is the size of the fifth bits of a Q5 block; KHead is the size of d and dmin
 // at the start of a Q4_K and a Q5_K block.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	Q5HighBytes = 4
 	KHead       = 2 * HalfBytes
@@ -128,6 +176,10 @@ const (
 
 // ScaleLow is the number of bytes with the low 4 bits of the scales of Q3_K.
 // Q3ScaleZero is the scale that stands for 0.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 const (
 	ScaleLow    = 8
 	Q3ScaleZero = 32
@@ -135,6 +187,9 @@ const (
 
 // The K types: SubLen16 and SubLen32 are the sizes of their sub-blocks; ScaleBytes is the
 // size of the packed 6-bit scales of Q3_K, Q4_K and Q5_K.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	SubLen16   = 16
 	SubLen32   = 32
@@ -145,6 +200,10 @@ const (
 )
 
 // HalfToFloat changes a float16 into a float32.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func HalfToFloat(h uint16) float32 {
 	var (
 		sign = uint32(h&HalfSign) << BF16Shift
@@ -171,6 +230,10 @@ func HalfToFloat(h uint16) float32 {
 
 // FloatToHalf changes a float32 into the nearest float16 (ties to even), as the hardware
 // conversion of ggml.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func FloatToHalf(f float32) uint16 {
 	var (
 		b    = math.Float32bits(f)
@@ -203,6 +266,9 @@ func FloatToHalf(f float32) uint16 {
 
 // SubnormalHalf gives the float16 bits of a value with the float32 fraction frac (with the
 // leading one) and the float16 exponent e <= 0: a subnormal float16, or zero.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func SubnormalHalf(frac uint32, e int) uint16 {
 	shift := 1 - e + HalfShift
 	if shift > FloatFracBits+1 {
@@ -214,6 +280,10 @@ func SubnormalHalf(frac uint32, e int) uint16 {
 
 // RoundHalf rounds the cut value r up if the bits that the shift removed from frac are more
 // than half a step, or exactly half a step and r is odd. A carry into the exponent is right.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func RoundHalf(r, frac uint32, shift int) uint16 {
 	var (
 		half = uint32(1) << (shift - 1)
@@ -228,11 +298,20 @@ func RoundHalf(r, frac uint32, shift int) uint16 {
 }
 
 // BF16ToFloat changes a bfloat16 into a float32.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func BF16ToFloat(h uint16) float32 {
 	return math.Float32frombits(uint32(h) << BF16Shift)
 }
 
 // Dequantize changes the raw bytes of n values of type t into float32 values.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func Dequantize(t Type, raw []byte, n int) ([]float32, error) {
 	out := make([]float32, n)
 
@@ -243,6 +322,10 @@ func Dequantize(t Type, raw []byte, n int) ([]float32, error) {
 // decoder of a type without blocks (blocks of one value) decodes all values in one call.
 //
 // Benchmark: BenchmarkBlocks.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func DecodeInto(t Type, raw []byte, out []float32) error {
 	size, err := RowBytes(t, len(out))
 	if err != nil {
@@ -280,6 +363,11 @@ func DecodeInto(t Type, raw []byte, out []float32) error {
 
 // BlockDecoder gives the function that decodes one block of type t, or all values of a type
 // without blocks.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 func BlockDecoder(t Type) func(b []byte, y []float32) {
 	return map[Type]func(b []byte, y []float32){
 		TypeF32:  DecodeF32,
@@ -300,11 +388,17 @@ func BlockDecoder(t Type) func(b []byte, y []float32) {
 }
 
 // Half reads the float16 at b[at:].
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func Half(b []byte, at int) float32 {
 	return HalfToFloat(binary.LittleEndian.Uint16(b[at:]))
 }
 
 // Word reads the WordLen bytes at b[at:].
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func Word(b []byte, at int) uint64 {
 	return binary.LittleEndian.Uint64(b[at:])
 }
@@ -313,6 +407,9 @@ func Word(b []byte, at int) uint64 {
 // conversions make the compiler round each product, thus all CPUs give the same bits.
 //
 // Benchmark: BenchmarkBlocks.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func Spread(y []float32, w uint64, d, m float32) {
 	for i := range (*[WordLen]float32)(y) {
 		y[i] = float32(d*float32(int8(w))) - m
@@ -322,6 +419,9 @@ func Spread(y []float32, w uint64, d, m float32) {
 
 // Signed gives the int8 values q - offset for the bytes q of w; offset has the same value in
 // each byte. With the top bit set, no byte takes from the next one.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func Signed(w, offset uint64) uint64 {
 	return (w | TopBit) - offset ^ TopBit
 }
@@ -329,6 +429,10 @@ func Signed(w, offset uint64) uint64 {
 // DecodeF32 decodes float32 values.
 //
 // Benchmark: BenchmarkBlocks.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 func DecodeF32(b []byte, y []float32) {
 	for i := range y {
 		y[i] = math.Float32frombits(binary.LittleEndian.Uint32(b[i*FloatBytes:]))
@@ -338,6 +442,10 @@ func DecodeF32(b []byte, y []float32) {
 // DecodeF16 decodes float16 values. A normal number needs only a new exponent.
 //
 // Benchmark: BenchmarkBlocks.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 func DecodeF16(b []byte, y []float32) {
 	for i := range y {
 		h := binary.LittleEndian.Uint16(b[i*HalfBytes:])
@@ -356,6 +464,10 @@ func DecodeF16(b []byte, y []float32) {
 // DecodeBF16 decodes bfloat16 values.
 //
 // Benchmark: BenchmarkBlocks.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 func DecodeBF16(b []byte, y []float32) {
 	for i := range y {
 		y[i] = BF16ToFloat(binary.LittleEndian.Uint16(b[i*HalfBytes:]))
@@ -365,6 +477,10 @@ func DecodeBF16(b []byte, y []float32) {
 // DecodeQ4_0 decodes a block of Q4_0: float16 d, 16 bytes of 4-bit values q; y = (q-8)*d.
 //
 // Benchmark: BenchmarkBlocks.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func DecodeQ4_0(b []byte, y []float32) {
 	d, qs := Half(b, 0), b[HalfBytes:]
 
@@ -377,6 +493,10 @@ func DecodeQ4_0(b []byte, y []float32) {
 // DecodeQ4_1 decodes a block of Q4_1: float16 d and m, 16 bytes of q; y = q*d + m.
 //
 // Benchmark: BenchmarkBlocks.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func DecodeQ4_1(b []byte, y []float32) {
 	d, m, qs := Half(b, 0), Half(b, HalfBytes), b[2*HalfBytes:]
 
@@ -390,6 +510,10 @@ func DecodeQ4_1(b []byte, y []float32) {
 // y = (q-16)*d.
 //
 // Benchmark: BenchmarkBlocks.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func DecodeQ5_0(b []byte, y []float32) {
 	d, qh, qs := Half(
 		b,
@@ -408,6 +532,10 @@ func DecodeQ5_0(b []byte, y []float32) {
 // DecodeQ5_1 decodes a block of Q5_1: float16 d and m, 32 fifth bits, 16 bytes; y = q*d + m.
 //
 // Benchmark: BenchmarkBlocks.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func DecodeQ5_1(b []byte, y []float32) {
 	d, m := Half(b, 0), Half(b, HalfBytes)
 	qh, qs := binary.LittleEndian.Uint32(b[2*HalfBytes:]), b[2*HalfBytes+Q5HighBytes:]
@@ -421,6 +549,10 @@ func DecodeQ5_1(b []byte, y []float32) {
 
 // Q5Values gives the 5-bit values j and j+16 of a Q5 block from their low bits q and the
 // fifth bits qh.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func Q5Values(q byte, qh uint32, j int) (int, int) {
 	var (
 		lo = int(q&Mask4) | int(qh>>j&Mask1)<<Bit5
@@ -433,6 +565,10 @@ func Q5Values(q byte, qh uint32, j int) (int, int) {
 // DecodeQ8_0 decodes a block of Q8_0: float16 d, 32 int8 values q; y = q*d.
 //
 // Benchmark: BenchmarkBlocks.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func DecodeQ8_0(b []byte, y []float32) {
 	d, qs := Half(b, 0), b[HalfBytes:]
 
@@ -443,6 +579,11 @@ func DecodeQ8_0(b []byte, y []float32) {
 
 // DecodeQ1_0 decodes a block of Q1_0: float16 d, 128 bits; y = d where the bit is 1, else
 // -d (value j is bit j%8 of byte j/8).
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 func DecodeQ1_0(b []byte, y []float32) {
 	algo.DecodeQ1(y, b[HalfBytes:], Half(b, 0))
 }
@@ -450,6 +591,9 @@ func DecodeQ1_0(b []byte, y []float32) {
 // The K types have 256 values in 8 rows of 32. The values of a row are in the same bits of 32
 // bytes, thus a word has 8 values of a row. RowWords is the number of words of a row, KRows the
 // number of rows.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 const (
 	RowWords = SubLen32 / WordLen
 	KRows    = SuperLen / SubLen32
@@ -459,6 +603,12 @@ const (
 // 2-bit values, float16 d and dmin.
 //
 // Benchmark: BenchmarkBlocks.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 func DecodeQ2K(b []byte, y []float32) {
 	scales, qs := b[:SubLen16], b[SubLen16:SubLen16+SuperLen/Crumbs]
 	d, dmin := Half(b, SubLen16+SuperLen/Crumbs), Half(b, SubLen16+SuperLen/Crumbs+HalfBytes)
@@ -475,6 +625,9 @@ func DecodeQ2K(b []byte, y []float32) {
 
 // CrumbWord gives word i of the 2-bit values of a K type: the rows 0 to 3 are in the first 32
 // bytes, 2 bits for each row, the rows 4 to 7 in the next 32 bytes.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func CrumbWord(qs []byte, i int) uint64 {
 	row, word := i/RowWords, i%RowWords
 
@@ -485,6 +638,12 @@ func CrumbWord(qs []byte, i int) uint64 {
 // bytes of 6-bit scales, float16 d. A value is q - 4, or q if its high bit is set.
 //
 // Benchmark: BenchmarkBlocks.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 func DecodeQ3K(b []byte, y []float32) {
 	hmask, qs := b[:SubLen32], b[SubLen32:SubLen32+SuperLen/Crumbs]
 
@@ -505,6 +664,11 @@ func DecodeQ3K(b []byte, y []float32) {
 
 // Q3Scale gives the 6-bit scale i of Q3_K, minus 32: the low 4 bits are in the first 8
 // bytes, the high 2 bits in the last 4 bytes.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 func Q3Scale(scales []byte, i int) int {
 	var (
 		lo = scales[i%ScaleLow] >> (Nibble * (i / ScaleLow)) & Mask4
@@ -515,6 +679,10 @@ func Q3Scale(scales []byte, i int) int {
 }
 
 // ScaleMin gives the 6-bit scale and min of sub-block j of Q4_K and Q5_K (get_scale_min_k4).
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func ScaleMin(scales []byte, j int) (float32, float32) {
 	if j < ScaleHalf {
 		return float32(scales[j] & Mask6), float32(scales[j+ScaleHalf] & Mask6)
@@ -532,6 +700,11 @@ func ScaleMin(scales []byte, j int) (float32, float32) {
 // 4-bit values. Row j (32 values) is d*scale*q - dmin*min.
 //
 // Benchmark: BenchmarkBlocks.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 func DecodeQ4K(b []byte, y []float32) {
 	d, dmin := Half(b, 0), Half(b, HalfBytes)
 	scales, qs := b[KHead:KHead+ScaleBytes], b[KHead+ScaleBytes:]
@@ -547,6 +720,9 @@ func DecodeQ4K(b []byte, y []float32) {
 
 // NibbleWord gives word i of row j of the 4-bit values of Q4_K and Q5_K: two rows are in the
 // same 32 bytes, the first one in the low 4 bits.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func NibbleWord(qs []byte, j, i int) uint64 {
 	return Word(qs, j/Nibbles*SubLen32+i*WordLen) >> (j % Nibbles * Nibble) & Low4
 }
@@ -555,6 +731,11 @@ func NibbleWord(qs []byte, j, i int) uint64 {
 // 4-bit values.
 //
 // Benchmark: BenchmarkBlocks.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 func DecodeQ5K(b []byte, y []float32) {
 	d, dmin := Half(b, 0), Half(b, HalfBytes)
 	scales, qh := b[KHead:KHead+ScaleBytes], b[KHead+ScaleBytes:KHead+ScaleBytes+SubLen32]
@@ -579,6 +760,12 @@ func DecodeQ5K(b []byte, y []float32) {
 // the first 64 bytes: the rows 0 and 1 in the low 4 bits, the rows 2 and 3 in the high 4 bits.
 //
 // Benchmark: BenchmarkBlocks.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 func DecodeQ6K(b []byte, y []float32) {
 	var (
 		at     = SuperLen/Nibbles + SuperLen/Crumbs // the start of the scales
@@ -600,6 +787,9 @@ func DecodeQ6K(b []byte, y []float32) {
 
 // SplitWord gives word i of the low 4 bits of Q6_K: a half has 64 values, and two halves are in
 // the same 64 bytes, the first one in the low 4 bits.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func SplitWord(ql []byte, i int) uint64 {
 	const words = Q6Half / WordLen
 
@@ -610,6 +800,12 @@ func SplitWord(ql []byte, i int) uint64 {
 
 // Quantize changes float32 values into the raw bytes of type t: TypeF32, TypeF16, TypeQ8_0,
 // TypeQ4_0 or TypeQ1_0, as the reference code of ggml (quantize_row_*_ref).
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func Quantize(t Type, x []float32) ([]byte, error) {
 	size, err := OutBytes(t, len(x))
 	if err != nil {
@@ -624,6 +820,9 @@ func Quantize(t Type, x []float32) ([]byte, error) {
 
 // OutBytes gives the number of bytes of n values of type t, or an error if Quantize cannot
 // write the type.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func OutBytes(t Type, n int) (int, error) {
 	if BlockEncoder(t) == nil {
 		return 0, fmt.Errorf("%w: cannot write %v", ErrType, t)
@@ -634,6 +833,9 @@ func OutBytes(t Type, n int) (int, error) {
 
 // BlockEncoder gives the function that encodes one block of type t, or all values of a type
 // without blocks; nil for a type that Quantize cannot write.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func BlockEncoder(t Type) func(x []float32, b []byte) {
 	return map[Type]func(x []float32, b []byte){
 		TypeF32:  EncodeF32,
@@ -648,6 +850,9 @@ func BlockEncoder(t Type) func(x []float32, b []byte) {
 // without blocks encodes all values in one call.
 //
 // Benchmark: BenchmarkBlocks.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func EncodeInto(t Type, x []float32, out []byte) {
 	var (
 		info   = TypeInfos()[t]
@@ -669,6 +874,10 @@ func EncodeInto(t Type, x []float32, out []byte) {
 // EncodeF32 writes float32 values.
 //
 // Benchmark: BenchmarkBlocks.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 func EncodeF32(x []float32, b []byte) {
 	for i, v := range x {
 		binary.LittleEndian.PutUint32(b[i*FloatBytes:], math.Float32bits(v))
@@ -680,6 +889,10 @@ func EncodeF32(x []float32, b []byte) {
 // nearest value, and the even one of two.
 //
 // Benchmark: BenchmarkBlocks.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 func EncodeF16(x []float32, b []byte) {
 	for i, v := range x {
 		var (
@@ -701,18 +914,35 @@ func EncodeF16(x []float32, b []byte) {
 }
 
 // EncodeQ8_0 writes a block of Q8_0: d = max|x| / 127, q = round(x / d).
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 func EncodeQ8_0(x []float32, b []byte) {
 	binary.LittleEndian.PutUint16(b, FloatToHalf(algo.EncodeQ8(x, b[HalfBytes:])))
 }
 
 // EncodeQ4_0 writes a block of Q4_0: d = -m / 8 for the value m with the largest size,
 // q = min(15, int(x/d + 8.5)).
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 func EncodeQ4_0(x []float32, b []byte) {
 	binary.LittleEndian.PutUint16(b, FloatToHalf(algo.EncodeQ4(x, b[HalfBytes:])))
 }
 
 // EncodeQ1_0 writes a block of Q1_0: d = the mean of |x| (summed in order, as ggml), and
 // bit j = 1 if x[j] >= 0.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 func EncodeQ1_0(x []float32, b []byte) {
 	binary.LittleEndian.PutUint16(b, FloatToHalf(algo.EncodeQ1(x, b[HalfBytes:])))
 }

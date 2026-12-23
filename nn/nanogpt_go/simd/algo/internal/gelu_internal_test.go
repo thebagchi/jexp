@@ -8,11 +8,18 @@ import (
 
 // GeluTol is the largest error of the float32 GELU and of its gradient, relative to
 // 1 + |exact value|.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	GeluTol = 2e-6
 )
 
 // GeluExact gives the GELU x * Phi(x) and its gradient Phi(x) + x * phi(x) in float64.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func GeluExact(x float64) (float64, float64) {
 	var (
 		cdf = 0.5 * math.Erfc(-x/math.Sqrt2)
@@ -25,6 +32,10 @@ func GeluExact(x float64) (float64, float64) {
 // TestGelu compares the GELU of each kernel set with GeluExact, for lengths that use each
 // step of the kernels (8 and 4 lanes, and the rest in Go: 12 = 8+4, 15 = 8+4+3) and for
 // values from -12 to 12 (the tails of erfc and the clamp of exp).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestGelu(t *testing.T) {
 	t.Parallel()
 

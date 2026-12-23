@@ -11,12 +11,19 @@ import (
 )
 
 // ModernRules gives the rules that are forms of the pattern of GPT-4.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func ModernRules() []Rule {
 	return []Rule{RuleGPT4, RuleQwen2, RuleQwen35}
 }
 
 // TestSplitModern splits texts as the pattern of GPT-4 does, with each kernel set and at each
 // position in a block of the masks.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-20 21:44: split text with wide characters faster
 func TestSplitModern(t *testing.T) {
 	t.Parallel()
 
@@ -47,6 +54,11 @@ func TestSplitModern(t *testing.T) {
 }
 
 // TestSplitRandom compares the splitter with SlowSplit on random texts.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-20 21:44: split text with wide characters faster
 func TestSplitRandom(t *testing.T) {
 	t.Parallel()
 
@@ -80,6 +92,9 @@ func TestSplitRandom(t *testing.T) {
 
 // SlowSplit gives the pieces of a text. It tries the parts of the pattern one after the
 // other, as a program for regular expressions does.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func SlowSplit(text string, rule Rule) []string {
 	var pieces []string
 
@@ -101,6 +116,9 @@ func SlowSplit(text string, rule Rule) []string {
 }
 
 // Run gives the number of characters at the start of text that are in a class.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func Run(text []rune, in func(rune) bool) int {
 	for n, r := range text {
 		if !in(r) {
@@ -112,16 +130,25 @@ func Run(text []rune, in func(rune) bool) int {
 }
 
 // SlowLetter tells if a character is a letter for a rule.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func SlowLetter(r rune, rule Rule) bool {
 	return unicode.IsLetter(r) || rule == RuleQwen35 && unicode.IsMark(r)
 }
 
 // IsLine tells if a character is a new line character.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func IsLine(r rune) bool {
 	return r == '\n' || r == '\r'
 }
 
 // SlowContraction is (?i:'s|'t|'re|'ve|'m|'ll|'d).
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func SlowContraction(text []rune, _ Rule) int {
 	for _, c := range []string{"'s", "'t", "'re", "'ve", "'m", "'ll", "'d"} {
 		if len(text) >= len(c) && strings.EqualFold(string(text[:len(c)]), c) {
@@ -133,6 +160,9 @@ func SlowContraction(text []rune, _ Rule) int {
 }
 
 // SlowWord is [^\r\n\p{L}\p{N}]?\p{L}+.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func SlowWord(text []rune, rule Rule) int {
 	letter := func(r rune) bool {
 		return SlowLetter(r, rule)
@@ -148,11 +178,17 @@ func SlowWord(text []rune, rule Rule) int {
 }
 
 // SlowNumber is \p{N}{1,3} or \p{N}.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func SlowNumber(text []rune, rule Rule) int {
 	return min(Run(text, unicode.IsNumber), rule.Digits())
 }
 
 // SlowOther is ?[^\s\p{L}\p{N}]+[\r\n]*, with a space at the start.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func SlowOther(text []rune, rule Rule) int {
 	at := 0
 	if text[0] == ' ' {
@@ -170,6 +206,9 @@ func SlowOther(text []rune, rule Rule) int {
 }
 
 // SlowSpace is \s*[\r\n]+|\s+(?!\S)|\s+.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func SlowSpace(text []rune, _ Rule) int {
 	n := Run(text, unicode.IsSpace)
 

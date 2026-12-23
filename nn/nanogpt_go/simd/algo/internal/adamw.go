@@ -5,6 +5,9 @@ import "math"
 // The index of each uniform value in AdamArgs.u, in the order that the assembly code
 // loads them (adamw.h): beta1, 1 - beta1, beta2, 1 - beta2, 1/sqrt(1 - beta2^step), eps,
 // lr/(1 - beta1^step) and 1 - lr*wd.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	AdamB1 = iota
 	AdamOneMinusB1
@@ -21,6 +24,9 @@ const (
 // the moments m and v of one tensor (or of a part of it), and the uniform values of the
 // step. The assembly code reads the fields at fixed offsets (adamw_*.s): p 0, len(p) 8,
 // g 24, m 48, v 72, u 96.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type AdamArgs struct {
 	p   []float32
 	g   []float32
@@ -32,6 +38,9 @@ type AdamArgs struct {
 
 // SetBetas sets the moment rates beta1 and beta2, the epsilon of the denominator and the
 // step count (1 for the first step), for the bias correction.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (a *AdamArgs) SetBetas(beta1, beta2, eps float64, step int) {
 	bc2 := 1 - math.Pow(beta2, float64(step))
 	a.bc1 = 1 - math.Pow(beta1, float64(step))
@@ -42,6 +51,9 @@ func (a *AdamArgs) SetBetas(beta1, beta2, eps float64, step int) {
 }
 
 // SetRate sets the learning rate and the weight decay. Call it after SetBetas.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (a *AdamArgs) SetRate(lr, weightDecay float64) {
 	a.u[AdamStepSize] = float32(lr / a.bc1)
 	a.u[AdamDecay] = float32(1 - lr*weightDecay)
@@ -49,17 +61,26 @@ func (a *AdamArgs) SetRate(lr, weightDecay float64) {
 
 // SetTensors sets the parameters, the gradients and the two moments: slices of the same
 // length.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (a *AdamArgs) SetTensors(p, g, m, v []float32) {
 	a.p, a.g, a.m, a.v = p, g, m, v
 }
 
 // Len gives the number of parameters.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (a *AdamArgs) Len() int {
 	return len(a.p)
 }
 
 // Part gives the arguments for the values s to e-1. It panics if a slice is too short;
 // the assembly code has no bounds checks.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (a *AdamArgs) Part(s, e int) AdamArgs {
 	return AdamArgs{
 		p:   a.p[s:e],
@@ -75,6 +96,11 @@ func (a *AdamArgs) Part(s, e int) AdamArgs {
 // lr/bc1 * m / (sqrt(v)/sqrt(bc2) + eps), after the update of m and v.
 //
 // Benchmark: BenchmarkAdamW.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func AdamWGo(a *AdamArgs) {
 	n := len(a.p)
 	p, g, m, v := a.p, a.g[:n], a.m[:n], a.v[:n]

@@ -10,11 +10,17 @@ import (
 
 // MaxRetries is the number of times a compiler or assembler run is repeated after the
 // functions that it rejected are removed.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	MaxRetries = 6
 )
 
 // FirstLine gives the first line of the text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FirstLine(s string) string {
 	line, _, _ := strings.Cut(s, "\n")
 
@@ -22,6 +28,9 @@ func FirstLine(s string) string {
 }
 
 // The go command, and its arguments that run the Go assembler.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	GoCommand = "go"
 	GoTool    = "tool"
@@ -29,6 +38,9 @@ const (
 )
 
 // RunTool runs a command and gives its standard error.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RunTool(ctx context.Context, name string, args ...string) (string, error) {
 	cmd := exec.CommandContext(ctx, name, args...) //nolint:gosec // the tools of the generator
 
@@ -44,6 +56,9 @@ func RunTool(ctx context.Context, name string, args ...string) (string, error) {
 }
 
 // RunOutput runs a command and gives its standard output.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RunOutput(ctx context.Context, name string, args ...string) (string, error) {
 	cmd := exec.CommandContext(ctx, name, args...) //nolint:gosec // the tools of the generator
 

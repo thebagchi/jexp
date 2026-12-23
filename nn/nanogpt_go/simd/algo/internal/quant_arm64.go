@@ -8,20 +8,32 @@ package internal
 
 // Dot4Q8NEONAsm is the assembly part of Dot4Q8NEON.
 //
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//
 //go:noescape
 func Dot4Q8NEONAsm(a *QDotArgs)
 
 // Dot4Q4NEONAsm is the assembly part of Dot4Q4NEON.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 //
 //go:noescape
 func Dot4Q4NEONAsm(a *QDotArgs)
 
 // Dot4Q1NEONAsm is the assembly part of Dot4Q1NEON.
 //
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//
 //go:noescape
 func Dot4Q1NEONAsm(a *QDotArgs)
 
 // Dot4Q8NEON is the Q8 dot4 kernel of the neon set.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func Dot4Q8NEON(a *QDotArgs) {
 	if len(a.x) > 0 {
 		Dot4Q8NEONAsm(a)
@@ -29,6 +41,9 @@ func Dot4Q8NEON(a *QDotArgs) {
 }
 
 // Dot4Q4NEON is the Q4 dot4 kernel of the neon set.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func Dot4Q4NEON(a *QDotArgs) {
 	if len(a.x) > 0 {
 		Dot4Q4NEONAsm(a)
@@ -36,6 +51,9 @@ func Dot4Q4NEON(a *QDotArgs) {
 }
 
 // Dot4Q1NEON is the Q1 dot4 kernel of the neon set.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func Dot4Q1NEON(a *QDotArgs) {
 	if len(a.x) > 0 {
 		Dot4Q1NEONAsm(a)
@@ -44,15 +62,24 @@ func Dot4Q1NEON(a *QDotArgs) {
 
 // Dot4IntQ8NEONAsm is the assembly part of Dot4IntQ8NEON.
 //
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
+//
 //go:noescape
 func Dot4IntQ8NEONAsm(a *QDotArgs)
 
 // Dot4IntQ4NEONAsm is the assembly part of Dot4IntQ4NEON.
 //
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
+//
 //go:noescape
 func Dot4IntQ4NEONAsm(a *QDotArgs)
 
 // Dot4IntQ8NEON is the integer Q8 dot4 kernel of the neon set (SDOT of dotprod).
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
 func Dot4IntQ8NEON(a *QDotArgs) {
 	if len(a.xq) > 0 {
 		Dot4IntQ8NEONAsm(a)
@@ -60,6 +87,9 @@ func Dot4IntQ8NEON(a *QDotArgs) {
 }
 
 // Dot4IntQ4NEON is the integer Q4 dot4 kernel of the neon set (SDOT of dotprod).
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
 func Dot4IntQ4NEON(a *QDotArgs) {
 	if len(a.xq) > 0 {
 		Dot4IntQ4NEONAsm(a)
@@ -69,7 +99,7 @@ func Dot4IntQ4NEON(a *QDotArgs) {
 // Dot4IntQ4PackedNEONAsm is the assembly part of Dot4IntQ4PackedNEON.
 //
 // Revisions:
-//   - 2026-12-23 20:15: initial creation
+//   - 2026-12-23 22:08: initial creation
 //
 //go:noescape
 func Dot4IntQ4PackedNEONAsm(a *QDotArgs)
@@ -78,7 +108,7 @@ func Dot4IntQ4PackedNEONAsm(a *QDotArgs)
 // (QMatrix.PackInt): SDOT by lane of dotprod.
 //
 // Revisions:
-//   - 2026-12-23 20:15: initial creation
+//   - 2026-12-23 22:08: initial creation
 func Dot4IntQ4PackedNEON(a *QDotArgs) {
 	if len(a.xq) > 0 {
 		Dot4IntQ4PackedNEONAsm(a)
@@ -88,11 +118,17 @@ func Dot4IntQ4PackedNEON(a *QDotArgs) {
 // Dot4IntQ1NEONAsm is the assembly part of Dot4IntQ1NEON: len(a.xq) a multiple of 128, not
 // 0.
 //
+// Revisions:
+//   - 2026-12-22 14:10: initial creation
+//
 //go:noescape
 func Dot4IntQ1NEONAsm(a *QDotArgs)
 
 // Dot4IntQ1NEON is the integer Q1 dot4 kernel of the neon set (TBL, CMTST and ORN make
 // the signs +1 or -1, SDOT of dotprod adds the products).
+//
+// Revisions:
+//   - 2026-12-22 14:10: initial creation
 func Dot4IntQ1NEON(a *QDotArgs) {
 	if len(a.xq) > 0 {
 		Dot4IntQ1NEONAsm(a)
@@ -102,20 +138,32 @@ func Dot4IntQ1NEON(a *QDotArgs) {
 // DecodeQ8NEONAsm is the assembly part of DecodeQ8NEON: len(scales) blocks, not 0. The
 // caller checks the bounds.
 //
+// Revisions:
+//   - 2026-12-22 17:55: initial creation
+//
 //go:noescape
 func DecodeQ8NEONAsm(y []float32, q []byte, scales []float32)
 
 // DecodeQ4NEONAsm is DecodeQ8NEONAsm for Q4 blocks.
+//
+// Revisions:
+//   - 2026-12-22 17:55: initial creation
 //
 //go:noescape
 func DecodeQ4NEONAsm(y []float32, q []byte, scales []float32)
 
 // DecodeQ1NEONAsm is DecodeQ8NEONAsm for Q1 blocks.
 //
+// Revisions:
+//   - 2026-12-22 17:55: initial creation
+//
 //go:noescape
 func DecodeQ1NEONAsm(y []float32, q []byte, scales []float32)
 
 // DecodeQ8NEON is the Q8 decode kernel of the neon set.
+//
+// Revisions:
+//   - 2026-12-22 17:55: initial creation
 func DecodeQ8NEON(y []float32, q []byte, scales []float32) {
 	if DecodeCheck(QKindQ8, y, q, scales) {
 		DecodeQ8NEONAsm(y, q, scales)
@@ -123,6 +171,9 @@ func DecodeQ8NEON(y []float32, q []byte, scales []float32) {
 }
 
 // DecodeQ4NEON is the Q4 decode kernel of the neon set.
+//
+// Revisions:
+//   - 2026-12-22 17:55: initial creation
 func DecodeQ4NEON(y []float32, q []byte, scales []float32) {
 	if DecodeCheck(QKindQ4, y, q, scales) {
 		DecodeQ4NEONAsm(y, q, scales)
@@ -130,6 +181,9 @@ func DecodeQ4NEON(y []float32, q []byte, scales []float32) {
 }
 
 // DecodeQ1NEON is the Q1 decode kernel of the neon set.
+//
+// Revisions:
+//   - 2026-12-22 17:55: initial creation
 func DecodeQ1NEON(y []float32, q []byte, scales []float32) {
 	if DecodeCheck(QKindQ1, y, q, scales) {
 		DecodeQ1NEONAsm(y, q, scales)

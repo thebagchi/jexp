@@ -20,22 +20,34 @@ import (
 )
 
 // Magic is the first 4 bytes of a GGUF file, "GGUF", as a little-endian uint32.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	Magic = 0x46554747
 )
 
 // Version is the version that Write writes; MinVersion is the oldest version that Open reads.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	Version    = 3
 	MinVersion = 2
 )
 
 // DefaultAlignment is the alignment of the tensor data if the file has no general.alignment.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	DefaultAlignment = 32
 )
 
 // The value types of the keys.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	ValueUint8 ValueType = iota
 	ValueInt8
@@ -54,6 +66,10 @@ const (
 
 // The tensor types (ggml_type) that this package reads. Write also writes TypeF32, TypeF16,
 // TypeQ8_0, TypeQ4_0 and TypeQ1_0.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 const (
 	TypeF32  Type = 0
 	TypeF16  Type = 1
@@ -73,6 +89,10 @@ const (
 
 // BlockLen is the number of values in a block of the small block types; SuperLen is the
 // number of values in a block of the K types (QK_K of ggml); Q1Len in a block of Q1_0.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 const (
 	BlockLen = 32
 	SuperLen = 256
@@ -80,11 +100,17 @@ const (
 )
 
 // MaxDims is the largest number of dimensions of a tensor (GGML_MAX_DIMS).
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	MaxDims = 4
 )
 
 // The errors of Open, ReadTensor and Write.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 var (
 	ErrFormat  = errors.New("not a GGUF file")
 	ErrType    = errors.New("tensor type not supported")
@@ -93,13 +119,22 @@ var (
 )
 
 // ValueType is the type of the value of a key.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 type ValueType uint32
 
 // Type is the type of the values of a tensor (ggml_type).
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 type Type uint32
 
 // TypeInfo is the name of a tensor type, the number of values in one block and the number
 // of bytes of one block.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 type TypeInfo struct {
 	name       string
 	blockLen   int
@@ -107,11 +142,18 @@ type TypeInfo struct {
 }
 
 // Bytes gives the number of bytes of n values; n is a multiple of the block length.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func (i TypeInfo) Bytes(n int) int {
 	return n / i.blockLen * i.blockBytes
 }
 
 // TypeInfos gives the information about each tensor type that this package reads.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TypeInfos() map[Type]TypeInfo {
 	return map[Type]TypeInfo{
 		TypeF32:  {"F32", 1, 4},
@@ -132,6 +174,9 @@ func TypeInfos() map[Type]TypeInfo {
 }
 
 // String gives the name of the type, as llama.cpp writes it, for example "Q8_0".
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (t Type) String() string {
 	if info, ok := TypeInfos()[t]; ok {
 		return info.name
@@ -143,6 +188,10 @@ func (t Type) String() string {
 // ParseType gives the type with a name, for example "q8_0" or "F16".
 //
 // No benchmark: it reads a command option; the loop is over the 14 types.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func ParseType(name string) (Type, error) {
 	for t, info := range TypeInfos() {
 		if strings.EqualFold(info.name, name) {
@@ -155,6 +204,10 @@ func ParseType(name string) (Type, error) {
 
 // RowBytes gives the number of bytes of n values of type t. n must be a multiple of the
 // block length of t.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func RowBytes(t Type, n int) (int, error) {
 	info, ok := TypeInfos()[t]
 	if !ok {
@@ -170,6 +223,9 @@ func RowBytes(t Type, n int) (int, error) {
 }
 
 // Align gives the smallest multiple of align that is not less than n.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func Align(n, align uint64) uint64 {
 	return (n + align - 1) / align * align
 }

@@ -11,6 +11,9 @@ import (
 // writes mean and rstd (1/std); the backward pass reads them. The assembly code reads
 // the fields at fixed offsets (layernorm_arm64.s): x 0, w 24, b 48, out 72, dout 96,
 // dinp 120, dw 144, db 168, mean 192, rstd 196, eps 200.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type NormArgs struct {
 	x, w       []float32
 	b, out     []float32
@@ -21,27 +24,42 @@ type NormArgs struct {
 }
 
 // SetRow sets the input row x and the weight w.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (a *NormArgs) SetRow(x, w []float32) {
 	a.x, a.w = x, w
 }
 
 // SetForward sets the output row, the bias (or empty) and the epsilon.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (a *NormArgs) SetForward(out, b []float32, eps float64) {
 	a.out, a.b, a.eps = out, b, eps
 }
 
 // SetBackward sets the gradients: dout and dinp of the row, dw and db of the weight and
 // the bias.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (a *NormArgs) SetBackward(dinp, dout, dw, db []float32) {
 	a.dinp, a.dout, a.dw, a.db = dinp, dout, dw, db
 }
 
 // SetStats sets the mean and 1/std of the row (for the backward pass).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (a *NormArgs) SetStats(mean, rstd float32) {
 	a.mean, a.rstd = mean, rstd
 }
 
 // Stats gives the mean and 1/std of the row (after the forward pass).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (a *NormArgs) Stats() (float32, float32) {
 	return a.mean, a.rstd
 }
@@ -49,6 +67,9 @@ func (a *NormArgs) Stats() (float32, float32) {
 // SumLanes is the number of partial sums in MeanVar (NormGradSums has 2): the CPU adds
 // into independent sums at the same time, and does not wait for each addition before
 // the next one.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	SumLanes = 4
 )
@@ -57,6 +78,11 @@ const (
 // the weight and the bias.
 //
 // Benchmark: BenchmarkNormForward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func NormForwardGo(a *NormArgs) {
 	var (
 		x = a.x
@@ -84,6 +110,10 @@ func NormForwardGo(a *NormArgs) {
 // MeanVar gives the mean and the variance (divided by n, not n-1) of x.
 //
 // Benchmark: BenchmarkNormForward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func MeanVar(x []float32) (float64, float64) {
 	var s0, s1, s2, s3 float64
 
@@ -128,6 +158,11 @@ func MeanVar(x []float32) (float64, float64) {
 // gradients of the row to dw and db.
 //
 // Benchmark: BenchmarkNormBackward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func NormBackwardGo(a *NormArgs) {
 	var (
 		x  = a.x
@@ -155,6 +190,10 @@ func NormBackwardGo(a *NormArgs) {
 // dnorm = w*d and of dnorm*(x - m).
 //
 // Benchmark: BenchmarkNormBackward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func NormGradSums(x, d, w []float32, m float32) (float32, float32) {
 	var s0, s1, c0, c1 float32
 

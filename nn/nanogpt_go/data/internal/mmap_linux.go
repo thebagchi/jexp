@@ -9,6 +9,9 @@ import (
 )
 
 // MapFile maps a file into memory, read-only. The returned function removes the map.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func MapFile(path string) ([]byte, func() error, error) {
 	f, err := os.Open(path)
 	if err != nil {

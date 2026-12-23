@@ -10,11 +10,17 @@ import (
 
 // Options are the settings of a training run. NewOptions gives the defaults of train.py; each
 // With method gives a copy with other values.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Options = internal.Options
 
 // The errors of Run and RunArgs: ErrSyntax, ErrUnknownKey and ErrType for the arguments,
 // ErrValue for a value that is not in its range, and ErrSetting for options that do not agree
 // with the model or the data.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrSyntax     = internal.ErrSyntax
 	ErrUnknownKey = internal.ErrUnknownKey
@@ -42,6 +48,9 @@ var (
 //	if err := train.Run(opt, gpt.NewExec()); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewOptions(dataset string) Options {
 	return internal.NewOptions(dataset)
 }
@@ -55,6 +64,9 @@ func NewOptions(dataset string) Options {
 //	if err := train.Run(opt, gpt.NewExec()); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Run(opt Options, ex gpt.Exec) error {
 	return internal.Run(opt, ex)
 }
@@ -68,6 +80,9 @@ func Run(opt Options, ex gpt.Exec) error {
 //	if err := train.RunArgs(args, gpt.NewExec()); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RunArgs(args []string, ex gpt.Exec) error {
 	return internal.RunArgs(args, ex)
 }

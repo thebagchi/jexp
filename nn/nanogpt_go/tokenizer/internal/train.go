@@ -17,6 +17,9 @@ import (
 )
 
 // ErrTrain is the error for a vocabulary that Train cannot make.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrTrain = errors.New("cannot train the vocabulary")
 )
@@ -24,6 +27,9 @@ var (
 // The limits of a token, as in SentencePiece: MaxChars characters, at least MinCount times in
 // the text. CharCoverage is the part of the characters of the text that the vocabulary must
 // have as tokens.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	MaxChars     = 16
 	MinCount     = 2
@@ -31,12 +37,19 @@ const (
 )
 
 // Word is a piece of the training text, and how often the text has it.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Word struct {
 	text  string
 	count int
 }
 
 // Options are the settings of TrainWith.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 type Options struct {
 	kind             Kind
 	size, transition int
@@ -44,6 +57,10 @@ type Options struct {
 }
 
 // NewOptions gives the options for a vocabulary of at most size tokens.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func NewOptions(kind Kind, size int) Options {
 	return Options{
 		kind:       kind,
@@ -56,6 +73,9 @@ func NewOptions(kind Kind, size int) Options {
 // WithTransition gives o with the number of tokens of stage 1 of KindSuperBPE: the tokens that
 // are in one word. The other tokens can have more than one word. The value is 256 to the size
 // of the vocabulary; the default is 90% of the size. The other kinds do not use it.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func (o Options) WithTransition(tokens int) Options {
 	o.transition = tokens
 
@@ -65,6 +85,9 @@ func (o Options) WithTransition(tokens int) Options {
 // WithThreads gives o with n goroutines; less than 1 gives one for each CPU, as the default.
 // Only the training of KindUnigram uses more than one. The vocabulary is the same for each
 // number.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func (o Options) WithThreads(n int) Options {
 	o.threads = n
 
@@ -72,11 +95,20 @@ func (o Options) WithThreads(n int) Options {
 }
 
 // Train makes a vocabulary of at most size tokens from a text. KindChars ignores the size.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
 func Train(kind Kind, text string, size int) (*Vocab, error) {
 	return TrainWith(text, NewOptions(kind, size))
 }
 
 // TrainWith makes a vocabulary from a text with the options.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-20 21:44: split text with wide characters faster
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func TrainWith(text string, o Options) (*Vocab, error) {
 	kind, size := o.kind, o.size
 	if kind == KindChars {
@@ -112,6 +144,10 @@ func TrainWith(text string, o Options) (*Vocab, error) {
 // prepare.py of shakespeare_char.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func TrainChars(text string) (*Vocab, error) {
 	chars := strings.Split(text, "")
 	slices.Sort(chars)
@@ -127,6 +163,10 @@ func TrainChars(text string) (*Vocab, error) {
 }
 
 // CountWords counts the pieces of a text, in the order of the count and then of the text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-22 11:19: split the text into pieces faster
 func CountWords(split *Splitter, text string) []Word {
 	counts := map[string]int{}
 
@@ -142,6 +182,10 @@ func CountWords(split *Splitter, text string) []Word {
 // SortedWords gives the content of a map in the order of the count and then of the text.
 //
 // Benchmark: BenchmarkCountWords.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func SortedWords(counts map[string]int) []Word {
 	words := make([]Word, 0, len(counts))
 	for w, n := range counts {
@@ -160,6 +204,11 @@ func SortedWords(counts map[string]int) []Word {
 // use at most half of the places after the bytes.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func BaseTokens(words []Word, size int) []string {
 	tokens := make([]string, 0, size)
 	for c := range ByteValues {
@@ -206,6 +255,9 @@ func BaseTokens(words []Word, size int) []string {
 
 // Scripts tells if a token is valid by the rules of SentencePiece: characters of one script
 // only. It keeps the script of each character that it saw.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Scripts struct {
 	names []string
 	seen  map[rune]int
@@ -214,6 +266,10 @@ type Scripts struct {
 // NewScripts gives the rules with no characters seen.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func NewScripts() *Scripts {
 	names := make([]string, 0, len(unicode.Scripts))
 	for name := range unicode.Scripts {
@@ -229,6 +285,10 @@ func NewScripts() *Scripts {
 // in SentencePiece.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (s *Scripts) ScriptOf(r rune) int {
 	if n, ok := s.seen[r]; ok {
 		return n
@@ -258,6 +318,10 @@ func (s *Scripts) ScriptOf(r rune) int {
 // character at the start goes with all scripts.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (s *Scripts) Valid(text string) bool {
 	if !utf8.ValidString(text) || utf8.RuneCountInString(text) > MaxChars {
 		return false

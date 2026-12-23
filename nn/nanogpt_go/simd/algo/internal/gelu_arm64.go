@@ -8,6 +8,9 @@ package internal
 // the argument -x*x/2.
 
 // GeluLanes is the number of floats in one step of the GELU kernels.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	GeluLanes = 4
 )
@@ -15,16 +18,26 @@ const (
 // GeluForwardNEONAsm is the assembly part of GeluForwardNEON: len(inp) floats, a multiple
 // of 4. The caller checks the bounds.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //go:noescape
 func GeluForwardNEONAsm(out, inp []float32)
 
 // GeluBackwardNEONAsm is the assembly part of GeluBackwardNEON: len(inp) floats, a
 // multiple of 4. The caller checks the bounds.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //go:noescape
 func GeluBackwardNEONAsm(dinp, inp, dout []float32)
 
 // GeluForwardNEON is GeluForwardGo with NEON.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func GeluForwardNEON(out, inp []float32) {
 	var (
 		n  = len(inp)
@@ -39,6 +52,10 @@ func GeluForwardNEON(out, inp []float32) {
 }
 
 // GeluBackwardNEON is GeluBackwardGo with NEON.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func GeluBackwardNEON(dinp, inp, dout []float32) {
 	var (
 		n  = len(inp)

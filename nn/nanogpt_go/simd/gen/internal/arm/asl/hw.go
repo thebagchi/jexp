@@ -15,12 +15,18 @@ import (
 
 // The sizes of the Arm hardware test: the bytes of the memory of a pointer parameter, the
 // random cases of each entry, and the values of a constant that it tries.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ArmHwMem   = 64
 	ArmHwCases = 200
 )
 
 // ArmHwEntry is one intrinsic with its constants fixed.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type ArmHwEntry struct {
 	w    ArmWrap
 	imms map[string]int
@@ -29,6 +35,10 @@ type ArmHwEntry struct {
 
 // ArmHwKnown gives the intrinsics where gcc compiles another instruction than the one of
 // the Arm data, so that some results differ, and why.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func ArmHwKnown() map[string]string {
 	var (
 		fused  = "gcc does not fuse the multiply and the add"
@@ -43,6 +53,9 @@ func ArmHwKnown() map[string]string {
 }
 
 // ArmCSize gives the bytes of a C type of NEON, or 0.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArmCSize(ctype string) int {
 	m := arm.CTypeRe.FindStringSubmatch(ctype)
 	if m == nil {
@@ -56,6 +69,9 @@ func ArmCSize(ctype string) int {
 
 // ArmHwEntries gives the entries of the wrappers: for each constant its lowest, middle and
 // highest value, at most 9 choices.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArmHwEntries(e ArmGoEquiv) []ArmHwEntry {
 	var out []ArmHwEntry
 
@@ -72,6 +88,9 @@ func ArmHwEntries(e ArmGoEquiv) []ArmHwEntry {
 
 // ArmHwChoices gives the choices of the constants of the parameters: each choice gives
 // each constant its lowest, middle or highest value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArmHwChoices(args []arm.Arg) []map[string]int {
 	choices := []map[string]int{{}}
 
@@ -101,6 +120,9 @@ func ArmHwChoices(args []arm.Arg) []map[string]int {
 }
 
 // SortedKeys gives the keys of a map in order.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SortedKeys[T any](m map[string]T) []string {
 	out := make([]string, 0, len(m))
 	for k := range m {
@@ -113,6 +135,9 @@ func SortedKeys[T any](m map[string]T) []string {
 }
 
 // Unique gives the values without repeats, in order.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Unique(vals []int) []int {
 	var out []int
 
@@ -129,12 +154,18 @@ func Unique(vals []int) []int {
 }
 
 // CLocal gives the C type of a local for a parameter type: without const.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CLocal(ctype string) string {
 	return strings.Join(strings.Fields(strings.ReplaceAll(" "+ctype+" ", " const ", " ")), " ")
 }
 
 // ArmACLE gives the ACLE macro that gcc defines when the CPU has a feature; a feature
 // without one is never tested.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArmACLE() map[string]string {
 	return map[string]string{
 		"aes":           "AES",
@@ -156,6 +187,9 @@ func ArmACLE() map[string]string {
 
 // Guard gives the #if that keeps the entry when the CPU has its feature and skip.h does
 // not drop it.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (h ArmHwEntry) Guard() string {
 	cond := fmt.Sprintf("#if !defined(SKIP_%d)", h.id)
 
@@ -188,6 +222,9 @@ func (h ArmHwEntry) Guard() string {
 }
 
 // C gives the C function of the entry.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (h ArmHwEntry) C() string {
 	var (
 		b    strings.Builder
@@ -236,6 +273,9 @@ func (h ArmHwEntry) C() string {
 
 // GoTypeName gives the Go type of a parameter in package main: the types of arm with
 // their package.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func GoTypeName(name string) string {
 	switch {
 	case strings.HasPrefix(name, "[]"):
@@ -248,6 +288,9 @@ func GoTypeName(name string) string {
 }
 
 // Go gives the Go function of the entry, which calls the Go equivalent.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (h ArmHwEntry) Go() string {
 	var (
 		b    strings.Builder
@@ -307,16 +350,25 @@ func (h ArmHwEntry) Go() string {
 }
 
 // ID gives the number of the entry.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (h ArmHwEntry) ID() int {
 	return h.id
 }
 
 // Known gives why gcc may give another result than the Go equivalent, or "".
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (h ArmHwEntry) Known() string {
 	return ArmHwKnown()[h.w.form.In().Name()]
 }
 
 // InSize gives the bytes of the inputs of the entry.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (h ArmHwEntry) InSize() int {
 	n := 0
 
@@ -330,6 +382,9 @@ func (h ArmHwEntry) InSize() int {
 }
 
 // Label gives the name of the entry with its constants.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (h ArmHwEntry) Label() string {
 	var parts []string
 
@@ -349,6 +404,9 @@ func (h ArmHwEntry) Label() string {
 // ArmHwWrite writes the program of the hardware test into dir: hw.c, main.go, entries.go,
 // go.mod and go.work (with the module at simd, a path from dir), and skip.py, which drops
 // the entries that gcc does not compile.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArmHwWrite(dir, simd string, entries []ArmHwEntry) error {
 	if err := core.MakeDir(dir); err != nil {
 		return err
@@ -390,6 +448,9 @@ func ArmHwWrite(dir, simd string, entries []ArmHwEntry) error {
 }
 
 // ArmHwTemplates gives the template of each file of the hardware test that has one.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArmHwTemplates() map[string]string {
 	return map[string]string{
 		"hw.c":       "armhw.c.tmpl",

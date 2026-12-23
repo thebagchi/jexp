@@ -7,12 +7,18 @@ import (
 )
 
 // TeamPause is longer than SpinTime, so that the goroutines of a Team sleep.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	TeamPause = 3 * SpinTime
 )
 
 // TeamCase is one call of Run in TestTeam: n items in parts of chunk, and each part
 // takes pause.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type TeamCase struct {
 	n, chunk int
 	pause    time.Duration
@@ -20,6 +26,9 @@ type TeamCase struct {
 
 // TestTeam checks that Run does each item once: with fast and slow parts, after the
 // workers sleep, in a job of Run, after Resize and after Stop.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestTeam(t *testing.T) {
 	t.Parallel()
 
@@ -54,6 +63,9 @@ func TestTeam(t *testing.T) {
 }
 
 // RunCounts runs the case c with team and checks that each item was done once.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RunCounts(t *testing.T, team *Team, c TeamCase) {
 	t.Helper()
 

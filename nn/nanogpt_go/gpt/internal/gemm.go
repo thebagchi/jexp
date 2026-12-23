@@ -35,23 +35,35 @@ import (
 
 // GroupFactor is the number of parts for each goroutine part (ChunksPerThread) that
 // ColumnGroups aims for: ParallelFor puts some items into one part.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	GroupFactor = 2
 )
 
 // GemmKC is the number of k values in one packed block.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	GemmKC = 256
 )
 
 // GemmNC is the number of columns in one packed block; a multiple of each tileWidth
 // (8, 12 and 16).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	GemmNC = 240
 )
 
 // GemmMC is the number of rows of A in one packed part; a multiple of each tileRows (4
 // and 8).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	GemmMC = 96
 )
@@ -61,6 +73,9 @@ const (
 // empty); else it adds A . B to C. Each goroutine writes the start values of its own
 // tiles just before their first block: no extra parallel region and no extra pass
 // over C.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type GemmInit struct {
 	res, bias []float32
 	set       bool
@@ -69,6 +84,10 @@ type GemmInit struct {
 // GemmJob is one product C (rows, cols) += A (rows, k) . B (k, cols), or C = A . B
 // with a start value (init). With bq, B is a quantized weight (B(k, j) is value k of row
 // j of bq; b is not used), as in the forward pass of a quantized model.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 type GemmJob struct {
 	c       []float32
 	cStride int
@@ -86,6 +105,9 @@ type GemmJob struct {
 }
 
 // Block is one packed block: the columns jb..jb+nc-1 and the k values kb..kb+kc-1.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Block struct {
 	jb, nc, kb, kc int
 }
@@ -94,6 +116,10 @@ type Block struct {
 // rows of A of the current part (own), edge a tile of C for the tiles at the edges (own).
 // If direct, the kernel reads A without a copy, and a holds only a tile at the end of C.
 // tr is the number of rows of the tile kernel.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-22 21:03: less RAM for sample, and the RAM in the --int8 table
 type Packed struct {
 	b, a, edge []float32
 	tile       *algo.TileArgs
@@ -106,6 +132,10 @@ type Packed struct {
 // (Kernels.ReadsB). Then only the panels at the end of C, with fewer columns than a
 // tile, are packed: the kernel reads a full tile width, and in the last row of B that
 // would be past the end of b.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (p Pool) DirectB(job *GemmJob) bool {
 	return job.bq == nil && job.bJ == 1 && p.kern.ReadsB()
 }
@@ -117,6 +147,11 @@ func (p Pool) DirectB(job *GemmJob) bool {
 // of the goroutines of a product (own, GemmBuffers), the state of the attention
 // goroutines (attn, AttnWork) and the tiles of ForwardColumns (tiles, DotTile). The
 // products of one Pool must not run at the same time.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
+//   - 2026-12-23 19:48: GELU and the Q8 blocks of c_proj in the parts of c_fc
 type Scratch struct {
 	floats  []float32
 	norm    []float32
@@ -131,6 +166,10 @@ type Scratch struct {
 // GemmBuffers are the own buffers of a goroutine in a product: the packed rows of A
 // (part), the edge tile (edge), the decoded rows of a quantized B (rows) and the
 // arguments of the tile kernel (tile).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-22 21:03: less RAM for sample, and the RAM in the --int8 table
 type GemmBuffers struct {
 	part, edge, rows []float32
 	tile             algo.TileArgs
@@ -140,6 +179,10 @@ type GemmBuffers struct {
 // goroutine does its tile items for all blocks: two parallel regions for each product.
 // (One region, with the tile items waiting for the packed panels, was not faster; nor
 // were the two products of a backward pass in the same two regions.)
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (p Pool) Gemm(job *GemmJob) {
 	var (
 		jBlocks   = (job.cols + GemmNC - 1) / GemmNC
@@ -166,6 +209,11 @@ func (p Pool) Gemm(job *GemmJob) {
 // DirectB, only the panels with fewer columns than a tile are packed.
 //
 // Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (p Pool) PackPanels(job *GemmJob, packed []float32, sp Span) {
 	var (
 		width   = p.kern.TileWidth()
@@ -187,6 +235,9 @@ func (p Pool) PackPanels(job *GemmJob, packed []float32, sp Span) {
 
 // TileItems does the tile items its of a product (tiles, or column groups of tiles if
 // groups > 1) with the own buffers of the goroutine.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p Pool) TileItems(job *GemmJob, packed []float32, its Span, groups int) {
 	own := p.scratch.OwnBuffers()
 
@@ -204,6 +255,9 @@ func (p Pool) TileItems(job *GemmJob, packed []float32, its Span, groups int) {
 
 // GemmWork is a part of a product: the tiles (tile numbers) and the columns of C; the
 // columns start at a multiple of the tile width.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type GemmWork struct {
 	tiles, cols Span
 }
@@ -212,6 +266,9 @@ type GemmWork struct {
 // enough tiles for the goroutines; else so many that each goroutine gets parts of
 // about the same size (at most one group for each panel of columns). Products with few
 // rows (the weight gradients) thus use all goroutines to the end.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p Pool) ColumnGroups(job *GemmJob, tiles int) int {
 	want := p.threads * ChunksPerThread
 	if p.threads <= 1 || tiles >= want {
@@ -228,6 +285,11 @@ func (p Pool) ColumnGroups(job *GemmJob, tiles int) int {
 // GemmRange.
 //
 // Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (p Pool) GemmItems(job *GemmJob, pk Packed, packed []float32, its Span) {
 	var (
 		tiles  = (job.rows + p.kern.TileRows() - 1) / p.kern.TileRows()
@@ -254,6 +316,11 @@ func (p Pool) GemmItems(job *GemmJob, pk Packed, packed []float32, its Span) {
 
 // RangeBuffers gives the own buffers of a goroutine for n tiles, from own: the packed
 // rows of A of a part (one tile if the kernel reads A without a copy) and the edge tile.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-22 21:03: less RAM for sample, and the RAM in the --int8 table
 func (p Pool) RangeBuffers(job *GemmJob, n int, own *GemmBuffers) Packed {
 	var (
 		tr     = p.kern.TileRows()
@@ -281,6 +348,10 @@ func (p Pool) RangeBuffers(job *GemmJob, n int, own *GemmBuffers) Packed {
 // GemmMC rows; pk holds the own buffers (RangeBuffers).
 //
 // Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (p Pool) GemmRange(job *GemmJob, pk Packed, packed []float32, w GemmWork) {
 	var (
 		tr        = pk.tr
@@ -311,6 +382,11 @@ func (p Pool) GemmRange(job *GemmJob, pk Packed, packed []float32, w GemmWork) {
 // InitC writes the start values of C (GemmInit) into the rows sp and the columns cols.
 //
 // Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (job *GemmJob) InitC(sp, cols Span) {
 	in := job.init
 
@@ -336,6 +412,10 @@ func (job *GemmJob) InitC(sp, cols Span) {
 
 // SubBlock gives the part of block blk in the columns cols, and the index of its first
 // packed float in the packed block.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (p Pool) SubBlock(job *GemmJob, blk Block, cols Span) (Block, int) {
 	var (
 		start = max(blk.jb, cols.start)
@@ -348,6 +428,9 @@ func (p Pool) SubBlock(job *GemmJob, blk Block, cols Span) (Block, int) {
 
 // BlockOf gives block (jb, kb) of a product: the columns jb*GemmNC.. and the k values
 // kb*GemmKC.., cut at the end of the product.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func BlockOf(job *GemmJob, jb, kb int) Block {
 	return Block{
 		jb: jb * GemmNC,
@@ -360,6 +443,10 @@ func BlockOf(job *GemmJob, jb, kb int) Block {
 // BlockFloats gives the part of the packed buffer for a block: each block has the
 // space of a full block, in the order (jb, kb). A part of a block (SubBlock) gives the
 // buffer of its block.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func BlockFloats(packed []float32, job *GemmJob, blk Block) []float32 {
 	var (
 		kBlocks = (job.k + GemmKC - 1) / GemmKC
@@ -371,6 +458,9 @@ func BlockFloats(packed []float32, job *GemmJob, blk Block) []float32 {
 
 // Floats gives the buffer of the packed blocks of B with n floats; the values are not
 // set. A nil Scratch gives a new buffer.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (s *Scratch) Floats(n int) []float32 {
 	if s == nil {
 		return make([]float32, n)
@@ -381,6 +471,9 @@ func (s *Scratch) Floats(n int) []float32 {
 
 // NormSums gives the buffer of the partial sums of LayernormBackward with n floats; the
 // values are not set. A nil Scratch gives a new buffer.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (s *Scratch) NormSums(n int) []float32 {
 	if s == nil {
 		return make([]float32, n)
@@ -392,6 +485,10 @@ func (s *Scratch) NormSums(n int) []float32 {
 // OwnBuffers gives the own buffers of one goroutine of a product: buffers of an earlier
 // product if there are some, else new buffers. The goroutines of a product thus make
 // no new buffers in most calls.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-22 21:03: less RAM for sample, and the RAM in the --int8 table
 func (s *Scratch) OwnBuffers() *GemmBuffers {
 	if s != nil {
 		if b, ok := s.own.Get().(*GemmBuffers); ok {
@@ -403,6 +500,9 @@ func (s *Scratch) OwnBuffers() *GemmBuffers {
 }
 
 // PutBuffers keeps the own buffers of a goroutine for the next product.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (s *Scratch) PutBuffers(b *GemmBuffers) {
 	if s != nil {
 		s.own.Put(b)
@@ -410,22 +510,34 @@ func (s *Scratch) PutBuffers(b *GemmBuffers) {
 }
 
 // Part gives the buffer of the packed rows of A with n floats; the values are not set.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (b *GemmBuffers) Part(n int) []float32 {
 	return Grow(&b.part, n)
 }
 
 // Edge gives the buffer of the edge tile with n floats; the values are not set.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (b *GemmBuffers) Edge(n int) []float32 {
 	return Grow(&b.edge, n)
 }
 
 // Rows gives the buffer of the decoded rows of a quantized B with n floats; the values
 // are not set.
+//
+// Revisions:
+//   - 2026-12-22 21:03: initial creation
 func (b *GemmBuffers) Rows(n int) []float32 {
 	return Grow(&b.rows, n)
 }
 
 // Grow gives (*buf)[:n]; it makes a new buffer if *buf has fewer than n floats.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Grow(buf *[]float32, n int) []float32 {
 	if len(*buf) < n {
 		*buf = make([]float32, n)
@@ -440,6 +552,11 @@ func Grow(buf *[]float32, n int) []float32 {
 // PackPanel or PackColumns kernel of the set.
 //
 // Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (p Pool) PackB(job *GemmJob, packed []float32, blk Block, sp Span) {
 	width := p.kern.TileWidth()
 
@@ -476,6 +593,12 @@ func (p Pool) PackB(job *GemmJob, packed []float32, blk Block, sp Span) {
 // buffer is one of the own buffers of the goroutine, thus a product makes no garbage.
 //
 // Benchmark: BenchmarkQuantForward.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-22 17:55: decode quantized rows once for prompts (NEON decode kernels)
+//   - 2026-12-22 21:03: less RAM for sample, and the RAM in the --int8 table
 func (p Pool) PackQuant(job *GemmJob, packed []float32, blk Block, sp Span) {
 	var (
 		width = p.kern.TileWidth()
@@ -517,6 +640,11 @@ func (p Pool) PackQuant(job *GemmJob, packed []float32, blk Block, sp Span) {
 // and any strides of B: the panel starts at column j0 of the block and has cols columns.
 //
 // Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (job *GemmJob) PackRowsOfB(panel []float32, blk Block, j0, cols int) {
 	width := len(panel) / blk.kc
 
@@ -540,6 +668,9 @@ func (job *GemmJob) PackRowsOfB(panel []float32, blk Block, j0, cols int) {
 
 // The row lengths of the tile kernels (TileRows and TileWidth of the kernel sets) that
 // CopyRow copies as arrays.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	RowLen4  = 4
 	RowLen8  = 8
@@ -550,6 +681,9 @@ const (
 // CopyRow copies src to dst (len(dst) floats). The row lengths of the tile kernels are
 // copied as arrays, in place of a call of memmove for each row: the packing copies many
 // short rows (4 to 16 floats).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CopyRow(dst, src []float32) {
 	switch len(dst) {
 	case RowLen4:
@@ -570,6 +704,10 @@ func CopyRow(dst, src []float32) {
 // width. The panel starts at column j0 of the block and has cols columns.
 //
 // Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (job *GemmJob) PackColumns(panel []float32, blk Block, j0, cols int) {
 	width := len(panel) / blk.kc
 
@@ -594,6 +732,12 @@ func (job *GemmJob) PackColumns(panel []float32, blk Block, j0, cols int) {
 // with packed B are one call of the kernel (FullPanels); the others one call each.
 //
 // Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-22 21:03: less RAM for sample, and the RAM in the --int8 table
 func (p Pool) GemmTiles(job *GemmJob, pk Packed, blk Block, sp Span) {
 	var (
 		width = p.kern.TileWidth()
@@ -622,6 +766,9 @@ func (p Pool) GemmTiles(job *GemmJob, pk Packed, blk Block, sp Span) {
 
 // TileRow is one row of tiles in GemmTiles: the TileArgs of the kernel, the A of the
 // row, its first row i of C, its number of rows and the current panel q.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type TileRow struct {
 	t          *algo.TileArgs
 	a          TileOfA
@@ -630,6 +777,9 @@ type TileRow struct {
 
 // FullPanels does the full tiles of a row of tiles in one call of the kernel (TileArgs
 // panels), if B is packed, and gives their number (0 if it does not).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p Pool) FullPanels(job *GemmJob, pk Packed, blk Block, row TileRow) int {
 	full := blk.nc / p.kern.TileWidth()
 	if row.rows != p.kern.TileRows() || full == 0 || p.DirectB(job) {
@@ -650,6 +800,9 @@ func (p Pool) FullPanels(job *GemmJob, pk Packed, blk Block, row TileRow) int {
 
 // OneTile does tile row.q of a row of tiles: the kernel of the set, the narrow kernel or
 // EdgeTile.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p Pool) OneTile(job *GemmJob, pk Packed, blk Block, row TileRow) {
 	width := p.kern.TileWidth()
 	t, q := row.t, row.q
@@ -676,12 +829,18 @@ func (p Pool) OneTile(job *GemmJob, pk Packed, blk Block, row TileRow) {
 }
 
 // TileOfA is the A of one tile for the kernel: A(r, k) is at a[r*row + k*step].
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type TileOfA struct {
 	a         []float32
 	row, step int
 }
 
 // Set gives the A of the tile to the kernel.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (ta TileOfA) Set(t *algo.TileArgs) {
 	t.SetA(ta.a, ta.row, ta.step)
 }
@@ -689,6 +848,9 @@ func (ta TileOfA) Set(t *algo.TileArgs) {
 // TileA gives the A of the tile with the rows sp for the block. The tile starts at row
 // part of the packed part. With pk.direct it is A itself; a tile with fewer rows than
 // the kernel is copied into pk.a.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (job *GemmJob) TileA(pk Packed, blk Block, sp Span, part int) TileOfA {
 	tr := pk.tr
 
@@ -714,6 +876,11 @@ func (job *GemmJob) TileA(pk Packed, blk Block, sp Span, part int) TileOfA {
 // kernel of the set (a transpose in registers with neon).
 //
 // Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (p Pool) PackPart(job *GemmJob, ap []float32, sp Span, blk Block) {
 	tr := p.kern.TileRows()
 
@@ -738,6 +905,11 @@ func (p Pool) PackPart(job *GemmJob, ap []float32, sp Span, blk Block) {
 // the rows after the end of C are zero.
 //
 // Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (job *GemmJob) PackA(ap []float32, i, rows int, blk Block) {
 	tr := len(ap) / blk.kc
 
@@ -763,6 +935,10 @@ func (job *GemmJob) PackA(ap []float32, i, rows int, blk Block) {
 // end of C (fewer rows than a tile).
 //
 // Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (job *GemmJob) PackRows(ap []float32, i, rows int, blk Block) {
 	tr := len(ap) / blk.kc
 
@@ -785,6 +961,11 @@ func (job *GemmJob) PackRows(ap []float32, i, rows int, blk Block) {
 // PackAStrided is PackA for any strides of A.
 //
 // Benchmark: BenchmarkGemm.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (job *GemmJob) PackAStrided(ap []float32, i, rows int, blk Block) {
 	tr := len(ap) / blk.kc
 
@@ -808,6 +989,11 @@ func (job *GemmJob) PackAStrided(ap []float32, i, rows int, blk Block) {
 // the end of C, so the other values of buf are not used.
 //
 // Benchmark: BenchmarkMatmulForward, BenchmarkMatmulBackward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (p Pool) EdgeTile(t *algo.TileArgs, buf []float32, rows, cols int) {
 	var (
 		width = p.kern.TileWidth()

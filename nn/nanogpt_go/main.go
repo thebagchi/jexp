@@ -11,6 +11,9 @@ import (
 )
 
 // main runs the command line and exits with its exit code.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func main() {
 	os.Exit(internal.Run(os.Stderr, os.Args[1:]))
 }

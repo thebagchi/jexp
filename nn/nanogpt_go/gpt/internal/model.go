@@ -13,54 +13,84 @@ import (
 )
 
 // NumTensors is the number of parameter tensors of a model.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	NumTensors = 16
 )
 
 // InitStd is the standard deviation of the random start values, as in model.py.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	InitStd = 0.02
 )
 
 // ResidualPaths is the number of residual additions in each block; the c_proj weights
 // start with InitStd / sqrt(ResidualPaths * n_layer), as in the GPT-2 paper.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ResidualPaths = 2
 )
 
 // AdamEps is the epsilon of AdamW, as in torch.optim.AdamW.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	AdamEps = 1e-8
 )
 
 // ClipEps is added to the gradient norm before the division, as in clip_grad_norm_.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ClipEps = 1e-6
 )
 
 // NormBlock is the number of gradients in one partial sum of ClipGradNorm.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	NormBlock = 1 << 16
 )
 
 // ActGrowth is the factor of the sequence length when Prepare makes larger buffers.
+//
+// Revisions:
+//   - 2026-12-22 21:03: initial creation
 const (
 	ActGrowth = 2
 )
 
 // BytesPerFloat is the size of a float32.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	BytesPerFloat = 4
 )
 
 // ParamCopies is the number of floats for each parameter during training:
 // the weight, the gradient, and the AdamW m and v.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ParamCopies = 4
 )
 
 // The start values of a tensor: InitZero (zeros), InitOnes (ones), InitNormal (normal
 // with InitStd), InitProj (normal with the smaller std of the c_proj weights).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	InitZero InitKind = iota
 	InitOnes
@@ -69,9 +99,15 @@ const (
 )
 
 // InitKind is the kind of start value of a tensor.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type InitKind int
 
 // TensorSpec is the name, the weight decay and the start value of one parameter tensor.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type TensorSpec struct {
 	name  string
 	decay bool
@@ -79,6 +115,9 @@ type TensorSpec struct {
 }
 
 // Config is the size of a GPT model, as GPTConfig in model.py.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Config struct {
 	blockSize int
 	vocabSize int
@@ -89,6 +128,9 @@ type Config struct {
 }
 
 // Params has one slice for each tensor; all slices point into one flat block of floats.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Params struct {
 	tensors                                  [NumTensors][]float32
 	wte, wpe, ln1w, ln1b, qkvw, qkvb         []float32
@@ -98,6 +140,9 @@ type Params struct {
 
 // Acts are the activations that the forward pass keeps for the backward pass.
 // A layer activation has all layers in one slice: (n_layer, B, T, ...).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Acts struct {
 	encoded, ln1, ln1Mean, ln1Rstd, qkv, atty, att, residual2 []float32
 	ln2, ln2Mean, ln2Rstd, fch, fchGelu, residual3            []float32
@@ -105,11 +150,19 @@ type Acts struct {
 }
 
 // GradActs are the gradient buffers of the backward pass; all layers use the same buffers.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type GradActs struct {
 	dres, dln, datty, dqkv, dfch, dfchGelu []float32
 }
 
 // GPT is the model with its parameters, gradients, AdamW state and buffers.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-22 22:23: KV cache for Generate
 type GPT struct {
 	cfg     Config
 	sizes   [NumTensors]int
@@ -133,28 +186,44 @@ type GPT struct {
 }
 
 // Buffer is one activation buffer and its size in floats.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Buffer struct {
 	p *[]float32
 	n int
 }
 
 // ActSizes are the sizes of the activations for a batch size B and a sequence length T.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type ActSizes struct {
 	btc, bt, layerBTC, layerBT, qkv, att, fch, logits, probs int
 }
 
 // BlockParams are the weights and biases of one block (or their gradients).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type BlockParams struct {
 	ln1, attn, attnProj, ln2, fc, fcProj Affine
 }
 
 // LayerActs are the activations of one block for the current B and T.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type LayerActs struct {
 	ln1, qkv, atty, att, residual2, ln2, fch, fchGelu, residual3 []float32
 	norm1, norm2                                                 NormSaved
 }
 
 // New makes a model with all parameters set to zero.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func New(cfg Config) *GPT {
 	return NewSized(cfg, TensorSizes(cfg))
 }
@@ -163,6 +232,10 @@ func New(cfg Config) *GPT {
 // tensor has the size 0).
 //
 // Benchmark: BenchmarkNew.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func NewSized(cfg Config, sizes [NumTensors]int) *GPT {
 	if cfg.nEmbd%cfg.nHead != 0 {
 		panic(fmt.Sprintf("n_embd %d is not a multiple of n_head %d",
@@ -186,6 +259,9 @@ func NewSized(cfg Config, sizes [NumTensors]int) *GPT {
 }
 
 // ParamCount gives the number of floats in all parameter tensors of a config.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ParamCount(cfg Config) int {
 	total := 0
 	for _, n := range TensorSizes(cfg) {
@@ -197,6 +273,9 @@ func ParamCount(cfg Config) int {
 
 // TensorSizes gives the number of floats in each tensor; the bias tensors are empty if
 // cfg.Bias is false.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TensorSizes(cfg Config) [NumTensors]int {
 	vocab, block, layers, c := cfg.vocabSize, cfg.blockSize, cfg.nLayer, cfg.nEmbd
 	lc, b := layers*c, 0
@@ -229,6 +308,9 @@ func TensorSizes(cfg Config) [NumTensors]int {
 // files, with their weight decay (only the matrices, as configure_optimizers in model.py)
 // and their start values (as _init_weights in model.py). A layer tensor has all layers in
 // one tensor: (n_layer, ...).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TensorSpecs() [NumTensors]TensorSpec {
 	return [NumTensors]TensorSpec{
 		{"wte", true, InitNormal},
@@ -251,6 +333,9 @@ func TensorSpecs() [NumTensors]TensorSpec {
 }
 
 // TensorName gives the name of parameter tensor i, for example "attn.c_attn.weight".
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TensorName(i int) string {
 	return TensorSpecs()[i].name
 }
@@ -259,6 +344,11 @@ func TensorName(i int) string {
 // AdamW state, the activations and the gradient buffers.
 //
 // No benchmark: a sum over the list of buffers, not over data.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func MemoryBytes(cfg Config, batch, seqLen int) int {
 	var (
 		s      = SizesOf(cfg, batch, seqLen)
@@ -280,6 +370,10 @@ func MemoryBytes(cfg Config, batch, seqLen int) int {
 // parameters and the activations of one block.
 //
 // No benchmark: a sum over the list of buffers, not over data.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func EvalMemoryBytes(cfg Config, batch, seqLen int) int {
 	floats := ParamCount(cfg)
 
@@ -292,12 +386,19 @@ func EvalMemoryBytes(cfg Config, batch, seqLen int) int {
 
 // NumParams counts the parameters without the position embedding, as get_num_params
 // in model.py; the weights of the quantized tensors count too.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (m *GPT) NumParams() int {
 	return len(m.mem) - m.sizes[1] + m.QuantParams()
 }
 
 // SetThreads sets the number of goroutines of the kernels; a value less than 1 means one
 // goroutine for each CPU.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (m *GPT) SetThreads(n int) {
 	if n < 1 {
 		n = runtime.NumCPU()
@@ -310,11 +411,18 @@ func (m *GPT) SetThreads(n int) {
 }
 
 // Threads gives the number of goroutines of the kernels.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (m *GPT) Threads() int {
 	return m.workers.threads
 }
 
 // InitWeights sets random start values, as _init_weights in model.py.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (m *GPT) InitWeights(seed uint64) {
 	var (
 		rng     = rand.New(rand.NewPCG(seed, seed))
@@ -345,12 +453,18 @@ func (m *GPT) InitWeights(seed uint64) {
 
 // Logits gives the logits buffer of the last Forward call: (B, T, V) with targets, (B, V)
 // without targets. Backward writes the logits gradient into the same buffer.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (m *GPT) Logits() []float32 {
 	return m.acts.logits
 }
 
 // Losses gives the loss of each position of the last Forward call with targets: B*T values,
 // one row of the batch after the other.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func (m *GPT) Losses() []float32 {
 	return m.acts.losses[:m.curB*m.curT]
 }
@@ -358,6 +472,11 @@ func (m *GPT) Losses() []float32 {
 // Forward runs the model on inputs (B, T). With targets it calculates the logits of all
 // positions and returns the mean loss. Without targets it calculates only the logits of
 // the last position of each row, into Logits()[b*V : (b+1)*V], and returns 0.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-22 22:23: KV cache for Generate
 func (m *GPT) Forward(inputs, targets []int32, batch, seqLen int) float32 {
 	Prepare(m, inputs, batch, seqLen)
 	RunBlocks(m, inputs, 0)
@@ -379,6 +498,9 @@ func (m *GPT) Forward(inputs, targets []int32, batch, seqLen int) float32 {
 // inputs of the current batch (Prepare).
 //
 // Benchmark: BenchmarkForward.
+//
+// Revisions:
+//   - 2026-12-22 22:23: initial creation
 func RunBlocks(m *GPT, inputs []int32, start int) {
 	bt, c := m.curB*m.curT, m.cfg.nEmbd
 
@@ -397,6 +519,9 @@ func RunBlocks(m *GPT, inputs []int32, start int) {
 // keeps the activations of one block only and calculates the loss in parts of max(B, T)
 // rows, without probabilities. This needs much less memory; Backward is not possible.
 // After a Forward call with targets, Logits() has the logits of the last part only.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (m *GPT) Eval() {
 	if !m.eval {
 		m.eval = true
@@ -405,6 +530,9 @@ func (m *GPT) Eval() {
 }
 
 // Train switches the model back to train mode (the default), as model.train().
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (m *GPT) Train() {
 	if m.eval {
 		m.eval = false
@@ -416,6 +544,11 @@ func (m *GPT) Train() {
 // call makes them again for the mode of the model.
 //
 // No benchmark: frees the buffers (one time for each change of mode).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-22 22:23: KV cache for Generate
 func FreeActs(m *GPT) {
 	for _, b := range m.acts.Buffers(SizesOf(m.cfg, 0, 0)) {
 		*b.p = nil
@@ -434,6 +567,10 @@ func FreeActs(m *GPT) {
 
 // ZeroGrad sets all parameter gradients to zero; it makes the gradient memory at the
 // first call.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (m *GPT) ZeroGrad() {
 	m.MustTrain("ZeroGrad")
 
@@ -447,6 +584,10 @@ func (m *GPT) ZeroGrad() {
 
 // Backward adds the gradients of (scale * the sum of the losses of the last Forward call)
 // to the parameter gradients. Use scale = 1 / (B * T * gradient_accumulation_steps).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (m *GPT) Backward(scale float32) {
 	if m.eval {
 		panic("Backward in eval mode: call Train() first")
@@ -483,6 +624,10 @@ func (m *GPT) Backward(scale float32) {
 
 // ClipGradNorm scales the gradients down if their total norm is more than maxNorm, as
 // clip_grad_norm_ in PyTorch. It returns the norm before the clip.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (m *GPT) ClipGradNorm(maxNorm float64) float64 {
 	var (
 		g      = m.grad
@@ -526,6 +671,10 @@ func (m *GPT) ClipGradNorm(maxNorm float64) float64 {
 
 // Update does one AdamW step, as torch.optim.AdamW. The weight decay applies only to
 // the matrices.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (m *GPT) Update(opt AdamW) {
 	m.MustTrain("Update")
 
@@ -563,6 +712,11 @@ func (m *GPT) Update(opt AdamW) {
 
 // CropBlockSize gives a copy of the model with a shorter context: it keeps only the
 // first rows of wpe, as crop_block_size in model.py.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-22 21:28: wte in Q8_0 for Q4_0 and Q1_0, and an own Team for CropBlockSize
 func (m *GPT) CropBlockSize(blockSize int) *GPT {
 	cfg := m.cfg
 	cfg.blockSize = blockSize
@@ -585,6 +739,10 @@ func (m *GPT) CropBlockSize(blockSize int) *GPT {
 // AllocActs makes the activation buffers for a batch size and a maximum sequence length.
 //
 // No benchmark: makes the buffers (one time for each shape of the batch).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func AllocActs(m *GPT, batch, seqLen int) {
 	for _, b := range m.acts.Buffers(ActSizesOf(m, batch, seqLen)) {
 		*b.p = make([]float32, b.n)
@@ -600,6 +758,10 @@ func AllocActs(m *GPT, batch, seqLen int) {
 // a copy of the inputs for the backward pass. A longer sequence makes buffers for at
 // least twice the earlier length (at most block_size): a sequence that grows by one
 // token for each call then makes new buffers only a few times.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-22 21:03: less RAM for sample, and the RAM in the --int8 table
 func Prepare(m *GPT, inputs []int32, batch, seqLen int) {
 	if seqLen > m.cfg.blockSize {
 		panic(fmt.Sprintf("sequence length %d is more than block_size %d", seqLen,
@@ -620,22 +782,34 @@ func Prepare(m *GPT, inputs []int32, batch, seqLen int) {
 }
 
 // DimsOf gives the shape of the current batch.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func DimsOf(m *GPT) Dims {
 	return Dims{pool: m.workers, b: m.curB, t: m.curT, c: m.cfg.nEmbd, nh: m.cfg.nHead}
 }
 
 // Matmul gives the shape of a matmul with the goroutines of the model.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Matmul(m *GPT, n, c, oc int) MatmulDims {
 	return MatmulDims{pool: m.workers, n: n, c: c, oc: oc}
 }
 
 // RowShape gives the shape of a matrix with n rows of c values, with the goroutines of
 // the model.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RowShape(m *GPT, n, c int) Rows {
 	return Rows{pool: m.workers, n: n, c: c}
 }
 
 // FinalNorm gives the input and the statistics of ln_f for the current batch.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FinalNorm(m *GPT) NormSaved {
 	bt, c, layers := m.curB*m.curT, m.cfg.nEmbd, m.cfg.nLayer
 
@@ -647,6 +821,10 @@ func FinalNorm(m *GPT) NormSaved {
 }
 
 // Layer gives the activations of block l for the current batch.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func Layer(m *GPT, l int) LayerActs {
 	a, d := &m.acts, DimsOf(m)
 	bt, c := d.b*d.t, d.c
@@ -689,6 +867,12 @@ func Layer(m *GPT, l int) LayerActs {
 // residual2 = x + c_proj(attention(c_attn(ln_1(x)))),
 // residual3 = residual2 + c_proj(gelu(c_fc(ln_2(residual2)))).
 // The attention uses the KV cache in ForwardCached (Attend).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-22 22:23: KV cache for Generate
+//   - 2026-12-23 19:48: GELU and the Q8 blocks of c_proj in the parts of c_fc
 func BlockForward(m *GPT, l int) {
 	d, la, bp := DimsOf(m), Layer(m, l), LayerParams(m, l)
 	bt, c := d.b*d.t, d.c
@@ -706,6 +890,11 @@ func BlockForward(m *GPT, l int) {
 // LastLogits calculates the logits of the last position of each row.
 //
 // Benchmark: BenchmarkForward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func LastLogits(m *GPT) {
 	c, vocab := m.cfg.nEmbd, m.cfg.vocabSize
 
@@ -721,6 +910,11 @@ func LastLogits(m *GPT) {
 // Loss calculates the logits of all positions and returns the mean loss.
 //
 // Benchmark: BenchmarkForward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func Loss(m *GPT, targets []int32) float32 {
 	bt, c, vocab := m.curB*m.curT, m.cfg.nEmbd, m.cfg.vocabSize
 	copy(m.targets, targets[:bt])
@@ -744,6 +938,11 @@ func Loss(m *GPT, targets []int32) float32 {
 // buffer holds, and returns the mean loss (eval mode).
 //
 // Benchmark: BenchmarkForward.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func EvalLoss(m *GPT, targets []int32) float32 {
 	bt, c, vocab := m.curB*m.curT, m.cfg.nEmbd, m.cfg.vocabSize
 
@@ -776,6 +975,10 @@ func EvalLoss(m *GPT, targets []int32) float32 {
 // EnsureGrads makes the parameter gradients and the gradient buffers if they do not exist.
 //
 // No benchmark: makes the gradient buffers (one time for each model).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func EnsureGrads(m *GPT) {
 	if m.grad == nil {
 		m.ZeroGrad()
@@ -790,6 +993,9 @@ func EnsureGrads(m *GPT) {
 
 // BlockBackward goes back through block l; dres is the gradient of the residual stream.
 // It comes in as the gradient of residual3 and goes out as the gradient of the input.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func BlockBackward(m *GPT, l int, dres []float32) {
 	d, la := DimsOf(m), Layer(m, l)
 	bp, bg := m.p.Block(l, d.c), m.g.Block(l, d.c)
@@ -821,6 +1027,10 @@ func BlockBackward(m *GPT, l int, dres []float32) {
 // NewParams cuts the flat block mem into the tensors.
 //
 // Benchmark: BenchmarkNew.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func NewParams(mem []float32, sizes [NumTensors]int) Params {
 	var p Params
 
@@ -840,6 +1050,10 @@ func NewParams(mem []float32, sizes [NumTensors]int) Params {
 }
 
 // Block gives the weights and biases of block l (c is n_embd).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (p *Params) Block(l, c int) BlockParams {
 	return BlockParams{
 		ln1: NewAffine(LayerSlice(p.ln1w, l, c), LayerSlice(p.ln1b, l, c)),
@@ -861,6 +1075,9 @@ func (p *Params) Block(l, c int) BlockParams {
 }
 
 // Buffers lists the activation buffers with their sizes.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (a *Acts) Buffers(s ActSizes) []Buffer {
 	return []Buffer{
 		{&a.encoded, s.btc},
@@ -887,6 +1104,9 @@ func (a *Acts) Buffers(s ActSizes) []Buffer {
 }
 
 // Buffers lists the gradient buffers with their sizes; btc is B * T * n_embd.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (g *GradActs) Buffers(btc int) []Buffer {
 	return []Buffer{
 		{&g.dres, btc},
@@ -899,6 +1119,10 @@ func (g *GradActs) Buffers(btc int) []Buffer {
 }
 
 // SizesOf gives the sizes of the activation buffers for a batch size and a sequence length.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func SizesOf(cfg Config, batch, seqLen int) ActSizes {
 	var (
 		bt  = batch * seqLen
@@ -920,6 +1144,10 @@ func SizesOf(cfg Config, batch, seqLen int) ActSizes {
 
 // EvalSizesOf gives the sizes of the activation buffers in eval mode: one block of
 // activations for all blocks, logits for max(B, T) rows, and no probabilities.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func EvalSizesOf(cfg Config, batch, seqLen int) ActSizes {
 	var (
 		s = SizesOf(cfg, batch, seqLen)
@@ -938,6 +1166,9 @@ func EvalSizesOf(cfg Config, batch, seqLen int) ActSizes {
 }
 
 // ActSizesOf gives the buffer sizes of the mode of the model (train or eval).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ActSizesOf(m *GPT, batch, seqLen int) ActSizes {
 	if m.eval {
 		return EvalSizesOf(m.cfg, batch, seqLen)
@@ -948,6 +1179,9 @@ func ActSizesOf(m *GPT, batch, seqLen int) ActSizes {
 
 // KeptLayer gives the buffer index of block l: l in train mode, 0 in eval mode (all
 // blocks use the same buffers).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func KeptLayer(m *GPT, l int) int {
 	if m.eval {
 		return 0
@@ -958,6 +1192,9 @@ func KeptLayer(m *GPT, l int) int {
 
 // LayerSlice gives the part of an all-layers tensor that belongs to layer l; an empty
 // tensor gives nil.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func LayerSlice(t []float32, l, n int) []float32 {
 	if len(t) == 0 {
 		return nil

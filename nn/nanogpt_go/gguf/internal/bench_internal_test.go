@@ -17,11 +17,17 @@ import (
 )
 
 // F32Bytes is the size of a float32 value.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 const (
 	F32Bytes = 4
 )
 
 // BlockValues is the number of values of BenchmarkBlocks: a 768 x 768 matrix of GPT-2.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 const (
 	BlockValues = 768 * 768
 )
@@ -29,6 +35,9 @@ const (
 // BenchContext, BenchLayers, BenchHeads and BenchEmbd are the size of the model of the
 // file benchmarks: the GPT-2 vocabulary with 4 small layers. n_embd is a multiple of the
 // block of Q1_0.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 const (
 	BenchContext = 256
 	BenchLayers  = 4
@@ -37,6 +46,9 @@ const (
 )
 
 // ExportTypes are the types of the matrices that Export writes.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func ExportTypes() []Type {
 	return []Type{TypeF32, TypeF16, TypeQ8_0, TypeQ4_0, TypeQ1_0}
 }
@@ -44,6 +56,10 @@ func ExportTypes() []Type {
 // BenchmarkBlocks measures Dequantize of 768 x 768 values for each type that the reader
 // knows, and Quantize for each type that Export writes; the bytes are the float32 values.
 // The types that Quantize cannot write get random blocks.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func BenchmarkBlocks(b *testing.B) {
 	x := make([]float32, BlockValues)
 	for i := range x {
@@ -88,6 +104,9 @@ func BenchmarkBlocks(b *testing.B) {
 
 // BlockData gives the raw bytes of x as type typ: Quantize for the types that Export writes,
 // else random bytes of the same size.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BlockData(b *testing.B, typ Type, x []float32) []byte {
 	b.Helper()
 
@@ -113,6 +132,9 @@ func BlockData(b *testing.B, typ Type, x []float32) []byte {
 
 // BenchVocab gives the vocabulary of GPT-2, or skips the benchmark if vocab/gpt2.bin is not
 // there.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchVocab(b *testing.B) *tokenizer.Vocab {
 	b.Helper()
 
@@ -125,6 +147,9 @@ func BenchVocab(b *testing.B) *tokenizer.Vocab {
 }
 
 // BenchModel gives a model with the vocabulary of GPT-2 and BenchLayers layers, with biases.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchModel(v *tokenizer.Vocab) *gpt.GPT {
 	m := gpt.New(gpt.NewConfig(BenchContext, v.Size()).
 		WithLayers(BenchLayers, BenchHeads, BenchEmbd).
@@ -135,6 +160,9 @@ func BenchModel(v *tokenizer.Vocab) *gpt.GPT {
 }
 
 // FileSize gives the size of a file.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func FileSize(b *testing.B, path string) int64 {
 	b.Helper()
 
@@ -148,6 +176,9 @@ func FileSize(b *testing.B, path string) int64 {
 
 // BenchmarkExport measures Export of the model of BenchModel for each type of the matrices.
 // The bytes are the bytes of the file.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkExport(b *testing.B) {
 	var (
 		v = BenchVocab(b)
@@ -178,6 +209,9 @@ func BenchmarkExport(b *testing.B) {
 
 // BenchmarkEncodeFile measures Builder.Encode of the model of BenchModel with Q8_0 matrices
 // to memory, without the file system. The bytes are the bytes of the file.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkEncodeFile(b *testing.B) {
 	var (
 		v   = BenchVocab(b)
@@ -207,11 +241,17 @@ func BenchmarkEncodeFile(b *testing.B) {
 }
 
 // LoadFunc is the type of Load and LoadFloat.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 type LoadFunc func(path string) (*gpt.GPT, *tokenizer.Vocab, error)
 
 // BenchmarkLoad measures Load (the quantized matrices stay quantized) and LoadFloat (all
 // float32) of the model of BenchModel for each type of the matrices. The bytes are the bytes
 // of the file.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkLoad(b *testing.B) {
 	var (
 		v   = BenchVocab(b)
@@ -246,6 +286,9 @@ func BenchmarkLoad(b *testing.B) {
 
 // ThreadsLayers and ThreadsEmbd are the size of the model of BenchmarkThreads: the vocabulary
 // of GPT-2 and 32 million values.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 const (
 	ThreadsLayers = 4
 	ThreadsEmbd   = 512
@@ -253,6 +296,9 @@ const (
 
 // BenchmarkThreads measures Export and Load of a larger model with 1 goroutine, 2 and one for
 // each CPU. The bytes are the bytes of the file.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func BenchmarkThreads(b *testing.B) {
 	var (
 		v = BenchVocab(b)
@@ -306,6 +352,9 @@ func BenchmarkThreads(b *testing.B) {
 // BPEVocab, which makes the vocabulary from the tokens and the merge rules of a file
 // without the key nanogpt_go.vocab ("bpe"), as a file of llama.cpp. The bytes are the bytes
 // of the vocabulary file of package tokenizer.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkVocab(b *testing.B) {
 	var (
 		v    = BenchVocab(b)
@@ -354,6 +403,9 @@ func BenchmarkVocab(b *testing.B) {
 // BenchmarkOpen measures Open of the file of BenchmarkLoad with Q8_0 matrices: the header,
 // the keys (with the vocabulary) and the tensor list. The bytes are the bytes before the
 // tensor data.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkOpen(b *testing.B) {
 	var (
 		v    = BenchVocab(b)

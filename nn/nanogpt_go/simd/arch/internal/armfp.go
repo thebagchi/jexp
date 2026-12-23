@@ -6,6 +6,9 @@ import (
 
 // The classes of an Arm float: zero, finite and not zero, infinity, quiet NaN,
 // signaling NaN.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	FPClassZero = iota
 	FPClassFinite
@@ -16,6 +19,9 @@ const (
 
 // The place of the quiet bit of a NaN below the top bit of the significand, and the sign
 // of the comparison that FPMinMax wins: max or min.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	FPQuietBelow = 2
 	FPWantMax    = 1
@@ -23,6 +29,9 @@ const (
 )
 
 // The rounding modes of the pseudocode of Arm.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	FPRounding_TIEEVEN = RoundNearest
 	FPRounding_POSINF  = RoundUp
@@ -34,6 +43,9 @@ const (
 
 // ArmFloat is an unpacked Arm float: its bits, width and format, class, sign and value
 // (exact; zero for a NaN or an infinity).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type ArmFloat struct {
 	bits  *big.Int
 	w     int
@@ -44,6 +56,9 @@ type ArmFloat struct {
 }
 
 // FPKindOf gives the float format of w bits: half, single or double precision.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPKindOf(w int) Kind {
 	switch w {
 	case WordBits:
@@ -56,11 +71,17 @@ func FPKindOf(w int) Kind {
 }
 
 // FPField gives bit i of FPCR as a truth value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPField(fpcr V, i int) bool {
 	return fpcr.Bits(ArmCtlBits).Bit(i) == 1
 }
 
 // FPRoundingMode gives the rounding mode of FPCR.RMode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPRoundingMode(fpcr V) int {
 	modes := []int{FPRounding_TIEEVEN, FPRounding_POSINF, FPRounding_NEGINF, FPRounding_ZERO}
 
@@ -68,12 +89,18 @@ func FPRoundingMode(fpcr V) int {
 }
 
 // FlushToZero tells whether FPCR flushes the denormals of a format of w bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FlushToZero(fpcr V, w int) bool {
 	return FlushToZeroK(fpcr, FPKindOf(w))
 }
 
 // FlushToZeroK tells whether FPCR flushes the denormals of format k: FZ16 for half
 // precision, FZ for the others (bfloat16 too).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FlushToZeroK(fpcr V, k Kind) bool {
 	if k == KF16 {
 		return FPField(fpcr, FPCRFZ16)
@@ -84,11 +111,17 @@ func FlushToZeroK(fpcr V, k Kind) bool {
 
 // FPUnpack unpacks the bits of a float of their width, with the denormals flushed to zero
 // when FPCR asks.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPUnpack(x, fpcr V) ArmFloat {
 	return FPUnpackK(x, FPKindOf(x.w), fpcr)
 }
 
 // FPUnpackK unpacks the bits of a float of format k.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPUnpackK(x V, k Kind, fpcr V) ArmFloat {
 	var (
 		l    = LayoutOf(k)
@@ -120,6 +153,9 @@ func FPUnpackK(x V, k Kind, fpcr V) ArmFloat {
 
 // FPTopClass gives the class of a float whose exponent is all ones, of its fraction:
 // infinity, quiet NaN or signaling NaN.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPTopClass(frac *big.Int, l Layout) int {
 	switch {
 	case frac.Sign() == 0:
@@ -132,11 +168,17 @@ func FPTopClass(frac *big.Int, l Layout) int {
 }
 
 // FPQuietBit gives the place of the quiet bit of a NaN of layout l.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPQuietBit(l Layout) int {
 	return l.mant - FPQuietBelow
 }
 
 // FPHasClass tells whether one of the floats is of the class.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPHasClass(class int, ops ...ArmFloat) bool {
 	for _, a := range ops {
 		if a.class == class {
@@ -148,11 +190,18 @@ func FPHasClass(class int, ops ...ArmFloat) bool {
 }
 
 // IsNaNClass tells whether the float is a NaN.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (a ArmFloat) IsNaNClass() bool {
 	return a.class == FPClassQNaN || a.class == FPClassSNaN
 }
 
 // FPDefaultNaN gives the default NaN of w bits: positive, quiet, no payload.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func FPDefaultNaN(w int) V {
 	var (
 		l = LayoutOf(FPKindOf(w))
@@ -163,6 +212,9 @@ func FPDefaultNaN(w int) V {
 }
 
 // FPInfinity gives the infinity of the sign in w bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPInfinity(neg bool, w int) V {
 	l := LayoutOf(FPKindOf(w))
 
@@ -170,11 +222,18 @@ func FPInfinity(neg bool, w int) V {
 }
 
 // FPZero gives the zero of the sign in w bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPZero(sign V, w int) V {
 	return FPSign(Zeros(w), sign.B())
 }
 
 // FPMaxNormal gives the largest finite float of the sign in w bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func FPMaxNormal(neg bool, w int) V {
 	var (
 		l = LayoutOf(FPKindOf(w))
@@ -185,11 +244,17 @@ func FPMaxNormal(neg bool, w int) V {
 }
 
 // FPSign gives the float with its sign bit set to neg.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPSign(x V, neg bool) V {
 	return x.Set(x.w-1, x.w-1, Bool(neg))
 }
 
 // FPQuiet gives the NaN quiet, or the default NaN when FPCR.DN is set.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPQuiet(a ArmFloat, fpcr V) V {
 	if FPField(fpcr, FPCRDN) {
 		return FPDefaultNaN(a.w)
@@ -202,6 +267,9 @@ func FPQuiet(a ArmFloat, fpcr V) V {
 
 // FPProcessNaNs gives the NaN that an operation with these operands gives, and tells
 // whether there is one: the first signaling NaN quieted, else the first quiet NaN.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPProcessNaNs(fpcr V, ops ...ArmFloat) (V, bool) {
 	for _, class := range []int{FPClassSNaN, FPClassQNaN} {
 		for _, a := range ops {
@@ -216,11 +284,18 @@ func FPProcessNaNs(fpcr V, ops ...ArmFloat) (V, bool) {
 
 // FPRoundValue rounds an exact value to a float of w bits in a rounding mode, with the
 // results below the smallest normal flushed to zero when FPCR asks.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPRoundValue(f *big.Float, w int, fpcr V, mode int) V {
 	return FPRoundK(f, FPKindOf(w), fpcr, mode)
 }
 
 // FPRoundK rounds an exact value to a float of format k.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func FPRoundK(f *big.Float, k Kind, fpcr V, mode int) V {
 	w := KindBits(k)
 	if f.Sign() == 0 {
@@ -242,16 +317,25 @@ func FPRoundK(f *big.Float, k Kind, fpcr V, mode int) V {
 }
 
 // FPExactZero gives the zero that an exact sum of zero takes: negative when rounding down.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPExactZero(fpcr V, w int) V {
 	return FPSign(Zeros(w), FPRoundingMode(fpcr) == FPRounding_NEGINF)
 }
 
 // FPAdd gives a + b.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPAdd(a, b, fpcr V) V {
 	return FPAddMode(a, b, fpcr, FPRoundingMode(fpcr))
 }
 
 // FPAddMode gives a + b rounded in a rounding mode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPAddMode(a, b, fpcr V, mode int) V {
 	x, y := FPUnpack(a, fpcr), FPUnpack(b, fpcr)
 	if nan, ok := FPProcessNaNs(fpcr, x, y); ok {
@@ -262,6 +346,9 @@ func FPAddMode(a, b, fpcr V, mode int) V {
 }
 
 // FPSub gives a - b; a NaN keeps its sign.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPSub(a, b, fpcr V) V {
 	x, y := FPUnpack(a, fpcr), FPUnpack(b, fpcr)
 	if nan, ok := FPProcessNaNs(fpcr, x, y); ok {
@@ -272,6 +359,9 @@ func FPSub(a, b, fpcr V) V {
 }
 
 // Negated gives the float of the other sign.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (a ArmFloat) Negated() ArmFloat {
 	a.neg = !a.neg
 	a.f = NewFloat().Neg(a.f)
@@ -281,6 +371,9 @@ func (a ArmFloat) Negated() ArmFloat {
 }
 
 // FPAddOf gives x + y of two floats that are not NaNs, rounded in a rounding mode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPAddOf(x, y ArmFloat, fpcr V, mode int) V {
 	switch {
 	case x.class == FPClassInf && y.class == FPClassInf && x.neg != y.neg:
@@ -302,11 +395,17 @@ func FPAddOf(x, y ArmFloat, fpcr V, mode int) V {
 }
 
 // FPMul gives a * b.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPMul(a, b, fpcr V) V {
 	return FPMulMode(a, b, fpcr, FPRoundingMode(fpcr))
 }
 
 // FPMulMode gives a * b rounded in a rounding mode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPMulMode(a, b, fpcr V, mode int) V {
 	x, y := FPUnpack(a, fpcr), FPUnpack(b, fpcr)
 	if nan, ok := FPProcessNaNs(fpcr, x, y); ok {
@@ -317,6 +416,9 @@ func FPMulMode(a, b, fpcr V, mode int) V {
 }
 
 // FPMulX gives a * b, with 2 of the sign of the product for infinity times zero.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPMulX(a, b, fpcr V) V {
 	x, y := FPUnpack(a, fpcr), FPUnpack(b, fpcr)
 	if nan, ok := FPProcessNaNs(fpcr, x, y); ok {
@@ -333,6 +435,9 @@ func FPMulX(a, b, fpcr V) V {
 }
 
 // FPInfZero tells whether one float is an infinity and the other a zero.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPInfZero(x, y ArmFloat) bool {
 	return x.class == FPClassInf && y.class == FPClassZero ||
 		x.class == FPClassZero && y.class == FPClassInf
@@ -340,6 +445,9 @@ func FPInfZero(x, y ArmFloat) bool {
 
 // FPMulOf gives x * y of two floats that are not NaNs, rounded in a rounding mode;
 // infinity times zero gives the default NaN.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPMulOf(x, y ArmFloat, fpcr V, mode int) V {
 	neg := x.neg != y.neg
 
@@ -356,6 +464,9 @@ func FPMulOf(x, y ArmFloat, fpcr V, mode int) V {
 }
 
 // FPDiv gives a / b.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPDiv(a, b, fpcr V) V {
 	x, y := FPUnpack(a, fpcr), FPUnpack(b, fpcr)
 	if nan, ok := FPProcessNaNs(fpcr, x, y); ok {
@@ -378,16 +489,25 @@ func FPDiv(a, b, fpcr V) V {
 }
 
 // FPMulAdd gives addend + a*b, rounded once, in the width of the addend.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPMulAdd(addend, a, b, fpcr V) V {
 	return FPMulAddOf(FPUnpack(addend, fpcr), FPUnpack(a, fpcr), FPUnpack(b, fpcr), fpcr)
 }
 
 // FPMulAddH gives addend + a*b for half-precision a and b and a single-precision addend.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPMulAddH(addend, a, b, fpcr V) V {
 	return FPMulAdd(addend, a, b, fpcr)
 }
 
 // FPMulAddOf gives z + x*y, rounded once, in the width of z.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPMulAddOf(z, x, y ArmFloat, fpcr V) V {
 	infZero := FPInfZero(x, y)
 
@@ -414,6 +534,9 @@ func FPMulAddOf(z, x, y ArmFloat, fpcr V) V {
 
 // FPMulAddSpecial gives z + x*y of the operands that are not NaNs when it is an infinity,
 // the default NaN or a zero of the sign of both terms, and tells whether it is.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPMulAddSpecial(z, x, y ArmFloat) (V, bool) {
 	var (
 		pneg = x.neg != y.neg
@@ -438,6 +561,9 @@ func FPMulAddSpecial(z, x, y ArmFloat) (V, bool) {
 
 // FPConvertNaNTo gives a NaN in w bits: the same NaN when it has that width, else with its
 // sign and the top bits of its payload.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPConvertNaNTo(nan V, w int, fpcr V) V {
 	if nan.w == w {
 		return nan
@@ -448,11 +574,17 @@ func FPConvertNaNTo(nan V, w int, fpcr V) V {
 
 // FPConvertNaN gives the NaN in w bits, quiet, with its sign and the top bits of its
 // payload, or the default NaN when FPCR.DN is set.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPConvertNaN(a ArmFloat, w int, fpcr V) V {
 	return FPConvertNaNK(a, FPKindOf(w), fpcr)
 }
 
 // FPConvertNaNK gives the NaN in format k.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPConvertNaNK(a ArmFloat, k Kind, fpcr V) V {
 	w := KindBits(k)
 	if FPField(fpcr, FPCRDN) {
@@ -478,27 +610,42 @@ func FPConvertNaNK(a ArmFloat, k Kind, fpcr V) V {
 }
 
 // FPMax gives the larger of a and b, FPMin the smaller; +0 is larger than -0.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPMax(a, b, fpcr V) V {
 	return FPMinMax(FPUnpack(a, fpcr), FPUnpack(b, fpcr), FPWantMax, fpcr)
 }
 
 // FPMin gives the smaller of a and b.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPMin(a, b, fpcr V) V {
 	return FPMinMax(FPUnpack(a, fpcr), FPUnpack(b, fpcr), FPWantMin, fpcr)
 }
 
 // FPMaxNum gives the larger of a and b, or the number when the other is a quiet NaN.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPMaxNum(a, b, fpcr V) V {
 	return FPMinMaxNum(a, b, FPWantMax, fpcr)
 }
 
 // FPMinNum gives the smaller of a and b, or the number when the other is a quiet NaN.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPMinNum(a, b, fpcr V) V {
 	return FPMinMaxNum(a, b, FPWantMin, fpcr)
 }
 
 // FPMinMaxNum gives the larger (want FPWantMax) or smaller (FPWantMin) of a and b, a quiet
 // NaN against a number read as the infinity that loses.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPMinMaxNum(a, b V, want int, fpcr V) V {
 	x, y := FPUnpack(a, fpcr), FPUnpack(b, fpcr)
 
@@ -513,6 +660,9 @@ func FPMinMaxNum(a, b V, want int, fpcr V) V {
 }
 
 // FPMinMax gives the larger (want FPWantMax) or smaller (FPWantMin) of x and y.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPMinMax(x, y ArmFloat, want int, fpcr V) V {
 	if nan, ok := FPProcessNaNs(fpcr, x, y); ok {
 		return nan
@@ -543,6 +693,9 @@ func FPMinMax(x, y ArmFloat, want int, fpcr V) V {
 }
 
 // FPCompareValue compares two floats that are not NaNs: -1, 0 or +1.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPCompareValue(x, y ArmFloat) int {
 	rank := func(a ArmFloat) int {
 		switch {
@@ -563,16 +716,25 @@ func FPCompareValue(x, y ArmFloat) int {
 }
 
 // FPAbs gives the float with its sign bit clear.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPAbs(a V, _ ...V) V {
 	return FPSign(a, false)
 }
 
 // FPNeg gives the float with its sign bit inverted.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPNeg(a V, _ ...V) V {
 	return FPSign(a, a.Bits(a.w).Bit(a.w-1) == 0)
 }
 
 // FPSqrt gives the square root.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPSqrt(a, fpcr V) V {
 	x := FPUnpack(a, fpcr)
 	if nan, ok := FPProcessNaNs(fpcr, x); ok {
@@ -592,6 +754,9 @@ func FPSqrt(a, fpcr V) V {
 }
 
 // FPCompareEQ tells whether a equals b; a NaN equals nothing.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPCompareEQ(a, b, fpcr V) bool {
 	c, ok := FPCompareOf(a, b, fpcr)
 
@@ -599,6 +764,9 @@ func FPCompareEQ(a, b, fpcr V) bool {
 }
 
 // FPCompareGE tells whether a >= b.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPCompareGE(a, b, fpcr V) bool {
 	c, ok := FPCompareOf(a, b, fpcr)
 
@@ -606,6 +774,9 @@ func FPCompareGE(a, b, fpcr V) bool {
 }
 
 // FPCompareGT tells whether a > b.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPCompareGT(a, b, fpcr V) bool {
 	c, ok := FPCompareOf(a, b, fpcr)
 
@@ -613,6 +784,9 @@ func FPCompareGT(a, b, fpcr V) bool {
 }
 
 // FPCompareOf compares a and b, and tells whether neither is a NaN.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPCompareOf(a, b, fpcr V) (int, bool) {
 	x, y := FPUnpack(a, fpcr), FPUnpack(b, fpcr)
 	if x.IsNaNClass() || y.IsNaNClass() {
@@ -623,6 +797,9 @@ func FPCompareOf(a, b, fpcr V) (int, bool) {
 }
 
 // FPRoundInt rounds the float to an integral float in a rounding mode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPRoundInt(a, fpcr V, mode int, _ bool) V {
 	x := FPUnpack(a, fpcr)
 	if nan, ok := FPProcessNaNs(fpcr, x); ok {
@@ -646,6 +823,10 @@ func FPRoundInt(a, fpcr V, mode int, _ bool) V {
 
 // FPRoundIntN rounds the float to an integral float that fits a signed integer of n bits;
 // a NaN, an infinity or a value out of range gives -2^(n-1).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func FPRoundIntN(a, fpcr V, mode, n int) V {
 	var (
 		x   = FPUnpack(a, fpcr)
@@ -673,6 +854,10 @@ func FPRoundIntN(a, fpcr V, mode, n int) V {
 }
 
 // RoundSigned rounds a value to an integer in a rounding mode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func RoundSigned(f *big.Float, mode int) *big.Float {
 	var (
 		neg = f.Signbit()
@@ -688,6 +873,9 @@ func RoundSigned(f *big.Float, mode int) *big.Float {
 
 // FPToFixed gives the float times 2^fbits as an integer of w bits, rounded in a rounding
 // mode and saturated, unsigned or signed; a NaN gives 0.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 //
 //nolint:revive // the arguments of FPToFixed of the pseudocode
 func FPToFixed(a V, fbits int, unsigned bool, fpcr V, mode, w int) V {
@@ -715,6 +903,9 @@ func FPToFixed(a V, fbits int, unsigned bool, fpcr V, mode, w int) V {
 // FixedToFP gives the integer of the bits, unsigned or signed, divided by 2^fbits, as a
 // float of w bits rounded in a rounding mode.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //nolint:revive // the arguments of FixedToFP of the pseudocode
 func FixedToFP(a V, fbits int, unsigned bool, fpcr V, mode, w int) V {
 	v := NewFloat().SetInt(IntOf(ArmInt(a, unsigned)))
@@ -726,21 +917,33 @@ func FixedToFP(a V, fbits int, unsigned bool, fpcr V, mode, w int) V {
 }
 
 // FPConvert converts the float to a float of w bits, rounded by FPCR.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPConvert(a, fpcr V, w int) V {
 	return FPConvertK(FPUnpack(a, fpcr), FPKindOf(w), fpcr, FPRoundingMode(fpcr))
 }
 
 // FPConvertMode converts the float to a float of w bits in a rounding mode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPConvertMode(a, fpcr V, mode, w int) V {
 	return FPConvertK(FPUnpack(a, fpcr), FPKindOf(w), fpcr, mode)
 }
 
 // FPConvertBF converts a single-precision float to bfloat16, rounded by FPCR.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPConvertBF(a, fpcr V, _ ...int) V {
 	return FPConvertK(FPUnpack(a, fpcr), KBF16, fpcr, FPRoundingMode(fpcr))
 }
 
 // FPConvertK converts an unpacked float to format k in a rounding mode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPConvertK(x ArmFloat, k Kind, fpcr V, mode int) V {
 	w := KindBits(k)
 

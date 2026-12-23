@@ -8,11 +8,17 @@ import (
 )
 
 // SameFloat tells if two float32 values have the same bits, or if both are NaN.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func SameFloat(a, b float32) bool {
 	return math.Float32bits(a) == math.Float32bits(b) || (a != a && b != b)
 }
 
 // TestDecodeHalf compares DecodeF16 with HalfToFloat for all float16 values.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func TestDecodeHalf(t *testing.T) {
 	t.Parallel()
 
@@ -37,6 +43,9 @@ func TestDecodeHalf(t *testing.T) {
 // TestEncodeHalf compares EncodeF16 with FloatToHalf: for the float32 values near each
 // float16 value and near each middle of two of them, where the rounding changes, and for
 // values of all sizes.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func TestEncodeHalf(t *testing.T) {
 	t.Parallel()
 
@@ -69,6 +78,10 @@ func TestEncodeHalf(t *testing.T) {
 
 // TestUnknownType reads a tensor with a type that this package does not know and a very large
 // size: ReadTensor must give an error before it asks for the memory.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func TestUnknownType(t *testing.T) {
 	t.Parallel()
 

@@ -23,6 +23,9 @@ import (
 )
 
 // Defaults: the CPU example of the nanoGPT README.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	DefLayers    = 4
 	DefHeads     = 4
@@ -38,12 +41,18 @@ const (
 // FlopsPerParam is the number of FLOPs per parameter and per token for the forward and
 // the backward pass; FlopsAttention is the factor of the attention FLOPs, as
 // estimate_mfu in model.py: 6*N + 12*L*C*T for each token.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	FlopsPerParam  = 6
 	FlopsAttention = 12
 )
 
 // Units for the report.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	MsPerSecond = 1e3
 	PerGiga     = 1e9
@@ -52,6 +61,9 @@ const (
 )
 
 // AdamW settings of the benchmark (the values do not change the speed).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	BenchLR    = 1e-3
 	BenchBeta1 = 0.9
@@ -60,12 +72,18 @@ const (
 )
 
 // ErrOption is the error for an option value that is not correct.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrOption = errors.New("bad option")
 )
 
 // Options are the size of the model and the settings of the measurement. Without threads or
 // kernels, the measurement uses the values of gpt.Exec.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Options struct {
 	cfg           gpt.Config
 	batch         int
@@ -76,11 +94,17 @@ type Options struct {
 }
 
 // Times are the durations of the parts of the iterations.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Times struct {
 	forward, backward, update, iter []time.Duration
 }
 
 // NewOptions gives the options to measure a model of the size cfg with a batch size.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewOptions(cfg gpt.Config, batchSize int) Options {
 	return Options{
 		cfg:     cfg,
@@ -95,6 +119,9 @@ func NewOptions(cfg gpt.Config, batchSize int) Options {
 
 // WithIters gives o with the number of measured iterations and the number of iterations
 // before the measurement. The default is 20, 3.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithIters(iters, warmup int) Options {
 	o.iters, o.warmup = iters, warmup
 
@@ -102,6 +129,9 @@ func (o Options) WithIters(iters, warmup int) Options {
 }
 
 // WithThreads gives o with a measurement for each thread count.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithThreads(counts ...int) Options {
 	o.threads = counts
 
@@ -109,6 +139,9 @@ func (o Options) WithThreads(counts ...int) Options {
 }
 
 // WithKernels gives o with a measurement for each kernel set, for example "neon", "go".
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithKernels(names ...string) Options {
 	o.kernels = names
 
@@ -116,6 +149,9 @@ func (o Options) WithKernels(names ...string) Options {
 }
 
 // WithProfile gives o with a file for the CPU profile (go tool pprof).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithProfile(path string) Options {
 	o.profile = path
 
@@ -123,6 +159,9 @@ func (o Options) WithProfile(path string) Options {
 }
 
 // RunArgs reads the command line arguments and measures the speed.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RunArgs(args []string, ex gpt.Exec) error {
 	opt, err := ParseOptions(args)
 	if err != nil {
@@ -133,6 +172,9 @@ func RunArgs(args []string, ex gpt.Exec) error {
 }
 
 // Run prints one result line for each kernel set and thread count.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Run(opt Options, ex gpt.Exec) error {
 	if err := Validate(&opt); err != nil {
 		return err
@@ -167,6 +209,9 @@ func Run(opt Options, ex gpt.Exec) error {
 }
 
 // Validate checks the ranges of the options.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Validate(opt *Options) error {
 	c := opt.cfg
 
@@ -190,6 +235,10 @@ func Validate(opt *Options) error {
 }
 
 // ParseOptions reads the options of the command line.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func ParseOptions(args []string) (Options, error) {
 	fs := flag.NewFlagSet("bench", flag.ContinueOnError)
 
@@ -241,6 +290,10 @@ func ParseOptions(args []string) (Options, error) {
 }
 
 // ParseCounts reads a list of thread counts separated by commas.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func ParseCounts(list string) ([]int, error) {
 	var (
 		fields = strings.Split(list, ",")
@@ -261,6 +314,9 @@ func ParseCounts(list string) ([]int, error) {
 
 // KernelNames gives the kernel sets to measure: those of the options, else the one of ex (""
 // is the best set of this CPU).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func KernelNames(opt *Options, ex gpt.Exec) []string {
 	if len(opt.kernels) > 0 {
 		return opt.kernels
@@ -271,6 +327,9 @@ func KernelNames(opt *Options, ex gpt.Exec) []string {
 
 // ThreadCounts gives the thread counts to measure: those of the options, else the one of ex,
 // else the default of the model (one for each CPU).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ThreadCounts(opt *Options, ex gpt.Exec) []int {
 	switch {
 	case len(opt.threads) > 0:
@@ -284,6 +343,9 @@ func ThreadCounts(opt *Options, ex gpt.Exec) []int {
 
 // Measure runs warmup + iters training iterations and gives the times of the measured
 // iterations.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Measure(m *gpt.GPT, opt Options) Times {
 	b, t := opt.batch, opt.cfg.BlockSize()
 	rng := rand.New(rand.NewPCG(DefSeed, DefSeed))
@@ -330,6 +392,9 @@ func Measure(m *gpt.GPT, opt Options) Times {
 }
 
 // StartProfile starts the CPU profile; the returned function stops it.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func StartProfile(path string) (func(), error) {
 	f, err := os.Create(path)
 	if err != nil {
@@ -350,12 +415,18 @@ func StartProfile(path string) (func(), error) {
 }
 
 // Writer writes the report; it keeps the first write error.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Writer struct {
 	w   io.Writer
 	err error
 }
 
 // Printf writes to the output.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *Writer) Printf(format string, args ...any) {
 	if _, err := fmt.Fprintf(w.w, format, args...); err != nil && w.err == nil {
 		w.err = fmt.Errorf("bench: write: %w", err)
@@ -363,6 +434,10 @@ func (w *Writer) Printf(format string, args ...any) {
 }
 
 // Header writes the model size and the column names.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (w *Writer) Header(m *gpt.GPT, opt Options) {
 	var (
 		c   = opt.cfg
@@ -379,6 +454,10 @@ func (w *Writer) Header(m *gpt.GPT, opt Options) {
 }
 
 // Result writes the line of one thread count.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (w *Writer) Result(m *gpt.GPT, opt Options, r Times) {
 	var (
 		c      = opt.cfg
@@ -403,6 +482,9 @@ func (w *Writer) Result(m *gpt.GPT, opt Options, r Times) {
 }
 
 // Median gives the median of the durations.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Median(d []time.Duration) time.Duration {
 	s := slices.Clone(d)
 	slices.Sort(s)
@@ -411,11 +493,17 @@ func Median(d []time.Duration) time.Duration {
 }
 
 // Ms gives a duration in milliseconds.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Ms(d time.Duration) float64 {
 	return d.Seconds() * MsPerSecond
 }
 
 // ToInt32 gives n as int32; a value out of the int32 range gives the nearest limit.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ToInt32(n int) int32 {
 	if n > math.MaxInt32 {
 		return math.MaxInt32

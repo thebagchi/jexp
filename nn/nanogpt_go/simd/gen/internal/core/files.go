@@ -7,18 +7,27 @@ import (
 )
 
 // DirMode and FileMode are the permissions of the work files.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	DirMode  = 0o755
 	FileMode = 0o644
 )
 
 // ModuleFile is the name of the file at the root of a Go module.
+//
+// Revisions:
+//   - 2026-12-17 21:47: initial creation
 const (
 	ModuleFile = "go.mod"
 )
 
 // ModuleRoot gives the root of the Go module of a directory: the directory, or the nearest
 // one above it, that has a go.mod file.
+//
+// Revisions:
+//   - 2026-12-17 21:47: initial creation
 func ModuleRoot(dir string) (string, error) {
 	root, err := filepath.Abs(dir)
 	if err != nil {
@@ -40,6 +49,9 @@ func ModuleRoot(dir string) (string, error) {
 }
 
 // WriteFile writes a file of the work or output directory.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func WriteFile(name string, data []byte) error {
 	if err := os.WriteFile(name, data, FileMode); err != nil {
 		return fmt.Errorf("write file: %w", err)
@@ -49,6 +61,9 @@ func WriteFile(name string, data []byte) error {
 }
 
 // ReadFile reads a file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ReadFile(name string) ([]byte, error) {
 	data, err := os.ReadFile(name)
 	if err != nil {
@@ -59,6 +74,9 @@ func ReadFile(name string) ([]byte, error) {
 }
 
 // MakeDir makes a directory and its parents.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func MakeDir(dir string) error {
 	if err := os.MkdirAll(dir, DirMode); err != nil {
 		return fmt.Errorf("make directory: %w", err)
@@ -68,6 +86,9 @@ func MakeDir(dir string) error {
 }
 
 // RemoveGlob removes the files that match the pattern.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RemoveGlob(pattern string) error {
 	files, err := Glob(pattern)
 	if err != nil {
@@ -84,6 +105,9 @@ func RemoveGlob(pattern string) error {
 }
 
 // Glob gives the files that match the pattern.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Glob(pattern string) ([]string, error) {
 	files, err := filepath.Glob(pattern)
 	if err != nil {

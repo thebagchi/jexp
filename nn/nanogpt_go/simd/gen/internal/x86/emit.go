@@ -14,6 +14,9 @@ import (
 
 // FeatureOf gives the CPU feature that names the header of an intrinsic: its first
 // CPUID other than AVX512VL, or its family.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FeatureOf(in *Intrinsic) string {
 	for _, c := range in.cpuids {
 		if c != "AVX512VL" {
@@ -29,6 +32,9 @@ func FeatureOf(in *Intrinsic) string {
 }
 
 // FileOf gives the name of the header file of a feature: avx512_fp16 is avx512fp16.h.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FileOf(feature string) string {
 	r := strings.NewReplacer("_", "", "-", "", ".", "")
 
@@ -36,6 +42,10 @@ func FileOf(feature string) string {
 }
 
 // ViewOf gives the template data of a macro.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
 func ViewOf(m Macro) core.MacroView {
 	var (
 		in = m.unit.in
@@ -68,6 +78,9 @@ func ViewOf(m Macro) core.MacroView {
 }
 
 // Signature gives the C declaration of an intrinsic.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Signature(in *Intrinsic) string {
 	params := make([]string, len(in.params))
 	for i, p := range in.params {
@@ -78,6 +91,9 @@ func Signature(in *Intrinsic) string {
 }
 
 // InstrList gives the instructions that the Intel data names for an intrinsic.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func InstrList(in *Intrinsic) string {
 	if len(in.instrs) == 0 {
 		return "a sequence"
@@ -93,6 +109,10 @@ func InstrList(in *Intrinsic) string {
 
 // Notes gives the notes of an intrinsic that the Intel data names in its description, in our
 // words. The generator does not copy the descriptions: the terms of Intel do not allow it.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
 func Notes(in *Intrinsic) string {
 	notes := map[string]string{
 		"[round_note]": "The rounding parameter rounds to nearest, down, up or toward " +
@@ -137,6 +157,9 @@ func Notes(in *Intrinsic) string {
 
 // WriteHeaders writes one header for each feature into dir, with the macros in the order
 // of the Intel data.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func WriteHeaders(dir, version string, macros []Macro) error {
 	if err := core.MakeDir(dir); err != nil {
 		return err
@@ -170,6 +193,10 @@ func WriteHeaders(dir, version string, macros []Macro) error {
 }
 
 // WriteHeader writes the header of one feature.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func WriteHeader(dir, feature, version string, macros []Macro) error {
 	views := make([]core.MacroView, 0, len(macros))
 	for _, m := range macros {
@@ -191,6 +218,9 @@ func WriteHeader(dir, feature, version string, macros []Macro) error {
 }
 
 // IntelVersion gives the version attribute of the Intel data file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IntelVersion(path string) string {
 	f, err := os.Open(path)
 	if err != nil {
@@ -214,11 +244,17 @@ func IntelVersion(path string) string {
 
 // VersionProbe is the number of bytes at the start of the data file that hold its
 // version.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	VersionProbe = 200
 )
 
 // SortChecks orders the macros as the units are ordered.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SortChecks(checks []MacroCheck, units []*Unit) {
 	at := map[*Unit]int{}
 	for i, u := range units {

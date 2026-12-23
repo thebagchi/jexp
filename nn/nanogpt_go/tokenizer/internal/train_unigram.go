@@ -21,6 +21,9 @@ import (
 )
 
 // The settings of the trainer, as in SentencePiece.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	EMSteps      = 2
 	ShrinkFactor = 0.75
@@ -31,6 +34,10 @@ const (
 
 // Piece is a token with its value: the logarithm of its probability. rank is its position in
 // the order of the texts of all first pieces.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 type Piece struct {
 	text  string
 	value float64
@@ -39,6 +46,10 @@ type Piece struct {
 
 // UnigramTrainer is the state of the trainer. unknown is the value of a character that is not
 // a piece. There is one worker for each goroutine.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 type UnigramTrainer struct {
 	words   []Word
 	pieces  []Piece
@@ -49,6 +60,9 @@ type UnigramTrainer struct {
 }
 
 // UnigramWorker has the buffers of a goroutine.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 type UnigramWorker struct {
 	lattice           *Lattice
 	edges             []Edge
@@ -59,6 +73,12 @@ type UnigramWorker struct {
 // tokens. The options give the size and the number of goroutines.
 //
 // Benchmark: BenchmarkTrain, BenchmarkTrainThreads.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func TrainUnigram(words []Word, base []string, o Options) (*Vocab, error) {
 	var (
 		threads = ThreadCount(o.threads)
@@ -99,6 +119,9 @@ func TrainUnigram(words []Word, base []string, o Options) (*Vocab, error) {
 }
 
 // IsChar tells if a text is one character.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsChar(text string) bool {
 	return len(FirstChar(text)) == len(text)
 }
@@ -108,6 +131,13 @@ func IsChar(text string) bool {
 // texts with other first characters.
 //
 // Benchmark: BenchmarkTrain, BenchmarkTrainThreads.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-20 22:14: count the texts of the unigram trainer faster
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func SeedPieces(words []Word, base []string, threads int) []Piece {
 	var (
 		parts = make([][]Piece, threads)
@@ -147,6 +177,9 @@ func SeedPieces(words []Word, base []string, threads int) []Piece {
 // RankPieces sets the ranks of the pieces: it puts them in the order of the texts.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func RankPieces(pieces []Piece) {
 	slices.SortFunc(pieces, func(a, b Piece) int {
 		return strings.Compare(a.text, b.text)
@@ -158,6 +191,10 @@ func RankPieces(pieces []Piece) {
 }
 
 // SortPieces puts the pieces in the order of the value, highest first, and then of the text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func SortPieces(pieces []Piece) {
 	slices.SortFunc(pieces, func(a, b Piece) int {
 		return cmp.Or(cmp.Compare(b.value, a.value), cmp.Compare(a.rank, b.rank))
@@ -167,6 +204,10 @@ func SortPieces(pieces []Piece) {
 // Lowest gives the lowest value of the pieces.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func Lowest(pieces []Piece) float64 {
 	low := 0.0
 	for _, p := range pieces {
@@ -179,6 +220,9 @@ func Lowest(pieces []Piece) float64 {
 // Order gives the ids of the pieces in the order of their texts.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func (t *UnigramTrainer) Order() []int32 {
 	places := make([]int32, t.first)
 	for id, p := range t.pieces {
@@ -199,6 +243,12 @@ func (t *UnigramTrainer) Order() []int32 {
 // Build makes the trie of the pieces, and the lattice of each goroutine.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func (t *UnigramTrainer) Build() error {
 	var (
 		texts  = make([]string, len(t.pieces))
@@ -226,6 +276,9 @@ func (t *UnigramTrainer) Build() error {
 
 // Edge is a token of a lattice, from byte start to byte end of a word. The id is NoToken for
 // a character that is not a piece.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Edge struct {
 	start, end int
 	id         int32
@@ -235,6 +288,13 @@ type Edge struct {
 // Edges adds all tokens of a word to edges, in the order of their starts.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-20 21:21: double-array trie for unigram and WordPiece
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func (t *UnigramTrainer) Edges(edges []Edge, word string) []Edge {
 	for at := 0; at < len(word); {
 		var (
@@ -273,6 +333,9 @@ func (t *UnigramTrainer) Edges(edges []Edge, word string) []Edge {
 }
 
 // LogAdd gives log(e^a + e^b).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func LogAdd(a, b float64) float64 {
 	if a < b {
 		a, b = b, a
@@ -289,6 +352,11 @@ func LogAdd(a, b float64) float64 {
 // probability of each split (the forward-backward algorithm).
 //
 // Benchmark: BenchmarkTrain, BenchmarkTrainThreads.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func (t *UnigramTrainer) Expect() []float64 {
 	var (
 		expected = make([]float64, len(t.pieces))
@@ -316,6 +384,9 @@ func (t *UnigramTrainer) Expect() []float64 {
 // Shares adds the share of each piece in the splits of word i to shares.
 //
 // Benchmark: BenchmarkTrain, BenchmarkTrainThreads.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func (t *UnigramTrainer) Shares(w *UnigramWorker, shares []Share, i int) []Share {
 	var (
 		word              = t.words[i].text
@@ -353,6 +424,9 @@ func (t *UnigramTrainer) Shares(w *UnigramWorker, shares []Share, i int) []Share
 }
 
 // The constants of Digamma: the series is good for x from DigammaMin.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	DigammaMin = 7
 	DigammaMid = 0.5
@@ -365,6 +439,10 @@ const (
 // Digamma gives the derivative of log(gamma(x)) for x > 0.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func Digamma(x float64) float64 {
 	result := 0.0
 	for ; x < DigammaMin; x++ {
@@ -383,6 +461,12 @@ func Digamma(x float64) float64 {
 // rare pieces less probable (the Bayesian EM of SentencePiece).
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func (t *UnigramTrainer) Maximize(expected []float64) {
 	var (
 		pieces = t.pieces[:0]
@@ -411,6 +495,9 @@ func (t *UnigramTrainer) Maximize(expected []float64) {
 
 // Usage tells how the best splits of the words use a piece: the count, and the number of
 // words (with their counts) that have it.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Usage struct {
 	count, words float64
 	last         int
@@ -418,6 +505,9 @@ type Usage struct {
 
 // Usages has the usage of each piece, the sum of their counts, and the sum of the counts of all
 // words.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 type Usages struct {
 	pieces     []Usage
 	sum, total float64
@@ -426,6 +516,12 @@ type Usages struct {
 // Usages gives the usage of each piece.
 //
 // Benchmark: BenchmarkTrain, BenchmarkTrainThreads.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func (t *UnigramTrainer) Usages() *Usages {
 	var (
 		usages = &Usages{pieces: make([]Usage, len(t.pieces)), sum: 0, total: 0}
@@ -460,6 +556,9 @@ func (t *UnigramTrainer) Usages() *Usages {
 // Shares adds the tokens of the best split of word i, with a text, to shares.
 //
 // Benchmark: BenchmarkTrain, BenchmarkTrainThreads.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func (l *Lattice) Shares(shares []Share, text string, i int) []Share {
 	number := int32(i) //nolint:gosec // the text has less words
 
@@ -474,6 +573,9 @@ func (l *Lattice) Shares(shares []Share, text string, i int) []Share {
 
 // Add adds one use of the piece in a word with the count n. word is the number of the word,
 // from 1.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func (u *Usage) Add(n float64, word int) {
 	u.count += n
 
@@ -487,6 +589,12 @@ func (u *Usage) Add(n float64, word int) {
 // piece that no best split uses. It keeps all characters.
 //
 // Benchmark: BenchmarkTrain, BenchmarkTrainThreads.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func (t *UnigramTrainer) Prune(size int) {
 	var (
 		usages = t.Usages()
@@ -531,6 +639,9 @@ func (t *UnigramTrainer) Prune(size int) {
 // NoLoss for a character, and for a piece that no best split uses.
 //
 // Benchmark: BenchmarkTrain, BenchmarkTrainThreads.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func (u *Usages) Loss(text string, i int, lattice *Lattice) float64 {
 	use := u.pieces[i]
 	if IsChar(text) || use.count == 0 || !lattice.IsBest(text, i) {
@@ -555,11 +666,17 @@ func (u *Usages) Loss(text string, i int, lattice *Lattice) float64 {
 }
 
 // NoLoss is the loss of a piece that is not in the list to compare.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func NoLoss() float64 {
 	return math.Inf(-1)
 }
 
 // IsBest tells if the best split of the text of token i is the token itself.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func (l *Lattice) IsBest(text string, i int) bool {
 	path := l.Split(text)
 
@@ -570,6 +687,9 @@ func (l *Lattice) IsBest(text string, i int) bool {
 // there is always one: the characters.
 //
 // Benchmark: BenchmarkTrain, BenchmarkTrainThreads.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func (l *Lattice) Others(text string, i int) []LatticeEnd {
 	l.skip = int32(i) //nolint:gosec // less than IDMask
 	path := l.Split(text)
@@ -582,6 +702,11 @@ func (l *Lattice) Others(text string, i int) []LatticeEnd {
 // pieces. A byte that is not in the text gets the value of an unknown character.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (t *UnigramTrainer) Finish(base []string, size int) (*Vocab, error) {
 	SortPieces(t.pieces)
 

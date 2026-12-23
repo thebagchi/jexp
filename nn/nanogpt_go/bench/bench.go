@@ -10,9 +10,15 @@ import (
 
 // Options are the size of the model and the settings of the measurement. Each With method
 // gives a copy with other values.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Options = internal.Options
 
 // ErrOption is the error of Run and RunArgs for a value that is not correct.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrOption = internal.ErrOption
 )
@@ -30,6 +36,9 @@ var (
 //	if err := bench.Run(opt, gpt.NewExec()); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewOptions(cfg gpt.Config, batchSize int) Options {
 	return internal.NewOptions(cfg, batchSize)
 }
@@ -44,6 +53,9 @@ func NewOptions(cfg gpt.Config, batchSize int) Options {
 //	if err := bench.Run(opt, gpt.NewExec()); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Run(opt Options, ex gpt.Exec) error {
 	return internal.Run(opt, ex)
 }
@@ -56,6 +68,9 @@ func Run(opt Options, ex gpt.Exec) error {
 //	if err := bench.RunArgs(args, gpt.NewExec()); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RunArgs(args []string, ex gpt.Exec) error {
 	return internal.RunArgs(args, ex)
 }

@@ -9,6 +9,9 @@ import (
 
 // SortKeepTopK is KeepTopK with a sort of a copy of the scores (the code before
 // KthLargest).
+//
+// Revisions:
+//   - 2026-12-22 23:41: initial creation
 func SortKeepTopK(scores []float64, k int) {
 	if k <= 0 || k >= len(scores) {
 		return
@@ -29,6 +32,12 @@ func SortKeepTopK(scores []float64, k int) {
 // RefDrawToken is the token selection before SampleToken: the softmax of all scores (-Inf
 // after SortKeepTopK gets the probability 0) and one draw at random in the order of the
 // tokens.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-22 23:41: faster selection of the next token
+//   - 2026-12-23 18:51: select the next token on the float32 logits
 func RefDrawToken(scores []float64, rng *rand.Rand) int32 {
 	var (
 		top = slices.Max(scores)
@@ -70,6 +79,10 @@ func RefDrawToken(scores []float64, rng *rand.Rand) int32 {
 
 // TopKInputs gives logits of n values: random with many equal values, in increasing
 // order, and in decreasing order (the most changes of the heap).
+//
+// Revisions:
+//   - 2026-12-22 23:41: initial creation
+//   - 2026-12-23 18:51: select the next token on the float32 logits
 func TopKInputs(rng *rand.Rand, n int) [][]float32 {
 	var (
 		random = make([]float32, n)
@@ -87,6 +100,10 @@ func TopKInputs(rng *rand.Rand, n int) [][]float32 {
 }
 
 // TestKthLargest compares KthLargest with a sorted copy for each k from 1 to n.
+//
+// Revisions:
+//   - 2026-12-22 23:41: initial creation
+//   - 2026-12-23 18:51: select the next token on the float32 logits
 func TestKthLargest(t *testing.T) {
 	t.Parallel()
 
@@ -113,6 +130,9 @@ func TestKthLargest(t *testing.T) {
 // TestSampleToken compares SampleToken with the code before it (the scores, SortKeepTopK
 // and RefDrawToken) for each k from 0 to n+1 and 3 temperatures: with the same random
 // numbers both give the same tokens.
+//
+// Revisions:
+//   - 2026-12-23 18:51: initial creation
 func TestSampleToken(t *testing.T) {
 	t.Parallel()
 
@@ -137,6 +157,9 @@ func TestSampleToken(t *testing.T) {
 
 // CheckSampleToken checks 5 tokens of SampleToken against the code before it, for top k
 // and the temperature temp.
+//
+// Revisions:
+//   - 2026-12-23 18:51: initial creation
 func CheckSampleToken(t *testing.T, logits []float32, k int, temp float64) {
 	t.Helper()
 

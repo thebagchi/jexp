@@ -15,6 +15,10 @@ import (
 
 // TestEncode encodes README.md with several part sizes and goroutines, and checks that the
 // tokens give the text again and that they are the tokens of the parts.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestEncode(t *testing.T) {
 	t.Parallel()
 
@@ -50,6 +54,9 @@ func TestEncode(t *testing.T) {
 }
 
 // EncodeText runs Encode on a text and gives the token ids.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func EncodeText(t *testing.T, vocab *tokenizer.Vocab, text string, opt Options) []int32 {
 	t.Helper()
 
@@ -75,6 +82,9 @@ func EncodeText(t *testing.T, vocab *tokenizer.Vocab, text string, opt Options) 
 }
 
 // PartTokens encodes the parts of NextPart one after the other, without goroutines.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func PartTokens(t *testing.T, vocab *tokenizer.Vocab, text string, chunk int) []int32 {
 	t.Helper()
 
@@ -103,6 +113,9 @@ func PartTokens(t *testing.T, vocab *tokenizer.Vocab, text string, chunk int) []
 }
 
 // TestCutPoint checks the end of a part.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func TestCutPoint(t *testing.T) {
 	t.Parallel()
 

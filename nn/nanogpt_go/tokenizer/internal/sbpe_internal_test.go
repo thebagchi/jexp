@@ -11,6 +11,9 @@ import (
 )
 
 // TestTrainSuper checks the tokens of stage 2 with counts that are easy to find by hand.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func TestTrainSuper(t *testing.T) {
 	t.Parallel()
 
@@ -46,6 +49,9 @@ func TestTrainSuper(t *testing.T) {
 }
 
 // TestSuperRule checks each rule of a token of stage 2 at its limit.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
 func TestSuperRule(t *testing.T) {
 	t.Parallel()
 
@@ -72,6 +78,10 @@ func TestSuperRule(t *testing.T) {
 
 // TestTransition checks the two ends: a transition at the size gives the tokens of KindBytes,
 // and a transition out of the range gives an error.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestTransition(t *testing.T) {
 	t.Parallel()
 
@@ -111,12 +121,18 @@ func TestTransition(t *testing.T) {
 }
 
 // Digits are the ASCII digits.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 const (
 	Digits = "0123456789"
 )
 
 // IsSuperword tells if a text obeys the rules of stage 2. A token can be one number with the
 // space before it, but not a number with other text.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func IsSuperword(tok string) bool {
 	number := strings.Trim(strings.TrimPrefix(tok, " "), Digits) == ""
 
@@ -125,6 +141,10 @@ func IsSuperword(tok string) bool {
 }
 
 // TestSuperwords checks the rules for all tokens of stage 2 on readme.txt.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-22 09:57: a fixed text for the tokenizer benchmarks
 func TestSuperwords(t *testing.T) {
 	t.Parallel()
 
@@ -162,6 +182,10 @@ func TestSuperwords(t *testing.T) {
 
 // TestSuperCuts compares the encoder with a slow one that searches each full part between two
 // numbers for the pair with the lowest rank.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestSuperCuts(t *testing.T) {
 	t.Parallel()
 
@@ -209,6 +233,9 @@ func TestSuperCuts(t *testing.T) {
 }
 
 // EncodeSlow does stage 2 without the cuts of NearEntries.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func EncodeSlow(p *SuperBPE, text string) ([]int32, error) {
 	e := p.NewEncoder(nil)
 	if err := e.AddWords(text); err != nil {
@@ -231,6 +258,11 @@ func EncodeSlow(p *SuperBPE, text string) ([]int32, error) {
 
 // ReadReadme gives the text of testdata/readme.txt: a copy of README.md that does not change.
 // The results of the benchmarks depend on this text, thus an edit needs a new baseline.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-22 09:57: a fixed text for the tokenizer benchmarks
 func ReadReadme(tb testing.TB) string {
 	tb.Helper()
 

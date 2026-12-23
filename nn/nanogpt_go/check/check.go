@@ -9,6 +9,9 @@ import (
 
 // The errors of Run: ErrUsage for an empty list of files, ErrFormat for a file that is not a
 // reference file, and ErrFailed when the results are different.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrUsage  = internal.ErrUsage
 	ErrFormat = internal.ErrFormat
@@ -25,6 +28,9 @@ var (
 //	if err := check.Run(files, gpt.NewExec()); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Run(files []string, ex gpt.Exec) error {
 	return internal.Run(files, ex)
 }

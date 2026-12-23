@@ -7,6 +7,9 @@ package internal
 // 3 values in Go; sse does 4 values a step, then the rest in Go.
 
 // AdamLanesAVX2 and AdamLanesSSE are the numbers of values in one step of the kernels.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	AdamLanesAVX2 = 8
 	AdamLanesSSE  = 4
@@ -15,16 +18,26 @@ const (
 // AdamWAVX2Asm is the assembly part of AdamWAVX2: len(a.p) values, a multiple of 8. The
 // caller checks the bounds.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //go:noescape
 func AdamWAVX2Asm(a *AdamArgs)
 
 // AdamWSSEAsm is the assembly part of AdamWSSE: len(a.p) values, a multiple of 4. The
 // caller checks the bounds.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //go:noescape
 func AdamWSSEAsm(a *AdamArgs)
 
 // AdamWAVX2 is AdamWGo with AVX2, then SSE and Go for the rest.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func AdamWAVX2(a *AdamArgs) {
 	var (
 		n  = len(a.p)
@@ -41,6 +54,10 @@ func AdamWAVX2(a *AdamArgs) {
 }
 
 // AdamWSSE is AdamWGo with SSE, then Go for the rest.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func AdamWSSE(a *AdamArgs) {
 	var (
 		n  = len(a.p)

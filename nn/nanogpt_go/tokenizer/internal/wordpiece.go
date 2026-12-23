@@ -6,6 +6,9 @@ import (
 
 // Inside is the value of a WordPiece token that is only for the inside of a word. The other
 // tokens have the value 0.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	Inside = 1
 )
@@ -15,6 +18,10 @@ const (
 // There are 2 differences from BERT. The words come from the split pattern of GPT-2, with
 // the space before the word, so that Decode gives the same text. A character that is not a
 // token becomes its bytes; BERT changes the full word into [UNK].
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-20 21:44: split text with wide characters faster
 type WordPiece struct {
 	bytes   [ByteValues]int32
 	start   *Trie
@@ -27,6 +34,11 @@ type WordPiece struct {
 // positions of a word.
 //
 // Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-20 21:44: split text with wide characters faster
 func NewWordPiece(v *Vocab) (*WordPiece, error) {
 	start, inside := Texts(v.tokens), Texts(v.tokens)
 
@@ -60,6 +72,11 @@ func NewWordPiece(v *Vocab) (*WordPiece, error) {
 }
 
 // Append adds the token ids of a text to ids.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-20 21:44: split text with wide characters faster
+//   - 2026-12-22 11:19: split the text into pieces faster
 func (w *WordPiece) Append(ids []int32, text string) ([]int32, error) {
 	split := NewSplitter(w.kernels, RuleGPT2, w.classes)
 	split.Reset(text)
@@ -75,6 +92,9 @@ func (w *WordPiece) Append(ids []int32, text string) ([]int32, error) {
 // be a call of a closure for each piece, with ids in memory.
 //
 // Benchmark: BenchmarkEncodeKind.
+//
+// Revisions:
+//   - 2026-12-22 11:19: initial creation
 func (w *WordPiece) AppendWord(ids []int32, word string) []int32 {
 	for at, trie := 0, w.start; at < len(word); trie = w.inside {
 		id, n := trie.Longest(word[at:])

@@ -14,6 +14,9 @@ import (
 
 // The CPUs of the reference assembler: Armv8.0-A with NEON, and Armv9.5-A with every
 // extension that a NEON intrinsic uses.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	BaseCPU = "-mcpu=generic"
 	FullCPU = "-mcpu=generic+v9_5a+fullfp16+dotprod+i8mm+sha3+sm4+aes+sha2+fp16fml+bf16" +
@@ -25,18 +28,27 @@ const (
 )
 
 // ErrRe matches an error of the reference assembler: the line and the message.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrRe = regexp.MustCompile(`arm\.s:(\d+):\d+: error: (.*)`)
 )
 
 // FirstLine is the line of the first instruction in the file of the reference
 // assembler, after the line of .text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	FirstLine = 2
 )
 
 // ZigRun is one run of the reference assembler: the zig command, the work directory and
 // the CPU.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type ZigRun struct {
 	zig string
 	dir string
@@ -46,6 +58,9 @@ type ZigRun struct {
 // ZigArm assembles each line with zig cc for the CPU of the run, and gives the machine
 // code of each line and the error of each line that the assembler rejects (whose code is
 // nil).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ZigArm(ctx context.Context, r ZigRun, lines []string) ([][]byte, []string, error) {
 	if err := core.MakeDir(r.dir); err != nil {
 		return nil, nil, err
@@ -73,6 +88,9 @@ func ZigArm(ctx context.Context, r ZigRun, lines []string) ([][]byte, []string, 
 
 // ZigAssemble assembles the lines into arm.o of the work directory, with a word of zeros
 // in place of each line that the assembler rejects, and gives the error of each line.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ZigAssemble(ctx context.Context, r ZigRun, lines []string) ([]string, error) {
 	var (
 		src  = filepath.Join(r.dir, "arm.s")
@@ -104,6 +122,9 @@ func ZigAssemble(ctx context.Context, r ZigRun, lines []string) ([]string, error
 
 // ZigCode gives the machine code of arm.o of the work directory, which must have n
 // instructions.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ZigCode(ctx context.Context, r ZigRun, n int) ([]byte, error) {
 	var (
 		obj = filepath.Join(r.dir, "arm.o")
@@ -129,6 +150,9 @@ func ZigCode(ctx context.Context, r ZigRun, n int) ([]byte, error) {
 
 // RejectArm records the errors of stderr by line, puts a word of zeros in place of each
 // line that has one, and tells whether it found any.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RejectArm(stderr string, text, errs []string) bool {
 	found := false
 
@@ -154,6 +178,9 @@ func RejectArm(stderr string, text, errs []string) bool {
 // GoArm assembles each line in a function of its own with the Go assembler for arm64,
 // with the headers of include, and gives the machine code of each line (nil when the
 // assembler rejects it).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func GoArm(ctx context.Context, dir, include string, lines []string) ([][]byte, error) {
 	if err := core.MakeDir(dir); err != nil {
 		return nil, err
@@ -196,6 +223,9 @@ func GoArm(ctx context.Context, dir, include string, lines []string) ([][]byte, 
 
 // SetGOARCH sets GOARCH for the go commands that the generator runs, and gives the
 // function that sets it back.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SetGOARCH(arch string) (func(), error) {
 	old, had := os.LookupEnv("GOARCH")
 

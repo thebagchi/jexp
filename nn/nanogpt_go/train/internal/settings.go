@@ -18,21 +18,33 @@ import (
 
 // Default values of the Go settings. The other defaults are in Defaults, as in train.py.
 // DefaultDataRoot is the folder of the nanoGPT data sets, from the nanogpt_go folder.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	DefaultDataRoot = "../nanogpt/data"
 )
 
 // DefaultSeed is the seed of torch.manual_seed in train.py.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	DefaultSeed = 1337
 )
 
 // MinFactors is the number of numbers in the smallest product.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	MinFactors = 2
 )
 
 // The defaults of train.py that are not 0 or 1.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	DefEvalInterval = 2000
 	DefEvalIters    = 200
@@ -51,27 +63,43 @@ const (
 )
 
 // ErrSyntax is the error for an argument or a config line that is not correct.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrSyntax = errors.New("bad syntax")
 )
 
 // ErrUnknownKey is the error for a name that is not a setting.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrUnknownKey = errors.New("unknown config key")
 )
 
 // ErrType is the error for a value of the wrong type.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrType = errors.New("wrong type")
 )
 
 // ErrValue is the error for a value that is not in the permitted range.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrValue = errors.New("bad value")
 )
 
 // Options are the settings of train.py, with the same names in lower case and with
 // underscores (OutDir is out_dir), and three Go settings: data_root, seed and eval_exact.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 17:32: Add the exact evaluation and the encode command
 type Options struct {
 	outDir                    string
 	evalInterval              int
@@ -113,6 +141,9 @@ type Options struct {
 
 // Field is the name of a setting and a pointer to its value (*int, *float64, *bool or
 // *string).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Field struct {
 	name string
 	ptr  any
@@ -120,6 +151,10 @@ type Field struct {
 
 // Defaults gives the defaults of train.py. device, dtype and compile have the values
 // that agree with nanogpt_go: cpu, float32 and False.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 17:32: Add the exact evaluation and the encode command
 func Defaults() Options {
 	return Options{
 		outDir:                    "out",
@@ -166,6 +201,10 @@ func Defaults() Options {
 // messages of configurator.py (the config files and each override). Run checks the ranges.
 //
 // No benchmark: it reads the settings one time, at the start.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func Parse(args []string) (Options, []string, error) {
 	s := Defaults()
 
@@ -205,6 +244,9 @@ func Parse(args []string) (Options, []string, error) {
 }
 
 // Notes gives a message for each setting that nanogpt_go does not use.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Notes(s *Options) []string {
 	var notes []string
 
@@ -244,6 +286,10 @@ func Notes(s *Options) []string {
 }
 
 // Fields gives the name and a pointer of each setting.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 17:32: Add the exact evaluation and the encode command
 func Fields(s *Options) []Field {
 	return []Field{
 		{"out_dir", &s.outDir},
@@ -289,6 +335,10 @@ func Fields(s *Options) []Field {
 // setting; an integer is also a correct value for a float setting.
 //
 // No benchmark: it reads the settings one time, at the start.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func Set(s *Options, name string, v any) error {
 	for _, f := range Fields(s) {
 		if f.name != name {
@@ -307,6 +357,9 @@ func Set(s *Options, name string, v any) error {
 
 // Assign puts v into the setting that ptr points to. It returns false if the type of v
 // is not correct for the setting.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Assign(ptr, v any) bool {
 	ok := false
 
@@ -332,6 +385,10 @@ func Assign(ptr, v any) bool {
 // the file, as configurator.py prints them.
 //
 // No benchmark: it reads the settings one time, at the start.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func ApplyFile(s *Options, path string) ([]string, error) {
 	if strings.HasPrefix(path, "--") {
 		return nil, fmt.Errorf("%w: %q: use --key=value", ErrSyntax, path)
@@ -369,6 +426,10 @@ func ApplyFile(s *Options, path string) ([]string, error) {
 // Validate checks the ranges of the settings.
 //
 // No benchmark: it reads the settings one time, at the start.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func Validate(s *Options) error {
 	positive := []Field{
 		{"eval_interval", &s.evalInterval},
@@ -414,6 +475,9 @@ func Validate(s *Options) error {
 
 // Literal reads a simple Python value: True, False, a quoted string, an integer, a float
 // or a product of integers. It returns false for other text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Literal(text string) (any, bool) {
 	switch {
 	case text == "True":
@@ -438,6 +502,10 @@ func Literal(text string) (any, bool) {
 // Product reads a product of integers, for example "5 * 8".
 //
 // No benchmark: it reads the settings one time, at the start.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func Product(text string) (any, bool) {
 	parts := strings.Split(text, "*")
 	if len(parts) < MinFactors {
@@ -461,6 +529,10 @@ func Product(text string) (any, bool) {
 // StripComment removes a "#" comment that is not in a quoted string.
 //
 // No benchmark: it reads the settings one time, at the start.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func StripComment(line string) string {
 	var quote rune
 
@@ -481,6 +553,9 @@ func StripComment(line string) string {
 }
 
 // PyString writes a value as str() in Python: True and False for the bool values.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func PyString(v any) string {
 	if b, ok := v.(bool); ok {
 		if b {

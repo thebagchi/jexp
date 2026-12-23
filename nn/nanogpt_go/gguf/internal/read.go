@@ -14,24 +14,37 @@ import (
 )
 
 // AlignmentKey is the key of the alignment of the tensor data.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	AlignmentKey = "general.alignment"
 )
 
 // MaxString is the longest string that Open reads (1 GiB), so that a damaged file cannot
 // ask for too much memory.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	MaxString = 1 << 30
 )
 
 // LengthBytes is the size of the length before a string. ReadBuffer is the size of the buffer
 // for the header.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 const (
 	LengthBytes = 8
 	ReadBuffer  = 1 << 16
 )
 
 // File is an open GGUF file: its keys and its tensor list.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 type File struct {
 	f        *os.File
 	version  uint32
@@ -48,12 +61,18 @@ type File struct {
 
 // KeyValue is one key of the file and its value: uint8 ... float64, bool, string, a slice of
 // one of these types, or []any for an array of arrays.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 type KeyValue struct {
 	key   string
 	value any
 }
 
 // Tensor is the name, the size, the type and the place of one tensor in the file.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 type Tensor struct {
 	name   string
 	dims   []uint64
@@ -62,12 +81,18 @@ type Tensor struct {
 }
 
 // Reader reads the values of the header and counts the bytes.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 type Reader struct {
 	r    *bufio.Reader
 	file *File
 }
 
 // Open opens a GGUF file and reads its keys and its tensor list.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func Open(path string) (*File, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -85,6 +110,12 @@ func Open(path string) (*File, error) {
 }
 
 // ReadHeader reads the header, the keys and the tensor list of the open file f.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func ReadHeader(f *os.File) (*File, error) {
 	st, err := f.Stat()
 	if err != nil {
@@ -127,6 +158,9 @@ func ReadHeader(f *os.File) (*File, error) {
 }
 
 // Start reads the magic, the version and the two counts.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (r *Reader) Start() (uint64, uint64, error) {
 	magic, err := ReadNumber[uint32](r)
 	if err != nil || magic != Magic {
@@ -154,6 +188,10 @@ func (r *Reader) Start() (uint64, uint64, error) {
 // Keys reads n keys and their values.
 //
 // Benchmark: BenchmarkOpen.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (r *Reader) Keys(n uint64) error {
 	for range n {
 		key, err := r.String()
@@ -189,6 +227,10 @@ func (r *Reader) Keys(n uint64) error {
 // Tensors reads the list of n tensors.
 //
 // Benchmark: BenchmarkOpen.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (r *Reader) Tensors(n uint64) error {
 	for range n {
 		t, err := r.Tensor()
@@ -210,6 +252,10 @@ func (r *Reader) Tensors(n uint64) error {
 // Tensor reads the name, the size, the type and the offset of one tensor.
 //
 // Benchmark: BenchmarkOpen.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (r *Reader) Tensor() (Tensor, error) {
 	var t Tensor
 
@@ -249,6 +295,10 @@ func (r *Reader) Tensor() (Tensor, error) {
 // CheckTensors makes sure that the data of each tensor is in the file and has a known type.
 //
 // Benchmark: BenchmarkOpen.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func CheckTensors(g *File) error {
 	for _, t := range g.tensors {
 		n, ok := t.Elements()
@@ -275,6 +325,9 @@ func CheckTensors(g *File) error {
 }
 
 // ReadNumber reads one little-endian number of type T.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func ReadNumber[T uint8 | int8 | uint16 | int16 | uint32 | int32 | uint64 | int64 |
 	float32 | float64](r *Reader) (T, error) {
 	var v T
@@ -289,6 +342,10 @@ func ReadNumber[T uint8 | int8 | uint16 | int16 | uint32 | int32 | uint64 | int6
 }
 
 // String reads a string: a uint64 length and the bytes.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
 func (r *Reader) String() (string, error) {
 	b, err := r.AppendString(nil)
 
@@ -296,6 +353,9 @@ func (r *Reader) String() (string, error) {
 }
 
 // AppendString reads a string and adds its bytes to buf.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func (r *Reader) AppendString(buf []byte) ([]byte, error) {
 	head, err := r.r.Peek(LengthBytes)
 	if err != nil {
@@ -326,11 +386,17 @@ func (r *Reader) AppendString(buf []byte) ([]byte, error) {
 }
 
 // Rest gives the number of bytes of the file after the position.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func (r *Reader) Rest() uint64 {
 	return r.file.size - min(r.file.position, r.file.size)
 }
 
 // Value reads one value of type vt.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (r *Reader) Value(vt ValueType) (any, error) {
 	if vt == ValueString {
 		return r.String()
@@ -350,6 +416,9 @@ func (r *Reader) Value(vt ValueType) (any, error) {
 }
 
 // Number reads one number of type vt.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (r *Reader) Number(vt ValueType) (any, error) {
 	read := map[ValueType]func(*Reader) (any, error){
 		ValueUint8:   ReadAny[uint8],
@@ -372,12 +441,19 @@ func (r *Reader) Number(vt ValueType) (any, error) {
 }
 
 // ReadAny reads one number of type T and gives it as any.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func ReadAny[T uint8 | int8 | uint16 | int16 | uint32 | int32 | uint64 | int64 |
 	float32 | float64](r *Reader) (any, error) {
 	return ReadNumber[T](r)
 }
 
 // Array reads an array: a slice of the element type, or []any for an array of arrays.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
 func (r *Reader) Array() (any, error) {
 	vt, err := ReadNumber[uint32](r)
 	if err != nil {
@@ -404,6 +480,10 @@ func (r *Reader) Array() (any, error) {
 
 // SliceReaders gives the readers of the arrays that become a typed slice: the strings
 // and the numbers that the tokenizer keys use.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
 func SliceReaders() map[ValueType]func(*Reader, uint64) (any, error) {
 	return map[ValueType]func(*Reader, uint64) (any, error){
 		ValueString: func(r *Reader, n uint64) (any, error) {
@@ -427,6 +507,9 @@ func SliceReaders() map[ValueType]func(*Reader, uint64) (any, error) {
 // Strings reads n strings. They are parts of one string.
 //
 // Benchmark: BenchmarkOpen.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func (r *Reader) Strings(n uint64) ([]string, error) {
 	if n > r.Rest()/LengthBytes {
 		return nil, fmt.Errorf("%w: array of %d strings", ErrFormat, n)
@@ -450,6 +533,9 @@ func (r *Reader) Strings(n uint64) ([]string, error) {
 }
 
 // ReadNumbers reads n little-endian numbers of type T.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func ReadNumbers[T uint8 | int32 | uint32 | float32](r *Reader, n uint64) ([]T, error) {
 	var zero T
 
@@ -471,6 +557,10 @@ func ReadNumbers[T uint8 | int32 | uint32 | float32](r *Reader, n uint64) ([]T, 
 // ReadSlice reads n values with read.
 //
 // Benchmark: BenchmarkOpen.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func ReadSlice[T any](r *Reader, n uint64, read func(*Reader) (T, error)) ([]T, error) {
 	out := make([]T, 0, n)
 
@@ -487,6 +577,9 @@ func ReadSlice[T any](r *Reader, n uint64, read func(*Reader) (T, error)) ([]T, 
 }
 
 // Close closes the file.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (g *File) Close() error {
 	if err := g.f.Close(); err != nil {
 		return fmt.Errorf("close the GGUF file: %w", err)
@@ -496,6 +589,9 @@ func (g *File) Close() error {
 }
 
 // Version gives the version of the file format.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (g *File) Version() int {
 	return int(g.version)
 }
@@ -503,6 +599,10 @@ func (g *File) Version() int {
 // Keys gives the names of the keys in the order of the file.
 //
 // No benchmark: a list of the key names for `gguf --show`.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (g *File) Keys() []string {
 	names := make([]string, len(g.keys))
 	for i, kv := range g.keys {
@@ -513,6 +613,9 @@ func (g *File) Keys() []string {
 }
 
 // Value gives the value of a key.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (g *File) Value(key string) (any, bool) {
 	i, ok := g.index[key]
 	if !ok {
@@ -523,6 +626,9 @@ func (g *File) Value(key string) (any, bool) {
 }
 
 // String gives the value of a key of type string.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (g *File) String(key string) (string, bool) {
 	v, _ := g.Value(key)
 	s, ok := v.(string)
@@ -531,6 +637,9 @@ func (g *File) String(key string) (string, bool) {
 }
 
 // Uint gives the value of a key of an integer type that is not negative.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (g *File) Uint(key string) (uint64, bool) {
 	v, _ := g.Value(key)
 
@@ -551,6 +660,9 @@ func (g *File) Uint(key string) (uint64, bool) {
 }
 
 // SignedUint gives a signed integer as uint64, if it is not negative.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func SignedUint(v any) (uint64, bool) {
 	var x int64
 
@@ -573,6 +685,9 @@ func SignedUint(v any) (uint64, bool) {
 }
 
 // Float gives the value of a key of type float32 or float64.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (g *File) Float(key string) (float64, bool) {
 	v, _ := g.Value(key)
 
@@ -587,6 +702,9 @@ func (g *File) Float(key string) (float64, bool) {
 }
 
 // Strings gives the value of a key that is an array of strings.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (g *File) Strings(key string) ([]string, bool) {
 	v, _ := g.Value(key)
 	s, ok := v.([]string)
@@ -595,11 +713,17 @@ func (g *File) Strings(key string) ([]string, bool) {
 }
 
 // Tensors gives the tensors in the order of the file.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (g *File) Tensors() []Tensor {
 	return g.tensors
 }
 
 // Tensor gives the tensor with a name.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (g *File) Tensor(name string) (Tensor, bool) {
 	i, ok := g.byName[name]
 	if !ok {
@@ -612,6 +736,11 @@ func (g *File) Tensor(name string) (Tensor, bool) {
 }
 
 // ReadTensor reads the data of a tensor and changes it into float32 values.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func (g *File) ReadTensor(name string) ([]float32, error) {
 	t, ok := g.Tensor(name)
 	if !ok {
@@ -635,6 +764,10 @@ func (g *File) ReadTensor(name string) ([]float32, error) {
 
 // ReadInto reads the data of a tensor as float32 values into x, which must have the size of
 // the tensor.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func (g *File) ReadInto(name string, x []float32) error {
 	t, ok := g.Tensor(name)
 	if !ok {
@@ -658,12 +791,18 @@ func (g *File) ReadInto(name string, x []float32) error {
 
 // SetThreads sets the number of goroutines that read and convert a tensor; less than 1 gives
 // one for each CPU, as Open does.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func (g *File) SetThreads(n int) {
 	g.threads = ThreadCount(n)
 }
 
 // ReadParts reads the data of a tensor in parts, with the goroutines of g, and calls fn with
 // the raw bytes of the values start..end-1. fn must not keep raw.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func (g *File) ReadParts(t Tensor, fn func(raw []byte, start, end int) error) error {
 	n, _ := t.Elements()
 	if _, err := RowBytes(t.typ, n); err != nil {
@@ -697,6 +836,10 @@ func (g *File) ReadParts(t Tensor, fn func(raw []byte, start, end int) error) er
 }
 
 // RawTensor gives a tensor and the bytes of its data, as they are in the file.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (g *File) RawTensor(name string) (Tensor, []byte, error) {
 	t, ok := g.Tensor(name)
 	if !ok {
@@ -723,6 +866,9 @@ func (g *File) RawTensor(name string) (Tensor, []byte, error) {
 }
 
 // Name gives the name of the tensor.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (t Tensor) Name() string {
 	return t.name
 }
@@ -730,6 +876,10 @@ func (t Tensor) Name() string {
 // Dims gives the size of each dimension; the first dimension changes fastest (ne of ggml).
 //
 // Benchmark: BenchmarkLoad.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (t Tensor) Dims() []int {
 	dims := make([]int, len(t.dims))
 	for i, d := range t.dims {
@@ -740,6 +890,9 @@ func (t Tensor) Dims() []int {
 }
 
 // Type gives the type of the values.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (t Tensor) Type() Type {
 	return t.typ
 }
@@ -747,6 +900,10 @@ func (t Tensor) Type() Type {
 // Elements gives the number of values; false if the number does not fit in an int.
 //
 // Benchmark: BenchmarkLoad.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (t Tensor) Elements() (int, bool) {
 	n := uint64(1)
 

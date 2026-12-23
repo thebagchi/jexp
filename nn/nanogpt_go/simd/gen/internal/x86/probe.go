@@ -17,6 +17,9 @@ import (
 // Probe is one line of a probe file: the Go text of a candidate of one core instruction
 // of a unit, and the machine code that the Go assembler gives for it (nil when it
 // rejects it).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Probe struct {
 	fn   string
 	ins  int
@@ -27,6 +30,9 @@ type Probe struct {
 
 // ProbeSet is the choice of the Go candidates: the probes, the shapes, and the chosen
 // candidate of each core instruction by function.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type ProbeSet struct {
 	probes []Probe
 	shapes map[string]*Shape
@@ -34,6 +40,9 @@ type ProbeSet struct {
 }
 
 // The lines of a probe file: the header, then two lines for each function.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ProbeHeaderLines = 1
 	ProbeLines       = 2
@@ -41,6 +50,9 @@ const (
 
 // RejectedProbes gives the index of each function that an error of the Go assembler
 // names, by its symbol (main.P12) or by its line (probe.s:27).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RejectedProbes(stderr string) []int {
 	var (
 		out  []int
@@ -63,6 +75,9 @@ func RejectedProbes(stderr string) []int {
 
 // AssembleGo assembles the lines with the Go assembler and gives the machine code of
 // each line; a line that the assembler rejects gets nil.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AssembleGo(ctx context.Context, t *GoTable, dir string, lines []string) ([][]byte, error) {
 	if err := core.MakeDir(dir); err != nil {
 		return nil, err
@@ -114,6 +129,9 @@ func AssembleGo(ctx context.Context, t *GoTable, dir string, lines []string) ([]
 // Choose finds for each core instruction of each shape the first candidate whose Go
 // machine code is the machine code of the compiler. It gives the chosen candidates by
 // function; an instruction with no match has a candidate with no mnemonic.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Choose(
 	ctx context.Context, t *GoTable, dir string, shapes map[string]*Shape,
 ) (map[string][]Cand, error) {
@@ -146,6 +164,9 @@ func Choose(
 
 // ProbesOf gives the probes of every candidate of every core instruction of the shapes
 // with machine code, in the order of the function names.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ProbesOf(t *GoTable, shapes map[string]*Shape) []Probe {
 	var probes []Probe
 
@@ -182,6 +203,9 @@ func ProbesOf(t *GoTable, shapes map[string]*Shape) []Probe {
 
 // MatchBytes chooses for each core instruction the first candidate with the machine code
 // of the compiler.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (ps ProbeSet) MatchBytes() {
 	for _, p := range ps.probes {
 		sh := ps.shapes[p.fn]
@@ -198,6 +222,9 @@ func (ps ProbeSet) MatchBytes() {
 
 // WriteMisses writes misses.txt in the directory: each core instruction with no Go
 // form, the machine code of the compiler, and each candidate with its Go machine code.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (ps ProbeSet) WriteMisses(dir string) {
 	var b strings.Builder
 
@@ -218,6 +245,9 @@ func (ps ProbeSet) WriteMisses(dir string) {
 // the first candidate whose machine code objdump decodes to the same text as the code
 // of the compiler: another encoding of the same instruction (a move with the operands
 // swapped, a VEX form with three bytes).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (ps ProbeSet) MatchDecoded(ctx context.Context, dir string) error {
 	codes, refAt, candAt := ps.Unmatched()
 
@@ -241,6 +271,9 @@ func (ps ProbeSet) MatchDecoded(ctx context.Context, dir string) error {
 // Unmatched gives the machine codes to decode for the instructions without a match: the
 // code of the compiler of each instruction and the Go code of each of its candidates,
 // with the index of the code of each instruction ("fn/k") and of each probe.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (ps ProbeSet) Unmatched() ([][]byte, map[string]int, map[int]int) {
 	var (
 		codes  [][]byte
@@ -268,6 +301,9 @@ func (ps ProbeSet) Unmatched() ([][]byte, map[string]int, map[int]int) {
 
 // DecodeAll gives the text that objdump decodes for each machine code, with the .s
 // suffix of a swapped encoding removed.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func DecodeAll(ctx context.Context, dir string, codes [][]byte) ([]string, error) {
 	var (
 		blob []byte
@@ -309,6 +345,9 @@ func DecodeAll(ctx context.Context, dir string, codes [][]byte) ([]string, error
 }
 
 // IsStackOp tells whether a Go mnemonic pushes or pops (PUSHQ, POPFQ; not POPCNT).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsStackOp(mnem string) bool {
 	return strings.HasPrefix(mnem, "PUSH") ||
 		strings.HasPrefix(mnem, "POP") && !strings.HasPrefix(mnem, "POPCNT")

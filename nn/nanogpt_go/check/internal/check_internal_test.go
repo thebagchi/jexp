@@ -9,6 +9,9 @@ import (
 )
 
 // TestReferenceFiles compares the Go model with the PyTorch results of each reference file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestReferenceFiles(t *testing.T) {
 	t.Parallel()
 
@@ -26,6 +29,9 @@ func TestReferenceFiles(t *testing.T) {
 }
 
 // TestParseDataErrors checks that a text that is not a reference file gives ErrFormat.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestParseDataErrors(t *testing.T) {
 	t.Parallel()
 

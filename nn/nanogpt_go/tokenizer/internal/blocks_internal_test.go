@@ -14,6 +14,9 @@ import (
 
 // TestRunBlocks checks that the blocks have each item one time, and that no two calls with the
 // same worker run at the same time.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func TestRunBlocks(t *testing.T) {
 	t.Parallel()
 
@@ -48,6 +51,9 @@ func TestRunBlocks(t *testing.T) {
 
 // TestInOrder puts the blocks in a random order, from more goroutines: the shares must come in
 // the order of the blocks.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func TestInOrder(t *testing.T) {
 	t.Parallel()
 
@@ -81,6 +87,9 @@ func TestInOrder(t *testing.T) {
 
 // TestUnigramThreads trains with different numbers of goroutines: the vocabulary must have the
 // same bytes.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func TestUnigramThreads(t *testing.T) {
 	t.Parallel()
 
@@ -109,6 +118,10 @@ func TestUnigramThreads(t *testing.T) {
 }
 
 // NewTestTrainer gives a trainer of the words of readme.txt that have only ASCII characters.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
+//   - 2026-12-22 09:57: a fixed text for the tokenizer benchmarks
 func NewTestTrainer(t *testing.T) *UnigramTrainer {
 	t.Helper()
 
@@ -130,6 +143,9 @@ func NewTestTrainer(t *testing.T) *UnigramTrainer {
 }
 
 // MustBuild makes the trie of the pieces.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func MustBuild(t *testing.T, trainer *UnigramTrainer) {
 	t.Helper()
 
@@ -140,6 +156,9 @@ func MustBuild(t *testing.T, trainer *UnigramTrainer) {
 
 // TestExpect checks that the expected uses of the pieces and the uses in the best splits cover
 // each byte of the text one time.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func TestExpect(t *testing.T) {
 	t.Parallel()
 
@@ -169,6 +188,9 @@ func TestExpect(t *testing.T) {
 }
 
 // TestOrder checks the order of the pieces by their texts, also after a step that removes some.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func TestOrder(t *testing.T) {
 	t.Parallel()
 
@@ -194,6 +216,9 @@ func TestOrder(t *testing.T) {
 
 // SplitTexts gives the texts of the best split of a word with the pieces, but not with the
 // piece without. It makes a new trie.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func SplitTexts(t *testing.T, pieces []Piece, word, without string) []string {
 	t.Helper()
 
@@ -227,6 +252,9 @@ func SplitTexts(t *testing.T, pieces []Piece, word, without string) []string {
 }
 
 // SlowLosses gives the loss of each piece that Prune can keep and that is not a character.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func SlowLosses(t *testing.T, trainer *UnigramTrainer) map[string]float64 {
 	t.Helper()
 
@@ -276,6 +304,9 @@ func SlowLosses(t *testing.T, trainer *UnigramTrainer) map[string]float64 {
 
 // TestPrune compares the pieces that Prune keeps, and their order, with SlowLosses. Losses that
 // are almost equal can have any order.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func TestPrune(t *testing.T) {
 	t.Parallel()
 
@@ -312,6 +343,9 @@ func TestPrune(t *testing.T) {
 }
 
 // TestSortPieces checks the order: the highest value, then the text.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func TestSortPieces(t *testing.T) {
 	t.Parallel()
 

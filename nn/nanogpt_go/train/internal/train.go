@@ -18,11 +18,17 @@ import (
 )
 
 // ModelFile is the name of the model file in out_dir.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ModelFile = "ckpt.bin"
 )
 
 // The init_from values with a special meaning. Another value is a model file path.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	InitScratch = "scratch"
 	InitResume  = "resume"
@@ -30,36 +36,57 @@ const (
 
 // Gpt2VocabSize is the vocab_size for a data set without a vocabulary file: 50257
 // rounded up to a multiple of 64, as train.py.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	Gpt2VocabSize = 50304
 )
 
 // StartBestVal is the best validation loss before the first evaluation, as train.py.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	StartBestVal = 1e9
 )
 
 // Half is used in the cosine schedule.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	Half = 0.5
 )
 
 // BytesPerMiB is the number of bytes in one MiB.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	BytesPerMiB = 1 << 20
 )
 
 // DirMode is the permission of a new out_dir.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	DirMode = 0o750
 )
 
 // RngStream separates the stream of the batch positions from the weight init.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	RngStream = 0x9e3779b97f4a7c15
 )
 
 // SplitTrain and SplitVal are the indexes of the token files.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	SplitTrain = 0
 	SplitVal   = 1
@@ -67,22 +94,35 @@ const (
 )
 
 // GroupDigits is the number of digits between the commas of a large number.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	GroupDigits = 3
 )
 
 // PerMillion and MsPerSecond change units for the log.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	PerMillion  = 1e6
 	MsPerSecond = 1e3
 )
 
 // ErrSetting is the error for settings that do not agree with the model or the data.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrSetting = errors.New("bad setting")
 )
 
 // Trainer is the state of one training run.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 17:32: Add the exact evaluation and the encode command
 type Trainer struct {
 	s      Options
 	m      *gpt.GPT
@@ -102,6 +142,10 @@ type Trainer struct {
 // RunArgs reads the command line arguments of train.py and trains a model.
 //
 // No benchmark: it reads the command line; the work is in Trainer.Loop.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func RunArgs(args []string, ex gpt.Exec) error {
 	opt, log, err := Parse(args)
 
@@ -121,6 +165,11 @@ func RunArgs(args []string, ex gpt.Exec) error {
 // Run trains a model. ex has the goroutines and the kernel set of the model.
 //
 // No benchmark: the command; the work is in Trainer.Loop (BenchmarkStep).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 17:32: Add the exact evaluation and the encode command
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func Run(opt Options, ex gpt.Exec) error {
 	if err := Validate(&opt); err != nil {
 		return fmt.Errorf("train: %w", err)
@@ -162,6 +211,13 @@ func Run(opt Options, ex gpt.Exec) error {
 // Setup opens the data, makes or loads the model and makes the batch buffers.
 //
 // No benchmark: it opens the 2 token files and makes the model one time.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 17:32: Add the exact evaluation and the encode command
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 21:29: read the model file in parts, on several cores
 func (t *Trainer) Setup(ex gpt.Exec) error {
 	var (
 		s      = &t.s
@@ -231,6 +287,10 @@ func (t *Trainer) Setup(ex gpt.Exec) error {
 
 // InitModel makes the model as init_from says: scratch, resume, or a model file. Then
 // it crops the block size if block_size is smaller than the block size of the model.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-21 21:29: read the model file in parts, on several cores
 func (t *Trainer) InitModel(ex gpt.Exec) error {
 	s := &t.s
 
@@ -259,6 +319,11 @@ func (t *Trainer) InitModel(ex gpt.Exec) error {
 }
 
 // LoadModel loads the model of init_from (resume or a model file) with the goroutines of ex.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-21 21:29: read the model file in parts, on several cores
 func (t *Trainer) LoadModel(ex gpt.Exec) error {
 	var (
 		s      = &t.s
@@ -304,6 +369,9 @@ func (t *Trainer) LoadModel(ex gpt.Exec) error {
 
 // VocabSize gives the size of the vocabulary file vocab/<dataset>.bin; without that file,
 // the GPT-2 size 50304, as train.py without meta.pkl.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Trainer) VocabSize() (int, error) {
 	path := filepath.Join("vocab", t.s.dataset+".bin")
 
@@ -329,6 +397,11 @@ func (t *Trainer) VocabSize() (int, error) {
 // Loop is the training loop of train.py.
 //
 // Benchmark: BenchmarkStep.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (t *Trainer) Loop() error {
 	var (
 		s      = &t.s
@@ -379,6 +452,9 @@ func (t *Trainer) Loop() error {
 
 // Step does one iteration: forward and backward passes for each micro-step, the
 // gradient clip and the AdamW update. It returns the loss of the last micro-step.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Trainer) Step(lr float64) float32 {
 	s := &t.s
 	b, n := s.batchSize, s.blockSize
@@ -411,6 +487,11 @@ func (t *Trainer) Step(lr float64) float32 {
 // always_save_checkpoint is set).
 //
 // Benchmark: BenchmarkMeanLoss, BenchmarkExactLoss.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 17:32: Add the exact evaluation and the encode command
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (t *Trainer) Evaluate() error {
 	s := &t.s
 
@@ -460,6 +541,9 @@ func (t *Trainer) Evaluate() error {
 
 // MeanLoss gives the mean loss of eval_iters random batches of a split, as estimate_loss in
 // train.py.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func (t *Trainer) MeanLoss(split *data.Tokens) float64 {
 	var sum float64
 
@@ -473,6 +557,10 @@ func (t *Trainer) MeanLoss(split *data.Tokens) float64 {
 
 // LearningRate gives the learning rate of iteration it, as get_lr in train.py: a linear
 // warmup, then a cosine decay down to min_lr.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (t *Trainer) LearningRate(it int) float64 {
 	s := &t.s
 
@@ -494,6 +582,9 @@ func (t *Trainer) LearningRate(it int) float64 {
 }
 
 // Printf writes to the output; it keeps the first write error.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Trainer) Printf(format string, args ...any) {
 	if _, err := fmt.Fprintf(t.out, format, args...); err != nil && t.err == nil {
 		t.err = fmt.Errorf("write the log: %w", err)
@@ -503,6 +594,10 @@ func (t *Trainer) Printf(format string, args ...any) {
 // Close closes the token files.
 //
 // No benchmark: it closes the 2 token files.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (t *Trainer) Close() {
 	for _, split := range t.splits {
 		if split != nil {
@@ -512,6 +607,9 @@ func (t *Trainer) Close() {
 }
 
 // SeedOf gives the seed as uint64; settings.validate makes sure that it is 0 or more.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SeedOf(n int) uint64 {
 	if n < 0 {
 		return 0
@@ -523,6 +621,11 @@ func SeedOf(n int) uint64 {
 // Commas writes n with a comma between each group of three digits, as {:,} in Python.
 //
 // No benchmark: it formats a number for the log.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func Commas(n int) string {
 	var (
 		digits = strconv.Itoa(n)

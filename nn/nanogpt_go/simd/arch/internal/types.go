@@ -7,6 +7,9 @@ import (
 
 // The Go types of the intrinsics: the vectors (__m64 to __m512 of any element type) as
 // their bytes in memory order, and the 16-bit floats as their bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type (
 	// M64 is a vector of 64 bits (__m64).
 	M64 [8]byte
@@ -24,11 +27,17 @@ type (
 
 // Mem is the memory that a pointer argument of an intrinsic points to: the bytes from
 // the address on. The pseudocode counts addresses in bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Mem struct {
 	buf []byte
 }
 
 // Ptr gives the address of the first byte of the memory.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Ptr(buf []byte) V {
 	v := N(0)
 	v.mem = &Mem{buf: buf}
@@ -38,6 +47,9 @@ func Ptr(buf []byte) V {
 
 // LoadK gives the bits hi..lo of memory (MEM[hi:lo]) as kind k; bits past the end of
 // the memory read as zero.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func LoadK(hi, lo V, k Kind) V {
 	var (
 		h, l = Num(hi).n.Int64(), Num(lo).n.Int64()
@@ -68,6 +80,9 @@ func LoadK(hi, lo V, k Kind) V {
 
 // StoreK writes x to bits hi..lo of memory (MEM[hi:lo] := x), a float in format k;
 // bits past the end of the memory are not written.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func StoreK(hi, lo, x V, k Kind) {
 	var (
 		h, l = Num(hi).n.Int64(), Num(lo).n.Int64()
@@ -103,6 +118,9 @@ func StoreK(hi, lo, x V, k Kind) {
 }
 
 // FromBytes gives the stored value of a vector in memory order, of kind k.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FromBytes(b []byte, k Kind) V {
 	le := slices.Clone(b)
 	slices.Reverse(le)
@@ -111,6 +129,9 @@ func FromBytes(b []byte, k Kind) V {
 }
 
 // ToBytes writes the value into the bytes of a vector, a float in format k.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ToBytes(v V, b []byte, k Kind) {
 	be := v.Encode(len(b)*ByteBits, k).FillBytes(make([]byte, len(b)))
 	slices.Reverse(be)
@@ -118,16 +139,25 @@ func ToBytes(v V, b []byte, k Kind) {
 }
 
 // FromUint gives the stored value of a scalar of w bits and kind k.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FromUint(x uint64, w int, k Kind) V {
 	return Stored(new(big.Int).SetUint64(x), w, k)
 }
 
 // ToUint gives the bits of the value as a scalar of w bits, a float in format k.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ToUint(v V, w int, k Kind) uint64 {
 	return v.Encode(w, k).Uint64()
 }
 
 // ToM64 gives the value as an __m64.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ToM64(v V, k Kind) M64 {
 	var out M64
 
@@ -137,6 +167,9 @@ func ToM64(v V, k Kind) M64 {
 }
 
 // ToM128 gives the value as a 128-bit vector.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ToM128(v V, k Kind) M128 {
 	var out M128
 
@@ -146,6 +179,9 @@ func ToM128(v V, k Kind) M128 {
 }
 
 // ToM256 gives the value as a 256-bit vector.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ToM256(v V, k Kind) M256 {
 	var out M256
 
@@ -155,6 +191,9 @@ func ToM256(v V, k Kind) M256 {
 }
 
 // ToM512 gives the value as a 512-bit vector.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ToM512(v V, k Kind) M512 {
 	var out M512
 

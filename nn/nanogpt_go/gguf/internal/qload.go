@@ -14,6 +14,9 @@ import (
 )
 
 // DirectKinds gives the tensor types that have the blocks of a kind of algo.QMatrix.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func DirectKinds() map[Type]algo.QKind {
 	return map[Type]algo.QKind{
 		TypeQ8_0: algo.QKindQ8,
@@ -24,6 +27,9 @@ func DirectKinds() map[Type]algo.QKind {
 
 // KindFor gives the kind of quantized matrix for a tensor of type t, and false for a float
 // type.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func KindFor(t Type) (algo.QKind, bool) {
 	if k, ok := DirectKinds()[t]; ok {
 		return k, true
@@ -40,6 +46,10 @@ func KindFor(t Type) (algo.QKind, bool) {
 // matrix for each tensor of package gpt; a float tensor gives nil.
 //
 // Benchmark: BenchmarkLoad.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func ReadQuants(g *File, cfg gpt.Config) ([gpt.NumTensors]*algo.QMatrix, error) {
 	var out [gpt.NumTensors]*algo.QMatrix
 
@@ -60,6 +70,9 @@ func ReadQuants(g *File, cfg gpt.Config) ([gpt.NumTensors]*algo.QMatrix, error) 
 }
 
 // QuantParts are the blocks and the scales of a quantized matrix, layer after layer.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 type QuantParts struct {
 	kind   algo.QKind
 	q      []byte
@@ -70,6 +83,12 @@ type QuantParts struct {
 // layer 0 gives the kind. It gives nil if layer 0 is a float type.
 //
 // Benchmark: BenchmarkLoad.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func ReadQuant(g *File, cfg gpt.Config, spec TensorSpec) (*algo.QMatrix, error) {
 	var (
 		rows, cols, _ = gpt.QuantShape(cfg, spec.index)
@@ -135,6 +154,11 @@ func ReadQuant(g *File, cfg gpt.Config, spec TensorSpec) (*algo.QMatrix, error) 
 // they are if the type has the kind of p, else the values quantized again.
 //
 // Benchmark: BenchmarkLoad.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func (p *QuantParts) Put(t Type, raw []byte, start, end int) error {
 	var (
 		block, bytes = p.kind.QInfo()

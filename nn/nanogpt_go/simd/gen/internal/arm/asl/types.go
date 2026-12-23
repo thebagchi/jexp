@@ -9,6 +9,9 @@ import (
 )
 
 // The Go types of the scalars of NEON that Go does not have.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ArmGoFloat16  = "Float16"
 	ArmGoBFloat16 = "BFloat16"
@@ -22,6 +25,9 @@ const (
 // ArmGoScalars gives the definitions of the scalar types of NEON that Go does not have:
 // the 16-bit floats as the types of the runtime, the polynomials and the 8-bit floats
 // as their bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArmGoScalars() [][2]string {
 	return [][2]string{
 		{ArmGoFloat16, "= internal.F16"},
@@ -38,6 +44,9 @@ func ArmGoScalars() [][2]string {
 // the Go type of one element, by the base and lane bits of the C type. The element of an
 // integer or a float of Go is the base; the element of a scalar of ArmGoScalars is the
 // prefix.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArmGoBases() map[string][2]string {
 	var (
 		out    = map[string][2]string{}
@@ -66,6 +75,9 @@ func ArmGoBases() map[string][2]string {
 // ArmGoType is the Go type of a C type of NEON: its name, and for a vector the type of
 // an element and the lanes, for an array of vectors the vector and the count; a pointer
 // is a slice of its element.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type ArmGoType struct {
 	name   string
 	elem   string
@@ -76,6 +88,9 @@ type ArmGoType struct {
 }
 
 // ArmGoTypeOf gives the Go type of a C type, and whether there is one.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArmGoTypeOf(ctype string) (ArmGoType, bool) {
 	var (
 		words = strings.Fields(strings.ReplaceAll(" "+ctype+" ", " const ", " "))
@@ -115,6 +130,9 @@ func ArmGoTypeOf(ctype string) (ArmGoType, bool) {
 // ArmGoTypeShape gives the Go type of a base type of NEON with its names (ArmGoBases), of
 // the lanes and the registers of the C type: a scalar without lanes, a vector without
 // registers, else an array of vectors.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArmGoTypeShape(names [2]string, lanesText, regsText string) ArmGoType {
 	if lanesText == "" {
 		return ArmGoNamed(names[1])
@@ -137,11 +155,17 @@ func ArmGoTypeShape(names [2]string, lanesText, regsText string) ArmGoType {
 }
 
 // ArmGoNamed gives the Go type of the name: not a vector, an array or a slice.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArmGoNamed(name string) ArmGoType {
 	return ArmGoType{name: name, elem: "", lanes: 0, vector: "", count: 0, slice: false}
 }
 
 // ArmGoTypeDecl is the declaration of a Go type of NEON in the types file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type ArmGoTypeDecl struct {
 	Name string
 	Def  string
@@ -150,6 +174,9 @@ type ArmGoTypeDecl struct {
 
 // ArmGoTypeDecls gives the declarations of the vector types and arrays of vectors that the
 // C types need, in order of name.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArmGoTypeDecls(ctypes []string) []ArmGoTypeDecl {
 	seen := map[string]ArmGoTypeDecl{}
 

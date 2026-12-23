@@ -8,6 +8,9 @@ import (
 )
 
 // MapFile reads a file into memory (systems other than Linux have no mmap path here).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func MapFile(path string) ([]byte, func() error, error) {
 	raw, err := os.ReadFile(path)
 	if err != nil {

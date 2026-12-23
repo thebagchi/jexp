@@ -8,6 +8,9 @@ import (
 )
 
 // TestWordKeyCut checks that each cut of a key gives the keys of the two parts of the text.
+//
+// Revisions:
+//   - 2026-12-20 20:39: initial creation
 func TestWordKeyCut(t *testing.T) {
 	t.Parallel()
 
@@ -31,6 +34,9 @@ func TestWordKeyCut(t *testing.T) {
 }
 
 // OldPairEntries is PairEntries with two map lookups for each cut of each token.
+//
+// Revisions:
+//   - 2026-12-20 20:39: initial creation
 func OldPairEntries(v *Vocab) []uint64 {
 	var entries []uint64
 
@@ -51,6 +57,9 @@ func OldPairEntries(v *Vocab) []uint64 {
 // TestPairEntries checks the pairs against OldPairEntries: for a trained vocabulary of each
 // kind, for the vocabulary of GPT-2 if the file is there, and for tokens of all lengths around
 // MaxWord, with an empty token, equal tokens and zero bytes.
+//
+// Revisions:
+//   - 2026-12-20 20:39: initial creation
 func TestPairEntries(t *testing.T) {
 	t.Parallel()
 
@@ -80,6 +89,9 @@ func TestPairEntries(t *testing.T) {
 
 // TestMerges checks that the two tokens of each merge rule make its token, that the rules
 // are in the order of the token ids, and that only the kinds of IsBytes have rules.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func TestMerges(t *testing.T) {
 	t.Parallel()
 
@@ -108,6 +120,9 @@ func TestMerges(t *testing.T) {
 
 // RandomEntries gives n entries with ids below limit. With a small limit, some have the same
 // pair.
+//
+// Revisions:
+//   - 2026-12-20 21:07: initial creation
 func RandomEntries(rng *rand.Rand, n int, limit int32) []uint64 {
 	entries := make([]uint64, n)
 	for i := range entries {
@@ -119,6 +134,9 @@ func RandomEntries(rng *rand.Rand, n int, limit int32) []uint64 {
 
 // CheckPairTable checks the table of a list of entries against a map: the pairs of the list,
 // the same pairs in the opposite order, and pairs with one other token.
+//
+// Revisions:
+//   - 2026-12-20 21:07: initial creation
 func CheckPairTable(t *testing.T, entries []uint64) PairTable {
 	t.Helper()
 
@@ -154,6 +172,9 @@ func CheckPairTable(t *testing.T, entries []uint64) PairTable {
 
 // TestPairTable checks tables of many sizes, with small and with large ids. Some of the small
 // tables must need more than one factor, so that the test also checks the new start.
+//
+// Revisions:
+//   - 2026-12-20 21:07: initial creation
 func TestPairTable(t *testing.T) {
 	t.Parallel()
 

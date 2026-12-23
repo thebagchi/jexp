@@ -18,6 +18,9 @@ import (
 
 // The exit codes: ExitOK when the report is written, ExitError when a command or a file
 // fails.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 const (
 	ExitOK    = 0
 	ExitError = 2
@@ -25,6 +28,9 @@ const (
 
 // The defaults: the 5 functions with the most samples, and the functions and the loops
 // with at least 1 % of the time.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 const (
 	DefaultTop = 5
 	DefaultMin = 1
@@ -32,6 +38,9 @@ const (
 
 // The errors: ErrInput is the error of a run without the input (-disasm, or -bin and
 // -prof).
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 var (
 	ErrInput = errors.New("give -disasm, or -bin and -prof")
 )
@@ -39,6 +48,9 @@ var (
 // Options is what the command line asks. Disasm is a file with the output of go tool pprof
 // -disasm (in place of running pprof with Bin and Prof); Bin alone with it decodes the
 // WORD instructions. Func is a regexp of the functions; Min a percentage of the total.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 type Options struct {
 	Bin    string
 	Prof   string
@@ -52,6 +64,9 @@ type Options struct {
 // DefaultOptions gives the options of a run without flags.
 //
 //	opt := DefaultOptions()
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func DefaultOptions() Options {
 	return Options{
 		Bin:    "",
@@ -67,6 +82,10 @@ func DefaultOptions() Options {
 // Run writes the report of the hot loops to out and gives the exit code.
 //
 //	os.Exit(Run(os.Stdout, opt))
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
+//   - 2026-12-23 06:55: rename tools/hotloops to tools/loopstat
 func Run(out io.Writer, o Options) int {
 	d, err := ReadDisasm(o)
 	if err == nil {
@@ -85,6 +104,9 @@ func Run(out io.Writer, o Options) int {
 // ReadDisasm reads the file o.Disasm, or runs go tool pprof -disasm with o.Bin and o.Prof.
 //
 //	d, err := ReadDisasm(opt)
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func ReadDisasm(o Options) (Disasm, error) {
 	var none Disasm
 
@@ -112,6 +134,9 @@ func ReadDisasm(o Options) (Disasm, error) {
 // GoTool runs go tool with args and gives its output.
 //
 //	text, err := GoTool("objdump", "-s", "Dot4", "/tmp/x.test")
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func GoTool(args ...string) ([]byte, error) {
 	var (
 		buf, msg bytes.Buffer
@@ -132,6 +157,9 @@ func GoTool(args ...string) ([]byte, error) {
 // IsAMD64 tells if the binary is for amd64 (ELF or Mach-O); false when it cannot read it.
 //
 //	IsAMD64("/tmp/x.test")
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func IsAMD64(bin string) bool {
 	if f, err := elf.Open(bin); err == nil {
 		machine := f.Machine
@@ -154,6 +182,9 @@ func IsAMD64(bin string) bool {
 // puts the text of DecodeWord in their place.
 //
 //	err := DecodeFuncs(funcs, "/tmp/x.test")
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func DecodeFuncs(funcs []Func, bin string) error {
 	var names []string
 
@@ -184,6 +215,9 @@ func DecodeFuncs(funcs []Func, bin string) error {
 // IsUnknown tells if the disassembler could not decode in.
 //
 //	IsUnknown(Inst{Text: "?"}) // true
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func IsUnknown(in Inst) bool {
 	return in.Text == UnknownText
 }
@@ -192,6 +226,9 @@ func IsUnknown(in Inst) bool {
 // "file:line 0xaddr hex text"); it keeps only the words of 4 bytes.
 //
 //	words := ParseObjdump(text)
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func ParseObjdump(text []byte) map[uint64]uint32 {
 	words := map[uint64]uint32{}
 
@@ -218,6 +255,9 @@ func ParseObjdump(text []byte) map[uint64]uint32 {
 // known word.
 //
 //	DecodeInsts(f.Insts, words)
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func DecodeInsts(insts []Inst, words map[uint64]uint32) {
 	for i, in := range insts {
 		if !IsUnknown(in) {

@@ -7,12 +7,18 @@ import (
 )
 
 // TestEps is the epsilon of the layernorm in TestNorm.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	TestEps = 1e-5
 )
 
 // TestNorm compares the layernorm kernels of each kernel set with the Go kernels, for
 // rows that use the steps of the kernels and rows that do not, with and without bias.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestNorm(t *testing.T) {
 	t.Parallel()
 
@@ -37,6 +43,10 @@ func TestNorm(t *testing.T) {
 
 // NormRun runs the forward and the backward kernel of k on one row and gives the
 // output with the mean and rstd, and the gradients dinp, dw and db.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func NormRun(k *Kernels, x, w, b []float32) [4][]float32 {
 	var (
 		n    = len(x)

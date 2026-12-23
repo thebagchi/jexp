@@ -12,6 +12,9 @@ import (
 // WriteCalls writes into dir, the directory of the headers, the calls of the macros
 // (calls_amd64.s and its Go declarations), so that the build of the package assembles
 // every macro.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func WriteCalls(dir string, checks []MacroCheck) error {
 	paths, err := core.Glob(filepath.Join(dir, "*.h"))
 	if err != nil {

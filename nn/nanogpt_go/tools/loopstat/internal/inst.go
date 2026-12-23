@@ -8,6 +8,9 @@ import (
 
 // The kinds of an instruction. Each instruction has one of the kinds KindInt to
 // KindUnknown; a load or a store has one more bit (a vector load: KindVector|KindLoad).
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 const (
 	KindInt Kind = 1 << iota
 	KindFloat
@@ -22,6 +25,9 @@ const (
 // The parts of the text of an instruction. The disassembler shows an instruction it cannot
 // decode as "?". On arm64 each instruction has 4 bytes, and a branch target is N(PC): the
 // address plus 4*N bytes. On amd64 a branch target is an address (0x4a1b2c).
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 const (
 	UnknownText = "?"
 	InstBytes   = 4
@@ -43,16 +49,25 @@ const (
 )
 
 // Kind is a set of the kinds of an instruction.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 type Kind uint
 
 // Has tells if k has each bit of b.
 //
 //	KindVector.Has(KindVector) // true
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func (k Kind) Has(b Kind) bool {
 	return k&b == b
 }
 
 // Patterns is the compiled form of the patterns of the text of an instruction.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 type Patterns struct {
 	PC   *regexp.Regexp
 	Addr *regexp.Regexp
@@ -64,6 +79,9 @@ type Patterns struct {
 // NewPatterns compiles the patterns.
 //
 //	p := NewPatterns()
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func NewPatterns() Patterns {
 	return Patterns{
 		PC:   regexp.MustCompile(PCPattern),
@@ -79,6 +97,9 @@ func NewPatterns() Patterns {
 //
 //	op, args := SplitInst("VLD1.P 32(R5), [V0.B16, V1.B16]")
 //	// "VLD1.P", ["32(R5)", "[V0.B16, V1.B16]"]
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func SplitInst(text string) (string, []string) {
 	op, rest, _ := strings.Cut(text, " ")
 	if rest == "" {
@@ -112,6 +133,9 @@ func SplitInst(text string) (string, []string) {
 // is no branch (a call is no branch).
 //
 //	t, ok := p.Target(0x144e8c, "BNE -51(PC)") // 0x144dc0, true
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func (p Patterns) Target(addr uint64, text string) (uint64, bool) {
 	op, args := SplitInst(text)
 	if op == CallOp || len(args) == 0 {
@@ -146,6 +170,9 @@ func (p Patterns) Target(addr uint64, text string) (uint64, bool) {
 // in () (R29, R30) is not, and an address constant $x(SB) is not.
 //
 //	p.IsMem("16(R1)") // true
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func (p Patterns) IsMem(arg string) bool {
 	if strings.HasPrefix(arg, ConstMark) {
 		return false
@@ -165,6 +192,9 @@ func (p Patterns) IsMem(arg string) bool {
 // no branch goes to a function (a tail call): KindCall.
 //
 //	p.KindOf("VLD1.P 16(R1), [V4.B16]") // KindVector|KindLoad
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func (p Patterns) KindOf(text string) Kind {
 	op, args := SplitInst(text)
 
@@ -187,6 +217,9 @@ func (p Patterns) KindOf(text string) Kind {
 // IsBranch tells if an instruction is a branch.
 //
 //	p.IsBranch("CBNZ R3, -7(PC)") // true
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func (p Patterns) IsBranch(text string) bool {
 	_, ok := p.Target(0, text)
 
@@ -197,6 +230,9 @@ func (p Patterns) IsBranch(text string) bool {
 // scalar float register (arm64), and KindInt else.
 //
 //	p.DataKind("FMULS F0, F1, F1") // KindFloat
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func (p Patterns) DataKind(text string) Kind {
 	switch {
 	case p.Vec.MatchString(text):
@@ -212,6 +248,9 @@ func (p Patterns) DataKind(text string) Kind {
 // is, and 0 else.
 //
 //	p.MemKind([]string{"R1", "8(R0)"}) // KindStore
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func (p Patterns) MemKind(args []string) Kind {
 	var k Kind
 

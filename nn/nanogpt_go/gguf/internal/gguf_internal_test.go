@@ -15,17 +15,26 @@ import (
 )
 
 // RefFile is the file of gguf-py (tools/gguf_testdata.py).
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	RefFile = "testdata/ref.gguf"
 )
 
 // RelTolerance is the difference that TestDequantize accepts, relative to the largest value
 // of a block: the order of the float32 operations is not the same as in numpy.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	RelTolerance = 1e-6
 )
 
 // OpenRef opens the file of gguf-py.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func OpenRef(t *testing.T) *File {
 	t.Helper()
 
@@ -42,6 +51,10 @@ func OpenRef(t *testing.T) *File {
 }
 
 // TestReadKeys reads a key of each value type from the file of gguf-py.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestReadKeys(t *testing.T) {
 	t.Parallel()
 
@@ -78,6 +91,9 @@ func TestReadKeys(t *testing.T) {
 }
 
 // TestDequantize compares the values of each tensor type with the values of gguf-py.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func TestDequantize(t *testing.T) {
 	t.Parallel()
 
@@ -104,6 +120,9 @@ func TestDequantize(t *testing.T) {
 }
 
 // CompareBlocks compares the values of two tensors, block of 32 by block of 32.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func CompareBlocks(t *testing.T, name string, got, want []float32) {
 	t.Helper()
 
@@ -127,6 +146,10 @@ func CompareBlocks(t *testing.T, name string, got, want []float32) {
 }
 
 // TestQuantize compares the bytes of Quantize with the quantization of gguf-py.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestQuantize(t *testing.T) {
 	t.Parallel()
 
@@ -155,6 +178,9 @@ func TestQuantize(t *testing.T) {
 }
 
 // TestHalf changes each float16 that is not NaN into a float32 and back.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func TestHalf(t *testing.T) {
 	t.Parallel()
 
@@ -189,6 +215,10 @@ func TestHalf(t *testing.T) {
 }
 
 // TestWriteRead writes keys and tensors with Builder and reads them with Open.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestWriteRead(t *testing.T) {
 	t.Parallel()
 
@@ -240,6 +270,9 @@ func TestWriteRead(t *testing.T) {
 }
 
 // CheckKeys compares the keys of a file with the keys that were written.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func CheckKeys(t *testing.T, g *File, keys map[string]any) {
 	t.Helper()
 
@@ -251,6 +284,9 @@ func CheckKeys(t *testing.T, g *File, keys map[string]any) {
 }
 
 // CheckWritten compares the tensors of TestWriteRead with x after a quantization.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func CheckWritten(t *testing.T, g *File, x []float32) {
 	t.Helper()
 
@@ -281,6 +317,10 @@ func CheckWritten(t *testing.T, g *File, x []float32) {
 }
 
 // TestModel writes a model with Export and reads it with Load, with and without biases.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestModel(t *testing.T) {
 	t.Parallel()
 
@@ -322,6 +362,10 @@ func TestModel(t *testing.T) {
 // TestQuantModel writes a model with quantized matrices and reads it with Load (the
 // matrices stay quantized) and with float (all float32): the decoded rows of each
 // quantized matrix must be the float32 values.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-22 21:28: wte in Q8_0 for Q4_0 and Q1_0, and an own Team for CropBlockSize
 func TestQuantModel(t *testing.T) {
 	t.Parallel()
 
@@ -363,6 +407,9 @@ func TestQuantModel(t *testing.T) {
 
 // CheckKinds checks the kinds of the quantized tensors of q from a file of type typ:
 // token_embd is Q8_0, the other matrices have the kind of typ.
+//
+// Revisions:
+//   - 2026-12-22 21:28: initial creation
 func CheckKinds(t *testing.T, q *gpt.GPT, typ Type) {
 	t.Helper()
 
@@ -379,6 +426,9 @@ func CheckKinds(t *testing.T, q *gpt.GPT, typ Type) {
 }
 
 // CompareDecoded compares the decoded rows of a quantized matrix with float32 values.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func CompareDecoded(t *testing.T, qm *algo.QMatrix, want []float32) {
 	t.Helper()
 
@@ -394,6 +444,9 @@ func CompareDecoded(t *testing.T, qm *algo.QMatrix, want []float32) {
 }
 
 // SmallVocab trains a small byte-level BPE vocabulary.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func SmallVocab(t *testing.T) *tokenizer.Vocab {
 	t.Helper()
 
@@ -409,6 +462,10 @@ func SmallVocab(t *testing.T) *tokenizer.Vocab {
 
 // TestBPEVocab reads the vocabulary from the tokens and the merges, without the key
 // nanogpt_go.vocab, and compares the token ids of a text.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestBPEVocab(t *testing.T) {
 	t.Parallel()
 
@@ -455,6 +512,10 @@ func TestBPEVocab(t *testing.T) {
 
 // TestByteRunes checks the byte-to-unicode form: 256 different characters, and the
 // characters of GPT-2 for the space and the line end.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestByteRunes(t *testing.T) {
 	t.Parallel()
 

@@ -17,6 +17,9 @@ import (
 
 // The zig release that the generator uses as its reference assembler, where it comes
 // from, and the directory of the user cache that keeps it.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ZigVersion = "0.17.1"
 	ZigURL     = "https://ziglang.org/download/"
@@ -26,6 +29,9 @@ const (
 )
 
 // The SHA-256 of the zig archive of each host, from the index of the zig downloads.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ZigSumLinuxAMD64  = "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"
 	ZigSumLinuxARM64  = "a1546d5646eb184437918d6635ca6b762a0e889eac09cef720ee7a1ed3fe7795"
@@ -35,6 +41,9 @@ const (
 
 // ZigSums gives the SHA-256 of the zig archive of each host. The name of the host is
 // the one in the name of the archive: zig-<host>-<version>.tar.xz.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ZigSums() map[string]string {
 	return map[string]string{
 		"x86_64-linux":  ZigSumLinuxAMD64,
@@ -46,6 +55,10 @@ func ZigSums() map[string]string {
 
 // ZigHost gives the name of this host in the names of the zig archives, such as
 // x86_64-linux.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func ZigHost() string {
 	var (
 		arch = map[string]string{
@@ -63,6 +76,9 @@ func ZigHost() string {
 
 // FindZig gives the zig command: the zig of the PATH when it is the release of the
 // generator, else that release in the user cache, which it downloads the first time.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FindZig(ctx context.Context, log io.Writer) (string, error) {
 	if path, err := exec.LookPath("zig"); err == nil {
 		out, err := RunOutput(ctx, path, "version")
@@ -94,6 +110,9 @@ func FindZig(ctx context.Context, log io.Writer) (string, error) {
 }
 
 // FetchZig downloads the zig archive of this host and unpacks it into dir/name.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FetchZig(ctx context.Context, log io.Writer, dir, name string) error {
 	sum, ok := ZigSums()[ZigHost()]
 	if !ok {
@@ -127,6 +146,9 @@ func FetchZig(ctx context.Context, log io.Writer, dir, name string) error {
 // Download writes the file at url into path when its SHA-256 is sum ("" does not check
 // the SHA-256). It writes into a part file first, so that path never holds a file that
 // is incomplete or wrong.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Download(ctx context.Context, url, path, sum string) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
@@ -181,6 +203,9 @@ func Download(ctx context.Context, url, path, sum string) error {
 
 // Unpack unpacks the archive, whose top directory is name, into dir, and removes the
 // archive. It unpacks into a new directory first, so that dir/name is complete or absent.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Unpack(ctx context.Context, archive, dir, name string) error {
 	tmp, err := os.MkdirTemp(dir, ZigUnpack)
 	if err != nil {
@@ -205,6 +230,9 @@ func Unpack(ctx context.Context, archive, dir, name string) error {
 }
 
 // ToolPackages gives the Debian package of each tool that the generator runs.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ToolPackages() map[string]string {
 	return map[string]string{
 		CompilerGCC:   "gcc-13",
@@ -216,6 +244,9 @@ func ToolPackages() map[string]string {
 }
 
 // RunTools gives the tools that a run with the options needs, other than go and zig.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RunTools(o Options) []string {
 	var (
 		intel = o.ISA() == ISAIntel || o.ISA() == ISAAll
@@ -237,6 +268,9 @@ func RunTools(o Options) []string {
 
 // NeedTools gives an error when a tool is not on the PATH. The error names the
 // packages to install, since the generator does not install them: that needs sudo.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NeedTools(tools ...string) error {
 	var missing, pkgs []string
 
@@ -259,12 +293,18 @@ func NeedTools(tools ...string) error {
 
 // The compilers of the oracle: gcc for most intrinsics, clang for the MMX ones (gcc in
 // 64-bit mode does MMX with SSE registers).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	CompilerGCC   = "gcc-13"
 	CompilerClang = "clang-14"
 )
 
 // HwCC is the C compiler of the hardware test.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	HwCC = "gcc-13"
 )

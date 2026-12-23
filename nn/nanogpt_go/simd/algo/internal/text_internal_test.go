@@ -9,6 +9,10 @@ import (
 
 // TestClassify compares each kernel set with the pure-Go set: each byte value at each
 // position of a block, and random text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestClassify(t *testing.T) {
 	t.Parallel()
 
@@ -47,6 +51,9 @@ func TestClassify(t *testing.T) {
 
 // TestMinIndex compares each kernel set with the pure-Go set, with equal values and with
 // the limits of int32.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestMinIndex(t *testing.T) {
 	t.Parallel()
 

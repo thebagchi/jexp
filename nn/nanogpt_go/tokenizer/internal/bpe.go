@@ -23,38 +23,60 @@ import (
 )
 
 // EndOfText is the GPT-2 token between two documents. No other token can make it.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	EndOfText = "<|endoftext|>"
 )
 
 // NoRank is the rank of a pair that is not a token. It is more than all token ids.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	NoRank = math.MaxInt32
 )
 
 // NoToken is the id of a byte that is not a token.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	NoToken = -1
 )
 
 // ByteValues is the number of values of a byte.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ByteValues = 256
 )
 
 // ShortPiece is the number of tokens from which the minIndex kernel is faster than a loop
 // in the encoder.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ShortPiece = 16
 )
 
 // TokenBytes is the number of bytes of text for each token that Encode expects.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	TokenBytes = 3
 )
 
 // BPE has the tables of byte pair encoding for a vocabulary. They do not change, thus more
 // than one goroutine can use them.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-20 21:44: split text with wide characters faster
 type BPE struct {
 	bytes   [ByteValues]int32
 	pairs   PairTable
@@ -68,12 +90,18 @@ type BPE struct {
 
 // Merge is a pair of tokens that the encoder can join: the two token ids, and the id of the
 // token that they make.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 type Merge struct {
 	left, right, made int32
 }
 
 // Encoder does one call of BPE.Append: the result, and the tokens of the current piece
 // with the rank of each pair (token i with token i+1).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Encoder struct {
 	bpe   *BPE
 	split *Splitter
@@ -83,6 +111,11 @@ type Encoder struct {
 }
 
 // NewBPE makes the tables of a vocabulary, with the best kernel set of this CPU.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-20 20:39: build the vocabulary faster
+//   - 2026-12-20 21:44: split text with wide characters faster
 func NewBPE(v *Vocab) (*BPE, error) {
 	words := NewWordTable(v.tokens)
 
@@ -114,6 +147,9 @@ func NewBPE(v *Vocab) (*BPE, error) {
 // byte-level BPE in one stage; for the other kinds the list is empty.
 //
 // Benchmark: BenchmarkMerges.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func (v *Vocab) Merges() []Merge {
 	p, ok := v.model.(*BPE)
 	if !ok || p.chars {
@@ -132,16 +168,25 @@ func (v *Vocab) Merges() []Merge {
 }
 
 // Left gives the id of the first token.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func (m Merge) Left() int {
 	return int(m.left)
 }
 
 // Right gives the id of the second token.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func (m Merge) Right() int {
 	return int(m.right)
 }
 
 // Made gives the id of the token that the two tokens make.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func (m Merge) Made() int {
 	return int(m.made)
 }
@@ -149,6 +194,10 @@ func (m Merge) Made() int {
 // ByteTokens gives the token of each byte, or NoToken.
 //
 // Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func ByteTokens(v *Vocab) [ByteValues]int32 {
 	var ids [ByteValues]int32
 
@@ -167,6 +216,12 @@ func ByteTokens(v *Vocab) [ByteValues]int32 {
 // does the joins.
 //
 // Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-20 20:39: build the vocabulary faster
 func (p *BPE) KeepReachable(v *Vocab) {
 	var (
 		tokens = make([][]byte, len(v.tokens))
@@ -188,6 +243,10 @@ func (p *BPE) KeepReachable(v *Vocab) {
 }
 
 // NewEncoder gives an encoder that adds its tokens to ids.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-20 21:44: split text with wide characters faster
 func (p *BPE) NewEncoder(ids []int32) *Encoder {
 	return &Encoder{
 		bpe:   p,
@@ -199,6 +258,9 @@ func (p *BPE) NewEncoder(ids []int32) *Encoder {
 }
 
 // Append adds the token ids of a text to ids.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *BPE) Append(ids []int32, text string) ([]int32, error) {
 	e := p.NewEncoder(ids)
 
@@ -227,6 +289,12 @@ func (p *BPE) Append(ids []int32, text string) ([]int32, error) {
 // AddText adds the token ids of a text that has no EndOfText.
 //
 // Benchmark: BenchmarkEncode, BenchmarkEncodeKind.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-22 11:19: split the text into pieces faster
 func (e *Encoder) AddText(text string) error {
 	if text == "" {
 		return nil
@@ -244,6 +312,9 @@ func (e *Encoder) AddText(text string) error {
 }
 
 // AddWord adds the token ids of the piece text[at:end].
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func (e *Encoder) AddWord(text string, at, end int) error {
 	if id, ok := e.bpe.FindWord(text, at, end); ok {
 		e.out = append(e.out, id)
@@ -255,6 +326,9 @@ func (e *Encoder) AddWord(text string, at, end int) error {
 }
 
 // FindWord gives the token of the piece text[at:end], if the piece is one token.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *BPE) FindWord(text string, at, end int) (int32, bool) {
 	if end-at <= MaxWord {
 		return p.words.Find(KeyOf(text, at, end))
@@ -270,6 +344,11 @@ func (p *BPE) FindWord(text string, at, end int) (int32, bool) {
 // some are equal) until no pair is a token.
 //
 // Benchmark: BenchmarkEncode, BenchmarkEncodeKind.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (e *Encoder) AddPiece(piece string) error {
 	e.ids = e.ids[:0]
 
@@ -297,6 +376,10 @@ func (e *Encoder) AddPiece(piece string) error {
 // JoinPairs joins the pairs of e.ids and adds the tokens that stay to the result.
 //
 // Benchmark: BenchmarkEncode, BenchmarkEncodeKind.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (e *Encoder) JoinPairs() {
 	e.ranks = e.ranks[:0]
 
@@ -322,6 +405,9 @@ func (e *Encoder) JoinPairs() {
 
 // AddChar adds the token of the first character of text, if the vocabulary starts with
 // characters and the character has more than one byte. It gives the number of bytes.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (e *Encoder) AddChar(text string) int {
 	if !e.bpe.chars || text[0] < utf8.RuneSelf {
 		return 0
@@ -342,6 +428,10 @@ func (e *Encoder) AddChar(text string) int {
 // BestPair gives the position of the pair with the lowest rank.
 //
 // Benchmark: BenchmarkEncode, BenchmarkEncodeKind.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (e *Encoder) BestPair() int {
 	if len(e.ranks) > ShortPiece {
 		return e.bpe.kernels.MinIndex(e.ranks)
@@ -359,6 +449,9 @@ func (e *Encoder) BestPair() int {
 }
 
 // Join joins the tokens i and i+1 into one token.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (e *Encoder) Join(i int) {
 	n := len(e.ids) - 1
 	e.ids[i] = e.ranks[i] // the rank of a pair is the id of its token

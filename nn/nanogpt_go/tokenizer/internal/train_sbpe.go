@@ -18,18 +18,27 @@ import (
 )
 
 // The limits of a token of stage 2.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 const (
 	MaxWords      = 4
 	MaxSuperBytes = 1024
 )
 
 // ColonSpace is a text that no token of stage 2 has.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 const (
 	ColonSpace = ": "
 )
 
 // The default transition is SuperPart of SuperWhole of the vocabulary: 90%, as 180,000 of
 // 200,000 in the paper.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 const (
 	SuperPart  = 9
 	SuperWhole = 10
@@ -37,12 +46,18 @@ const (
 
 // SuperRule tells if a pair can become a token of stage 2. ids has the tokens; those before
 // first are from stage 1.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
 type SuperRule struct {
 	ids   map[Token]int32
 	first int
 }
 
 // DefaultTransition gives the number of tokens of stage 1 for a size of the vocabulary.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func DefaultTransition(size int) int {
 	return max(ByteValues, size*SuperPart/SuperWhole)
 }
@@ -51,6 +66,11 @@ func DefaultTransition(size int) int {
 // of tokens of stage 1.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 22:15: train SuperBPE and the other pair tokenizers faster
 func TrainSuper(text string, words []Word, o Options) (*Vocab, error) {
 	if o.transition < ByteValues || o.transition > o.size {
 		return nil, fmt.Errorf("%w: the transition must be %d to %d", ErrTrain,
@@ -77,6 +97,9 @@ func TrainSuper(text string, words []Word, o Options) (*Vocab, error) {
 // AddText puts the tokens of a text in the list: the tokens of part, the vocabulary of stage 1.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
 func (j *Joiner) AddText(part *Vocab, text string) error {
 	words, err := NewBPE(part)
 	if err != nil {
@@ -95,6 +118,9 @@ func (j *Joiner) AddText(part *Vocab, text string) error {
 // SuperVocab gives the vocabulary; the tokens from first are those of stage 2.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
 func (j *Joiner) SuperVocab(first int) (*Vocab, error) {
 	var (
 		tokens = make([][]byte, len(j.tokens))
@@ -113,6 +139,9 @@ func (j *Joiner) SuperVocab(first int) (*Vocab, error) {
 
 // Valid tells if a text can become a token of stage 2. A pair that makes a token of stage 1 is
 // over the end of a piece: stage 1 did not join it, thus stage 2 does not.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
 func (r SuperRule) Valid(_ Pair, text []byte) bool {
 	if id, ok := r.ids[Token{text: string(text), inside: false}]; ok && int(id) < r.first {
 		return false
@@ -125,6 +154,10 @@ func (r SuperRule) Valid(_ Pair, text []byte) bool {
 // CountSpaced gives the number of words of a text: the parts between spaces.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func CountSpaced(text string) int {
 	n := 0
 

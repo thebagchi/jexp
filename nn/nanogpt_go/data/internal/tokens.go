@@ -13,22 +13,34 @@ import (
 )
 
 // TokenBytes is the size of one token id in a token file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	TokenBytes = 2
 )
 
 // ErrTokenFile is the error for a token file with an odd size.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrTokenFile = errors.New("token file size is not a multiple of 2")
 )
 
 // Tokens is an open token file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Tokens struct {
 	raw     []byte
 	release func() error
 }
 
 // OpenTokens opens a token file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func OpenTokens(path string) (*Tokens, error) {
 	raw, release, err := MapFile(path)
 	if err != nil {
@@ -45,17 +57,26 @@ func OpenTokens(path string) (*Tokens, error) {
 }
 
 // Len gives the number of tokens.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Tokens) Len() int {
 	return len(t.raw) / TokenBytes
 }
 
 // At gives token i.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Tokens) At(i int) int32 {
 	return int32(binary.LittleEndian.Uint16(t.raw[i*TokenBytes:]))
 }
 
 // Batch fills x and y with len(x)/seqLen rows, as get_batch in train.py: each row starts
 // at a random position; y is x moved by one token. Len must be more than seqLen.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Tokens) Batch(rng *rand.Rand, x, y []int32, seqLen int) {
 	for row := range len(x) / seqLen {
 		start := rng.IntN(t.Len() - seqLen)
@@ -70,6 +91,9 @@ func (t *Tokens) Batch(rng *rand.Rand, x, y []int32, seqLen int) {
 
 // Window fills x with len(x) tokens from position start, and y with the tokens after them
 // (x moved by one token). start+len(x) must be less than Len.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func (t *Tokens) Window(x, y []int32, start int) {
 	for j := range x {
 		x[j] = t.At(start + j)
@@ -78,6 +102,9 @@ func (t *Tokens) Window(x, y []int32, start int) {
 }
 
 // Close releases the memory of the file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Tokens) Close() error {
 	if err := t.release(); err != nil {
 		return fmt.Errorf("close the tokens: %w", err)

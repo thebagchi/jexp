@@ -8,6 +8,9 @@ import (
 
 // NewMaskIntrinsic gives an intrinsic with one instruction for the tests. A parameter is its
 // C type and its name.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func NewMaskIntrinsic(ret, instr, form string, params ...string) *Intrinsic {
 	in := &Intrinsic{
 		name: "_test", tech: "", cpuids: nil, ret: ParamOf(nil), params: nil, desc: "",
@@ -27,6 +30,9 @@ func NewMaskIntrinsic(ret, instr, form string, params ...string) *Intrinsic {
 
 // TestKMovShape checks the instruction of the intrinsics that only move a mask, and where the
 // parameters and the result are.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func TestKMovShape(t *testing.T) {
 	t.Parallel()
 
@@ -67,6 +73,9 @@ func TestKMovShape(t *testing.T) {
 }
 
 // TestRepairMasks checks the repair of the masks that gcc writes as {3}.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func TestRepairMasks(t *testing.T) {
 	t.Parallel()
 

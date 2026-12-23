@@ -10,6 +10,10 @@ import (
 )
 
 // TestTokenBytes checks the bytes of each token, and 0 for <|endoftext|>.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestTokenBytes(t *testing.T) {
 	t.Parallel()
 
@@ -40,6 +44,9 @@ func TestTokenBytes(t *testing.T) {
 }
 
 // OldCharsAppend is Chars.Append before the ASCII table: a map lookup for each character.
+//
+// Revisions:
+//   - 2026-12-20 20:26: initial creation
 func OldCharsAppend(index map[string]int32, text string) ([]int32, error) {
 	var ids []int32
 
@@ -57,6 +64,9 @@ func OldCharsAppend(index map[string]int32, text string) ([]int32, error) {
 
 // TestCharsAppend checks that Chars.Append gives the ids of a map lookup for each character,
 // also for the bytes that are not UTF-8 and for the unknown characters.
+//
+// Revisions:
+//   - 2026-12-20 20:26: initial creation
 func TestCharsAppend(t *testing.T) {
 	t.Parallel()
 
@@ -99,6 +109,9 @@ func TestCharsAppend(t *testing.T) {
 }
 
 // CheckChars compares Chars.Append with OldCharsAppend for one text.
+//
+// Revisions:
+//   - 2026-12-20 20:26: initial creation
 func CheckChars(t *testing.T, v *Vocab, text string) {
 	t.Helper()
 
@@ -125,6 +138,10 @@ func CheckChars(t *testing.T, v *Vocab, text string) {
 
 // TestDecode checks the text of a token sequence, and that the ids that are not in the
 // vocabulary give no text.
+//
+// Revisions:
+//   - 2026-12-20 20:26: initial creation
+//   - 2026-12-22 00:51: decode tokens of one byte faster
 func TestDecode(t *testing.T) {
 	t.Parallel()
 
@@ -154,6 +171,9 @@ func TestDecode(t *testing.T) {
 
 // FileVocab gives a small vocabulary of a kind with values: the 256 bytes, an empty token and
 // a token of two bytes.
+//
+// Revisions:
+//   - 2026-12-20 20:26: initial creation
 func FileVocab(t *testing.T) *Vocab {
 	t.Helper()
 
@@ -178,6 +198,9 @@ func FileVocab(t *testing.T) *Vocab {
 }
 
 // OldVocabBytes is Vocab.Bytes with one binary.Write for each value, as the format says.
+//
+// Revisions:
+//   - 2026-12-20 20:26: initial creation
 func OldVocabBytes(t *testing.T, v *Vocab) []byte {
 	t.Helper()
 
@@ -209,6 +232,9 @@ func OldVocabBytes(t *testing.T, v *Vocab) []byte {
 
 // TestVocabBytes checks the content of a vocabulary file, and that ParseVocab gives the same
 // vocabulary again, also after a change of the content.
+//
+// Revisions:
+//   - 2026-12-20 20:26: initial creation
 func TestVocabBytes(t *testing.T) {
 	t.Parallel()
 
@@ -241,6 +267,9 @@ func TestVocabBytes(t *testing.T) {
 
 // TestParseVocabErrors checks that each file that is too short gives an error, and a file
 // with a wrong header or with a very large count too.
+//
+// Revisions:
+//   - 2026-12-20 20:26: initial creation
 func TestParseVocabErrors(t *testing.T) {
 	t.Parallel()
 

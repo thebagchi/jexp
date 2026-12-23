@@ -7,6 +7,9 @@ import (
 
 // Inst is one instance of a form: the number of the (first) register of each slot,
 // and the value of each constant.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Inst struct {
 	num []int
 	imm map[string]int
@@ -15,6 +18,9 @@ type Inst struct {
 // GoCand is one way to write an instruction for the Go assembler: the mnemonic, the
 // order of the operands, whether scalar registers are F registers, and whether a list
 // with a lane of one register is written as an element.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type GoCand struct {
 	mnem  string
 	order []int
@@ -23,6 +29,9 @@ type GoCand struct {
 }
 
 // The highest numbers of the registers in an instance.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	MaxV   = 31
 	MaxGPR = 17
@@ -31,10 +40,16 @@ const (
 
 // End is the end of the numbers of the registers and of the values of the constants
 // that an instance takes: the lowest or the highest.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type End int
 
 // The ends of an instance: the registers from V1 counting up and the lowest constants, or
 // the registers from V31 counting down and the highest constants.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	Low End = iota
 	High
@@ -43,6 +58,9 @@ const (
 // InstOf gives an instance of the form at the end: the registers from the first (counting
 // up) or from the top (counting down), and the constants at their lowest or highest
 // value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) InstOf(end End) Inst {
 	inst := Inst{num: make([]int, len(f.slots)), imm: map[string]int{}}
 
@@ -61,6 +79,9 @@ func (f *Form) InstOf(end End) Inst {
 }
 
 // Registers sets the number of the register of each slot of the instance at the end.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) Registers(inst Inst, end End) {
 	var (
 		nextV   = 1
@@ -94,6 +115,9 @@ func (f *Form) Registers(inst Inst, end End) {
 
 // Step gives the step to the next free register after n registers: up by n+1 from the
 // lowest end, down by n+1 from the highest.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Step(end End, n int) int {
 	if end == High {
 		return -(n + 1)
@@ -104,6 +128,9 @@ func Step(end End, n int) int {
 
 // LowOnly tells whether the slot is the element of a 16-bit lane, whose register is V0 to
 // V15.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) LowOnly(s int) bool {
 	op := f.slots[s].op
 
@@ -111,6 +138,9 @@ func (f *Form) LowOnly(s int) bool {
 }
 
 // GNU gives the instruction of the instance in the syntax of the reference assembler.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) GNU(inst Inst) string {
 	parts := make([]string, len(f.ops))
 	for i, op := range f.ops {
@@ -121,6 +151,10 @@ func (f *Form) GNU(inst Inst) string {
 }
 
 // GNUOp gives one operand of the instance in the syntax of the reference assembler.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (f *Form) GNUOp(op Op, inst Inst) string {
 	var (
 		num = func(k int) string {
@@ -153,6 +187,9 @@ func (f *Form) GNUOp(op Op, inst Inst) string {
 
 // GNUList gives a list of registers of the instance in the syntax of the reference
 // assembler: {v4.4h, v5.4h}, {v4.h, v5.h}[3].
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) GNUList(op Op, inst Inst) string {
 	var (
 		first = inst.num[f.SlotOf(op)]
@@ -173,6 +210,9 @@ func (f *Form) GNUList(op Op, inst Inst) string {
 
 // GNUGPR gives a general register of the instance in the syntax of the reference
 // assembler: x3 for a 64-bit register, w3 for a 32-bit one.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) GNUGPR(op Op, inst Inst) string {
 	s := f.SlotOf(op)
 	if f.slots[s].wide {
@@ -183,6 +223,9 @@ func (f *Form) GNUGPR(op Op, inst Inst) string {
 }
 
 // SlotOf gives the slot of the register of an operand.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) SlotOf(op Op) int {
 	if len(op.members) == 0 {
 		return -1
@@ -198,6 +241,9 @@ func (f *Form) SlotOf(op Op) int {
 }
 
 // Or gives a, or b when a is empty.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Or(a, b string) string {
 	if a == "" {
 		return b
@@ -208,6 +254,9 @@ func Or(a, b string) string {
 
 // GoNames gives the text of each register and constant in Go syntax: the registers of
 // an instance (V3, F3, R3), or the parameters of the macro.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type GoNames struct {
 	inst  *Inst
 	names [][]string
@@ -215,11 +264,17 @@ type GoNames struct {
 }
 
 // ConcreteNames gives the Go names of an instance.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ConcreteNames(inst Inst) GoNames {
 	return GoNames{inst: &inst, names: nil, imm: nil}
 }
 
 // ParamNames gives the Go names of the parameters of the macro.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) ParamNames() GoNames {
 	n := GoNames{inst: nil, names: make([][]string, len(f.slots)), imm: map[string]string{}}
 	for s := range f.slots {
@@ -238,6 +293,9 @@ func (f *Form) ParamNames() GoNames {
 }
 
 // Reg gives the Go text of register k of slot s, with the prefix of an instance.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (n GoNames) Reg(s, k int, prefix string) string {
 	if n.inst == nil {
 		return n.names[s][k]
@@ -247,6 +305,9 @@ func (n GoNames) Reg(s, k int, prefix string) string {
 }
 
 // Expr gives the Go text of a lane or constant expression.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (n GoNames) Expr(expr string) string {
 	if n.inst != nil {
 		return EvalArm(expr, n.inst.imm)
@@ -263,6 +324,9 @@ func (n GoNames) Expr(expr string) string {
 
 // Index gives the Go text of a lane: a number, or the bare name of a parameter, since the
 // Go assembler takes no expression in a lane.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (n GoNames) Index(expr string) string {
 	if n.inst != nil {
 		return EvalArm(expr, n.inst.imm)
@@ -276,6 +340,9 @@ func (n GoNames) Index(expr string) string {
 }
 
 // GoLine gives the instruction in Go syntax with the candidate and the names.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) GoLine(c GoCand, n GoNames) string {
 	parts := make([]string, len(c.order))
 	for i, at := range c.order {
@@ -286,6 +353,9 @@ func (f *Form) GoLine(c GoCand, n GoNames) string {
 }
 
 // GoOp gives one operand in Go syntax.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) GoOp(op Op, c GoCand, n GoNames) string {
 	s := f.SlotOf(op)
 
@@ -317,6 +387,9 @@ func (f *Form) GoOp(op Op, c GoCand, n GoNames) string {
 
 // GoList gives a list of registers in Go syntax: [V1.H4, V2.H4], [V1.H, V2.H][3], or
 // V1.H[3] for one register with a lane.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) GoList(op Op, s int, c GoCand, n GoNames) string {
 	lane := ""
 	if op.index != "" {
@@ -341,6 +414,9 @@ func (f *Form) GoList(op Op, s int, c GoCand, n GoNames) string {
 }
 
 // GoArr gives the Go arrangement of an Arm arrangement: 4S gives S4, 16B gives B16.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func GoArr(arr string) string {
 	if arr == "" {
 		return ""
@@ -351,6 +427,9 @@ func GoArr(arr string) string {
 
 // EvalArm gives the value of a lane or constant expression with the values of the
 // constants: "n", "0", "(n<<1)".
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func EvalArm(expr string, imm map[string]int) string {
 	e := strings.TrimSpace(expr)
 	for strings.HasPrefix(e, "(") && strings.HasSuffix(e, ")") {
@@ -373,6 +452,9 @@ func EvalArm(expr string, imm map[string]int) string {
 
 // GoCands gives the candidate Go forms of the instruction of the form, the most likely
 // first.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) GoCands() []GoCand {
 	var (
 		n      = len(f.ops)
@@ -402,6 +484,9 @@ func (f *Form) GoCands() []GoCand {
 }
 
 // The Go mnemonics that are aliases of more than one Arm instruction.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	GoVMOV  = "VMOV"
 	GoVDUP  = "VDUP"
@@ -412,6 +497,9 @@ const (
 )
 
 // GoAliases gives other Go mnemonics of some Arm instructions.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func GoAliases() map[string][]string {
 	return map[string][]string{
 		"DUP":  {GoVDUP, GoVMOV},
@@ -430,6 +518,9 @@ func GoAliases() map[string][]string {
 
 // GoMnems gives the candidate Go mnemonics of the instruction: V and the Arm mnemonic,
 // the Arm mnemonic, with the size of a scalar (FADDS), and the aliases.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) GoMnems() []string {
 	out := []string{"V" + f.mnem, f.mnem}
 
@@ -445,6 +536,9 @@ func (f *Form) GoMnems() []string {
 }
 
 // Reversed gives n-1, ..., 0.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Reversed(n int) []int {
 	out := make([]int, n)
 	for i := range n {
@@ -455,6 +549,9 @@ func Reversed(n int) []int {
 }
 
 // Identity gives 0, ..., n-1.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Identity(n int) []int {
 	out := make([]int, n)
 	for i := range n {
@@ -465,6 +562,9 @@ func Identity(n int) []int {
 }
 
 // RotateLeft gives 1, ..., n-1, 0: the destination last, the sources in their order.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RotateLeft(n int) []int {
 	out := make([]int, n)
 	for i := range n {

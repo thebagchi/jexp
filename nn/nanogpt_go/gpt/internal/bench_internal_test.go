@@ -13,6 +13,9 @@ import (
 
 // The shape of GPT-2 124M for the benchmarks of the layers: one row of BenchT tokens,
 // BenchC channels, BenchNH heads and a vocabulary of BenchV tokens.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 const (
 	BenchT  = 1024
 	BenchC  = 768
@@ -21,18 +24,27 @@ const (
 )
 
 // BenchLayers is the number of layers of GPT-2 124M.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 const (
 	BenchLayers = 12
 )
 
 // BenchInfo gives the checkpoint information of BenchmarkSave and BenchmarkLoad: with the
 // moments of AdamW.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchInfo() Info {
 	return NewInfo("bench").WithOptimizer()
 }
 
 // BenchLR is the learning rate of BenchmarkUpdate, BenchClip the gradient norm of
 // BenchmarkClipGradNorm, BenchNew the tokens of BenchmarkGenerate and BenchTopK its top k.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 const (
 	BenchLR   = 3e-4
 	BenchClip = 1.0
@@ -41,6 +53,9 @@ const (
 )
 
 // BenchModel is a model of the benchmarks and the shape of its batch.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 type BenchModel struct {
 	name          string
 	cfg           Config
@@ -51,6 +66,10 @@ type BenchModel struct {
 // tools/compare_tokenizers.py (batch 12 x 64 tokens) and GPT-2 124M (1 x 1024 tokens).
 // With -short it gives only the OpenWebText model: GPT-2 124M needs about 5.3 GB, too much
 // for a machine with 8 GB and no swap.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
+//   - 2026-12-20 19:00: benchcheck tool and benchmark baselines
 func BenchModels() []BenchModel {
 	models := []BenchModel{
 		{
@@ -76,6 +95,9 @@ func BenchModels() []BenchModel {
 }
 
 // Tokens gives random inputs and targets for the batch of bm.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func (bm BenchModel) Tokens() ([]int32, []int32) {
 	var (
 		rng = rand.New(rand.NewPCG(1, 2))
@@ -93,11 +115,17 @@ func (bm BenchModel) Tokens() ([]int32, []int32) {
 }
 
 // Vocab gives the size of the vocabulary of bm as an int32.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func (bm BenchModel) Vocab() int32 {
 	return int32(bm.cfg.vocabSize) //nolint:gosec // less than 2^31 tokens
 }
 
 // Model makes the model of bm with random weights.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func (bm BenchModel) Model() *GPT {
 	m := New(bm.cfg)
 	m.InitWeights(1)
@@ -107,6 +135,9 @@ func (bm BenchModel) Model() *GPT {
 
 // Trained makes the model of bm after one forward and backward pass: the gradients and
 // the moments of AdamW have values.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func (bm BenchModel) Trained() *GPT {
 	var (
 		m    = bm.Model()
@@ -122,12 +153,18 @@ func (bm BenchModel) Trained() *GPT {
 }
 
 // ReportTokens adds the metric tokens/s: n tokens for each loop.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func ReportTokens(b *testing.B, n int) {
 	b.Helper()
 	b.ReportMetric(float64(n*b.N)/b.Elapsed().Seconds(), "tokens/s")
 }
 
 // BenchmarkNew measures New and InitWeights of each model.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkNew(b *testing.B) {
 	for _, bm := range BenchModels() {
 		b.Run(bm.name, func(b *testing.B) {
@@ -143,6 +180,9 @@ func BenchmarkNew(b *testing.B) {
 
 // BenchmarkForward measures Forward of each model: train mode with targets (Loss), eval
 // mode with targets (EvalLoss), and eval mode without targets (LastLogits).
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkForward(b *testing.B) {
 	for _, bm := range BenchModels() {
 		var (
@@ -182,6 +222,9 @@ func BenchmarkForward(b *testing.B) {
 // BenchmarkBackward measures a training step without the update: Forward, ZeroGrad and
 // Backward (Backward needs the activations of a Forward). Backward alone is this time
 // less the time of BenchmarkForward train.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkBackward(b *testing.B) {
 	for _, bm := range BenchModels() {
 		b.Run(bm.name, func(b *testing.B) {
@@ -202,6 +245,9 @@ func BenchmarkBackward(b *testing.B) {
 }
 
 // BenchmarkUpdate measures the AdamW step of all parameters of each model.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkUpdate(b *testing.B) {
 	for _, bm := range BenchModels() {
 		b.Run(bm.name, func(b *testing.B) {
@@ -217,6 +263,9 @@ func BenchmarkUpdate(b *testing.B) {
 }
 
 // BenchmarkClipGradNorm measures the norm and the clip of the gradients of each model.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkClipGradNorm(b *testing.B) {
 	for _, bm := range BenchModels() {
 		b.Run(bm.name, func(b *testing.B) {
@@ -233,6 +282,9 @@ func BenchmarkClipGradNorm(b *testing.B) {
 
 // BenchmarkGenerate measures Generate of BenchNew tokens after a prompt of one token, top
 // k BenchTopK, for each model.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkGenerate(b *testing.B) {
 	for _, bm := range BenchModels() {
 		b.Run(bm.name, func(b *testing.B) {
@@ -252,6 +304,11 @@ func BenchmarkGenerate(b *testing.B) {
 
 // BenchmarkSampleToken measures SampleToken (top k, temperature 0.8) for the logits of
 // the GPT-2 vocabulary.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
+//   - 2026-12-22 21:03: less RAM for sample, and the RAM in the --int8 table
+//   - 2026-12-23 18:51: select the next token on the float32 logits
 func BenchmarkSampleToken(b *testing.B) {
 	var (
 		rng     = rand.New(rand.NewPCG(1, 2))
@@ -272,6 +329,9 @@ func BenchmarkSampleToken(b *testing.B) {
 }
 
 // BenchmarkCropBlockSize measures CropBlockSize to half the block size, for each model.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkCropBlockSize(b *testing.B) {
 	for _, bm := range BenchModels() {
 		b.Run(bm.name, func(b *testing.B) {
@@ -288,6 +348,9 @@ func BenchmarkCropBlockSize(b *testing.B) {
 
 // BenchmarkNewQuantized measures NewQuantized of each model with Q8_0 matrices (the
 // quantized matrices are made one time).
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkNewQuantized(b *testing.B) {
 	for _, bm := range BenchModels() {
 		b.Run(bm.name, func(b *testing.B) {
@@ -317,6 +380,9 @@ func BenchmarkNewQuantized(b *testing.B) {
 
 // BenchmarkSave measures Save of each model with the moments of AdamW, to a file in a
 // temporary directory.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkSave(b *testing.B) {
 	for _, bm := range BenchModels() {
 		b.Run(bm.name, func(b *testing.B) {
@@ -337,6 +403,9 @@ func BenchmarkSave(b *testing.B) {
 }
 
 // BenchmarkLoad measures Load of the file of BenchmarkSave for each model.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkLoad(b *testing.B) {
 	for _, bm := range BenchModels() {
 		b.Run(bm.name, func(b *testing.B) {
@@ -359,6 +428,9 @@ func BenchmarkLoad(b *testing.B) {
 
 // BenchPool gives the Pool of the layer benchmarks: all CPUs and the best kernel set,
 // as a model uses.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchPool(b *testing.B) Pool {
 	b.Helper()
 
@@ -369,11 +441,17 @@ func BenchPool(b *testing.B) Pool {
 }
 
 // BenchRandom gives n random floats.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchRandom(n int) []float32 {
 	return RandomSlice(rand.New(rand.NewPCG(3, 4)), n)
 }
 
 // BenchDims gives the shape of one GPT-2 row of BenchT tokens.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchDims(b *testing.B) Dims {
 	b.Helper()
 
@@ -381,6 +459,10 @@ func BenchDims(b *testing.B) Dims {
 }
 
 // BenchmarkEncoderForward measures the token and position embedding of one GPT-2 row.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
+//   - 2026-12-22 22:23: KV cache for Generate
 func BenchmarkEncoderForward(b *testing.B) {
 	var (
 		d = BenchDims(b)
@@ -406,6 +488,9 @@ func BenchmarkEncoderForward(b *testing.B) {
 }
 
 // BenchmarkEncoderBackward measures the gradients of the embeddings of one GPT-2 row.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkEncoderBackward(b *testing.B) {
 	var (
 		d    = BenchDims(b)
@@ -428,6 +513,9 @@ func BenchmarkEncoderBackward(b *testing.B) {
 
 // BenchNorm is the layernorm of the benchmarks: the shape, the saved input and
 // statistics, the parameters and their gradients.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 type BenchNorm struct {
 	r     Rows
 	sv    NormSaved
@@ -439,6 +527,9 @@ type BenchNorm struct {
 
 // NewBenchNorm gives the layernorm of one GPT-2 row of BenchT tokens, after one forward
 // pass.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func NewBenchNorm(b *testing.B) BenchNorm {
 	b.Helper()
 
@@ -462,6 +553,9 @@ func NewBenchNorm(b *testing.B) BenchNorm {
 }
 
 // BenchmarkLayernormForward measures the layernorm of one GPT-2 row.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkLayernormForward(b *testing.B) {
 	n := NewBenchNorm(b)
 
@@ -473,6 +567,9 @@ func BenchmarkLayernormForward(b *testing.B) {
 }
 
 // BenchmarkLayernormBackward measures the layernorm gradients of one GPT-2 row.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkLayernormBackward(b *testing.B) {
 	n := NewBenchNorm(b)
 
@@ -484,12 +581,18 @@ func BenchmarkLayernormBackward(b *testing.B) {
 }
 
 // BenchMatmul is a matmul of GPT-2: its name, the inputs c and the outputs oc.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 type BenchMatmul struct {
 	name  string
 	c, oc int
 }
 
 // BenchMatmuls gives the matmuls of a GPT-2 block and the lm_head.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchMatmuls() []BenchMatmul {
 	return []BenchMatmul{
 		{name: "qkv", c: BenchC, oc: QkvParts * BenchC},
@@ -504,6 +607,9 @@ func BenchMatmuls() []BenchMatmul {
 // tokens (the blocked product) and for one token (dot4, as for the last logits), and
 // ForwardAdd (with the residual) for BenchT tokens. The bytes are the bytes of the
 // weights.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkMatmulForward(b *testing.B) {
 	p := BenchPool(b)
 
@@ -541,6 +647,9 @@ func BenchmarkMatmulForward(b *testing.B) {
 
 // BenchmarkMatmulBackward measures Backward (the input gradient, the weight gradient and
 // the bias gradient) of each GPT-2 matmul for one row of BenchT tokens.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkMatmulBackward(b *testing.B) {
 	p := BenchPool(b)
 
@@ -568,6 +677,9 @@ func BenchmarkMatmulBackward(b *testing.B) {
 // for each layout of A: rows in memory order (aK 1, as the forward pass), columns in
 // memory order (aRow 1, as the weight gradient) and any strides (A in every second float
 // of a larger matrix: no model code uses it now, but Gemm can).
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkGemm(b *testing.B) {
 	var (
 		p   = BenchPool(b)
@@ -603,6 +715,9 @@ func BenchmarkGemm(b *testing.B) {
 
 // BenchAttention is the attention of one GPT-2 row: the shape, q k v, the softmax
 // weights, the output and the gradients.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 type BenchAttention struct {
 	d         Dims
 	qkv, att  []float32
@@ -611,6 +726,9 @@ type BenchAttention struct {
 }
 
 // NewBenchAttention gives the attention of one GPT-2 row after one forward pass.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func NewBenchAttention(b *testing.B) BenchAttention {
 	b.Helper()
 
@@ -630,6 +748,9 @@ func NewBenchAttention(b *testing.B) BenchAttention {
 
 // BenchmarkAttentionForward measures the causal attention of one GPT-2 row (12 heads of
 // 64); the bytes are the bytes of q, k and v.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkAttentionForward(b *testing.B) {
 	a := NewBenchAttention(b)
 
@@ -643,6 +764,9 @@ func BenchmarkAttentionForward(b *testing.B) {
 // BenchmarkCachedAttention measures Store and the attention of one new GPT-2 row with the
 // KV cache at the last position (BenchT-1 positions before it); the bytes are the bytes
 // of the keys and the values.
+//
+// Revisions:
+//   - 2026-12-22 22:23: initial creation
 func BenchmarkCachedAttention(b *testing.B) {
 	var (
 		d   = BenchDims(b)
@@ -666,6 +790,9 @@ func BenchmarkCachedAttention(b *testing.B) {
 }
 
 // BenchmarkAttentionBackward measures the attention gradients of one GPT-2 row.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkAttentionBackward(b *testing.B) {
 	a := NewBenchAttention(b)
 
@@ -679,6 +806,9 @@ func BenchmarkAttentionBackward(b *testing.B) {
 // BenchmarkCrossEntropy measures the softmax and the loss of the logits of one GPT-2 row
 // (BenchT rows of the vocabulary): forward (with the probabilities), loss (eval mode,
 // no probabilities) and backward.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkCrossEntropy(b *testing.B) {
 	var (
 		r       = Rows{pool: BenchPool(b), n: BenchT, c: BenchV}
@@ -721,6 +851,9 @@ func BenchmarkCrossEntropy(b *testing.B) {
 
 // BenchmarkTeam measures Team.Run of all CPUs on a range of BenchT items with a small
 // job for each part: the cost to start the goroutines and to wait for them.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkTeam(b *testing.B) {
 	var (
 		team = NewTeam(runtime.NumCPU() - 1)

@@ -11,17 +11,26 @@ import (
 
 // AttnTol is the largest difference between the float32 attention and the float64
 // reference, relative to the largest value of each tensor.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	AttnTol = 1e-5
 )
 
 // AttnRef is the attention of one shape in float64: the output, the weights and the
 // gradient of qkv for the gradient dout of the output.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type AttnRef struct {
 	out, att, dqkv []float64
 }
 
 // NewAttnRef calculates the attention of d with the plain formulas.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewAttnRef(d Dims, qkv, dout []float32) AttnRef {
 	ref := AttnRef{
 		out:  make([]float64, d.b*d.t*d.c),
@@ -39,6 +48,10 @@ func NewAttnRef(d Dims, qkv, dout []float32) AttnRef {
 }
 
 // Head calculates one head of the reference.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (ref AttnRef) Head(d Dims, hd AttnHead, qkv, dout []float32) {
 	hs, s3 := d.c/d.nh, QkvParts*d.c
 
@@ -99,6 +112,9 @@ func (ref AttnRef) Head(d Dims, hd AttnHead, qkv, dout []float32) {
 
 // MaxRelDiff gives the largest difference between got and want, relative to the
 // largest |want|.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func MaxRelDiff(got []float32, want []float64) float64 {
 	var diff, scale float64
 
@@ -111,6 +127,9 @@ func MaxRelDiff(got []float32, want []float64) float64 {
 }
 
 // ExpectClose reports an error if MaxRelDiff(got, want) is more than AttnTol.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ExpectClose(t *testing.T, label string, got []float32, want []float64) {
 	t.Helper()
 
@@ -121,6 +140,10 @@ func ExpectClose(t *testing.T, label string, got []float32, want []float64) {
 
 // TestAttention compares the attention of each kernel set with the float64 reference,
 // for T below, at and above AttnBlock (the blocks of the causal mask) and 2 heads.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestAttention(t *testing.T) {
 	t.Parallel()
 

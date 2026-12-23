@@ -5,6 +5,10 @@ package internal
 // by the sum).
 //
 // Benchmark: BenchmarkExpSum.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func ExpSumGo(x []float32, m, scale float32) float32 {
 	var s0, s1 float32
 

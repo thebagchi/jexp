@@ -12,6 +12,9 @@ import (
 
 // CPUInfo is the file with the CPU model of an x86 machine (the line "model name"),
 // DeviceModel the file with the model of a board without it (the Jetson).
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 const (
 	CPUInfo     = "/proc/cpuinfo"
 	DeviceModel = "/proc/device-tree/model"
@@ -20,12 +23,18 @@ const (
 
 // SmallMemory is the memory in KiB below which -short is the default: GPT-2 124M needs
 // about 5.3 GB for the benchmarks of the model.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 const (
 	SmallMemory = 12 << 20
 )
 
 // NoiseWord matches the words of a CPU or board model that do not tell the machines apart:
 // vendors, "Gen", ordinals, "Engineering Reference Developer Kit".
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 var (
 	NoiseWord = regexp.MustCompile(
 		`^(\d+(st|nd|rd|th)|gen|intel|amd|nvidia|arm|core|cpu|processor|engineering|` +
@@ -41,6 +50,9 @@ var (
 // Example:
 //
 //	dir := filepath.Join("baseline", internal.MachineName())
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func MachineName() string {
 	name := runtime.GOOS + "-" + runtime.GOARCH
 
@@ -53,6 +65,9 @@ func MachineName() string {
 
 // CPUModel gives the "model name" line of /proc/cpuinfo, or else the model of the device
 // tree, or else "".
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func CPUModel() string {
 	if data, err := os.ReadFile(CPUInfo); err == nil {
 		sc := bufio.NewScanner(bytes.NewReader(data))
@@ -74,6 +89,9 @@ func CPUModel() string {
 
 // Slug gives model in lower case without the noise words, with "-" between the words and
 // in place of each character that is not a letter or a digit.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func Slug(model string) string {
 	var words []string
 
@@ -90,6 +108,9 @@ func Slug(model string) string {
 }
 
 // SlugRune gives r for a letter or a digit of ASCII and '-' for each other character.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func SlugRune(r rune) rune {
 	if r >= 'a' && r <= 'z' || r >= '0' && r <= '9' {
 		return r
@@ -100,6 +121,9 @@ func SlugRune(r rune) rune {
 
 // IsSmall tells whether the machine has less than SmallMemory: then -short is the default.
 // It is false when it cannot read the memory (not Linux).
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func IsSmall() bool {
 	kib := TotalMemory()
 
@@ -107,6 +131,9 @@ func IsSmall() bool {
 }
 
 // TotalMemory gives the line MemTotal of /proc/meminfo in KiB, or 0.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func TotalMemory() int {
 	data, err := os.ReadFile(MemInfo)
 	if err != nil {

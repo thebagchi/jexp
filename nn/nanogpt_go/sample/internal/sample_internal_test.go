@@ -10,6 +10,9 @@ import (
 
 // TestOptions sets the same values with the methods and with the arguments: the results must
 // be the same.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestOptions(t *testing.T) {
 	t.Parallel()
 
@@ -49,6 +52,9 @@ func TestOptions(t *testing.T) {
 }
 
 // TestValidate gives values that Validate must refuse.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestValidate(t *testing.T) {
 	t.Parallel()
 

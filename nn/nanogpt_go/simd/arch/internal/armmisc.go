@@ -5,6 +5,9 @@ import (
 )
 
 // The operations that the decode of an Arm instruction picks and its pseudocode tests.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	CompareOp_EQ = iota
 	CompareOp_GE
@@ -14,6 +17,9 @@ const (
 )
 
 // The counts of CLS, CLZ and CNT.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	CountOp_CLS = iota
 	CountOp_CLZ
@@ -21,6 +27,9 @@ const (
 )
 
 // The logical operations of the immediate forms.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	LogicalOp_AND = iota
 	LogicalOp_EOR
@@ -28,6 +37,9 @@ const (
 )
 
 // The memory operations of the loads and stores.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	MemOp_LOAD = iota
 	MemOp_STORE
@@ -35,12 +47,18 @@ const (
 )
 
 // The access types of a memory access: a vector access, or a normal one.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	AccType_VEC    = 0
 	AccType_NORMAL = 1
 )
 
 // The bitwise selects BIF, BIT, BSL and EOR.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	VBitOp_VBIF = iota
 	VBitOp_VBIT
@@ -49,6 +67,9 @@ const (
 )
 
 // The operations of Reduce.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ReduceOp_FMINNUM = iota
 	ReduceOp_FMAXNUM
@@ -60,6 +81,9 @@ const (
 
 // The sizes of the matrix multiplies: a 2x2 result of 32-bit elements, of rows of 8 bytes
 // (MatMulAdd) or of 4 bfloat16 values (BFMatMulAdd), and the bits of a bfloat16.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	MatRows    = 2
 	MatBytes   = 8
@@ -73,12 +97,18 @@ const (
 
 // IsMerging tells whether a scalar FP result merges into the old register (FPCR.NEP):
 // never without FEAT_AFP.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsMerging(_ V) bool {
 	return false
 }
 
 // Reduce gives the reduction of the elements of esize bits of x by op, as a tree of pairs:
 // the low half and the high half, each reduced.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Reduce(op int, x V, esize int, _ ...bool) V {
 	if x.w == esize {
 		return x
@@ -109,6 +139,10 @@ func Reduce(op int, x V, esize int, _ ...bool) V {
 
 // MatMulAdd gives addend plus the 2x2 product of the rows of 8 bytes of op1 and of op2
 // (op2 transposed), each byte unsigned or signed: SMMLA, UMMLA, USMMLA.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //
 //nolint:revive // the arguments of MatMulAdd of the pseudocode
 func MatMulAdd(addend, op1, op2 V, unsigned1, unsigned2 bool) V {
@@ -144,22 +178,34 @@ func MatMulAdd(addend, op1, op2 V, unsigned1, unsigned2 bool) V {
 }
 
 // BFWiden gives a bfloat16 as the single-precision float of the same value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func BFWiden(x V) V {
 	return Concat(Fit(x, BF16Bits), Zeros(BF16Shift))
 }
 
 // BFMulAdd gives addend + a*b of bfloat16 a and b, rounded once: BFMLALB, BFMLALT.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func BFMulAdd(addend, a, b, fpcr V) V {
 	return FPMulAdd(addend, BFWiden(a), BFWiden(b), fpcr)
 }
 
 // BFFixed gives FPCR as the bfloat16 dot products use it: flush to zero, default NaN.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func BFFixed(fpcr V) V {
 	return fpcr.Set(FPCRFZ, FPCRFZ, N(1)).Set(FPCRDN, FPCRDN, N(1))
 }
 
 // BFDotAdd gives sum + (a1*a2 + b1*b2) of bfloat16 values, rounded at each step to odd,
 // with denormals flushed to zero and the default NaN: BFDOT.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 //
 //nolint:revive // the arguments of BFDotAdd of the pseudocode
 func BFDotAdd(sum, a1, b1, a2, b2, fpcr V) V {
@@ -175,6 +221,9 @@ func BFDotAdd(sum, a1, b1, a2, b2, fpcr V) V {
 
 // BFMatMulAdd gives acc plus the 2x2 product of the rows of 4 bfloat16 values of op1 and
 // of op2 (op2 transposed), by BFDotAdd on pairs: BFMMLA.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func BFMatMulAdd(acc, op1, op2 V) V {
 	var (
 		out  = acc

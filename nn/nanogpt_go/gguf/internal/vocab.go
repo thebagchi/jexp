@@ -14,6 +14,9 @@ import (
 )
 
 // The keys of the vocabulary.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	KeyTokModel   = "tokenizer.ggml.model"
 	KeyTokPre     = "tokenizer.ggml.pre"
@@ -27,12 +30,18 @@ const (
 
 // The values of tokenizer.ggml.model: TokBPE for a byte-level BPE, TokNone for a vocabulary
 // that llama.cpp cannot use.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	TokBPE  = "gpt2"
 	TokNone = "none"
 )
 
 // The token types of llama.cpp (llama_token_type).
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	TokenNormal  int32 = 1
 	TokenControl int32 = 3
@@ -41,6 +50,9 @@ const (
 
 // EndOfText is the token between two documents; PadFormat is the text of the tokens that
 // fill the vocabulary up to vocab_size.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	EndOfText = "<|endoftext|>"
 	PadFormat = "[PAD%d]"
@@ -49,6 +61,9 @@ const (
 // The byte-to-unicode form of GPT-2: the bytes PrintFirst..PrintLast, LatinFirst..
 // LatinMid and LatinNext..LatinLast are their own character; the other bytes are the
 // characters from ByteShift on, in the order of the bytes.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	PrintFirst = '!'
 	PrintLast  = '~'
@@ -62,12 +77,18 @@ const (
 
 // RuneCount is more than each character of the byte-to-unicode form: 68 bytes are not their
 // own character. NoByte is the mark of a character that is not in the form.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 const (
 	RuneCount = ByteShift + 68
 	NoByte    = -1
 )
 
 // PreNames gives tokenizer.ggml.pre for each byte-level BPE kind.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func PreNames() map[tokenizer.Kind]string {
 	return map[tokenizer.Kind]string{
 		tokenizer.KindBytes:  "gpt-2",
@@ -79,6 +100,9 @@ func PreNames() map[tokenizer.Kind]string {
 
 // PreKinds gives the kind of each tokenizer.ggml.pre that Load can use without the key
 // nanogpt_go.vocab.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func PreKinds() map[string]tokenizer.Kind {
 	return map[string]tokenizer.Kind{
 		"gpt-2":     tokenizer.KindBytes,
@@ -94,6 +118,10 @@ func PreKinds() map[string]tokenizer.Kind {
 // ByteRunes gives the character of each byte in the byte-to-unicode form of GPT-2.
 //
 // Benchmark: BenchmarkVocab.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func ByteRunes() [ByteCount]rune {
 	var runes [ByteCount]rune
 
@@ -119,6 +147,11 @@ func ByteRunes() [ByteCount]rune {
 // RuneBytes gives the byte of each character of the byte-to-unicode form, or NoByte.
 //
 // Benchmark: BenchmarkVocab.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
 func RuneBytes() [RuneCount]int16 {
 	var bytes [RuneCount]int16
 
@@ -136,6 +169,11 @@ func RuneBytes() [RuneCount]int16 {
 // AppendUnicode adds the byte-to-unicode form of the bytes of a token to buf.
 //
 // Benchmark: BenchmarkVocab.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
 func AppendUnicode(buf []byte, runes *[ByteCount]rune, tok []byte) []byte {
 	for _, c := range tok {
 		buf = utf8.AppendRune(buf, runes[c])
@@ -148,6 +186,9 @@ func AppendUnicode(buf []byte, runes *[ByteCount]rune, tok []byte) []byte {
 // character is not in the form.
 //
 // Benchmark: BenchmarkVocab.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func AppendBytes(buf []byte, bytes *[RuneCount]int16, s string) ([]byte, bool) {
 	for _, r := range s {
 		if r >= RuneCount || bytes[r] == NoByte {
@@ -162,6 +203,10 @@ func AppendBytes(buf []byte, bytes *[RuneCount]int16, s string) ([]byte, bool) {
 
 // SetVocabKeys sets the keys of the vocabulary, with tokens up to vocabSize (the padding
 // tokens of a model with a larger vocab_size).
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
 func SetVocabKeys(b *Builder, vocab *tokenizer.Vocab, vocabSize int) {
 	b.Set(KeyNanoVocab, vocab.Bytes())
 
@@ -192,6 +237,12 @@ func SetVocabKeys(b *Builder, vocab *tokenizer.Vocab, vocabSize int) {
 // TokenList gives the text and the type of each token id below vocabSize.
 //
 // Benchmark: BenchmarkVocab.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
 func TokenList(vocab *tokenizer.Vocab, vocabSize int) ([]string, []int32) {
 	var (
 		runes = ByteRunes()
@@ -221,6 +272,12 @@ func TokenList(vocab *tokenizer.Vocab, vocabSize int) ([]string, []int32) {
 // text of each token (TokenList).
 //
 // Benchmark: BenchmarkVocab.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
 func Merges(vocab *tokenizer.Vocab, names []string) []string {
 	var (
 		merges = vocab.Merges()
@@ -243,6 +300,9 @@ func Merges(vocab *tokenizer.Vocab, names []string) []string {
 
 // LoadVocab gives the vocabulary of an open GGUF file: the key nanogpt_go.vocab, or the
 // tokens of a byte-level BPE whose token ids are in the order of the merge rules.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func LoadVocab(g *File) (*tokenizer.Vocab, error) {
 	if v, ok := g.Value(KeyNanoVocab); ok {
 		raw, ok := v.([]uint8)
@@ -266,6 +326,9 @@ func LoadVocab(g *File) (*tokenizer.Vocab, error) {
 }
 
 // BPEVocab makes the vocabulary from the tokens of a byte-level BPE.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func BPEVocab(g *File) (*tokenizer.Vocab, error) {
 	model, _ := g.String(KeyTokModel)
 	pre, _ := g.String(KeyTokPre)
@@ -301,6 +364,12 @@ func BPEVocab(g *File) (*tokenizer.Vocab, error) {
 // has no text.
 //
 // Benchmark: BenchmarkVocab.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
 func TokenBytes(g *File, names []string) ([][]byte, error) {
 	types, _ := g.Value(KeyTokenTypes)
 	typeOf, _ := types.([]int32)
@@ -354,6 +423,11 @@ func TokenBytes(g *File, names []string) ([][]byte, error) {
 // token of the rule before it, or a later one, and one pass over names finds all of them.
 //
 // Benchmark: BenchmarkVocab.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
 func CheckMergeOrder(g *File, names []string) error {
 	merges, _ := g.Strings(KeyMerges)
 	made := 0
@@ -378,6 +452,9 @@ func CheckMergeOrder(g *File, names []string) error {
 }
 
 // IsJoin tells if name is left and then right.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func IsJoin(name, left, right string) bool {
 	return len(name) == len(left)+len(right) && strings.HasPrefix(name, left) &&
 		strings.HasSuffix(name, right)

@@ -7,6 +7,9 @@ import (
 
 // The sizes of the crypto helpers: a SHA word, the words of a SHA state half, and the
 // bits of a CRC.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	SHAWord  = 32
 	SHAWords = 4
@@ -14,12 +17,18 @@ const (
 )
 
 // The third and the last word of a SHA state half: c and d, or g and h.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	SHAWordC = 2
 	SHAWordD = 3
 )
 
 // The rotations of the SHA-256 functions Σ0 and Σ1.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	SHASigma0A = 2
 	SHASigma0B = 13
@@ -30,6 +39,9 @@ const (
 )
 
 // SM4Sbox is the S-box of SM4, entry 0 first.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	SM4Sbox = "d690e9fecce13db716b614c228fb2c052b679a762abe04c3aa441326498606999c4250f4" +
 		"91ef987a33540b43edcfac62e4b31ca9c908e89580df94fa758f3fa64707a7fcf37317ba" +
@@ -42,6 +54,9 @@ const (
 )
 
 // Sbox gives the SM4 S-box of a byte.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Sbox(x V) V {
 	table, _ := hex.DecodeString(SM4Sbox)
 
@@ -49,61 +64,97 @@ func Sbox(x V) V {
 }
 
 // AESSubBytes gives the state with the S-box on each byte.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AESSubBytes(x V) V {
 	return SubBytes(x)
 }
 
 // AESInvSubBytes gives the state with the inverse S-box on each byte.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AESInvSubBytes(x V) V {
 	return InvSubBytes(x)
 }
 
 // AESShiftRows gives the state with row r rotated left by r columns.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AESShiftRows(x V) V {
 	return ShiftRows(x)
 }
 
 // AESInvShiftRows gives the state with row r rotated right by r columns.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AESInvShiftRows(x V) V {
 	return InvShiftRows(x)
 }
 
 // AESMixColumns gives the state with each column times the matrix of MixColumns.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AESMixColumns(x V) V {
 	return MixColumns(x)
 }
 
 // AESInvMixColumns gives the state with each column times the matrix of InvMixColumns.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AESInvMixColumns(x V) V {
 	return InvMixColumns(x)
 }
 
 // SHAchoose gives (x AND y) OR (NOT x AND z).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SHAchoose(x, y, z V) V {
 	return ArmEor(ArmAnd(ArmEor(y, z), x), z)
 }
 
 // SHAparity gives x EOR y EOR z.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SHAparity(x, y, z V) V {
 	return ArmEor(ArmEor(x, y), z)
 }
 
 // SHAmajority gives the bits set in at least two of x, y and z.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SHAmajority(x, y, z V) V {
 	return ArmOr(ArmAnd(x, y), ArmAnd(ArmOr(x, y), z))
 }
 
 // SHAhashSIGMA0 gives Σ0 of SHA-256.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SHAhashSIGMA0(x V) V {
 	return ArmEor(ArmEor(ROR(x, SHASigma0A), ROR(x, SHASigma0B)), ROR(x, SHASigma0C))
 }
 
 // SHAhashSIGMA1 gives Σ1 of SHA-256.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SHAhashSIGMA1(x V) V {
 	return ArmEor(ArmEor(ROR(x, SHASigma1A), ROR(x, SHASigma1B)), ROR(x, SHASigma1C))
 }
 
 // SHAAdd gives the sum of words modulo 2^32.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SHAAdd(xs ...V) V {
 	sum := new(big.Int)
 	for _, x := range xs {
@@ -115,6 +166,9 @@ func SHAAdd(xs ...V) V {
 
 // SHA256hash gives four rounds of SHA-256 on the state halves x (a..d) and y (e..f) with
 // the words w: x when part1 (SHA256H), else y (SHA256H2).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SHA256hash(x, y, w V, part1 bool) V { //nolint:revive // as SHA256hash of the pseudocode
 	word := func(v V, i int) V {
 		return Elem(v, i, SHAWord)
@@ -141,6 +195,9 @@ func SHA256hash(x, y, w V, part1 bool) V { //nolint:revive // as SHA256hash of t
 }
 
 // Poly32Mod2 gives the remainder of data divided by x^32 + poly over GF(2).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Poly32Mod2(data, poly V) V {
 	var (
 		d = data.Bits(data.w)

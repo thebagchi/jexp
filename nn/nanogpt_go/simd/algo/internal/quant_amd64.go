@@ -8,20 +8,32 @@ package internal
 
 // Dot4Q8AVX2Asm is the assembly part of Dot4Q8AVX2.
 //
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//
 //go:noescape
 func Dot4Q8AVX2Asm(a *QDotArgs)
 
 // Dot4Q4AVX2Asm is the assembly part of Dot4Q4AVX2.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 //
 //go:noescape
 func Dot4Q4AVX2Asm(a *QDotArgs)
 
 // Dot4Q1AVX2Asm is the assembly part of Dot4Q1AVX2.
 //
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//
 //go:noescape
 func Dot4Q1AVX2Asm(a *QDotArgs)
 
 // Dot4Q8AVX2 is the Q8 dot4 kernel of the avx2 set.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func Dot4Q8AVX2(a *QDotArgs) {
 	if len(a.x) > 0 {
 		Dot4Q8AVX2Asm(a)
@@ -29,6 +41,9 @@ func Dot4Q8AVX2(a *QDotArgs) {
 }
 
 // Dot4Q4AVX2 is the Q4 dot4 kernel of the avx2 set.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func Dot4Q4AVX2(a *QDotArgs) {
 	if len(a.x) > 0 {
 		Dot4Q4AVX2Asm(a)
@@ -36,6 +51,9 @@ func Dot4Q4AVX2(a *QDotArgs) {
 }
 
 // Dot4Q1AVX2 is the Q1 dot4 kernel of the avx2 set.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func Dot4Q1AVX2(a *QDotArgs) {
 	if len(a.x) > 0 {
 		Dot4Q1AVX2Asm(a)

@@ -10,11 +10,17 @@ import (
 
 // KernelTol is the relative tolerance between a kernel set and the pure-Go set (the
 // order of the additions is different).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	KernelTol = 1e-5
 )
 
 // RandomSlice gives n random floats in -1..1.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RandomSlice(rng *rand.Rand, n int) []float32 {
 	x := make([]float32, n)
 	for i := range x {
@@ -25,6 +31,9 @@ func RandomSlice(rng *rand.Rand, n int) []float32 {
 }
 
 // CloseTo tells if got and want agree within KernelTol * (1 + |want|).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CloseTo(got, want []float32) bool {
 	for i := range want {
 		if math.Abs(float64(got[i]-want[i])) > KernelTol*(1+math.Abs(float64(want[i]))) {
@@ -36,6 +45,9 @@ func CloseTo(got, want []float32) bool {
 }
 
 // NaiveGemm is C += A . B with the A layout of gemm.go, in the plain order.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NaiveGemm(job *GemmJob) {
 	for i := range job.rows {
 		for j := range job.cols {
@@ -51,6 +63,10 @@ func NaiveGemm(job *GemmJob) {
 
 // TestGemm compares the blocked product of each kernel set with NaiveGemm, for both A
 // layouts of the backward pass and for sizes with partial tiles at the edges.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestGemm(t *testing.T) {
 	t.Parallel()
 
@@ -138,6 +154,10 @@ func TestGemm(t *testing.T) {
 
 // TestGemmInit compares the products with a start value of each kernel set (GemmInit
 // with res and bias, and with none: C = A . B) with NaiveGemm on the start value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestGemmInit(t *testing.T) {
 	t.Parallel()
 
@@ -177,6 +197,10 @@ func TestGemmInit(t *testing.T) {
 
 // CheckGemmInit runs one product (rows, cols, k of sz) with the start value in, on a C
 // with random values, and tells if it agrees with NaiveGemm on the start value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func CheckGemmInit(p Pool, rng *rand.Rand, sz [3]int, in GemmInit) bool {
 	rows, cols, inner := sz[0], sz[1], sz[2]
 

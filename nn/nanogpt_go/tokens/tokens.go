@@ -9,10 +9,16 @@ import (
 
 // Options are the settings of the comparison. Each With method gives a copy with other
 // values.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Options = internal.Options
 
 // The errors of Run and RunArgs: ErrOption for a value that is not correct, and ErrText when
 // the tokens do not give the same text again.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrOption = internal.ErrOption
 	ErrText   = internal.ErrText
@@ -31,6 +37,11 @@ var (
 //	if err := tokens.Run(opt); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func NewOptions(input string, vocabSize int) Options {
 	return internal.NewOptions(input, vocabSize)
 }
@@ -43,6 +54,9 @@ func NewOptions(input string, vocabSize int) Options {
 //	if err := tokens.Run(opt); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Run(opt Options) error {
 	return internal.Run(opt)
 }
@@ -56,6 +70,10 @@ func Run(opt Options) error {
 //	if err := tokens.RunArgs(args, gpt.NewExec().WithThreads(4)); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func RunArgs(args []string, ex gpt.Exec) error {
 	return internal.RunArgs(args, ex)
 }

@@ -13,6 +13,9 @@ import (
 
 // Header is the start of the output of go test -bench; Root the directory nanogpt_go,
 // seen from this package.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 const (
 	Header = "goos: linux\ngoarch: amd64\npkg: example\ncpu: test\n"
 	Root   = "../../.."
@@ -20,6 +23,9 @@ const (
 
 // Table is the output of benchstat -format csv for two runs: B-8 is 25 % faster, C-8 only
 // in the new run, D-8 only in the baseline, and A/x-8 makes 1 heap object more.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 const (
 	Table = `goos: linux
 ,old.txt,,new.txt,,,
@@ -44,6 +50,9 @@ geomean,,,1,,?,
 
 // BenchLines gives the output of go test -bench with ten runs of BenchmarkA-8 and of
 // BenchmarkB-8: about a and b ns/op (0.1 % more in each run) and allocs allocs/op.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func BenchLines(a, b float64, allocs int) string {
 	var (
 		sb  strings.Builder
@@ -69,6 +78,11 @@ func BenchLines(a, b float64, allocs int) string {
 	return sb.String()
 }
 
+// TestParseTables parses a benchstat table and checks the kind of each change (the same,
+// faster, slower, added, gone), the delta and p.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func TestParseTables(t *testing.T) {
 	t.Parallel()
 
@@ -111,6 +125,10 @@ func TestParseTables(t *testing.T) {
 	}
 }
 
+// TestDelta checks the relative change, also from 0.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func TestDelta(t *testing.T) {
 	t.Parallel()
 
@@ -129,6 +147,9 @@ func TestDelta(t *testing.T) {
 
 // WriteRuns writes the outputs old and cur to two files in a new directory and gives
 // their paths.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func WriteRuns(t *testing.T, old, cur string) (string, string) {
 	t.Helper()
 
@@ -147,6 +168,11 @@ func WriteRuns(t *testing.T, old, cur string) (string, string) {
 	return a, b
 }
 
+// TestReport compares two runs and checks the worse count and the report text for each
+// case: the same, a small change, slower, faster, more allocations and a new benchmark.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func TestReport(t *testing.T) {
 	t.Parallel()
 
@@ -189,6 +215,11 @@ func TestReport(t *testing.T) {
 	}
 }
 
+// TestMergeResults checks that the new results replace the old ones of the same
+// benchmark, keep the others, and that a run without benchmarks changes nothing.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func TestMergeResults(t *testing.T) {
 	t.Parallel()
 
@@ -208,6 +239,10 @@ func TestMergeResults(t *testing.T) {
 	}
 }
 
+// TestFileName checks the result file name of a package.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func TestFileName(t *testing.T) {
 	t.Parallel()
 
@@ -223,6 +258,10 @@ func TestFileName(t *testing.T) {
 	}
 }
 
+// TestSlug checks the short machine name made from a CPU or board model.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func TestSlug(t *testing.T) {
 	t.Parallel()
 
@@ -239,6 +278,10 @@ func TestSlug(t *testing.T) {
 	}
 }
 
+// TestPackageDir checks that a facade package goes to its internal directory.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func TestPackageDir(t *testing.T) {
 	t.Parallel()
 
@@ -254,6 +297,11 @@ func TestPackageDir(t *testing.T) {
 	}
 }
 
+// TestPackages checks that the packages with benchmarks include the main packages and
+// exclude the tools.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func TestPackages(t *testing.T) {
 	t.Parallel()
 

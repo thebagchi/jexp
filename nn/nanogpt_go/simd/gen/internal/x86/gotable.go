@@ -14,6 +14,9 @@ import (
 
 // GoTable is what the Go assembler knows: its mnemonics, and for each Intel mnemonic the
 // Go mnemonics that encode it, read from the encoding tests of the Go assembler.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type GoTable struct {
 	root  string
 	known map[string]bool
@@ -22,6 +25,9 @@ type GoTable struct {
 
 // LoadGoTable reads the mnemonics and the encoding tests of the Go toolchain that builds
 // the module.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func LoadGoTable(ctx context.Context, work string) (*GoTable, error) {
 	root, err := core.RunOutput(ctx, core.GoCommand, "env", "GOROOT")
 	if err != nil {
@@ -49,6 +55,9 @@ func LoadGoTable(ctx context.Context, work string) (*GoTable, error) {
 
 // ReadTests pairs each Go instruction of the encoding tests with the Intel mnemonic that
 // objdump gives for its machine code.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *GoTable) ReadTests(ctx context.Context, work string) error {
 	dir := filepath.Join(t.root, "src/cmd/asm/internal/asm/testdata")
 	files, _ := core.Glob(filepath.Join(dir, "avx512enc", "*.s"))
@@ -92,6 +101,9 @@ func (t *GoTable) ReadTests(ctx context.Context, work string) error {
 
 // Decode disassembles the machine code of the tests and records the Go mnemonic of each
 // Intel mnemonic.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *GoTable) Decode(
 	ctx context.Context,
 	work string,
@@ -137,6 +149,9 @@ func (t *GoTable) Decode(
 }
 
 // IntelMnemonic gives the mnemonic of an objdump line, after any prefixes.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IntelMnemonic(text string) string {
 	prefixes := map[string]bool{
 		"rex": true, "rex.W": true, "data16": true, "lock": true, PrefixEVEX: true,

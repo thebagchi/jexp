@@ -18,6 +18,9 @@ import (
 // only they are checked. BenchLink starts a line of the doc comment that names the
 // benchmarks that use a function through a table (a kernel set): the check confirms that
 // they are benchmarks of the package.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 const (
 	NoBench     = "No benchmark:"
 	BenchLink   = "Benchmark:"
@@ -26,6 +29,9 @@ const (
 )
 
 // Finding is a function that needs a benchmark and the problem with it.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 type Finding struct {
 	fd      *ast.FuncDecl
 	problem string
@@ -33,6 +39,9 @@ type Finding struct {
 
 // Package is the parsed Go files of one directory: the files of the code, the test files,
 // and whether the package comment has a NoBench line (then no function needs a benchmark).
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 type Package struct {
 	fset    *token.FileSet
 	code    []*ast.File
@@ -43,6 +52,9 @@ type Package struct {
 // CheckBench writes each function of the files that needs a benchmark and has none to out,
 // and tells whether it found any. It checks the packages in the directories named
 // internal, one package for each directory of the files (see Package.Missing).
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func CheckBench(out io.Writer, files []string, o Options) (bool, error) {
 	var (
 		dirs  = map[string][]string{}
@@ -82,6 +94,9 @@ func CheckBench(out io.Writer, files []string, o Options) (bool, error) {
 
 // ParsePackage parses the Go files of one directory. It leaves out the generated files
 // unless the options ask for them, and the files of package main.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func ParsePackage(files []string, o Options) (*Package, error) {
 	p := &Package{fset: token.NewFileSet(), code: nil, tests: nil, noBench: false}
 
@@ -107,6 +122,9 @@ func ParsePackage(files []string, o Options) (*Package, error) {
 // Missing gives the functions of the code that need a benchmark (NeedsBench) and that no
 // benchmark uses (BenchNames), or whose BenchLink line names a function that is not a
 // benchmark of the package; none when the package comment has a NoBench line.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func (p *Package) Missing() []Finding {
 	if p.noBench {
 		return nil
@@ -136,6 +154,9 @@ func (p *Package) Missing() []Finding {
 // Problems gives the problems of a function that needs a benchmark: no BenchLink line
 // and a name that no benchmark uses, or a BenchLink line that names a function that is
 // not a benchmark.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func Problems(fd *ast.FuncDecl, used, benchmarks map[string]bool) []Finding {
 	var (
 		links    = BenchLinks(fd.Doc)
@@ -159,6 +180,9 @@ func Problems(fd *ast.FuncDecl, used, benchmarks map[string]bool) []Finding {
 
 // BenchLinks gives the names of the benchmarks on the BenchLink lines of a doc comment
 // (the words that start with BenchPrefix).
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchLinks(doc *ast.CommentGroup) []string {
 	var links []string
 
@@ -187,6 +211,9 @@ func BenchLinks(doc *ast.CommentGroup) []string {
 // names of functions, methods and fields, and the names that the test functions they
 // call use in turn. A function of the code is covered when a benchmark uses its name
 // (the check knows no types: one method name covers the methods of all types).
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func (p *Package) BenchNames() map[string]bool {
 	var (
 		queue, helpers = p.TestFuncs()
@@ -215,6 +242,9 @@ func (p *Package) BenchNames() map[string]bool {
 
 // TestFuncs gives the benchmark functions of the test files and the other test functions
 // (not methods) by name.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func (p *Package) TestFuncs() ([]*ast.FuncDecl, map[string]*ast.FuncDecl) {
 	var (
 		benchmarks []*ast.FuncDecl
@@ -240,6 +270,9 @@ func (p *Package) TestFuncs() ([]*ast.FuncDecl, map[string]*ast.FuncDecl) {
 
 // UsedNames gives the identifiers in n: the names of the functions it calls, the methods
 // it selects and the function values it passes.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func UsedNames(n ast.Node) []string {
 	var names []string
 
@@ -256,11 +289,17 @@ func UsedNames(n ast.Node) []string {
 
 // NeedsBench tells whether a function needs a benchmark: it is exported, has a loop (the
 // work on data is in loops) and its doc comment has no line that starts with NoBench.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func NeedsBench(fd *ast.FuncDecl) bool {
 	return fd.Body != nil && fd.Name.IsExported() && HasLoop(fd.Body) && !OptedOut(fd.Doc)
 }
 
 // HasLoop tells whether n has a for statement, also in a function literal.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func HasLoop(n ast.Node) bool {
 	found := false
 
@@ -277,6 +316,9 @@ func HasLoop(n ast.Node) bool {
 }
 
 // OptedOut tells whether a line of the doc comment starts with NoBench.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func OptedOut(doc *ast.CommentGroup) bool {
 	if doc == nil {
 		return false
@@ -292,6 +334,9 @@ func OptedOut(doc *ast.CommentGroup) bool {
 }
 
 // FuncName gives the name of a function, with the type of the receiver for a method.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func FuncName(fd *ast.FuncDecl) string {
 	if fd.Recv == nil || len(fd.Recv.List) == 0 {
 		return fd.Name.Name

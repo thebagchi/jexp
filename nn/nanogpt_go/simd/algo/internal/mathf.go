@@ -17,12 +17,18 @@ import (
 
 // ExpMax and ExpMin are the limits of Expf: above ExpMax the result is +Inf; below
 // ExpMin it is 0 (the denormal numbers are not used).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ExpMax = 88.72283
 	ExpMin = -87.33654
 )
 
 // Log2e is 1/ln(2); Ln2Hi + Ln2Lo is ln(2) in two parts, for an exact n*ln(2).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	Log2e = 1.44269504088896341
 	Ln2Hi = 0.693359375
@@ -30,6 +36,9 @@ const (
 )
 
 // ExpP0..ExpP5 are the polynomial coefficients of e^r.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ExpP0 = 1.9875691500e-4
 	ExpP1 = 1.3981999507e-3
@@ -40,17 +49,26 @@ const (
 )
 
 // ExpBias and MantBits build 2^n as a float32: the exponent bits are (n + 127) << 23.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ExpBias  = 127
 	MantBits = 23
 )
 
 // SignBit is the bit number of the sign of a float32.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	SignBit = 31
 )
 
 // ErfP and ErfA1..ErfA5 are the constants of Abramowitz and Stegun 7.1.26.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ErfP  = 0.3275911
 	ErfA1 = 0.254829592
@@ -61,6 +79,10 @@ const (
 )
 
 // Expf gives e^x as float32.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func Expf(x float32) float32 {
 	switch {
 	case x != x: // NaN
@@ -88,11 +110,17 @@ func Expf(x float32) float32 {
 }
 
 // Pow2 gives 2^n for an integer n in -126..127.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Pow2(n float32) float32 {
 	return math.Float32frombits(uint32(n+ExpBias) << MantBits)
 }
 
 // Erff gives erf(x) as float32.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Erff(x float32) float32 {
 	if x < 0 {
 		return ErfcPos(-x) - 1
@@ -103,6 +131,9 @@ func Erff(x float32) float32 {
 
 // NormCDF gives Phi(x) = (1 + erf(x/sqrt(2))) / 2, the normal distribution function of
 // the GELU. For x < 0 it uses erfc directly, without the cancellation in 1 + erf(x).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NormCDF(x float32) float32 {
 	tail := Half * ErfcPos(Abs32(x)*InvSqrt2)
 	if x < 0 {
@@ -113,6 +144,10 @@ func NormCDF(x float32) float32 {
 }
 
 // ErfcPos gives erfc(x) = 1 - erf(x) for x >= 0.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func ErfcPos(x float32) float32 {
 	var (
 		t    = 1 / (1 + ErfP*x)
@@ -123,6 +158,9 @@ func ErfcPos(x float32) float32 {
 }
 
 // Abs32 gives |x|.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Abs32(x float32) float32 {
 	return math.Float32frombits(math.Float32bits(x) &^ (1 << SignBit))
 }

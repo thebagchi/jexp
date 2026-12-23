@@ -24,12 +24,18 @@ import (
 )
 
 // Superword is the value of a token of stage 2. A token of stage 1 has the value 0.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 const (
 	Superword = 1
 )
 
 // SuperBPE has the tables of the two stages. They do not change, thus more than one goroutine
 // can use them.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 type SuperBPE struct {
 	words *BPE
 	super *BPE
@@ -38,6 +44,9 @@ type SuperBPE struct {
 
 // SuperEncoder does one call of SuperBPE.Append: the encoders of the two stages, and the
 // positions in the result of stage 1 that no join can cross.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 type SuperEncoder struct {
 	bpe   *SuperBPE
 	words *Encoder
@@ -46,6 +55,10 @@ type SuperEncoder struct {
 }
 
 // NewSuperBPE makes the tables of a vocabulary.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-20 20:39: build the vocabulary faster
 func NewSuperBPE(v *Vocab) (*SuperBPE, error) {
 	first := FirstSuperword(v.values)
 
@@ -80,6 +93,10 @@ func NewSuperBPE(v *Vocab) (*SuperBPE, error) {
 // FirstSuperword gives the id of the first token of stage 2, or the number of tokens.
 //
 // Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func FirstSuperword(values []float32) int {
 	for id, v := range values {
 		if v == Superword {
@@ -91,6 +108,9 @@ func FirstSuperword(values []float32) int {
 }
 
 // Ends are the tokens of stage 1 that can be the first one and the last one in a token.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 type Ends struct {
 	first, last []int32
 }
@@ -99,6 +119,10 @@ type Ends struct {
 // token of stage 2. entries has the joins of stage 2.
 //
 // Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func NearEntries(v *Vocab, entries []uint64) []uint64 {
 	// A token comes after its parts, because they are shorter.
 	slices.SortFunc(entries, func(x, y uint64) int {
@@ -146,6 +170,9 @@ func NearEntries(v *Vocab, entries []uint64) []uint64 {
 }
 
 // Union gives the sorted ids of two lists.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func Union(a, b []int32) []int32 {
 	all := slices.Concat(a, b)
 	slices.Sort(all)
@@ -154,6 +181,9 @@ func Union(a, b []int32) []int32 {
 }
 
 // NewEncoder gives an encoder that adds its tokens to ids.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func (p *SuperBPE) NewEncoder(ids []int32) *SuperEncoder {
 	return &SuperEncoder{
 		bpe:   p,
@@ -164,6 +194,9 @@ func (p *SuperBPE) NewEncoder(ids []int32) *SuperEncoder {
 }
 
 // Append adds the token ids of a text to ids.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func (p *SuperBPE) Append(ids []int32, text string) ([]int32, error) {
 	if text == "" {
 		return ids, nil
@@ -183,6 +216,12 @@ func (p *SuperBPE) Append(ids []int32, text string) ([]int32, error) {
 // end of each number.
 //
 // Benchmark: BenchmarkEncodeKind.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-22 11:19: split the text into pieces faster
 func (e *SuperEncoder) AddWords(text string) error {
 	w := e.words
 	w.split.Reset(text)
@@ -205,6 +244,10 @@ func (e *SuperEncoder) AddWords(text string) error {
 // AddSuperwords does stage 2: it adds the tokens to e.super.out.
 //
 // Benchmark: BenchmarkEncodeKind.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (e *SuperEncoder) AddSuperwords() {
 	var (
 		ids   = e.words.out

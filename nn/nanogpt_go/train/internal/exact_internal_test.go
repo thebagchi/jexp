@@ -14,6 +14,9 @@ import (
 
 // ExactTest is the setting of TestExactLoss: 2 full batches of 2 windows of 8 tokens, and 5
 // tokens more for the last, shorter window.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 const (
 	ExactBlock = 8
 	ExactBatch = 2
@@ -23,6 +26,9 @@ const (
 
 // TestExactLoss compares ExactLoss with one forward pass for each window, and checks the
 // number of tokens and bytes.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func TestExactLoss(t *testing.T) {
 	t.Parallel()
 
@@ -75,6 +81,9 @@ func TestExactLoss(t *testing.T) {
 }
 
 // ExactSplit writes a token file of ExactLen tokens and opens it.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func ExactSplit(t *testing.T) *data.Tokens {
 	t.Helper()
 

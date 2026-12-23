@@ -17,6 +17,9 @@ import (
 // QVector is a vector of float32 values as Q8 blocks of QBlock8 values: q has one int8 for
 // each value, scales one float32 for each block. The zero value is an empty vector; Set
 // gives it values.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
 type QVector struct {
 	q      []byte
 	scales []float32
@@ -24,6 +27,10 @@ type QVector struct {
 
 // Set encodes x as the vector (EncodeQ8 for each block); len(x) must be a multiple of
 // QBlock8. It uses the memory of the vector again when it is large enough.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
+//   - 2026-12-23 19:48: GELU and the Q8 blocks of c_proj in the parts of c_fc
 func (v *QVector) Set(x []float32) {
 	v.SetLen(len(x))
 	v.SetPart(x, 0)
@@ -31,6 +38,9 @@ func (v *QVector) Set(x []float32) {
 
 // SetLen makes v a vector of n values, a multiple of QBlock8; SetPart gives them their
 // values. It uses the memory of the vector again when it is large enough.
+//
+// Revisions:
+//   - 2026-12-23 19:48: initial creation
 func (v *QVector) SetLen(n int) {
 	if n%QBlock8 != 0 || n < 0 {
 		panic(fmt.Sprintf("a vector of %d values in blocks of %d", n, QBlock8))
@@ -46,6 +56,9 @@ func (v *QVector) SetLen(n int) {
 // overlap at the same time.
 //
 // Benchmark: BenchmarkQVector.
+//
+// Revisions:
+//   - 2026-12-23 19:48: initial creation
 func (v *QVector) SetPart(x []float32, start int) {
 	end := start + len(x)
 	if start%QBlock8 != 0 || len(x)%QBlock8 != 0 || start < 0 || end > len(v.q) {
@@ -63,12 +76,18 @@ func (v *QVector) SetPart(x []float32, start int) {
 }
 
 // Len gives the number of values.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
 func (v *QVector) Len() int {
 	return len(v.q)
 }
 
 // Part gives the values start..end-1 as a vector; start and end must be multiples of
 // QBlock8. It shares the memory of v.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
 func (v *QVector) Part(start, end int) QVector {
 	if start%QBlock8 != 0 || end%QBlock8 != 0 || start < 0 || end < start || end > len(v.q) {
 		panic(fmt.Sprintf("values %d..%d of a vector of %d", start, end-1, len(v.q)))
@@ -81,12 +100,19 @@ func (v *QVector) Part(start, end int) QVector {
 }
 
 // IntDot tells if the kernel sets have integer dot products for the rows of this kind.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
+//   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
 func (k QKind) IntDot() bool {
 	return k == QKindQ8 || k == QKindQ4 || k == QKindQ1
 }
 
 // IntBytes gives the bytes of a row for one part of 32 values (QBlock8) of x: 32 for Q8,
 // 16 for Q4, 4 for Q1.
+//
+// Revisions:
+//   - 2026-12-22 14:10: initial creation
 func (k QKind) IntBytes() int {
 	block, bytes := k.QInfo()
 
@@ -99,7 +125,8 @@ func (k QKind) IntBytes() int {
 //
 // Revisions:
 //   - 2026-12-22 13:32: initial creation
-//   - 2026-12-23 20:15: the packed copy for the rows from the start of a group
+//   - 2026-12-23 17:46: integer dot4 writes the sums into the output
+//   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 func (m *QMatrix) Dot4IntArgs(a *QDotArgs, r int, x QVector, sums *[TileRows]float32) {
 	block, _ := m.kind.QInfo()
 	nb, rb := m.cols/block, m.RowBytes()
@@ -135,7 +162,7 @@ func (m *QMatrix) Dot4IntArgs(a *QDotArgs, r int, x QVector, sums *[TileRows]flo
 // QPackScale.
 //
 // Revisions:
-//   - 2026-12-23 20:15: initial creation
+//   - 2026-12-23 22:08: initial creation
 const (
 	QDotBytes  = 4
 	QPackPart  = TileRows * QDotBytes
@@ -154,7 +181,7 @@ const (
 // Benchmark: BenchmarkPackInt.
 //
 // Revisions:
-//   - 2026-12-23 20:15: initial creation
+//   - 2026-12-23 22:08: initial creation
 func (m *QMatrix) PackInt() {
 	if m.kind != QKindQ4 || m.pq != nil {
 		return
@@ -193,13 +220,16 @@ func (m *QMatrix) PackInt() {
 // UnpackInt frees the packed copy of PackInt.
 //
 // Revisions:
-//   - 2026-12-23 20:15: initial creation
+//   - 2026-12-23 22:08: initial creation
 func (m *QMatrix) UnpackInt() {
 	m.pq, m.ps = nil, nil
 }
 
 // NextRows moves a (Dot4IntArgs) from the rows r..r+3 to the rows r+4..r+7 of the same
 // matrix, without the work of Dot4IntArgs; it panics if the matrix has no rows r+4..r+7.
+//
+// Revisions:
+//   - 2026-12-23 17:46: initial creation
 func (a *QDotArgs) NextRows() {
 	var (
 		nq = len(a.q)
@@ -212,6 +242,9 @@ func (a *QDotArgs) NextRows() {
 
 // SetIntX sets the vector x and the sums of a (Dot4IntArgs) for the next kernel call; it
 // panics if x does not have the length of the earlier x.
+//
+// Revisions:
+//   - 2026-12-23 17:46: initial creation
 func (a *QDotArgs) SetIntX(x QVector, sums *[TileRows]float32) {
 	if len(x.q) != len(a.xq) || len(x.scales) != len(a.xs) {
 		panic(fmt.Sprintf("integer dot4 x %d, not %d", len(x.q), len(a.xq)))
@@ -223,6 +256,10 @@ func (a *QDotArgs) SetIntX(x QVector, sums *[TileRows]float32) {
 // DotRowInt gives row r . x with the integer dot products, in pure Go.
 //
 // Benchmark: BenchmarkDotRow.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
+//   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
 func (m *QMatrix) DotRowInt(r int, x QVector) float32 {
 	var (
 		block, _ = m.kind.QInfo()
@@ -245,6 +282,10 @@ func (m *QMatrix) DotRowInt(r int, x QVector) float32 {
 
 // IntDotPart gives the sum of the products of the values of one part of a row (the bytes
 // q, IntBytes) with the 32 int8 values xq.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
+//   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
 func IntDotPart(kind QKind, q, xq []byte) int32 {
 	switch kind {
 	case QKindQ4:
@@ -260,6 +301,10 @@ func IntDotPart(kind QKind, q, xq []byte) int32 {
 // IntDotQ8 is IntDotPart for a Q8 block.
 //
 // Benchmark: BenchmarkDot4Q.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
+//   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
 func IntDotQ8(q, xq []byte) int32 {
 	var s int32
 
@@ -276,6 +321,10 @@ func IntDotQ8(q, xq []byte) int32 {
 // j+16 the high 4 bits, both minus 8.
 //
 // Benchmark: BenchmarkDot4Q.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
+//   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
 func IntDotQ4(q, xq []byte) int32 {
 	var (
 		s    int32
@@ -300,6 +349,9 @@ func IntDotQ4(q, xq []byte) int32 {
 // j/8 is 1, else -x (no branch: x XOR m - m with m = 0 or -1).
 //
 // Benchmark: BenchmarkDot4Q.
+//
+// Revisions:
+//   - 2026-12-22 14:10: initial creation
 func IntDotQ1(q, xq []byte) int32 {
 	var s int32
 
@@ -320,6 +372,10 @@ func IntDotQ1(q, xq []byte) int32 {
 // Dot4IntGo does the integer dot4 of a in pure Go for the kind of block (Q8, Q4 or Q1).
 //
 // Benchmark: BenchmarkDot4Q.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
+//   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
 func Dot4IntGo(kind QKind, a *QDotArgs) {
 	var (
 		block, _ = kind.QInfo()
@@ -344,11 +400,17 @@ func Dot4IntGo(kind QKind, a *QDotArgs) {
 }
 
 // Dot4IntQ8Go is the integer Q8 dot4 kernel of the go set.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
 func Dot4IntQ8Go(a *QDotArgs) {
 	Dot4IntGo(QKindQ8, a)
 }
 
 // Dot4IntQ4Go is the integer Q4 dot4 kernel of the go set.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
 func Dot4IntQ4Go(a *QDotArgs) {
 	Dot4IntGo(QKindQ4, a)
 }
@@ -359,7 +421,7 @@ func Dot4IntQ4Go(a *QDotArgs) {
 // Benchmark: BenchmarkDot4Q.
 //
 // Revisions:
-//   - 2026-12-23 20:15: initial creation
+//   - 2026-12-23 22:08: initial creation
 func Dot4IntQ4PackedGo(a *QDotArgs) {
 	var (
 		sums [TileRows]float32
@@ -390,6 +452,9 @@ func Dot4IntQ4PackedGo(a *QDotArgs) {
 }
 
 // Dot4IntQ1Go is the integer Q1 dot4 kernel of the go set.
+//
+// Revisions:
+//   - 2026-12-22 14:10: initial creation
 func Dot4IntQ1Go(a *QDotArgs) {
 	Dot4IntGo(QKindQ1, a)
 }

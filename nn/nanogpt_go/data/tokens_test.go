@@ -11,6 +11,9 @@ import (
 
 // TestBatch writes the tokens 0..999 and checks that each row of a batch is a run of
 // consecutive tokens and that y is x moved by one.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestBatch(t *testing.T) {
 	t.Parallel()
 

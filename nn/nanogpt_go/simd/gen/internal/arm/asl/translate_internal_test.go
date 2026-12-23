@@ -5,6 +5,9 @@ import (
 )
 
 // TestTranslateAll translates every NEON operation of the Arm data.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestTranslateAll(t *testing.T) {
 	t.Parallel()
 

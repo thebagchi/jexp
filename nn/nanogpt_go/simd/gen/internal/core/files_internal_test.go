@@ -7,6 +7,10 @@ import (
 )
 
 // TestModuleRoot finds go.mod in a directory and from a directory below it.
+//
+// Revisions:
+//   - 2026-12-17 21:47: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestModuleRoot(t *testing.T) {
 	t.Parallel()
 

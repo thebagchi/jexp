@@ -9,11 +9,17 @@ import (
 
 // KernelTol is the relative tolerance between a kernel set and the pure-Go set (the
 // order of the additions is different).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	KernelTol = 1e-5
 )
 
 // RandomSlice gives n random floats in -1..1.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RandomSlice(rng *rand.Rand, n int) []float32 {
 	x := make([]float32, n)
 	for i := range x {
@@ -24,6 +30,9 @@ func RandomSlice(rng *rand.Rand, n int) []float32 {
 }
 
 // CloseTo tells if got and want agree within KernelTol * (1 + |want|).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CloseTo(got, want []float32) bool {
 	for i := range want {
 		if math.Abs(float64(got[i]-want[i])) > KernelTol*(1+math.Abs(float64(want[i]))) {
@@ -36,6 +45,10 @@ func CloseTo(got, want []float32) bool {
 
 // TestKernels compares each kernel set of this machine with the pure-Go set, for
 // lengths with and without a remainder of 8.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestKernels(t *testing.T) {
 	t.Parallel()
 
@@ -86,6 +99,9 @@ func TestKernels(t *testing.T) {
 
 // TestPackRows compares PackRows of each kernel set with the definition, for k values
 // that use the 4-value steps and the rest.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestPackRows(t *testing.T) {
 	t.Parallel()
 
@@ -115,6 +131,10 @@ func TestPackRows(t *testing.T) {
 // TestTiles compares Tile and Narrow of each kernel set with the definition, for packed
 // A, B and C with strides longer than the tile, for some k values, with one tile and
 // with 3 tiles side by side (panels).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestTiles(t *testing.T) {
 	t.Parallel()
 
@@ -147,6 +167,9 @@ func TestTiles(t *testing.T) {
 
 // TileShape is the size of a tile (rows, columns and k values) and the strides of B
 // and C.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type TileShape struct {
 	rows, width, k   int
 	bStride, cStride int
@@ -154,6 +177,10 @@ type TileShape struct {
 
 // CheckTile runs tile on random A, B and C of the shape s with panels tiles side by
 // side, and tells if it agrees with TileWant.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func CheckTile(rng *rand.Rand, tile func(*TileArgs), s TileShape, panels int) bool {
 	var (
 		a    = RandomSlice(rng, s.rows*s.k)
@@ -179,6 +206,9 @@ func CheckTile(rng *rand.Rand, tile func(*TileArgs), s TileShape, panels int) bo
 
 // TileWant adds A . B to the tile of c in float64 (A packed: a[k*rows + r]); the values
 // of c outside the tile stay.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TileWant(a, b, c []float32, s TileShape) {
 	bStride, cStride := s.bStride, s.cStride
 
@@ -196,6 +226,9 @@ func TileWant(a, b, c []float32, s TileShape) {
 
 // TestPackPanels compares PackPanel and PackColumns of each kernel set with the
 // definition, for k values that use the steps of the kernels and the rest.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestPackPanels(t *testing.T) {
 	t.Parallel()
 

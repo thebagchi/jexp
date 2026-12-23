@@ -13,6 +13,9 @@ import (
 
 // WriteHeaders writes one header for each feature into dir, with the macros in the order
 // of the Arm data.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (st *Stage) WriteHeaders(dir string) error {
 	if err := core.MakeDir(dir); err != nil {
 		return err
@@ -50,6 +53,10 @@ func (st *Stage) WriteHeaders(dir string) error {
 }
 
 // View gives the data of the template of the macro.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
 func (m *Macro) View() core.MacroView {
 	var (
 		in      = m.form.in
@@ -75,6 +82,9 @@ func (m *Macro) View() core.MacroView {
 }
 
 // Proto gives the C prototype of the intrinsic.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Proto(in *In) string {
 	args := make([]string, len(in.args))
 	for i, a := range in.args {
@@ -90,6 +100,9 @@ func Proto(in *In) string {
 }
 
 // InstrText gives the instruction of the intrinsic in the syntax of the Arm data.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func InstrText(in *In) string {
 	if len(in.instrs) == 1 && in.instrs[0].mnem == "NOP" {
 		return "no instruction (the macro copies the register)"
@@ -104,6 +117,9 @@ func InstrText(in *In) string {
 }
 
 // Note gives the note of a parameter: what it takes, and whether it gets the result.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (m *Macro) Note(p Param) string {
 	if p.imm {
 		return "a constant, " + strconv.Itoa(p.lo) + " to " + strconv.Itoa(p.hi)
@@ -125,6 +141,9 @@ func (m *Macro) Note(p Param) string {
 }
 
 // ParamIndex gives the place of the parameter in the parameters of the macro.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (m *Macro) ParamIndex(p Param) int {
 	for i, q := range m.form.params {
 		if q.name == p.name {
@@ -136,6 +155,9 @@ func (m *Macro) ParamIndex(p Param) int {
 }
 
 // RegNote gives what a register parameter takes.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (m *Macro) RegNote(p Param) string {
 	var (
 		slot = m.form.slots[p.slot]
@@ -156,6 +178,9 @@ func (m *Macro) RegNote(p Param) string {
 
 // RegTop gives the highest number of the register of a parameter: the highest that its
 // field holds, 15 for the element of a 16-bit lane, else 31.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (m *Macro) RegTop(p Param) int {
 	if f, ok := m.FieldOf(p.name); ok && f.limit > 0 {
 		return f.limit
@@ -169,6 +194,9 @@ func (m *Macro) RegTop(p Param) int {
 }
 
 // RegKind gives the kind of the register of a parameter.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (m *Macro) RegKind(p Param) string {
 	slot := m.form.slots[p.slot]
 
@@ -187,6 +215,9 @@ func (m *Macro) RegKind(p Param) string {
 }
 
 // FieldOf gives the field of the parameter in the word of a WORD macro.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (m *Macro) FieldOf(name string) (Field, bool) {
 	for _, f := range m.word.fields {
 		if f.param == name {
@@ -198,6 +229,9 @@ func (m *Macro) FieldOf(name string) (Field, bool) {
 }
 
 // Call gives the call of the macro with the registers and constants of the instance.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (m *Macro) Call(inst Inst) string {
 	return m.name + "(" + strings.Join(m.Args(inst), ", ") + ")"
 }
@@ -205,6 +239,9 @@ func (m *Macro) Call(inst Inst) string {
 // WriteCalls writes into dir the calls of the macros (calls_arm64.s and its Go
 // declarations), so that the build of the package for arm64 assembles every macro, and
 // the file of the package comment.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (st *Stage) WriteCalls(dir string) error {
 	paths, err := core.Glob(filepath.Join(dir, "*.h"))
 	if err != nil {
@@ -242,6 +279,9 @@ func (st *Stage) WriteCalls(dir string) error {
 
 // WriteTemplate renders the template with the view into dir/file, formatted when it is
 // a Go file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func WriteTemplate(dir, tmpl, file string, view any) error {
 	text, err := Render(tmpl, view)
 	if err != nil {

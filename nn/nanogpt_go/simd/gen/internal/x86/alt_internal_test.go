@@ -7,6 +7,9 @@ import (
 )
 
 // FMAOf gives an intrinsic like _mm256_fmadd_ps: three __m256 parameters a, b and c.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FMAOf(name string) *Intrinsic {
 	vec := func(n string) Param {
 		return Param{
@@ -24,6 +27,9 @@ func FMAOf(name string) *Intrinsic {
 
 // TestAltUnits checks the other C functions of an FMA: the untied one has the pad first,
 // so that a, b and c are in X1..X3; the one with c first has c in X0.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestAltUnits(t *testing.T) {
 	t.Parallel()
 

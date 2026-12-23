@@ -4,6 +4,9 @@ package internal
 
 // SimdKernels gives no assembly kernels: other platforms and the purego build tag use
 // only the pure-Go kernels.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SimdKernels() []*Kernels {
 	return nil
 }

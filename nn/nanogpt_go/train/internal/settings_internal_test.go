@@ -8,6 +8,10 @@ import (
 )
 
 // TestParse applies a config file of nanoGPT and then --key=value arguments.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestParse(t *testing.T) {
 	t.Parallel()
 
@@ -74,6 +78,9 @@ wandb_run_name='mini-gpt'
 }
 
 // TestParseErrors gives arguments that Parse or Validate must refuse.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestParseErrors(t *testing.T) {
 	t.Parallel()
 
@@ -102,6 +109,9 @@ func TestParseErrors(t *testing.T) {
 
 // TestOptions sets the same values with the methods and with the arguments: the results must
 // be the same.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestOptions(t *testing.T) {
 	t.Parallel()
 

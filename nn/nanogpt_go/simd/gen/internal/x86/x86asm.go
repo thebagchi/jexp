@@ -9,6 +9,9 @@ import (
 
 // The register classes: vector (xmm, ymm, zmm), mask (k), general purpose, MMX and AMX
 // tile.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ClassVec  = 'v'
 	ClassMask = 'k'
@@ -18,6 +21,9 @@ const (
 )
 
 // Reg is a register: its class, its number, and the width of this view of it in bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Reg struct {
 	class byte
 	num   int
@@ -25,6 +31,9 @@ type Reg struct {
 }
 
 // The kinds of operand.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	OpReg = iota + 1
 	OpMem
@@ -33,6 +42,9 @@ const (
 )
 
 // Operand is one operand of an instruction in Intel syntax.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Operand struct {
 	kind  int
 	reg   Reg
@@ -45,6 +57,9 @@ type Operand struct {
 
 // Mem is a memory operand: base and index registers (num -1 when absent), scale,
 // displacement, and the broadcast factor ({1toN}, 0 for none).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Mem struct {
 	base  Reg
 	index Reg
@@ -55,6 +70,9 @@ type Mem struct {
 }
 
 // Ins is one instruction in Intel syntax.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Ins struct {
 	mnem string
 	ops  []Operand
@@ -63,6 +81,9 @@ type Ins struct {
 
 // The pseudo prefixes of the Intel syntax that choose an encoding: VEX (either form),
 // EVEX, the three-byte VEX form, and a REX byte.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	PrefixVEX  = "{vex}"
 	PrefixEVEX = "{evex}"
@@ -71,12 +92,18 @@ const (
 )
 
 // NoReg is the absent register of a memory operand.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NoReg() Reg {
 	return Reg{class: 0, num: -1, bits: 0}
 }
 
 // ParseIns parses an instruction of the compiler (Intel syntax, no prefix). It reports
 // false for an operand that a macro cannot take (a symbol, a segment, a high byte).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ParseIns(text string) (Ins, bool) {
 	mnem, rest, _ := strings.Cut(text, " ")
 	if mnem == PrefixVEX || mnem == PrefixEVEX {
@@ -115,6 +142,10 @@ func ParseIns(text string) (Ins, bool) {
 // CmpAlias gives the mnemonic and the predicate of a compare alias: vcmpltps is vcmpps
 // with predicate 1, vpcmpnequd is vpcmpud with predicate 4. The real instructions
 // pcmpeq* and pcmpgt* are not aliases.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func CmpAlias(mnem string) (string, int, bool) {
 	var (
 		floats = strings.Split(
@@ -147,6 +178,9 @@ func CmpAlias(mnem string) (string, int, bool) {
 }
 
 // SplitOperands splits the operands at the commas outside brackets and braces.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SplitOperands(s string) []string {
 	var (
 		out   []string
@@ -172,6 +206,9 @@ func SplitOperands(s string) []string {
 }
 
 // ParseOperand parses one operand.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ParseOperand(s string) (Operand, bool) {
 	op := Operand{kind: 0, reg: NoReg(), mask: 0, zero: false, mem: NoMem(), imm: 0, round: ""}
 
@@ -202,11 +239,17 @@ func ParseOperand(s string) (Operand, bool) {
 }
 
 // NoMem is an empty memory operand.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NoMem() Mem {
 	return Mem{base: NoReg(), index: NoReg(), scale: 1, disp: 0, bcst: 0, size: ""}
 }
 
 // ParseDecorations reads {kN}, {z} and {1toN} after an operand.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ParseDecorations(s string, op *Operand) {
 	for part := range strings.SplitSeq(s, "{") {
 		part = strings.TrimSuffix(part, "}")
@@ -223,6 +266,9 @@ func ParseDecorations(s string, op *Operand) {
 }
 
 // ParseMemOperand parses "SIZE PTR [base+index*scale+disp]{decorations}".
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ParseMemOperand(s string, op Operand) (Operand, bool) {
 	open, closing := strings.Index(s, "["), strings.LastIndex(s, "]")
 	if closing < open || strings.Contains(s[:open], ":") {
@@ -251,6 +297,9 @@ func ParseMemOperand(s string, op Operand) (Operand, bool) {
 }
 
 // AddTerm adds one term of an address (a register, register*scale or a number).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AddTerm(m *Mem, term string) bool {
 	if term == "" {
 		return true
@@ -286,6 +335,9 @@ func AddTerm(m *Mem, term string) bool {
 }
 
 // ParseReg parses a register name of the Intel syntax.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ParseReg(name string) (Reg, bool) {
 	vec := regexp.MustCompile(`^([xyz])mm(\d+)$`)
 	if m := vec.FindStringSubmatch(name); m != nil {
@@ -311,6 +363,9 @@ func ParseReg(name string) (Reg, bool) {
 }
 
 // The widths of the vector registers in bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	XmmBits = 128
 	YmmBits = 256
@@ -318,6 +373,10 @@ const (
 )
 
 // GPRNumber gives the number and width of a general purpose register name.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func GPRNumber(name string) (int, int, bool) {
 	var (
 		names = [][]string{
@@ -353,6 +412,9 @@ func GPRNumber(name string) (int, int, bool) {
 }
 
 // The widths of the general purpose registers in bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	QwordBits = 64
 	DwordBits = 32
@@ -360,11 +422,17 @@ const (
 )
 
 // SameReg tells whether two registers are views of one physical register.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SameReg(a, b Reg) bool {
 	return a.class == b.class && a.num == b.num
 }
 
 // Regs gives the registers that the operand names, with the mask register of a {k}.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (op Operand) Regs() []Reg {
 	var out []Reg
 

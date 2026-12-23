@@ -10,6 +10,9 @@ import (
 )
 
 // The defaults of GenerateOptions, as in sample.py.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	DefNewTokens   = 500
 	DefTopK        = 200
@@ -17,6 +20,9 @@ const (
 )
 
 // GenerateOptions are the settings of Generate.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type GenerateOptions struct {
 	// rng selects the tokens; the same seed gives the same text.
 	rng *rand.Rand
@@ -31,6 +37,9 @@ type GenerateOptions struct {
 
 // NewGenerateOptions gives the settings of Generate with the defaults of sample.py. rng
 // selects the tokens.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 	return GenerateOptions{
 		rng:          rng,
@@ -41,6 +50,9 @@ func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 }
 
 // WithMaxNewTokens gives o with the number of tokens to add. The default is 500.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o GenerateOptions) WithMaxNewTokens(n int) GenerateOptions {
 	o.maxNewTokens = n
 
@@ -49,6 +61,9 @@ func (o GenerateOptions) WithMaxNewTokens(n int) GenerateOptions {
 
 // WithTopK gives o set to select each token from the k tokens with the highest probability;
 // 0 keeps all tokens. The default is 200.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o GenerateOptions) WithTopK(k int) GenerateOptions {
 	o.topK = k
 
@@ -57,6 +72,9 @@ func (o GenerateOptions) WithTopK(k int) GenerateOptions {
 
 // WithTemperature gives o with the temperature: less than 1 gives more usual text, more than
 // 1 gives more random text. It must be more than 0. The default is 0.8.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o GenerateOptions) WithTemperature(temperature float64) GenerateOptions {
 	o.temperature = temperature
 
@@ -70,6 +88,14 @@ func (o GenerateOptions) WithTemperature(temperature float64) GenerateOptions {
 // then move, so each new token runs the full window again. The activations are made for
 // the prompt (not more than block_size), the cache for all tokens (not more than
 // block_size).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-22 21:03: less RAM for sample, and the RAM in the --int8 table
+//   - 2026-12-22 22:23: KV cache for Generate
+//   - 2026-12-22 23:41: faster selection of the next token
+//   - 2026-12-23 18:51: select the next token on the float32 logits
 func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 	var (
 		block   = m.cfg.blockSize
@@ -102,6 +128,9 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 
 // Sampler holds the buffers of SampleToken: the heap of KthLargest, the kept tokens and
 // their probabilities. With them a new token makes no garbage.
+//
+// Revisions:
+//   - 2026-12-23 18:51: initial creation
 type Sampler struct {
 	heap  []float32
 	kept  []int32
@@ -110,6 +139,9 @@ type Sampler struct {
 
 // NewSampler makes a Sampler for the k largest logits of a vocabulary of n tokens (all
 // tokens if k <= 0 or k >= n).
+//
+// Revisions:
+//   - 2026-12-23 18:51: initial creation
 func NewSampler(k, n int) Sampler {
 	var (
 		heap []float32
@@ -137,6 +169,9 @@ func NewSampler(k, n int) Sampler {
 // Jetson, while the 5 other goroutines waited.
 //
 // Benchmark: BenchmarkSampleToken.
+//
+// Revisions:
+//   - 2026-12-23 18:51: initial creation
 func (s *Sampler) SampleToken(logits []float32, opt GenerateOptions) int32 {
 	limit := float32(math.Inf(-1))
 	if k := opt.topK; k > 0 && k < len(logits) {
@@ -158,6 +193,9 @@ func (s *Sampler) SampleToken(logits []float32, opt GenerateOptions) int32 {
 // probabilities. A score of -Inf gets the probability 0 without a call of math.Exp.
 //
 // Benchmark: BenchmarkSampleToken.
+//
+// Revisions:
+//   - 2026-12-23 18:51: initial creation
 func (s *Sampler) Draw(logits []float32, opt GenerateOptions) int32 {
 	var (
 		top = math.Inf(-1)
@@ -204,6 +242,9 @@ func (s *Sampler) Draw(logits []float32, opt GenerateOptions) int32 {
 
 // HeapArity is the number of children of a node of the heap of KthLargest: the children
 // of node i are HeapArity*i+1 and HeapArity*i+2.
+//
+// Revisions:
+//   - 2026-12-22 23:41: initial creation
 const (
 	HeapArity = 2
 )
@@ -215,6 +256,10 @@ const (
 // each value; a sort of the 50,257 scores of GPT-2 took 6 ms on the Jetson.
 //
 // Benchmark: BenchmarkSampleToken.
+//
+// Revisions:
+//   - 2026-12-22 23:41: initial creation
+//   - 2026-12-23 18:51: select the next token on the float32 logits
 func KthLargest(x, heap []float32, k int) float32 {
 	h := heap[:k]
 	copy(h, x[:k])
@@ -236,6 +281,10 @@ func KthLargest(x, heap []float32, k int) float32 {
 // SiftDown moves h[i] down the min-heap h until it is not larger than its children.
 //
 // Benchmark: BenchmarkSampleToken.
+//
+// Revisions:
+//   - 2026-12-22 23:41: initial creation
+//   - 2026-12-23 18:51: select the next token on the float32 logits
 func SiftDown(h []float32, i int) {
 	for {
 		c := HeapArity*i + 1

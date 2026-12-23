@@ -8,17 +8,26 @@ import (
 )
 
 // BenchTokens is the number of tokens of the token file of the benchmarks.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 const (
 	BenchTokens = 1 << 20
 )
 
 // BenchShape is a batch shape of a model: rows of seqLen tokens.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 type BenchShape struct {
 	name         string
 	rows, seqLen int
 }
 
 // BenchShapes gives the batch shapes of the OpenWebText model and of GPT-2.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchShapes() []BenchShape {
 	return []BenchShape{
 		{name: "owt", rows: 12, seqLen: 64},
@@ -27,6 +36,9 @@ func BenchShapes() []BenchShape {
 }
 
 // BenchFile writes a token file of BenchTokens random tokens and opens it.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchFile(b *testing.B) *Tokens {
 	b.Helper()
 
@@ -52,6 +64,9 @@ func BenchFile(b *testing.B) *Tokens {
 
 // BenchmarkBatch measures Tokens.Batch for each shape of BenchShapes. The bytes are the
 // bytes of the tokens of x.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkBatch(b *testing.B) {
 	var (
 		toks = BenchFile(b)
@@ -73,6 +88,9 @@ func BenchmarkBatch(b *testing.B) {
 
 // BenchmarkWindow measures Tokens.Window for each shape of BenchShapes, at the positions of
 // one pass over the file, as the exact evaluation reads it.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkWindow(b *testing.B) {
 	toks := BenchFile(b)
 

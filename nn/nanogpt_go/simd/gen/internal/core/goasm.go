@@ -11,6 +11,9 @@ import (
 
 // AssembleFile assembles a Go file whose functions are P0, P1, ...; functions that the
 // assembler rejects are removed and get no code.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AssembleFile(ctx context.Context, sfile, include string, n int) ([][]byte, error) {
 	root, err := RunOutput(ctx, GoCommand, "env", "GOROOT")
 	if err != nil {
@@ -48,6 +51,9 @@ func AssembleFile(ctx context.Context, sfile, include string, n int) ([][]byte, 
 }
 
 // RemoveRejected removes the body of each function that an error names.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RemoveRejected(sfile, stderr string) error {
 	text, err := ReadFile(sfile)
 	if err != nil {
@@ -82,6 +88,9 @@ func RemoveRejected(sfile, stderr string) error {
 // GoCode gives the machine code of each function P0, P1, ... that the Go assembler
 // gives for the arguments: it reads the hex dump of the -S listing, since the
 // disassembler of Go fails on some codes that BYTE lines write.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func GoCode(ctx context.Context, n int, args ...string) ([][]byte, error) {
 	dump, err := RunOutput(ctx, GoCommand, append([]string{GoTool, GoAsm, "-S"}, args...)...)
 	if err != nil {

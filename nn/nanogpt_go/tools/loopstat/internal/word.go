@@ -7,6 +7,9 @@ import (
 
 // The forms of the operands of an arm64 dot product or matrix instruction: three vector
 // registers, the last one with a lane (by element), or the 128-bit matrix form.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 const (
 	FormVector Form = iota
 	FormElement
@@ -15,6 +18,9 @@ const (
 
 // The fields of an arm64 instruction word: Rd bits 0-4, Rn 5-9, Rm 16-20, Q bit 30 (128
 // bits), L bit 21 and H bit 11 (the lane of the by-element form).
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 const (
 	RegMask  = 31
 	RnShift  = 5
@@ -29,6 +35,9 @@ const (
 // The masks and the values of the words that DecodeWord knows (Arm A64 encodings): the
 // vector form of the dot products, the by-element form (with L, M and H of the lane), and
 // the matrix products.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 const (
 	MaskVector  = 0xbfe0fc00
 	MaskElement = 0xbfc0f400
@@ -46,10 +55,16 @@ const (
 )
 
 // Form is the form of the operands of a decoded instruction.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 type Form int
 
 // Word is an arm64 instruction that the disassembler of Go cannot decode: a word w is the
 // instruction when w&Mask == Value.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 type Word struct {
 	Name  string
 	Mask  uint32
@@ -61,6 +76,9 @@ type Word struct {
 // i8mm) and the int8 matrix products (i8mm).
 //
 //	ws := Words()
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func Words() []Word {
 	return []Word{
 		{Name: "SDOT", Mask: MaskVector, Value: SDOTVector, Form: FormVector},
@@ -81,6 +99,9 @@ func Words() []Word {
 // the word.
 //
 //	DecodeWord(0x4e80948c) // "SDOT V0.B16, V4.B16, V12.S4", true
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func DecodeWord(w uint32) (string, bool) {
 	for _, d := range Words() {
 		if w&d.Mask == d.Value {
@@ -94,6 +115,9 @@ func DecodeWord(w uint32) (string, bool) {
 // Text gives the text of the word w, which has the form of d.
 //
 //	d.Text(0x4e80948c) // "SDOT V0.B16, V4.B16, V12.S4"
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func (d Word) Text(w uint32) string {
 	var (
 		rd, rn, rm = w & RegMask, w >> RnShift & RegMask, w >> RmShift & RegMask

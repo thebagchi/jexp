@@ -15,6 +15,9 @@ import (
 // BenchBlock, BenchBatch, BenchVocab, BenchLayers, BenchHeads and BenchEmbd are the shape of
 // the OpenWebText model of the README (batch 12 x 64). BenchTokens is the number of tokens
 // of each split; BenchEvalIters the eval_iters of BenchmarkMeanLoss.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 const (
 	BenchBlock     = 64
 	BenchBatch     = 12
@@ -28,11 +31,17 @@ const (
 )
 
 // IDBytes is the size of a token id in a token file.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 const (
 	IDBytes = 2
 )
 
 // BenchSplit writes a token file of BenchTokens random tokens below BenchVocab and opens it.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchSplit(b *testing.B) *data.Tokens {
 	b.Helper()
 
@@ -66,6 +75,9 @@ func BenchSplit(b *testing.B) *data.Tokens {
 // BenchTrainer gives a trainer of the OpenWebText model with the default settings of
 // train.py (gradient clip 1.0, no gradient accumulation), with BenchSplit as both splits.
 // Each token has 1 byte, for the exact evaluation.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchTrainer(b *testing.B) *Trainer {
 	b.Helper()
 
@@ -98,6 +110,9 @@ func BenchTrainer(b *testing.B) *Trainer {
 }
 
 // ReportTokens reports the tokens of each operation as tokens/s.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func ReportTokens(b *testing.B, tokens int) {
 	b.Helper()
 	b.ReportMetric(float64(tokens)*float64(b.N)/b.Elapsed().Seconds(), "tokens/s")
@@ -105,6 +120,9 @@ func ReportTokens(b *testing.B, tokens int) {
 
 // BenchmarkStep measures Trainer.Step: one training iteration (forward, backward, the next
 // batch, the gradient clip and AdamW). The bytes are the bytes of the token ids of a batch.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkStep(b *testing.B) {
 	t := BenchTrainer(b)
 
@@ -118,6 +136,9 @@ func BenchmarkStep(b *testing.B) {
 }
 
 // BenchmarkMeanLoss measures Trainer.MeanLoss: eval_iters random batches.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkMeanLoss(b *testing.B) {
 	t := BenchTrainer(b)
 	t.m.Eval()
@@ -133,6 +154,9 @@ func BenchmarkMeanLoss(b *testing.B) {
 
 // BenchmarkExactLoss measures Trainer.ExactLoss: each token of a split one time, with a
 // shorter window at the end.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkExactLoss(b *testing.B) {
 	t := BenchTrainer(b)
 	t.m.Eval()

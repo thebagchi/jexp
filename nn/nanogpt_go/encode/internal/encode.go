@@ -24,59 +24,92 @@ import (
 )
 
 // DefChunk is the default size of a part of the text, and MinChunk the smallest size.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 const (
 	DefChunk = 4 << 20
 	MinChunk = 1 << 10
 )
 
 // MaxTokens is the largest vocabulary for a token file of uint16 values.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 const (
 	MaxTokens = 1 << 16
 )
 
 // TokenBytes is the size of one token id in a token file.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 const (
 	TokenBytes = 2
 )
 
 // ProgressBytes is the quantity of text between two progress lines.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 const (
 	ProgressBytes = 1 << 30
 )
 
 // StdinName is the name of the standard input in --input.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 const (
 	StdinName = "-"
 )
 
 // MegaByte is the unit of the speed.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 const (
 	MegaByte = 1e6
 )
 
 // FileMode is the mode of the token file.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 const (
 	FileMode = 0o644
 )
 
 // ErrOption is the error for a value that is not correct.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 var (
 	ErrOption = errors.New("bad option")
 )
 
 // EmptyLine is the end of a document in the text files of tools/export.py text.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 const (
 	EmptyLine = "\n\n"
 )
 
 // Options are the settings of an encoding: the vocabulary file, the text file, the token
 // file, the number of goroutines and the size of a part of the text.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 type Options struct {
 	vocab, input, output string
 	workers, chunk       int
 }
 
 // Piece is a part of the text and the result of its encoding.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 type Piece struct {
 	text   string
 	raw    []byte // the token ids, uint16 little-endian
@@ -86,11 +119,17 @@ type Piece struct {
 }
 
 // Stats is the quantity of text and tokens that the encoding wrote.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 type Stats struct {
 	bytes, tokens int64
 }
 
 // Job is one encoding: the vocabulary, the text, the token file, the log and the options.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 type Job struct {
 	vocab *tokenizer.Vocab
 	in    io.Reader
@@ -101,6 +140,9 @@ type Job struct {
 
 // NewOptions gives the options to encode a text file into a token file with a vocabulary
 // file: one goroutine for each CPU, parts of 4 MiB.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func NewOptions(vocab, input, output string) Options {
 	return Options{
 		vocab:   vocab,
@@ -112,6 +154,9 @@ func NewOptions(vocab, input, output string) Options {
 }
 
 // WithWorkers gives o with n goroutines.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func (o Options) WithWorkers(n int) Options {
 	o.workers = n
 
@@ -119,6 +164,9 @@ func (o Options) WithWorkers(n int) Options {
 }
 
 // WithChunk gives o with parts of about n bytes of text.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func (o Options) WithChunk(n int) Options {
 	o.chunk = n
 
@@ -126,6 +174,9 @@ func (o Options) WithChunk(n int) Options {
 }
 
 // RunArgs reads the command line arguments and encodes the text.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func RunArgs(args []string) error {
 	opt, err := ParseOptions(args)
 	if err != nil {
@@ -136,6 +187,9 @@ func RunArgs(args []string) error {
 }
 
 // ParseOptions reads the options of the command line.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func ParseOptions(args []string) (Options, error) {
 	fs := flag.NewFlagSet("encode", flag.ContinueOnError)
 
@@ -159,6 +213,9 @@ func ParseOptions(args []string) (Options, error) {
 }
 
 // Validate checks the options.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func Validate(o *Options) error {
 	switch {
 	case o.vocab == "" || o.input == "" || o.output == "":
@@ -173,6 +230,9 @@ func Validate(o *Options) error {
 }
 
 // Run encodes the text file into the token file and writes a summary to standard output.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func Run(opt Options) error {
 	if err := Validate(&opt); err != nil {
 		return err
@@ -201,6 +261,9 @@ func Run(opt Options) error {
 }
 
 // OpenInput opens the text file; "-" is the standard input.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func OpenInput(path string) (io.ReadCloser, error) {
 	if path == StdinName {
 		return io.NopCloser(os.Stdin), nil
@@ -215,6 +278,9 @@ func OpenInput(path string) (io.ReadCloser, error) {
 }
 
 // Write creates the token file, encodes the text into it and writes the summary.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func Write(j Job) error {
 	f, err := os.OpenFile(j.opt.output, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, FileMode)
 	if err != nil {
@@ -250,6 +316,10 @@ func Write(j Job) error {
 
 // Encode reads the text in parts, encodes the parts in parallel and writes the token ids
 // in order.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func Encode(j Job) (Stats, error) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -273,6 +343,10 @@ func Encode(j Job) (Stats, error) {
 // error goes to the goroutine of the next part.
 //
 // Benchmark: BenchmarkEncode.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (j Job) Split(ctx context.Context, ins []chan Piece) {
 	defer func() {
 		for _, in := range ins {
@@ -309,6 +383,10 @@ func (j Job) Split(ctx context.Context, ins []chan Piece) {
 // Work encodes the parts of one goroutine, in their order.
 //
 // Benchmark: BenchmarkEncode.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (j Job) Work(ctx context.Context, in <-chan Piece, out chan<- Piece) {
 	defer close(out)
 
@@ -330,6 +408,10 @@ func (j Job) Work(ctx context.Context, in <-chan Piece, out chan<- Piece) {
 // for each ProgressBytes of text.
 //
 // Benchmark: BenchmarkEncode.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (j Job) Collect(outs []chan Piece) (Stats, error) {
 	var (
 		s     Stats
@@ -361,6 +443,9 @@ func (j Job) Collect(outs []chan Piece) (Stats, error) {
 }
 
 // Progress writes a progress line: the text and the tokens up to now, and the speed.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func (j Job) Progress(s Stats, d time.Duration) {
 	mb := int64(float64(s.bytes) / MegaByte)
 	_, _ = fmt.Fprintf(j.log, "%d MB of text, %d tokens, %.1f MB/s\n", mb, s.tokens,
@@ -371,6 +456,9 @@ func (j Job) Progress(s Stats, d time.Duration) {
 // the last empty line (the end of a document); without one, after the last new line, or
 // before the last character. It gives the part, the rest for the next part, and io.EOF at
 // the end of the input with all the remaining text.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func NextPart(r io.Reader, carry []byte, size int) (string, []byte, error) {
 	buf := make([]byte, len(carry)+size)
 	copy(buf, carry)
@@ -395,6 +483,10 @@ func NextPart(r io.Reader, carry []byte, size int) (string, []byte, error) {
 // line, or before the last character.
 //
 // Benchmark: BenchmarkEncode.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func CutPoint(b []byte) int {
 	if i := bytes.LastIndex(b, []byte(EmptyLine)); i > 0 {
 		return i + len(EmptyLine)
@@ -416,6 +508,10 @@ func CutPoint(b []byte) int {
 // EncodePart gives the token ids of a text as uint16 values, and the number of tokens.
 //
 // Benchmark: BenchmarkEncode.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func EncodePart(vocab *tokenizer.Vocab, text string) ([]byte, int, error) {
 	ids, err := vocab.Encode(text)
 	if err != nil {
@@ -432,6 +528,9 @@ func EncodePart(vocab *tokenizer.Vocab, text string) ([]byte, int, error) {
 }
 
 // Speed gives the speed in MB/s.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func Speed(n int64, d time.Duration) float64 {
 	return float64(n) / MegaByte / max(d, time.Millisecond).Seconds()
 }

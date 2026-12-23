@@ -15,6 +15,9 @@ import (
 )
 
 // NewByteVocab makes a byte vocabulary: the 256 bytes, and then the tokens.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewByteVocab(t *testing.T, tokens ...string) *Vocab {
 	t.Helper()
 
@@ -38,6 +41,10 @@ func NewByteVocab(t *testing.T, tokens ...string) *Vocab {
 }
 
 // SplitText gives the pieces of a text from Pieces, and panics if Next gives other pieces.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-22 11:19: split the text into pieces faster
 func SplitText(s *Splitter, text string) []string {
 	var pieces []string
 
@@ -61,6 +68,9 @@ func SplitText(s *Splitter, text string) []string {
 
 // TestSplitRandomGPT2 compares the splitter with SlowSplitGPT2 and SlowSplitWords on random
 // texts, with each kernel set.
+//
+// Revisions:
+//   - 2026-12-22 11:19: initial creation
 func TestSplitRandomGPT2(t *testing.T) {
 	t.Parallel()
 
@@ -106,6 +116,9 @@ func TestSplitRandomGPT2(t *testing.T) {
 
 // SlowSplitGPT2 gives the pieces of a text as the split pattern of GPT-2 (split.go). It tries
 // the parts of the pattern one after the other, as a program for regular expressions does.
+//
+// Revisions:
+//   - 2026-12-22 11:19: initial creation
 func SlowSplitGPT2(text string) []string {
 	var (
 		pieces []string
@@ -135,6 +148,9 @@ func SlowSplitGPT2(text string) []string {
 }
 
 // SlowContractionGPT2 is '(?:[sdmt]|ll|ve|re).
+//
+// Revisions:
+//   - 2026-12-22 11:19: initial creation
 func SlowContractionGPT2(text []rune) int {
 	for _, c := range []string{"'s", "'d", "'m", "'t", "'ll", "'ve", "'re"} {
 		if strings.HasPrefix(string(text), c) {
@@ -146,6 +162,9 @@ func SlowContractionGPT2(text []rune) int {
 }
 
 // SpaceThen is " ?X+", for the characters X of a class.
+//
+// Revisions:
+//   - 2026-12-22 11:19: initial creation
 func SpaceThen(text []rune, in func(rune) bool) int {
 	at := 0
 	if text[0] == ' ' {
@@ -160,6 +179,9 @@ func SpaceThen(text []rune, in func(rune) bool) int {
 }
 
 // SlowSpaceGPT2 is \s+(?!\S)|\s.
+//
+// Revisions:
+//   - 2026-12-22 11:19: initial creation
 func SlowSpaceGPT2(text []rune) int {
 	n := Run(text, unicode.IsSpace)
 	if n > 1 && n < len(text) {
@@ -171,6 +193,9 @@ func SlowSpaceGPT2(text []rune) int {
 
 // SlowSplitWords gives the pieces of a text for RuleWords: each ASCII white space character
 // starts a piece.
+//
+// Revisions:
+//   - 2026-12-22 11:19: initial creation
 func SlowSplitWords(text string) []string {
 	var pieces []string
 
@@ -189,6 +214,10 @@ func SlowSplitWords(text string) []string {
 
 // TestSplit splits texts as the split pattern of GPT-2 does, with each kernel set and at
 // each position in a block of the masks.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-20 21:44: split text with wide characters faster
 func TestSplit(t *testing.T) {
 	t.Parallel()
 
@@ -220,6 +249,9 @@ func TestSplit(t *testing.T) {
 
 // TestEncodeBytes checks the order of the joins and the EndOfText token with a small
 // vocabulary.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestEncodeBytes(t *testing.T) {
 	t.Parallel()
 
@@ -259,6 +291,9 @@ func TestEncodeBytes(t *testing.T) {
 
 // TestEncodeGpt2 compares with the ids of tiktoken. It needs vocab/gpt2.bin, which
 // tools/export.py writes.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestEncodeGpt2(t *testing.T) {
 	t.Parallel()
 

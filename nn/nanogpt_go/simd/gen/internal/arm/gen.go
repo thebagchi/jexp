@@ -22,6 +22,9 @@ import (
 // Macro is the macro of one NEON intrinsic: its form, the feature that names its
 // header, its name, the Go form of its instruction (nil for a WORD macro), the machine
 // word of a WORD macro, and its body.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Macro struct {
 	form    *Form
 	feature string
@@ -33,6 +36,9 @@ type Macro struct {
 
 // Stage is the NEON stage of the generator: the forms, their reference machine code,
 // the macros, and why each intrinsic without a macro has none.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Stage struct {
 	o       core.Options
 	log     io.Writer
@@ -46,11 +52,17 @@ type Stage struct {
 
 // The features of the NEON intrinsics that need no extension, and the version of the
 // Arm data.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	NEON = "neon"
 )
 
 // ArmRequiresRe matches the extensions that the reference assembler asks for.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	RequiresRe = regexp.MustCompile(`instruction requires: (.*)`)
 	VersionRe  = regexp.MustCompile(`ddi0602/(\d{4}-\d{2})`)
@@ -58,6 +70,9 @@ var (
 
 // Arm writes the headers of the NEON intrinsics into out/arm/internal, with the calls of
 // the macros, so that the build for arm64 assembles each macro.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Arm(ctx context.Context, o core.Options, log io.Writer) error {
 	all, err := LoadArm(o.Arm())
 	if err != nil {
@@ -110,11 +125,17 @@ func Arm(ctx context.Context, o core.Options, log io.Writer) error {
 
 // Zig gives a run of the reference assembler for the CPU in the directory sub of the
 // work directory of the stage.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (st *Stage) Zig(sub, cpu string) ZigRun {
 	return ZigRun{zig: st.o.Zig(), dir: filepath.Join(st.work, sub), cpu: cpu}
 }
 
 // Version gives the version of the Arm architecture that the data links to.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Version(path string) string {
 	data, err := core.ReadFile(path)
 	if err != nil {
@@ -130,6 +151,9 @@ func Version(path string) string {
 
 // Reference assembles the instruction of each form with zig cc, keeps the forms that it
 // takes, and finds the feature of each from the errors of a CPU with no extension.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (st *Stage) Reference(ctx context.Context) error {
 	lines := make([]string, len(st.forms))
 	for i, f := range st.forms {
@@ -177,6 +201,9 @@ func (st *Stage) Reference(ctx context.Context) error {
 
 // FeatureOfError gives the feature of an instruction from the error of the reference
 // assembler for a CPU with no extension: "instruction requires: dotprod" gives dotprod.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FeatureOfError(msg string) string {
 	m := RequiresRe.FindStringSubmatch(msg)
 	if m == nil {
@@ -188,6 +215,9 @@ func FeatureOfError(msg string) string {
 
 // Choose finds for each form the first Go candidate whose machine code is the reference
 // machine code.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (st *Stage) Choose(ctx context.Context) error {
 	var (
 		lines []string
@@ -221,6 +251,9 @@ func (st *Stage) Choose(ctx context.Context) error {
 }
 
 // Words infers the machine word of each form that has no Go form.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (st *Stage) Words(ctx context.Context) error {
 	var (
 		probes []Probe
@@ -268,6 +301,9 @@ func (st *Stage) Words(ctx context.Context) error {
 
 // SameWord tells whether the machine code of a Go function is the one word of the
 // reference, followed only by the zeros that align the function.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SameWord(goCode, ref []byte) bool {
 	if len(goCode) < InsSize || !bytes.Equal(goCode[:InsSize], ref) {
 		return false
@@ -277,6 +313,9 @@ func SameWord(goCode, ref []byte) bool {
 }
 
 // KeepMacros keeps the macros for which keep is true.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (st *Stage) KeepMacros(keep func(m *Macro) bool) {
 	var out []*Macro
 
@@ -291,6 +330,9 @@ func (st *Stage) KeepMacros(keep func(m *Macro) bool) {
 
 // Args gives the arguments of a call of the macro for the instance: register names for a
 // Go macro, register numbers for a WORD macro, and the values of the constants.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (m *Macro) Args(inst Inst) []string {
 	out := make([]string, len(m.form.params))
 
@@ -309,6 +351,9 @@ func (m *Macro) Args(inst Inst) []string {
 }
 
 // Prefix gives the prefix of the Go name of the register of a parameter: V, F or R.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (m *Macro) Prefix(p Param) string {
 	slot := m.form.slots[p.slot]
 
@@ -325,6 +370,9 @@ func (m *Macro) Prefix(p Param) string {
 // Check assembles a call of each macro with other registers and constants than the
 // probes used, with the Go assembler, and the same instruction with zig cc, and keeps
 // the macros whose machine code is the same.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (st *Stage) Check(ctx context.Context) error {
 	dir := filepath.Join(st.work, "check")
 	if err := st.WriteHeaders(dir); err != nil {
@@ -379,6 +427,9 @@ func (st *Stage) Check(ctx context.Context) error {
 
 // Write writes the headers and the calls into out/arm/internal, and reports the
 // intrinsics without a macro.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (st *Stage) Write(total int) error {
 	dir := filepath.Join(st.o.Out(), "arm", "internal")
 	if err := st.WriteHeaders(dir); err != nil {
@@ -405,6 +456,9 @@ func (st *Stage) Write(total int) error {
 
 // Report writes why each intrinsic without a macro has none, and the count of each
 // reason to the log.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (st *Stage) Report(file string) error {
 	names := make([]string, 0, len(st.skipped))
 	for n := range st.skipped {

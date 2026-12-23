@@ -12,12 +12,18 @@ import (
 
 // ArmImmRe matches the expression of a constant that a wrapper can use: names, numbers,
 // shifts and sums.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ArmImmRe = regexp.MustCompile(`^[\w()<>*+\- ]+$`)
 )
 
 // The sizes that the decode of an instruction gives: the bits of a byte, the elements of
 // a pair, and the rotations of FCADD and FCMLA by a quarter turn and three.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ArmByteBits   = 8
 	ArmPairElems  = 2
@@ -27,6 +33,9 @@ const (
 
 // The fields of the decode that name the registers of a list, and the lane of the source
 // of INS.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ArmFieldRegs     = "regs"
 	ArmFieldRpt      = "rpt"
@@ -37,6 +46,9 @@ const (
 // ArmRounding gives the FPRounding of the conversions and the round-to-integral
 // instructions that name it, by the letter after FCVT or FRINT: N to nearest even, M down,
 // P up, Z to zero, A to nearest away; the others round as FPCR says (to nearest even).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArmRounding(mn string) string {
 	letter := ""
 
@@ -62,6 +74,9 @@ func ArmRounding(mn string) string {
 }
 
 // Flag gives "1" for true and "0" for false: a truth value of the decode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Flag(b bool) string { //nolint:revive // b is a truth value of the decode, not a flag
 	if b {
 		return "1"
@@ -71,6 +86,9 @@ func Flag(b bool) string { //nolint:revive // b is a truth value of the decode, 
 }
 
 // SIMDOps gives the operands of the form that are SIMD registers or elements.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) SIMDOps() []arm.Op {
 	var out []arm.Op
 
@@ -85,6 +103,9 @@ func (w *ArmWrapper) SIMDOps() []arm.Op {
 }
 
 // ElemBits gives the bits of an element of an operand: of its arrangement, or of its size.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ElemBits(op arm.Op) int {
 	if op.Arr() != "" {
 		return arm.SizeBits(op.Arr()[len(op.Arr())-1:])
@@ -96,6 +117,9 @@ func ElemBits(op arm.Op) int {
 // OpElemBits gives the bits of an element of an operand. The Arm data gives some lanes
 // the wrong size (vqdmulhs_lane_s32 as Sd, Sn, Vm.H[lane]): a lane takes the size of the
 // elements of the other operands when they all have one size.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) OpElemBits(op arm.Op) int {
 	own := ElemBits(op)
 	if op.Kind() != arm.Elem && op.Kind() != arm.Indexed || len(op.Arr()) > 1 {
@@ -127,6 +151,9 @@ func (w *ArmWrapper) OpElemBits(op arm.Op) int {
 // Sizes gives esize, the smallest element of the SIMD operands, the largest, the bits of
 // the operand with the smallest element (0 when no such operand tells), and whether the
 // elements differ.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) Sizes() (int, int, int, bool) {
 	var (
 		small, large, bits = 0, 0, 0
@@ -157,12 +184,18 @@ func (w *ArmWrapper) Sizes() (int, int, int, bool) {
 // ArmBetterBits tells whether an operand of opBits bits (a vector when vec) tells the
 // datasize better than the bits so far (of a vector when fromVec): the bits of a vector
 // are better than those of a scalar of the same element (ADDV Hd, Vn.4H adds 64 bits).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArmBetterBits(bits int, fromVec, vec bool, opBits int) bool {
 	return bits == 0 || vec && !fromVec && opBits > 0
 }
 
 // CTypeBits gives the bits of the vector of the result or of the first vector parameter:
 // the datasize of an access to one lane.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) CTypeBits() int {
 	if b := arm.RegBits(w.f.In().Ret()); b > 0 {
 		return b
@@ -178,6 +211,9 @@ func (w *ArmWrapper) CTypeBits() int {
 }
 
 // ImmExpr gives the Go expression of the constant operand of the form, or "".
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) ImmExpr() string {
 	for _, op := range w.f.Ops() {
 		if op.Kind() != arm.Imm {
@@ -194,6 +230,9 @@ func (w *ArmWrapper) ImmExpr() string {
 }
 
 // LaneExpr gives the Go expression of the lane of the first element operand, or "".
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) LaneExpr(skip int) string {
 	for _, op := range w.f.Ops() {
 		if op.Index() == "" || op.Kind() == arm.Imm {
@@ -218,6 +257,9 @@ func (w *ArmWrapper) LaneExpr(skip int) string {
 
 // ElemArgBits gives the bits of the vector parameter whose register is an element
 // operand: the source of a lane.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) ElemArgBits() int {
 	bits := arm.QBits
 
@@ -241,6 +283,9 @@ func (w *ArmWrapper) ElemArgBits() int {
 
 // Decode sets the field of the decode that the operation reads, or tells why one is not
 // known.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) Decode() {
 	esize, datasize, elements := w.DecodeSizes()
 
@@ -257,6 +302,9 @@ func (w *ArmWrapper) Decode() {
 }
 
 // DecodeSizes gives esize, datasize and elements of the decode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) DecodeSizes() (int, int, int) {
 	small, large, bits, mixed := w.Sizes()
 
@@ -292,6 +340,9 @@ func (w *ArmWrapper) DecodeSizes() (int, int, int) {
 // OpSizes gives esize and datasize for the operations whose decode does not take them
 // from the smallest element: the widening and the matrix operations take the largest
 // element and the bits of the result, UMOV and SMOV the bits of the general register.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) OpSizes(esize, datasize, large int) (int, int) {
 	switch w.op {
 	case "NeonOp00127", "NeonOp00109", "NeonOp00132", "NeonOp00133", "NeonOp00137":
@@ -308,6 +359,9 @@ func (w *ArmWrapper) OpSizes(esize, datasize, large int) (int, int) {
 }
 
 // Has tells whether the operation reads the field.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) Has(name string) bool {
 	_, ok := w.fields[name]
 
@@ -317,6 +371,9 @@ func (w *ArmWrapper) Has(name string) bool {
 // RegField gives the register of the field: the registers of the instruction are d, n,
 // m and a by their place in the operands, whatever the Arm data names them (CMGT Vd, Vm,
 // Vn reads Vm as n), the address is n, and the first list of a load or store is t.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) RegField(letter string) (string, bool) {
 	next := 0
 
@@ -336,6 +393,9 @@ func (w *ArmWrapper) RegField(letter string) (string, bool) {
 
 // RegLetter gives the field of a register operand: n for the address, t for the list of a
 // load or store, else the next of d, n, m and a (next counts them), or "" after a.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) RegLetter(op arm.Op, next *int) string {
 	order := []string{"d", "n", "m", "a"}
 
@@ -354,11 +414,17 @@ func (w *ArmWrapper) RegLetter(op arm.Op, next *int) string {
 }
 
 // IsLoadStore tells whether the instruction is a load or a store.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) IsLoadStore() bool {
 	return strings.HasPrefix(w.f.Mnem(), "LD") || strings.HasPrefix(w.f.Mnem(), "ST")
 }
 
 // SlotOfKey gives the slot of a register key, or -1.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) SlotOfKey(key string) int {
 	for i, s := range w.f.Slots() {
 		if slices.Contains(s.Members(), key) {
@@ -370,6 +436,9 @@ func (w *ArmWrapper) SlotOfKey(key string) int {
 }
 
 // Field gives the value of one field of the decode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) Field(name string, esize, datasize, elements int) (string, bool) {
 	switch name {
 	case "d", "n", "a", "t":
@@ -402,6 +471,9 @@ func (w *ArmWrapper) Field(name string, esize, datasize, elements int) (string, 
 // PairSource gives the register m of a scalar pairwise form, which reads its two
 // elements from Vn: register 31 gets the upper element, so that the pair of the vector
 // form, operand2:operand1, is the two elements.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) PairSource(datasize int) (string, bool) {
 	n, ok := w.RegField("n")
 	if !ok || !w.Has("pair") && w.op != "NeonOp00078" {
@@ -414,6 +486,9 @@ func (w *ArmWrapper) PairSource(datasize int) (string, bool) {
 }
 
 // MnemField gives a field that the mnemonic sets.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) MnemField(name string) (string, bool) {
 	mn := w.f.Mnem()
 
@@ -435,6 +510,9 @@ func (w *ArmWrapper) MnemField(name string) (string, bool) {
 // ArmArithFlags gives the truth values of the decode that tell the arithmetic of a
 // mnemonic: the upper half, subtract, pairwise, minimum, accumulate, saturate, negate and
 // round.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArmArithFlags(mn string) map[string]bool {
 	return map[string]bool{
 		"part":       strings.HasSuffix(mn, "2"),
@@ -454,6 +532,9 @@ func ArmArithFlags(mn string) map[string]bool {
 // ArmKindFlags gives the truth values of the decode that pick one of the kinds of an
 // operation by the mnemonic: the compares, the bitwise operations, the table lookups,
 // the exact roundings, the crypto and CRC32, and the loads and stores.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArmKindFlags(mn string) map[string]bool {
 	return map[string]bool{
 		"cmp_eq":    mn == "CMGE" || mn == "CMHS",
@@ -476,6 +557,9 @@ func ArmKindFlags(mn string) map[string]bool {
 
 // ArmOperandFlags gives the truth values of the decode that tell how an operation reads
 // its operands: negated, or unsigned.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArmOperandFlags(mn string) map[string]bool {
 	return map[string]bool{
 		"op1_neg":      mn == "FMSUB" || mn == "FNMADD",
@@ -488,6 +572,9 @@ func ArmOperandFlags(mn string) map[string]bool {
 }
 
 // Unsigned tells whether the instruction reads its elements as unsigned.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) Unsigned() bool {
 	mn := w.f.Mnem()
 
@@ -496,6 +583,9 @@ func (w *ArmWrapper) Unsigned() bool {
 }
 
 // EnumField gives a field that is an enumeration or a mode that the mnemonic picks.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) EnumField(name string) (string, bool) {
 	mn := w.f.Mnem()
 
@@ -526,6 +616,9 @@ func (w *ArmWrapper) EnumField(name string) (string, bool) {
 
 // RoundingField gives the field rounding: whether the instruction rounds (RSHL, QRDMULH),
 // or the FPRounding that the mnemonic names.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) RoundingField() string {
 	mn := w.f.Mnem()
 
@@ -537,6 +630,9 @@ func (w *ArmWrapper) RoundingField() string {
 }
 
 // ArmCompareField gives the CompareOp of the condition at the end of the mnemonic.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArmCompareField(mn string) (string, bool) {
 	for _, c := range []string{"EQ", "GE", "GT", "LE", "LT"} {
 		if strings.HasSuffix(mn, c) {
@@ -548,6 +644,9 @@ func ArmCompareField(mn string) (string, bool) {
 }
 
 // ArmMemOpField gives the MemOp of a load or a store.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArmMemOpField(mn string) string {
 	if strings.HasPrefix(mn, "ST") {
 		return "MemOp_STORE"
@@ -557,6 +656,9 @@ func ArmMemOpField(mn string) string {
 }
 
 // OpField gives the field op: the logical operation, the bitwise select, or the reduction.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) OpField() (string, bool) {
 	ops := map[string]string{
 		OpAnd:     "LogicalOp_AND",
@@ -580,6 +682,9 @@ func (w *ArmWrapper) OpField() (string, bool) {
 }
 
 // ShapeField gives a field that the shape or the constants of the form give.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) ShapeField(name string, esize, datasize, elements int) (string, bool) {
 	switch name {
 	case "shift", "fracbits", "imm6", "position":
@@ -603,6 +708,9 @@ func (w *ArmWrapper) ShapeField(name string, esize, datasize, elements int) (str
 
 // ImmField gives a field of the constant of the form: the shift (the element of SHLL),
 // the fraction bits (0 without a constant), imm6, and the bit position of a byte.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) ImmField(name string, esize int) (string, bool) {
 	imm := w.ImmExpr()
 
@@ -625,6 +733,9 @@ func (w *ArmWrapper) ImmField(name string, esize int) (string, bool) {
 // IndexField gives the lane of an element operand: src_index the second one, the others
 // the first. DUP of a general register and the loads that fill every lane read lane 0,
 // and so does the source of INS of a general register.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) IndexField(name string) (string, bool) {
 	if name == ArmFieldSrcIndex {
 		if w.ReadsVector() && w.LaneExpr(1) == "" {
@@ -643,6 +754,9 @@ func (w *ArmWrapper) IndexField(name string) (string, bool) {
 
 // ContainerField gives the containers of REV64, REV32 and REV16 in the datasize, or the
 // elements of one container.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) ContainerField(name string, esize, datasize int) (string, bool) {
 	c := map[string]int{"REV64": arm.DBits, "REV32": arm.SBits, "REV16": arm.HBits}[w.f.Mnem()]
 	if name == "containers" {
@@ -654,6 +768,9 @@ func (w *ArmWrapper) ContainerField(name string, esize, datasize int) (string, b
 
 // Rot gives the field rot of FCADD (90 is 0, 270 is 1) and FCMLA (0, 90, 180, 270 are 0
 // to 3).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) Rot() (string, bool) {
 	deg, err := strconv.Atoi(w.ImmExpr())
 	if err != nil {
@@ -670,6 +787,9 @@ func (w *ArmWrapper) Rot() (string, bool) {
 // ListField gives regs of TBL and TBX, and rpt and selem of the loads and stores of
 // several structures: LDn reads n elements to n registers, LD1 of k registers reads k
 // times.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (w *ArmWrapper) ListField(name string) (string, bool) {
 	count := 0
 

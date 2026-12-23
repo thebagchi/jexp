@@ -11,6 +11,9 @@ import (
 )
 
 // TestPairNumbers compares the table with a map, over some growths of the table.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
 func TestPairNumbers(t *testing.T) {
 	t.Parallel()
 
@@ -42,6 +45,9 @@ func TestPairNumbers(t *testing.T) {
 
 // QueueTexts are texts with equal lengths, equal first bytes, zero bytes, characters of more
 // than one byte, and bytes that are not a character.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
 func QueueTexts() []string {
 	return []string{
 		"a", "b", "a\x00", "a\x00\x00", "ab", "\u00e9", "\u00e9a", "\xc3", "\xc3a",
@@ -52,6 +58,9 @@ func QueueTexts() []string {
 }
 
 // TestPairQueue puts items in the queue and takes some out, and compares with a sorted list.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
 func TestPairQueue(t *testing.T) {
 	t.Parallel()
 
@@ -103,6 +112,9 @@ func TestPairQueue(t *testing.T) {
 
 // SlowJoiner is a trainer that counts all pairs again for each token. It uses only the tokens
 // and the rules of Joiner.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
 type SlowJoiner struct {
 	*Joiner
 
@@ -112,6 +124,9 @@ type SlowJoiner struct {
 
 // NewSlowJoiner gives the slow trainer with the words, the tokens and the rules of j. Then j
 // belongs to it.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
 func NewSlowJoiner(j *Joiner) *SlowJoiner {
 	s := &SlowJoiner{Joiner: j, words: nil, times: nil}
 
@@ -129,11 +144,17 @@ func NewSlowJoiner(j *Joiner) *SlowJoiner {
 }
 
 // Text gives the text of a pair.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
 func (s *SlowJoiner) Text(p Pair) string {
 	return s.tokens[p.a].text + s.tokens[p.b].text
 }
 
 // Best gives the pair for the next token, if there is one.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
 func (s *SlowJoiner) Best() (Pair, bool) {
 	counts := map[Pair]int{}
 
@@ -165,6 +186,9 @@ func (s *SlowJoiner) Best() (Pair, bool) {
 }
 
 // Join makes a token of a pair, if it is new, and joins the pair in all words.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
 func (s *SlowJoiner) Join(p Pair) {
 	tok := Token{text: s.Text(p), inside: p.inside}
 
@@ -187,6 +211,9 @@ func (s *SlowJoiner) Join(p Pair) {
 }
 
 // Run makes tokens until there are size of them, or no pair is left.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
 func (s *SlowJoiner) Run(size int) {
 	for len(s.tokens) < size {
 		p, ok := s.Best()
@@ -200,6 +227,9 @@ func (s *SlowJoiner) Run(size int) {
 
 // RandomTexts gives texts of few different characters: they have many equal counts, and many
 // characters that repeat.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
 func RandomTexts() []string {
 	const each = 6
 
@@ -228,6 +258,9 @@ func RandomTexts() []string {
 }
 
 // CompareJoiners runs the trainer and the slow trainer, each with its own Joiner from start.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
 func CompareJoiners(t *testing.T, size int, start func() (*Joiner, error)) {
 	t.Helper()
 
@@ -251,6 +284,9 @@ func CompareJoiners(t *testing.T, size int, start func() (*Joiner, error)) {
 }
 
 // TestJoinerWords compares the trainer of the words with the slow trainer.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
 func TestJoinerWords(t *testing.T) {
 	t.Parallel()
 
@@ -274,6 +310,9 @@ func TestJoinerWords(t *testing.T) {
 }
 
 // TestJoinerText compares stage 2 of SuperBPE with the slow trainer.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
 func TestJoinerText(t *testing.T) {
 	t.Parallel()
 
@@ -300,6 +339,9 @@ func TestJoinerText(t *testing.T) {
 // TestJoinerSameToken starts with a text that has tokens of more than one character and also
 // their parts. Then a join makes a token that is there already, and its pairs get positions
 // between the positions that they have.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
 func TestJoinerSameToken(t *testing.T) {
 	t.Parallel()
 

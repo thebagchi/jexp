@@ -11,6 +11,9 @@ import (
 
 // The Go types of a translated expression: a Go int (an index, a count, a constant), a
 // Go bool (a condition), or a value V of the runtime; and the type of a DEFINE.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	TypInt  = "int"
 	TypBool = "bool"
@@ -21,6 +24,9 @@ const (
 // Scope is the variables of the body of an intrinsic or of a DEFINE: their Go types in
 // the order of their first assignment, and the ones that are declared already (the
 // parameters and the result).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Scope struct {
 	vars     map[string]string
 	order    []string
@@ -29,6 +35,9 @@ type Scope struct {
 }
 
 // NewScope gives an empty scope inside the parent.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewScope(parent *Scope) *Scope {
 	return &Scope{
 		vars: map[string]string{}, order: nil, declared: map[string]bool{}, parent: parent,
@@ -36,6 +45,9 @@ func NewScope(parent *Scope) *Scope {
 }
 
 // Lookup gives the Go type of a variable of the scope or of its parents.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (s *Scope) Lookup(name string) (string, bool) {
 	for sc := s; sc != nil; sc = sc.parent {
 		if t, ok := sc.vars[name]; ok {
@@ -47,6 +59,9 @@ func (s *Scope) Lookup(name string) (string, bool) {
 }
 
 // Add adds a variable of a type to the scope.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (s *Scope) Add(name, typ string) {
 	if _, ok := s.vars[name]; !ok {
 		s.order = append(s.order, name)
@@ -56,6 +71,9 @@ func (s *Scope) Add(name, typ string) {
 }
 
 // AddDeclared adds a variable that is declared already.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (s *Scope) AddDeclared(name, typ string) {
 	s.Add(name, typ)
 	s.declared[name] = true
@@ -65,6 +83,9 @@ func (s *Scope) AddDeclared(name, typ string) {
 // (its functions of values, and every name that it declares), consts the enum constants
 // of the body, ret the conversion of the result (RESULT is the value); the operations of
 // a fused intrinsic (fused) do not round.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Translator struct {
 	rt     *Runtime
 	fused  bool
@@ -77,6 +98,9 @@ type Translator struct {
 }
 
 // NewTranslator gives a translator that uses the runtime.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewTranslator(rt *Runtime) *Translator {
 	return &Translator{
 		rt: rt, fused: false, consts: map[string]string{}, scope: nil, lines: nil,
@@ -85,12 +109,18 @@ func NewTranslator(rt *Runtime) *Translator {
 }
 
 // Linef writes one line at the current depth.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Linef(format string, args ...any) {
 	t.lines = append(t.lines, strings.Repeat("\t", t.depth)+fmt.Sprintf(format, args...))
 }
 
 // GoName gives the Go name of a variable of the pseudocode: a name that Go, the
 // runtime or the translation already uses gets an underscore at the end.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) GoName(name string) string {
 	if t.rt.names[name] || IsGoKeyword(name) || IsGoPredeclared(name) ||
 		name == "math" || name == "args" || strings.HasPrefix(name, "sel") {
@@ -101,6 +131,9 @@ func (t *Translator) GoName(name string) string {
 }
 
 // IsGoKeyword tells whether the name is a keyword of Go.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsGoKeyword(name string) bool {
 	return slices.Contains(strings.Fields("break case chan const continue default defer "+
 		"else fallthrough for func go goto if import interface map package range return "+
@@ -108,6 +141,9 @@ func IsGoKeyword(name string) bool {
 }
 
 // IsGoPredeclared tells whether the name is a predeclared identifier of Go.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsGoPredeclared(name string) bool {
 	return slices.Contains(strings.Fields("len cap int bool string byte max min copy clear "+
 		"true false nil new make append print println panic real imag complex error any "+
@@ -117,6 +153,9 @@ func IsGoPredeclared(name string) bool {
 
 // Body translates the statements of the body of an intrinsic in its scope, which holds
 // the parameters and the result.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Body(stmts []*Stmt, scope *Scope) error {
 	t.scope = scope
 	t.Collect(stmts, scope)
@@ -129,6 +168,9 @@ func (t *Translator) Body(stmts []*Stmt, scope *Scope) error {
 
 // Collect adds to the scope the variables that the statements assign (not inside the
 // DEFINEs), the loop variables and the DEFINEs, and keeps the enum constants.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Collect(stmts []*Stmt, scope *Scope) {
 	for _, s := range stmts {
 		switch s.kind {
@@ -156,6 +198,9 @@ func (t *Translator) Collect(stmts []*Stmt, scope *Scope) {
 
 // AddRoot adds to the scope the variable at the root of an lvalue, as an int, unless it
 // is there already, is the memory, or is a constant.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) AddRoot(lhs *PNode, scope *Scope) {
 	root := RootName(lhs)
 	if _, ok := scope.vars[root]; !ok && root != "" && root != MemName && !t.IsConst(root) {
@@ -165,6 +210,9 @@ func (t *Translator) AddRoot(lhs *PNode, scope *Scope) {
 
 // IsConst tells whether the name is an enum constant of the body or a constant of the
 // runtime.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) IsConst(name string) bool {
 	_, local := t.consts[name]
 
@@ -172,6 +220,9 @@ func (t *Translator) IsConst(name string) bool {
 }
 
 // RootName gives the variable at the root of an lvalue (x of x[3:0], x.word[1]).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RootName(n *PNode) string {
 	for n != nil {
 		switch n.kind {
@@ -189,6 +240,9 @@ func RootName(n *PNode) string {
 
 // InferInts makes V each int variable of the scope that is read or written in part, or
 // assigned a value that is not an int; what is left is Go ints: indexes and counts.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) InferInts(stmts []*Stmt, scope *Scope) {
 	Walk(stmts, func(n *PNode) {
 		if IsPart(n) {
@@ -217,12 +271,18 @@ func (t *Translator) InferInts(stmts []*Stmt, scope *Scope) {
 
 // IsPart tells whether an expression is a part of a value: a bit slice, an index or a
 // field.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsPart(n *PNode) bool {
 	return n.kind == KindSlice || n.kind == KindIndex || n.kind == KindField
 }
 
 // AssignedValue gives the value that an assignment stores: the right side, or for an
 // operator assignment (x += y) the operation.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AssignedValue(s *Stmt) *PNode {
 	if s.op == ":=" {
 		return s.exprs[1]
@@ -232,6 +292,9 @@ func AssignedValue(s *Stmt) *PNode {
 }
 
 // WalkStmts calls f for each statement, not inside DEFINEs.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func WalkStmts(stmts []*Stmt, f func(*Stmt)) {
 	for _, s := range stmts {
 		if s.kind == KindDefine {
@@ -247,6 +310,9 @@ func WalkStmts(stmts []*Stmt, f func(*Stmt)) {
 }
 
 // Walk calls f for each expression node of the statements, not inside DEFINEs.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Walk(stmts []*Stmt, f func(*PNode)) {
 	var visit func(n *PNode)
 
@@ -277,6 +343,9 @@ func Walk(stmts []*Stmt, f func(*PNode)) {
 
 // Declare writes the declarations of the variables of the scope, and uses all of them,
 // so that Go accepts a variable that the pseudocode only writes.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Declare(scope *Scope) {
 	var names []string
 
@@ -304,6 +373,9 @@ func (t *Translator) Declare(scope *Scope) {
 }
 
 // DeclareConsts writes the enum constants of the body.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) DeclareConsts() {
 	names := make([]string, 0, len(t.consts))
 	for name := range t.consts {
@@ -319,6 +391,9 @@ func (t *Translator) DeclareConsts() {
 
 // Stmts writes statements, up to a RETURN or a BREAK: the data has a few statements
 // after them, which never run.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Stmts(stmts []*Stmt) error {
 	for _, s := range stmts {
 		if err := t.Stmt(s); err != nil {
@@ -334,6 +409,9 @@ func (t *Translator) Stmts(stmts []*Stmt) error {
 }
 
 // Stmt writes one statement.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Stmt(s *Stmt) error {
 	switch s.kind {
 	case KindAssign:
@@ -360,6 +438,9 @@ func (t *Translator) Stmt(s *Stmt) error {
 }
 
 // Assign writes an assignment: to a whole variable, to a part of one, or to memory.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Assign(s *Stmt) error {
 	code, typ, err := t.Expr(AssignedValue(s))
 	if err != nil {
@@ -379,6 +460,9 @@ func (t *Translator) Assign(s *Stmt) error {
 }
 
 // AssignVar writes an assignment of the code of a type to a whole variable.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) AssignVar(name, code, typ string) error {
 	vt, ok := t.scope.Lookup(name)
 
@@ -395,6 +479,9 @@ func (t *Translator) AssignVar(name, code, typ string) error {
 }
 
 // AssignPlace writes an assignment of a value to a part of a variable, or to memory.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) AssignPlace(p Place, value string) error {
 	switch {
 	case p.mem:
@@ -419,6 +506,9 @@ func (t *Translator) AssignPlace(p Place, value string) error {
 }
 
 // If writes an IF statement.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) If(s *Stmt) error {
 	for k, cond := range s.exprs {
 		c, err := t.Cond(cond)
@@ -451,6 +541,9 @@ func (t *Translator) If(s *Stmt) error {
 }
 
 // Indented writes the statements one level deeper.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Indented(stmts []*Stmt) error {
 	t.depth++
 	defer func() {
@@ -461,6 +554,9 @@ func (t *Translator) Indented(stmts []*Stmt) error {
 }
 
 // Closed writes the statements of a block one level deeper and closes the block.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Closed(stmts []*Stmt) error {
 	if err := t.Indented(stmts); err != nil {
 		return err
@@ -473,6 +569,9 @@ func (t *Translator) Closed(stmts []*Stmt) error {
 
 // For writes a FOR loop: over a Go int, or over a value when the body uses the bits of
 // the loop variable.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) For(s *Stmt) error {
 	if typ, _ := t.scope.Lookup(s.name); typ != TypInt {
 		return t.ForV(s)
@@ -500,6 +599,9 @@ func (t *Translator) For(s *Stmt) error {
 }
 
 // ForV writes a FOR loop over a value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) ForV(s *Stmt) error {
 	from, err := t.VExpr(s.exprs[0])
 	if err != nil {
@@ -524,6 +626,9 @@ func (t *Translator) ForV(s *Stmt) error {
 }
 
 // While writes a DO WHILE loop.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) While(s *Stmt) error {
 	c, err := t.Cond(s.exprs[0])
 	if err != nil {
@@ -537,6 +642,9 @@ func (t *Translator) While(s *Stmt) error {
 
 // Case writes a CASE statement as a switch on conditions, so that labels with the same
 // value do not clash.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Case(s *Stmt) error {
 	if slices.ContainsFunc(s.labels, IsClassLabel) {
 		return fmt.Errorf("%w: CASE on the class of a float", core.ErrPseudo)
@@ -578,12 +686,18 @@ func (t *Translator) Case(s *Stmt) error {
 }
 
 // IsClassLabel tells whether the labels of a CASE arm are a class of a float (QNAN_TOKEN).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsClassLabel(labels []*PNode) bool {
 	return labels[0].kind == KindName && strings.HasSuffix(labels[0].text, "_TOKEN")
 }
 
 // CaseLabel writes the label of a CASE arm on the subject sel, and tells whether it is the
 // DEFAULT arm.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) CaseLabel(sel string, label *PNode) (bool, error) {
 	if label.kind == KindName && label.text == "DEFAULT" {
 		t.Linef("default:")
@@ -607,6 +721,10 @@ func (t *Translator) CaseLabel(sel string, label *PNode) (bool, error) {
 
 // Define writes a DEFINE as a closure of values with a value result. The variables
 // that it assigns are its own, even when the body of the intrinsic has the same names.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (t *Translator) Define(s *Stmt) error {
 	var (
 		outer = t.scope
@@ -640,6 +758,9 @@ func (t *Translator) Define(s *Stmt) error {
 
 // Terminates tells whether a block ends in a statement that Go knows does not fall
 // through: a return, or an IF with an ELSE whose blocks all terminate.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Terminates(stmts []*Stmt) bool {
 	if len(stmts) == 0 {
 		return false
@@ -668,6 +789,9 @@ func Terminates(stmts []*Stmt) bool {
 }
 
 // Return writes a RETURN: the result of a DEFINE, or of the intrinsic.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Return(s *Stmt) error {
 	code, typ, err := t.Expr(s.exprs[0])
 	if err != nil {
@@ -690,6 +814,9 @@ func (t *Translator) Return(s *Stmt) error {
 }
 
 // CallStmt writes a call whose result the pseudocode drops.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) CallStmt(n *PNode) error {
 	code, typ, err := t.Expr(n)
 	if err != nil {

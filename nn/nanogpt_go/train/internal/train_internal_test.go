@@ -7,6 +7,9 @@ import (
 
 // TestLearningRate compares the schedule with values of get_lr in train.py (warmup 100,
 // lr_decay_iters 5000, learning_rate 1e-3, min_lr 1e-4).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestLearningRate(t *testing.T) {
 	t.Parallel()
 
@@ -32,6 +35,9 @@ func TestLearningRate(t *testing.T) {
 }
 
 // TestCommas compares with the {:,} format of Python.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestCommas(t *testing.T) {
 	t.Parallel()
 

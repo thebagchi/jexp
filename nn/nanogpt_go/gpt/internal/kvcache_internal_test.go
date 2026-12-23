@@ -11,12 +11,18 @@ import (
 // CacheSteps are the parts of the test sequence that TestForwardCached gives to
 // ForwardCached, one call for each part: a prompt of 3 tokens, a part of 4 tokens after
 // it (several new rows after cached rows), and then one token at a time, to block_size.
+//
+// Revisions:
+//   - 2026-12-22 22:23: initial creation
 func CacheSteps() []int {
 	return []int{3, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1}
 }
 
 // CacheModel gives a model of QuantConfig in eval mode (2 goroutines) with random
 // weights, quantized with kind (0: float32).
+//
+// Revisions:
+//   - 2026-12-22 22:23: initial creation
 func CacheModel(t *testing.T, kind algo.QKind) *GPT {
 	t.Helper()
 
@@ -37,6 +43,9 @@ func CacheModel(t *testing.T, kind algo.QKind) *GPT {
 
 // TestForwardCached compares the logits of ForwardCached with the logits of Forward on
 // the full sequence (no cache), after each part of CacheSteps, for float32 and each kind.
+//
+// Revisions:
+//   - 2026-12-22 22:23: initial creation
 func TestForwardCached(t *testing.T) {
 	t.Parallel()
 
@@ -80,6 +89,10 @@ func TestForwardCached(t *testing.T) {
 
 // RefGenerate is Generate without a KV cache: each new token runs the full window, and the
 // token selection is the code before SampleToken (SortKeepTopK, RefDrawToken).
+//
+// Revisions:
+//   - 2026-12-22 22:23: initial creation
+//   - 2026-12-23 18:51: select the next token on the float32 logits
 func RefGenerate(m *GPT, prompt []int32, opt GenerateOptions) []int32 {
 	var (
 		vocab  = m.cfg.vocabSize
@@ -105,6 +118,9 @@ func RefGenerate(m *GPT, prompt []int32, opt GenerateOptions) []int32 {
 // TestGenerateCache compares Generate with RefGenerate (the same seed): 30 new tokens
 // after a prompt of 2, so that the sequence becomes longer than block_size (16) and the
 // window moves.
+//
+// Revisions:
+//   - 2026-12-22 22:23: initial creation
 func TestGenerateCache(t *testing.T) {
 	t.Parallel()
 
@@ -130,6 +146,9 @@ func TestGenerateCache(t *testing.T) {
 
 // TestGenerateFullWindow checks Generate with a prompt of block_size tokens (no cache)
 // against RefGenerate.
+//
+// Revisions:
+//   - 2026-12-22 22:23: initial creation
 func TestGenerateFullWindow(t *testing.T) {
 	t.Parallel()
 
@@ -158,6 +177,9 @@ func TestGenerateFullWindow(t *testing.T) {
 }
 
 // TestCachePanics checks that ForwardCached stops when the new tokens do not fit.
+//
+// Revisions:
+//   - 2026-12-22 22:23: initial creation
 func TestCachePanics(t *testing.T) {
 	t.Parallel()
 

@@ -16,6 +16,9 @@ import (
 )
 
 // The kinds of a field of an encoding: a register, an immediate, the rounding control.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	FieldReg = iota + 1
 	FieldImm
@@ -23,6 +26,9 @@ const (
 )
 
 // The roles of a general register in a memory operand: the base and the index.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	RoleBase = 1 << iota
 	RoleIndex
@@ -31,6 +37,9 @@ const (
 // The width in bits of the fields: a vector register with VEX and legacy encodings and
 // with EVEX, a general register, a mask, MMX or tile register, an immediate, and the
 // rounding control; the number of random checks of an encoding.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	VecBitsVEX  = 4
 	VecBitsEVEX = 5
@@ -44,6 +53,9 @@ const (
 // Field is a part of an instruction that a macro argument sets: a physical register with
 // its role in a memory operand, an immediate or the rounding control (by operand
 // position), with its width in bits and its value in the base line.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Field struct {
 	kind int
 	reg  Reg
@@ -56,6 +68,9 @@ type Field struct {
 // Encoding is the machine code of an instruction as a function of its fields: the code at
 // the base values of the fields, and for each bit of each field the bytes that change when
 // that bit changes.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Encoding struct {
 	fields []Field
 	base   []byte
@@ -64,6 +79,9 @@ type Encoding struct {
 
 // FieldsOf gives the fields of an instruction: its registers, its immediates and its
 // rounding control; vecBits is the width of a vector register field.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FieldsOf(ins Ins, vecBits int) []Field {
 	l := FieldList{fields: nil, vecBits: vecBits}
 
@@ -80,12 +98,18 @@ func FieldsOf(ins Ins, vecBits int) []Field {
 
 // FieldList is the list of fields that FieldsOf builds, with the width of a vector
 // register field.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type FieldList struct {
 	fields  []Field
 	vecBits int
 }
 
 // AddOperand adds the fields of operand i.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (l *FieldList) AddOperand(i int, op Operand) {
 	switch op.kind {
 	case OpReg:
@@ -128,6 +152,9 @@ func (l *FieldList) AddOperand(i int, op Operand) {
 }
 
 // AddReg adds the field of a register with its role, or adds the role to its field.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (l *FieldList) AddReg(r Reg, role int) {
 	k := Key(r)
 
@@ -151,6 +178,9 @@ func (l *FieldList) AddReg(r Reg, role int) {
 }
 
 // RegFieldBits gives the number of bits of a register field of the class.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RegFieldBits(class byte, vecBits int) int {
 	switch class {
 	case ClassVec:
@@ -164,6 +194,9 @@ func RegFieldBits(class byte, vecBits int) int {
 
 // VecBitsOf gives the width of a vector register field of an instruction: five bits
 // with EVEX, four with VEX and the legacy encodings.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func VecBitsOf(code []byte) int {
 	if IsEVEX(code) {
 		return VecBitsEVEX
@@ -176,6 +209,9 @@ func VecBitsOf(code []byte) int {
 // have an even number of set bits, so that no change of one bit makes two registers of a
 // class equal. No change of one bit makes a memory base SP, BP, R12 or R13 (which change
 // the length of the code), an index SP (which means no index), or a mask K0.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func BaseChoices(f Field) []int {
 	switch {
 	case f.reg.class == ClassGPR && f.role&RoleBase != 0:
@@ -193,6 +229,9 @@ func BaseChoices(f Field) []int {
 
 // SetBases gives each register field a base value, the memory registers first. It
 // reports false when a class has too many registers.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SetBases(fields []Field) bool {
 	var (
 		taken = map[Reg]bool{}
@@ -231,6 +270,9 @@ func SetBases(fields []Field) bool {
 
 // RoleRank orders the register fields by their number of base choices: a memory base
 // first, then an index, then the others.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RoleRank(f Field) int {
 	switch {
 	case f.role&RoleBase != 0:
@@ -243,6 +285,9 @@ func RoleRank(f Field) int {
 }
 
 // The ranks of RoleRank.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	RankBase = iota
 	RankIndex
@@ -250,12 +295,18 @@ const (
 )
 
 // RoundNames are the rounding controls in the order of their code.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RoundNames() []string {
 	return []string{"rn-sae", "rd-sae", "ru-sae", "rz-sae"}
 }
 
 // IntelWith writes the instruction in Intel syntax with the fields set to the values and
 // the prefix of the encoding before it.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IntelWith(ins Ins, fields []Field, vals []int, prefix string) string {
 	var (
 		ren = map[Reg]Reg{}
@@ -279,6 +330,9 @@ func IntelWith(ins Ins, fields []Field, vals []int, prefix string) string {
 }
 
 // Bases gives the base values of the fields.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Bases(fields []Field) []int {
 	out := make([]int, len(fields))
 	for i, f := range fields {
@@ -292,6 +346,9 @@ func Bases(fields []Field) []int {
 // of the fields: {evex} for EVEX, {vex3} for VEX (never the short VEX form), and {rex} for
 // the legacy encodings (always a REX byte), so that the length of the code does not
 // depend on the register numbers.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func PrefixOf(code []byte) string {
 	switch {
 	case len(code) == 0:
@@ -306,6 +363,9 @@ func PrefixOf(code []byte) string {
 }
 
 // The first bytes of the VEX prefixes.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	VEX2Prefix = 0xc5
 	VEX3Prefix = 0xc4
@@ -314,6 +374,9 @@ const (
 // EncodeJob is the inference of the encoding of one instruction: its fields, its prefix,
 // and the Intel lines to assemble (the base, then one line for each bit of each field,
 // then the random checks).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type EncodeJob struct {
 	ins    Ins
 	fields []Field
@@ -324,6 +387,9 @@ type EncodeJob struct {
 
 // NewEncodeJob gives the job of an instruction with its fields and the code of the
 // compiler.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewEncodeJob(ins Ins, fields []Field, code []byte, rng *rand.Rand) *EncodeJob {
 	var (
 		j = &EncodeJob{
@@ -352,6 +418,9 @@ func NewEncodeJob(ins Ins, fields []Field, code []byte, rng *rand.Rand) *EncodeJ
 }
 
 // RandomVals gives random values of the fields that the encoding allows.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RandomVals(fields []Field, rng *rand.Rand) []int {
 	var (
 		out   = make([]int, len(fields))
@@ -385,6 +454,9 @@ func RandomVals(fields []Field, rng *rand.Rand) []int {
 // Allowed tells whether a register number keeps the length and the meaning of the
 // encoding: not SP for a general register, not SP, BP, R12 or R13 for a memory base,
 // not K0 for a mask.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Allowed(class byte, role, v int) bool {
 	switch {
 	case class == ClassGPR && role&RoleBase != 0:
@@ -399,12 +471,18 @@ func Allowed(class byte, role, v int) bool {
 }
 
 // GPRLowMask is the mask of the low three bits of a register number.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	GPRLowMask = 7
 )
 
 // Solve finds the encoding from the code of the lines of the job, and checks it on the
 // random values. It reports false when the code is missing or does not follow the model.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (j *EncodeJob) Solve(code [][]byte) (Encoding, bool) {
 	enc := Encoding{fields: j.fields, base: code[0], delta: nil}
 	if code[0] == nil {
@@ -440,6 +518,9 @@ func (j *EncodeJob) Solve(code [][]byte) (Encoding, bool) {
 }
 
 // XorBytes gives a ^ b for two codes of the same length.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func XorBytes(a, b []byte) []byte {
 	out := make([]byte, len(a))
 	for i := range a {
@@ -450,6 +531,9 @@ func XorBytes(a, b []byte) []byte {
 }
 
 // Predict gives the code of the encoding for the values of the fields.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (e Encoding) Predict(vals []int) []byte {
 	out := slices.Clone(e.base)
 
@@ -468,6 +552,9 @@ func (e Encoding) Predict(vals []int) []byte {
 
 // ByteLines gives the BYTE lines of the encoding, with the expression of each field: the
 // byte for all fields zero, XOR the bits of each field that land in it.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (e Encoding) ByteLines(names []string) []string {
 	out := make([]string, len(e.base))
 
@@ -513,6 +600,9 @@ func (e Encoding) ByteLines(names []string) []string {
 // Term gives the expression of the bits of a field in one byte: a mask and a shift when
 // each bit b of the field moves one bit of the byte by the same distance, else one
 // product for each bit.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Term(name string, fbits []int, ds []byte) string {
 	shift, uniform := 0, true
 
@@ -557,6 +647,9 @@ func Term(name string, fbits []int, ds []byte) string {
 
 // RefAssemble assembles functions of Intel lines with the reference assembler (zig cc)
 // and gives the machine code of each function; a function that it rejects gets nil.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RefAssemble(ctx context.Context, zig, dir string, funcs [][]string) ([][]byte, error) {
 	var src strings.Builder
 
@@ -589,6 +682,9 @@ func RefAssemble(ctx context.Context, zig, dir string, funcs [][]string) ([][]by
 // FunctionCode gives the machine code of each function E0, E1, ... of an object, read
 // from the symbols and the text section (objdump would decode, and an instruction it
 // does not know can run into the next function); a failed function gets nil.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FunctionCode(ofile string, n int, failed map[string]bool) ([][]byte, error) {
 	data, starts, err := TextSymbols(ofile)
 	if err != nil {
@@ -616,6 +712,9 @@ func FunctionCode(ofile string, n int, failed map[string]bool) ([][]byte, error)
 
 // TextSymbols gives the text section of an object and its symbols E0, E1, ... in the
 // order of their address.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TextSymbols(ofile string) ([]byte, []elf.Symbol, error) {
 	f, err := elf.Open(ofile)
 	if err != nil {

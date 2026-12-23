@@ -15,6 +15,9 @@ import (
 
 // The exit codes: ExitOK when the generator succeeds, ExitError when it fails,
 // ExitUsage for a wrong command line.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ExitOK    = 0
 	ExitError = 1
@@ -22,6 +25,9 @@ const (
 )
 
 // Run runs the generator with the arguments of the command line.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Run(errOut io.Writer, args []string) int {
 	o, err := core.ParseOptions(errOut, args)
 	if err != nil {

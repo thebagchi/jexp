@@ -8,6 +8,9 @@ import (
 )
 
 // FirstWords gives the first words of a reason, so that reasons group.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FirstWords(s string) string {
 	f := strings.Fields(s)
 	if len(f) > ReasonWords {
@@ -18,11 +21,17 @@ func FirstWords(s string) string {
 }
 
 // ReasonWords is the number of words of a reason that the report groups by.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ReasonWords = 6
 )
 
 // PrintCounts writes the counts, the largest first, up to ReportLines lines.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func PrintCounts(log io.Writer, counts map[string]int) {
 	keys := make([]string, 0, len(counts))
 	for k := range counts {
@@ -43,6 +52,9 @@ func PrintCounts(log io.Writer, counts map[string]int) {
 }
 
 // ReportLines is the number of lines of a count list in the report.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ReportLines = 40
 )

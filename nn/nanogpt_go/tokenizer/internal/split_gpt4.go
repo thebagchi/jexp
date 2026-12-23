@@ -28,28 +28,43 @@ import (
 )
 
 // The largest number of digits in a piece.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 const (
 	DigitsGPT4 = 3
 	DigitsQwen = 1
 )
 
 // LowerBit makes an ASCII letter lower case.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 const (
 	LowerBit = 0x20
 )
 
 // LongS is the contraction 's with the old letter "long s": it is equal to "s" if the case is
 // not important.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 const (
 	LongS = "'ſ"
 )
 
 // Modern tells if the rule is a form of the pattern of GPT-4.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func (r Rule) Modern() bool {
 	return r == RuleGPT4 || r == RuleQwen2 || r == RuleQwen35
 }
 
 // Digits gives the largest number of digits in a piece, for the modern rules.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func (r Rule) Digits() int {
 	if r == RuleGPT4 {
 		return DigitsGPT4
@@ -62,6 +77,11 @@ func (r Rule) Digits() int {
 // does not know the new lines.
 //
 // Benchmark: BenchmarkSplit.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (s *Splitter) MarkModern() {
 	var letter, number, other, space, blank, single uint64 // the masks of the block before
 
@@ -98,6 +118,9 @@ func (s *Splitter) MarkModern() {
 }
 
 // SetStart sets the start bit of a position, if it is in the text.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func (s *Splitter) SetStart(pos int) {
 	if pos >= len(s.text) {
 		return
@@ -109,6 +132,10 @@ func (s *Splitter) SetStart(pos int) {
 // CutNewLines corrects the start bits in all white space that has a new line.
 //
 // Benchmark: BenchmarkSplit.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (s *Splitter) CutNewLines() {
 	done := 0
 
@@ -126,6 +153,9 @@ func (s *Splitter) CutNewLines() {
 }
 
 // IsNewLine tells if a byte is one of the two new line characters.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func IsNewLine(c byte) bool {
 	return c == '\n' || c == '\r'
 }
@@ -134,6 +164,10 @@ func IsNewLine(c byte) bool {
 // end of the white space.
 //
 // Benchmark: BenchmarkSplit.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (s *Splitter) CutSpace(at int) int {
 	start, end := s.SpaceAround(at)
 
@@ -169,6 +203,10 @@ func (s *Splitter) CutSpace(at int) int {
 // SpaceAround gives the start and the end of the white space around a position.
 //
 // Benchmark: BenchmarkSplit.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (s *Splitter) SpaceAround(at int) (int, int) {
 	start, end := at, at+1
 
@@ -184,6 +222,9 @@ func (s *Splitter) SpaceAround(at int) (int, int) {
 }
 
 // OtherBefore tells if the character before a position is not in a class.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func (s *Splitter) OtherBefore(pos int) bool {
 	return pos > 0 && !s.ClassAt(pos-1, algo.MaskLetter) &&
 		!s.ClassAt(pos-1, algo.MaskNumber) && !s.ClassAt(pos-1, algo.MaskSpace)
@@ -192,6 +233,11 @@ func (s *Splitter) OtherBefore(pos int) bool {
 // CutNumbers sets a start bit after each group of digits.
 //
 // Benchmark: BenchmarkSplit.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (s *Splitter) CutNumbers() {
 	var (
 		group  = s.rule.Digits()
@@ -212,6 +258,10 @@ func (s *Splitter) CutNumbers() {
 // CutNumber sets the start bits in the number at a position.
 //
 // Benchmark: BenchmarkSplit.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (s *Splitter) CutNumber(at, group int) {
 	for n := 0; at < len(s.text) && s.ClassAt(at, algo.MaskNumber); n++ {
 		if n%group == 0 {
@@ -225,6 +275,9 @@ func (s *Splitter) CutNumber(at, group int) {
 
 // FoldedLen gives the number of bytes of a contraction at the start of text, or 0, as
 // ContractionLen. The letters can be upper case.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func FoldedLen(text string) int {
 	const short, long = len("'s"), len("'ll")
 

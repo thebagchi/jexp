@@ -5,12 +5,18 @@ import (
 )
 
 // IsReal tells whether a number is a float.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsReal(x V) bool {
 	return Num(x).r != nil
 }
 
 // IntOf gives the integer of a value for an integer operation: the number of an
 // integer, the bits of stored bits, or the bits of a float in its format.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IntOf(x V) *big.Int {
 	switch {
 	case x.IsStored():
@@ -26,6 +32,9 @@ func IntOf(x V) *big.Int {
 
 // Joined gives the result of an integer operation on a and b: signed when one of them
 // is, and an address when one of them is.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Joined(n *big.Int, a, b V) V {
 	out := IntV(n, a.signed || b.signed || IsStoredSigned(a) || IsStoredSigned(b))
 	out.mem = a.mem
@@ -38,12 +47,18 @@ func Joined(n *big.Int, a, b V) V {
 }
 
 // IsStoredSigned tells whether stored bits read as a signed integer.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsStoredSigned(x V) bool {
 	return x.IsStored() && IsSigned(x.k) && KindBits(x.k) == x.w
 }
 
 // RealOp applies an exact float operation; a NaN operand gives a NaN. The result has
 // the format of the operands.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RealOp(a, b V, op func(z, x, y *big.Float) *big.Float, nan func(x, y *big.Float) bool) V {
 	var (
 		x, y   = RealOfV(a), RealOfV(b)
@@ -62,6 +77,9 @@ func RealOp(a, b V, op func(z, x, y *big.Float) *big.Float, nan func(x, y *big.F
 
 // PickNaN gives the NaN that an operation on x and y gives, as SSE and AVX do: the first
 // operand when it is a NaN, else the second.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func PickNaN(x, y *Real) *Real {
 	if x.nan {
 		return x
@@ -72,6 +90,9 @@ func PickNaN(x, y *Real) *Real {
 
 // JoinFormat gives the format of the result of an operation on floats of formats f and
 // g: the format of the one that has one, the wider when both have.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func JoinFormat(f, g Kind) Kind {
 	switch {
 	case !IsFloat(f):
@@ -85,6 +106,9 @@ func JoinFormat(f, g Kind) Kind {
 
 // Round gives a computed float rounded to its format, as an instruction rounds the
 // result of each operation; other values stay as they are.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Round(x V) V {
 	if x.r == nil || !IsFloat(x.r.format) {
 		return x
@@ -94,26 +118,41 @@ func Round(x V) V {
 }
 
 // Add gives a + b, rounded to the format of the operands.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Add(a, b V) V {
 	return Round(AddExact(a, b))
 }
 
 // Sub gives a - b, rounded to the format of the operands.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Sub(a, b V) V {
 	return Round(SubExact(a, b))
 }
 
 // Mul gives a * b, rounded to the format of the operands.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Mul(a, b V) V {
 	return Round(MulExact(a, b))
 }
 
 // Div gives a / b, rounded to the format of the operands.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Div(a, b V) V {
 	return Round(DivExact(a, b))
 }
 
 // AddExact gives a + b exactly: the operations of the fused instructions do not round.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AddExact(a, b V) V {
 	if IsReal(a) || IsReal(b) {
 		return RealOp(a, b, (*big.Float).Add, func(x, y *big.Float) bool {
@@ -127,6 +166,9 @@ func AddExact(a, b V) V {
 }
 
 // SubExact gives a - b exactly.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SubExact(a, b V) V {
 	if IsReal(a) || IsReal(b) {
 		return RealOp(a, b, (*big.Float).Sub, func(x, y *big.Float) bool {
@@ -140,6 +182,9 @@ func SubExact(a, b V) V {
 }
 
 // MulExact gives a * b exactly.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func MulExact(a, b V) V {
 	if IsReal(a) || IsReal(b) {
 		return RealOp(a, b, (*big.Float).Mul, func(x, y *big.Float) bool {
@@ -153,6 +198,9 @@ func MulExact(a, b V) V {
 }
 
 // DivExact gives a / b exactly: a float quotient, or an integer quotient toward zero.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func DivExact(a, b V) V {
 	if IsReal(a) || IsReal(b) {
 		return RealOp(a, b, (*big.Float).Quo, func(x, y *big.Float) bool {
@@ -169,6 +217,9 @@ func DivExact(a, b V) V {
 }
 
 // Mod gives the remainder of a / b, with the sign of a.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Mod(a, b V) V {
 	x, y := Num(a), Num(b)
 	if x.r != nil || y.r != nil || y.n.Sign() == 0 {
@@ -179,6 +230,9 @@ func Mod(a, b V) V {
 }
 
 // Neg gives -a.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Neg(a V) V {
 	x := Num(a)
 	if x.r != nil {
@@ -198,6 +252,9 @@ func Neg(a V) V {
 }
 
 // Shift gives the shift count of a value, at most MaxShift.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Shift(b V) uint {
 	n := Num(b)
 	if n.r != nil || n.n.Sign() < 0 {
@@ -212,11 +269,17 @@ func Shift(b V) uint {
 }
 
 // MaxShift is the largest shift count; larger counts shift every bit out.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	MaxShift = 4096
 )
 
 // Shl gives a << b.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Shl(a, b V) V {
 	x := Num(a)
 
@@ -224,6 +287,9 @@ func Shl(a, b V) V {
 }
 
 // Shr gives a >> b: arithmetic for a signed value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Shr(a, b V) V {
 	x := Num(a)
 
@@ -231,22 +297,34 @@ func Shr(a, b V) V {
 }
 
 // And gives the bitwise and of a and b.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func And(a, b V) V {
 	return Joined(new(big.Int).And(IntOf(a), IntOf(b)), a, b)
 }
 
 // Or gives the bitwise or of a and b.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Or(a, b V) V {
 	return Joined(new(big.Int).Or(IntOf(a), IntOf(b)), a, b)
 }
 
 // Xor gives the bitwise exclusive or of a and b.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Xor(a, b V) V {
 	return Joined(new(big.Int).Xor(IntOf(a), IntOf(b)), a, b)
 }
 
 // Not gives the bitwise not of a: of its width when it is stored, else of the infinite
 // two's complement.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Not(a V) V {
 	if a.IsStored() {
 		return Stored(new(big.Int).Xor(a.n, Mask(a.w)), a.w, KU)
@@ -256,11 +334,17 @@ func Not(a V) V {
 }
 
 // LogicalNot gives 1 when a is zero, else 0.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func LogicalNot(a V) V {
 	return Bool(!a.B())
 }
 
 // Compare compares two numbers: -1, 0 or 1, and false when one of them is a NaN.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Compare(a, b V) (int, bool) {
 	if IsReal(a) || IsReal(b) {
 		x, y := RealOfV(a), RealOfV(b)
@@ -275,6 +359,9 @@ func Compare(a, b V) (int, bool) {
 }
 
 // Eq gives a == b; a NaN is not equal to anything.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Eq(a, b V) V {
 	c, ok := Compare(a, b)
 
@@ -282,6 +369,9 @@ func Eq(a, b V) V {
 }
 
 // Ne gives a != b.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Ne(a, b V) V {
 	c, ok := Compare(a, b)
 
@@ -289,6 +379,9 @@ func Ne(a, b V) V {
 }
 
 // Lt gives a < b.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Lt(a, b V) V {
 	c, ok := Compare(a, b)
 
@@ -296,6 +389,9 @@ func Lt(a, b V) V {
 }
 
 // Le gives a <= b.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Le(a, b V) V {
 	c, ok := Compare(a, b)
 
@@ -303,6 +399,9 @@ func Le(a, b V) V {
 }
 
 // Gt gives a > b.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Gt(a, b V) V {
 	c, ok := Compare(a, b)
 
@@ -310,6 +409,9 @@ func Gt(a, b V) V {
 }
 
 // Ge gives a >= b.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Ge(a, b V) V {
 	c, ok := Compare(a, b)
 
@@ -319,6 +421,9 @@ func Ge(a, b V) V {
 // Cmp applies the compare predicate op: one of the _CMP_ predicates of the floats, or
 // CmpIntBase plus an _MM_CMPINT_ predicate of the integers. Bit 4 of a float predicate
 // only chooses whether a quiet NaN signals, which does not change the result.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Cmp(a, op, b V) V {
 	p := op.Int()
 	if p >= CmpIntBase {
@@ -333,6 +438,9 @@ func Cmp(a, op, b V) V {
 // CmpFloat applies a _CMP_ predicate without the signaling bit to the result c of a
 // compare, ordered (ord) or not: bit 2 negates the predicate, bit 3 makes the relations
 // true when the floats are unordered.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CmpFloat(c int, ord bool, p int) bool {
 	switch {
 	case p&CmpNegate != 0:
@@ -350,6 +458,9 @@ func CmpFloat(c int, ord bool, p int) bool {
 
 // Relation applies a relation of the _CMP_ predicates (CmpEQ, CmpLT, CmpLE) to the result
 // c of a compare.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Relation(c, rel int) bool {
 	switch rel {
 	case CmpEQ:
@@ -362,6 +473,9 @@ func Relation(c, rel int) bool {
 }
 
 // The _CMP_ predicates of the floats without the signaling bit.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	CmpEQ = iota
 	CmpLT
@@ -384,6 +498,9 @@ const (
 // CmpPredMask is the mask of a _CMP_ predicate without the signaling bit; the bit that
 // negates a predicate, the bit that makes its relation true for unordered floats, and the
 // mask of the relation.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	CmpPredMask  = 15
 	CmpNegate    = 4
@@ -392,6 +509,9 @@ const (
 )
 
 // CmpInt applies an _MM_CMPINT_ predicate.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CmpInt(a V, p int, b V) V {
 	c, _ := Compare(a, b)
 
@@ -416,6 +536,9 @@ func CmpInt(a V, p int, b V) V {
 }
 
 // The _MM_CMPINT_ predicates, after CmpIntBase.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	CmpIntEQ = iota
 	CmpIntLT
@@ -429,6 +552,9 @@ const (
 
 // CmpIntBase is the code of the first _MM_CMPINT_ predicate for Cmp, after the _CMP_
 // predicates.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	CmpIntBase = 64
 )

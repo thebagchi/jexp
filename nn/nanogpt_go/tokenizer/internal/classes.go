@@ -12,6 +12,9 @@ import (
 
 // The values in the table: a class of simd/algo plus 1, MarkValue for a combining mark, or
 // NoValue for all other characters.
+//
+// Revisions:
+//   - 2026-12-20 21:44: initial creation
 const (
 	NoValue     = 0
 	LetterValue = algo.MaskLetter + 1
@@ -21,6 +24,9 @@ const (
 )
 
 // The table has pages of RunePage characters.
+//
+// Revisions:
+//   - 2026-12-20 21:44: initial creation
 const (
 	RuneShift = 8
 	RunePage  = 1 << RuneShift
@@ -28,6 +34,9 @@ const (
 )
 
 // RuneClasses has the value of each character. Most pages have no class: these are page 0.
+//
+// Revisions:
+//   - 2026-12-20 21:44: initial creation
 type RuneClasses struct {
 	index [RunePages]uint16
 	pages [][RunePage]uint8
@@ -36,6 +45,9 @@ type RuneClasses struct {
 // LazyClasses gives a function that makes the table at its first call, and then gives the same
 // table. More than one goroutine can call it. A text that is only ASCII does not need the
 // table.
+//
+// Revisions:
+//   - 2026-12-20 21:44: initial creation
 func LazyClasses() func() *RuneClasses {
 	return sync.OnceValue(NewRuneClasses)
 }
@@ -43,6 +55,9 @@ func LazyClasses() func() *RuneClasses {
 // NewRuneClasses makes the table from the ranges of package unicode.
 //
 // Benchmark: BenchmarkRuneClasses.
+//
+// Revisions:
+//   - 2026-12-20 21:44: initial creation
 func NewRuneClasses() *RuneClasses {
 	c := &RuneClasses{
 		index: [RunePages]uint16{},
@@ -60,6 +75,9 @@ func NewRuneClasses() *RuneClasses {
 // Add sets the value of all characters in a table of ranges.
 //
 // Benchmark: BenchmarkRuneClasses.
+//
+// Revisions:
+//   - 2026-12-20 21:44: initial creation
 func (c *RuneClasses) Add(table *unicode.RangeTable, value uint8) {
 	for _, r := range table.R16 {
 		for i := rune(r.Lo); i <= rune(r.Hi); i += rune(r.Stride) {
@@ -75,6 +93,9 @@ func (c *RuneClasses) Add(table *unicode.RangeTable, value uint8) {
 }
 
 // Set sets the value of a character.
+//
+// Revisions:
+//   - 2026-12-20 21:44: initial creation
 func (c *RuneClasses) Set(r rune, value uint8) {
 	page := &c.index[r>>RuneShift]
 	if *page == 0 {
@@ -86,6 +107,9 @@ func (c *RuneClasses) Set(r rune, value uint8) {
 }
 
 // Of gives the value of a character.
+//
+// Revisions:
+//   - 2026-12-20 21:44: initial creation
 func (c *RuneClasses) Of(r rune) uint8 {
 	return c.pages[c.index[r>>RuneShift]][r%RunePage]
 }

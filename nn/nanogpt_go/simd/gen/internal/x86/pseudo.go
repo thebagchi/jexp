@@ -11,6 +11,9 @@ import (
 // The kinds of a token of the pseudocode: none (a comment or a space), a name, a number,
 // an operator, the end of a statement (a new line or a semicolon), and the end of the
 // text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	TokSkip = iota
 	TokName
@@ -21,12 +24,18 @@ const (
 )
 
 // Token is one token of the pseudocode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Token struct {
 	kind int
 	text string
 }
 
 // PseudoOps are the operators of the pseudocode, the longest first.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func PseudoOps() []string {
 	return []string{
 		":=", "+=", "-=", "*=", "|=", "&=", "^=", "<<=", ">>=", "<<", ">>", "<=", ">=",
@@ -37,6 +46,9 @@ func PseudoOps() []string {
 
 // Lex splits the pseudocode into tokens. It removes // comments, joins the lines that
 // end with a backslash, and gives one end token for each run of new lines and semicolons.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Lex(text string) ([]Token, error) {
 	var (
 		out []Token
@@ -65,6 +77,9 @@ func Lex(text string) ([]Token, error) {
 
 // EndStmt appends an end token to the tokens, unless there are none or the last one is an
 // end token.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func EndStmt(out []Token) []Token {
 	if len(out) > 0 && out[len(out)-1].kind != TokEnd {
 		return append(out, Token{kind: TokEnd, text: ";"})
@@ -75,6 +90,9 @@ func EndStmt(out []Token) []Token {
 
 // LexToken gives the token at the start of s and its length: a token of kind TokSkip for
 // a comment (up to the new line) or a space.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func LexToken(s string) (Token, int, error) {
 	c := rune(s[0])
 
@@ -105,6 +123,9 @@ func LexToken(s string) (Token, int, error) {
 }
 
 // LineLen gives the length of s up to its first new line.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func LineLen(s string) int {
 	if n := strings.IndexByte(s, '\n'); n >= 0 {
 		return n
@@ -114,6 +135,9 @@ func LineLen(s string) int {
 }
 
 // NameLen gives the length of the name at the start of s.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NameLen(s string) int {
 	n := 1
 	for n < len(s) && IsNameRune(rune(s[n])) {
@@ -124,17 +148,26 @@ func NameLen(s string) int {
 }
 
 // IsNameRune tells whether the rune continues a name.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsNameRune(c rune) bool {
 	return unicode.IsLetter(c) || unicode.IsDigit(c) || c == '_'
 }
 
 // PrefixLen is the length of the prefix of a hexadecimal (0x) or binary (0b) number.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	PrefixLen = len("0x")
 )
 
 // NumberLen gives the length of the number at the start of s: decimal, hexadecimal
 // (0x), binary (0b), or decimal with a fraction.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NumberLen(s string) int {
 	if len(s) > 1 && s[0] == '0' && strings.ContainsRune("xXbB", rune(s[1])) {
 		n := PrefixLen
@@ -154,12 +187,18 @@ func NumberLen(s string) int {
 }
 
 // IsDigitAt tells whether s has a decimal digit at i.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsDigitAt(s string, i int) bool {
 	return i < len(s) && unicode.IsDigit(rune(s[i]))
 }
 
 // PNode is an expression of the pseudocode: a number, a name, a unary or binary operator,
 // a ternary choice, a bit slice x[hi:lo], an index x[i], a field x.f, or a call f(args).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type PNode struct {
 	kind string
 	text string
@@ -171,6 +210,9 @@ type PNode struct {
 // there is one more block than conditions), for (variable, from, to, body), while, case
 // (the subject in exprs[0], the labels of each arm, the arms), define, return, break or
 // nop.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Stmt struct {
 	kind   string
 	op     string
@@ -182,6 +224,9 @@ type Stmt struct {
 }
 
 // NewStmt gives a new statement of a kind, with no other parts.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewStmt(kind string) *Stmt {
 	return &Stmt{
 		kind: kind, op: "", name: "", params: nil, exprs: nil, labels: nil, blocks: nil,
@@ -190,6 +235,9 @@ func NewStmt(kind string) *Stmt {
 
 // The kinds of the statements of the pseudocode (KindCall is also a call expression), and
 // of its expressions.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	KindAssign = "assign"
 	KindCall   = "call"
@@ -214,6 +262,9 @@ const (
 
 // The steps of a FOR loop, the word operators of the pseudocode, and the name of the
 // memory.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	MemName    = "MEM"
 	StepTo     = "to"
@@ -225,12 +276,18 @@ const (
 )
 
 // Parser parses the tokens of the pseudocode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Parser struct {
 	toks []Token
 	at   int
 }
 
 // ParsePseudo parses the operation of an intrinsic.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ParsePseudo(text string) ([]*Stmt, error) {
 	toks, err := Lex(text)
 	if err != nil {
@@ -252,11 +309,17 @@ func ParsePseudo(text string) ([]*Stmt, error) {
 }
 
 // Peek gives the next token.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Peek() Token {
 	return p.toks[p.at]
 }
 
 // PeekAt gives the token k places after the next one.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) PeekAt(k int) Token {
 	if p.at+k < len(p.toks) {
 		return p.toks[p.at+k]
@@ -266,6 +329,9 @@ func (p *Parser) PeekAt(k int) Token {
 }
 
 // Next takes the next token.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Next() Token {
 	t := p.toks[p.at]
 	if t.kind != TokEOF {
@@ -276,6 +342,9 @@ func (p *Parser) Next() Token {
 }
 
 // Is tells whether the next token has the text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Is(text string) bool {
 	t := p.Peek()
 
@@ -283,6 +352,9 @@ func (p *Parser) Is(text string) bool {
 }
 
 // IsWord tells whether the next token is the keyword, in any case.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) IsWord(word string) bool {
 	t := p.Peek()
 
@@ -290,6 +362,9 @@ func (p *Parser) IsWord(word string) bool {
 }
 
 // Accept takes the next token when it has the text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Accept(text string) bool {
 	if p.Is(text) {
 		p.Next()
@@ -301,6 +376,9 @@ func (p *Parser) Accept(text string) bool {
 }
 
 // Expect takes the next token, which must have the text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Expect(text string) error {
 	if !p.Accept(text) {
 		return p.Errorf("want %q, have %q", text, p.Peek().text)
@@ -310,11 +388,17 @@ func (p *Parser) Expect(text string) error {
 }
 
 // Errorf gives an error at the next token.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Errorf(format string, args ...any) error {
 	return fmt.Errorf("%w: token %d: %s", core.ErrPseudo, p.at, fmt.Sprintf(format, args...))
 }
 
 // SkipEnds skips the ends of statements.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) SkipEnds() {
 	for p.Peek().kind == TokEnd {
 		p.Next()
@@ -323,6 +407,9 @@ func (p *Parser) SkipEnds() {
 
 // Ends tells whether the next token ends a block: one of the closing keywords (FI,
 // ELSE, ENDFOR, OD, ESAC, "}"), a case label in a case block, or the end of the text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Ends(inCase bool) bool {
 	t := p.Peek()
 	if t.kind == TokEOF || p.Is("}") {
@@ -340,6 +427,9 @@ func (p *Parser) Ends(inCase bool) bool {
 
 // IsLabel tells whether a case label starts here: a number, a name or DEFAULT, then a
 // colon (not :=).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) IsLabel() bool {
 	k := 0
 	if p.PeekAt(0).kind == TokOp && (p.PeekAt(0).text == "-" || p.PeekAt(0).text == "+") {
@@ -354,6 +444,9 @@ func (p *Parser) IsLabel() bool {
 
 // Block parses statements up to the end of the block; within is "case" in the arms of
 // a case.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Block(within string) ([]*Stmt, error) {
 	var out []*Stmt
 
@@ -376,6 +469,9 @@ func (p *Parser) Block(within string) ([]*Stmt, error) {
 }
 
 // Statement parses one statement.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Statement() (*Stmt, error) {
 	if t := p.Peek(); t.kind == TokName {
 		if parse, ok := p.Keywords()[t.text]; ok {
@@ -396,6 +492,9 @@ func (p *Parser) Statement() (*Stmt, error) {
 }
 
 // Keywords gives the parsers of the statements that start with a keyword.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Keywords() map[string]func() (*Stmt, error) {
 	return map[string]func() (*Stmt, error){
 		"IF":     p.If,
@@ -410,6 +509,9 @@ func (p *Parser) Keywords() map[string]func() (*Stmt, error) {
 }
 
 // Return parses RETURN expr.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Return() (*Stmt, error) {
 	p.Next()
 
@@ -421,6 +523,9 @@ func (p *Parser) Return() (*Stmt, error) {
 }
 
 // Break parses BREAK.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Break() (*Stmt, error) {
 	p.Next()
 
@@ -428,6 +533,9 @@ func (p *Parser) Break() (*Stmt, error) {
 }
 
 // Simple parses an assignment or a call.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Simple() (*Stmt, error) {
 	lhs, err := p.Expr()
 	if err != nil {
@@ -469,6 +577,9 @@ func (p *Parser) Simple() (*Stmt, error) {
 }
 
 // IsAssignOp tells whether a token is := or an operator assignment (+=, <<=).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsAssignOp(t Token) bool {
 	if t.kind != TokOp {
 		return false
@@ -483,6 +594,9 @@ func IsAssignOp(t Token) bool {
 }
 
 // If parses IF cond body {ELSE IF cond body} [ELSE body] FI.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) If() (*Stmt, error) {
 	s := NewStmt(KindIf)
 
@@ -523,6 +637,9 @@ func (p *Parser) If() (*Stmt, error) {
 }
 
 // For parses FOR var := from TO to body ENDFOR.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) For() (*Stmt, error) {
 	p.Next()
 
@@ -569,6 +686,9 @@ func (p *Parser) For() (*Stmt, error) {
 }
 
 // While parses DO WHILE cond body OD.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) While() (*Stmt, error) {
 	p.Next()
 
@@ -593,6 +713,9 @@ func (p *Parser) While() (*Stmt, error) {
 }
 
 // Case parses CASE subject OF {labels: body} ESAC.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Case() (*Stmt, error) {
 	p.Next()
 
@@ -637,6 +760,9 @@ func (p *Parser) Case() (*Stmt, error) {
 }
 
 // Define parses DEFINE name(params) { body }; a parameter may give its bits (src[63:0]).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Define() (*Stmt, error) {
 	p.Next()
 
@@ -685,6 +811,9 @@ func (p *Parser) Define() (*Stmt, error) {
 }
 
 // Enum parses enum NAME { A := 0, B := 1, ... } as assignments of the constants.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Enum() (*Stmt, error) {
 	p.Next()
 	p.Next()
@@ -724,6 +853,9 @@ func (p *Parser) Enum() (*Stmt, error) {
 // BinaryLevels gives the binary operators by precedence, the lowest first; the words are
 // bitwise but bind as loosely as the logical operators, as the pseudocode uses them in
 // conditions.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func BinaryLevels() [][]string {
 	return [][]string{
 		{OpOr, "||"},
@@ -742,11 +874,17 @@ func BinaryLevels() [][]string {
 
 // IsWordOp tells whether a binary operator is a word (AND, OR, XOR), which the data also
 // writes in lower case.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsWordOp(op string) bool {
 	return op == OpAnd || op == OpOr || op == OpXor
 }
 
 // Expr parses an expression.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Expr() (*PNode, error) {
 	cond, err := p.Binary(0)
 	if err != nil || !p.Accept("?") {
@@ -768,6 +906,9 @@ func (p *Parser) Expr() (*PNode, error) {
 }
 
 // Binary parses the binary operators of a level and the levels above it.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Binary(level int) (*PNode, error) {
 	if level == len(BinaryLevels()) {
 		return p.Unary()
@@ -803,6 +944,9 @@ func (p *Parser) Binary(level int) (*PNode, error) {
 }
 
 // Unary parses the unary operators and a postfix expression.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Unary() (*PNode, error) {
 	for _, op := range []string{"-", "+", "!", "~", OpNot} {
 		if p.Accept(op) {
@@ -816,6 +960,9 @@ func (p *Parser) Unary() (*PNode, error) {
 }
 
 // Postfix parses a primary expression and its slices, indexes, fields and calls.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Postfix() (*PNode, error) {
 	x, err := p.Primary()
 
@@ -841,6 +988,9 @@ func (p *Parser) Postfix() (*PNode, error) {
 }
 
 // Bracket parses a bit slice [hi:lo] or an index [i] of x after the opening bracket.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Bracket(x *PNode) (*PNode, error) {
 	hi, err := p.Expr()
 	if err != nil {
@@ -862,6 +1012,9 @@ func (p *Parser) Bracket(x *PNode) (*PNode, error) {
 }
 
 // Args parses the arguments of a call up to the closing parenthesis.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Args() ([]*PNode, error) {
 	var args []*PNode
 
@@ -882,6 +1035,9 @@ func (p *Parser) Args() ([]*PNode, error) {
 }
 
 // Primary parses a number, a name or a parenthesized expression.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p *Parser) Primary() (*PNode, error) {
 	t := p.Next()
 

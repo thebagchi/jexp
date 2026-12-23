@@ -16,6 +16,9 @@ import (
 // The registers of a check: the vector registers that replace those of the compiler
 // (with VEX and legacy encodings, and with EVEX only), the general registers, and the
 // shift of the mask and MMX register numbers.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	CheckVecs     = "9,12,3,14,6,11,1,15,8,10,13,2,4,7,5,0"
 	CheckVecsEVEX = "17,25,9,30,22,19,28,16,31,20,24,18,26,21,29,27"
@@ -27,6 +30,9 @@ const (
 
 // MacroCheck is the check of one macro: the Go call of the macro with other registers,
 // and the Intel instructions of the compiler with the same registers.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type MacroCheck struct {
 	macro  Macro
 	call   string
@@ -37,6 +43,9 @@ type MacroCheck struct {
 }
 
 // Renaming gives the registers of a check for the registers of a shape.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Renaming(sh *Shape) map[Reg]Reg {
 	out := map[Reg]Reg{}
 	if sh.literal {
@@ -82,6 +91,9 @@ func Renaming(sh *Shape) map[Reg]Reg {
 }
 
 // AllEVEX tells whether every instruction of the shape has an EVEX encoding.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AllEVEX(sh *Shape) bool {
 	if sh.code == nil {
 		return false
@@ -97,11 +109,17 @@ func AllEVEX(sh *Shape) bool {
 }
 
 // EVEXPrefix is the first byte of an EVEX instruction.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	EVEXPrefix = 0x62
 )
 
 // CoreRegs gives the physical registers of the core in the order of their first use.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CoreRegs(core []Ins) []Reg {
 	var out []Reg
 
@@ -119,6 +137,9 @@ func CoreRegs(core []Ins) []Reg {
 }
 
 // Rename gives the register with the number of the renaming and the same view.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Rename(r Reg, ren map[Reg]Reg) Reg {
 	if n, ok := ren[Key(r)]; ok {
 		return Reg{class: r.class, num: n.num, bits: r.bits}
@@ -128,6 +149,9 @@ func Rename(r Reg, ren map[Reg]Reg) Reg {
 }
 
 // CheckOf gives the check of a macro.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CheckOf(m Macro, sh *Shape) MacroCheck {
 	var (
 		ren = Renaming(sh)
@@ -159,6 +183,9 @@ func CheckOf(m Macro, sh *Shape) MacroCheck {
 }
 
 // CheckArg gives the argument of a macro parameter in a check.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CheckArg(p string, b *MacroBinder, ren map[Reg]Reg, u *Unit) string {
 	switch p {
 	case b.scale:
@@ -193,6 +220,9 @@ func CheckArg(p string, b *MacroBinder, ren map[Reg]Reg, u *Unit) string {
 }
 
 // ViewBits gives the width of a view suffix (x, y, b), or the widest width for none.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ViewBits(view string, widest int) int {
 	switch view {
 	case "x":
@@ -211,6 +241,9 @@ func ViewBits(view string, widest int) int {
 }
 
 // RoundOf gives the rounding operand of the shape, or "".
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RoundOf(sh *Shape) string {
 	for _, ins := range sh.core {
 		for _, op := range ins.ops {
@@ -224,6 +257,9 @@ func RoundOf(sh *Shape) string {
 }
 
 // RenderIntel writes an instruction in Intel syntax with renamed registers.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RenderIntel(ins Ins, ren map[Reg]Reg) string {
 	ops := make([]string, 0, len(ins.ops))
 
@@ -258,6 +294,9 @@ func RenderIntel(ins Ins, ren map[Reg]Reg) string {
 }
 
 // IntelReg gives the Intel name of a register.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IntelReg(r Reg) string {
 	switch r.class {
 	case ClassVec:
@@ -275,6 +314,10 @@ func IntelReg(r Reg) string {
 }
 
 // IntelGPR gives the Intel name of a general purpose register view.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func IntelGPR(r Reg) string {
 	var (
 		low = [][]string{
@@ -298,6 +341,9 @@ func IntelGPR(r Reg) string {
 }
 
 // IntelMem gives the Intel syntax of a memory operand with renamed registers.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IntelMem(m Mem, ren map[Reg]Reg) string {
 	var parts []string
 
@@ -328,6 +374,9 @@ func IntelMem(m Mem, ren map[Reg]Reg) string {
 // RunChecks assembles every check with the Go assembler (calling the macros of the
 // headers in dir) and with the assembler of the compiler or the reference assembler, and
 // gives the macros whose machine code differs, with the reason.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (g *Gen) RunChecks(
 	ctx context.Context, dir string, checks []MacroCheck,
 ) (map[string]string, error) {
@@ -360,6 +409,9 @@ func (g *Gen) RunChecks(
 
 // CompareChecks compares the machine code of each check, byte for byte and then as
 // decoded text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CompareChecks(
 	ctx context.Context,
 	dir string,
@@ -403,6 +455,9 @@ func CompareChecks(
 
 // AssembleCalls assembles a Go file with one function for each macro call, with the
 // headers of dir, and gives the machine code of each function.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AssembleCalls(ctx context.Context, work, dir string, calls []string) ([][]byte, error) {
 	headers, err := core.Glob(filepath.Join(dir, "*.h"))
 	if err != nil {
@@ -434,6 +489,9 @@ func AssembleCalls(ctx context.Context, work, dir string, calls []string) ([][]b
 // AssembleIntel assembles the Intel instructions of the checks with the driver of the
 // compiler of each unit, or with the reference assembler, and gives the machine code of
 // each check.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AssembleIntel(ctx context.Context, dir, zig string, checks []MacroCheck) ([][]byte, error) {
 	out := make([][]byte, len(checks))
 
@@ -455,6 +513,9 @@ func AssembleIntel(ctx context.Context, dir, zig string, checks []MacroCheck) ([
 
 // AssembleRef assembles the checks of the reference assembler and gives the machine code
 // by the index of the check.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AssembleRef(
 	ctx context.Context,
 	dir, zig string,
@@ -486,6 +547,9 @@ func AssembleRef(
 
 // AssembleWith assembles the checks of the units of the compiler with its driver and
 // gives the machine code by the index of the check.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AssembleWith(ctx context.Context, dir, cc string, checks []MacroCheck) map[int][]byte {
 	var (
 		src  strings.Builder
@@ -527,6 +591,9 @@ func AssembleWith(ctx context.Context, dir, cc string, checks []MacroCheck) map[
 
 // DecodeSeqs gives the text that objdump decodes for each sequence of machine code: the
 // texts of its instructions, joined.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func DecodeSeqs(ctx context.Context, dir string, codes [][]byte) ([]string, error) {
 	out := make([]string, len(codes))
 

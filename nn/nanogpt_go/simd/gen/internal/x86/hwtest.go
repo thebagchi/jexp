@@ -18,6 +18,9 @@ import (
 // HwParam is a parameter of an entry of the hardware test: the parameter, its Go type,
 // its value for an immediate, its bytes in the input buffer, and its memory buffer
 // (-1 for none).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type HwParam struct {
 	p     Param
 	typ   GoType
@@ -27,6 +30,9 @@ type HwParam struct {
 }
 
 // HwEntry is one intrinsic of the hardware test with a choice of its immediates.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type HwEntry struct {
 	id     int
 	in     *Intrinsic
@@ -38,6 +44,9 @@ type HwEntry struct {
 
 // The hardware test: random cases of each entry, the most immediate values of one
 // immediate, and the most memory buffers.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	HwCases   = 64
 	HwMaxImms = 12
@@ -46,6 +55,9 @@ const (
 
 // HwSkip tells why an intrinsic is not in the hardware test: its result is not defined,
 // depends on the machine or time, changes MXCSR, or is not a function of its inputs.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func HwSkip(in *Intrinsic) string {
 	for _, word := range []string{
 		"rdrand", "rdseed", "rdtsc", "rdpid", "rdpmc", "fsbase", "gsbase", "xgetbv", "csr",
@@ -72,6 +84,9 @@ func HwSkip(in *Intrinsic) string {
 }
 
 // HwImmValues gives the values of an immediate that the test tries.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func HwImmValues(p Param) []int {
 	if strings.Contains(p.name, "scale") {
 		return []int{1, 2, 4, 8}
@@ -98,6 +113,9 @@ func HwImmValues(p Param) []int {
 
 // HwEntriesOf gives the entries of an intrinsic: one for each choice of its immediates,
 // at most HwMaxImms.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func HwEntriesOf(in *Intrinsic, fn GoFunc) ([]HwEntry, error) {
 	b := &HwBuild{
 		base: HwEntry{
@@ -138,6 +156,9 @@ func HwEntriesOf(in *Intrinsic, fn GoFunc) ([]HwEntry, error) {
 // HwBuild is the entries of an intrinsic as HwEntriesOf builds them: the entry without
 // its immediates, the values of each immediate and its place in the parameters, and the
 // number of memory buffers.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type HwBuild struct {
 	base  HwEntry
 	imms  [][]int
@@ -146,6 +167,9 @@ type HwBuild struct {
 }
 
 // AddParam adds a parameter: a memory buffer, an immediate, or bytes of the input.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (b *HwBuild) AddParam(p Param) error {
 	typ, err := GoTypeOf(p.ctype, p.etype)
 	if err != nil {
@@ -176,6 +200,10 @@ func (b *HwBuild) AddParam(p Param) error {
 }
 
 // Entries gives an entry for each choice of the immediates.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (b *HwBuild) Entries() []HwEntry {
 	var (
 		combos = Combos(b.imms)
@@ -198,6 +226,9 @@ func (b *HwBuild) Entries() []HwEntry {
 
 // Combos gives the choices of one value from each list: all of them for one list, else
 // a few that use every value of each list.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Combos(lists [][]int) [][]int {
 	if len(lists) == 0 {
 		return [][]int{nil}
@@ -221,6 +252,9 @@ func Combos(lists [][]int) [][]int {
 
 // HwCType gives the C type of a local variable or a cast for gcc: without const, an
 // enum of an immediate as int.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func HwCType(ctype string) string {
 	c := strings.Join(strings.Fields(strings.ReplaceAll(CType(ctype), "const", " ")), " ")
 
@@ -232,6 +266,9 @@ func HwCType(ctype string) string {
 }
 
 // Label gives the label of the entry: the function and its immediates.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (e HwEntry) Label() string {
 	var label strings.Builder
 
@@ -247,16 +284,25 @@ func (e HwEntry) Label() string {
 }
 
 // ID gives the id of the entry.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (e HwEntry) ID() int {
 	return e.id
 }
 
 // InSize gives the bytes of the inputs of the entry.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (e HwEntry) InSize() int {
 	return e.inSize
 }
 
 // OutSize gives the bytes of the result of the entry.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (e HwEntry) OutSize() int {
 	if e.ret.name == "" {
 		return 0
@@ -266,16 +312,25 @@ func (e HwEntry) OutSize() int {
 }
 
 // Out gives the lanes of the result.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (e HwEntry) Out() string {
 	return LanesOf(e.in.ret.etype, e.ret)
 }
 
 // Approx tells whether the instruction approximates its result.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (e HwEntry) Approx() bool {
 	return strings.Contains(e.in.name, "rcp") || strings.Contains(e.in.name, "rsqrt")
 }
 
 // LanesOf gives the Go literal of the lanes of a value of an element type.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func LanesOf(etype string, typ GoType) string {
 	switch etype {
 	case "FP16":
@@ -301,6 +356,9 @@ func LanesOf(etype string, typ GoType) string {
 }
 
 // Params gives the Go literals of the inputs of the entry.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (e HwEntry) Params() []string {
 	var out []string
 
@@ -318,6 +376,9 @@ func (e HwEntry) Params() []string {
 }
 
 // CLines gives the body of the C wrapper of the entry.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (e HwEntry) CLines() []string {
 	var (
 		lines []string
@@ -351,6 +412,9 @@ func (e HwEntry) CLines() []string {
 }
 
 // Call gives the body of the Go function of the entry, which calls the Go equivalent.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (e HwEntry) Call() string {
 	args := make([]string, 0, len(e.params))
 
@@ -367,6 +431,9 @@ func (e HwEntry) Call() string {
 }
 
 // GoArg gives the Go argument of a parameter of an entry.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func GoArg(p HwParam) string {
 	var (
 		t  = p.typ
@@ -397,6 +464,9 @@ func GoArg(p HwParam) string {
 }
 
 // GoStore gives the Go statement that writes the result r of a Go equivalent to out.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func GoStore(t GoType) string {
 	switch {
 	case t.vec:
@@ -413,16 +483,25 @@ func GoStore(t GoType) string {
 }
 
 // HwView is the data of the templates of the hardware test.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type HwView struct {
 	entries []HwEntry
 }
 
 // Entries gives the entries.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (v HwView) Entries() []HwEntry {
 	return v.entries
 }
 
 // Cases gives the random cases of each entry.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (v HwView) Cases() int {
 	return HwCases
 }
@@ -430,6 +509,9 @@ func (v HwView) Cases() int {
 // HwTest compares the Go equivalents with the intrinsics that gcc compiles for this
 // CPU: it writes the test into work/hwtest, drops the intrinsics that gcc does not
 // compile for this CPU, runs the test and reports.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (g *Gen) HwTest(ctx context.Context, set *EquivSet) error {
 	var (
 		dir     = filepath.Join(g.o.Work(), "hwtest")
@@ -488,6 +570,9 @@ func (g *Gen) HwTest(ctx context.Context, set *EquivSet) error {
 
 // CompileHw writes the C side of the test and compiles it with gcc for this CPU, and
 // drops the entries that do not compile, until the rest compiles.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CompileHw(ctx context.Context, dir string, entries []HwEntry) ([]HwEntry, error) {
 	re := regexp.MustCompile(`hwtest\.c:(\d+):(?:\d+: (?:error|note)| undefined reference)`)
 
@@ -552,6 +637,9 @@ func CompileHw(ctx context.Context, dir string, entries []HwEntry) ([]HwEntry, e
 }
 
 // CPUFlags gives the flags of the CPU from /proc/cpuinfo.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CPUFlags() (map[string]bool, error) {
 	data, err := core.ReadFile("/proc/cpuinfo")
 	if err != nil {
@@ -575,6 +663,9 @@ func CPUFlags() (map[string]bool, error) {
 }
 
 // HasFeatures tells whether the CPU has every CPUID feature of the Intel data.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func HasFeatures(flags map[string]bool, cpuids []string) bool {
 	other := map[string]string{
 		"SSE3":    "pni",
@@ -601,6 +692,9 @@ func HasFeatures(flags map[string]bool, cpuids []string) bool {
 }
 
 // WrapperAt gives the id of the C wrapper that holds line n (from 1), -1 for none.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func WrapperAt(lines []string, n int) int {
 	for i := min(n, len(lines)) - 1; i >= 0; i-- {
 		if rest, ok := strings.CutPrefix(lines[i], "static void w"); ok {
@@ -616,6 +710,9 @@ func WrapperAt(lines []string, n int) int {
 
 // RunHw writes the Go side of the test, a module in a workspace with the module of
 // simd, and runs it; it writes the report to dir/report.txt.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RunHw(ctx context.Context, log io.Writer, dir string, entries []HwEntry) error {
 	if err := WriteHwModule(dir, entries); err != nil {
 		return err
@@ -653,6 +750,10 @@ func RunHw(ctx context.Context, log io.Writer, dir string, entries []HwEntry) er
 
 // WriteHwModule writes the module of the Go side of the test into dir: its main and its
 // entries, go.mod, and go.work with the module of simd.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-17 21:47: Use one module: github.com/thebagchi/jexp
 func WriteHwModule(dir string, entries []HwEntry) error {
 	root, err := core.ModuleRoot(".")
 	if err != nil {

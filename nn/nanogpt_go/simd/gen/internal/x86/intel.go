@@ -9,6 +9,9 @@ import (
 
 // Param is a parameter or the result of an intrinsic: its name, its C type, its element
 // type (FP32, UI8, MASK, IMM, ...), and for an immediate its kind and its width in bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Param struct {
 	name     string
 	ctype    string
@@ -21,6 +24,9 @@ type Param struct {
 
 // Instr is an instruction that the Intel data names for an intrinsic: the mnemonic, the
 // operand form ("zmm {k}, zmm, zmm") and the XED name.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Instr struct {
 	name string
 	form string
@@ -28,6 +34,9 @@ type Instr struct {
 }
 
 // Intrinsic is one entry of the Intel Intrinsics Guide.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Intrinsic struct {
 	name     string
 	tech     string
@@ -43,6 +52,9 @@ type Intrinsic struct {
 }
 
 // LoadIntel reads the data file of the Intel Intrinsics Guide.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func LoadIntel(path string) ([]*Intrinsic, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -72,6 +84,9 @@ func LoadIntel(path string) ([]*Intrinsic, error) {
 
 // The values of the Intel data that the generator tests: a true attribute, the void
 // type, and the immediate types of an index scale and of a rounding control.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	DataTrue = "TRUE"
 	TypeVoid = "void"
@@ -80,6 +95,9 @@ const (
 )
 
 // IntrinsicOf converts an <intrinsic> element.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IntrinsicOf(n *Node) *Intrinsic {
 	in := &Intrinsic{
 		name:     n.Attr("name"),
@@ -122,6 +140,9 @@ func IntrinsicOf(n *Node) *Intrinsic {
 }
 
 // ParamOf converts a <parameter> or <return> element; nil gives a void result.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ParamOf(n *Node) Param {
 	if n == nil {
 		return Param{
@@ -150,17 +171,26 @@ func ParamOf(n *Node) Param {
 }
 
 // Name gives the name of the intrinsic.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (in *Intrinsic) Name() string {
 	return in.name
 }
 
 // IsImm tells whether the parameter is an immediate (a constant of the instruction).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p Param) IsImm() bool {
 	return p.etype == "IMM" || strings.HasPrefix(p.ctype, "const int") ||
 		strings.HasPrefix(p.ctype, "constexpr")
 }
 
 // IsVoid tells whether the result is void.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p Param) IsVoid() bool {
 	return p.ctype == TypeVoid
 }

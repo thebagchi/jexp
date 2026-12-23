@@ -22,6 +22,9 @@ import (
 
 // The exit codes: ExitOK when no benchmark is worse than the baseline, ExitWorse when
 // one is, ExitError when a benchmark or a file fails.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 const (
 	ExitOK    = 0
 	ExitWorse = 1
@@ -30,6 +33,9 @@ const (
 
 // The defaults: 10 runs of each benchmark (benchstat needs 10 for a p-value below 0.05
 // with a change of a few percent), a change of 5 % and p < 0.05.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 const (
 	DefaultCount     = 10
 	DefaultThreshold = 5
@@ -39,6 +45,9 @@ const (
 
 // BaselineDir is the directory of the baselines, one directory for each machine; DirMode
 // and FileMode are the modes of the directories and the files that benchcheck writes.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 const (
 	BaselineDir = "baseline"
 	DirMode     = 0o755
@@ -48,6 +57,9 @@ const (
 // Options is what the command line asks. Root is the directory nanogpt_go; Packages the
 // package directories relative to it (all with benchmarks when empty); Out the directory
 // of the results and the profiles; Threshold a percentage.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 type Options struct {
 	Root      string
 	Machine   string
@@ -65,6 +77,9 @@ type Options struct {
 // DefaultOptions gives the options of a run without flags: all benchmarks of all packages
 // in the current directory, the baseline of this machine, -short on a machine with less
 // than 12 GiB.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func DefaultOptions() Options {
 	return Options{
 		Root:      ".",
@@ -84,6 +99,9 @@ func DefaultOptions() Options {
 // Run runs the benchmarks of each package of o and compares them with the baseline (or
 // writes the baseline with o.Update). It writes what it does and each change to out and
 // gives the exit code.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func Run(out io.Writer, o Options) int {
 	pkgs, err := Packages(o)
 	if err == nil {
@@ -120,6 +138,9 @@ func Run(out io.Writer, o Options) int {
 
 // Packages gives the package directories of o (PackageDir), or else each directory under
 // o.Root (not tools/) with a benchmark.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func Packages(o Options) ([]string, error) {
 	if len(o.Packages) == 0 {
 		return FindPackages(o.Root)
@@ -135,6 +156,9 @@ func Packages(o Options) ([]string, error) {
 }
 
 // FindPackages gives each directory under root (not tools/) with a benchmark.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func FindPackages(root string) ([]string, error) {
 	var pkgs []string
 
@@ -168,6 +192,9 @@ func FindPackages(root string) ([]string, error) {
 
 // PackageDir gives pkg/internal when that directory exists under root (the facade has no
 // benchmarks: "gpt" is gpt/internal), or else pkg.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func PackageDir(root, pkg string) string {
 	dir := filepath.Join(filepath.Clean(pkg), "internal")
 
@@ -180,6 +207,9 @@ func PackageDir(root, pkg string) string {
 
 // SkipDir tells whether the directory rel (relative to the root) has no package of the
 // models: tools, the baselines, the data and the hidden directories.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func SkipDir(rel string) bool {
 	base := filepath.Base(rel)
 
@@ -188,6 +218,9 @@ func SkipDir(rel string) bool {
 }
 
 // HasBenchmark tells whether path is a test file with a benchmark function.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func HasBenchmark(path string) bool {
 	if !strings.HasSuffix(path, "_test.go") {
 		return false
@@ -203,6 +236,9 @@ func HasBenchmark(path string) bool {
 
 // FileName gives the name of the files of the package directory pkg: the path with "-"
 // in place of "/" and without "/internal", for example "simd-algo" for simd/algo/internal.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func FileName(pkg string) string {
 	pkg = strings.TrimSuffix(filepath.ToSlash(filepath.Clean(pkg)), "/internal")
 
@@ -211,6 +247,9 @@ func FileName(pkg string) string {
 
 // CheckPackage runs the benchmarks of pkg and compares them with its baseline, or writes
 // the baseline with o.Update. It gives the number of values that are worse.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func CheckPackage(out io.Writer, pkg string, o Options) (int, error) {
 	var (
 		name = FileName(pkg)
@@ -240,6 +279,9 @@ func CheckPackage(out io.Writer, pkg string, o Options) (int, error) {
 // (benchstat), writes each change and each value that only one of them has, and gives the
 // number of values that are worse. After a run with -bench it leaves out the benchmarks
 // that only the baseline has.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func Report(out io.Writer, base, cur string, o Options) (int, error) {
 	abs, err := filepath.Abs(base)
 	if err != nil {
@@ -274,6 +316,9 @@ func Report(out io.Writer, base, cur string, o Options) (int, error) {
 // file cur and gives it. It turns off the time limit of go test (10 minutes): 10 runs of
 // the tokenizer benchmarks need more. It keeps the test binary and the CPU and memory
 // profiles next to cur (name.test, name.cpu, name.mem) for go tool pprof.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func RunBench(pkg, cur string, o Options) ([]byte, error) {
 	var (
 		name = strings.TrimSuffix(filepath.Base(cur), ".txt")
@@ -313,6 +358,9 @@ func RunBench(pkg, cur string, o Options) ([]byte, error) {
 
 // UpdateBaseline writes the results data to the baseline at path. When the baseline has
 // benchmarks that data does not have (a run with -bench), it keeps them: MergeResults.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func UpdateBaseline(out io.Writer, path string, data []byte) error {
 	old, err := os.ReadFile(path)
 	if err == nil {
@@ -336,6 +384,9 @@ func UpdateBaseline(out io.Writer, path string, data []byte) error {
 // MergeResults gives the lines of old without the benchmark lines whose names data has,
 // then the benchmark lines of data: data replaces the benchmarks it has, and the others
 // of old stay.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func MergeResults(old, data []byte) []byte {
 	var (
 		names = make(map[string]bool)
@@ -369,6 +420,9 @@ func MergeResults(old, data []byte) []byte {
 }
 
 // WriteLine writes line to buf with one line end.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func WriteLine(buf *bytes.Buffer, line []byte) {
 	buf.Write(bytes.TrimRight(line, "\r\n"))
 	buf.WriteByte('\n')
@@ -376,6 +430,9 @@ func WriteLine(buf *bytes.Buffer, line []byte) {
 
 // BenchName gives the name of the benchmark of a result line ("BenchmarkX/y-8 ...") and
 // true, or false for another line.
+//
+// Revisions:
+//   - 2026-12-20 19:00: initial creation
 func BenchName(line []byte) (string, bool) {
 	if !bytes.HasPrefix(line, []byte("Benchmark")) {
 		return "", false

@@ -11,6 +11,9 @@ import (
 
 // SlowCounts gives the counts of all valid texts in the words that have only known characters,
 // with a map of all texts.
+//
+// Revisions:
+//   - 2026-12-20 22:14: initial creation
 func SlowCounts(words []Word, known []string) map[string]int {
 	var (
 		counts  = map[string]int{}
@@ -45,6 +48,11 @@ func SlowCounts(words []Word, known []string) map[string]int {
 // TestTextCounts compares the counts with SlowCounts: for the words of readme.txt, and for
 // random words with more than one script, white space, unknown characters and bytes that are
 // not UTF-8.
+//
+// Revisions:
+//   - 2026-12-20 22:14: initial creation
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
+//   - 2026-12-22 09:57: a fixed text for the tokenizer benchmarks
 func TestTextCounts(t *testing.T) {
 	t.Parallel()
 

@@ -16,6 +16,9 @@ import (
 )
 
 // The keys of the model.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	KeyArch        = "general.architecture"
 	KeyName        = "general.name"
@@ -34,12 +37,18 @@ const (
 )
 
 // Arch is the architecture of the models of package gpt in llama.cpp.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	Arch = "gpt2"
 )
 
 // NormEps is the epsilon of the layernorms of package gpt (nn.LayerNorm of PyTorch);
 // EpsTolerance is the difference that Load accepts in a file.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	NormEps      = 1e-5
 	EpsTolerance = 1e-9
@@ -47,12 +56,19 @@ const (
 
 // MlpRatio is the width of the MLP divided by n_embd; QkvParts is the number of matrices
 // in attn_qkv.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	MlpRatio = 4
 	QkvParts = 3
 )
 
 // The values of general.file_type (llama_ftype) for the types of Export.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 const (
 	FileF32  uint32 = 0
 	FileF16  uint32 = 1
@@ -63,28 +79,44 @@ const (
 
 // EmbedTensors is the number of tensors of package gpt before the layer tensors (wte and
 // wpe); NormTensors is the number after them (ln_f).
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	EmbedTensors = 2
 	NormTensors  = 2
 )
 
 // QuantVersion is the value of general.quantization_version for quantized tensors.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	QuantVersion = 2
 )
 
 // OutputWeight is the name of the output matrix, if it is not token_embd.weight.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	OutputWeight = "output.weight"
 )
 
 // ErrModel is the error for a GGUF file that package gpt cannot use.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 var (
 	ErrModel = errors.New("GGUF model not supported")
 )
 
 // ExportOptions are the settings of Export: the output file, the type of the matrices, the
 // model name and the number of goroutines.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 type ExportOptions struct {
 	out     string
 	typ     Type
@@ -94,6 +126,9 @@ type ExportOptions struct {
 
 // LoadOptions are the settings of LoadWith: the file, the reader of the quantized matrices and
 // the number of goroutines.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 type LoadOptions struct {
 	path    string
 	read    QuantReader
@@ -103,6 +138,9 @@ type LoadOptions struct {
 // TensorSpec is a tensor of the GGUF file for tensor index of package gpt: its name (with
 // %d for the layer number), whether it is a matrix (written with the type of the export),
 // whether it is a bias, and its sizes in the file.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 type TensorSpec struct {
 	index  int
 	name   string
@@ -113,6 +151,10 @@ type TensorSpec struct {
 
 // NewExportOptions gives the settings to write a GGUF file to out: float32 values, no name,
 // and one goroutine for each CPU.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func NewExportOptions(out string) ExportOptions {
 	return ExportOptions{out: out, typ: TypeF32, name: "", threads: 0}
 }
@@ -120,6 +162,10 @@ func NewExportOptions(out string) ExportOptions {
 // WithType gives o with the type of the matrices: TypeF32, TypeF16, TypeQ8_0, TypeQ4_0 or
 // TypeQ1_0.
 // The vectors (layernorms and biases) and the position embedding stay float32.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (o ExportOptions) WithType(t Type) ExportOptions {
 	o.typ = t
 
@@ -127,6 +173,9 @@ func (o ExportOptions) WithType(t Type) ExportOptions {
 }
 
 // WithName gives o with the model name (general.name).
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (o ExportOptions) WithName(name string) ExportOptions {
 	o.name = name
 
@@ -135,6 +184,9 @@ func (o ExportOptions) WithName(name string) ExportOptions {
 
 // WithThreads gives o with n goroutines that convert the values; less than 1 gives one for each
 // CPU.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func (o ExportOptions) WithThreads(n int) ExportOptions {
 	o.threads = n
 
@@ -143,11 +195,17 @@ func (o ExportOptions) WithThreads(n int) ExportOptions {
 
 // NewLoadOptions gives the settings to read a GGUF file as Load: the quantized matrices stay
 // quantized, and one goroutine for each CPU.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func NewLoadOptions(path string) LoadOptions {
 	return LoadOptions{path: path, read: ReadQuants, threads: 0}
 }
 
 // WithFloat gives o for a model with float32 values only, as LoadFloat.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func (o LoadOptions) WithFloat() LoadOptions {
 	o.read = NoQuants
 
@@ -156,6 +214,9 @@ func (o LoadOptions) WithFloat() LoadOptions {
 
 // WithThreads gives o with n goroutines that read and convert the values; less than 1 gives one
 // for each CPU.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func (o LoadOptions) WithThreads(n int) LoadOptions {
 	o.threads = n
 
@@ -163,6 +224,9 @@ func (o LoadOptions) WithThreads(n int) LoadOptions {
 }
 
 // TensorSpecs gives the GGUF tensors of a model of package gpt, in the order of the file.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func TensorSpecs() []TensorSpec {
 	vec := func(c, _, _ int) []int {
 		return []int{c}
@@ -205,11 +269,17 @@ func TensorSpecs() []TensorSpec {
 }
 
 // Layered tells if a tensor of package gpt has one part for each layer.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (s TensorSpec) Layered() bool {
 	return s.index >= EmbedTensors && s.index < gpt.NumTensors-NormTensors
 }
 
 // Name gives the name of the tensor for layer l.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (s TensorSpec) Name(l int) string {
 	if !s.Layered() {
 		return s.name
@@ -219,6 +289,9 @@ func (s TensorSpec) Name(l int) string {
 }
 
 // Size gives the number of values of the tensor (one layer).
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (s TensorSpec) Size(cfg gpt.Config) int {
 	n := 1
 	for _, d := range s.dims(cfg.NEmbd(), cfg.VocabSize(), cfg.BlockSize()) {
@@ -229,6 +302,9 @@ func (s TensorSpec) Size(cfg gpt.Config) int {
 }
 
 // Layers gives the number of parts of the tensor: n_layer or 1.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (s TensorSpec) Layers(cfg gpt.Config) int {
 	if s.Layered() {
 		return cfg.NLayer()
@@ -239,6 +315,11 @@ func (s TensorSpec) Layers(cfg gpt.Config) int {
 
 // Export writes a model and its vocabulary as a GGUF file. A model without biases gets
 // biases of zero, because llama.cpp needs them.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func Export(m *gpt.GPT, vocab *tokenizer.Vocab, opt ExportOptions) error {
 	var (
 		b   = NewBuilder()
@@ -262,6 +343,9 @@ func Export(m *gpt.GPT, vocab *tokenizer.Vocab, opt ExportOptions) error {
 }
 
 // SetModelKeys sets the keys of the architecture and of the model size.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func SetModelKeys(b *Builder, cfg gpt.Config, opt ExportOptions) {
 	b.Set(KeyArch, Arch)
 
@@ -295,6 +379,10 @@ func SetModelKeys(b *Builder, cfg gpt.Config, opt ExportOptions) {
 }
 
 // FileType gives general.file_type (llama_ftype) for the type of the matrices.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func FileType(t Type) uint32 {
 	return map[Type]uint32{
 		TypeF32:  FileF32,
@@ -310,6 +398,9 @@ func FileType(t Type) uint32 {
 // else t.
 //
 // No benchmark: a loop over the 3 quantized types, not over data.
+//
+// Revisions:
+//   - 2026-12-22 21:28: initial creation
 func MatrixType(i int, t Type) Type {
 	kind, ok := DirectKinds()[t]
 	if !ok {
@@ -329,6 +420,12 @@ func MatrixType(i int, t Type) Type {
 
 // AddTensors adds all tensors of the model. The matrices get the type of MatrixType, the
 // other tensors float32.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
+//   - 2026-12-22 21:28: wte in Q8_0 for Q4_0 and Q1_0, and an own Team for CropBlockSize
 func AddTensors(b *Builder, m *gpt.GPT, t Type) error {
 	cfg := m.Config()
 	if m.Quantized() {
@@ -365,6 +462,9 @@ func AddTensors(b *Builder, m *gpt.GPT, t Type) error {
 }
 
 // LayerSpec is a tensor spec for one layer (layer 0 for a tensor without layers).
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 type LayerSpec struct {
 	spec  TensorSpec
 	layer int
@@ -374,6 +474,10 @@ type LayerSpec struct {
 // layer 0, of layer 1, ..., then the last layernorm.
 //
 // Benchmark: BenchmarkExport, BenchmarkLoad.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func OrderedSpecs(layers int) []LayerSpec {
 	var first, blocks, last []LayerSpec
 
@@ -402,20 +506,35 @@ func OrderedSpecs(layers int) []LayerSpec {
 // Load reads a GGUF file of the architecture "gpt2" into a model of package gpt, and its
 // vocabulary: the key nanogpt_go.vocab, or the tokens of a byte-level BPE. The quantized
 // matrices stay quantized (qload.go).
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func Load(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
 	return LoadWith(NewLoadOptions(path))
 }
 
 // LoadFloat reads a GGUF file as Load; all tensors become float32.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func LoadFloat(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
 	return LoadWith(NewLoadOptions(path).WithFloat())
 }
 
 // QuantReader gives the quantized matrices of a GGUF file for a model of size cfg:
 // ReadQuants, or NoQuants for a float32 model.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 type QuantReader func(g *File, cfg gpt.Config) ([gpt.NumTensors]*algo.QMatrix, error)
 
 // NoQuants gives no quantized matrices: all tensors become float32.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func NoQuants(*File, gpt.Config) ([gpt.NumTensors]*algo.QMatrix, error) {
 	var none [gpt.NumTensors]*algo.QMatrix
 
@@ -423,6 +542,10 @@ func NoQuants(*File, gpt.Config) ([gpt.NumTensors]*algo.QMatrix, error) {
 }
 
 // LoadWith reads a GGUF file as Load, with the settings opt.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func LoadWith(opt LoadOptions) (*gpt.GPT, *tokenizer.Vocab, error) {
 	g, err := Open(opt.path)
 	if err != nil {
@@ -449,6 +572,10 @@ func LoadWith(opt LoadOptions) (*gpt.GPT, *tokenizer.Vocab, error) {
 }
 
 // LoadModel makes the model of an open GGUF file, with the quantized matrices of read.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func LoadModel(g *File, read QuantReader) (*gpt.GPT, error) {
 	cfg, err := ModelConfig(g)
 	if err != nil {
@@ -484,6 +611,9 @@ func LoadModel(g *File, read QuantReader) (*gpt.GPT, error) {
 }
 
 // ModelConfig reads the size of the model from the keys and from token_embd.weight.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func ModelConfig(g *File) (gpt.Config, error) {
 	var none gpt.Config
 
@@ -514,6 +644,10 @@ func ModelConfig(g *File) (gpt.Config, error) {
 // ReadSizes reads the keys of the model size.
 //
 // Benchmark: BenchmarkLoad.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func ReadSizes(g *File) (map[string]int, error) {
 	sizes := map[string]int{}
 
@@ -531,6 +665,9 @@ func ReadSizes(g *File) (map[string]int, error) {
 
 // CheckShape makes sure that package gpt can make a model of this shape: as many key and
 // value heads as heads, the layernorm epsilon of PyTorch, and an MLP of 4 * n_embd.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func CheckShape(g *File, sizes map[string]int) error {
 	c, heads := sizes[KeyEmbd], sizes[KeyHeads]
 
@@ -554,6 +691,10 @@ func CheckShape(g *File, sizes map[string]int) error {
 // package gpt without biases is faster.
 //
 // Benchmark: BenchmarkLoad.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func HasBias(g *File, layers int) (bool, error) {
 	for _, s := range OrderedSpecs(layers) {
 		if !s.spec.bias {
@@ -578,6 +719,12 @@ func HasBias(g *File, layers int) (bool, error) {
 // ReadTensors reads all tensors into the parameters of m.
 //
 // Benchmark: BenchmarkLoad.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 21:09: convert the weights of GGUF files faster
 func ReadTensors(g *File, m *gpt.GPT) error {
 	cfg := m.Config()
 	c, v, ctx := cfg.NEmbd(), cfg.VocabSize(), cfg.BlockSize()
@@ -611,6 +758,10 @@ func ReadTensors(g *File, m *gpt.GPT) error {
 
 // CheckOutput makes sure that output.weight, if the file has it, has the values of the
 // token embedding: package gpt uses one matrix for both.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func CheckOutput(g *File) error {
 	if _, ok := g.Tensor(OutputWeight); !ok {
 		return nil

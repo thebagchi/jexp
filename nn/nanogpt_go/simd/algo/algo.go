@@ -7,23 +7,35 @@ package algo
 import "github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo/internal"
 
 // TileRows is the number of rows that the dot4, axpy4 and ger4 kernels use.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	TileRows = internal.TileRows
 )
 
 // QBlock8 is the number of values of a block of a QVector (and of a Q8 row): QVector.SetPart
 // sets whole blocks.
+//
+// Revisions:
+//   - 2026-12-23 19:48: initial creation
 const (
 	QBlock8 = internal.QBlock8
 )
 
 // TextBlock is the number of bytes of text of one ByteMasks value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	TextBlock = internal.TextBlock
 )
 
 // The masks of ByteMasks: ASCII letters, digits and white space, the space character, and
 // the bytes that are not ASCII.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	MaskLetter = internal.MaskLetter
 	MaskNumber = internal.MaskNumber
@@ -33,12 +45,19 @@ const (
 )
 
 // The names of the kernel sets: KernelsGo is the pure-Go set.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	KernelsGo = internal.KernelsGo
 )
 
 // ErrKernels is the error for a kernel set name that this CPU or build does not have;
 // ErrQuant for a quantized matrix with sizes or data that do not fit.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 var (
 	ErrKernels = internal.ErrKernels
 	ErrQuant   = internal.ErrQuant
@@ -46,6 +65,9 @@ var (
 
 // The kinds of quantized matrices: the blocks of ggml Q8_0 (32 int8 values), Q4_0 (32
 // 4-bit values) and Q1_0 (128 sign bits), each with a float32 scale.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 const (
 	QKindQ8 = internal.QKindQ8
 	QKindQ4 = internal.QKindQ4
@@ -53,33 +75,61 @@ const (
 )
 
 // Kernels is a set of kernels.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Kernels = internal.Kernels
 
 // TileArgs are the arguments of the tile kernel of a set.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type TileArgs = internal.TileArgs
 
 // NormArgs are the arguments of the layernorm kernels of a set.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type NormArgs = internal.NormArgs
 
 // AdamArgs are the arguments of the AdamW kernel of a set.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type AdamArgs = internal.AdamArgs
 
 // QKind is the kind of a quantized matrix.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 type QKind = internal.QKind
 
 // QMatrix is a quantized weight matrix: blocks of small integers and a float32 scale for
 // each block (see Kernels.Dot4Q).
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 type QMatrix = internal.QMatrix
 
 // QDotArgs are the arguments of a quantized dot4 kernel (QMatrix.Dot4QArgs sets them). Make
 // them once and use them again for each call: they are a heap object.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 type QDotArgs = internal.QDotArgs
 
 // QVector is a vector as 8-bit blocks, for the integer dot products of Q8, Q4 and Q1
 // rows (QMatrix.Dot4IntArgs, Kernels.Dot4Int). The zero value is empty; Set gives it values.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
+//   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
 type QVector = internal.QVector
 
 // ByteMasks are the classes of TextBlock bytes of a text, one bit for each byte.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type ByteMasks = internal.ByteMasks
 
 // KernelNames gives the names of the kernel sets of this CPU and build, best first.
@@ -87,6 +137,9 @@ type ByteMasks = internal.ByteMasks
 // Example:
 //
 //	fmt.Println(algo.KernelNames()) // [avx2 sse go] on an amd64 CPU with AVX2
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func KernelNames() []string {
 	return internal.KernelNames()
 }
@@ -99,6 +152,9 @@ func KernelNames() []string {
 //	for _, k := range algo.AllKernels() {
 //		fmt.Println(k.Name(), k.MinIndex(ranks)) // 1 for each set
 //	}
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AllKernels() []*Kernels {
 	return internal.AllKernels()
 }
@@ -114,6 +170,9 @@ func AllKernels() []*Kernels {
 //
 //	x := []float32{-1, 0, 1}
 //	k.GeluForward(x, x)
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FindKernels(name string) (*Kernels, error) {
 	return internal.FindKernels(name)
 }
@@ -124,6 +183,9 @@ func FindKernels(name string) (*Kernels, error) {
 //
 //	x := []float32{-1, 0, 1}
 //	algo.GoKernels().GeluForward(x, x)
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func GoKernels() *Kernels {
 	return internal.GoKernels()
 }
@@ -133,6 +195,9 @@ func GoKernels() *Kernels {
 // Example:
 //
 //	fmt.Println(algo.Expf(1)) // 2.7182817
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Expf(x float32) float32 {
 	return internal.Expf(x)
 }
@@ -142,6 +207,9 @@ func Expf(x float32) float32 {
 // Example:
 //
 //	fmt.Println(algo.NormCDF(0)) // 0.5
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NormCDF(x float32) float32 {
 	return internal.NormCDF(x)
 }
@@ -164,6 +232,9 @@ func NormCDF(x float32) float32 {
 //
 //	m.Dot4QArgs(&a, 0, make([]float32, 64), &sums) // rows 0..3
 //	algo.GoKernels().Dot4Q(&a)
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func Quantize(kind QKind, x []float32, rows, cols int) (*QMatrix, error) {
 	return internal.Quantize(kind, x, rows, cols)
 }
@@ -179,6 +250,9 @@ func Quantize(kind QKind, x []float32, rows, cols int) (*QMatrix, error) {
 //	d := algo.EncodeQ8(x, q)
 //
 //	fmt.Println(d, int8(q[0]), int8(q[1])) // 1 127 -2
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func EncodeQ8(x []float32, q []byte) float32 {
 	return internal.EncodeQ8(x, q)
 }
@@ -195,6 +269,9 @@ func EncodeQ8(x []float32, q []byte) float32 {
 //	d := algo.EncodeQ4(x, q)
 //
 //	fmt.Println(d, q[0]) // 1 128: 0 for -8, and 8<<4 for x[16] = 0
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func EncodeQ4(x []float32, q []byte) float32 {
 	return internal.EncodeQ4(x, q)
 }
@@ -215,6 +292,9 @@ func EncodeQ4(x []float32, q []byte) float32 {
 //	d := algo.EncodeQ1(x, q)
 //
 //	fmt.Println(d, q[0]) // 0.5 2
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func EncodeQ1(x []float32, q []byte) float32 {
 	return internal.EncodeQ1(x, q)
 }
@@ -230,6 +310,9 @@ func EncodeQ1(x []float32, q []byte) float32 {
 //	algo.DecodeQ1(y, q, 0.5)
 //
 //	fmt.Println(y[0], y[1]) // -0.5 0.5
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func DecodeQ1(y []float32, q []byte, d float32) {
 	internal.DecodeQ1(y, q, d)
 }
@@ -247,6 +330,9 @@ func DecodeQ1(y []float32, q []byte, d float32) {
 //	}
 //
 //	fmt.Println(m.Rows(), m.Cols(), m.Bytes()) // 2 32 72
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func NewQMatrix(kind QKind, cols int, q []byte, scales []float32) (*QMatrix, error) {
 	return internal.NewQMatrix(kind, cols, q, scales)
 }
@@ -261,6 +347,9 @@ func NewQMatrix(kind QKind, cols int, q []byte, scales []float32) (*QMatrix, err
 //	}
 //
 //	fmt.Println(kind) // Q4_0
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func ParseQKind(name string) (QKind, error) {
 	return internal.ParseQKind(name)
 }

@@ -19,6 +19,16 @@ import (
 )
 
 // Usage is the help text of the command line.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 17:32: Add the exact evaluation and the encode command
+//   - 2026-12-19 00:19: GGUF export and inference
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
+//   - 2026-12-21 21:29: read the model file in parts, on several cores
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
+//   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
+//   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
 const (
 	Usage = `usage: nanogpt_go [--threads=N] [--kernels=NAME] [--int8] <command> [arguments]
 
@@ -54,6 +64,10 @@ commands:
 
 // ThreadsFlag sets the number of goroutines of the kernels; KernelsFlag selects the
 // kernel set (see gpt/internal/simd.go); IntDotFlag sets the integer dot products.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
 const (
 	ThreadsFlag = "--threads="
 	KernelsFlag = "--kernels="
@@ -62,6 +76,9 @@ const (
 
 // The exit codes: ExitOK when the command succeeds, ExitError when it fails, ExitUsage
 // for a wrong command line.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ExitOK    = 0
 	ExitError = 1
@@ -70,10 +87,20 @@ const (
 
 // Command is the function of one command: it gets the arguments after the command name
 // and the goroutines and kernel set of the model.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Command = func([]string, gpt.Exec) error
 
 // Run reads the global options, then runs the command. It writes the errors and the
 // usage text to errOut and gives the exit code of the process.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 17:32: Add the exact evaluation and the encode command
+//   - 2026-12-19 00:19: GGUF export and inference
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func Run(errOut io.Writer, args []string) int {
 	ex, args, err := GlobalOptions(args)
 	if err != nil {
@@ -120,6 +147,11 @@ func Run(errOut io.Writer, args []string) int {
 // arguments; it returns them and the other arguments.
 //
 // No benchmark: it reads the command line one time.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
 func GlobalOptions(args []string) (gpt.Exec, []string, error) {
 	ex := gpt.NewExec()
 

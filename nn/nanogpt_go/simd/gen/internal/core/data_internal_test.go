@@ -14,6 +14,9 @@ import (
 
 // DataServer serves valid JSON at /ok.json, an HTML page at /page.json and a refusal
 // (403) at the other paths. It counts the requests in hits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func DataServer(t *testing.T, hits *atomic.Int32) *httptest.Server {
 	t.Helper()
 
@@ -35,6 +38,10 @@ func DataServer(t *testing.T, hits *atomic.Int32) *httptest.Server {
 }
 
 // TestFetchData downloads a JSON data file; a file that is there is not downloaded again.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestFetchData(t *testing.T) {
 	t.Parallel()
 
@@ -62,6 +69,10 @@ func TestFetchData(t *testing.T) {
 
 // TestFetchDataErrors checks that an HTML page, a refusal (403) and a wrong SHA-256 give
 // an error that tells how to get the file, and leave no file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestFetchDataErrors(t *testing.T) {
 	t.Parallel()
 

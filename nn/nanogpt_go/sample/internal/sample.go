@@ -21,36 +21,57 @@ import (
 )
 
 // Resume is the init_from value that loads <out_dir>/ckpt.bin.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	Resume = "resume"
 )
 
 // ModelFile is the name of the model file in out_dir.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ModelFile = "ckpt.bin"
 )
 
 // GGUFExt is the extension of a GGUF file: sample reads it with package gguf.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	GGUFExt = ".gguf"
 )
 
 // QuantF32 is the quant value that makes all weights float32.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 const (
 	QuantF32 = "f32"
 )
 
 // FilePrefix starts a start value that is the name of a file with the prompt.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	FilePrefix = "FILE:"
 )
 
 // Separator is the line after each sample, as in sample.py.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	Separator = "---------------"
 )
 
 // Default values of the options, as in sample.py.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	DefaultPrompt      = "\n"
 	DefaultSamples     = 10
@@ -61,17 +82,27 @@ const (
 )
 
 // ErrOption is the error for an option value that is not correct.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrOption = errors.New("bad option")
 )
 
 // ErrPrompt is the error for a prompt that the model cannot use.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrPrompt = errors.New("bad prompt")
 )
 
 // Options are the options of sample.py. promptIDs, if it is set, is used in place of prompt.
 // vocab "" stands for the vocabulary of the data set of the model.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 type Options struct {
 	model, prompt, vocab           string
 	promptIDs                      []int32
@@ -83,6 +114,10 @@ type Options struct {
 
 // NewOptions gives the options to write text with a model file. All other options have the
 // defaults of sample.py.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func NewOptions(model string) Options {
 	return Options{
 		model:        model,
@@ -99,6 +134,9 @@ func NewOptions(model string) Options {
 }
 
 // WithPrompt gives o with the text that the samples start with. The default is a line end.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithPrompt(text string) Options {
 	o.prompt, o.promptIDs = text, nil
 
@@ -106,6 +144,9 @@ func (o Options) WithPrompt(text string) Options {
 }
 
 // WithPromptIDs gives o with the prompt as token ids.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithPromptIDs(ids ...int32) Options {
 	o.promptIDs = ids
 
@@ -114,6 +155,9 @@ func (o Options) WithPromptIDs(ids ...int32) Options {
 
 // WithVocab gives o with a vocabulary file. The default is vocab/<dataset>.bin, or
 // vocab/gpt2.bin if that file does not exist.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithVocab(path string) Options {
 	o.vocab = path
 
@@ -122,6 +166,9 @@ func (o Options) WithVocab(path string) Options {
 
 // WithSamples gives o with the number of samples and the number of new tokens in each sample.
 // The default is 10, 500.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithSamples(numSamples, maxNewTokens int) Options {
 	o.numSamples, o.maxNewTokens = numSamples, maxNewTokens
 
@@ -130,6 +177,9 @@ func (o Options) WithSamples(numSamples, maxNewTokens int) Options {
 
 // WithTemperature gives o with the temperature: less than 1 gives more usual text, more than
 // 1 gives more random text. It must be more than 0. The default is 0.8.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithTemperature(temperature float64) Options {
 	o.temperature = temperature
 
@@ -138,6 +188,9 @@ func (o Options) WithTemperature(temperature float64) Options {
 
 // WithTopK gives o set to select each token from the k tokens with the highest probability;
 // 0 keeps all tokens. The default is 200.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithTopK(k int) Options {
 	o.topK = k
 
@@ -145,6 +198,9 @@ func (o Options) WithTopK(k int) Options {
 }
 
 // WithSeed gives o with the seed of the random numbers. The default is 1337.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithSeed(seed uint64) Options {
 	o.seed = seed
 
@@ -154,6 +210,9 @@ func (o Options) WithSeed(seed uint64) Options {
 // WithQuant gives o with the weights of the model: "" as in the file, "f32" all float32
 // (a quantized GGUF file is decoded), or "q8_0", "q4_0", "q1_0" (the matrices of a float
 // model are quantized after the load).
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func (o Options) WithQuant(quant string) Options {
 	o.quant = quant
 
@@ -161,6 +220,9 @@ func (o Options) WithQuant(quant string) Options {
 }
 
 // RunArgs reads the command line arguments and writes the samples.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RunArgs(args []string, ex gpt.Exec) error {
 	opt, err := ParseOptions(args)
 	if err != nil {
@@ -172,6 +234,11 @@ func RunArgs(args []string, ex gpt.Exec) error {
 
 // Run loads the model and the vocabulary, and writes the samples to standard output. ex has
 // the goroutines and the kernel set of the model.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 00:19: GGUF export and inference
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func Run(opt Options, ex gpt.Exec) error {
 	if err := Validate(&opt); err != nil {
 		return err
@@ -207,6 +274,12 @@ func Run(opt Options, ex gpt.Exec) error {
 // own vocabulary, or a model file of nanogpt_go with the vocabulary of its data set. The
 // option vocab replaces the vocabulary of both. ex has the number of goroutines that read
 // the file.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
+//   - 2026-12-21 21:29: read the model file in parts, on several cores
 func LoadModel(opt *Options, ex gpt.Exec) (*gpt.GPT, *tokenizer.Vocab, error) {
 	var (
 		m       *gpt.GPT
@@ -247,6 +320,10 @@ func LoadModel(opt *Options, ex gpt.Exec) (*gpt.GPT, *tokenizer.Vocab, error) {
 }
 
 // Validate checks the ranges of the options.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func Validate(opt *Options) error {
 	switch {
 	case opt.temperature <= 0:
@@ -271,6 +348,9 @@ func Validate(opt *Options) error {
 
 // QuantizeModel quantizes the matrices of m for a quant value of a kind ("q8_0", "q4_0",
 // "q1_0"); "" and "f32" change nothing.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func QuantizeModel(m *gpt.GPT, quant string) error {
 	if quant == "" || quant == QuantF32 {
 		return nil
@@ -289,6 +369,11 @@ func QuantizeModel(m *gpt.GPT, quant string) error {
 }
 
 // ParseOptions reads the options of the command line.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 00:19: GGUF export and inference
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func ParseOptions(args []string) (Options, error) {
 	var (
 		opt = NewOptions("")
@@ -338,6 +423,9 @@ func ParseOptions(args []string) (Options, error) {
 }
 
 // Prompt gives the token ids of the prompt. Each id must be less than vocabSize.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Prompt(opt *Options, vocab *tokenizer.Vocab, vocabSize int) ([]int32, error) {
 	ids := opt.promptIDs
 
@@ -364,6 +452,9 @@ func Prompt(opt *Options, vocab *tokenizer.Vocab, vocabSize int) ([]int32, error
 
 // ReadPrompt gives the prompt of the option start: the text, or the content of a file if it
 // starts with FILE:.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ReadPrompt(start string) (string, error) {
 	name, ok := strings.CutPrefix(start, FilePrefix)
 	if !ok {
@@ -379,6 +470,10 @@ func ReadPrompt(start string) (string, error) {
 }
 
 // ParseIDs reads a list of token ids separated by commas.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func ParseIDs(list string) ([]int32, error) {
 	var (
 		fields = strings.Split(list, ",")
@@ -398,6 +493,9 @@ func ParseIDs(list string) ([]int32, error) {
 }
 
 // WriteSamples writes n samples to w, each followed by the separator line.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func WriteSamples(w io.Writer, n int, next func() string) error {
 	for range n {
 		if _, err := fmt.Fprintf(w, "%s\n%s\n", next(), Separator); err != nil {

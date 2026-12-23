@@ -9,6 +9,9 @@ import (
 
 // The values that the FP tests mix in with the random ones: the bits of zeros,
 // infinities, NaNs, denormals and the extremes of single precision.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	TestPosZero  = 0x00000000
 	TestNegZero  = 0x80000000
@@ -24,16 +27,25 @@ const (
 )
 
 // F32 gives the stored bits of a single-precision float.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func F32(u uint32) V {
 	return Stored(new(big.Int).SetUint64(uint64(u)), DwordBits, KU)
 }
 
 // F64 gives the stored bits of a double-precision float.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func F64(u uint64) V {
 	return Stored(new(big.Int).SetUint64(u), QwordBits, KU)
 }
 
 // FPOperands gives the operands of the FP tests: the special values, then random bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPOperands(r *rand.Rand) []uint32 {
 	special := []uint32{
 		TestPosZero, TestNegZero, TestPosInf, TestNegInf, TestDenormal, TestMaxF32,
@@ -52,6 +64,9 @@ func FPOperands(r *rand.Rand) []uint32 {
 }
 
 // SameF32 tells whether the bits are the float of Go, or a NaN when it is a NaN.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SameF32(got V, want float32) bool {
 	g := uint32(got.Bits(DwordBits).Uint64() & math.MaxUint32)
 	if math.IsNaN(float64(want)) {
@@ -63,6 +78,9 @@ func SameF32(got V, want float32) bool {
 
 // TestFPArith compares FPAdd, FPSub, FPMul, FPDiv and FPMulAdd of single precision with
 // the arithmetic of Go, which rounds to nearest even like FPCR zero.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestFPArith(t *testing.T) {
 	t.Parallel()
 
@@ -116,6 +134,9 @@ func TestFPArith(t *testing.T) {
 }
 
 // TestFPDouble compares FPMulAdd of double precision with math.FMA.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestFPDouble(t *testing.T) {
 	t.Parallel()
 
@@ -147,6 +168,9 @@ func TestFPDouble(t *testing.T) {
 }
 
 // TestFPSpecial checks the NaN, zero and flush rules of Arm.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestFPSpecial(t *testing.T) {
 	t.Parallel()
 

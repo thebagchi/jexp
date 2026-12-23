@@ -12,11 +12,18 @@ import (
 )
 
 // SmallConfig is a small model for the tests.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SmallConfig() Config {
 	return NewConfig(16, 11).WithLayers(2, 2, 8).WithBias(true)
 }
 
 // TestSaveLoad saves a model with the AdamW state, loads it again and compares all values.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestSaveLoad(t *testing.T) {
 	t.Parallel()
 
@@ -65,6 +72,9 @@ func TestSaveLoad(t *testing.T) {
 
 // TrainedModel gives a model with a size of several parts of IoChunk values, and with an AdamW
 // state.
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 func TrainedModel() *GPT {
 	m := New(NewConfig(64, 1000).WithLayers(2, 4, 128).WithBias(true))
 	m.InitWeights(7)
@@ -79,6 +89,9 @@ func TrainedModel() *GPT {
 }
 
 // CheckLoaded compares a loaded model and its info with the model want.
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 func CheckLoaded(t *testing.T, want, got *GPT, info Info) {
 	t.Helper()
 
@@ -97,6 +110,9 @@ func CheckLoaded(t *testing.T, want, got *GPT, info Info) {
 
 // TestLoadWith loads a model with different numbers of goroutines, with and without the AdamW
 // state.
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 func TestLoadWith(t *testing.T) {
 	t.Parallel()
 
@@ -139,6 +155,9 @@ func TestLoadWith(t *testing.T) {
 }
 
 // TestLoadKernels loads with an unknown kernel set: LoadWith must give an error.
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 func TestLoadKernels(t *testing.T) {
 	t.Parallel()
 
@@ -155,6 +174,9 @@ func TestLoadKernels(t *testing.T) {
 
 // TestDamagedFile loads files with a wrong size, and with impossible sizes in the header.
 // LoadWith must give ErrModelFile before it asks for the memory.
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 func TestDamagedFile(t *testing.T) {
 	t.Parallel()
 
@@ -203,6 +225,9 @@ func TestDamagedFile(t *testing.T) {
 
 // TestSizeOverflow checks a header whose number of parameters is 2^64 / 4: the size in bytes
 // overflows to that of a file with no parameters.
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 func TestSizeOverflow(t *testing.T) {
 	t.Parallel()
 
@@ -221,16 +246,25 @@ func TestSizeOverflow(t *testing.T) {
 }
 
 // ErrBroken is the error of BrokenReader.
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 var (
 	ErrBroken = errors.New("broken disk")
 )
 
 // BrokenReader gives an error for all reads from position at.
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 type BrokenReader struct {
 	at int64
 }
 
 // ReadAt gives zeros, or ErrBroken.
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 func (r BrokenReader) ReadAt(p []byte, off int64) (int, error) {
 	if off+int64(len(p)) > r.at {
 		return 0, ErrBroken
@@ -240,6 +274,9 @@ func (r BrokenReader) ReadAt(p []byte, off int64) (int, error) {
 }
 
 // TestReadError checks that an error in the last part is the error of ReadState.
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 func TestReadError(t *testing.T) {
 	t.Parallel()
 
@@ -257,6 +294,9 @@ func TestReadError(t *testing.T) {
 }
 
 // TestLoadBadFile loads a file that is not a model file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestLoadBadFile(t *testing.T) {
 	t.Parallel()
 

@@ -15,18 +15,27 @@ import (
 // QuantTol is the largest difference between the outputs of a quantized model and of a
 // float32 model with the decoded weights, relative to 1 + |value|: only the order of the
 // float32 sums differs.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 const (
 	QuantTol = 1e-4
 )
 
 // QuantConfig is a model that each kind can quantize: n_embd 128 (one Q1 block), and a
 // vocabulary that is not a multiple of 4 (an lm_head row after the last dot4).
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func QuantConfig() Config {
 	return NewConfig(16, 67).WithLayers(2, 4, 128).WithBias(true)
 }
 
 // DecodedTwin gives a float32 model with the decoded weights of the quantized model q;
 // the other tensors are those of q.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func DecodedTwin(q *GPT) *GPT {
 	m := New(q.cfg)
 
@@ -48,6 +57,9 @@ func DecodedTwin(q *GPT) *GPT {
 
 // QuantPair gives a model quantized with kind, and its float32 twin with the decoded
 // weights. Both use 2 goroutines, so that 8 rows or more take the blocked product.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func QuantPair(t *testing.T, kind algo.QKind) (*GPT, *GPT) {
 	t.Helper()
 
@@ -66,6 +78,9 @@ func QuantPair(t *testing.T, kind algo.QKind) (*GPT, *GPT) {
 }
 
 // Close tells if got is want within QuantTol.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func Close(got, want float32) bool {
 	return math.Abs(float64(got-want)) <= QuantTol*(1+math.Abs(float64(want)))
 }
@@ -73,6 +88,10 @@ func Close(got, want float32) bool {
 // TestQuantForward compares the losses and the last logits of quantized models with
 // their float32 twins, each kind: B*T = 1 row (quantized dot4), 5 rows (dot4 with the
 // decoded rows, DecodeRows) and 64 rows (blocked product).
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-22 17:55: decode quantized rows once for prompts (NEON decode kernels)
 func TestQuantForward(t *testing.T) {
 	t.Parallel()
 
@@ -136,6 +155,9 @@ func TestQuantForward(t *testing.T) {
 // IntDotTol is the largest difference between the logits of a quantized model with the
 // integer dot products and of its float32 twin, relative to 1 + |value|: the 8-bit
 // activations.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
 const (
 	IntDotTol = 0.05
 )
@@ -144,6 +166,10 @@ const (
 // float32 twins. The logits without targets have few rows (dot4 path): they come from the
 // integer kernels, and they are near the float32 ones, but not the same. The loss of B*T =
 // 64 rows takes the blocked product: it is the float32 one (QuantTol).
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
+//   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
 func TestIntDotForward(t *testing.T) {
 	t.Parallel()
 
@@ -183,6 +209,9 @@ func TestIntDotForward(t *testing.T) {
 
 // CheckIntLogits fails the test if a logit of got is farther than IntDotTol from want; it
 // tells if all logits are the same (Close).
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
 func CheckIntLogits(t *testing.T, name string, got, want []float32) bool {
 	t.Helper()
 
@@ -200,6 +229,9 @@ func CheckIntLogits(t *testing.T, name string, got, want []float32) bool {
 }
 
 // TestQuantLimits checks what a quantized model cannot do, and its sizes.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func TestQuantLimits(t *testing.T) {
 	t.Parallel()
 
@@ -235,6 +267,9 @@ func TestQuantLimits(t *testing.T) {
 
 // TestQuantKinds checks the kind of each quantized tensor: wte is Q8_0 when the kind is
 // Q4_0 or Q1_0, the other tensors have the kind.
+//
+// Revisions:
+//   - 2026-12-22 21:28: initial creation
 func TestQuantKinds(t *testing.T) {
 	t.Parallel()
 
@@ -256,6 +291,9 @@ func TestQuantKinds(t *testing.T) {
 }
 
 // TestCropQuantized crops the context of a quantized model and compares the logits.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func TestCropQuantized(t *testing.T) {
 	t.Parallel()
 
@@ -279,6 +317,9 @@ func TestCropQuantized(t *testing.T) {
 // TestCropTeam checks that a cropped model has its own Team with the settings of the
 // model: the cleanup of the model stops the Team of the model, also while the cropped
 // model still runs.
+//
+// Revisions:
+//   - 2026-12-22 21:28: initial creation
 func TestCropTeam(t *testing.T) {
 	t.Parallel()
 
@@ -303,6 +344,11 @@ func TestCropTeam(t *testing.T) {
 // BenchmarkQuantForward measures Forward of a model with n_embd 768 (2 layers, vocabulary
 // 8192) for 1, 16 and 64 tokens (last logits), float32 and each kind; for the kinds also
 // with the integer dot products (<kind>int) for 1 and 16 tokens (few rows).
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
+//   - 2026-12-22 17:55: decode quantized rows once for prompts (NEON decode kernels)
 func BenchmarkQuantForward(b *testing.B) {
 	const tokens = 64
 
@@ -344,6 +390,9 @@ func BenchmarkQuantForward(b *testing.B) {
 }
 
 // BenchIntForward measures Forward of m with the integer dot products for 1 and 16 tokens.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
 func BenchIntForward(b *testing.B, m *GPT, x []int32, name string) {
 	b.Helper()
 
@@ -362,6 +411,9 @@ func BenchIntForward(b *testing.B, m *GPT, x []int32, name string) {
 
 // GeluCase is one case of TestForwardGelu: the kernel set, the kind of the weights (0 for
 // float32), the integer dot products, the rows n and the output columns oc.
+//
+// Revisions:
+//   - 2026-12-23 19:48: initial creation
 type GeluCase struct {
 	kern   *algo.Kernels
 	kind   algo.QKind
@@ -373,6 +425,9 @@ type GeluCase struct {
 // and the next product (IntInput takes the blocks of ForwardGelu) with the next product after
 // them: float32 and Q4 weights, the integer dot products off and on, 1, 5 and 30 rows (30:
 // the blocked product), and 128 and 100 output columns (100: no blocks, float32 only).
+//
+// Revisions:
+//   - 2026-12-23 19:48: initial creation
 func TestForwardGelu(t *testing.T) {
 	t.Parallel()
 
@@ -391,6 +446,9 @@ func TestForwardGelu(t *testing.T) {
 
 // Run checks one case: c_fc with GELU, then c_proj, as in BlockForward. Then it changes
 // the GELU values: the next product converts them again (the blocks are used one time).
+//
+// Revisions:
+//   - 2026-12-23 19:48: initial creation
 func (gc GeluCase) Run(t *testing.T, rng *rand.Rand) {
 	t.Helper()
 
@@ -441,6 +499,9 @@ func (gc GeluCase) Run(t *testing.T, rng *rand.Rand) {
 }
 
 // String names the case.
+//
+// Revisions:
+//   - 2026-12-23 19:48: initial creation
 func (gc GeluCase) String() string {
 	return fmt.Sprintf("%s %v int %v n %d oc %d", gc.kern.Name(), gc.kind, gc.intDot, gc.n,
 		gc.oc)
@@ -448,6 +509,9 @@ func (gc GeluCase) String() string {
 
 // GeluBuffers gives the outputs of c_fc (n x oc), of the GELU (n x oc) and of c_proj
 // (n x c).
+//
+// Revisions:
+//   - 2026-12-23 19:48: initial creation
 func GeluBuffers(n, oc, c int) [3][]float32 {
 	return [3][]float32{make([]float32, n*oc), make([]float32, n*oc), make([]float32, n*c)}
 }
@@ -456,6 +520,9 @@ func GeluBuffers(n, oc, c int) [3][]float32 {
 // row (the parts of ForwardGelu are multiples of QBlock8 values, thus no part has a
 // shorter tail than the row; a SIMD kernel calculates the tail of a call with other
 // bits), else GeluForward of the Pool.
+//
+// Revisions:
+//   - 2026-12-23 19:48: initial creation
 func GeluRows(d MatmulDims, gelu, out []float32) {
 	if d.n >= TileRows*d.pool.threads || d.oc%algo.QBlock8 != 0 {
 		d.pool.GeluForward(gelu, out)
@@ -470,6 +537,9 @@ func GeluRows(d MatmulDims, gelu, out []float32) {
 
 // GeluAffine gives a random weight of shape[0] rows of shape[1] values with a bias,
 // quantized as kind (float32 for 0).
+//
+// Revisions:
+//   - 2026-12-23 19:48: initial creation
 func GeluAffine(t *testing.T, rng *rand.Rand, kind algo.QKind, shape [2]int) Affine {
 	t.Helper()
 
@@ -493,7 +563,7 @@ func GeluAffine(t *testing.T, rng *rand.Rand, kind algo.QKind, shape [2]int) Aff
 // and 3 rows are the same bit for bit with and without the copy.
 //
 // Revisions:
-//   - 2026-12-23 20:15: initial creation
+//   - 2026-12-23 22:08: initial creation
 func TestPackQuant(t *testing.T) {
 	t.Parallel()
 

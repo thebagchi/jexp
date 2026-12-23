@@ -8,6 +8,9 @@ import (
 // The intrinsics whose entries in the Arm data have a wrong instruction: the compares,
 // whose operands are in an order that does not match the registers of a and b, the
 // conversions of half precision to and from 32 and 64-bit integers, and two mnemonics.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	CompareRe  = regexp.MustCompile(`^vc(a?)(ge|gt|le|lt)[qhsd]?_`)
 	CvthFromRe = regexp.MustCompile(`^vcvth_(?:n_)?f16_[su](32|64)$`)
@@ -15,11 +18,17 @@ var (
 )
 
 // FCMZeroOp is the operation of the compares of floats with zero.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	FCMZeroOp = OpIDPrefix + "00030"
 )
 
 // Fix corrects the entry of an intrinsic where the Arm data is wrong, and gives it.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Fix(in *In) *In {
 	if len(in.instrs) != 1 {
 		return in
@@ -47,6 +56,9 @@ func Fix(in *In) *In {
 }
 
 // FixRdm gives vqrdmlah SQRDMLAH and vqrdmlsh SQRDMLSH: the data swaps some of them.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FixRdm(in *In, ins *Instr) {
 	switch {
 	case strings.HasPrefix(in.name, "vqrdmlah") && ins.mnem == "SQRDMLSH":
@@ -58,6 +70,9 @@ func FixRdm(in *In, ins *Instr) {
 
 // FixCompare puts the operands of a compare of two registers in the order of the
 // intrinsic: a then b for ge and gt, b then a for le and lt.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FixCompare(in *In, ins *Instr) {
 	parts := strings.Split(ins.ops, ",")
 	if len(parts) != 3 || len(in.args) != 2 || strings.Contains(ins.ops, "#") {
@@ -83,6 +98,9 @@ func FixCompare(in *In, ins *Instr) {
 // FixCvth puts the integer of 32 or 64 bits of a conversion to or from half precision
 // in a general register: SCVTF Hd, Wn and FCVTZS Wd, Hn, not Hn and Hd. The forms of
 // FPRCVT, with Sd or Dd, are right.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FixCvth(in *In, ins *Instr) {
 	gpr := map[string]string{"32": "W", "64": "X"}
 

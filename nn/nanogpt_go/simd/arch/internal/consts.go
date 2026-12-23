@@ -1,6 +1,9 @@
 package internal
 
 // The truth values of the pseudocode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	TRUE  = 1
 	FALSE = 0
@@ -8,6 +11,9 @@ const (
 
 // The rounding controls of an immediate (_MM_FROUND_*), and the rounding field of MXCSR
 // (_MM_ROUND_*).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	MM_FROUND_TO_NEAREST_INT = 0x0
 	MM_FROUND_TO_NEG_INF     = 0x1
@@ -25,6 +31,9 @@ const (
 )
 
 // The compare predicates of the floats (_CMP_*), as Cmp takes them.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	CMP_EQ_OQ    = 0x00
 	CMP_LT_OS    = 0x01
@@ -62,6 +71,9 @@ const (
 
 // The compare predicates of the integers (_MM_CMPINT_*), as Cmp takes them: CmpIntBase
 // plus the predicate of the instruction.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	MM_CMPINT_EQ    = CmpIntBase + CmpIntEQ
 	MM_CMPINT_LT    = CmpIntBase + CmpIntLT
@@ -74,6 +86,9 @@ const (
 )
 
 // The default value of MXCSR: all exceptions masked, round to nearest, no DAZ or FZ.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	MXCSRDefault = 0x1F80
 )

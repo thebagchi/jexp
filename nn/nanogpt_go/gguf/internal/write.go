@@ -13,12 +13,19 @@ import (
 )
 
 // FileMode is the mode of a new GGUF file.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	FileMode = 0o644
 )
 
 // Builder is a GGUF file in memory: the keys in the order of Set, and the tensors in the
 // order of AddTensor.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 type Builder struct {
 	keys    []KeyValue
 	index   map[string]int
@@ -28,6 +35,10 @@ type Builder struct {
 
 // OutTensor is a tensor for Write: the name, the sizes, the type, the values and the number of
 // bytes in the file. Write changes the values into the type.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 type OutTensor struct {
 	name string
 	dims []uint64
@@ -38,12 +49,19 @@ type OutTensor struct {
 
 // WindowParts is the number of parts for each goroutine that the writer converts before it
 // writes them.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 const (
 	WindowParts = 4
 )
 
 // Writer writes the values of the file and counts the bytes. threads is the number of
 // goroutines that convert the tensors; buf has the bytes of the parts of a tensor.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 type Writer struct {
 	w       *bufio.Writer
 	n       uint64
@@ -53,6 +71,10 @@ type Writer struct {
 }
 
 // NewBuilder gives an empty GGUF file.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func NewBuilder() *Builder {
 	return &Builder{
 		keys:    nil,
@@ -64,12 +86,18 @@ func NewBuilder() *Builder {
 
 // SetThreads sets the number of goroutines that convert the tensors; less than 1 gives one for
 // each CPU, as NewBuilder does.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func (b *Builder) SetThreads(n int) {
 	b.threads = ThreadCount(n)
 }
 
 // Set sets a key. The value must be a type that Open gives: uint8 ... float64, bool,
 // string, or a slice of one of them. A second Set of the same key changes its value.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (b *Builder) Set(key string, value any) {
 	if i, ok := b.index[key]; ok {
 		b.keys[i].value = value
@@ -85,6 +113,12 @@ func (b *Builder) Set(key string, value any) {
 // values x, written as type t. x must not change before Write.
 //
 // Benchmark: BenchmarkExport.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func (b *Builder) AddTensor(name string, dims []int, t Type, x []float32) error {
 	var (
 		n  = 1
@@ -113,6 +147,9 @@ func (b *Builder) AddTensor(name string, dims []int, t Type, x []float32) error 
 
 // Write writes the file to path: first to a temporary file in the same folder, then it
 // renames the file.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (b *Builder) Write(path string) error {
 	tmp, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".tmp*")
 	if err != nil {
@@ -145,6 +182,11 @@ func (b *Builder) Write(path string) error {
 }
 
 // Encode writes the file to out.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func (b *Builder) Encode(out io.Writer) error {
 	var (
 		w     = NewWriter(out, b.threads)
@@ -190,6 +232,9 @@ func (b *Builder) Encode(out io.Writer) error {
 }
 
 // Alignment gives the value of general.alignment, or DefaultAlignment.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (b *Builder) Alignment() uint64 {
 	if i, ok := b.index[AlignmentKey]; ok {
 		if v, ok := b.keys[i].value.(uint32); ok && v != 0 && v&(v-1) == 0 {
@@ -201,6 +246,9 @@ func (b *Builder) Alignment() uint64 {
 }
 
 // NewWriter gives a writer to out that converts the tensors with threads goroutines.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func NewWriter(out io.Writer, threads int) *Writer {
 	return &Writer{w: bufio.NewWriter(out), n: 0, err: nil, threads: threads, buf: nil}
 }
@@ -209,6 +257,9 @@ func NewWriter(out io.Writer, threads int) *Writer {
 // parts, then the window goes to the file.
 //
 // Benchmark: BenchmarkEncodeFile, BenchmarkThreads.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func (w *Writer) Tensor(t *OutTensor) {
 	var (
 		info   = TypeInfos()[t.typ]
@@ -241,6 +292,11 @@ func (w *Writer) Tensor(t *OutTensor) {
 // writes bytes as they are: binary.Write makes a copy, which is large for a tensor.
 //
 // Benchmark: BenchmarkEncodeFile.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
 func (w *Writer) Put(values ...any) {
 	for _, v := range values {
 		if w.err != nil {
@@ -258,6 +314,10 @@ func (w *Writer) Put(values ...any) {
 }
 
 // String writes a string: a uint64 length and the bytes.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
 func (w *Writer) String(s string) {
 	if w.err != nil {
 		return
@@ -271,6 +331,9 @@ func (w *Writer) String(s string) {
 }
 
 // Pad writes zero bytes up to a multiple of align.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (w *Writer) Pad(align uint64) {
 	if n := Align(w.n, align) - w.n; n > 0 {
 		w.Put(make([]byte, n))
@@ -280,6 +343,10 @@ func (w *Writer) Pad(align uint64) {
 // Value writes the type and the value of a key.
 //
 // Benchmark: BenchmarkEncodeFile.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (w *Writer) Value(v any) error {
 	if s, ok := v.([]string); ok {
 		w.Put(uint32(ValueArray), uint32(ValueString), uint64(len(s)))
@@ -315,6 +382,9 @@ func (w *Writer) Value(v any) error {
 }
 
 // KindTypes gives the value type of each kind of Go value that Write can write.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func KindTypes() map[reflect.Kind]ValueType {
 	return map[reflect.Kind]ValueType{
 		reflect.Uint8:   ValueUint8,
@@ -334,6 +404,9 @@ func KindTypes() map[reflect.Kind]ValueType {
 
 // ValueTypeOf gives the value type of a value that Write can write; for a slice also the
 // type of its elements. A slice of strings is written by Writer.Value.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func ValueTypeOf(v any) (ValueType, ValueType, bool) {
 	rt := reflect.TypeOf(v)
 	if rt == nil {
@@ -355,6 +428,9 @@ func ValueTypeOf(v any) (ValueType, ValueType, bool) {
 }
 
 // SliceLen gives the length of a slice.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func SliceLen(v any) int {
 	return reflect.ValueOf(v).Len()
 }

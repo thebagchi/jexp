@@ -12,6 +12,11 @@ import (
 // float64 sum of the decoded weights times the decoded x, for Q8, Q4 and Q1 and several
 // widths. It also checks the error against the float32 x: at most half a step of x for
 // each value.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
+//   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
+//   - 2026-12-23 17:46: integer dot4 writes the sums into the output
 func TestDot4Int(t *testing.T) {
 	t.Parallel()
 
@@ -57,6 +62,9 @@ func TestDot4Int(t *testing.T) {
 // IntWant holds for each row of a matrix: the float64 dot of the decoded weights with
 // the decoded QVector, the sum of the sizes of its products, and the largest error
 // against the float32 x (half a step of x for each value).
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
 type IntWant struct {
 	dots   []float64
 	sizes  []float64
@@ -64,6 +72,9 @@ type IntWant struct {
 }
 
 // NewIntWant gives the IntWant of m with x and its QVector v.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
 func NewIntWant(m *QMatrix, x []float32, v QVector) IntWant {
 	var (
 		dots   = make([]float64, m.rows)
@@ -97,6 +108,9 @@ func NewIntWant(m *QMatrix, x []float32, v QVector) IntWant {
 
 // Check fails the test if got is not the dot of row r, with the tolerance QuantTol of its
 // size.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
 func (w IntWant) Check(t *testing.T, name string, got float64, r int) {
 	t.Helper()
 
@@ -108,6 +122,9 @@ func (w IntWant) Check(t *testing.T, name string, got float64, r int) {
 // CheckKernel checks the integer dot4 of k for each 4 rows of m and v against w: with the
 // arguments of Dot4IntArgs, and with the arguments of the rows before moved by NextRows
 // and SetIntX.
+//
+// Revisions:
+//   - 2026-12-23 17:46: initial creation
 func (w IntWant) CheckKernel(t *testing.T, k *Kernels, m *QMatrix, v QVector) {
 	t.Helper()
 
@@ -146,6 +163,10 @@ func (w IntWant) CheckKernel(t *testing.T, k *Kernels, m *QMatrix, v QVector) {
 
 // TestQVector checks Set (the blocks of EncodeQ8), Part and the panics for sizes that do
 // not fit.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
+//   - 2026-12-23 19:48: GELU and the Q8 blocks of c_proj in the parts of c_fc
 func TestQVector(t *testing.T) {
 	t.Parallel()
 
@@ -181,6 +202,9 @@ func TestQVector(t *testing.T) {
 
 // CheckSetPart checks that SetLen and SetPart of the parts of x in another order give v
 // (Set of x).
+//
+// Revisions:
+//   - 2026-12-23 19:48: initial creation
 func CheckSetPart(t *testing.T, x []float32, v QVector) {
 	t.Helper()
 
@@ -197,6 +221,12 @@ func CheckSetPart(t *testing.T, x []float32, v QVector) {
 
 // CheckQVectorPanics checks that Set, Part, SetLen, SetPart and Dot4IntArgs panic for
 // sizes and kinds that do not fit.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
+//   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
+//   - 2026-12-23 17:46: integer dot4 writes the sums into the output
+//   - 2026-12-23 19:48: GELU and the Q8 blocks of c_proj in the parts of c_fc
 func CheckQVectorPanics(t *testing.T, v QVector) {
 	t.Helper()
 
@@ -239,6 +269,9 @@ func CheckQVectorPanics(t *testing.T, v QVector) {
 
 // LastIntArgs gives the integer dot4 arguments of the last 4 rows of m, with a vector of
 // zeros.
+//
+// Revisions:
+//   - 2026-12-23 17:46: initial creation
 func (m *QMatrix) LastIntArgs() *QDotArgs {
 	var (
 		a QDotArgs
@@ -252,6 +285,9 @@ func (m *QMatrix) LastIntArgs() *QDotArgs {
 }
 
 // Panics tells if f panics.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
 func Panics(f func()) bool {
 	var panicked bool
 
@@ -267,6 +303,9 @@ func Panics(f func()) bool {
 }
 
 // TestAuxHasBit reads the feature bits from an auxiliary vector.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
 func TestAuxHasBit(t *testing.T) {
 	t.Parallel()
 
@@ -279,6 +318,9 @@ func TestAuxHasBit(t *testing.T) {
 }
 
 // BenchmarkQVector measures QVector.Set for the widths of GPT-2 (768 and 3072 values).
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
 func BenchmarkQVector(b *testing.B) {
 	for _, n := range []int{BenchC, BenchH} {
 		x := RandomSlice(BenchRng(), n)

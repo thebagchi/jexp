@@ -15,12 +15,18 @@ import (
 )
 
 // ErrVocabSize is the error for a vocabulary with too many tokens for a PairTable.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrVocabSize = errors.New("too many tokens in the vocabulary")
 )
 
 // The layout of an entry of PairTable: the two ids and the id of the joined token, IDBits
 // bits each. NoEntry is an empty entry: no real entry has its top bit set.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	IDBits  = 21
 	IDMask  = 1<<IDBits - 1
@@ -28,11 +34,18 @@ const (
 )
 
 // HashFactor is the multiplier of the hash functions: 2^64 divided by the golden ratio.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	HashFactor = 0x9e3779b97f4a7c15
 )
 
 // WordBytes is the number of bytes in a part of a WordKey. A key has two parts.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-20 20:39: build the vocabulary faster
 const (
 	WordBytes = 8
 	MaxWord   = 2 * WordBytes
@@ -42,17 +55,26 @@ const (
 
 // SpareKeys sets the size of a table: one entry more for each SpareKeys keys. Then at least
 // 25% of the entries stay empty.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	SpareKeys = 3
 )
 
 // TableBits gives log2 of the number of entries of a table for n keys.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TableBits(n int) int {
 	return bits.Len(uint(n + n/SpareKeys))
 }
 
 // MaxMoves is the number of entries that NewPairTable moves for a new entry before it starts
 // again with a different factor. SecondShift selects the bits of a hash for the second place.
+//
+// Revisions:
+//   - 2026-12-20 21:07: initial creation
 const (
 	MaxMoves    = 500
 	SecondShift = 24
@@ -60,6 +82,10 @@ const (
 
 // PairTable gives the token that two tokens make together. Each entry is in one of the two
 // places of its key.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-20 21:07: find token pairs without a loop
 type PairTable struct {
 	entries []uint64
 	factor  uint64
@@ -69,6 +95,11 @@ type PairTable struct {
 // NewPairTable makes the table of a list of entries (PairEntry). If some have the same pair,
 // it keeps the first one. Less than half of the places are full, thus almost always one of
 // the first factors is good.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-20 21:07: find token pairs without a loop
 func NewPairTable(entries []uint64) PairTable {
 	var (
 		size = bits.Len(uint(len(entries) + len(entries)))
@@ -89,6 +120,9 @@ func NewPairTable(entries []uint64) PairTable {
 // Fill puts the entries into the empty table. It gives false if one has no place.
 //
 // Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-20 21:07: initial creation
 func (t *PairTable) Fill(entries []uint64) bool {
 	for i := range t.entries {
 		t.entries[i] = NoEntry
@@ -119,6 +153,9 @@ func (t *PairTable) Fill(entries []uint64) bool {
 // on. It gives false after MaxMoves moves.
 //
 // Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-20 21:07: initial creation
 func (t *PairTable) Put(e, place uint64) bool {
 	for range MaxMoves {
 		e, t.entries[place] = t.entries[place], e
@@ -134,6 +171,9 @@ func (t *PairTable) Put(e, place uint64) bool {
 }
 
 // Places gives the two places of a key. They can be equal.
+//
+// Revisions:
+//   - 2026-12-20 21:07: initial creation
 func (t *PairTable) Places(key uint64) (uint64, uint64) {
 	hash := key * t.factor
 
@@ -141,16 +181,25 @@ func (t *PairTable) Places(key uint64) (uint64, uint64) {
 }
 
 // JoinBits puts a token id after the bits of a key. An id is never negative.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func JoinBits(key uint64, id int32) uint64 {
 	return key<<IDBits | uint64(id) //nolint:gosec // 0 <= id < 2^IDBits
 }
 
 // PairEntry gives the entry for the tokens a and b that make the token id.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func PairEntry(a, b, id int32) uint64 {
 	return JoinBits(JoinBits(JoinBits(0, a), b), id)
 }
 
 // PairOf gives the tokens a and b of an entry, and the token id that they make.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func PairOf(e uint64) (int32, int32, int32) {
 	a, b := e>>(IDBits+IDBits)&IDMask, e>>IDBits&IDMask
 
@@ -160,6 +209,10 @@ func PairOf(e uint64) (int32, int32, int32) {
 // Find gives the token that the tokens a and b make, or NoRank. The entry of the pair has the
 // bits of key, thus the XOR of the two is the id. For all other entries it is more than IDMask.
 // The function is small enough for the compiler to put it into its callers.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-20 21:07: find token pairs without a loop
 func (t *PairTable) Find(a, b int32) int32 {
 	var (
 		pair          = uint64(a)<<IDBits | uint64(b) //nolint:gosec // ids are >= 0
@@ -177,6 +230,9 @@ func (t *PairTable) Find(a, b int32) int32 {
 
 // WordKey is a piece of at most MaxWord bytes as integers: the bytes in little-endian
 // order with zeros after the end, and the length.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type WordKey struct {
 	lo, hi uint64
 	n      int
@@ -184,12 +240,18 @@ type WordKey struct {
 
 // WordEntry is an entry of WordTable: the key and the token id. An empty entry has the
 // length 0.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type WordEntry struct {
 	key WordKey
 	id  int32
 }
 
 // WordTable gives the token of a piece of at most MaxWord bytes.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type WordTable struct {
 	entries []WordEntry
 	mask    uint64
@@ -198,6 +260,10 @@ type WordTable struct {
 
 // NewWordTable makes the table of the tokens; the id of a token is its position. It
 // leaves out the tokens with more than MaxWord bytes.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func NewWordTable(tokens [][]byte) WordTable {
 	var (
 		size = TableBits(len(tokens))
@@ -227,11 +293,17 @@ func NewWordTable(tokens [][]byte) WordTable {
 }
 
 // HashFold is the shift that brings the best bits of a product to the low half.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	HashFold = 32
 )
 
 // Hash gives the hash of a key; the top bits are the best.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *WordKey) Hash() uint64 {
 	h := k.lo * HashFactor
 	h ^= h>>HashFold ^ k.hi
@@ -240,6 +312,9 @@ func (k *WordKey) Hash() uint64 {
 }
 
 // Find gives the token of a key.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *WordTable) Find(key WordKey) (int32, bool) {
 	for i := key.Hash() >> t.shift; ; i = (i + 1) & t.mask {
 		e := &t.entries[i]
@@ -254,6 +329,9 @@ func (t *WordTable) Find(key WordKey) (int32, bool) {
 }
 
 // KeyOf gives the key of the piece text[at:end], which has 1 to MaxWord bytes.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func KeyOf(text string, at, end int) WordKey {
 	n := end - at
 	if n <= WordBytes {
@@ -271,6 +349,11 @@ func KeyOf(text string, at, end int) WordKey {
 // text has WordBytes bytes there, it reads them all at once and clears the others.
 //
 // Benchmark: BenchmarkWordTable.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func Load(text string, at, n int) uint64 {
 	if at+WordBytes <= len(text) {
 		var (
@@ -291,6 +374,9 @@ func Load(text string, at, n int) uint64 {
 
 // Cut gives the keys of the first at bytes and of the other bytes. Both must have 1 byte or
 // more.
+//
+// Revisions:
+//   - 2026-12-20 20:39: initial creation
 func (k *WordKey) Cut(at int) (WordKey, WordKey) {
 	shift := at * ByteBits
 
@@ -311,6 +397,10 @@ func (k *WordKey) Cut(at int) (WordKey, WordKey) {
 // of the tokens of v.
 //
 // Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-20 20:39: build the vocabulary faster
 func PairEntries(v *Vocab, words *WordTable) ([]uint64, error) {
 	if len(v.tokens) > IDMask {
 		return nil, fmt.Errorf("%w: %d", ErrVocabSize, len(v.tokens))
@@ -338,6 +428,9 @@ func PairEntries(v *Vocab, words *WordTable) ([]uint64, error) {
 // first parts are not tokens, thus it looks for the second part only after the first one.
 //
 // Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-20 20:39: initial creation
 func (t *WordTable) AppendPairs(entries []uint64, key WordKey, id int32) []uint64 {
 	for at := 1; at < key.n; at++ {
 		first, second := key.Cut(at)
@@ -359,6 +452,9 @@ func (t *WordTable) AppendPairs(entries []uint64, key WordKey, id int32) []uint6
 // tokens.
 //
 // Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-20 20:39: initial creation
 func AppendLongPairs(
 	entries []uint64,
 	index map[string]int32,

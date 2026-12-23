@@ -15,6 +15,10 @@ import (
 // BenchSize is the size of the vocabularies that the benchmarks train; BenchCopies is the
 // number of copies of readme.txt in the text that they encode and split; WideCopies is the
 // number of copies of WideText.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
+//   - 2026-12-22 09:57: a fixed text for the tokenizer benchmarks
 const (
 	BenchSize   = 1024
 	BenchCopies = 16
@@ -22,12 +26,18 @@ const (
 )
 
 // EntryBytes is the number of bytes of an entry of a PairTable.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 const (
 	EntryBytes = 8
 )
 
 // WideText has characters that are not ASCII, white space that is not ASCII, numbers and
 // contractions: the slow paths of the split rules.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 const (
 	WideText = "café naïve Straße 12345678 " +
 		"\u65e5\u672c\u8a9e\u306e\u6587\u7ae0\u3067\u3059\u3002" +
@@ -35,18 +45,27 @@ const (
 )
 
 // BenchKind is a kind of vocabulary with the name that the tokens command gives it.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 type BenchKind struct {
 	name string
 	kind Kind
 }
 
 // BenchVocab is a vocabulary with its name.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 type BenchVocab struct {
 	name  string
 	vocab *Vocab
 }
 
 // BenchKinds gives the kinds that the benchmarks train.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchKinds() []BenchKind {
 	return []BenchKind{
 		{name: "char", kind: KindChars},
@@ -63,6 +82,10 @@ func BenchKinds() []BenchKind {
 
 // BenchTexts gives the texts that the benchmarks encode and split: copies of readme.txt, and
 // copies of WideText.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
+//   - 2026-12-22 09:57: a fixed text for the tokenizer benchmarks
 func BenchTexts(tb testing.TB) map[string]string {
 	tb.Helper()
 
@@ -73,6 +96,9 @@ func BenchTexts(tb testing.TB) map[string]string {
 }
 
 // Gpt2 gives the vocabulary of GPT-2, or skips the benchmark if vocab/gpt2.bin is not there.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func Gpt2(tb testing.TB) *Vocab {
 	tb.Helper()
 
@@ -86,6 +112,10 @@ func Gpt2(tb testing.TB) *Vocab {
 
 // BenchVocabs trains a vocabulary of BenchSize tokens of each kind on readme.txt, and adds
 // the vocabulary of GPT-2 if vocab/gpt2.bin is there.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
+//   - 2026-12-22 09:57: a fixed text for the tokenizer benchmarks
 func BenchVocabs(tb testing.TB) []BenchVocab {
 	tb.Helper()
 
@@ -112,6 +142,10 @@ func BenchVocabs(tb testing.TB) []BenchVocab {
 
 // BenchmarkEncode measures BPE.Append with the GPT-2 vocabulary for each kernel set: the
 // text of readme.txt, and one long piece. It needs vocab/gpt2.bin.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-22 09:57: a fixed text for the tokenizer benchmarks
 func BenchmarkEncode(b *testing.B) {
 	bpe, err := NewBPE(Gpt2(b))
 	if err != nil {
@@ -142,6 +176,10 @@ func BenchmarkEncode(b *testing.B) {
 
 // BenchmarkEncodeKind measures Vocab.Encode with a vocabulary of each kind (BenchVocabs) on
 // the texts of BenchTexts. The char vocabulary encodes only readme.txt.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
+//   - 2026-12-22 09:57: a fixed text for the tokenizer benchmarks
 func BenchmarkEncodeKind(b *testing.B) {
 	texts := BenchTexts(b)
 
@@ -166,6 +204,10 @@ func BenchmarkEncodeKind(b *testing.B) {
 
 // BenchmarkDecode measures Vocab.Decode with a vocabulary of each kind on the tokens of
 // readme.txt. The bytes are the bytes of the text.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
+//   - 2026-12-22 09:57: a fixed text for the tokenizer benchmarks
 func BenchmarkDecode(b *testing.B) {
 	text := BenchTexts(b)["readme"]
 
@@ -186,6 +228,10 @@ func BenchmarkDecode(b *testing.B) {
 }
 
 // BenchmarkTrain measures Train for each kind on readme.txt, with BenchSize tokens.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
+//   - 2026-12-22 09:57: a fixed text for the tokenizer benchmarks
 func BenchmarkTrain(b *testing.B) {
 	text := ReadReadme(b)
 
@@ -204,6 +250,10 @@ func BenchmarkTrain(b *testing.B) {
 
 // BenchmarkTrainThreads measures the training of KindUnigram on readme.txt with different
 // numbers of goroutines.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
+//   - 2026-12-22 09:57: a fixed text for the tokenizer benchmarks
 func BenchmarkTrainThreads(b *testing.B) {
 	text := ReadReadme(b)
 
@@ -223,6 +273,11 @@ func BenchmarkTrainThreads(b *testing.B) {
 }
 
 // BenchmarkCountWords measures CountWords with each split rule on readme.txt.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
+//   - 2026-12-20 21:44: split text with wide characters faster
+//   - 2026-12-22 09:57: a fixed text for the tokenizer benchmarks
 func BenchmarkCountWords(b *testing.B) {
 	text := BenchTexts(b)["readme"]
 
@@ -240,12 +295,20 @@ func BenchmarkCountWords(b *testing.B) {
 }
 
 // RuleName gives the name of a split rule for the name of a benchmark.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func RuleName(rule Rule) string {
 	return [...]string{"gpt2", "words", "gpt4", "qwen2", "qwen35"}[rule]
 }
 
 // BenchmarkSplit measures Splitter.Reset and Splitter.Next with each split rule and kernel
 // set on the texts of BenchTexts.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
+//   - 2026-12-20 21:44: split text with wide characters faster
+//   - 2026-12-22 11:19: split the text into pieces faster
 func BenchmarkSplit(b *testing.B) {
 	texts := BenchTexts(b)
 
@@ -270,6 +333,9 @@ func BenchmarkSplit(b *testing.B) {
 }
 
 // BenchmarkRuneClasses measures NewRuneClasses. The bytes are the characters of Unicode.
+//
+// Revisions:
+//   - 2026-12-20 21:44: initial creation
 func BenchmarkRuneClasses(b *testing.B) {
 	b.SetBytes(unicode.MaxRune + 1)
 
@@ -280,6 +346,9 @@ func BenchmarkRuneClasses(b *testing.B) {
 
 // BenchmarkNewVocab measures NewVocab, which makes the encoder, for each vocabulary of
 // BenchVocabs. The bytes are the bytes of the tokens.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkNewVocab(b *testing.B) {
 	for _, v := range BenchVocabs(b) {
 		b.Run(v.name, func(b *testing.B) {
@@ -296,6 +365,9 @@ func BenchmarkNewVocab(b *testing.B) {
 }
 
 // TokenLen gives the number of bytes of all tokens of a vocabulary.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func TokenLen(v *Vocab) int {
 	n := 0
 
@@ -308,6 +380,9 @@ func TokenLen(v *Vocab) int {
 
 // BenchmarkVocabFile measures Vocab.Bytes and ParseVocab (which makes the encoder) with the
 // vocabulary of GPT-2 and a unigram vocabulary, which has values.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkVocabFile(b *testing.B) {
 	unigram, err := Train(KindUnigram, ReadReadme(b), BenchSize)
 	if err != nil {
@@ -341,6 +416,9 @@ func BenchmarkVocabFile(b *testing.B) {
 }
 
 // BenchmarkTokenBytes measures Vocab.TokenBytes with the vocabulary of GPT-2.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkTokenBytes(b *testing.B) {
 	v := Gpt2(b)
 
@@ -352,6 +430,9 @@ func BenchmarkTokenBytes(b *testing.B) {
 }
 
 // BenchmarkMerges measures Vocab.Merges with the vocabulary of GPT-2.
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 func BenchmarkMerges(b *testing.B) {
 	v := Gpt2(b)
 
@@ -364,6 +445,10 @@ func BenchmarkMerges(b *testing.B) {
 
 // BenchmarkPairTable measures PairTable.Find for all pairs of the GPT-2 vocabulary. The
 // bytes are the bytes of the entries.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
+//   - 2026-12-20 20:39: build the vocabulary faster
 func BenchmarkPairTable(b *testing.B) {
 	var (
 		v     = Gpt2(b)
@@ -389,6 +474,10 @@ func BenchmarkPairTable(b *testing.B) {
 
 // BenchmarkPairNumbers measures PairNumbers.Number for all pairs of GPT-2 tokens of readme.txt,
 // in a new small table: it grows, as the trainer needs it.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
+//   - 2026-12-22 09:57: a fixed text for the tokenizer benchmarks
 func BenchmarkPairNumbers(b *testing.B) {
 	text := ReadReadme(b)
 
@@ -409,6 +498,9 @@ func BenchmarkPairNumbers(b *testing.B) {
 
 // BenchmarkPairQueue measures PairQueue.Push and PairQueue.Pop: all tokens of GPT-2 as the
 // texts of the pairs, with counts that are often equal. The bytes are the bytes of the items.
+//
+// Revisions:
+//   - 2026-12-21 22:15: initial creation
 func BenchmarkPairQueue(b *testing.B) {
 	var (
 		tokens = Gpt2(b).tokens
@@ -438,6 +530,9 @@ func BenchmarkPairQueue(b *testing.B) {
 
 // BenchmarkWordTable measures KeyOf and WordTable.Find for the tokens of the GPT-2
 // vocabulary that have at most MaxWord bytes.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkWordTable(b *testing.B) {
 	var (
 		v     = Gpt2(b)
@@ -464,6 +559,10 @@ func BenchmarkWordTable(b *testing.B) {
 
 // BenchmarkTrie measures Trie.Longest at each position of readme.txt with the tokens of a
 // unigram vocabulary.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
+//   - 2026-12-22 09:57: a fixed text for the tokenizer benchmarks
 func BenchmarkTrie(b *testing.B) {
 	text := ReadReadme(b)
 

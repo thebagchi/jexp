@@ -14,11 +14,17 @@ import (
 // Dot4NEONAsm is the assembly part of Dot4NEON: the first len(w) floats, a multiple
 // of 8. The caller checks the bounds.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //go:noescape
 func Dot4NEONAsm(x []float32, stride int, w []float32, sums *[TileRows]float32)
 
 // Axpy4NEONAsm is the assembly part of Axpy4NEON: the first len(dst) floats, a multiple of
 // 8. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 //
 //go:noescape
 func Axpy4NEONAsm(dst, w []float32, stride int, c *[TileRows]float32)
@@ -26,11 +32,17 @@ func Axpy4NEONAsm(dst, w []float32, stride int, c *[TileRows]float32)
 // Ger4NEONAsm is the assembly part of Ger4NEON: the first len(x) floats, a multiple of
 // 8. The caller checks the bounds.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //go:noescape
 func Ger4NEONAsm(g []float32, stride int, x []float32, c *[TileRows]float32)
 
 // TileRowsNEON and TileWidthNEON are the size of the tile of the neon set: 8 rows and
 // 12 columns (24 sums in registers).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	TileRowsNEON  = 8
 	TileWidthNEON = 12
@@ -38,12 +50,18 @@ const (
 
 // TileNarrowNEON is the number of columns of the narrow tile of the neon set
 // (TileNEON8x8): the panel at the edge of C.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	TileNarrowNEON = 8
 )
 
 // ErrTileLayout is the panic value for a tile that is not in the layout of
 // TileNEON8x12Asm.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrTileLayout = errors.New("the A of the tile is not packed for the 8 x 12 kernel")
 )
@@ -52,22 +70,34 @@ var (
 // next to each other (aRow 1, any aK), B with the 12 floats of each k next to each other
 // (any bStride). The caller checks the bounds and the layout.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //go:noescape
 func TileNEON8x12Asm(t *TileArgs)
 
 // TileNEON8x8Asm is TileNEON8x12Asm for 8 columns (the narrow kernel of TileNEON8x8). The
 // caller checks the bounds and the layout.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //go:noescape
 func TileNEON8x8Asm(t *TileArgs)
 
 // PackRowsLanes is the number of k values in one step of PackRows8NEONAsm.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	PackRowsLanes = 4
 )
 
 // PackRows8NEONAsm is the assembly part of PackRowsNEON: 8 rows, k a multiple of 4. The
 // caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 //
 //go:noescape
 func PackRows8NEONAsm(ap, a []float32, row, k int)
@@ -76,6 +106,10 @@ func PackRows8NEONAsm(ap, a []float32, row, k int)
 // the rest in Go.
 //
 // Benchmark: BenchmarkPackRows.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func PackRowsNEON(ap, a []float32, row, k int) {
 	if k == 0 {
 		return
@@ -101,6 +135,9 @@ func PackRowsNEON(ap, a []float32, row, k int) {
 // PackRows12NEONAsm is the assembly part of PackColumnsNEON: 12 rows, k a multiple of 4.
 // The caller checks the bounds.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //go:noescape
 func PackRows12NEONAsm(ap, a []float32, row, k int)
 
@@ -108,6 +145,10 @@ func PackRows12NEONAsm(ap, a []float32, row, k int)
 // stored as rows) with NEON: 4 k values a step, the rest in Go.
 //
 // Benchmark: BenchmarkPackColumns.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func PackColumnsNEON(panel, b []float32, col, k int) {
 	if k == 0 {
 		return
@@ -131,6 +172,9 @@ func PackColumnsNEON(panel, b []float32, col, k int) {
 }
 
 // CopyRowsLanes is the number of rows in one step of CopyRows12NEONAsm.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	CopyRowsLanes = 2
 )
@@ -138,10 +182,16 @@ const (
 // CopyRows12NEONAsm is the assembly part of PackPanelNEON: k a multiple of 2. The caller
 // checks the bounds.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //go:noescape
 func CopyRows12NEONAsm(ap, b []float32, stride, k int)
 
 // PackPanelNEON is PackPanelGo for 12 columns (TileWidthNEON) with NEON: 2 rows a step.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func PackPanelNEON(panel, b []float32, stride, k int) {
 	if k == 0 {
 		return
@@ -165,11 +215,17 @@ func PackPanelNEON(panel, b []float32, stride, k int) {
 // process: runtime.getAuxv, which the runtime lets golang.org/x/sys/cpu use. It does not
 // read a file and does not allocate.
 //
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
+//
 //go:linkname RuntimeAuxv runtime.getAuxv
 func RuntimeAuxv() []uintptr
 
 // HasDotProd tells if the CPU has the dot product instructions (SDOT): Linux gives the
 // feature bits in the auxiliary vector of the process, and all arm64 Macs have them.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
 func HasDotProd() bool {
 	switch runtime.GOOS {
 	case "darwin", "ios":
@@ -186,7 +242,11 @@ func HasDotProd() bool {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-//   - 2026-12-23 20:15: dot4p4: Dot4IntQ4PackedNEON with dotprod
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
+//   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
+//   - 2026-12-22 17:55: decode quantized rows once for prompts (NEON decode kernels)
+//   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 func SimdKernels() []*Kernels {
 	dot4i8, dot4i4, dot4i1, dot4p4 := Dot4IntQ8Go, Dot4IntQ4Go, Dot4IntQ1Go, Dot4IntQ4PackedGo
 	if HasDotProd() {
@@ -231,6 +291,10 @@ func SimdKernels() []*Kernels {
 }
 
 // Dot4NEON is dot4 with NEON.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func Dot4NEON(x []float32, stride int, w []float32, sums *[TileRows]float32) {
 	var (
 		n  = len(w)
@@ -247,6 +311,10 @@ func Dot4NEON(x []float32, stride int, w []float32, sums *[TileRows]float32) {
 }
 
 // Axpy4NEON is axpy4 with NEON.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func Axpy4NEON(dst, w []float32, stride int, c *[TileRows]float32) {
 	var (
 		n  = len(dst)
@@ -262,6 +330,10 @@ func Axpy4NEON(dst, w []float32, stride int, c *[TileRows]float32) {
 }
 
 // Ger4NEON is ger4 with NEON.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func Ger4NEON(g []float32, stride int, x []float32, c *[TileRows]float32) {
 	var (
 		n  = len(x)
@@ -278,6 +350,9 @@ func Ger4NEON(g []float32, stride int, x []float32, c *[TileRows]float32) {
 
 // TileNEON is the tile kernel with NEON: 8 rows, 12 columns; the assembly code does the
 // tiles side by side (panels) in one call.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TileNEON(t *TileArgs) {
 	if t.aRow != 1 {
 		panic(ErrTileLayout)
@@ -290,6 +365,10 @@ func TileNEON(t *TileArgs) {
 // TileNEON8x8 is the narrow tile kernel with NEON: 8 rows, 8 columns.
 //
 // Benchmark: BenchmarkTile.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func TileNEON8x8(t *TileArgs) {
 	if t.aRow != 1 {
 		panic(ErrTileLayout)

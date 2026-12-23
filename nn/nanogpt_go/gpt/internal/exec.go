@@ -10,6 +10,10 @@ import (
 // the integer dot products (WithIntDot). Zero values select the defaults: one goroutine
 // for each CPU, the best kernels, and float32 activations.
 // The kernel sets are in simd/algo.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
 type Exec struct {
 	threads int
 	kernels string
@@ -17,6 +21,9 @@ type Exec struct {
 }
 
 // KernelNames gives the names of the kernel sets of this CPU and build, best first.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func KernelNames() []string {
 	return algo.KernelNames()
 }
@@ -25,7 +32,8 @@ func KernelNames() []string {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-//   - 2026-12-23 20:15: packs the Q4 tensors (PackQuant)
+//   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
+//   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 func (m *GPT) Apply(e Exec) error {
 	m.SetThreads(e.threads)
 
@@ -49,7 +57,7 @@ func (m *GPT) Apply(e Exec) error {
 // No benchmark: a loop over the tensors; BenchmarkPackInt (simd/algo) measures PackInt.
 //
 // Revisions:
-//   - 2026-12-23 20:15: initial creation
+//   - 2026-12-23 22:08: initial creation
 func (m *GPT) PackQuant() {
 	for _, t := range m.quant {
 		switch {
@@ -63,6 +71,9 @@ func (m *GPT) PackQuant() {
 }
 
 // Kernels gives the name of the kernel set of the model.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (m *GPT) Kernels() string {
 	return m.workers.kern.Name()
 }

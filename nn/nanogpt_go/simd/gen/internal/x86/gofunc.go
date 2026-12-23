@@ -15,6 +15,9 @@ import (
 
 // RtFunc is a function of the runtime that the pseudocode can call: its number of
 // value parameters (-1 when it takes any number), and whether it gives a value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type RtFunc struct {
 	params int
 	result bool
@@ -23,6 +26,9 @@ type RtFunc struct {
 // Runtime is what the translation knows of the runtime package: its functions of
 // values by name, the names of its functions of no parameters (which the pseudocode
 // reads as names, such as MXCSR), its constants, and every name that it declares.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Runtime struct {
 	funcs  map[string]RtFunc
 	values map[string]bool
@@ -32,6 +38,9 @@ type Runtime struct {
 
 // ConstName gives the Go name of a constant of the pseudocode (_CMP_EQ_OQ is CMP_EQ_OQ),
 // empty when the runtime has none.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (rt *Runtime) ConstName(name string) string {
 	if goName := strings.TrimLeft(name, "_"); rt.consts[goName] {
 		return goName
@@ -41,6 +50,9 @@ func (rt *Runtime) ConstName(name string) string {
 }
 
 // LoadRuntime reads the runtime from the Go files of dir that are not generated.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func LoadRuntime(dir string) (*Runtime, error) {
 	files, err := core.Glob(filepath.Join(dir, "*.go"))
 	if err != nil {
@@ -76,6 +88,9 @@ func LoadRuntime(dir string) (*Runtime, error) {
 }
 
 // Add adds the declarations of a file of the runtime.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (rt *Runtime) Add(f *ast.File) {
 	for _, d := range f.Decls {
 		switch d := d.(type) {
@@ -88,6 +103,9 @@ func (rt *Runtime) Add(f *ast.File) {
 }
 
 // AddFunc adds a function of the runtime; a method is not one.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (rt *Runtime) AddFunc(d *ast.FuncDecl) {
 	if d.Recv != nil {
 		return
@@ -105,6 +123,9 @@ func (rt *Runtime) AddFunc(d *ast.FuncDecl) {
 }
 
 // AddGen adds the types, constants and variables of a declaration of the runtime.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (rt *Runtime) AddGen(d *ast.GenDecl) {
 	for _, s := range d.Specs {
 		switch s := s.(type) {
@@ -121,6 +142,9 @@ func (rt *Runtime) AddGen(d *ast.GenDecl) {
 
 // ValueSignature tells whether a function takes only values (or ...V) and gives no
 // result or one value; it gives the number of parameters (-1 for ...V).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ValueSignature(ft *ast.FuncType) (int, bool, bool) {
 	params, ok := ValueParams(ft.Params)
 	if !ok {
@@ -141,6 +165,9 @@ func ValueSignature(ft *ast.FuncType) (int, bool, bool) {
 
 // ValueParams gives the number of parameters of a function (-1 for ...V), and whether
 // all of them are values.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ValueParams(list *ast.FieldList) (int, bool) {
 	params := 0
 
@@ -164,6 +191,9 @@ func ValueParams(list *ast.FieldList) (int, bool) {
 }
 
 // IsValueType tells whether a type is V, the value of the runtime.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsValueType(e ast.Expr) bool {
 	id, ok := e.(*ast.Ident)
 
@@ -172,6 +202,9 @@ func IsValueType(e ast.Expr) bool {
 
 // GoType is the Go type of a parameter or of the result of an intrinsic: its name, its
 // bits, the kind of its value, and whether it is a vector or a pointer.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type GoType struct {
 	name string
 	bits int
@@ -181,6 +214,9 @@ type GoType struct {
 }
 
 // CScalars gives the Go type and bits of each scalar C type of the Intel data.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CScalars() map[string]GoType {
 	scalar := func(name string, bits int) GoType {
 		return GoType{name: name, bits: bits, kind: "", vec: false, ptr: false}
@@ -217,6 +253,9 @@ func CScalars() map[string]GoType {
 
 // GoTypeOf gives the Go type of a C type of the Intel data, with the kind of its
 // element type.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func GoTypeOf(ctype, etype string) (GoType, error) {
 	c := strings.Join(strings.Fields(strings.ReplaceAll(ctype, "const", " ")), " ")
 	c = strings.TrimPrefix(c, "expr ")
@@ -255,6 +294,9 @@ func GoTypeOf(ctype, etype string) (GoType, error) {
 
 // The kinds of the runtime (the Kind constants) as Go code, the Go types of the floats,
 // and the C type int.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	RtKU      = "KU"
 	RtKF16    = "KF16"
@@ -269,6 +311,9 @@ const (
 )
 
 // EtypeKind gives the kind of the runtime of an element type of the Intel data.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func EtypeKind(etype string) string {
 	switch etype {
 	case "FP16":
@@ -288,6 +333,9 @@ func EtypeKind(etype string) string {
 
 // ScalarKind gives the kind of a scalar: the kind of its element type when that has the
 // bits of the scalar, else the kind of its Go type.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ScalarKind(t GoType, etype string) string {
 	k := EtypeKind(etype)
 	if bits, err := strconv.Atoi(strings.TrimLeft(k, "KSFBU")); err == nil && bits == t.bits {
@@ -311,6 +359,9 @@ func ScalarKind(t GoType, etype string) string {
 }
 
 // In gives the statement that makes the value of a parameter from its Go value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t GoType) In(name string) string {
 	switch {
 	case t.vec:
@@ -329,6 +380,9 @@ func (t GoType) In(name string) string {
 }
 
 // Out gives the expression that makes the Go result from the value RESULT.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t GoType) Out() string {
 	switch {
 	case t.vec:
@@ -345,6 +399,9 @@ func (t GoType) Out() string {
 
 // GoFunc is the Go equivalent of one intrinsic: the intrinsic, its name, doc comment,
 // parameters, result type, and the code of its function.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type GoFunc struct {
 	in     *Intrinsic
 	name   string
@@ -357,6 +414,9 @@ type GoFunc struct {
 
 // GoFuncName gives the name of the Go equivalent of an intrinsic, which is the name of
 // its macro: the feature, then the intrinsic, in capital snake case.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func GoFuncName(in *Intrinsic) string {
 	feature := strings.TrimSuffix(FileOf(FeatureOf(in)), ".h")
 
@@ -366,6 +426,9 @@ func GoFuncName(in *Intrinsic) string {
 // PseudoFixes are corrections of the pseudocode of the Intel data, by intrinsic: the text
 // to replace and its replacement. Each one makes the Go equivalent agree with the
 // instruction (the hardware test of the generator found them).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func PseudoFixes() map[string][][2]string {
 	// The conversions of unsigned integers call the conversions of signed ones.
 	unsigned := func(bits string) [][2]string {
@@ -397,6 +460,9 @@ func PseudoFixes() map[string][][2]string {
 
 // EtypeFixes are corrections of the element types of the parameters of the Intel data,
 // by intrinsic and parameter: the shifts right of MMX are arithmetic.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func EtypeFixes() map[string]string {
 	return map[string]string{
 		"_mm_srai_pi16.a": "SI16",
@@ -405,6 +471,9 @@ func EtypeFixes() map[string]string {
 }
 
 // EtypeOf gives the element type of a parameter of an intrinsic with its correction.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func EtypeOf(in *Intrinsic, p Param) string {
 	if e, ok := EtypeFixes()[in.name+"."+p.name]; ok {
 		return e
@@ -415,12 +484,18 @@ func EtypeOf(in *Intrinsic, p Param) string {
 
 // StrCompare matches the string compares of SSE4.2 (_mm_cmpistri, _mm_cmpestrm), whose
 // pseudocode in the data compares the wrong elements: the runtime has PCMPxSTRx.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	StrCompare = regexp.MustCompile(`^_mm_cmp([ei])str([acimosz])$`)
 )
 
 // The approximations of SSE and AVX (RCPPS, RSQRTPS), which read a denormal input as a
 // zero and write a denormal result as a zero: the pseudocode gives the exact values.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	Approx       = regexp.MustCompile(`^_mm(256)?_(rcp|rsqrt)_(ps|ss)$`)
 	ApproxInput  = regexp.MustCompile(`(1\.0 / (?:SQRT\()?)(a\[[^\]]+\])`)
@@ -428,6 +503,9 @@ var (
 )
 
 // PseudoOf gives the pseudocode of an intrinsic with its corrections.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func PseudoOf(in *Intrinsic) string {
 	if Approx.MatchString(in.name) {
 		text := ApproxInput.ReplaceAllString(in.op, "${1}DAZ(${2})")
@@ -455,6 +533,9 @@ func PseudoOf(in *Intrinsic) string {
 
 // IsFused tells whether an intrinsic is a fused multiply-add, whose operations do not
 // round.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsFused(in *Intrinsic) bool {
 	names := make([]string, 0, 1+len(in.instrs))
 	names = append(names, strings.ToLower(in.name))
@@ -475,6 +556,10 @@ func IsFused(in *Intrinsic) bool {
 }
 
 // GoFuncOf translates the pseudocode of an intrinsic to its Go equivalent.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func GoFuncOf(rt *Runtime, in *Intrinsic) (GoFunc, error) {
 	stmts, err := ParsePseudo(PseudoOf(in))
 	if err != nil {
@@ -535,6 +620,9 @@ func GoFuncOf(rt *Runtime, in *Intrinsic) (GoFunc, error) {
 // Signature sets the parameters, arguments and result type of the Go equivalent f and
 // the conversion of its result, adds the parameters and the result to the scope, and
 // gives the statements that make their values.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Signature(f *GoFunc, scope *Scope) ([]string, error) {
 	var (
 		in  = f.in
@@ -584,6 +672,11 @@ func (t *Translator) Signature(f *GoFunc, scope *Scope) ([]string, error) {
 }
 
 // GoDoc gives the doc comment of the Go equivalent of an intrinsic.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func GoDoc(in *Intrinsic) []string {
 	text := GoFuncName(in) + " does the same as the intrinsic " + in.name + " (" +
 		InstrList(in) + ")."
@@ -601,11 +694,17 @@ func GoDoc(in *Intrinsic) []string {
 }
 
 // GoDocWidth is the width of the text of a doc comment.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	GoDocWidth = 88
 )
 
 // Call gives the facade call of the function.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f GoFunc) Call() string {
 	call := "internal." + f.name + "(" + strings.Join(f.args, ", ") + ")"
 	if f.result == "" {
@@ -616,26 +715,41 @@ func (f GoFunc) Call() string {
 }
 
 // Name gives the name of the function.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f GoFunc) Name() string {
 	return f.name
 }
 
 // Doc gives the doc comment of the function.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f GoFunc) Doc() string {
 	return strings.Join(f.doc, "\n")
 }
 
 // Params gives the parameter list of the function.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f GoFunc) Params() string {
 	return strings.Join(f.params, ", ")
 }
 
 // Result gives the result type of the function, empty for none.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f GoFunc) Result() string {
 	return f.result
 }
 
 // Code gives the code of the function.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f GoFunc) Code() string {
 	return f.code
 }

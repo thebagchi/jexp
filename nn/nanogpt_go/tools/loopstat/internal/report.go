@@ -14,6 +14,9 @@ import (
 // The parts of the report: a loop shows its HotInsts instructions with the most samples;
 // a function name keeps the last ShortParts parts of its path; an assembly function has a
 // source file that ends in AsmSuffix.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 const (
 	HotInsts   = 3
 	Percent    = 100
@@ -24,6 +27,9 @@ const (
 
 // Reporter writes the report of the loops of the functions: Min is the least time of a
 // loop that it shows; Show adds each instruction of each loop.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 type Reporter struct {
 	W    io.Writer
 	P    Patterns
@@ -34,6 +40,9 @@ type Reporter struct {
 // Report writes the loops of the functions of d with the most samples.
 //
 //	err := Report(os.Stdout, d, opt)
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func Report(out io.Writer, d Disasm, o Options) error {
 	funcs, err := HotFuncs(d, o)
 	if err != nil {
@@ -84,6 +93,9 @@ func Report(out io.Writer, d Disasm, o Options) error {
 // the time, at most o.Top of them, the most samples first.
 //
 //	funcs, err := HotFuncs(d, opt)
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func HotFuncs(d Disasm, o Options) ([]Func, error) {
 	re, err := regexp.Compile(o.Func)
 	if err != nil {
@@ -104,6 +116,9 @@ func HotFuncs(d Disasm, o Options) ([]Func, error) {
 // IsAsm tells if the code of f is in an assembly file (.s).
 //
 //	IsAsm(f)
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func IsAsm(f Func) bool {
 	return slices.ContainsFunc(f.Insts, func(in Inst) bool {
 		return strings.Contains(in.Source, AsmSuffix)
@@ -114,6 +129,9 @@ func IsAsm(f Func) bool {
 // kind and the instructions with the most samples (each instruction with r.Show).
 //
 //	r.Loops(f)
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func (r Reporter) Loops(f Func) {
 	for _, l := range r.P.FindLoops(f) {
 		flat := l.Flat(f)
@@ -155,6 +173,9 @@ func (r Reporter) Loops(f Func) {
 // waits).
 //
 //	r.Hot(f, l)
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func (r Reporter) Hot(f Func, l Loop) {
 	var (
 		flat  = l.Flat(f)
@@ -187,6 +208,9 @@ func (r Reporter) Hot(f Func, l Loop) {
 // Insts writes each instruction of the loop l: the time, the kind and the text.
 //
 //	r.Insts(f, l)
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func (r Reporter) Insts(f Func, l Loop) {
 	for _, in := range f.Insts[l.First : l.Last+1] {
 		_, _ = fmt.Fprintf(
@@ -204,6 +228,9 @@ func (r Reporter) Insts(f Func, l Loop) {
 // InnerMark gives " inner" for a loop without a loop inside it.
 //
 //	InnerMark(l) // " inner"
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func InnerMark(l Loop) string {
 	if l.Inner {
 		return " inner"
@@ -215,6 +242,9 @@ func InnerMark(l Loop) string {
 // Share gives part as a percentage of all (0 when all is 0).
 //
 //	Share(time.Second, 4*time.Second) // 25
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func Share(part, all time.Duration) float64 {
 	if all == 0 {
 		return 0
@@ -226,6 +256,9 @@ func Share(part, all time.Duration) float64 {
 // ShortName gives the last 2 parts of the path of a function name.
 //
 //	ShortName("github.com/a/simd/algo/internal.Dot") // "algo/internal.Dot"
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func ShortName(name string) string {
 	parts := strings.Split(name, "/")
 
@@ -235,6 +268,9 @@ func ShortName(name string) string {
 // String gives the counts in one line.
 //
 //	c.String() // "loads 11  stores 0  vector 40 ..."
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func (c Counts) String() string {
 	return fmt.Sprintf("loads %d  stores %d  vector %d  float %d  int %d  branches %d "+
 		"(bounds checks %d)  calls %d  unknown %d  decoded words %d", c.Loads, c.Stores,
@@ -242,6 +278,9 @@ func (c Counts) String() string {
 }
 
 // KindName is the letter of a kind in the report.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 type KindName struct {
 	Kind Kind
 	Name string
@@ -251,6 +290,9 @@ type KindName struct {
 // ? unknown, L load, S store.
 //
 //	names := KindNames()
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func KindNames() []KindName {
 	return []KindName{
 		{Kind: KindVector, Name: "V"},
@@ -267,6 +309,9 @@ func KindNames() []KindName {
 // String gives the letters of the kind.
 //
 //	(KindVector | KindLoad).String() // "VL"
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func (k Kind) String() string {
 	var b strings.Builder
 

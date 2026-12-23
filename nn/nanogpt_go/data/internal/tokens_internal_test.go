@@ -9,6 +9,9 @@ import (
 )
 
 // TestWindow writes a token file and reads one window of it.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func TestWindow(t *testing.T) {
 	t.Parallel()
 

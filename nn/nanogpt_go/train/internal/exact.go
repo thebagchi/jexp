@@ -16,6 +16,9 @@ import (
 
 // Exact is the result of an exact evaluation: the sum of the losses (nats) and the number of
 // the predicted tokens; and the same for the tokens with text, with the number of their bytes.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 type Exact struct {
 	nats     float64
 	tokens   int
@@ -24,12 +27,18 @@ type Exact struct {
 }
 
 // Mean gives the mean loss of all predicted tokens.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func (e Exact) Mean() float64 {
 	return e.nats / float64(max(1, e.tokens))
 }
 
 // BitsPerByte gives the loss of the tokens with text in bits, divided by their bytes. It
 // gives 0 without the bytes of the tokens.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func (e Exact) BitsPerByte() float64 {
 	if e.bytes == 0 {
 		return 0
@@ -40,6 +49,9 @@ func (e Exact) BitsPerByte() float64 {
 
 // LoadTokenBytes reads the number of bytes of each token from vocab/<dataset>.bin. Without
 // that file, it gives nil: the evaluation then gives no bits per byte.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func (t *Trainer) LoadTokenBytes() error {
 	path := filepath.Join("vocab", t.s.dataset+".bin")
 
@@ -62,6 +74,9 @@ func (t *Trainer) LoadTokenBytes() error {
 // ExactLoss evaluates each token of a split one time, in order: windows of block_size
 // tokens, batch_size windows in each forward pass, then one shorter window for the last
 // tokens.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func (t *Trainer) ExactLoss(split *data.Tokens) Exact {
 	var (
 		e     Exact
@@ -96,6 +111,10 @@ func (t *Trainer) ExactLoss(split *data.Tokens) Exact {
 // Score runs the model on the rows of the evaluation batch and adds the losses to e.
 //
 // Benchmark: BenchmarkExactLoss.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (t *Trainer) Score(e *Exact, rows, seqLen int) {
 	t.m.Forward(t.ex[:rows*seqLen], t.ey[:rows*seqLen], rows, seqLen)
 
@@ -111,6 +130,9 @@ func (t *Trainer) Score(e *Exact, rows, seqLen int) {
 }
 
 // PrintExact writes the result of an exact evaluation to the log.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func (t *Trainer) PrintExact(e Exact) {
 	if e.bytes == 0 {
 		t.Printf("exact val: %s tokens, loss %.4f\n", Commas(e.tokens), e.Mean())

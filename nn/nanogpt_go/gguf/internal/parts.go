@@ -12,12 +12,18 @@ import (
 
 // PartValues is the number of values in a part: a multiple of the block length of all types.
 // The float32 values of a part (256 KiB) fit in the L2 cache.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 const (
 	PartValues = 1 << 16
 )
 
 // ThreadCount gives the number of goroutines for the setting n: one for each CPU if n is less
 // than 1.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func ThreadCount(n int) int {
 	if n < 1 {
 		return runtime.NumCPU()
@@ -28,12 +34,18 @@ func ThreadCount(n int) int {
 
 // PartFunc converts the values start..end-1 of a tensor. worker is the number of the goroutine,
 // from 0: calls with the same worker do not run at the same time, thus they can share a buffer.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 type PartFunc func(worker, start, end int) error
 
 // RunParts calls fn for all parts of n values, with at most threads goroutines. It gives an
 // error if a call of fn does; then some parts can be left out.
 //
 // Benchmark: BenchmarkThreads.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func RunParts(threads, n int, fn PartFunc) error {
 	var (
 		workers = min(threads, (n+PartValues-1)/PartValues)

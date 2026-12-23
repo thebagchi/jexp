@@ -11,11 +11,17 @@ import (
 )
 
 // UnknownScript is the script of a character that no token can have.
+//
+// Revisions:
+//   - 2026-12-20 22:14: initial creation
 const (
 	UnknownScript = -1
 )
 
 // WordChar is a character of a word: the end of its bytes, and its script.
+//
+// Revisions:
+//   - 2026-12-20 22:14: initial creation
 type WordChar struct {
 	char   rune
 	end    int
@@ -25,6 +31,9 @@ type WordChar struct {
 
 // TextNode is an entry of the hash table of TextCounts: the key is the text without the last
 // character and this character. The node of an empty entry is 0.
+//
+// Revisions:
+//   - 2026-12-20 22:14: initial creation
 type TextNode struct {
 	key  uint64
 	node int
@@ -33,6 +42,10 @@ type TextNode struct {
 // TextCounts counts the valid texts (Scripts.Valid) of known characters. Node 0 is the empty
 // text. It counts only the texts whose first character has the remainder part after a division
 // by parts, thus more goroutines can share the work.
+//
+// Revisions:
+//   - 2026-12-20 22:14: initial creation
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 type TextCounts struct {
 	part    rune
 	parts   rune
@@ -46,6 +59,9 @@ type TextCounts struct {
 }
 
 // The size of the first hash table: 2^FirstTable entries.
+//
+// Revisions:
+//   - 2026-12-20 22:14: initial creation
 const (
 	FirstTable = 10
 )
@@ -54,6 +70,10 @@ const (
 // With part 0 of 1 it counts all texts.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-20 22:14: initial creation
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func NewTextCounts(known []string, part, parts int) *TextCounts {
 	c := &TextCounts{
 		part:    rune(part),  //nolint:gosec // less than parts
@@ -77,6 +97,10 @@ func NewTextCounts(known []string, part, parts int) *TextCounts {
 // Add adds the count of a word to the count of each valid text in it.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-20 22:14: initial creation
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func (c *TextCounts) Add(w Word) {
 	c.ReadChars(w.text)
 
@@ -95,6 +119,9 @@ func (c *TextCounts) Add(w Word) {
 // times the length.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func (c *TextCounts) Pieces() []Piece {
 	var pieces []Piece
 
@@ -112,6 +139,9 @@ func (c *TextCounts) Pieces() []Piece {
 // ReadChars sets c.word to the characters of a text.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-20 22:14: initial creation
 func (c *TextCounts) ReadChars(text string) {
 	c.word = c.word[:0]
 
@@ -140,6 +170,9 @@ func (c *TextCounts) ReadChars(text string) {
 // the characters from there. If a text is not valid, no longer text is valid.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-20 22:14: initial creation
 func (c *TextCounts) AddStarts(w Word, start int, chars []WordChar) {
 	node, script := 0, UnknownScript
 
@@ -166,6 +199,9 @@ func (c *TextCounts) AddStarts(w Word, start int, chars []WordChar) {
 // character r.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-20 22:14: initial creation
 func (c *TextCounts) Child(parent int, r rune, text string) int {
 	var (
 		key  = uint64(parent)<<IDBits | uint64(r) //nolint:gosec // both are >= 0
@@ -197,6 +233,9 @@ func (c *TextCounts) Child(parent int, r rune, text string) int {
 // Grow makes the hash table two times larger.
 //
 // Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-20 22:14: initial creation
 func (c *TextCounts) Grow() {
 	old := c.table
 	c.table = make([]TextNode, len(old)+len(old))

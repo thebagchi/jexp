@@ -20,6 +20,9 @@ import (
 // The Go types of ASL values: a Go int (the fields of the decode, loop counters,
 // constants), an integer of any size (V), bits (V, stored), a truth value, and the pair
 // that SatQ gives.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	GoNone = iota
 	GoInt
@@ -31,6 +34,9 @@ const (
 
 // The Go of an integer zero and of false, the arguments of Elem[x, e, esize], and the
 // place of the access type in the arguments of Mem[address, size, acctype].
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	GoZero     = "N(0)"
 	GoFalse    = "false"
@@ -41,6 +47,9 @@ const (
 // The calls whose count of arguments picks a form: FPConvert with a rounding mode, Reduce,
 // ZeroExtend, SignExtend and Replicate with their width or count; and the arguments that
 // a call of AslFns may take after its own, FPCR and the width of the context.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	FPConvert       = "FPConvert"
 	ConvertModeArgs = 3
@@ -51,6 +60,9 @@ const (
 
 // The passes of the translation: each pass learns the types of the fields of the decode
 // from their use, so the translation repeats until they stay the same.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	Passes     = 5
 	FreeBits   = "64"
@@ -61,6 +73,9 @@ const (
 
 // GoX is a translated expression: its Go code, its type, the width of its bits when it
 // is known (a bit string), and the field of the decode it reads when it is just one.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type GoX struct {
 	code string
 	t    int
@@ -69,23 +84,35 @@ type GoX struct {
 }
 
 // GoXOf gives the translated expression of the code and the type, of no known width.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func GoXOf(code string, t int) GoX {
 	return GoX{code: code, t: t, w: "", free: ""}
 }
 
 // GoXW gives the translated expression of the code and the type, of w bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func GoXW(code string, t int, w string) GoX {
 	return GoX{code: code, t: t, w: w, free: ""}
 }
 
 // Free is a field of the decode as an operation uses it: its type, and the width of
 // bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Free struct {
 	t int
 	w string
 }
 
 // Tr translates the ASL of one operation to Go.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Tr struct {
 	free    map[string]Free
 	scopes  []map[string]int
@@ -101,6 +128,9 @@ type Tr struct {
 // Fn is a function of the ASL runtime: its Go name, its result, the types of its
 // arguments, and whether it takes the width of its result (from the context) or FPCR
 // after them.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Fn struct {
 	name   string
 	ret    int
@@ -110,6 +140,9 @@ type Fn struct {
 }
 
 // Fns are the functions of the ASL that the operations call.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Fns() map[string]Fn {
 	out := IntFns()
 	maps.Copy(out, FPFns())
@@ -146,6 +179,9 @@ func Fns() map[string]Fn {
 }
 
 // IntFns are the functions of the ASL on integers and bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IntFns() map[string]Fn {
 	b, i, g, t := GoBits, GoInt, GoBig, GoBool
 
@@ -174,6 +210,9 @@ func IntFns() map[string]Fn {
 }
 
 // FPFns are the functions of the ASL on floats, matrices, crypto and estimates.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPFns() map[string]Fn {
 	b, i, t := GoBits, GoInt, GoBool
 
@@ -204,11 +243,17 @@ func FPFns() map[string]Fn {
 }
 
 // FnOf gives the function of the Go name, the result and the types of the arguments.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FnOf(name string, ret int, params ...int) Fn {
 	return Fn{name: name, ret: ret, params: params, ctx: false, fpcr: false}
 }
 
 // WithCtx gives the function with the width of its result as its last argument.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f Fn) WithCtx() Fn {
 	f.ctx = true
 
@@ -216,6 +261,9 @@ func (f Fn) WithCtx() Fn {
 }
 
 // WithFPCR gives the function with FPCR as its last argument.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f Fn) WithFPCR() Fn {
 	f.fpcr = true
 
@@ -224,6 +272,9 @@ func (f Fn) WithFPCR() Fn {
 
 // ArmOpTexts gives the ASL of the operations whose text in the Arm data refers to another
 // instruction: MVN is NOT.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArmOpTexts() map[string]string {
 	return map[string]string{
 		"NeonOperationId_00070": "bits(datasize) operand = V[n];\nV[d] = NOT(operand);\n",
@@ -232,6 +283,9 @@ func ArmOpTexts() map[string]string {
 
 // Skips are the calls that the Go equivalents leave out: checks of the state of the
 // core and of the memory tags.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Skips() map[string]bool {
 	return map[string]bool{
 		"CheckFPAdvSIMDEnabled64":  true,
@@ -242,6 +296,9 @@ func Skips() map[string]bool {
 }
 
 // EnumPrefixes are the prefixes of the names of the enumerations of the ASL.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func EnumPrefixes() []string {
 	return []string{
 		"CompareOp_", "CountOp_", "LogicalOp_", "MemOp_", "VBitOp_", "ReduceOp_",
@@ -250,6 +307,9 @@ func EnumPrefixes() []string {
 }
 
 // GoKeywords are the names of the ASL that Go reserves.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func GoKeywords() map[string]bool {
 	return map[string]bool{
 		"const": true, "type": true, "func": true, "range": true, "map": true, "var": true,
@@ -259,6 +319,9 @@ func GoKeywords() map[string]bool {
 }
 
 // GoName gives the Go name of an ASL name.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func GoName(name string) string {
 	if GoKeywords()[name] {
 		return name + "_"
@@ -269,6 +332,9 @@ func GoName(name string) string {
 
 // TranslateAsl gives the Go function name of the ASL text: func name(s *ArmState, dv
 // Decode), and the fields of the decode it reads with their types.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TranslateAsl(name, text string) (string, map[string]Free, error) {
 	stmts, err := ParseAsl(text)
 	if err != nil {
@@ -318,6 +384,9 @@ func TranslateAsl(name, text string) (string, map[string]Free, error) {
 }
 
 // Reset starts a pass of the translation: one scope, no output, no reads, no error.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) Reset() {
 	tr.scopes = []map[string]int{{}}
 	tr.readNow = map[string]bool{}
@@ -329,6 +398,9 @@ func (tr *Tr) Reset() {
 // LocalScan finds the names that an operation assigns before it reads them: whether
 // the first use of each name is an assignment, the names it declares, and the assigned
 // names in order.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type LocalScan struct {
 	first    map[string]bool
 	declared map[string]bool
@@ -337,6 +409,9 @@ type LocalScan struct {
 
 // ImplicitLocals gives the names that the operation assigns before it reads them and never
 // declares: integers that the Arm data forgot to declare, such as accum of SQRDMLAH.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ImplicitLocals(stmts []*Stmt) []string {
 	sc := &LocalScan{first: map[string]bool{}, declared: map[string]bool{}, order: nil}
 	sc.Walk(stmts)
@@ -353,6 +428,9 @@ func ImplicitLocals(stmts []*Stmt) []string {
 }
 
 // Walk scans the statements and their arms and bodies.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (sc *LocalScan) Walk(ss []*Stmt) {
 	for _, s := range ss {
 		sc.Stmt(s)
@@ -370,6 +448,9 @@ func (sc *LocalScan) Walk(ss []*Stmt) {
 }
 
 // Stmt scans the declarations and the assignment of one statement.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (sc *LocalScan) Stmt(s *Stmt) {
 	switch s.kind {
 	case Decl:
@@ -395,6 +476,9 @@ func (sc *LocalScan) Stmt(s *Stmt) {
 }
 
 // Read notes the names that an expression reads.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (sc *LocalScan) Read(n *Node) {
 	WalkNames(n, func(name string) {
 		if _, seen := sc.first[name]; !seen {
@@ -404,6 +488,9 @@ func (sc *LocalScan) Read(n *Node) {
 }
 
 // WalkNames calls f with each name that an expression reads.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func WalkNames(n *Node, f func(string)) {
 	if n == nil {
 		return
@@ -419,6 +506,9 @@ func WalkNames(n *Node, f func(string)) {
 }
 
 // SameKeys tells whether two sets hold the same names.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SameKeys(a, b map[string]bool) bool {
 	if len(a) != len(b) {
 		return false
@@ -434,6 +524,9 @@ func SameKeys(a, b map[string]bool) bool {
 }
 
 // Prologue gives the Go that reads the fields of the decode into variables.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) Prologue() string {
 	names := make([]string, 0, len(tr.free))
 	for n := range tr.free {
@@ -465,6 +558,9 @@ func (tr *Tr) Prologue() string {
 }
 
 // Failf records the first error of the translation.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) Failf(format string, args ...any) {
 	if tr.err == nil {
 		tr.err = fmt.Errorf("%w: %s", core.ErrAslGo, fmt.Sprintf(format, args...))
@@ -472,6 +568,9 @@ func (tr *Tr) Failf(format string, args ...any) {
 }
 
 // Emitf writes a line of Go at the depth.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) Emitf(format string, args ...any) {
 	tr.out.WriteString(strings.Repeat("\t", tr.depth))
 	fmt.Fprintf(tr.out, format, args...)
@@ -479,6 +578,9 @@ func (tr *Tr) Emitf(format string, args ...any) {
 }
 
 // Temp gives a new name for a temporary.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) Temp() string {
 	tr.tmp++
 
@@ -486,6 +588,9 @@ func (tr *Tr) Temp() string {
 }
 
 // Block translates statements in a new scope.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) Block(stmts []*Stmt) {
 	tr.scopes = append(tr.scopes, map[string]int{})
 
@@ -497,6 +602,9 @@ func (tr *Tr) Block(stmts []*Stmt) {
 }
 
 // Nested translates statements one level deeper, in a new scope.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) Nested(stmts []*Stmt) {
 	tr.depth++
 	tr.Block(stmts)
@@ -504,6 +612,9 @@ func (tr *Tr) Nested(stmts []*Stmt) {
 }
 
 // Lookup gives the type of a variable, and whether it is one.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) Lookup(name string) (int, bool) {
 	for _, scope := range slices.Backward(tr.scopes) {
 		if t, ok := scope[name]; ok {
@@ -515,6 +626,9 @@ func (tr *Tr) Lookup(name string) (int, bool) {
 }
 
 // Declare declares a variable in the innermost scope, and tells whether it is new there.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) Declare(name string, t int) bool {
 	scope := tr.scopes[len(tr.scopes)-1]
 	_, old := scope[name]
@@ -524,6 +638,9 @@ func (tr *Tr) Declare(name string, t int) bool {
 }
 
 // Stmt translates one statement.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) Stmt(s *Stmt) {
 	switch s.kind {
 	case Decl:
@@ -542,6 +659,9 @@ func (tr *Tr) Stmt(s *Stmt) {
 }
 
 // DeclType gives the Go type and the width of a declaration.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) DeclType(t Type) (int, string) {
 	switch {
 	case t.name == TBits:
@@ -562,6 +682,10 @@ func (tr *Tr) DeclType(t Type) (int, string) {
 }
 
 // Decl translates a declaration.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (tr *Tr) Decl(s *Stmt) {
 	init, t := tr.DeclInit(s)
 
@@ -585,6 +709,9 @@ func (tr *Tr) Decl(s *Stmt) {
 
 // DeclInit gives the Go of the first value of a declaration, and its Go type: a constant
 // integer that a Go int holds is a Go int.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) DeclInit(s *Stmt) (string, int) {
 	t, w := tr.DeclType(s.typ)
 
@@ -610,6 +737,9 @@ func (tr *Tr) DeclInit(s *Stmt) (string, int) {
 }
 
 // HintOf gives the width of bits that an assignment to the target wants.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) HintOf(lhs *Node) string {
 	switch lhs.kind {
 	case Name:
@@ -635,6 +765,10 @@ func (tr *Tr) HintOf(lhs *Node) string {
 }
 
 // SliceWidth gives the width of the slice x<hi:lo>.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (tr *Tr) SliceWidth(n *Node) string {
 	if n.args[2] == nil {
 		return "1"
@@ -649,6 +783,9 @@ func (tr *Tr) SliceWidth(n *Node) string {
 }
 
 // Assign translates lhs = rhs.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) Assign(lhs, rhs *Node) {
 	if lhs.kind == Tuple {
 		tr.AssignTuple(lhs, rhs)
@@ -660,6 +797,10 @@ func (tr *Tr) Assign(lhs, rhs *Node) {
 }
 
 // AssignTuple translates (a, b) = f(...) and <a, b> = x.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (tr *Tr) AssignTuple(lhs, rhs *Node) {
 	x := tr.Expr(rhs, "")
 
@@ -695,6 +836,10 @@ func (tr *Tr) AssignTuple(lhs, rhs *Node) {
 }
 
 // Store translates the store of a value into a target.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (tr *Tr) Store(lhs *Node, x GoX) {
 	switch lhs.kind {
 	case Name:
@@ -735,6 +880,9 @@ func (tr *Tr) Store(lhs *Node, x GoX) {
 }
 
 // StoreName translates the store of a value into a variable.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) StoreName(name string, x GoX) {
 	g := GoName(name)
 
@@ -752,6 +900,9 @@ func (tr *Tr) StoreName(name string, x GoX) {
 }
 
 // StoreIndex translates the store of a value into an element, a register or memory.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) StoreIndex(lhs *Node, x GoX) {
 	var (
 		args = tr.IndexArgs(lhs)
@@ -788,6 +939,9 @@ func (tr *Tr) StoreIndex(lhs *Node, x GoX) {
 // IndexArgs gives the Go of the indices of a store target: integers, but the address of
 // memory is bits, and the element store leaves out its vector and a memory store its
 // access type, which does not change the bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) IndexArgs(lhs *Node) []string {
 	args := make([]string, len(lhs.args))
 
@@ -805,6 +959,9 @@ func (tr *Tr) IndexArgs(lhs *Node) []string {
 }
 
 // Do translates a call statement.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) Do(n *Node) {
 	if n.kind == Call && Skips()[n.text] {
 		return
@@ -814,6 +971,9 @@ func (tr *Tr) Do(n *Node) {
 }
 
 // If translates an if statement.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) If(s *Stmt) {
 	for i, c := range s.conds {
 		cond := tr.Want(tr.Expr(c[0], ""), GoBool, "")
@@ -835,6 +995,9 @@ func (tr *Tr) If(s *Stmt) {
 }
 
 // For translates a loop.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) For(s *Stmt) {
 	var (
 		v    = GoName(s.names[0])
@@ -857,6 +1020,9 @@ func (tr *Tr) For(s *Stmt) {
 }
 
 // Case translates a case statement as a switch on conditions.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) Case(s *Stmt) {
 	tr.Emitf("switch {")
 
@@ -883,11 +1049,17 @@ func (tr *Tr) Case(s *Stmt) {
 }
 
 // Read records that a variable is read.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) Read(g string) {
 	tr.readNow[g] = true
 }
 
 // FreeType gives the type of a field of the decode, an int until its use says otherwise.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) FreeType(name string) int {
 	f, ok := tr.free[name]
 	if !ok {
@@ -901,6 +1073,9 @@ func (tr *Tr) FreeType(name string) int {
 
 // Want gives the code of x converted to type t (of width w for bits, when w is known).
 // A field of the decode used as another type takes that type in the next pass.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) Want(x GoX, t int, w string) string {
 	if x.free != "" && x.t != t && (t == GoBool || t == GoBits) {
 		f := Free{t: t, w: w}
@@ -918,6 +1093,9 @@ func (tr *Tr) Want(x GoX, t int, w string) string {
 }
 
 // Convert gives the code of x converted to type t.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Convert(x GoX, t int, w string) string {
 	c := x.code
 
@@ -940,6 +1118,9 @@ func Convert(x GoX, t int, w string) string {
 }
 
 // ConvertBig gives the code of x, not an integer of any size, as one.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ConvertBig(x GoX) string {
 	switch x.t {
 	case GoInt:
@@ -952,6 +1133,9 @@ func ConvertBig(x GoX) string {
 }
 
 // ConvertBits gives the code of x, not bits, as bits of w bits when w is known.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ConvertBits(x GoX, w string) string {
 	switch {
 	case x.t == GoInt && w != "":
@@ -966,6 +1150,9 @@ func ConvertBits(x GoX, w string) string {
 }
 
 // ConvertInt gives the code of x, not a Go int, as one.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ConvertInt(x GoX) string {
 	if x.t == GoBool {
 		return "IfInt(" + x.code + ", 1, 0)"
@@ -975,6 +1162,9 @@ func ConvertInt(x GoX) string {
 }
 
 // ConvertBool gives the code of x, not a truth value, as one: not zero.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ConvertBool(x GoX) string {
 	if x.t == GoInt {
 		return "(" + x.code + " != 0)"
@@ -984,6 +1174,9 @@ func ConvertBool(x GoX) string {
 }
 
 // FitTo gives the code of a value kept in w bits, or as it is when w is not known.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FitTo(c, w string) string {
 	if w == "" {
 		return c
@@ -994,6 +1187,9 @@ func FitTo(c, w string) string {
 
 // Expr translates an expression; w is the width of bits that the context wants, for the
 // functions that take it from there.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) Expr(n *Node, w string) GoX {
 	switch n.kind {
 	case Num, Bits:
@@ -1022,6 +1218,9 @@ func (tr *Tr) Expr(n *Node, w string) GoX {
 }
 
 // LiteralX translates a number or a bit string.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func LiteralX(n *Node) GoX {
 	if n.kind == Bits {
 		return GoXW(`Bin("`+n.text+`")`, GoBits, strconv.Itoa(len(n.text)))
@@ -1031,6 +1230,9 @@ func LiteralX(n *Node) GoX {
 }
 
 // NumX translates a number: a Go int when it fits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NumX(text string) GoX {
 	if _, err := strconv.ParseInt(text, 0, 64); err == nil {
 		return GoXOf(text, GoInt)
@@ -1045,6 +1247,9 @@ func NumX(text string) GoX {
 
 // NameX translates a name: a truth value, an enumeration, a variable or a field of the
 // decode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) NameX(name string) GoX {
 	switch name {
 	case "TRUE":
@@ -1074,6 +1279,9 @@ func (tr *Tr) NameX(name string) GoX {
 }
 
 // CallX translates a call.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) CallX(n *Node, w string) GoX {
 	if x, ok := tr.SpecialCallX(n, w); ok {
 		return x
@@ -1091,6 +1299,9 @@ func (tr *Tr) CallX(n *Node, w string) GoX {
 
 // SpecialCallX translates the calls whose Go is not a call of AslFns, and tells whether
 // the call is one of them.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) SpecialCallX(n *Node, w string) (GoX, bool) {
 	switch n.text {
 	case "Zeros", "Ones":
@@ -1114,6 +1325,9 @@ func (tr *Tr) SpecialCallX(n *Node, w string) (GoX, bool) {
 
 // FnX translates a call of a function of AslFns, with FPCR or the width of the context
 // after the arguments when it takes them.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) FnX(fn Fn, n *Node, w string) GoX {
 	args := make([]string, 0, len(n.args)+ExtraArgs)
 	for i, a := range n.args {
@@ -1136,6 +1350,9 @@ func (tr *Tr) FnX(fn Fn, n *Node, w string) GoX {
 }
 
 // ConvertModeX translates FPConvert(x, fpcr, rounding) of a rounding mode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) ConvertModeX(n *Node, w string) GoX {
 	if w == "" {
 		tr.Failf("width of FPConvert")
@@ -1151,6 +1368,9 @@ func (tr *Tr) ConvertModeX(n *Node, w string) GoX {
 }
 
 // ReduceX translates Reduce(op, x, esize) with or without altfp.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) ReduceX(n *Node) GoX {
 	if len(n.args) < ReduceArgs {
 		tr.Failf("Reduce/%d", len(n.args))
@@ -1166,6 +1386,9 @@ func (tr *Tr) ReduceX(n *Node) GoX {
 }
 
 // SizedX translates Zeros() and Ones(), of the width of the argument or the context.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) SizedX(name string, args []*Node, w string) GoX {
 	if len(args) == 1 {
 		w = tr.Want(tr.Expr(args[0], ""), GoInt, "")
@@ -1180,6 +1403,9 @@ func (tr *Tr) SizedX(name string, args []*Node, w string) GoX {
 
 // ExtendX translates ZeroExtend and SignExtend, of the width of the argument or the
 // context.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) ExtendX(n *Node, w string) GoX {
 	if len(n.args) == SizedArgs {
 		w = tr.Want(tr.Expr(n.args[1], ""), GoInt, "")
@@ -1195,6 +1421,9 @@ func (tr *Tr) ExtendX(n *Node, w string) GoX {
 }
 
 // ReplicateX translates Replicate(x, n), or Replicate(x) that fills the context.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) ReplicateX(n *Node, w string) GoX {
 	x := tr.Want(tr.Expr(n.args[0], ""), GoBits, "")
 	if len(n.args) == SizedArgs {
@@ -1211,6 +1440,10 @@ func (tr *Tr) ReplicateX(n *Node, w string) GoX {
 }
 
 // IndexX translates a read of an element, a register, memory or FPCR.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (tr *Tr) IndexX(n *Node, w string) GoX {
 	ints := func(from int) []string {
 		out := make([]string, 0, len(n.args))
@@ -1258,6 +1491,10 @@ func (tr *Tr) IndexX(n *Node, w string) GoX {
 }
 
 // SliceX translates x<hi:lo> and x<i>.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (tr *Tr) SliceX(n *Node) GoX {
 	var (
 		x  = tr.Expr(n.args[0], "")
@@ -1278,6 +1515,9 @@ func (tr *Tr) SliceX(n *Node) GoX {
 }
 
 // UnaryX translates -x and !x.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) UnaryX(n *Node) GoX {
 	x := tr.Expr(n.args[0], "")
 	if n.text == "!" {
@@ -1292,6 +1532,9 @@ func (tr *Tr) UnaryX(n *Node) GoX {
 }
 
 // CondX translates if c then a else b.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) CondX(n *Node, w string) GoX {
 	c := tr.Want(tr.Expr(n.args[0], ""), GoBool, "")
 	a, b := tr.Expr(n.args[1], w), tr.Expr(n.args[2], w)
@@ -1312,6 +1555,9 @@ func (tr *Tr) CondX(n *Node, w string) GoX {
 }
 
 // BinaryX translates a binary operator.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) BinaryX(n *Node, w string) GoX {
 	op := n.text
 
@@ -1343,6 +1589,9 @@ func (tr *Tr) BinaryX(n *Node, w string) GoX {
 }
 
 // CompareX translates a comparison.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) CompareX(op string, a, b GoX) GoX {
 	switch {
 	case a.t == GoInt && b.t == GoInt, a.t == GoBool && b.t == GoBool:
@@ -1366,6 +1615,9 @@ func (tr *Tr) CompareX(op string, a, b GoX) GoX {
 }
 
 // LogicX translates AND, OR and EOR: of bits, of ints, or of truth values.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) LogicX(op string, a, b GoX) GoX {
 	if a.t == GoInt && b.t == GoInt {
 		gop := map[string]string{OpAnd: "&", OpOr: "|", EOR: "^"}[op]
@@ -1386,6 +1638,9 @@ func (tr *Tr) LogicX(op string, a, b GoX) GoX {
 
 // ShiftX translates << and >> of integers, always as integers of any size: 1 << 127 does
 // not fit an int. A negative count shifts the other way.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) ShiftX(op string, a, b GoX) GoX {
 	n := tr.Want(b, GoInt, "")
 	if op == ">>" {
@@ -1396,6 +1651,9 @@ func (tr *Tr) ShiftX(op string, a, b GoX) GoX {
 }
 
 // ArithX translates + - * DIV MOD ^ of ints, integers and bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (tr *Tr) ArithX(op string, a, b GoX) GoX {
 	if a.t == GoInt && b.t == GoInt {
 		if x, ok := IntArithX(op, a, b); ok {
@@ -1427,6 +1685,9 @@ func (tr *Tr) ArithX(op string, a, b GoX) GoX {
 }
 
 // IntArithX translates + - * DIV MOD of two Go ints, and tells whether op is one of them.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IntArithX(op string, a, b GoX) (GoX, bool) {
 	switch op {
 	case "+", "-", "*":
@@ -1442,6 +1703,9 @@ func IntArithX(op string, a, b GoX) (GoX, bool) {
 
 // ArithType gives the type of an arithmetic of integers or bits: bits when an operand is
 // bits, but ^, DIV and MOD give integers.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArithType(op string, a, b GoX) int {
 	if (a.t == GoBits || b.t == GoBits) && op != "^" && op != DIV && op != MOD {
 		return GoBits
@@ -1452,6 +1716,10 @@ func ArithType(op string, a, b GoX) int {
 
 // ArmGoSource gives the Go source of the operations: package, imports, the Decode type
 // with every field the operations read, and one function per operation.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-17 21:47: Use one module: github.com/thebagchi/jexp
 func ArmGoSource(ops map[string]string) (string, []error) {
 	var (
 		ids    = make([]string, 0, len(ops))

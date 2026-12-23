@@ -18,6 +18,9 @@ import (
 // Compiled is the code of one oracle function: the instructions as the compiler wrote
 // them (Intel syntax), and the machine code of each one (nil when the assembler does not
 // know the instruction). Err is why the function has no code.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Compiled struct {
 	lines []string
 	code  [][]byte
@@ -25,6 +28,9 @@ type Compiled struct {
 }
 
 // Group is the units that compile in one run.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Group struct {
 	key   string
 	units []*Unit
@@ -32,6 +38,9 @@ type Group struct {
 
 // CompileAll compiles the units, one run for each group of the same compiler and
 // options, and gives the code of each function by its name.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CompileAll(ctx context.Context, work string, units []*Unit) map[string]*Compiled {
 	byKey := map[string]*Group{}
 
@@ -68,6 +77,9 @@ func CompileAll(ctx context.Context, work string, units []*Unit) map[string]*Com
 }
 
 // ParallelEach calls f(i) for i in [0, n) on one goroutine for each CPU.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ParallelEach(n int, f func(i int)) {
 	var (
 		wg   sync.WaitGroup
@@ -91,6 +103,10 @@ func ParallelEach(n int, f func(i int)) {
 }
 
 // CompileGroup compiles the units of one group in the directory.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
 func CompileGroup(ctx context.Context, dir string, g *Group) map[string]*Compiled {
 	var (
 		out  = map[string]*Compiled{}
@@ -120,6 +136,9 @@ func CompileGroup(ctx context.Context, dir string, g *Group) map[string]*Compile
 
 // Split is the compilation of the units of a group: the first unit, which gives the
 // flags, and the result of each unit.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Split struct {
 	first *Unit
 	out   map[string]*Compiled
@@ -129,6 +148,9 @@ type Split struct {
 // them, it removes the ones that the errors name and tries again; when that fails too,
 // it compiles each half of the units on its own. It records the error of each rejected
 // unit in out and gives the assembler text of the others.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (s Split) Compile(ctx context.Context, dir string, units []*Unit) string {
 	if err := core.MakeDir(dir); err != nil {
 		return ""
@@ -164,6 +186,9 @@ func (s Split) Compile(ctx context.Context, dir string, units []*Unit) string {
 
 // Without gives the units whose function is not in bad, and records the error of the
 // others in out.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Without(units []*Unit, bad map[string]string, out map[string]*Compiled) []*Unit {
 	var keep []*Unit
 
@@ -182,6 +207,9 @@ func Without(units []*Unit, bad map[string]string, out map[string]*Compiled) []*
 
 // CompileC writes and compiles the C file of the units. It gives the assembler text, or
 // the functions that the compiler rejected with the first error line of each.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CompileC(ctx context.Context, dir string, first *Unit, units []*Unit) (
 	string, map[string]string,
 ) {
@@ -223,18 +251,27 @@ func CompileC(ctx context.Context, dir string, first *Unit, units []*Unit) (
 }
 
 // CHeaderLines is the number of lines of the C file before the first function.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	CHeaderLines = 2
 )
 
 // CErrorPattern finds the C line of a compiler error: an error, an inlined intrinsic
 // that failed, or a call to an intrinsic that the compiler does not know.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	CErrorPattern = `x\.c:(\d+):\d+(?:: error|: note: called|: warning: implicit|:$)`
 )
 
 // LinesWithErrors finds the lines that the tool output names with the pattern, and gives
 // the function of each line with the error text. When no line is known it names all.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func LinesWithErrors(stderr, pattern string, lineFn map[int]string) map[string]string {
 	var (
 		re  = regexp.MustCompile(pattern)
@@ -264,6 +301,9 @@ func LinesWithErrors(stderr, pattern string, lineFn map[int]string) map[string]s
 
 // ParseAsm splits the assembler text of the compiler into the instructions of each
 // function, up to its ret. A function with a branch or a local label gets no lines.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ParseAsm(text string) map[string][]string {
 	var (
 		out = map[string][]string{}
@@ -294,6 +334,9 @@ func ParseAsm(text string) map[string][]string {
 // StartLabel handles a label of the assembler text in function fn and gives the
 // function after it: a function label starts a function; a local label (a branch
 // target) drops the function.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func StartLabel(out map[string][]string, fn, name string) string {
 	if strings.HasPrefix(name, ".") {
 		if fn != "" {
@@ -309,6 +352,9 @@ func StartLabel(out map[string][]string, fn, name string) string {
 }
 
 // StripComment removes a # comment and the spaces at the end of an assembler line.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func StripComment(line string) string {
 	if i := strings.Index(line, "#"); i >= 0 {
 		line = line[:i]
@@ -319,6 +365,9 @@ func StripComment(line string) string {
 
 // NormalSpace gives the instruction with one space after the mnemonic and none around
 // the commas.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NormalSpace(line string) string {
 	f := strings.Fields(strings.TrimSpace(line))
 	if len(f) == 0 {
@@ -337,6 +386,9 @@ func NormalSpace(line string) string {
 
 // AsmRun is a run of an assembler that drops the functions it rejects: the work
 // directory, the command with its first arguments, and the source text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type AsmRun struct {
 	dir string
 	cmd []string
@@ -345,6 +397,9 @@ type AsmRun struct {
 
 // AsmErrors is the pattern of an assembler error that names a line of a.s, for GNU as and
 // for LLVM.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	AsmErrors = `a\.s:(\d+):(?:\d+:)? (?:Error|error)`
 )
@@ -352,6 +407,9 @@ const (
 // Run assembles the source into dir/a.o. When the assembler rejects functions, it drops
 // them and tries again; it writes the errors of each try to a.err0, a.err1, ... It gives
 // the object file and the dropped functions, or false when no try succeeds.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (r AsmRun) Run(ctx context.Context) (string, map[string]bool, bool) {
 	var (
 		lines  = strings.Split(r.src, "\n")
@@ -393,6 +451,9 @@ func (r AsmRun) Run(ctx context.Context) (string, map[string]bool, bool) {
 
 // Assemble assembles the functions with the driver of the compiler and gives each
 // compiled function that assembles the machine code of its lines.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Assemble(ctx context.Context, r AsmRun, out map[string]*Compiled) {
 	ofile, failed, ok := r.Run(ctx)
 	if !ok {
@@ -414,6 +475,9 @@ func Assemble(ctx context.Context, r AsmRun, out map[string]*Compiled) {
 }
 
 // AsmLineFunctions gives the function of each line (1-based) of the assembler text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AsmLineFunctions(lines []string) map[int]string {
 	var (
 		out = map[int]string{}
@@ -435,6 +499,9 @@ func AsmLineFunctions(lines []string) map[int]string {
 // DropFunctions replaces the instructions of the named functions in the assembler text
 // with one INT3, so that their labels remain at their own address and the other
 // functions assemble.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func DropFunctions(lines []string, bad map[string]string) []string {
 	var (
 		fns = AsmLineFunctions(lines)
@@ -459,6 +526,9 @@ func DropFunctions(lines []string, bad map[string]string) []string {
 
 // ParseObjdump gives the machine code of each instruction of each function in the
 // output of objdump -d --insn-width=16 --no-addresses.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ParseObjdump(dump string) map[string][][]byte {
 	var (
 		out = map[string][][]byte{}

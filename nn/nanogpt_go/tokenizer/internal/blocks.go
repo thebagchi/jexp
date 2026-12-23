@@ -12,12 +12,18 @@ import (
 )
 
 // BlockItems is the number of items in a block.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 const (
 	BlockItems = 64
 )
 
 // ThreadCount gives the number of goroutines for the setting n: one for each CPU if n is less
 // than 1.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func ThreadCount(n int) int {
 	if n < 1 {
 		return runtime.NumCPU()
@@ -30,6 +36,9 @@ func ThreadCount(n int) int {
 // the same worker, a number from 0, do not run at the same time.
 //
 // Benchmark: BenchmarkTrainThreads.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func RunBlocks(threads, n int, work func(worker, start, end int)) {
 	var (
 		next atomic.Int64
@@ -59,6 +68,9 @@ func RunBlocks(threads, n int, work func(worker, start, end int)) {
 
 // Share is the use of a piece by the splits of a word: part is the probability that a split
 // uses it. word is the position in the list of words.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 type Share struct {
 	id, word int32
 	part     float64
@@ -67,6 +79,9 @@ type Share struct {
 // InOrder gives the shares of the blocks to add, one block at a time, from the first block to
 // the last one. A goroutine never waits for a block of a different goroutine: the shares of a
 // block that comes too early stay in early.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 type InOrder struct {
 	add   func(shares []Share)
 	mutex sync.Mutex
@@ -77,6 +92,9 @@ type InOrder struct {
 }
 
 // NewInOrder gives an InOrder that starts at block 0.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func NewInOrder(add func(shares []Share)) *InOrder {
 	return &InOrder{
 		add:   add,
@@ -89,6 +107,9 @@ func NewInOrder(add func(shares []Share)) *InOrder {
 }
 
 // Buffer gives an empty list for the shares of a block.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func (o *InOrder) Buffer() []Share {
 	o.mutex.Lock()
 	defer o.mutex.Unlock()
@@ -108,6 +129,9 @@ func (o *InOrder) Buffer() []Share {
 // is the turn of the block and no other goroutine adds shares now.
 //
 // Benchmark: BenchmarkTrainThreads.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func (o *InOrder) Put(block int, shares []Share) {
 	ready, ok := o.Start(block, shares)
 
@@ -118,6 +142,9 @@ func (o *InOrder) Put(block int, shares []Share) {
 }
 
 // Start keeps the shares of a block. It gives the shares to add, if the caller must add some.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func (o *InOrder) Start(block int, shares []Share) ([]Share, bool) {
 	o.mutex.Lock()
 	defer o.mutex.Unlock()
@@ -132,6 +159,9 @@ func (o *InOrder) Start(block int, shares []Share) ([]Share, bool) {
 }
 
 // Next takes back the shares that the caller added. It gives the shares of the next block.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func (o *InOrder) Next(added []Share) ([]Share, bool) {
 	o.mutex.Lock()
 	defer o.mutex.Unlock()
@@ -142,6 +172,9 @@ func (o *InOrder) Next(added []Share) ([]Share, bool) {
 }
 
 // Take gives the shares of the next block, if they are there. The mutex must be locked.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func (o *InOrder) Take() ([]Share, bool) {
 	ready, ok := o.early[o.next]
 	if ok {

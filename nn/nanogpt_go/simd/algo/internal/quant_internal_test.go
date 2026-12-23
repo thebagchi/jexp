@@ -10,17 +10,26 @@ import (
 
 // QuantTol is the tolerance of a quantized dot4, relative to the sum of |w*x|: the order
 // of the float32 additions is different.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 const (
 	QuantTol = 1e-5
 )
 
 // ByteValues is the number of values of a byte.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 const (
 	ByteValues = 256
 )
 
 // TestDot4Q compares the quantized dot4 kernel of each kernel set with a float64 sum of
 // the decoded weights, for each kind and for the widths of the models.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func TestDot4Q(t *testing.T) {
 	t.Parallel()
 
@@ -69,6 +78,9 @@ func TestDot4Q(t *testing.T) {
 
 // DecodedDots gives row . x for each row of m with the decoded weights, in float64, and
 // the sum of |w*x| of each row.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func DecodedDots(m *QMatrix, x []float32) ([]float64, []float64) {
 	dots, sizes := make([]float64, m.rows), make([]float64, m.rows)
 	w := make([]float32, m.cols)
@@ -87,6 +99,9 @@ func DecodedDots(m *QMatrix, x []float32) ([]float64, []float64) {
 
 // TestQuantize checks the encoders: the decoded values are near the values (Q8, Q4), or
 // have their sign and the mean size (Q1).
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func TestQuantize(t *testing.T) {
 	t.Parallel()
 
@@ -124,6 +139,9 @@ func TestQuantize(t *testing.T) {
 }
 
 // RoundQ8 is EncodeQ8 with math.Round.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func RoundQ8(x []float32, q []byte) float32 {
 	var amax float64
 
@@ -149,6 +167,9 @@ func RoundQ8(x []float32, q []byte) float32 {
 
 // TestRoundQ8 compares EncodeQ8 with RoundQ8: for all values k/4 with the scale 1, near them,
 // and for random values of many sizes. The largest value has each place in the block.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func TestRoundQ8(t *testing.T) {
 	t.Parallel()
 
@@ -196,6 +217,9 @@ func TestRoundQ8(t *testing.T) {
 
 // TestSignQ1 checks the bits of EncodeQ1 for the special values: 1 for +0 and -0, 0 for a
 // negative value and for NaN.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func TestSignQ1(t *testing.T) {
 	t.Parallel()
 
@@ -227,6 +251,9 @@ func TestSignQ1(t *testing.T) {
 }
 
 // TestNewQMatrix checks the sizes that NewQMatrix accepts.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func TestNewQMatrix(t *testing.T) {
 	t.Parallel()
 
@@ -244,6 +271,9 @@ func TestNewQMatrix(t *testing.T) {
 }
 
 // DecodeScalar is the scalar loop of DecodeBlock: the reference of the SWAR code.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func DecodeScalar(kind QKind, y []float32, q []byte, d float32) {
 	switch kind {
 	case QKindQ8:
@@ -267,6 +297,9 @@ func DecodeScalar(kind QKind, y []float32, q []byte, d float32) {
 
 // TestSWAR compares DecodeBlock and DotBlock (SWAR) with the scalar loop, for blocks that
 // have each byte value, and a positive and a negative scale.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func TestSWAR(t *testing.T) {
 	t.Parallel()
 
@@ -325,6 +358,9 @@ func TestSWAR(t *testing.T) {
 }
 
 // TestSubRows compares the rows of a SubRows view with the rows of the matrix.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func TestSubRows(t *testing.T) {
 	t.Parallel()
 
@@ -353,6 +389,9 @@ func TestSubRows(t *testing.T) {
 }
 
 // TestParseQKind reads the names of the kinds.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func TestParseQKind(t *testing.T) {
 	t.Parallel()
 
@@ -374,7 +413,8 @@ func TestParseQKind(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
-//   - 2026-12-23 20:15: the packed Q4 rows
+//   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
+//   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 func BenchmarkDot4Q(b *testing.B) {
 	const rows, cols = 3072, 768
 
@@ -439,7 +479,7 @@ func BenchmarkDot4Q(b *testing.B) {
 //
 // Revisions:
 //   - 2026-12-22 13:32: initial creation
-//   - 2026-12-23 20:15: mode in the name; the bytes of one copy
+//   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 func BenchDot4Int(b *testing.B, k *Kernels, m *QMatrix, x []float32) {
 	b.Helper()
 
@@ -472,7 +512,7 @@ func BenchDot4Int(b *testing.B, k *Kernels, m *QMatrix, x []float32) {
 // are the bytes of q.
 //
 // Revisions:
-//   - 2026-12-23 20:15: initial creation
+//   - 2026-12-23 22:08: initial creation
 func BenchmarkPackInt(b *testing.B) {
 	const rows, cols = 3072, 768
 
@@ -497,7 +537,7 @@ func BenchmarkPackInt(b *testing.B) {
 // PackInt does nothing for Q8.
 //
 // Revisions:
-//   - 2026-12-23 20:15: initial creation
+//   - 2026-12-23 22:08: initial creation
 func TestPackInt(t *testing.T) {
 	t.Parallel()
 
@@ -537,7 +577,7 @@ func TestPackInt(t *testing.T) {
 // 10 rows once more), SubRows (the copy only from the start of a group) and UnpackInt.
 //
 // Revisions:
-//   - 2026-12-23 20:17: initial creation
+//   - 2026-12-23 22:08: initial creation
 func CheckPackedCopy(t *testing.T, m, p *QMatrix) {
 	t.Helper()
 
@@ -561,7 +601,7 @@ func CheckPackedCopy(t *testing.T, m, p *QMatrix) {
 // (packed) as for ms[0], for each start row, and for the rows that NextRows gives.
 //
 // Revisions:
-//   - 2026-12-23 20:15: initial creation
+//   - 2026-12-23 22:08: initial creation
 func CheckPacked(t *testing.T, k *Kernels, ms [2]*QMatrix, v QVector) {
 	t.Helper()
 
@@ -606,6 +646,9 @@ func CheckPacked(t *testing.T, k *Kernels, ms [2]*QMatrix, v QVector) {
 
 // BenchmarkQuantize measures Quantize of a GPT-2 MLP matrix (3072 x 768) for each kind;
 // the bytes are the float32 input.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func BenchmarkQuantize(b *testing.B) {
 	const rows, cols = 3072, 768
 
@@ -627,6 +670,9 @@ func BenchmarkQuantize(b *testing.B) {
 // TestDecodeKernels compares the decode kernel of each set with QMatrix.DecodeRow, bit
 // for bit, for each kind: whole rows, parts of rows, and nothing; and checks the panic
 // for a wrong length.
+//
+// Revisions:
+//   - 2026-12-22 17:55: initial creation
 func TestDecodeKernels(t *testing.T) {
 	t.Parallel()
 
@@ -660,6 +706,9 @@ func TestDecodeKernels(t *testing.T) {
 
 // CheckDecode compares k.DecodeRow with m.DecodeRow for the values part[0] ..
 // part[0]+part[1]-1 of each row.
+//
+// Revisions:
+//   - 2026-12-22 17:55: initial creation
 func CheckDecode(t *testing.T, k *Kernels, m *QMatrix, part [2]int) {
 	t.Helper()
 
@@ -684,6 +733,10 @@ func CheckDecode(t *testing.T, k *Kernels, m *QMatrix, part [2]int) {
 // BenchmarkDecodeRow measures the decode of all rows of a GPT-2 MLP matrix (3072 x 768)
 // for each kind: QMatrix.DecodeRow (matrix) and the decode kernel of each set; the bytes
 // are the float32 output.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-22 17:55: decode quantized rows once for prompts (NEON decode kernels)
 func BenchmarkDecodeRow(b *testing.B) {
 	const rows, cols = 3072, 768
 

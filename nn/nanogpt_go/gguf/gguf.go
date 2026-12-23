@@ -7,26 +7,48 @@ import (
 )
 
 // File is an open GGUF file: its keys and its tensor list.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 type File = internal.File
 
 // Tensor is the name, the sizes, the type and the place of one tensor of a File.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 type Tensor = internal.Tensor
 
 // Type is the type of the values of a tensor (ggml_type).
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 type Type = internal.Type
 
 // ExportOptions are the settings of Export.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 type ExportOptions = internal.ExportOptions
 
 // LoadOptions are the settings of LoadWith.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 type LoadOptions = internal.LoadOptions
 
 // Options are the options of the gguf command. Each With method gives a copy with other
 // values.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 type Options = internal.Options
 
 // The tensor types that Export writes. Open also reads Q4_1, Q5_0, Q5_1, Q2_K, Q3_K, Q4_K,
 // Q5_K, Q6_K and BF16.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 const (
 	TypeF32  = internal.TypeF32
 	TypeF16  = internal.TypeF16
@@ -36,6 +58,9 @@ const (
 )
 
 // The errors of Open, Load and Export.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 var (
 	ErrFormat  = internal.ErrFormat
 	ErrType    = internal.ErrType
@@ -64,6 +89,9 @@ var (
 //	}
 //
 //	fmt.Println(arch, len(wte))
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func Open(path string) (*File, error) {
 	return internal.Open(path)
 }
@@ -89,6 +117,10 @@ func Open(path string) (*File, error) {
 //
 //	opt := gpt.NewGenerateOptions(rand.New(rand.NewPCG(1, 2))).WithMaxNewTokens(20)
 //	fmt.Println(vocab.Decode(model.Generate(ids, opt)))
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func Load(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
 	return internal.Load(path)
 }
@@ -107,6 +139,9 @@ func Load(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
 //	if err := gguf.Export(model, vocab, opt); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func LoadFloat(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
 	return internal.LoadFloat(path)
 }
@@ -124,6 +159,9 @@ func LoadFloat(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
 //	}
 //
 //	fmt.Println(model.Quantized(), vocab.Size())
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func NewLoadOptions(path string) LoadOptions {
 	return internal.NewLoadOptions(path)
 }
@@ -140,6 +178,9 @@ func NewLoadOptions(path string) LoadOptions {
 //	}
 //
 //	fmt.Println(model.Quantized()) // false
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func LoadWith(opt LoadOptions) (*gpt.GPT, *tokenizer.Vocab, error) {
 	return internal.LoadWith(opt)
 }
@@ -162,6 +203,9 @@ func LoadWith(opt LoadOptions) (*gpt.GPT, *tokenizer.Vocab, error) {
 //	if err := gguf.Export(model, vocab, opt); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func Export(m *gpt.GPT, vocab *tokenizer.Vocab, opt ExportOptions) error {
 	return internal.Export(m, vocab, opt)
 }
@@ -186,6 +230,10 @@ func Export(m *gpt.GPT, vocab *tokenizer.Vocab, opt ExportOptions) error {
 //	if err := gguf.Export(model, vocab, opt); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func NewExportOptions(out string) ExportOptions {
 	return internal.NewExportOptions(out)
 }
@@ -200,6 +248,9 @@ func NewExportOptions(out string) ExportOptions {
 //	}
 //
 //	fmt.Println(t) // Q4_0
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func ParseType(name string) (Type, error) {
 	return internal.ParseType(name)
 }
@@ -216,6 +267,10 @@ func ParseType(name string) (Type, error) {
 //	if err := gguf.Run(opt); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func NewOptions(model string) Options {
 	return internal.NewOptions(model)
 }
@@ -228,6 +283,9 @@ func NewOptions(model string) Options {
 //	if err := gguf.Run(opt); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func Run(opt Options) error {
 	return internal.Run(opt)
 }
@@ -242,6 +300,10 @@ func Run(opt Options) error {
 //	if err := gguf.RunArgs(args, gpt.NewExec().WithThreads(4)); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func RunArgs(args []string, ex gpt.Exec) error {
 	return internal.RunArgs(args, ex)
 }

@@ -7,6 +7,9 @@ package internal
 // SSE2). The assembly code is in simd_amd64.s, and the GELU in gelu_*_amd64.s.
 
 // CPUID bits: leaf 1 ECX, leaf 7 EBX, and the XCR0 bits for the SSE and AVX state.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	CpuidFMA     = 1 << 12
 	CpuidOSXSAVE = 1 << 27
@@ -18,21 +21,33 @@ const (
 )
 
 // SseAccs is the number of floats that dot4SSE writes: 4 rows, 4 lanes.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	SseAccs = TileRows * TileRows
 )
 
 // Cpuid runs the CPUID instruction.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //go:noescape
 func Cpuid(leaf, sub uint32) (eax, ebx, ecx, edx uint32)
 
 // CpuRegs are the registers that CPUID gives.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type CpuRegs struct {
 	eax, ebx, ecx, edx uint32
 }
 
 // CpuidRegs runs CPUID for a leaf (sub-leaf 0).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CpuidRegs(leaf uint32) CpuRegs {
 	var r CpuRegs
 
@@ -43,11 +58,17 @@ func CpuidRegs(leaf uint32) CpuRegs {
 
 // Xgetbv reads the XCR0 register.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //go:noescape
 func Xgetbv() (eax, edx uint32)
 
 // Dot4AVX2Asm is the assembly part of Dot4AVX2: the first len(w) floats, a multiple
 // of 8. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 //
 //go:noescape
 func Dot4AVX2Asm(x []float32, stride int, w []float32, sums *[TileRows]float32)
@@ -55,11 +76,17 @@ func Dot4AVX2Asm(x []float32, stride int, w []float32, sums *[TileRows]float32)
 // Axpy4AVX2Asm is the assembly part of Axpy4AVX2: the first len(dst) floats, a multiple of
 // 8. The caller checks the bounds.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //go:noescape
 func Axpy4AVX2Asm(dst, w []float32, stride int, c *[TileRows]float32)
 
 // Ger4AVX2Asm is the assembly part of Ger4AVX2: the first len(x) floats, a multiple of
 // 8. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 //
 //go:noescape
 func Ger4AVX2Asm(g []float32, stride int, x []float32, c *[TileRows]float32)
@@ -67,11 +94,17 @@ func Ger4AVX2Asm(g []float32, stride int, x []float32, c *[TileRows]float32)
 // Dot4SSEAsm is the assembly part of Dot4SSE: the first len(w) floats, a multiple of
 // 8. It writes the 4 lane sums of each row to acc; the caller adds them.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //go:noescape
 func Dot4SSEAsm(x []float32, stride int, w []float32, acc *[SseAccs]float32)
 
 // Axpy4SSEAsm is the assembly part of Axpy4SSE: the first len(dst) floats, a multiple of
 // 8. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 //
 //go:noescape
 func Axpy4SSEAsm(dst, w []float32, stride int, c *[TileRows]float32)
@@ -79,20 +112,36 @@ func Axpy4SSEAsm(dst, w []float32, stride int, c *[TileRows]float32)
 // Ger4SSEAsm is the assembly part of Ger4SSE: the first len(x) floats, a multiple of
 // 8. The caller checks the bounds.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //go:noescape
 func Ger4SSEAsm(g []float32, stride int, x []float32, c *[TileRows]float32)
 
 // TileAVX2Asm is the tile kernel of TileAVX2 (gemm.go); the caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 //
 //go:noescape
 func TileAVX2Asm(t *TileArgs)
 
 // TileSSEAsm is the tile kernel of TileSSE (gemm.go); the caller checks the bounds.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //go:noescape
 func TileSSEAsm(t *TileArgs)
 
 // SimdKernels gives avx2 (if the CPU has it) and sse.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
+//   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
+//   - 2026-12-22 17:55: decode quantized rows once for prompts (NEON decode kernels)
 func SimdKernels() []*Kernels {
 	if HasAVX2FMA() {
 		return []*Kernels{AVX2Kernels(), SSEKernels()}
@@ -105,7 +154,7 @@ func SimdKernels() []*Kernels {
 //
 // Revisions:
 //   - 2026-12-22 17:55: initial creation
-//   - 2026-12-23 20:15: dot4p4: Dot4IntQ4PackedGo
+//   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 func AVX2Kernels() *Kernels {
 	return &Kernels{
 		name:         "avx2",
@@ -147,7 +196,7 @@ func AVX2Kernels() *Kernels {
 //
 // Revisions:
 //   - 2026-12-22 17:55: initial creation
-//   - 2026-12-23 20:15: dot4p4: Dot4IntQ4PackedGo
+//   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 func SSEKernels() *Kernels {
 	return &Kernels{
 		name:         "sse",
@@ -187,6 +236,9 @@ func SSEKernels() *Kernels {
 
 // HasAVX2FMA tells if the CPU has AVX2 and FMA and the operating system saves the AVX
 // registers.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func HasAVX2FMA() bool {
 	if CpuidRegs(0).eax < LeafExtended {
 		return false
@@ -205,6 +257,10 @@ func HasAVX2FMA() bool {
 }
 
 // Dot4AVX2 is dot4 with AVX2 and FMA.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func Dot4AVX2(x []float32, stride int, w []float32, sums *[TileRows]float32) {
 	var (
 		n  = len(w)
@@ -221,6 +277,10 @@ func Dot4AVX2(x []float32, stride int, w []float32, sums *[TileRows]float32) {
 }
 
 // Axpy4AVX2 is axpy4 with AVX2 and FMA.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func Axpy4AVX2(dst, w []float32, stride int, c *[TileRows]float32) {
 	var (
 		n  = len(dst)
@@ -236,6 +296,10 @@ func Axpy4AVX2(dst, w []float32, stride int, c *[TileRows]float32) {
 }
 
 // Ger4AVX2 is ger4 with AVX2 and FMA.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func Ger4AVX2(g []float32, stride int, x []float32, c *[TileRows]float32) {
 	var (
 		n  = len(x)
@@ -253,6 +317,11 @@ func Ger4AVX2(g []float32, stride int, x []float32, c *[TileRows]float32) {
 // Dot4SSE is dot4 with SSE.
 //
 // Benchmark: BenchmarkDot4Q (f32).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func Dot4SSE(x []float32, stride int, w []float32, sums *[TileRows]float32) {
 	var (
 		n  = len(w)
@@ -276,6 +345,10 @@ func Dot4SSE(x []float32, stride int, w []float32, sums *[TileRows]float32) {
 }
 
 // Axpy4SSE is axpy4 with SSE.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func Axpy4SSE(dst, w []float32, stride int, c *[TileRows]float32) {
 	var (
 		n  = len(dst)
@@ -291,6 +364,10 @@ func Axpy4SSE(dst, w []float32, stride int, c *[TileRows]float32) {
 }
 
 // Ger4SSE is ger4 with SSE.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func Ger4SSE(g []float32, stride int, x []float32, c *[TileRows]float32) {
 	var (
 		n  = len(x)
@@ -308,6 +385,10 @@ func Ger4SSE(g []float32, stride int, x []float32, c *[TileRows]float32) {
 // TileAVX2 is the tile kernel with AVX2 and FMA: 4 rows, 16 columns.
 //
 // Benchmark: BenchmarkTile.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func TileAVX2(t *TileArgs) {
 	t.CheckTile(TileRows, TileWidthWide)
 
@@ -320,6 +401,10 @@ func TileAVX2(t *TileArgs) {
 // TileSSE is the tile kernel with SSE: 4 rows, 8 columns.
 //
 // Benchmark: BenchmarkTile.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func TileSSE(t *TileArgs) {
 	t.CheckTile(TileRows, TileWidthGo)
 

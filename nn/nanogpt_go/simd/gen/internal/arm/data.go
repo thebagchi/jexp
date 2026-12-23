@@ -13,6 +13,10 @@ import (
 // In is one NEON intrinsic of the Arm data: its name, the C type of its result, its
 // parameters, the group, the registers of the result, the instructions
 // and the id of its operation.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
 type In struct {
 	name    string
 	ret     string
@@ -25,6 +29,9 @@ type In struct {
 
 // Arg is one parameter of an intrinsic: its C type, its name, the register that the
 // data gives it ("Vn.4S", "Xn"; empty when none), and the range of a constant.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Arg struct {
 	ctype string
 	name  string
@@ -36,6 +43,9 @@ type Arg struct {
 
 // Result is one register of the result: the register ("Vd.4S") and what it holds
 // ("result", "result.val[1]").
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Result struct {
 	reg  string
 	what string
@@ -43,18 +53,27 @@ type Result struct {
 
 // Instr is one instruction of an intrinsic: the mnemonic and the operands in the
 // syntax of the Arm data ("Vd.4S,Vn.4S,Vm.4S").
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Instr struct {
 	mnem string
 	ops  string
 }
 
 // Name gives the name of the intrinsic.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (in *In) Name() string {
 	return in.name
 }
 
 // LoadArm reads the Arm data file and gives the NEON intrinsics of A64, in the order of
 // the file. The intrinsics that move data between NEON and SVE registers are left out.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func LoadArm(path string) ([]*In, error) {
 	data, err := core.ReadFile(path)
 	if err != nil {
@@ -82,6 +101,10 @@ func LoadArm(path string) ([]*In, error) {
 }
 
 // InOf gives the intrinsic of one item of the Arm data.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
 func InOf(m map[string]any) *In {
 	ret, _ := m["return_type"].(map[string]any)
 	in := &In{
@@ -127,6 +150,9 @@ func InOf(m map[string]any) *In {
 
 // ArgOf gives the parameter of the declaration decl ("const int lane"), with its
 // register or range from prep.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArgOf(decl string, prep map[string]any) Arg {
 	var (
 		cut   = strings.LastIndexAny(decl, " *")
@@ -155,6 +181,9 @@ func ArgOf(decl string, prep map[string]any) Arg {
 }
 
 // Str gives v as a string, or "" when it is none.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Str(v any) string {
 	s, _ := v.(string)
 
@@ -162,6 +191,9 @@ func Str(v any) string {
 }
 
 // List gives v as a list, or nil when it is none.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func List(v any) []any {
 	l, _ := v.([]any)
 
@@ -169,6 +201,10 @@ func List(v any) []any {
 }
 
 // Strs gives the strings of the list v.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func Strs(v any) []string {
 	var (
 		list = List(v)

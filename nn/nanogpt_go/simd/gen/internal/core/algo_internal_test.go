@@ -9,6 +9,9 @@ import (
 
 // TestWriteAlgoHeaders writes arch_<goarch>.h for a kernel that calls a macro of one of
 // two headers: only that header is included, and its hash changes with its text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestWriteAlgoHeaders(t *testing.T) {
 	t.Parallel()
 
@@ -58,6 +61,9 @@ func TestWriteAlgoHeaders(t *testing.T) {
 }
 
 // AlgoHeaderOf runs WriteAlgoHeaders and gives arch_arm64.h.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AlgoHeaderOf(t *testing.T, out, algo string) string {
 	t.Helper()
 

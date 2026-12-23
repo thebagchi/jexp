@@ -10,6 +10,9 @@ import (
 // Slot is a register of the instruction, or a list of registers: the keys of its
 // registers, its class (ArmClassSIMD, ArmClassGPR, ArmClassMem), the first operand that
 // names it, and for a general register whether it is a 64-bit X register.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Slot struct {
 	members []string
 	class   byte
@@ -19,6 +22,9 @@ type Slot struct {
 
 // Param is one parameter of a macro: its name, and the slot and the register in the
 // slot that it names, or the parameter of the intrinsic of a constant.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Param struct {
 	name   string
 	slot   int
@@ -33,6 +39,9 @@ type Param struct {
 // parameters: the mnemonic, the operands, the slots, the slot of the result (-1 for
 // none), the parameter of the intrinsic that gets the result (-1 for none), and the
 // parameters of the macro.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Form struct {
 	in     *In
 	mnem   string
@@ -44,6 +53,9 @@ type Form struct {
 }
 
 // CTypeRe matches a C type of NEON: the lane bits, the lanes and the registers.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	CTypeRe = regexp.MustCompile(
 		`(?:u?int|float|poly|bfloat|mfloat)(\d+)(?:x(\d+))?(?:x(\d+))?_t`,
@@ -51,6 +63,9 @@ var (
 )
 
 // The widths of the elements and registers of the operands, in bits: B, H, S, D and Q.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	BBits = 8
 	HBits = 16
@@ -61,6 +76,10 @@ const (
 
 // FormOf binds the registers of the one instruction of the intrinsic to its
 // parameters, or tells why it cannot.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func FormOf(in *In) (*Form, string) {
 	if len(in.instrs) != 1 {
 		return nil, strconv.Itoa(len(in.instrs)) + " instructions"
@@ -107,6 +126,9 @@ func FormOf(in *In) (*Form, string) {
 
 // CopyOf gives the instruction of a cast that takes none (the data gives NOP): a copy
 // of the register, so that the macro has its result in a register of its own.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CopyOf(in *In) Instr {
 	arr := "8B"
 	if RegBits(in.ret) == QBits {
@@ -123,6 +145,9 @@ func CopyOf(in *In) Instr {
 }
 
 // BindSlots makes the slots of the operands and gives the slot of each register key.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) BindSlots() map[string]int {
 	keys := map[string]int{}
 
@@ -158,6 +183,9 @@ func (f *Form) BindSlots() map[string]int {
 
 // Bind finds the slot of the result and the parameter of the intrinsic that each slot
 // holds (-1 for none), or tells why it cannot.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) Bind(keys map[string]int) ([]int, string) {
 	if why := f.BindResult(keys); why != "" {
 		return nil, why
@@ -198,6 +226,9 @@ func (f *Form) Bind(keys map[string]int) ([]int, string) {
 
 // CheckImm tells why a constant parameter cannot be bound: a constant of more than one
 // value that no operand names.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) CheckImm(a Arg) string {
 	if a.lo != a.hi && !f.Names(a.name) {
 		return "constant " + a.name + " not in the operands"
@@ -208,6 +239,9 @@ func (f *Form) CheckImm(a Arg) string {
 
 // ArgKey gives the key of the register that the data gives a parameter: "Mn" for the
 // address of a pointer.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArgKey(a Arg) string {
 	if strings.Contains(a.ctype, "*") {
 		return "M" + strings.TrimPrefix(a.reg, "X")
@@ -218,6 +252,9 @@ func ArgKey(a Arg) string {
 
 // ArgClass gives the class of the slot of a parameter: the address of a pointer, or a
 // SIMD register.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArgClass(a Arg) byte {
 	if strings.Contains(a.ctype, "*") {
 		return ClassMem
@@ -227,6 +264,9 @@ func ArgClass(a Arg) byte {
 }
 
 // BindResult finds the slot of the result.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) BindResult(keys map[string]int) string {
 	for _, r := range f.in.results {
 		if r.reg == "void" {
@@ -250,6 +290,9 @@ func (f *Form) BindResult(keys map[string]int) string {
 
 // BindPending binds the parameters that the data gives no register to the free slots of
 // their class, in the order of the operands, and tells why it cannot.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) BindPending(owner, pending []int) string {
 	for _, i := range pending {
 		free := f.FreeSlot(owner, ArgClass(f.in.args[i]))
@@ -273,6 +316,9 @@ func (f *Form) BindPending(owner, pending []int) string {
 
 // FreeSlot gives the first slot of the class that holds no parameter and not the result,
 // or -1.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) FreeSlot(owner []int, class byte) int {
 	for s := range f.slots {
 		if owner[s] < 0 && s != f.result && f.slots[s].class == class {
@@ -284,6 +330,9 @@ func (f *Form) FreeSlot(owner []int, class byte) int {
 }
 
 // Unbound tells why a slot holds no parameter and not the result, or gives "".
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) Unbound(owner []int) string {
 	for s := range f.slots {
 		if owner[s] < 0 && s != f.result {
@@ -295,6 +344,9 @@ func (f *Form) Unbound(owner []int) string {
 }
 
 // Names tells whether a lane or constant of the operands names the parameter.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) Names(name string) bool {
 	for _, op := range f.ops {
 		if slices.Contains(Names(op.expr), name) ||
@@ -308,6 +360,9 @@ func (f *Form) Names(name string) bool {
 
 // CheckTypes tells why the C type of a parameter or of the result does not fit its
 // register, or gives "".
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) CheckTypes(owner []int) string {
 	for s, a := range owner {
 		// The parameter that gets the result may be its low half (vaddhn_high).
@@ -327,6 +382,9 @@ func (f *Form) CheckTypes(owner []int) string {
 
 // CheckType tells why the C type does not fit the slot, or gives "". It also makes a
 // general register wide for a 64-bit type.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) CheckType(ctype string, s int) string {
 	slot := &f.slots[s]
 
@@ -367,6 +425,9 @@ func (f *Form) CheckType(ctype string, s int) string {
 }
 
 // Atoi1 gives the number of s, or 1 when s is empty.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Atoi1(s string) int {
 	if s == "" {
 		return 1
@@ -378,6 +439,9 @@ func Atoi1(s string) int {
 }
 
 // RegBits gives the bits of one register of the C type, or 0.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RegBits(ctype string) int {
 	m := CTypeRe.FindStringSubmatch(ctype)
 	if m == nil {
@@ -391,6 +455,9 @@ func RegBits(ctype string) int {
 
 // OpBits gives the bits of one register of the operand, or 0 when the operand does
 // not tell (an element, a vector with an index).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func OpBits(op Op) int {
 	switch op.kind {
 	case Vec, VecList:
@@ -407,6 +474,9 @@ func OpBits(op Op) int {
 }
 
 // SizeBits gives the bits of an element size letter: B 8, H 16, S 32, D 64, Q 128.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SizeBits(size string) int {
 	sizes := map[string]int{
 		"B": BBits,
@@ -422,6 +492,9 @@ func SizeBits(size string) int {
 // BindParams makes the parameters of the macro: the result unless a parameter of the
 // intrinsic gets it, then the parameters of the intrinsic in their order. A list has a
 // parameter for each register.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) BindParams(owner []int) {
 	slotOf := map[int]int{}
 
@@ -461,6 +534,9 @@ func (f *Form) BindParams(owner []int) {
 
 // AddSlot adds the parameters of the registers of a slot: name, or name0, name1, ... for
 // a list.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f *Form) AddSlot(name string, s int, note string) {
 	members := f.slots[s].members
 	for k := range members {

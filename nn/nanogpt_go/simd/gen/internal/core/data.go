@@ -14,6 +14,9 @@ import (
 // Where the data files come from: the Intel Intrinsics Guide (a release with a version
 // in its name, thus a fixed SHA-256) and the intrinsics site of Arm (no version: Arm
 // changes the files, so the generator checks only that they are JSON).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	IntelDataURL = "https://www.intel.com/content/dam/develop/public/us/en/include/" +
 		"intrinsics-guide/data-3-6-9.xml"
@@ -27,6 +30,9 @@ const (
 
 // DataFile is one data file of the generator: its path, its URL and its SHA-256 ("" for
 // a JSON file without a fixed SHA-256).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type DataFile struct {
 	path string
 	url  string
@@ -34,11 +40,17 @@ type DataFile struct {
 }
 
 // NewDataFile gives the data file at path, which comes from url.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewDataFile(path, url, sum string) DataFile {
 	return DataFile{path: path, url: url, sum: sum}
 }
 
 // DataFiles gives the data files that a run with the options reads.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func DataFiles(o Options) []DataFile {
 	var files []DataFile
 
@@ -57,6 +69,9 @@ func DataFiles(o Options) []DataFile {
 }
 
 // FetchData downloads each data file of the run that is not there yet.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FetchData(ctx context.Context, log io.Writer, o Options) error {
 	for _, f := range DataFiles(o) {
 		if err := f.Fetch(ctx, log); err != nil {
@@ -70,6 +85,9 @@ func FetchData(ctx context.Context, log io.Writer, o Options) error {
 // Fetch downloads the data file when it is not there. The sites can refuse a program
 // (HTTP 403) or move the file (Arm moved its site in 2026: 404); then the error tells the
 // user to save the file with a web browser or to copy it from an earlier download.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f DataFile) Fetch(ctx context.Context, log io.Writer) error {
 	_, err := os.Stat(f.path)
 	if err == nil {
@@ -95,6 +113,9 @@ func (f DataFile) Fetch(ctx context.Context, log io.Writer) error {
 
 // Download writes the file at the URL into the path: first into a part file, which it
 // checks (the SHA-256, or valid JSON), then it renames the part file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (f DataFile) Download(ctx context.Context) error {
 	if err := MakeDir(filepath.Dir(f.path)); err != nil {
 		return err
@@ -122,6 +143,9 @@ func (f DataFile) Download(ctx context.Context) error {
 }
 
 // CheckJSON gives an error when the file is not valid JSON, for example an HTML page.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CheckJSON(path string) error {
 	data, err := os.ReadFile(path)
 	if err != nil {

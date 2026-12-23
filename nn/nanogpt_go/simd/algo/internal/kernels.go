@@ -21,28 +21,43 @@ import (
 )
 
 // TileRows is the number of rows that a matmul kernel does in one pass.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	TileRows = 4
 )
 
 // SimdBlock is the number of floats that one loop step of the assembly code uses.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	SimdBlock = 8
 )
 
 // KernelsGo is the name of the pure-Go kernel set.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	KernelsGo = "go"
 )
 
 // TileWidthGo and TileWidthWide are the column counts of the tile kernels: go and
 // sse use 8; avx2 (2 registers of 8) and neon (4 registers of 4) use 16.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	TileWidthGo   = 8
 	TileWidthWide = 16
 )
 
 // ErrKernels is the error for a kernel set name that this CPU or build does not have.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrKernels = errors.New("kernel set not available")
 )
@@ -52,7 +67,11 @@ var (
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-//   - 2026-12-23 20:15: dot4p4, the kernel of the packed Q4 rows
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
+//   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
+//   - 2026-12-22 17:55: decode quantized rows once for prompts (NEON decode kernels)
+//   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 type Kernels struct {
 	name string
 	// dot4 sets sums[k] = x[k*stride : k*stride+n] . w (forward pass).
@@ -117,6 +136,10 @@ type Kernels struct {
 // KernelNames gives the names of the kernel sets of this CPU and build, best first.
 //
 // No benchmark: a loop over the kernel sets, not over data.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func KernelNames() []string {
 	all := AllKernels()
 
@@ -129,22 +152,34 @@ func KernelNames() []string {
 }
 
 // Name gives the name of the kernel set.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) Name() string {
 	return k.name
 }
 
 // Dot4 sets sums[k] = x[k*stride : k*stride+n] . w.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) Dot4(x []float32, stride int, w []float32, sums *[TileRows]float32) {
 	k.dot4(x, stride, w, sums)
 }
 
 // Axpy4 adds sum over k of c[k] * w[k*stride : k*stride+n] to dst.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) Axpy4(dst, w []float32, stride int, c *[TileRows]float32) {
 	k.axpy4(dst, w, stride, c)
 }
 
 // Dot4Q does the quantized dot4 of a (see QMatrix.Dot4QArgs): sums[k] = row r+k of m . x
 // for k = 0..3.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func (k *Kernels) Dot4Q(a *QDotArgs) {
 	switch a.kind {
 	case QKindQ8:
@@ -161,7 +196,8 @@ func (k *Kernels) Dot4Q(a *QDotArgs) {
 //
 // Revisions:
 //   - 2026-12-22 13:32: initial creation
-//   - 2026-12-23 20:15: the packed Q4 rows go to dot4p4
+//   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
+//   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 func (k *Kernels) Dot4Int(a *QDotArgs) {
 	switch a.kind {
 	case QKindQ8:
@@ -180,6 +216,9 @@ func (k *Kernels) Dot4Int(a *QDotArgs) {
 // DecodeRow writes the values n0..n0+len(dst)-1 of row r of m into dst, as
 // QMatrix.DecodeRow, with the decode kernel of the set. n0 and len(dst) must be multiples
 // of the block length.
+//
+// Revisions:
+//   - 2026-12-22 17:55: initial creation
 func (k *Kernels) DecodeRow(m *QMatrix, dst []float32, r, n0 int) {
 	block, bytes := m.kind.QInfo()
 
@@ -201,109 +240,169 @@ func (k *Kernels) DecodeRow(m *QMatrix, dst []float32, r, n0 int) {
 }
 
 // Ger4 adds c[k] * x to g[k*stride : k*stride+n].
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) Ger4(g []float32, stride int, x []float32, c *[TileRows]float32) {
 	k.ger4(g, stride, x, c)
 }
 
 // Tile adds A . B to TileRows() rows and TileWidth() columns of C.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) Tile(t *TileArgs) {
 	k.tile(t)
 }
 
 // TileRows gives the number of rows of the tile kernel.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) TileRows() int {
 	return k.tileRows
 }
 
 // TileWidth gives the number of columns of the tile kernel.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) TileWidth() int {
 	return k.tileWidth
 }
 
 // Narrow adds A . B to TileRows() rows and NarrowWidth() columns of C.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) Narrow(t *TileArgs) {
 	k.narrow(t)
 }
 
 // NarrowWidth gives the number of columns of the narrow tile kernel.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) NarrowWidth() int {
 	return k.narrowWidth
 }
 
 // ReadsA tells if Tile reads A(r, k) at a[r*row + k*step] for any k stride, so that A
 // needs no copy for the tile kernel (see tile.go).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) ReadsA(row int) bool {
 	return k.rowA == 0 || k.rowA == row
 }
 
 // PackRows copies TileRows() rows of A, k values each, into the packed layout of Tile:
 // ap[kk*TileRows() + r] = a[r*row + kk].
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) PackRows(ap, a []float32, row, n int) {
 	k.packRows(ap, a, row, n)
 }
 
 // PackPanel copies TileWidth() columns of B, k rows, into the packed layout of Tile:
 // panel[kk*TileWidth() + j] = b[kk*stride + j].
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) PackPanel(panel, b []float32, stride, n int) {
 	k.packPanel(panel, b, stride, n)
 }
 
 // PackColumns copies TileWidth() columns of B, k values each, into the packed layout of
 // Tile: panel[kk*TileWidth() + j] = b[j*col + kk].
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) PackColumns(panel, b []float32, col, n int) {
 	k.packColumns(panel, b, col, n)
 }
 
 // ReadsB tells if Tile should read B in place (not packed) when the columns of a row of
 // B are next to each other. All tile kernels can; this tells if it is faster.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) ReadsB() bool {
 	return k.directB
 }
 
 // GeluForward sets out = GELU(inp).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) GeluForward(out, inp []float32) {
 	k.geluForward(out, inp)
 }
 
 // GeluBackward writes the gradient of the GELU into dinp.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) GeluBackward(dinp, inp, dout []float32) {
 	k.geluBackward(dinp, inp, dout)
 }
 
 // AdamW does the AdamW step of the parameters in a.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) AdamW(a *AdamArgs) {
 	k.adamW(a)
 }
 
 // ExpSum sets x[j] = e^(scale*(x[j] - m)) for x[j] <= m and scale > 0, and gives the sum
 // of the new x.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) ExpSum(x []float32, m, scale float32) float32 {
 	return k.expSum(x, m, scale)
 }
 
 // NormForward normalizes a row (NormArgs) and applies the weight and the bias.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) NormForward(a *NormArgs) {
 	k.normForward(a)
 }
 
 // NormBackward adds the gradients of NormForward for a row (NormArgs).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) NormBackward(a *NormArgs) {
 	k.normBackward(a)
 }
 
 // Classify sets masks[b] to the classes of the bytes b*TextBlock to (b+1)*TextBlock-1 of
 // text. The text must have TextBlock bytes for each mask.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) Classify(masks []ByteMasks, text string) {
 	k.classify(masks, text)
 }
 
 // MinIndex gives the position of the lowest value of x: the first one, if some are equal.
 // x must not be empty.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (k *Kernels) MinIndex(x []int32) int {
 	return k.minIndex(x)
 }
 
 // AllKernels gives the kernel sets of this CPU and build, best first; the last one is go.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AllKernels() []*Kernels {
 	return append(SimdKernels(), GoKernels())
 }
@@ -311,6 +410,10 @@ func AllKernels() []*Kernels {
 // FindKernels gives the kernel set with this name; "" gives the best set.
 //
 // No benchmark: a loop over the kernel sets, not over data.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func FindKernels(name string) (*Kernels, error) {
 	all := AllKernels()
 	if name == "" {
@@ -331,7 +434,11 @@ func FindKernels(name string) (*Kernels, error) {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-//   - 2026-12-23 20:15: dot4p4: Dot4IntQ4PackedGo
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
+//   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
+//   - 2026-12-22 17:55: decode quantized rows once for prompts (NEON decode kernels)
+//   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 func GoKernels() *Kernels {
 	return &Kernels{
 		name:         KernelsGo,
@@ -370,6 +477,9 @@ func GoKernels() *Kernels {
 }
 
 // Dot4Go is dot4 in pure Go.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Dot4Go(x []float32, stride int, w []float32, sums *[TileRows]float32) {
 	*sums = [TileRows]float32{}
 	Dot4Add(x, stride, w, sums)
@@ -379,6 +489,10 @@ func Dot4Go(x []float32, stride int, w []float32, sums *[TileRows]float32) {
 // floats, with x and w sliced from the first float that the assembly code did not use.
 //
 // Benchmark: BenchmarkDot4Q (f32).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func Dot4Add(x []float32, stride int, w []float32, sums *[TileRows]float32) {
 	n := len(w)
 	x0, x1 := x[:n], x[stride:stride+n]
@@ -398,6 +512,10 @@ func Dot4Add(x []float32, stride int, w []float32, sums *[TileRows]float32) {
 // Axpy4Go is axpy4 in pure Go.
 //
 // Benchmark: BenchmarkAxpy4.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func Axpy4Go(dst, w []float32, stride int, c *[TileRows]float32) {
 	n := len(dst)
 	w0, w1 := w[:n], w[stride:stride+n]
@@ -412,6 +530,10 @@ func Axpy4Go(dst, w []float32, stride int, c *[TileRows]float32) {
 // Ger4Go is ger4 in pure Go.
 //
 // Benchmark: BenchmarkGer4.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func Ger4Go(g []float32, stride int, x []float32, c *[TileRows]float32) {
 	n := len(x)
 	g0, g1 := g[:n], g[stride:stride+n]
@@ -428,6 +550,9 @@ func Ger4Go(g []float32, stride int, x []float32, c *[TileRows]float32) {
 
 // CheckRows panics if the 4 rows of n floats with the stride are not all in x; the
 // assembly code reads them without bounds checks.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CheckRows(x []float32, stride, n int) {
 	if n > 0 {
 		_ = x[(TileRows-1)*stride+n-1]

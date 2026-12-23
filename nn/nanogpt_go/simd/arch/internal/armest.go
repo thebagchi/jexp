@@ -6,6 +6,9 @@ import (
 
 // The steps of the estimates of Arm: the 9-bit estimate of 1/a for a 9-bit a, and the
 // limits of the estimates.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	EstBits      = 9
 	EstLow       = 256
@@ -24,6 +27,9 @@ const (
 
 // The parts of the float formats that the estimates use: the bits of the fraction, the
 // exponent bias doubled less one (recip) and the exponent bias tripled less one (rsqrt).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	EstRecipBias16  = 29
 	EstRecipBias32  = 253
@@ -42,6 +48,9 @@ const (
 
 // RecipEstimate gives the 9-bit estimate of 1/a for a in [256, 512): a is 0.5 <= a < 1
 // in steps of 1/512.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RecipEstimate(a int) int {
 	a = a*Radix + 1
 	b := EstRecipNum / a
@@ -51,6 +60,9 @@ func RecipEstimate(a int) int {
 
 // RecipSqrtEstimate gives the 9-bit estimate of 1/sqrt(a) for a in [128, 512): below 256
 // a is 0.25 <= a < 0.5 in steps of 1/512, else 0.5 <= a < 1 in steps of 1/256.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RecipSqrtEstimate(a int) int {
 	if a < EstLow {
 		a = a*Radix + 1
@@ -69,6 +81,9 @@ func RecipSqrtEstimate(a int) int {
 
 // UnsignedRecipEstimate gives the estimate of 1/x of an unsigned fixed-point x in
 // [0.5, 1): URECPE.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func UnsignedRecipEstimate(x V) V {
 	if x.Bits(x.w).Bit(x.w-1) == 0 {
 		return Ones(x.w)
@@ -81,6 +96,9 @@ func UnsignedRecipEstimate(x V) V {
 
 // UnsignedRSqrtEstimate gives the estimate of 1/sqrt(x) of an unsigned fixed-point x in
 // [0.25, 1): URSQRTE.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func UnsignedRSqrtEstimate(x V) V {
 	if Slice(x, x.w-1, x.w-EstTopBits).Int() == 0 {
 		return Ones(x.w)
@@ -93,6 +111,9 @@ func UnsignedRSqrtEstimate(x V) V {
 
 // EstFraction gives the fraction of a float, left-aligned in 52 bits, and its biased
 // exponent.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func EstFraction(x ArmFloat) (*big.Int, int) {
 	var (
 		l    = LayoutOf(x.k)
@@ -107,6 +128,9 @@ func EstFraction(x ArmFloat) (*big.Int, int) {
 
 // EstOverflows tells whether 1/x of a tiny x overflows to infinity, not to the largest
 // finite float, in the rounding mode of FPCR.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func EstOverflows(neg bool, fpcr V) bool {
 	switch FPRoundingMode(fpcr) {
 	case FPRounding_POSINF:
@@ -121,6 +145,9 @@ func EstOverflows(neg bool, fpcr V) bool {
 }
 
 // FPRecipEstimate gives the estimate of 1/x: FRECPE.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPRecipEstimate(a, fpcr V) V {
 	x := FPUnpack(a, fpcr)
 	if nan, ok := FPProcessNaNs(fpcr, x); ok {
@@ -170,6 +197,9 @@ func FPRecipEstimate(a, fpcr V) V {
 
 // FPRecipSpecial gives 1/x of an infinity, a zero, a float so tiny that 1/x overflows and
 // a float so huge that 1/x flushes to zero, and tells whether x is one of them.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPRecipSpecial(x ArmFloat, fpcr V) (V, bool) {
 	var (
 		tiny, huge, _ = EstRecipLimits(x.w)
@@ -197,6 +227,9 @@ func FPRecipSpecial(x ArmFloat, fpcr V) (V, bool) {
 
 // EstRecipLimits gives, for a float of w bits, the exponent below which 1/x overflows,
 // the exponent at and above which 1/x flushes to zero, and the bias of the result.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func EstRecipLimits(w int) (int, int, int) {
 	switch w {
 	case WordBits:
@@ -210,6 +243,9 @@ func EstRecipLimits(w int) (int, int, int) {
 
 // EstPack gives a float of the sign and width of x, of a biased exponent and a fraction
 // left-aligned in 52 bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func EstPack(x ArmFloat, exp int, frac *big.Int) V {
 	var (
 		l   = LayoutOf(x.k)
@@ -223,6 +259,9 @@ func EstPack(x ArmFloat, exp int, frac *big.Int) V {
 }
 
 // FPRSqrtEstimate gives the estimate of 1/sqrt(x): FRSQRTE.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPRSqrtEstimate(a, fpcr V) V {
 	x := FPUnpack(a, fpcr)
 	if nan, ok := FPProcessNaNs(fpcr, x); ok {
@@ -264,6 +303,9 @@ func FPRSqrtEstimate(a, fpcr V) V {
 }
 
 // EstRSqrtBias gives the bias of the result of FRSQRTE for a float of w bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func EstRSqrtBias(w int) int {
 	switch w {
 	case WordBits:
@@ -276,17 +318,26 @@ func EstRSqrtBias(w int) int {
 }
 
 // FPRecipStepFused gives 2 - a*b, rounded once: FRECPS.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPRecipStepFused(a, b, fpcr V) V {
 	return FPStepFused(a, b, fpcr, 1)
 }
 
 // FPRSqrtStepFused gives (3 - a*b)/2, rounded once: FRSQRTS.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPRSqrtStepFused(a, b, fpcr V) V {
 	return FPStepFused(a, b, fpcr, EstRSqrtDiv)
 }
 
 // FPStepFused gives (2 - a*b) or (3 - a*b)/2 when div is 2; infinity times zero gives 2
 // or 1.5.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPStepFused(a, b, fpcr V, div int64) V {
 	x, y := FPUnpack(FPNeg(a), fpcr), FPUnpack(b, fpcr)
 	if nan, ok := FPProcessNaNs(fpcr, x, y); ok {
@@ -317,6 +368,9 @@ func FPStepFused(a, b, fpcr V, div int64) V {
 }
 
 // FPRecpX gives the float with its exponent inverted and no fraction: FRECPX.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FPRecpX(a, fpcr V) V {
 	x := FPUnpack(a, fpcr)
 	if nan, ok := FPProcessNaNs(fpcr, x); ok {

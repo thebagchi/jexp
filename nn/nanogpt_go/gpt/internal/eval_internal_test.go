@@ -9,12 +9,18 @@ import (
 
 // EvalTol is the largest relative difference between the losses of train mode and eval
 // mode: only the order of the float32 sums can differ.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	EvalTol = 1e-6
 )
 
 // TestEvalMode compares the loss and the last-position logits of eval mode with train
 // mode. B=5, T=3 makes the eval loss go in parts (the logits buffer has 5 rows of 15).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestEvalMode(t *testing.T) {
 	t.Parallel()
 

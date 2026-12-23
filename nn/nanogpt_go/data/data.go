@@ -6,9 +6,15 @@ import (
 )
 
 // Tokens is a token file (train.bin or val.bin), mapped into memory.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Tokens = internal.Tokens
 
 // ErrTokenFile is the error for a token file with an odd size.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrTokenFile = internal.ErrTokenFile
 )
@@ -24,6 +30,9 @@ var (
 //	defer tokens.Close()
 //
 //	fmt.Println(tokens.Len(), "tokens, the first is", tokens.At(0))
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func OpenTokens(path string) (*Tokens, error) {
 	return internal.OpenTokens(path)
 }

@@ -5,6 +5,9 @@ import (
 )
 
 // TestParseAslAll parses the ASL of every operation of the Arm data.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestParseAslAll(t *testing.T) {
 	t.Parallel()
 

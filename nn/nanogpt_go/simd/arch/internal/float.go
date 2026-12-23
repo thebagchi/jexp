@@ -8,6 +8,9 @@ import (
 // Real is an exact float of the pseudocode: a value (with infinities) or a NaN, and the
 // format that it came from or goes to (KU when it has none). A NaN has the sign of f (a
 // zero) and its payload: the bits of its fraction from the top bit (the quiet bit) down.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Real struct {
 	f       *big.Float
 	nan     bool
@@ -16,32 +19,50 @@ type Real struct {
 }
 
 // QuietBit is the quiet bit of the payload of a NaN.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	QuietBit = 1 << 63
 )
 
 // IsQuiet tells whether a NaN is quiet.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (r *Real) IsQuiet() bool {
 	return r.payload&QuietBit != 0
 }
 
 // WithFormat gives the float with another format.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (r *Real) WithFormat(k Kind) *Real {
 	return &Real{f: r.f, nan: r.nan, format: k, payload: r.payload}
 }
 
 // Prec is the precision of the exact floats: sums and products of the floats of the
 // pseudocode keep all their bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	Prec = 4096
 )
 
 // NewFloat gives a new big.Float of the exact precision.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewFloat() *big.Float {
 	return new(big.Float).SetPrec(Prec).SetMode(big.ToNearestEven)
 }
 
 // RealOf gives the exact float of a Go float64.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RealOf(x float64, format Kind) *Real {
 	if math.IsNaN(x) {
 		return NaNReal(format)
@@ -51,6 +72,9 @@ func RealOf(x float64, format Kind) *Real {
 }
 
 // NaNReal gives the default NaN of x86: negative and quiet, with no other payload.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NaNReal(format Kind) *Real {
 	f := NewFloat()
 
@@ -58,6 +82,9 @@ func NaNReal(format Kind) *Real {
 }
 
 // Int64 gives the float rounded toward zero, for an index.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (r *Real) Int64() int64 {
 	if r.nan || r.f.IsInf() {
 		return 0
@@ -70,6 +97,9 @@ func (r *Real) Int64() int64 {
 
 // Layout is the layout of a float format: the bits of the significand (with the hidden
 // bit), the bits of the exponent, and the smallest normal exponent.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Layout struct {
 	mant int
 	exp  int
@@ -79,6 +109,9 @@ type Layout struct {
 // The bits of the significand (with the hidden bit) and of the exponent of the float
 // formats, and the smallest normal exponents; MaxExpMask masks the widest exponent; the
 // radix of the floats, and one half.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	F16Mant    = 11
 	F16Exp     = 5
@@ -96,11 +129,17 @@ const (
 )
 
 // Frac gives the bits of the fraction: the significand without the hidden bit.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (l Layout) Frac() int {
 	return l.mant - 1
 }
 
 // LayoutOf gives the layout of a float format.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func LayoutOf(k Kind) Layout {
 	switch k {
 	case KF16:
@@ -116,6 +155,9 @@ func LayoutOf(k Kind) Layout {
 }
 
 // DecodeReal gives the exact float of the bits of format k.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func DecodeReal(bits *big.Int, k Kind) *Real {
 	var (
 		l    = LayoutOf(k)
@@ -157,12 +199,18 @@ func DecodeReal(bits *big.Int, k Kind) *Real {
 
 // EncodeReal rounds the float to format k (to nearest, ties to even, with subnormals) and
 // gives its bits; a format of another width than w writes the float as an integer.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func EncodeReal(r *Real, k Kind, w int) *big.Int {
 	return EncodeRealMode(r, k, w, RoundNearest)
 }
 
 // EncodeRealMode rounds the float to format k in a rounding mode (RoundNearest,
 // RoundDown, RoundUp, RoundZero) and gives its bits.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func EncodeRealMode(r *Real, k Kind, w, mode int) *big.Int {
 	if !IsFloat(k) || KindBits(k) != w {
 		return EncodeInt(r, w)
@@ -186,6 +234,9 @@ func EncodeRealMode(r *Real, k Kind, w, mode int) *big.Int {
 
 // EncodeInt writes the float as an integer of w bits: rounded to nearest, a NaN or an
 // infinity as zero.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func EncodeInt(r *Real, w int) *big.Int {
 	if r.nan || r.f.IsInf() {
 		return new(big.Int)
@@ -198,6 +249,9 @@ func EncodeInt(r *Real, w int) *big.Int {
 
 // EncodeSpecial gives the bits of a NaN, an infinity or a zero of layout l and sign bit
 // sign.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func EncodeSpecial(r *Real, l Layout, sign uint64) *big.Int {
 	top := uint64(1)<<l.exp - 1
 
@@ -216,6 +270,9 @@ func EncodeSpecial(r *Real, l Layout, sign uint64) *big.Int {
 
 // EncodeFinite rounds a finite float that is not zero to layout l in a rounding mode and
 // gives its bits, with the sign bit sign.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func EncodeFinite(r *Real, l Layout, sign uint64, mode int) *big.Int {
 	// The significand of the rounded value in units of the smallest subnormal step.
 	var (
@@ -258,12 +315,18 @@ func EncodeFinite(r *Real, l Layout, sign uint64, mode int) *big.Int {
 
 // Away tells whether a rounding mode rounds the magnitude of a float of sign neg away from
 // zero.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Away(mode int, neg bool) bool {
 	return mode == RoundUp && !neg || mode == RoundDown && neg
 }
 
 // RoundIntMode rounds the magnitude f of a float of sign neg to an integer in a
 // rounding mode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RoundIntMode(f *big.Float, mode int, neg bool) *big.Float {
 	switch mode {
 	case RoundNearest:
@@ -294,6 +357,9 @@ func RoundIntMode(f *big.Float, mode int, neg bool) *big.Float {
 }
 
 // RoundInt rounds the float to an integer, ties to even.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RoundInt(f *big.Float) *big.Float {
 	var (
 		t, _ = f.Int(nil)
@@ -317,6 +383,9 @@ func RoundInt(f *big.Float) *big.Float {
 }
 
 // RealOfV gives the exact float of a number: a float as it is, an integer converted.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RealOfV(x V) *Real {
 	x = Num(x)
 	if x.r != nil {
@@ -328,6 +397,9 @@ func RealOfV(x V) *Real {
 
 // Rounded gives the float rounded to its format (or to the format k when it has none),
 // as an exact float: the value that the hardware keeps after an operation.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Rounded(r *Real, k Kind) *Real {
 	format := r.format
 	if format == KU {
@@ -342,6 +414,9 @@ func Rounded(r *Real, k Kind) *Real {
 }
 
 // Float gives the exact value of a decimal constant of the pseudocode (1.0, 0.5).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Float(s string) V {
 	f, ok := NewFloat().SetString(s)
 	if !ok {

@@ -6,6 +6,10 @@ import (
 )
 
 // TestExpf compares Expf with math.Exp on -87..88.7, in steps of 1e-3.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestExpf(t *testing.T) {
 	t.Parallel()
 
@@ -31,6 +35,9 @@ func TestExpf(t *testing.T) {
 }
 
 // TestErff compares Erff with math.Erf on -6..6, in steps of 1e-4.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestErff(t *testing.T) {
 	t.Parallel()
 
@@ -46,6 +53,9 @@ func TestErff(t *testing.T) {
 }
 
 // TestNormCDF compares NormCDF with the exact Phi(x) on -8..8.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestNormCDF(t *testing.T) {
 	t.Parallel()
 
@@ -62,12 +72,19 @@ func TestNormCDF(t *testing.T) {
 }
 
 // TestScale is the factor of the scores in TestExpSum.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	TestScale = 0.7
 )
 
 // TestExpSum compares ExpSum of each kernel set with Expf and its sum, for rows with
 // lengths that use the steps of the kernels and the rest.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestExpSum(t *testing.T) {
 	t.Parallel()
 

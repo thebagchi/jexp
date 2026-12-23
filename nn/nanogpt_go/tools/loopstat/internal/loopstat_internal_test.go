@@ -12,6 +12,9 @@ import (
 // SpinText is the function Spin of package gpt/internal in go tool pprof -disasm output
 // of a profile on a Jetson Orin Nano (arm64), and CheckText a small function with a loop
 // and a bounds check.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 const (
 	SpinText = `Total: 2m0.43s
 ROUTINE ======================== github.com/thebagchi/jexp/nn/nanogpt_go/gpt/internal.Spin
@@ -58,6 +61,9 @@ ROUTINE ======================== example.com/a/b.Sum
 )
 
 // ParseText parses text or fails the test.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func ParseText(t *testing.T, text string) Disasm {
 	t.Helper()
 
@@ -69,6 +75,11 @@ func ParseText(t *testing.T, text string) Disasm {
 	return d
 }
 
+// TestParseDisasm parses the pprof disasm text and checks the total, the function and
+// one instruction.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func TestParseDisasm(t *testing.T) {
 	t.Parallel()
 
@@ -93,6 +104,10 @@ func TestParseDisasm(t *testing.T) {
 	}
 }
 
+// TestParseTime checks the pprof time units and an error for a unit that is not a time.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func TestParseTime(t *testing.T) {
 	t.Parallel()
 
@@ -116,6 +131,10 @@ func TestParseTime(t *testing.T) {
 	}
 }
 
+// TestSplitInst checks the split of an instruction into its operation and arguments.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func TestSplitInst(t *testing.T) {
 	t.Parallel()
 
@@ -129,6 +148,11 @@ func TestSplitInst(t *testing.T) {
 	}
 }
 
+// TestKindOf checks the kind (load, store, vector, float, branch, call, check) of
+// instructions.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func TestKindOf(t *testing.T) {
 	t.Parallel()
 
@@ -215,6 +239,10 @@ func TestKindOf(t *testing.T) {
 	}
 }
 
+// TestTarget checks the target address of branches and that other instructions have none.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func TestTarget(t *testing.T) {
 	t.Parallel()
 
@@ -242,6 +270,10 @@ func TestTarget(t *testing.T) {
 	}
 }
 
+// TestFindLoops checks the outer and the inner loop of a function with their depth.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func TestFindLoops(t *testing.T) {
 	t.Parallel()
 
@@ -267,6 +299,10 @@ func TestFindLoops(t *testing.T) {
 	}
 }
 
+// TestCount checks the instruction counts and the time of the inner loop.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func TestCount(t *testing.T) {
 	t.Parallel()
 
@@ -290,6 +326,10 @@ func TestCount(t *testing.T) {
 	}
 }
 
+// TestBoundsCheck checks that a loop with a bounds check counts the check.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func TestBoundsCheck(t *testing.T) {
 	t.Parallel()
 
@@ -312,7 +352,11 @@ func TestBoundsCheck(t *testing.T) {
 	}
 }
 
-// The words and the text of GNU objdump for them (arm64), one word of each form.
+// TestDecodeWord decodes one word of each dot-product form and compares the text with
+// GNU objdump (arm64), and checks that other words stay unknown.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func TestDecodeWord(t *testing.T) {
 	t.Parallel()
 
@@ -342,6 +386,11 @@ func TestDecodeWord(t *testing.T) {
 	}
 }
 
+// TestDecodeInsts checks that the objdump words replace the text of the instructions
+// that pprof cannot show, and only of those.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func TestDecodeInsts(t *testing.T) {
 	t.Parallel()
 
@@ -365,6 +414,11 @@ func TestDecodeInsts(t *testing.T) {
 	}
 }
 
+// TestRun runs the tool on a disasm file and checks the output, then the error without
+// input.
+//
+// Revisions:
+//   - 2026-12-23 00:19: initial creation
 func TestRun(t *testing.T) {
 	t.Parallel()
 

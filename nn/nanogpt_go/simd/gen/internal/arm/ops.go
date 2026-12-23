@@ -9,12 +9,18 @@ import (
 )
 
 // The prefix of the id of an operation of the Arm data, and of the Go function of one.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	OpIDPrefix = "NeonOperationId_"
 	OpGoPrefix = "NeonOp"
 )
 
 // The kinds of an operand of the Arm data.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	Vec     = iota // a vector with an arrangement: Vn.4S
 	Scalar         // a scalar SIMD register: Sn (B, H, S, D or Q)
@@ -27,6 +33,9 @@ const (
 )
 
 // The register classes of a slot: SIMD, general, and the address of a memory operand.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ClassSIMD = 'V'
 	ClassGPR  = 'R'
@@ -37,6 +46,9 @@ const (
 // (first) register ("Vn", "Rd"), the number of registers of a list, the arrangement
 // ("4S"), the letter of the element size ("S"), the expression of a lane, the expression
 // of a constant, and the width letter of a general register (W, X or R).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Op struct {
 	kind    int
 	key     string
@@ -49,6 +61,9 @@ type Op struct {
 }
 
 // The expressions of the operands of the Arm data.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	OpToken  = regexp.MustCompile(`\{[^}]*\}(?:\[\w+\])?|\[[^\]]*\]|#\([^)]*\)|#\w+|[^,]+`)
 	VecRe    = regexp.MustCompile(`^(V[\w+]+)\.(\d+[BHSDQ])$`)
@@ -62,11 +77,17 @@ var (
 )
 
 // ErrArmOperand reports an operand that the generator does not know.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrArmOperand = errors.New("unknown operand")
 )
 
 // ParseArmOps gives the operands of the operand text of the Arm data.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ParseArmOps(text string) ([]Op, error) {
 	text = strings.TrimPrefix(strings.TrimSpace(text), "(scalar) ")
 
@@ -91,6 +112,9 @@ func ParseArmOps(text string) ([]Op, error) {
 
 // FixedPoint gives the set of the conversions whose #0 in the Arm data means no
 // fraction bits: the form without the constant.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FixedPoint() map[string]bool {
 	return map[string]bool{
 		"SCVTF":  true,
@@ -101,6 +125,9 @@ func FixedPoint() map[string]bool {
 }
 
 // DropZeroFraction removes the constant #0 of a conversion to or from fixed point.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func DropZeroFraction(mnem string, ops []Op) []Op {
 	last := len(ops) - 1
 	if FixedPoint()[mnem] && last >= 0 &&
@@ -112,6 +139,9 @@ func DropZeroFraction(mnem string, ops []Op) []Op {
 }
 
 // NewArmOp gives an operand of the kind with no register, arrangement or expression.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewArmOp(kind int) Op {
 	return Op{
 		kind: kind, key: "", members: nil, arr: "", size: "", index: "", expr: "", gpr: "",
@@ -119,6 +149,9 @@ func NewArmOp(kind int) Op {
 }
 
 // ParseArmOp gives the operand of one token of the operand text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ParseArmOp(t string) (Op, error) {
 	op := NewArmOp(Imm)
 
@@ -138,6 +171,9 @@ func ParseArmOp(t string) (Op, error) {
 }
 
 // ParseArmReg gives the operand of a register token.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ParseArmReg(t string) (Op, error) {
 	op, ok := MatchArmReg(t)
 	if !ok {
@@ -151,6 +187,9 @@ func ParseArmReg(t string) (Op, error) {
 
 // MatchArmReg gives the operand of a register token without its members, and tells
 // whether the token is a register.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func MatchArmReg(t string) (Op, bool) {
 	op := NewArmOp(Vec)
 
@@ -190,6 +229,9 @@ func MatchArmReg(t string) (Op, bool) {
 
 // ParseArmList gives the operand of a list of vectors: {Vt.4H - Vt2.4H}, {Vn.16B,
 // Vn+1.16B}, {Vt.h}[lane].
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ParseArmList(t string) (Op, error) {
 	op := NewArmOp(VecList)
 
@@ -247,6 +289,9 @@ func ParseArmList(t string) (Op, error) {
 // Members gives the keys of the count registers of a list from the base name of its
 // first register and the suffixes of the first and the last register. Vt, Vt2, Vt3; Vn,
 // Vn+1; Vn1, Vn2.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Members(base, first, last string, count int) []string {
 	out := make([]string, count)
 	for k := range count {
@@ -265,6 +310,9 @@ func Members(base, first, last string, count int) []string {
 
 // Offset gives the place of a register in its list from its suffix: "" and "1" are
 // the first, "2" and "+1" the second.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Offset(suffix string) int {
 	if suffix == "" {
 		return 0
@@ -280,6 +328,9 @@ func Offset(suffix string) int {
 
 // KeyOf gives the key of a register of the data: "Vn.4S" and "Sn" give "Vn", "Xn" in a
 // memory operand "Mn", "Rn" and "rn" give "Rn".
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func KeyOf(reg string) string {
 	reg = strings.TrimPrefix(strings.TrimSpace(reg), "{")
 	reg, _, _ = strings.Cut(reg, ".")
@@ -302,6 +353,9 @@ func KeyOf(reg string) string {
 }
 
 // Names gives the names in an expression of a constant or a lane: "(n<<1)" gives n.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Names(expr string) []string {
 	return NameRe.FindAllString(expr, -1)
 }

@@ -13,6 +13,9 @@ import (
 // TestCompare compares the tokenizers on README.md and reads the saved files: the tokens of
 // val.bin must give the end of the text.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //nolint:paralleltest // Chdir
 func TestCompare(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
@@ -53,6 +56,9 @@ func TestCompare(t *testing.T) {
 }
 
 // DecodeVal gives the text of the val.bin file of a saved data set.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func DecodeVal(t *testing.T, name string) string {
 	t.Helper()
 
@@ -79,6 +85,9 @@ func DecodeVal(t *testing.T, name string) string {
 }
 
 // TestCutText checks that the cut is not inside a character.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestCutText(t *testing.T) {
 	t.Parallel()
 

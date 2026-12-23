@@ -7,9 +7,15 @@ import (
 )
 
 // Vocab is a vocabulary: it encodes text to token ids and decodes token ids to text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Vocab = internal.Vocab
 
 // Kind is the kind of a vocabulary.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Kind = internal.Kind
 
 // The kinds of vocabulary: single characters, the byte-level BPE of GPT-2, the BPE and the
@@ -18,6 +24,10 @@ type Kind = internal.Kind
 //
 // KindGPT4, KindQwen2 and KindQwen35 are the byte-level BPE with the split rules of newer
 // models: GPT-4 (cl100k_base) and Llama 3, Qwen 2 and 3, and Qwen 3.5.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
 const (
 	KindChars       = internal.KindChars
 	KindBytes       = internal.KindBytes
@@ -31,13 +41,23 @@ const (
 )
 
 // Merge is a pair of tokens that the encoder of a byte-level BPE can join (Vocab.Merges).
+//
+// Revisions:
+//   - 2026-12-21 06:37: initial creation
 type Merge = internal.Merge
 
 // Options are the settings of TrainWith. WithTransition gives a copy with another number of
 // tokens for stage 1 of SuperBPE, and WithThreads one with another number of goroutines.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 type Options = internal.Options
 
 // The errors of LoadVocab, Encode and Train.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrVocabFile   = internal.ErrVocabFile
 	ErrUnknownChar = internal.ErrUnknownChar
@@ -62,6 +82,9 @@ var (
 //	if err := vocab.Save("vocab/shakespeare_unigram.bin"); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Train(kind Kind, text string, size int) (*Vocab, error) {
 	return internal.Train(kind, text, size)
 }
@@ -85,6 +108,10 @@ func Train(kind Kind, text string, size int) (*Vocab, error) {
 //	fmt.Println(vocab.Size(), "tokens")
 //
 //	opt = tokenizer.NewOptions(tokenizer.KindUnigram, 270).WithThreads(2)
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func NewOptions(kind Kind, size int) Options {
 	return internal.NewOptions(kind, size)
 }
@@ -108,6 +135,9 @@ func NewOptions(kind Kind, size int) Options {
 //	if err := vocab.Save("vocab/shakespeare_superbpe.bin"); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func TrainWith(text string, opt Options) (*Vocab, error) {
 	return internal.TrainWith(text, opt)
 }
@@ -128,6 +158,9 @@ func TrainWith(text string, opt Options) (*Vocab, error) {
 //
 //	fmt.Println(ids)               // [15496 11 314 716 257 3303 2746 11]
 //	fmt.Println(vocab.Decode(ids)) // Hello, I am a language model,
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func LoadVocab(path string) (*Vocab, error) {
 	return internal.LoadVocab(path)
 }
@@ -148,6 +181,9 @@ func LoadVocab(path string) (*Vocab, error) {
 //	}
 //
 //	fmt.Println(same.Size()) // 50257
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func ParseVocab(data []byte) (*Vocab, error) {
 	return internal.ParseVocab(data)
 }
@@ -163,6 +199,9 @@ func ParseVocab(data []byte) (*Vocab, error) {
 //	}
 //
 //	fmt.Println(vocab.Size()) // 65
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func VocabPath(path, dataset string) string {
 	return internal.VocabPath(path, dataset)
 }
@@ -185,6 +224,9 @@ func VocabPath(path, dataset string) string {
 //	}
 //
 //	fmt.Println(vocab.Encode("abc")) // [256 99] <nil>
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func NewVocab(kind Kind, tokens [][]byte) (*Vocab, error) {
 	return internal.NewVocab(kind, tokens, nil)
 }

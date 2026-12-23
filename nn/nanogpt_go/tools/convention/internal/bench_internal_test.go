@@ -11,6 +11,9 @@ import (
 // BenchCode has functions with a loop: Sum (a benchmark calls it), Scale (a test helper
 // of a benchmark calls it), T.Count (no benchmark), Skip (a NoBench line), Linked (a
 // BenchLink line), Wrong (a BenchLink line with no such benchmark) and Get (no loop).
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 const (
 	BenchCode = `package p
 
@@ -72,6 +75,9 @@ func Get(x []int) int {
 
 // BenchTest is the test file of BenchCode: a benchmark that calls Sum and a helper that
 // calls Scale.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 const (
 	BenchTest = `package p
 
@@ -92,11 +98,17 @@ func BenchmarkSum(b *testing.B) {
 )
 
 // DirMode is the mode of the directories of the tests.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 const (
 	DirMode = 0o755
 )
 
 // WriteFiles writes the files (name, then text) to dir.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func WriteFiles(t *testing.T, dir string, files ...string) []string {
 	t.Helper()
 
@@ -120,6 +132,9 @@ func WriteFiles(t *testing.T, dir string, files ...string) []string {
 
 // TestCheckBench checks that only T.Count and Wrong are shown, that a NoBench line in the package
 // comment and a directory not named internal leave the check out, and Options.WithBench.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func TestCheckBench(t *testing.T) {
 	t.Parallel()
 

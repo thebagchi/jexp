@@ -9,6 +9,9 @@ import (
 // The sizes of GPT-2 124M for the benchmarks: BenchC channels, BenchH the hidden width of
 // the MLP (4*BenchC), BenchT the tokens of one sequence, and BenchHead the size of an
 // attention head (the scale of the softmax is 1/sqrt(BenchHead)).
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 const (
 	BenchC    = 768
 	BenchH    = 3072
@@ -18,6 +21,9 @@ const (
 
 // BenchText is the size of the text of BenchmarkClassify (1 MiB), BenchBytes the size of
 // an int32, and BenchEps the epsilon of the layernorm.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 const (
 	BenchText  = 1 << 20
 	BenchBytes = 4
@@ -25,12 +31,18 @@ const (
 )
 
 // BenchRng gives the random numbers of a benchmark.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchRng() *rand.Rand {
 	return rand.New(rand.NewPCG(3, 4))
 }
 
 // BenchmarkAxpy4 measures axpy4 of each kernel set over all rows of a GPT-2 MLP matrix
 // (BenchH rows of BenchC values), as the input gradient of the matmul.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkAxpy4(b *testing.B) {
 	var (
 		rng = BenchRng()
@@ -54,6 +66,9 @@ func BenchmarkAxpy4(b *testing.B) {
 
 // BenchmarkGer4 measures ger4 of each kernel set over all rows of a GPT-2 MLP matrix, as
 // the weight gradient of the matmul.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkGer4(b *testing.B) {
 	var (
 		rng = BenchRng()
@@ -78,6 +93,9 @@ func BenchmarkGer4(b *testing.B) {
 // BenchmarkTile measures the tile kernel of each kernel set for one row of tiles of a
 // GPT-2 matmul: BenchC values of k, and the panels of BenchC columns. The bytes are the
 // bytes of the packed A and B.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkTile(b *testing.B) {
 	rng := BenchRng()
 
@@ -109,6 +127,9 @@ func BenchmarkTile(b *testing.B) {
 
 // BenchmarkPackRows measures PackRows of each kernel set for A of a GPT-2 matmul (BenchT
 // rows of BenchC values).
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkPackRows(b *testing.B) {
 	a := RandomSlice(BenchRng(), BenchT*BenchC)
 
@@ -132,6 +153,9 @@ func BenchmarkPackRows(b *testing.B) {
 
 // BenchmarkPackPanel measures PackPanel of each kernel set for B of a GPT-2 MLP matmul
 // with the columns of a row next to each other (BenchC rows of BenchH columns).
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkPackPanel(b *testing.B) {
 	pb := RandomSlice(BenchRng(), BenchC*BenchH)
 
@@ -156,6 +180,9 @@ func BenchmarkPackPanel(b *testing.B) {
 // BenchmarkPackColumns measures PackColumns of each kernel set for B of a GPT-2 MLP
 // matmul with the k values of a column next to each other (BenchH columns of BenchC
 // values: the weights of the forward pass).
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkPackColumns(b *testing.B) {
 	pb := RandomSlice(BenchRng(), BenchH*BenchC)
 
@@ -179,6 +206,9 @@ func BenchmarkPackColumns(b *testing.B) {
 
 // BenchmarkGeluForward measures the GELU of each kernel set for the MLP activations of
 // one GPT-2 sequence (BenchT x BenchH).
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkGeluForward(b *testing.B) {
 	var (
 		inp = RandomSlice(BenchRng(), BenchT*BenchH)
@@ -198,6 +228,9 @@ func BenchmarkGeluForward(b *testing.B) {
 
 // BenchmarkGeluBackward measures the GELU gradient of each kernel set for the MLP
 // activations of one GPT-2 sequence.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkGeluBackward(b *testing.B) {
 	var (
 		rng  = BenchRng()
@@ -219,6 +252,9 @@ func BenchmarkGeluBackward(b *testing.B) {
 
 // BenchmarkAdamW measures the AdamW step of each kernel set for the parameters of a
 // GPT-2 MLP matrix (BenchH x BenchC); the bytes are the bytes of the parameters.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkAdamW(b *testing.B) {
 	s := NewAdamState(BenchRng(), BenchH*BenchC)
 
@@ -241,6 +277,9 @@ func BenchmarkAdamW(b *testing.B) {
 // BenchmarkExpSum measures the softmax exp of each kernel set for the attention scores of
 // one GPT-2 head (BenchT rows of BenchT). The maximum is 1 and the values are at most 1,
 // before and after the exp, so that each loop uses the same kind of values.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkExpSum(b *testing.B) {
 	var (
 		x     = RandomSlice(BenchRng(), BenchT*BenchT)
@@ -262,6 +301,9 @@ func BenchmarkExpSum(b *testing.B) {
 
 // BenchmarkNormForward measures the layernorm of each kernel set for the rows of one
 // GPT-2 sequence (BenchT rows of BenchC), with a bias.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkNormForward(b *testing.B) {
 	var (
 		rng  = BenchRng()
@@ -290,6 +332,9 @@ func BenchmarkNormForward(b *testing.B) {
 
 // BenchmarkNormBackward measures the layernorm gradient of each kernel set for the rows of
 // one GPT-2 sequence, after the forward pass of each row.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkNormBackward(b *testing.B) {
 	var (
 		rng  = BenchRng()
@@ -326,6 +371,9 @@ func BenchmarkNormBackward(b *testing.B) {
 
 // BenchmarkClassify measures the byte classes of each kernel set for 1 MiB of text with
 // letters, digits, spaces and punctuation.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkClassify(b *testing.B) {
 	var (
 		rng   = BenchRng()
@@ -353,6 +401,9 @@ func BenchmarkClassify(b *testing.B) {
 
 // BenchmarkMinIndex measures MinIndex of each kernel set for the ranks of the pairs of a
 // short word (16) and a long piece of text (1,024), as the BPE encoder uses it.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
 func BenchmarkMinIndex(b *testing.B) {
 	rng := BenchRng()
 
@@ -376,6 +427,10 @@ func BenchmarkMinIndex(b *testing.B) {
 
 // BenchmarkDotRow measures QMatrix.DotRow (the pure-Go dot of one quantized row, for the
 // edge columns of the matmul) over all rows of a GPT-2 MLP matrix, for each kind.
+//
+// Revisions:
+//   - 2026-12-19 21:41: initial creation
+//   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
 func BenchmarkDotRow(b *testing.B) {
 	var (
 		rng = BenchRng()

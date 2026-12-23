@@ -13,6 +13,10 @@ import (
 // Gen is one run of the generator: the options, the log, and what the stages found: the
 // intrinsics, the units, their shapes, the Go candidates chosen for their core instructions,
 // the table of Go mnemonics, and the macro names already taken.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
 type Gen struct {
 	o      core.Options
 	log    io.Writer
@@ -25,6 +29,10 @@ type Gen struct {
 }
 
 // NewGen gives a run of the generator with the options.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
 func NewGen(log io.Writer, o core.Options) *Gen {
 	return &Gen{
 		o: o, log: log, all: nil, units: nil, shapes: map[string]*Shape{}, chosen: nil,
@@ -33,6 +41,11 @@ func NewGen(log io.Writer, o core.Options) *Gen {
 }
 
 // Analyze compiles the units, finds their shapes and the Go form of their instructions.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (g *Gen) Analyze(ctx context.Context) error {
 	all, err := LoadIntel(g.o.Intel())
 	if err != nil {
@@ -82,6 +95,9 @@ func (g *Gen) Analyze(ctx context.Context) error {
 
 // Compile compiles the units and their other C functions in a part of the work directory,
 // and finds the shapes of the units. It gives the code of each function.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func (g *Gen) Compile(ctx context.Context, part string, units []*Unit) map[string]*Compiled {
 	var (
 		alts = AltUnits(units)
@@ -109,6 +125,9 @@ func (g *Gen) Compile(ctx context.Context, part string, units []*Unit) map[strin
 
 // Widen gives the units that have no macro shape, with the options of their family in place
 // of the options of the Intel data.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func (g *Gen) Widen() []*Unit {
 	var wide []*Unit
 
@@ -128,6 +147,9 @@ func (g *Gen) Widen() []*Unit {
 
 // Macros gives the macros of the units with their checks, in the order of the units:
 // a Go macro when every core instruction has a Go form, else a BYTE macro.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (g *Gen) Macros(ctx context.Context) ([]MacroCheck, error) {
 	var checks []MacroCheck
 
@@ -154,6 +176,10 @@ func (g *Gen) Macros(ctx context.Context) ([]MacroCheck, error) {
 // Write writes the headers into intel/internal, checks every macro with the Go assembler,
 // and writes the headers again with only the macros that pass, and the calls of the macros
 // next to them. It also writes the list of the intrinsics without a macro.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
 func (g *Gen) Write(ctx context.Context, checks []MacroCheck) error {
 	var (
 		dir     = filepath.Join(g.o.Out(), "intel", "internal")
@@ -193,6 +219,9 @@ func (g *Gen) Write(ctx context.Context, checks []MacroCheck) error {
 
 // Debug writes the shape, the candidates and the choice of each unit of the intrinsic
 // that the -debug flag names.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (g *Gen) Debug() {
 	for _, u := range g.units {
 		sh := g.shapes[u.fn]
@@ -223,6 +252,9 @@ func (g *Gen) Debug() {
 
 // Intel writes the macros of the Intel intrinsics, unless -goonly, and their Go
 // equivalents.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (g *Gen) Intel(ctx context.Context) error {
 	if !g.o.GoOnly() {
 		if err := g.Analyze(ctx); err != nil {

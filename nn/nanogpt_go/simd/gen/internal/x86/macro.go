@@ -9,6 +9,9 @@ import (
 
 // Macro is one Go assembler macro of an intrinsic: its name, its parameters in order, a
 // note for each parameter, and the Go instructions of its body.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Macro struct {
 	unit   *Unit
 	name   string
@@ -18,6 +21,9 @@ type Macro struct {
 }
 
 // MacroBinder names the operands of a shape with the parameters of a macro.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type MacroBinder struct {
 	unit    *Unit
 	sh      *Shape
@@ -36,6 +42,9 @@ type MacroBinder struct {
 // NewMacroBinder gives the binder of a unit and its shape: it names the register of each
 // parameter after the parameter, the result after the result, and the other registers
 // t0, t1, ...
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewMacroBinder(u *Unit, sh *Shape) *MacroBinder {
 	b := &MacroBinder{
 		unit: u, sh: sh, base: map[Reg]string{}, widest: map[Reg]int{},
@@ -52,6 +61,9 @@ func NewMacroBinder(u *Unit, sh *Shape) *MacroBinder {
 
 // NameParams names the registers that hold parameters or the result, and finds the
 // pointer parameters that the core uses only as a plain memory operand.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (b *MacroBinder) NameParams() {
 	for _, ins := range b.sh.core {
 		for _, op := range ins.ops {
@@ -79,6 +91,9 @@ func (b *MacroBinder) NameParams() {
 }
 
 // ResultName gives the macro name of the result: the name in the Intel data, or dst.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ResultName(in *Intrinsic) string {
 	name := in.ret.name
 	if name == "" ||
@@ -92,6 +107,9 @@ func ResultName(in *Intrinsic) string {
 }
 
 // NameImms finds the immediate parameters by the values that the oracle gave them.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (b *MacroBinder) NameImms() {
 	var norm, sign string
 
@@ -121,12 +139,18 @@ func (b *MacroBinder) NameImms() {
 }
 
 // MantSignShift is the position of the sign control in the immediate of getmant.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	MantSignShift = 2
 )
 
 // OnlyPlainMem tells whether every use of the register in the core is as the base of a
 // memory operand with no index and no displacement.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func OnlyPlainMem(core []Ins, reg Reg) bool {
 	used := false
 
@@ -146,6 +170,9 @@ func OnlyPlainMem(core []Ins, reg Reg) bool {
 
 // The uses of a register by an operand: none, as the base of a memory operand with no
 // index and no displacement, or another use.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	UseNone = iota
 	UsePlain
@@ -153,6 +180,9 @@ const (
 )
 
 // MemUse gives the use of the register by the operand.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func MemUse(op Operand, reg Reg) int {
 	switch {
 	case op.kind == OpReg && SameReg(op.reg, reg):
@@ -171,6 +201,9 @@ func MemUse(op Operand, reg Reg) int {
 }
 
 // Use records that the macro uses the parameter, with its note.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (b *MacroBinder) Use(name, note string) string {
 	if _, ok := b.notes[name]; !ok {
 		b.order = append(b.order, name)
@@ -182,6 +215,9 @@ func (b *MacroBinder) Use(name, note string) string {
 
 // Reg names a register: the parameter it holds (with _x, _y or _b for a narrower view),
 // the result, or a scratch register.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (b *MacroBinder) Reg(r Reg) string {
 	var (
 		k    = Key(r)
@@ -199,6 +235,9 @@ func (b *MacroBinder) Reg(r Reg) string {
 
 // Name gives the name of a physical register: the parameter or the result it holds, or a
 // new scratch register t0, t1, ...
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (b *MacroBinder) Name(k Reg) string {
 	name, ok := b.base[k]
 	if !ok {
@@ -212,6 +251,9 @@ func (b *MacroBinder) Name(k Reg) string {
 
 // ViewSuffix gives the suffix of a narrower view of a register: _x or _y for a vector
 // register used at a smaller width elsewhere, _b for the low byte of a general register.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ViewSuffix(r Reg, widest int) string {
 	switch {
 	case r.class == ClassVec && r.bits < widest:
@@ -224,6 +266,9 @@ func ViewSuffix(r Reg, widest int) string {
 }
 
 // ViewNote gives the name of a narrower view of a register.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ViewNote(r Reg) string {
 	if r.class == ClassGPR {
 		return "byte register"
@@ -233,6 +278,9 @@ func ViewNote(r Reg) string {
 }
 
 // RegNote gives the kind of register that a parameter takes.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RegNote(r Reg) string {
 	switch r.class {
 	case ClassVec:
@@ -256,6 +304,9 @@ func RegNote(r Reg) string {
 
 // Mem names a memory operand: the parameter itself for a plain pointer, or the Go
 // address with the parameters as base, index and scale.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (b *MacroBinder) Mem(m Mem) string {
 	if m.base.num >= 0 && b.memArg[Key(m.base)] {
 		name := b.base[Key(m.base)]
@@ -286,6 +337,9 @@ func (b *MacroBinder) Mem(m Mem) string {
 }
 
 // Imm names an immediate: the parameter that the oracle gave this value, or the value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (b *MacroBinder) Imm(v int64) string {
 	if text, ok := b.immText[v]; ok {
 		for _, name := range b.immArgs[v] {
@@ -299,6 +353,9 @@ func (b *MacroBinder) Imm(v int64) string {
 }
 
 // Round names the rounding suffix: the parameter of the intrinsic, or the fixed suffix.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (b *MacroBinder) Round(r string) string {
 	if b.round == "" {
 		return GoRound(r)
@@ -313,6 +370,9 @@ func (b *MacroBinder) Round(r string) string {
 }
 
 // MacroOf gives the macro of a unit whose core instructions all have a Go form.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func MacroOf(u *Unit, sh *Shape, cands []Cand) Macro {
 	b := NewMacroBinder(u, sh)
 	if sh.literal {
@@ -330,22 +390,34 @@ func MacroOf(u *Unit, sh *Shape, cands []Cand) Macro {
 
 // LiteralBinder names the registers of a core with fixed registers by their Go names; it
 // names only the constants and the rounding after parameters.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type LiteralBinder struct {
 	*MacroBinder
 }
 
 // Reg gives the Go name of the register.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (LiteralBinder) Reg(r Reg) string {
 	return GoReg(r)
 }
 
 // Mem gives the Go syntax of the memory operand.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (LiteralBinder) Mem(m Mem) string {
 	return Concrete{}.Mem(m)
 }
 
 // LiteralMacro gives the macro of a core with fixed registers: the code of the compiler,
 // with the arguments in the registers of the C calling convention.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func LiteralMacro(u *Unit, sh *Shape, cands []Cand, b *MacroBinder) Macro {
 	var (
 		lb   = LiteralBinder{MacroBinder: b}
@@ -367,6 +439,9 @@ func LiteralMacro(u *Unit, sh *Shape, cands []Cand, b *MacroBinder) Macro {
 
 // LiteralNotes gives the notes of a macro with fixed registers: where the arguments and
 // the result are, and the note of each parameter.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func LiteralNotes(u *Unit, sh *Shape, b *MacroBinder) []string {
 	where := make([]string, 0, len(sh.holders))
 
@@ -392,6 +467,9 @@ func LiteralNotes(u *Unit, sh *Shape, b *MacroBinder) []string {
 }
 
 // ArgView gives the view of an argument register that fits the C type of the value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ArgView(r Reg, p Param) Reg {
 	if r.class == ClassVec {
 		return Reg{class: ClassVec, num: r.num, bits: ResultBits(p.ctype)}
@@ -403,6 +481,9 @@ func ArgView(r Reg, p Param) Reg {
 // MacroName gives the name of the macro of a unit in capital snake case: the feature of
 // its header, then the name of the intrinsic without its leading underscores, then _VEX
 // for the VEX form of an SSE intrinsic. _addcarryx_u64 in adx.h is ADX_ADDCARRYX_U64.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func MacroName(u *Unit) string {
 	var (
 		feature = strings.TrimSuffix(FileOf(FeatureOf(u.in)), ".h")
@@ -419,6 +500,9 @@ func MacroName(u *Unit) string {
 // Params gives the parameters of the macro: the result first when it has its own
 // register, then the parameters of the intrinsic in their order (each view after its
 // register), then the scratch registers.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (b *MacroBinder) Params() []string {
 	var out []string
 
@@ -442,6 +526,9 @@ func (b *MacroBinder) Params() []string {
 
 // ParamNames gives the names of the result, when it has its own register, and of the
 // parameters of the intrinsic.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (b *MacroBinder) ParamNames() []string {
 	var names []string
 
@@ -459,6 +546,9 @@ func (b *MacroBinder) ParamNames() []string {
 }
 
 // Notes gives the note of each parameter, in the order of Params.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (b *MacroBinder) Notes() []string {
 	var (
 		params = b.Params()
@@ -486,6 +576,9 @@ func (b *MacroBinder) Notes() []string {
 }
 
 // ResultParam gives the parameter (or view) that holds the result, or "".
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (b *MacroBinder) ResultParam() string {
 	if b.sh.void {
 		return ""
@@ -505,6 +598,9 @@ func (b *MacroBinder) ResultParam() string {
 }
 
 // ResultBits gives the width of the vector register of a C result type.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ResultBits(ctype string) int {
 	switch {
 	case strings.HasPrefix(ctype, "__m512"):
@@ -517,11 +613,17 @@ func ResultBits(ctype string) int {
 }
 
 // IsTemp tells whether the parameter is a scratch register (t0, t1_x, ...).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsTemp(p string) bool {
 	return regexp.MustCompile(`^t\d+(_[xyb])?$`).MatchString(p)
 }
 
 // KeyOf gives the physical register of a parameter name.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (b *MacroBinder) KeyOf(p string) Reg {
 	base, _ := SplitView(p)
 	for k, name := range b.base {
@@ -535,6 +637,10 @@ func (b *MacroBinder) KeyOf(p string) Reg {
 
 // Written gives the registers that the instructions write: the first operand of each
 // instruction, except for the instructions that only read it.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func Written(core []Ins) map[Reg]bool {
 	var (
 		readOnly = regexp.MustCompile(
@@ -558,6 +664,9 @@ func Written(core []Ins) map[Reg]bool {
 
 // SplitView splits a parameter name into its register name and its view suffix (x, y or
 // b), when it has one.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func SplitView(p string) (string, string) {
 	for _, v := range []string{"x", "y", "b"} {
 		if base, ok := strings.CutSuffix(p, "_"+v); ok {

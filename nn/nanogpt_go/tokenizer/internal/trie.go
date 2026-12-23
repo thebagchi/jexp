@@ -12,6 +12,9 @@ import (
 // The layout of a Node: the token id in the low half, then the base of the children, then
 // the label. The label is the byte of the node plus 1; an empty place has the label 0.
 // RootLabel is no byte, thus no step goes to the root.
+//
+// Revisions:
+//   - 2026-12-20 21:21: initial creation
 const (
 	LabelBits  = 9
 	BaseShift  = 32
@@ -21,14 +24,23 @@ const (
 )
 
 // Node is a node of a Trie.
+//
+// Revisions:
+//   - 2026-12-20 21:21: initial creation
 type Node uint64
 
 // NewNode gives a node without children.
+//
+// Revisions:
+//   - 2026-12-20 21:21: initial creation
 func NewNode(label int, id int32) Node {
 	return Node(label)<<LabelShift | Node(uint32(id)) //nolint:gosec // the id can be NoToken
 }
 
 // Token gives the token that ends at the node, or NoToken.
+//
+// Revisions:
+//   - 2026-12-20 21:21: initial creation
 func (n Node) Token() int32 {
 	return int32(uint32(n)) //nolint:gosec // the low half is the id
 }
@@ -37,12 +49,22 @@ func (n Node) Token() int32 {
 // trie: the child of a node for the byte c is at the place base XOR c, thus one step reads one
 // node. All nodes have different bases, thus the label of a place shows if the child is from
 // this node. The base 0 is for the nodes without children. Place 0 has the root.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-20 21:21: double-array trie for unigram and WordPiece
 type Trie struct {
 	nodes []Node
 }
 
 // NewTrie makes the trie of the tokens; the id of a token is its position. It leaves out
 // the empty tokens and the bytes that are not a character of their own.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-20 21:21: double-array trie for unigram and WordPiece
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func NewTrie(tokens []string) (*Trie, error) {
 	return NewSortedTrie(tokens, SortedIDs(tokens))
 }
@@ -51,6 +73,9 @@ func NewTrie(tokens []string) (*Trie, error) {
 // texts of the tokens.
 //
 // Benchmark: BenchmarkNewVocab, BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func NewSortedTrie(tokens []string, ids []int32) (*Trie, error) {
 	b := NewTrieBuilder(tokens, ids)
 
@@ -67,11 +92,18 @@ func NewSortedTrie(tokens []string, ids []int32) (*Trie, error) {
 }
 
 // Root gives the node of the empty text.
+//
+// Revisions:
+//   - 2026-12-20 21:21: initial creation
 func (t *Trie) Root() Node {
 	return t.nodes[0]
 }
 
 // Step gives the child of a node for the next byte, and false if there is none.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-20 21:21: double-array trie for unigram and WordPiece
 func (t *Trie) Step(node Node, c byte) (Node, bool) {
 	next := t.nodes[node>>BaseShift&BaseMask^Node(c)]
 
@@ -80,6 +112,9 @@ func (t *Trie) Step(node Node, c byte) (Node, bool) {
 
 // A TrieBuilder has one bit for each place, in groups of PlaceBits. It looks for the children
 // of a node in the last SearchGroups groups. A larger number gives a smaller trie in more time.
+//
+// Revisions:
+//   - 2026-12-20 21:21: initial creation
 const (
 	PlaceBits    = 64
 	ByteGroups   = ByteValues / PlaceBits
@@ -87,6 +122,9 @@ const (
 )
 
 // TrieBuilder makes a Trie. texts are the sorted tokens, and ids their ids.
+//
+// Revisions:
+//   - 2026-12-20 21:21: initial creation
 type TrieBuilder struct {
 	texts []string
 	ids   []int32
@@ -102,6 +140,9 @@ type TrieBuilder struct {
 
 // TrieWork is a node that has no children yet. The texts from lo to hi go through it, and
 // they are longer than depth bytes.
+//
+// Revisions:
+//   - 2026-12-20 21:21: initial creation
 type TrieWork struct {
 	place, lo, hi, depth int
 }
@@ -110,6 +151,9 @@ type TrieWork struct {
 // tokens stay in the order of their ids.
 //
 // Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-21 22:50: initial creation
 func SortedIDs(tokens []string) []int32 {
 	ids := make([]int32, 0, len(tokens))
 
@@ -129,6 +173,10 @@ func SortedIDs(tokens []string) []int32 {
 // NewTrieBuilder gives a builder with the root. The ids are in the order of the texts.
 //
 // Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-20 21:21: initial creation
+//   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 func NewTrieBuilder(tokens []string, ids []int32) *TrieBuilder {
 	b := &TrieBuilder{
 		texts:  make([]string, 0, len(ids)),
@@ -158,6 +206,9 @@ func NewTrieBuilder(tokens []string, ids []int32) *TrieBuilder {
 // Grow adds ByteValues empty places.
 //
 // Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-20 21:21: initial creation
 func (b *TrieBuilder) Grow() {
 	b.nodes = append(b.nodes, make([]Node, ByteValues)...)
 	b.used = append(b.used, make([]bool, ByteValues)...)
@@ -168,6 +219,9 @@ func (b *TrieBuilder) Grow() {
 }
 
 // Put puts a node into an empty place.
+//
+// Revisions:
+//   - 2026-12-20 21:21: initial creation
 func (b *TrieBuilder) Put(place int, node Node) {
 	b.nodes[place] = node
 	b.free[place/PlaceBits] &^= 1 << (place % PlaceBits)
@@ -176,6 +230,9 @@ func (b *TrieBuilder) Put(place int, node Node) {
 // AddChildren adds the children of a node.
 //
 // Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-20 21:21: initial creation
 func (b *TrieBuilder) AddChildren(w TrieWork) error {
 	b.labels = b.labels[:0]
 
@@ -205,6 +262,9 @@ func (b *TrieBuilder) AddChildren(w TrieWork) error {
 // first text that does not go through this child.
 //
 // Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-20 21:21: initial creation
 func (b *TrieBuilder) AddChild(base int, w TrieWork) int {
 	var (
 		c     = b.texts[w.lo][w.depth]
@@ -234,6 +294,9 @@ func (b *TrieBuilder) AddChild(base int, w TrieWork) int {
 // FindBase gives a base that no node has, with an empty place for each label.
 //
 // Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-20 21:21: initial creation
 func (b *TrieBuilder) FindBase(labels []byte) int {
 	for group := max(0, len(b.free)-SearchGroups); group < len(b.free); group++ {
 		for free := b.free[group]; free != 0; free &= free - 1 {
@@ -253,6 +316,9 @@ func (b *TrieBuilder) FindBase(labels []byte) int {
 // IsFree tells if a base has no node and an empty place for each label.
 //
 // Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-20 21:21: initial creation
 func (b *TrieBuilder) IsFree(base int, labels []byte) bool {
 	if b.used[base] {
 		return false
@@ -269,6 +335,10 @@ func (b *TrieBuilder) IsFree(base int, labels []byte) bool {
 
 // Longest gives the longest token at the start of text, and its number of bytes; 0 bytes if
 // no token is there.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-20 21:21: double-array trie for unigram and WordPiece
 func (t *Trie) Longest(text string) (int32, int) {
 	best, size, node := int32(NoToken), 0, t.Root()
 
@@ -289,6 +359,9 @@ func (t *Trie) Longest(text string) (int32, int) {
 
 // Lattice finds the most probable split of a word into tokens (the Viterbi algorithm). For
 // each position, it keeps the best split of the text before it.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Lattice struct {
 	trie   *Trie
 	values []float32
@@ -302,6 +375,9 @@ type Lattice struct {
 
 // LatticeEnd is the best split of the text before a position: its value, and the start and
 // the id of its last token. The id is NoToken for a character that is not a token.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type LatticeEnd struct {
 	value float32
 	start int
@@ -309,6 +385,9 @@ type LatticeEnd struct {
 }
 
 // NewLattice gives a lattice for the tokens of a trie.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewLattice(trie *Trie, values []float32, unknown float32) *Lattice {
 	return &Lattice{
 		trie:    trie,
@@ -324,6 +403,11 @@ func NewLattice(trie *Trie, values []float32, unknown float32) *Lattice {
 // call.
 //
 // Benchmark: BenchmarkEncodeKind.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-20 21:21: double-array trie for unigram and WordPiece
 func (l *Lattice) Split(word string) []LatticeEnd {
 	l.Reset(len(word))
 
@@ -356,6 +440,9 @@ func (l *Lattice) Split(word string) []LatticeEnd {
 }
 
 // Reset prepares the lattice for a word of n bytes.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (l *Lattice) Reset(n int) {
 	l.best = append(l.best[:0], LatticeEnd{value: 0, start: 0, id: NoToken})
 	for range n {
@@ -369,6 +456,9 @@ func (l *Lattice) Reset(n int) {
 
 // Try keeps the token id from start to end if it gives a better split of the text before
 // end.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (l *Lattice) Try(end, start int, id int32) {
 	value := l.best[start].value + l.unknown
 	if id != NoToken {
@@ -383,6 +473,10 @@ func (l *Lattice) Try(end, start int, id int32) {
 // Path gives the tokens of the best split of the text before end.
 //
 // Benchmark: BenchmarkEncodeKind.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (l *Lattice) Path(end int) []LatticeEnd {
 	l.path = l.path[:0]
 

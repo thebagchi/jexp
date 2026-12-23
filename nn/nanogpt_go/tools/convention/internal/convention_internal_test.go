@@ -9,6 +9,9 @@ import (
 
 // VarSource has three runs of := statements (a, b; c, d in a case; e, f after an
 // statement) and statements that are not runs (a multi-value :=, a blank line between).
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 const (
 	VarSource = `package p
 
@@ -36,6 +39,9 @@ func F(m map[int]int) int {
 )
 
 // VarFixed is VarSource after -fix.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 const (
 	VarFixed = `package p
 
@@ -74,6 +80,9 @@ func F(m map[int]int) int {
 
 // TestVarBlocks checks that the runs of := statements are found and that -fix changes
 // them into var blocks with blank lines around them.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func TestVarBlocks(t *testing.T) {
 	t.Parallel()
 

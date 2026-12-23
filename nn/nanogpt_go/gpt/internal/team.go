@@ -26,12 +26,18 @@ import (
 // a goroutine that wakes late finds the parts of a short region taken: with 100 µs, the
 // workers slept 70 times in each iteration of the README model, and 1 ms made 6
 // threads 3% faster (2 threads 9%).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	SpinTime = time.Millisecond
 )
 
 // SpinCheck is the number of checks between two reads of the clock while a goroutine
 // spins.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	SpinCheck = 64
 )
@@ -39,6 +45,9 @@ const (
 // Team is the set of goroutines of a Pool after the first one (the caller of Run). The
 // methods of a Team must not run at the same time, except Run in a job of Run: that call
 // does the job on its own goroutine.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Team struct {
 	job     atomic.Pointer[TeamJob]
 	busy    atomic.Bool
@@ -48,6 +57,9 @@ type Team struct {
 
 // TeamWorker is one goroutine of a Team. wake gets a value when the worker sleeps and a
 // job comes; quit tells the worker to end.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type TeamWorker struct {
 	asleep atomic.Bool
 	quit   atomic.Bool
@@ -57,6 +69,9 @@ type TeamWorker struct {
 // TeamJob is one parallel region: fn on the items 0..n-1 in parts of chunk items. next
 // is the first item of the next part, done the number of items that are done. waiting
 // is set when Run sleeps until the job ends.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type TeamJob struct {
 	fn      func(start, end int)
 	n       int64
@@ -67,6 +82,9 @@ type TeamJob struct {
 }
 
 // NewTeam starts a Team of n goroutines (none if n < 1).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewTeam(n int) *Team {
 	t := &Team{
 		job:     atomic.Pointer[TeamJob]{},
@@ -82,6 +100,10 @@ func NewTeam(n int) *Team {
 // Resize stops the goroutines of the Team and starts n new ones.
 //
 // No benchmark: starts or stops goroutines (one time for each change of the threads).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func (t *Team) Resize(n int) {
 	t.Stop()
 
@@ -102,6 +124,9 @@ func (t *Team) Resize(n int) {
 
 // Stop ends the goroutines of the Team. A worker that does a part of a job ends after
 // the part.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Team) Stop() {
 	for _, w := range t.workers {
 		w.quit.Store(true)
@@ -114,6 +139,9 @@ func (t *Team) Stop() {
 // Run calls fn on parts of chunk items of 0..n-1 with the goroutines of the Team and the
 // caller, and returns when all parts are done. If the Team is busy (a call of Run in a
 // job), the caller does all parts itself.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Team) Run(n, chunk int, fn func(start, end int)) {
 	if !t.busy.CompareAndSwap(false, true) {
 		fn(0, n)
@@ -145,6 +173,9 @@ func (t *Team) Run(n, chunk int, fn func(start, end int)) {
 }
 
 // WakeWorker sends a value to w if it sleeps.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func WakeWorker(w *TeamWorker) {
 	if w.asleep.CompareAndSwap(true, false) {
 		w.wake <- struct{}{}
@@ -155,6 +186,10 @@ func WakeWorker(w *TeamWorker) {
 // parts of it, until quit is set.
 //
 // Benchmark: BenchmarkTeam.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func TeamLoop(t *Team, w *TeamWorker, seen *TeamJob) {
 	for {
 		j := NextJob(t, w, seen)
@@ -168,6 +203,9 @@ func TeamLoop(t *Team, w *TeamWorker, seen *TeamJob) {
 }
 
 // NextJob waits until the job of the Team is not seen or quit is set, and gives the job.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NextJob(t *Team, w *TeamWorker, seen *TeamJob) *TeamJob {
 	var j *TeamJob
 
@@ -196,6 +234,10 @@ func NextJob(t *Team, w *TeamWorker, seen *TeamJob) *TeamJob {
 // wakes Run if it sleeps.
 //
 // Benchmark: BenchmarkTeam.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func WorkJob(t *Team, j *TeamJob) {
 	for {
 		s := j.next.Add(j.chunk) - j.chunk
@@ -213,6 +255,9 @@ func WorkJob(t *Team, j *TeamJob) {
 }
 
 // WaitJob waits until all items of j are done.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func WaitJob(t *Team, j *TeamJob) {
 	ready := func() bool {
 		return j.done.Load() == j.n
@@ -235,6 +280,10 @@ func WaitJob(t *Team, j *TeamJob) {
 // gives false).
 //
 // Benchmark: BenchmarkTeam.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func Spin(ready func() bool) bool {
 	start := time.Now()
 

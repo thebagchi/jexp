@@ -14,6 +14,9 @@ import (
 // are (n_layer, size, C): the layer, then the position, then the C values of the
 // position (the heads one after the other), as the k and v parts of a row of qkv. active
 // is set while ForwardCached runs.
+//
+// Revisions:
+//   - 2026-12-22 22:23: initial creation
 type KVCache struct {
 	k, v   []float32
 	size   int
@@ -23,6 +26,9 @@ type KVCache struct {
 
 // CacheRows are the keys and the values of one layer (rows of C values), and the
 // position of the first new row.
+//
+// Revisions:
+//   - 2026-12-22 22:23: initial creation
 type CacheRows struct {
 	k, v  []float32
 	start int
@@ -30,6 +36,9 @@ type CacheRows struct {
 
 // ResetCache empties the KV cache and makes room for size positions (at most block_size).
 // The buffers stay for the next call if they are large enough.
+//
+// Revisions:
+//   - 2026-12-22 22:23: initial creation
 func (m *GPT) ResetCache(size int) {
 	size = min(size, m.cfg.blockSize)
 
@@ -41,12 +50,18 @@ func (m *GPT) ResetCache(size int) {
 }
 
 // CacheLen gives the number of positions in the KV cache.
+//
+// Revisions:
+//   - 2026-12-22 22:23: initial creation
 func (m *GPT) CacheLen() int {
 	return m.kv.n
 }
 
 // CacheLayer gives the keys and the values of layer l, and the position of the first
 // new row (the number of positions in the cache).
+//
+// Revisions:
+//   - 2026-12-22 22:23: initial creation
 func CacheLayer(m *GPT, l int) CacheRows {
 	n := m.kv.size * m.cfg.nEmbd
 
@@ -60,6 +75,9 @@ func CacheLayer(m *GPT, l int) CacheRows {
 // this call.
 //
 // Benchmark: BenchmarkGenerate.
+//
+// Revisions:
+//   - 2026-12-22 22:23: initial creation
 func (m *GPT) ForwardCached(inputs []int32) {
 	t := len(inputs)
 	if t == 0 || m.kv.n+t > m.kv.size {
@@ -80,6 +98,9 @@ func (m *GPT) ForwardCached(inputs []int32) {
 // Attend runs the attention of a block. With an active KV cache, the keys and the values
 // of the new rows go into the cache first; after the first positions, the attention
 // reads all positions from the cache.
+//
+// Revisions:
+//   - 2026-12-22 22:23: initial creation
 func Attend(m *GPT, l int, la LayerActs) {
 	d := DimsOf(m)
 
@@ -100,6 +121,9 @@ func Attend(m *GPT, l int, la LayerActs) {
 // Store copies the keys and the values of t new rows of qkv into the rows start..start+t-1.
 //
 // Benchmark: BenchmarkCachedAttention.
+//
+// Revisions:
+//   - 2026-12-22 22:23: initial creation
 func (r CacheRows) Store(qkv []float32, t, c int) {
 	s3 := QkvParts * c
 
@@ -114,6 +138,9 @@ func (r CacheRows) Store(qkv []float32, t, c int) {
 // at the positions r.start..: new row i uses the keys and the values of the positions
 // 0..start+i from the cache (Store must have added the new rows). out is (d.t, C). Each
 // goroutine does whole heads.
+//
+// Revisions:
+//   - 2026-12-22 22:23: initial creation
 func (d Dims) CachedAttention(out, qkv []float32, r CacheRows) {
 	d.pool.ParallelFor(d.nh, func(s, e int) {
 		w := GetAttnWork(d)
@@ -132,6 +159,10 @@ func (d Dims) CachedAttention(out, qkv []float32, r CacheRows) {
 // kernels on the rows of the cache, without the packing of the blocked product.
 //
 // Benchmark: BenchmarkCachedAttention.
+//
+// Revisions:
+//   - 2026-12-22 22:23: initial creation
+//   - 2026-12-23 17:08: the cached attention without the packing of the blocked product
 func (w *AttnWork) HeadCached(h int, out, qkv []float32, r CacheRows) {
 	d := w.d
 	hs, s3, sc := d.c/d.nh, QkvParts*d.c, d.Scale()
@@ -157,6 +188,9 @@ func (w *AttnWork) HeadCached(h int, out, qkv []float32, r CacheRows) {
 // Scores sets scores[j] to q . the key of position j (the row j of keys, d.c apart).
 //
 // Benchmark: BenchmarkCachedAttention.
+//
+// Revisions:
+//   - 2026-12-23 17:08: initial creation
 func (w *AttnWork) Scores(scores, q, keys []float32) {
 	var (
 		c = w.d.c
@@ -186,6 +220,9 @@ func (w *AttnWork) Scores(scores, q, keys []float32) {
 // their weights.
 //
 // Benchmark: BenchmarkCachedAttention.
+//
+// Revisions:
+//   - 2026-12-23 17:08: initial creation
 func (w *AttnWork) Values(o, weights, values []float32) {
 	var (
 		c = w.d.c

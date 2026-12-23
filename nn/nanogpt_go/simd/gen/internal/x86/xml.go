@@ -18,6 +18,9 @@ import (
 
 // Node is one element of an XML document: its name, its attributes, its child elements
 // and its text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Node struct {
 	name  string
 	attrs map[string]string
@@ -26,6 +29,9 @@ type Node struct {
 }
 
 // ParseXML reads an XML document and gives its root element.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ParseXML(r io.Reader) (*Node, error) {
 	var (
 		dec   = xml.NewDecoder(r)
@@ -69,16 +75,25 @@ func ParseXML(r io.Reader) (*Node, error) {
 }
 
 // NewNode gives an element with the name and no attributes, children or text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewNode(name string) *Node {
 	return &Node{name: name, attrs: map[string]string{}, kids: nil, text: strings.Builder{}}
 }
 
 // Attr gives the value of the attribute, or "".
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (n *Node) Attr(key string) string {
 	return n.attrs[key]
 }
 
 // Kids gives the child elements with the name.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (n *Node) Kids(name string) []*Node {
 	var out []*Node
 
@@ -92,6 +107,9 @@ func (n *Node) Kids(name string) []*Node {
 }
 
 // Kid gives the text of the first child element with the name, or "".
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (n *Node) Kid(name string) string {
 	for _, k := range n.kids {
 		if k.name == name {

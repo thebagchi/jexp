@@ -8,9 +8,15 @@ import (
 )
 
 // Options are the settings of an encoding. Each With method gives a copy with other values.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 type Options = internal.Options
 
 // ErrOption is the error of Run and RunArgs for a value that is not correct.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 var (
 	ErrOption = internal.ErrOption
 )
@@ -27,6 +33,9 @@ var (
 //	if err := encode.Run(opt); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func NewOptions(vocab, input, output string) Options {
 	return internal.NewOptions(vocab, input, output)
 }
@@ -40,6 +49,9 @@ func NewOptions(vocab, input, output string) Options {
 //	if err := encode.Run(opt); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func Run(opt Options) error {
 	return internal.Run(opt)
 }
@@ -52,6 +64,9 @@ func Run(opt Options) error {
 //	if err := encode.RunArgs(args); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func RunArgs(args []string) error {
 	return internal.RunArgs(args)
 }

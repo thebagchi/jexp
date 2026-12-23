@@ -15,21 +15,34 @@ import (
 )
 
 // GGUFExt is the file name extension of a GGUF file.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	GGUFExt = ".gguf"
 )
 
 // DefaultModel is the model file of the command if --model is not set.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	DefaultModel = "out/ckpt.bin"
 )
 
 // ShowValues is the number of values of an array that Show writes.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	ShowValues = 4
 )
 
 // Options are the options of the gguf command.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 type Options struct {
 	model, vocab, out, typ, name, show string
 	threads                            int
@@ -38,6 +51,10 @@ type Options struct {
 // NewOptions gives the options to write the GGUF file of a model file: out is the model file
 // with the extension .gguf, the matrices are float32, and the vocabulary is the one of the
 // data set of the model.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func NewOptions(model string) Options {
 	return Options{
 		model:   model,
@@ -51,6 +68,9 @@ func NewOptions(model string) Options {
 }
 
 // WithOut gives o with the GGUF file to write.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (o Options) WithOut(path string) Options {
 	o.out = path
 
@@ -58,6 +78,10 @@ func (o Options) WithOut(path string) Options {
 }
 
 // WithType gives o with the type of the matrices: "f32", "f16", "q8_0", "q4_0" or "q1_0".
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (o Options) WithType(name string) Options {
 	o.typ = name
 
@@ -65,6 +89,9 @@ func (o Options) WithType(name string) Options {
 }
 
 // WithVocab gives o with a vocabulary file.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (o Options) WithVocab(path string) Options {
 	o.vocab = path
 
@@ -73,6 +100,9 @@ func (o Options) WithVocab(path string) Options {
 
 // WithThreads gives o with n goroutines that convert the values; less than 1 gives one for each
 // CPU.
+//
+// Revisions:
+//   - 2026-12-21 21:09: initial creation
 func (o Options) WithThreads(n int) Options {
 	o.threads = n
 
@@ -80,6 +110,10 @@ func (o Options) WithThreads(n int) Options {
 }
 
 // RunArgs reads the command line arguments and runs the command with the goroutines of ex.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
 func RunArgs(args []string, ex gpt.Exec) error {
 	opt, err := ParseOptions(args)
 	if err != nil {
@@ -96,6 +130,10 @@ func RunArgs(args []string, ex gpt.Exec) error {
 }
 
 // ParseOptions reads the options of the command line.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func ParseOptions(args []string) (Options, error) {
 	var (
 		opt = NewOptions(DefaultModel)
@@ -121,6 +159,11 @@ func ParseOptions(args []string) (Options, error) {
 }
 
 // Run writes the GGUF file of a model file.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-21 21:09: read and write GGUF files with several cores
+//   - 2026-12-21 21:29: read the model file in parts, on several cores
 func Run(opt Options) error {
 	typ, err := ParseType(opt.typ)
 	if err != nil {
@@ -170,6 +213,10 @@ func Run(opt Options) error {
 // Show writes the keys and the tensors of a GGUF file to w.
 //
 // No benchmark: it shows a file to a person (`gguf --show`).
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func Show(w io.Writer, path string) error {
 	g, err := Open(path)
 	if err != nil {
@@ -199,6 +246,10 @@ func Show(w io.Writer, path string) error {
 // first values.
 //
 // No benchmark: it shows a value to a person (`gguf --show`).
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
 func FormatValue(v any) string {
 	if s, ok := v.(string); ok {
 		return fmt.Sprintf("%q", s)

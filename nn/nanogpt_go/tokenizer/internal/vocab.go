@@ -39,6 +39,10 @@ import (
 )
 
 // The kinds of vocabulary.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
 const (
 	KindChars Kind = iota
 	KindBytes
@@ -52,31 +56,49 @@ const (
 )
 
 // VocabMagic and VocabVersion are the first two values of a vocabulary file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	VocabMagic   = 20261212
 	VocabVersion = 1
 )
 
 // ErrVocabFile is the error for a file that is not a vocabulary file of this version.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrVocabFile = errors.New("not a nanogpt_go vocabulary file")
 )
 
 // ErrUnknownChar is the error for a character or a byte that is not in the vocabulary.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 var (
 	ErrUnknownChar = errors.New("character is not in the vocabulary")
 )
 
 // Kind is the kind of tokens of a vocabulary.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Kind int32
 
 // Model is the encoder of a kind of vocabulary.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Model interface {
 	// Append adds the token ids of a text to ids.
 	Append(ids []int32, text string) ([]int32, error)
 }
 
 // Vocab is a vocabulary: the text of each token id, and for some kinds its value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Vocab struct {
 	tokens [][]byte
 	values []float32
@@ -86,28 +108,43 @@ type Vocab struct {
 }
 
 // VocabHeaderLen is the number of int32 values in the header of a vocabulary file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	VocabHeaderLen = 4
 )
 
 // TokenLenBytes is the number of bytes of the length before each token in a vocabulary file.
+//
+// Revisions:
+//   - 2026-12-20 20:26: initial creation
 const (
 	TokenLenBytes = 2
 )
 
 // VocabDir is the folder of the vocabulary files; Gpt2Vocab is the name of the vocabulary of
 // a data set without its own vocabulary file.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 const (
 	VocabDir  = "vocab"
 	Gpt2Vocab = "gpt2"
 )
 
 // VocabMode is the mode of a new vocabulary file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	VocabMode = 0o644
 )
 
 // VocabHeader is the start of a vocabulary file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type VocabHeader struct {
 	magic, version int32
 	kind           Kind
@@ -115,6 +152,10 @@ type VocabHeader struct {
 }
 
 // LoadVocab reads a vocabulary file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-20 20:26: faster char encode, decode and vocabulary file
 func LoadVocab(path string) (*Vocab, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -131,6 +172,10 @@ func LoadVocab(path string) (*Vocab, error) {
 
 // ParseVocab reads a vocabulary from the content of a vocabulary file. The vocabulary has a
 // copy of data.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-20 20:26: faster char encode, decode and vocabulary file
 func ParseVocab(data []byte) (*Vocab, error) {
 	return ReadVocab(bytes.Clone(data))
 }
@@ -139,6 +184,11 @@ func ParseVocab(data []byte) (*Vocab, error) {
 // must not change after this.
 //
 // Benchmark: BenchmarkVocabFile.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-20 20:26: faster char encode, decode and vocabulary file
 func ReadVocab(data []byte) (*Vocab, error) {
 	var raw [VocabHeaderLen]int32
 
@@ -174,6 +224,9 @@ func ReadVocab(data []byte) (*Vocab, error) {
 // its length before it. The tokens are parts of data.
 //
 // Benchmark: BenchmarkVocabFile.
+//
+// Revisions:
+//   - 2026-12-20 20:26: initial creation
 func SplitTokens(data []byte, count int) ([][]byte, []byte, error) {
 	// A damaged file can have a very large count: do not make a list for it.
 	if count > len(data)/TokenLenBytes {
@@ -202,11 +255,18 @@ func SplitTokens(data []byte, count int) ([][]byte, []byte, error) {
 }
 
 // HasValues tells if each token of this kind has a value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
 func (k Kind) HasValues() bool {
 	return k == KindUnigram || k == KindWordPiece || k == KindSuperBPE
 }
 
 // IsBytes tells if the kind is a byte-level BPE in one stage.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func (k Kind) IsBytes() bool {
 	return k == KindBytes || RuleOf(k).Modern()
 }
@@ -214,6 +274,9 @@ func (k Kind) IsBytes() bool {
 // NewTokens makes a vocabulary without its encoder.
 //
 // Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-20 20:39: initial creation
 func NewTokens(kind Kind, tokens [][]byte, values []float32) *Vocab {
 	v := &Vocab{
 		tokens: tokens,
@@ -232,6 +295,12 @@ func NewTokens(kind Kind, tokens [][]byte, values []float32) *Vocab {
 
 // NewVocab makes a vocabulary and its encoder from the tokens, and from their values if
 // the kind has values.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
+//   - 2026-12-20 20:26: faster char encode, decode and vocabulary file
+//   - 2026-12-20 20:39: build the vocabulary faster
 func NewVocab(kind Kind, tokens [][]byte, values []float32) (*Vocab, error) {
 	var (
 		v   = NewTokens(kind, tokens, values)
@@ -261,6 +330,10 @@ func NewVocab(kind Kind, tokens [][]byte, values []float32) (*Vocab, error) {
 }
 
 // Save writes a vocabulary file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 00:19: GGUF export and inference
 func (v *Vocab) Save(path string) error {
 	if err := os.WriteFile(path, v.Bytes(), VocabMode); err != nil { //nolint:gosec // any file
 		return fmt.Errorf("save the vocabulary: %w", err)
@@ -272,6 +345,10 @@ func (v *Vocab) Save(path string) error {
 // Bytes gives the content of the vocabulary file.
 //
 // Benchmark: BenchmarkVocabFile.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
+//   - 2026-12-20 20:26: faster char encode, decode and vocabulary file
 func (v *Vocab) Bytes() []byte {
 	header := []int32{
 		VocabMagic,
@@ -300,6 +377,10 @@ func (v *Vocab) Bytes() []byte {
 
 // VocabPath gives the vocabulary file of a model: path if it is set, else
 // vocab/<dataset>.bin if that file exists, else vocab/gpt2.bin.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 00:19: GGUF export and inference
 func VocabPath(path, dataset string) string {
 	if path != "" {
 		return path
@@ -314,17 +395,26 @@ func VocabPath(path, dataset string) string {
 }
 
 // Size gives the number of tokens.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (v *Vocab) Size() int {
 	return len(v.tokens)
 }
 
 // Token gives the text of a token id. The caller must not change the bytes.
+//
+// Revisions:
+//   - 2026-12-19 00:19: initial creation
 func (v *Vocab) Token(id int) []byte {
 	return v.tokens[id]
 }
 
 // TokenBytes gives the number of bytes of the text of each token, as token_bytes of nanochat.
 // The special token <|endoftext|> is not a part of the text: it has 0 bytes.
+//
+// Revisions:
+//   - 2026-12-18 17:32: initial creation
 func (v *Vocab) TokenBytes() []int {
 	n := make([]int, len(v.tokens))
 
@@ -338,6 +428,9 @@ func (v *Vocab) TokenBytes() []int {
 }
 
 // Kind gives the kind of tokens.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (v *Vocab) Kind() Kind {
 	return v.kind
 }
@@ -348,6 +441,11 @@ func (v *Vocab) Kind() Kind {
 // most tokens of KindChars have one byte.
 //
 // Benchmark: BenchmarkDecode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-20 20:26: faster char encode, decode and vocabulary file
+//   - 2026-12-22 00:51: decode tokens of one byte faster
 func (v *Vocab) Decode(ids []int32) string {
 	var (
 		b    strings.Builder
@@ -378,12 +476,19 @@ func (v *Vocab) Decode(ids []int32) string {
 }
 
 // Encode gives the token ids of a text.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (v *Vocab) Encode(text string) ([]int32, error) {
 	return v.model.Append(make([]int32, 0, len(text)/TokenBytes+1), text)
 }
 
 // Chars is the encoder of KindChars: a character is a token. ascii has the id of each ASCII
 // character, or NoToken; index has the other characters.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-20 20:26: faster char encode, decode and vocabulary file
 type Chars struct {
 	ascii [utf8.RuneSelf]int32
 	index map[string]int32
@@ -392,6 +497,9 @@ type Chars struct {
 // NewChars makes the encoder of the tokens of index.
 //
 // Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-20 20:26: initial creation
 func NewChars(index map[string]int32) *Chars {
 	c := &Chars{ascii: [utf8.RuneSelf]int32{}, index: index}
 
@@ -412,6 +520,10 @@ func NewChars(index map[string]int32) *Chars {
 // most one character for each byte, thus ids grows only one time.
 //
 // Benchmark: BenchmarkEncodeKind.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-20 20:26: faster char encode, decode and vocabulary file
 func (c *Chars) Append(ids []int32, text string) ([]int32, error) {
 	ids = slices.Grow(ids, len(text))
 

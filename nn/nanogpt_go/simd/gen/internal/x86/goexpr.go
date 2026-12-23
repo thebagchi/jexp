@@ -11,6 +11,9 @@ import (
 
 // MaxGoInt is the largest constant that stays a Go int; larger ones are values. Base10
 // and Base16 are the bases of the numbers.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	MaxGoInt = 1 << 62
 	Base10   = 10
@@ -18,6 +21,9 @@ const (
 )
 
 // AsV gives a translated expression as a value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AsV(code, typ string) string {
 	switch typ {
 	case TypInt:
@@ -30,6 +36,9 @@ func AsV(code, typ string) string {
 }
 
 // AsInt gives a translated expression as a Go int.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AsInt(code, typ string) string {
 	switch typ {
 	case TypInt:
@@ -42,6 +51,9 @@ func AsInt(code, typ string) string {
 }
 
 // AsBool gives a translated expression as a Go bool.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func AsBool(code, typ string) string {
 	switch typ {
 	case TypBool:
@@ -54,6 +66,9 @@ func AsBool(code, typ string) string {
 }
 
 // VExpr translates an expression to a value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) VExpr(n *PNode) (string, error) {
 	code, typ, err := t.Expr(n)
 
@@ -61,6 +76,9 @@ func (t *Translator) VExpr(n *PNode) (string, error) {
 }
 
 // IntExpr translates an expression to a Go int.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) IntExpr(n *PNode) (string, error) {
 	code, typ, err := t.Expr(n)
 
@@ -68,6 +86,9 @@ func (t *Translator) IntExpr(n *PNode) (string, error) {
 }
 
 // Cond translates an expression to a Go bool.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Cond(n *PNode) (string, error) {
 	code, typ, err := t.Expr(n)
 
@@ -76,6 +97,9 @@ func (t *Translator) Cond(n *PNode) (string, error) {
 
 // Operand translates the operand of an operator, in parentheses when it is itself an
 // operation, so that the grouping of the pseudocode stays.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Operand(n *PNode) (string, string, error) {
 	code, typ, err := t.Expr(n)
 	if err == nil && typ != TypV && IsOperation(n) {
@@ -86,11 +110,17 @@ func (t *Translator) Operand(n *PNode) (string, string, error) {
 }
 
 // IsOperation tells whether an expression is an operation: binary, unary or a choice.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsOperation(n *PNode) bool {
 	return n.kind == KindBinary || n.kind == KindUnary || n.kind == KindChoice
 }
 
 // Expr translates an expression: its Go code and Go type.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Expr(n *PNode) (string, string, error) {
 	switch n.kind {
 	case KindNum:
@@ -118,6 +148,9 @@ func (t *Translator) Expr(n *PNode) (string, string, error) {
 }
 
 // Number translates a number: a Go int, or a value when it is large or has a fraction.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Number(text string) (string, string, error) {
 	if strings.Contains(text, ".") {
 		return fmt.Sprintf("Float(%q)", text), TypV, nil
@@ -147,6 +180,9 @@ func Number(text string) (string, string, error) {
 
 // Name translates a name: a variable, an enum constant, or a constant of the
 // pseudocode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Name(name string) (string, string, error) {
 	if typ, ok := t.scope.Lookup(name); ok {
 		if typ == TypFunc {
@@ -176,6 +212,9 @@ func (t *Translator) Name(name string) (string, string, error) {
 }
 
 // IntOps are the operators of Go ints, by the operator of the pseudocode.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IntOps() map[string]string {
 	return map[string]string{
 		"+": "+", "-": "-", "*": "*", "/": "/", "%": "%", "<<": "<<", ">>": ">>",
@@ -185,6 +224,9 @@ func IntOps() map[string]string {
 }
 
 // ValueOps are the runtime functions of the operators on values.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ValueOps() map[string]string {
 	return map[string]string{
 		"+":   "Add",
@@ -210,6 +252,9 @@ func ValueOps() map[string]string {
 }
 
 // IsCompare tells whether the operator compares.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsCompare(op string) bool {
 	switch op {
 	case "<", ">", "<=", ">=", "==", "!=":
@@ -221,6 +266,9 @@ func IsCompare(op string) bool {
 
 // Binary translates a binary operation: on Go ints or bools when both sides are, else
 // on values. AND, OR and XOR of conditions are logical.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Binary(n *PNode) (string, string, error) {
 	op := strings.ToUpper(n.text)
 
@@ -242,6 +290,9 @@ func (t *Translator) Binary(n *PNode) (string, string, error) {
 
 // Operation translates a binary operation of the operands s: a compare with the
 // predicate OP, a logical operation, an operation on Go ints, or one on values.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Operation(n *PNode, op string, s Sides) (string, string, error) {
 	switch {
 	case op == "OP":
@@ -256,12 +307,18 @@ func (t *Translator) Operation(n *PNode, op string, s Sides) (string, string, er
 }
 
 // Sides is the translated operands of a binary operation and their Go types.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Sides struct {
 	a, ta string
 	b, tb string
 }
 
 // Sides translates the operands of a binary operation.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Sides(n *PNode) (Sides, error) {
 	a, ta, err := t.Operand(n.kids[0])
 	if err != nil {
@@ -274,6 +331,9 @@ func (t *Translator) Sides(n *PNode) (Sides, error) {
 }
 
 // ValueArgs gives the operands of a binary operation as values, the arguments of a call.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) ValueArgs(n *PNode, s Sides) (string, string) {
 	return AsV(t.Unparen(n.kids[0], s.a), s.ta), AsV(t.Unparen(n.kids[1], s.b), s.tb)
 }
@@ -281,6 +341,9 @@ func (t *Translator) ValueArgs(n *PNode, s Sides) (string, string) {
 // Folded translates the binary operations that are not operators of Go or of the
 // runtime: a test of the class of a float (x == NaN), and a shift that does not fit a Go
 // int.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Folded(n *PNode, op string) (string, bool, error) {
 	if code, ok, err := t.NaNTest(n, op); ok || err != nil {
 		return code, ok, err
@@ -293,6 +356,9 @@ func (t *Translator) Folded(n *PNode, op string) (string, bool, error) {
 
 // CmpOP translates a compare whose predicate is the variable OP, which the body sets from
 // the immediate.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) CmpOP(n *PNode, s Sides) (string, string, error) {
 	pred, tp, err := t.Name("OP")
 	if err != nil {
@@ -305,6 +371,9 @@ func (t *Translator) CmpOP(n *PNode, s Sides) (string, string, error) {
 }
 
 // IntBinary translates a binary operation on Go ints.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IntBinary(op string, s Sides) (string, string, error) {
 	goOp, ok := IntOps()[op]
 	if !ok {
@@ -321,6 +390,9 @@ func IntBinary(op string, s Sides) (string, string, error) {
 
 // ValueBinary translates a binary operation on values: a function of the runtime, which
 // does not round in a fused intrinsic.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) ValueBinary(n *PNode, op string, s Sides) (string, string, error) {
 	fn, ok := ValueOps()[op]
 	if !ok {
@@ -338,6 +410,9 @@ func (t *Translator) ValueBinary(n *PNode, op string, s Sides) (string, string, 
 
 // Unparen gives the code of an operand without the parentheses that Operand added,
 // for an operand that becomes the argument of a call.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Unparen(n *PNode, code string) string {
 	if IsOperation(n) && strings.HasPrefix(code, "(") && strings.HasSuffix(code, ")") {
 		return code[1 : len(code)-1]
@@ -348,6 +423,9 @@ func (t *Translator) Unparen(n *PNode, code string) string {
 
 // NaNTest translates x == NaN (and SNaN, QNaN) to a test of the class of x, and x != NaN
 // to its negation.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) NaNTest(n *PNode, op string) (string, bool, error) {
 	tests := map[string]string{
 		"NaN":  "IsNaN",
@@ -381,6 +459,9 @@ func (t *Translator) NaNTest(n *PNode, op string) (string, bool, error) {
 
 // FoldShift computes a shift of two numbers that does not fit a Go int (1 << 63) as a
 // value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func FoldShift(n *PNode, op string) (string, bool) {
 	a, b := n.kids[0], n.kids[1]
 	if op != "<<" || a.kind != KindNum || b.kind != KindNum {
@@ -404,11 +485,17 @@ func FoldShift(n *PNode, op string) (string, bool) {
 }
 
 // MaxFoldShift is the largest shift that FoldShift computes.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	MaxFoldShift = 4096
 )
 
 // Logical translates && or || of two conditions.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Logical(n *PNode, goOp string) (string, string, error) {
 	var sides [2]string
 
@@ -428,6 +515,9 @@ func (t *Translator) Logical(n *PNode, goOp string) (string, string, error) {
 }
 
 // Unary translates a unary operation.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Unary(n *PNode) (string, string, error) {
 	x, typ, err := t.Operand(n.kids[0])
 	if err != nil {
@@ -462,6 +552,9 @@ func (t *Translator) Unary(n *PNode) (string, string, error) {
 }
 
 // Choice translates cond ? yes : no.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Choice(n *PNode) (string, string, error) {
 	cond, err := t.Cond(n.kids[0])
 	if err != nil {
@@ -487,6 +580,9 @@ func (t *Translator) Choice(n *PNode) (string, string, error) {
 
 // Call translates a call of a DEFINE or of a function of the runtime. The type of a call
 // without a result is empty.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Call(n *PNode) (string, string, error) {
 	// REMAINDER(a / b) is the remainder of the division.
 	if IsRemainder(n) {
@@ -512,12 +608,18 @@ func (t *Translator) Call(n *PNode) (string, string, error) {
 }
 
 // IsRemainder tells whether a call is REMAINDER(a / b).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsRemainder(n *PNode) bool {
 	return n.text == "REMAINDER" && len(n.kids) == 1 && n.kids[0].kind == KindBinary &&
 		n.kids[0].text == "/"
 }
 
 // RtCall translates a call of a function of the runtime with the arguments.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) RtCall(fn string, args []string) (string, string, error) {
 	name := CapName(fn)
 
@@ -545,6 +647,9 @@ func (t *Translator) RtCall(fn string, args []string) (string, string, error) {
 
 // CapName gives the Go name of a function of the pseudocode: its first letter in upper
 // case.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CapName(name string) string {
 	if name == "" {
 		return name
@@ -557,6 +662,9 @@ func CapName(name string) string {
 // (a variable when isVar), the top and bottom bit (Go ints; empty for all the bits),
 // the kind of a float lane, and whether the bits are in reverse order (x[0:31]). In
 // memory (mem) the base is the bit address of bit 0.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Place struct {
 	base  string
 	isVar bool
@@ -568,16 +676,25 @@ type Place struct {
 }
 
 // ValuePlace gives all the bits of a value that is not a variable.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ValuePlace(base string) Place {
 	return Place{base: base, isVar: false, mem: false, rev: false, hi: "", lo: "", kind: ""}
 }
 
 // MemPlace gives the bits of memory from the bit address base up to the bit hi.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func MemPlace(base, hi string) Place {
 	return Place{base: base, isVar: false, mem: true, rev: false, hi: hi, lo: "", kind: ""}
 }
 
 // Lo gives the bottom bit of the place.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p Place) Lo() string {
 	if p.lo == "" {
 		return "0"
@@ -587,6 +704,9 @@ func (p Place) Lo() string {
 }
 
 // Kind gives the kind of the place, KU when it has none.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p Place) Kind() string {
 	if p.kind == "" {
 		return RtKU
@@ -596,6 +716,9 @@ func (p Place) Kind() string {
 }
 
 // Addrs gives the bit addresses of the top and the bottom bit of a place in memory.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p Place) Addrs() (string, string) {
 	at := func(off string) string {
 		if off == "" || off == "0" {
@@ -609,6 +732,9 @@ func (p Place) Addrs() (string, string) {
 }
 
 // Read gives the code that reads the place.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (p Place) Read() string {
 	if p.rev {
 		q := p
@@ -633,12 +759,18 @@ func (p Place) Read() string {
 
 // Lane is a lane field of a value (x.word[i], x.fp32[i]): its bits, and the kind that a
 // float lane forces.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Lane struct {
 	bits int
 	kind string
 }
 
 // Lanes gives the lane fields by name.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Lanes() map[string]Lane {
 	return map[string]Lane{
 		"bit":   {bits: 1, kind: ""},
@@ -657,6 +789,9 @@ func Lanes() map[string]Lane {
 
 // Place gives the bits of an expression: a variable, a part of one, a part of memory,
 // or a part of any other value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) Place(n *PNode) (Place, error) {
 	switch n.kind {
 	case KindName:
@@ -695,6 +830,9 @@ func (t *Translator) Place(n *PNode) (Place, error) {
 
 // FieldPlace gives a field of a value that is not a lane (MXCSR.DAZ, x.exp): the runtime
 // function Field<Name> of the value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) FieldPlace(n *PNode) (Place, error) {
 	fn := "Field" + CapName(n.text)
 	if f, ok := t.rt.funcs[fn]; !ok || f.params != 1 {
@@ -707,6 +845,9 @@ func (t *Translator) FieldPlace(n *PNode) (Place, error) {
 }
 
 // SlicePlace gives the bits of x[hi:lo], and of MEM[hi:lo].
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) SlicePlace(n *PNode) (Place, error) {
 	if base := n.kids[0]; base.kind == KindName && base.text == MemName {
 		return t.MemSlice(n)
@@ -739,6 +880,9 @@ func (t *Translator) SlicePlace(n *PNode) (Place, error) {
 }
 
 // MemSlice gives the bits of MEM[hi:lo].
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) MemSlice(n *PNode) (Place, error) {
 	hi, err := t.VExpr(n.kids[1])
 	if err != nil {
@@ -751,6 +895,9 @@ func (t *Translator) MemSlice(n *PNode) (Place, error) {
 }
 
 // SliceTop gives the top bit of a slice of the place inner: MAX is its top bit.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) SliceTop(top *PNode, inner Place) (string, error) {
 	switch {
 	case top.kind == KindName && top.text == "MAX" && inner.hi != "":
@@ -769,6 +916,9 @@ func (t *Translator) SliceTop(top *PNode, inner Place) (string, error) {
 
 // IsReversed tells whether the bounds of a slice are constants with the top below the
 // bottom.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsReversed(hi, lo string) bool {
 	h, errH := strconv.Atoi(hi)
 	l, errL := strconv.Atoi(lo)
@@ -778,6 +928,9 @@ func IsReversed(hi, lo string) bool {
 
 // IndexPlace gives the bits of x[i]: lane i of a lane field, else bit i; and the byte
 // at an address of memory, MEM[addr].
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (t *Translator) IndexPlace(n *PNode) (Place, error) {
 	base := n.kids[0]
 
@@ -816,6 +969,9 @@ func (t *Translator) IndexPlace(n *PNode) (Place, error) {
 }
 
 // Scaled gives i*k as a Go int expression.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Scaled(i string, k int) string {
 	if i == "0" {
 		return "0"
@@ -834,6 +990,9 @@ func Scaled(i string, k int) string {
 
 // IsSimple tells whether a Go expression is a name, a number or a call, which needs no
 // parentheses as an operand.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func IsSimple(code string) bool {
 	if !strings.ContainsAny(code, " +-*/%<>&|^") {
 		return true
@@ -846,6 +1005,9 @@ func IsSimple(code string) bool {
 }
 
 // Offset gives base + x as a Go int expression; an empty base is 0.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Offset(base, x string) string {
 	switch {
 	case base == "" || base == "0":

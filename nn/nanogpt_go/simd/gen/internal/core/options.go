@@ -14,6 +14,9 @@ import (
 )
 
 // The values of the -isa flag: the Intel intrinsics, the NEON intrinsics, or both.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	ISAIntel = "intel"
 	ISAArm   = "arm"
@@ -21,6 +24,9 @@ const (
 )
 
 // Options is the command line of the generator.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Options struct {
 	intel  string
 	arm    string
@@ -37,6 +43,9 @@ type Options struct {
 
 // ParseOptions reads the options from the arguments of the command line. It writes the
 // usage to errOut when the arguments are wrong.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ParseOptions(errOut io.Writer, args []string) (Options, error) {
 	fs := flag.NewFlagSet("gen", flag.ContinueOnError)
 	fs.SetOutput(errOut)
@@ -76,61 +85,97 @@ func ParseOptions(errOut io.Writer, args []string) (Options, error) {
 }
 
 // Intel gives the data file of the Intel Intrinsics Guide.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) Intel() string {
 	return o.intel
 }
 
 // Arm gives the intrinsics data file of Arm.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) Arm() string {
 	return o.arm
 }
 
 // Ops gives the operations data file of Arm.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) Ops() string {
 	return o.ops
 }
 
 // Out gives the directory of the generated packages.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) Out() string {
 	return o.out
 }
 
 // Work gives the work directory.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) Work() string {
 	return o.work
 }
 
 // Zig gives the zig command.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) Zig() string {
 	return o.zig
 }
 
 // Debug gives the name of the intrinsics whose shape is printed.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) Debug() string {
 	return o.debug
 }
 
 // ISA gives the intrinsics to generate: intel, arm or all.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) ISA() string {
 	return o.isa
 }
 
 // GoOnly gives whether to write only the Go equivalents.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) GoOnly() bool {
 	return o.goOnly
 }
 
 // HwTest gives whether to compare the Go equivalents with this CPU.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) HwTest() bool {
 	return o.hwtest
 }
 
 // ArmHw gives the directory of the hardware test of NEON, or "".
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) ArmHw() string {
 	return o.armhw
 }
 
 // WithZig gives the options with the zig command zig.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o Options) WithZig(zig string) Options {
 	o.zig = zig
 

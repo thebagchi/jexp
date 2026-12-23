@@ -8,33 +8,61 @@ import (
 )
 
 // GPT is a model: the parameters, the activations and the optimizer state.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type GPT = internal.GPT
 
 // Config is the size of a model, as GPTConfig in model.py.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Config = internal.Config
 
 // Info is the training state that a model file keeps next to the weights.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Info = internal.Info
 
 // Exec is the number of goroutines and the kernel set of a model.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Exec = internal.Exec
 
 // LoadOptions are the settings of LoadWith.
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 type LoadOptions = internal.LoadOptions
 
 // AdamW are the settings of one step of the optimizer, GPT.Update.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type AdamW = internal.AdamW
 
 // GenerateOptions are the settings of Generate.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type GenerateOptions = internal.GenerateOptions
 
 // NumTensors is the number of parameter tensors.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	NumTensors = internal.NumTensors
 )
 
 // The errors of Load, Save and Apply; ErrQuantized for an operation that a quantized
 // model cannot do (Save, Backward, Update) or a quantized tensor that does not fit.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 var (
 	ErrModelFile   = internal.ErrModelFile
 	ErrHeaderValue = internal.ErrHeaderValue
@@ -43,6 +71,9 @@ var (
 )
 
 // The indices of the matrix tensors that can be quantized (see TensorName).
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 const (
 	TensorWte      = internal.TensorWte
 	TensorQkvW     = internal.TensorQkvW
@@ -58,6 +89,9 @@ const (
 //	model := gpt.New(gpt.NewConfig(256, 65).WithLayers(6, 6, 384))
 //	model.InitWeights(1337)
 //	fmt.Println(model.NumParams(), "parameters")
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func New(cfg Config) *GPT {
 	return internal.New(cfg)
 }
@@ -72,6 +106,9 @@ func New(cfg Config) *GPT {
 //	}
 //
 //	fmt.Println(info.Dataset(), model.Config().VocabSize())
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Load(path string) (*GPT, Info, error) {
 	return internal.Load(path)
 }
@@ -92,6 +129,9 @@ func Load(path string) (*GPT, Info, error) {
 //	}
 //
 //	fmt.Println(model.Threads(), info.HasOptimizer()) // 4 false
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 func NewLoadOptions(path string) LoadOptions {
 	return internal.NewLoadOptions(path)
 }
@@ -109,6 +149,9 @@ func NewLoadOptions(path string) LoadOptions {
 //	}
 //
 //	model.Eval()
+//
+// Revisions:
+//   - 2026-12-21 21:29: initial creation
 func LoadWith(opt LoadOptions) (*GPT, Info, error) {
 	return internal.LoadWith(opt)
 }
@@ -120,6 +163,9 @@ func LoadWith(opt LoadOptions) (*GPT, Info, error) {
 //
 //	cfg := gpt.NewConfig(256, 65).WithLayers(6, 6, 384).WithBias(false)
 //	fmt.Println(gpt.ParamCount(cfg))
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewConfig(blockSize, vocabSize int) Config {
 	return internal.NewConfig(blockSize, vocabSize)
 }
@@ -138,6 +184,9 @@ func NewConfig(blockSize, vocabSize int) Config {
 //	if err := model.Save("out/ckpt.bin", info); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewInfo(dataset string) Info {
 	return internal.NewInfo(dataset)
 }
@@ -151,6 +200,9 @@ func NewInfo(dataset string) Info {
 //	if err := model.Apply(gpt.NewExec().WithThreads(4).WithKernels("go")); err != nil {
 //		return err
 //	}
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewExec() Exec {
 	return internal.NewExec()
 }
@@ -172,6 +224,9 @@ func NewExec() Exec {
 //		model.Backward(1 / float32(len(inputs)))
 //		model.Update(opt)
 //	}
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewAdamW(lr float64) AdamW {
 	return internal.NewAdamW(lr)
 }
@@ -193,6 +248,9 @@ func NewAdamW(lr float64) AdamW {
 //		WithTopK(200).
 //		WithTemperature(0.8)
 //	fmt.Println(model.Generate([]int32{15496, 11}, opt))
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 	return internal.NewGenerateOptions(rng)
 }
@@ -203,6 +261,9 @@ func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 //
 //	cfg := gpt.NewConfig(1024, 50257).WithLayers(12, 12, 768)
 //	fmt.Println(gpt.MemoryBytes(cfg, 8, 1024)>>20, "MiB to train")
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func MemoryBytes(cfg Config, batch, seqLen int) int {
 	return internal.MemoryBytes(cfg, batch, seqLen)
 }
@@ -213,6 +274,9 @@ func MemoryBytes(cfg Config, batch, seqLen int) int {
 //
 //	cfg := gpt.NewConfig(1024, 50257).WithLayers(12, 12, 768).WithBias(true)
 //	fmt.Println(gpt.ParamCount(cfg)) // 124439808
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ParamCount(cfg Config) int {
 	return internal.ParamCount(cfg)
 }
@@ -224,6 +288,9 @@ func ParamCount(cfg Config) int {
 //
 //	cfg := gpt.NewConfig(1024, 50257).WithLayers(12, 12, 768)
 //	fmt.Println(gpt.EvalMemoryBytes(cfg, 1, 1024)>>20, "MiB to write text")
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func EvalMemoryBytes(cfg Config, batch, seqLen int) int {
 	return internal.EvalMemoryBytes(cfg, batch, seqLen)
 }
@@ -236,6 +303,9 @@ func EvalMemoryBytes(cfg Config, batch, seqLen int) int {
 //	for i, n := range gpt.TensorSizes(cfg) {
 //		fmt.Println(gpt.TensorName(i), n)
 //	}
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TensorSizes(cfg Config) [NumTensors]int {
 	return internal.TensorSizes(cfg)
 }
@@ -247,6 +317,9 @@ func TensorSizes(cfg Config) [NumTensors]int {
 //	for i := range gpt.NumTensors {
 //		fmt.Println(i, gpt.TensorName(i))
 //	}
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TensorName(i int) string {
 	return internal.TensorName(i)
 }
@@ -256,6 +329,9 @@ func TensorName(i int) string {
 // Example:
 //
 //	fmt.Println(gpt.KernelNames()) // [neon go] on an arm64 CPU
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func KernelNames() []string {
 	return internal.KernelNames()
 }
@@ -283,6 +359,9 @@ func KernelNames() []string {
 //	}
 //
 //	fmt.Println(model.Quantized()) // true
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func NewQuantized(cfg Config, q [NumTensors]*algo.QMatrix) (*GPT, error) {
 	return internal.NewQuantized(cfg, q)
 }
@@ -295,6 +374,9 @@ func NewQuantized(cfg Config, q [NumTensors]*algo.QMatrix) (*GPT, error) {
 //	cfg := gpt.NewConfig(1024, 50257).WithLayers(12, 12, 768)
 //	rows, cols, ok := gpt.QuantShape(cfg, gpt.TensorQkvW)
 //	fmt.Println(rows, cols, ok) // 27648 768 true
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func QuantShape(cfg Config, i int) (int, int, bool) {
 	return internal.QuantShape(cfg, i)
 }
@@ -306,6 +388,9 @@ func QuantShape(cfg Config, i int) (int, int, bool) {
 //	for _, i := range gpt.QuantTensors() {
 //		fmt.Println(gpt.TensorName(i))
 //	}
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
 func QuantTensors() []int {
 	return internal.QuantTensors()
 }
@@ -318,6 +403,9 @@ func QuantTensors() []int {
 //
 //	fmt.Println(gpt.TensorKind(gpt.TensorWte, algo.QKindQ4)) // Q8_0
 //	fmt.Println(gpt.TensorKind(gpt.TensorFcW, algo.QKindQ4)) // Q4_0
+//
+// Revisions:
+//   - 2026-12-22 21:28: initial creation
 func TensorKind(i int, kind algo.QKind) algo.QKind {
 	return internal.TensorKind(i, kind)
 }

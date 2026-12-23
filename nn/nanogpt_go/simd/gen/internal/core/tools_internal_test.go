@@ -14,6 +14,10 @@ import (
 
 // TestDownloadUnpack downloads an archive from a local server, checks its SHA-256, and
 // unpacks it; a wrong SHA-256 leaves no file.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestDownloadUnpack(t *testing.T) {
 	t.Parallel()
 
@@ -64,6 +68,9 @@ func TestDownloadUnpack(t *testing.T) {
 
 // MakeArchive makes in dir an archive like that of zig, with name/zig, and gives its
 // bytes.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func MakeArchive(t *testing.T, dir, name string) []byte {
 	t.Helper()
 

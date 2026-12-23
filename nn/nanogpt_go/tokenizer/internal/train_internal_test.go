@@ -11,6 +11,10 @@ import (
 )
 
 // Kinds are the kinds that Train makes with a size.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
 func Kinds() []Kind {
 	return []Kind{
 		KindBytes, KindSentenceBPE, KindUnigram, KindWordPiece, KindSuperBPE,
@@ -21,6 +25,9 @@ func Kinds() []Kind {
 // TestRoundTrip trains each kind on README.md, saves and loads the vocabulary, and checks
 // that Decode gives back each text: README.md, text that the training did not have, and
 // random bytes.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestRoundTrip(t *testing.T) {
 	t.Parallel()
 
@@ -56,6 +63,9 @@ func TestRoundTrip(t *testing.T) {
 }
 
 // TrainAndLoad trains a vocabulary, saves it and loads it.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TrainAndLoad(t *testing.T, kind Kind, text string, size int) *Vocab {
 	t.Helper()
 
@@ -83,6 +93,9 @@ func TrainAndLoad(t *testing.T, kind Kind, text string, size int) *Vocab {
 
 // TestTrainJoins checks the first tokens of the pair trainers with counts that are easy to
 // find by hand.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestTrainJoins(t *testing.T) {
 	t.Parallel()
 
@@ -112,6 +125,9 @@ func TestTrainJoins(t *testing.T) {
 
 // TestRareCharacter checks that a character that is too rare for the vocabulary stays bytes:
 // its bytes do not join.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestRareCharacter(t *testing.T) {
 	t.Parallel()
 
@@ -131,6 +147,10 @@ func TestRareCharacter(t *testing.T) {
 
 // TestLattice checks that the split of a word has the highest sum of the values, against all
 // splits of the word.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func TestLattice(t *testing.T) {
 	t.Parallel()
 
@@ -182,11 +202,17 @@ func TestLattice(t *testing.T) {
 }
 
 // SumTolerance is the largest difference between two sums of values.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	SumTolerance = 1e-5
 )
 
 // TestDigamma compares with known values: digamma(1) is minus the Euler constant.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestDigamma(t *testing.T) {
 	t.Parallel()
 

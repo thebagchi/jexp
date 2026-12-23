@@ -8,6 +8,9 @@ package internal
 // then the rest in Go.
 
 // GeluLanesAVX2 and GeluLanesSSE are the numbers of floats in one step of the kernels.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	GeluLanesAVX2 = 8
 	GeluLanesSSE  = 4
@@ -16,11 +19,17 @@ const (
 // GeluForwardAVX2Asm is the assembly part of GeluForwardAVX2: len(inp) floats, a multiple
 // of 8. The caller checks the bounds.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //go:noescape
 func GeluForwardAVX2Asm(out, inp []float32)
 
 // GeluBackwardAVX2Asm is the assembly part of GeluBackwardAVX2: len(inp) floats, a
 // multiple of 8. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 //
 //go:noescape
 func GeluBackwardAVX2Asm(dinp, inp, dout []float32)
@@ -28,16 +37,26 @@ func GeluBackwardAVX2Asm(dinp, inp, dout []float32)
 // GeluForwardSSEAsm is the assembly part of GeluForwardSSE: len(inp) floats, a multiple
 // of 4. The caller checks the bounds.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //go:noescape
 func GeluForwardSSEAsm(out, inp []float32)
 
 // GeluBackwardSSEAsm is the assembly part of GeluBackwardSSE: len(inp) floats, a multiple
 // of 4. The caller checks the bounds.
 //
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//
 //go:noescape
 func GeluBackwardSSEAsm(dinp, inp, dout []float32)
 
 // GeluForwardAVX2 is GeluForwardGo with AVX2, then SSE and Go for the rest.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func GeluForwardAVX2(out, inp []float32) {
 	var (
 		n  = len(inp)
@@ -52,6 +71,10 @@ func GeluForwardAVX2(out, inp []float32) {
 }
 
 // GeluBackwardAVX2 is GeluBackwardGo with AVX2, then SSE and Go for the rest.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func GeluBackwardAVX2(dinp, inp, dout []float32) {
 	var (
 		n  = len(inp)
@@ -66,6 +89,10 @@ func GeluBackwardAVX2(dinp, inp, dout []float32) {
 }
 
 // GeluForwardSSE is GeluForwardGo with SSE, then Go for the rest.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func GeluForwardSSE(out, inp []float32) {
 	var (
 		n  = len(inp)
@@ -80,6 +107,10 @@ func GeluForwardSSE(out, inp []float32) {
 }
 
 // GeluBackwardSSE is GeluBackwardGo with SSE, then Go for the rest.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func GeluBackwardSSE(dinp, inp, dout []float32) {
 	var (
 		n  = len(inp)

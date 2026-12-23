@@ -9,6 +9,9 @@ import (
 // The operand orders of a Go instruction: the Intel operands reversed (the usual Go
 // order, an immediate first), reversed with the immediate last (CMPPS and its kind), and
 // the Intel order.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	OrderRev = iota
 	OrderRevImmLast
@@ -17,6 +20,9 @@ const (
 )
 
 // Cand is a way to write an Intel instruction in Go: the Go mnemonic and the order.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Cand struct {
 	mnem  string
 	order int
@@ -24,6 +30,9 @@ type Cand struct {
 
 // Binder gives the Go text of the operands of an instruction: concrete registers for a
 // check, or the parameter names of a macro.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Binder interface {
 	Reg(r Reg) string
 	Mem(m Mem) string
@@ -32,34 +41,55 @@ type Binder interface {
 }
 
 // Concrete is the Binder of the registers themselves.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type Concrete struct{}
 
 // Reg gives the Go name of the register.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (Concrete) Reg(r Reg) string {
 	return GoReg(r)
 }
 
 // Mem gives the Go syntax of the memory operand.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (Concrete) Mem(m Mem) string {
 	return GoMem(m, GoReg(m.base))
 }
 
 // Imm gives the Go syntax of the immediate.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (Concrete) Imm(v int64) string {
 	return "$" + strconv.FormatInt(v, 10)
 }
 
 // Round gives the Go suffix of a rounding operand.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (Concrete) Round(r string) string {
 	return GoRound(r)
 }
 
 // GoRound gives the Go suffix of a rounding operand: rn-sae is RN_SAE.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func GoRound(r string) string {
 	return strings.ToUpper(strings.ReplaceAll(r, "-", "_"))
 }
 
 // GoReg gives the Go name of a register.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func GoReg(r Reg) string {
 	gprs := []string{"AX", "CX", "DX", "BX", "SP", "BP", "SI", "DI"}
 
@@ -88,6 +118,9 @@ func GoReg(r Reg) string {
 }
 
 // GoByteReg gives the Go name of the low byte of a general purpose register.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func GoByteReg(n int) string {
 	names := []string{"AL", "CL", "DL", "BL", "SPB", "BPB", "SIB", "DIB"}
 	if n < len(names) {
@@ -99,6 +132,9 @@ func GoByteReg(n int) string {
 
 // GoMem gives the Go syntax of a memory operand with the base written as base:
 // disp(base)(index*scale).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func GoMem(m Mem, base string) string {
 	var b strings.Builder
 
@@ -116,6 +152,9 @@ func GoMem(m Mem, base string) string {
 }
 
 // RenderGo writes the instruction in Go syntax with the candidate and the binder.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func RenderGo(ins Ins, c Cand, b Binder) string {
 	o := GoOpsOf(ins, b)
 
@@ -134,6 +173,9 @@ func RenderGo(ins Ins, c Cand, b Binder) string {
 // GoOps are the Go operands of an instruction in Intel order: the operands, the suffixes
 // of the mnemonic, the mask register and the index of the operand it masks (-1 for
 // none), and whether the last operand is an immediate.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type GoOps struct {
 	ops      []string
 	suffix   []string
@@ -143,6 +185,9 @@ type GoOps struct {
 }
 
 // GoOpsOf gives the Go operands of the instruction with the binder.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func GoOpsOf(ins Ins, b Binder) GoOps {
 	var (
 		o    = GoOps{ops: nil, suffix: nil, mask: "", maskAt: -1, immAtEnd: false}
@@ -172,6 +217,9 @@ func GoOpsOf(ins Ins, b Binder) GoOps {
 }
 
 // Add adds the Go operand or the suffix of an operand.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o *GoOps) Add(op Operand, b Binder) {
 	switch op.kind {
 	case OpReg:
@@ -191,6 +239,9 @@ func (o *GoOps) Add(op Operand, b Binder) {
 
 // Order puts the Go operands in the order of the candidate, with the mask register just
 // before the operand that it masks.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func (o *GoOps) Order(order int) []string {
 	if order == OrderIntel {
 		return o.ops
@@ -218,6 +269,10 @@ func (o *GoOps) Order(order int) []string {
 
 // GoNames gives the Go mnemonics to try for an Intel mnemonic: those of the table, and
 // the mnemonic in capitals, alone and with a size letter, when the assembler knows it.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
 func GoNames(mnem string, table map[string][]string, known map[string]bool) []string {
 	var out []string
 
@@ -251,6 +306,9 @@ func GoNames(mnem string, table map[string][]string, known map[string]bool) []st
 }
 
 // Cands gives the candidates of an Intel instruction.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func Cands(ins Ins, table map[string][]string, known map[string]bool) []Cand {
 	var (
 		names = GoNames(ins.mnem, table, known)
@@ -268,6 +326,9 @@ func Cands(ins Ins, table map[string][]string, known map[string]bool) []Cand {
 
 // ConditionAlias gives the spelling that objdump uses for a conditional mnemonic of the
 // compiler (setc is setb, setnb is setae), so that the table finds its Go name.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func ConditionAlias(mnem string) string {
 	aliases := map[string]string{
 		"c": "b", "nc": "ae", "nb": "ae", "nae": "b", "z": "e", "nz": "ne",

@@ -9,12 +9,18 @@ import (
 
 // SkippedFile is the list of the intrinsics that have no macro, in the directory of the
 // facade.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 const (
 	SkippedFile = "skipped.txt"
 )
 
 // BadMaskMoves gives the macros of the intrinsics that move a mask and have no KMOV: such a
 // macro does not take a K register.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func BadMaskMoves(checks []MacroCheck) map[string]string {
 	bad := map[string]string{}
 
@@ -29,6 +35,9 @@ func BadMaskMoves(checks []MacroCheck) map[string]string {
 
 // WriteSkipped writes the intrinsics that have no macro, with the reason, in the order of
 // the Intel data.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func (g *Gen) WriteSkipped(dir string, good []MacroCheck, bad map[string]string) error {
 	var (
 		b    strings.Builder
@@ -53,6 +62,9 @@ func (g *Gen) WriteSkipped(dir string, good []MacroCheck, bad map[string]string)
 }
 
 // WhySkipped gives the reason why an intrinsic has no macro.
+//
+// Revisions:
+//   - 2026-12-18 00:17: initial creation
 func (g *Gen) WhySkipped(in *Intrinsic, bad map[string]string) string {
 	if in.tech == "SVML" {
 		return "a function of the SVML library, not an instruction"

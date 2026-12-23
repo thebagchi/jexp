@@ -7,18 +7,27 @@ import (
 )
 
 // AdamTol is the largest error of a float32 AdamW step, relative to 1 + |exact value|.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	AdamTol = 1e-6
 )
 
 // AdamState is the state of a test of the AdamW kernels: the parameters, gradients and
 // moments, as float32 (for the kernels) and float64 (for AdamExact).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 type AdamState struct {
 	f32 [4][]float32
 	f64 [4][]float64
 }
 
 // The settings of TestAdamW.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 const (
 	TestLR     = 1e-3
 	TestDecay  = 0.1
@@ -29,6 +38,9 @@ const (
 
 // NewAdamState makes a state of n values: random parameters, gradients and first moments
 // in [-1, 1), random second moments in [0, 1), and some gradients of 0.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func NewAdamState(rng *rand.Rand, n int) AdamState {
 	var s AdamState
 
@@ -54,6 +66,10 @@ func NewAdamState(rng *rand.Rand, n int) AdamState {
 }
 
 // AdamExact does the AdamW step of step count step in float64.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func AdamExact(s AdamState, step int) {
 	lr, wd, b1, b2, eps := TestLR, TestDecay, TestBeta1, TestBeta2, TestAdamEp
 
@@ -73,6 +89,9 @@ func AdamExact(s AdamState, step int) {
 
 // TestAdamW compares the AdamW step of each kernel set with AdamExact, for lengths that
 // use each step of the kernels (8 and 4 lanes, and the rest in Go) and for 3 steps.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func TestAdamW(t *testing.T) {
 	t.Parallel()
 
@@ -97,6 +116,9 @@ func TestAdamW(t *testing.T) {
 }
 
 // CheckAdam fails the test if a float32 value of the state is far from the float64 value.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
 func CheckAdam(t *testing.T, name string, s AdamState) {
 	t.Helper()
 
