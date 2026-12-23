@@ -41,641 +41,641 @@
 
 // _mm512_cvtpbh_ps
 //
-//	__m512 _mm512_cvtpbh_ps(__m256bh a)
-//	AVX512_BF16, AVX512F: a sequence
-//	a: a Z register; it gets the result
-//	a_y: the Y register of a (the same register); the macro overwrites it
+//      __m512 _mm512_cvtpbh_ps(__m256bh a)
+//      AVX512_BF16, AVX512F: a sequence
+//      a: a Z register; it gets the result
+//      a_y: the Y register of a (the same register); the macro overwrites it
 #define AVX512BF16_MM512_CVTPBH_PS(a, a_y) \
-	VPMOVSXWD a_y, a; \
-	VPSLLD $16, a, a
+        VPMOVSXWD a_y, a                   \
+        VPSLLD $16, a, a
 
 
 // _mm512_maskz_cvtpbh_ps
 //
-//	__m512 _mm512_maskz_cvtpbh_ps(__mmask16 k, __m256bh a)
-//	AVX512_BF16, AVX512F: a sequence
-//	k: a K register
-//	a: a Z register; it gets the result
-//	a_y: the Y register of a (the same register); the macro overwrites it
+//      __m512 _mm512_maskz_cvtpbh_ps(__mmask16 k, __m256bh a)
+//      AVX512_BF16, AVX512F: a sequence
+//      k: a K register
+//      a: a Z register; it gets the result
+//      a_y: the Y register of a (the same register); the macro overwrites it
 #define AVX512BF16_MM512_MASKZ_CVTPBH_PS(k, a, a_y) \
-	VPMOVSXWD.Z a_y, k, a; \
-	VPSLLD $16, a, a
+        VPMOVSXWD.Z a_y, k, a                       \
+        VPSLLD $16, a, a
 
 
 // _mm512_mask_cvtpbh_ps
 //
-//	__m512 _mm512_mask_cvtpbh_ps(__m512 src, __mmask16 k, __m256bh a)
-//	AVX512_BF16, AVX512F: a sequence
-//	src: a Z register; it gets the result
-//	k: a K register
-//	a: a Z register; the macro overwrites it
-//	a_y: the Y register of a (the same register); the macro overwrites it
+//      __m512 _mm512_mask_cvtpbh_ps(__m512 src, __mmask16 k, __m256bh a)
+//      AVX512_BF16, AVX512F: a sequence
+//      src: a Z register; it gets the result
+//      k: a K register
+//      a: a Z register; the macro overwrites it
+//      a_y: the Y register of a (the same register); the macro overwrites it
 #define AVX512BF16_MM512_MASK_CVTPBH_PS(src, k, a, a_y) \
-	VPMOVSXWD a_y, a; \
-	VPSLLD $16, a, k, src
+        VPMOVSXWD a_y, a                                \
+        VPSLLD $16, a, k, src
 
 
 // _mm_cvtsbh_ss
 //
-//	float _mm_cvtsbh_ss(__bfloat16 a)
-//	AVX512_BF16, AVX512F: a sequence
-//	dst: an X register; it gets the result
-//	a: an X register
+//      float _mm_cvtsbh_ss(__bfloat16 a)
+//      AVX512_BF16, AVX512F: a sequence
+//      dst: an X register; it gets the result
+//      a: an X register
 #define AVX512BF16_MM_CVTSBH_SS(dst, a) VPSLLD $16, a, dst
 
 
 // _mm512_cvtne2ps_pbh
 //
-//	__m512bh _mm512_cvtne2ps_pbh(__m512 a, __m512 b)
-//	AVX512_BF16, AVX512F: vcvtne2ps2bf16 zmm, zmm, zmm
-//	The Go assembler has no form of vcvtne2ps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM512_CVTNE2PS_PBH(dst, a, b) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
-	BYTE $(0x7f ^ (((a)&15)<<3)); \
-	BYTE $(0x48 ^ (((a)&16)>>1)); \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
+//      __m512bh _mm512_cvtne2ps_pbh(__m512 a, __m512 b)
+//      AVX512_BF16, AVX512F: vcvtne2ps2bf16 zmm, zmm, zmm
+//      The Go assembler has no form of vcvtne2ps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM512_CVTNE2PS_PBH(dst, a, b)                                     \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
+        BYTE $(0x7f ^ (((a)&15)<<3))                                                 \
+        BYTE $(0x48 ^ (((a)&16)>>1))                                                 \
+        BYTE $0x72                                                                   \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
 // _mm512_mask_cvtne2ps_pbh
 //
-//	__m512bh _mm512_mask_cvtne2ps_pbh(__m512bh src, __mmask32 k, __m512 a, __m512 b)
-//	AVX512_BF16, AVX512F: vcvtne2ps2bf16 zmm {k}, zmm, zmm
-//	The Go assembler has no form of vcvtne2ps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	k: the number of a K register, 1 to 7
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM512_MASK_CVTNE2PS_PBH(src, k, a, b) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
-	BYTE $(0x7f ^ (((a)&15)<<3)); \
-	BYTE $(0x48 ^ ((k)&7) ^ (((a)&16)>>1)); \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
+//      __m512bh _mm512_mask_cvtne2ps_pbh(__m512bh src, __mmask32 k, __m512 a, __m512 b)
+//      AVX512_BF16, AVX512F: vcvtne2ps2bf16 zmm {k}, zmm, zmm
+//      The Go assembler has no form of vcvtne2ps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      k: the number of a K register, 1 to 7
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM512_MASK_CVTNE2PS_PBH(src, k, a, b)                             \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
+        BYTE $(0x7f ^ (((a)&15)<<3))                                                 \
+        BYTE $(0x48 ^ ((k)&7) ^ (((a)&16)>>1))                                       \
+        BYTE $0x72                                                                   \
+        BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
 // _mm512_maskz_cvtne2ps_pbh
 //
-//	__m512bh _mm512_maskz_cvtne2ps_pbh(__mmask32 k, __m512 a, __m512 b)
-//	AVX512_BF16, AVX512F: vcvtne2ps2bf16 zmm {z}, zmm, zmm
-//	The Go assembler has no form of vcvtne2ps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	k: the number of a K register, 1 to 7
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM512_MASKZ_CVTNE2PS_PBH(dst, k, a, b) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
-	BYTE $(0x7f ^ (((a)&15)<<3)); \
-	BYTE $(0xc8 ^ ((k)&7) ^ (((a)&16)>>1)); \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
+//      __m512bh _mm512_maskz_cvtne2ps_pbh(__mmask32 k, __m512 a, __m512 b)
+//      AVX512_BF16, AVX512F: vcvtne2ps2bf16 zmm {z}, zmm, zmm
+//      The Go assembler has no form of vcvtne2ps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      k: the number of a K register, 1 to 7
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM512_MASKZ_CVTNE2PS_PBH(dst, k, a, b)                            \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
+        BYTE $(0x7f ^ (((a)&15)<<3))                                                 \
+        BYTE $(0xc8 ^ ((k)&7) ^ (((a)&16)>>1))                                       \
+        BYTE $0x72                                                                   \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
 // _mm512_cvtneps_pbh
 //
-//	__m256bh _mm512_cvtneps_pbh(__m512 a)
-//	AVX512_BF16, AVX512F: vcvtneps2bf16 ymm, zmm
-//	The Go assembler has no form of vcvtneps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM512_CVTNEPS_PBH(dst, a) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((a)&24)<<2)); \
-	BYTE $0x7e; \
-	BYTE $0x48; \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
+//      __m256bh _mm512_cvtneps_pbh(__m512 a)
+//      AVX512_BF16, AVX512F: vcvtneps2bf16 ymm, zmm
+//      The Go assembler has no form of vcvtneps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM512_CVTNEPS_PBH(dst, a)                                         \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((a)&24)<<2)) \
+        BYTE $0x7e                                                                   \
+        BYTE $0x48                                                                   \
+        BYTE $0x72                                                                   \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
 // _mm512_mask_cvtneps_pbh
 //
-//	__m256bh _mm512_mask_cvtneps_pbh(__m256bh src, __mmask16 k, __m512 a)
-//	AVX512_BF16, AVX512F: vcvtneps2bf16 ymm {k}, zmm
-//	The Go assembler has no form of vcvtneps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	k: the number of a K register, 1 to 7
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM512_MASK_CVTNEPS_PBH(src, k, a) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((a)&24)<<2)); \
-	BYTE $0x7e; \
-	BYTE $(0x48 ^ ((k)&7)); \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
+//      __m256bh _mm512_mask_cvtneps_pbh(__m256bh src, __mmask16 k, __m512 a)
+//      AVX512_BF16, AVX512F: vcvtneps2bf16 ymm {k}, zmm
+//      The Go assembler has no form of vcvtneps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      k: the number of a K register, 1 to 7
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM512_MASK_CVTNEPS_PBH(src, k, a)                                 \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((a)&24)<<2)) \
+        BYTE $0x7e                                                                   \
+        BYTE $(0x48 ^ ((k)&7))                                                       \
+        BYTE $0x72                                                                   \
+        BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
 // _mm512_maskz_cvtneps_pbh
 //
-//	__m256bh _mm512_maskz_cvtneps_pbh(__mmask16 k, __m512 a)
-//	AVX512_BF16, AVX512F: vcvtneps2bf16 ymm {z}, zmm
-//	The Go assembler has no form of vcvtneps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	k: the number of a K register, 1 to 7
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM512_MASKZ_CVTNEPS_PBH(dst, k, a) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((a)&24)<<2)); \
-	BYTE $0x7e; \
-	BYTE $(0xc8 ^ ((k)&7)); \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
+//      __m256bh _mm512_maskz_cvtneps_pbh(__mmask16 k, __m512 a)
+//      AVX512_BF16, AVX512F: vcvtneps2bf16 ymm {z}, zmm
+//      The Go assembler has no form of vcvtneps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      k: the number of a K register, 1 to 7
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM512_MASKZ_CVTNEPS_PBH(dst, k, a)                                \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((a)&24)<<2)) \
+        BYTE $0x7e                                                                   \
+        BYTE $(0xc8 ^ ((k)&7))                                                       \
+        BYTE $0x72                                                                   \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
 // _mm512_dpbf16_ps
 //
-//	__m512 _mm512_dpbf16_ps(__m512 src, __m512bh a, __m512bh b)
-//	AVX512_BF16, AVX512F: vdpbf16ps zmm, zmm, zmm
-//	The Go assembler has no form of vdpbf16ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM512_DPBF16_PS(src, a, b) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
-	BYTE $(0x7e ^ (((a)&15)<<3)); \
-	BYTE $(0x48 ^ (((a)&16)>>1)); \
-	BYTE $0x52; \
-	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
+//      __m512 _mm512_dpbf16_ps(__m512 src, __m512bh a, __m512bh b)
+//      AVX512_BF16, AVX512F: vdpbf16ps zmm, zmm, zmm
+//      The Go assembler has no form of vdpbf16ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM512_DPBF16_PS(src, a, b)                                        \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
+        BYTE $(0x7e ^ (((a)&15)<<3))                                                 \
+        BYTE $(0x48 ^ (((a)&16)>>1))                                                 \
+        BYTE $0x52                                                                   \
+        BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
 // _mm512_mask_dpbf16_ps
 //
-//	__m512 _mm512_mask_dpbf16_ps(__m512 src, __mmask16 k, __m512bh a, __m512bh b)
-//	AVX512_BF16, AVX512F: vdpbf16ps zmm {k}, zmm, zmm
-//	The Go assembler has no form of vdpbf16ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	k: the number of a K register, 1 to 7
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM512_MASK_DPBF16_PS(src, k, a, b) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
-	BYTE $(0x7e ^ (((a)&15)<<3)); \
-	BYTE $(0x48 ^ ((k)&7) ^ (((a)&16)>>1)); \
-	BYTE $0x52; \
-	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
+//      __m512 _mm512_mask_dpbf16_ps(__m512 src, __mmask16 k, __m512bh a, __m512bh b)
+//      AVX512_BF16, AVX512F: vdpbf16ps zmm {k}, zmm, zmm
+//      The Go assembler has no form of vdpbf16ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      k: the number of a K register, 1 to 7
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM512_MASK_DPBF16_PS(src, k, a, b)                                \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
+        BYTE $(0x7e ^ (((a)&15)<<3))                                                 \
+        BYTE $(0x48 ^ ((k)&7) ^ (((a)&16)>>1))                                       \
+        BYTE $0x52                                                                   \
+        BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
 // _mm512_maskz_dpbf16_ps
 //
-//	__m512 _mm512_maskz_dpbf16_ps(__mmask16 k, __m512 src, __m512bh a, __m512bh b)
-//	AVX512_BF16, AVX512F: vdpbf16ps zmm {z}, zmm, zmm
-//	The Go assembler has no form of vdpbf16ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	k: the number of a K register, 1 to 7
-//	src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM512_MASKZ_DPBF16_PS(k, src, a, b) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
-	BYTE $(0x7e ^ (((a)&15)<<3)); \
-	BYTE $(0xc8 ^ ((k)&7) ^ (((a)&16)>>1)); \
-	BYTE $0x52; \
-	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
+//      __m512 _mm512_maskz_dpbf16_ps(__mmask16 k, __m512 src, __m512bh a, __m512bh b)
+//      AVX512_BF16, AVX512F: vdpbf16ps zmm {z}, zmm, zmm
+//      The Go assembler has no form of vdpbf16ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      k: the number of a K register, 1 to 7
+//      src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM512_MASKZ_DPBF16_PS(k, src, a, b)                               \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
+        BYTE $(0x7e ^ (((a)&15)<<3))                                                 \
+        BYTE $(0xc8 ^ ((k)&7) ^ (((a)&16)>>1))                                       \
+        BYTE $0x52                                                                   \
+        BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
 // _mm_cvtpbh_ps
 //
-//	__m128 _mm_cvtpbh_ps(__m128bh a)
-//	AVX512_BF16, AVX512VL: a sequence
-//	a: an X register; it gets the result
+//      __m128 _mm_cvtpbh_ps(__m128bh a)
+//      AVX512_BF16, AVX512VL: a sequence
+//      a: an X register; it gets the result
 #define AVX512BF16_MM_CVTPBH_PS(a) \
-	VPMOVSXWD a, a; \
-	VPSLLD $16, a, a
+        VPMOVSXWD a, a             \
+        VPSLLD $16, a, a
 
 
 // _mm_maskz_cvtpbh_ps
 //
-//	__m128 _mm_maskz_cvtpbh_ps(__mmask8 k, __m128bh a)
-//	AVX512_BF16, AVX512VL: a sequence
-//	k: a K register
-//	a: an X register; it gets the result
+//      __m128 _mm_maskz_cvtpbh_ps(__mmask8 k, __m128bh a)
+//      AVX512_BF16, AVX512VL: a sequence
+//      k: a K register
+//      a: an X register; it gets the result
 #define AVX512BF16_MM_MASKZ_CVTPBH_PS(k, a) \
-	VPMOVSXWD.Z a, k, a; \
-	VPSLLD $16, a, a
+        VPMOVSXWD.Z a, k, a                 \
+        VPSLLD $16, a, a
 
 
 // _mm_mask_cvtpbh_ps
 //
-//	__m128 _mm_mask_cvtpbh_ps(__m128 src, __mmask8 k, __m128bh a)
-//	AVX512_BF16, AVX512VL: a sequence
-//	src: an X register; it gets the result
-//	k: a K register
-//	a: an X register; the macro overwrites it
+//      __m128 _mm_mask_cvtpbh_ps(__m128 src, __mmask8 k, __m128bh a)
+//      AVX512_BF16, AVX512VL: a sequence
+//      src: an X register; it gets the result
+//      k: a K register
+//      a: an X register; the macro overwrites it
 #define AVX512BF16_MM_MASK_CVTPBH_PS(src, k, a) \
-	VPMOVSXWD a, a; \
-	VPSLLD $16, a, k, src
+        VPMOVSXWD a, a                          \
+        VPSLLD $16, a, k, src
 
 
 // _mm256_cvtpbh_ps
 //
-//	__m256 _mm256_cvtpbh_ps(__m128bh a)
-//	AVX512_BF16, AVX512VL: a sequence
-//	a: a Y register; it gets the result
-//	a_x: the X register of a (the same register); the macro overwrites it
+//      __m256 _mm256_cvtpbh_ps(__m128bh a)
+//      AVX512_BF16, AVX512VL: a sequence
+//      a: a Y register; it gets the result
+//      a_x: the X register of a (the same register); the macro overwrites it
 #define AVX512BF16_MM256_CVTPBH_PS(a, a_x) \
-	VPMOVSXWD a_x, a; \
-	VPSLLD $16, a, a
+        VPMOVSXWD a_x, a                   \
+        VPSLLD $16, a, a
 
 
 // _mm256_maskz_cvtpbh_ps
 //
-//	__m256 _mm256_maskz_cvtpbh_ps(__mmask8 k, __m128bh a)
-//	AVX512_BF16, AVX512VL: a sequence
-//	k: a K register
-//	a: a Y register; it gets the result
-//	a_x: the X register of a (the same register); the macro overwrites it
+//      __m256 _mm256_maskz_cvtpbh_ps(__mmask8 k, __m128bh a)
+//      AVX512_BF16, AVX512VL: a sequence
+//      k: a K register
+//      a: a Y register; it gets the result
+//      a_x: the X register of a (the same register); the macro overwrites it
 #define AVX512BF16_MM256_MASKZ_CVTPBH_PS(k, a, a_x) \
-	VPMOVSXWD.Z a_x, k, a; \
-	VPSLLD $16, a, a
+        VPMOVSXWD.Z a_x, k, a                       \
+        VPSLLD $16, a, a
 
 
 // _mm256_mask_cvtpbh_ps
 //
-//	__m256 _mm256_mask_cvtpbh_ps(__m256 src, __mmask8 k, __m128bh a)
-//	AVX512_BF16, AVX512VL: a sequence
-//	src: a Y register; it gets the result
-//	k: a K register
-//	a: a Y register; the macro overwrites it
-//	a_x: the X register of a (the same register); the macro overwrites it
+//      __m256 _mm256_mask_cvtpbh_ps(__m256 src, __mmask8 k, __m128bh a)
+//      AVX512_BF16, AVX512VL: a sequence
+//      src: a Y register; it gets the result
+//      k: a K register
+//      a: a Y register; the macro overwrites it
+//      a_x: the X register of a (the same register); the macro overwrites it
 #define AVX512BF16_MM256_MASK_CVTPBH_PS(src, k, a, a_x) \
-	VPMOVSXWD a_x, a; \
-	VPSLLD $16, a, k, src
+        VPMOVSXWD a_x, a                                \
+        VPSLLD $16, a, k, src
 
 
 // _mm_cvtness_sbh
 //
-//	__bfloat16 _mm_cvtness_sbh(float a)
-//	AVX512_BF16, AVX512VL: a sequence
-//	The Go assembler has no form of vcvtneps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-#define AVX512BF16_MM_CVTNESS_SBH(a) \
-	BYTE $0xc4; \
-	BYTE $(0xe3 ^ ((((a)>>3)&1)*0xa0)); \
-	BYTE $(0x79 ^ (((a)&15)<<3)); \
-	BYTE $0x21; \
-	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)); \
-	BYTE $0x0e; \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((a)>>3)&1)*0xa0) ^ ((((a)>>4)&1)*0x50)); \
-	BYTE $0x7e; \
-	BYTE $0x08; \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24))
+//      __bfloat16 _mm_cvtness_sbh(float a)
+//      AVX512_BF16, AVX512VL: a sequence
+//      The Go assembler has no form of vcvtneps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+#define AVX512BF16_MM_CVTNESS_SBH(a)                                                   \
+        BYTE $0xc4                                                                     \
+        BYTE $(0xe3 ^ ((((a)>>3)&1)*0xa0))                                             \
+        BYTE $(0x79 ^ (((a)&15)<<3))                                                   \
+        BYTE $0x21                                                                     \
+        BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)) \
+        BYTE $0x0e                                                                     \
+        BYTE $0x62                                                                     \
+        BYTE $(0xf2 ^ ((((a)>>3)&1)*0xa0) ^ ((((a)>>4)&1)*0x50))                       \
+        BYTE $0x7e                                                                     \
+        BYTE $0x08                                                                     \
+        BYTE $0x72                                                                     \
+        BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24))
 
 
 // _mm_cvtne2ps_pbh
 //
-//	__m128bh _mm_cvtne2ps_pbh(__m128 a, __m128 b)
-//	AVX512_BF16, AVX512VL: vcvtne2ps2bf16 xmm, xmm, xmm
-//	The Go assembler has no form of vcvtne2ps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM_CVTNE2PS_PBH(dst, a, b) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
-	BYTE $(0x7f ^ (((a)&15)<<3)); \
-	BYTE $(0x08 ^ (((a)&16)>>1)); \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
+//      __m128bh _mm_cvtne2ps_pbh(__m128 a, __m128 b)
+//      AVX512_BF16, AVX512VL: vcvtne2ps2bf16 xmm, xmm, xmm
+//      The Go assembler has no form of vcvtne2ps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM_CVTNE2PS_PBH(dst, a, b)                                        \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
+        BYTE $(0x7f ^ (((a)&15)<<3))                                                 \
+        BYTE $(0x08 ^ (((a)&16)>>1))                                                 \
+        BYTE $0x72                                                                   \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
 // _mm_mask_cvtne2ps_pbh
 //
-//	__m128bh _mm_mask_cvtne2ps_pbh(__m128bh src, __mmask8 k, __m128 a, __m128 b)
-//	AVX512_BF16, AVX512VL: vcvtne2ps2bf16 xmm {k}, xmm, xmm
-//	The Go assembler has no form of vcvtne2ps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	k: the number of a K register, 1 to 7
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM_MASK_CVTNE2PS_PBH(src, k, a, b) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
-	BYTE $(0x7f ^ (((a)&15)<<3)); \
-	BYTE $(0x08 ^ ((k)&7) ^ (((a)&16)>>1)); \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
+//      __m128bh _mm_mask_cvtne2ps_pbh(__m128bh src, __mmask8 k, __m128 a, __m128 b)
+//      AVX512_BF16, AVX512VL: vcvtne2ps2bf16 xmm {k}, xmm, xmm
+//      The Go assembler has no form of vcvtne2ps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      k: the number of a K register, 1 to 7
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM_MASK_CVTNE2PS_PBH(src, k, a, b)                                \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
+        BYTE $(0x7f ^ (((a)&15)<<3))                                                 \
+        BYTE $(0x08 ^ ((k)&7) ^ (((a)&16)>>1))                                       \
+        BYTE $0x72                                                                   \
+        BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
 // _mm_maskz_cvtne2ps_pbh
 //
-//	__m128bh _mm_maskz_cvtne2ps_pbh(__mmask8 k, __m128 a, __m128 b)
-//	AVX512_BF16, AVX512VL: vcvtne2ps2bf16 xmm {z}, xmm, xmm
-//	The Go assembler has no form of vcvtne2ps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	k: the number of a K register, 1 to 7
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM_MASKZ_CVTNE2PS_PBH(dst, k, a, b) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
-	BYTE $(0x7f ^ (((a)&15)<<3)); \
-	BYTE $(0x88 ^ ((k)&7) ^ (((a)&16)>>1)); \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
+//      __m128bh _mm_maskz_cvtne2ps_pbh(__mmask8 k, __m128 a, __m128 b)
+//      AVX512_BF16, AVX512VL: vcvtne2ps2bf16 xmm {z}, xmm, xmm
+//      The Go assembler has no form of vcvtne2ps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      k: the number of a K register, 1 to 7
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM_MASKZ_CVTNE2PS_PBH(dst, k, a, b)                               \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
+        BYTE $(0x7f ^ (((a)&15)<<3))                                                 \
+        BYTE $(0x88 ^ ((k)&7) ^ (((a)&16)>>1))                                       \
+        BYTE $0x72                                                                   \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
 // _mm256_cvtne2ps_pbh
 //
-//	__m256bh _mm256_cvtne2ps_pbh(__m256 a, __m256 b)
-//	AVX512_BF16, AVX512VL: vcvtne2ps2bf16 ymm, ymm, ymm
-//	The Go assembler has no form of vcvtne2ps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM256_CVTNE2PS_PBH(dst, a, b) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
-	BYTE $(0x7f ^ (((a)&15)<<3)); \
-	BYTE $(0x28 ^ (((a)&16)>>1)); \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
+//      __m256bh _mm256_cvtne2ps_pbh(__m256 a, __m256 b)
+//      AVX512_BF16, AVX512VL: vcvtne2ps2bf16 ymm, ymm, ymm
+//      The Go assembler has no form of vcvtne2ps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM256_CVTNE2PS_PBH(dst, a, b)                                     \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
+        BYTE $(0x7f ^ (((a)&15)<<3))                                                 \
+        BYTE $(0x28 ^ (((a)&16)>>1))                                                 \
+        BYTE $0x72                                                                   \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
 // _mm256_mask_cvtne2ps_pbh
 //
-//	__m256bh _mm256_mask_cvtne2ps_pbh(__m256bh src, __mmask16 k, __m256 a, __m256 b)
-//	AVX512_BF16, AVX512VL: vcvtne2ps2bf16 ymm {k}, ymm, ymm
-//	The Go assembler has no form of vcvtne2ps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	k: the number of a K register, 1 to 7
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM256_MASK_CVTNE2PS_PBH(src, k, a, b) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
-	BYTE $(0x7f ^ (((a)&15)<<3)); \
-	BYTE $(0x28 ^ ((k)&7) ^ (((a)&16)>>1)); \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
+//      __m256bh _mm256_mask_cvtne2ps_pbh(__m256bh src, __mmask16 k, __m256 a, __m256 b)
+//      AVX512_BF16, AVX512VL: vcvtne2ps2bf16 ymm {k}, ymm, ymm
+//      The Go assembler has no form of vcvtne2ps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      k: the number of a K register, 1 to 7
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM256_MASK_CVTNE2PS_PBH(src, k, a, b)                             \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
+        BYTE $(0x7f ^ (((a)&15)<<3))                                                 \
+        BYTE $(0x28 ^ ((k)&7) ^ (((a)&16)>>1))                                       \
+        BYTE $0x72                                                                   \
+        BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
 // _mm256_maskz_cvtne2ps_pbh
 //
-//	__m256bh _mm256_maskz_cvtne2ps_pbh(__mmask16 k, __m256 a, __m256 b)
-//	AVX512_BF16, AVX512VL: vcvtne2ps2bf16 ymm {z}, ymm, ymm
-//	The Go assembler has no form of vcvtne2ps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	k: the number of a K register, 1 to 7
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM256_MASKZ_CVTNE2PS_PBH(dst, k, a, b) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
-	BYTE $(0x7f ^ (((a)&15)<<3)); \
-	BYTE $(0xa8 ^ ((k)&7) ^ (((a)&16)>>1)); \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
+//      __m256bh _mm256_maskz_cvtne2ps_pbh(__mmask16 k, __m256 a, __m256 b)
+//      AVX512_BF16, AVX512VL: vcvtne2ps2bf16 ymm {z}, ymm, ymm
+//      The Go assembler has no form of vcvtne2ps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      k: the number of a K register, 1 to 7
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM256_MASKZ_CVTNE2PS_PBH(dst, k, a, b)                            \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
+        BYTE $(0x7f ^ (((a)&15)<<3))                                                 \
+        BYTE $(0xa8 ^ ((k)&7) ^ (((a)&16)>>1))                                       \
+        BYTE $0x72                                                                   \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))
 
 
 // _mm_cvtneps_pbh
 //
-//	__m128bh _mm_cvtneps_pbh(__m128 a)
-//	AVX512_BF16, AVX512VL: vcvtneps2bf16 xmm, xmm
-//	The Go assembler has no form of vcvtneps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM_CVTNEPS_PBH(dst, a) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((a)&24)<<2)); \
-	BYTE $0x7e; \
-	BYTE $0x08; \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
+//      __m128bh _mm_cvtneps_pbh(__m128 a)
+//      AVX512_BF16, AVX512VL: vcvtneps2bf16 xmm, xmm
+//      The Go assembler has no form of vcvtneps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM_CVTNEPS_PBH(dst, a)                                            \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((a)&24)<<2)) \
+        BYTE $0x7e                                                                   \
+        BYTE $0x08                                                                   \
+        BYTE $0x72                                                                   \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
 // _mm_mask_cvtneps_pbh
 //
-//	__m128bh _mm_mask_cvtneps_pbh(__m128bh src, __mmask8 k, __m128 a)
-//	AVX512_BF16, AVX512VL: vcvtneps2bf16 xmm {k}, xmm
-//	The Go assembler has no form of vcvtneps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	k: the number of a K register, 1 to 7
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM_MASK_CVTNEPS_PBH(src, k, a) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((a)&24)<<2)); \
-	BYTE $0x7e; \
-	BYTE $(0x08 ^ ((k)&7)); \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
+//      __m128bh _mm_mask_cvtneps_pbh(__m128bh src, __mmask8 k, __m128 a)
+//      AVX512_BF16, AVX512VL: vcvtneps2bf16 xmm {k}, xmm
+//      The Go assembler has no form of vcvtneps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      k: the number of a K register, 1 to 7
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM_MASK_CVTNEPS_PBH(src, k, a)                                    \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((a)&24)<<2)) \
+        BYTE $0x7e                                                                   \
+        BYTE $(0x08 ^ ((k)&7))                                                       \
+        BYTE $0x72                                                                   \
+        BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
 // _mm_maskz_cvtneps_pbh
 //
-//	__m128bh _mm_maskz_cvtneps_pbh(__mmask8 k, __m128 a)
-//	AVX512_BF16, AVX512VL: vcvtneps2bf16 xmm {z}, xmm
-//	The Go assembler has no form of vcvtneps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	k: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); the macro overwrites it
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	t0: the number of a K register, 1 to 7
-#define AVX512BF16_MM_MASKZ_CVTNEPS_PBH(dst, k, a, t0) \
-	BYTE $(0x40 ^ ((((k)>>3)&1)*0x05)); \
-	BYTE $0x0f; \
-	BYTE $0xb6; \
-	BYTE $(0xc0 ^ ((((k)>>0)&1)*0x09) ^ ((((k)>>1)&1)*0x12) ^ ((((k)>>2)&1)*0x24)); \
-	BYTE $0xc4; \
-	BYTE $(0xe1 ^ (((k)&8)<<2)); \
-	BYTE $0x78; \
-	BYTE $0x92; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((k)&7)); \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((a)&24)<<2)); \
-	BYTE $0x7e; \
-	BYTE $(0x88 ^ ((t0)&7)); \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
+//      __m128bh _mm_maskz_cvtneps_pbh(__mmask8 k, __m128 a)
+//      AVX512_BF16, AVX512VL: vcvtneps2bf16 xmm {z}, xmm
+//      The Go assembler has no form of vcvtneps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      k: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); the macro overwrites it
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      t0: the number of a K register, 1 to 7
+#define AVX512BF16_MM_MASKZ_CVTNEPS_PBH(dst, k, a, t0)                                 \
+        BYTE $(0x40 ^ ((((k)>>3)&1)*0x05))                                             \
+        BYTE $0x0f                                                                     \
+        BYTE $0xb6                                                                     \
+        BYTE $(0xc0 ^ ((((k)>>0)&1)*0x09) ^ ((((k)>>1)&1)*0x12) ^ ((((k)>>2)&1)*0x24)) \
+        BYTE $0xc4                                                                     \
+        BYTE $(0xe1 ^ (((k)&8)<<2))                                                    \
+        BYTE $0x78                                                                     \
+        BYTE $0x92                                                                     \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((k)&7))                                         \
+        BYTE $0x62                                                                     \
+        BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((a)&24)<<2))   \
+        BYTE $0x7e                                                                     \
+        BYTE $(0x88 ^ ((t0)&7))                                                        \
+        BYTE $0x72                                                                     \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
 // _mm256_cvtneps_pbh
 //
-//	__m128bh _mm256_cvtneps_pbh(__m256 a)
-//	AVX512_BF16, AVX512VL: vcvtneps2bf16 xmm, ymm
-//	The Go assembler has no form of vcvtneps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM256_CVTNEPS_PBH(dst, a) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((a)&24)<<2)); \
-	BYTE $0x7e; \
-	BYTE $0x28; \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
+//      __m128bh _mm256_cvtneps_pbh(__m256 a)
+//      AVX512_BF16, AVX512VL: vcvtneps2bf16 xmm, ymm
+//      The Go assembler has no form of vcvtneps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM256_CVTNEPS_PBH(dst, a)                                         \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((a)&24)<<2)) \
+        BYTE $0x7e                                                                   \
+        BYTE $0x28                                                                   \
+        BYTE $0x72                                                                   \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
 // _mm256_mask_cvtneps_pbh
 //
-//	__m128bh _mm256_mask_cvtneps_pbh(__m128bh src, __mmask8 k, __m256 a)
-//	AVX512_BF16, AVX512VL: vcvtneps2bf16 xmm {k}, ymm
-//	The Go assembler has no form of vcvtneps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	k: the number of a K register, 1 to 7
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM256_MASK_CVTNEPS_PBH(src, k, a) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((a)&24)<<2)); \
-	BYTE $0x7e; \
-	BYTE $(0x28 ^ ((k)&7)); \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
+//      __m128bh _mm256_mask_cvtneps_pbh(__m128bh src, __mmask8 k, __m256 a)
+//      AVX512_BF16, AVX512VL: vcvtneps2bf16 xmm {k}, ymm
+//      The Go assembler has no form of vcvtneps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      k: the number of a K register, 1 to 7
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM256_MASK_CVTNEPS_PBH(src, k, a)                                 \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((a)&24)<<2)) \
+        BYTE $0x7e                                                                   \
+        BYTE $(0x28 ^ ((k)&7))                                                       \
+        BYTE $0x72                                                                   \
+        BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((a)&7))
 
 
 // _mm256_maskz_cvtneps_pbh
 //
-//	__m128bh _mm256_maskz_cvtneps_pbh(__mmask8 k, __m256 a)
-//	AVX512_BF16, AVX512VL: vcvtneps2bf16 xmm {z}, ymm
-//	The Go assembler has no form of vcvtneps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	k: the number of a K register, 1 to 7
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM256_MASKZ_CVTNEPS_PBH(dst, k, a) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((a)&24)<<2)); \
-	BYTE $0x7e; \
-	BYTE $(0xa8 ^ ((k)&7)); \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
+//      __m128bh _mm256_maskz_cvtneps_pbh(__mmask8 k, __m256 a)
+//      AVX512_BF16, AVX512VL: vcvtneps2bf16 xmm {z}, ymm
+//      The Go assembler has no form of vcvtneps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      k: the number of a K register, 1 to 7
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM256_MASKZ_CVTNEPS_PBH(dst, k, a)                                \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((dst)>>3)&1)*0x80) ^ ((((dst)>>4)&1)*0x10) ^ (((a)&24)<<2)) \
+        BYTE $0x7e                                                                   \
+        BYTE $(0xa8 ^ ((k)&7))                                                       \
+        BYTE $0x72                                                                   \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
 // _mm_dpbf16_ps
 //
-//	__m128 _mm_dpbf16_ps(__m128 src, __m128bh a, __m128bh b)
-//	AVX512_BF16, AVX512VL: vdpbf16ps xmm, xmm, xmm
-//	The Go assembler has no form of vdpbf16ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM_DPBF16_PS(src, a, b) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
-	BYTE $(0x7e ^ (((a)&15)<<3)); \
-	BYTE $(0x08 ^ (((a)&16)>>1)); \
-	BYTE $0x52; \
-	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
+//      __m128 _mm_dpbf16_ps(__m128 src, __m128bh a, __m128bh b)
+//      AVX512_BF16, AVX512VL: vdpbf16ps xmm, xmm, xmm
+//      The Go assembler has no form of vdpbf16ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM_DPBF16_PS(src, a, b)                                           \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
+        BYTE $(0x7e ^ (((a)&15)<<3))                                                 \
+        BYTE $(0x08 ^ (((a)&16)>>1))                                                 \
+        BYTE $0x52                                                                   \
+        BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
 // _mm_mask_dpbf16_ps
 //
-//	__m128 _mm_mask_dpbf16_ps(__m128 src, __mmask8 k, __m128bh a, __m128bh b)
-//	AVX512_BF16, AVX512VL: vdpbf16ps xmm {k}, xmm, xmm
-//	The Go assembler has no form of vdpbf16ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	k: the number of a K register, 1 to 7
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM_MASK_DPBF16_PS(src, k, a, b) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
-	BYTE $(0x7e ^ (((a)&15)<<3)); \
-	BYTE $(0x08 ^ ((k)&7) ^ (((a)&16)>>1)); \
-	BYTE $0x52; \
-	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
+//      __m128 _mm_mask_dpbf16_ps(__m128 src, __mmask8 k, __m128bh a, __m128bh b)
+//      AVX512_BF16, AVX512VL: vdpbf16ps xmm {k}, xmm, xmm
+//      The Go assembler has no form of vdpbf16ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      k: the number of a K register, 1 to 7
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM_MASK_DPBF16_PS(src, k, a, b)                                   \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
+        BYTE $(0x7e ^ (((a)&15)<<3))                                                 \
+        BYTE $(0x08 ^ ((k)&7) ^ (((a)&16)>>1))                                       \
+        BYTE $0x52                                                                   \
+        BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
 // _mm_maskz_dpbf16_ps
 //
-//	__m128 _mm_maskz_dpbf16_ps(__mmask8 k, __m128 src, __m128bh a, __m128bh b)
-//	AVX512_BF16, AVX512VL: vdpbf16ps xmm {z}, xmm, xmm
-//	The Go assembler has no form of vdpbf16ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	k: the number of a K register, 1 to 7
-//	src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM_MASKZ_DPBF16_PS(k, src, a, b) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
-	BYTE $(0x7e ^ (((a)&15)<<3)); \
-	BYTE $(0x88 ^ ((k)&7) ^ (((a)&16)>>1)); \
-	BYTE $0x52; \
-	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
+//      __m128 _mm_maskz_dpbf16_ps(__mmask8 k, __m128 src, __m128bh a, __m128bh b)
+//      AVX512_BF16, AVX512VL: vdpbf16ps xmm {z}, xmm, xmm
+//      The Go assembler has no form of vdpbf16ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      k: the number of a K register, 1 to 7
+//      src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM_MASKZ_DPBF16_PS(k, src, a, b)                                  \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
+        BYTE $(0x7e ^ (((a)&15)<<3))                                                 \
+        BYTE $(0x88 ^ ((k)&7) ^ (((a)&16)>>1))                                       \
+        BYTE $0x52                                                                   \
+        BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
 // _mm256_dpbf16_ps
 //
-//	__m256 _mm256_dpbf16_ps(__m256 src, __m256bh a, __m256bh b)
-//	AVX512_BF16, AVX512VL: vdpbf16ps ymm, ymm, ymm
-//	The Go assembler has no form of vdpbf16ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM256_DPBF16_PS(src, a, b) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
-	BYTE $(0x7e ^ (((a)&15)<<3)); \
-	BYTE $(0x28 ^ (((a)&16)>>1)); \
-	BYTE $0x52; \
-	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
+//      __m256 _mm256_dpbf16_ps(__m256 src, __m256bh a, __m256bh b)
+//      AVX512_BF16, AVX512VL: vdpbf16ps ymm, ymm, ymm
+//      The Go assembler has no form of vdpbf16ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM256_DPBF16_PS(src, a, b)                                        \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
+        BYTE $(0x7e ^ (((a)&15)<<3))                                                 \
+        BYTE $(0x28 ^ (((a)&16)>>1))                                                 \
+        BYTE $0x52                                                                   \
+        BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
 // _mm256_mask_dpbf16_ps
 //
-//	__m256 _mm256_mask_dpbf16_ps(__m256 src, __mmask8 k, __m256bh a, __m256bh b)
-//	AVX512_BF16, AVX512VL: vdpbf16ps ymm {k}, ymm, ymm
-//	The Go assembler has no form of vdpbf16ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	k: the number of a K register, 1 to 7
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM256_MASK_DPBF16_PS(src, k, a, b) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
-	BYTE $(0x7e ^ (((a)&15)<<3)); \
-	BYTE $(0x28 ^ ((k)&7) ^ (((a)&16)>>1)); \
-	BYTE $0x52; \
-	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
+//      __m256 _mm256_mask_dpbf16_ps(__m256 src, __mmask8 k, __m256bh a, __m256bh b)
+//      AVX512_BF16, AVX512VL: vdpbf16ps ymm {k}, ymm, ymm
+//      The Go assembler has no form of vdpbf16ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      k: the number of a K register, 1 to 7
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM256_MASK_DPBF16_PS(src, k, a, b)                                \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
+        BYTE $(0x7e ^ (((a)&15)<<3))                                                 \
+        BYTE $(0x28 ^ ((k)&7) ^ (((a)&16)>>1))                                       \
+        BYTE $0x52                                                                   \
+        BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 
 
 // _mm256_maskz_dpbf16_ps
 //
-//	__m256 _mm256_maskz_dpbf16_ps(__mmask8 k, __m256 src, __m256bh a, __m256bh b)
-//	AVX512_BF16, AVX512VL: vdpbf16ps ymm {z}, ymm, ymm
-//	The Go assembler has no form of vdpbf16ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	k: the number of a K register, 1 to 7
-//	src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-#define AVX512BF16_MM256_MASKZ_DPBF16_PS(k, src, a, b) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)); \
-	BYTE $(0x7e ^ (((a)&15)<<3)); \
-	BYTE $(0xa8 ^ ((k)&7) ^ (((a)&16)>>1)); \
-	BYTE $0x52; \
-	BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
+//      __m256 _mm256_maskz_dpbf16_ps(__mmask8 k, __m256 src, __m256bh a, __m256bh b)
+//      AVX512_BF16, AVX512VL: vdpbf16ps ymm {z}, ymm, ymm
+//      The Go assembler has no form of vdpbf16ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      k: the number of a K register, 1 to 7
+//      src: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+#define AVX512BF16_MM256_MASKZ_DPBF16_PS(k, src, a, b)                               \
+        BYTE $0x62                                                                   \
+        BYTE $(0xf2 ^ ((((src)>>3)&1)*0x80) ^ ((((src)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
+        BYTE $(0x7e ^ (((a)&15)<<3))                                                 \
+        BYTE $(0xa8 ^ ((k)&7) ^ (((a)&16)>>1))                                       \
+        BYTE $0x52                                                                   \
+        BYTE $(0xc0 ^ (((src)&7)<<3) ^ ((b)&7))
 

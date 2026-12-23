@@ -41,21 +41,21 @@
 
 // _hreset
 //
-//	void _hreset(int __eax)
-//	HRESET: hreset imm8
-//	The Go assembler has no form of hreset, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__eax: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	t0: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-#define HRESET_HRESET(__eax, t0) \
-	BYTE $(0x40 ^ (((t0)&8)>>3) ^ (((__eax)&8)>>1)); \
-	BYTE $0x89; \
-	BYTE $(0xc0 ^ ((t0)&7) ^ (((__eax)&7)<<3)); \
-	BYTE $0xf3; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x3a; \
-	BYTE $0xf0; \
-	BYTE $0xc0; \
-	BYTE $0x00
+//      void _hreset(int __eax)
+//      HRESET: hreset imm8
+//      The Go assembler has no form of hreset, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __eax: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+//      t0: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+#define HRESET_HRESET(__eax, t0)                        \
+        BYTE $(0x40 ^ (((t0)&8)>>3) ^ (((__eax)&8)>>1)) \
+        BYTE $0x89                                      \
+        BYTE $(0xc0 ^ ((t0)&7) ^ (((__eax)&7)<<3))      \
+        BYTE $0xf3                                      \
+        BYTE $0x40                                      \
+        BYTE $0x0f                                      \
+        BYTE $0x3a                                      \
+        BYTE $0xf0                                      \
+        BYTE $0xc0                                      \
+        BYTE $0x00
 

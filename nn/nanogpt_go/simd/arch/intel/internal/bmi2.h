@@ -41,74 +41,74 @@
 
 // _bzhi_u32
 //
-//	unsigned int _bzhi_u32(unsigned int a, unsigned int index)
-//	BMI2: bzhi r32, r32, r32
-//	dst: a general register; it gets the result
-//	a: a general register
-//	index: a general register
+//      unsigned int _bzhi_u32(unsigned int a, unsigned int index)
+//      BMI2: bzhi r32, r32, r32
+//      dst: a general register; it gets the result
+//      a: a general register
+//      index: a general register
 #define BMI2_BZHI_U32(dst, a, index) BZHIL index, a, dst
 
 
 // _bzhi_u64
 //
-//	unsigned __int64 _bzhi_u64(unsigned __int64 a, unsigned int index)
-//	BMI2: bzhi r64, r64, r64
-//	dst: a general register; it gets the result
-//	a: a general register
-//	index: a general register
+//      unsigned __int64 _bzhi_u64(unsigned __int64 a, unsigned int index)
+//      BMI2: bzhi r64, r64, r64
+//      dst: a general register; it gets the result
+//      a: a general register
+//      index: a general register
 #define BMI2_BZHI_U64(dst, a, index) BZHIQ index, a, dst
 
 
 // _pdep_u32
 //
-//	unsigned int _pdep_u32(unsigned int a, unsigned int mask)
-//	BMI2: pdep r32, r32, r32
-//	dst: a general register; it gets the result
-//	a: a general register
-//	mask: a general register
+//      unsigned int _pdep_u32(unsigned int a, unsigned int mask)
+//      BMI2: pdep r32, r32, r32
+//      dst: a general register; it gets the result
+//      a: a general register
+//      mask: a general register
 #define BMI2_PDEP_U32(dst, a, mask) PDEPL mask, a, dst
 
 
 // _pdep_u64
 //
-//	unsigned __int64 _pdep_u64(unsigned __int64 a, unsigned __int64 mask)
-//	BMI2: pdep r64, r64, r64
-//	dst: a general register; it gets the result
-//	a: a general register
-//	mask: a general register
+//      unsigned __int64 _pdep_u64(unsigned __int64 a, unsigned __int64 mask)
+//      BMI2: pdep r64, r64, r64
+//      dst: a general register; it gets the result
+//      a: a general register
+//      mask: a general register
 #define BMI2_PDEP_U64(dst, a, mask) PDEPQ mask, a, dst
 
 
 // _pext_u32
 //
-//	unsigned int _pext_u32(unsigned int a, unsigned int mask)
-//	BMI2: pext r32, r32, r32
-//	dst: a general register; it gets the result
-//	a: a general register
-//	mask: a general register
+//      unsigned int _pext_u32(unsigned int a, unsigned int mask)
+//      BMI2: pext r32, r32, r32
+//      dst: a general register; it gets the result
+//      a: a general register
+//      mask: a general register
 #define BMI2_PEXT_U32(dst, a, mask) PEXTL mask, a, dst
 
 
 // _pext_u64
 //
-//	unsigned __int64 _pext_u64(unsigned __int64 a, unsigned __int64 mask)
-//	BMI2: pext r64, r64, r64
-//	dst: a general register; it gets the result
-//	a: a general register
-//	mask: a general register
+//      unsigned __int64 _pext_u64(unsigned __int64 a, unsigned __int64 mask)
+//      BMI2: pext r64, r64, r64
+//      dst: a general register; it gets the result
+//      a: a general register
+//      mask: a general register
 #define BMI2_PEXT_U64(dst, a, mask) PEXTQ mask, a, dst
 
 
 // _mulx_u64
 //
-//	unsigned __int64 _mulx_u64(unsigned __int64 a, unsigned __int64 b, unsigned __int64* hi)
-//	BMI2: mulx r64, r64, m64
-//	The registers are fixed: a in DI, b in SI, hi in DX.
-//	The result is in AX.
-#define BMI2_MULX_U64() \
-	MOVQ DX, CX; \
-	MOVQ DI, DX; \
-	MULXQ SI, SI, DI; \
-	MOVQ DI, (CX); \
-	MOVQ SI, AX
+//      unsigned __int64 _mulx_u64(unsigned __int64 a, unsigned __int64 b, unsigned __int64* hi)
+//      BMI2: mulx r64, r64, m64
+//      The registers are fixed: a in DI, b in SI, hi in DX.
+//      The result is in AX.
+#define BMI2_MULX_U64()  \
+        MOVQ DX, CX      \
+        MOVQ DI, DX      \
+        MULXQ SI, SI, DI \
+        MOVQ DI, (CX)    \
+        MOVQ SI, AX
 

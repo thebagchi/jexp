@@ -41,321 +41,321 @@
 
 // _mm256_multishift_epi64_epi8
 //
-//	__m256i _mm256_multishift_epi64_epi8(__m256i a, __m256i b)
-//	AVX512_VBMI, AVX512VL: vpmultishiftqb ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_multishift_epi64_epi8(__m256i a, __m256i b)
+//      AVX512_VBMI, AVX512VL: vpmultishiftqb ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX512VBMI_MM256_MULTISHIFT_EPI64_EPI8(dst, a, b) VPMULTISHIFTQB b, a, dst
 
 
 // _mm256_mask_multishift_epi64_epi8
 //
-//	__m256i _mm256_mask_multishift_epi64_epi8(__m256i src, __mmask32 k, __m256i a, __m256i b)
-//	AVX512_VBMI, AVX512VL: vpmultishiftqb ymm {k}, ymm, ymm
-//	src: a Y register; it gets the result
-//	k: a K register
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_mask_multishift_epi64_epi8(__m256i src, __mmask32 k, __m256i a, __m256i b)
+//      AVX512_VBMI, AVX512VL: vpmultishiftqb ymm {k}, ymm, ymm
+//      src: a Y register; it gets the result
+//      k: a K register
+//      a: a Y register
+//      b: a Y register
 #define AVX512VBMI_MM256_MASK_MULTISHIFT_EPI64_EPI8(src, k, a, b) VPMULTISHIFTQB b, a, k, src
 
 
 // _mm256_maskz_multishift_epi64_epi8
 //
-//	__m256i _mm256_maskz_multishift_epi64_epi8(__mmask32 k, __m256i a, __m256i b)
-//	AVX512_VBMI, AVX512VL: vpmultishiftqb ymm {z}, ymm, ymm
-//	dst: a Y register; it gets the result
-//	k: a K register
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_maskz_multishift_epi64_epi8(__mmask32 k, __m256i a, __m256i b)
+//      AVX512_VBMI, AVX512VL: vpmultishiftqb ymm {z}, ymm, ymm
+//      dst: a Y register; it gets the result
+//      k: a K register
+//      a: a Y register
+//      b: a Y register
 #define AVX512VBMI_MM256_MASKZ_MULTISHIFT_EPI64_EPI8(dst, k, a, b) VPMULTISHIFTQB.Z b, a, k, dst
 
 
 // _mm_multishift_epi64_epi8
 //
-//	__m128i _mm_multishift_epi64_epi8(__m128i a, __m128i b)
-//	AVX512_VBMI, AVX512VL: vpmultishiftqb xmm, xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_multishift_epi64_epi8(__m128i a, __m128i b)
+//      AVX512_VBMI, AVX512VL: vpmultishiftqb xmm, xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define AVX512VBMI_MM_MULTISHIFT_EPI64_EPI8(dst, a, b) VPMULTISHIFTQB b, a, dst
 
 
 // _mm_mask_multishift_epi64_epi8
 //
-//	__m128i _mm_mask_multishift_epi64_epi8(__m128i src, __mmask16 k, __m128i a, __m128i b)
-//	AVX512_VBMI, AVX512VL: vpmultishiftqb xmm {k}, xmm, xmm
-//	src: an X register; it gets the result
-//	k: a K register
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_mask_multishift_epi64_epi8(__m128i src, __mmask16 k, __m128i a, __m128i b)
+//      AVX512_VBMI, AVX512VL: vpmultishiftqb xmm {k}, xmm, xmm
+//      src: an X register; it gets the result
+//      k: a K register
+//      a: an X register
+//      b: an X register
 #define AVX512VBMI_MM_MASK_MULTISHIFT_EPI64_EPI8(src, k, a, b) VPMULTISHIFTQB b, a, k, src
 
 
 // _mm_maskz_multishift_epi64_epi8
 //
-//	__m128i _mm_maskz_multishift_epi64_epi8(__mmask16 k, __m128i a, __m128i b)
-//	AVX512_VBMI, AVX512VL: vpmultishiftqb xmm {z}, xmm, xmm
-//	dst: an X register; it gets the result
-//	k: a K register
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_maskz_multishift_epi64_epi8(__mmask16 k, __m128i a, __m128i b)
+//      AVX512_VBMI, AVX512VL: vpmultishiftqb xmm {z}, xmm, xmm
+//      dst: an X register; it gets the result
+//      k: a K register
+//      a: an X register
+//      b: an X register
 #define AVX512VBMI_MM_MASKZ_MULTISHIFT_EPI64_EPI8(dst, k, a, b) VPMULTISHIFTQB.Z b, a, k, dst
 
 
 // _mm256_permutexvar_epi8
 //
-//	__m256i _mm256_permutexvar_epi8(__m256i idx, __m256i a)
-//	AVX512_VBMI, AVX512VL: vpermb ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	idx: a Y register
-//	a: a Y register
+//      __m256i _mm256_permutexvar_epi8(__m256i idx, __m256i a)
+//      AVX512_VBMI, AVX512VL: vpermb ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      idx: a Y register
+//      a: a Y register
 #define AVX512VBMI_MM256_PERMUTEXVAR_EPI8(dst, idx, a) VPERMB a, idx, dst
 
 
 // _mm256_mask_permutexvar_epi8
 //
-//	__m256i _mm256_mask_permutexvar_epi8(__m256i src, __mmask32 k, __m256i idx, __m256i a)
-//	AVX512_VBMI, AVX512VL: vpermb ymm {k}, ymm, ymm
-//	src: a Y register; it gets the result
-//	k: a K register
-//	idx: a Y register
-//	a: a Y register
+//      __m256i _mm256_mask_permutexvar_epi8(__m256i src, __mmask32 k, __m256i idx, __m256i a)
+//      AVX512_VBMI, AVX512VL: vpermb ymm {k}, ymm, ymm
+//      src: a Y register; it gets the result
+//      k: a K register
+//      idx: a Y register
+//      a: a Y register
 #define AVX512VBMI_MM256_MASK_PERMUTEXVAR_EPI8(src, k, idx, a) VPERMB a, idx, k, src
 
 
 // _mm256_maskz_permutexvar_epi8
 //
-//	__m256i _mm256_maskz_permutexvar_epi8(__mmask32 k, __m256i idx, __m256i a)
-//	AVX512_VBMI, AVX512VL: vpermb ymm {z}, ymm, ymm
-//	dst: a Y register; it gets the result
-//	k: a K register
-//	idx: a Y register
-//	a: a Y register
+//      __m256i _mm256_maskz_permutexvar_epi8(__mmask32 k, __m256i idx, __m256i a)
+//      AVX512_VBMI, AVX512VL: vpermb ymm {z}, ymm, ymm
+//      dst: a Y register; it gets the result
+//      k: a K register
+//      idx: a Y register
+//      a: a Y register
 #define AVX512VBMI_MM256_MASKZ_PERMUTEXVAR_EPI8(dst, k, idx, a) VPERMB.Z a, idx, k, dst
 
 
 // _mm_permutexvar_epi8
 //
-//	__m128i _mm_permutexvar_epi8(__m128i idx, __m128i a)
-//	AVX512_VBMI, AVX512VL: vpermb xmm, xmm, xmm
-//	dst: an X register; it gets the result
-//	idx: an X register
-//	a: an X register
+//      __m128i _mm_permutexvar_epi8(__m128i idx, __m128i a)
+//      AVX512_VBMI, AVX512VL: vpermb xmm, xmm, xmm
+//      dst: an X register; it gets the result
+//      idx: an X register
+//      a: an X register
 #define AVX512VBMI_MM_PERMUTEXVAR_EPI8(dst, idx, a) VPERMB a, idx, dst
 
 
 // _mm_mask_permutexvar_epi8
 //
-//	__m128i _mm_mask_permutexvar_epi8(__m128i src, __mmask16 k, __m128i idx, __m128i a)
-//	AVX512_VBMI, AVX512VL: vpermb xmm {k}, xmm, xmm
-//	src: an X register; it gets the result
-//	k: a K register
-//	idx: an X register
-//	a: an X register
+//      __m128i _mm_mask_permutexvar_epi8(__m128i src, __mmask16 k, __m128i idx, __m128i a)
+//      AVX512_VBMI, AVX512VL: vpermb xmm {k}, xmm, xmm
+//      src: an X register; it gets the result
+//      k: a K register
+//      idx: an X register
+//      a: an X register
 #define AVX512VBMI_MM_MASK_PERMUTEXVAR_EPI8(src, k, idx, a) VPERMB a, idx, k, src
 
 
 // _mm_maskz_permutexvar_epi8
 //
-//	__m128i _mm_maskz_permutexvar_epi8(__mmask16 k, __m128i idx, __m128i a)
-//	AVX512_VBMI, AVX512VL: vpermb xmm {z}, xmm, xmm
-//	dst: an X register; it gets the result
-//	k: a K register
-//	idx: an X register
-//	a: an X register
+//      __m128i _mm_maskz_permutexvar_epi8(__mmask16 k, __m128i idx, __m128i a)
+//      AVX512_VBMI, AVX512VL: vpermb xmm {z}, xmm, xmm
+//      dst: an X register; it gets the result
+//      k: a K register
+//      idx: an X register
+//      a: an X register
 #define AVX512VBMI_MM_MASKZ_PERMUTEXVAR_EPI8(dst, k, idx, a) VPERMB.Z a, idx, k, dst
 
 
 // _mm256_permutex2var_epi8
 //
-//	__m256i _mm256_permutex2var_epi8(__m256i a, __m256i idx, __m256i b)
-//	AVX512_VBMI, AVX512VL: vpermi2b ymm, ymm, ymm
-//	a: a Y register; it gets the result
-//	idx: a Y register
-//	b: a Y register
+//      __m256i _mm256_permutex2var_epi8(__m256i a, __m256i idx, __m256i b)
+//      AVX512_VBMI, AVX512VL: vpermi2b ymm, ymm, ymm
+//      a: a Y register; it gets the result
+//      idx: a Y register
+//      b: a Y register
 #define AVX512VBMI_MM256_PERMUTEX2VAR_EPI8(a, idx, b) VPERMT2B b, idx, a
 
 
 // _mm256_mask_permutex2var_epi8
 //
-//	__m256i _mm256_mask_permutex2var_epi8(__m256i a, __mmask32 k, __m256i idx, __m256i b)
-//	AVX512_VBMI, AVX512VL: vpermt2b ymm {k}, ymm, ymm
-//	a: a Y register; it gets the result
-//	k: a K register
-//	idx: a Y register
-//	b: a Y register
+//      __m256i _mm256_mask_permutex2var_epi8(__m256i a, __mmask32 k, __m256i idx, __m256i b)
+//      AVX512_VBMI, AVX512VL: vpermt2b ymm {k}, ymm, ymm
+//      a: a Y register; it gets the result
+//      k: a K register
+//      idx: a Y register
+//      b: a Y register
 #define AVX512VBMI_MM256_MASK_PERMUTEX2VAR_EPI8(a, k, idx, b) VPERMT2B b, idx, k, a
 
 
 // _mm256_mask2_permutex2var_epi8
 //
-//	__m256i _mm256_mask2_permutex2var_epi8(__m256i a, __m256i idx, __mmask32 k, __m256i b)
-//	AVX512_VBMI, AVX512VL: vpermi2b ymm {k}, ymm, ymm
-//	a: a Y register
-//	idx: a Y register; it gets the result
-//	k: a K register
-//	b: a Y register
+//      __m256i _mm256_mask2_permutex2var_epi8(__m256i a, __m256i idx, __mmask32 k, __m256i b)
+//      AVX512_VBMI, AVX512VL: vpermi2b ymm {k}, ymm, ymm
+//      a: a Y register
+//      idx: a Y register; it gets the result
+//      k: a K register
+//      b: a Y register
 #define AVX512VBMI_MM256_MASK2_PERMUTEX2VAR_EPI8(a, idx, k, b) VPERMI2B b, a, k, idx
 
 
 // _mm256_maskz_permutex2var_epi8
 //
-//	__m256i _mm256_maskz_permutex2var_epi8(__mmask32 k, __m256i a, __m256i idx, __m256i b)
-//	AVX512_VBMI, AVX512VL: vpermi2b ymm {z}, ymm, ymm; vpermt2b ymm {z}, ymm, ymm
-//	k: a K register
-//	a: a Y register; it gets the result
-//	idx: a Y register
-//	b: a Y register
+//      __m256i _mm256_maskz_permutex2var_epi8(__mmask32 k, __m256i a, __m256i idx, __m256i b)
+//      AVX512_VBMI, AVX512VL: vpermi2b ymm {z}, ymm, ymm; vpermt2b ymm {z}, ymm, ymm
+//      k: a K register
+//      a: a Y register; it gets the result
+//      idx: a Y register
+//      b: a Y register
 #define AVX512VBMI_MM256_MASKZ_PERMUTEX2VAR_EPI8(k, a, idx, b) VPERMT2B.Z b, idx, k, a
 
 
 // _mm_permutex2var_epi8
 //
-//	__m128i _mm_permutex2var_epi8(__m128i a, __m128i idx, __m128i b)
-//	AVX512_VBMI, AVX512VL: vpermi2b xmm, xmm, xmm
-//	a: an X register; it gets the result
-//	idx: an X register
-//	b: an X register
+//      __m128i _mm_permutex2var_epi8(__m128i a, __m128i idx, __m128i b)
+//      AVX512_VBMI, AVX512VL: vpermi2b xmm, xmm, xmm
+//      a: an X register; it gets the result
+//      idx: an X register
+//      b: an X register
 #define AVX512VBMI_MM_PERMUTEX2VAR_EPI8(a, idx, b) VPERMT2B b, idx, a
 
 
 // _mm_mask_permutex2var_epi8
 //
-//	__m128i _mm_mask_permutex2var_epi8(__m128i a, __mmask16 k, __m128i idx, __m128i b)
-//	AVX512_VBMI, AVX512VL: vpermt2b xmm {k}, xmm, xmm
-//	a: an X register; it gets the result
-//	k: a K register
-//	idx: an X register
-//	b: an X register
+//      __m128i _mm_mask_permutex2var_epi8(__m128i a, __mmask16 k, __m128i idx, __m128i b)
+//      AVX512_VBMI, AVX512VL: vpermt2b xmm {k}, xmm, xmm
+//      a: an X register; it gets the result
+//      k: a K register
+//      idx: an X register
+//      b: an X register
 #define AVX512VBMI_MM_MASK_PERMUTEX2VAR_EPI8(a, k, idx, b) VPERMT2B b, idx, k, a
 
 
 // _mm_mask2_permutex2var_epi8
 //
-//	__m128i _mm_mask2_permutex2var_epi8(__m128i a, __m128i idx, __mmask16 k, __m128i b)
-//	AVX512_VBMI, AVX512VL: vpermi2b xmm {k}, xmm, xmm
-//	a: an X register
-//	idx: an X register; it gets the result
-//	k: a K register
-//	b: an X register
+//      __m128i _mm_mask2_permutex2var_epi8(__m128i a, __m128i idx, __mmask16 k, __m128i b)
+//      AVX512_VBMI, AVX512VL: vpermi2b xmm {k}, xmm, xmm
+//      a: an X register
+//      idx: an X register; it gets the result
+//      k: a K register
+//      b: an X register
 #define AVX512VBMI_MM_MASK2_PERMUTEX2VAR_EPI8(a, idx, k, b) VPERMI2B b, a, k, idx
 
 
 // _mm_maskz_permutex2var_epi8
 //
-//	__m128i _mm_maskz_permutex2var_epi8(__mmask16 k, __m128i a, __m128i idx, __m128i b)
-//	AVX512_VBMI, AVX512VL: vpermi2b xmm {z}, xmm, xmm; vpermt2b xmm {z}, xmm, xmm
-//	k: a K register
-//	a: an X register; it gets the result
-//	idx: an X register
-//	b: an X register
+//      __m128i _mm_maskz_permutex2var_epi8(__mmask16 k, __m128i a, __m128i idx, __m128i b)
+//      AVX512_VBMI, AVX512VL: vpermi2b xmm {z}, xmm, xmm; vpermt2b xmm {z}, xmm, xmm
+//      k: a K register
+//      a: an X register; it gets the result
+//      idx: an X register
+//      b: an X register
 #define AVX512VBMI_MM_MASKZ_PERMUTEX2VAR_EPI8(k, a, idx, b) VPERMT2B.Z b, idx, k, a
 
 
 // _mm512_multishift_epi64_epi8
 //
-//	__m512i _mm512_multishift_epi64_epi8(__m512i a, __m512i b)
-//	AVX512_VBMI: vpmultishiftqb zmm, zmm, zmm
-//	dst: a Z register; it gets the result
-//	a: a Z register
-//	b: a Z register
+//      __m512i _mm512_multishift_epi64_epi8(__m512i a, __m512i b)
+//      AVX512_VBMI: vpmultishiftqb zmm, zmm, zmm
+//      dst: a Z register; it gets the result
+//      a: a Z register
+//      b: a Z register
 #define AVX512VBMI_MM512_MULTISHIFT_EPI64_EPI8(dst, a, b) VPMULTISHIFTQB b, a, dst
 
 
 // _mm512_mask_multishift_epi64_epi8
 //
-//	__m512i _mm512_mask_multishift_epi64_epi8(__m512i src, __mmask64 k, __m512i a, __m512i b)
-//	AVX512_VBMI: vpmultishiftqb zmm {k}, zmm, zmm
-//	src: a Z register; it gets the result
-//	k: a K register
-//	a: a Z register
-//	b: a Z register
+//      __m512i _mm512_mask_multishift_epi64_epi8(__m512i src, __mmask64 k, __m512i a, __m512i b)
+//      AVX512_VBMI: vpmultishiftqb zmm {k}, zmm, zmm
+//      src: a Z register; it gets the result
+//      k: a K register
+//      a: a Z register
+//      b: a Z register
 #define AVX512VBMI_MM512_MASK_MULTISHIFT_EPI64_EPI8(src, k, a, b) VPMULTISHIFTQB b, a, k, src
 
 
 // _mm512_maskz_multishift_epi64_epi8
 //
-//	__m512i _mm512_maskz_multishift_epi64_epi8(__mmask64 k, __m512i a, __m512i b)
-//	AVX512_VBMI: vpmultishiftqb zmm {z}, zmm, zmm
-//	dst: a Z register; it gets the result
-//	k: a K register
-//	a: a Z register
-//	b: a Z register
+//      __m512i _mm512_maskz_multishift_epi64_epi8(__mmask64 k, __m512i a, __m512i b)
+//      AVX512_VBMI: vpmultishiftqb zmm {z}, zmm, zmm
+//      dst: a Z register; it gets the result
+//      k: a K register
+//      a: a Z register
+//      b: a Z register
 #define AVX512VBMI_MM512_MASKZ_MULTISHIFT_EPI64_EPI8(dst, k, a, b) VPMULTISHIFTQB.Z b, a, k, dst
 
 
 // _mm512_permutexvar_epi8
 //
-//	__m512i _mm512_permutexvar_epi8(__m512i idx, __m512i a)
-//	AVX512_VBMI: vpermb zmm, zmm, zmm
-//	dst: a Z register; it gets the result
-//	idx: a Z register
-//	a: a Z register
+//      __m512i _mm512_permutexvar_epi8(__m512i idx, __m512i a)
+//      AVX512_VBMI: vpermb zmm, zmm, zmm
+//      dst: a Z register; it gets the result
+//      idx: a Z register
+//      a: a Z register
 #define AVX512VBMI_MM512_PERMUTEXVAR_EPI8(dst, idx, a) VPERMB a, idx, dst
 
 
 // _mm512_mask_permutexvar_epi8
 //
-//	__m512i _mm512_mask_permutexvar_epi8(__m512i src, __mmask64 k, __m512i idx, __m512i a)
-//	AVX512_VBMI: vpermb zmm {k}, zmm, zmm
-//	src: a Z register; it gets the result
-//	k: a K register
-//	idx: a Z register
-//	a: a Z register
+//      __m512i _mm512_mask_permutexvar_epi8(__m512i src, __mmask64 k, __m512i idx, __m512i a)
+//      AVX512_VBMI: vpermb zmm {k}, zmm, zmm
+//      src: a Z register; it gets the result
+//      k: a K register
+//      idx: a Z register
+//      a: a Z register
 #define AVX512VBMI_MM512_MASK_PERMUTEXVAR_EPI8(src, k, idx, a) VPERMB a, idx, k, src
 
 
 // _mm512_maskz_permutexvar_epi8
 //
-//	__m512i _mm512_maskz_permutexvar_epi8(__mmask64 k, __m512i idx, __m512i a)
-//	AVX512_VBMI: vpermb zmm {z}, zmm, zmm
-//	dst: a Z register; it gets the result
-//	k: a K register
-//	idx: a Z register
-//	a: a Z register
+//      __m512i _mm512_maskz_permutexvar_epi8(__mmask64 k, __m512i idx, __m512i a)
+//      AVX512_VBMI: vpermb zmm {z}, zmm, zmm
+//      dst: a Z register; it gets the result
+//      k: a K register
+//      idx: a Z register
+//      a: a Z register
 #define AVX512VBMI_MM512_MASKZ_PERMUTEXVAR_EPI8(dst, k, idx, a) VPERMB.Z a, idx, k, dst
 
 
 // _mm512_permutex2var_epi8
 //
-//	__m512i _mm512_permutex2var_epi8(__m512i a, __m512i idx, __m512i b)
-//	AVX512_VBMI: vpermi2b zmm, zmm, zmm
-//	a: a Z register; it gets the result
-//	idx: a Z register
-//	b: a Z register
+//      __m512i _mm512_permutex2var_epi8(__m512i a, __m512i idx, __m512i b)
+//      AVX512_VBMI: vpermi2b zmm, zmm, zmm
+//      a: a Z register; it gets the result
+//      idx: a Z register
+//      b: a Z register
 #define AVX512VBMI_MM512_PERMUTEX2VAR_EPI8(a, idx, b) VPERMT2B b, idx, a
 
 
 // _mm512_mask_permutex2var_epi8
 //
-//	__m512i _mm512_mask_permutex2var_epi8(__m512i a, __mmask64 k, __m512i idx, __m512i b)
-//	AVX512_VBMI: vpermt2b zmm {k}, zmm, zmm
-//	a: a Z register; it gets the result
-//	k: a K register
-//	idx: a Z register
-//	b: a Z register
+//      __m512i _mm512_mask_permutex2var_epi8(__m512i a, __mmask64 k, __m512i idx, __m512i b)
+//      AVX512_VBMI: vpermt2b zmm {k}, zmm, zmm
+//      a: a Z register; it gets the result
+//      k: a K register
+//      idx: a Z register
+//      b: a Z register
 #define AVX512VBMI_MM512_MASK_PERMUTEX2VAR_EPI8(a, k, idx, b) VPERMT2B b, idx, k, a
 
 
 // _mm512_mask2_permutex2var_epi8
 //
-//	__m512i _mm512_mask2_permutex2var_epi8(__m512i a, __m512i idx, __mmask64 k, __m512i b)
-//	AVX512_VBMI: vpermi2b zmm {k}, zmm, zmm
-//	a: a Z register
-//	idx: a Z register; it gets the result
-//	k: a K register
-//	b: a Z register
+//      __m512i _mm512_mask2_permutex2var_epi8(__m512i a, __m512i idx, __mmask64 k, __m512i b)
+//      AVX512_VBMI: vpermi2b zmm {k}, zmm, zmm
+//      a: a Z register
+//      idx: a Z register; it gets the result
+//      k: a K register
+//      b: a Z register
 #define AVX512VBMI_MM512_MASK2_PERMUTEX2VAR_EPI8(a, idx, k, b) VPERMI2B b, a, k, idx
 
 
 // _mm512_maskz_permutex2var_epi8
 //
-//	__m512i _mm512_maskz_permutex2var_epi8(__mmask64 k, __m512i a, __m512i idx, __m512i b)
-//	AVX512_VBMI: vpermi2b zmm {z}, zmm, zmm; vpermt2b zmm {z}, zmm, zmm
-//	k: a K register
-//	a: a Z register; it gets the result
-//	idx: a Z register
-//	b: a Z register
+//      __m512i _mm512_maskz_permutex2var_epi8(__mmask64 k, __m512i a, __m512i idx, __m512i b)
+//      AVX512_VBMI: vpermi2b zmm {z}, zmm, zmm; vpermt2b zmm {z}, zmm, zmm
+//      k: a K register
+//      a: a Z register; it gets the result
+//      idx: a Z register
+//      b: a Z register
 #define AVX512VBMI_MM512_MASKZ_PERMUTEX2VAR_EPI8(k, a, idx, b) VPERMT2B.Z b, idx, k, a
 

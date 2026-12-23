@@ -41,139 +41,139 @@
 
 // _bextr_u32
 //
-//	unsigned int _bextr_u32(unsigned int a, unsigned int start, unsigned int len)
-//	BMI1: bextr r32, r32, r32
-//	dst: a general register; it gets the result
-//	a: a general register
-//	start: a general register; the macro overwrites it
-//	start_b: the byte register of start (the same register); the macro overwrites it
-//	len: a general register; the macro overwrites it
+//      unsigned int _bextr_u32(unsigned int a, unsigned int start, unsigned int len)
+//      BMI1: bextr r32, r32, r32
+//      dst: a general register; it gets the result
+//      a: a general register
+//      start: a general register; the macro overwrites it
+//      start_b: the byte register of start (the same register); the macro overwrites it
+//      len: a general register; the macro overwrites it
 #define BMI1_BEXTR_U32(dst, a, start, start_b, len) \
-	SALL $8, len; \
-	MOVBLZX start_b, start; \
-	MOVWLZX len, len; \
-	ORL start, len; \
-	BEXTRL len, a, dst
+        SALL $8, len                                \
+        MOVBLZX start_b, start                      \
+        MOVWLZX len, len                            \
+        ORL start, len                              \
+        BEXTRL len, a, dst
 
 
 // _bextr_u64
 //
-//	unsigned __int64 _bextr_u64(unsigned __int64 a, unsigned int start, unsigned int len)
-//	BMI1: bextr r64, r64, r64
-//	dst: a general register; it gets the result
-//	a: a general register
-//	start: a general register; the macro overwrites it
-//	start_b: the byte register of start (the same register); the macro overwrites it
-//	len: a general register; the macro overwrites it
+//      unsigned __int64 _bextr_u64(unsigned __int64 a, unsigned int start, unsigned int len)
+//      BMI1: bextr r64, r64, r64
+//      dst: a general register; it gets the result
+//      a: a general register
+//      start: a general register; the macro overwrites it
+//      start_b: the byte register of start (the same register); the macro overwrites it
+//      len: a general register; the macro overwrites it
 #define BMI1_BEXTR_U64(dst, a, start, start_b, len) \
-	SALL $8, len; \
-	MOVBLZX start_b, start; \
-	MOVWLZX len, len; \
-	ORL start, len; \
-	BEXTRQ len, a, dst
+        SALL $8, len                                \
+        MOVBLZX start_b, start                      \
+        MOVWLZX len, len                            \
+        ORL start, len                              \
+        BEXTRQ len, a, dst
 
 
 // _blsi_u32
 //
-//	unsigned int _blsi_u32(unsigned int a)
-//	BMI1: blsi r32, r32
-//	dst: a general register; it gets the result
-//	a: a general register
+//      unsigned int _blsi_u32(unsigned int a)
+//      BMI1: blsi r32, r32
+//      dst: a general register; it gets the result
+//      a: a general register
 #define BMI1_BLSI_U32(dst, a) BLSIL a, dst
 
 
 // _blsi_u64
 //
-//	unsigned __int64 _blsi_u64(unsigned __int64 a)
-//	BMI1: blsi r64, r64
-//	dst: a general register; it gets the result
-//	a: a general register
+//      unsigned __int64 _blsi_u64(unsigned __int64 a)
+//      BMI1: blsi r64, r64
+//      dst: a general register; it gets the result
+//      a: a general register
 #define BMI1_BLSI_U64(dst, a) BLSIQ a, dst
 
 
 // _blsmsk_u32
 //
-//	unsigned int _blsmsk_u32(unsigned int a)
-//	BMI1: blsmsk r32, r32
-//	dst: a general register; it gets the result
-//	a: a general register
+//      unsigned int _blsmsk_u32(unsigned int a)
+//      BMI1: blsmsk r32, r32
+//      dst: a general register; it gets the result
+//      a: a general register
 #define BMI1_BLSMSK_U32(dst, a) BLSMSKL a, dst
 
 
 // _blsmsk_u64
 //
-//	unsigned __int64 _blsmsk_u64(unsigned __int64 a)
-//	BMI1: blsmsk r64, r64
-//	dst: a general register; it gets the result
-//	a: a general register
+//      unsigned __int64 _blsmsk_u64(unsigned __int64 a)
+//      BMI1: blsmsk r64, r64
+//      dst: a general register; it gets the result
+//      a: a general register
 #define BMI1_BLSMSK_U64(dst, a) BLSMSKQ a, dst
 
 
 // _blsr_u32
 //
-//	unsigned int _blsr_u32(unsigned int a)
-//	BMI1: blsr r32, r32
-//	dst: a general register; it gets the result
-//	a: a general register
+//      unsigned int _blsr_u32(unsigned int a)
+//      BMI1: blsr r32, r32
+//      dst: a general register; it gets the result
+//      a: a general register
 #define BMI1_BLSR_U32(dst, a) BLSRL a, dst
 
 
 // _blsr_u64
 //
-//	unsigned __int64 _blsr_u64(unsigned __int64 a)
-//	BMI1: blsr r64, r64
-//	dst: a general register; it gets the result
-//	a: a general register
+//      unsigned __int64 _blsr_u64(unsigned __int64 a)
+//      BMI1: blsr r64, r64
+//      dst: a general register; it gets the result
+//      a: a general register
 #define BMI1_BLSR_U64(dst, a) BLSRQ a, dst
 
 
 // _andn_u32
 //
-//	unsigned int _andn_u32(unsigned int a, unsigned int b)
-//	BMI1: andn r32, r32, r32
-//	dst: a general register; it gets the result
-//	a: a general register
-//	b: a general register
+//      unsigned int _andn_u32(unsigned int a, unsigned int b)
+//      BMI1: andn r32, r32, r32
+//      dst: a general register; it gets the result
+//      a: a general register
+//      b: a general register
 #define BMI1_ANDN_U32(dst, a, b) ANDNL b, a, dst
 
 
 // _andn_u64
 //
-//	unsigned __int64 _andn_u64(unsigned __int64 a, unsigned __int64 b)
-//	BMI1: andn r64, r64, r64
-//	dst: a general register; it gets the result
-//	a: a general register
-//	b: a general register
+//      unsigned __int64 _andn_u64(unsigned __int64 a, unsigned __int64 b)
+//      BMI1: andn r64, r64, r64
+//      dst: a general register; it gets the result
+//      a: a general register
+//      b: a general register
 #define BMI1_ANDN_U64(dst, a, b) ANDNQ b, a, dst
 
 
 // _tzcnt_u16
 //
-//	unsigned short _tzcnt_u16(unsigned short a)
-//	BMI1: tzcnt r16, r16
-//	dst: a general register; it gets the result
-//	a: a general register
+//      unsigned short _tzcnt_u16(unsigned short a)
+//      BMI1: tzcnt r16, r16
+//      dst: a general register; it gets the result
+//      a: a general register
 #define BMI1_TZCNT_U16(dst, a) TZCNTW a, dst
 
 
 // _tzcnt_u32
 //
-//	unsigned int _tzcnt_u32(unsigned int a)
-//	BMI1: tzcnt r32, r32
-//	dst: a general register; it gets the result
-//	a: a general register
+//      unsigned int _tzcnt_u32(unsigned int a)
+//      BMI1: tzcnt r32, r32
+//      dst: a general register; it gets the result
+//      a: a general register
 #define BMI1_TZCNT_U32(dst, a) \
-	XORL dst, dst; \
-	TZCNTL a, dst
+        XORL dst, dst          \
+        TZCNTL a, dst
 
 
 // _tzcnt_u64
 //
-//	unsigned __int64 _tzcnt_u64(unsigned __int64 a)
-//	BMI1: tzcnt r64, r64
-//	dst: a general register; it gets the result
-//	a: a general register
+//      unsigned __int64 _tzcnt_u64(unsigned __int64 a)
+//      BMI1: tzcnt r64, r64
+//      dst: a general register; it gets the result
+//      a: a general register
 #define BMI1_TZCNT_U64(dst, a) \
-	XORL dst, dst; \
-	TZCNTQ a, dst
+        XORL dst, dst          \
+        TZCNTQ a, dst
 

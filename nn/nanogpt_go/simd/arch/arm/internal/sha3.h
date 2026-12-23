@@ -28,225 +28,225 @@
 
 // vsha512hq_u64
 //
-//	uint64x2_t vsha512hq_u64(uint64x2_t hash_ed, uint64x2_t hash_gf, uint64x2_t kwh_kwh2)
-//	sha3: sha512h Qd,Qn,Vm.2D
-//	hash_ed: a V register; it gets the result
-//	hash_gf: a V register
-//	kwh_kwh2: a V register
+//      uint64x2_t vsha512hq_u64(uint64x2_t hash_ed, uint64x2_t hash_gf, uint64x2_t kwh_kwh2)
+//      sha3: sha512h Qd,Qn,Vm.2D
+//      hash_ed: a V register; it gets the result
+//      hash_gf: a V register
+//      kwh_kwh2: a V register
 #define SHA3_VSHA512HQ_U64(hash_ed, hash_gf, kwh_kwh2) SHA512H kwh_kwh2.D2, hash_gf, hash_ed
 
 
 // vsha512h2q_u64
 //
-//	uint64x2_t vsha512h2q_u64(uint64x2_t sum_ab, uint64x2_t hash_c_, uint64x2_t hash_ab)
-//	sha3: sha512h2 Qd,Qn,Vm.2D
-//	sum_ab: a V register; it gets the result
-//	hash_c_: a V register
-//	hash_ab: a V register
+//      uint64x2_t vsha512h2q_u64(uint64x2_t sum_ab, uint64x2_t hash_c_, uint64x2_t hash_ab)
+//      sha3: sha512h2 Qd,Qn,Vm.2D
+//      sum_ab: a V register; it gets the result
+//      hash_c_: a V register
+//      hash_ab: a V register
 #define SHA3_VSHA512H2Q_U64(sum_ab, hash_c_, hash_ab) SHA512H2 hash_ab.D2, hash_c_, sum_ab
 
 
 // vsha512su0q_u64
 //
-//	uint64x2_t vsha512su0q_u64(uint64x2_t w0_1, uint64x2_t w2_)
-//	sha3: sha512su0 Vd.2D,Vn.2D
-//	w0_1: a V register; it gets the result
-//	w2_: a V register
+//      uint64x2_t vsha512su0q_u64(uint64x2_t w0_1, uint64x2_t w2_)
+//      sha3: sha512su0 Vd.2D,Vn.2D
+//      w0_1: a V register; it gets the result
+//      w2_: a V register
 #define SHA3_VSHA512SU0Q_U64(w0_1, w2_) SHA512SU0 w2_.D2, w0_1.D2
 
 
 // vsha512su1q_u64
 //
-//	uint64x2_t vsha512su1q_u64(uint64x2_t s01_s02, uint64x2_t w14_15, uint64x2_t w9_10)
-//	sha3: sha512su1 Vd.2D,Vn.2D,Vm.2D
-//	s01_s02: a V register; it gets the result
-//	w14_15: a V register
-//	w9_10: a V register
+//      uint64x2_t vsha512su1q_u64(uint64x2_t s01_s02, uint64x2_t w14_15, uint64x2_t w9_10)
+//      sha3: sha512su1 Vd.2D,Vn.2D,Vm.2D
+//      s01_s02: a V register; it gets the result
+//      w14_15: a V register
+//      w9_10: a V register
 #define SHA3_VSHA512SU1Q_U64(s01_s02, w14_15, w9_10) SHA512SU1 w9_10.D2, w14_15.D2, s01_s02.D2
 
 
 // veor3q_u8
 //
-//	uint8x16_t veor3q_u8(uint8x16_t a, uint8x16_t b, uint8x16_t c)
-//	sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
-//	result: a V register; it gets the result
-//	a: a V register
-//	b: a V register
-//	c: a V register
+//      uint8x16_t veor3q_u8(uint8x16_t a, uint8x16_t b, uint8x16_t c)
+//      sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
+//      result: a V register; it gets the result
+//      a: a V register
+//      b: a V register
+//      c: a V register
 #define SHA3_VEOR3Q_U8(result, a, b, c) VEOR3 c.B16, b.B16, a.B16, result.B16
 
 
 // veor3q_u16
 //
-//	uint16x8_t veor3q_u16(uint16x8_t a, uint16x8_t b, uint16x8_t c)
-//	sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
-//	result: a V register; it gets the result
-//	a: a V register
-//	b: a V register
-//	c: a V register
+//      uint16x8_t veor3q_u16(uint16x8_t a, uint16x8_t b, uint16x8_t c)
+//      sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
+//      result: a V register; it gets the result
+//      a: a V register
+//      b: a V register
+//      c: a V register
 #define SHA3_VEOR3Q_U16(result, a, b, c) VEOR3 c.B16, b.B16, a.B16, result.B16
 
 
 // veor3q_u32
 //
-//	uint32x4_t veor3q_u32(uint32x4_t a, uint32x4_t b, uint32x4_t c)
-//	sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
-//	result: a V register; it gets the result
-//	a: a V register
-//	b: a V register
-//	c: a V register
+//      uint32x4_t veor3q_u32(uint32x4_t a, uint32x4_t b, uint32x4_t c)
+//      sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
+//      result: a V register; it gets the result
+//      a: a V register
+//      b: a V register
+//      c: a V register
 #define SHA3_VEOR3Q_U32(result, a, b, c) VEOR3 c.B16, b.B16, a.B16, result.B16
 
 
 // veor3q_u64
 //
-//	uint64x2_t veor3q_u64(uint64x2_t a, uint64x2_t b, uint64x2_t c)
-//	sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
-//	result: a V register; it gets the result
-//	a: a V register
-//	b: a V register
-//	c: a V register
+//      uint64x2_t veor3q_u64(uint64x2_t a, uint64x2_t b, uint64x2_t c)
+//      sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
+//      result: a V register; it gets the result
+//      a: a V register
+//      b: a V register
+//      c: a V register
 #define SHA3_VEOR3Q_U64(result, a, b, c) VEOR3 c.B16, b.B16, a.B16, result.B16
 
 
 // veor3q_s8
 //
-//	int8x16_t veor3q_s8(int8x16_t a, int8x16_t b, int8x16_t c)
-//	sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
-//	result: a V register; it gets the result
-//	a: a V register
-//	b: a V register
-//	c: a V register
+//      int8x16_t veor3q_s8(int8x16_t a, int8x16_t b, int8x16_t c)
+//      sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
+//      result: a V register; it gets the result
+//      a: a V register
+//      b: a V register
+//      c: a V register
 #define SHA3_VEOR3Q_S8(result, a, b, c) VEOR3 c.B16, b.B16, a.B16, result.B16
 
 
 // veor3q_s16
 //
-//	int16x8_t veor3q_s16(int16x8_t a, int16x8_t b, int16x8_t c)
-//	sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
-//	result: a V register; it gets the result
-//	a: a V register
-//	b: a V register
-//	c: a V register
+//      int16x8_t veor3q_s16(int16x8_t a, int16x8_t b, int16x8_t c)
+//      sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
+//      result: a V register; it gets the result
+//      a: a V register
+//      b: a V register
+//      c: a V register
 #define SHA3_VEOR3Q_S16(result, a, b, c) VEOR3 c.B16, b.B16, a.B16, result.B16
 
 
 // veor3q_s32
 //
-//	int32x4_t veor3q_s32(int32x4_t a, int32x4_t b, int32x4_t c)
-//	sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
-//	result: a V register; it gets the result
-//	a: a V register
-//	b: a V register
-//	c: a V register
+//      int32x4_t veor3q_s32(int32x4_t a, int32x4_t b, int32x4_t c)
+//      sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
+//      result: a V register; it gets the result
+//      a: a V register
+//      b: a V register
+//      c: a V register
 #define SHA3_VEOR3Q_S32(result, a, b, c) VEOR3 c.B16, b.B16, a.B16, result.B16
 
 
 // veor3q_s64
 //
-//	int64x2_t veor3q_s64(int64x2_t a, int64x2_t b, int64x2_t c)
-//	sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
-//	result: a V register; it gets the result
-//	a: a V register
-//	b: a V register
-//	c: a V register
+//      int64x2_t veor3q_s64(int64x2_t a, int64x2_t b, int64x2_t c)
+//      sha3: eor3 Vd.16B,Vn.16B,Vm.16B,Va.16B
+//      result: a V register; it gets the result
+//      a: a V register
+//      b: a V register
+//      c: a V register
 #define SHA3_VEOR3Q_S64(result, a, b, c) VEOR3 c.B16, b.B16, a.B16, result.B16
 
 
 // vrax1q_u64
 //
-//	uint64x2_t vrax1q_u64(uint64x2_t a, uint64x2_t b)
-//	sha3: rax1 Vd.2D,Vn.2D,Vm.2D
-//	result: a V register; it gets the result
-//	a: a V register
-//	b: a V register
+//      uint64x2_t vrax1q_u64(uint64x2_t a, uint64x2_t b)
+//      sha3: rax1 Vd.2D,Vn.2D,Vm.2D
+//      result: a V register; it gets the result
+//      a: a V register
+//      b: a V register
 #define SHA3_VRAX1Q_U64(result, a, b) VRAX1 b.D2, a.D2, result.D2
 
 
 // vbcaxq_u8
 //
-//	uint8x16_t vbcaxq_u8(uint8x16_t a, uint8x16_t b, uint8x16_t c)
-//	sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
-//	result: a V register; it gets the result
-//	a: a V register
-//	b: a V register
-//	c: a V register
+//      uint8x16_t vbcaxq_u8(uint8x16_t a, uint8x16_t b, uint8x16_t c)
+//      sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
+//      result: a V register; it gets the result
+//      a: a V register
+//      b: a V register
+//      c: a V register
 #define SHA3_VBCAXQ_U8(result, a, b, c) VBCAX c.B16, b.B16, a.B16, result.B16
 
 
 // vbcaxq_u16
 //
-//	uint16x8_t vbcaxq_u16(uint16x8_t a, uint16x8_t b, uint16x8_t c)
-//	sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
-//	result: a V register; it gets the result
-//	a: a V register
-//	b: a V register
-//	c: a V register
+//      uint16x8_t vbcaxq_u16(uint16x8_t a, uint16x8_t b, uint16x8_t c)
+//      sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
+//      result: a V register; it gets the result
+//      a: a V register
+//      b: a V register
+//      c: a V register
 #define SHA3_VBCAXQ_U16(result, a, b, c) VBCAX c.B16, b.B16, a.B16, result.B16
 
 
 // vbcaxq_u32
 //
-//	uint32x4_t vbcaxq_u32(uint32x4_t a, uint32x4_t b, uint32x4_t c)
-//	sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
-//	result: a V register; it gets the result
-//	a: a V register
-//	b: a V register
-//	c: a V register
+//      uint32x4_t vbcaxq_u32(uint32x4_t a, uint32x4_t b, uint32x4_t c)
+//      sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
+//      result: a V register; it gets the result
+//      a: a V register
+//      b: a V register
+//      c: a V register
 #define SHA3_VBCAXQ_U32(result, a, b, c) VBCAX c.B16, b.B16, a.B16, result.B16
 
 
 // vbcaxq_u64
 //
-//	uint64x2_t vbcaxq_u64(uint64x2_t a, uint64x2_t b, uint64x2_t c)
-//	sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
-//	result: a V register; it gets the result
-//	a: a V register
-//	b: a V register
-//	c: a V register
+//      uint64x2_t vbcaxq_u64(uint64x2_t a, uint64x2_t b, uint64x2_t c)
+//      sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
+//      result: a V register; it gets the result
+//      a: a V register
+//      b: a V register
+//      c: a V register
 #define SHA3_VBCAXQ_U64(result, a, b, c) VBCAX c.B16, b.B16, a.B16, result.B16
 
 
 // vbcaxq_s8
 //
-//	int8x16_t vbcaxq_s8(int8x16_t a, int8x16_t b, int8x16_t c)
-//	sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
-//	result: a V register; it gets the result
-//	a: a V register
-//	b: a V register
-//	c: a V register
+//      int8x16_t vbcaxq_s8(int8x16_t a, int8x16_t b, int8x16_t c)
+//      sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
+//      result: a V register; it gets the result
+//      a: a V register
+//      b: a V register
+//      c: a V register
 #define SHA3_VBCAXQ_S8(result, a, b, c) VBCAX c.B16, b.B16, a.B16, result.B16
 
 
 // vbcaxq_s16
 //
-//	int16x8_t vbcaxq_s16(int16x8_t a, int16x8_t b, int16x8_t c)
-//	sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
-//	result: a V register; it gets the result
-//	a: a V register
-//	b: a V register
-//	c: a V register
+//      int16x8_t vbcaxq_s16(int16x8_t a, int16x8_t b, int16x8_t c)
+//      sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
+//      result: a V register; it gets the result
+//      a: a V register
+//      b: a V register
+//      c: a V register
 #define SHA3_VBCAXQ_S16(result, a, b, c) VBCAX c.B16, b.B16, a.B16, result.B16
 
 
 // vbcaxq_s32
 //
-//	int32x4_t vbcaxq_s32(int32x4_t a, int32x4_t b, int32x4_t c)
-//	sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
-//	result: a V register; it gets the result
-//	a: a V register
-//	b: a V register
-//	c: a V register
+//      int32x4_t vbcaxq_s32(int32x4_t a, int32x4_t b, int32x4_t c)
+//      sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
+//      result: a V register; it gets the result
+//      a: a V register
+//      b: a V register
+//      c: a V register
 #define SHA3_VBCAXQ_S32(result, a, b, c) VBCAX c.B16, b.B16, a.B16, result.B16
 
 
 // vbcaxq_s64
 //
-//	int64x2_t vbcaxq_s64(int64x2_t a, int64x2_t b, int64x2_t c)
-//	sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
-//	result: a V register; it gets the result
-//	a: a V register
-//	b: a V register
-//	c: a V register
+//      int64x2_t vbcaxq_s64(int64x2_t a, int64x2_t b, int64x2_t c)
+//      sha3: bcax Vd.16B,Vn.16B,Vm.16B,Va.16B
+//      result: a V register; it gets the result
+//      a: a V register
+//      b: a V register
+//      c: a V register
 #define SHA3_VBCAXQ_S64(result, a, b, c) VBCAX c.B16, b.B16, a.B16, result.B16
 

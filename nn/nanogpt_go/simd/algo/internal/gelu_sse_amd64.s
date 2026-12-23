@@ -61,51 +61,51 @@ GELU_TABLE
 
 // GeluForwardSSEAsm: out = x * Phi(x) for len(inp) floats, a multiple of 4.
 TEXT ·GeluForwardSSEAsm(SB), NOSPLIT, $0-48
-	MOVQ	out_base+0(FP), DI
-	MOVQ	inp_base+24(FP), SI
-	MOVQ	inp_len+32(FP), CX
-	SHRQ	$2, CX
-	JZ	fdone
-	LOAD_UNIFORMS
+        MOVQ    out_base+0(FP), DI
+        MOVQ    inp_base+24(FP), SI
+        MOVQ    inp_len+32(FP), CX
+        SHRQ    $2, CX
+        JZ      fdone
+        LOAD_UNIFORMS
 
 floop:
-	MOVUPS	(SI), X
-	GELU_CDF
-	F_MUL(OUT, X, CDF)
-	MOVUPS	OUT, (DI)
-	ADDQ	$16, SI
-	ADDQ	$16, DI
-	DECQ	CX
-	JNZ	floop
+        MOVUPS  (SI), X
+        GELU_CDF
+        F_MUL(OUT, X, CDF)
+        MOVUPS  OUT, (DI)
+        ADDQ    $16, SI
+        ADDQ    $16, DI
+        DECQ    CX
+        JNZ     floop
 
 fdone:
-	RET
+        RET
 
 // GeluBackwardSSEAsm: dinp = (Phi(x) + x * phi(x)) * dout for len(inp) floats, a
 // multiple of 4. phi(x) = E * N / sqrt(2*pi).
 TEXT ·GeluBackwardSSEAsm(SB), NOSPLIT, $0-72
-	MOVQ	dinp_base+0(FP), DI
-	MOVQ	inp_base+24(FP), SI
-	MOVQ	inp_len+32(FP), CX
-	MOVQ	dout_base+48(FP), DX
-	SHRQ	$2, CX
-	JZ	bdone
-	LOAD_UNIFORMS
+        MOVQ    dinp_base+0(FP), DI
+        MOVQ    inp_base+24(FP), SI
+        MOVQ    inp_len+32(FP), CX
+        MOVQ    dout_base+48(FP), DX
+        SHRQ    $2, CX
+        JZ      bdone
+        LOAD_UNIFORMS
 
 bloop:
-	MOVUPS	(SI), X
-	GELU_CDF
-	F_MUL(PDF, E, N)
-	F_MUL(PDF, PDF, INVSQRT2PI)
-	F_FMA(CDF, X, PDF)
-	MOVUPS	(DX), DOUT
-	F_MUL(DINP, CDF, DOUT)
-	MOVUPS	DINP, (DI)
-	ADDQ	$16, SI
-	ADDQ	$16, DX
-	ADDQ	$16, DI
-	DECQ	CX
-	JNZ	bloop
+        MOVUPS  (SI), X
+        GELU_CDF
+        F_MUL(PDF, E, N)
+        F_MUL(PDF, PDF, INVSQRT2PI)
+        F_FMA(CDF, X, PDF)
+        MOVUPS  (DX), DOUT
+        F_MUL(DINP, CDF, DOUT)
+        MOVUPS  DINP, (DI)
+        ADDQ    $16, SI
+        ADDQ    $16, DX
+        ADDQ    $16, DI
+        DECQ    CX
+        JNZ     bloop
 
 bdone:
-	RET
+        RET

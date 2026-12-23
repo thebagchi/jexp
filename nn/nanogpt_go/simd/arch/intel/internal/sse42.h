@@ -42,460 +42,460 @@
 // _mm_cmpistrm: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	__m128i _mm_cmpistrm(__m128i a, __m128i b, const int imm8)
-//	SSE4.2: pcmpistrm xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1.
-//	The result is in X0.
-//	imm8: a constant
+//      __m128i _mm_cmpistrm(__m128i a, __m128i b, const int imm8)
+//      SSE4.2: pcmpistrm xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1.
+//      The result is in X0.
+//      imm8: a constant
 #define SSE42_MM_CMPISTRM(imm8) PCMPISTRM $(imm8), X1, X0
 
 
 // _mm_cmpistrm: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	__m128i _mm_cmpistrm(__m128i a, __m128i b, const int imm8)
-//	SSE4.2: pcmpistrm xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1.
-//	The result is in X0.
-//	imm8: a constant
+//      __m128i _mm_cmpistrm(__m128i a, __m128i b, const int imm8)
+//      SSE4.2: pcmpistrm xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1.
+//      The result is in X0.
+//      imm8: a constant
 #define SSE42_MM_CMPISTRM_VEX(imm8) VPCMPISTRM $(imm8), X1, X0
 
 
 // _mm_cmpistri: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpistri(__m128i a, __m128i b, const int imm8)
-//	SSE4.2: pcmpistri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1.
-//	The result is in AX.
-//	imm8: a constant
-#define SSE42_MM_CMPISTRI(imm8) \
-	PCMPISTRI $(imm8), X1, X0; \
-	MOVL CX, AX
+//      int _mm_cmpistri(__m128i a, __m128i b, const int imm8)
+//      SSE4.2: pcmpistri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1.
+//      The result is in AX.
+//      imm8: a constant
+#define SSE42_MM_CMPISTRI(imm8)   \
+        PCMPISTRI $(imm8), X1, X0 \
+        MOVL CX, AX
 
 
 // _mm_cmpistri: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpistri(__m128i a, __m128i b, const int imm8)
-//	SSE4.2: pcmpistri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1.
-//	The result is in AX.
-//	imm8: a constant
+//      int _mm_cmpistri(__m128i a, __m128i b, const int imm8)
+//      SSE4.2: pcmpistri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1.
+//      The result is in AX.
+//      imm8: a constant
 #define SSE42_MM_CMPISTRI_VEX(imm8) \
-	VPCMPISTRI $(imm8), X1, X0; \
-	MOVL CX, AX
+        VPCMPISTRI $(imm8), X1, X0  \
+        MOVL CX, AX
 
 
 // _mm_cmpistrz: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpistrz(__m128i a, __m128i b, const int imm8)
-//	SSE4.2: pcmpistri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1.
-//	The result is in AX.
-//	imm8: a constant
-#define SSE42_MM_CMPISTRZ(imm8) \
-	PCMPISTRM $(imm8), X1, X0; \
-	MOVQ $0, AX; \
-	SETEQ AL
+//      int _mm_cmpistrz(__m128i a, __m128i b, const int imm8)
+//      SSE4.2: pcmpistri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1.
+//      The result is in AX.
+//      imm8: a constant
+#define SSE42_MM_CMPISTRZ(imm8)   \
+        PCMPISTRM $(imm8), X1, X0 \
+        MOVQ $0, AX               \
+        SETEQ AL
 
 
 // _mm_cmpistrz: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpistrz(__m128i a, __m128i b, const int imm8)
-//	SSE4.2: pcmpistri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1.
-//	The result is in AX.
-//	imm8: a constant
+//      int _mm_cmpistrz(__m128i a, __m128i b, const int imm8)
+//      SSE4.2: pcmpistri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1.
+//      The result is in AX.
+//      imm8: a constant
 #define SSE42_MM_CMPISTRZ_VEX(imm8) \
-	VPCMPISTRM $(imm8), X1, X0; \
-	MOVQ $0, AX; \
-	SETEQ AL
+        VPCMPISTRM $(imm8), X1, X0  \
+        MOVQ $0, AX                 \
+        SETEQ AL
 
 
 // _mm_cmpistrc: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpistrc(__m128i a, __m128i b, const int imm8)
-//	SSE4.2: pcmpistri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1.
-//	The result is in AX.
-//	imm8: a constant
-#define SSE42_MM_CMPISTRC(imm8) \
-	PCMPISTRM $(imm8), X1, X0; \
-	MOVQ $0, AX; \
-	SETCS AL
+//      int _mm_cmpistrc(__m128i a, __m128i b, const int imm8)
+//      SSE4.2: pcmpistri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1.
+//      The result is in AX.
+//      imm8: a constant
+#define SSE42_MM_CMPISTRC(imm8)   \
+        PCMPISTRM $(imm8), X1, X0 \
+        MOVQ $0, AX               \
+        SETCS AL
 
 
 // _mm_cmpistrc: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpistrc(__m128i a, __m128i b, const int imm8)
-//	SSE4.2: pcmpistri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1.
-//	The result is in AX.
-//	imm8: a constant
+//      int _mm_cmpistrc(__m128i a, __m128i b, const int imm8)
+//      SSE4.2: pcmpistri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1.
+//      The result is in AX.
+//      imm8: a constant
 #define SSE42_MM_CMPISTRC_VEX(imm8) \
-	VPCMPISTRM $(imm8), X1, X0; \
-	MOVQ $0, AX; \
-	SETCS AL
+        VPCMPISTRM $(imm8), X1, X0  \
+        MOVQ $0, AX                 \
+        SETCS AL
 
 
 // _mm_cmpistrs: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpistrs(__m128i a, __m128i b, const int imm8)
-//	SSE4.2: pcmpistri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1.
-//	The result is in AX.
-//	imm8: a constant
-#define SSE42_MM_CMPISTRS(imm8) \
-	PCMPISTRM $(imm8), X1, X0; \
-	MOVQ $0, AX; \
-	SETMI AL
+//      int _mm_cmpistrs(__m128i a, __m128i b, const int imm8)
+//      SSE4.2: pcmpistri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1.
+//      The result is in AX.
+//      imm8: a constant
+#define SSE42_MM_CMPISTRS(imm8)   \
+        PCMPISTRM $(imm8), X1, X0 \
+        MOVQ $0, AX               \
+        SETMI AL
 
 
 // _mm_cmpistrs: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpistrs(__m128i a, __m128i b, const int imm8)
-//	SSE4.2: pcmpistri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1.
-//	The result is in AX.
-//	imm8: a constant
+//      int _mm_cmpistrs(__m128i a, __m128i b, const int imm8)
+//      SSE4.2: pcmpistri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1.
+//      The result is in AX.
+//      imm8: a constant
 #define SSE42_MM_CMPISTRS_VEX(imm8) \
-	VPCMPISTRM $(imm8), X1, X0; \
-	MOVQ $0, AX; \
-	SETMI AL
+        VPCMPISTRM $(imm8), X1, X0  \
+        MOVQ $0, AX                 \
+        SETMI AL
 
 
 // _mm_cmpistro: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpistro(__m128i a, __m128i b, const int imm8)
-//	SSE4.2: pcmpistri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1.
-//	The result is in AX.
-//	imm8: a constant
-#define SSE42_MM_CMPISTRO(imm8) \
-	PCMPISTRM $(imm8), X1, X0; \
-	MOVQ $0, AX; \
-	SETOS AL
+//      int _mm_cmpistro(__m128i a, __m128i b, const int imm8)
+//      SSE4.2: pcmpistri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1.
+//      The result is in AX.
+//      imm8: a constant
+#define SSE42_MM_CMPISTRO(imm8)   \
+        PCMPISTRM $(imm8), X1, X0 \
+        MOVQ $0, AX               \
+        SETOS AL
 
 
 // _mm_cmpistro: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpistro(__m128i a, __m128i b, const int imm8)
-//	SSE4.2: pcmpistri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1.
-//	The result is in AX.
-//	imm8: a constant
+//      int _mm_cmpistro(__m128i a, __m128i b, const int imm8)
+//      SSE4.2: pcmpistri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1.
+//      The result is in AX.
+//      imm8: a constant
 #define SSE42_MM_CMPISTRO_VEX(imm8) \
-	VPCMPISTRM $(imm8), X1, X0; \
-	MOVQ $0, AX; \
-	SETOS AL
+        VPCMPISTRM $(imm8), X1, X0  \
+        MOVQ $0, AX                 \
+        SETOS AL
 
 
 // _mm_cmpistra: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpistra(__m128i a, __m128i b, const int imm8)
-//	SSE4.2: pcmpistri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1.
-//	The result is in AX.
-//	imm8: a constant
-#define SSE42_MM_CMPISTRA(imm8) \
-	PCMPISTRM $(imm8), X1, X0; \
-	MOVQ $0, AX; \
-	SETHI AL
+//      int _mm_cmpistra(__m128i a, __m128i b, const int imm8)
+//      SSE4.2: pcmpistri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1.
+//      The result is in AX.
+//      imm8: a constant
+#define SSE42_MM_CMPISTRA(imm8)   \
+        PCMPISTRM $(imm8), X1, X0 \
+        MOVQ $0, AX               \
+        SETHI AL
 
 
 // _mm_cmpistra: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpistra(__m128i a, __m128i b, const int imm8)
-//	SSE4.2: pcmpistri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1.
-//	The result is in AX.
-//	imm8: a constant
+//      int _mm_cmpistra(__m128i a, __m128i b, const int imm8)
+//      SSE4.2: pcmpistri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1.
+//      The result is in AX.
+//      imm8: a constant
 #define SSE42_MM_CMPISTRA_VEX(imm8) \
-	VPCMPISTRM $(imm8), X1, X0; \
-	MOVQ $0, AX; \
-	SETHI AL
+        VPCMPISTRM $(imm8), X1, X0  \
+        MOVQ $0, AX                 \
+        SETHI AL
 
 
 // _mm_cmpestrm: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	__m128i _mm_cmpestrm(__m128i a, int la, __m128i b, int lb, const int imm8)
-//	SSE4.2: pcmpestrm xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
-//	The result is in X0.
-//	imm8: a constant
-#define SSE42_MM_CMPESTRM(imm8) \
-	MOVL DI, AX; \
-	MOVL SI, DX; \
-	PCMPESTRM $(imm8), X1, X0
+//      __m128i _mm_cmpestrm(__m128i a, int la, __m128i b, int lb, const int imm8)
+//      SSE4.2: pcmpestrm xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
+//      The result is in X0.
+//      imm8: a constant
+#define SSE42_MM_CMPESTRM(imm8)   \
+        MOVL DI, AX               \
+        MOVL SI, DX               \
+        PCMPESTRM $(imm8), X1, X0
 
 
 // _mm_cmpestrm: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	__m128i _mm_cmpestrm(__m128i a, int la, __m128i b, int lb, const int imm8)
-//	SSE4.2: pcmpestrm xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
-//	The result is in X0.
-//	imm8: a constant
+//      __m128i _mm_cmpestrm(__m128i a, int la, __m128i b, int lb, const int imm8)
+//      SSE4.2: pcmpestrm xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
+//      The result is in X0.
+//      imm8: a constant
 #define SSE42_MM_CMPESTRM_VEX(imm8) \
-	MOVL DI, AX; \
-	MOVL SI, DX; \
-	VPCMPESTRM $(imm8), X1, X0
+        MOVL DI, AX                 \
+        MOVL SI, DX                 \
+        VPCMPESTRM $(imm8), X1, X0
 
 
 // _mm_cmpestri: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpestri(__m128i a, int la, __m128i b, int lb, const int imm8)
-//	SSE4.2: pcmpestri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
-//	The result is in AX.
-//	imm8: a constant
-#define SSE42_MM_CMPESTRI(imm8) \
-	MOVL DI, AX; \
-	MOVL SI, DX; \
-	PCMPESTRI $(imm8), X1, X0; \
-	MOVL CX, AX
+//      int _mm_cmpestri(__m128i a, int la, __m128i b, int lb, const int imm8)
+//      SSE4.2: pcmpestri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
+//      The result is in AX.
+//      imm8: a constant
+#define SSE42_MM_CMPESTRI(imm8)   \
+        MOVL DI, AX               \
+        MOVL SI, DX               \
+        PCMPESTRI $(imm8), X1, X0 \
+        MOVL CX, AX
 
 
 // _mm_cmpestri: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpestri(__m128i a, int la, __m128i b, int lb, const int imm8)
-//	SSE4.2: pcmpestri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
-//	The result is in AX.
-//	imm8: a constant
+//      int _mm_cmpestri(__m128i a, int la, __m128i b, int lb, const int imm8)
+//      SSE4.2: pcmpestri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
+//      The result is in AX.
+//      imm8: a constant
 #define SSE42_MM_CMPESTRI_VEX(imm8) \
-	MOVL DI, AX; \
-	MOVL SI, DX; \
-	VPCMPESTRI $(imm8), X1, X0; \
-	MOVL CX, AX
+        MOVL DI, AX                 \
+        MOVL SI, DX                 \
+        VPCMPESTRI $(imm8), X1, X0  \
+        MOVL CX, AX
 
 
 // _mm_cmpestrz: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpestrz(__m128i a, int la, __m128i b, int lb, const int imm8)
-//	SSE4.2: pcmpestri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
-//	The result is in AX.
-//	imm8: a constant
-#define SSE42_MM_CMPESTRZ(imm8) \
-	MOVL DI, AX; \
-	MOVL SI, DX; \
-	PCMPESTRM $(imm8), X1, X0; \
-	MOVQ $0, AX; \
-	SETEQ AL
+//      int _mm_cmpestrz(__m128i a, int la, __m128i b, int lb, const int imm8)
+//      SSE4.2: pcmpestri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
+//      The result is in AX.
+//      imm8: a constant
+#define SSE42_MM_CMPESTRZ(imm8)   \
+        MOVL DI, AX               \
+        MOVL SI, DX               \
+        PCMPESTRM $(imm8), X1, X0 \
+        MOVQ $0, AX               \
+        SETEQ AL
 
 
 // _mm_cmpestrz: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpestrz(__m128i a, int la, __m128i b, int lb, const int imm8)
-//	SSE4.2: pcmpestri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
-//	The result is in AX.
-//	imm8: a constant
+//      int _mm_cmpestrz(__m128i a, int la, __m128i b, int lb, const int imm8)
+//      SSE4.2: pcmpestri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
+//      The result is in AX.
+//      imm8: a constant
 #define SSE42_MM_CMPESTRZ_VEX(imm8) \
-	MOVL DI, AX; \
-	MOVL SI, DX; \
-	VPCMPESTRM $(imm8), X1, X0; \
-	MOVQ $0, AX; \
-	SETEQ AL
+        MOVL DI, AX                 \
+        MOVL SI, DX                 \
+        VPCMPESTRM $(imm8), X1, X0  \
+        MOVQ $0, AX                 \
+        SETEQ AL
 
 
 // _mm_cmpestrc: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpestrc(__m128i a, int la, __m128i b, int lb, const int imm8)
-//	SSE4.2: pcmpestri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
-//	The result is in AX.
-//	imm8: a constant
-#define SSE42_MM_CMPESTRC(imm8) \
-	MOVL DI, AX; \
-	MOVL SI, DX; \
-	PCMPESTRM $(imm8), X1, X0; \
-	MOVQ $0, AX; \
-	SETCS AL
+//      int _mm_cmpestrc(__m128i a, int la, __m128i b, int lb, const int imm8)
+//      SSE4.2: pcmpestri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
+//      The result is in AX.
+//      imm8: a constant
+#define SSE42_MM_CMPESTRC(imm8)   \
+        MOVL DI, AX               \
+        MOVL SI, DX               \
+        PCMPESTRM $(imm8), X1, X0 \
+        MOVQ $0, AX               \
+        SETCS AL
 
 
 // _mm_cmpestrc: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpestrc(__m128i a, int la, __m128i b, int lb, const int imm8)
-//	SSE4.2: pcmpestri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
-//	The result is in AX.
-//	imm8: a constant
+//      int _mm_cmpestrc(__m128i a, int la, __m128i b, int lb, const int imm8)
+//      SSE4.2: pcmpestri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
+//      The result is in AX.
+//      imm8: a constant
 #define SSE42_MM_CMPESTRC_VEX(imm8) \
-	MOVL DI, AX; \
-	MOVL SI, DX; \
-	VPCMPESTRM $(imm8), X1, X0; \
-	MOVQ $0, AX; \
-	SETCS AL
+        MOVL DI, AX                 \
+        MOVL SI, DX                 \
+        VPCMPESTRM $(imm8), X1, X0  \
+        MOVQ $0, AX                 \
+        SETCS AL
 
 
 // _mm_cmpestrs: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpestrs(__m128i a, int la, __m128i b, int lb, const int imm8)
-//	SSE4.2: pcmpestri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
-//	The result is in AX.
-//	imm8: a constant
-#define SSE42_MM_CMPESTRS(imm8) \
-	MOVL DI, AX; \
-	MOVL SI, DX; \
-	PCMPESTRM $(imm8), X1, X0; \
-	MOVQ $0, AX; \
-	SETMI AL
+//      int _mm_cmpestrs(__m128i a, int la, __m128i b, int lb, const int imm8)
+//      SSE4.2: pcmpestri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
+//      The result is in AX.
+//      imm8: a constant
+#define SSE42_MM_CMPESTRS(imm8)   \
+        MOVL DI, AX               \
+        MOVL SI, DX               \
+        PCMPESTRM $(imm8), X1, X0 \
+        MOVQ $0, AX               \
+        SETMI AL
 
 
 // _mm_cmpestrs: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpestrs(__m128i a, int la, __m128i b, int lb, const int imm8)
-//	SSE4.2: pcmpestri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
-//	The result is in AX.
-//	imm8: a constant
+//      int _mm_cmpestrs(__m128i a, int la, __m128i b, int lb, const int imm8)
+//      SSE4.2: pcmpestri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
+//      The result is in AX.
+//      imm8: a constant
 #define SSE42_MM_CMPESTRS_VEX(imm8) \
-	MOVL DI, AX; \
-	MOVL SI, DX; \
-	VPCMPESTRM $(imm8), X1, X0; \
-	MOVQ $0, AX; \
-	SETMI AL
+        MOVL DI, AX                 \
+        MOVL SI, DX                 \
+        VPCMPESTRM $(imm8), X1, X0  \
+        MOVQ $0, AX                 \
+        SETMI AL
 
 
 // _mm_cmpestro: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpestro(__m128i a, int la, __m128i b, int lb, const int imm8)
-//	SSE4.2: pcmpestri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
-//	The result is in AX.
-//	imm8: a constant
-#define SSE42_MM_CMPESTRO(imm8) \
-	MOVL DI, AX; \
-	MOVL SI, DX; \
-	PCMPESTRM $(imm8), X1, X0; \
-	MOVQ $0, AX; \
-	SETOS AL
+//      int _mm_cmpestro(__m128i a, int la, __m128i b, int lb, const int imm8)
+//      SSE4.2: pcmpestri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
+//      The result is in AX.
+//      imm8: a constant
+#define SSE42_MM_CMPESTRO(imm8)   \
+        MOVL DI, AX               \
+        MOVL SI, DX               \
+        PCMPESTRM $(imm8), X1, X0 \
+        MOVQ $0, AX               \
+        SETOS AL
 
 
 // _mm_cmpestro: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpestro(__m128i a, int la, __m128i b, int lb, const int imm8)
-//	SSE4.2: pcmpestri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
-//	The result is in AX.
-//	imm8: a constant
+//      int _mm_cmpestro(__m128i a, int la, __m128i b, int lb, const int imm8)
+//      SSE4.2: pcmpestri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
+//      The result is in AX.
+//      imm8: a constant
 #define SSE42_MM_CMPESTRO_VEX(imm8) \
-	MOVL DI, AX; \
-	MOVL SI, DX; \
-	VPCMPESTRM $(imm8), X1, X0; \
-	MOVQ $0, AX; \
-	SETOS AL
+        MOVL DI, AX                 \
+        MOVL SI, DX                 \
+        VPCMPESTRM $(imm8), X1, X0  \
+        MOVQ $0, AX                 \
+        SETOS AL
 
 
 // _mm_cmpestra: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpestra(__m128i a, int la, __m128i b, int lb, const int imm8)
-//	SSE4.2: pcmpestri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
-//	The result is in AX.
-//	imm8: a constant
-#define SSE42_MM_CMPESTRA(imm8) \
-	MOVL DI, AX; \
-	MOVL SI, DX; \
-	PCMPESTRM $(imm8), X1, X0; \
-	MOVQ $0, AX; \
-	SETHI AL
+//      int _mm_cmpestra(__m128i a, int la, __m128i b, int lb, const int imm8)
+//      SSE4.2: pcmpestri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
+//      The result is in AX.
+//      imm8: a constant
+#define SSE42_MM_CMPESTRA(imm8)   \
+        MOVL DI, AX               \
+        MOVL SI, DX               \
+        PCMPESTRM $(imm8), X1, X0 \
+        MOVQ $0, AX               \
+        SETHI AL
 
 
 // _mm_cmpestra: imm8 selects the data format, the compare, the polarity and the output (the
 // _SIDD_ constants).
 //
-//	int _mm_cmpestra(__m128i a, int la, __m128i b, int lb, const int imm8)
-//	SSE4.2: pcmpestri xmm, xmm, imm8
-//	The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
-//	The result is in AX.
-//	imm8: a constant
+//      int _mm_cmpestra(__m128i a, int la, __m128i b, int lb, const int imm8)
+//      SSE4.2: pcmpestri xmm, xmm, imm8
+//      The registers are fixed: a in X0, b in X1, la in DI, lb in SI.
+//      The result is in AX.
+//      imm8: a constant
 #define SSE42_MM_CMPESTRA_VEX(imm8) \
-	MOVL DI, AX; \
-	MOVL SI, DX; \
-	VPCMPESTRM $(imm8), X1, X0; \
-	MOVQ $0, AX; \
-	SETHI AL
+        MOVL DI, AX                 \
+        MOVL SI, DX                 \
+        VPCMPESTRM $(imm8), X1, X0  \
+        MOVQ $0, AX                 \
+        SETHI AL
 
 
 // _mm_cmpgt_epi64
 //
-//	__m128i _mm_cmpgt_epi64(__m128i a, __m128i b)
-//	SSE4.2: pcmpgtq xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_cmpgt_epi64(__m128i a, __m128i b)
+//      SSE4.2: pcmpgtq xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE42_MM_CMPGT_EPI64(a, b) PCMPGTQ b, a
 
 
 // _mm_cmpgt_epi64
 //
-//	__m128i _mm_cmpgt_epi64(__m128i a, __m128i b)
-//	SSE4.2: pcmpgtq xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_cmpgt_epi64(__m128i a, __m128i b)
+//      SSE4.2: pcmpgtq xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE42_MM_CMPGT_EPI64_VEX(dst, a, b) VPCMPGTQ b, a, dst
 
 
 // _mm_crc32_u8
 //
-//	unsigned int _mm_crc32_u8(unsigned int crc, unsigned char v)
-//	SSE4.2: crc32 r32, r8
-//	crc: a general register; it gets the result
-//	v_b: the byte register of v (the same register)
+//      unsigned int _mm_crc32_u8(unsigned int crc, unsigned char v)
+//      SSE4.2: crc32 r32, r8
+//      crc: a general register; it gets the result
+//      v_b: the byte register of v (the same register)
 #define SSE42_MM_CRC32_U8(crc, v_b) CRC32B v_b, crc
 
 
 // _mm_crc32_u16
 //
-//	unsigned int _mm_crc32_u16(unsigned int crc, unsigned short v)
-//	SSE4.2: crc32 r32, r16
-//	crc: a general register; it gets the result
-//	v: a general register
+//      unsigned int _mm_crc32_u16(unsigned int crc, unsigned short v)
+//      SSE4.2: crc32 r32, r16
+//      crc: a general register; it gets the result
+//      v: a general register
 #define SSE42_MM_CRC32_U16(crc, v) CRC32W v, crc
 
 
 // _mm_crc32_u32
 //
-//	unsigned int _mm_crc32_u32(unsigned int crc, unsigned int v)
-//	SSE4.2: crc32 r32, r32
-//	crc: a general register; it gets the result
-//	v: a general register
+//      unsigned int _mm_crc32_u32(unsigned int crc, unsigned int v)
+//      SSE4.2: crc32 r32, r32
+//      crc: a general register; it gets the result
+//      v: a general register
 #define SSE42_MM_CRC32_U32(crc, v) CRC32L v, crc
 
 
 // _mm_crc32_u64
 //
-//	unsigned __int64 _mm_crc32_u64(unsigned __int64 crc, unsigned __int64 v)
-//	SSE4.2: crc32 r64, r64
-//	crc: a general register; it gets the result
-//	v: a general register
+//      unsigned __int64 _mm_crc32_u64(unsigned __int64 crc, unsigned __int64 v)
+//      SSE4.2: crc32 r64, r64
+//      crc: a general register; it gets the result
+//      v: a general register
 #define SSE42_MM_CRC32_U64(crc, v) CRC32Q v, crc
 

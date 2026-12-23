@@ -41,34 +41,34 @@
 
 // _cmpccxadd_epi32
 //
-//	int _cmpccxadd_epi32(void* __A, int __B, int __C, const int __D)
-//	CMPCCXADD: cmpoxadd m32, r32, r32; cmpnoxadd m32, r32, r32; cmpbxadd m32, r32, r32; cmpnbxadd m32, r32, r32; cmpzxadd m32, r32, r32; cmpnzxadd m32, r32, r32; cmpbexadd m32, r32, r32; cmpnbexadd m32, r32, r32; cmpsxadd m32, r32, r32; cmpnsxadd m32, r32, r32; cmppxadd m32, r32, r32; cmpnpxadd m32, r32, r32; cmplxadd m32, r32, r32; cmpnlxadd m32, r32, r32; cmplexadd m32, r32, r32; cmpnlexadd m32, r32, r32
-//	The Go assembler has no form of cmpnzxadd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	__B: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
-//	__C: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-#define CMPCCXADD_CMPCCXADD_EPI32(__A, __B, __C) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__A)&8)<<2) ^ (((__B)&8)<<4)); \
-	BYTE $(0x79 ^ (((__C)&15)<<3)); \
-	BYTE $0xe5; \
-	BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
+//      int _cmpccxadd_epi32(void* __A, int __B, int __C, const int __D)
+//      CMPCCXADD: cmpoxadd m32, r32, r32; cmpnoxadd m32, r32, r32; cmpbxadd m32, r32, r32; cmpnbxadd m32, r32, r32; cmpzxadd m32, r32, r32; cmpnzxadd m32, r32, r32; cmpbexadd m32, r32, r32; cmpnbexadd m32, r32, r32; cmpsxadd m32, r32, r32; cmpnsxadd m32, r32, r32; cmppxadd m32, r32, r32; cmpnpxadd m32, r32, r32; cmplxadd m32, r32, r32; cmpnlxadd m32, r32, r32; cmplexadd m32, r32, r32; cmpnlexadd m32, r32, r32
+//      The Go assembler has no form of cmpnzxadd, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      __B: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
+//      __C: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+#define CMPCCXADD_CMPCCXADD_EPI32(__A, __B, __C)       \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((__A)&8)<<2) ^ (((__B)&8)<<4)) \
+        BYTE $(0x79 ^ (((__C)&15)<<3))                 \
+        BYTE $0xe5                                     \
+        BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
 
 
 // _cmpccxadd_epi64
 //
-//	__int64 _cmpccxadd_epi64(void* __A, __int64 __B, __int64 __C, const int __D)
-//	CMPCCXADD: cmpoxadd m64, r64, r64; cmpnoxadd m64, r64, r64; cmpbxadd m64, r64, r64; cmpnbxadd m64, r64, r64; cmpzxadd m64, r64, r64; cmpnzxadd m64, r64, r64; cmpbexadd m64, r64, r64; cmpnbexadd m64, r64, r64; cmpsxadd m64, r64, r64; cmpnsxadd m64, r64, r64; cmppxadd m64, r64, r64; cmpnpxadd m64, r64, r64; cmplxadd m64, r64, r64; cmpnlxadd m64, r64, r64; cmplexadd m64, r64, r64; cmpnlexadd m64, r64, r64
-//	The Go assembler has no form of cmpnzxadd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	__B: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
-//	__C: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-#define CMPCCXADD_CMPCCXADD_EPI64(__A, __B, __C) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__A)&8)<<2) ^ (((__B)&8)<<4)); \
-	BYTE $(0xf9 ^ (((__C)&15)<<3)); \
-	BYTE $0xe5; \
-	BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
+//      __int64 _cmpccxadd_epi64(void* __A, __int64 __B, __int64 __C, const int __D)
+//      CMPCCXADD: cmpoxadd m64, r64, r64; cmpnoxadd m64, r64, r64; cmpbxadd m64, r64, r64; cmpnbxadd m64, r64, r64; cmpzxadd m64, r64, r64; cmpnzxadd m64, r64, r64; cmpbexadd m64, r64, r64; cmpnbexadd m64, r64, r64; cmpsxadd m64, r64, r64; cmpnsxadd m64, r64, r64; cmppxadd m64, r64, r64; cmpnpxadd m64, r64, r64; cmplxadd m64, r64, r64; cmpnlxadd m64, r64, r64; cmplexadd m64, r64, r64; cmpnlexadd m64, r64, r64
+//      The Go assembler has no form of cmpnzxadd, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      __B: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
+//      __C: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+#define CMPCCXADD_CMPCCXADD_EPI64(__A, __B, __C)       \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((__A)&8)<<2) ^ (((__B)&8)<<4)) \
+        BYTE $(0xf9 ^ (((__C)&15)<<3))                 \
+        BYTE $0xe5                                     \
+        BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
 

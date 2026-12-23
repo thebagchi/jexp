@@ -41,204 +41,204 @@
 
 // _mm256_dpbssd_epi32
 //
-//	__m256i _mm256_dpbssd_epi32(__m256i __W, __m256i __A, __m256i __B)
-//	AVX_VNNI_INT8: vpdpbssd ymm, ymm, ymm
-//	The Go assembler has no form of vpdpbssd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	__B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define AVXVNNIINT8_MM256_DPBSSD_EPI32(__W, __A, __B) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)); \
-	BYTE $(0x7f ^ (((__A)&15)<<3)); \
-	BYTE $0x50; \
-	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
+//      __m256i _mm256_dpbssd_epi32(__m256i __W, __m256i __A, __m256i __B)
+//      AVX_VNNI_INT8: vpdpbssd ymm, ymm, ymm
+//      The Go assembler has no form of vpdpbssd, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define AVXVNNIINT8_MM256_DPBSSD_EPI32(__W, __A, __B)  \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)) \
+        BYTE $(0x7f ^ (((__A)&15)<<3))                 \
+        BYTE $0x50                                     \
+        BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
 // _mm256_dpbssds_epi32
 //
-//	__m256i _mm256_dpbssds_epi32(__m256i __W, __m256i __A, __m256i __B)
-//	AVX_VNNI_INT8: vpdpbssds ymm, ymm, ymm
-//	The Go assembler has no form of vpdpbssds, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	__B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __m256i _mm256_dpbssds_epi32(__m256i __W, __m256i __A, __m256i __B)
+//      AVX_VNNI_INT8: vpdpbssds ymm, ymm, ymm
+//      The Go assembler has no form of vpdpbssds, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
 #define AVXVNNIINT8_MM256_DPBSSDS_EPI32(__W, __A, __B) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)); \
-	BYTE $(0x7f ^ (((__A)&15)<<3)); \
-	BYTE $0x51; \
-	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)) \
+        BYTE $(0x7f ^ (((__A)&15)<<3))                 \
+        BYTE $0x51                                     \
+        BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
 // _mm256_dpbsud_epi32
 //
-//	__m256i _mm256_dpbsud_epi32(__m256i __W, __m256i __A, __m256i __B)
-//	AVX_VNNI_INT8: vpdpbsud ymm, ymm, ymm
-//	The Go assembler has no form of vpdpbsud, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	__B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define AVXVNNIINT8_MM256_DPBSUD_EPI32(__W, __A, __B) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)); \
-	BYTE $(0x7e ^ (((__A)&15)<<3)); \
-	BYTE $0x50; \
-	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
+//      __m256i _mm256_dpbsud_epi32(__m256i __W, __m256i __A, __m256i __B)
+//      AVX_VNNI_INT8: vpdpbsud ymm, ymm, ymm
+//      The Go assembler has no form of vpdpbsud, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define AVXVNNIINT8_MM256_DPBSUD_EPI32(__W, __A, __B)  \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)) \
+        BYTE $(0x7e ^ (((__A)&15)<<3))                 \
+        BYTE $0x50                                     \
+        BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
 // _mm256_dpbsuds_epi32
 //
-//	__m256i _mm256_dpbsuds_epi32(__m256i __W, __m256i __A, __m256i __B)
-//	AVX_VNNI_INT8: vpdpbsuds ymm, ymm, ymm
-//	The Go assembler has no form of vpdpbsuds, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	__B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __m256i _mm256_dpbsuds_epi32(__m256i __W, __m256i __A, __m256i __B)
+//      AVX_VNNI_INT8: vpdpbsuds ymm, ymm, ymm
+//      The Go assembler has no form of vpdpbsuds, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
 #define AVXVNNIINT8_MM256_DPBSUDS_EPI32(__W, __A, __B) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)); \
-	BYTE $(0x7e ^ (((__A)&15)<<3)); \
-	BYTE $0x51; \
-	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)) \
+        BYTE $(0x7e ^ (((__A)&15)<<3))                 \
+        BYTE $0x51                                     \
+        BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
 // _mm256_dpbuud_epi32
 //
-//	__m256i _mm256_dpbuud_epi32(__m256i __W, __m256i __A, __m256i __B)
-//	AVX_VNNI_INT8: vpdpbuud ymm, ymm, ymm
-//	The Go assembler has no form of vpdpbuud, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	__B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define AVXVNNIINT8_MM256_DPBUUD_EPI32(__W, __A, __B) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)); \
-	BYTE $(0x7c ^ (((__A)&15)<<3)); \
-	BYTE $0x50; \
-	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
+//      __m256i _mm256_dpbuud_epi32(__m256i __W, __m256i __A, __m256i __B)
+//      AVX_VNNI_INT8: vpdpbuud ymm, ymm, ymm
+//      The Go assembler has no form of vpdpbuud, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define AVXVNNIINT8_MM256_DPBUUD_EPI32(__W, __A, __B)  \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)) \
+        BYTE $(0x7c ^ (((__A)&15)<<3))                 \
+        BYTE $0x50                                     \
+        BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
 // _mm256_dpbuuds_epi32
 //
-//	__m256i _mm256_dpbuuds_epi32(__m256i __W, __m256i __A, __m256i __B)
-//	AVX_VNNI_INT8: vpdpbuuds ymm, ymm, ymm
-//	The Go assembler has no form of vpdpbuuds, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	__B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __m256i _mm256_dpbuuds_epi32(__m256i __W, __m256i __A, __m256i __B)
+//      AVX_VNNI_INT8: vpdpbuuds ymm, ymm, ymm
+//      The Go assembler has no form of vpdpbuuds, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
 #define AVXVNNIINT8_MM256_DPBUUDS_EPI32(__W, __A, __B) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)); \
-	BYTE $(0x7c ^ (((__A)&15)<<3)); \
-	BYTE $0x51; \
-	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)) \
+        BYTE $(0x7c ^ (((__A)&15)<<3))                 \
+        BYTE $0x51                                     \
+        BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
 // _mm_dpbssd_epi32
 //
-//	__m128i _mm_dpbssd_epi32(__m128i __W, __m128i __A, __m128i __B)
-//	AVX_VNNI_INT8: vpdpbssd xmm, xmm, xmm
-//	The Go assembler has no form of vpdpbssd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	__B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define AVXVNNIINT8_MM_DPBSSD_EPI32(__W, __A, __B) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)); \
-	BYTE $(0x7b ^ (((__A)&15)<<3)); \
-	BYTE $0x50; \
-	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
+//      __m128i _mm_dpbssd_epi32(__m128i __W, __m128i __A, __m128i __B)
+//      AVX_VNNI_INT8: vpdpbssd xmm, xmm, xmm
+//      The Go assembler has no form of vpdpbssd, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define AVXVNNIINT8_MM_DPBSSD_EPI32(__W, __A, __B)     \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)) \
+        BYTE $(0x7b ^ (((__A)&15)<<3))                 \
+        BYTE $0x50                                     \
+        BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
 // _mm_dpbssds_epi32
 //
-//	__m128i _mm_dpbssds_epi32(__m128i __W, __m128i __A, __m128i __B)
-//	AVX_VNNI_INT8: vpdpbssds xmm, xmm, xmm
-//	The Go assembler has no form of vpdpbssds, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	__B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define AVXVNNIINT8_MM_DPBSSDS_EPI32(__W, __A, __B) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)); \
-	BYTE $(0x7b ^ (((__A)&15)<<3)); \
-	BYTE $0x51; \
-	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
+//      __m128i _mm_dpbssds_epi32(__m128i __W, __m128i __A, __m128i __B)
+//      AVX_VNNI_INT8: vpdpbssds xmm, xmm, xmm
+//      The Go assembler has no form of vpdpbssds, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define AVXVNNIINT8_MM_DPBSSDS_EPI32(__W, __A, __B)    \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)) \
+        BYTE $(0x7b ^ (((__A)&15)<<3))                 \
+        BYTE $0x51                                     \
+        BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
 // _mm_dpbsud_epi32
 //
-//	__m128i _mm_dpbsud_epi32(__m128i __W, __m128i __A, __m128i __B)
-//	AVX_VNNI_INT8: vpdpbsud xmm, xmm, xmm
-//	The Go assembler has no form of vpdpbsud, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	__B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define AVXVNNIINT8_MM_DPBSUD_EPI32(__W, __A, __B) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)); \
-	BYTE $(0x7a ^ (((__A)&15)<<3)); \
-	BYTE $0x50; \
-	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
+//      __m128i _mm_dpbsud_epi32(__m128i __W, __m128i __A, __m128i __B)
+//      AVX_VNNI_INT8: vpdpbsud xmm, xmm, xmm
+//      The Go assembler has no form of vpdpbsud, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define AVXVNNIINT8_MM_DPBSUD_EPI32(__W, __A, __B)     \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)) \
+        BYTE $(0x7a ^ (((__A)&15)<<3))                 \
+        BYTE $0x50                                     \
+        BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
 // _mm_dpbsuds_epi32
 //
-//	__m128i _mm_dpbsuds_epi32(__m128i __W, __m128i __A, __m128i __B)
-//	AVX_VNNI_INT8: vpdpbsuds xmm, xmm, xmm
-//	The Go assembler has no form of vpdpbsuds, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	__B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define AVXVNNIINT8_MM_DPBSUDS_EPI32(__W, __A, __B) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)); \
-	BYTE $(0x7a ^ (((__A)&15)<<3)); \
-	BYTE $0x51; \
-	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
+//      __m128i _mm_dpbsuds_epi32(__m128i __W, __m128i __A, __m128i __B)
+//      AVX_VNNI_INT8: vpdpbsuds xmm, xmm, xmm
+//      The Go assembler has no form of vpdpbsuds, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define AVXVNNIINT8_MM_DPBSUDS_EPI32(__W, __A, __B)    \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)) \
+        BYTE $(0x7a ^ (((__A)&15)<<3))                 \
+        BYTE $0x51                                     \
+        BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
 // _mm_dpbuud_epi32
 //
-//	__m128i _mm_dpbuud_epi32(__m128i __W, __m128i __A, __m128i __B)
-//	AVX_VNNI_INT8: vpdpbuud xmm, xmm, xmm
-//	The Go assembler has no form of vpdpbuud, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	__B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define AVXVNNIINT8_MM_DPBUUD_EPI32(__W, __A, __B) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)); \
-	BYTE $(0x78 ^ (((__A)&15)<<3)); \
-	BYTE $0x50; \
-	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
+//      __m128i _mm_dpbuud_epi32(__m128i __W, __m128i __A, __m128i __B)
+//      AVX_VNNI_INT8: vpdpbuud xmm, xmm, xmm
+//      The Go assembler has no form of vpdpbuud, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define AVXVNNIINT8_MM_DPBUUD_EPI32(__W, __A, __B)     \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)) \
+        BYTE $(0x78 ^ (((__A)&15)<<3))                 \
+        BYTE $0x50                                     \
+        BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 
 
 // _mm_dpbuuds_epi32
 //
-//	__m128i _mm_dpbuuds_epi32(__m128i __W, __m128i __A, __m128i __B)
-//	AVX_VNNI_INT8: vpdpbuuds xmm, xmm, xmm
-//	The Go assembler has no form of vpdpbuuds, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	__B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define AVXVNNIINT8_MM_DPBUUDS_EPI32(__W, __A, __B) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)); \
-	BYTE $(0x78 ^ (((__A)&15)<<3)); \
-	BYTE $0x51; \
-	BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
+//      __m128i _mm_dpbuuds_epi32(__m128i __W, __m128i __A, __m128i __B)
+//      AVX_VNNI_INT8: vpdpbuuds xmm, xmm, xmm
+//      The Go assembler has no form of vpdpbuuds, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __W: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __B: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define AVXVNNIINT8_MM_DPBUUDS_EPI32(__W, __A, __B)    \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((__W)&8)<<4) ^ (((__B)&8)<<2)) \
+        BYTE $(0x78 ^ (((__A)&15)<<3))                 \
+        BYTE $0x51                                     \
+        BYTE $(0xc0 ^ (((__W)&7)<<3) ^ ((__B)&7))
 

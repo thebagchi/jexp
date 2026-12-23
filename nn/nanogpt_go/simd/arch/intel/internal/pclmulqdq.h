@@ -41,21 +41,21 @@
 
 // _mm_clmulepi64_si128
 //
-//	__m128i _mm_clmulepi64_si128(__m128i a, __m128i b, const int imm8)
-//	PCLMULQDQ: pclmulqdq xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
-//	imm8: a constant
+//      __m128i _mm_clmulepi64_si128(__m128i a, __m128i b, const int imm8)
+//      PCLMULQDQ: pclmulqdq xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
+//      imm8: a constant
 #define PCLMULQDQ_MM_CLMULEPI64_SI128(a, b, imm8) PCLMULQDQ $(imm8), b, a
 
 
 // _mm_clmulepi64_si128
 //
-//	__m128i _mm_clmulepi64_si128(__m128i a, __m128i b, const int imm8)
-//	PCLMULQDQ: pclmulqdq xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
-//	imm8: a constant
+//      __m128i _mm_clmulepi64_si128(__m128i a, __m128i b, const int imm8)
+//      PCLMULQDQ: pclmulqdq xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
+//      imm8: a constant
 #define PCLMULQDQ_MM_CLMULEPI64_SI128_VEX(dst, a, b, imm8) VPCLMULQDQ $(imm8), b, a, dst
 

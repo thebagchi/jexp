@@ -28,208 +28,208 @@
 
 // vcvt_bf16_f32
 //
-//	bfloat16x4_t vcvt_bf16_f32(float32x4_t a)
-//	bf16: bfcvtn Vd.4H,Vn.4S
-//	The Go assembler has no form of bfcvtn, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      bfloat16x4_t vcvt_bf16_f32(float32x4_t a)
+//      bf16: bfcvtn Vd.4H,Vn.4S
+//      The Go assembler has no form of bfcvtn, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define BF16_VCVT_BF16_F32(result, a) WORD $(0x0ea16800|((result)&31)|(((a)&31)<<5))
 
 
 // vcvtq_low_bf16_f32
 //
-//	bfloat16x8_t vcvtq_low_bf16_f32(float32x4_t a)
-//	bf16: bfcvtn Vd.4H,Vn.4S
-//	The Go assembler has no form of bfcvtn, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      bfloat16x8_t vcvtq_low_bf16_f32(float32x4_t a)
+//      bf16: bfcvtn Vd.4H,Vn.4S
+//      The Go assembler has no form of bfcvtn, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define BF16_VCVTQ_LOW_BF16_F32(result, a) WORD $(0x0ea16800|((result)&31)|(((a)&31)<<5))
 
 
 // vcvtq_high_bf16_f32
 //
-//	bfloat16x8_t vcvtq_high_bf16_f32(bfloat16x8_t inactive, float32x4_t a)
-//	bf16: bfcvtn2 Vd.8H,Vn.4S
-//	The Go assembler has no form of bfcvtn2, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	inactive: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      bfloat16x8_t vcvtq_high_bf16_f32(bfloat16x8_t inactive, float32x4_t a)
+//      bf16: bfcvtn2 Vd.8H,Vn.4S
+//      The Go assembler has no form of bfcvtn2, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      inactive: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define BF16_VCVTQ_HIGH_BF16_F32(inactive, a) WORD $(0x4ea16800|((inactive)&31)|(((a)&31)<<5))
 
 
 // vcvth_bf16_f32
 //
-//	bfloat16_t vcvth_bf16_f32(float32_t a)
-//	bf16: bfcvt Hd,Sn
-//	The Go assembler has no form of bfcvt, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      bfloat16_t vcvth_bf16_f32(float32_t a)
+//      bf16: bfcvt Hd,Sn
+//      The Go assembler has no form of bfcvt, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define BF16_VCVTH_BF16_F32(result, a) WORD $(0x1e634000|((result)&31)|(((a)&31)<<5))
 
 
 // vbfdot_f32
 //
-//	float32x2_t vbfdot_f32(float32x2_t r, bfloat16x4_t a, bfloat16x4_t b)
-//	bf16: bfdot Vd.2S,Vn.4H,Vm.4H
-//	The Go assembler has no form of bfdot, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float32x2_t vbfdot_f32(float32x2_t r, bfloat16x4_t a, bfloat16x4_t b)
+//      bf16: bfdot Vd.2S,Vn.4H,Vm.4H
+//      The Go assembler has no form of bfdot, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define BF16_VBFDOT_F32(r, a, b) WORD $(0x2e40fc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vbfdotq_f32
 //
-//	float32x4_t vbfdotq_f32(float32x4_t r, bfloat16x8_t a, bfloat16x8_t b)
-//	bf16: bfdot Vd.4S,Vn.8H,Vm.8H
-//	The Go assembler has no form of bfdot, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float32x4_t vbfdotq_f32(float32x4_t r, bfloat16x8_t a, bfloat16x8_t b)
+//      bf16: bfdot Vd.4S,Vn.8H,Vm.8H
+//      The Go assembler has no form of bfdot, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define BF16_VBFDOTQ_F32(r, a, b) WORD $(0x6e40fc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vbfdot_lane_f32
 //
-//	float32x2_t vbfdot_lane_f32(float32x2_t r, bfloat16x4_t a, bfloat16x4_t b, const int lane)
-//	bf16: bfdot Vd.2S,Vn.4H,Vm.2H[lane]
-//	The Go assembler has no form of bfdot, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 1
+//      float32x2_t vbfdot_lane_f32(float32x2_t r, bfloat16x4_t a, bfloat16x4_t b, const int lane)
+//      bf16: bfdot Vd.2S,Vn.4H,Vm.2H[lane]
+//      The Go assembler has no form of bfdot, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 1
 #define BF16_VBFDOT_LANE_F32(r, a, b, lane) WORD $(0x0f40f000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
 // vbfdotq_laneq_f32
 //
-//	float32x4_t vbfdotq_laneq_f32(float32x4_t r, bfloat16x8_t a, bfloat16x8_t b, const int lane)
-//	bf16: bfdot Vd.4S,Vn.8H,Vm.2H[lane]
-//	The Go assembler has no form of bfdot, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 3
+//      float32x4_t vbfdotq_laneq_f32(float32x4_t r, bfloat16x8_t a, bfloat16x8_t b, const int lane)
+//      bf16: bfdot Vd.4S,Vn.8H,Vm.2H[lane]
+//      The Go assembler has no form of bfdot, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 3
 #define BF16_VBFDOTQ_LANEQ_F32(r, a, b, lane) WORD $(0x4f40f000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
 // vbfdot_laneq_f32
 //
-//	float32x2_t vbfdot_laneq_f32(float32x2_t r, bfloat16x4_t a, bfloat16x8_t b, const int lane)
-//	bf16: bfdot Vd.2S,Vn.4H,Vm.2H[lane]
-//	The Go assembler has no form of bfdot, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 3
+//      float32x2_t vbfdot_laneq_f32(float32x2_t r, bfloat16x4_t a, bfloat16x8_t b, const int lane)
+//      bf16: bfdot Vd.2S,Vn.4H,Vm.2H[lane]
+//      The Go assembler has no form of bfdot, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 3
 #define BF16_VBFDOT_LANEQ_F32(r, a, b, lane) WORD $(0x0f40f000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
 // vbfdotq_lane_f32
 //
-//	float32x4_t vbfdotq_lane_f32(float32x4_t r, bfloat16x8_t a, bfloat16x4_t b, const int lane)
-//	bf16: bfdot Vd.4S,Vn.8H,Vm.2H[lane]
-//	The Go assembler has no form of bfdot, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 1
+//      float32x4_t vbfdotq_lane_f32(float32x4_t r, bfloat16x8_t a, bfloat16x4_t b, const int lane)
+//      bf16: bfdot Vd.4S,Vn.8H,Vm.2H[lane]
+//      The Go assembler has no form of bfdot, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 1
 #define BF16_VBFDOTQ_LANE_F32(r, a, b, lane) WORD $(0x4f40f000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
 // vbfmmlaq_f32
 //
-//	float32x4_t vbfmmlaq_f32(float32x4_t r, bfloat16x8_t a, bfloat16x8_t b)
-//	bf16: bfmmla Vd.4S,Vn.8H,Vm.8H
-//	The Go assembler has no form of bfmmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float32x4_t vbfmmlaq_f32(float32x4_t r, bfloat16x8_t a, bfloat16x8_t b)
+//      bf16: bfmmla Vd.4S,Vn.8H,Vm.8H
+//      The Go assembler has no form of bfmmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define BF16_VBFMMLAQ_F32(r, a, b) WORD $(0x6e40ec00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vbfmlalbq_f32
 //
-//	float32x4_t vbfmlalbq_f32(float32x4_t r, bfloat16x8_t a, bfloat16x8_t b)
-//	bf16: bfmlalb Vd.4S,Vn.8H,Vm.8H
-//	The Go assembler has no form of bfmlalb, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float32x4_t vbfmlalbq_f32(float32x4_t r, bfloat16x8_t a, bfloat16x8_t b)
+//      bf16: bfmlalb Vd.4S,Vn.8H,Vm.8H
+//      The Go assembler has no form of bfmlalb, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define BF16_VBFMLALBQ_F32(r, a, b) WORD $(0x2ec0fc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vbfmlaltq_f32
 //
-//	float32x4_t vbfmlaltq_f32(float32x4_t r, bfloat16x8_t a, bfloat16x8_t b)
-//	bf16: bfmlalt Vd.4S,Vn.8H,Vm.8H
-//	The Go assembler has no form of bfmlalt, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float32x4_t vbfmlaltq_f32(float32x4_t r, bfloat16x8_t a, bfloat16x8_t b)
+//      bf16: bfmlalt Vd.4S,Vn.8H,Vm.8H
+//      The Go assembler has no form of bfmlalt, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define BF16_VBFMLALTQ_F32(r, a, b) WORD $(0x6ec0fc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vbfmlalbq_lane_f32
 //
-//	float32x4_t vbfmlalbq_lane_f32(float32x4_t r, bfloat16x8_t a, bfloat16x4_t b, const int lane)
-//	bf16: bfmlalb Vd.4S,Vn.8H,Vm.H[lane]
-//	The Go assembler has no form of bfmlalb, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 15
-//	lane: a constant, 0 to 3
+//      float32x4_t vbfmlalbq_lane_f32(float32x4_t r, bfloat16x8_t a, bfloat16x4_t b, const int lane)
+//      bf16: bfmlalb Vd.4S,Vn.8H,Vm.H[lane]
+//      The Go assembler has no form of bfmlalb, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 15
+//      lane: a constant, 0 to 3
 #define BF16_VBFMLALBQ_LANE_F32(r, a, b, lane) WORD $(0x0fc0f000|((r)&31)|(((a)&31)<<5)|(((b)&15)<<16)|(((lane)&3)<<20))
 
 
 // vbfmlalbq_laneq_f32
 //
-//	float32x4_t vbfmlalbq_laneq_f32(float32x4_t r, bfloat16x8_t a, bfloat16x8_t b, const int lane)
-//	bf16: bfmlalb Vd.4S,Vn.8H,Vm.H[lane]
-//	The Go assembler has no form of bfmlalb, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 15
-//	lane: a constant, 0 to 7
+//      float32x4_t vbfmlalbq_laneq_f32(float32x4_t r, bfloat16x8_t a, bfloat16x8_t b, const int lane)
+//      bf16: bfmlalb Vd.4S,Vn.8H,Vm.H[lane]
+//      The Go assembler has no form of bfmlalb, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 15
+//      lane: a constant, 0 to 7
 #define BF16_VBFMLALBQ_LANEQ_F32(r, a, b, lane) WORD $(0x0fc0f000|((r)&31)|(((a)&31)<<5)|(((b)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 
 
 // vbfmlaltq_lane_f32
 //
-//	float32x4_t vbfmlaltq_lane_f32(float32x4_t r, bfloat16x8_t a, bfloat16x4_t b, const int lane)
-//	bf16: bfmlalt Vd.4S,Vn.8H,Vm.H[lane]
-//	The Go assembler has no form of bfmlalt, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 15
-//	lane: a constant, 0 to 3
+//      float32x4_t vbfmlaltq_lane_f32(float32x4_t r, bfloat16x8_t a, bfloat16x4_t b, const int lane)
+//      bf16: bfmlalt Vd.4S,Vn.8H,Vm.H[lane]
+//      The Go assembler has no form of bfmlalt, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 15
+//      lane: a constant, 0 to 3
 #define BF16_VBFMLALTQ_LANE_F32(r, a, b, lane) WORD $(0x4fc0f000|((r)&31)|(((a)&31)<<5)|(((b)&15)<<16)|(((lane)&3)<<20))
 
 
 // vbfmlaltq_laneq_f32
 //
-//	float32x4_t vbfmlaltq_laneq_f32(float32x4_t r, bfloat16x8_t a, bfloat16x8_t b, const int lane)
-//	bf16: bfmlalt Vd.4S,Vn.8H,Vm.H[lane]
-//	The Go assembler has no form of bfmlalt, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 15
-//	lane: a constant, 0 to 7
+//      float32x4_t vbfmlaltq_laneq_f32(float32x4_t r, bfloat16x8_t a, bfloat16x8_t b, const int lane)
+//      bf16: bfmlalt Vd.4S,Vn.8H,Vm.H[lane]
+//      The Go assembler has no form of bfmlalt, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 15
+//      lane: a constant, 0 to 7
 #define BF16_VBFMLALTQ_LANEQ_F32(r, a, b, lane) WORD $(0x4fc0f000|((r)&31)|(((a)&31)<<5)|(((b)&15)<<16)|((((lane)>>0)&1)<<20)|((((lane)>>1)&1)<<21)|((((lane)>>2)&1)<<11))
 

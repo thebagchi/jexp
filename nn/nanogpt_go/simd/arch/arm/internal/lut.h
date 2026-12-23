@@ -28,478 +28,478 @@
 
 // vluti2q_lane_u8
 //
-//	uint8x16_t vluti2q_lane_u8(uint8x16_t vn, uint8x8_t vm, const int index)
-//	lut: luti2 Vd.16B,{Vn.16B},Vm[index]
-//	The Go assembler has no form of luti2, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 1
+//      uint8x16_t vluti2q_lane_u8(uint8x16_t vn, uint8x8_t vm, const int index)
+//      lut: luti2 Vd.16B,{Vn.16B},Vm[index]
+//      The Go assembler has no form of luti2, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 1
 #define LUT_VLUTI2Q_LANE_U8(result, vn, vm, index) WORD $(0x4e801000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<13))
 
 
 // vluti2q_laneq_u8
 //
-//	uint8x16_t vluti2q_laneq_u8(uint8x16_t vn, uint8x16_t vm, const int index)
-//	lut: luti2 Vd.16B,{Vn.16B},Vm[index]
-//	The Go assembler has no form of luti2, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 3
+//      uint8x16_t vluti2q_laneq_u8(uint8x16_t vn, uint8x16_t vm, const int index)
+//      lut: luti2 Vd.16B,{Vn.16B},Vm[index]
+//      The Go assembler has no form of luti2, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 3
 #define LUT_VLUTI2Q_LANEQ_U8(result, vn, vm, index) WORD $(0x4e801000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<13))
 
 
 // vluti2q_lane_s8
 //
-//	int8x16_t vluti2q_lane_s8(int8x16_t vn, uint8x8_t vm, const int index)
-//	lut: luti2 Vd.16B,{Vn.16B},Vm[index]
-//	The Go assembler has no form of luti2, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 1
+//      int8x16_t vluti2q_lane_s8(int8x16_t vn, uint8x8_t vm, const int index)
+//      lut: luti2 Vd.16B,{Vn.16B},Vm[index]
+//      The Go assembler has no form of luti2, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 1
 #define LUT_VLUTI2Q_LANE_S8(result, vn, vm, index) WORD $(0x4e801000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<13))
 
 
 // vluti2q_laneq_s8
 //
-//	int8x16_t vluti2q_laneq_s8(int8x16_t vn, uint8x16_t vm, const int index)
-//	lut: luti2 Vd.16B,{Vn.16B},Vm[index]
-//	The Go assembler has no form of luti2, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 3
+//      int8x16_t vluti2q_laneq_s8(int8x16_t vn, uint8x16_t vm, const int index)
+//      lut: luti2 Vd.16B,{Vn.16B},Vm[index]
+//      The Go assembler has no form of luti2, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 3
 #define LUT_VLUTI2Q_LANEQ_S8(result, vn, vm, index) WORD $(0x4e801000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<13))
 
 
 // vluti2q_lane_p8
 //
-//	poly8x16_t vluti2q_lane_p8(poly8x16_t vn, uint8x8_t vm, const int index)
-//	lut: luti2 Vd.16B,{Vn.16B},Vm[index]
-//	The Go assembler has no form of luti2, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 1
+//      poly8x16_t vluti2q_lane_p8(poly8x16_t vn, uint8x8_t vm, const int index)
+//      lut: luti2 Vd.16B,{Vn.16B},Vm[index]
+//      The Go assembler has no form of luti2, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 1
 #define LUT_VLUTI2Q_LANE_P8(result, vn, vm, index) WORD $(0x4e801000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<13))
 
 
 // vluti2q_laneq_p8
 //
-//	poly8x16_t vluti2q_laneq_p8(poly8x16_t vn, uint8x16_t vm, const int index)
-//	lut: luti2 Vd.16B,{Vn.16B},Vm[index]
-//	The Go assembler has no form of luti2, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 3
+//      poly8x16_t vluti2q_laneq_p8(poly8x16_t vn, uint8x16_t vm, const int index)
+//      lut: luti2 Vd.16B,{Vn.16B},Vm[index]
+//      The Go assembler has no form of luti2, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 3
 #define LUT_VLUTI2Q_LANEQ_P8(result, vn, vm, index) WORD $(0x4e801000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<13))
 
 
 // vluti2q_lane_mf8
 //
-//	mfloat8x16_t vluti2q_lane_mf8(mfloat8x16_t vn, uint8x8_t vm, const int index)
-//	lut: luti2 Vd.16B,{Vn.16B},Vm[index]
-//	The Go assembler has no form of luti2, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 1
+//      mfloat8x16_t vluti2q_lane_mf8(mfloat8x16_t vn, uint8x8_t vm, const int index)
+//      lut: luti2 Vd.16B,{Vn.16B},Vm[index]
+//      The Go assembler has no form of luti2, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 1
 #define LUT_VLUTI2Q_LANE_MF8(result, vn, vm, index) WORD $(0x4e801000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<13))
 
 
 // vluti2q_laneq_mf8
 //
-//	mfloat8x16_t vluti2q_laneq_mf8(mfloat8x16_t vn, uint8x16_t vm, const int index)
-//	lut: luti2 Vd.16B,{Vn.16B},Vm[index]
-//	The Go assembler has no form of luti2, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 3
+//      mfloat8x16_t vluti2q_laneq_mf8(mfloat8x16_t vn, uint8x16_t vm, const int index)
+//      lut: luti2 Vd.16B,{Vn.16B},Vm[index]
+//      The Go assembler has no form of luti2, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 3
 #define LUT_VLUTI2Q_LANEQ_MF8(result, vn, vm, index) WORD $(0x4e801000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<13))
 
 
 // vluti2q_lane_u16
 //
-//	uint16x8_t vluti2q_lane_u16(uint16x8_t vn, uint8x8_t vm, const int index)
-//	lut: luti2 Vd.8H,{Vn.8H},Vm[index]
-//	The Go assembler has no form of luti2, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 3
+//      uint16x8_t vluti2q_lane_u16(uint16x8_t vn, uint8x8_t vm, const int index)
+//      lut: luti2 Vd.8H,{Vn.8H},Vm[index]
+//      The Go assembler has no form of luti2, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 3
 #define LUT_VLUTI2Q_LANE_U16(result, vn, vm, index) WORD $(0x4ec00000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<12))
 
 
 // vluti2q_laneq_u16
 //
-//	uint16x8_t vluti2q_laneq_u16(uint16x8_t vn, uint8x16_t vm, const int index)
-//	lut: luti2 Vd.8H,{Vn.8H},Vm[index]
-//	The Go assembler has no form of luti2, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 7
+//      uint16x8_t vluti2q_laneq_u16(uint16x8_t vn, uint8x16_t vm, const int index)
+//      lut: luti2 Vd.8H,{Vn.8H},Vm[index]
+//      The Go assembler has no form of luti2, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 7
 #define LUT_VLUTI2Q_LANEQ_U16(result, vn, vm, index) WORD $(0x4ec00000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&7)<<12))
 
 
 // vluti2q_lane_s16
 //
-//	int16x8_t vluti2q_lane_s16(int16x8_t vn, uint8x8_t vm, const int index)
-//	lut: luti2 Vd.8H,{Vn.8H},Vm[index]
-//	The Go assembler has no form of luti2, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 3
+//      int16x8_t vluti2q_lane_s16(int16x8_t vn, uint8x8_t vm, const int index)
+//      lut: luti2 Vd.8H,{Vn.8H},Vm[index]
+//      The Go assembler has no form of luti2, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 3
 #define LUT_VLUTI2Q_LANE_S16(result, vn, vm, index) WORD $(0x4ec00000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<12))
 
 
 // vluti2q_laneq_s16
 //
-//	int16x8_t vluti2q_laneq_s16(int16x8_t vn, uint8x16_t vm, const int index)
-//	lut: luti2 Vd.8H,{Vn.8H},Vm[index]
-//	The Go assembler has no form of luti2, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 7
+//      int16x8_t vluti2q_laneq_s16(int16x8_t vn, uint8x16_t vm, const int index)
+//      lut: luti2 Vd.8H,{Vn.8H},Vm[index]
+//      The Go assembler has no form of luti2, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 7
 #define LUT_VLUTI2Q_LANEQ_S16(result, vn, vm, index) WORD $(0x4ec00000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&7)<<12))
 
 
 // vluti2q_lane_f16
 //
-//	float16x8_t vluti2q_lane_f16(float16x8_t vn, uint8x8_t vm, const int index)
-//	lut: luti2 Vd.8H,{Vn.8H},Vm[index]
-//	The Go assembler has no form of luti2, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 3
+//      float16x8_t vluti2q_lane_f16(float16x8_t vn, uint8x8_t vm, const int index)
+//      lut: luti2 Vd.8H,{Vn.8H},Vm[index]
+//      The Go assembler has no form of luti2, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 3
 #define LUT_VLUTI2Q_LANE_F16(result, vn, vm, index) WORD $(0x4ec00000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<12))
 
 
 // vluti2q_laneq_f16
 //
-//	float16x8_t vluti2q_laneq_f16(float16x8_t vn, uint8x16_t vm, const int index)
-//	lut: luti2 Vd.8H,{Vn.8H},Vm[index]
-//	The Go assembler has no form of luti2, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 7
+//      float16x8_t vluti2q_laneq_f16(float16x8_t vn, uint8x16_t vm, const int index)
+//      lut: luti2 Vd.8H,{Vn.8H},Vm[index]
+//      The Go assembler has no form of luti2, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 7
 #define LUT_VLUTI2Q_LANEQ_F16(result, vn, vm, index) WORD $(0x4ec00000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&7)<<12))
 
 
 // vluti2q_lane_bf16
 //
-//	bfloat16x8_t vluti2q_lane_bf16(bfloat16x8_t vn, uint8x8_t vm, const int index)
-//	lut: luti2 Vd.8H,{Vn.8H},Vm[index]
-//	The Go assembler has no form of luti2, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 3
+//      bfloat16x8_t vluti2q_lane_bf16(bfloat16x8_t vn, uint8x8_t vm, const int index)
+//      lut: luti2 Vd.8H,{Vn.8H},Vm[index]
+//      The Go assembler has no form of luti2, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 3
 #define LUT_VLUTI2Q_LANE_BF16(result, vn, vm, index) WORD $(0x4ec00000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<12))
 
 
 // vluti2q_laneq_bf16
 //
-//	bfloat16x8_t vluti2q_laneq_bf16(bfloat16x8_t vn, uint8x16_t vm, const int index)
-//	lut: luti2 Vd.8H,{Vn.8H},Vm[index]
-//	The Go assembler has no form of luti2, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 7
+//      bfloat16x8_t vluti2q_laneq_bf16(bfloat16x8_t vn, uint8x16_t vm, const int index)
+//      lut: luti2 Vd.8H,{Vn.8H},Vm[index]
+//      The Go assembler has no form of luti2, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 7
 #define LUT_VLUTI2Q_LANEQ_BF16(result, vn, vm, index) WORD $(0x4ec00000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&7)<<12))
 
 
 // vluti2q_lane_p16
 //
-//	poly16x8_t vluti2q_lane_p16(poly16x8_t vn, uint8x8_t vm, const int index)
-//	lut: luti2 Vd.8H,{Vn.8H},Vm[index]
-//	The Go assembler has no form of luti2, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 3
+//      poly16x8_t vluti2q_lane_p16(poly16x8_t vn, uint8x8_t vm, const int index)
+//      lut: luti2 Vd.8H,{Vn.8H},Vm[index]
+//      The Go assembler has no form of luti2, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 3
 #define LUT_VLUTI2Q_LANE_P16(result, vn, vm, index) WORD $(0x4ec00000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<12))
 
 
 // vluti2q_laneq_p16
 //
-//	poly16x8_t vluti2q_laneq_p16(poly16x8_t vn, uint8x16_t vm, const int index)
-//	lut: luti2 Vd.8H,{Vn.8H},Vm[index]
-//	The Go assembler has no form of luti2, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 7
+//      poly16x8_t vluti2q_laneq_p16(poly16x8_t vn, uint8x16_t vm, const int index)
+//      lut: luti2 Vd.8H,{Vn.8H},Vm[index]
+//      The Go assembler has no form of luti2, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 7
 #define LUT_VLUTI2Q_LANEQ_P16(result, vn, vm, index) WORD $(0x4ec00000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&7)<<12))
 
 
 // vluti4q_lane_u8
 //
-//	uint8x16_t vluti4q_lane_u8(uint8x16_t vn, uint8x8_t vm, const int index)
-//	lut: luti4 Vd.16B,{Vn.16B},Vm[index]
-//	The Go assembler has no form of luti4, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 0
+//      uint8x16_t vluti4q_lane_u8(uint8x16_t vn, uint8x8_t vm, const int index)
+//      lut: luti4 Vd.16B,{Vn.16B},Vm[index]
+//      The Go assembler has no form of luti4, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 0
 #define LUT_VLUTI4Q_LANE_U8(result, vn, vm, index) WORD $(0x4e402000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
 // vluti4q_laneq_u8
 //
-//	uint8x16_t vluti4q_laneq_u8(uint8x16_t vn, uint8x16_t vm, const int index)
-//	lut: luti4 Vd.16B,{Vn.16B},Vm[index]
-//	The Go assembler has no form of luti4, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 1
+//      uint8x16_t vluti4q_laneq_u8(uint8x16_t vn, uint8x16_t vm, const int index)
+//      lut: luti4 Vd.16B,{Vn.16B},Vm[index]
+//      The Go assembler has no form of luti4, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 1
 #define LUT_VLUTI4Q_LANEQ_U8(result, vn, vm, index) WORD $(0x4e402000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<14))
 
 
 // vluti4q_lane_s8
 //
-//	int8x16_t vluti4q_lane_s8(int8x16_t vn, uint8x8_t vm, const int index)
-//	lut: luti4 Vd.16B,{Vn.16B},Vm[index]
-//	The Go assembler has no form of luti4, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 0
+//      int8x16_t vluti4q_lane_s8(int8x16_t vn, uint8x8_t vm, const int index)
+//      lut: luti4 Vd.16B,{Vn.16B},Vm[index]
+//      The Go assembler has no form of luti4, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 0
 #define LUT_VLUTI4Q_LANE_S8(result, vn, vm, index) WORD $(0x4e402000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
 // vluti4q_laneq_s8
 //
-//	int8x16_t vluti4q_laneq_s8(int8x16_t vn, uint8x16_t vm, const int index)
-//	lut: luti4 Vd.16B,{Vn.16B},Vm[index]
-//	The Go assembler has no form of luti4, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 1
+//      int8x16_t vluti4q_laneq_s8(int8x16_t vn, uint8x16_t vm, const int index)
+//      lut: luti4 Vd.16B,{Vn.16B},Vm[index]
+//      The Go assembler has no form of luti4, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 1
 #define LUT_VLUTI4Q_LANEQ_S8(result, vn, vm, index) WORD $(0x4e402000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<14))
 
 
 // vluti4q_lane_p8
 //
-//	poly8x16_t vluti4q_lane_p8(poly8x16_t vn, uint8x8_t vm, const int index)
-//	lut: luti4 Vd.16B,{Vn.16B},Vm[index]
-//	The Go assembler has no form of luti4, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 0
+//      poly8x16_t vluti4q_lane_p8(poly8x16_t vn, uint8x8_t vm, const int index)
+//      lut: luti4 Vd.16B,{Vn.16B},Vm[index]
+//      The Go assembler has no form of luti4, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 0
 #define LUT_VLUTI4Q_LANE_P8(result, vn, vm, index) WORD $(0x4e402000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
 // vluti4q_laneq_p8
 //
-//	poly8x16_t vluti4q_laneq_p8(poly8x16_t vn, uint8x16_t vm, const int index)
-//	lut: luti4 Vd.16B,{Vn.16B},Vm[index]
-//	The Go assembler has no form of luti4, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 1
+//      poly8x16_t vluti4q_laneq_p8(poly8x16_t vn, uint8x16_t vm, const int index)
+//      lut: luti4 Vd.16B,{Vn.16B},Vm[index]
+//      The Go assembler has no form of luti4, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 1
 #define LUT_VLUTI4Q_LANEQ_P8(result, vn, vm, index) WORD $(0x4e402000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<14))
 
 
 // vluti4q_lane_mf8
 //
-//	mfloat8x16_t vluti4q_lane_mf8(mfloat8x16_t vn, uint8x8_t vm, const int index)
-//	lut: luti4 Vd.16B,{Vn.16B},Vm[index]
-//	The Go assembler has no form of luti4, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 0
+//      mfloat8x16_t vluti4q_lane_mf8(mfloat8x16_t vn, uint8x8_t vm, const int index)
+//      lut: luti4 Vd.16B,{Vn.16B},Vm[index]
+//      The Go assembler has no form of luti4, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 0
 #define LUT_VLUTI4Q_LANE_MF8(result, vn, vm, index) WORD $(0x4e402000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
 // vluti4q_laneq_mf8
 //
-//	mfloat8x16_t vluti4q_laneq_mf8(mfloat8x16_t vn, uint8x16_t vm, const int index)
-//	lut: luti4 Vd.16B,{Vn.16B},Vm[index]
-//	The Go assembler has no form of luti4, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 1
+//      mfloat8x16_t vluti4q_laneq_mf8(mfloat8x16_t vn, uint8x16_t vm, const int index)
+//      lut: luti4 Vd.16B,{Vn.16B},Vm[index]
+//      The Go assembler has no form of luti4, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 1
 #define LUT_VLUTI4Q_LANEQ_MF8(result, vn, vm, index) WORD $(0x4e402000|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<14))
 
 
 // vluti4q_lane_u16_x2
 //
-//	uint16x8_t vluti4q_lane_u16_x2(uint16x8x2_t vn, uint8x8_t vm, const int index)
-//	lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
-//	The Go assembler has no form of luti4, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn0: the number of a V register, 0 to 31
-//	vn1: the register after vn0 (the macro does not use it)
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 1
+//      uint16x8_t vluti4q_lane_u16_x2(uint16x8x2_t vn, uint8x8_t vm, const int index)
+//      lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
+//      The Go assembler has no form of luti4, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn0: the number of a V register, 0 to 31
+//      vn1: the register after vn0 (the macro does not use it)
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 1
 #define LUT_VLUTI4Q_LANE_U16_X2(result, vn0, vn1, vm, index) WORD $(0x4e401000|((result)&31)|(((vn0)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<13))
 
 
 // vluti4q_laneq_u16_x2
 //
-//	uint16x8_t vluti4q_laneq_u16_x2(uint16x8x2_t vn, uint8x16_t vm, const int index)
-//	lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
-//	The Go assembler has no form of luti4, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn0: the number of a V register, 0 to 31
-//	vn1: the register after vn0 (the macro does not use it)
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 3
+//      uint16x8_t vluti4q_laneq_u16_x2(uint16x8x2_t vn, uint8x16_t vm, const int index)
+//      lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
+//      The Go assembler has no form of luti4, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn0: the number of a V register, 0 to 31
+//      vn1: the register after vn0 (the macro does not use it)
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 3
 #define LUT_VLUTI4Q_LANEQ_U16_X2(result, vn0, vn1, vm, index) WORD $(0x4e401000|((result)&31)|(((vn0)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<13))
 
 
 // vluti4q_lane_s16_x2
 //
-//	int16x8_t vluti4q_lane_s16_x2(int16x8x2_t vn, uint8x8_t vm, const int index)
-//	lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
-//	The Go assembler has no form of luti4, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn0: the number of a V register, 0 to 31
-//	vn1: the register after vn0 (the macro does not use it)
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 1
+//      int16x8_t vluti4q_lane_s16_x2(int16x8x2_t vn, uint8x8_t vm, const int index)
+//      lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
+//      The Go assembler has no form of luti4, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn0: the number of a V register, 0 to 31
+//      vn1: the register after vn0 (the macro does not use it)
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 1
 #define LUT_VLUTI4Q_LANE_S16_X2(result, vn0, vn1, vm, index) WORD $(0x4e401000|((result)&31)|(((vn0)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<13))
 
 
 // vluti4q_laneq_s16_x2
 //
-//	int16x8_t vluti4q_laneq_s16_x2(int16x8x2_t vn, uint8x16_t vm, const int index)
-//	lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
-//	The Go assembler has no form of luti4, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn0: the number of a V register, 0 to 31
-//	vn1: the register after vn0 (the macro does not use it)
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 3
+//      int16x8_t vluti4q_laneq_s16_x2(int16x8x2_t vn, uint8x16_t vm, const int index)
+//      lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
+//      The Go assembler has no form of luti4, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn0: the number of a V register, 0 to 31
+//      vn1: the register after vn0 (the macro does not use it)
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 3
 #define LUT_VLUTI4Q_LANEQ_S16_X2(result, vn0, vn1, vm, index) WORD $(0x4e401000|((result)&31)|(((vn0)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<13))
 
 
 // vluti4q_lane_f16_x2
 //
-//	float16x8_t vluti4q_lane_f16_x2(float16x8x2_t vn, uint8x8_t vm, const int index)
-//	lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
-//	The Go assembler has no form of luti4, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn0: the number of a V register, 0 to 31
-//	vn1: the register after vn0 (the macro does not use it)
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 1
+//      float16x8_t vluti4q_lane_f16_x2(float16x8x2_t vn, uint8x8_t vm, const int index)
+//      lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
+//      The Go assembler has no form of luti4, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn0: the number of a V register, 0 to 31
+//      vn1: the register after vn0 (the macro does not use it)
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 1
 #define LUT_VLUTI4Q_LANE_F16_X2(result, vn0, vn1, vm, index) WORD $(0x4e401000|((result)&31)|(((vn0)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<13))
 
 
 // vluti4q_laneq_f16_x2
 //
-//	float16x8_t vluti4q_laneq_f16_x2(float16x8x2_t vn, uint8x16_t vm, const int index)
-//	lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
-//	The Go assembler has no form of luti4, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn0: the number of a V register, 0 to 31
-//	vn1: the register after vn0 (the macro does not use it)
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 3
+//      float16x8_t vluti4q_laneq_f16_x2(float16x8x2_t vn, uint8x16_t vm, const int index)
+//      lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
+//      The Go assembler has no form of luti4, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn0: the number of a V register, 0 to 31
+//      vn1: the register after vn0 (the macro does not use it)
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 3
 #define LUT_VLUTI4Q_LANEQ_F16_X2(result, vn0, vn1, vm, index) WORD $(0x4e401000|((result)&31)|(((vn0)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<13))
 
 
 // vluti4q_lane_bf16_x2
 //
-//	bfloat16x8_t vluti4q_lane_bf16_x2(bfloat16x8x2_t vn, uint8x8_t vm, const int index)
-//	lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
-//	The Go assembler has no form of luti4, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn0: the number of a V register, 0 to 31
-//	vn1: the register after vn0 (the macro does not use it)
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 1
+//      bfloat16x8_t vluti4q_lane_bf16_x2(bfloat16x8x2_t vn, uint8x8_t vm, const int index)
+//      lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
+//      The Go assembler has no form of luti4, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn0: the number of a V register, 0 to 31
+//      vn1: the register after vn0 (the macro does not use it)
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 1
 #define LUT_VLUTI4Q_LANE_BF16_X2(result, vn0, vn1, vm, index) WORD $(0x4e401000|((result)&31)|(((vn0)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<13))
 
 
 // vluti4q_laneq_bf16_x2
 //
-//	bfloat16x8_t vluti4q_laneq_bf16_x2(bfloat16x8x2_t vn, uint8x16_t vm, const int index)
-//	lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
-//	The Go assembler has no form of luti4, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn0: the number of a V register, 0 to 31
-//	vn1: the register after vn0 (the macro does not use it)
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 3
+//      bfloat16x8_t vluti4q_laneq_bf16_x2(bfloat16x8x2_t vn, uint8x16_t vm, const int index)
+//      lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
+//      The Go assembler has no form of luti4, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn0: the number of a V register, 0 to 31
+//      vn1: the register after vn0 (the macro does not use it)
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 3
 #define LUT_VLUTI4Q_LANEQ_BF16_X2(result, vn0, vn1, vm, index) WORD $(0x4e401000|((result)&31)|(((vn0)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<13))
 
 
 // vluti4q_lane_p16_x2
 //
-//	poly16x8_t vluti4q_lane_p16_x2(poly16x8x2_t vn, uint8x8_t vm, const int index)
-//	lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
-//	The Go assembler has no form of luti4, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn0: the number of a V register, 0 to 31
-//	vn1: the register after vn0 (the macro does not use it)
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 1
+//      poly16x8_t vluti4q_lane_p16_x2(poly16x8x2_t vn, uint8x8_t vm, const int index)
+//      lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
+//      The Go assembler has no form of luti4, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn0: the number of a V register, 0 to 31
+//      vn1: the register after vn0 (the macro does not use it)
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 1
 #define LUT_VLUTI4Q_LANE_P16_X2(result, vn0, vn1, vm, index) WORD $(0x4e401000|((result)&31)|(((vn0)&31)<<5)|(((vm)&31)<<16)|(((index)&1)<<13))
 
 
 // vluti4q_laneq_p16_x2
 //
-//	poly16x8_t vluti4q_laneq_p16_x2(poly16x8x2_t vn, uint8x16_t vm, const int index)
-//	lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
-//	The Go assembler has no form of luti4, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn0: the number of a V register, 0 to 31
-//	vn1: the register after vn0 (the macro does not use it)
-//	vm: the number of a V register, 0 to 31
-//	index: a constant, 0 to 3
+//      poly16x8_t vluti4q_laneq_p16_x2(poly16x8x2_t vn, uint8x16_t vm, const int index)
+//      lut: luti4 Vd.8H,{Vn1.8H,Vn2.8H},Vm[index]
+//      The Go assembler has no form of luti4, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn0: the number of a V register, 0 to 31
+//      vn1: the register after vn0 (the macro does not use it)
+//      vm: the number of a V register, 0 to 31
+//      index: a constant, 0 to 3
 #define LUT_VLUTI4Q_LANEQ_P16_X2(result, vn0, vn1, vm, index) WORD $(0x4e401000|((result)&31)|(((vn0)&31)<<5)|(((vm)&31)<<16)|(((index)&3)<<13))
 

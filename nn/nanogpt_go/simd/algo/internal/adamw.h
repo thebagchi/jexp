@@ -14,21 +14,26 @@
 
 // LOAD_ADAM_UNIFORMS loads AdamArgs.u at r into the uniform registers, in the order of
 // AdamB1 .. AdamDecay. It changes r.
-#define LOAD_ADAM_UNIFORMS(r)                                                         \
-	F_UNIFORM(BETA1, r); F_UNIFORM(OMBETA1, r); F_UNIFORM(BETA2, r);                 \
-	F_UNIFORM(OMBETA2, r); F_UNIFORM(IBC2, r); F_UNIFORM(EPS, r);                    \
-	F_UNIFORM(STEP, r); F_UNIFORM(DECAY, r)
+#define LOAD_ADAM_UNIFORMS(r) \
+        F_UNIFORM(BETA1, r)   \
+        F_UNIFORM(OMBETA1, r) \
+        F_UNIFORM(BETA2, r)   \
+        F_UNIFORM(OMBETA2, r) \
+        F_UNIFORM(IBC2, r)    \
+        F_UNIFORM(EPS, r)     \
+        F_UNIFORM(STEP, r)    \
+        F_UNIFORM(DECAY, r)
 
 // ADAMW_STEP does the AdamW step of AdamWGo in all lanes of PARAM, GRAD, MOM1 (m) and
 // MOM2 (v); the caller loads them and stores PARAM, MOM1 and MOM2.
-#define ADAMW_STEP                                                                    \
-	F_MUL(MOM1, MOM1, BETA1)      /* m     = beta1*m                            */ \
-	F_FMA(MOM1, GRAD, OMBETA1)    /* m    += (1 - beta1)*g                      */ \
-	F_MUL(T, GRAD, OMBETA2)       /* t     = (1 - beta2)*g                      */ \
-	F_MUL(MOM2, MOM2, BETA2)      /* v     = beta2*v                            */ \
-	F_FMA(MOM2, T, GRAD)          /* v    += (1 - beta2)*g*g                    */ \
-	F_SQRT(T, MOM2)               /* t     = sqrt(v)                            */ \
-	F_MADD(DEN, T, IBC2, EPS)     /* den   = sqrt(v)/sqrt(bc2) + eps            */ \
-	F_DIV(T, MOM1, DEN)           /* t     = m/den                              */ \
-	F_MUL(PARAM, PARAM, DECAY)    /* p     = p*(1 - lr*wd)                      */ \
-	F_FMS(PARAM, T, STEP)         /* p    -= lr/bc1 * m/den                     */
+#define ADAMW_STEP                                                                     \
+        F_MUL(MOM1, MOM1, BETA1)      /* m     = beta1*m                            */ \
+        F_FMA(MOM1, GRAD, OMBETA1)    /* m    += (1 - beta1)*g                      */ \
+        F_MUL(T, GRAD, OMBETA2)       /* t     = (1 - beta2)*g                      */ \
+        F_MUL(MOM2, MOM2, BETA2)      /* v     = beta2*v                            */ \
+        F_FMA(MOM2, T, GRAD)          /* v    += (1 - beta2)*g*g                    */ \
+        F_SQRT(T, MOM2)               /* t     = sqrt(v)                            */ \
+        F_MADD(DEN, T, IBC2, EPS)     /* den   = sqrt(v)/sqrt(bc2) + eps            */ \
+        F_DIV(T, MOM1, DEN)           /* t     = m/den                              */ \
+        F_MUL(PARAM, PARAM, DECAY)    /* p     = p*(1 - lr*wd)                      */ \
+        F_FMS(PARAM, T, STEP)         /* p    -= lr/bc1 * m/den                     */

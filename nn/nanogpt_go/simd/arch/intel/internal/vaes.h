@@ -41,40 +41,40 @@
 
 // _mm256_aesenclast_epi128
 //
-//	__m256i _mm256_aesenclast_epi128(__m256i a, __m256i RoundKey)
-//	VAES, AVX512VL: vaesenclast ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	RoundKey: a Y register
+//      __m256i _mm256_aesenclast_epi128(__m256i a, __m256i RoundKey)
+//      VAES, AVX512VL: vaesenclast ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      RoundKey: a Y register
 #define VAES_MM256_AESENCLAST_EPI128(dst, a, RoundKey) VAESENCLAST RoundKey, a, dst
 
 
 // _mm256_aesenc_epi128
 //
-//	__m256i _mm256_aesenc_epi128(__m256i a, __m256i RoundKey)
-//	VAES, AVX512VL: vaesenc ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	RoundKey: a Y register
+//      __m256i _mm256_aesenc_epi128(__m256i a, __m256i RoundKey)
+//      VAES, AVX512VL: vaesenc ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      RoundKey: a Y register
 #define VAES_MM256_AESENC_EPI128(dst, a, RoundKey) VAESENC RoundKey, a, dst
 
 
 // _mm256_aesdeclast_epi128
 //
-//	__m256i _mm256_aesdeclast_epi128(__m256i a, __m256i RoundKey)
-//	VAES, AVX512VL: vaesdeclast ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	RoundKey: a Y register
+//      __m256i _mm256_aesdeclast_epi128(__m256i a, __m256i RoundKey)
+//      VAES, AVX512VL: vaesdeclast ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      RoundKey: a Y register
 #define VAES_MM256_AESDECLAST_EPI128(dst, a, RoundKey) VAESDECLAST RoundKey, a, dst
 
 
 // _mm256_aesdec_epi128
 //
-//	__m256i _mm256_aesdec_epi128(__m256i a, __m256i RoundKey)
-//	VAES, AVX512VL: vaesdec ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	RoundKey: a Y register
+//      __m256i _mm256_aesdec_epi128(__m256i a, __m256i RoundKey)
+//      VAES, AVX512VL: vaesdec ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      RoundKey: a Y register
 #define VAES_MM256_AESDEC_EPI128(dst, a, RoundKey) VAESDEC RoundKey, a, dst
 

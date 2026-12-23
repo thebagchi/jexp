@@ -28,12 +28,12 @@
 
 // vmmlaq_f16
 //
-//	float16x8_t vmmlaq_f16(float16x8_t r, float16x8_t a, float16x8_t b)
-//	f16mm: fmmla Vd.8H,Vn.8H,Vm.8H
-//	The Go assembler has no form of fmmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float16x8_t vmmlaq_f16(float16x8_t r, float16x8_t a, float16x8_t b)
+//      f16mm: fmmla Vd.8H,Vn.8H,Vm.8H
+//      The Go assembler has no form of fmmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define F16MM_VMMLAQ_F16(r, a, b) WORD $(0x4ec0ec00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 

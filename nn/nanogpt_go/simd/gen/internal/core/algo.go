@@ -61,6 +61,7 @@ func AlgoArches() []AlgoArch {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-24 00:04: asmfmt, the format of the assembly files
 func WriteAlgoHeaders(out string) error {
 	dir := filepath.Join(out, AlgoDir)
 	if _, err := os.Stat(dir); errors.Is(err, fs.ErrNotExist) {
@@ -81,7 +82,7 @@ func WriteAlgoHeaders(out string) error {
 		}
 
 		name := filepath.Join(dir, "arch_"+a.goarch+".h")
-		if err := WriteFile(name, []byte(text)); err != nil {
+		if err := WriteOutput(name, []byte(text)); err != nil {
 			return err
 		}
 	}

@@ -41,113 +41,113 @@
 
 // _tile_loadconfig
 //
-//	void _tile_loadconfig(const void * mem_addr)
-//	AMX-TILE: ldtilecfg m512
-//	The Go assembler has no form of ldtilecfg, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	mem_addr: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-#define AMXTILE_TILE_LOADCONFIG(mem_addr) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((mem_addr)&8)<<2)); \
-	BYTE $0x78; \
-	BYTE $0x49; \
-	BYTE $(0x00 ^ ((mem_addr)&7))
+//      void _tile_loadconfig(const void * mem_addr)
+//      AMX-TILE: ldtilecfg m512
+//      The Go assembler has no form of ldtilecfg, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      mem_addr: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+#define AMXTILE_TILE_LOADCONFIG(mem_addr)  \
+        BYTE $0xc4                         \
+        BYTE $(0xe2 ^ (((mem_addr)&8)<<2)) \
+        BYTE $0x78                         \
+        BYTE $0x49                         \
+        BYTE $(0x00 ^ ((mem_addr)&7))
 
 
 // _tile_storeconfig
 //
-//	void _tile_storeconfig(void * mem_addr)
-//	AMX-TILE: sttilecfg m512
-//	The Go assembler has no form of sttilecfg, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	mem_addr: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      void _tile_storeconfig(void * mem_addr)
+//      AMX-TILE: sttilecfg m512
+//      The Go assembler has no form of sttilecfg, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      mem_addr: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
 #define AMXTILE_TILE_STORECONFIG(mem_addr) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((mem_addr)&8)<<2)); \
-	BYTE $0x79; \
-	BYTE $0x49; \
-	BYTE $(0x00 ^ ((mem_addr)&7))
+        BYTE $0xc4                         \
+        BYTE $(0xe2 ^ (((mem_addr)&8)<<2)) \
+        BYTE $0x79                         \
+        BYTE $0x49                         \
+        BYTE $(0x00 ^ ((mem_addr)&7))
 
 
 // _tile_loadd
 //
-//	void _tile_loadd(constexpr int dst, const void * base, size_t stride)
-//	AMX-TILE: tileloadd tmm, sibmem
-//	The Go assembler has no form of tileloadd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	base: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	stride: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	t0: the number of a tile register, 0 to 7
-#define AMXTILE_TILE_LOADD(base, stride, t0) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((base)&8)<<2) ^ (((stride)&8)<<3)); \
-	BYTE $0x7b; \
-	BYTE $0x4b; \
-	BYTE $(0x04 ^ (((t0)&7)<<3)); \
-	BYTE $(0x00 ^ ((base)&7) ^ (((stride)&7)<<3))
+//      void _tile_loadd(constexpr int dst, const void * base, size_t stride)
+//      AMX-TILE: tileloadd tmm, sibmem
+//      The Go assembler has no form of tileloadd, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      base: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      stride: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+//      t0: the number of a tile register, 0 to 7
+#define AMXTILE_TILE_LOADD(base, stride, t0)               \
+        BYTE $0xc4                                         \
+        BYTE $(0xe2 ^ (((base)&8)<<2) ^ (((stride)&8)<<3)) \
+        BYTE $0x7b                                         \
+        BYTE $0x4b                                         \
+        BYTE $(0x04 ^ (((t0)&7)<<3))                       \
+        BYTE $(0x00 ^ ((base)&7) ^ (((stride)&7)<<3))
 
 
 // _tile_stream_loadd
 //
-//	void _tile_stream_loadd(constexpr int dst, const void * base, size_t stride)
-//	AMX-TILE: tileloaddt1 tmm, sibmem
-//	The Go assembler has no form of tileloaddt1, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	base: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	stride: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	t0: the number of a tile register, 0 to 7
-#define AMXTILE_TILE_STREAM_LOADD(base, stride, t0) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((base)&8)<<2) ^ (((stride)&8)<<3)); \
-	BYTE $0x79; \
-	BYTE $0x4b; \
-	BYTE $(0x04 ^ (((t0)&7)<<3)); \
-	BYTE $(0x00 ^ ((base)&7) ^ (((stride)&7)<<3))
+//      void _tile_stream_loadd(constexpr int dst, const void * base, size_t stride)
+//      AMX-TILE: tileloaddt1 tmm, sibmem
+//      The Go assembler has no form of tileloaddt1, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      base: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      stride: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+//      t0: the number of a tile register, 0 to 7
+#define AMXTILE_TILE_STREAM_LOADD(base, stride, t0)        \
+        BYTE $0xc4                                         \
+        BYTE $(0xe2 ^ (((base)&8)<<2) ^ (((stride)&8)<<3)) \
+        BYTE $0x79                                         \
+        BYTE $0x4b                                         \
+        BYTE $(0x04 ^ (((t0)&7)<<3))                       \
+        BYTE $(0x00 ^ ((base)&7) ^ (((stride)&7)<<3))
 
 
 // _tile_release
 //
-//	void _tile_release()
-//	AMX-TILE: tilerelease 
-//	The Go assembler has no form of tilerelease, so the macro writes the
-//	machine code with BYTE and takes register numbers.
+//      void _tile_release()
+//      AMX-TILE: tilerelease
+//      The Go assembler has no form of tilerelease, so the macro writes the
+//      machine code with BYTE and takes register numbers.
 #define AMXTILE_TILE_RELEASE() \
-	BYTE $0xc4; \
-	BYTE $0xe2; \
-	BYTE $0x78; \
-	BYTE $0x49; \
-	BYTE $0xc0
+        BYTE $0xc4             \
+        BYTE $0xe2             \
+        BYTE $0x78             \
+        BYTE $0x49             \
+        BYTE $0xc0
 
 
 // _tile_stored
 //
-//	void _tile_stored(constexpr int src, void * base, size_t stride)
-//	AMX-TILE: tilestored sibmem, tmm
-//	The Go assembler has no form of tilestored, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	base: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	stride: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	t0: the number of a tile register, 0 to 7
-#define AMXTILE_TILE_STORED(base, stride, t0) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((base)&8)<<2) ^ (((stride)&8)<<3)); \
-	BYTE $0x7a; \
-	BYTE $0x4b; \
-	BYTE $(0x04 ^ (((t0)&7)<<3)); \
-	BYTE $(0x00 ^ ((base)&7) ^ (((stride)&7)<<3))
+//      void _tile_stored(constexpr int src, void * base, size_t stride)
+//      AMX-TILE: tilestored sibmem, tmm
+//      The Go assembler has no form of tilestored, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      base: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      stride: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+//      t0: the number of a tile register, 0 to 7
+#define AMXTILE_TILE_STORED(base, stride, t0)              \
+        BYTE $0xc4                                         \
+        BYTE $(0xe2 ^ (((base)&8)<<2) ^ (((stride)&8)<<3)) \
+        BYTE $0x7a                                         \
+        BYTE $0x4b                                         \
+        BYTE $(0x04 ^ (((t0)&7)<<3))                       \
+        BYTE $(0x00 ^ ((base)&7) ^ (((stride)&7)<<3))
 
 
 // _tile_zero
 //
-//	void _tile_zero(constexpr int tdest)
-//	AMX-TILE: tilezero tmm
-//	The Go assembler has no form of tilezero, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	t0: the number of a tile register, 0 to 7
-#define AMXTILE_TILE_ZERO(t0) \
-	BYTE $0xc4; \
-	BYTE $0xe2; \
-	BYTE $0x7b; \
-	BYTE $0x49; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3))
+//      void _tile_zero(constexpr int tdest)
+//      AMX-TILE: tilezero tmm
+//      The Go assembler has no form of tilezero, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      t0: the number of a tile register, 0 to 7
+#define AMXTILE_TILE_ZERO(t0)        \
+        BYTE $0xc4                   \
+        BYTE $0xe2                   \
+        BYTE $0x7b                   \
+        BYTE $0x49                   \
+        BYTE $(0xc0 ^ (((t0)&7)<<3))
 

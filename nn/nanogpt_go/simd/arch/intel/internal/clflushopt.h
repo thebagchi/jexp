@@ -41,8 +41,8 @@
 
 // _mm_clflushopt
 //
-//	void _mm_clflushopt(void const * p)
-//	CLFLUSHOPT: clflushopt m8
-//	p: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      void _mm_clflushopt(void const * p)
+//      CLFLUSHOPT: clflushopt m8
+//      p: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define CLFLUSHOPT_MM_CLFLUSHOPT(p) CLFLUSHOPT p
 

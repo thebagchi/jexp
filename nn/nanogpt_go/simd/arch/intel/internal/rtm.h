@@ -41,25 +41,25 @@
 
 // _xabort
 //
-//	void _xabort(const unsigned int imm8)
-//	RTM: xabort imm8
-//	imm8: a constant
+//      void _xabort(const unsigned int imm8)
+//      RTM: xabort imm8
+//      imm8: a constant
 #define RTM_XABORT(imm8) XABORT $(imm8)
 
 
 // _xend
 //
-//	void _xend()
-//	RTM: xend 
+//      void _xend()
+//      RTM: xend
 #define RTM_XEND() XEND
 
 
 // _xtest
 //
-//	unsigned char _xtest()
-//	RTM: xtest 
-//	dst_b: the byte register of dst (the same register); the macro overwrites it
+//      unsigned char _xtest()
+//      RTM: xtest
+//      dst_b: the byte register of dst (the same register); the macro overwrites it
 #define RTM_XTEST(dst_b) \
-	XTEST; \
-	SETNE dst_b
+        XTEST            \
+        SETNE dst_b
 

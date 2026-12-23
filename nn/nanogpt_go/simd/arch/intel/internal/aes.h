@@ -41,114 +41,114 @@
 
 // _mm_aesenc_si128
 //
-//	__m128i _mm_aesenc_si128(__m128i a, __m128i RoundKey)
-//	AES: aesenc xmm, xmm
-//	a: an X register; it gets the result
-//	RoundKey: an X register
+//      __m128i _mm_aesenc_si128(__m128i a, __m128i RoundKey)
+//      AES: aesenc xmm, xmm
+//      a: an X register; it gets the result
+//      RoundKey: an X register
 #define AES_MM_AESENC_SI128(a, RoundKey) AESENC RoundKey, a
 
 
 // _mm_aesenc_si128
 //
-//	__m128i _mm_aesenc_si128(__m128i a, __m128i RoundKey)
-//	AES: aesenc xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	RoundKey: an X register
+//      __m128i _mm_aesenc_si128(__m128i a, __m128i RoundKey)
+//      AES: aesenc xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      RoundKey: an X register
 #define AES_MM_AESENC_SI128_VEX(dst, a, RoundKey) VAESENC RoundKey, a, dst
 
 
 // _mm_aesenclast_si128
 //
-//	__m128i _mm_aesenclast_si128(__m128i a, __m128i RoundKey)
-//	AES: aesenclast xmm, xmm
-//	a: an X register; it gets the result
-//	RoundKey: an X register
+//      __m128i _mm_aesenclast_si128(__m128i a, __m128i RoundKey)
+//      AES: aesenclast xmm, xmm
+//      a: an X register; it gets the result
+//      RoundKey: an X register
 #define AES_MM_AESENCLAST_SI128(a, RoundKey) AESENCLAST RoundKey, a
 
 
 // _mm_aesenclast_si128
 //
-//	__m128i _mm_aesenclast_si128(__m128i a, __m128i RoundKey)
-//	AES: aesenclast xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	RoundKey: an X register
+//      __m128i _mm_aesenclast_si128(__m128i a, __m128i RoundKey)
+//      AES: aesenclast xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      RoundKey: an X register
 #define AES_MM_AESENCLAST_SI128_VEX(dst, a, RoundKey) VAESENCLAST RoundKey, a, dst
 
 
 // _mm_aesdec_si128
 //
-//	__m128i _mm_aesdec_si128(__m128i a, __m128i RoundKey)
-//	AES: aesdec xmm, xmm
-//	a: an X register; it gets the result
-//	RoundKey: an X register
+//      __m128i _mm_aesdec_si128(__m128i a, __m128i RoundKey)
+//      AES: aesdec xmm, xmm
+//      a: an X register; it gets the result
+//      RoundKey: an X register
 #define AES_MM_AESDEC_SI128(a, RoundKey) AESDEC RoundKey, a
 
 
 // _mm_aesdec_si128
 //
-//	__m128i _mm_aesdec_si128(__m128i a, __m128i RoundKey)
-//	AES: aesdec xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	RoundKey: an X register
+//      __m128i _mm_aesdec_si128(__m128i a, __m128i RoundKey)
+//      AES: aesdec xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      RoundKey: an X register
 #define AES_MM_AESDEC_SI128_VEX(dst, a, RoundKey) VAESDEC RoundKey, a, dst
 
 
 // _mm_aesdeclast_si128
 //
-//	__m128i _mm_aesdeclast_si128(__m128i a, __m128i RoundKey)
-//	AES: aesdeclast xmm, xmm
-//	a: an X register; it gets the result
-//	RoundKey: an X register
+//      __m128i _mm_aesdeclast_si128(__m128i a, __m128i RoundKey)
+//      AES: aesdeclast xmm, xmm
+//      a: an X register; it gets the result
+//      RoundKey: an X register
 #define AES_MM_AESDECLAST_SI128(a, RoundKey) AESDECLAST RoundKey, a
 
 
 // _mm_aesdeclast_si128
 //
-//	__m128i _mm_aesdeclast_si128(__m128i a, __m128i RoundKey)
-//	AES: aesdeclast xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	RoundKey: an X register
+//      __m128i _mm_aesdeclast_si128(__m128i a, __m128i RoundKey)
+//      AES: aesdeclast xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      RoundKey: an X register
 #define AES_MM_AESDECLAST_SI128_VEX(dst, a, RoundKey) VAESDECLAST RoundKey, a, dst
 
 
 // _mm_aesimc_si128
 //
-//	__m128i _mm_aesimc_si128(__m128i a)
-//	AES: aesimc xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_aesimc_si128(__m128i a)
+//      AES: aesimc xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define AES_MM_AESIMC_SI128(dst, a) AESIMC a, dst
 
 
 // _mm_aesimc_si128
 //
-//	__m128i _mm_aesimc_si128(__m128i a)
-//	AES: aesimc xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_aesimc_si128(__m128i a)
+//      AES: aesimc xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define AES_MM_AESIMC_SI128_VEX(dst, a) VAESIMC a, dst
 
 
 // _mm_aeskeygenassist_si128
 //
-//	__m128i _mm_aeskeygenassist_si128(__m128i a, const int imm8)
-//	AES: aeskeygenassist xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m128i _mm_aeskeygenassist_si128(__m128i a, const int imm8)
+//      AES: aeskeygenassist xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define AES_MM_AESKEYGENASSIST_SI128(dst, a, imm8) AESKEYGENASSIST $(imm8), a, dst
 
 
 // _mm_aeskeygenassist_si128
 //
-//	__m128i _mm_aeskeygenassist_si128(__m128i a, const int imm8)
-//	AES: aeskeygenassist xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m128i _mm_aeskeygenassist_si128(__m128i a, const int imm8)
+//      AES: aeskeygenassist xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define AES_MM_AESKEYGENASSIST_SI128_VEX(dst, a, imm8) VAESKEYGENASSIST $(imm8), a, dst
 

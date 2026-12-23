@@ -41,13 +41,13 @@
 
 // _serialize
 //
-//	void _serialize()
-//	SERIALIZE: serialize 
-//	The Go assembler has no form of serialize, so the macro writes the
-//	machine code with BYTE and takes register numbers.
+//      void _serialize()
+//      SERIALIZE: serialize
+//      The Go assembler has no form of serialize, so the macro writes the
+//      machine code with BYTE and takes register numbers.
 #define SERIALIZE_SERIALIZE() \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x01; \
-	BYTE $0xe8
+        BYTE $0x40            \
+        BYTE $0x0f            \
+        BYTE $0x01            \
+        BYTE $0xe8
 

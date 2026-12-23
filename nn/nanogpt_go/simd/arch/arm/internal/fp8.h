@@ -28,60 +28,60 @@
 
 // vscale_f16
 //
-//	float16x4_t vscale_f16(float16x4_t vn, int16x4_t vm)
-//	fp8: fscale Vd.4H,Vn.4H,Vm.4H
-//	The Go assembler has no form of fscale, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
+//      float16x4_t vscale_f16(float16x4_t vn, int16x4_t vm)
+//      fp8: fscale Vd.4H,Vn.4H,Vm.4H
+//      The Go assembler has no form of fscale, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
 #define FP8_VSCALE_F16(result, vn, vm) WORD $(0x2ec03c00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
 // vscaleq_f16
 //
-//	float16x8_t vscaleq_f16(float16x8_t vn, int16x8_t vm)
-//	fp8: fscale Vd.8H,Vn.8H,Vm.8H
-//	The Go assembler has no form of fscale, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
+//      float16x8_t vscaleq_f16(float16x8_t vn, int16x8_t vm)
+//      fp8: fscale Vd.8H,Vn.8H,Vm.8H
+//      The Go assembler has no form of fscale, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
 #define FP8_VSCALEQ_F16(result, vn, vm) WORD $(0x6ec03c00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
 // vscale_f32
 //
-//	float32x2_t vscale_f32(float32x2_t vn, int32x2_t vm)
-//	fp8: fscale Vd.2S,Vn.2S,Vm.2S
-//	The Go assembler has no form of fscale, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
+//      float32x2_t vscale_f32(float32x2_t vn, int32x2_t vm)
+//      fp8: fscale Vd.2S,Vn.2S,Vm.2S
+//      The Go assembler has no form of fscale, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
 #define FP8_VSCALE_F32(result, vn, vm) WORD $(0x2ea0fc00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
 // vscaleq_f32
 //
-//	float32x4_t vscaleq_f32(float32x4_t vn, int32x4_t vm)
-//	fp8: fscale Vd.4S,Vn.4S,Vm.4S
-//	The Go assembler has no form of fscale, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
+//      float32x4_t vscaleq_f32(float32x4_t vn, int32x4_t vm)
+//      fp8: fscale Vd.4S,Vn.4S,Vm.4S
+//      The Go assembler has no form of fscale, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
 #define FP8_VSCALEQ_F32(result, vn, vm) WORD $(0x6ea0fc00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
 // vscaleq_f64
 //
-//	float64x2_t vscaleq_f64(float64x2_t vn, int64x2_t vm)
-//	fp8: fscale Vd.2D,Vn.2D,Vm.2D
-//	The Go assembler has no form of fscale, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
+//      float64x2_t vscaleq_f64(float64x2_t vn, int64x2_t vm)
+//      fp8: fscale Vd.2D,Vn.2D,Vm.2D
+//      The Go assembler has no form of fscale, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
 #define FP8_VSCALEQ_F64(result, vn, vm) WORD $(0x6ee0fc00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 

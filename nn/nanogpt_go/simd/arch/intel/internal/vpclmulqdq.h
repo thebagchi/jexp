@@ -41,23 +41,23 @@
 
 // _mm256_clmulepi64_epi128
 //
-//	__m256i _mm256_clmulepi64_epi128(__m256i b, __m256i c, const int Imm8)
-//	VPCLMULQDQ, AVX512VL: vpclmulqdq ymm, ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	b: a Y register
-//	c: a Y register
-//	Imm8: a constant
+//      __m256i _mm256_clmulepi64_epi128(__m256i b, __m256i c, const int Imm8)
+//      VPCLMULQDQ, AVX512VL: vpclmulqdq ymm, ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      b: a Y register
+//      c: a Y register
+//      Imm8: a constant
 #define VPCLMULQDQ_MM256_CLMULEPI64_EPI128(dst, b, c, Imm8) VPCLMULQDQ $(Imm8), c, b, dst
 
 
 // _mm512_clmulepi64_epi128
 //
-//	__m512i _mm512_clmulepi64_epi128(__m512i b, __m512i c, const int Imm8)
-//	VPCLMULQDQ: vpclmulqdq zmm, zmm, zmm, imm8
-//	CAUTION: this code also needs AVX512F.
-//	dst: a Z register; it gets the result
-//	b: a Z register
-//	c: a Z register
-//	Imm8: a constant
+//      __m512i _mm512_clmulepi64_epi128(__m512i b, __m512i c, const int Imm8)
+//      VPCLMULQDQ: vpclmulqdq zmm, zmm, zmm, imm8
+//      CAUTION: this code also needs AVX512F.
+//      dst: a Z register; it gets the result
+//      b: a Z register
+//      c: a Z register
+//      Imm8: a constant
 #define VPCLMULQDQ_MM512_CLMULEPI64_EPI128(dst, b, c, Imm8) VPCLMULQDQ $(Imm8), c, b, dst
 

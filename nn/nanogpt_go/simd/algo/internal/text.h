@@ -16,24 +16,24 @@
 #define TAB_LAST      4
 
 // d = a is a letter (A-Z, a-z)
-#define CLASS_LETTER(d, a, t)                                                         \
-	B_OR(d, a, K_CASE)                                                               \
-	B_SUB(t, d, K_A)                                                                 \
-	B_LE(d, t, K_25)
+#define CLASS_LETTER(d, a, t) \
+        B_OR(d, a, K_CASE)    \
+        B_SUB(t, d, K_A)      \
+        B_LE(d, t, K_25)
 
 // d = a is a digit (0-9)
-#define CLASS_NUMBER(d, a, t)                                                         \
-	B_SUB(t, a, K_0)                                                                 \
-	B_LE(d, t, K_9)
+#define CLASS_NUMBER(d, a, t) \
+        B_SUB(t, a, K_0)      \
+        B_LE(d, t, K_9)
 
 // d = a is the space character; CASE_BIT is also its code.
-#define CLASS_BLANK(d, a)                                                             \
-	B_EQ(d, a, K_CASE)
+#define CLASS_BLANK(d, a)  \
+        B_EQ(d, a, K_CASE)
 
 // d = a is white space; blank is the result of CLASS_BLANK. It changes t to the result of
 // the tab range (9 to 13).
-#define CLASS_SPACE(d, a, blank, t)                                                   \
-	B_SUB(t, a, K_9)                                                                 \
-	B_LE(d, t, K_4)                                                                  \
-	B_OR(t, d, blank)                                                                \
-	B_OR(d, t, t)
+#define CLASS_SPACE(d, a, blank, t) \
+        B_SUB(t, a, K_9)            \
+        B_LE(d, t, K_4)             \
+        B_OR(t, d, blank)           \
+        B_OR(d, t, t)

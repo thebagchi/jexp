@@ -41,44 +41,44 @@
 
 // _mm_popcnt_u32
 //
-//	int _mm_popcnt_u32(unsigned int a)
-//	POPCNT: popcnt r32, r32
-//	dst: a general register; it gets the result
-//	a: a general register
+//      int _mm_popcnt_u32(unsigned int a)
+//      POPCNT: popcnt r32, r32
+//      dst: a general register; it gets the result
+//      a: a general register
 #define POPCNT_MM_POPCNT_U32(dst, a) \
-	XORL dst, dst; \
-	POPCNTL a, dst
+        XORL dst, dst                \
+        POPCNTL a, dst
 
 
 // _mm_popcnt_u64
 //
-//	__int64 _mm_popcnt_u64(unsigned __int64 a)
-//	POPCNT: popcnt r64, r64
-//	dst: a general register; it gets the result
-//	a: a general register
+//      __int64 _mm_popcnt_u64(unsigned __int64 a)
+//      POPCNT: popcnt r64, r64
+//      dst: a general register; it gets the result
+//      a: a general register
 #define POPCNT_MM_POPCNT_U64(dst, a) \
-	XORL dst, dst; \
-	POPCNTQ a, dst
+        XORL dst, dst                \
+        POPCNTQ a, dst
 
 
 // _popcnt32
 //
-//	int _popcnt32(int a)
-//	POPCNT: popcnt r32, r32
-//	dst: a general register; it gets the result
-//	a: a general register
+//      int _popcnt32(int a)
+//      POPCNT: popcnt r32, r32
+//      dst: a general register; it gets the result
+//      a: a general register
 #define POPCNT_POPCNT32(dst, a) \
-	XORL dst, dst; \
-	POPCNTL a, dst
+        XORL dst, dst           \
+        POPCNTL a, dst
 
 
 // _popcnt64
 //
-//	int _popcnt64(__int64 a)
-//	POPCNT: popcnt r64, r64
-//	dst: a general register; it gets the result
-//	a: a general register
+//      int _popcnt64(__int64 a)
+//      POPCNT: popcnt r64, r64
+//      dst: a general register; it gets the result
+//      a: a general register
 #define POPCNT_POPCNT64(dst, a) \
-	XORL dst, dst; \
-	POPCNTQ a, dst
+        XORL dst, dst           \
+        POPCNTQ a, dst
 

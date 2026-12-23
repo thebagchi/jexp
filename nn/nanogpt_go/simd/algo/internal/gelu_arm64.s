@@ -56,56 +56,70 @@
 GELU_TABLE
 
 // LOAD_UNIFORMS loads the geluc table into ONE..MHALF. It changes R9.
-#define LOAD_UNIFORMS \
-	MOVD $geluc<>(SB), R9; \
-	F_UNIFORM(ONE, R9); F_UNIFORM(ERFP, R9); F_UNIFORM(A1, R9); F_UNIFORM(A2, R9); \
-	F_UNIFORM(A3, R9); F_UNIFORM(A4, R9); F_UNIFORM(A5, R9); F_UNIFORM(EXPMIN, R9); \
-	F_UNIFORM(LOG2E, R9); F_UNIFORM(LN2, R9); F_UNIFORM(P0, R9); F_UNIFORM(P1, R9); \
-	F_UNIFORM(P2, R9); F_UNIFORM(P3, R9); F_UNIFORM(P4, R9); F_UNIFORM(P5, R9); \
-	F_UNIFORM(BIAS, R9); F_UNIFORM(INVSQRT2PI, R9); F_UNIFORM(MHALF, R9)
+#define LOAD_UNIFORMS             \
+        MOVD $geluc<>(SB), R9     \
+        F_UNIFORM(ONE, R9)        \
+        F_UNIFORM(ERFP, R9)       \
+        F_UNIFORM(A1, R9)         \
+        F_UNIFORM(A2, R9)         \
+        F_UNIFORM(A3, R9)         \
+        F_UNIFORM(A4, R9)         \
+        F_UNIFORM(A5, R9)         \
+        F_UNIFORM(EXPMIN, R9)     \
+        F_UNIFORM(LOG2E, R9)      \
+        F_UNIFORM(LN2, R9)        \
+        F_UNIFORM(P0, R9)         \
+        F_UNIFORM(P1, R9)         \
+        F_UNIFORM(P2, R9)         \
+        F_UNIFORM(P3, R9)         \
+        F_UNIFORM(P4, R9)         \
+        F_UNIFORM(P5, R9)         \
+        F_UNIFORM(BIAS, R9)       \
+        F_UNIFORM(INVSQRT2PI, R9) \
+        F_UNIFORM(MHALF, R9)
 
 // GeluForwardNEONAsm: out = x * Phi(x) for len(inp) floats, a multiple of 4.
 TEXT ·GeluForwardNEONAsm(SB), NOSPLIT, $0-48
-	MOVD	out_base+0(FP), R0
-	MOVD	inp_base+24(FP), R1
-	MOVD	inp_len+32(FP), R2
-	LSR	$2, R2, R2
-	CBZ	R2, fdone
-	LOAD_UNIFORMS
+        MOVD    out_base+0(FP), R0
+        MOVD    inp_base+24(FP), R1
+        MOVD    inp_len+32(FP), R2
+        LSR     $2, R2, R2
+        CBZ     R2, fdone
+        LOAD_UNIFORMS
 
 floop:
-	VLD1.P	16(R1), [X.S4]
-	GELU_CDF
-	F_MUL(OUT, X, CDF)
-	VST1.P	[OUT.S4], 16(R0)
-	SUBS	$1, R2, R2
-	BNE	floop
+        VLD1.P  16(R1), [X.S4]
+        GELU_CDF
+        F_MUL(OUT, X, CDF)
+        VST1.P  [OUT.S4], 16(R0)
+        SUBS    $1, R2, R2
+        BNE     floop
 
 fdone:
-	RET
+        RET
 
 // GeluBackwardNEONAsm: dinp = (Phi(x) + x * phi(x)) * dout for len(inp) floats, a
 // multiple of 4. phi(x) = E * N / sqrt(2*pi).
 TEXT ·GeluBackwardNEONAsm(SB), NOSPLIT, $0-72
-	MOVD	dinp_base+0(FP), R0
-	MOVD	inp_base+24(FP), R1
-	MOVD	inp_len+32(FP), R3
-	MOVD	dout_base+48(FP), R2
-	LSR	$2, R3, R3
-	CBZ	R3, bdone
-	LOAD_UNIFORMS
+        MOVD    dinp_base+0(FP), R0
+        MOVD    inp_base+24(FP), R1
+        MOVD    inp_len+32(FP), R3
+        MOVD    dout_base+48(FP), R2
+        LSR     $2, R3, R3
+        CBZ     R3, bdone
+        LOAD_UNIFORMS
 
 bloop:
-	VLD1.P	16(R1), [X.S4]
-	GELU_CDF
-	F_MUL(PDF, E, N)
-	F_MUL(PDF, PDF, INVSQRT2PI)
-	F_FMA(CDF, X, PDF)
-	VLD1.P	16(R2), [DOUT.S4]
-	F_MUL(DINP, CDF, DOUT)
-	VST1.P	[DINP.S4], 16(R0)
-	SUBS	$1, R3, R3
-	BNE	bloop
+        VLD1.P  16(R1), [X.S4]
+        GELU_CDF
+        F_MUL(PDF, E, N)
+        F_MUL(PDF, PDF, INVSQRT2PI)
+        F_FMA(CDF, X, PDF)
+        VLD1.P  16(R2), [DOUT.S4]
+        F_MUL(DINP, CDF, DOUT)
+        VST1.P  [DINP.S4], 16(R0)
+        SUBS    $1, R3, R3
+        BNE     bloop
 
 bdone:
-	RET
+        RET

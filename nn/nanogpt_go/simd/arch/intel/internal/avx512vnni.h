@@ -41,384 +41,384 @@
 
 // _mm256_maskz_dpwssds_epi32
 //
-//	__m256i _mm256_maskz_dpwssds_epi32(__mmask8 k, __m256i src, __m256i a, __m256i b)
-//	AVX512_VNNI, AVX512VL: vpdpwssds ymm {z}, ymm, ymm
-//	k: a K register
-//	src: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_maskz_dpwssds_epi32(__mmask8 k, __m256i src, __m256i a, __m256i b)
+//      AVX512_VNNI, AVX512VL: vpdpwssds ymm {z}, ymm, ymm
+//      k: a K register
+//      src: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX512VNNI_MM256_MASKZ_DPWSSDS_EPI32(k, src, a, b) VPDPWSSDS.Z b, a, k, src
 
 
 // _mm256_mask_dpwssds_epi32
 //
-//	__m256i _mm256_mask_dpwssds_epi32(__m256i src, __mmask8 k, __m256i a, __m256i b)
-//	AVX512_VNNI, AVX512VL: vpdpwssds ymm {k}, ymm, ymm
-//	src: a Y register; it gets the result
-//	k: a K register
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_mask_dpwssds_epi32(__m256i src, __mmask8 k, __m256i a, __m256i b)
+//      AVX512_VNNI, AVX512VL: vpdpwssds ymm {k}, ymm, ymm
+//      src: a Y register; it gets the result
+//      k: a K register
+//      a: a Y register
+//      b: a Y register
 #define AVX512VNNI_MM256_MASK_DPWSSDS_EPI32(src, k, a, b) VPDPWSSDS b, a, k, src
 
 
 // _mm256_dpwssds_epi32
 //
-//	__m256i _mm256_dpwssds_epi32(__m256i src, __m256i a, __m256i b)
-//	AVX512_VNNI, AVX512VL: vpdpwssds ymm, ymm, ymm
-//	src: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_dpwssds_epi32(__m256i src, __m256i a, __m256i b)
+//      AVX512_VNNI, AVX512VL: vpdpwssds ymm, ymm, ymm
+//      src: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX512VNNI_MM256_DPWSSDS_EPI32(src, a, b) VPDPWSSDS b, a, src
 
 
 // _mm_maskz_dpwssds_epi32
 //
-//	__m128i _mm_maskz_dpwssds_epi32(__mmask8 k, __m128i src, __m128i a, __m128i b)
-//	AVX512_VNNI, AVX512VL: vpdpwssds xmm {z}, xmm, xmm
-//	k: a K register
-//	src: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_maskz_dpwssds_epi32(__mmask8 k, __m128i src, __m128i a, __m128i b)
+//      AVX512_VNNI, AVX512VL: vpdpwssds xmm {z}, xmm, xmm
+//      k: a K register
+//      src: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define AVX512VNNI_MM_MASKZ_DPWSSDS_EPI32(k, src, a, b) VPDPWSSDS.Z b, a, k, src
 
 
 // _mm_mask_dpwssds_epi32
 //
-//	__m128i _mm_mask_dpwssds_epi32(__m128i src, __mmask8 k, __m128i a, __m128i b)
-//	AVX512_VNNI, AVX512VL: vpdpwssds xmm {k}, xmm, xmm
-//	src: an X register; it gets the result
-//	k: a K register
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_mask_dpwssds_epi32(__m128i src, __mmask8 k, __m128i a, __m128i b)
+//      AVX512_VNNI, AVX512VL: vpdpwssds xmm {k}, xmm, xmm
+//      src: an X register; it gets the result
+//      k: a K register
+//      a: an X register
+//      b: an X register
 #define AVX512VNNI_MM_MASK_DPWSSDS_EPI32(src, k, a, b) VPDPWSSDS b, a, k, src
 
 
 // _mm_dpwssds_epi32
 //
-//	__m128i _mm_dpwssds_epi32(__m128i src, __m128i a, __m128i b)
-//	AVX512_VNNI, AVX512VL: vpdpwssds xmm, xmm, xmm
-//	src: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_dpwssds_epi32(__m128i src, __m128i a, __m128i b)
+//      AVX512_VNNI, AVX512VL: vpdpwssds xmm, xmm, xmm
+//      src: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define AVX512VNNI_MM_DPWSSDS_EPI32(src, a, b) VPDPWSSDS b, a, src
 
 
 // _mm256_maskz_dpwssd_epi32
 //
-//	__m256i _mm256_maskz_dpwssd_epi32(__mmask8 k, __m256i src, __m256i a, __m256i b)
-//	AVX512_VNNI, AVX512VL: vpdpwssd ymm {z}, ymm, ymm
-//	k: a K register
-//	src: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_maskz_dpwssd_epi32(__mmask8 k, __m256i src, __m256i a, __m256i b)
+//      AVX512_VNNI, AVX512VL: vpdpwssd ymm {z}, ymm, ymm
+//      k: a K register
+//      src: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX512VNNI_MM256_MASKZ_DPWSSD_EPI32(k, src, a, b) VPDPWSSD.Z b, a, k, src
 
 
 // _mm256_mask_dpwssd_epi32
 //
-//	__m256i _mm256_mask_dpwssd_epi32(__m256i src, __mmask8 k, __m256i a, __m256i b)
-//	AVX512_VNNI, AVX512VL: vpdpwssd ymm {k}, ymm, ymm
-//	src: a Y register; it gets the result
-//	k: a K register
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_mask_dpwssd_epi32(__m256i src, __mmask8 k, __m256i a, __m256i b)
+//      AVX512_VNNI, AVX512VL: vpdpwssd ymm {k}, ymm, ymm
+//      src: a Y register; it gets the result
+//      k: a K register
+//      a: a Y register
+//      b: a Y register
 #define AVX512VNNI_MM256_MASK_DPWSSD_EPI32(src, k, a, b) VPDPWSSD b, a, k, src
 
 
 // _mm256_dpwssd_epi32
 //
-//	__m256i _mm256_dpwssd_epi32(__m256i src, __m256i a, __m256i b)
-//	AVX512_VNNI, AVX512VL: vpdpwssd ymm, ymm, ymm
-//	src: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_dpwssd_epi32(__m256i src, __m256i a, __m256i b)
+//      AVX512_VNNI, AVX512VL: vpdpwssd ymm, ymm, ymm
+//      src: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX512VNNI_MM256_DPWSSD_EPI32(src, a, b) VPDPWSSD b, a, src
 
 
 // _mm_maskz_dpwssd_epi32
 //
-//	__m128i _mm_maskz_dpwssd_epi32(__mmask8 k, __m128i src, __m128i a, __m128i b)
-//	AVX512_VNNI, AVX512VL: vpdpwssd xmm {z}, xmm, xmm
-//	k: a K register
-//	src: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_maskz_dpwssd_epi32(__mmask8 k, __m128i src, __m128i a, __m128i b)
+//      AVX512_VNNI, AVX512VL: vpdpwssd xmm {z}, xmm, xmm
+//      k: a K register
+//      src: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define AVX512VNNI_MM_MASKZ_DPWSSD_EPI32(k, src, a, b) VPDPWSSD.Z b, a, k, src
 
 
 // _mm_mask_dpwssd_epi32
 //
-//	__m128i _mm_mask_dpwssd_epi32(__m128i src, __mmask8 k, __m128i a, __m128i b)
-//	AVX512_VNNI, AVX512VL: vpdpwssd xmm {k}, xmm, xmm
-//	src: an X register; it gets the result
-//	k: a K register
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_mask_dpwssd_epi32(__m128i src, __mmask8 k, __m128i a, __m128i b)
+//      AVX512_VNNI, AVX512VL: vpdpwssd xmm {k}, xmm, xmm
+//      src: an X register; it gets the result
+//      k: a K register
+//      a: an X register
+//      b: an X register
 #define AVX512VNNI_MM_MASK_DPWSSD_EPI32(src, k, a, b) VPDPWSSD b, a, k, src
 
 
 // _mm_dpwssd_epi32
 //
-//	__m128i _mm_dpwssd_epi32(__m128i src, __m128i a, __m128i b)
-//	AVX512_VNNI, AVX512VL: vpdpwssd xmm, xmm, xmm
-//	src: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_dpwssd_epi32(__m128i src, __m128i a, __m128i b)
+//      AVX512_VNNI, AVX512VL: vpdpwssd xmm, xmm, xmm
+//      src: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define AVX512VNNI_MM_DPWSSD_EPI32(src, a, b) VPDPWSSD b, a, src
 
 
 // _mm256_maskz_dpbusds_epi32
 //
-//	__m256i _mm256_maskz_dpbusds_epi32(__mmask8 k, __m256i src, __m256i a, __m256i b)
-//	AVX512_VNNI, AVX512VL: vpdpbusds ymm {z}, ymm, ymm
-//	k: a K register
-//	src: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_maskz_dpbusds_epi32(__mmask8 k, __m256i src, __m256i a, __m256i b)
+//      AVX512_VNNI, AVX512VL: vpdpbusds ymm {z}, ymm, ymm
+//      k: a K register
+//      src: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX512VNNI_MM256_MASKZ_DPBUSDS_EPI32(k, src, a, b) VPDPBUSDS.Z b, a, k, src
 
 
 // _mm256_mask_dpbusds_epi32
 //
-//	__m256i _mm256_mask_dpbusds_epi32(__m256i src, __mmask8 k, __m256i a, __m256i b)
-//	AVX512_VNNI, AVX512VL: vpdpbusds ymm {k}, ymm, ymm
-//	src: a Y register; it gets the result
-//	k: a K register
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_mask_dpbusds_epi32(__m256i src, __mmask8 k, __m256i a, __m256i b)
+//      AVX512_VNNI, AVX512VL: vpdpbusds ymm {k}, ymm, ymm
+//      src: a Y register; it gets the result
+//      k: a K register
+//      a: a Y register
+//      b: a Y register
 #define AVX512VNNI_MM256_MASK_DPBUSDS_EPI32(src, k, a, b) VPDPBUSDS b, a, k, src
 
 
 // _mm256_dpbusds_epi32
 //
-//	__m256i _mm256_dpbusds_epi32(__m256i src, __m256i a, __m256i b)
-//	AVX512_VNNI, AVX512VL: vpdpbusds ymm, ymm, ymm
-//	src: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_dpbusds_epi32(__m256i src, __m256i a, __m256i b)
+//      AVX512_VNNI, AVX512VL: vpdpbusds ymm, ymm, ymm
+//      src: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX512VNNI_MM256_DPBUSDS_EPI32(src, a, b) VPDPBUSDS b, a, src
 
 
 // _mm_maskz_dpbusds_epi32
 //
-//	__m128i _mm_maskz_dpbusds_epi32(__mmask8 k, __m128i src, __m128i a, __m128i b)
-//	AVX512_VNNI, AVX512VL: vpdpbusds xmm {z}, xmm, xmm
-//	k: a K register
-//	src: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_maskz_dpbusds_epi32(__mmask8 k, __m128i src, __m128i a, __m128i b)
+//      AVX512_VNNI, AVX512VL: vpdpbusds xmm {z}, xmm, xmm
+//      k: a K register
+//      src: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define AVX512VNNI_MM_MASKZ_DPBUSDS_EPI32(k, src, a, b) VPDPBUSDS.Z b, a, k, src
 
 
 // _mm_mask_dpbusds_epi32
 //
-//	__m128i _mm_mask_dpbusds_epi32(__m128i src, __mmask8 k, __m128i a, __m128i b)
-//	AVX512_VNNI, AVX512VL: vpdpbusds xmm {k}, xmm, xmm
-//	src: an X register; it gets the result
-//	k: a K register
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_mask_dpbusds_epi32(__m128i src, __mmask8 k, __m128i a, __m128i b)
+//      AVX512_VNNI, AVX512VL: vpdpbusds xmm {k}, xmm, xmm
+//      src: an X register; it gets the result
+//      k: a K register
+//      a: an X register
+//      b: an X register
 #define AVX512VNNI_MM_MASK_DPBUSDS_EPI32(src, k, a, b) VPDPBUSDS b, a, k, src
 
 
 // _mm_dpbusds_epi32
 //
-//	__m128i _mm_dpbusds_epi32(__m128i src, __m128i a, __m128i b)
-//	AVX512_VNNI, AVX512VL: vpdpbusds xmm, xmm, xmm
-//	src: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_dpbusds_epi32(__m128i src, __m128i a, __m128i b)
+//      AVX512_VNNI, AVX512VL: vpdpbusds xmm, xmm, xmm
+//      src: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define AVX512VNNI_MM_DPBUSDS_EPI32(src, a, b) VPDPBUSDS b, a, src
 
 
 // _mm256_maskz_dpbusd_epi32
 //
-//	__m256i _mm256_maskz_dpbusd_epi32(__mmask8 k, __m256i src, __m256i a, __m256i b)
-//	AVX512_VNNI, AVX512VL: vpdpbusd ymm {z}, ymm, ymm
-//	k: a K register
-//	src: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_maskz_dpbusd_epi32(__mmask8 k, __m256i src, __m256i a, __m256i b)
+//      AVX512_VNNI, AVX512VL: vpdpbusd ymm {z}, ymm, ymm
+//      k: a K register
+//      src: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX512VNNI_MM256_MASKZ_DPBUSD_EPI32(k, src, a, b) VPDPBUSD.Z b, a, k, src
 
 
 // _mm256_mask_dpbusd_epi32
 //
-//	__m256i _mm256_mask_dpbusd_epi32(__m256i src, __mmask8 k, __m256i a, __m256i b)
-//	AVX512_VNNI, AVX512VL: vpdpbusd ymm {k}, ymm, ymm
-//	src: a Y register; it gets the result
-//	k: a K register
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_mask_dpbusd_epi32(__m256i src, __mmask8 k, __m256i a, __m256i b)
+//      AVX512_VNNI, AVX512VL: vpdpbusd ymm {k}, ymm, ymm
+//      src: a Y register; it gets the result
+//      k: a K register
+//      a: a Y register
+//      b: a Y register
 #define AVX512VNNI_MM256_MASK_DPBUSD_EPI32(src, k, a, b) VPDPBUSD b, a, k, src
 
 
 // _mm256_dpbusd_epi32
 //
-//	__m256i _mm256_dpbusd_epi32(__m256i src, __m256i a, __m256i b)
-//	AVX512_VNNI, AVX512VL: vpdpbusd ymm, ymm, ymm
-//	src: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_dpbusd_epi32(__m256i src, __m256i a, __m256i b)
+//      AVX512_VNNI, AVX512VL: vpdpbusd ymm, ymm, ymm
+//      src: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX512VNNI_MM256_DPBUSD_EPI32(src, a, b) VPDPBUSD b, a, src
 
 
 // _mm_maskz_dpbusd_epi32
 //
-//	__m128i _mm_maskz_dpbusd_epi32(__mmask8 k, __m128i src, __m128i a, __m128i b)
-//	AVX512_VNNI, AVX512VL: vpdpbusd xmm {z}, xmm, xmm
-//	k: a K register
-//	src: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_maskz_dpbusd_epi32(__mmask8 k, __m128i src, __m128i a, __m128i b)
+//      AVX512_VNNI, AVX512VL: vpdpbusd xmm {z}, xmm, xmm
+//      k: a K register
+//      src: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define AVX512VNNI_MM_MASKZ_DPBUSD_EPI32(k, src, a, b) VPDPBUSD.Z b, a, k, src
 
 
 // _mm_mask_dpbusd_epi32
 //
-//	__m128i _mm_mask_dpbusd_epi32(__m128i src, __mmask8 k, __m128i a, __m128i b)
-//	AVX512_VNNI, AVX512VL: vpdpbusd xmm {k}, xmm, xmm
-//	src: an X register; it gets the result
-//	k: a K register
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_mask_dpbusd_epi32(__m128i src, __mmask8 k, __m128i a, __m128i b)
+//      AVX512_VNNI, AVX512VL: vpdpbusd xmm {k}, xmm, xmm
+//      src: an X register; it gets the result
+//      k: a K register
+//      a: an X register
+//      b: an X register
 #define AVX512VNNI_MM_MASK_DPBUSD_EPI32(src, k, a, b) VPDPBUSD b, a, k, src
 
 
 // _mm_dpbusd_epi32
 //
-//	__m128i _mm_dpbusd_epi32(__m128i src, __m128i a, __m128i b)
-//	AVX512_VNNI, AVX512VL: vpdpbusd xmm, xmm, xmm
-//	src: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_dpbusd_epi32(__m128i src, __m128i a, __m128i b)
+//      AVX512_VNNI, AVX512VL: vpdpbusd xmm, xmm, xmm
+//      src: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define AVX512VNNI_MM_DPBUSD_EPI32(src, a, b) VPDPBUSD b, a, src
 
 
 // _mm512_maskz_dpwssds_epi32
 //
-//	__m512i _mm512_maskz_dpwssds_epi32(__mmask16 k, __m512i src, __m512i a, __m512i b)
-//	AVX512_VNNI: vpdpwssds zmm {z}, zmm, zmm
-//	k: a K register
-//	src: a Z register; it gets the result
-//	a: a Z register
-//	b: a Z register
+//      __m512i _mm512_maskz_dpwssds_epi32(__mmask16 k, __m512i src, __m512i a, __m512i b)
+//      AVX512_VNNI: vpdpwssds zmm {z}, zmm, zmm
+//      k: a K register
+//      src: a Z register; it gets the result
+//      a: a Z register
+//      b: a Z register
 #define AVX512VNNI_MM512_MASKZ_DPWSSDS_EPI32(k, src, a, b) VPDPWSSDS.Z b, a, k, src
 
 
 // _mm512_mask_dpwssds_epi32
 //
-//	__m512i _mm512_mask_dpwssds_epi32(__m512i src, __mmask16 k, __m512i a, __m512i b)
-//	AVX512_VNNI: vpdpwssds zmm {k}, zmm, zmm
-//	src: a Z register; it gets the result
-//	k: a K register
-//	a: a Z register
-//	b: a Z register
+//      __m512i _mm512_mask_dpwssds_epi32(__m512i src, __mmask16 k, __m512i a, __m512i b)
+//      AVX512_VNNI: vpdpwssds zmm {k}, zmm, zmm
+//      src: a Z register; it gets the result
+//      k: a K register
+//      a: a Z register
+//      b: a Z register
 #define AVX512VNNI_MM512_MASK_DPWSSDS_EPI32(src, k, a, b) VPDPWSSDS b, a, k, src
 
 
 // _mm512_dpwssds_epi32
 //
-//	__m512i _mm512_dpwssds_epi32(__m512i src, __m512i a, __m512i b)
-//	AVX512_VNNI: vpdpwssds zmm, zmm, zmm
-//	src: a Z register; it gets the result
-//	a: a Z register
-//	b: a Z register
+//      __m512i _mm512_dpwssds_epi32(__m512i src, __m512i a, __m512i b)
+//      AVX512_VNNI: vpdpwssds zmm, zmm, zmm
+//      src: a Z register; it gets the result
+//      a: a Z register
+//      b: a Z register
 #define AVX512VNNI_MM512_DPWSSDS_EPI32(src, a, b) VPDPWSSDS b, a, src
 
 
 // _mm512_maskz_dpwssd_epi32
 //
-//	__m512i _mm512_maskz_dpwssd_epi32(__mmask16 k, __m512i src, __m512i a, __m512i b)
-//	AVX512_VNNI: vpdpwssd zmm {z}, zmm, zmm
-//	k: a K register
-//	src: a Z register; it gets the result
-//	a: a Z register
-//	b: a Z register
+//      __m512i _mm512_maskz_dpwssd_epi32(__mmask16 k, __m512i src, __m512i a, __m512i b)
+//      AVX512_VNNI: vpdpwssd zmm {z}, zmm, zmm
+//      k: a K register
+//      src: a Z register; it gets the result
+//      a: a Z register
+//      b: a Z register
 #define AVX512VNNI_MM512_MASKZ_DPWSSD_EPI32(k, src, a, b) VPDPWSSD.Z b, a, k, src
 
 
 // _mm512_mask_dpwssd_epi32
 //
-//	__m512i _mm512_mask_dpwssd_epi32(__m512i src, __mmask16 k, __m512i a, __m512i b)
-//	AVX512_VNNI: vpdpwssd zmm {k}, zmm, zmm
-//	src: a Z register; it gets the result
-//	k: a K register
-//	a: a Z register
-//	b: a Z register
+//      __m512i _mm512_mask_dpwssd_epi32(__m512i src, __mmask16 k, __m512i a, __m512i b)
+//      AVX512_VNNI: vpdpwssd zmm {k}, zmm, zmm
+//      src: a Z register; it gets the result
+//      k: a K register
+//      a: a Z register
+//      b: a Z register
 #define AVX512VNNI_MM512_MASK_DPWSSD_EPI32(src, k, a, b) VPDPWSSD b, a, k, src
 
 
 // _mm512_dpwssd_epi32
 //
-//	__m512i _mm512_dpwssd_epi32(__m512i src, __m512i a, __m512i b)
-//	AVX512_VNNI: vpdpwssd zmm, zmm, zmm
-//	src: a Z register; it gets the result
-//	a: a Z register
-//	b: a Z register
+//      __m512i _mm512_dpwssd_epi32(__m512i src, __m512i a, __m512i b)
+//      AVX512_VNNI: vpdpwssd zmm, zmm, zmm
+//      src: a Z register; it gets the result
+//      a: a Z register
+//      b: a Z register
 #define AVX512VNNI_MM512_DPWSSD_EPI32(src, a, b) VPDPWSSD b, a, src
 
 
 // _mm512_maskz_dpbusds_epi32
 //
-//	__m512i _mm512_maskz_dpbusds_epi32(__mmask16 k, __m512i src, __m512i a, __m512i b)
-//	AVX512_VNNI: vpdpbusds zmm {z}, zmm, zmm
-//	k: a K register
-//	src: a Z register; it gets the result
-//	a: a Z register
-//	b: a Z register
+//      __m512i _mm512_maskz_dpbusds_epi32(__mmask16 k, __m512i src, __m512i a, __m512i b)
+//      AVX512_VNNI: vpdpbusds zmm {z}, zmm, zmm
+//      k: a K register
+//      src: a Z register; it gets the result
+//      a: a Z register
+//      b: a Z register
 #define AVX512VNNI_MM512_MASKZ_DPBUSDS_EPI32(k, src, a, b) VPDPBUSDS.Z b, a, k, src
 
 
 // _mm512_mask_dpbusds_epi32
 //
-//	__m512i _mm512_mask_dpbusds_epi32(__m512i src, __mmask16 k, __m512i a, __m512i b)
-//	AVX512_VNNI: vpdpbusds zmm {k}, zmm, zmm
-//	src: a Z register; it gets the result
-//	k: a K register
-//	a: a Z register
-//	b: a Z register
+//      __m512i _mm512_mask_dpbusds_epi32(__m512i src, __mmask16 k, __m512i a, __m512i b)
+//      AVX512_VNNI: vpdpbusds zmm {k}, zmm, zmm
+//      src: a Z register; it gets the result
+//      k: a K register
+//      a: a Z register
+//      b: a Z register
 #define AVX512VNNI_MM512_MASK_DPBUSDS_EPI32(src, k, a, b) VPDPBUSDS b, a, k, src
 
 
 // _mm512_dpbusds_epi32
 //
-//	__m512i _mm512_dpbusds_epi32(__m512i src, __m512i a, __m512i b)
-//	AVX512_VNNI: vpdpbusds zmm, zmm, zmm
-//	src: a Z register; it gets the result
-//	a: a Z register
-//	b: a Z register
+//      __m512i _mm512_dpbusds_epi32(__m512i src, __m512i a, __m512i b)
+//      AVX512_VNNI: vpdpbusds zmm, zmm, zmm
+//      src: a Z register; it gets the result
+//      a: a Z register
+//      b: a Z register
 #define AVX512VNNI_MM512_DPBUSDS_EPI32(src, a, b) VPDPBUSDS b, a, src
 
 
 // _mm512_maskz_dpbusd_epi32
 //
-//	__m512i _mm512_maskz_dpbusd_epi32(__mmask16 k, __m512i src, __m512i a, __m512i b)
-//	AVX512_VNNI: vpdpbusd zmm {z}, zmm, zmm
-//	k: a K register
-//	src: a Z register; it gets the result
-//	a: a Z register
-//	b: a Z register
+//      __m512i _mm512_maskz_dpbusd_epi32(__mmask16 k, __m512i src, __m512i a, __m512i b)
+//      AVX512_VNNI: vpdpbusd zmm {z}, zmm, zmm
+//      k: a K register
+//      src: a Z register; it gets the result
+//      a: a Z register
+//      b: a Z register
 #define AVX512VNNI_MM512_MASKZ_DPBUSD_EPI32(k, src, a, b) VPDPBUSD.Z b, a, k, src
 
 
 // _mm512_mask_dpbusd_epi32
 //
-//	__m512i _mm512_mask_dpbusd_epi32(__m512i src, __mmask16 k, __m512i a, __m512i b)
-//	AVX512_VNNI: vpdpbusd zmm {k}, zmm, zmm
-//	src: a Z register; it gets the result
-//	k: a K register
-//	a: a Z register
-//	b: a Z register
+//      __m512i _mm512_mask_dpbusd_epi32(__m512i src, __mmask16 k, __m512i a, __m512i b)
+//      AVX512_VNNI: vpdpbusd zmm {k}, zmm, zmm
+//      src: a Z register; it gets the result
+//      k: a K register
+//      a: a Z register
+//      b: a Z register
 #define AVX512VNNI_MM512_MASK_DPBUSD_EPI32(src, k, a, b) VPDPBUSD b, a, k, src
 
 
 // _mm512_dpbusd_epi32
 //
-//	__m512i _mm512_dpbusd_epi32(__m512i src, __m512i a, __m512i b)
-//	AVX512_VNNI: vpdpbusd zmm, zmm, zmm
-//	src: a Z register; it gets the result
-//	a: a Z register
-//	b: a Z register
+//      __m512i _mm512_dpbusd_epi32(__m512i src, __m512i a, __m512i b)
+//      AVX512_VNNI: vpdpbusd zmm, zmm, zmm
+//      src: a Z register; it gets the result
+//      a: a Z register
+//      b: a Z register
 #define AVX512VNNI_MM512_DPBUSD_EPI32(src, a, b) VPDPBUSD b, a, src
 

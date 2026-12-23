@@ -41,718 +41,718 @@
 
 // _mm_abs_pi8
 //
-//	__m64 _mm_abs_pi8(__m64 a)
-//	SSSE3: pabsb mm, mm
-//	The Go assembler has no form of pabsb, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define SSSE3_MM_ABS_PI8(dst, a) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0x1c; \
-	BYTE $(0xc0 ^ ((((dst)>>0)&1)*0x09) ^ ((((dst)>>1)&1)*0x12) ^ ((((dst)>>2)&1)*0x24))
+//      __m64 _mm_abs_pi8(__m64 a)
+//      SSSE3: pabsb mm, mm
+//      The Go assembler has no form of pabsb, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define SSSE3_MM_ABS_PI8(dst, a)                                                             \
+        BYTE $0xf2                                                                           \
+        BYTE $(0x40 ^ (((a)&8)>>3))                                                          \
+        BYTE $0x0f                                                                           \
+        BYTE $0xd6                                                                           \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))                                              \
+        BYTE $0x40                                                                           \
+        BYTE $0x0f                                                                           \
+        BYTE $0x38                                                                           \
+        BYTE $0x1c                                                                           \
+        BYTE $(0xc0 ^ ((((dst)>>0)&1)*0x09) ^ ((((dst)>>1)&1)*0x12) ^ ((((dst)>>2)&1)*0x24))
 
 
 // _mm_abs_epi8
 //
-//	__m128i _mm_abs_epi8(__m128i a)
-//	SSSE3: pabsb xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_abs_epi8(__m128i a)
+//      SSSE3: pabsb xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSSE3_MM_ABS_EPI8(dst, a) PABSB a, dst
 
 
 // _mm_abs_epi8
 //
-//	__m128i _mm_abs_epi8(__m128i a)
-//	SSSE3: pabsb xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_abs_epi8(__m128i a)
+//      SSSE3: pabsb xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSSE3_MM_ABS_EPI8_VEX(dst, a) VPABSB a, dst
 
 
 // _mm_abs_pi16
 //
-//	__m64 _mm_abs_pi16(__m64 a)
-//	SSSE3: pabsw mm, mm
-//	The Go assembler has no form of pabsw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define SSSE3_MM_ABS_PI16(dst, a) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0x1d; \
-	BYTE $(0xc0 ^ ((((dst)>>0)&1)*0x09) ^ ((((dst)>>1)&1)*0x12) ^ ((((dst)>>2)&1)*0x24))
+//      __m64 _mm_abs_pi16(__m64 a)
+//      SSSE3: pabsw mm, mm
+//      The Go assembler has no form of pabsw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define SSSE3_MM_ABS_PI16(dst, a)                                                            \
+        BYTE $0xf2                                                                           \
+        BYTE $(0x40 ^ (((a)&8)>>3))                                                          \
+        BYTE $0x0f                                                                           \
+        BYTE $0xd6                                                                           \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))                                              \
+        BYTE $0x40                                                                           \
+        BYTE $0x0f                                                                           \
+        BYTE $0x38                                                                           \
+        BYTE $0x1d                                                                           \
+        BYTE $(0xc0 ^ ((((dst)>>0)&1)*0x09) ^ ((((dst)>>1)&1)*0x12) ^ ((((dst)>>2)&1)*0x24))
 
 
 // _mm_abs_epi16
 //
-//	__m128i _mm_abs_epi16(__m128i a)
-//	SSSE3: pabsw xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_abs_epi16(__m128i a)
+//      SSSE3: pabsw xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSSE3_MM_ABS_EPI16(dst, a) PABSW a, dst
 
 
 // _mm_abs_epi16
 //
-//	__m128i _mm_abs_epi16(__m128i a)
-//	SSSE3: pabsw xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_abs_epi16(__m128i a)
+//      SSSE3: pabsw xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSSE3_MM_ABS_EPI16_VEX(dst, a) VPABSW a, dst
 
 
 // _mm_abs_pi32
 //
-//	__m64 _mm_abs_pi32(__m64 a)
-//	SSSE3: pabsd mm, mm
-//	The Go assembler has no form of pabsd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define SSSE3_MM_ABS_PI32(dst, a) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0x1e; \
-	BYTE $(0xc0 ^ ((((dst)>>0)&1)*0x09) ^ ((((dst)>>1)&1)*0x12) ^ ((((dst)>>2)&1)*0x24))
+//      __m64 _mm_abs_pi32(__m64 a)
+//      SSSE3: pabsd mm, mm
+//      The Go assembler has no form of pabsd, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define SSSE3_MM_ABS_PI32(dst, a)                                                            \
+        BYTE $0xf2                                                                           \
+        BYTE $(0x40 ^ (((a)&8)>>3))                                                          \
+        BYTE $0x0f                                                                           \
+        BYTE $0xd6                                                                           \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))                                              \
+        BYTE $0x40                                                                           \
+        BYTE $0x0f                                                                           \
+        BYTE $0x38                                                                           \
+        BYTE $0x1e                                                                           \
+        BYTE $(0xc0 ^ ((((dst)>>0)&1)*0x09) ^ ((((dst)>>1)&1)*0x12) ^ ((((dst)>>2)&1)*0x24))
 
 
 // _mm_abs_epi32
 //
-//	__m128i _mm_abs_epi32(__m128i a)
-//	SSSE3: pabsd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_abs_epi32(__m128i a)
+//      SSSE3: pabsd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSSE3_MM_ABS_EPI32(dst, a) PABSD a, dst
 
 
 // _mm_abs_epi32
 //
-//	__m128i _mm_abs_epi32(__m128i a)
-//	SSSE3: pabsd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_abs_epi32(__m128i a)
+//      SSSE3: pabsd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSSE3_MM_ABS_EPI32_VEX(dst, a) VPABSD a, dst
 
 
 // _mm_shuffle_epi8
 //
-//	__m128i _mm_shuffle_epi8(__m128i a, __m128i b)
-//	SSSE3: pshufb xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_shuffle_epi8(__m128i a, __m128i b)
+//      SSSE3: pshufb xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSSE3_MM_SHUFFLE_EPI8(a, b) PSHUFB b, a
 
 
 // _mm_shuffle_epi8
 //
-//	__m128i _mm_shuffle_epi8(__m128i a, __m128i b)
-//	SSSE3: pshufb xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_shuffle_epi8(__m128i a, __m128i b)
+//      SSSE3: pshufb xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSSE3_MM_SHUFFLE_EPI8_VEX(dst, a, b) VPSHUFB b, a, dst
 
 
 // _mm_shuffle_pi8
 //
-//	__m64 _mm_shuffle_pi8(__m64 a, __m64 b)
-//	SSSE3: pshufb mm, mm
-//	The Go assembler has no form of pshufb, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSSE3_MM_SHUFFLE_PI8(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0x00; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_shuffle_pi8(__m64 a, __m64 b)
+//      SSSE3: pshufb mm, mm
+//      The Go assembler has no form of pshufb, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSSE3_MM_SHUFFLE_PI8(dst, a, b, t0)      \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0x38                               \
+        BYTE $0x00                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_alignr_epi8
 //
-//	__m128i _mm_alignr_epi8(__m128i a, __m128i b, int imm8)
-//	SSSE3: palignr xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
-//	imm8: a constant
+//      __m128i _mm_alignr_epi8(__m128i a, __m128i b, int imm8)
+//      SSSE3: palignr xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
+//      imm8: a constant
 #define SSSE3_MM_ALIGNR_EPI8(a, b, imm8) PALIGNR $(imm8), b, a
 
 
 // _mm_alignr_epi8
 //
-//	__m128i _mm_alignr_epi8(__m128i a, __m128i b, int imm8)
-//	SSSE3: palignr xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
-//	imm8: a constant
+//      __m128i _mm_alignr_epi8(__m128i a, __m128i b, int imm8)
+//      SSSE3: palignr xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
+//      imm8: a constant
 #define SSSE3_MM_ALIGNR_EPI8_VEX(dst, a, b, imm8) VPALIGNR $(imm8), b, a, dst
 
 
 // _mm_alignr_pi8
 //
-//	__m64 _mm_alignr_pi8(__m64 a, __m64 b, int imm8)
-//	SSSE3: palignr mm, mm, imm8
-//	The Go assembler has no form of palignr, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	imm8: a constant
-//	t0: the number of an M register, 0 to 7
+//      __m64 _mm_alignr_pi8(__m64 a, __m64 b, int imm8)
+//      SSSE3: palignr mm, mm, imm8
+//      The Go assembler has no form of palignr, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      imm8: a constant
+//      t0: the number of an M register, 0 to 7
 #define SSSE3_MM_ALIGNR_PI8(dst, a, b, imm8, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x3a; \
-	BYTE $0x0f; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7)); \
-	BYTE $(0x00 ^ (((imm8))&255))
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0x3a                               \
+        BYTE $0x0f                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7)) \
+        BYTE $(0x00 ^ (((imm8))&255))
 
 
 // _mm_hadd_epi16
 //
-//	__m128i _mm_hadd_epi16(__m128i a, __m128i b)
-//	SSSE3: phaddw xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_hadd_epi16(__m128i a, __m128i b)
+//      SSSE3: phaddw xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSSE3_MM_HADD_EPI16(a, b) PHADDW b, a
 
 
 // _mm_hadd_epi16
 //
-//	__m128i _mm_hadd_epi16(__m128i a, __m128i b)
-//	SSSE3: phaddw xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_hadd_epi16(__m128i a, __m128i b)
+//      SSSE3: phaddw xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSSE3_MM_HADD_EPI16_VEX(dst, a, b) VPHADDW b, a, dst
 
 
 // _mm_hadds_epi16
 //
-//	__m128i _mm_hadds_epi16(__m128i a, __m128i b)
-//	SSSE3: phaddsw xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_hadds_epi16(__m128i a, __m128i b)
+//      SSSE3: phaddsw xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSSE3_MM_HADDS_EPI16(a, b) PHADDSW b, a
 
 
 // _mm_hadds_epi16
 //
-//	__m128i _mm_hadds_epi16(__m128i a, __m128i b)
-//	SSSE3: phaddsw xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_hadds_epi16(__m128i a, __m128i b)
+//      SSSE3: phaddsw xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSSE3_MM_HADDS_EPI16_VEX(dst, a, b) VPHADDSW b, a, dst
 
 
 // _mm_hadd_epi32
 //
-//	__m128i _mm_hadd_epi32(__m128i a, __m128i b)
-//	SSSE3: phaddd xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_hadd_epi32(__m128i a, __m128i b)
+//      SSSE3: phaddd xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSSE3_MM_HADD_EPI32(a, b) PHADDD b, a
 
 
 // _mm_hadd_epi32
 //
-//	__m128i _mm_hadd_epi32(__m128i a, __m128i b)
-//	SSSE3: phaddd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_hadd_epi32(__m128i a, __m128i b)
+//      SSSE3: phaddd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSSE3_MM_HADD_EPI32_VEX(dst, a, b) VPHADDD b, a, dst
 
 
 // _mm_hadd_pi16
 //
-//	__m64 _mm_hadd_pi16(__m64 a, __m64 b)
-//	SSSE3: phaddw mm, mm
-//	The Go assembler has no form of phaddw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSSE3_MM_HADD_PI16(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0x01; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_hadd_pi16(__m64 a, __m64 b)
+//      SSSE3: phaddw mm, mm
+//      The Go assembler has no form of phaddw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSSE3_MM_HADD_PI16(dst, a, b, t0)        \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0x38                               \
+        BYTE $0x01                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_hadd_pi32
 //
-//	__m64 _mm_hadd_pi32(__m64 a, __m64 b)
-//	SSSE3: phaddw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_hadd_pi32(__m64 a, __m64 b)
+//      SSSE3: phaddw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define SSSE3_MM_HADD_PI32(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PHADDD t0, dst
+        MOVQ a, dst                       \
+        MOVQ b, t0                        \
+        PHADDD t0, dst
 
 
 // _mm_hadds_pi16
 //
-//	__m64 _mm_hadds_pi16(__m64 a, __m64 b)
-//	SSSE3: phaddsw mm, mm
-//	The Go assembler has no form of phaddsw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSSE3_MM_HADDS_PI16(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0x03; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_hadds_pi16(__m64 a, __m64 b)
+//      SSSE3: phaddsw mm, mm
+//      The Go assembler has no form of phaddsw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSSE3_MM_HADDS_PI16(dst, a, b, t0)       \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0x38                               \
+        BYTE $0x03                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_hsub_epi16
 //
-//	__m128i _mm_hsub_epi16(__m128i a, __m128i b)
-//	SSSE3: phsubw xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_hsub_epi16(__m128i a, __m128i b)
+//      SSSE3: phsubw xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSSE3_MM_HSUB_EPI16(a, b) PHSUBW b, a
 
 
 // _mm_hsub_epi16
 //
-//	__m128i _mm_hsub_epi16(__m128i a, __m128i b)
-//	SSSE3: phsubw xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_hsub_epi16(__m128i a, __m128i b)
+//      SSSE3: phsubw xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSSE3_MM_HSUB_EPI16_VEX(dst, a, b) VPHSUBW b, a, dst
 
 
 // _mm_hsubs_epi16
 //
-//	__m128i _mm_hsubs_epi16(__m128i a, __m128i b)
-//	SSSE3: phsubsw xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_hsubs_epi16(__m128i a, __m128i b)
+//      SSSE3: phsubsw xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSSE3_MM_HSUBS_EPI16(a, b) PHSUBSW b, a
 
 
 // _mm_hsubs_epi16
 //
-//	__m128i _mm_hsubs_epi16(__m128i a, __m128i b)
-//	SSSE3: phsubsw xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_hsubs_epi16(__m128i a, __m128i b)
+//      SSSE3: phsubsw xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSSE3_MM_HSUBS_EPI16_VEX(dst, a, b) VPHSUBSW b, a, dst
 
 
 // _mm_hsub_epi32
 //
-//	__m128i _mm_hsub_epi32(__m128i a, __m128i b)
-//	SSSE3: phsubd xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_hsub_epi32(__m128i a, __m128i b)
+//      SSSE3: phsubd xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSSE3_MM_HSUB_EPI32(a, b) PHSUBD b, a
 
 
 // _mm_hsub_epi32
 //
-//	__m128i _mm_hsub_epi32(__m128i a, __m128i b)
-//	SSSE3: phsubd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_hsub_epi32(__m128i a, __m128i b)
+//      SSSE3: phsubd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSSE3_MM_HSUB_EPI32_VEX(dst, a, b) VPHSUBD b, a, dst
 
 
 // _mm_hsub_pi16
 //
-//	__m64 _mm_hsub_pi16(__m64 a, __m64 b)
-//	SSSE3: phsubw mm, mm
-//	The Go assembler has no form of phsubw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSSE3_MM_HSUB_PI16(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0x05; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_hsub_pi16(__m64 a, __m64 b)
+//      SSSE3: phsubw mm, mm
+//      The Go assembler has no form of phsubw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSSE3_MM_HSUB_PI16(dst, a, b, t0)        \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0x38                               \
+        BYTE $0x05                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_hsub_pi32
 //
-//	__m64 _mm_hsub_pi32(__m64 a, __m64 b)
-//	SSSE3: phsubd mm, mm
-//	The Go assembler has no form of phsubd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSSE3_MM_HSUB_PI32(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0x06; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_hsub_pi32(__m64 a, __m64 b)
+//      SSSE3: phsubd mm, mm
+//      The Go assembler has no form of phsubd, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSSE3_MM_HSUB_PI32(dst, a, b, t0)        \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0x38                               \
+        BYTE $0x06                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_hsubs_pi16
 //
-//	__m64 _mm_hsubs_pi16(__m64 a, __m64 b)
-//	SSSE3: phsubsw mm, mm
-//	The Go assembler has no form of phsubsw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSSE3_MM_HSUBS_PI16(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0x07; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_hsubs_pi16(__m64 a, __m64 b)
+//      SSSE3: phsubsw mm, mm
+//      The Go assembler has no form of phsubsw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSSE3_MM_HSUBS_PI16(dst, a, b, t0)       \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0x38                               \
+        BYTE $0x07                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_maddubs_epi16
 //
-//	__m128i _mm_maddubs_epi16(__m128i a, __m128i b)
-//	SSSE3: pmaddubsw xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_maddubs_epi16(__m128i a, __m128i b)
+//      SSSE3: pmaddubsw xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSSE3_MM_MADDUBS_EPI16(a, b) PMADDUBSW b, a
 
 
 // _mm_maddubs_epi16
 //
-//	__m128i _mm_maddubs_epi16(__m128i a, __m128i b)
-//	SSSE3: pmaddubsw xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_maddubs_epi16(__m128i a, __m128i b)
+//      SSSE3: pmaddubsw xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSSE3_MM_MADDUBS_EPI16_VEX(dst, a, b) VPMADDUBSW b, a, dst
 
 
 // _mm_maddubs_pi16
 //
-//	__m64 _mm_maddubs_pi16(__m64 a, __m64 b)
-//	SSSE3: pmaddubsw mm, mm
-//	The Go assembler has no form of pmaddubsw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSSE3_MM_MADDUBS_PI16(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0x04; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_maddubs_pi16(__m64 a, __m64 b)
+//      SSSE3: pmaddubsw mm, mm
+//      The Go assembler has no form of pmaddubsw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSSE3_MM_MADDUBS_PI16(dst, a, b, t0)     \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0x38                               \
+        BYTE $0x04                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_mulhrs_epi16
 //
-//	__m128i _mm_mulhrs_epi16(__m128i a, __m128i b)
-//	SSSE3: pmulhrsw xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_mulhrs_epi16(__m128i a, __m128i b)
+//      SSSE3: pmulhrsw xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSSE3_MM_MULHRS_EPI16(a, b) PMULHRSW b, a
 
 
 // _mm_mulhrs_epi16
 //
-//	__m128i _mm_mulhrs_epi16(__m128i a, __m128i b)
-//	SSSE3: pmulhrsw xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_mulhrs_epi16(__m128i a, __m128i b)
+//      SSSE3: pmulhrsw xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSSE3_MM_MULHRS_EPI16_VEX(dst, a, b) VPMULHRSW b, a, dst
 
 
 // _mm_mulhrs_pi16
 //
-//	__m64 _mm_mulhrs_pi16(__m64 a, __m64 b)
-//	SSSE3: pmulhrsw mm, mm
-//	The Go assembler has no form of pmulhrsw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSSE3_MM_MULHRS_PI16(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0x0b; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_mulhrs_pi16(__m64 a, __m64 b)
+//      SSSE3: pmulhrsw mm, mm
+//      The Go assembler has no form of pmulhrsw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSSE3_MM_MULHRS_PI16(dst, a, b, t0)      \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7))   \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))  \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0x38                               \
+        BYTE $0x0b                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_sign_epi8
 //
-//	__m128i _mm_sign_epi8(__m128i a, __m128i b)
-//	SSSE3: psignb xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_sign_epi8(__m128i a, __m128i b)
+//      SSSE3: psignb xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSSE3_MM_SIGN_EPI8(a, b) PSIGNB b, a
 
 
 // _mm_sign_epi8
 //
-//	__m128i _mm_sign_epi8(__m128i a, __m128i b)
-//	SSSE3: psignb xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_sign_epi8(__m128i a, __m128i b)
+//      SSSE3: psignb xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSSE3_MM_SIGN_EPI8_VEX(dst, a, b) VPSIGNB b, a, dst
 
 
 // _mm_sign_epi16
 //
-//	__m128i _mm_sign_epi16(__m128i a, __m128i b)
-//	SSSE3: psignw xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_sign_epi16(__m128i a, __m128i b)
+//      SSSE3: psignw xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSSE3_MM_SIGN_EPI16(a, b) PSIGNW b, a
 
 
 // _mm_sign_epi16
 //
-//	__m128i _mm_sign_epi16(__m128i a, __m128i b)
-//	SSSE3: psignw xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_sign_epi16(__m128i a, __m128i b)
+//      SSSE3: psignw xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSSE3_MM_SIGN_EPI16_VEX(dst, a, b) VPSIGNW b, a, dst
 
 
 // _mm_sign_epi32
 //
-//	__m128i _mm_sign_epi32(__m128i a, __m128i b)
-//	SSSE3: psignd xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_sign_epi32(__m128i a, __m128i b)
+//      SSSE3: psignd xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSSE3_MM_SIGN_EPI32(a, b) PSIGND b, a
 
 
 // _mm_sign_epi32
 //
-//	__m128i _mm_sign_epi32(__m128i a, __m128i b)
-//	SSSE3: psignd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_sign_epi32(__m128i a, __m128i b)
+//      SSSE3: psignd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSSE3_MM_SIGN_EPI32_VEX(dst, a, b) VPSIGND b, a, dst
 
 
 // _mm_sign_pi8
 //
-//	__m64 _mm_sign_pi8(__m64 a, __m64 b)
-//	SSSE3: psignb mm, mm
-//	The Go assembler has no form of psignb, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSSE3_MM_SIGN_PI8(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0x08; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_sign_pi8(__m64 a, __m64 b)
+//      SSSE3: psignb mm, mm
+//      The Go assembler has no form of psignb, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSSE3_MM_SIGN_PI8(dst, a, b, t0)         \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0x38                               \
+        BYTE $0x08                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_sign_pi16
 //
-//	__m64 _mm_sign_pi16(__m64 a, __m64 b)
-//	SSSE3: psignw mm, mm
-//	The Go assembler has no form of psignw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSSE3_MM_SIGN_PI16(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0x09; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_sign_pi16(__m64 a, __m64 b)
+//      SSSE3: psignw mm, mm
+//      The Go assembler has no form of psignw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSSE3_MM_SIGN_PI16(dst, a, b, t0)        \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0x38                               \
+        BYTE $0x09                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_sign_pi32
 //
-//	__m64 _mm_sign_pi32(__m64 a, __m64 b)
-//	SSSE3: psignd mm, mm
-//	The Go assembler has no form of psignd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSSE3_MM_SIGN_PI32(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0x0a; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_sign_pi32(__m64 a, __m64 b)
+//      SSSE3: psignd mm, mm
+//      The Go assembler has no form of psignd, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSSE3_MM_SIGN_PI32(dst, a, b, t0)        \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0x38                               \
+        BYTE $0x0a                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 

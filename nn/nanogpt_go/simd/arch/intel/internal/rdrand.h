@@ -41,43 +41,43 @@
 
 // _rdrand16_step
 //
-//	int _rdrand16_step(unsigned short* val)
-//	RDRAND: rdrand r16
-//	dst: a general register; it gets the result
-//	val: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	t0: a general register
+//      int _rdrand16_step(unsigned short* val)
+//      RDRAND: rdrand r16
+//      dst: a general register; it gets the result
+//      val: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      t0: a general register
 #define RDRAND_RDRAND16_STEP(dst, val, t0) \
-	RDRANDW dst; \
-	MOVQ $1, t0; \
-	MOVW dst, val; \
-	MOVWLZX dst, dst; \
-	CMOVLCS t0, dst
+        RDRANDW dst                        \
+        MOVQ $1, t0                        \
+        MOVW dst, val                      \
+        MOVWLZX dst, dst                   \
+        CMOVLCS t0, dst
 
 
 // _rdrand32_step
 //
-//	int _rdrand32_step(unsigned int* val)
-//	RDRAND: rdrand r32
-//	dst: a general register; it gets the result
-//	val: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	t0: a general register
+//      int _rdrand32_step(unsigned int* val)
+//      RDRAND: rdrand r32
+//      dst: a general register; it gets the result
+//      val: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      t0: a general register
 #define RDRAND_RDRAND32_STEP(dst, val, t0) \
-	RDRANDL dst; \
-	MOVQ $1, t0; \
-	MOVL dst, val; \
-	CMOVLCS t0, dst
+        RDRANDL dst                        \
+        MOVQ $1, t0                        \
+        MOVL dst, val                      \
+        CMOVLCS t0, dst
 
 
 // _rdrand64_step
 //
-//	int _rdrand64_step(unsigned __int64* val)
-//	RDRAND: rdrand r64
-//	dst: a general register; it gets the result
-//	val: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	t0: a general register
+//      int _rdrand64_step(unsigned __int64* val)
+//      RDRAND: rdrand r64
+//      dst: a general register; it gets the result
+//      val: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      t0: a general register
 #define RDRAND_RDRAND64_STEP(dst, val, t0) \
-	RDRANDQ dst; \
-	MOVQ $1, t0; \
-	MOVQ dst, val; \
-	CMOVLCS t0, dst
+        RDRANDQ dst                        \
+        MOVQ $1, t0                        \
+        MOVQ dst, val                      \
+        CMOVLCS t0, dst
 

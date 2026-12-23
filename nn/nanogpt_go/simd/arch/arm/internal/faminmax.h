@@ -28,120 +28,120 @@
 
 // vamax_f16
 //
-//	float16x4_t vamax_f16(float16x4_t vn, float16x4_t vm)
-//	faminmax: famax Vd.4H,Vn.4H,Vm.4H
-//	The Go assembler has no form of famax, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
+//      float16x4_t vamax_f16(float16x4_t vn, float16x4_t vm)
+//      faminmax: famax Vd.4H,Vn.4H,Vm.4H
+//      The Go assembler has no form of famax, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
 #define FAMINMAX_VAMAX_F16(result, vn, vm) WORD $(0x0ec01c00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
 // vamaxq_f16
 //
-//	float16x8_t vamaxq_f16(float16x8_t vn, float16x8_t vm)
-//	faminmax: famax Vd.8H,Vn.8H,Vm.8H
-//	The Go assembler has no form of famax, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
+//      float16x8_t vamaxq_f16(float16x8_t vn, float16x8_t vm)
+//      faminmax: famax Vd.8H,Vn.8H,Vm.8H
+//      The Go assembler has no form of famax, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
 #define FAMINMAX_VAMAXQ_F16(result, vn, vm) WORD $(0x4ec01c00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
 // vamax_f32
 //
-//	float32x2_t vamax_f32(float32x2_t vn, float32x2_t vm)
-//	faminmax: famax Vd.2S,Vn.2S,Vm.2S
-//	The Go assembler has no form of famax, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
+//      float32x2_t vamax_f32(float32x2_t vn, float32x2_t vm)
+//      faminmax: famax Vd.2S,Vn.2S,Vm.2S
+//      The Go assembler has no form of famax, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
 #define FAMINMAX_VAMAX_F32(result, vn, vm) WORD $(0x0ea0dc00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
 // vamaxq_f32
 //
-//	float32x4_t vamaxq_f32(float32x4_t vn, float32x4_t vm)
-//	faminmax: famax Vd.4S,Vn.4S,Vm.4S
-//	The Go assembler has no form of famax, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
+//      float32x4_t vamaxq_f32(float32x4_t vn, float32x4_t vm)
+//      faminmax: famax Vd.4S,Vn.4S,Vm.4S
+//      The Go assembler has no form of famax, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
 #define FAMINMAX_VAMAXQ_F32(result, vn, vm) WORD $(0x4ea0dc00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
 // vamaxq_f64
 //
-//	float64x2_t vamaxq_f64(float64x2_t vn, float64x2_t vm)
-//	faminmax: famax Vd.2D,Vn.2D,Vm.2D
-//	The Go assembler has no form of famax, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
+//      float64x2_t vamaxq_f64(float64x2_t vn, float64x2_t vm)
+//      faminmax: famax Vd.2D,Vn.2D,Vm.2D
+//      The Go assembler has no form of famax, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
 #define FAMINMAX_VAMAXQ_F64(result, vn, vm) WORD $(0x4ee0dc00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
 // vamin_f16
 //
-//	float16x4_t vamin_f16(float16x4_t vn, float16x4_t vm)
-//	faminmax: famin Vd.4H,Vn.4H,Vm.4H
-//	The Go assembler has no form of famin, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
+//      float16x4_t vamin_f16(float16x4_t vn, float16x4_t vm)
+//      faminmax: famin Vd.4H,Vn.4H,Vm.4H
+//      The Go assembler has no form of famin, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
 #define FAMINMAX_VAMIN_F16(result, vn, vm) WORD $(0x2ec01c00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
 // vaminq_f16
 //
-//	float16x8_t vaminq_f16(float16x8_t vn, float16x8_t vm)
-//	faminmax: famin Vd.8H,Vn.8H,Vm.8H
-//	The Go assembler has no form of famin, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
+//      float16x8_t vaminq_f16(float16x8_t vn, float16x8_t vm)
+//      faminmax: famin Vd.8H,Vn.8H,Vm.8H
+//      The Go assembler has no form of famin, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
 #define FAMINMAX_VAMINQ_F16(result, vn, vm) WORD $(0x6ec01c00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
 // vamin_f32
 //
-//	float32x2_t vamin_f32(float32x2_t vn, float32x2_t vm)
-//	faminmax: famin Vd.2S,Vn.2S,Vm.2S
-//	The Go assembler has no form of famin, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
+//      float32x2_t vamin_f32(float32x2_t vn, float32x2_t vm)
+//      faminmax: famin Vd.2S,Vn.2S,Vm.2S
+//      The Go assembler has no form of famin, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
 #define FAMINMAX_VAMIN_F32(result, vn, vm) WORD $(0x2ea0dc00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
 // vaminq_f32
 //
-//	float32x4_t vaminq_f32(float32x4_t vn, float32x4_t vm)
-//	faminmax: famin Vd.4S,Vn.4S,Vm.4S
-//	The Go assembler has no form of famin, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
+//      float32x4_t vaminq_f32(float32x4_t vn, float32x4_t vm)
+//      faminmax: famin Vd.4S,Vn.4S,Vm.4S
+//      The Go assembler has no form of famin, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
 #define FAMINMAX_VAMINQ_F32(result, vn, vm) WORD $(0x6ea0dc00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 
 
 // vaminq_f64
 //
-//	float64x2_t vaminq_f64(float64x2_t vn, float64x2_t vm)
-//	faminmax: famin Vd.2D,Vn.2D,Vm.2D
-//	The Go assembler has no form of famin, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	vn: the number of a V register, 0 to 31
-//	vm: the number of a V register, 0 to 31
+//      float64x2_t vaminq_f64(float64x2_t vn, float64x2_t vm)
+//      faminmax: famin Vd.2D,Vn.2D,Vm.2D
+//      The Go assembler has no form of famin, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      vn: the number of a V register, 0 to 31
+//      vm: the number of a V register, 0 to 31
 #define FAMINMAX_VAMINQ_F64(result, vn, vm) WORD $(0x6ee0dc00|((result)&31)|(((vn)&31)<<5)|(((vm)&31)<<16))
 

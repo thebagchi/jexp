@@ -46,57 +46,57 @@ GLOBL expc<>(SB), RODATA|NOPTR, $48
 
 // func ExpSumNEONAsm(x []float32, m, scale float32) float32
 TEXT ·ExpSumNEONAsm(SB), NOSPLIT, $0-36
-	MOVD	x_base+0(FP), R0
-	MOVD	x_len+8(FP), R2
-	FMOVS	m+24(FP), F20
-	F_DUP(M, M, 0)
-	FMOVS	scale+28(FP), F18
-	F_DUP(SCALE, SCALE, 0)
-	MOVD	$expc<>(SB), R9
-	F_UNIFORM(EXPMIN, R9)
-	F_UNIFORM(LOG2E, R9)
-	F_UNIFORM(LN2HI, R9)
-	F_UNIFORM(LN2LO, R9)
-	F_UNIFORM(P0, R9)
-	F_UNIFORM(P1, R9)
-	F_UNIFORM(P2, R9)
-	F_UNIFORM(P3, R9)
-	F_UNIFORM(P4, R9)
-	F_UNIFORM(P5, R9)
-	F_UNIFORM(ONE, R9)
-	F_UNIFORM(BIAS, R9)
-	F_ZERO(SUM)
-	LSR	$2, R2, R2
-	CBZ	R2, expdone
+        MOVD    x_base+0(FP), R0
+        MOVD    x_len+8(FP), R2
+        FMOVS   m+24(FP), F20
+        F_DUP(M, M, 0)
+        FMOVS   scale+28(FP), F18
+        F_DUP(SCALE, SCALE, 0)
+        MOVD    $expc<>(SB), R9
+        F_UNIFORM(EXPMIN, R9)
+        F_UNIFORM(LOG2E, R9)
+        F_UNIFORM(LN2HI, R9)
+        F_UNIFORM(LN2LO, R9)
+        F_UNIFORM(P0, R9)
+        F_UNIFORM(P1, R9)
+        F_UNIFORM(P2, R9)
+        F_UNIFORM(P3, R9)
+        F_UNIFORM(P4, R9)
+        F_UNIFORM(P5, R9)
+        F_UNIFORM(ONE, R9)
+        F_UNIFORM(BIAS, R9)
+        F_ZERO(SUM)
+        LSR     $2, R2, R2
+        CBZ     R2, expdone
 
 exploop:
-	VLD1	(R0), [W.S4]
-	F_SUB(W, W, M)
-	F_MUL(W, W, SCALE)
-	F_MAX(W, W, EXPMIN)
-	F_MUL(N, W, LOG2E)
-	F_ROUND(N, N)
-	F_FMS(W, N, LN2HI)
-	F_FMS(W, N, LN2LO)
-	F_MADD(PA, W, P0, P1)
-	F_MADD(PB, PA, W, P2)
-	F_MADD(PA, PB, W, P3)
-	F_MADD(PB, PA, W, P4)
-	F_MADD(PA, PB, W, P5)
-	F_MUL(RR, W, W)
-	F_ADD(E, W, ONE)
-	F_FMA(E, PA, RR)
-	F_TOINT(N, N)
-	I_ADD(N, N, BIAS)
-	I_SHL(N, N, 23)
-	F_MUL(E, E, N)
-	VST1.P	[E.S4], 16(R0)
-	F_ADD(SUM, SUM, E)
-	SUBS	$1, R2, R2
-	BNE	exploop
+        VLD1    (R0), [W.S4]
+        F_SUB(W, W, M)
+        F_MUL(W, W, SCALE)
+        F_MAX(W, W, EXPMIN)
+        F_MUL(N, W, LOG2E)
+        F_ROUND(N, N)
+        F_FMS(W, N, LN2HI)
+        F_FMS(W, N, LN2LO)
+        F_MADD(PA, W, P0, P1)
+        F_MADD(PB, PA, W, P2)
+        F_MADD(PA, PB, W, P3)
+        F_MADD(PB, PA, W, P4)
+        F_MADD(PA, PB, W, P5)
+        F_MUL(RR, W, W)
+        F_ADD(E, W, ONE)
+        F_FMA(E, PA, RR)
+        F_TOINT(N, N)
+        I_ADD(N, N, BIAS)
+        I_SHL(N, N, 23)
+        F_MUL(E, E, N)
+        VST1.P  [E.S4], 16(R0)
+        F_ADD(SUM, SUM, E)
+        SUBS    $1, R2, R2
+        BNE     exploop
 
 expdone:
-	NEON_VPADDQ_F32(SUM, SUM, SUM)
-	NEON_VPADDQ_F32(SUM, SUM, SUM)
-	FMOVS	F6, ret+32(FP)
-	RET
+        NEON_VPADDQ_F32(SUM, SUM, SUM)
+        NEON_VPADDQ_F32(SUM, SUM, SUM)
+        FMOVS   F6, ret+32(FP)
+        RET

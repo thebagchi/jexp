@@ -28,60 +28,60 @@
 
 // vsm3ss1q_u32
 //
-//	uint32x4_t vsm3ss1q_u32(uint32x4_t a, uint32x4_t b, uint32x4_t c)
-//	sm4: sm3ss1 Vd.4S,Vn.4S,Vm.4S,Va.4S
-//	The Go assembler has no form of sm3ss1, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	c: the number of a V register, 0 to 31
+//      uint32x4_t vsm3ss1q_u32(uint32x4_t a, uint32x4_t b, uint32x4_t c)
+//      sm4: sm3ss1 Vd.4S,Vn.4S,Vm.4S,Va.4S
+//      The Go assembler has no form of sm3ss1, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      c: the number of a V register, 0 to 31
 #define SM4_VSM3SS1Q_U32(result, a, b, c) WORD $(0xce400000|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((c)&31)<<10))
 
 
 // vsm3partw1q_u32
 //
-//	uint32x4_t vsm3partw1q_u32(uint32x4_t a, uint32x4_t b, uint32x4_t c)
-//	sm4: sm3partw1 Vd.4S,Vn.4S,Vm.4S
-//	The Go assembler has no form of sm3partw1, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	a: the number of a V register, 0 to 31; it gets the result
-//	b: the number of a V register, 0 to 31
-//	c: the number of a V register, 0 to 31
+//      uint32x4_t vsm3partw1q_u32(uint32x4_t a, uint32x4_t b, uint32x4_t c)
+//      sm4: sm3partw1 Vd.4S,Vn.4S,Vm.4S
+//      The Go assembler has no form of sm3partw1, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      a: the number of a V register, 0 to 31; it gets the result
+//      b: the number of a V register, 0 to 31
+//      c: the number of a V register, 0 to 31
 #define SM4_VSM3PARTW1Q_U32(a, b, c) WORD $(0xce60c000|((a)&31)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
 // vsm3partw2q_u32
 //
-//	uint32x4_t vsm3partw2q_u32(uint32x4_t a, uint32x4_t b, uint32x4_t c)
-//	sm4: sm3partw2 Vd.4S,Vn.4S,Vm.4S
-//	The Go assembler has no form of sm3partw2, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	a: the number of a V register, 0 to 31; it gets the result
-//	b: the number of a V register, 0 to 31
-//	c: the number of a V register, 0 to 31
+//      uint32x4_t vsm3partw2q_u32(uint32x4_t a, uint32x4_t b, uint32x4_t c)
+//      sm4: sm3partw2 Vd.4S,Vn.4S,Vm.4S
+//      The Go assembler has no form of sm3partw2, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      a: the number of a V register, 0 to 31; it gets the result
+//      b: the number of a V register, 0 to 31
+//      c: the number of a V register, 0 to 31
 #define SM4_VSM3PARTW2Q_U32(a, b, c) WORD $(0xce60c400|((a)&31)|(((b)&31)<<5)|(((c)&31)<<16))
 
 
 // vsm4eq_u32
 //
-//	uint32x4_t vsm4eq_u32(uint32x4_t a, uint32x4_t b)
-//	sm4: sm4e Vd.4S,Vn.4S
-//	The Go assembler has no form of sm4e, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	a: the number of a V register, 0 to 31; it gets the result
-//	b: the number of a V register, 0 to 31
+//      uint32x4_t vsm4eq_u32(uint32x4_t a, uint32x4_t b)
+//      sm4: sm4e Vd.4S,Vn.4S
+//      The Go assembler has no form of sm4e, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      a: the number of a V register, 0 to 31; it gets the result
+//      b: the number of a V register, 0 to 31
 #define SM4_VSM4EQ_U32(a, b) WORD $(0xcec08400|((a)&31)|(((b)&31)<<5))
 
 
 // vsm4ekeyq_u32
 //
-//	uint32x4_t vsm4ekeyq_u32(uint32x4_t a, uint32x4_t b)
-//	sm4: sm4ekey Vd.4S,Vn.4S,Vm.4S
-//	The Go assembler has no form of sm4ekey, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      uint32x4_t vsm4ekeyq_u32(uint32x4_t a, uint32x4_t b)
+//      sm4: sm4ekey Vd.4S,Vn.4S,Vm.4S
+//      The Go assembler has no form of sm4ekey, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define SM4_VSM4EKEYQ_U32(result, a, b) WORD $(0xce60c800|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 

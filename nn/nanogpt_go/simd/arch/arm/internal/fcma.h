@@ -28,372 +28,372 @@
 
 // vcadd_rot90_f32
 //
-//	float32x2_t vcadd_rot90_f32(float32x2_t a, float32x2_t b)
-//	fcma: fcadd Vd.2S,Vn.2S,Vm.2S,#90
-//	The Go assembler has no form of fcadd, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float32x2_t vcadd_rot90_f32(float32x2_t a, float32x2_t b)
+//      fcma: fcadd Vd.2S,Vn.2S,Vm.2S,#90
+//      The Go assembler has no form of fcadd, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define FCMA_VCADD_ROT90_F32(result, a, b) WORD $(0x2e80e400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcaddq_rot90_f32
 //
-//	float32x4_t vcaddq_rot90_f32(float32x4_t a, float32x4_t b)
-//	fcma: fcadd Vd.4S,Vn.4S,Vm.4S,#90
-//	The Go assembler has no form of fcadd, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float32x4_t vcaddq_rot90_f32(float32x4_t a, float32x4_t b)
+//      fcma: fcadd Vd.4S,Vn.4S,Vm.4S,#90
+//      The Go assembler has no form of fcadd, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define FCMA_VCADDQ_ROT90_F32(result, a, b) WORD $(0x6e80e400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcaddq_rot90_f64
 //
-//	float64x2_t vcaddq_rot90_f64(float64x2_t a, float64x2_t b)
-//	fcma: fcadd Vd.2D,Vn.2D,Vm.2D,#90
-//	The Go assembler has no form of fcadd, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float64x2_t vcaddq_rot90_f64(float64x2_t a, float64x2_t b)
+//      fcma: fcadd Vd.2D,Vn.2D,Vm.2D,#90
+//      The Go assembler has no form of fcadd, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define FCMA_VCADDQ_ROT90_F64(result, a, b) WORD $(0x6ec0e400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcadd_rot270_f32
 //
-//	float32x2_t vcadd_rot270_f32(float32x2_t a, float32x2_t b)
-//	fcma: fcadd Vd.2S,Vn.2S,Vm.2S,#270
-//	The Go assembler has no form of fcadd, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float32x2_t vcadd_rot270_f32(float32x2_t a, float32x2_t b)
+//      fcma: fcadd Vd.2S,Vn.2S,Vm.2S,#270
+//      The Go assembler has no form of fcadd, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define FCMA_VCADD_ROT270_F32(result, a, b) WORD $(0x2e80f400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcaddq_rot270_f32
 //
-//	float32x4_t vcaddq_rot270_f32(float32x4_t a, float32x4_t b)
-//	fcma: fcadd Vd.4S,Vn.4S,Vm.4S,#270
-//	The Go assembler has no form of fcadd, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float32x4_t vcaddq_rot270_f32(float32x4_t a, float32x4_t b)
+//      fcma: fcadd Vd.4S,Vn.4S,Vm.4S,#270
+//      The Go assembler has no form of fcadd, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define FCMA_VCADDQ_ROT270_F32(result, a, b) WORD $(0x6e80f400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcaddq_rot270_f64
 //
-//	float64x2_t vcaddq_rot270_f64(float64x2_t a, float64x2_t b)
-//	fcma: fcadd Vd.2D,Vn.2D,Vm.2D,#270
-//	The Go assembler has no form of fcadd, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float64x2_t vcaddq_rot270_f64(float64x2_t a, float64x2_t b)
+//      fcma: fcadd Vd.2D,Vn.2D,Vm.2D,#270
+//      The Go assembler has no form of fcadd, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define FCMA_VCADDQ_ROT270_F64(result, a, b) WORD $(0x6ec0f400|((result)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmla_f32
 //
-//	float32x2_t vcmla_f32(float32x2_t r, float32x2_t a, float32x2_t b)
-//	fcma: fcmla Vd.2S,Vn.2S,Vm.2S,#0
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float32x2_t vcmla_f32(float32x2_t r, float32x2_t a, float32x2_t b)
+//      fcma: fcmla Vd.2S,Vn.2S,Vm.2S,#0
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define FCMA_VCMLA_F32(r, a, b) WORD $(0x2e80c400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmla_lane_f32
 //
-//	float32x2_t vcmla_lane_f32(float32x2_t r, float32x2_t a, float32x2_t b, const int lane)
-//	fcma: fcmla Vd.2S,Vn.2S,Vm.2S,#0
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 0
+//      float32x2_t vcmla_lane_f32(float32x2_t r, float32x2_t a, float32x2_t b, const int lane)
+//      fcma: fcmla Vd.2S,Vn.2S,Vm.2S,#0
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 0
 #define FCMA_VCMLA_LANE_F32(r, a, b, lane) WORD $(0x2e80c400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmlaq_f32
 //
-//	float32x4_t vcmlaq_f32(float32x4_t r, float32x4_t a, float32x4_t b)
-//	fcma: fcmla Vd.4S,Vn.4S,Vm.4S,#0
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float32x4_t vcmlaq_f32(float32x4_t r, float32x4_t a, float32x4_t b)
+//      fcma: fcmla Vd.4S,Vn.4S,Vm.4S,#0
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define FCMA_VCMLAQ_F32(r, a, b) WORD $(0x6e80c400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmlaq_f64
 //
-//	float64x2_t vcmlaq_f64(float64x2_t r, float64x2_t a, float64x2_t b)
-//	fcma: fcmla Vd.2D,Vn.2D,Vm.2D,#0
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float64x2_t vcmlaq_f64(float64x2_t r, float64x2_t a, float64x2_t b)
+//      fcma: fcmla Vd.2D,Vn.2D,Vm.2D,#0
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define FCMA_VCMLAQ_F64(r, a, b) WORD $(0x6ec0c400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmlaq_lane_f32
 //
-//	float32x4_t vcmlaq_lane_f32(float32x4_t r, float32x4_t a, float32x2_t b, const int lane)
-//	fcma: fcmla Vd.4S,Vn.4S,Vm.S[lane],#0
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 0
+//      float32x4_t vcmlaq_lane_f32(float32x4_t r, float32x4_t a, float32x2_t b, const int lane)
+//      fcma: fcmla Vd.4S,Vn.4S,Vm.S[lane],#0
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 0
 #define FCMA_VCMLAQ_LANE_F32(r, a, b, lane) WORD $(0x6f801000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmlaq_laneq_f32
 //
-//	float32x4_t vcmlaq_laneq_f32(float32x4_t r, float32x4_t a, float32x4_t b, const int lane)
-//	fcma: fcmla Vd.4S,Vn.4S,Vm.S[lane],#0
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 1
+//      float32x4_t vcmlaq_laneq_f32(float32x4_t r, float32x4_t a, float32x4_t b, const int lane)
+//      fcma: fcmla Vd.4S,Vn.4S,Vm.S[lane],#0
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 1
 #define FCMA_VCMLAQ_LANEQ_F32(r, a, b, lane) WORD $(0x6f801000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<11))
 
 
 // vcmla_rot90_f32
 //
-//	float32x2_t vcmla_rot90_f32(float32x2_t r, float32x2_t a, float32x2_t b)
-//	fcma: fcmla Vd.2S,Vn.2S,Vm.2S,#90
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float32x2_t vcmla_rot90_f32(float32x2_t r, float32x2_t a, float32x2_t b)
+//      fcma: fcmla Vd.2S,Vn.2S,Vm.2S,#90
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define FCMA_VCMLA_ROT90_F32(r, a, b) WORD $(0x2e80cc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmla_rot90_lane_f32
 //
-//	float32x2_t vcmla_rot90_lane_f32(float32x2_t r, float32x2_t a, float32x2_t b, const int lane)
-//	fcma: fcmla Vd.2S,Vn.2S,Vm.2S,#90
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 0
+//      float32x2_t vcmla_rot90_lane_f32(float32x2_t r, float32x2_t a, float32x2_t b, const int lane)
+//      fcma: fcmla Vd.2S,Vn.2S,Vm.2S,#90
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 0
 #define FCMA_VCMLA_ROT90_LANE_F32(r, a, b, lane) WORD $(0x2e80cc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmlaq_rot90_f32
 //
-//	float32x4_t vcmlaq_rot90_f32(float32x4_t r, float32x4_t a, float32x4_t b)
-//	fcma: fcmla Vd.4S,Vn.4S,Vm.4S,#90
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float32x4_t vcmlaq_rot90_f32(float32x4_t r, float32x4_t a, float32x4_t b)
+//      fcma: fcmla Vd.4S,Vn.4S,Vm.4S,#90
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define FCMA_VCMLAQ_ROT90_F32(r, a, b) WORD $(0x6e80cc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmlaq_rot90_f64
 //
-//	float64x2_t vcmlaq_rot90_f64(float64x2_t r, float64x2_t a, float64x2_t b)
-//	fcma: fcmla Vd.2D,Vn.2D,Vm.2D,#90
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float64x2_t vcmlaq_rot90_f64(float64x2_t r, float64x2_t a, float64x2_t b)
+//      fcma: fcmla Vd.2D,Vn.2D,Vm.2D,#90
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define FCMA_VCMLAQ_ROT90_F64(r, a, b) WORD $(0x6ec0cc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmlaq_rot90_lane_f32
 //
-//	float32x4_t vcmlaq_rot90_lane_f32(float32x4_t r, float32x4_t a, float32x2_t b, const int lane)
-//	fcma: fcmla Vd.4S,Vn.4S,Vm.S[lane],#90
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 0
+//      float32x4_t vcmlaq_rot90_lane_f32(float32x4_t r, float32x4_t a, float32x2_t b, const int lane)
+//      fcma: fcmla Vd.4S,Vn.4S,Vm.S[lane],#90
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 0
 #define FCMA_VCMLAQ_ROT90_LANE_F32(r, a, b, lane) WORD $(0x6f803000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmlaq_rot90_laneq_f32
 //
-//	float32x4_t vcmlaq_rot90_laneq_f32(float32x4_t r, float32x4_t a, float32x4_t b, const int lane)
-//	fcma: fcmla Vd.4S,Vn.4S,Vm.S[lane],#90
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 1
+//      float32x4_t vcmlaq_rot90_laneq_f32(float32x4_t r, float32x4_t a, float32x4_t b, const int lane)
+//      fcma: fcmla Vd.4S,Vn.4S,Vm.S[lane],#90
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 1
 #define FCMA_VCMLAQ_ROT90_LANEQ_F32(r, a, b, lane) WORD $(0x6f803000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<11))
 
 
 // vcmla_rot180_f32
 //
-//	float32x2_t vcmla_rot180_f32(float32x2_t r, float32x2_t a, float32x2_t b)
-//	fcma: fcmla Vd.2S,Vn.2S,Vm.2S,#180
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float32x2_t vcmla_rot180_f32(float32x2_t r, float32x2_t a, float32x2_t b)
+//      fcma: fcmla Vd.2S,Vn.2S,Vm.2S,#180
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define FCMA_VCMLA_ROT180_F32(r, a, b) WORD $(0x2e80d400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmla_rot180_lane_f32
 //
-//	float32x2_t vcmla_rot180_lane_f32(float32x2_t r, float32x2_t a, float32x2_t b, const int lane)
-//	fcma: fcmla Vd.2S,Vn.2S,Vm.2S,#180
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 0
+//      float32x2_t vcmla_rot180_lane_f32(float32x2_t r, float32x2_t a, float32x2_t b, const int lane)
+//      fcma: fcmla Vd.2S,Vn.2S,Vm.2S,#180
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 0
 #define FCMA_VCMLA_ROT180_LANE_F32(r, a, b, lane) WORD $(0x2e80d400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmlaq_rot180_f32
 //
-//	float32x4_t vcmlaq_rot180_f32(float32x4_t r, float32x4_t a, float32x4_t b)
-//	fcma: fcmla Vd.4S,Vn.4S,Vm.4S,#180
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float32x4_t vcmlaq_rot180_f32(float32x4_t r, float32x4_t a, float32x4_t b)
+//      fcma: fcmla Vd.4S,Vn.4S,Vm.4S,#180
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define FCMA_VCMLAQ_ROT180_F32(r, a, b) WORD $(0x6e80d400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmlaq_rot180_f64
 //
-//	float64x2_t vcmlaq_rot180_f64(float64x2_t r, float64x2_t a, float64x2_t b)
-//	fcma: fcmla Vd.2D,Vn.2D,Vm.2D,#180
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float64x2_t vcmlaq_rot180_f64(float64x2_t r, float64x2_t a, float64x2_t b)
+//      fcma: fcmla Vd.2D,Vn.2D,Vm.2D,#180
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define FCMA_VCMLAQ_ROT180_F64(r, a, b) WORD $(0x6ec0d400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmlaq_rot180_lane_f32
 //
-//	float32x4_t vcmlaq_rot180_lane_f32(float32x4_t r, float32x4_t a, float32x2_t b, const int lane)
-//	fcma: fcmla Vd.4S,Vn.4S,Vm.S[lane],#180
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 0
+//      float32x4_t vcmlaq_rot180_lane_f32(float32x4_t r, float32x4_t a, float32x2_t b, const int lane)
+//      fcma: fcmla Vd.4S,Vn.4S,Vm.S[lane],#180
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 0
 #define FCMA_VCMLAQ_ROT180_LANE_F32(r, a, b, lane) WORD $(0x6f805000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmlaq_rot180_laneq_f32
 //
-//	float32x4_t vcmlaq_rot180_laneq_f32(float32x4_t r, float32x4_t a, float32x4_t b, const int lane)
-//	fcma: fcmla Vd.4S,Vn.4S,Vm.S[lane],#180
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 1
+//      float32x4_t vcmlaq_rot180_laneq_f32(float32x4_t r, float32x4_t a, float32x4_t b, const int lane)
+//      fcma: fcmla Vd.4S,Vn.4S,Vm.S[lane],#180
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 1
 #define FCMA_VCMLAQ_ROT180_LANEQ_F32(r, a, b, lane) WORD $(0x6f805000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<11))
 
 
 // vcmla_rot270_f32
 //
-//	float32x2_t vcmla_rot270_f32(float32x2_t r, float32x2_t a, float32x2_t b)
-//	fcma: fcmla Vd.2S,Vn.2S,Vm.2S,#270
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float32x2_t vcmla_rot270_f32(float32x2_t r, float32x2_t a, float32x2_t b)
+//      fcma: fcmla Vd.2S,Vn.2S,Vm.2S,#270
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define FCMA_VCMLA_ROT270_F32(r, a, b) WORD $(0x2e80dc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmla_rot270_lane_f32
 //
-//	float32x2_t vcmla_rot270_lane_f32(float32x2_t r, float32x2_t a, float32x2_t b, const int lane)
-//	fcma: fcmla Vd.2S,Vn.2S,Vm.2S,#270
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 0
+//      float32x2_t vcmla_rot270_lane_f32(float32x2_t r, float32x2_t a, float32x2_t b, const int lane)
+//      fcma: fcmla Vd.2S,Vn.2S,Vm.2S,#270
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 0
 #define FCMA_VCMLA_ROT270_LANE_F32(r, a, b, lane) WORD $(0x2e80dc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmlaq_rot270_f32
 //
-//	float32x4_t vcmlaq_rot270_f32(float32x4_t r, float32x4_t a, float32x4_t b)
-//	fcma: fcmla Vd.4S,Vn.4S,Vm.4S,#270
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float32x4_t vcmlaq_rot270_f32(float32x4_t r, float32x4_t a, float32x4_t b)
+//      fcma: fcmla Vd.4S,Vn.4S,Vm.4S,#270
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define FCMA_VCMLAQ_ROT270_F32(r, a, b) WORD $(0x6e80dc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmlaq_rot270_f64
 //
-//	float64x2_t vcmlaq_rot270_f64(float64x2_t r, float64x2_t a, float64x2_t b)
-//	fcma: fcmla Vd.2D,Vn.2D,Vm.2D,#270
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      float64x2_t vcmlaq_rot270_f64(float64x2_t r, float64x2_t a, float64x2_t b)
+//      fcma: fcmla Vd.2D,Vn.2D,Vm.2D,#270
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define FCMA_VCMLAQ_ROT270_F64(r, a, b) WORD $(0x6ec0dc00|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmlaq_rot270_lane_f32
 //
-//	float32x4_t vcmlaq_rot270_lane_f32(float32x4_t r, float32x4_t a, float32x2_t b, const int lane)
-//	fcma: fcmla Vd.4S,Vn.4S,Vm.S[lane],#270
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 0
+//      float32x4_t vcmlaq_rot270_lane_f32(float32x4_t r, float32x4_t a, float32x2_t b, const int lane)
+//      fcma: fcmla Vd.4S,Vn.4S,Vm.S[lane],#270
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 0
 #define FCMA_VCMLAQ_ROT270_LANE_F32(r, a, b, lane) WORD $(0x6f807000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vcmlaq_rot270_laneq_f32
 //
-//	float32x4_t vcmlaq_rot270_laneq_f32(float32x4_t r, float32x4_t a, float32x4_t b, const int lane)
-//	fcma: fcmla Vd.4S,Vn.4S,Vm.S[lane],#270
-//	The Go assembler has no form of fcmla, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 1
+//      float32x4_t vcmlaq_rot270_laneq_f32(float32x4_t r, float32x4_t a, float32x4_t b, const int lane)
+//      fcma: fcmla Vd.4S,Vn.4S,Vm.S[lane],#270
+//      The Go assembler has no form of fcmla, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 1
 #define FCMA_VCMLAQ_ROT270_LANEQ_F32(r, a, b, lane) WORD $(0x6f807000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<11))
 

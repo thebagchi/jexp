@@ -41,12 +41,12 @@
 
 // _rdtsc
 //
-//	__int64 _rdtsc()
-//	TSC: rdtsc 
-//	The registers are fixed: .
-//	The result is in AX.
-#define TSC_RDTSC() \
-	RDTSC; \
-	SALQ $32, DX; \
-	ORQ DX, AX
+//      __int64 _rdtsc()
+//      TSC: rdtsc
+//      The registers are fixed: .
+//      The result is in AX.
+#define TSC_RDTSC()  \
+        RDTSC        \
+        SALQ $32, DX \
+        ORQ DX, AX
 

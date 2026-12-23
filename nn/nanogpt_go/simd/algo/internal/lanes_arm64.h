@@ -25,7 +25,11 @@
 #define F_SQRT(d, a)           NEON_VSQRTQ_F32(d, a)        // d = sqrt(a)
 #define F_FMA(d, a, b)         NEON_VFMAQ_F32(d, a, b)      // d += a * b
 #define F_FMS(d, a, b)         NEON_VFMSQ_F32(d, a, b)      // d -= a * b
-#define F_MADD(d, a, b, c)     F_MOV(d, c); F_FMA(d, a, b)  // d = a * b + c (d is not a or b)
+
+// d = a * b + c (d is not a or b)
+#define F_MADD(d, a, b, c) \
+        F_MOV(d, c)        \
+        F_FMA(d, a, b)
 #define F_MAX(d, a, b)         NEON_VMAXQ_F32(d, a, b)      // d = max(a, b)
 #define F_ABS(d, a)            NEON_VABSQ_F32(d, a)         // d = |a|
 #define F_NEG(d, a)            NEON_VNEGQ_F32(d, a)         // d = -a

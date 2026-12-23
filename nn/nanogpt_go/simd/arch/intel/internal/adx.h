@@ -41,36 +41,36 @@
 
 // _addcarryx_u32
 //
-//	unsigned char _addcarryx_u32(unsigned char c_in, unsigned int a, unsigned int b, unsigned int * out)
-//	ADX: adcx r32, r32; adox r32, r32
-//	dst_b: the byte register of dst (the same register); the macro overwrites it
-//	c_in: a general register; the macro overwrites it
-//	c_in_b: the byte register of c_in (the same register); the macro overwrites it
-//	a: a general register; the macro overwrites it
-//	b: a general register
-//	out: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      unsigned char _addcarryx_u32(unsigned char c_in, unsigned int a, unsigned int b, unsigned int * out)
+//      ADX: adcx r32, r32; adox r32, r32
+//      dst_b: the byte register of dst (the same register); the macro overwrites it
+//      c_in: a general register; the macro overwrites it
+//      c_in_b: the byte register of c_in (the same register); the macro overwrites it
+//      a: a general register; the macro overwrites it
+//      b: a general register
+//      out: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define ADX_ADDCARRYX_U32(dst_b, c_in, c_in_b, a, b, out) \
-	MOVBLZX c_in_b, c_in; \
-	ADDB $-1, c_in_b; \
-	ADCL b, a; \
-	MOVL a, out; \
-	SETCS dst_b
+        MOVBLZX c_in_b, c_in                              \
+        ADDB $-1, c_in_b                                  \
+        ADCL b, a                                         \
+        MOVL a, out                                       \
+        SETCS dst_b
 
 
 // _addcarryx_u64
 //
-//	unsigned char _addcarryx_u64(unsigned char c_in, unsigned __int64 a, unsigned __int64 b, unsigned __int64 * out)
-//	ADX: adcx r64, r64; adox r64, r64
-//	dst_b: the byte register of dst (the same register); the macro overwrites it
-//	c_in: a general register; the macro overwrites it
-//	c_in_b: the byte register of c_in (the same register); the macro overwrites it
-//	a: a general register; the macro overwrites it
-//	b: a general register
-//	out: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      unsigned char _addcarryx_u64(unsigned char c_in, unsigned __int64 a, unsigned __int64 b, unsigned __int64 * out)
+//      ADX: adcx r64, r64; adox r64, r64
+//      dst_b: the byte register of dst (the same register); the macro overwrites it
+//      c_in: a general register; the macro overwrites it
+//      c_in_b: the byte register of c_in (the same register); the macro overwrites it
+//      a: a general register; the macro overwrites it
+//      b: a general register
+//      out: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define ADX_ADDCARRYX_U64(dst_b, c_in, c_in_b, a, b, out) \
-	MOVBLZX c_in_b, c_in; \
-	ADDB $-1, c_in_b; \
-	ADCQ b, a; \
-	MOVQ a, out; \
-	SETCS dst_b
+        MOVBLZX c_in_b, c_in                              \
+        ADDB $-1, c_in_b                                  \
+        ADCQ b, a                                         \
+        MOVQ a, out                                       \
+        SETCS dst_b
 

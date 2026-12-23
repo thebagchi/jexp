@@ -41,40 +41,40 @@
 
 // _mm256_cvtph_ps
 //
-//	__m256 _mm256_cvtph_ps(__m128i a)
-//	F16C: vcvtph2ps ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: an X register
+//      __m256 _mm256_cvtph_ps(__m128i a)
+//      F16C: vcvtph2ps ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: an X register
 #define F16C_MM256_CVTPH_PS(dst, a) VCVTPH2PS a, dst
 
 
 // _mm256_cvtps_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward
 // zero); bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
-//	__m128i _mm256_cvtps_ph(__m256 a, int imm8)
-//	F16C: vcvtps2ph xmm, ymm, imm8
-//	dst: an X register; it gets the result
-//	a: a Y register
-//	imm8: a constant
+//      __m128i _mm256_cvtps_ph(__m256 a, int imm8)
+//      F16C: vcvtps2ph xmm, ymm, imm8
+//      dst: an X register; it gets the result
+//      a: a Y register
+//      imm8: a constant
 #define F16C_MM256_CVTPS_PH(dst, a, imm8) VCVTPS2PH $(imm8), a, dst
 
 
 // _mm_cvtph_ps
 //
-//	__m128 _mm_cvtph_ps(__m128i a)
-//	F16C: vcvtph2ps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128 _mm_cvtph_ps(__m128i a)
+//      F16C: vcvtph2ps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define F16C_MM_CVTPH_PS(dst, a) VCVTPH2PS a, dst
 
 
 // _mm_cvtps_ph: The rounding control is in bits 1:0 (0 nearest, 1 down, 2 up, 3 toward zero);
 // bit 2 uses MXCSR instead; bit 3 suppresses exceptions.
 //
-//	__m128i _mm_cvtps_ph(__m128 a, int imm8)
-//	F16C: vcvtps2ph xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m128i _mm_cvtps_ph(__m128 a, int imm8)
+//      F16C: vcvtps2ph xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define F16C_MM_CVTPS_PH(dst, a, imm8) VCVTPS2PH $(imm8), a, dst
 

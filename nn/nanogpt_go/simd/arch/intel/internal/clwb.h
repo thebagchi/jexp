@@ -41,8 +41,8 @@
 
 // _mm_clwb
 //
-//	void _mm_clwb(void const * p)
-//	CLWB: clwb m8
-//	p: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      void _mm_clwb(void const * p)
+//      CLWB: clwb m8
+//      p: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define CLWB_MM_CLWB(p) CLWB p
 

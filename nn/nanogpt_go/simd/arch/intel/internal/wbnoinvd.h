@@ -41,13 +41,13 @@
 
 // _wbnoinvd
 //
-//	void _wbnoinvd()
-//	WBNOINVD: wbnoinvd 
-//	The Go assembler has no form of wbnoinvd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
+//      void _wbnoinvd()
+//      WBNOINVD: wbnoinvd
+//      The Go assembler has no form of wbnoinvd, so the macro writes the
+//      machine code with BYTE and takes register numbers.
 #define WBNOINVD_WBNOINVD() \
-	BYTE $0xf3; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x09
+        BYTE $0xf3          \
+        BYTE $0x40          \
+        BYTE $0x0f          \
+        BYTE $0x09
 

@@ -41,13 +41,13 @@
 
 // __rdtscp
 //
-//	unsigned __int64 __rdtscp(unsigned int * mem_addr)
-//	RDTSCP: rdtscp 
-//	The registers are fixed: mem_addr in DI.
-//	The result is in AX.
+//      unsigned __int64 __rdtscp(unsigned int * mem_addr)
+//      RDTSCP: rdtscp
+//      The registers are fixed: mem_addr in DI.
+//      The result is in AX.
 #define RDTSCP_RDTSCP() \
-	RDTSCP; \
-	SALQ $32, DX; \
-	MOVL CX, (DI); \
-	ORQ DX, AX
+        RDTSCP          \
+        SALQ $32, DX    \
+        MOVL CX, (DI)   \
+        ORQ DX, AX
 

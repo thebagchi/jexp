@@ -41,17 +41,17 @@
 
 // _tile_dpbf16ps
 //
-//	void _tile_dpbf16ps(constexpr int dst, constexpr int a, constexpr int b)
-//	AMX-BF16: tdpbf16ps tmm, tmm, tmm
-//	The Go assembler has no form of tdpbf16ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	t0: the number of a tile register, 0 to 7
-//	t1: the number of a tile register, 0 to 7
-//	t2: the number of a tile register, 0 to 7
-#define AMXBF16_TILE_DPBF16PS(t0, t1, t2) \
-	BYTE $0xc4; \
-	BYTE $0xe2; \
-	BYTE $(0x7a ^ (((t2)&7)<<3)); \
-	BYTE $0x5c; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))
+//      void _tile_dpbf16ps(constexpr int dst, constexpr int a, constexpr int b)
+//      AMX-BF16: tdpbf16ps tmm, tmm, tmm
+//      The Go assembler has no form of tdpbf16ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      t0: the number of a tile register, 0 to 7
+//      t1: the number of a tile register, 0 to 7
+//      t2: the number of a tile register, 0 to 7
+#define AMXBF16_TILE_DPBF16PS(t0, t1, t2)       \
+        BYTE $0xc4                              \
+        BYTE $0xe2                              \
+        BYTE $(0x7a ^ (((t2)&7)<<3))            \
+        BYTE $0x5c                              \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))
 

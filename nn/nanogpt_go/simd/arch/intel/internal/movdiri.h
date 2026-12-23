@@ -41,32 +41,32 @@
 
 // _directstoreu_u64
 //
-//	void _directstoreu_u64(void* dst, unsigned __int64 val)
-//	MOVDIRI: movdiri m64, r64
-//	The Go assembler has no form of movdiri, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	val: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-#define MOVDIRI_DIRECTSTOREU_U64(dst, val) \
-	BYTE $(0x48 ^ (((dst)&8)>>3) ^ (((val)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0xf9; \
-	BYTE $(0x00 ^ ((dst)&7) ^ (((val)&7)<<3))
+//      void _directstoreu_u64(void* dst, unsigned __int64 val)
+//      MOVDIRI: movdiri m64, r64
+//      The Go assembler has no form of movdiri, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      val: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+#define MOVDIRI_DIRECTSTOREU_U64(dst, val)             \
+        BYTE $(0x48 ^ (((dst)&8)>>3) ^ (((val)&8)>>1)) \
+        BYTE $0x0f                                     \
+        BYTE $0x38                                     \
+        BYTE $0xf9                                     \
+        BYTE $(0x00 ^ ((dst)&7) ^ (((val)&7)<<3))
 
 
 // _directstoreu_u32
 //
-//	void _directstoreu_u32(void* dst, unsigned int val)
-//	MOVDIRI: movdiri m32, r32
-//	The Go assembler has no form of movdiri, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	val: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-#define MOVDIRI_DIRECTSTOREU_U32(dst, val) \
-	BYTE $(0x40 ^ (((dst)&8)>>3) ^ (((val)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0xf9; \
-	BYTE $(0x00 ^ ((dst)&7) ^ (((val)&7)<<3))
+//      void _directstoreu_u32(void* dst, unsigned int val)
+//      MOVDIRI: movdiri m32, r32
+//      The Go assembler has no form of movdiri, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      val: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+#define MOVDIRI_DIRECTSTOREU_U32(dst, val)             \
+        BYTE $(0x40 ^ (((dst)&8)>>3) ^ (((val)&8)>>1)) \
+        BYTE $0x0f                                     \
+        BYTE $0x38                                     \
+        BYTE $0xf9                                     \
+        BYTE $(0x00 ^ ((dst)&7) ^ (((val)&7)<<3))
 

@@ -41,170 +41,170 @@
 
 // _xsavec
 //
-//	void _xsavec(void * mem_addr, unsigned __int64 save_mask)
-//	XSAVE, XSAVEC: xsavec m8
-//	The registers are fixed: mem_addr in DI, save_mask in SI.
+//      void _xsavec(void * mem_addr, unsigned __int64 save_mask)
+//      XSAVE, XSAVEC: xsavec m8
+//      The registers are fixed: mem_addr in DI, save_mask in SI.
 #define XSAVE_XSAVEC() \
-	MOVQ SI, DX; \
-	MOVQ SI, AX; \
-	SHRQ $32, DX; \
-	XSAVEC (DI)
+        MOVQ SI, DX    \
+        MOVQ SI, AX    \
+        SHRQ $32, DX   \
+        XSAVEC (DI)
 
 
 // _xsavec64
 //
-//	void _xsavec64(void * mem_addr, unsigned __int64 save_mask)
-//	XSAVE, XSAVEC: xsavec64 m8
-//	The registers are fixed: mem_addr in DI, save_mask in SI.
+//      void _xsavec64(void * mem_addr, unsigned __int64 save_mask)
+//      XSAVE, XSAVEC: xsavec64 m8
+//      The registers are fixed: mem_addr in DI, save_mask in SI.
 #define XSAVE_XSAVEC64() \
-	MOVQ SI, DX; \
-	MOVQ SI, AX; \
-	SHRQ $32, DX; \
-	XSAVEC64 (DI)
+        MOVQ SI, DX      \
+        MOVQ SI, AX      \
+        SHRQ $32, DX     \
+        XSAVEC64 (DI)
 
 
 // _xsaveopt
 //
-//	void _xsaveopt(void * mem_addr, unsigned __int64 save_mask)
-//	XSAVE, XSAVEOPT: xsaveopt m8
-//	The registers are fixed: mem_addr in DI, save_mask in SI.
+//      void _xsaveopt(void * mem_addr, unsigned __int64 save_mask)
+//      XSAVE, XSAVEOPT: xsaveopt m8
+//      The registers are fixed: mem_addr in DI, save_mask in SI.
 #define XSAVE_XSAVEOPT() \
-	MOVQ SI, DX; \
-	MOVQ SI, AX; \
-	SHRQ $32, DX; \
-	XSAVEOPT (DI)
+        MOVQ SI, DX      \
+        MOVQ SI, AX      \
+        SHRQ $32, DX     \
+        XSAVEOPT (DI)
 
 
 // _xsaveopt64
 //
-//	void _xsaveopt64(void * mem_addr, unsigned __int64 save_mask)
-//	XSAVE, XSAVEOPT: xsaveopt64 m8
-//	The registers are fixed: mem_addr in DI, save_mask in SI.
+//      void _xsaveopt64(void * mem_addr, unsigned __int64 save_mask)
+//      XSAVE, XSAVEOPT: xsaveopt64 m8
+//      The registers are fixed: mem_addr in DI, save_mask in SI.
 #define XSAVE_XSAVEOPT64() \
-	MOVQ SI, DX; \
-	MOVQ SI, AX; \
-	SHRQ $32, DX; \
-	XSAVEOPT64 (DI)
+        MOVQ SI, DX        \
+        MOVQ SI, AX        \
+        SHRQ $32, DX       \
+        XSAVEOPT64 (DI)
 
 
 // _xsaves
 //
-//	void _xsaves(void * mem_addr, unsigned __int64 save_mask)
-//	XSAVE, XSS: xsaves m8
-//	The registers are fixed: mem_addr in DI, save_mask in SI.
+//      void _xsaves(void * mem_addr, unsigned __int64 save_mask)
+//      XSAVE, XSS: xsaves m8
+//      The registers are fixed: mem_addr in DI, save_mask in SI.
 #define XSAVE_XSAVES() \
-	MOVQ SI, DX; \
-	MOVQ SI, AX; \
-	SHRQ $32, DX; \
-	XSAVES (DI)
+        MOVQ SI, DX    \
+        MOVQ SI, AX    \
+        SHRQ $32, DX   \
+        XSAVES (DI)
 
 
 // _xsaves64
 //
-//	void _xsaves64(void * mem_addr, unsigned __int64 save_mask)
-//	XSAVE, XSS: xsavec64 m8
-//	The registers are fixed: mem_addr in DI, save_mask in SI.
+//      void _xsaves64(void * mem_addr, unsigned __int64 save_mask)
+//      XSAVE, XSS: xsavec64 m8
+//      The registers are fixed: mem_addr in DI, save_mask in SI.
 #define XSAVE_XSAVES64() \
-	MOVQ SI, DX; \
-	MOVQ SI, AX; \
-	SHRQ $32, DX; \
-	XSAVES64 (DI)
+        MOVQ SI, DX      \
+        MOVQ SI, AX      \
+        SHRQ $32, DX     \
+        XSAVES64 (DI)
 
 
 // _xrstors
 //
-//	void _xrstors(const void * mem_addr, unsigned __int64 rs_mask)
-//	XSAVE, XSS: xrstors m8
-//	The registers are fixed: mem_addr in DI, rs_mask in SI.
+//      void _xrstors(const void * mem_addr, unsigned __int64 rs_mask)
+//      XSAVE, XSS: xrstors m8
+//      The registers are fixed: mem_addr in DI, rs_mask in SI.
 #define XSAVE_XRSTORS() \
-	MOVQ SI, DX; \
-	MOVQ SI, AX; \
-	SHRQ $32, DX; \
-	XRSTORS (DI)
+        MOVQ SI, DX     \
+        MOVQ SI, AX     \
+        SHRQ $32, DX    \
+        XRSTORS (DI)
 
 
 // _xrstors64
 //
-//	void _xrstors64(const void * mem_addr, unsigned __int64 rs_mask)
-//	XSAVE, XSS: xrstors64 m8
-//	The registers are fixed: mem_addr in DI, rs_mask in SI.
+//      void _xrstors64(const void * mem_addr, unsigned __int64 rs_mask)
+//      XSAVE, XSS: xrstors64 m8
+//      The registers are fixed: mem_addr in DI, rs_mask in SI.
 #define XSAVE_XRSTORS64() \
-	MOVQ SI, DX; \
-	MOVQ SI, AX; \
-	SHRQ $32, DX; \
-	XRSTORS64 (DI)
+        MOVQ SI, DX       \
+        MOVQ SI, AX       \
+        SHRQ $32, DX      \
+        XRSTORS64 (DI)
 
 
 // _xgetbv
 //
-//	unsigned __int64 _xgetbv(unsigned int a)
-//	XSAVE: xgetbv 
-//	The registers are fixed: a in DI.
-//	The result is in AX.
+//      unsigned __int64 _xgetbv(unsigned int a)
+//      XSAVE: xgetbv
+//      The registers are fixed: a in DI.
+//      The result is in AX.
 #define XSAVE_XGETBV() \
-	MOVL DI, CX; \
-	XGETBV; \
-	SALQ $32, DX; \
-	ORQ DX, AX
+        MOVL DI, CX    \
+        XGETBV         \
+        SALQ $32, DX   \
+        ORQ DX, AX
 
 
 // _xrstor
 //
-//	void _xrstor(void * mem_addr, unsigned __int64 rs_mask)
-//	XSAVE: xrstor m8
-//	The registers are fixed: mem_addr in DI, rs_mask in SI.
+//      void _xrstor(void * mem_addr, unsigned __int64 rs_mask)
+//      XSAVE: xrstor m8
+//      The registers are fixed: mem_addr in DI, rs_mask in SI.
 #define XSAVE_XRSTOR() \
-	MOVQ SI, DX; \
-	MOVQ SI, AX; \
-	SHRQ $32, DX; \
-	XRSTOR (DI)
+        MOVQ SI, DX    \
+        MOVQ SI, AX    \
+        SHRQ $32, DX   \
+        XRSTOR (DI)
 
 
 // _xrstor64
 //
-//	void _xrstor64(void * mem_addr, unsigned __int64 rs_mask)
-//	XSAVE: xrstor64 m8
-//	The registers are fixed: mem_addr in DI, rs_mask in SI.
+//      void _xrstor64(void * mem_addr, unsigned __int64 rs_mask)
+//      XSAVE: xrstor64 m8
+//      The registers are fixed: mem_addr in DI, rs_mask in SI.
 #define XSAVE_XRSTOR64() \
-	MOVQ SI, DX; \
-	MOVQ SI, AX; \
-	SHRQ $32, DX; \
-	XRSTOR64 (DI)
+        MOVQ SI, DX      \
+        MOVQ SI, AX      \
+        SHRQ $32, DX     \
+        XRSTOR64 (DI)
 
 
 // _xsave
 //
-//	void _xsave(void * mem_addr, unsigned __int64 save_mask)
-//	XSAVE: xsave m8
-//	The registers are fixed: mem_addr in DI, save_mask in SI.
+//      void _xsave(void * mem_addr, unsigned __int64 save_mask)
+//      XSAVE: xsave m8
+//      The registers are fixed: mem_addr in DI, save_mask in SI.
 #define XSAVE_XSAVE() \
-	MOVQ SI, DX; \
-	MOVQ SI, AX; \
-	SHRQ $32, DX; \
-	XSAVE (DI)
+        MOVQ SI, DX   \
+        MOVQ SI, AX   \
+        SHRQ $32, DX  \
+        XSAVE (DI)
 
 
 // _xsave64
 //
-//	void _xsave64(void * mem_addr, unsigned __int64 save_mask)
-//	XSAVE: xsave64 m8
-//	The registers are fixed: mem_addr in DI, save_mask in SI.
+//      void _xsave64(void * mem_addr, unsigned __int64 save_mask)
+//      XSAVE: xsave64 m8
+//      The registers are fixed: mem_addr in DI, save_mask in SI.
 #define XSAVE_XSAVE64() \
-	MOVQ SI, DX; \
-	MOVQ SI, AX; \
-	SHRQ $32, DX; \
-	XSAVE64 (DI)
+        MOVQ SI, DX     \
+        MOVQ SI, AX     \
+        SHRQ $32, DX    \
+        XSAVE64 (DI)
 
 
 // _xsetbv
 //
-//	void _xsetbv(unsigned int a, unsigned __int64 val)
-//	XSAVE: xsetbv 
-//	The registers are fixed: a in DI, val in SI.
+//      void _xsetbv(unsigned int a, unsigned __int64 val)
+//      XSAVE: xsetbv
+//      The registers are fixed: a in DI, val in SI.
 #define XSAVE_XSETBV() \
-	MOVQ SI, DX; \
-	MOVQ SI, AX; \
-	MOVL DI, CX; \
-	SHRQ $32, DX; \
-	XSETBV
+        MOVQ SI, DX    \
+        MOVQ SI, AX    \
+        MOVL DI, CX    \
+        SHRQ $32, DX   \
+        XSETBV
 

@@ -28,33 +28,33 @@
 
 // AdamWAVX2Asm: the AdamW step of len(a.p) values, a multiple of 8.
 TEXT ·AdamWAVX2Asm(SB), NOSPLIT, $0-8
-	MOVQ	a+0(FP), AX
-	MOVQ	ADAM_P(AX), DI
-	MOVQ	ADAM_N(AX), CX
-	MOVQ	ADAM_G(AX), SI
-	MOVQ	ADAM_M(AX), DX
-	MOVQ	ADAM_V(AX), BX
-	SHRQ	$3, CX
-	JZ	done
-	ADDQ	$ADAM_U, AX
-	LOAD_ADAM_UNIFORMS(AX)
+        MOVQ    a+0(FP), AX
+        MOVQ    ADAM_P(AX), DI
+        MOVQ    ADAM_N(AX), CX
+        MOVQ    ADAM_G(AX), SI
+        MOVQ    ADAM_M(AX), DX
+        MOVQ    ADAM_V(AX), BX
+        SHRQ    $3, CX
+        JZ      done
+        ADDQ    $ADAM_U, AX
+        LOAD_ADAM_UNIFORMS(AX)
 
 loop:
-	VMOVUPS	(SI), GRAD
-	VMOVUPS	(DX), MOM1
-	VMOVUPS	(BX), MOM2
-	VMOVUPS	(DI), PARAM
-	ADAMW_STEP
-	VMOVUPS	MOM1, (DX)
-	VMOVUPS	MOM2, (BX)
-	VMOVUPS	PARAM, (DI)
-	ADDQ	$32, SI
-	ADDQ	$32, DX
-	ADDQ	$32, BX
-	ADDQ	$32, DI
-	DECQ	CX
-	JNZ	loop
+        VMOVUPS (SI), GRAD
+        VMOVUPS (DX), MOM1
+        VMOVUPS (BX), MOM2
+        VMOVUPS (DI), PARAM
+        ADAMW_STEP
+        VMOVUPS MOM1, (DX)
+        VMOVUPS MOM2, (BX)
+        VMOVUPS PARAM, (DI)
+        ADDQ    $32, SI
+        ADDQ    $32, DX
+        ADDQ    $32, BX
+        ADDQ    $32, DI
+        DECQ    CX
+        JNZ     loop
 
 done:
-	VZEROUPPER
-	RET
+        VZEROUPPER
+        RET

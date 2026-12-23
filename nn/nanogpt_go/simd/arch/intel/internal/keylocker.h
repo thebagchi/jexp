@@ -41,86 +41,86 @@
 
 // _mm_encodekey128_u32
 //
-//	unsigned int _mm_encodekey128_u32(unsigned int __htype, __m128i __key, void* __h)
-//	KEYLOCKER: encodekey128 r32, r32
-//	The Go assembler has no form of encodekey128, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	The registers are fixed: __h in SI, __htype in DI, __key in X0.
-//	The result is in AX.
+//      unsigned int _mm_encodekey128_u32(unsigned int __htype, __m128i __key, void* __h)
+//      KEYLOCKER: encodekey128 r32, r32
+//      The Go assembler has no form of encodekey128, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      The registers are fixed: __h in SI, __htype in DI, __key in X0.
+//      The result is in AX.
 #define KEYLOCKER_MM_ENCODEKEY128_U32() \
-	BYTE $0xf3; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0xfa; \
-	BYTE $0xc7; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x11; \
-	BYTE $0x06; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x11; \
-	BYTE $0x4e; \
-	BYTE $0x10; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x11; \
-	BYTE $0x56; \
-	BYTE $0x20
+        BYTE $0xf3                      \
+        BYTE $0x40                      \
+        BYTE $0x0f                      \
+        BYTE $0x38                      \
+        BYTE $0xfa                      \
+        BYTE $0xc7                      \
+        BYTE $0x40                      \
+        BYTE $0x0f                      \
+        BYTE $0x11                      \
+        BYTE $0x06                      \
+        BYTE $0x40                      \
+        BYTE $0x0f                      \
+        BYTE $0x11                      \
+        BYTE $0x4e                      \
+        BYTE $0x10                      \
+        BYTE $0x40                      \
+        BYTE $0x0f                      \
+        BYTE $0x11                      \
+        BYTE $0x56                      \
+        BYTE $0x20
 
 
 // _mm_encodekey256_u32
 //
-//	unsigned int _mm_encodekey256_u32(unsigned int __htype, __m128i __key_lo, __m128i __key_hi, void* __h)
-//	KEYLOCKER: encodekey256 r32, r32
-//	The Go assembler has no form of encodekey256, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	The registers are fixed: __h in SI, __htype in DI, __key_hi in X1, __key_lo in X0.
-//	The result is in AX.
+//      unsigned int _mm_encodekey256_u32(unsigned int __htype, __m128i __key_lo, __m128i __key_hi, void* __h)
+//      KEYLOCKER: encodekey256 r32, r32
+//      The Go assembler has no form of encodekey256, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      The registers are fixed: __h in SI, __htype in DI, __key_hi in X1, __key_lo in X0.
+//      The result is in AX.
 #define KEYLOCKER_MM_ENCODEKEY256_U32() \
-	BYTE $0xf3; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0xfb; \
-	BYTE $0xc7; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x11; \
-	BYTE $0x06; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x11; \
-	BYTE $0x4e; \
-	BYTE $0x10; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x11; \
-	BYTE $0x56; \
-	BYTE $0x20; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x11; \
-	BYTE $0x5e; \
-	BYTE $0x30
+        BYTE $0xf3                      \
+        BYTE $0x40                      \
+        BYTE $0x0f                      \
+        BYTE $0x38                      \
+        BYTE $0xfb                      \
+        BYTE $0xc7                      \
+        BYTE $0x40                      \
+        BYTE $0x0f                      \
+        BYTE $0x11                      \
+        BYTE $0x06                      \
+        BYTE $0x40                      \
+        BYTE $0x0f                      \
+        BYTE $0x11                      \
+        BYTE $0x4e                      \
+        BYTE $0x10                      \
+        BYTE $0x40                      \
+        BYTE $0x0f                      \
+        BYTE $0x11                      \
+        BYTE $0x56                      \
+        BYTE $0x20                      \
+        BYTE $0x40                      \
+        BYTE $0x0f                      \
+        BYTE $0x11                      \
+        BYTE $0x5e                      \
+        BYTE $0x30
 
 
 // _mm_loadiwkey
 //
-//	void _mm_loadiwkey(unsigned int __ctl, __m128i __intkey, __m128i __enkey_lo, __m128i __enkey_hi)
-//	KEYLOCKER: loadiwkey xmm, xmm
-//	The Go assembler has no form of loadiwkey, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	The registers are fixed: __ctl in DI, __enkey_hi in X2, __enkey_lo in X1, __intkey in X0.
+//      void _mm_loadiwkey(unsigned int __ctl, __m128i __intkey, __m128i __enkey_lo, __m128i __enkey_hi)
+//      KEYLOCKER: loadiwkey xmm, xmm
+//      The Go assembler has no form of loadiwkey, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      The registers are fixed: __ctl in DI, __enkey_hi in X2, __enkey_lo in X1, __intkey in X0.
 #define KEYLOCKER_MM_LOADIWKEY() \
-	BYTE $0x40; \
-	BYTE $0x89; \
-	BYTE $0xf8; \
-	BYTE $0xf3; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0xdc; \
-	BYTE $0xd1
+        BYTE $0x40               \
+        BYTE $0x89               \
+        BYTE $0xf8               \
+        BYTE $0xf3               \
+        BYTE $0x40               \
+        BYTE $0x0f               \
+        BYTE $0x38               \
+        BYTE $0xdc               \
+        BYTE $0xd1
 

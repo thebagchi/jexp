@@ -41,68 +41,68 @@
 
 // _tile_dpbsud
 //
-//	void _tile_dpbsud(constexpr int dst, constexpr int a, constexpr int b)
-//	AMX-INT8: tdpbsud tmm, tmm, tmm
-//	The Go assembler has no form of tdpbsud, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	t0: the number of a tile register, 0 to 7
-//	t1: the number of a tile register, 0 to 7
-//	t2: the number of a tile register, 0 to 7
-#define AMXINT8_TILE_DPBSUD(t0, t1, t2) \
-	BYTE $0xc4; \
-	BYTE $0xe2; \
-	BYTE $(0x7a ^ (((t2)&7)<<3)); \
-	BYTE $0x5e; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))
+//      void _tile_dpbsud(constexpr int dst, constexpr int a, constexpr int b)
+//      AMX-INT8: tdpbsud tmm, tmm, tmm
+//      The Go assembler has no form of tdpbsud, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      t0: the number of a tile register, 0 to 7
+//      t1: the number of a tile register, 0 to 7
+//      t2: the number of a tile register, 0 to 7
+#define AMXINT8_TILE_DPBSUD(t0, t1, t2)         \
+        BYTE $0xc4                              \
+        BYTE $0xe2                              \
+        BYTE $(0x7a ^ (((t2)&7)<<3))            \
+        BYTE $0x5e                              \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))
 
 
 // _tile_dpbusd
 //
-//	void _tile_dpbusd(constexpr int dst, constexpr int a, constexpr int b)
-//	AMX-INT8: tdpbusd tmm, tmm, tmm
-//	The Go assembler has no form of tdpbusd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	t0: the number of a tile register, 0 to 7
-//	t1: the number of a tile register, 0 to 7
-//	t2: the number of a tile register, 0 to 7
-#define AMXINT8_TILE_DPBUSD(t0, t1, t2) \
-	BYTE $0xc4; \
-	BYTE $0xe2; \
-	BYTE $(0x79 ^ (((t2)&7)<<3)); \
-	BYTE $0x5e; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))
+//      void _tile_dpbusd(constexpr int dst, constexpr int a, constexpr int b)
+//      AMX-INT8: tdpbusd tmm, tmm, tmm
+//      The Go assembler has no form of tdpbusd, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      t0: the number of a tile register, 0 to 7
+//      t1: the number of a tile register, 0 to 7
+//      t2: the number of a tile register, 0 to 7
+#define AMXINT8_TILE_DPBUSD(t0, t1, t2)         \
+        BYTE $0xc4                              \
+        BYTE $0xe2                              \
+        BYTE $(0x79 ^ (((t2)&7)<<3))            \
+        BYTE $0x5e                              \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))
 
 
 // _tile_dpbuud
 //
-//	void _tile_dpbuud(constexpr int dst, constexpr int a, constexpr int b)
-//	AMX-INT8: tdpbuud tmm, tmm, tmm
-//	The Go assembler has no form of tdpbuud, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	t0: the number of a tile register, 0 to 7
-//	t1: the number of a tile register, 0 to 7
-//	t2: the number of a tile register, 0 to 7
-#define AMXINT8_TILE_DPBUUD(t0, t1, t2) \
-	BYTE $0xc4; \
-	BYTE $0xe2; \
-	BYTE $(0x78 ^ (((t2)&7)<<3)); \
-	BYTE $0x5e; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))
+//      void _tile_dpbuud(constexpr int dst, constexpr int a, constexpr int b)
+//      AMX-INT8: tdpbuud tmm, tmm, tmm
+//      The Go assembler has no form of tdpbuud, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      t0: the number of a tile register, 0 to 7
+//      t1: the number of a tile register, 0 to 7
+//      t2: the number of a tile register, 0 to 7
+#define AMXINT8_TILE_DPBUUD(t0, t1, t2)         \
+        BYTE $0xc4                              \
+        BYTE $0xe2                              \
+        BYTE $(0x78 ^ (((t2)&7)<<3))            \
+        BYTE $0x5e                              \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))
 
 
 // _tile_dpbssd
 //
-//	void _tile_dpbssd(constexpr int dst, constexpr int a, constexpr int b)
-//	AMX-INT8: tdpbssd tmm, tmm, tmm
-//	The Go assembler has no form of tdpbssd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	t0: the number of a tile register, 0 to 7
-//	t1: the number of a tile register, 0 to 7
-//	t2: the number of a tile register, 0 to 7
-#define AMXINT8_TILE_DPBSSD(t0, t1, t2) \
-	BYTE $0xc4; \
-	BYTE $0xe2; \
-	BYTE $(0x7b ^ (((t2)&7)<<3)); \
-	BYTE $0x5e; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))
+//      void _tile_dpbssd(constexpr int dst, constexpr int a, constexpr int b)
+//      AMX-INT8: tdpbssd tmm, tmm, tmm
+//      The Go assembler has no form of tdpbssd, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      t0: the number of a tile register, 0 to 7
+//      t1: the number of a tile register, 0 to 7
+//      t2: the number of a tile register, 0 to 7
+#define AMXINT8_TILE_DPBSSD(t0, t1, t2)         \
+        BYTE $0xc4                              \
+        BYTE $0xe2                              \
+        BYTE $(0x7b ^ (((t2)&7)<<3))            \
+        BYTE $0x5e                              \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))
 

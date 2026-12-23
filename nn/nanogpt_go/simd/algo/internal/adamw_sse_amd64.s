@@ -28,32 +28,32 @@
 
 // AdamWSSEAsm: the AdamW step of len(a.p) values, a multiple of 4.
 TEXT ·AdamWSSEAsm(SB), NOSPLIT, $0-8
-	MOVQ	a+0(FP), AX
-	MOVQ	ADAM_P(AX), DI
-	MOVQ	ADAM_N(AX), CX
-	MOVQ	ADAM_G(AX), SI
-	MOVQ	ADAM_M(AX), DX
-	MOVQ	ADAM_V(AX), BX
-	SHRQ	$2, CX
-	JZ	done
-	ADDQ	$ADAM_U, AX
-	LOAD_ADAM_UNIFORMS(AX)
+        MOVQ    a+0(FP), AX
+        MOVQ    ADAM_P(AX), DI
+        MOVQ    ADAM_N(AX), CX
+        MOVQ    ADAM_G(AX), SI
+        MOVQ    ADAM_M(AX), DX
+        MOVQ    ADAM_V(AX), BX
+        SHRQ    $2, CX
+        JZ      done
+        ADDQ    $ADAM_U, AX
+        LOAD_ADAM_UNIFORMS(AX)
 
 loop:
-	MOVUPS	(SI), GRAD
-	MOVUPS	(DX), MOM1
-	MOVUPS	(BX), MOM2
-	MOVUPS	(DI), PARAM
-	ADAMW_STEP
-	MOVUPS	MOM1, (DX)
-	MOVUPS	MOM2, (BX)
-	MOVUPS	PARAM, (DI)
-	ADDQ	$16, SI
-	ADDQ	$16, DX
-	ADDQ	$16, BX
-	ADDQ	$16, DI
-	DECQ	CX
-	JNZ	loop
+        MOVUPS  (SI), GRAD
+        MOVUPS  (DX), MOM1
+        MOVUPS  (BX), MOM2
+        MOVUPS  (DI), PARAM
+        ADAMW_STEP
+        MOVUPS  MOM1, (DX)
+        MOVUPS  MOM2, (BX)
+        MOVUPS  PARAM, (DI)
+        ADDQ    $16, SI
+        ADDQ    $16, DX
+        ADDQ    $16, BX
+        ADDQ    $16, DI
+        DECQ    CX
+        JNZ     loop
 
 done:
-	RET
+        RET

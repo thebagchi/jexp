@@ -41,550 +41,550 @@
 
 // _mm_blend_pd
 //
-//	__m128d _mm_blend_pd(__m128d a, __m128d b, const int imm8)
-//	SSE4.1: blendpd xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	b: an X register
+//      __m128d _mm_blend_pd(__m128d a, __m128d b, const int imm8)
+//      SSE4.1: blendpd xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      b: an X register
 #define SSE41_MM_BLEND_PD(dst, b) MOVAPD b, dst
 
 
 // _mm_blend_pd
 //
-//	__m128d _mm_blend_pd(__m128d a, __m128d b, const int imm8)
-//	SSE4.1: blendpd xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	b: an X register
+//      __m128d _mm_blend_pd(__m128d a, __m128d b, const int imm8)
+//      SSE4.1: blendpd xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      b: an X register
 #define SSE41_MM_BLEND_PD_VEX(dst, b) VMOVAPD b, dst
 
 
 // _mm_blend_ps
 //
-//	__m128 _mm_blend_ps(__m128 a, __m128 b, const int imm8)
-//	SSE4.1: blendps xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
-//	imm8: a constant
+//      __m128 _mm_blend_ps(__m128 a, __m128 b, const int imm8)
+//      SSE4.1: blendps xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
+//      imm8: a constant
 #define SSE41_MM_BLEND_PS(a, b, imm8) BLENDPS $(imm8), b, a
 
 
 // _mm_blend_ps
 //
-//	__m128 _mm_blend_ps(__m128 a, __m128 b, const int imm8)
-//	SSE4.1: blendps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
-//	imm8: a constant
+//      __m128 _mm_blend_ps(__m128 a, __m128 b, const int imm8)
+//      SSE4.1: blendps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
+//      imm8: a constant
 #define SSE41_MM_BLEND_PS_VEX(dst, a, b, imm8) VBLENDPS $(imm8), b, a, dst
 
 
 // _mm_blendv_pd
 //
-//	__m128d _mm_blendv_pd(__m128d a, __m128d b, __m128d mask)
-//	SSE4.1: blendvpd xmm, xmm
-//	The registers are fixed: a in X0, b in X1, mask in X2.
-//	The result is in X0.
+//      __m128d _mm_blendv_pd(__m128d a, __m128d b, __m128d mask)
+//      SSE4.1: blendvpd xmm, xmm
+//      The registers are fixed: a in X0, b in X1, mask in X2.
+//      The result is in X0.
 #define SSE41_MM_BLENDV_PD() \
-	MOVAPD X0, X3; \
-	MOVAPD X2, X0; \
-	BLENDVPD X0, X1, X3; \
-	MOVAPD X3, X0
+        MOVAPD X0, X3        \
+        MOVAPD X2, X0        \
+        BLENDVPD X0, X1, X3  \
+        MOVAPD X3, X0
 
 
 // _mm_blendv_pd
 //
-//	__m128d _mm_blendv_pd(__m128d a, __m128d b, __m128d mask)
-//	SSE4.1: blendvpd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
-//	mask: an X register
+//      __m128d _mm_blendv_pd(__m128d a, __m128d b, __m128d mask)
+//      SSE4.1: blendvpd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
+//      mask: an X register
 #define SSE41_MM_BLENDV_PD_VEX(dst, a, b, mask) VBLENDVPD mask, b, a, dst
 
 
 // _mm_blendv_ps
 //
-//	__m128 _mm_blendv_ps(__m128 a, __m128 b, __m128 mask)
-//	SSE4.1: blendvps xmm, xmm
-//	The registers are fixed: a in X0, b in X1, mask in X2.
-//	The result is in X0.
+//      __m128 _mm_blendv_ps(__m128 a, __m128 b, __m128 mask)
+//      SSE4.1: blendvps xmm, xmm
+//      The registers are fixed: a in X0, b in X1, mask in X2.
+//      The result is in X0.
 #define SSE41_MM_BLENDV_PS() \
-	MOVAPS X0, X3; \
-	MOVO X2, X0; \
-	BLENDVPS X0, X1, X3; \
-	MOVAPS X3, X0
+        MOVAPS X0, X3        \
+        MOVO X2, X0          \
+        BLENDVPS X0, X1, X3  \
+        MOVAPS X3, X0
 
 
 // _mm_blendv_ps
 //
-//	__m128 _mm_blendv_ps(__m128 a, __m128 b, __m128 mask)
-//	SSE4.1: blendvps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
-//	mask: an X register
+//      __m128 _mm_blendv_ps(__m128 a, __m128 b, __m128 mask)
+//      SSE4.1: blendvps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
+//      mask: an X register
 #define SSE41_MM_BLENDV_PS_VEX(dst, a, b, mask) VBLENDVPS mask, b, a, dst
 
 
 // _mm_blendv_epi8
 //
-//	__m128i _mm_blendv_epi8(__m128i a, __m128i b, __m128i mask)
-//	SSE4.1: pblendvb xmm, xmm
-//	The registers are fixed: a in X0, b in X1, mask in X2.
-//	The result is in X0.
+//      __m128i _mm_blendv_epi8(__m128i a, __m128i b, __m128i mask)
+//      SSE4.1: pblendvb xmm, xmm
+//      The registers are fixed: a in X0, b in X1, mask in X2.
+//      The result is in X0.
 #define SSE41_MM_BLENDV_EPI8() \
-	MOVO X0, X4; \
-	MOVO X2, X0; \
-	PBLENDVB X0, X1, X4; \
-	MOVO X4, X0
+        MOVO X0, X4            \
+        MOVO X2, X0            \
+        PBLENDVB X0, X1, X4    \
+        MOVO X4, X0
 
 
 // _mm_blendv_epi8
 //
-//	__m128i _mm_blendv_epi8(__m128i a, __m128i b, __m128i mask)
-//	SSE4.1: pblendvb xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
-//	mask: an X register
+//      __m128i _mm_blendv_epi8(__m128i a, __m128i b, __m128i mask)
+//      SSE4.1: pblendvb xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
+//      mask: an X register
 #define SSE41_MM_BLENDV_EPI8_VEX(dst, a, b, mask) VPBLENDVB mask, b, a, dst
 
 
 // _mm_blend_epi16
 //
-//	__m128i _mm_blend_epi16(__m128i a, __m128i b, const int imm8)
-//	SSE4.1: pblendw xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
-//	imm8: a constant
+//      __m128i _mm_blend_epi16(__m128i a, __m128i b, const int imm8)
+//      SSE4.1: pblendw xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
+//      imm8: a constant
 #define SSE41_MM_BLEND_EPI16(a, b, imm8) PBLENDW $(imm8), b, a
 
 
 // _mm_blend_epi16
 //
-//	__m128i _mm_blend_epi16(__m128i a, __m128i b, const int imm8)
-//	SSE4.1: pblendw xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
-//	imm8: a constant
+//      __m128i _mm_blend_epi16(__m128i a, __m128i b, const int imm8)
+//      SSE4.1: pblendw xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
+//      imm8: a constant
 #define SSE41_MM_BLEND_EPI16_VEX(dst, a, b, imm8) VPBLENDW $(imm8), b, a, dst
 
 
 // _mm_extract_ps
 //
-//	int _mm_extract_ps(__m128 a, const int imm8)
-//	SSE4.1: extractps r32, xmm, imm8
-//	dst: a general register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      int _mm_extract_ps(__m128 a, const int imm8)
+//      SSE4.1: extractps r32, xmm, imm8
+//      dst: a general register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define SSE41_MM_EXTRACT_PS(dst, a, imm8) EXTRACTPS $(imm8), a, dst
 
 
 // _mm_extract_ps
 //
-//	int _mm_extract_ps(__m128 a, const int imm8)
-//	SSE4.1: extractps r32, xmm, imm8
-//	dst: a general register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      int _mm_extract_ps(__m128 a, const int imm8)
+//      SSE4.1: extractps r32, xmm, imm8
+//      dst: a general register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define SSE41_MM_EXTRACT_PS_VEX(dst, a, imm8) VEXTRACTPS $(imm8), a, dst
 
 
 // _mm_extract_epi8
 //
-//	int _mm_extract_epi8(__m128i a, const int imm8)
-//	SSE4.1: pextrb r32, xmm, imm8
-//	dst: a general register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      int _mm_extract_epi8(__m128i a, const int imm8)
+//      SSE4.1: pextrb r32, xmm, imm8
+//      dst: a general register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define SSE41_MM_EXTRACT_EPI8(dst, a, imm8) PEXTRB $(imm8), a, dst
 
 
 // _mm_extract_epi8
 //
-//	int _mm_extract_epi8(__m128i a, const int imm8)
-//	SSE4.1: pextrb r32, xmm, imm8
-//	dst: a general register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      int _mm_extract_epi8(__m128i a, const int imm8)
+//      SSE4.1: pextrb r32, xmm, imm8
+//      dst: a general register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define SSE41_MM_EXTRACT_EPI8_VEX(dst, a, imm8) VPEXTRB $(imm8), a, dst
 
 
 // _mm_extract_epi32
 //
-//	int _mm_extract_epi32(__m128i a, const int imm8)
-//	SSE4.1: pextrd r32, xmm, imm8
-//	dst: a general register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      int _mm_extract_epi32(__m128i a, const int imm8)
+//      SSE4.1: pextrd r32, xmm, imm8
+//      dst: a general register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define SSE41_MM_EXTRACT_EPI32(dst, a, imm8) PEXTRD $(imm8), a, dst
 
 
 // _mm_extract_epi32
 //
-//	int _mm_extract_epi32(__m128i a, const int imm8)
-//	SSE4.1: pextrd r32, xmm, imm8
-//	dst: a general register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      int _mm_extract_epi32(__m128i a, const int imm8)
+//      SSE4.1: pextrd r32, xmm, imm8
+//      dst: a general register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define SSE41_MM_EXTRACT_EPI32_VEX(dst, a, imm8) VPEXTRD $(imm8), a, dst
 
 
 // _mm_extract_epi64
 //
-//	__int64 _mm_extract_epi64(__m128i a, const int imm8)
-//	SSE4.1: pextrq r64, xmm, imm8
-//	dst: a general register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __int64 _mm_extract_epi64(__m128i a, const int imm8)
+//      SSE4.1: pextrq r64, xmm, imm8
+//      dst: a general register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define SSE41_MM_EXTRACT_EPI64(dst, a, imm8) PEXTRQ $(imm8), a, dst
 
 
 // _mm_extract_epi64
 //
-//	__int64 _mm_extract_epi64(__m128i a, const int imm8)
-//	SSE4.1: pextrq r64, xmm, imm8
-//	dst: a general register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __int64 _mm_extract_epi64(__m128i a, const int imm8)
+//      SSE4.1: pextrq r64, xmm, imm8
+//      dst: a general register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define SSE41_MM_EXTRACT_EPI64_VEX(dst, a, imm8) VPEXTRQ $(imm8), a, dst
 
 
 // _mm_insert_ps
 //
-//	__m128 _mm_insert_ps(__m128 a, __m128 b, const int imm8)
-//	SSE4.1: insertps xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
-//	imm8: a constant
+//      __m128 _mm_insert_ps(__m128 a, __m128 b, const int imm8)
+//      SSE4.1: insertps xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
+//      imm8: a constant
 #define SSE41_MM_INSERT_PS(a, b, imm8) INSERTPS $(imm8), b, a
 
 
 // _mm_insert_ps
 //
-//	__m128 _mm_insert_ps(__m128 a, __m128 b, const int imm8)
-//	SSE4.1: insertps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
-//	imm8: a constant
+//      __m128 _mm_insert_ps(__m128 a, __m128 b, const int imm8)
+//      SSE4.1: insertps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
+//      imm8: a constant
 #define SSE41_MM_INSERT_PS_VEX(dst, a, b, imm8) VINSERTPS $(imm8), b, a, dst
 
 
 // _mm_insert_epi8
 //
-//	__m128i _mm_insert_epi8(__m128i a, int i, const int imm8)
-//	SSE4.1: pinsrb xmm, r32, imm8
-//	a: an X register; it gets the result
-//	i: a general register
-//	imm8: a constant
+//      __m128i _mm_insert_epi8(__m128i a, int i, const int imm8)
+//      SSE4.1: pinsrb xmm, r32, imm8
+//      a: an X register; it gets the result
+//      i: a general register
+//      imm8: a constant
 #define SSE41_MM_INSERT_EPI8(a, i, imm8) PINSRB $(imm8), i, a
 
 
 // _mm_insert_epi8
 //
-//	__m128i _mm_insert_epi8(__m128i a, int i, const int imm8)
-//	SSE4.1: pinsrb xmm, r32, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	i: a general register
-//	imm8: a constant
+//      __m128i _mm_insert_epi8(__m128i a, int i, const int imm8)
+//      SSE4.1: pinsrb xmm, r32, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      i: a general register
+//      imm8: a constant
 #define SSE41_MM_INSERT_EPI8_VEX(dst, a, i, imm8) VPINSRB $(imm8), i, a, dst
 
 
 // _mm_insert_epi32
 //
-//	__m128i _mm_insert_epi32(__m128i a, int i, const int imm8)
-//	SSE4.1: pinsrd xmm, r32, imm8
-//	a: an X register; it gets the result
-//	i: a general register
-//	imm8: a constant
+//      __m128i _mm_insert_epi32(__m128i a, int i, const int imm8)
+//      SSE4.1: pinsrd xmm, r32, imm8
+//      a: an X register; it gets the result
+//      i: a general register
+//      imm8: a constant
 #define SSE41_MM_INSERT_EPI32(a, i, imm8) PINSRD $(imm8), i, a
 
 
 // _mm_insert_epi32
 //
-//	__m128i _mm_insert_epi32(__m128i a, int i, const int imm8)
-//	SSE4.1: pinsrd xmm, r32, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	i: a general register
-//	imm8: a constant
+//      __m128i _mm_insert_epi32(__m128i a, int i, const int imm8)
+//      SSE4.1: pinsrd xmm, r32, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      i: a general register
+//      imm8: a constant
 #define SSE41_MM_INSERT_EPI32_VEX(dst, a, i, imm8) VPINSRD $(imm8), i, a, dst
 
 
 // _mm_insert_epi64
 //
-//	__m128i _mm_insert_epi64(__m128i a, __int64 i, const int imm8)
-//	SSE4.1: pinsrq xmm, r64, imm8
-//	a: an X register; it gets the result
-//	i: a general register
-//	imm8: a constant
+//      __m128i _mm_insert_epi64(__m128i a, __int64 i, const int imm8)
+//      SSE4.1: pinsrq xmm, r64, imm8
+//      a: an X register; it gets the result
+//      i: a general register
+//      imm8: a constant
 #define SSE41_MM_INSERT_EPI64(a, i, imm8) PINSRQ $(imm8), i, a
 
 
 // _mm_insert_epi64
 //
-//	__m128i _mm_insert_epi64(__m128i a, __int64 i, const int imm8)
-//	SSE4.1: pinsrq xmm, r64, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	i: a general register
-//	imm8: a constant
+//      __m128i _mm_insert_epi64(__m128i a, __int64 i, const int imm8)
+//      SSE4.1: pinsrq xmm, r64, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      i: a general register
+//      imm8: a constant
 #define SSE41_MM_INSERT_EPI64_VEX(dst, a, i, imm8) VPINSRQ $(imm8), i, a, dst
 
 
 // _mm_dp_pd
 //
-//	__m128d _mm_dp_pd(__m128d a, __m128d b, const int imm8)
-//	SSE4.1: dppd xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
-//	imm8: a constant
+//      __m128d _mm_dp_pd(__m128d a, __m128d b, const int imm8)
+//      SSE4.1: dppd xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
+//      imm8: a constant
 #define SSE41_MM_DP_PD(a, b, imm8) DPPD $(imm8), b, a
 
 
 // _mm_dp_pd
 //
-//	__m128d _mm_dp_pd(__m128d a, __m128d b, const int imm8)
-//	SSE4.1: dppd xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
-//	imm8: a constant
+//      __m128d _mm_dp_pd(__m128d a, __m128d b, const int imm8)
+//      SSE4.1: dppd xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
+//      imm8: a constant
 #define SSE41_MM_DP_PD_VEX(dst, a, b, imm8) VDPPD $(imm8), b, a, dst
 
 
 // _mm_dp_ps
 //
-//	__m128 _mm_dp_ps(__m128 a, __m128 b, const int imm8)
-//	SSE4.1: dpps xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
-//	imm8: a constant
+//      __m128 _mm_dp_ps(__m128 a, __m128 b, const int imm8)
+//      SSE4.1: dpps xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
+//      imm8: a constant
 #define SSE41_MM_DP_PS(a, b, imm8) DPPS $(imm8), b, a
 
 
 // _mm_dp_ps
 //
-//	__m128 _mm_dp_ps(__m128 a, __m128 b, const int imm8)
-//	SSE4.1: dpps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
-//	imm8: a constant
+//      __m128 _mm_dp_ps(__m128 a, __m128 b, const int imm8)
+//      SSE4.1: dpps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
+//      imm8: a constant
 #define SSE41_MM_DP_PS_VEX(dst, a, b, imm8) VDPPS $(imm8), b, a, dst
 
 
 // _mm_mul_epi32
 //
-//	__m128i _mm_mul_epi32(__m128i a, __m128i b)
-//	SSE4.1: pmuldq xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_mul_epi32(__m128i a, __m128i b)
+//      SSE4.1: pmuldq xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE41_MM_MUL_EPI32(a, b) PMULDQ b, a
 
 
 // _mm_mul_epi32
 //
-//	__m128i _mm_mul_epi32(__m128i a, __m128i b)
-//	SSE4.1: pmuldq xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_mul_epi32(__m128i a, __m128i b)
+//      SSE4.1: pmuldq xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_MUL_EPI32_VEX(dst, a, b) VPMULDQ b, a, dst
 
 
 // _mm_mullo_epi32
 //
-//	__m128i _mm_mullo_epi32(__m128i a, __m128i b)
-//	SSE4.1: pmulld xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_mullo_epi32(__m128i a, __m128i b)
+//      SSE4.1: pmulld xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE41_MM_MULLO_EPI32(a, b) PMULLD b, a
 
 
 // _mm_mullo_epi32
 //
-//	__m128i _mm_mullo_epi32(__m128i a, __m128i b)
-//	SSE4.1: pmulld xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_mullo_epi32(__m128i a, __m128i b)
+//      SSE4.1: pmulld xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_MULLO_EPI32_VEX(dst, a, b) VPMULLD b, a, dst
 
 
 // _mm_mpsadbw_epu8
 //
-//	__m128i _mm_mpsadbw_epu8(__m128i a, __m128i b, const int imm8)
-//	SSE4.1: mpsadbw xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
-//	imm8: a constant
+//      __m128i _mm_mpsadbw_epu8(__m128i a, __m128i b, const int imm8)
+//      SSE4.1: mpsadbw xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
+//      imm8: a constant
 #define SSE41_MM_MPSADBW_EPU8(a, b, imm8) MPSADBW $(imm8), b, a
 
 
 // _mm_mpsadbw_epu8
 //
-//	__m128i _mm_mpsadbw_epu8(__m128i a, __m128i b, const int imm8)
-//	SSE4.1: mpsadbw xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
-//	imm8: a constant
+//      __m128i _mm_mpsadbw_epu8(__m128i a, __m128i b, const int imm8)
+//      SSE4.1: mpsadbw xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
+//      imm8: a constant
 #define SSE41_MM_MPSADBW_EPU8_VEX(dst, a, b, imm8) VMPSADBW $(imm8), b, a, dst
 
 
 // _mm_max_epi8
 //
-//	__m128i _mm_max_epi8(__m128i a, __m128i b)
-//	SSE4.1: pmaxsb xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_max_epi8(__m128i a, __m128i b)
+//      SSE4.1: pmaxsb xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE41_MM_MAX_EPI8(a, b) PMAXSB b, a
 
 
 // _mm_max_epi8
 //
-//	__m128i _mm_max_epi8(__m128i a, __m128i b)
-//	SSE4.1: pmaxsb xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_max_epi8(__m128i a, __m128i b)
+//      SSE4.1: pmaxsb xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_MAX_EPI8_VEX(dst, a, b) VPMAXSB b, a, dst
 
 
 // _mm_max_epi32
 //
-//	__m128i _mm_max_epi32(__m128i a, __m128i b)
-//	SSE4.1: pmaxsd xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_max_epi32(__m128i a, __m128i b)
+//      SSE4.1: pmaxsd xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE41_MM_MAX_EPI32(a, b) PMAXSD b, a
 
 
 // _mm_max_epi32
 //
-//	__m128i _mm_max_epi32(__m128i a, __m128i b)
-//	SSE4.1: pmaxsd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_max_epi32(__m128i a, __m128i b)
+//      SSE4.1: pmaxsd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_MAX_EPI32_VEX(dst, a, b) VPMAXSD b, a, dst
 
 
 // _mm_max_epu32
 //
-//	__m128i _mm_max_epu32(__m128i a, __m128i b)
-//	SSE4.1: pmaxud xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_max_epu32(__m128i a, __m128i b)
+//      SSE4.1: pmaxud xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE41_MM_MAX_EPU32(a, b) PMAXUD b, a
 
 
 // _mm_max_epu32
 //
-//	__m128i _mm_max_epu32(__m128i a, __m128i b)
-//	SSE4.1: pmaxud xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_max_epu32(__m128i a, __m128i b)
+//      SSE4.1: pmaxud xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_MAX_EPU32_VEX(dst, a, b) VPMAXUD b, a, dst
 
 
 // _mm_max_epu16
 //
-//	__m128i _mm_max_epu16(__m128i a, __m128i b)
-//	SSE4.1: pmaxuw xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_max_epu16(__m128i a, __m128i b)
+//      SSE4.1: pmaxuw xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE41_MM_MAX_EPU16(a, b) PMAXUW b, a
 
 
 // _mm_max_epu16
 //
-//	__m128i _mm_max_epu16(__m128i a, __m128i b)
-//	SSE4.1: pmaxuw xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_max_epu16(__m128i a, __m128i b)
+//      SSE4.1: pmaxuw xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_MAX_EPU16_VEX(dst, a, b) VPMAXUW b, a, dst
 
 
 // _mm_min_epi8
 //
-//	__m128i _mm_min_epi8(__m128i a, __m128i b)
-//	SSE4.1: pminsb xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_min_epi8(__m128i a, __m128i b)
+//      SSE4.1: pminsb xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE41_MM_MIN_EPI8(a, b) PMINSB b, a
 
 
 // _mm_min_epi8
 //
-//	__m128i _mm_min_epi8(__m128i a, __m128i b)
-//	SSE4.1: pminsb xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_min_epi8(__m128i a, __m128i b)
+//      SSE4.1: pminsb xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_MIN_EPI8_VEX(dst, a, b) VPMINSB b, a, dst
 
 
 // _mm_min_epi32
 //
-//	__m128i _mm_min_epi32(__m128i a, __m128i b)
-//	SSE4.1: pminsd xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_min_epi32(__m128i a, __m128i b)
+//      SSE4.1: pminsd xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE41_MM_MIN_EPI32(a, b) PMINSD b, a
 
 
 // _mm_min_epi32
 //
-//	__m128i _mm_min_epi32(__m128i a, __m128i b)
-//	SSE4.1: pminsd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_min_epi32(__m128i a, __m128i b)
+//      SSE4.1: pminsd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_MIN_EPI32_VEX(dst, a, b) VPMINSD b, a, dst
 
 
 // _mm_min_epu32
 //
-//	__m128i _mm_min_epu32(__m128i a, __m128i b)
-//	SSE4.1: pminud xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_min_epu32(__m128i a, __m128i b)
+//      SSE4.1: pminud xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE41_MM_MIN_EPU32(a, b) PMINUD b, a
 
 
 // _mm_min_epu32
 //
-//	__m128i _mm_min_epu32(__m128i a, __m128i b)
-//	SSE4.1: pminud xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_min_epu32(__m128i a, __m128i b)
+//      SSE4.1: pminud xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_MIN_EPU32_VEX(dst, a, b) VPMINUD b, a, dst
 
 
 // _mm_min_epu16
 //
-//	__m128i _mm_min_epu16(__m128i a, __m128i b)
-//	SSE4.1: pminuw xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_min_epu16(__m128i a, __m128i b)
+//      SSE4.1: pminuw xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE41_MM_MIN_EPU16(a, b) PMINUW b, a
 
 
 // _mm_min_epu16
 //
-//	__m128i _mm_min_epu16(__m128i a, __m128i b)
-//	SSE4.1: pminuw xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_min_epu16(__m128i a, __m128i b)
+//      SSE4.1: pminuw xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_MIN_EPU16_VEX(dst, a, b) VPMINUW b, a, dst
 
 
@@ -592,11 +592,11 @@
 // RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
 // says.
 //
-//	__m128d _mm_round_pd(__m128d a, int rounding)
-//	SSE4.1: roundpd xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	rounding: a constant
+//      __m128d _mm_round_pd(__m128d a, int rounding)
+//      SSE4.1: roundpd xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      rounding: a constant
 #define SSE41_MM_ROUND_PD(dst, a, rounding) ROUNDPD $(rounding), a, dst
 
 
@@ -604,47 +604,47 @@
 // RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
 // says.
 //
-//	__m128d _mm_round_pd(__m128d a, int rounding)
-//	SSE4.1: roundpd xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	rounding: a constant
+//      __m128d _mm_round_pd(__m128d a, int rounding)
+//      SSE4.1: roundpd xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      rounding: a constant
 #define SSE41_MM_ROUND_PD_VEX(dst, a, rounding) VROUNDPD $(rounding), a, dst
 
 
 // _mm_floor_pd
 //
-//	__m128d _mm_floor_pd(__m128d a)
-//	SSE4.1: roundpd xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128d _mm_floor_pd(__m128d a)
+//      SSE4.1: roundpd xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_FLOOR_PD(dst, a) ROUNDPD $1, a, dst
 
 
 // _mm_floor_pd
 //
-//	__m128d _mm_floor_pd(__m128d a)
-//	SSE4.1: roundpd xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128d _mm_floor_pd(__m128d a)
+//      SSE4.1: roundpd xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_FLOOR_PD_VEX(dst, a) VROUNDPD $1, a, dst
 
 
 // _mm_ceil_pd
 //
-//	__m128d _mm_ceil_pd(__m128d a)
-//	SSE4.1: roundpd xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128d _mm_ceil_pd(__m128d a)
+//      SSE4.1: roundpd xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CEIL_PD(dst, a) ROUNDPD $2, a, dst
 
 
 // _mm_ceil_pd
 //
-//	__m128d _mm_ceil_pd(__m128d a)
-//	SSE4.1: roundpd xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128d _mm_ceil_pd(__m128d a)
+//      SSE4.1: roundpd xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CEIL_PD_VEX(dst, a) VROUNDPD $2, a, dst
 
 
@@ -652,11 +652,11 @@
 // RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
 // says.
 //
-//	__m128 _mm_round_ps(__m128 a, int rounding)
-//	SSE4.1: roundps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	rounding: a constant
+//      __m128 _mm_round_ps(__m128 a, int rounding)
+//      SSE4.1: roundps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      rounding: a constant
 #define SSE41_MM_ROUND_PS(dst, a, rounding) ROUNDPS $(rounding), a, dst
 
 
@@ -664,47 +664,47 @@
 // RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
 // says.
 //
-//	__m128 _mm_round_ps(__m128 a, int rounding)
-//	SSE4.1: roundps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	rounding: a constant
+//      __m128 _mm_round_ps(__m128 a, int rounding)
+//      SSE4.1: roundps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      rounding: a constant
 #define SSE41_MM_ROUND_PS_VEX(dst, a, rounding) VROUNDPS $(rounding), a, dst
 
 
 // _mm_floor_ps
 //
-//	__m128 _mm_floor_ps(__m128 a)
-//	SSE4.1: roundps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128 _mm_floor_ps(__m128 a)
+//      SSE4.1: roundps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_FLOOR_PS(dst, a) ROUNDPS $1, a, dst
 
 
 // _mm_floor_ps
 //
-//	__m128 _mm_floor_ps(__m128 a)
-//	SSE4.1: roundps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128 _mm_floor_ps(__m128 a)
+//      SSE4.1: roundps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_FLOOR_PS_VEX(dst, a) VROUNDPS $1, a, dst
 
 
 // _mm_ceil_ps
 //
-//	__m128 _mm_ceil_ps(__m128 a)
-//	SSE4.1: roundps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128 _mm_ceil_ps(__m128 a)
+//      SSE4.1: roundps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CEIL_PS(dst, a) ROUNDPS $2, a, dst
 
 
 // _mm_ceil_ps
 //
-//	__m128 _mm_ceil_ps(__m128 a)
-//	SSE4.1: roundps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128 _mm_ceil_ps(__m128 a)
+//      SSE4.1: roundps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CEIL_PS_VEX(dst, a) VROUNDPS $2, a, dst
 
 
@@ -712,11 +712,11 @@
 // RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
 // says.
 //
-//	__m128d _mm_round_sd(__m128d a, __m128d b, int rounding)
-//	SSE4.1: roundsd xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
-//	rounding: a constant
+//      __m128d _mm_round_sd(__m128d a, __m128d b, int rounding)
+//      SSE4.1: roundsd xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
+//      rounding: a constant
 #define SSE41_MM_ROUND_SD(a, b, rounding) ROUNDSD $(rounding), b, a
 
 
@@ -724,50 +724,50 @@
 // RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
 // says.
 //
-//	__m128d _mm_round_sd(__m128d a, __m128d b, int rounding)
-//	SSE4.1: roundsd xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
-//	rounding: a constant
+//      __m128d _mm_round_sd(__m128d a, __m128d b, int rounding)
+//      SSE4.1: roundsd xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
+//      rounding: a constant
 #define SSE41_MM_ROUND_SD_VEX(dst, a, b, rounding) VROUNDSD $(rounding), b, a, dst
 
 
 // _mm_floor_sd
 //
-//	__m128d _mm_floor_sd(__m128d a, __m128d b)
-//	SSE4.1: roundsd xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128d _mm_floor_sd(__m128d a, __m128d b)
+//      SSE4.1: roundsd xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE41_MM_FLOOR_SD(a, b) ROUNDSD $1, b, a
 
 
 // _mm_floor_sd
 //
-//	__m128d _mm_floor_sd(__m128d a, __m128d b)
-//	SSE4.1: roundsd xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128d _mm_floor_sd(__m128d a, __m128d b)
+//      SSE4.1: roundsd xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_FLOOR_SD_VEX(dst, a, b) VROUNDSD $1, b, a, dst
 
 
 // _mm_ceil_sd
 //
-//	__m128d _mm_ceil_sd(__m128d a, __m128d b)
-//	SSE4.1: roundsd xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128d _mm_ceil_sd(__m128d a, __m128d b)
+//      SSE4.1: roundsd xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE41_MM_CEIL_SD(a, b) ROUNDSD $2, b, a
 
 
 // _mm_ceil_sd
 //
-//	__m128d _mm_ceil_sd(__m128d a, __m128d b)
-//	SSE4.1: roundsd xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128d _mm_ceil_sd(__m128d a, __m128d b)
+//      SSE4.1: roundsd xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_CEIL_SD_VEX(dst, a, b) VROUNDSD $2, b, a, dst
 
 
@@ -775,11 +775,11 @@
 // RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
 // says.
 //
-//	__m128 _mm_round_ss(__m128 a, __m128 b, int rounding)
-//	SSE4.1: roundss xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
-//	rounding: a constant
+//      __m128 _mm_round_ss(__m128 a, __m128 b, int rounding)
+//      SSE4.1: roundss xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
+//      rounding: a constant
 #define SSE41_MM_ROUND_SS(a, b, rounding) ROUNDSS $(rounding), b, a
 
 
@@ -787,509 +787,509 @@
 // RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds as MXCSR
 // says.
 //
-//	__m128 _mm_round_ss(__m128 a, __m128 b, int rounding)
-//	SSE4.1: roundss xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
-//	rounding: a constant
+//      __m128 _mm_round_ss(__m128 a, __m128 b, int rounding)
+//      SSE4.1: roundss xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
+//      rounding: a constant
 #define SSE41_MM_ROUND_SS_VEX(dst, a, b, rounding) VROUNDSS $(rounding), b, a, dst
 
 
 // _mm_floor_ss
 //
-//	__m128 _mm_floor_ss(__m128 a, __m128 b)
-//	SSE4.1: roundss xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_floor_ss(__m128 a, __m128 b)
+//      SSE4.1: roundss xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE41_MM_FLOOR_SS(a, b) ROUNDSS $1, b, a
 
 
 // _mm_floor_ss
 //
-//	__m128 _mm_floor_ss(__m128 a, __m128 b)
-//	SSE4.1: roundss xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_floor_ss(__m128 a, __m128 b)
+//      SSE4.1: roundss xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_FLOOR_SS_VEX(dst, a, b) VROUNDSS $1, b, a, dst
 
 
 // _mm_ceil_ss
 //
-//	__m128 _mm_ceil_ss(__m128 a, __m128 b)
-//	SSE4.1: roundss xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_ceil_ss(__m128 a, __m128 b)
+//      SSE4.1: roundss xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE41_MM_CEIL_SS(a, b) ROUNDSS $2, b, a
 
 
 // _mm_ceil_ss
 //
-//	__m128 _mm_ceil_ss(__m128 a, __m128 b)
-//	SSE4.1: roundss xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_ceil_ss(__m128 a, __m128 b)
+//      SSE4.1: roundss xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_CEIL_SS_VEX(dst, a, b) VROUNDSS $2, b, a, dst
 
 
 // _mm_packus_epi32
 //
-//	__m128i _mm_packus_epi32(__m128i a, __m128i b)
-//	SSE4.1: packusdw xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_packus_epi32(__m128i a, __m128i b)
+//      SSE4.1: packusdw xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE41_MM_PACKUS_EPI32(a, b) PACKUSDW b, a
 
 
 // _mm_packus_epi32
 //
-//	__m128i _mm_packus_epi32(__m128i a, __m128i b)
-//	SSE4.1: packusdw xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_packus_epi32(__m128i a, __m128i b)
+//      SSE4.1: packusdw xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_PACKUS_EPI32_VEX(dst, a, b) VPACKUSDW b, a, dst
 
 
 // _mm_cvtepi8_epi16
 //
-//	__m128i _mm_cvtepi8_epi16(__m128i a)
-//	SSE4.1: pmovsxbw xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepi8_epi16(__m128i a)
+//      SSE4.1: pmovsxbw xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPI8_EPI16(dst, a) PMOVSXBW a, dst
 
 
 // _mm_cvtepi8_epi16
 //
-//	__m128i _mm_cvtepi8_epi16(__m128i a)
-//	SSE4.1: pmovsxbw xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepi8_epi16(__m128i a)
+//      SSE4.1: pmovsxbw xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPI8_EPI16_VEX(dst, a) VPMOVSXBW a, dst
 
 
 // _mm_cvtepi8_epi32
 //
-//	__m128i _mm_cvtepi8_epi32(__m128i a)
-//	SSE4.1: pmovsxbd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepi8_epi32(__m128i a)
+//      SSE4.1: pmovsxbd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPI8_EPI32(dst, a) PMOVSXBD a, dst
 
 
 // _mm_cvtepi8_epi32
 //
-//	__m128i _mm_cvtepi8_epi32(__m128i a)
-//	SSE4.1: pmovsxbd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepi8_epi32(__m128i a)
+//      SSE4.1: pmovsxbd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPI8_EPI32_VEX(dst, a) VPMOVSXBD a, dst
 
 
 // _mm_cvtepi8_epi64
 //
-//	__m128i _mm_cvtepi8_epi64(__m128i a)
-//	SSE4.1: pmovsxbq xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepi8_epi64(__m128i a)
+//      SSE4.1: pmovsxbq xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPI8_EPI64(dst, a) PMOVSXBQ a, dst
 
 
 // _mm_cvtepi8_epi64
 //
-//	__m128i _mm_cvtepi8_epi64(__m128i a)
-//	SSE4.1: pmovsxbq xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepi8_epi64(__m128i a)
+//      SSE4.1: pmovsxbq xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPI8_EPI64_VEX(dst, a) VPMOVSXBQ a, dst
 
 
 // _mm_cvtepi16_epi32
 //
-//	__m128i _mm_cvtepi16_epi32(__m128i a)
-//	SSE4.1: pmovsxwd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepi16_epi32(__m128i a)
+//      SSE4.1: pmovsxwd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPI16_EPI32(dst, a) PMOVSXWD a, dst
 
 
 // _mm_cvtepi16_epi32
 //
-//	__m128i _mm_cvtepi16_epi32(__m128i a)
-//	SSE4.1: pmovsxwd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepi16_epi32(__m128i a)
+//      SSE4.1: pmovsxwd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPI16_EPI32_VEX(dst, a) VPMOVSXWD a, dst
 
 
 // _mm_cvtepi16_epi64
 //
-//	__m128i _mm_cvtepi16_epi64(__m128i a)
-//	SSE4.1: pmovsxwq xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepi16_epi64(__m128i a)
+//      SSE4.1: pmovsxwq xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPI16_EPI64(dst, a) PMOVSXWQ a, dst
 
 
 // _mm_cvtepi16_epi64
 //
-//	__m128i _mm_cvtepi16_epi64(__m128i a)
-//	SSE4.1: pmovsxwq xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepi16_epi64(__m128i a)
+//      SSE4.1: pmovsxwq xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPI16_EPI64_VEX(dst, a) VPMOVSXWQ a, dst
 
 
 // _mm_cvtepi32_epi64
 //
-//	__m128i _mm_cvtepi32_epi64(__m128i a)
-//	SSE4.1: pmovsxdq xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepi32_epi64(__m128i a)
+//      SSE4.1: pmovsxdq xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPI32_EPI64(dst, a) PMOVSXDQ a, dst
 
 
 // _mm_cvtepi32_epi64
 //
-//	__m128i _mm_cvtepi32_epi64(__m128i a)
-//	SSE4.1: pmovsxdq xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepi32_epi64(__m128i a)
+//      SSE4.1: pmovsxdq xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPI32_EPI64_VEX(dst, a) VPMOVSXDQ a, dst
 
 
 // _mm_cvtepu8_epi16
 //
-//	__m128i _mm_cvtepu8_epi16(__m128i a)
-//	SSE4.1: pmovzxbw xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepu8_epi16(__m128i a)
+//      SSE4.1: pmovzxbw xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPU8_EPI16(dst, a) PMOVZXBW a, dst
 
 
 // _mm_cvtepu8_epi16
 //
-//	__m128i _mm_cvtepu8_epi16(__m128i a)
-//	SSE4.1: pmovzxbw xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepu8_epi16(__m128i a)
+//      SSE4.1: pmovzxbw xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPU8_EPI16_VEX(dst, a) VPMOVZXBW a, dst
 
 
 // _mm_cvtepu8_epi32
 //
-//	__m128i _mm_cvtepu8_epi32(__m128i a)
-//	SSE4.1: pmovzxbd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepu8_epi32(__m128i a)
+//      SSE4.1: pmovzxbd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPU8_EPI32(dst, a) PMOVZXBD a, dst
 
 
 // _mm_cvtepu8_epi32
 //
-//	__m128i _mm_cvtepu8_epi32(__m128i a)
-//	SSE4.1: pmovzxbd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepu8_epi32(__m128i a)
+//      SSE4.1: pmovzxbd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPU8_EPI32_VEX(dst, a) VPMOVZXBD a, dst
 
 
 // _mm_cvtepu8_epi64
 //
-//	__m128i _mm_cvtepu8_epi64(__m128i a)
-//	SSE4.1: pmovzxbq xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepu8_epi64(__m128i a)
+//      SSE4.1: pmovzxbq xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPU8_EPI64(dst, a) PMOVZXBQ a, dst
 
 
 // _mm_cvtepu8_epi64
 //
-//	__m128i _mm_cvtepu8_epi64(__m128i a)
-//	SSE4.1: pmovzxbq xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepu8_epi64(__m128i a)
+//      SSE4.1: pmovzxbq xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPU8_EPI64_VEX(dst, a) VPMOVZXBQ a, dst
 
 
 // _mm_cvtepu16_epi32
 //
-//	__m128i _mm_cvtepu16_epi32(__m128i a)
-//	SSE4.1: pmovzxwd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepu16_epi32(__m128i a)
+//      SSE4.1: pmovzxwd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPU16_EPI32(dst, a) PMOVZXWD a, dst
 
 
 // _mm_cvtepu16_epi32
 //
-//	__m128i _mm_cvtepu16_epi32(__m128i a)
-//	SSE4.1: pmovzxwd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepu16_epi32(__m128i a)
+//      SSE4.1: pmovzxwd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPU16_EPI32_VEX(dst, a) VPMOVZXWD a, dst
 
 
 // _mm_cvtepu16_epi64
 //
-//	__m128i _mm_cvtepu16_epi64(__m128i a)
-//	SSE4.1: pmovzxwq xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepu16_epi64(__m128i a)
+//      SSE4.1: pmovzxwq xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPU16_EPI64(dst, a) PMOVZXWQ a, dst
 
 
 // _mm_cvtepu16_epi64
 //
-//	__m128i _mm_cvtepu16_epi64(__m128i a)
-//	SSE4.1: pmovzxwq xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepu16_epi64(__m128i a)
+//      SSE4.1: pmovzxwq xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPU16_EPI64_VEX(dst, a) VPMOVZXWQ a, dst
 
 
 // _mm_cvtepu32_epi64
 //
-//	__m128i _mm_cvtepu32_epi64(__m128i a)
-//	SSE4.1: pmovzxdq xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepu32_epi64(__m128i a)
+//      SSE4.1: pmovzxdq xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPU32_EPI64(dst, a) PMOVZXDQ a, dst
 
 
 // _mm_cvtepu32_epi64
 //
-//	__m128i _mm_cvtepu32_epi64(__m128i a)
-//	SSE4.1: pmovzxdq xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_cvtepu32_epi64(__m128i a)
+//      SSE4.1: pmovzxdq xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_CVTEPU32_EPI64_VEX(dst, a) VPMOVZXDQ a, dst
 
 
 // _mm_cmpeq_epi64
 //
-//	__m128i _mm_cmpeq_epi64(__m128i a, __m128i b)
-//	SSE4.1: pcmpeqq xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_cmpeq_epi64(__m128i a, __m128i b)
+//      SSE4.1: pcmpeqq xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE41_MM_CMPEQ_EPI64(a, b) PCMPEQQ b, a
 
 
 // _mm_cmpeq_epi64
 //
-//	__m128i _mm_cmpeq_epi64(__m128i a, __m128i b)
-//	SSE4.1: pcmpeqq xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_cmpeq_epi64(__m128i a, __m128i b)
+//      SSE4.1: pcmpeqq xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_CMPEQ_EPI64_VEX(dst, a, b) VPCMPEQQ b, a, dst
 
 
 // _mm_testz_si128
 //
-//	int _mm_testz_si128(__m128i a, __m128i b)
-//	SSE4.1: ptest xmm, xmm
-//	k: a general register; it gets the result
-//	k_b: the byte register of k (the same register); the macro overwrites it
-//	a: an X register
-//	b: an X register
+//      int _mm_testz_si128(__m128i a, __m128i b)
+//      SSE4.1: ptest xmm, xmm
+//      k: a general register; it gets the result
+//      k_b: the byte register of k (the same register); the macro overwrites it
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_TESTZ_SI128(k, k_b, a, b) \
-	XORL k, k; \
-	PTEST b, a; \
-	SETEQ k_b
+        XORL k, k                          \
+        PTEST b, a                         \
+        SETEQ k_b
 
 
 // _mm_testz_si128
 //
-//	int _mm_testz_si128(__m128i a, __m128i b)
-//	SSE4.1: ptest xmm, xmm
-//	k: a general register; it gets the result
-//	k_b: the byte register of k (the same register); the macro overwrites it
-//	a: an X register
-//	b: an X register
+//      int _mm_testz_si128(__m128i a, __m128i b)
+//      SSE4.1: ptest xmm, xmm
+//      k: a general register; it gets the result
+//      k_b: the byte register of k (the same register); the macro overwrites it
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_TESTZ_SI128_VEX(k, k_b, a, b) \
-	XORL k, k; \
-	VPTEST b, a; \
-	SETEQ k_b
+        XORL k, k                              \
+        VPTEST b, a                            \
+        SETEQ k_b
 
 
 // _mm_testc_si128
 //
-//	int _mm_testc_si128(__m128i a, __m128i b)
-//	SSE4.1: ptest xmm, xmm
-//	k: a general register; it gets the result
-//	k_b: the byte register of k (the same register); the macro overwrites it
-//	a: an X register
-//	b: an X register
+//      int _mm_testc_si128(__m128i a, __m128i b)
+//      SSE4.1: ptest xmm, xmm
+//      k: a general register; it gets the result
+//      k_b: the byte register of k (the same register); the macro overwrites it
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_TESTC_SI128(k, k_b, a, b) \
-	XORL k, k; \
-	PTEST b, a; \
-	SETCS k_b
+        XORL k, k                          \
+        PTEST b, a                         \
+        SETCS k_b
 
 
 // _mm_testc_si128
 //
-//	int _mm_testc_si128(__m128i a, __m128i b)
-//	SSE4.1: ptest xmm, xmm
-//	k: a general register; it gets the result
-//	k_b: the byte register of k (the same register); the macro overwrites it
-//	a: an X register
-//	b: an X register
+//      int _mm_testc_si128(__m128i a, __m128i b)
+//      SSE4.1: ptest xmm, xmm
+//      k: a general register; it gets the result
+//      k_b: the byte register of k (the same register); the macro overwrites it
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_TESTC_SI128_VEX(k, k_b, a, b) \
-	XORL k, k; \
-	VPTEST b, a; \
-	SETCS k_b
+        XORL k, k                              \
+        VPTEST b, a                            \
+        SETCS k_b
 
 
 // _mm_testnzc_si128
 //
-//	int _mm_testnzc_si128(__m128i a, __m128i b)
-//	SSE4.1: ptest xmm, xmm
-//	dst: a general register; it gets the result
-//	dst_b: the byte register of dst (the same register); the macro overwrites it
-//	a: an X register
-//	b: an X register
+//      int _mm_testnzc_si128(__m128i a, __m128i b)
+//      SSE4.1: ptest xmm, xmm
+//      dst: a general register; it gets the result
+//      dst_b: the byte register of dst (the same register); the macro overwrites it
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_TESTNZC_SI128(dst, dst_b, a, b) \
-	XORL dst, dst; \
-	PTEST b, a; \
-	SETHI dst_b
+        XORL dst, dst                            \
+        PTEST b, a                               \
+        SETHI dst_b
 
 
 // _mm_testnzc_si128
 //
-//	int _mm_testnzc_si128(__m128i a, __m128i b)
-//	SSE4.1: ptest xmm, xmm
-//	dst: a general register; it gets the result
-//	dst_b: the byte register of dst (the same register); the macro overwrites it
-//	a: an X register
-//	b: an X register
+//      int _mm_testnzc_si128(__m128i a, __m128i b)
+//      SSE4.1: ptest xmm, xmm
+//      dst: a general register; it gets the result
+//      dst_b: the byte register of dst (the same register); the macro overwrites it
+//      a: an X register
+//      b: an X register
 #define SSE41_MM_TESTNZC_SI128_VEX(dst, dst_b, a, b) \
-	XORL dst, dst; \
-	VPTEST b, a; \
-	SETHI dst_b
+        XORL dst, dst                                \
+        VPTEST b, a                                  \
+        SETHI dst_b
 
 
 // _mm_test_all_zeros
 //
-//	int _mm_test_all_zeros(__m128i mask, __m128i a)
-//	SSE4.1: ptest xmm, xmm
-//	dst: a general register; it gets the result
-//	dst_b: the byte register of dst (the same register); the macro overwrites it
-//	mask: an X register
-//	a: an X register
+//      int _mm_test_all_zeros(__m128i mask, __m128i a)
+//      SSE4.1: ptest xmm, xmm
+//      dst: a general register; it gets the result
+//      dst_b: the byte register of dst (the same register); the macro overwrites it
+//      mask: an X register
+//      a: an X register
 #define SSE41_MM_TEST_ALL_ZEROS(dst, dst_b, mask, a) \
-	XORL dst, dst; \
-	PTEST a, mask; \
-	SETEQ dst_b
+        XORL dst, dst                                \
+        PTEST a, mask                                \
+        SETEQ dst_b
 
 
 // _mm_test_all_zeros
 //
-//	int _mm_test_all_zeros(__m128i mask, __m128i a)
-//	SSE4.1: ptest xmm, xmm
-//	dst: a general register; it gets the result
-//	dst_b: the byte register of dst (the same register); the macro overwrites it
-//	mask: an X register
-//	a: an X register
+//      int _mm_test_all_zeros(__m128i mask, __m128i a)
+//      SSE4.1: ptest xmm, xmm
+//      dst: a general register; it gets the result
+//      dst_b: the byte register of dst (the same register); the macro overwrites it
+//      mask: an X register
+//      a: an X register
 #define SSE41_MM_TEST_ALL_ZEROS_VEX(dst, dst_b, mask, a) \
-	XORL dst, dst; \
-	VPTEST a, mask; \
-	SETEQ dst_b
+        XORL dst, dst                                    \
+        VPTEST a, mask                                   \
+        SETEQ dst_b
 
 
 // _mm_test_mix_ones_zeros
 //
-//	int _mm_test_mix_ones_zeros(__m128i mask, __m128i a)
-//	SSE4.1: ptest xmm, xmm
-//	dst: a general register; it gets the result
-//	dst_b: the byte register of dst (the same register); the macro overwrites it
-//	mask: an X register
-//	a: an X register
+//      int _mm_test_mix_ones_zeros(__m128i mask, __m128i a)
+//      SSE4.1: ptest xmm, xmm
+//      dst: a general register; it gets the result
+//      dst_b: the byte register of dst (the same register); the macro overwrites it
+//      mask: an X register
+//      a: an X register
 #define SSE41_MM_TEST_MIX_ONES_ZEROS(dst, dst_b, mask, a) \
-	XORL dst, dst; \
-	PTEST a, mask; \
-	SETHI dst_b
+        XORL dst, dst                                     \
+        PTEST a, mask                                     \
+        SETHI dst_b
 
 
 // _mm_test_mix_ones_zeros
 //
-//	int _mm_test_mix_ones_zeros(__m128i mask, __m128i a)
-//	SSE4.1: ptest xmm, xmm
-//	dst: a general register; it gets the result
-//	dst_b: the byte register of dst (the same register); the macro overwrites it
-//	mask: an X register
-//	a: an X register
+//      int _mm_test_mix_ones_zeros(__m128i mask, __m128i a)
+//      SSE4.1: ptest xmm, xmm
+//      dst: a general register; it gets the result
+//      dst_b: the byte register of dst (the same register); the macro overwrites it
+//      mask: an X register
+//      a: an X register
 #define SSE41_MM_TEST_MIX_ONES_ZEROS_VEX(dst, dst_b, mask, a) \
-	XORL dst, dst; \
-	VPTEST a, mask; \
-	SETHI dst_b
+        XORL dst, dst                                         \
+        VPTEST a, mask                                        \
+        SETHI dst_b
 
 
 // _mm_test_all_ones
 //
-//	int _mm_test_all_ones(__m128i a)
-//	SSE4.1: pcmpeqd xmm, xmm; ptest xmm, xmm
-//	dst: a general register; it gets the result
-//	dst_b: the byte register of dst (the same register); the macro overwrites it
-//	a: an X register
-//	t0: an X register
+//      int _mm_test_all_ones(__m128i a)
+//      SSE4.1: pcmpeqd xmm, xmm; ptest xmm, xmm
+//      dst: a general register; it gets the result
+//      dst_b: the byte register of dst (the same register); the macro overwrites it
+//      a: an X register
+//      t0: an X register
 #define SSE41_MM_TEST_ALL_ONES(dst, dst_b, a, t0) \
-	PCMPEQL t0, t0; \
-	XORL dst, dst; \
-	PTEST t0, a; \
-	SETCS dst_b
+        PCMPEQL t0, t0                            \
+        XORL dst, dst                             \
+        PTEST t0, a                               \
+        SETCS dst_b
 
 
 // _mm_test_all_ones
 //
-//	int _mm_test_all_ones(__m128i a)
-//	SSE4.1: pcmpeqd xmm, xmm; ptest xmm, xmm
-//	dst: a general register; it gets the result
-//	dst_b: the byte register of dst (the same register); the macro overwrites it
-//	a: an X register
-//	t0: an X register
+//      int _mm_test_all_ones(__m128i a)
+//      SSE4.1: pcmpeqd xmm, xmm; ptest xmm, xmm
+//      dst: a general register; it gets the result
+//      dst_b: the byte register of dst (the same register); the macro overwrites it
+//      a: an X register
+//      t0: an X register
 #define SSE41_MM_TEST_ALL_ONES_VEX(dst, dst_b, a, t0) \
-	VPCMPEQD t0, t0, t0; \
-	XORL dst, dst; \
-	VPTEST t0, a; \
-	SETCS dst_b
+        VPCMPEQD t0, t0, t0                           \
+        XORL dst, dst                                 \
+        VPTEST t0, a                                  \
+        SETCS dst_b
 
 
 // _mm_minpos_epu16
 //
-//	__m128i _mm_minpos_epu16(__m128i a)
-//	SSE4.1: phminposuw xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_minpos_epu16(__m128i a)
+//      SSE4.1: phminposuw xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_MINPOS_EPU16(dst, a) PHMINPOSUW a, dst
 
 
 // _mm_minpos_epu16
 //
-//	__m128i _mm_minpos_epu16(__m128i a)
-//	SSE4.1: phminposuw xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_minpos_epu16(__m128i a)
+//      SSE4.1: phminposuw xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE41_MM_MINPOS_EPU16_VEX(dst, a) VPHMINPOSUW a, dst
 
 
 // _mm_stream_load_si128
 //
-//	__m128i _mm_stream_load_si128(void* mem_addr)
-//	SSE4.1: movntdqa xmm, m128
-//	dst: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      __m128i _mm_stream_load_si128(void* mem_addr)
+//      SSE4.1: movntdqa xmm, m128
+//      dst: an X register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE41_MM_STREAM_LOAD_SI128(dst, mem_addr) MOVNTDQA mem_addr, dst
 
 
 // _mm_stream_load_si128
 //
-//	__m128i _mm_stream_load_si128(void* mem_addr)
-//	SSE4.1: movntdqa xmm, m128
-//	dst: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      __m128i _mm_stream_load_si128(void* mem_addr)
+//      SSE4.1: movntdqa xmm, m128
+//      dst: an X register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE41_MM_STREAM_LOAD_SI128_VEX(dst, mem_addr) VMOVNTDQA mem_addr, dst
 

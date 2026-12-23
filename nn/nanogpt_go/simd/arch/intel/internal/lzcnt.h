@@ -41,22 +41,22 @@
 
 // _lzcnt_u32
 //
-//	unsigned int _lzcnt_u32(unsigned int a)
-//	LZCNT: lzcnt r32, r32
-//	dst: a general register; it gets the result
-//	a: a general register
+//      unsigned int _lzcnt_u32(unsigned int a)
+//      LZCNT: lzcnt r32, r32
+//      dst: a general register; it gets the result
+//      a: a general register
 #define LZCNT_LZCNT_U32(dst, a) \
-	XORL dst, dst; \
-	LZCNTL a, dst
+        XORL dst, dst           \
+        LZCNTL a, dst
 
 
 // _lzcnt_u64
 //
-//	unsigned __int64 _lzcnt_u64(unsigned __int64 a)
-//	LZCNT: lzcnt r64, r64
-//	dst: a general register; it gets the result
-//	a: a general register
+//      unsigned __int64 _lzcnt_u64(unsigned __int64 a)
+//      LZCNT: lzcnt r64, r64
+//      dst: a general register; it gets the result
+//      a: a general register
 #define LZCNT_LZCNT_U64(dst, a) \
-	XORL dst, dst; \
-	LZCNTQ a, dst
+        XORL dst, dst           \
+        LZCNTQ a, dst
 

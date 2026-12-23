@@ -41,256 +41,256 @@
 
 // _mm256_bcstnebf16_ps
 //
-//	__m256 _mm256_bcstnebf16_ps(const __bf16* __A)
-//	AVX_NE_CONVERT: vbcstnebf162ps ymm, m16
-//	The Go assembler has no form of vbcstnebf162ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-#define AVXNECONVERT_MM256_BCSTNEBF16_PS(dst, __A) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)); \
-	BYTE $0x7e; \
-	BYTE $0xb1; \
-	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
+//      __m256 _mm256_bcstnebf16_ps(const __bf16* __A)
+//      AVX_NE_CONVERT: vbcstnebf162ps ymm, m16
+//      The Go assembler has no form of vbcstnebf162ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+#define AVXNECONVERT_MM256_BCSTNEBF16_PS(dst, __A)     \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)) \
+        BYTE $0x7e                                     \
+        BYTE $0xb1                                     \
+        BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
 // _mm256_bcstnesh_ps
 //
-//	__m256 _mm256_bcstnesh_ps(const _Float16* __A)
-//	AVX_NE_CONVERT: vbcstnesh2ps ymm, m16
-//	The Go assembler has no form of vbcstnesh2ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-#define AVXNECONVERT_MM256_BCSTNESH_PS(dst, __A) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)); \
-	BYTE $0x7d; \
-	BYTE $0xb1; \
-	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
+//      __m256 _mm256_bcstnesh_ps(const _Float16* __A)
+//      AVX_NE_CONVERT: vbcstnesh2ps ymm, m16
+//      The Go assembler has no form of vbcstnesh2ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+#define AVXNECONVERT_MM256_BCSTNESH_PS(dst, __A)       \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)) \
+        BYTE $0x7d                                     \
+        BYTE $0xb1                                     \
+        BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
 // _mm256_cvtneebf16_ps
 //
-//	__m256 _mm256_cvtneebf16_ps(const __m256bh* __A)
-//	AVX_NE_CONVERT: vcvtneebf162ps ymm, m256
-//	The Go assembler has no form of vcvtneebf162ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-#define AVXNECONVERT_MM256_CVTNEEBF16_PS(dst, __A) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)); \
-	BYTE $0x7e; \
-	BYTE $0xb0; \
-	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
+//      __m256 _mm256_cvtneebf16_ps(const __m256bh* __A)
+//      AVX_NE_CONVERT: vcvtneebf162ps ymm, m256
+//      The Go assembler has no form of vcvtneebf162ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+#define AVXNECONVERT_MM256_CVTNEEBF16_PS(dst, __A)     \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)) \
+        BYTE $0x7e                                     \
+        BYTE $0xb0                                     \
+        BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
 // _mm256_cvtneeph_ps
 //
-//	__m256 _mm256_cvtneeph_ps(const __m256h* __A)
-//	AVX_NE_CONVERT: vcvtneeph2ps ymm, m256
-//	The Go assembler has no form of vcvtneeph2ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-#define AVXNECONVERT_MM256_CVTNEEPH_PS(dst, __A) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)); \
-	BYTE $0x7d; \
-	BYTE $0xb0; \
-	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
+//      __m256 _mm256_cvtneeph_ps(const __m256h* __A)
+//      AVX_NE_CONVERT: vcvtneeph2ps ymm, m256
+//      The Go assembler has no form of vcvtneeph2ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+#define AVXNECONVERT_MM256_CVTNEEPH_PS(dst, __A)       \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)) \
+        BYTE $0x7d                                     \
+        BYTE $0xb0                                     \
+        BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
 // _mm256_cvtneobf16_ps
 //
-//	__m256 _mm256_cvtneobf16_ps(const __m256bh* __A)
-//	AVX_NE_CONVERT: vcvtneobf162ps ymm, m256
-//	The Go assembler has no form of vcvtneobf162ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-#define AVXNECONVERT_MM256_CVTNEOBF16_PS(dst, __A) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)); \
-	BYTE $0x7f; \
-	BYTE $0xb0; \
-	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
+//      __m256 _mm256_cvtneobf16_ps(const __m256bh* __A)
+//      AVX_NE_CONVERT: vcvtneobf162ps ymm, m256
+//      The Go assembler has no form of vcvtneobf162ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+#define AVXNECONVERT_MM256_CVTNEOBF16_PS(dst, __A)     \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)) \
+        BYTE $0x7f                                     \
+        BYTE $0xb0                                     \
+        BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
 // _mm256_cvtneoph_ps
 //
-//	__m256 _mm256_cvtneoph_ps(const __m256h* __A)
-//	AVX_NE_CONVERT: vcvtneoph2ps ymm, m256
-//	The Go assembler has no form of vcvtneoph2ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-#define AVXNECONVERT_MM256_CVTNEOPH_PS(dst, __A) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)); \
-	BYTE $0x7c; \
-	BYTE $0xb0; \
-	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
+//      __m256 _mm256_cvtneoph_ps(const __m256h* __A)
+//      AVX_NE_CONVERT: vcvtneoph2ps ymm, m256
+//      The Go assembler has no form of vcvtneoph2ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+#define AVXNECONVERT_MM256_CVTNEOPH_PS(dst, __A)       \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)) \
+        BYTE $0x7c                                     \
+        BYTE $0xb0                                     \
+        BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
 // _mm256_cvtneps_avx_pbh
 //
-//	__m128bh _mm256_cvtneps_avx_pbh(__m256 __A)
-//	AVX_NE_CONVERT: vcvtneps2bf16 xmm, ymm
-//	The Go assembler has no form of vcvtneps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define AVXNECONVERT_MM256_CVTNEPS_AVX_PBH(dst, __A) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)); \
-	BYTE $0x7e; \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((__A)&7))
+//      __m128bh _mm256_cvtneps_avx_pbh(__m256 __A)
+//      AVX_NE_CONVERT: vcvtneps2bf16 xmm, ymm
+//      The Go assembler has no form of vcvtneps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define AVXNECONVERT_MM256_CVTNEPS_AVX_PBH(dst, __A)   \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)) \
+        BYTE $0x7e                                     \
+        BYTE $0x72                                     \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
 // _mm_bcstnebf16_ps
 //
-//	__m128 _mm_bcstnebf16_ps(const __bf16* __A)
-//	AVX_NE_CONVERT: vbcstnebf162ps xmm, m16
-//	The Go assembler has no form of vbcstnebf162ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-#define AVXNECONVERT_MM_BCSTNEBF16_PS(dst, __A) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)); \
-	BYTE $0x7a; \
-	BYTE $0xb1; \
-	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
+//      __m128 _mm_bcstnebf16_ps(const __bf16* __A)
+//      AVX_NE_CONVERT: vbcstnebf162ps xmm, m16
+//      The Go assembler has no form of vbcstnebf162ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+#define AVXNECONVERT_MM_BCSTNEBF16_PS(dst, __A)        \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)) \
+        BYTE $0x7a                                     \
+        BYTE $0xb1                                     \
+        BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
 // _mm_bcstnesh_ps
 //
-//	__m128 _mm_bcstnesh_ps(const _Float16* __A)
-//	AVX_NE_CONVERT: vbcstnesh2ps xmm, m16
-//	The Go assembler has no form of vbcstnesh2ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-#define AVXNECONVERT_MM_BCSTNESH_PS(dst, __A) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)); \
-	BYTE $0x79; \
-	BYTE $0xb1; \
-	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
+//      __m128 _mm_bcstnesh_ps(const _Float16* __A)
+//      AVX_NE_CONVERT: vbcstnesh2ps xmm, m16
+//      The Go assembler has no form of vbcstnesh2ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+#define AVXNECONVERT_MM_BCSTNESH_PS(dst, __A)          \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)) \
+        BYTE $0x79                                     \
+        BYTE $0xb1                                     \
+        BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
 // _mm_cvtneebf16_ps
 //
-//	__m128 _mm_cvtneebf16_ps(const __m128bh* __A)
-//	AVX_NE_CONVERT: vcvtneebf162ps xmm, m128
-//	The Go assembler has no form of vcvtneebf162ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-#define AVXNECONVERT_MM_CVTNEEBF16_PS(dst, __A) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)); \
-	BYTE $0x7a; \
-	BYTE $0xb0; \
-	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
+//      __m128 _mm_cvtneebf16_ps(const __m128bh* __A)
+//      AVX_NE_CONVERT: vcvtneebf162ps xmm, m128
+//      The Go assembler has no form of vcvtneebf162ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+#define AVXNECONVERT_MM_CVTNEEBF16_PS(dst, __A)        \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)) \
+        BYTE $0x7a                                     \
+        BYTE $0xb0                                     \
+        BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
 // _mm_cvtneeph_ps
 //
-//	__m128 _mm_cvtneeph_ps(const __m128h* __A)
-//	AVX_NE_CONVERT: vcvtneeph2ps xmm, m128
-//	The Go assembler has no form of vcvtneeph2ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-#define AVXNECONVERT_MM_CVTNEEPH_PS(dst, __A) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)); \
-	BYTE $0x79; \
-	BYTE $0xb0; \
-	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
+//      __m128 _mm_cvtneeph_ps(const __m128h* __A)
+//      AVX_NE_CONVERT: vcvtneeph2ps xmm, m128
+//      The Go assembler has no form of vcvtneeph2ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+#define AVXNECONVERT_MM_CVTNEEPH_PS(dst, __A)          \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)) \
+        BYTE $0x79                                     \
+        BYTE $0xb0                                     \
+        BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
 // _mm_cvtneobf16_ps
 //
-//	__m128 _mm_cvtneobf16_ps(const __m128bh* __A)
-//	AVX_NE_CONVERT: vcvtneobf162ps xmm, m128
-//	The Go assembler has no form of vcvtneobf162ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-#define AVXNECONVERT_MM_CVTNEOBF16_PS(dst, __A) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)); \
-	BYTE $0x7b; \
-	BYTE $0xb0; \
-	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
+//      __m128 _mm_cvtneobf16_ps(const __m128bh* __A)
+//      AVX_NE_CONVERT: vcvtneobf162ps xmm, m128
+//      The Go assembler has no form of vcvtneobf162ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+#define AVXNECONVERT_MM_CVTNEOBF16_PS(dst, __A)        \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)) \
+        BYTE $0x7b                                     \
+        BYTE $0xb0                                     \
+        BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
 // _mm_cvtneoph_ps
 //
-//	__m128 _mm_cvtneoph_ps(const __m128h* __A)
-//	AVX_NE_CONVERT: vcvtneoph2ps xmm, m128
-//	The Go assembler has no form of vcvtneoph2ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-#define AVXNECONVERT_MM_CVTNEOPH_PS(dst, __A) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)); \
-	BYTE $0x78; \
-	BYTE $0xb0; \
-	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
+//      __m128 _mm_cvtneoph_ps(const __m128h* __A)
+//      AVX_NE_CONVERT: vcvtneoph2ps xmm, m128
+//      The Go assembler has no form of vcvtneoph2ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+#define AVXNECONVERT_MM_CVTNEOPH_PS(dst, __A)          \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)) \
+        BYTE $0x78                                     \
+        BYTE $0xb0                                     \
+        BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
 // _mm_cvtneps_avx_pbh
 //
-//	__m128bh _mm_cvtneps_avx_pbh(__m128 __A)
-//	AVX_NE_CONVERT: vcvtneps2bf16 xmm, xmm
-//	The Go assembler has no form of vcvtneps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define AVXNECONVERT_MM_CVTNEPS_AVX_PBH(dst, __A) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)); \
-	BYTE $0x7a; \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((__A)&7))
+//      __m128bh _mm_cvtneps_avx_pbh(__m128 __A)
+//      AVX_NE_CONVERT: vcvtneps2bf16 xmm, xmm
+//      The Go assembler has no form of vcvtneps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define AVXNECONVERT_MM_CVTNEPS_AVX_PBH(dst, __A)      \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)) \
+        BYTE $0x7a                                     \
+        BYTE $0x72                                     \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
 // _mm256_cvtneps_pbh
 //
-//	__m128bh _mm256_cvtneps_pbh(__m256 __A)
-//	AVX_NE_CONVERT: vcvtneps2bf16 xmm, ymm
-//	The Go assembler has no form of vcvtneps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define AVXNECONVERT_MM256_CVTNEPS_PBH(dst, __A) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)); \
-	BYTE $0x7e; \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((__A)&7))
+//      __m128bh _mm256_cvtneps_pbh(__m256 __A)
+//      AVX_NE_CONVERT: vcvtneps2bf16 xmm, ymm
+//      The Go assembler has no form of vcvtneps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define AVXNECONVERT_MM256_CVTNEPS_PBH(dst, __A)       \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)) \
+        BYTE $0x7e                                     \
+        BYTE $0x72                                     \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((__A)&7))
 
 
 // _mm_cvtneps_pbh
 //
-//	__m128bh _mm_cvtneps_pbh(__m128 __A)
-//	AVX_NE_CONVERT: vcvtneps2bf16 xmm, xmm
-//	The Go assembler has no form of vcvtneps2bf16, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define AVXNECONVERT_MM_CVTNEPS_PBH(dst, __A) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)); \
-	BYTE $0x7a; \
-	BYTE $0x72; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((__A)&7))
+//      __m128bh _mm_cvtneps_pbh(__m128 __A)
+//      AVX_NE_CONVERT: vcvtneps2bf16 xmm, xmm
+//      The Go assembler has no form of vcvtneps2bf16, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __A: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define AVXNECONVERT_MM_CVTNEPS_PBH(dst, __A)          \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((dst)&8)<<4) ^ (((__A)&8)<<2)) \
+        BYTE $0x7a                                     \
+        BYTE $0x72                                     \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((__A)&7))
 

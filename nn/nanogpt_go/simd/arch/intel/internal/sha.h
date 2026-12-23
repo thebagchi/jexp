@@ -41,68 +41,68 @@
 
 // _mm_sha1msg1_epu32
 //
-//	__m128i _mm_sha1msg1_epu32(__m128i a, __m128i b)
-//	SHA: sha1msg1 xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_sha1msg1_epu32(__m128i a, __m128i b)
+//      SHA: sha1msg1 xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SHA_MM_SHA1MSG1_EPU32(a, b) SHA1MSG1 b, a
 
 
 // _mm_sha1msg2_epu32
 //
-//	__m128i _mm_sha1msg2_epu32(__m128i a, __m128i b)
-//	SHA: sha1msg2 xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_sha1msg2_epu32(__m128i a, __m128i b)
+//      SHA: sha1msg2 xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SHA_MM_SHA1MSG2_EPU32(a, b) SHA1MSG2 b, a
 
 
 // _mm_sha1nexte_epu32
 //
-//	__m128i _mm_sha1nexte_epu32(__m128i a, __m128i b)
-//	SHA: sha1nexte xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_sha1nexte_epu32(__m128i a, __m128i b)
+//      SHA: sha1nexte xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SHA_MM_SHA1NEXTE_EPU32(a, b) SHA1NEXTE b, a
 
 
 // _mm_sha1rnds4_epu32
 //
-//	__m128i _mm_sha1rnds4_epu32(__m128i a, __m128i b, const int func)
-//	SHA: sha1rnds4 xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
-//	func: a constant
+//      __m128i _mm_sha1rnds4_epu32(__m128i a, __m128i b, const int func)
+//      SHA: sha1rnds4 xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
+//      func: a constant
 #define SHA_MM_SHA1RNDS4_EPU32(a, b, func) SHA1RNDS4 $(func), b, a
 
 
 // _mm_sha256msg1_epu32
 //
-//	__m128i _mm_sha256msg1_epu32(__m128i a, __m128i b)
-//	SHA: sha256msg1 xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_sha256msg1_epu32(__m128i a, __m128i b)
+//      SHA: sha256msg1 xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SHA_MM_SHA256MSG1_EPU32(a, b) SHA256MSG1 b, a
 
 
 // _mm_sha256msg2_epu32
 //
-//	__m128i _mm_sha256msg2_epu32(__m128i a, __m128i b)
-//	SHA: sha256msg2 xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128i _mm_sha256msg2_epu32(__m128i a, __m128i b)
+//      SHA: sha256msg2 xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SHA_MM_SHA256MSG2_EPU32(a, b) SHA256MSG2 b, a
 
 
 // _mm_sha256rnds2_epu32
 //
-//	__m128i _mm_sha256rnds2_epu32(__m128i a, __m128i b, __m128i k)
-//	SHA: sha256rnds2 xmm, xmm
-//	The registers are fixed: a in X0, b in X1, k in X2.
-//	The result is in X0.
+//      __m128i _mm_sha256rnds2_epu32(__m128i a, __m128i b, __m128i k)
+//      SHA: sha256rnds2 xmm, xmm
+//      The registers are fixed: a in X0, b in X1, k in X2.
+//      The result is in X0.
 #define SHA_MM_SHA256RNDS2_EPU32() \
-	MOVO X0, X4; \
-	MOVO X2, X0; \
-	SHA256RNDS2 X0, X1, X4; \
-	MOVO X4, X0
+        MOVO X0, X4                \
+        MOVO X2, X0                \
+        SHA256RNDS2 X0, X1, X4     \
+        MOVO X4, X0
 

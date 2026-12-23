@@ -28,192 +28,192 @@
 
 // vldap1_lane_u64
 //
-//	uint64x1_t vldap1_lane_u64(uint64_t const *ptr, uint64x1_t src, const int lane)
-//	rcpc3: ldap1 {Vt.D}[lane],[Xn]
-//	The Go assembler has no form of ldap1, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	ptr: the number of the general register of the address, 0 to 31
-//	src: the number of a V register, 0 to 31; it gets the result
-//	lane: a constant, 0 to 0
+//      uint64x1_t vldap1_lane_u64(uint64_t const *ptr, uint64x1_t src, const int lane)
+//      rcpc3: ldap1 {Vt.D}[lane],[Xn]
+//      The Go assembler has no form of ldap1, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      ptr: the number of the general register of the address, 0 to 31
+//      src: the number of a V register, 0 to 31; it gets the result
+//      lane: a constant, 0 to 0
 #define RCPC3_VLDAP1_LANE_U64(ptr, src, lane) WORD $(0x0d418400|(((ptr)&31)<<5)|((src)&31))
 
 
 // vldap1q_lane_u64
 //
-//	uint64x2_t vldap1q_lane_u64(uint64_t const *ptr, uint64x2_t src, const int lane)
-//	rcpc3: ldap1 {Vt.D}[lane],[Xn]
-//	The Go assembler has no form of ldap1, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	ptr: the number of the general register of the address, 0 to 31
-//	src: the number of a V register, 0 to 31; it gets the result
-//	lane: a constant, 0 to 1
+//      uint64x2_t vldap1q_lane_u64(uint64_t const *ptr, uint64x2_t src, const int lane)
+//      rcpc3: ldap1 {Vt.D}[lane],[Xn]
+//      The Go assembler has no form of ldap1, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      ptr: the number of the general register of the address, 0 to 31
+//      src: the number of a V register, 0 to 31; it gets the result
+//      lane: a constant, 0 to 1
 #define RCPC3_VLDAP1Q_LANE_U64(ptr, src, lane) WORD $(0x0d418400|(((ptr)&31)<<5)|((src)&31)|(((lane)&1)<<30))
 
 
 // vldap1_lane_s64
 //
-//	int64x1_t vldap1_lane_s64(int64_t const *ptr, int64x1_t src, const int lane)
-//	rcpc3: ldap1 {Vt.D}[lane],[Xn]
-//	The Go assembler has no form of ldap1, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	ptr: the number of the general register of the address, 0 to 31
-//	src: the number of a V register, 0 to 31; it gets the result
-//	lane: a constant, 0 to 0
+//      int64x1_t vldap1_lane_s64(int64_t const *ptr, int64x1_t src, const int lane)
+//      rcpc3: ldap1 {Vt.D}[lane],[Xn]
+//      The Go assembler has no form of ldap1, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      ptr: the number of the general register of the address, 0 to 31
+//      src: the number of a V register, 0 to 31; it gets the result
+//      lane: a constant, 0 to 0
 #define RCPC3_VLDAP1_LANE_S64(ptr, src, lane) WORD $(0x0d418400|(((ptr)&31)<<5)|((src)&31))
 
 
 // vldap1q_lane_s64
 //
-//	int64x2_t vldap1q_lane_s64(int64_t const *ptr, int64x2_t src, const int lane)
-//	rcpc3: ldap1 {Vt.D}[lane],[Xn]
-//	The Go assembler has no form of ldap1, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	ptr: the number of the general register of the address, 0 to 31
-//	src: the number of a V register, 0 to 31; it gets the result
-//	lane: a constant, 0 to 1
+//      int64x2_t vldap1q_lane_s64(int64_t const *ptr, int64x2_t src, const int lane)
+//      rcpc3: ldap1 {Vt.D}[lane],[Xn]
+//      The Go assembler has no form of ldap1, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      ptr: the number of the general register of the address, 0 to 31
+//      src: the number of a V register, 0 to 31; it gets the result
+//      lane: a constant, 0 to 1
 #define RCPC3_VLDAP1Q_LANE_S64(ptr, src, lane) WORD $(0x0d418400|(((ptr)&31)<<5)|((src)&31)|(((lane)&1)<<30))
 
 
 // vldap1_lane_f64
 //
-//	float64x1_t vldap1_lane_f64(float64_t const *ptr, float64x1_t src, const int lane)
-//	rcpc3: ldap1 {Vt.D}[lane],[Xn]
-//	The Go assembler has no form of ldap1, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	ptr: the number of the general register of the address, 0 to 31
-//	src: the number of a V register, 0 to 31; it gets the result
-//	lane: a constant, 0 to 0
+//      float64x1_t vldap1_lane_f64(float64_t const *ptr, float64x1_t src, const int lane)
+//      rcpc3: ldap1 {Vt.D}[lane],[Xn]
+//      The Go assembler has no form of ldap1, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      ptr: the number of the general register of the address, 0 to 31
+//      src: the number of a V register, 0 to 31; it gets the result
+//      lane: a constant, 0 to 0
 #define RCPC3_VLDAP1_LANE_F64(ptr, src, lane) WORD $(0x0d418400|(((ptr)&31)<<5)|((src)&31))
 
 
 // vldap1q_lane_f64
 //
-//	float64x2_t vldap1q_lane_f64(float64_t const *ptr, float64x2_t src, const int lane)
-//	rcpc3: ldap1 {Vt.D}[lane],[Xn]
-//	The Go assembler has no form of ldap1, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	ptr: the number of the general register of the address, 0 to 31
-//	src: the number of a V register, 0 to 31; it gets the result
-//	lane: a constant, 0 to 1
+//      float64x2_t vldap1q_lane_f64(float64_t const *ptr, float64x2_t src, const int lane)
+//      rcpc3: ldap1 {Vt.D}[lane],[Xn]
+//      The Go assembler has no form of ldap1, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      ptr: the number of the general register of the address, 0 to 31
+//      src: the number of a V register, 0 to 31; it gets the result
+//      lane: a constant, 0 to 1
 #define RCPC3_VLDAP1Q_LANE_F64(ptr, src, lane) WORD $(0x0d418400|(((ptr)&31)<<5)|((src)&31)|(((lane)&1)<<30))
 
 
 // vldap1_lane_p64
 //
-//	poly64x1_t vldap1_lane_p64(poly64_t const *ptr, poly64x1_t src, const int lane)
-//	rcpc3: ldap1 {Vt.D}[lane],[Xn]
-//	The Go assembler has no form of ldap1, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	ptr: the number of the general register of the address, 0 to 31
-//	src: the number of a V register, 0 to 31; it gets the result
-//	lane: a constant, 0 to 0
+//      poly64x1_t vldap1_lane_p64(poly64_t const *ptr, poly64x1_t src, const int lane)
+//      rcpc3: ldap1 {Vt.D}[lane],[Xn]
+//      The Go assembler has no form of ldap1, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      ptr: the number of the general register of the address, 0 to 31
+//      src: the number of a V register, 0 to 31; it gets the result
+//      lane: a constant, 0 to 0
 #define RCPC3_VLDAP1_LANE_P64(ptr, src, lane) WORD $(0x0d418400|(((ptr)&31)<<5)|((src)&31))
 
 
 // vldap1q_lane_p64
 //
-//	poly64x2_t vldap1q_lane_p64(poly64_t const *ptr, poly64x2_t src, const int lane)
-//	rcpc3: ldap1 {Vt.D}[lane],[Xn]
-//	The Go assembler has no form of ldap1, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	ptr: the number of the general register of the address, 0 to 31
-//	src: the number of a V register, 0 to 31; it gets the result
-//	lane: a constant, 0 to 1
+//      poly64x2_t vldap1q_lane_p64(poly64_t const *ptr, poly64x2_t src, const int lane)
+//      rcpc3: ldap1 {Vt.D}[lane],[Xn]
+//      The Go assembler has no form of ldap1, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      ptr: the number of the general register of the address, 0 to 31
+//      src: the number of a V register, 0 to 31; it gets the result
+//      lane: a constant, 0 to 1
 #define RCPC3_VLDAP1Q_LANE_P64(ptr, src, lane) WORD $(0x0d418400|(((ptr)&31)<<5)|((src)&31)|(((lane)&1)<<30))
 
 
 // vstl1_lane_u64
 //
-//	void vstl1_lane_u64(uint64_t *ptr, uint64x1_t val, const int lane)
-//	rcpc3: stl1 {Vt.d}[lane],[Xn]
-//	The Go assembler has no form of stl1, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	ptr: the number of the general register of the address, 0 to 31
-//	val: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 0
+//      void vstl1_lane_u64(uint64_t *ptr, uint64x1_t val, const int lane)
+//      rcpc3: stl1 {Vt.d}[lane],[Xn]
+//      The Go assembler has no form of stl1, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      ptr: the number of the general register of the address, 0 to 31
+//      val: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 0
 #define RCPC3_VSTL1_LANE_U64(ptr, val, lane) WORD $(0x0d018400|(((ptr)&31)<<5)|((val)&31))
 
 
 // vstl1q_lane_u64
 //
-//	void vstl1q_lane_u64(uint64_t *ptr, uint64x2_t val, const int lane)
-//	rcpc3: stl1 {Vt.d}[lane],[Xn]
-//	The Go assembler has no form of stl1, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	ptr: the number of the general register of the address, 0 to 31
-//	val: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 1
+//      void vstl1q_lane_u64(uint64_t *ptr, uint64x2_t val, const int lane)
+//      rcpc3: stl1 {Vt.d}[lane],[Xn]
+//      The Go assembler has no form of stl1, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      ptr: the number of the general register of the address, 0 to 31
+//      val: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 1
 #define RCPC3_VSTL1Q_LANE_U64(ptr, val, lane) WORD $(0x0d018400|(((ptr)&31)<<5)|((val)&31)|(((lane)&1)<<30))
 
 
 // vstl1_lane_s64
 //
-//	void vstl1_lane_s64(int64_t *ptr, int64x1_t val, const int lane)
-//	rcpc3: stl1 {Vt.d}[lane],[Xn]
-//	The Go assembler has no form of stl1, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	ptr: the number of the general register of the address, 0 to 31
-//	val: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 0
+//      void vstl1_lane_s64(int64_t *ptr, int64x1_t val, const int lane)
+//      rcpc3: stl1 {Vt.d}[lane],[Xn]
+//      The Go assembler has no form of stl1, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      ptr: the number of the general register of the address, 0 to 31
+//      val: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 0
 #define RCPC3_VSTL1_LANE_S64(ptr, val, lane) WORD $(0x0d018400|(((ptr)&31)<<5)|((val)&31))
 
 
 // vstl1q_lane_s64
 //
-//	void vstl1q_lane_s64(int64_t *ptr, int64x2_t val, const int lane)
-//	rcpc3: stl1 {Vt.d}[lane],[Xn]
-//	The Go assembler has no form of stl1, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	ptr: the number of the general register of the address, 0 to 31
-//	val: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 1
+//      void vstl1q_lane_s64(int64_t *ptr, int64x2_t val, const int lane)
+//      rcpc3: stl1 {Vt.d}[lane],[Xn]
+//      The Go assembler has no form of stl1, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      ptr: the number of the general register of the address, 0 to 31
+//      val: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 1
 #define RCPC3_VSTL1Q_LANE_S64(ptr, val, lane) WORD $(0x0d018400|(((ptr)&31)<<5)|((val)&31)|(((lane)&1)<<30))
 
 
 // vstl1_lane_f64
 //
-//	void vstl1_lane_f64(float64_t *ptr, float64x1_t val, const int lane)
-//	rcpc3: stl1 {Vt.d}[lane],[Xn]
-//	The Go assembler has no form of stl1, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	ptr: the number of the general register of the address, 0 to 31
-//	val: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 0
+//      void vstl1_lane_f64(float64_t *ptr, float64x1_t val, const int lane)
+//      rcpc3: stl1 {Vt.d}[lane],[Xn]
+//      The Go assembler has no form of stl1, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      ptr: the number of the general register of the address, 0 to 31
+//      val: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 0
 #define RCPC3_VSTL1_LANE_F64(ptr, val, lane) WORD $(0x0d018400|(((ptr)&31)<<5)|((val)&31))
 
 
 // vstl1q_lane_f64
 //
-//	void vstl1q_lane_f64(float64_t *ptr, float64x2_t val, const int lane)
-//	rcpc3: stl1 {Vt.d}[lane],[Xn]
-//	The Go assembler has no form of stl1, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	ptr: the number of the general register of the address, 0 to 31
-//	val: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 1
+//      void vstl1q_lane_f64(float64_t *ptr, float64x2_t val, const int lane)
+//      rcpc3: stl1 {Vt.d}[lane],[Xn]
+//      The Go assembler has no form of stl1, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      ptr: the number of the general register of the address, 0 to 31
+//      val: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 1
 #define RCPC3_VSTL1Q_LANE_F64(ptr, val, lane) WORD $(0x0d018400|(((ptr)&31)<<5)|((val)&31)|(((lane)&1)<<30))
 
 
 // vstl1_lane_p64
 //
-//	void vstl1_lane_p64(poly64_t *ptr, poly64x1_t val, const int lane)
-//	rcpc3: stl1 {Vt.d}[lane],[Xn]
-//	The Go assembler has no form of stl1, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	ptr: the number of the general register of the address, 0 to 31
-//	val: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 0
+//      void vstl1_lane_p64(poly64_t *ptr, poly64x1_t val, const int lane)
+//      rcpc3: stl1 {Vt.d}[lane],[Xn]
+//      The Go assembler has no form of stl1, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      ptr: the number of the general register of the address, 0 to 31
+//      val: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 0
 #define RCPC3_VSTL1_LANE_P64(ptr, val, lane) WORD $(0x0d018400|(((ptr)&31)<<5)|((val)&31))
 
 
 // vstl1q_lane_p64
 //
-//	void vstl1q_lane_p64(poly64_t *ptr, poly64x2_t val, const int lane)
-//	rcpc3: stl1 {Vt.d}[lane],[Xn]
-//	The Go assembler has no form of stl1, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	ptr: the number of the general register of the address, 0 to 31
-//	val: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 1
+//      void vstl1q_lane_p64(poly64_t *ptr, poly64x2_t val, const int lane)
+//      rcpc3: stl1 {Vt.d}[lane],[Xn]
+//      The Go assembler has no form of stl1, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      ptr: the number of the general register of the address, 0 to 31
+//      val: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 1
 #define RCPC3_VSTL1Q_LANE_P64(ptr, val, lane) WORD $(0x0d018400|(((ptr)&31)<<5)|((val)&31)|(((lane)&1)<<30))
 

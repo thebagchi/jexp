@@ -41,48 +41,48 @@
 
 // _enqcmd
 //
-//	int _enqcmd(void* __dst, const void* __src)
-//	ENQCMD: enqcmd r16/r32/r64, m512
-//	The Go assembler has no form of enqcmd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	The registers are fixed: __dst in DI, __src in SI.
-//	The result is in AX.
+//      int _enqcmd(void* __dst, const void* __src)
+//      ENQCMD: enqcmd r16/r32/r64, m512
+//      The Go assembler has no form of enqcmd, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      The registers are fixed: __dst in DI, __src in SI.
+//      The result is in AX.
 #define ENQCMD_ENQCMD() \
-	BYTE $0x40; \
-	BYTE $0x31; \
-	BYTE $0xc0; \
-	BYTE $0xf2; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0xf8; \
-	BYTE $0x3e; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x94; \
-	BYTE $0xc0
+        BYTE $0x40      \
+        BYTE $0x31      \
+        BYTE $0xc0      \
+        BYTE $0xf2      \
+        BYTE $0x40      \
+        BYTE $0x0f      \
+        BYTE $0x38      \
+        BYTE $0xf8      \
+        BYTE $0x3e      \
+        BYTE $0x40      \
+        BYTE $0x0f      \
+        BYTE $0x94      \
+        BYTE $0xc0
 
 
 // _enqcmds
 //
-//	int _enqcmds(void* __dst, const void* __src)
-//	ENQCMD: enqcmds r16/r32/r64, m512
-//	The Go assembler has no form of enqcmds, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	The registers are fixed: __dst in DI, __src in SI.
-//	The result is in AX.
+//      int _enqcmds(void* __dst, const void* __src)
+//      ENQCMD: enqcmds r16/r32/r64, m512
+//      The Go assembler has no form of enqcmds, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      The registers are fixed: __dst in DI, __src in SI.
+//      The result is in AX.
 #define ENQCMD_ENQCMDS() \
-	BYTE $0x40; \
-	BYTE $0x31; \
-	BYTE $0xc0; \
-	BYTE $0xf3; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0xf8; \
-	BYTE $0x3e; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x94; \
-	BYTE $0xc0
+        BYTE $0x40       \
+        BYTE $0x31       \
+        BYTE $0xc0       \
+        BYTE $0xf3       \
+        BYTE $0x40       \
+        BYTE $0x0f       \
+        BYTE $0x38       \
+        BYTE $0xf8       \
+        BYTE $0x3e       \
+        BYTE $0x40       \
+        BYTE $0x0f       \
+        BYTE $0x94       \
+        BYTE $0xc0
 

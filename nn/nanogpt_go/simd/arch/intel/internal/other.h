@@ -41,167 +41,167 @@
 
 // _bit_scan_reverse
 //
-//	int _bit_scan_reverse(int a)
-//	: bsr r32, r32
-//	dst: a general register; it gets the result
-//	a: a general register
+//      int _bit_scan_reverse(int a)
+//      : bsr r32, r32
+//      dst: a general register; it gets the result
+//      a: a general register
 #define OTHER_BIT_SCAN_REVERSE(dst, a) BSRL a, dst
 
 
 // _bswap
 //
-//	int _bswap(int a)
-//	: bswap r32
-//	a: a general register; it gets the result
+//      int _bswap(int a)
+//      : bswap r32
+//      a: a general register; it gets the result
 #define OTHER_BSWAP(a) BSWAPL a
 
 
 // _bswap64
 //
-//	__int64 _bswap64(__int64 a)
-//	: bswap r64
-//	a: a general register; it gets the result
+//      __int64 _bswap64(__int64 a)
+//      : bswap r64
+//      a: a general register; it gets the result
 #define OTHER_BSWAP64(a) BSWAPQ a
 
 
 // _lrotl
 //
-//	unsigned long _lrotl(unsigned long a, int shift)
-//	: rol r64, imm8; rol r32, imm8
-//	a: a general register; it gets the result
-//	shift: a constant
+//      unsigned long _lrotl(unsigned long a, int shift)
+//      : rol r64, imm8; rol r32, imm8
+//      a: a general register; it gets the result
+//      shift: a constant
 #define OTHER_LROTL(a, shift) ROLQ $(shift), a
 
 
 // _lrotr
 //
-//	unsigned long _lrotr(unsigned long a, int shift)
-//	: ror r64, imm8
-//	a: a general register; it gets the result
-//	shift: a constant
+//      unsigned long _lrotr(unsigned long a, int shift)
+//      : ror r64, imm8
+//      a: a general register; it gets the result
+//      shift: a constant
 #define OTHER_LROTR(a, shift) RORQ $(shift), a
 
 
 // _rotl
 //
-//	unsigned int _rotl(unsigned int a, int shift)
-//	: rol r32, imm8
-//	a: a general register; it gets the result
-//	shift: a constant
+//      unsigned int _rotl(unsigned int a, int shift)
+//      : rol r32, imm8
+//      a: a general register; it gets the result
+//      shift: a constant
 #define OTHER_ROTL(a, shift) ROLL $(shift), a
 
 
 // _rotr
 //
-//	unsigned int _rotr(unsigned int a, int shift)
-//	: ror r32, imm8
-//	a: a general register; it gets the result
-//	shift: a constant
+//      unsigned int _rotr(unsigned int a, int shift)
+//      : ror r32, imm8
+//      a: a general register; it gets the result
+//      shift: a constant
 #define OTHER_ROTR(a, shift) RORL $(shift), a
 
 
 // _rotwl
 //
-//	unsigned short _rotwl(unsigned short a, int shift)
-//	: rol r16, imm8
-//	a: a general register; it gets the result
-//	shift: a constant
+//      unsigned short _rotwl(unsigned short a, int shift)
+//      : rol r16, imm8
+//      a: a general register; it gets the result
+//      shift: a constant
 #define OTHER_ROTWL(a, shift) ROLW $(shift), a
 
 
 // _rotwr
 //
-//	unsigned short _rotwr(unsigned short a, int shift)
-//	: ror r16, imm8
-//	a: a general register; it gets the result
-//	shift: a constant
+//      unsigned short _rotwr(unsigned short a, int shift)
+//      : ror r16, imm8
+//      a: a general register; it gets the result
+//      shift: a constant
 #define OTHER_ROTWR(a, shift) RORW $(shift), a
 
 
 // _rdpmc
 //
-//	__int64 _rdpmc(int a)
-//	: rdpmc 
-//	The registers are fixed: a in DI.
-//	The result is in AX.
+//      __int64 _rdpmc(int a)
+//      : rdpmc
+//      The registers are fixed: a in DI.
+//      The result is in AX.
 #define OTHER_RDPMC() \
-	MOVL DI, CX; \
-	RDPMC; \
-	SALQ $32, DX; \
-	ORQ DX, AX
+        MOVL DI, CX   \
+        RDPMC         \
+        SALQ $32, DX  \
+        ORQ DX, AX
 
 
 // _addcarry_u32
 //
-//	unsigned char _addcarry_u32(unsigned char c_in, unsigned int a, unsigned int b, unsigned int * out)
-//	: adc r32, r32
-//	dst_b: the byte register of dst (the same register); the macro overwrites it
-//	c_in: a general register; the macro overwrites it
-//	c_in_b: the byte register of c_in (the same register); the macro overwrites it
-//	a: a general register; the macro overwrites it
-//	b: a general register
-//	out: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      unsigned char _addcarry_u32(unsigned char c_in, unsigned int a, unsigned int b, unsigned int * out)
+//      : adc r32, r32
+//      dst_b: the byte register of dst (the same register); the macro overwrites it
+//      c_in: a general register; the macro overwrites it
+//      c_in_b: the byte register of c_in (the same register); the macro overwrites it
+//      a: a general register; the macro overwrites it
+//      b: a general register
+//      out: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define OTHER_ADDCARRY_U32(dst_b, c_in, c_in_b, a, b, out) \
-	MOVBLZX c_in_b, c_in; \
-	ADDB $-1, c_in_b; \
-	ADCL b, a; \
-	MOVL a, out; \
-	SETCS dst_b
+        MOVBLZX c_in_b, c_in                               \
+        ADDB $-1, c_in_b                                   \
+        ADCL b, a                                          \
+        MOVL a, out                                        \
+        SETCS dst_b
 
 
 // _addcarry_u64
 //
-//	unsigned char _addcarry_u64(unsigned char c_in, unsigned __int64 a, unsigned __int64 b, unsigned __int64 * out)
-//	: adc r64, r64
-//	dst_b: the byte register of dst (the same register); the macro overwrites it
-//	c_in: a general register; the macro overwrites it
-//	c_in_b: the byte register of c_in (the same register); the macro overwrites it
-//	a: a general register; the macro overwrites it
-//	b: a general register
-//	out: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      unsigned char _addcarry_u64(unsigned char c_in, unsigned __int64 a, unsigned __int64 b, unsigned __int64 * out)
+//      : adc r64, r64
+//      dst_b: the byte register of dst (the same register); the macro overwrites it
+//      c_in: a general register; the macro overwrites it
+//      c_in_b: the byte register of c_in (the same register); the macro overwrites it
+//      a: a general register; the macro overwrites it
+//      b: a general register
+//      out: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define OTHER_ADDCARRY_U64(dst_b, c_in, c_in_b, a, b, out) \
-	MOVBLZX c_in_b, c_in; \
-	ADDB $-1, c_in_b; \
-	ADCQ b, a; \
-	MOVQ a, out; \
-	SETCS dst_b
+        MOVBLZX c_in_b, c_in                               \
+        ADDB $-1, c_in_b                                   \
+        ADCQ b, a                                          \
+        MOVQ a, out                                        \
+        SETCS dst_b
 
 
 // _subborrow_u32
 //
-//	unsigned char _subborrow_u32(unsigned char c_in, unsigned int a, unsigned int b, unsigned int * out)
-//	: sbb r32, r32
-//	dst_b: the byte register of dst (the same register); the macro overwrites it
-//	c_in_b: the byte register of c_in (the same register); the macro overwrites it
-//	a: a general register; the macro overwrites it
-//	b: a general register
-//	out: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      unsigned char _subborrow_u32(unsigned char c_in, unsigned int a, unsigned int b, unsigned int * out)
+//      : sbb r32, r32
+//      dst_b: the byte register of dst (the same register); the macro overwrites it
+//      c_in_b: the byte register of c_in (the same register); the macro overwrites it
+//      a: a general register; the macro overwrites it
+//      b: a general register
+//      out: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define OTHER_SUBBORROW_U32(dst_b, c_in_b, a, b, out) \
-	ADDB $-1, c_in_b; \
-	SBBL b, a; \
-	MOVL a, out; \
-	SETCS dst_b
+        ADDB $-1, c_in_b                              \
+        SBBL b, a                                     \
+        MOVL a, out                                   \
+        SETCS dst_b
 
 
 // _subborrow_u64
 //
-//	unsigned char _subborrow_u64(unsigned char c_in, unsigned __int64 a, unsigned __int64 b, unsigned __int64 * out)
-//	: sbb r64, r64
-//	dst_b: the byte register of dst (the same register); the macro overwrites it
-//	c_in_b: the byte register of c_in (the same register); the macro overwrites it
-//	a: a general register; the macro overwrites it
-//	b: a general register
-//	out: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      unsigned char _subborrow_u64(unsigned char c_in, unsigned __int64 a, unsigned __int64 b, unsigned __int64 * out)
+//      : sbb r64, r64
+//      dst_b: the byte register of dst (the same register); the macro overwrites it
+//      c_in_b: the byte register of c_in (the same register); the macro overwrites it
+//      a: a general register; the macro overwrites it
+//      b: a general register
+//      out: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define OTHER_SUBBORROW_U64(dst_b, c_in_b, a, b, out) \
-	ADDB $-1, c_in_b; \
-	SBBQ b, a; \
-	MOVQ a, out; \
-	SETCS dst_b
+        ADDB $-1, c_in_b                              \
+        SBBQ b, a                                     \
+        MOVQ a, out                                   \
+        SETCS dst_b
 
 
 // _wbinvd
 //
-//	void _wbinvd()
-//	: wbinvd 
+//      void _wbinvd()
+//      : wbinvd
 #define OTHER_WBINVD() WBINVD
 

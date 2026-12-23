@@ -41,8 +41,8 @@
 
 // _mm_prefetch
 //
-//	void _mm_prefetch(char const* p, int i)
-//	PRFCHW: prefetchw m8; prefetchnta m8; prefetcht0 m8; prefetcht1 m8; prefetcht2 m8
-//	p: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      void _mm_prefetch(char const* p, int i)
+//      PRFCHW: prefetchw m8; prefetchnta m8; prefetcht0 m8; prefetcht1 m8; prefetcht2 m8
+//      p: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define PRFCHW_MM_PREFETCH(p) PREFETCHT0 p
 

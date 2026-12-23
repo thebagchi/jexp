@@ -41,62 +41,62 @@
 
 // _clui
 //
-//	void _clui()
-//	UINTR: clui 
-//	The Go assembler has no form of clui, so the macro writes the
-//	machine code with BYTE and takes register numbers.
+//      void _clui()
+//      UINTR: clui
+//      The Go assembler has no form of clui, so the macro writes the
+//      machine code with BYTE and takes register numbers.
 #define UINTR_CLUI() \
-	BYTE $0xf3; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x01; \
-	BYTE $0xee
+        BYTE $0xf3   \
+        BYTE $0x40   \
+        BYTE $0x0f   \
+        BYTE $0x01   \
+        BYTE $0xee
 
 
 // _senduipi
 //
-//	void _senduipi(unsigned __int64 __a)
-//	UINTR: senduipi r32
-//	The Go assembler has no form of senduipi, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	The registers are fixed: __a in DI.
+//      void _senduipi(unsigned __int64 __a)
+//      UINTR: senduipi r32
+//      The Go assembler has no form of senduipi, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      The registers are fixed: __a in DI.
 #define UINTR_SENDUIPI() \
-	BYTE $0xf3; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xc7; \
-	BYTE $0xf7
+        BYTE $0xf3       \
+        BYTE $0x40       \
+        BYTE $0x0f       \
+        BYTE $0xc7       \
+        BYTE $0xf7
 
 
 // _stui
 //
-//	void _stui()
-//	UINTR: stui 
-//	The Go assembler has no form of stui, so the macro writes the
-//	machine code with BYTE and takes register numbers.
+//      void _stui()
+//      UINTR: stui
+//      The Go assembler has no form of stui, so the macro writes the
+//      machine code with BYTE and takes register numbers.
 #define UINTR_STUI() \
-	BYTE $0xf3; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x01; \
-	BYTE $0xef
+        BYTE $0xf3   \
+        BYTE $0x40   \
+        BYTE $0x0f   \
+        BYTE $0x01   \
+        BYTE $0xef
 
 
 // _testui
 //
-//	unsigned char _testui()
-//	UINTR: testui 
-//	The Go assembler has no form of testui, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
-#define UINTR_TESTUI(dst) \
-	BYTE $0xf3; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x01; \
-	BYTE $0xed; \
-	BYTE $(0x40 ^ (((dst)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x92; \
-	BYTE $(0xc0 ^ ((dst)&7))
+//      unsigned char _testui()
+//      UINTR: testui
+//      The Go assembler has no form of testui, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
+#define UINTR_TESTUI(dst)             \
+        BYTE $0xf3                    \
+        BYTE $0x40                    \
+        BYTE $0x0f                    \
+        BYTE $0x01                    \
+        BYTE $0xed                    \
+        BYTE $(0x40 ^ (((dst)&8)>>3)) \
+        BYTE $0x0f                    \
+        BYTE $0x92                    \
+        BYTE $(0xc0 ^ ((dst)&7))
 

@@ -15,6 +15,7 @@ import (
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-24 00:04: asmfmt, the format of the assembly files
 func WriteCalls(dir string, checks []MacroCheck) error {
 	paths, err := core.Glob(filepath.Join(dir, "*.h"))
 	if err != nil {
@@ -49,7 +50,7 @@ func WriteCalls(dir string, checks []MacroCheck) error {
 			}
 		}
 
-		if err := core.WriteFile(filepath.Join(dir, f), code); err != nil {
+		if err := core.WriteOutput(filepath.Join(dir, f), code); err != nil {
 			return err
 		}
 	}

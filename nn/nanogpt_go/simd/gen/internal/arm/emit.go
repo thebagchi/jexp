@@ -16,6 +16,7 @@ import (
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-24 00:04: asmfmt, the format of the assembly files
 func (st *Stage) WriteHeaders(dir string) error {
 	if err := core.MakeDir(dir); err != nil {
 		return err
@@ -44,7 +45,8 @@ func (st *Stage) WriteHeaders(dir string) error {
 			return err
 		}
 
-		if err := core.WriteFile(filepath.Join(dir, h.File()), []byte(text)); err != nil {
+		err = core.WriteOutput(filepath.Join(dir, h.File()), []byte(text))
+		if err != nil {
 			return err
 		}
 	}
@@ -282,6 +284,7 @@ func (st *Stage) WriteCalls(dir string) error {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-24 00:04: asmfmt, the format of the assembly files
 func WriteTemplate(dir, tmpl, file string, view any) error {
 	text, err := Render(tmpl, view)
 	if err != nil {
@@ -296,5 +299,5 @@ func WriteTemplate(dir, tmpl, file string, view any) error {
 		}
 	}
 
-	return core.WriteFile(filepath.Join(dir, file), code)
+	return core.WriteOutput(filepath.Join(dir, file), code)
 }

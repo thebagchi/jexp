@@ -41,34 +41,34 @@
 
 // _tile_cmmimfp16ps
 //
-//	void _tile_cmmimfp16ps(constexpr int dst, constexpr int a, constexpr int b)
-//	AMX-COMPLEX: tcmmimfp16ps tmm, tmm, tmm
-//	The Go assembler has no form of tcmmimfp16ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	t0: the number of a tile register, 0 to 7
-//	t1: the number of a tile register, 0 to 7
-//	t2: the number of a tile register, 0 to 7
+//      void _tile_cmmimfp16ps(constexpr int dst, constexpr int a, constexpr int b)
+//      AMX-COMPLEX: tcmmimfp16ps tmm, tmm, tmm
+//      The Go assembler has no form of tcmmimfp16ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      t0: the number of a tile register, 0 to 7
+//      t1: the number of a tile register, 0 to 7
+//      t2: the number of a tile register, 0 to 7
 #define AMXCOMPLEX_TILE_CMMIMFP16PS(t0, t1, t2) \
-	BYTE $0xc4; \
-	BYTE $0xe2; \
-	BYTE $(0x79 ^ (((t2)&7)<<3)); \
-	BYTE $0x6c; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))
+        BYTE $0xc4                              \
+        BYTE $0xe2                              \
+        BYTE $(0x79 ^ (((t2)&7)<<3))            \
+        BYTE $0x6c                              \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))
 
 
 // _tile_cmmrlfp16ps
 //
-//	void _tile_cmmrlfp16ps(constexpr int dst, constexpr int a, constexpr int b)
-//	AMX-COMPLEX: tcmmrlfp16ps tmm, tmm, tmm
-//	The Go assembler has no form of tcmmrlfp16ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	t0: the number of a tile register, 0 to 7
-//	t1: the number of a tile register, 0 to 7
-//	t2: the number of a tile register, 0 to 7
+//      void _tile_cmmrlfp16ps(constexpr int dst, constexpr int a, constexpr int b)
+//      AMX-COMPLEX: tcmmrlfp16ps tmm, tmm, tmm
+//      The Go assembler has no form of tcmmrlfp16ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      t0: the number of a tile register, 0 to 7
+//      t1: the number of a tile register, 0 to 7
+//      t2: the number of a tile register, 0 to 7
 #define AMXCOMPLEX_TILE_CMMRLFP16PS(t0, t1, t2) \
-	BYTE $0xc4; \
-	BYTE $0xe2; \
-	BYTE $(0x78 ^ (((t2)&7)<<3)); \
-	BYTE $0x6c; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))
+        BYTE $0xc4                              \
+        BYTE $0xe2                              \
+        BYTE $(0x78 ^ (((t2)&7)<<3))            \
+        BYTE $0x6c                              \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))
 

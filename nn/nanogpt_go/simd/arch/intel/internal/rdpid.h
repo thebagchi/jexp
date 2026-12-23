@@ -41,8 +41,8 @@
 
 // _rdpid_u32
 //
-//	unsigned int _rdpid_u32()
-//	RDPID: rdpid r32
-//	dst: a general register; it gets the result
+//      unsigned int _rdpid_u32()
+//      RDPID: rdpid r32
+//      dst: a general register; it gets the result
 #define RDPID_RDPID_U32(dst) RDPID dst
 

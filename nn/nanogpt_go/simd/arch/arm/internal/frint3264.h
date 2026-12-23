@@ -28,176 +28,176 @@
 
 // vrnd32z_f32
 //
-//	float32x2_t vrnd32z_f32(float32x2_t a)
-//	frint3264: frint32z Vd.2S,Vn.2S
-//	The Go assembler has no form of frint32z, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      float32x2_t vrnd32z_f32(float32x2_t a)
+//      frint3264: frint32z Vd.2S,Vn.2S
+//      The Go assembler has no form of frint32z, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FRINT3264_VRND32Z_F32(result, a) WORD $(0x0e21e800|((result)&31)|(((a)&31)<<5))
 
 
 // vrnd32zq_f32
 //
-//	float32x4_t vrnd32zq_f32(float32x4_t a)
-//	frint3264: frint32z Vd.4S,Vn.4S
-//	The Go assembler has no form of frint32z, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      float32x4_t vrnd32zq_f32(float32x4_t a)
+//      frint3264: frint32z Vd.4S,Vn.4S
+//      The Go assembler has no form of frint32z, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FRINT3264_VRND32ZQ_F32(result, a) WORD $(0x4e21e800|((result)&31)|(((a)&31)<<5))
 
 
 // vrnd32z_f64
 //
-//	float64x1_t vrnd32z_f64(float64x1_t a)
-//	frint3264: frint32z Dd,Dn
-//	The Go assembler has no form of frint32z, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      float64x1_t vrnd32z_f64(float64x1_t a)
+//      frint3264: frint32z Dd,Dn
+//      The Go assembler has no form of frint32z, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FRINT3264_VRND32Z_F64(result, a) WORD $(0x1e684000|((result)&31)|(((a)&31)<<5))
 
 
 // vrnd32zq_f64
 //
-//	float64x2_t vrnd32zq_f64(float64x2_t a)
-//	frint3264: frint32z Vd.2D,Vn.2D
-//	The Go assembler has no form of frint32z, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      float64x2_t vrnd32zq_f64(float64x2_t a)
+//      frint3264: frint32z Vd.2D,Vn.2D
+//      The Go assembler has no form of frint32z, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FRINT3264_VRND32ZQ_F64(result, a) WORD $(0x4e61e800|((result)&31)|(((a)&31)<<5))
 
 
 // vrnd64z_f32
 //
-//	float32x2_t vrnd64z_f32(float32x2_t a)
-//	frint3264: frint64z Vd.2S,Vn.2S
-//	The Go assembler has no form of frint64z, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      float32x2_t vrnd64z_f32(float32x2_t a)
+//      frint3264: frint64z Vd.2S,Vn.2S
+//      The Go assembler has no form of frint64z, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FRINT3264_VRND64Z_F32(result, a) WORD $(0x0e21f800|((result)&31)|(((a)&31)<<5))
 
 
 // vrnd64zq_f32
 //
-//	float32x4_t vrnd64zq_f32(float32x4_t a)
-//	frint3264: frint64z Vd.4S,Vn.4S
-//	The Go assembler has no form of frint64z, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      float32x4_t vrnd64zq_f32(float32x4_t a)
+//      frint3264: frint64z Vd.4S,Vn.4S
+//      The Go assembler has no form of frint64z, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FRINT3264_VRND64ZQ_F32(result, a) WORD $(0x4e21f800|((result)&31)|(((a)&31)<<5))
 
 
 // vrnd64z_f64
 //
-//	float64x1_t vrnd64z_f64(float64x1_t a)
-//	frint3264: frint64z Dd,Dn
-//	The Go assembler has no form of frint64z, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      float64x1_t vrnd64z_f64(float64x1_t a)
+//      frint3264: frint64z Dd,Dn
+//      The Go assembler has no form of frint64z, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FRINT3264_VRND64Z_F64(result, a) WORD $(0x1e694000|((result)&31)|(((a)&31)<<5))
 
 
 // vrnd64zq_f64
 //
-//	float64x2_t vrnd64zq_f64(float64x2_t a)
-//	frint3264: frint64z Vd.2D,Vn.2D
-//	The Go assembler has no form of frint64z, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      float64x2_t vrnd64zq_f64(float64x2_t a)
+//      frint3264: frint64z Vd.2D,Vn.2D
+//      The Go assembler has no form of frint64z, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FRINT3264_VRND64ZQ_F64(result, a) WORD $(0x4e61f800|((result)&31)|(((a)&31)<<5))
 
 
 // vrnd32x_f32
 //
-//	float32x2_t vrnd32x_f32(float32x2_t a)
-//	frint3264: frint32x Vd.2S,Vn.2S
-//	The Go assembler has no form of frint32x, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      float32x2_t vrnd32x_f32(float32x2_t a)
+//      frint3264: frint32x Vd.2S,Vn.2S
+//      The Go assembler has no form of frint32x, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FRINT3264_VRND32X_F32(result, a) WORD $(0x2e21e800|((result)&31)|(((a)&31)<<5))
 
 
 // vrnd32xq_f32
 //
-//	float32x4_t vrnd32xq_f32(float32x4_t a)
-//	frint3264: frint32x Vd.4S,Vn.4S
-//	The Go assembler has no form of frint32x, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      float32x4_t vrnd32xq_f32(float32x4_t a)
+//      frint3264: frint32x Vd.4S,Vn.4S
+//      The Go assembler has no form of frint32x, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FRINT3264_VRND32XQ_F32(result, a) WORD $(0x6e21e800|((result)&31)|(((a)&31)<<5))
 
 
 // vrnd32x_f64
 //
-//	float64x1_t vrnd32x_f64(float64x1_t a)
-//	frint3264: frint32x Dd,Dn
-//	The Go assembler has no form of frint32x, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      float64x1_t vrnd32x_f64(float64x1_t a)
+//      frint3264: frint32x Dd,Dn
+//      The Go assembler has no form of frint32x, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FRINT3264_VRND32X_F64(result, a) WORD $(0x1e68c000|((result)&31)|(((a)&31)<<5))
 
 
 // vrnd32xq_f64
 //
-//	float64x2_t vrnd32xq_f64(float64x2_t a)
-//	frint3264: frint32x Vd.2D,Vn.2D
-//	The Go assembler has no form of frint32x, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      float64x2_t vrnd32xq_f64(float64x2_t a)
+//      frint3264: frint32x Vd.2D,Vn.2D
+//      The Go assembler has no form of frint32x, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FRINT3264_VRND32XQ_F64(result, a) WORD $(0x6e61e800|((result)&31)|(((a)&31)<<5))
 
 
 // vrnd64x_f32
 //
-//	float32x2_t vrnd64x_f32(float32x2_t a)
-//	frint3264: frint64x Vd.2S,Vn.2S
-//	The Go assembler has no form of frint64x, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      float32x2_t vrnd64x_f32(float32x2_t a)
+//      frint3264: frint64x Vd.2S,Vn.2S
+//      The Go assembler has no form of frint64x, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FRINT3264_VRND64X_F32(result, a) WORD $(0x2e21f800|((result)&31)|(((a)&31)<<5))
 
 
 // vrnd64xq_f32
 //
-//	float32x4_t vrnd64xq_f32(float32x4_t a)
-//	frint3264: frint64x Vd.4S,Vn.4S
-//	The Go assembler has no form of frint64x, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      float32x4_t vrnd64xq_f32(float32x4_t a)
+//      frint3264: frint64x Vd.4S,Vn.4S
+//      The Go assembler has no form of frint64x, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FRINT3264_VRND64XQ_F32(result, a) WORD $(0x6e21f800|((result)&31)|(((a)&31)<<5))
 
 
 // vrnd64x_f64
 //
-//	float64x1_t vrnd64x_f64(float64x1_t a)
-//	frint3264: frint64x Dd,Dn
-//	The Go assembler has no form of frint64x, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      float64x1_t vrnd64x_f64(float64x1_t a)
+//      frint3264: frint64x Dd,Dn
+//      The Go assembler has no form of frint64x, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FRINT3264_VRND64X_F64(result, a) WORD $(0x1e69c000|((result)&31)|(((a)&31)<<5))
 
 
 // vrnd64xq_f64
 //
-//	float64x2_t vrnd64xq_f64(float64x2_t a)
-//	frint3264: frint64x Vd.2D,Vn.2D
-//	The Go assembler has no form of frint64x, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      float64x2_t vrnd64xq_f64(float64x2_t a)
+//      frint3264: frint64x Vd.2D,Vn.2D
+//      The Go assembler has no form of frint64x, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FRINT3264_VRND64XQ_F64(result, a) WORD $(0x6e61f800|((result)&31)|(((a)&31)<<5))
 

@@ -41,136 +41,136 @@
 
 // _mm256_madd52hi_avx_epu64
 //
-//	__m256i _mm256_madd52hi_avx_epu64(__m256i __X, __m256i __Y, __m256i __Z)
-//	AVX_IFMA: vpmadd52huq ymm, ymm, ymm
-//	The Go assembler has no form of vpmadd52huq, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__X: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__Y: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	__Z: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __m256i _mm256_madd52hi_avx_epu64(__m256i __X, __m256i __Y, __m256i __Z)
+//      AVX_IFMA: vpmadd52huq ymm, ymm, ymm
+//      The Go assembler has no form of vpmadd52huq, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __X: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __Y: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __Z: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
 #define AVXIFMA_MM256_MADD52HI_AVX_EPU64(__X, __Y, __Z) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__X)&8)<<4) ^ (((__Z)&8)<<2)); \
-	BYTE $(0xfd ^ (((__Y)&15)<<3)); \
-	BYTE $0xb5; \
-	BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
+        BYTE $0xc4                                      \
+        BYTE $(0xe2 ^ (((__X)&8)<<4) ^ (((__Z)&8)<<2))  \
+        BYTE $(0xfd ^ (((__Y)&15)<<3))                  \
+        BYTE $0xb5                                      \
+        BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
 
 
 // _mm256_madd52lo_avx_epu64
 //
-//	__m256i _mm256_madd52lo_avx_epu64(__m256i __X, __m256i __Y, __m256i __Z)
-//	AVX_IFMA: vpmadd52luq ymm, ymm, ymm
-//	The Go assembler has no form of vpmadd52luq, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__X: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__Y: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	__Z: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __m256i _mm256_madd52lo_avx_epu64(__m256i __X, __m256i __Y, __m256i __Z)
+//      AVX_IFMA: vpmadd52luq ymm, ymm, ymm
+//      The Go assembler has no form of vpmadd52luq, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __X: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __Y: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __Z: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
 #define AVXIFMA_MM256_MADD52LO_AVX_EPU64(__X, __Y, __Z) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__X)&8)<<4) ^ (((__Z)&8)<<2)); \
-	BYTE $(0xfd ^ (((__Y)&15)<<3)); \
-	BYTE $0xb4; \
-	BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
+        BYTE $0xc4                                      \
+        BYTE $(0xe2 ^ (((__X)&8)<<4) ^ (((__Z)&8)<<2))  \
+        BYTE $(0xfd ^ (((__Y)&15)<<3))                  \
+        BYTE $0xb4                                      \
+        BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
 
 
 // _mm_madd52hi_avx_epu64
 //
-//	__m128i _mm_madd52hi_avx_epu64(__m128i __X, __m128i __Y, __m128i __Z)
-//	AVX_IFMA: vpmadd52huq xmm, xmm, xmm
-//	The Go assembler has no form of vpmadd52huq, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__X: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__Y: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	__Z: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define AVXIFMA_MM_MADD52HI_AVX_EPU64(__X, __Y, __Z) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__X)&8)<<4) ^ (((__Z)&8)<<2)); \
-	BYTE $(0xf9 ^ (((__Y)&15)<<3)); \
-	BYTE $0xb5; \
-	BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
+//      __m128i _mm_madd52hi_avx_epu64(__m128i __X, __m128i __Y, __m128i __Z)
+//      AVX_IFMA: vpmadd52huq xmm, xmm, xmm
+//      The Go assembler has no form of vpmadd52huq, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __X: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __Y: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __Z: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define AVXIFMA_MM_MADD52HI_AVX_EPU64(__X, __Y, __Z)   \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((__X)&8)<<4) ^ (((__Z)&8)<<2)) \
+        BYTE $(0xf9 ^ (((__Y)&15)<<3))                 \
+        BYTE $0xb5                                     \
+        BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
 
 
 // _mm_madd52lo_avx_epu64
 //
-//	__m128i _mm_madd52lo_avx_epu64(__m128i __X, __m128i __Y, __m128i __Z)
-//	AVX_IFMA: vpmadd52luq xmm, xmm, xmm
-//	The Go assembler has no form of vpmadd52luq, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__X: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__Y: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	__Z: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define AVXIFMA_MM_MADD52LO_AVX_EPU64(__X, __Y, __Z) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__X)&8)<<4) ^ (((__Z)&8)<<2)); \
-	BYTE $(0xf9 ^ (((__Y)&15)<<3)); \
-	BYTE $0xb4; \
-	BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
+//      __m128i _mm_madd52lo_avx_epu64(__m128i __X, __m128i __Y, __m128i __Z)
+//      AVX_IFMA: vpmadd52luq xmm, xmm, xmm
+//      The Go assembler has no form of vpmadd52luq, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __X: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __Y: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __Z: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define AVXIFMA_MM_MADD52LO_AVX_EPU64(__X, __Y, __Z)   \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((__X)&8)<<4) ^ (((__Z)&8)<<2)) \
+        BYTE $(0xf9 ^ (((__Y)&15)<<3))                 \
+        BYTE $0xb4                                     \
+        BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
 
 
 // _mm256_madd52hi_epu64
 //
-//	__m256i _mm256_madd52hi_epu64(__m256i __X, __m256i __Y, __m256i __Z)
-//	AVX_IFMA: vpmadd52huq ymm, ymm, ymm
-//	The Go assembler has no form of vpmadd52huq, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__X: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__Y: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	__Z: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define AVXIFMA_MM256_MADD52HI_EPU64(__X, __Y, __Z) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__X)&8)<<4) ^ (((__Z)&8)<<2)); \
-	BYTE $(0xfd ^ (((__Y)&15)<<3)); \
-	BYTE $0xb5; \
-	BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
+//      __m256i _mm256_madd52hi_epu64(__m256i __X, __m256i __Y, __m256i __Z)
+//      AVX_IFMA: vpmadd52huq ymm, ymm, ymm
+//      The Go assembler has no form of vpmadd52huq, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __X: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __Y: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __Z: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define AVXIFMA_MM256_MADD52HI_EPU64(__X, __Y, __Z)    \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((__X)&8)<<4) ^ (((__Z)&8)<<2)) \
+        BYTE $(0xfd ^ (((__Y)&15)<<3))                 \
+        BYTE $0xb5                                     \
+        BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
 
 
 // _mm256_madd52lo_epu64
 //
-//	__m256i _mm256_madd52lo_epu64(__m256i __X, __m256i __Y, __m256i __Z)
-//	AVX_IFMA: vpmadd52luq ymm, ymm, ymm
-//	The Go assembler has no form of vpmadd52luq, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__X: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__Y: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	__Z: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define AVXIFMA_MM256_MADD52LO_EPU64(__X, __Y, __Z) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__X)&8)<<4) ^ (((__Z)&8)<<2)); \
-	BYTE $(0xfd ^ (((__Y)&15)<<3)); \
-	BYTE $0xb4; \
-	BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
+//      __m256i _mm256_madd52lo_epu64(__m256i __X, __m256i __Y, __m256i __Z)
+//      AVX_IFMA: vpmadd52luq ymm, ymm, ymm
+//      The Go assembler has no form of vpmadd52luq, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __X: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __Y: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __Z: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define AVXIFMA_MM256_MADD52LO_EPU64(__X, __Y, __Z)    \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((__X)&8)<<4) ^ (((__Z)&8)<<2)) \
+        BYTE $(0xfd ^ (((__Y)&15)<<3))                 \
+        BYTE $0xb4                                     \
+        BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
 
 
 // _mm_madd52hi_epu64
 //
-//	__m128i _mm_madd52hi_epu64(__m128i __X, __m128i __Y, __m128i __Z)
-//	AVX_IFMA: vpmadd52huq xmm, xmm, xmm
-//	The Go assembler has no form of vpmadd52huq, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__X: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__Y: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	__Z: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define AVXIFMA_MM_MADD52HI_EPU64(__X, __Y, __Z) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__X)&8)<<4) ^ (((__Z)&8)<<2)); \
-	BYTE $(0xf9 ^ (((__Y)&15)<<3)); \
-	BYTE $0xb5; \
-	BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
+//      __m128i _mm_madd52hi_epu64(__m128i __X, __m128i __Y, __m128i __Z)
+//      AVX_IFMA: vpmadd52huq xmm, xmm, xmm
+//      The Go assembler has no form of vpmadd52huq, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __X: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __Y: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __Z: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define AVXIFMA_MM_MADD52HI_EPU64(__X, __Y, __Z)       \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((__X)&8)<<4) ^ (((__Z)&8)<<2)) \
+        BYTE $(0xf9 ^ (((__Y)&15)<<3))                 \
+        BYTE $0xb5                                     \
+        BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
 
 
 // _mm_madd52lo_epu64
 //
-//	__m128i _mm_madd52lo_epu64(__m128i __X, __m128i __Y, __m128i __Z)
-//	AVX_IFMA: vpmadd52luq xmm, xmm, xmm
-//	The Go assembler has no form of vpmadd52luq, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__X: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	__Y: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	__Z: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define AVXIFMA_MM_MADD52LO_EPU64(__X, __Y, __Z) \
-	BYTE $0xc4; \
-	BYTE $(0xe2 ^ (((__X)&8)<<4) ^ (((__Z)&8)<<2)); \
-	BYTE $(0xf9 ^ (((__Y)&15)<<3)); \
-	BYTE $0xb4; \
-	BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
+//      __m128i _mm_madd52lo_epu64(__m128i __X, __m128i __Y, __m128i __Z)
+//      AVX_IFMA: vpmadd52luq xmm, xmm, xmm
+//      The Go assembler has no form of vpmadd52luq, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __X: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      __Y: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      __Z: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define AVXIFMA_MM_MADD52LO_EPU64(__X, __Y, __Z)       \
+        BYTE $0xc4                                     \
+        BYTE $(0xe2 ^ (((__X)&8)<<4) ^ (((__Z)&8)<<2)) \
+        BYTE $(0xf9 ^ (((__Y)&15)<<3))                 \
+        BYTE $0xb4                                     \
+        BYTE $(0xc0 ^ (((__X)&7)<<3) ^ ((__Z)&7))
 

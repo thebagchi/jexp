@@ -41,22 +41,22 @@
 
 // _mm_monitor
 //
-//	void _mm_monitor(void const* p, unsigned extensions, unsigned hints)
-//	MONITOR: monitor 
-//	The registers are fixed: extensions in SI, hints in DX, p in DI.
+//      void _mm_monitor(void const* p, unsigned extensions, unsigned hints)
+//      MONITOR: monitor
+//      The registers are fixed: extensions in SI, hints in DX, p in DI.
 #define MONITOR_MM_MONITOR() \
-	MOVQ DI, AX; \
-	MOVL SI, CX; \
-	MONITOR
+        MOVQ DI, AX          \
+        MOVL SI, CX          \
+        MONITOR
 
 
 // _mm_mwait
 //
-//	void _mm_mwait(unsigned extensions, unsigned hints)
-//	MONITOR: mwait 
-//	The registers are fixed: extensions in DI, hints in SI.
+//      void _mm_mwait(unsigned extensions, unsigned hints)
+//      MONITOR: mwait
+//      The registers are fixed: extensions in DI, hints in SI.
 #define MONITOR_MM_MWAIT() \
-	MOVL DI, CX; \
-	MOVL SI, AX; \
-	MWAIT
+        MOVL DI, CX        \
+        MOVL SI, AX        \
+        MWAIT
 

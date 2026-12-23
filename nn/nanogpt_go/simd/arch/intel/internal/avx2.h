@@ -41,2066 +41,2066 @@
 
 // _mm256_extract_epi8
 //
-//	int _mm256_extract_epi8(__m256i a, const int index)
-//	AVX2: a sequence
-//	dst: a general register; it gets the result
-//	a: an X register
-//	index: a constant
+//      int _mm256_extract_epi8(__m256i a, const int index)
+//      AVX2: a sequence
+//      dst: a general register; it gets the result
+//      a: an X register
+//      index: a constant
 #define AVX2_MM256_EXTRACT_EPI8(dst, a, index) VPEXTRB $(index), a, dst
 
 
 // _mm256_extract_epi16
 //
-//	int _mm256_extract_epi16(__m256i a, const int index)
-//	AVX2: a sequence
-//	dst: a general register; it gets the result
-//	a: an X register
-//	index: a constant
+//      int _mm256_extract_epi16(__m256i a, const int index)
+//      AVX2: a sequence
+//      dst: a general register; it gets the result
+//      a: an X register
+//      index: a constant
 #define AVX2_MM256_EXTRACT_EPI16(dst, a, index) VPEXTRW $(index), a, dst
 
 
 // _mm256_blend_epi16
 //
-//	__m256i _mm256_blend_epi16(__m256i a, __m256i b, const int imm8)
-//	AVX2: vpblendw ymm, ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
-//	imm8: a constant
+//      __m256i _mm256_blend_epi16(__m256i a, __m256i b, const int imm8)
+//      AVX2: vpblendw ymm, ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
+//      imm8: a constant
 #define AVX2_MM256_BLEND_EPI16(dst, a, b, imm8) VPBLENDW $(imm8), b, a, dst
 
 
 // _mm_blend_epi32
 //
-//	__m128i _mm_blend_epi32(__m128i a, __m128i b, const int imm8)
-//	AVX2: vpblendd xmm, xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
-//	imm8: a constant
+//      __m128i _mm_blend_epi32(__m128i a, __m128i b, const int imm8)
+//      AVX2: vpblendd xmm, xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
+//      imm8: a constant
 #define AVX2_MM_BLEND_EPI32(dst, a, b, imm8) VPBLENDD $(imm8), b, a, dst
 
 
 // _mm256_blend_epi32
 //
-//	__m256i _mm256_blend_epi32(__m256i a, __m256i b, const int imm8)
-//	AVX2: vpblendd ymm, ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
-//	imm8: a constant
+//      __m256i _mm256_blend_epi32(__m256i a, __m256i b, const int imm8)
+//      AVX2: vpblendd ymm, ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
+//      imm8: a constant
 #define AVX2_MM256_BLEND_EPI32(dst, a, b, imm8) VPBLENDD $(imm8), b, a, dst
 
 
 // _mm256_blendv_epi8
 //
-//	__m256i _mm256_blendv_epi8(__m256i a, __m256i b, __m256i mask)
-//	AVX2: vpblendvb ymm, ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
-//	mask: a Y register
+//      __m256i _mm256_blendv_epi8(__m256i a, __m256i b, __m256i mask)
+//      AVX2: vpblendvb ymm, ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
+//      mask: a Y register
 #define AVX2_MM256_BLENDV_EPI8(dst, a, b, mask) VPBLENDVB mask, b, a, dst
 
 
 // _mm_broadcastb_epi8
 //
-//	__m128i _mm_broadcastb_epi8(__m128i a)
-//	AVX2: vpbroadcastb xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_broadcastb_epi8(__m128i a)
+//      AVX2: vpbroadcastb xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define AVX2_MM_BROADCASTB_EPI8(dst, a) VPBROADCASTB a, dst
 
 
 // _mm256_broadcastb_epi8
 //
-//	__m256i _mm256_broadcastb_epi8(__m128i a)
-//	AVX2: vpbroadcastb ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: an X register
+//      __m256i _mm256_broadcastb_epi8(__m128i a)
+//      AVX2: vpbroadcastb ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: an X register
 #define AVX2_MM256_BROADCASTB_EPI8(dst, a) VPBROADCASTB a, dst
 
 
 // _mm_broadcastd_epi32
 //
-//	__m128i _mm_broadcastd_epi32(__m128i a)
-//	AVX2: vpbroadcastd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_broadcastd_epi32(__m128i a)
+//      AVX2: vpbroadcastd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define AVX2_MM_BROADCASTD_EPI32(dst, a) VPBROADCASTD a, dst
 
 
 // _mm256_broadcastd_epi32
 //
-//	__m256i _mm256_broadcastd_epi32(__m128i a)
-//	AVX2: vpbroadcastd ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: an X register
+//      __m256i _mm256_broadcastd_epi32(__m128i a)
+//      AVX2: vpbroadcastd ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: an X register
 #define AVX2_MM256_BROADCASTD_EPI32(dst, a) VPBROADCASTD a, dst
 
 
 // _mm_broadcastq_epi64
 //
-//	__m128i _mm_broadcastq_epi64(__m128i a)
-//	AVX2: vpbroadcastq xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_broadcastq_epi64(__m128i a)
+//      AVX2: vpbroadcastq xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define AVX2_MM_BROADCASTQ_EPI64(dst, a) VPBROADCASTQ a, dst
 
 
 // _mm256_broadcastq_epi64
 //
-//	__m256i _mm256_broadcastq_epi64(__m128i a)
-//	AVX2: vpbroadcastq ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: an X register
+//      __m256i _mm256_broadcastq_epi64(__m128i a)
+//      AVX2: vpbroadcastq ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: an X register
 #define AVX2_MM256_BROADCASTQ_EPI64(dst, a) VPBROADCASTQ a, dst
 
 
 // _mm_broadcastsd_pd
 //
-//	__m128d _mm_broadcastsd_pd(__m128d a)
-//	AVX2: movddup xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128d _mm_broadcastsd_pd(__m128d a)
+//      AVX2: movddup xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define AVX2_MM_BROADCASTSD_PD(dst, a) VPERMILPD $0, a, dst
 
 
 // _mm_broadcastsd_pd
 //
-//	__m128d _mm_broadcastsd_pd(__m128d a)
-//	AVX2: movddup xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128d _mm_broadcastsd_pd(__m128d a)
+//      AVX2: movddup xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define AVX2_MM_BROADCASTSD_PD_VEX(dst, a) VPERMILPD $0, a, dst
 
 
 // _mm256_broadcastsd_pd
 //
-//	__m256d _mm256_broadcastsd_pd(__m128d a)
-//	AVX2: vbroadcastsd ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: an X register
+//      __m256d _mm256_broadcastsd_pd(__m128d a)
+//      AVX2: vbroadcastsd ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: an X register
 #define AVX2_MM256_BROADCASTSD_PD(dst, a) VBROADCASTSD a, dst
 
 
 // _mm_broadcastsi128_si256
 //
-//	__m256i _mm_broadcastsi128_si256(__m128i a)
-//	AVX2: vbroadcasti128 ymm, m128
-//	dst: a Y register; it gets the result
-//	a: a Y register
+//      __m256i _mm_broadcastsi128_si256(__m128i a)
+//      AVX2: vbroadcasti128 ymm, m128
+//      dst: a Y register; it gets the result
+//      a: a Y register
 #define AVX2_MM_BROADCASTSI128_SI256(dst, a) VPERM2I128 $0, a, a, dst
 
 
 // _mm256_broadcastsi128_si256
 //
-//	__m256i _mm256_broadcastsi128_si256(__m128i a)
-//	AVX2: vbroadcasti128 ymm, m128
-//	dst: a Y register; it gets the result
-//	a: a Y register
+//      __m256i _mm256_broadcastsi128_si256(__m128i a)
+//      AVX2: vbroadcasti128 ymm, m128
+//      dst: a Y register; it gets the result
+//      a: a Y register
 #define AVX2_MM256_BROADCASTSI128_SI256(dst, a) VPERM2I128 $0, a, a, dst
 
 
 // _mm_broadcastss_ps
 //
-//	__m128 _mm_broadcastss_ps(__m128 a)
-//	AVX2: vbroadcastss xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128 _mm_broadcastss_ps(__m128 a)
+//      AVX2: vbroadcastss xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define AVX2_MM_BROADCASTSS_PS(dst, a) VBROADCASTSS a, dst
 
 
 // _mm256_broadcastss_ps
 //
-//	__m256 _mm256_broadcastss_ps(__m128 a)
-//	AVX2: vbroadcastss ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: an X register
+//      __m256 _mm256_broadcastss_ps(__m128 a)
+//      AVX2: vbroadcastss ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: an X register
 #define AVX2_MM256_BROADCASTSS_PS(dst, a) VBROADCASTSS a, dst
 
 
 // _mm_broadcastw_epi16
 //
-//	__m128i _mm_broadcastw_epi16(__m128i a)
-//	AVX2: vpbroadcastw xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_broadcastw_epi16(__m128i a)
+//      AVX2: vpbroadcastw xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define AVX2_MM_BROADCASTW_EPI16(dst, a) VPBROADCASTW a, dst
 
 
 // _mm256_broadcastw_epi16
 //
-//	__m256i _mm256_broadcastw_epi16(__m128i a)
-//	AVX2: vpbroadcastw ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: an X register
+//      __m256i _mm256_broadcastw_epi16(__m128i a)
+//      AVX2: vpbroadcastw ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: an X register
 #define AVX2_MM256_BROADCASTW_EPI16(dst, a) VPBROADCASTW a, dst
 
 
 // _mm256_extracti128_si256
 //
-//	__m128i _mm256_extracti128_si256(__m256i a, const int imm8)
-//	AVX2: vextracti128 xmm, ymm, imm8
-//	dst: an X register; it gets the result
-//	a: a Y register
-//	imm8: a constant
+//      __m128i _mm256_extracti128_si256(__m256i a, const int imm8)
+//      AVX2: vextracti128 xmm, ymm, imm8
+//      dst: an X register; it gets the result
+//      a: a Y register
+//      imm8: a constant
 #define AVX2_MM256_EXTRACTI128_SI256(dst, a, imm8) VEXTRACTI128 $(imm8), a, dst
 
 
 // _mm256_inserti128_si256
 //
-//	__m256i _mm256_inserti128_si256(__m256i a, __m128i b, const int imm8)
-//	AVX2: vinserti128 ymm, ymm, xmm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: an X register
-//	imm8: a constant
+//      __m256i _mm256_inserti128_si256(__m256i a, __m128i b, const int imm8)
+//      AVX2: vinserti128 ymm, ymm, xmm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: an X register
+//      imm8: a constant
 #define AVX2_MM256_INSERTI128_SI256(dst, a, b, imm8) VINSERTI128 $(imm8), b, a, dst
 
 
 // _mm256_permute2x128_si256
 //
-//	__m256i _mm256_permute2x128_si256(__m256i a, __m256i b, const int imm8)
-//	AVX2: vperm2i128 ymm, ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
-//	imm8: a constant
+//      __m256i _mm256_permute2x128_si256(__m256i a, __m256i b, const int imm8)
+//      AVX2: vperm2i128 ymm, ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
+//      imm8: a constant
 #define AVX2_MM256_PERMUTE2X128_SI256(dst, a, b, imm8) VPERM2I128 $(imm8), b, a, dst
 
 
 // _mm256_permute4x64_epi64
 //
-//	__m256i _mm256_permute4x64_epi64(__m256i a, const int imm8)
-//	AVX2: vpermq ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	imm8: a constant
+//      __m256i _mm256_permute4x64_epi64(__m256i a, const int imm8)
+//      AVX2: vpermq ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      imm8: a constant
 #define AVX2_MM256_PERMUTE4X64_EPI64(dst, a, imm8) VPERMQ $(imm8), a, dst
 
 
 // _mm256_permute4x64_pd
 //
-//	__m256d _mm256_permute4x64_pd(__m256d a, const int imm8)
-//	AVX2: vpermpd ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	imm8: a constant
+//      __m256d _mm256_permute4x64_pd(__m256d a, const int imm8)
+//      AVX2: vpermpd ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      imm8: a constant
 #define AVX2_MM256_PERMUTE4X64_PD(dst, a, imm8) VPERMPD $(imm8), a, dst
 
 
 // _mm256_permutevar8x32_epi32
 //
-//	__m256i _mm256_permutevar8x32_epi32(__m256i a, __m256i idx)
-//	AVX2: vpermd ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	idx: a Y register
+//      __m256i _mm256_permutevar8x32_epi32(__m256i a, __m256i idx)
+//      AVX2: vpermd ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      idx: a Y register
 #define AVX2_MM256_PERMUTEVAR8X32_EPI32(dst, a, idx) VPERMD a, idx, dst
 
 
 // _mm256_permutevar8x32_ps
 //
-//	__m256 _mm256_permutevar8x32_ps(__m256 a, __m256i idx)
-//	AVX2: vpermps ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	idx: a Y register
+//      __m256 _mm256_permutevar8x32_ps(__m256 a, __m256i idx)
+//      AVX2: vpermps ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      idx: a Y register
 #define AVX2_MM256_PERMUTEVAR8X32_PS(dst, a, idx) VPERMPS a, idx, dst
 
 
 // _mm256_shuffle_epi32
 //
-//	__m256i _mm256_shuffle_epi32(__m256i a, const int imm8)
-//	AVX2: vpshufd ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	imm8: a constant
+//      __m256i _mm256_shuffle_epi32(__m256i a, const int imm8)
+//      AVX2: vpshufd ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      imm8: a constant
 #define AVX2_MM256_SHUFFLE_EPI32(dst, a, imm8) VPSHUFD $(imm8), a, dst
 
 
 // _mm256_shuffle_epi8
 //
-//	__m256i _mm256_shuffle_epi8(__m256i a, __m256i b)
-//	AVX2: vpshufb ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_shuffle_epi8(__m256i a, __m256i b)
+//      AVX2: vpshufb ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_SHUFFLE_EPI8(dst, a, b) VPSHUFB b, a, dst
 
 
 // _mm256_shufflehi_epi16
 //
-//	__m256i _mm256_shufflehi_epi16(__m256i a, const int imm8)
-//	AVX2: vpshufhw ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	imm8: a constant
+//      __m256i _mm256_shufflehi_epi16(__m256i a, const int imm8)
+//      AVX2: vpshufhw ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      imm8: a constant
 #define AVX2_MM256_SHUFFLEHI_EPI16(dst, a, imm8) VPSHUFHW $(imm8), a, dst
 
 
 // _mm256_shufflelo_epi16
 //
-//	__m256i _mm256_shufflelo_epi16(__m256i a, const int imm8)
-//	AVX2: vpshuflw ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	imm8: a constant
+//      __m256i _mm256_shufflelo_epi16(__m256i a, const int imm8)
+//      AVX2: vpshuflw ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      imm8: a constant
 #define AVX2_MM256_SHUFFLELO_EPI16(dst, a, imm8) VPSHUFLW $(imm8), a, dst
 
 
 // _mm256_unpackhi_epi8
 //
-//	__m256i _mm256_unpackhi_epi8(__m256i a, __m256i b)
-//	AVX2: vpunpckhbw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_unpackhi_epi8(__m256i a, __m256i b)
+//      AVX2: vpunpckhbw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_UNPACKHI_EPI8(dst, a, b) VPUNPCKHBW b, a, dst
 
 
 // _mm256_unpackhi_epi16
 //
-//	__m256i _mm256_unpackhi_epi16(__m256i a, __m256i b)
-//	AVX2: vpunpckhwd ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_unpackhi_epi16(__m256i a, __m256i b)
+//      AVX2: vpunpckhwd ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_UNPACKHI_EPI16(dst, a, b) VPUNPCKHWD b, a, dst
 
 
 // _mm256_unpackhi_epi32
 //
-//	__m256i _mm256_unpackhi_epi32(__m256i a, __m256i b)
-//	AVX2: vpunpckhdq ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_unpackhi_epi32(__m256i a, __m256i b)
+//      AVX2: vpunpckhdq ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_UNPACKHI_EPI32(dst, a, b) VPUNPCKHDQ b, a, dst
 
 
 // _mm256_unpackhi_epi64
 //
-//	__m256i _mm256_unpackhi_epi64(__m256i a, __m256i b)
-//	AVX2: vpunpckhqdq ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_unpackhi_epi64(__m256i a, __m256i b)
+//      AVX2: vpunpckhqdq ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_UNPACKHI_EPI64(dst, a, b) VPUNPCKHQDQ b, a, dst
 
 
 // _mm256_unpacklo_epi8
 //
-//	__m256i _mm256_unpacklo_epi8(__m256i a, __m256i b)
-//	AVX2: vpunpcklbw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_unpacklo_epi8(__m256i a, __m256i b)
+//      AVX2: vpunpcklbw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_UNPACKLO_EPI8(dst, a, b) VPUNPCKLBW b, a, dst
 
 
 // _mm256_unpacklo_epi16
 //
-//	__m256i _mm256_unpacklo_epi16(__m256i a, __m256i b)
-//	AVX2: vpunpcklwd ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_unpacklo_epi16(__m256i a, __m256i b)
+//      AVX2: vpunpcklwd ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_UNPACKLO_EPI16(dst, a, b) VPUNPCKLWD b, a, dst
 
 
 // _mm256_unpacklo_epi32
 //
-//	__m256i _mm256_unpacklo_epi32(__m256i a, __m256i b)
-//	AVX2: vpunpckldq ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_unpacklo_epi32(__m256i a, __m256i b)
+//      AVX2: vpunpckldq ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_UNPACKLO_EPI32(dst, a, b) VPUNPCKLDQ b, a, dst
 
 
 // _mm256_unpacklo_epi64
 //
-//	__m256i _mm256_unpacklo_epi64(__m256i a, __m256i b)
-//	AVX2: vpunpcklqdq ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_unpacklo_epi64(__m256i a, __m256i b)
+//      AVX2: vpunpcklqdq ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_UNPACKLO_EPI64(dst, a, b) VPUNPCKLQDQ b, a, dst
 
 
 // _mm256_abs_epi8
 //
-//	__m256i _mm256_abs_epi8(__m256i a)
-//	AVX2: vpabsb ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
+//      __m256i _mm256_abs_epi8(__m256i a)
+//      AVX2: vpabsb ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
 #define AVX2_MM256_ABS_EPI8(dst, a) VPABSB a, dst
 
 
 // _mm256_abs_epi16
 //
-//	__m256i _mm256_abs_epi16(__m256i a)
-//	AVX2: vpabsw ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
+//      __m256i _mm256_abs_epi16(__m256i a)
+//      AVX2: vpabsw ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
 #define AVX2_MM256_ABS_EPI16(dst, a) VPABSW a, dst
 
 
 // _mm256_abs_epi32
 //
-//	__m256i _mm256_abs_epi32(__m256i a)
-//	AVX2: vpabsd ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
+//      __m256i _mm256_abs_epi32(__m256i a)
+//      AVX2: vpabsd ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
 #define AVX2_MM256_ABS_EPI32(dst, a) VPABSD a, dst
 
 
 // _mm256_max_epi8
 //
-//	__m256i _mm256_max_epi8(__m256i a, __m256i b)
-//	AVX2: vpmaxsb ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_max_epi8(__m256i a, __m256i b)
+//      AVX2: vpmaxsb ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MAX_EPI8(dst, a, b) VPMAXSB b, a, dst
 
 
 // _mm256_max_epi16
 //
-//	__m256i _mm256_max_epi16(__m256i a, __m256i b)
-//	AVX2: vpmaxsw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_max_epi16(__m256i a, __m256i b)
+//      AVX2: vpmaxsw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MAX_EPI16(dst, a, b) VPMAXSW b, a, dst
 
 
 // _mm256_max_epi32
 //
-//	__m256i _mm256_max_epi32(__m256i a, __m256i b)
-//	AVX2: vpmaxsd ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_max_epi32(__m256i a, __m256i b)
+//      AVX2: vpmaxsd ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MAX_EPI32(dst, a, b) VPMAXSD b, a, dst
 
 
 // _mm256_max_epu8
 //
-//	__m256i _mm256_max_epu8(__m256i a, __m256i b)
-//	AVX2: vpmaxub ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_max_epu8(__m256i a, __m256i b)
+//      AVX2: vpmaxub ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MAX_EPU8(dst, a, b) VPMAXUB b, a, dst
 
 
 // _mm256_max_epu16
 //
-//	__m256i _mm256_max_epu16(__m256i a, __m256i b)
-//	AVX2: vpmaxuw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_max_epu16(__m256i a, __m256i b)
+//      AVX2: vpmaxuw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MAX_EPU16(dst, a, b) VPMAXUW b, a, dst
 
 
 // _mm256_max_epu32
 //
-//	__m256i _mm256_max_epu32(__m256i a, __m256i b)
-//	AVX2: vpmaxud ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_max_epu32(__m256i a, __m256i b)
+//      AVX2: vpmaxud ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MAX_EPU32(dst, a, b) VPMAXUD b, a, dst
 
 
 // _mm256_min_epi8
 //
-//	__m256i _mm256_min_epi8(__m256i a, __m256i b)
-//	AVX2: vpminsb ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_min_epi8(__m256i a, __m256i b)
+//      AVX2: vpminsb ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MIN_EPI8(dst, a, b) VPMINSB b, a, dst
 
 
 // _mm256_min_epi16
 //
-//	__m256i _mm256_min_epi16(__m256i a, __m256i b)
-//	AVX2: vpminsw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_min_epi16(__m256i a, __m256i b)
+//      AVX2: vpminsw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MIN_EPI16(dst, a, b) VPMINSW b, a, dst
 
 
 // _mm256_min_epi32
 //
-//	__m256i _mm256_min_epi32(__m256i a, __m256i b)
-//	AVX2: vpminsd ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_min_epi32(__m256i a, __m256i b)
+//      AVX2: vpminsd ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MIN_EPI32(dst, a, b) VPMINSD b, a, dst
 
 
 // _mm256_min_epu8
 //
-//	__m256i _mm256_min_epu8(__m256i a, __m256i b)
-//	AVX2: vpminub ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_min_epu8(__m256i a, __m256i b)
+//      AVX2: vpminub ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MIN_EPU8(dst, a, b) VPMINUB b, a, dst
 
 
 // _mm256_min_epu16
 //
-//	__m256i _mm256_min_epu16(__m256i a, __m256i b)
-//	AVX2: vpminuw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_min_epu16(__m256i a, __m256i b)
+//      AVX2: vpminuw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MIN_EPU16(dst, a, b) VPMINUW b, a, dst
 
 
 // _mm256_min_epu32
 //
-//	__m256i _mm256_min_epu32(__m256i a, __m256i b)
-//	AVX2: vpminud ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_min_epu32(__m256i a, __m256i b)
+//      AVX2: vpminud ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MIN_EPU32(dst, a, b) VPMINUD b, a, dst
 
 
 // _mm256_add_epi8
 //
-//	__m256i _mm256_add_epi8(__m256i a, __m256i b)
-//	AVX2: vpaddb ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_add_epi8(__m256i a, __m256i b)
+//      AVX2: vpaddb ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_ADD_EPI8(dst, a, b) VPADDB b, a, dst
 
 
 // _mm256_add_epi16
 //
-//	__m256i _mm256_add_epi16(__m256i a, __m256i b)
-//	AVX2: vpaddw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_add_epi16(__m256i a, __m256i b)
+//      AVX2: vpaddw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_ADD_EPI16(dst, a, b) VPADDW b, a, dst
 
 
 // _mm256_add_epi32
 //
-//	__m256i _mm256_add_epi32(__m256i a, __m256i b)
-//	AVX2: vpaddd ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_add_epi32(__m256i a, __m256i b)
+//      AVX2: vpaddd ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_ADD_EPI32(dst, a, b) VPADDD b, a, dst
 
 
 // _mm256_add_epi64
 //
-//	__m256i _mm256_add_epi64(__m256i a, __m256i b)
-//	AVX2: vpaddq ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_add_epi64(__m256i a, __m256i b)
+//      AVX2: vpaddq ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_ADD_EPI64(dst, a, b) VPADDQ b, a, dst
 
 
 // _mm256_adds_epi8
 //
-//	__m256i _mm256_adds_epi8(__m256i a, __m256i b)
-//	AVX2: vpaddsb ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_adds_epi8(__m256i a, __m256i b)
+//      AVX2: vpaddsb ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_ADDS_EPI8(dst, a, b) VPADDSB b, a, dst
 
 
 // _mm256_adds_epi16
 //
-//	__m256i _mm256_adds_epi16(__m256i a, __m256i b)
-//	AVX2: vpaddsw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_adds_epi16(__m256i a, __m256i b)
+//      AVX2: vpaddsw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_ADDS_EPI16(dst, a, b) VPADDSW b, a, dst
 
 
 // _mm256_adds_epu8
 //
-//	__m256i _mm256_adds_epu8(__m256i a, __m256i b)
-//	AVX2: vpaddusb ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_adds_epu8(__m256i a, __m256i b)
+//      AVX2: vpaddusb ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_ADDS_EPU8(dst, a, b) VPADDUSB b, a, dst
 
 
 // _mm256_adds_epu16
 //
-//	__m256i _mm256_adds_epu16(__m256i a, __m256i b)
-//	AVX2: vpaddusw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_adds_epu16(__m256i a, __m256i b)
+//      AVX2: vpaddusw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_ADDS_EPU16(dst, a, b) VPADDUSW b, a, dst
 
 
 // _mm256_hadd_epi16
 //
-//	__m256i _mm256_hadd_epi16(__m256i a, __m256i b)
-//	AVX2: vphaddw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_hadd_epi16(__m256i a, __m256i b)
+//      AVX2: vphaddw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_HADD_EPI16(dst, a, b) VPHADDW b, a, dst
 
 
 // _mm256_hadd_epi32
 //
-//	__m256i _mm256_hadd_epi32(__m256i a, __m256i b)
-//	AVX2: vphaddd ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_hadd_epi32(__m256i a, __m256i b)
+//      AVX2: vphaddd ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_HADD_EPI32(dst, a, b) VPHADDD b, a, dst
 
 
 // _mm256_hadds_epi16
 //
-//	__m256i _mm256_hadds_epi16(__m256i a, __m256i b)
-//	AVX2: vphaddsw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_hadds_epi16(__m256i a, __m256i b)
+//      AVX2: vphaddsw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_HADDS_EPI16(dst, a, b) VPHADDSW b, a, dst
 
 
 // _mm256_hsub_epi16
 //
-//	__m256i _mm256_hsub_epi16(__m256i a, __m256i b)
-//	AVX2: vphsubw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_hsub_epi16(__m256i a, __m256i b)
+//      AVX2: vphsubw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_HSUB_EPI16(dst, a, b) VPHSUBW b, a, dst
 
 
 // _mm256_hsub_epi32
 //
-//	__m256i _mm256_hsub_epi32(__m256i a, __m256i b)
-//	AVX2: vphsubd ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_hsub_epi32(__m256i a, __m256i b)
+//      AVX2: vphsubd ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_HSUB_EPI32(dst, a, b) VPHSUBD b, a, dst
 
 
 // _mm256_hsubs_epi16
 //
-//	__m256i _mm256_hsubs_epi16(__m256i a, __m256i b)
-//	AVX2: vphsubsw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_hsubs_epi16(__m256i a, __m256i b)
+//      AVX2: vphsubsw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_HSUBS_EPI16(dst, a, b) VPHSUBSW b, a, dst
 
 
 // _mm256_madd_epi16
 //
-//	__m256i _mm256_madd_epi16(__m256i a, __m256i b)
-//	AVX2: vpmaddwd ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_madd_epi16(__m256i a, __m256i b)
+//      AVX2: vpmaddwd ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MADD_EPI16(dst, a, b) VPMADDWD b, a, dst
 
 
 // _mm256_maddubs_epi16
 //
-//	__m256i _mm256_maddubs_epi16(__m256i a, __m256i b)
-//	AVX2: vpmaddubsw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_maddubs_epi16(__m256i a, __m256i b)
+//      AVX2: vpmaddubsw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MADDUBS_EPI16(dst, a, b) VPMADDUBSW b, a, dst
 
 
 // _mm256_mul_epi32
 //
-//	__m256i _mm256_mul_epi32(__m256i a, __m256i b)
-//	AVX2: vpmuldq ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_mul_epi32(__m256i a, __m256i b)
+//      AVX2: vpmuldq ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MUL_EPI32(dst, a, b) VPMULDQ b, a, dst
 
 
 // _mm256_mul_epu32
 //
-//	__m256i _mm256_mul_epu32(__m256i a, __m256i b)
-//	AVX2: vpmuludq ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_mul_epu32(__m256i a, __m256i b)
+//      AVX2: vpmuludq ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MUL_EPU32(dst, a, b) VPMULUDQ b, a, dst
 
 
 // _mm256_mulhi_epi16
 //
-//	__m256i _mm256_mulhi_epi16(__m256i a, __m256i b)
-//	AVX2: vpmulhw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_mulhi_epi16(__m256i a, __m256i b)
+//      AVX2: vpmulhw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MULHI_EPI16(dst, a, b) VPMULHW b, a, dst
 
 
 // _mm256_mulhi_epu16
 //
-//	__m256i _mm256_mulhi_epu16(__m256i a, __m256i b)
-//	AVX2: vpmulhuw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_mulhi_epu16(__m256i a, __m256i b)
+//      AVX2: vpmulhuw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MULHI_EPU16(dst, a, b) VPMULHUW b, a, dst
 
 
 // _mm256_mulhrs_epi16
 //
-//	__m256i _mm256_mulhrs_epi16(__m256i a, __m256i b)
-//	AVX2: vpmulhrsw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_mulhrs_epi16(__m256i a, __m256i b)
+//      AVX2: vpmulhrsw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MULHRS_EPI16(dst, a, b) VPMULHRSW b, a, dst
 
 
 // _mm256_mullo_epi16
 //
-//	__m256i _mm256_mullo_epi16(__m256i a, __m256i b)
-//	AVX2: vpmullw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_mullo_epi16(__m256i a, __m256i b)
+//      AVX2: vpmullw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MULLO_EPI16(dst, a, b) VPMULLW b, a, dst
 
 
 // _mm256_mullo_epi32
 //
-//	__m256i _mm256_mullo_epi32(__m256i a, __m256i b)
-//	AVX2: vpmulld ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_mullo_epi32(__m256i a, __m256i b)
+//      AVX2: vpmulld ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_MULLO_EPI32(dst, a, b) VPMULLD b, a, dst
 
 
 // _mm256_sad_epu8
 //
-//	__m256i _mm256_sad_epu8(__m256i a, __m256i b)
-//	AVX2: vpsadbw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_sad_epu8(__m256i a, __m256i b)
+//      AVX2: vpsadbw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_SAD_EPU8(dst, a, b) VPSADBW b, a, dst
 
 
 // _mm256_sign_epi8
 //
-//	__m256i _mm256_sign_epi8(__m256i a, __m256i b)
-//	AVX2: vpsignb ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_sign_epi8(__m256i a, __m256i b)
+//      AVX2: vpsignb ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_SIGN_EPI8(dst, a, b) VPSIGNB b, a, dst
 
 
 // _mm256_sign_epi16
 //
-//	__m256i _mm256_sign_epi16(__m256i a, __m256i b)
-//	AVX2: vpsignw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_sign_epi16(__m256i a, __m256i b)
+//      AVX2: vpsignw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_SIGN_EPI16(dst, a, b) VPSIGNW b, a, dst
 
 
 // _mm256_sign_epi32
 //
-//	__m256i _mm256_sign_epi32(__m256i a, __m256i b)
-//	AVX2: vpsignd ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_sign_epi32(__m256i a, __m256i b)
+//      AVX2: vpsignd ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_SIGN_EPI32(dst, a, b) VPSIGND b, a, dst
 
 
 // _mm256_sub_epi8
 //
-//	__m256i _mm256_sub_epi8(__m256i a, __m256i b)
-//	AVX2: vpsubb ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_sub_epi8(__m256i a, __m256i b)
+//      AVX2: vpsubb ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_SUB_EPI8(dst, a, b) VPSUBB b, a, dst
 
 
 // _mm256_sub_epi16
 //
-//	__m256i _mm256_sub_epi16(__m256i a, __m256i b)
-//	AVX2: vpsubw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_sub_epi16(__m256i a, __m256i b)
+//      AVX2: vpsubw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_SUB_EPI16(dst, a, b) VPSUBW b, a, dst
 
 
 // _mm256_sub_epi32
 //
-//	__m256i _mm256_sub_epi32(__m256i a, __m256i b)
-//	AVX2: vpsubd ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_sub_epi32(__m256i a, __m256i b)
+//      AVX2: vpsubd ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_SUB_EPI32(dst, a, b) VPSUBD b, a, dst
 
 
 // _mm256_sub_epi64
 //
-//	__m256i _mm256_sub_epi64(__m256i a, __m256i b)
-//	AVX2: vpsubq ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_sub_epi64(__m256i a, __m256i b)
+//      AVX2: vpsubq ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_SUB_EPI64(dst, a, b) VPSUBQ b, a, dst
 
 
 // _mm256_subs_epi8
 //
-//	__m256i _mm256_subs_epi8(__m256i a, __m256i b)
-//	AVX2: vpsubsb ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_subs_epi8(__m256i a, __m256i b)
+//      AVX2: vpsubsb ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_SUBS_EPI8(dst, a, b) VPSUBSB b, a, dst
 
 
 // _mm256_subs_epi16
 //
-//	__m256i _mm256_subs_epi16(__m256i a, __m256i b)
-//	AVX2: vpsubsw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_subs_epi16(__m256i a, __m256i b)
+//      AVX2: vpsubsw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_SUBS_EPI16(dst, a, b) VPSUBSW b, a, dst
 
 
 // _mm256_subs_epu8
 //
-//	__m256i _mm256_subs_epu8(__m256i a, __m256i b)
-//	AVX2: vpsubusb ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_subs_epu8(__m256i a, __m256i b)
+//      AVX2: vpsubusb ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_SUBS_EPU8(dst, a, b) VPSUBUSB b, a, dst
 
 
 // _mm256_subs_epu16
 //
-//	__m256i _mm256_subs_epu16(__m256i a, __m256i b)
-//	AVX2: vpsubusw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_subs_epu16(__m256i a, __m256i b)
+//      AVX2: vpsubusw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_SUBS_EPU16(dst, a, b) VPSUBUSW b, a, dst
 
 
 // _mm256_alignr_epi8
 //
-//	__m256i _mm256_alignr_epi8(__m256i a, __m256i b, const int imm8)
-//	AVX2: vpalignr ymm, ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
-//	imm8: a constant
+//      __m256i _mm256_alignr_epi8(__m256i a, __m256i b, const int imm8)
+//      AVX2: vpalignr ymm, ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
+//      imm8: a constant
 #define AVX2_MM256_ALIGNR_EPI8(dst, a, b, imm8) VPALIGNR $(imm8), b, a, dst
 
 
 // _mm256_movemask_epi8
 //
-//	int _mm256_movemask_epi8(__m256i a)
-//	AVX2: vpmovmskb r32, ymm
-//	dst: a general register; it gets the result
-//	a: a Y register
+//      int _mm256_movemask_epi8(__m256i a)
+//      AVX2: vpmovmskb r32, ymm
+//      dst: a general register; it gets the result
+//      a: a Y register
 #define AVX2_MM256_MOVEMASK_EPI8(dst, a) VPMOVMSKB a, dst
 
 
 // _mm256_mpsadbw_epu8
 //
-//	__m256i _mm256_mpsadbw_epu8(__m256i a, __m256i b, const int imm8)
-//	AVX2: vmpsadbw ymm, ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
-//	imm8: a constant
+//      __m256i _mm256_mpsadbw_epu8(__m256i a, __m256i b, const int imm8)
+//      AVX2: vmpsadbw ymm, ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
+//      imm8: a constant
 #define AVX2_MM256_MPSADBW_EPU8(dst, a, b, imm8) VMPSADBW $(imm8), b, a, dst
 
 
 // _mm256_packs_epi16
 //
-//	__m256i _mm256_packs_epi16(__m256i a, __m256i b)
-//	AVX2: vpacksswb ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_packs_epi16(__m256i a, __m256i b)
+//      AVX2: vpacksswb ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_PACKS_EPI16(dst, a, b) VPACKSSWB b, a, dst
 
 
 // _mm256_packs_epi32
 //
-//	__m256i _mm256_packs_epi32(__m256i a, __m256i b)
-//	AVX2: vpackssdw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_packs_epi32(__m256i a, __m256i b)
+//      AVX2: vpackssdw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_PACKS_EPI32(dst, a, b) VPACKSSDW b, a, dst
 
 
 // _mm256_packus_epi16
 //
-//	__m256i _mm256_packus_epi16(__m256i a, __m256i b)
-//	AVX2: vpackuswb ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_packus_epi16(__m256i a, __m256i b)
+//      AVX2: vpackuswb ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_PACKUS_EPI16(dst, a, b) VPACKUSWB b, a, dst
 
 
 // _mm256_packus_epi32
 //
-//	__m256i _mm256_packus_epi32(__m256i a, __m256i b)
-//	AVX2: vpackusdw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_packus_epi32(__m256i a, __m256i b)
+//      AVX2: vpackusdw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_PACKUS_EPI32(dst, a, b) VPACKUSDW b, a, dst
 
 
 // _mm256_and_si256
 //
-//	__m256i _mm256_and_si256(__m256i a, __m256i b)
-//	AVX2: vpand ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_and_si256(__m256i a, __m256i b)
+//      AVX2: vpand ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_AND_SI256(dst, a, b) VPAND b, a, dst
 
 
 // _mm256_andnot_si256
 //
-//	__m256i _mm256_andnot_si256(__m256i a, __m256i b)
-//	AVX2: vpandn ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_andnot_si256(__m256i a, __m256i b)
+//      AVX2: vpandn ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_ANDNOT_SI256(dst, a, b) VPANDN b, a, dst
 
 
 // _mm256_or_si256
 //
-//	__m256i _mm256_or_si256(__m256i a, __m256i b)
-//	AVX2: vpor ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_or_si256(__m256i a, __m256i b)
+//      AVX2: vpor ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_OR_SI256(dst, a, b) VPOR b, a, dst
 
 
 // _mm256_xor_si256
 //
-//	__m256i _mm256_xor_si256(__m256i a, __m256i b)
-//	AVX2: vpxor ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_xor_si256(__m256i a, __m256i b)
+//      AVX2: vpxor ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_XOR_SI256(dst, a, b) VPXOR b, a, dst
 
 
 // _mm256_avg_epu8
 //
-//	__m256i _mm256_avg_epu8(__m256i a, __m256i b)
-//	AVX2: vpavgb ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_avg_epu8(__m256i a, __m256i b)
+//      AVX2: vpavgb ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_AVG_EPU8(dst, a, b) VPAVGB b, a, dst
 
 
 // _mm256_avg_epu16
 //
-//	__m256i _mm256_avg_epu16(__m256i a, __m256i b)
-//	AVX2: vpavgw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_avg_epu16(__m256i a, __m256i b)
+//      AVX2: vpavgw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_AVG_EPU16(dst, a, b) VPAVGW b, a, dst
 
 
 // _mm256_cmpeq_epi8
 //
-//	__m256i _mm256_cmpeq_epi8(__m256i a, __m256i b)
-//	AVX2: vpcmpeqb ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_cmpeq_epi8(__m256i a, __m256i b)
+//      AVX2: vpcmpeqb ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_CMPEQ_EPI8(dst, a, b) VPCMPEQB b, a, dst
 
 
 // _mm256_cmpeq_epi16
 //
-//	__m256i _mm256_cmpeq_epi16(__m256i a, __m256i b)
-//	AVX2: vpcmpeqw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_cmpeq_epi16(__m256i a, __m256i b)
+//      AVX2: vpcmpeqw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_CMPEQ_EPI16(dst, a, b) VPCMPEQW b, a, dst
 
 
 // _mm256_cmpeq_epi32
 //
-//	__m256i _mm256_cmpeq_epi32(__m256i a, __m256i b)
-//	AVX2: vpcmpeqd ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_cmpeq_epi32(__m256i a, __m256i b)
+//      AVX2: vpcmpeqd ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_CMPEQ_EPI32(dst, a, b) VPCMPEQD b, a, dst
 
 
 // _mm256_cmpeq_epi64
 //
-//	__m256i _mm256_cmpeq_epi64(__m256i a, __m256i b)
-//	AVX2: vpcmpeqq ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_cmpeq_epi64(__m256i a, __m256i b)
+//      AVX2: vpcmpeqq ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_CMPEQ_EPI64(dst, a, b) VPCMPEQQ b, a, dst
 
 
 // _mm256_cmpgt_epi8
 //
-//	__m256i _mm256_cmpgt_epi8(__m256i a, __m256i b)
-//	AVX2: vpcmpgtb ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_cmpgt_epi8(__m256i a, __m256i b)
+//      AVX2: vpcmpgtb ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_CMPGT_EPI8(dst, a, b) VPCMPGTB b, a, dst
 
 
 // _mm256_cmpgt_epi16
 //
-//	__m256i _mm256_cmpgt_epi16(__m256i a, __m256i b)
-//	AVX2: vpcmpgtw ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_cmpgt_epi16(__m256i a, __m256i b)
+//      AVX2: vpcmpgtw ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_CMPGT_EPI16(dst, a, b) VPCMPGTW b, a, dst
 
 
 // _mm256_cmpgt_epi32
 //
-//	__m256i _mm256_cmpgt_epi32(__m256i a, __m256i b)
-//	AVX2: vpcmpgtd ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_cmpgt_epi32(__m256i a, __m256i b)
+//      AVX2: vpcmpgtd ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_CMPGT_EPI32(dst, a, b) VPCMPGTD b, a, dst
 
 
 // _mm256_cmpgt_epi64
 //
-//	__m256i _mm256_cmpgt_epi64(__m256i a, __m256i b)
-//	AVX2: vpcmpgtq ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_cmpgt_epi64(__m256i a, __m256i b)
+//      AVX2: vpcmpgtq ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define AVX2_MM256_CMPGT_EPI64(dst, a, b) VPCMPGTQ b, a, dst
 
 
 // _mm256_cvtepi16_epi32
 //
-//	__m256i _mm256_cvtepi16_epi32(__m128i a)
-//	AVX2: vpmovsxwd ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: an X register
+//      __m256i _mm256_cvtepi16_epi32(__m128i a)
+//      AVX2: vpmovsxwd ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: an X register
 #define AVX2_MM256_CVTEPI16_EPI32(dst, a) VPMOVSXWD a, dst
 
 
 // _mm256_cvtepi16_epi64
 //
-//	__m256i _mm256_cvtepi16_epi64(__m128i a)
-//	AVX2: vpmovsxwq ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: an X register
+//      __m256i _mm256_cvtepi16_epi64(__m128i a)
+//      AVX2: vpmovsxwq ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: an X register
 #define AVX2_MM256_CVTEPI16_EPI64(dst, a) VPMOVSXWQ a, dst
 
 
 // _mm256_cvtepi32_epi64
 //
-//	__m256i _mm256_cvtepi32_epi64(__m128i a)
-//	AVX2: vpmovsxdq ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: an X register
+//      __m256i _mm256_cvtepi32_epi64(__m128i a)
+//      AVX2: vpmovsxdq ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: an X register
 #define AVX2_MM256_CVTEPI32_EPI64(dst, a) VPMOVSXDQ a, dst
 
 
 // _mm256_cvtepi8_epi16
 //
-//	__m256i _mm256_cvtepi8_epi16(__m128i a)
-//	AVX2: vpmovsxbw ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: an X register
+//      __m256i _mm256_cvtepi8_epi16(__m128i a)
+//      AVX2: vpmovsxbw ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: an X register
 #define AVX2_MM256_CVTEPI8_EPI16(dst, a) VPMOVSXBW a, dst
 
 
 // _mm256_cvtepi8_epi32
 //
-//	__m256i _mm256_cvtepi8_epi32(__m128i a)
-//	AVX2: vpmovsxbd ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: an X register
+//      __m256i _mm256_cvtepi8_epi32(__m128i a)
+//      AVX2: vpmovsxbd ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: an X register
 #define AVX2_MM256_CVTEPI8_EPI32(dst, a) VPMOVSXBD a, dst
 
 
 // _mm256_cvtepi8_epi64
 //
-//	__m256i _mm256_cvtepi8_epi64(__m128i a)
-//	AVX2: vpmovsxbq ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: an X register
+//      __m256i _mm256_cvtepi8_epi64(__m128i a)
+//      AVX2: vpmovsxbq ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: an X register
 #define AVX2_MM256_CVTEPI8_EPI64(dst, a) VPMOVSXBQ a, dst
 
 
 // _mm256_cvtepu16_epi32
 //
-//	__m256i _mm256_cvtepu16_epi32(__m128i a)
-//	AVX2: vpmovzxwd ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: an X register
+//      __m256i _mm256_cvtepu16_epi32(__m128i a)
+//      AVX2: vpmovzxwd ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: an X register
 #define AVX2_MM256_CVTEPU16_EPI32(dst, a) VPMOVZXWD a, dst
 
 
 // _mm256_cvtepu16_epi64
 //
-//	__m256i _mm256_cvtepu16_epi64(__m128i a)
-//	AVX2: vpmovzxwq ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: an X register
+//      __m256i _mm256_cvtepu16_epi64(__m128i a)
+//      AVX2: vpmovzxwq ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: an X register
 #define AVX2_MM256_CVTEPU16_EPI64(dst, a) VPMOVZXWQ a, dst
 
 
 // _mm256_cvtepu32_epi64
 //
-//	__m256i _mm256_cvtepu32_epi64(__m128i a)
-//	AVX2: vpmovzxdq ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: an X register
+//      __m256i _mm256_cvtepu32_epi64(__m128i a)
+//      AVX2: vpmovzxdq ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: an X register
 #define AVX2_MM256_CVTEPU32_EPI64(dst, a) VPMOVZXDQ a, dst
 
 
 // _mm256_cvtepu8_epi16
 //
-//	__m256i _mm256_cvtepu8_epi16(__m128i a)
-//	AVX2: vpmovzxbw ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: an X register
+//      __m256i _mm256_cvtepu8_epi16(__m128i a)
+//      AVX2: vpmovzxbw ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: an X register
 #define AVX2_MM256_CVTEPU8_EPI16(dst, a) VPMOVZXBW a, dst
 
 
 // _mm256_cvtepu8_epi32
 //
-//	__m256i _mm256_cvtepu8_epi32(__m128i a)
-//	AVX2: vpmovzxbd ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: an X register
+//      __m256i _mm256_cvtepu8_epi32(__m128i a)
+//      AVX2: vpmovzxbd ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: an X register
 #define AVX2_MM256_CVTEPU8_EPI32(dst, a) VPMOVZXBD a, dst
 
 
 // _mm256_cvtepu8_epi64
 //
-//	__m256i _mm256_cvtepu8_epi64(__m128i a)
-//	AVX2: vpmovzxbq ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: an X register
+//      __m256i _mm256_cvtepu8_epi64(__m128i a)
+//      AVX2: vpmovzxbq ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: an X register
 #define AVX2_MM256_CVTEPU8_EPI64(dst, a) VPMOVZXBQ a, dst
 
 
 // _mm_i32gather_pd
 //
-//	__m128d _mm_i32gather_pd(double const* base_addr, __m128i vindex, const int scale)
-//	AVX2: vgatherdpd xmm, vm32x, xmm
-//	dst: an X register; it gets the result
-//	base_addr: a general register
-//	vindex: an X register; the macro overwrites it
-//	scale: the scale of the index: 1, 2, 4 or 8
-//	t0: an X register
+//      __m128d _mm_i32gather_pd(double const* base_addr, __m128i vindex, const int scale)
+//      AVX2: vgatherdpd xmm, vm32x, xmm
+//      dst: an X register; it gets the result
+//      base_addr: a general register
+//      vindex: an X register; the macro overwrites it
+//      scale: the scale of the index: 1, 2, 4 or 8
+//      t0: an X register
 #define AVX2_MM_I32GATHER_PD(dst, base_addr, vindex, scale, t0) \
-	VMOVDQA vindex, t0; \
-	VXORPD vindex, vindex, vindex; \
-	VCMPPD $0, vindex, vindex, vindex; \
-	VGATHERDPD vindex, (base_addr)(t0*scale), dst
+        VMOVDQA vindex, t0                                      \
+        VXORPD vindex, vindex, vindex                           \
+        VCMPPD $0, vindex, vindex, vindex                       \
+        VGATHERDPD vindex, (base_addr)(t0*scale), dst
 
 
 // _mm256_i32gather_pd
 //
-//	__m256d _mm256_i32gather_pd(double const* base_addr, __m128i vindex, const int scale)
-//	AVX2: vgatherdpd ymm, vm32x, ymm
-//	dst: a Y register; it gets the result
-//	base_addr: a general register
-//	vindex_x: the X register of vindex (the same register); the macro overwrites it
-//	vindex: a Y register; the macro overwrites it
-//	scale: the scale of the index: 1, 2, 4 or 8
-//	t0: an X register
+//      __m256d _mm256_i32gather_pd(double const* base_addr, __m128i vindex, const int scale)
+//      AVX2: vgatherdpd ymm, vm32x, ymm
+//      dst: a Y register; it gets the result
+//      base_addr: a general register
+//      vindex_x: the X register of vindex (the same register); the macro overwrites it
+//      vindex: a Y register; the macro overwrites it
+//      scale: the scale of the index: 1, 2, 4 or 8
+//      t0: an X register
 #define AVX2_MM256_I32GATHER_PD(dst, base_addr, vindex_x, vindex, scale, t0) \
-	VMOVDQA vindex_x, t0; \
-	VXORPD vindex_x, vindex_x, vindex_x; \
-	VCMPPD $0, vindex, vindex, vindex; \
-	VGATHERDPD vindex, (base_addr)(t0*scale), dst
+        VMOVDQA vindex_x, t0                                                 \
+        VXORPD vindex_x, vindex_x, vindex_x                                  \
+        VCMPPD $0, vindex, vindex, vindex                                    \
+        VGATHERDPD vindex, (base_addr)(t0*scale), dst
 
 
 // _mm_i32gather_ps
 //
-//	__m128 _mm_i32gather_ps(float const* base_addr, __m128i vindex, const int scale)
-//	AVX2: vgatherdps xmm, vm32x, xmm
-//	dst: an X register; it gets the result
-//	base_addr: a general register
-//	vindex: an X register; the macro overwrites it
-//	scale: the scale of the index: 1, 2, 4 or 8
-//	t0: an X register
+//      __m128 _mm_i32gather_ps(float const* base_addr, __m128i vindex, const int scale)
+//      AVX2: vgatherdps xmm, vm32x, xmm
+//      dst: an X register; it gets the result
+//      base_addr: a general register
+//      vindex: an X register; the macro overwrites it
+//      scale: the scale of the index: 1, 2, 4 or 8
+//      t0: an X register
 #define AVX2_MM_I32GATHER_PS(dst, base_addr, vindex, scale, t0) \
-	VMOVDQA vindex, t0; \
-	VXORPS vindex, vindex, vindex; \
-	VCMPPS $0, vindex, vindex, vindex; \
-	VGATHERDPS vindex, (base_addr)(t0*scale), dst
+        VMOVDQA vindex, t0                                      \
+        VXORPS vindex, vindex, vindex                           \
+        VCMPPS $0, vindex, vindex, vindex                       \
+        VGATHERDPS vindex, (base_addr)(t0*scale), dst
 
 
 // _mm256_i32gather_ps
 //
-//	__m256 _mm256_i32gather_ps(float const* base_addr, __m256i vindex, const int scale)
-//	AVX2: vgatherdps ymm, vm32x, ymm
-//	dst: a Y register; it gets the result
-//	base_addr: a general register
-//	vindex: a Y register; the macro overwrites it
-//	vindex_x: the X register of vindex (the same register); the macro overwrites it
-//	scale: the scale of the index: 1, 2, 4 or 8
-//	t0: a Y register
+//      __m256 _mm256_i32gather_ps(float const* base_addr, __m256i vindex, const int scale)
+//      AVX2: vgatherdps ymm, vm32x, ymm
+//      dst: a Y register; it gets the result
+//      base_addr: a general register
+//      vindex: a Y register; the macro overwrites it
+//      vindex_x: the X register of vindex (the same register); the macro overwrites it
+//      scale: the scale of the index: 1, 2, 4 or 8
+//      t0: a Y register
 #define AVX2_MM256_I32GATHER_PS(dst, base_addr, vindex, vindex_x, scale, t0) \
-	VMOVDQA vindex, t0; \
-	VXORPS vindex_x, vindex_x, vindex_x; \
-	VCMPPS $0, vindex, vindex, vindex; \
-	VGATHERDPS vindex, (base_addr)(t0*scale), dst
+        VMOVDQA vindex, t0                                                   \
+        VXORPS vindex_x, vindex_x, vindex_x                                  \
+        VCMPPS $0, vindex, vindex, vindex                                    \
+        VGATHERDPS vindex, (base_addr)(t0*scale), dst
 
 
 // _mm_i32gather_epi32
 //
-//	__m128i _mm_i32gather_epi32(int const* base_addr, __m128i vindex, const int scale)
-//	AVX2: vpgatherdd xmm, vm32x, xmm
-//	dst: an X register; it gets the result
-//	base_addr: a general register
-//	vindex: an X register; the macro overwrites it
-//	scale: the scale of the index: 1, 2, 4 or 8
-//	t0: an X register
+//      __m128i _mm_i32gather_epi32(int const* base_addr, __m128i vindex, const int scale)
+//      AVX2: vpgatherdd xmm, vm32x, xmm
+//      dst: an X register; it gets the result
+//      base_addr: a general register
+//      vindex: an X register; the macro overwrites it
+//      scale: the scale of the index: 1, 2, 4 or 8
+//      t0: an X register
 #define AVX2_MM_I32GATHER_EPI32(dst, base_addr, vindex, scale, t0) \
-	VMOVDQA vindex, t0; \
-	VPCMPEQD vindex, vindex, vindex; \
-	VPGATHERDD vindex, (base_addr)(t0*scale), dst
+        VMOVDQA vindex, t0                                         \
+        VPCMPEQD vindex, vindex, vindex                            \
+        VPGATHERDD vindex, (base_addr)(t0*scale), dst
 
 
 // _mm256_i32gather_epi32
 //
-//	__m256i _mm256_i32gather_epi32(int const* base_addr, __m256i vindex, const int scale)
-//	AVX2: vpgatherdd ymm, vm32x, ymm
-//	dst: a Y register; it gets the result
-//	base_addr: a general register
-//	vindex: a Y register; the macro overwrites it
-//	scale: the scale of the index: 1, 2, 4 or 8
-//	t0: a Y register
+//      __m256i _mm256_i32gather_epi32(int const* base_addr, __m256i vindex, const int scale)
+//      AVX2: vpgatherdd ymm, vm32x, ymm
+//      dst: a Y register; it gets the result
+//      base_addr: a general register
+//      vindex: a Y register; the macro overwrites it
+//      scale: the scale of the index: 1, 2, 4 or 8
+//      t0: a Y register
 #define AVX2_MM256_I32GATHER_EPI32(dst, base_addr, vindex, scale, t0) \
-	VMOVDQA vindex, t0; \
-	VPCMPEQD vindex, vindex, vindex; \
-	VPGATHERDD vindex, (base_addr)(t0*scale), dst
+        VMOVDQA vindex, t0                                            \
+        VPCMPEQD vindex, vindex, vindex                               \
+        VPGATHERDD vindex, (base_addr)(t0*scale), dst
 
 
 // _mm_i32gather_epi64
 //
-//	__m128i _mm_i32gather_epi64(__int64 const* base_addr, __m128i vindex, const int scale)
-//	AVX2: vpgatherdq xmm, vm32x, xmm
-//	dst: an X register; it gets the result
-//	base_addr: a general register
-//	vindex: an X register; the macro overwrites it
-//	scale: the scale of the index: 1, 2, 4 or 8
-//	t0: an X register
+//      __m128i _mm_i32gather_epi64(__int64 const* base_addr, __m128i vindex, const int scale)
+//      AVX2: vpgatherdq xmm, vm32x, xmm
+//      dst: an X register; it gets the result
+//      base_addr: a general register
+//      vindex: an X register; the macro overwrites it
+//      scale: the scale of the index: 1, 2, 4 or 8
+//      t0: an X register
 #define AVX2_MM_I32GATHER_EPI64(dst, base_addr, vindex, scale, t0) \
-	VMOVDQA vindex, t0; \
-	VPCMPEQD vindex, vindex, vindex; \
-	VPGATHERDQ vindex, (base_addr)(t0*scale), dst
+        VMOVDQA vindex, t0                                         \
+        VPCMPEQD vindex, vindex, vindex                            \
+        VPGATHERDQ vindex, (base_addr)(t0*scale), dst
 
 
 // _mm256_i32gather_epi64
 //
-//	__m256i _mm256_i32gather_epi64(__int64 const* base_addr, __m128i vindex, const int scale)
-//	AVX2: vpgatherdq ymm, vm32x, ymm
-//	dst: a Y register; it gets the result
-//	base_addr: a general register
-//	vindex_x: the X register of vindex (the same register); the macro overwrites it
-//	vindex: a Y register; the macro overwrites it
-//	scale: the scale of the index: 1, 2, 4 or 8
-//	t0: an X register
+//      __m256i _mm256_i32gather_epi64(__int64 const* base_addr, __m128i vindex, const int scale)
+//      AVX2: vpgatherdq ymm, vm32x, ymm
+//      dst: a Y register; it gets the result
+//      base_addr: a general register
+//      vindex_x: the X register of vindex (the same register); the macro overwrites it
+//      vindex: a Y register; the macro overwrites it
+//      scale: the scale of the index: 1, 2, 4 or 8
+//      t0: an X register
 #define AVX2_MM256_I32GATHER_EPI64(dst, base_addr, vindex_x, vindex, scale, t0) \
-	VMOVDQA vindex_x, t0; \
-	VPCMPEQD vindex, vindex, vindex; \
-	VPGATHERDQ vindex, (base_addr)(t0*scale), dst
+        VMOVDQA vindex_x, t0                                                    \
+        VPCMPEQD vindex, vindex, vindex                                         \
+        VPGATHERDQ vindex, (base_addr)(t0*scale), dst
 
 
 // _mm_i64gather_pd
 //
-//	__m128d _mm_i64gather_pd(double const* base_addr, __m128i vindex, const int scale)
-//	AVX2: vgatherqpd xmm, vm64x, xmm
-//	dst: an X register; it gets the result
-//	base_addr: a general register
-//	vindex: an X register; the macro overwrites it
-//	scale: the scale of the index: 1, 2, 4 or 8
-//	t0: an X register
+//      __m128d _mm_i64gather_pd(double const* base_addr, __m128i vindex, const int scale)
+//      AVX2: vgatherqpd xmm, vm64x, xmm
+//      dst: an X register; it gets the result
+//      base_addr: a general register
+//      vindex: an X register; the macro overwrites it
+//      scale: the scale of the index: 1, 2, 4 or 8
+//      t0: an X register
 #define AVX2_MM_I64GATHER_PD(dst, base_addr, vindex, scale, t0) \
-	VMOVDQA vindex, t0; \
-	VXORPD vindex, vindex, vindex; \
-	VCMPPD $0, vindex, vindex, vindex; \
-	VGATHERQPD vindex, (base_addr)(t0*scale), dst
+        VMOVDQA vindex, t0                                      \
+        VXORPD vindex, vindex, vindex                           \
+        VCMPPD $0, vindex, vindex, vindex                       \
+        VGATHERQPD vindex, (base_addr)(t0*scale), dst
 
 
 // _mm256_i64gather_pd
 //
-//	__m256d _mm256_i64gather_pd(double const* base_addr, __m256i vindex, const int scale)
-//	AVX2: vgatherqpd ymm, vm64x, ymm
-//	dst: a Y register; it gets the result
-//	base_addr: a general register
-//	vindex: a Y register; the macro overwrites it
-//	vindex_x: the X register of vindex (the same register); the macro overwrites it
-//	scale: the scale of the index: 1, 2, 4 or 8
-//	t0: a Y register
+//      __m256d _mm256_i64gather_pd(double const* base_addr, __m256i vindex, const int scale)
+//      AVX2: vgatherqpd ymm, vm64x, ymm
+//      dst: a Y register; it gets the result
+//      base_addr: a general register
+//      vindex: a Y register; the macro overwrites it
+//      vindex_x: the X register of vindex (the same register); the macro overwrites it
+//      scale: the scale of the index: 1, 2, 4 or 8
+//      t0: a Y register
 #define AVX2_MM256_I64GATHER_PD(dst, base_addr, vindex, vindex_x, scale, t0) \
-	VMOVDQA vindex, t0; \
-	VXORPD vindex_x, vindex_x, vindex_x; \
-	VCMPPD $0, vindex, vindex, vindex; \
-	VGATHERQPD vindex, (base_addr)(t0*scale), dst
+        VMOVDQA vindex, t0                                                   \
+        VXORPD vindex_x, vindex_x, vindex_x                                  \
+        VCMPPD $0, vindex, vindex, vindex                                    \
+        VGATHERQPD vindex, (base_addr)(t0*scale), dst
 
 
 // _mm_i64gather_ps
 //
-//	__m128 _mm_i64gather_ps(float const* base_addr, __m128i vindex, const int scale)
-//	AVX2: vgatherqps xmm, vm64x, xmm
-//	dst: an X register; it gets the result
-//	base_addr: a general register
-//	vindex: an X register; the macro overwrites it
-//	scale: the scale of the index: 1, 2, 4 or 8
-//	t0: an X register
+//      __m128 _mm_i64gather_ps(float const* base_addr, __m128i vindex, const int scale)
+//      AVX2: vgatherqps xmm, vm64x, xmm
+//      dst: an X register; it gets the result
+//      base_addr: a general register
+//      vindex: an X register; the macro overwrites it
+//      scale: the scale of the index: 1, 2, 4 or 8
+//      t0: an X register
 #define AVX2_MM_I64GATHER_PS(dst, base_addr, vindex, scale, t0) \
-	VMOVDQA vindex, t0; \
-	VXORPS vindex, vindex, vindex; \
-	VCMPPS $0, vindex, vindex, vindex; \
-	VGATHERQPS vindex, (base_addr)(t0*scale), dst
+        VMOVDQA vindex, t0                                      \
+        VXORPS vindex, vindex, vindex                           \
+        VCMPPS $0, vindex, vindex, vindex                       \
+        VGATHERQPS vindex, (base_addr)(t0*scale), dst
 
 
 // _mm256_i64gather_ps
 //
-//	__m128 _mm256_i64gather_ps(float const* base_addr, __m256i vindex, const int scale)
-//	AVX2: vgatherqps xmm, vm64y, xmm
-//	dst: an X register; it gets the result
-//	base_addr: a general register
-//	vindex: a Y register; the macro overwrites it
-//	vindex_x: the X register of vindex (the same register); the macro overwrites it
-//	scale: the scale of the index: 1, 2, 4 or 8
-//	t0: a Y register
-//	t1: an X register
+//      __m128 _mm256_i64gather_ps(float const* base_addr, __m256i vindex, const int scale)
+//      AVX2: vgatherqps xmm, vm64y, xmm
+//      dst: an X register; it gets the result
+//      base_addr: a general register
+//      vindex: a Y register; the macro overwrites it
+//      vindex_x: the X register of vindex (the same register); the macro overwrites it
+//      scale: the scale of the index: 1, 2, 4 or 8
+//      t0: a Y register
+//      t1: an X register
 #define AVX2_MM256_I64GATHER_PS(dst, base_addr, vindex, vindex_x, scale, t0, t1) \
-	VMOVDQA vindex, t0; \
-	VXORPS vindex_x, vindex_x, vindex_x; \
-	VCMPPS $0, vindex_x, vindex_x, vindex_x; \
-	VMOVAPS vindex_x, t1; \
-	VGATHERQPS t1, (base_addr)(t0*scale), dst
+        VMOVDQA vindex, t0                                                       \
+        VXORPS vindex_x, vindex_x, vindex_x                                      \
+        VCMPPS $0, vindex_x, vindex_x, vindex_x                                  \
+        VMOVAPS vindex_x, t1                                                     \
+        VGATHERQPS t1, (base_addr)(t0*scale), dst
 
 
 // _mm_i64gather_epi32
 //
-//	__m128i _mm_i64gather_epi32(int const* base_addr, __m128i vindex, const int scale)
-//	AVX2: vpgatherqd xmm, vm64x, xmm
-//	dst: an X register; it gets the result
-//	base_addr: a general register
-//	vindex: an X register; the macro overwrites it
-//	scale: the scale of the index: 1, 2, 4 or 8
-//	t0: an X register
+//      __m128i _mm_i64gather_epi32(int const* base_addr, __m128i vindex, const int scale)
+//      AVX2: vpgatherqd xmm, vm64x, xmm
+//      dst: an X register; it gets the result
+//      base_addr: a general register
+//      vindex: an X register; the macro overwrites it
+//      scale: the scale of the index: 1, 2, 4 or 8
+//      t0: an X register
 #define AVX2_MM_I64GATHER_EPI32(dst, base_addr, vindex, scale, t0) \
-	VMOVDQA vindex, t0; \
-	VPCMPEQD vindex, vindex, vindex; \
-	VPGATHERQD vindex, (base_addr)(t0*scale), dst
+        VMOVDQA vindex, t0                                         \
+        VPCMPEQD vindex, vindex, vindex                            \
+        VPGATHERQD vindex, (base_addr)(t0*scale), dst
 
 
 // _mm256_i64gather_epi32
 //
-//	__m128i _mm256_i64gather_epi32(int const* base_addr, __m256i vindex, const int scale)
-//	AVX2: vpgatherqd xmm, vm64y, xmm
-//	dst: an X register; it gets the result
-//	base_addr: a general register
-//	vindex: a Y register; the macro overwrites it
-//	vindex_x: the X register of vindex (the same register); the macro overwrites it
-//	scale: the scale of the index: 1, 2, 4 or 8
-//	t0: a Y register
-//	t1: an X register
+//      __m128i _mm256_i64gather_epi32(int const* base_addr, __m256i vindex, const int scale)
+//      AVX2: vpgatherqd xmm, vm64y, xmm
+//      dst: an X register; it gets the result
+//      base_addr: a general register
+//      vindex: a Y register; the macro overwrites it
+//      vindex_x: the X register of vindex (the same register); the macro overwrites it
+//      scale: the scale of the index: 1, 2, 4 or 8
+//      t0: a Y register
+//      t1: an X register
 #define AVX2_MM256_I64GATHER_EPI32(dst, base_addr, vindex, vindex_x, scale, t0, t1) \
-	VMOVDQA vindex, t0; \
-	VPCMPEQD vindex_x, vindex_x, vindex_x; \
-	VMOVDQA vindex_x, t1; \
-	VPGATHERQD t1, (base_addr)(t0*scale), dst
+        VMOVDQA vindex, t0                                                          \
+        VPCMPEQD vindex_x, vindex_x, vindex_x                                       \
+        VMOVDQA vindex_x, t1                                                        \
+        VPGATHERQD t1, (base_addr)(t0*scale), dst
 
 
 // _mm_i64gather_epi64
 //
-//	__m128i _mm_i64gather_epi64(__int64 const* base_addr, __m128i vindex, const int scale)
-//	AVX2: vpgatherqq xmm, vm64x, xmm
-//	dst: an X register; it gets the result
-//	base_addr: a general register
-//	vindex: an X register; the macro overwrites it
-//	scale: the scale of the index: 1, 2, 4 or 8
-//	t0: an X register
+//      __m128i _mm_i64gather_epi64(__int64 const* base_addr, __m128i vindex, const int scale)
+//      AVX2: vpgatherqq xmm, vm64x, xmm
+//      dst: an X register; it gets the result
+//      base_addr: a general register
+//      vindex: an X register; the macro overwrites it
+//      scale: the scale of the index: 1, 2, 4 or 8
+//      t0: an X register
 #define AVX2_MM_I64GATHER_EPI64(dst, base_addr, vindex, scale, t0) \
-	VMOVDQA vindex, t0; \
-	VPCMPEQD vindex, vindex, vindex; \
-	VPGATHERQQ vindex, (base_addr)(t0*scale), dst
+        VMOVDQA vindex, t0                                         \
+        VPCMPEQD vindex, vindex, vindex                            \
+        VPGATHERQQ vindex, (base_addr)(t0*scale), dst
 
 
 // _mm256_i64gather_epi64
 //
-//	__m256i _mm256_i64gather_epi64(__int64 const* base_addr, __m256i vindex, const int scale)
-//	AVX2: vpgatherqq ymm, vm64x, ymm
-//	dst: a Y register; it gets the result
-//	base_addr: a general register
-//	vindex: a Y register; the macro overwrites it
-//	scale: the scale of the index: 1, 2, 4 or 8
-//	t0: a Y register
+//      __m256i _mm256_i64gather_epi64(__int64 const* base_addr, __m256i vindex, const int scale)
+//      AVX2: vpgatherqq ymm, vm64x, ymm
+//      dst: a Y register; it gets the result
+//      base_addr: a general register
+//      vindex: a Y register; the macro overwrites it
+//      scale: the scale of the index: 1, 2, 4 or 8
+//      t0: a Y register
 #define AVX2_MM256_I64GATHER_EPI64(dst, base_addr, vindex, scale, t0) \
-	VMOVDQA vindex, t0; \
-	VPCMPEQD vindex, vindex, vindex; \
-	VPGATHERQQ vindex, (base_addr)(t0*scale), dst
+        VMOVDQA vindex, t0                                            \
+        VPCMPEQD vindex, vindex, vindex                               \
+        VPGATHERQQ vindex, (base_addr)(t0*scale), dst
 
 
 // _mm_mask_i32gather_pd
 //
-//	__m128d _mm_mask_i32gather_pd(__m128d src, double const* base_addr, __m128i vindex, __m128d mask, const int scale)
-//	AVX2: vgatherdpd xmm, vm32x, xmm
-//	src: an X register; it gets the result
-//	base_addr: a general register
-//	vindex: an X register
-//	mask: an X register
-//	scale: the scale of the index: 1, 2, 4 or 8
+//      __m128d _mm_mask_i32gather_pd(__m128d src, double const* base_addr, __m128i vindex, __m128d mask, const int scale)
+//      AVX2: vgatherdpd xmm, vm32x, xmm
+//      src: an X register; it gets the result
+//      base_addr: a general register
+//      vindex: an X register
+//      mask: an X register
+//      scale: the scale of the index: 1, 2, 4 or 8
 #define AVX2_MM_MASK_I32GATHER_PD(src, base_addr, vindex, mask, scale) VGATHERDPD mask, (base_addr)(vindex*scale), src
 
 
 // _mm256_mask_i32gather_pd
 //
-//	__m256d _mm256_mask_i32gather_pd(__m256d src, double const* base_addr, __m128i vindex, __m256d mask, const int scale)
-//	AVX2: vgatherdpd ymm, vm32x, ymm
-//	src: a Y register; it gets the result
-//	base_addr: a general register
-//	vindex: an X register
-//	mask: a Y register
-//	scale: the scale of the index: 1, 2, 4 or 8
+//      __m256d _mm256_mask_i32gather_pd(__m256d src, double const* base_addr, __m128i vindex, __m256d mask, const int scale)
+//      AVX2: vgatherdpd ymm, vm32x, ymm
+//      src: a Y register; it gets the result
+//      base_addr: a general register
+//      vindex: an X register
+//      mask: a Y register
+//      scale: the scale of the index: 1, 2, 4 or 8
 #define AVX2_MM256_MASK_I32GATHER_PD(src, base_addr, vindex, mask, scale) VGATHERDPD mask, (base_addr)(vindex*scale), src
 
 
 // _mm_mask_i32gather_ps
 //
-//	__m128 _mm_mask_i32gather_ps(__m128 src, float const* base_addr, __m128i vindex, __m128 mask, const int scale)
-//	AVX2: vgatherdps xmm, vm32x, xmm
-//	src: an X register; it gets the result
-//	base_addr: a general register
-//	vindex: an X register
-//	mask: an X register
-//	scale: the scale of the index: 1, 2, 4 or 8
+//      __m128 _mm_mask_i32gather_ps(__m128 src, float const* base_addr, __m128i vindex, __m128 mask, const int scale)
+//      AVX2: vgatherdps xmm, vm32x, xmm
+//      src: an X register; it gets the result
+//      base_addr: a general register
+//      vindex: an X register
+//      mask: an X register
+//      scale: the scale of the index: 1, 2, 4 or 8
 #define AVX2_MM_MASK_I32GATHER_PS(src, base_addr, vindex, mask, scale) VGATHERDPS mask, (base_addr)(vindex*scale), src
 
 
 // _mm256_mask_i32gather_ps
 //
-//	__m256 _mm256_mask_i32gather_ps(__m256 src, float const* base_addr, __m256i vindex, __m256 mask, const int scale)
-//	AVX2: vgatherdps ymm, vm32x, ymm
-//	src: a Y register; it gets the result
-//	base_addr: a general register
-//	vindex: a Y register
-//	mask: a Y register
-//	scale: the scale of the index: 1, 2, 4 or 8
+//      __m256 _mm256_mask_i32gather_ps(__m256 src, float const* base_addr, __m256i vindex, __m256 mask, const int scale)
+//      AVX2: vgatherdps ymm, vm32x, ymm
+//      src: a Y register; it gets the result
+//      base_addr: a general register
+//      vindex: a Y register
+//      mask: a Y register
+//      scale: the scale of the index: 1, 2, 4 or 8
 #define AVX2_MM256_MASK_I32GATHER_PS(src, base_addr, vindex, mask, scale) VGATHERDPS mask, (base_addr)(vindex*scale), src
 
 
 // _mm_mask_i32gather_epi32
 //
-//	__m128i _mm_mask_i32gather_epi32(__m128i src, int const* base_addr, __m128i vindex, __m128i mask, const int scale)
-//	AVX2: vpgatherdd xmm, vm32x, xmm
-//	dst: an X register; it gets the result
-//	src: an X register
-//	base_addr: a general register
-//	vindex: an X register
-//	mask: an X register
-//	scale: the scale of the index: 1, 2, 4 or 8
-//	t0: an X register
+//      __m128i _mm_mask_i32gather_epi32(__m128i src, int const* base_addr, __m128i vindex, __m128i mask, const int scale)
+//      AVX2: vpgatherdd xmm, vm32x, xmm
+//      dst: an X register; it gets the result
+//      src: an X register
+//      base_addr: a general register
+//      vindex: an X register
+//      mask: an X register
+//      scale: the scale of the index: 1, 2, 4 or 8
+//      t0: an X register
 #define AVX2_MM_MASK_I32GATHER_EPI32(dst, src, base_addr, vindex, mask, scale, t0) \
-	VMOVDQA src, dst; \
-	VMOVDQA mask, t0; \
-	VPGATHERDD t0, (base_addr)(vindex*scale), dst
+        VMOVDQA src, dst                                                           \
+        VMOVDQA mask, t0                                                           \
+        VPGATHERDD t0, (base_addr)(vindex*scale), dst
 
 
 // _mm256_mask_i32gather_epi32
 //
-//	__m256i _mm256_mask_i32gather_epi32(__m256i src, int const* base_addr, __m256i vindex, __m256i mask, const int scale)
-//	AVX2: vpgatherdd ymm, vm32x, ymm
-//	dst: a Y register; it gets the result
-//	src: a Y register
-//	base_addr: a general register
-//	vindex: a Y register
-//	mask: a Y register
-//	scale: the scale of the index: 1, 2, 4 or 8
-//	t0: a Y register
+//      __m256i _mm256_mask_i32gather_epi32(__m256i src, int const* base_addr, __m256i vindex, __m256i mask, const int scale)
+//      AVX2: vpgatherdd ymm, vm32x, ymm
+//      dst: a Y register; it gets the result
+//      src: a Y register
+//      base_addr: a general register
+//      vindex: a Y register
+//      mask: a Y register
+//      scale: the scale of the index: 1, 2, 4 or 8
+//      t0: a Y register
 #define AVX2_MM256_MASK_I32GATHER_EPI32(dst, src, base_addr, vindex, mask, scale, t0) \
-	VMOVDQA src, dst; \
-	VMOVDQA mask, t0; \
-	VPGATHERDD t0, (base_addr)(vindex*scale), dst
+        VMOVDQA src, dst                                                              \
+        VMOVDQA mask, t0                                                              \
+        VPGATHERDD t0, (base_addr)(vindex*scale), dst
 
 
 // _mm_mask_i32gather_epi64
 //
-//	__m128i _mm_mask_i32gather_epi64(__m128i src, __int64 const* base_addr, __m128i vindex, __m128i mask, const int scale)
-//	AVX2: vpgatherdq xmm, vm32x, xmm
-//	src: an X register; it gets the result
-//	base_addr: a general register
-//	vindex: an X register
-//	mask: an X register
-//	scale: the scale of the index: 1, 2, 4 or 8
+//      __m128i _mm_mask_i32gather_epi64(__m128i src, __int64 const* base_addr, __m128i vindex, __m128i mask, const int scale)
+//      AVX2: vpgatherdq xmm, vm32x, xmm
+//      src: an X register; it gets the result
+//      base_addr: a general register
+//      vindex: an X register
+//      mask: an X register
+//      scale: the scale of the index: 1, 2, 4 or 8
 #define AVX2_MM_MASK_I32GATHER_EPI64(src, base_addr, vindex, mask, scale) VPGATHERDQ mask, (base_addr)(vindex*scale), src
 
 
 // _mm256_mask_i32gather_epi64
 //
-//	__m256i _mm256_mask_i32gather_epi64(__m256i src, __int64 const* base_addr, __m128i vindex, __m256i mask, const int scale)
-//	AVX2: vpgatherdq ymm, vm32x, ymm
-//	src: a Y register; it gets the result
-//	base_addr: a general register
-//	vindex: an X register
-//	mask: a Y register
-//	scale: the scale of the index: 1, 2, 4 or 8
+//      __m256i _mm256_mask_i32gather_epi64(__m256i src, __int64 const* base_addr, __m128i vindex, __m256i mask, const int scale)
+//      AVX2: vpgatherdq ymm, vm32x, ymm
+//      src: a Y register; it gets the result
+//      base_addr: a general register
+//      vindex: an X register
+//      mask: a Y register
+//      scale: the scale of the index: 1, 2, 4 or 8
 #define AVX2_MM256_MASK_I32GATHER_EPI64(src, base_addr, vindex, mask, scale) VPGATHERDQ mask, (base_addr)(vindex*scale), src
 
 
 // _mm_mask_i64gather_pd
 //
-//	__m128d _mm_mask_i64gather_pd(__m128d src, double const* base_addr, __m128i vindex, __m128d mask, const int scale)
-//	AVX2: vgatherqpd xmm, vm64x, xmm
-//	src: an X register; it gets the result
-//	base_addr: a general register
-//	vindex: an X register
-//	mask: an X register
-//	scale: the scale of the index: 1, 2, 4 or 8
+//      __m128d _mm_mask_i64gather_pd(__m128d src, double const* base_addr, __m128i vindex, __m128d mask, const int scale)
+//      AVX2: vgatherqpd xmm, vm64x, xmm
+//      src: an X register; it gets the result
+//      base_addr: a general register
+//      vindex: an X register
+//      mask: an X register
+//      scale: the scale of the index: 1, 2, 4 or 8
 #define AVX2_MM_MASK_I64GATHER_PD(src, base_addr, vindex, mask, scale) VGATHERQPD mask, (base_addr)(vindex*scale), src
 
 
 // _mm256_mask_i64gather_pd
 //
-//	__m256d _mm256_mask_i64gather_pd(__m256d src, double const* base_addr, __m256i vindex, __m256d mask, const int scale)
-//	AVX2: vgatherqpd ymm, vm64x, ymm
-//	src: a Y register; it gets the result
-//	base_addr: a general register
-//	vindex: a Y register
-//	mask: a Y register
-//	scale: the scale of the index: 1, 2, 4 or 8
+//      __m256d _mm256_mask_i64gather_pd(__m256d src, double const* base_addr, __m256i vindex, __m256d mask, const int scale)
+//      AVX2: vgatherqpd ymm, vm64x, ymm
+//      src: a Y register; it gets the result
+//      base_addr: a general register
+//      vindex: a Y register
+//      mask: a Y register
+//      scale: the scale of the index: 1, 2, 4 or 8
 #define AVX2_MM256_MASK_I64GATHER_PD(src, base_addr, vindex, mask, scale) VGATHERQPD mask, (base_addr)(vindex*scale), src
 
 
 // _mm_mask_i64gather_ps
 //
-//	__m128 _mm_mask_i64gather_ps(__m128 src, float const* base_addr, __m128i vindex, __m128 mask, const int scale)
-//	AVX2: vgatherqps xmm, vm64x, xmm
-//	src: an X register; it gets the result
-//	base_addr: a general register
-//	vindex: an X register
-//	mask: an X register
-//	scale: the scale of the index: 1, 2, 4 or 8
+//      __m128 _mm_mask_i64gather_ps(__m128 src, float const* base_addr, __m128i vindex, __m128 mask, const int scale)
+//      AVX2: vgatherqps xmm, vm64x, xmm
+//      src: an X register; it gets the result
+//      base_addr: a general register
+//      vindex: an X register
+//      mask: an X register
+//      scale: the scale of the index: 1, 2, 4 or 8
 #define AVX2_MM_MASK_I64GATHER_PS(src, base_addr, vindex, mask, scale) VGATHERQPS mask, (base_addr)(vindex*scale), src
 
 
 // _mm256_mask_i64gather_ps
 //
-//	__m128 _mm256_mask_i64gather_ps(__m128 src, float const* base_addr, __m256i vindex, __m128 mask, const int scale)
-//	AVX2: vgatherqps xmm, vm64y, xmm
-//	src: an X register; it gets the result
-//	base_addr: a general register
-//	vindex: a Y register
-//	mask: an X register
-//	scale: the scale of the index: 1, 2, 4 or 8
+//      __m128 _mm256_mask_i64gather_ps(__m128 src, float const* base_addr, __m256i vindex, __m128 mask, const int scale)
+//      AVX2: vgatherqps xmm, vm64y, xmm
+//      src: an X register; it gets the result
+//      base_addr: a general register
+//      vindex: a Y register
+//      mask: an X register
+//      scale: the scale of the index: 1, 2, 4 or 8
 #define AVX2_MM256_MASK_I64GATHER_PS(src, base_addr, vindex, mask, scale) VGATHERQPS mask, (base_addr)(vindex*scale), src
 
 
 // _mm_mask_i64gather_epi32
 //
-//	__m128i _mm_mask_i64gather_epi32(__m128i src, int const* base_addr, __m128i vindex, __m128i mask, const int scale)
-//	AVX2: vpgatherqd xmm, vm64x, xmm
-//	dst: an X register; it gets the result
-//	src: an X register
-//	base_addr: a general register
-//	vindex: an X register
-//	mask: an X register
-//	scale: the scale of the index: 1, 2, 4 or 8
-//	t0: an X register
+//      __m128i _mm_mask_i64gather_epi32(__m128i src, int const* base_addr, __m128i vindex, __m128i mask, const int scale)
+//      AVX2: vpgatherqd xmm, vm64x, xmm
+//      dst: an X register; it gets the result
+//      src: an X register
+//      base_addr: a general register
+//      vindex: an X register
+//      mask: an X register
+//      scale: the scale of the index: 1, 2, 4 or 8
+//      t0: an X register
 #define AVX2_MM_MASK_I64GATHER_EPI32(dst, src, base_addr, vindex, mask, scale, t0) \
-	VMOVDQA src, dst; \
-	VMOVDQA mask, t0; \
-	VPGATHERQD t0, (base_addr)(vindex*scale), dst
+        VMOVDQA src, dst                                                           \
+        VMOVDQA mask, t0                                                           \
+        VPGATHERQD t0, (base_addr)(vindex*scale), dst
 
 
 // _mm256_mask_i64gather_epi32
 //
-//	__m128i _mm256_mask_i64gather_epi32(__m128i src, int const* base_addr, __m256i vindex, __m128i mask, const int scale)
-//	AVX2: vpgatherqd xmm, vm64y, xmm
-//	dst: an X register; it gets the result
-//	src: an X register
-//	base_addr: a general register
-//	vindex: a Y register
-//	mask: an X register
-//	scale: the scale of the index: 1, 2, 4 or 8
-//	t0: an X register
+//      __m128i _mm256_mask_i64gather_epi32(__m128i src, int const* base_addr, __m256i vindex, __m128i mask, const int scale)
+//      AVX2: vpgatherqd xmm, vm64y, xmm
+//      dst: an X register; it gets the result
+//      src: an X register
+//      base_addr: a general register
+//      vindex: a Y register
+//      mask: an X register
+//      scale: the scale of the index: 1, 2, 4 or 8
+//      t0: an X register
 #define AVX2_MM256_MASK_I64GATHER_EPI32(dst, src, base_addr, vindex, mask, scale, t0) \
-	VMOVDQA src, dst; \
-	VMOVDQA mask, t0; \
-	VPGATHERQD t0, (base_addr)(vindex*scale), dst
+        VMOVDQA src, dst                                                              \
+        VMOVDQA mask, t0                                                              \
+        VPGATHERQD t0, (base_addr)(vindex*scale), dst
 
 
 // _mm_mask_i64gather_epi64
 //
-//	__m128i _mm_mask_i64gather_epi64(__m128i src, __int64 const* base_addr, __m128i vindex, __m128i mask, const int scale)
-//	AVX2: vpgatherqq xmm, vm64x, xmm
-//	src: an X register; it gets the result
-//	base_addr: a general register
-//	vindex: an X register
-//	mask: an X register
-//	scale: the scale of the index: 1, 2, 4 or 8
+//      __m128i _mm_mask_i64gather_epi64(__m128i src, __int64 const* base_addr, __m128i vindex, __m128i mask, const int scale)
+//      AVX2: vpgatherqq xmm, vm64x, xmm
+//      src: an X register; it gets the result
+//      base_addr: a general register
+//      vindex: an X register
+//      mask: an X register
+//      scale: the scale of the index: 1, 2, 4 or 8
 #define AVX2_MM_MASK_I64GATHER_EPI64(src, base_addr, vindex, mask, scale) VPGATHERQQ mask, (base_addr)(vindex*scale), src
 
 
 // _mm256_mask_i64gather_epi64
 //
-//	__m256i _mm256_mask_i64gather_epi64(__m256i src, __int64 const* base_addr, __m256i vindex, __m256i mask, const int scale)
-//	AVX2: vpgatherqq ymm, vm64x, ymm
-//	src: a Y register; it gets the result
-//	base_addr: a general register
-//	vindex: a Y register
-//	mask: a Y register
-//	scale: the scale of the index: 1, 2, 4 or 8
+//      __m256i _mm256_mask_i64gather_epi64(__m256i src, __int64 const* base_addr, __m256i vindex, __m256i mask, const int scale)
+//      AVX2: vpgatherqq ymm, vm64x, ymm
+//      src: a Y register; it gets the result
+//      base_addr: a general register
+//      vindex: a Y register
+//      mask: a Y register
+//      scale: the scale of the index: 1, 2, 4 or 8
 #define AVX2_MM256_MASK_I64GATHER_EPI64(src, base_addr, vindex, mask, scale) VPGATHERQQ mask, (base_addr)(vindex*scale), src
 
 
 // _mm_maskload_epi32
 //
-//	__m128i _mm_maskload_epi32(int const* mem_addr, __m128i mask)
-//	AVX2: vpmaskmovd xmm, xmm, m128
-//	dst: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	mask: an X register
+//      __m128i _mm_maskload_epi32(int const* mem_addr, __m128i mask)
+//      AVX2: vpmaskmovd xmm, xmm, m128
+//      dst: an X register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      mask: an X register
 #define AVX2_MM_MASKLOAD_EPI32(dst, mem_addr, mask) VPMASKMOVD mem_addr, mask, dst
 
 
 // _mm256_maskload_epi32
 //
-//	__m256i _mm256_maskload_epi32(int const* mem_addr, __m256i mask)
-//	AVX2: vpmaskmovd ymm, ymm, m256
-//	dst: a Y register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	mask: a Y register
+//      __m256i _mm256_maskload_epi32(int const* mem_addr, __m256i mask)
+//      AVX2: vpmaskmovd ymm, ymm, m256
+//      dst: a Y register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      mask: a Y register
 #define AVX2_MM256_MASKLOAD_EPI32(dst, mem_addr, mask) VPMASKMOVD mem_addr, mask, dst
 
 
 // _mm_maskload_epi64
 //
-//	__m128i _mm_maskload_epi64(__int64 const* mem_addr, __m128i mask)
-//	AVX2: vpmaskmovq xmm, xmm, m128
-//	dst: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	mask: an X register
+//      __m128i _mm_maskload_epi64(__int64 const* mem_addr, __m128i mask)
+//      AVX2: vpmaskmovq xmm, xmm, m128
+//      dst: an X register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      mask: an X register
 #define AVX2_MM_MASKLOAD_EPI64(dst, mem_addr, mask) VPMASKMOVQ mem_addr, mask, dst
 
 
 // _mm256_maskload_epi64
 //
-//	__m256i _mm256_maskload_epi64(__int64 const* mem_addr, __m256i mask)
-//	AVX2: vpmaskmovq ymm, ymm, m256
-//	dst: a Y register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	mask: a Y register
+//      __m256i _mm256_maskload_epi64(__int64 const* mem_addr, __m256i mask)
+//      AVX2: vpmaskmovq ymm, ymm, m256
+//      dst: a Y register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      mask: a Y register
 #define AVX2_MM256_MASKLOAD_EPI64(dst, mem_addr, mask) VPMASKMOVQ mem_addr, mask, dst
 
 
 // _mm256_stream_load_si256
 //
-//	__m256i _mm256_stream_load_si256(void const* mem_addr)
-//	AVX2: vmovntdqa ymm, m256
-//	dst: a Y register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      __m256i _mm256_stream_load_si256(void const* mem_addr)
+//      AVX2: vmovntdqa ymm, m256
+//      dst: a Y register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define AVX2_MM256_STREAM_LOAD_SI256(dst, mem_addr) VMOVNTDQA mem_addr, dst
 
 
 // _mm_maskstore_epi32
 //
-//	void _mm_maskstore_epi32(int* mem_addr, __m128i mask, __m128i a)
-//	AVX2: vpmaskmovd m128, xmm, xmm
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	mask: an X register
-//	a: an X register
+//      void _mm_maskstore_epi32(int* mem_addr, __m128i mask, __m128i a)
+//      AVX2: vpmaskmovd m128, xmm, xmm
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      mask: an X register
+//      a: an X register
 #define AVX2_MM_MASKSTORE_EPI32(mem_addr, mask, a) VPMASKMOVD a, mask, mem_addr
 
 
 // _mm256_maskstore_epi32
 //
-//	void _mm256_maskstore_epi32(int* mem_addr, __m256i mask, __m256i a)
-//	AVX2: vpmaskmovd m256, ymm, ymm
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	mask: a Y register
-//	a: a Y register
+//      void _mm256_maskstore_epi32(int* mem_addr, __m256i mask, __m256i a)
+//      AVX2: vpmaskmovd m256, ymm, ymm
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      mask: a Y register
+//      a: a Y register
 #define AVX2_MM256_MASKSTORE_EPI32(mem_addr, mask, a) VPMASKMOVD a, mask, mem_addr
 
 
 // _mm_maskstore_epi64
 //
-//	void _mm_maskstore_epi64(__int64* mem_addr, __m128i mask, __m128i a)
-//	AVX2: vpmaskmovq m128, xmm, xmm
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	mask: an X register
-//	a: an X register
+//      void _mm_maskstore_epi64(__int64* mem_addr, __m128i mask, __m128i a)
+//      AVX2: vpmaskmovq m128, xmm, xmm
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      mask: an X register
+//      a: an X register
 #define AVX2_MM_MASKSTORE_EPI64(mem_addr, mask, a) VPMASKMOVQ a, mask, mem_addr
 
 
 // _mm256_maskstore_epi64
 //
-//	void _mm256_maskstore_epi64(__int64* mem_addr, __m256i mask, __m256i a)
-//	AVX2: vpmaskmovq m256, ymm, ymm
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	mask: a Y register
-//	a: a Y register
+//      void _mm256_maskstore_epi64(__int64* mem_addr, __m256i mask, __m256i a)
+//      AVX2: vpmaskmovq m256, ymm, ymm
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      mask: a Y register
+//      a: a Y register
 #define AVX2_MM256_MASKSTORE_EPI64(mem_addr, mask, a) VPMASKMOVQ a, mask, mem_addr
 
 
 // _mm256_slli_si256
 //
-//	__m256i _mm256_slli_si256(__m256i a, const int imm8)
-//	AVX2: vpslldq ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	imm8: a constant
+//      __m256i _mm256_slli_si256(__m256i a, const int imm8)
+//      AVX2: vpslldq ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      imm8: a constant
 #define AVX2_MM256_SLLI_SI256(dst, a, imm8) VPSLLDQ $(imm8), a, dst
 
 
 // _mm256_bslli_epi128
 //
-//	__m256i _mm256_bslli_epi128(__m256i a, const int imm8)
-//	AVX2: vpslldq ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	imm8: a constant
+//      __m256i _mm256_bslli_epi128(__m256i a, const int imm8)
+//      AVX2: vpslldq ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      imm8: a constant
 #define AVX2_MM256_BSLLI_EPI128(dst, a, imm8) VPSLLDQ $(imm8), a, dst
 
 
 // _mm256_sll_epi16
 //
-//	__m256i _mm256_sll_epi16(__m256i a, __m128i count)
-//	AVX2: vpsllw ymm, ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	count: an X register
+//      __m256i _mm256_sll_epi16(__m256i a, __m128i count)
+//      AVX2: vpsllw ymm, ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      count: an X register
 #define AVX2_MM256_SLL_EPI16(dst, a, count) VPSLLW count, a, dst
 
 
 // _mm256_slli_epi16
 //
-//	__m256i _mm256_slli_epi16(__m256i a, int imm8)
-//	AVX2: vpsllw ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	imm8: a constant
+//      __m256i _mm256_slli_epi16(__m256i a, int imm8)
+//      AVX2: vpsllw ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      imm8: a constant
 #define AVX2_MM256_SLLI_EPI16(dst, a, imm8) VPSLLW $(imm8), a, dst
 
 
 // _mm256_sll_epi32
 //
-//	__m256i _mm256_sll_epi32(__m256i a, __m128i count)
-//	AVX2: vpslld ymm, ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	count: an X register
+//      __m256i _mm256_sll_epi32(__m256i a, __m128i count)
+//      AVX2: vpslld ymm, ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      count: an X register
 #define AVX2_MM256_SLL_EPI32(dst, a, count) VPSLLD count, a, dst
 
 
 // _mm256_slli_epi32
 //
-//	__m256i _mm256_slli_epi32(__m256i a, int imm8)
-//	AVX2: vpslld ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	imm8: a constant
+//      __m256i _mm256_slli_epi32(__m256i a, int imm8)
+//      AVX2: vpslld ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      imm8: a constant
 #define AVX2_MM256_SLLI_EPI32(dst, a, imm8) VPSLLD $(imm8), a, dst
 
 
 // _mm256_sll_epi64
 //
-//	__m256i _mm256_sll_epi64(__m256i a, __m128i count)
-//	AVX2: vpsllq ymm, ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	count: an X register
+//      __m256i _mm256_sll_epi64(__m256i a, __m128i count)
+//      AVX2: vpsllq ymm, ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      count: an X register
 #define AVX2_MM256_SLL_EPI64(dst, a, count) VPSLLQ count, a, dst
 
 
 // _mm256_slli_epi64
 //
-//	__m256i _mm256_slli_epi64(__m256i a, int imm8)
-//	AVX2: vpsllq ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	imm8: a constant
+//      __m256i _mm256_slli_epi64(__m256i a, int imm8)
+//      AVX2: vpsllq ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      imm8: a constant
 #define AVX2_MM256_SLLI_EPI64(dst, a, imm8) VPSLLQ $(imm8), a, dst
 
 
 // _mm_sllv_epi32
 //
-//	__m128i _mm_sllv_epi32(__m128i a, __m128i count)
-//	AVX2: vpsllvd xmm, xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	count: an X register
+//      __m128i _mm_sllv_epi32(__m128i a, __m128i count)
+//      AVX2: vpsllvd xmm, xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      count: an X register
 #define AVX2_MM_SLLV_EPI32(dst, a, count) VPSLLVD count, a, dst
 
 
 // _mm256_sllv_epi32
 //
-//	__m256i _mm256_sllv_epi32(__m256i a, __m256i count)
-//	AVX2: vpsllvd ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	count: a Y register
+//      __m256i _mm256_sllv_epi32(__m256i a, __m256i count)
+//      AVX2: vpsllvd ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      count: a Y register
 #define AVX2_MM256_SLLV_EPI32(dst, a, count) VPSLLVD count, a, dst
 
 
 // _mm_sllv_epi64
 //
-//	__m128i _mm_sllv_epi64(__m128i a, __m128i count)
-//	AVX2: vpsllvq xmm, xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	count: an X register
+//      __m128i _mm_sllv_epi64(__m128i a, __m128i count)
+//      AVX2: vpsllvq xmm, xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      count: an X register
 #define AVX2_MM_SLLV_EPI64(dst, a, count) VPSLLVQ count, a, dst
 
 
 // _mm256_sllv_epi64
 //
-//	__m256i _mm256_sllv_epi64(__m256i a, __m256i count)
-//	AVX2: vpsllvq ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	count: a Y register
+//      __m256i _mm256_sllv_epi64(__m256i a, __m256i count)
+//      AVX2: vpsllvq ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      count: a Y register
 #define AVX2_MM256_SLLV_EPI64(dst, a, count) VPSLLVQ count, a, dst
 
 
 // _mm256_sra_epi16
 //
-//	__m256i _mm256_sra_epi16(__m256i a, __m128i count)
-//	AVX2: vpsraw ymm, ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	count: an X register
+//      __m256i _mm256_sra_epi16(__m256i a, __m128i count)
+//      AVX2: vpsraw ymm, ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      count: an X register
 #define AVX2_MM256_SRA_EPI16(dst, a, count) VPSRAW count, a, dst
 
 
 // _mm256_srai_epi16
 //
-//	__m256i _mm256_srai_epi16(__m256i a, int imm8)
-//	AVX2: vpsraw ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	imm8: a constant
+//      __m256i _mm256_srai_epi16(__m256i a, int imm8)
+//      AVX2: vpsraw ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      imm8: a constant
 #define AVX2_MM256_SRAI_EPI16(dst, a, imm8) VPSRAW $(imm8), a, dst
 
 
 // _mm256_sra_epi32
 //
-//	__m256i _mm256_sra_epi32(__m256i a, __m128i count)
-//	AVX2: vpsrad ymm, ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	count: an X register
+//      __m256i _mm256_sra_epi32(__m256i a, __m128i count)
+//      AVX2: vpsrad ymm, ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      count: an X register
 #define AVX2_MM256_SRA_EPI32(dst, a, count) VPSRAD count, a, dst
 
 
 // _mm256_srai_epi32
 //
-//	__m256i _mm256_srai_epi32(__m256i a, int imm8)
-//	AVX2: vpsrad ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	imm8: a constant
+//      __m256i _mm256_srai_epi32(__m256i a, int imm8)
+//      AVX2: vpsrad ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      imm8: a constant
 #define AVX2_MM256_SRAI_EPI32(dst, a, imm8) VPSRAD $(imm8), a, dst
 
 
 // _mm_srav_epi32
 //
-//	__m128i _mm_srav_epi32(__m128i a, __m128i count)
-//	AVX2: vpsravd xmm, xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	count: an X register
+//      __m128i _mm_srav_epi32(__m128i a, __m128i count)
+//      AVX2: vpsravd xmm, xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      count: an X register
 #define AVX2_MM_SRAV_EPI32(dst, a, count) VPSRAVD count, a, dst
 
 
 // _mm256_srav_epi32
 //
-//	__m256i _mm256_srav_epi32(__m256i a, __m256i count)
-//	AVX2: vpsravd ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	count: a Y register
+//      __m256i _mm256_srav_epi32(__m256i a, __m256i count)
+//      AVX2: vpsravd ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      count: a Y register
 #define AVX2_MM256_SRAV_EPI32(dst, a, count) VPSRAVD count, a, dst
 
 
 // _mm256_srli_si256
 //
-//	__m256i _mm256_srli_si256(__m256i a, const int imm8)
-//	AVX2: vpsrldq ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	imm8: a constant
+//      __m256i _mm256_srli_si256(__m256i a, const int imm8)
+//      AVX2: vpsrldq ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      imm8: a constant
 #define AVX2_MM256_SRLI_SI256(dst, a, imm8) VPSRLDQ $(imm8), a, dst
 
 
 // _mm256_bsrli_epi128
 //
-//	__m256i _mm256_bsrli_epi128(__m256i a, const int imm8)
-//	AVX2: vpsrldq ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	imm8: a constant
+//      __m256i _mm256_bsrli_epi128(__m256i a, const int imm8)
+//      AVX2: vpsrldq ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      imm8: a constant
 #define AVX2_MM256_BSRLI_EPI128(dst, a, imm8) VPSRLDQ $(imm8), a, dst
 
 
 // _mm256_srl_epi16
 //
-//	__m256i _mm256_srl_epi16(__m256i a, __m128i count)
-//	AVX2: vpsrlw ymm, ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	count: an X register
+//      __m256i _mm256_srl_epi16(__m256i a, __m128i count)
+//      AVX2: vpsrlw ymm, ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      count: an X register
 #define AVX2_MM256_SRL_EPI16(dst, a, count) VPSRLW count, a, dst
 
 
 // _mm256_srli_epi16
 //
-//	__m256i _mm256_srli_epi16(__m256i a, int imm8)
-//	AVX2: vpsrlw ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	imm8: a constant
+//      __m256i _mm256_srli_epi16(__m256i a, int imm8)
+//      AVX2: vpsrlw ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      imm8: a constant
 #define AVX2_MM256_SRLI_EPI16(dst, a, imm8) VPSRLW $(imm8), a, dst
 
 
 // _mm256_srl_epi32
 //
-//	__m256i _mm256_srl_epi32(__m256i a, __m128i count)
-//	AVX2: vpsrld ymm, ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	count: an X register
+//      __m256i _mm256_srl_epi32(__m256i a, __m128i count)
+//      AVX2: vpsrld ymm, ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      count: an X register
 #define AVX2_MM256_SRL_EPI32(dst, a, count) VPSRLD count, a, dst
 
 
 // _mm256_srli_epi32
 //
-//	__m256i _mm256_srli_epi32(__m256i a, int imm8)
-//	AVX2: vpsrld ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	imm8: a constant
+//      __m256i _mm256_srli_epi32(__m256i a, int imm8)
+//      AVX2: vpsrld ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      imm8: a constant
 #define AVX2_MM256_SRLI_EPI32(dst, a, imm8) VPSRLD $(imm8), a, dst
 
 
 // _mm256_srl_epi64
 //
-//	__m256i _mm256_srl_epi64(__m256i a, __m128i count)
-//	AVX2: vpsrlq ymm, ymm, xmm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	count: an X register
+//      __m256i _mm256_srl_epi64(__m256i a, __m128i count)
+//      AVX2: vpsrlq ymm, ymm, xmm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      count: an X register
 #define AVX2_MM256_SRL_EPI64(dst, a, count) VPSRLQ count, a, dst
 
 
 // _mm256_srli_epi64
 //
-//	__m256i _mm256_srli_epi64(__m256i a, int imm8)
-//	AVX2: vpsrlq ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	imm8: a constant
+//      __m256i _mm256_srli_epi64(__m256i a, int imm8)
+//      AVX2: vpsrlq ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      imm8: a constant
 #define AVX2_MM256_SRLI_EPI64(dst, a, imm8) VPSRLQ $(imm8), a, dst
 
 
 // _mm_srlv_epi32
 //
-//	__m128i _mm_srlv_epi32(__m128i a, __m128i count)
-//	AVX2: vpsrlvd xmm, xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	count: an X register
+//      __m128i _mm_srlv_epi32(__m128i a, __m128i count)
+//      AVX2: vpsrlvd xmm, xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      count: an X register
 #define AVX2_MM_SRLV_EPI32(dst, a, count) VPSRLVD count, a, dst
 
 
 // _mm256_srlv_epi32
 //
-//	__m256i _mm256_srlv_epi32(__m256i a, __m256i count)
-//	AVX2: vpsrlvd ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	count: a Y register
+//      __m256i _mm256_srlv_epi32(__m256i a, __m256i count)
+//      AVX2: vpsrlvd ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      count: a Y register
 #define AVX2_MM256_SRLV_EPI32(dst, a, count) VPSRLVD count, a, dst
 
 
 // _mm_srlv_epi64
 //
-//	__m128i _mm_srlv_epi64(__m128i a, __m128i count)
-//	AVX2: vpsrlvq xmm, xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	count: an X register
+//      __m128i _mm_srlv_epi64(__m128i a, __m128i count)
+//      AVX2: vpsrlvq xmm, xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      count: an X register
 #define AVX2_MM_SRLV_EPI64(dst, a, count) VPSRLVQ count, a, dst
 
 
 // _mm256_srlv_epi64
 //
-//	__m256i _mm256_srlv_epi64(__m256i a, __m256i count)
-//	AVX2: vpsrlvq ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	count: a Y register
+//      __m256i _mm256_srlv_epi64(__m256i a, __m256i count)
+//      AVX2: vpsrlvq ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      count: a Y register
 #define AVX2_MM256_SRLV_EPI64(dst, a, count) VPSRLVQ count, a, dst
 

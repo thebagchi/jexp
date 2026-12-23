@@ -28,198 +28,198 @@
 
 // vcvth_s32_f16
 //
-//	int32_t vcvth_s32_f16(float16_t a)
-//	fprcvt: fcvtzs Sd,Hn
-//	The Go assembler has no form of fcvtzs, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      int32_t vcvth_s32_f16(float16_t a)
+//      fprcvt: fcvtzs Sd,Hn
+//      The Go assembler has no form of fcvtzs, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FPRCVT_VCVTH_S32_F16(result, a) WORD $(0x1ef60000|((result)&31)|(((a)&31)<<5))
 
 
 // vcvth_s64_f16
 //
-//	int64_t vcvth_s64_f16(float16_t a)
-//	fprcvt: fcvtzs Dd,Hn
-//	The Go assembler has no form of fcvtzs, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      int64_t vcvth_s64_f16(float16_t a)
+//      fprcvt: fcvtzs Dd,Hn
+//      The Go assembler has no form of fcvtzs, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FPRCVT_VCVTH_S64_F16(result, a) WORD $(0x9ef60000|((result)&31)|(((a)&31)<<5))
 
 
 // vcvtah_s32_f16
 //
-//	int32_t vcvtah_s32_f16(float16_t a)
-//	fprcvt: fcvtas Sd,Hn
-//	The Go assembler has no form of fcvtas, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      int32_t vcvtah_s32_f16(float16_t a)
+//      fprcvt: fcvtas Sd,Hn
+//      The Go assembler has no form of fcvtas, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FPRCVT_VCVTAH_S32_F16(result, a) WORD $(0x1efa0000|((result)&31)|(((a)&31)<<5))
 
 
 // vcvtah_s64_f16
 //
-//	int64_t vcvtah_s64_f16(float16_t a)
-//	fprcvt: fcvtas Dd,Hn
-//	The Go assembler has no form of fcvtas, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      int64_t vcvtah_s64_f16(float16_t a)
+//      fprcvt: fcvtas Dd,Hn
+//      The Go assembler has no form of fcvtas, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FPRCVT_VCVTAH_S64_F16(result, a) WORD $(0x9efa0000|((result)&31)|(((a)&31)<<5))
 
 
 // vcvtah_u32_f16
 //
-//	uint32_t vcvtah_u32_f16(float16_t a)
-//	fprcvt: fcvtau Sd,Hn
-//	The Go assembler has no form of fcvtau, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      uint32_t vcvtah_u32_f16(float16_t a)
+//      fprcvt: fcvtau Sd,Hn
+//      The Go assembler has no form of fcvtau, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FPRCVT_VCVTAH_U32_F16(result, a) WORD $(0x1efb0000|((result)&31)|(((a)&31)<<5))
 
 
 // vcvtah_u64_f16
 //
-//	uint64_t vcvtah_u64_f16(float16_t a)
-//	fprcvt: fcvtau Dd,Hn
-//	The Go assembler has no form of fcvtau, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      uint64_t vcvtah_u64_f16(float16_t a)
+//      fprcvt: fcvtau Dd,Hn
+//      The Go assembler has no form of fcvtau, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FPRCVT_VCVTAH_U64_F16(result, a) WORD $(0x9efb0000|((result)&31)|(((a)&31)<<5))
 
 
 // vcvtmh_s32_f16
 //
-//	int32_t vcvtmh_s32_f16(float16_t a)
-//	fprcvt: fcvtms Sd,Hn
-//	The Go assembler has no form of fcvtms, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      int32_t vcvtmh_s32_f16(float16_t a)
+//      fprcvt: fcvtms Sd,Hn
+//      The Go assembler has no form of fcvtms, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FPRCVT_VCVTMH_S32_F16(result, a) WORD $(0x1ef40000|((result)&31)|(((a)&31)<<5))
 
 
 // vcvtmh_s64_f16
 //
-//	int64_t vcvtmh_s64_f16(float16_t a)
-//	fprcvt: fcvtms Dd,Hn
-//	The Go assembler has no form of fcvtms, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      int64_t vcvtmh_s64_f16(float16_t a)
+//      fprcvt: fcvtms Dd,Hn
+//      The Go assembler has no form of fcvtms, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FPRCVT_VCVTMH_S64_F16(result, a) WORD $(0x9ef40000|((result)&31)|(((a)&31)<<5))
 
 
 // vcvtmh_u32_f16
 //
-//	uint32_t vcvtmh_u32_f16(float16_t a)
-//	fprcvt: fcvtmu Sd,Hn
-//	The Go assembler has no form of fcvtmu, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      uint32_t vcvtmh_u32_f16(float16_t a)
+//      fprcvt: fcvtmu Sd,Hn
+//      The Go assembler has no form of fcvtmu, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FPRCVT_VCVTMH_U32_F16(result, a) WORD $(0x1ef50000|((result)&31)|(((a)&31)<<5))
 
 
 // vcvtmh_u64_f16
 //
-//	uint64_t vcvtmh_u64_f16(float16_t a)
-//	fprcvt: fcvtmu Dd,Hn
-//	The Go assembler has no form of fcvtmu, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      uint64_t vcvtmh_u64_f16(float16_t a)
+//      fprcvt: fcvtmu Dd,Hn
+//      The Go assembler has no form of fcvtmu, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FPRCVT_VCVTMH_U64_F16(result, a) WORD $(0x9ef50000|((result)&31)|(((a)&31)<<5))
 
 
 // vcvtnh_s32_f16
 //
-//	int32_t vcvtnh_s32_f16(float16_t a)
-//	fprcvt: fcvtns Sd,Hn
-//	The Go assembler has no form of fcvtns, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      int32_t vcvtnh_s32_f16(float16_t a)
+//      fprcvt: fcvtns Sd,Hn
+//      The Go assembler has no form of fcvtns, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FPRCVT_VCVTNH_S32_F16(result, a) WORD $(0x1eea0000|((result)&31)|(((a)&31)<<5))
 
 
 // vcvtnh_s64_f16
 //
-//	int64_t vcvtnh_s64_f16(float16_t a)
-//	fprcvt: fcvtns Dd,Hn
-//	The Go assembler has no form of fcvtns, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      int64_t vcvtnh_s64_f16(float16_t a)
+//      fprcvt: fcvtns Dd,Hn
+//      The Go assembler has no form of fcvtns, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FPRCVT_VCVTNH_S64_F16(result, a) WORD $(0x9eea0000|((result)&31)|(((a)&31)<<5))
 
 
 // vcvtnh_u32_f16
 //
-//	uint32_t vcvtnh_u32_f16(float16_t a)
-//	fprcvt: fcvtnu Sd,Hn
-//	The Go assembler has no form of fcvtnu, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      uint32_t vcvtnh_u32_f16(float16_t a)
+//      fprcvt: fcvtnu Sd,Hn
+//      The Go assembler has no form of fcvtnu, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FPRCVT_VCVTNH_U32_F16(result, a) WORD $(0x1eeb0000|((result)&31)|(((a)&31)<<5))
 
 
 // vcvtnh_u64_f16
 //
-//	uint64_t vcvtnh_u64_f16(float16_t a)
-//	fprcvt: fcvtnu Dd,Hn
-//	The Go assembler has no form of fcvtnu, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      uint64_t vcvtnh_u64_f16(float16_t a)
+//      fprcvt: fcvtnu Dd,Hn
+//      The Go assembler has no form of fcvtnu, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FPRCVT_VCVTNH_U64_F16(result, a) WORD $(0x9eeb0000|((result)&31)|(((a)&31)<<5))
 
 
 // vcvtph_s32_f16
 //
-//	int32_t vcvtph_s32_f16(float16_t a)
-//	fprcvt: fcvtps Sd,Hn
-//	The Go assembler has no form of fcvtps, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      int32_t vcvtph_s32_f16(float16_t a)
+//      fprcvt: fcvtps Sd,Hn
+//      The Go assembler has no form of fcvtps, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FPRCVT_VCVTPH_S32_F16(result, a) WORD $(0x1ef20000|((result)&31)|(((a)&31)<<5))
 
 
 // vcvtph_s64_f16
 //
-//	int64_t vcvtph_s64_f16(float16_t a)
-//	fprcvt: fcvtps Dd,Hn
-//	The Go assembler has no form of fcvtps, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      int64_t vcvtph_s64_f16(float16_t a)
+//      fprcvt: fcvtps Dd,Hn
+//      The Go assembler has no form of fcvtps, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FPRCVT_VCVTPH_S64_F16(result, a) WORD $(0x9ef20000|((result)&31)|(((a)&31)<<5))
 
 
 // vcvtph_u32_f16
 //
-//	uint32_t vcvtph_u32_f16(float16_t a)
-//	fprcvt: fcvtpu Sd,Hn
-//	The Go assembler has no form of fcvtpu, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      uint32_t vcvtph_u32_f16(float16_t a)
+//      fprcvt: fcvtpu Sd,Hn
+//      The Go assembler has no form of fcvtpu, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FPRCVT_VCVTPH_U32_F16(result, a) WORD $(0x1ef30000|((result)&31)|(((a)&31)<<5))
 
 
 // vcvtph_u64_f16
 //
-//	uint64_t vcvtph_u64_f16(float16_t a)
-//	fprcvt: fcvtpu Dd,Hn
-//	The Go assembler has no form of fcvtpu, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	result: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
+//      uint64_t vcvtph_u64_f16(float16_t a)
+//      fprcvt: fcvtpu Dd,Hn
+//      The Go assembler has no form of fcvtpu, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      result: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
 #define FPRCVT_VCVTPH_U64_F16(result, a) WORD $(0x9ef30000|((result)&31)|(((a)&31)<<5))
 

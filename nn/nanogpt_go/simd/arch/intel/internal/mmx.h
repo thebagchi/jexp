@@ -41,1746 +41,1746 @@
 
 // _m_from_int64
 //
-//	__m64 _m_from_int64(__int64 a)
-//	MMX: movq mm, r64
-//	dst: an X register; it gets the result
-//	a: a general register
+//      __m64 _m_from_int64(__int64 a)
+//      MMX: movq mm, r64
+//      dst: an X register; it gets the result
+//      a: a general register
 #define MMX_M_FROM_INT64(dst, a) MOVQ a, dst
 
 
 // _m_to_int64
 //
-//	__int64 _m_to_int64(__m64 a)
-//	MMX: movq r64, mm
-//	dst: a general register; it gets the result
-//	a: an X register
+//      __int64 _m_to_int64(__m64 a)
+//      MMX: movq r64, mm
+//      dst: a general register; it gets the result
+//      a: an X register
 #define MMX_M_TO_INT64(dst, a) MOVQ a, dst
 
 
 // _m_from_int
 //
-//	__m64 _m_from_int(int a)
-//	MMX: movd mm, r32
-//	dst: an X register; it gets the result
-//	a: a general register
+//      __m64 _m_from_int(int a)
+//      MMX: movd mm, r32
+//      dst: an X register; it gets the result
+//      a: a general register
 #define MMX_M_FROM_INT(dst, a) MOVL a, dst
 
 
 // _m_to_int
 //
-//	int _m_to_int(__m64 a)
-//	MMX: movd r32, mm
-//	dst: a general register; it gets the result
-//	a: an X register
+//      int _m_to_int(__m64 a)
+//      MMX: movd r32, mm
+//      dst: a general register; it gets the result
+//      a: an X register
 #define MMX_M_TO_INT(dst, a) MOVL a, dst
 
 
 // _mm_cvtsi32_si64
 //
-//	__m64 _mm_cvtsi32_si64(int a)
-//	MMX: movd mm, r32
-//	dst: an X register; it gets the result
-//	a: a general register
+//      __m64 _mm_cvtsi32_si64(int a)
+//      MMX: movd mm, r32
+//      dst: an X register; it gets the result
+//      a: a general register
 #define MMX_MM_CVTSI32_SI64(dst, a) MOVL a, dst
 
 
 // _mm_cvtsi64_si32
 //
-//	int _mm_cvtsi64_si32(__m64 a)
-//	MMX: movd r32, mm
-//	dst: a general register; it gets the result
-//	a: an X register
+//      int _mm_cvtsi64_si32(__m64 a)
+//      MMX: movd r32, mm
+//      dst: a general register; it gets the result
+//      a: an X register
 #define MMX_MM_CVTSI64_SI32(dst, a) MOVL a, dst
 
 
 // _mm_cvtm64_si64
 //
-//	__int64 _mm_cvtm64_si64(__m64 a)
-//	MMX: movq r64, mm
-//	dst: a general register; it gets the result
-//	a: an X register
+//      __int64 _mm_cvtm64_si64(__m64 a)
+//      MMX: movq r64, mm
+//      dst: a general register; it gets the result
+//      a: an X register
 #define MMX_MM_CVTM64_SI64(dst, a) MOVQ a, dst
 
 
 // _mm_cvtsi64_m64
 //
-//	__m64 _mm_cvtsi64_m64(__int64 a)
-//	MMX: movq mm, r64
-//	dst: an X register; it gets the result
-//	a: a general register
+//      __m64 _mm_cvtsi64_m64(__int64 a)
+//      MMX: movq mm, r64
+//      dst: an X register; it gets the result
+//      a: a general register
 #define MMX_MM_CVTSI64_M64(dst, a) MOVQ a, dst
 
 
 // _m_empty
 //
-//	void _m_empty()
-//	MMX: emms 
+//      void _m_empty()
+//      MMX: emms
 #define MMX_M_EMPTY() EMMS
 
 
 // _mm_empty
 //
-//	void _mm_empty()
-//	MMX: emms 
+//      void _mm_empty()
+//      MMX: emms
 #define MMX_MM_EMPTY() EMMS
 
 
 // _m_packsswb
 //
-//	__m64 _m_packsswb(__m64 a, __m64 b)
-//	MMX: packsswb mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_packsswb(__m64 a, __m64 b)
+//      MMX: packsswb mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PACKSSWB(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PACKSSWB t0, dst
+        MOVQ a, dst                   \
+        MOVQ b, t0                    \
+        PACKSSWB t0, dst
 
 
 // _m_packssdw
 //
-//	__m64 _m_packssdw(__m64 a, __m64 b)
-//	MMX: packssdw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_packssdw(__m64 a, __m64 b)
+//      MMX: packssdw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PACKSSDW(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PACKSSLW t0, dst
+        MOVQ a, dst                   \
+        MOVQ b, t0                    \
+        PACKSSLW t0, dst
 
 
 // _m_packuswb
 //
-//	__m64 _m_packuswb(__m64 a, __m64 b)
-//	MMX: packuswb mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_packuswb(__m64 a, __m64 b)
+//      MMX: packuswb mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PACKUSWB(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PACKUSWB t0, dst
+        MOVQ a, dst                   \
+        MOVQ b, t0                    \
+        PACKUSWB t0, dst
 
 
 // _mm_packs_pi16
 //
-//	__m64 _mm_packs_pi16(__m64 a, __m64 b)
-//	MMX: packsswb mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_packs_pi16(__m64 a, __m64 b)
+//      MMX: packsswb mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_PACKS_PI16(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PACKSSWB t0, dst
+        MOVQ a, dst                      \
+        MOVQ b, t0                       \
+        PACKSSWB t0, dst
 
 
 // _mm_packs_pi32
 //
-//	__m64 _mm_packs_pi32(__m64 a, __m64 b)
-//	MMX: packssdw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_packs_pi32(__m64 a, __m64 b)
+//      MMX: packssdw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_PACKS_PI32(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PACKSSLW t0, dst
+        MOVQ a, dst                      \
+        MOVQ b, t0                       \
+        PACKSSLW t0, dst
 
 
 // _mm_packs_pu16
 //
-//	__m64 _mm_packs_pu16(__m64 a, __m64 b)
-//	MMX: packuswb mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_packs_pu16(__m64 a, __m64 b)
+//      MMX: packuswb mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_PACKS_PU16(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PACKUSWB t0, dst
+        MOVQ a, dst                      \
+        MOVQ b, t0                       \
+        PACKUSWB t0, dst
 
 
 // _m_punpckhbw
 //
-//	__m64 _m_punpckhbw(__m64 a, __m64 b)
-//	MMX: punpckhbw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_punpckhbw(__m64 a, __m64 b)
+//      MMX: punpckhbw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PUNPCKHBW(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PUNPCKHBW t0, dst
+        MOVQ a, dst                    \
+        MOVQ b, t0                     \
+        PUNPCKHBW t0, dst
 
 
 // _m_punpckhwd
 //
-//	__m64 _m_punpckhwd(__m64 a, __m64 b)
-//	MMX: punpcklbw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_punpckhwd(__m64 a, __m64 b)
+//      MMX: punpcklbw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PUNPCKHWD(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PUNPCKHWL t0, dst
+        MOVQ a, dst                    \
+        MOVQ b, t0                     \
+        PUNPCKHWL t0, dst
 
 
 // _m_punpckhdq
 //
-//	__m64 _m_punpckhdq(__m64 a, __m64 b)
-//	MMX: punpckhdq mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_punpckhdq(__m64 a, __m64 b)
+//      MMX: punpckhdq mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PUNPCKHDQ(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PUNPCKHLQ t0, dst
+        MOVQ a, dst                    \
+        MOVQ b, t0                     \
+        PUNPCKHLQ t0, dst
 
 
 // _m_punpcklbw
 //
-//	__m64 _m_punpcklbw(__m64 a, __m64 b)
-//	MMX: punpcklbw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_punpcklbw(__m64 a, __m64 b)
+//      MMX: punpcklbw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PUNPCKLBW(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PUNPCKLBW t0, dst
+        MOVQ a, dst                    \
+        MOVQ b, t0                     \
+        PUNPCKLBW t0, dst
 
 
 // _m_punpcklwd
 //
-//	__m64 _m_punpcklwd(__m64 a, __m64 b)
-//	MMX: punpcklwd mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_punpcklwd(__m64 a, __m64 b)
+//      MMX: punpcklwd mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PUNPCKLWD(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PUNPCKLWL t0, dst
+        MOVQ a, dst                    \
+        MOVQ b, t0                     \
+        PUNPCKLWL t0, dst
 
 
 // _m_punpckldq
 //
-//	__m64 _m_punpckldq(__m64 a, __m64 b)
-//	MMX: punpckldq mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_punpckldq(__m64 a, __m64 b)
+//      MMX: punpckldq mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PUNPCKLDQ(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PUNPCKLLQ t0, dst
+        MOVQ a, dst                    \
+        MOVQ b, t0                     \
+        PUNPCKLLQ t0, dst
 
 
 // _mm_unpackhi_pi8
 //
-//	__m64 _mm_unpackhi_pi8(__m64 a, __m64 b)
-//	MMX: punpckhbw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_unpackhi_pi8(__m64 a, __m64 b)
+//      MMX: punpckhbw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_UNPACKHI_PI8(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PUNPCKHBW t0, dst
+        MOVQ a, dst                        \
+        MOVQ b, t0                         \
+        PUNPCKHBW t0, dst
 
 
 // _mm_unpackhi_pi16
 //
-//	__m64 _mm_unpackhi_pi16(__m64 a, __m64 b)
-//	MMX: punpcklbw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_unpackhi_pi16(__m64 a, __m64 b)
+//      MMX: punpcklbw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_UNPACKHI_PI16(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PUNPCKHWL t0, dst
+        MOVQ a, dst                         \
+        MOVQ b, t0                          \
+        PUNPCKHWL t0, dst
 
 
 // _mm_unpackhi_pi32
 //
-//	__m64 _mm_unpackhi_pi32(__m64 a, __m64 b)
-//	MMX: punpckhdq mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_unpackhi_pi32(__m64 a, __m64 b)
+//      MMX: punpckhdq mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_UNPACKHI_PI32(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PUNPCKHLQ t0, dst
+        MOVQ a, dst                         \
+        MOVQ b, t0                          \
+        PUNPCKHLQ t0, dst
 
 
 // _mm_unpacklo_pi8
 //
-//	__m64 _mm_unpacklo_pi8(__m64 a, __m64 b)
-//	MMX: punpcklbw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_unpacklo_pi8(__m64 a, __m64 b)
+//      MMX: punpcklbw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_UNPACKLO_PI8(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PUNPCKLBW t0, dst
+        MOVQ a, dst                        \
+        MOVQ b, t0                         \
+        PUNPCKLBW t0, dst
 
 
 // _mm_unpacklo_pi16
 //
-//	__m64 _mm_unpacklo_pi16(__m64 a, __m64 b)
-//	MMX: punpcklwd mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_unpacklo_pi16(__m64 a, __m64 b)
+//      MMX: punpcklwd mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_UNPACKLO_PI16(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PUNPCKLWL t0, dst
+        MOVQ a, dst                         \
+        MOVQ b, t0                          \
+        PUNPCKLWL t0, dst
 
 
 // _mm_unpacklo_pi32
 //
-//	__m64 _mm_unpacklo_pi32(__m64 a, __m64 b)
-//	MMX: punpckldq mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_unpacklo_pi32(__m64 a, __m64 b)
+//      MMX: punpckldq mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_UNPACKLO_PI32(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PUNPCKLLQ t0, dst
+        MOVQ a, dst                         \
+        MOVQ b, t0                          \
+        PUNPCKLLQ t0, dst
 
 
 // _m_paddb
 //
-//	__m64 _m_paddb(__m64 a, __m64 b)
-//	MMX: paddb mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_paddb(__m64 a, __m64 b)
+//      MMX: paddb mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PADDB(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PADDB t0, dst
+        MOVQ a, t0                 \
+        MOVQ b, dst                \
+        PADDB t0, dst
 
 
 // _m_paddw
 //
-//	__m64 _m_paddw(__m64 a, __m64 b)
-//	MMX: paddw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_paddw(__m64 a, __m64 b)
+//      MMX: paddw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PADDW(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PADDW t0, dst
+        MOVQ a, t0                 \
+        MOVQ b, dst                \
+        PADDW t0, dst
 
 
 // _m_paddd
 //
-//	__m64 _m_paddd(__m64 a, __m64 b)
-//	MMX: paddd mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_paddd(__m64 a, __m64 b)
+//      MMX: paddd mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PADDD(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PADDL t0, dst
+        MOVQ a, t0                 \
+        MOVQ b, dst                \
+        PADDL t0, dst
 
 
 // _m_paddsb
 //
-//	__m64 _m_paddsb(__m64 a, __m64 b)
-//	MMX: paddsb mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_paddsb(__m64 a, __m64 b)
+//      MMX: paddsb mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PADDSB(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PADDSB t0, dst
+        MOVQ a, t0                  \
+        MOVQ b, dst                 \
+        PADDSB t0, dst
 
 
 // _m_paddsw
 //
-//	__m64 _m_paddsw(__m64 a, __m64 b)
-//	MMX: paddsw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_paddsw(__m64 a, __m64 b)
+//      MMX: paddsw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PADDSW(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PADDSW t0, dst
+        MOVQ a, t0                  \
+        MOVQ b, dst                 \
+        PADDSW t0, dst
 
 
 // _m_paddusb
 //
-//	__m64 _m_paddusb(__m64 a, __m64 b)
-//	MMX: paddusb mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_paddusb(__m64 a, __m64 b)
+//      MMX: paddusb mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PADDUSB(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PADDUSB t0, dst
+        MOVQ a, t0                   \
+        MOVQ b, dst                  \
+        PADDUSB t0, dst
 
 
 // _m_paddusw
 //
-//	__m64 _m_paddusw(__m64 a, __m64 b)
-//	MMX: paddusw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_paddusw(__m64 a, __m64 b)
+//      MMX: paddusw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PADDUSW(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PADDUSW t0, dst
+        MOVQ a, t0                   \
+        MOVQ b, dst                  \
+        PADDUSW t0, dst
 
 
 // _m_psubb
 //
-//	__m64 _m_psubb(__m64 a, __m64 b)
-//	MMX: psubb mm, mm
-//	The Go assembler has no form of psubb, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define MMX_M_PSUBB(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xf8; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _m_psubb(__m64 a, __m64 b)
+//      MMX: psubb mm, mm
+//      The Go assembler has no form of psubb, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define MMX_M_PSUBB(dst, a, b, t0)               \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xf8                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _m_psubw
 //
-//	__m64 _m_psubw(__m64 a, __m64 b)
-//	MMX: psubw mm, mm
-//	The Go assembler has no form of psubw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define MMX_M_PSUBW(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xf9; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _m_psubw(__m64 a, __m64 b)
+//      MMX: psubw mm, mm
+//      The Go assembler has no form of psubw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define MMX_M_PSUBW(dst, a, b, t0)               \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xf9                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _m_psubd
 //
-//	__m64 _m_psubd(__m64 a, __m64 b)
-//	MMX: psubd mm, mm
-//	The Go assembler has no form of psubd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define MMX_M_PSUBD(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xfa; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _m_psubd(__m64 a, __m64 b)
+//      MMX: psubd mm, mm
+//      The Go assembler has no form of psubd, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define MMX_M_PSUBD(dst, a, b, t0)               \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xfa                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _m_psubsb
 //
-//	__m64 _m_psubsb(__m64 a, __m64 b)
-//	MMX: psubsb mm, mm
-//	The Go assembler has no form of psubsb, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define MMX_M_PSUBSB(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xe8; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _m_psubsb(__m64 a, __m64 b)
+//      MMX: psubsb mm, mm
+//      The Go assembler has no form of psubsb, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define MMX_M_PSUBSB(dst, a, b, t0)              \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xe8                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _m_psubsw
 //
-//	__m64 _m_psubsw(__m64 a, __m64 b)
-//	MMX: psubsw mm, mm
-//	The Go assembler has no form of psubsw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define MMX_M_PSUBSW(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xe9; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _m_psubsw(__m64 a, __m64 b)
+//      MMX: psubsw mm, mm
+//      The Go assembler has no form of psubsw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define MMX_M_PSUBSW(dst, a, b, t0)              \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xe9                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _m_psubusb
 //
-//	__m64 _m_psubusb(__m64 a, __m64 b)
-//	MMX: psubusb mm, mm
-//	The Go assembler has no form of psubusb, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define MMX_M_PSUBUSB(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xd8; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _m_psubusb(__m64 a, __m64 b)
+//      MMX: psubusb mm, mm
+//      The Go assembler has no form of psubusb, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define MMX_M_PSUBUSB(dst, a, b, t0)             \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xd8                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _m_psubusw
 //
-//	__m64 _m_psubusw(__m64 a, __m64 b)
-//	MMX: psubusw mm, mm
-//	The Go assembler has no form of psubusw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define MMX_M_PSUBUSW(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xd9; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _m_psubusw(__m64 a, __m64 b)
+//      MMX: psubusw mm, mm
+//      The Go assembler has no form of psubusw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define MMX_M_PSUBUSW(dst, a, b, t0)             \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xd9                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _m_pmaddwd
 //
-//	__m64 _m_pmaddwd(__m64 a, __m64 b)
-//	MMX: pmaddwd mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_pmaddwd(__m64 a, __m64 b)
+//      MMX: pmaddwd mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PMADDWD(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PMADDWL t0, dst
+        MOVQ a, t0                   \
+        MOVQ b, dst                  \
+        PMADDWL t0, dst
 
 
 // _m_pmulhw
 //
-//	__m64 _m_pmulhw(__m64 a, __m64 b)
-//	MMX: pmulhw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_pmulhw(__m64 a, __m64 b)
+//      MMX: pmulhw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PMULHW(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PMULHW t0, dst
+        MOVQ a, t0                  \
+        MOVQ b, dst                 \
+        PMULHW t0, dst
 
 
 // _m_pmullw
 //
-//	__m64 _m_pmullw(__m64 a, __m64 b)
-//	MMX: pmullw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_pmullw(__m64 a, __m64 b)
+//      MMX: pmullw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PMULLW(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PMULLW t0, dst
+        MOVQ a, t0                  \
+        MOVQ b, dst                 \
+        PMULLW t0, dst
 
 
 // _mm_add_pi8
 //
-//	__m64 _mm_add_pi8(__m64 a, __m64 b)
-//	MMX: paddb mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_add_pi8(__m64 a, __m64 b)
+//      MMX: paddb mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_ADD_PI8(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PADDB t0, dst
+        MOVQ a, t0                    \
+        MOVQ b, dst                   \
+        PADDB t0, dst
 
 
 // _mm_add_pi16
 //
-//	__m64 _mm_add_pi16(__m64 a, __m64 b)
-//	MMX: paddw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_add_pi16(__m64 a, __m64 b)
+//      MMX: paddw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_ADD_PI16(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PADDW t0, dst
+        MOVQ a, t0                     \
+        MOVQ b, dst                    \
+        PADDW t0, dst
 
 
 // _mm_add_pi32
 //
-//	__m64 _mm_add_pi32(__m64 a, __m64 b)
-//	MMX: paddd mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_add_pi32(__m64 a, __m64 b)
+//      MMX: paddd mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_ADD_PI32(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PADDL t0, dst
+        MOVQ a, t0                     \
+        MOVQ b, dst                    \
+        PADDL t0, dst
 
 
 // _mm_adds_pi8
 //
-//	__m64 _mm_adds_pi8(__m64 a, __m64 b)
-//	MMX: paddsb mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_adds_pi8(__m64 a, __m64 b)
+//      MMX: paddsb mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_ADDS_PI8(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PADDSB t0, dst
+        MOVQ a, t0                     \
+        MOVQ b, dst                    \
+        PADDSB t0, dst
 
 
 // _mm_adds_pi16
 //
-//	__m64 _mm_adds_pi16(__m64 a, __m64 b)
-//	MMX: paddsw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_adds_pi16(__m64 a, __m64 b)
+//      MMX: paddsw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_ADDS_PI16(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PADDSW t0, dst
+        MOVQ a, t0                      \
+        MOVQ b, dst                     \
+        PADDSW t0, dst
 
 
 // _mm_adds_pu8
 //
-//	__m64 _mm_adds_pu8(__m64 a, __m64 b)
-//	MMX: paddusb mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_adds_pu8(__m64 a, __m64 b)
+//      MMX: paddusb mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_ADDS_PU8(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PADDUSB t0, dst
+        MOVQ a, t0                     \
+        MOVQ b, dst                    \
+        PADDUSB t0, dst
 
 
 // _mm_adds_pu16
 //
-//	__m64 _mm_adds_pu16(__m64 a, __m64 b)
-//	MMX: paddusw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_adds_pu16(__m64 a, __m64 b)
+//      MMX: paddusw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_ADDS_PU16(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PADDUSW t0, dst
+        MOVQ a, t0                      \
+        MOVQ b, dst                     \
+        PADDUSW t0, dst
 
 
 // _mm_sub_pi8
 //
-//	__m64 _mm_sub_pi8(__m64 a, __m64 b)
-//	MMX: psubb mm, mm
-//	The Go assembler has no form of psubb, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define MMX_MM_SUB_PI8(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xf8; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_sub_pi8(__m64 a, __m64 b)
+//      MMX: psubb mm, mm
+//      The Go assembler has no form of psubb, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define MMX_MM_SUB_PI8(dst, a, b, t0)            \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xf8                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_sub_pi16
 //
-//	__m64 _mm_sub_pi16(__m64 a, __m64 b)
-//	MMX: psubw mm, mm
-//	The Go assembler has no form of psubw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define MMX_MM_SUB_PI16(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xf9; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_sub_pi16(__m64 a, __m64 b)
+//      MMX: psubw mm, mm
+//      The Go assembler has no form of psubw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define MMX_MM_SUB_PI16(dst, a, b, t0)           \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xf9                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_sub_pi32
 //
-//	__m64 _mm_sub_pi32(__m64 a, __m64 b)
-//	MMX: psubd mm, mm
-//	The Go assembler has no form of psubd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define MMX_MM_SUB_PI32(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xfa; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_sub_pi32(__m64 a, __m64 b)
+//      MMX: psubd mm, mm
+//      The Go assembler has no form of psubd, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define MMX_MM_SUB_PI32(dst, a, b, t0)           \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xfa                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_subs_pi8
 //
-//	__m64 _mm_subs_pi8(__m64 a, __m64 b)
-//	MMX: psubsb mm, mm
-//	The Go assembler has no form of psubsb, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define MMX_MM_SUBS_PI8(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xe8; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_subs_pi8(__m64 a, __m64 b)
+//      MMX: psubsb mm, mm
+//      The Go assembler has no form of psubsb, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define MMX_MM_SUBS_PI8(dst, a, b, t0)           \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xe8                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_subs_pi16
 //
-//	__m64 _mm_subs_pi16(__m64 a, __m64 b)
-//	MMX: psubsw mm, mm
-//	The Go assembler has no form of psubsw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define MMX_MM_SUBS_PI16(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xe9; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_subs_pi16(__m64 a, __m64 b)
+//      MMX: psubsw mm, mm
+//      The Go assembler has no form of psubsw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define MMX_MM_SUBS_PI16(dst, a, b, t0)          \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xe9                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_subs_pu8
 //
-//	__m64 _mm_subs_pu8(__m64 a, __m64 b)
-//	MMX: psubusb mm, mm
-//	The Go assembler has no form of psubusb, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define MMX_MM_SUBS_PU8(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xd8; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_subs_pu8(__m64 a, __m64 b)
+//      MMX: psubusb mm, mm
+//      The Go assembler has no form of psubusb, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define MMX_MM_SUBS_PU8(dst, a, b, t0)           \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xd8                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_subs_pu16
 //
-//	__m64 _mm_subs_pu16(__m64 a, __m64 b)
-//	MMX: psubusw mm, mm
-//	The Go assembler has no form of psubusw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define MMX_MM_SUBS_PU16(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xd9; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_subs_pu16(__m64 a, __m64 b)
+//      MMX: psubusw mm, mm
+//      The Go assembler has no form of psubusw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define MMX_MM_SUBS_PU16(dst, a, b, t0)          \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))  \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))   \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xd9                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_madd_pi16
 //
-//	__m64 _mm_madd_pi16(__m64 a, __m64 b)
-//	MMX: pmaddwd mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_madd_pi16(__m64 a, __m64 b)
+//      MMX: pmaddwd mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_MADD_PI16(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PMADDWL t0, dst
+        MOVQ a, t0                      \
+        MOVQ b, dst                     \
+        PMADDWL t0, dst
 
 
 // _mm_mulhi_pi16
 //
-//	__m64 _mm_mulhi_pi16(__m64 a, __m64 b)
-//	MMX: pmulhw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_mulhi_pi16(__m64 a, __m64 b)
+//      MMX: pmulhw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_MULHI_PI16(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PMULHW t0, dst
+        MOVQ a, t0                       \
+        MOVQ b, dst                      \
+        PMULHW t0, dst
 
 
 // _mm_mullo_pi16
 //
-//	__m64 _mm_mullo_pi16(__m64 a, __m64 b)
-//	MMX: pmullw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_mullo_pi16(__m64 a, __m64 b)
+//      MMX: pmullw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_MULLO_PI16(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PMULLW t0, dst
+        MOVQ a, t0                       \
+        MOVQ b, dst                      \
+        PMULLW t0, dst
 
 
 // _m_psllw
 //
-//	__m64 _m_psllw(__m64 a, __m64 count)
-//	MMX: psllw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	count: an M register
+//      __m64 _m_psllw(__m64 a, __m64 count)
+//      MMX: psllw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      count: an M register
 #define MMX_M_PSLLW(dst, a, count) \
-	MOVQ a, dst; \
-	PSLLW count, dst
+        MOVQ a, dst                \
+        PSLLW count, dst
 
 
 // _m_psllwi
 //
-//	__m64 _m_psllwi(__m64 a, int imm8)
-//	MMX: psllw mm, imm8
-//	dst: an M register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m64 _m_psllwi(__m64 a, int imm8)
+//      MMX: psllw mm, imm8
+//      dst: an M register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define MMX_M_PSLLWI(dst, a, imm8) \
-	MOVQ a, dst; \
-	PSLLW $(imm8), dst
+        MOVQ a, dst                \
+        PSLLW $(imm8), dst
 
 
 // _m_pslld
 //
-//	__m64 _m_pslld(__m64 a, __m64 count)
-//	MMX: pslld mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	count: an M register
+//      __m64 _m_pslld(__m64 a, __m64 count)
+//      MMX: pslld mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      count: an M register
 #define MMX_M_PSLLD(dst, a, count) \
-	MOVQ a, dst; \
-	PSLLL count, dst
+        MOVQ a, dst                \
+        PSLLL count, dst
 
 
 // _m_pslldi
 //
-//	__m64 _m_pslldi(__m64 a, int imm8)
-//	MMX: pslld mm, imm8
-//	dst: an M register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m64 _m_pslldi(__m64 a, int imm8)
+//      MMX: pslld mm, imm8
+//      dst: an M register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define MMX_M_PSLLDI(dst, a, imm8) \
-	MOVQ a, dst; \
-	PSLLL $(imm8), dst
+        MOVQ a, dst                \
+        PSLLL $(imm8), dst
 
 
 // _m_psllq
 //
-//	__m64 _m_psllq(__m64 a, __m64 count)
-//	MMX: psllq mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	count: an M register
+//      __m64 _m_psllq(__m64 a, __m64 count)
+//      MMX: psllq mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      count: an M register
 #define MMX_M_PSLLQ(dst, a, count) \
-	MOVQ a, dst; \
-	PSLLQ count, dst
+        MOVQ a, dst                \
+        PSLLQ count, dst
 
 
 // _m_psllqi
 //
-//	__m64 _m_psllqi(__m64 a, int imm8)
-//	MMX: psllq mm, imm8
-//	dst: an M register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m64 _m_psllqi(__m64 a, int imm8)
+//      MMX: psllq mm, imm8
+//      dst: an M register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define MMX_M_PSLLQI(dst, a, imm8) \
-	MOVQ a, dst; \
-	PSLLQ $(imm8), dst
+        MOVQ a, dst                \
+        PSLLQ $(imm8), dst
 
 
 // _m_psraw
 //
-//	__m64 _m_psraw(__m64 a, __m64 count)
-//	MMX: psraw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	count: an M register
+//      __m64 _m_psraw(__m64 a, __m64 count)
+//      MMX: psraw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      count: an M register
 #define MMX_M_PSRAW(dst, a, count) \
-	MOVQ a, dst; \
-	PSRAW count, dst
+        MOVQ a, dst                \
+        PSRAW count, dst
 
 
 // _m_psrawi
 //
-//	__m64 _m_psrawi(__m64 a, int imm8)
-//	MMX: psraw mm, imm8
-//	dst: an M register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m64 _m_psrawi(__m64 a, int imm8)
+//      MMX: psraw mm, imm8
+//      dst: an M register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define MMX_M_PSRAWI(dst, a, imm8) \
-	MOVQ a, dst; \
-	PSRAW $(imm8), dst
+        MOVQ a, dst                \
+        PSRAW $(imm8), dst
 
 
 // _m_psrad
 //
-//	__m64 _m_psrad(__m64 a, __m64 count)
-//	MMX: psrad mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	count: an M register
+//      __m64 _m_psrad(__m64 a, __m64 count)
+//      MMX: psrad mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      count: an M register
 #define MMX_M_PSRAD(dst, a, count) \
-	MOVQ a, dst; \
-	PSRAL count, dst
+        MOVQ a, dst                \
+        PSRAL count, dst
 
 
 // _m_psradi
 //
-//	__m64 _m_psradi(__m64 a, int imm8)
-//	MMX: psrad mm, imm8
-//	dst: an M register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m64 _m_psradi(__m64 a, int imm8)
+//      MMX: psrad mm, imm8
+//      dst: an M register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define MMX_M_PSRADI(dst, a, imm8) \
-	MOVQ a, dst; \
-	PSRAL $(imm8), dst
+        MOVQ a, dst                \
+        PSRAL $(imm8), dst
 
 
 // _m_psrlw
 //
-//	__m64 _m_psrlw(__m64 a, __m64 count)
-//	MMX: psrlw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	count: an M register
+//      __m64 _m_psrlw(__m64 a, __m64 count)
+//      MMX: psrlw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      count: an M register
 #define MMX_M_PSRLW(dst, a, count) \
-	MOVQ a, dst; \
-	PSRLW count, dst
+        MOVQ a, dst                \
+        PSRLW count, dst
 
 
 // _m_psrlwi
 //
-//	__m64 _m_psrlwi(__m64 a, int imm8)
-//	MMX: psrlw mm, imm8
-//	dst: an M register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m64 _m_psrlwi(__m64 a, int imm8)
+//      MMX: psrlw mm, imm8
+//      dst: an M register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define MMX_M_PSRLWI(dst, a, imm8) \
-	MOVQ a, dst; \
-	PSRLW $(imm8), dst
+        MOVQ a, dst                \
+        PSRLW $(imm8), dst
 
 
 // _m_psrld
 //
-//	__m64 _m_psrld(__m64 a, __m64 count)
-//	MMX: psrld mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	count: an M register
+//      __m64 _m_psrld(__m64 a, __m64 count)
+//      MMX: psrld mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      count: an M register
 #define MMX_M_PSRLD(dst, a, count) \
-	MOVQ a, dst; \
-	PSRLL count, dst
+        MOVQ a, dst                \
+        PSRLL count, dst
 
 
 // _m_psrldi
 //
-//	__m64 _m_psrldi(__m64 a, int imm8)
-//	MMX: psrld mm, imm8
-//	dst: an M register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m64 _m_psrldi(__m64 a, int imm8)
+//      MMX: psrld mm, imm8
+//      dst: an M register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define MMX_M_PSRLDI(dst, a, imm8) \
-	MOVQ a, dst; \
-	PSRLL $(imm8), dst
+        MOVQ a, dst                \
+        PSRLL $(imm8), dst
 
 
 // _m_psrlq
 //
-//	__m64 _m_psrlq(__m64 a, __m64 count)
-//	MMX: psrlq mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	count: an M register
+//      __m64 _m_psrlq(__m64 a, __m64 count)
+//      MMX: psrlq mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      count: an M register
 #define MMX_M_PSRLQ(dst, a, count) \
-	MOVQ a, dst; \
-	PSRLQ count, dst
+        MOVQ a, dst                \
+        PSRLQ count, dst
 
 
 // _m_psrlqi
 //
-//	__m64 _m_psrlqi(__m64 a, int imm8)
-//	MMX: psrlq mm, imm8
-//	dst: an M register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m64 _m_psrlqi(__m64 a, int imm8)
+//      MMX: psrlq mm, imm8
+//      dst: an M register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define MMX_M_PSRLQI(dst, a, imm8) \
-	MOVQ a, dst; \
-	PSRLQ $(imm8), dst
+        MOVQ a, dst                \
+        PSRLQ $(imm8), dst
 
 
 // _mm_sll_pi16
 //
-//	__m64 _mm_sll_pi16(__m64 a, __m64 count)
-//	MMX: psllw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	count: an M register
+//      __m64 _mm_sll_pi16(__m64 a, __m64 count)
+//      MMX: psllw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      count: an M register
 #define MMX_MM_SLL_PI16(dst, a, count) \
-	MOVQ a, dst; \
-	PSLLW count, dst
+        MOVQ a, dst                    \
+        PSLLW count, dst
 
 
 // _mm_slli_pi16
 //
-//	__m64 _mm_slli_pi16(__m64 a, int imm8)
-//	MMX: psllw mm, imm8
-//	dst: an M register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m64 _mm_slli_pi16(__m64 a, int imm8)
+//      MMX: psllw mm, imm8
+//      dst: an M register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define MMX_MM_SLLI_PI16(dst, a, imm8) \
-	MOVQ a, dst; \
-	PSLLW $(imm8), dst
+        MOVQ a, dst                    \
+        PSLLW $(imm8), dst
 
 
 // _mm_sll_pi32
 //
-//	__m64 _mm_sll_pi32(__m64 a, __m64 count)
-//	MMX: pslld mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	count: an M register
+//      __m64 _mm_sll_pi32(__m64 a, __m64 count)
+//      MMX: pslld mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      count: an M register
 #define MMX_MM_SLL_PI32(dst, a, count) \
-	MOVQ a, dst; \
-	PSLLL count, dst
+        MOVQ a, dst                    \
+        PSLLL count, dst
 
 
 // _mm_slli_pi32
 //
-//	__m64 _mm_slli_pi32(__m64 a, int imm8)
-//	MMX: pslld mm, imm8
-//	dst: an M register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m64 _mm_slli_pi32(__m64 a, int imm8)
+//      MMX: pslld mm, imm8
+//      dst: an M register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define MMX_MM_SLLI_PI32(dst, a, imm8) \
-	MOVQ a, dst; \
-	PSLLL $(imm8), dst
+        MOVQ a, dst                    \
+        PSLLL $(imm8), dst
 
 
 // _mm_sll_si64
 //
-//	__m64 _mm_sll_si64(__m64 a, __m64 count)
-//	MMX: psllq mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	count: an M register
+//      __m64 _mm_sll_si64(__m64 a, __m64 count)
+//      MMX: psllq mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      count: an M register
 #define MMX_MM_SLL_SI64(dst, a, count) \
-	MOVQ a, dst; \
-	PSLLQ count, dst
+        MOVQ a, dst                    \
+        PSLLQ count, dst
 
 
 // _mm_slli_si64
 //
-//	__m64 _mm_slli_si64(__m64 a, int imm8)
-//	MMX: psllq mm, imm8
-//	dst: an M register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m64 _mm_slli_si64(__m64 a, int imm8)
+//      MMX: psllq mm, imm8
+//      dst: an M register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define MMX_MM_SLLI_SI64(dst, a, imm8) \
-	MOVQ a, dst; \
-	PSLLQ $(imm8), dst
+        MOVQ a, dst                    \
+        PSLLQ $(imm8), dst
 
 
 // _mm_sra_pi16
 //
-//	__m64 _mm_sra_pi16(__m64 a, __m64 count)
-//	MMX: psraw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	count: an M register
+//      __m64 _mm_sra_pi16(__m64 a, __m64 count)
+//      MMX: psraw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      count: an M register
 #define MMX_MM_SRA_PI16(dst, a, count) \
-	MOVQ a, dst; \
-	PSRAW count, dst
+        MOVQ a, dst                    \
+        PSRAW count, dst
 
 
 // _mm_srai_pi16
 //
-//	__m64 _mm_srai_pi16(__m64 a, int imm8)
-//	MMX: psraw mm, imm8
-//	dst: an M register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m64 _mm_srai_pi16(__m64 a, int imm8)
+//      MMX: psraw mm, imm8
+//      dst: an M register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define MMX_MM_SRAI_PI16(dst, a, imm8) \
-	MOVQ a, dst; \
-	PSRAW $(imm8), dst
+        MOVQ a, dst                    \
+        PSRAW $(imm8), dst
 
 
 // _mm_sra_pi32
 //
-//	__m64 _mm_sra_pi32(__m64 a, __m64 count)
-//	MMX: psrad mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	count: an M register
+//      __m64 _mm_sra_pi32(__m64 a, __m64 count)
+//      MMX: psrad mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      count: an M register
 #define MMX_MM_SRA_PI32(dst, a, count) \
-	MOVQ a, dst; \
-	PSRAL count, dst
+        MOVQ a, dst                    \
+        PSRAL count, dst
 
 
 // _mm_srai_pi32
 //
-//	__m64 _mm_srai_pi32(__m64 a, int imm8)
-//	MMX: psrad mm, imm8
-//	dst: an M register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m64 _mm_srai_pi32(__m64 a, int imm8)
+//      MMX: psrad mm, imm8
+//      dst: an M register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define MMX_MM_SRAI_PI32(dst, a, imm8) \
-	MOVQ a, dst; \
-	PSRAL $(imm8), dst
+        MOVQ a, dst                    \
+        PSRAL $(imm8), dst
 
 
 // _mm_srl_pi16
 //
-//	__m64 _mm_srl_pi16(__m64 a, __m64 count)
-//	MMX: psrlw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	count: an M register
+//      __m64 _mm_srl_pi16(__m64 a, __m64 count)
+//      MMX: psrlw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      count: an M register
 #define MMX_MM_SRL_PI16(dst, a, count) \
-	MOVQ a, dst; \
-	PSRLW count, dst
+        MOVQ a, dst                    \
+        PSRLW count, dst
 
 
 // _mm_srli_pi16
 //
-//	__m64 _mm_srli_pi16(__m64 a, int imm8)
-//	MMX: psrlw mm, imm8
-//	dst: an M register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m64 _mm_srli_pi16(__m64 a, int imm8)
+//      MMX: psrlw mm, imm8
+//      dst: an M register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define MMX_MM_SRLI_PI16(dst, a, imm8) \
-	MOVQ a, dst; \
-	PSRLW $(imm8), dst
+        MOVQ a, dst                    \
+        PSRLW $(imm8), dst
 
 
 // _mm_srl_pi32
 //
-//	__m64 _mm_srl_pi32(__m64 a, __m64 count)
-//	MMX: psrld mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	count: an M register
+//      __m64 _mm_srl_pi32(__m64 a, __m64 count)
+//      MMX: psrld mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      count: an M register
 #define MMX_MM_SRL_PI32(dst, a, count) \
-	MOVQ a, dst; \
-	PSRLL count, dst
+        MOVQ a, dst                    \
+        PSRLL count, dst
 
 
 // _mm_srli_pi32
 //
-//	__m64 _mm_srli_pi32(__m64 a, int imm8)
-//	MMX: psrld mm, imm8
-//	dst: an M register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m64 _mm_srli_pi32(__m64 a, int imm8)
+//      MMX: psrld mm, imm8
+//      dst: an M register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define MMX_MM_SRLI_PI32(dst, a, imm8) \
-	MOVQ a, dst; \
-	PSRLL $(imm8), dst
+        MOVQ a, dst                    \
+        PSRLL $(imm8), dst
 
 
 // _mm_srl_si64
 //
-//	__m64 _mm_srl_si64(__m64 a, __m64 count)
-//	MMX: psrlq mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	count: an M register
+//      __m64 _mm_srl_si64(__m64 a, __m64 count)
+//      MMX: psrlq mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      count: an M register
 #define MMX_MM_SRL_SI64(dst, a, count) \
-	MOVQ a, dst; \
-	PSRLQ count, dst
+        MOVQ a, dst                    \
+        PSRLQ count, dst
 
 
 // _mm_srli_si64
 //
-//	__m64 _mm_srli_si64(__m64 a, int imm8)
-//	MMX: psrlq mm, imm8
-//	dst: an M register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m64 _mm_srli_si64(__m64 a, int imm8)
+//      MMX: psrlq mm, imm8
+//      dst: an M register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define MMX_MM_SRLI_SI64(dst, a, imm8) \
-	MOVQ a, dst; \
-	PSRLQ $(imm8), dst
+        MOVQ a, dst                    \
+        PSRLQ $(imm8), dst
 
 
 // _m_pand
 //
-//	__m64 _m_pand(__m64 a, __m64 b)
-//	MMX: pand mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an M register
+//      __m64 _m_pand(__m64 a, __m64 b)
+//      MMX: pand mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an M register
 #define MMX_M_PAND(dst, a, b) \
-	MOVQ a, dst; \
-	PAND b, dst
+        MOVQ a, dst           \
+        PAND b, dst
 
 
 // _m_pandn
 //
-//	__m64 _m_pandn(__m64 a, __m64 b)
-//	MMX: pandn mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an M register
+//      __m64 _m_pandn(__m64 a, __m64 b)
+//      MMX: pandn mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an M register
 #define MMX_M_PANDN(dst, a, b) \
-	MOVQ a, dst; \
-	PANDN b, dst
+        MOVQ a, dst            \
+        PANDN b, dst
 
 
 // _m_por
 //
-//	__m64 _m_por(__m64 a, __m64 b)
-//	MMX: por mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an M register
+//      __m64 _m_por(__m64 a, __m64 b)
+//      MMX: por mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an M register
 #define MMX_M_POR(dst, a, b) \
-	MOVQ a, dst; \
-	POR b, dst
+        MOVQ a, dst          \
+        POR b, dst
 
 
 // _m_pxor
 //
-//	__m64 _m_pxor(__m64 a, __m64 b)
-//	MMX: pxor mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an M register
+//      __m64 _m_pxor(__m64 a, __m64 b)
+//      MMX: pxor mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an M register
 #define MMX_M_PXOR(dst, a, b) \
-	MOVQ a, dst; \
-	PXOR b, dst
+        MOVQ a, dst           \
+        PXOR b, dst
 
 
 // _mm_and_si64
 //
-//	__m64 _mm_and_si64(__m64 a, __m64 b)
-//	MMX: pand mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an M register
+//      __m64 _mm_and_si64(__m64 a, __m64 b)
+//      MMX: pand mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an M register
 #define MMX_MM_AND_SI64(dst, a, b) \
-	MOVQ a, dst; \
-	PAND b, dst
+        MOVQ a, dst                \
+        PAND b, dst
 
 
 // _mm_andnot_si64
 //
-//	__m64 _mm_andnot_si64(__m64 a, __m64 b)
-//	MMX: pandn mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an M register
+//      __m64 _mm_andnot_si64(__m64 a, __m64 b)
+//      MMX: pandn mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an M register
 #define MMX_MM_ANDNOT_SI64(dst, a, b) \
-	MOVQ a, dst; \
-	PANDN b, dst
+        MOVQ a, dst                   \
+        PANDN b, dst
 
 
 // _mm_or_si64
 //
-//	__m64 _mm_or_si64(__m64 a, __m64 b)
-//	MMX: por mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an M register
+//      __m64 _mm_or_si64(__m64 a, __m64 b)
+//      MMX: por mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an M register
 #define MMX_MM_OR_SI64(dst, a, b) \
-	MOVQ a, dst; \
-	POR b, dst
+        MOVQ a, dst               \
+        POR b, dst
 
 
 // _mm_xor_si64
 //
-//	__m64 _mm_xor_si64(__m64 a, __m64 b)
-//	MMX: pxor mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an M register
+//      __m64 _mm_xor_si64(__m64 a, __m64 b)
+//      MMX: pxor mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an M register
 #define MMX_MM_XOR_SI64(dst, a, b) \
-	MOVQ a, dst; \
-	PXOR b, dst
+        MOVQ a, dst                \
+        PXOR b, dst
 
 
 // _m_pcmpeqb
 //
-//	__m64 _m_pcmpeqb(__m64 a, __m64 b)
-//	MMX: pcmpeqb mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_pcmpeqb(__m64 a, __m64 b)
+//      MMX: pcmpeqb mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PCMPEQB(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PCMPEQB t0, dst
+        MOVQ a, dst                  \
+        MOVQ b, t0                   \
+        PCMPEQB t0, dst
 
 
 // _m_pcmpeqw
 //
-//	__m64 _m_pcmpeqw(__m64 a, __m64 b)
-//	MMX: pcmpeqw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_pcmpeqw(__m64 a, __m64 b)
+//      MMX: pcmpeqw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PCMPEQW(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PCMPEQW t0, dst
+        MOVQ a, dst                  \
+        MOVQ b, t0                   \
+        PCMPEQW t0, dst
 
 
 // _m_pcmpeqd
 //
-//	__m64 _m_pcmpeqd(__m64 a, __m64 b)
-//	MMX: pcmpeqd mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_pcmpeqd(__m64 a, __m64 b)
+//      MMX: pcmpeqd mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PCMPEQD(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PCMPEQL t0, dst
+        MOVQ a, dst                  \
+        MOVQ b, t0                   \
+        PCMPEQL t0, dst
 
 
 // _m_pcmpgtb
 //
-//	__m64 _m_pcmpgtb(__m64 a, __m64 b)
-//	MMX: pcmpgtb mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_pcmpgtb(__m64 a, __m64 b)
+//      MMX: pcmpgtb mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PCMPGTB(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PCMPGTB t0, dst
+        MOVQ a, dst                  \
+        MOVQ b, t0                   \
+        PCMPGTB t0, dst
 
 
 // _m_pcmpgtw
 //
-//	__m64 _m_pcmpgtw(__m64 a, __m64 b)
-//	MMX: pcmpgtw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_pcmpgtw(__m64 a, __m64 b)
+//      MMX: pcmpgtw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PCMPGTW(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PCMPGTW t0, dst
+        MOVQ a, dst                  \
+        MOVQ b, t0                   \
+        PCMPGTW t0, dst
 
 
 // _m_pcmpgtd
 //
-//	__m64 _m_pcmpgtd(__m64 a, __m64 b)
-//	MMX: pcmpgtd mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_pcmpgtd(__m64 a, __m64 b)
+//      MMX: pcmpgtd mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_M_PCMPGTD(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PCMPGTL t0, dst
+        MOVQ a, dst                  \
+        MOVQ b, t0                   \
+        PCMPGTL t0, dst
 
 
 // _mm_cmpeq_pi8
 //
-//	__m64 _mm_cmpeq_pi8(__m64 a, __m64 b)
-//	MMX: pcmpeqb mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_cmpeq_pi8(__m64 a, __m64 b)
+//      MMX: pcmpeqb mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_CMPEQ_PI8(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PCMPEQB t0, dst
+        MOVQ a, dst                     \
+        MOVQ b, t0                      \
+        PCMPEQB t0, dst
 
 
 // _mm_cmpeq_pi16
 //
-//	__m64 _mm_cmpeq_pi16(__m64 a, __m64 b)
-//	MMX: pcmpeqw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_cmpeq_pi16(__m64 a, __m64 b)
+//      MMX: pcmpeqw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_CMPEQ_PI16(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PCMPEQW t0, dst
+        MOVQ a, dst                      \
+        MOVQ b, t0                       \
+        PCMPEQW t0, dst
 
 
 // _mm_cmpeq_pi32
 //
-//	__m64 _mm_cmpeq_pi32(__m64 a, __m64 b)
-//	MMX: pcmpeqd mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_cmpeq_pi32(__m64 a, __m64 b)
+//      MMX: pcmpeqd mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_CMPEQ_PI32(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PCMPEQL t0, dst
+        MOVQ a, dst                      \
+        MOVQ b, t0                       \
+        PCMPEQL t0, dst
 
 
 // _mm_cmpgt_pi8
 //
-//	__m64 _mm_cmpgt_pi8(__m64 a, __m64 b)
-//	MMX: pcmpgtb mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_cmpgt_pi8(__m64 a, __m64 b)
+//      MMX: pcmpgtb mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_CMPGT_PI8(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PCMPGTB t0, dst
+        MOVQ a, dst                     \
+        MOVQ b, t0                      \
+        PCMPGTB t0, dst
 
 
 // _mm_cmpgt_pi16
 //
-//	__m64 _mm_cmpgt_pi16(__m64 a, __m64 b)
-//	MMX: pcmpgtw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_cmpgt_pi16(__m64 a, __m64 b)
+//      MMX: pcmpgtw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_CMPGT_PI16(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PCMPGTW t0, dst
+        MOVQ a, dst                      \
+        MOVQ b, t0                       \
+        PCMPGTW t0, dst
 
 
 // _mm_cmpgt_pi32
 //
-//	__m64 _mm_cmpgt_pi32(__m64 a, __m64 b)
-//	MMX: pcmpgtd mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_cmpgt_pi32(__m64 a, __m64 b)
+//      MMX: pcmpgtd mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define MMX_MM_CMPGT_PI32(dst, a, b, t0) \
-	MOVQ a, dst; \
-	MOVQ b, t0; \
-	PCMPGTL t0, dst
+        MOVQ a, dst                      \
+        MOVQ b, t0                       \
+        PCMPGTL t0, dst
 
 
 // _mm_setzero_si64
 //
-//	__m64 _mm_setzero_si64()
-//	MMX: pxor mm, mm
-//	dst: an X register; it gets the result
+//      __m64 _mm_setzero_si64()
+//      MMX: pxor mm, mm
+//      dst: an X register; it gets the result
 #define MMX_MM_SETZERO_SI64(dst) XORPS dst, dst
 
 
 // _mm_set_pi32
 //
-//	__m64 _mm_set_pi32(int e1, int e0)
-//	MMX: a sequence
-//	dst: an X register; it gets the result
-//	e1: a general register
-//	e0: a general register
-//	t0: an X register
+//      __m64 _mm_set_pi32(int e1, int e0)
+//      MMX: a sequence
+//      dst: an X register; it gets the result
+//      e1: a general register
+//      e0: a general register
+//      t0: an X register
 #define MMX_MM_SET_PI32(dst, e1, e0, t0) \
-	MOVL e1, t0; \
-	MOVL e0, dst; \
-	PUNPCKLLQ t0, dst
+        MOVL e1, t0                      \
+        MOVL e0, dst                     \
+        PUNPCKLLQ t0, dst
 
 
 // _mm_set_pi16
 //
-//	__m64 _mm_set_pi16(short e3, short e2, short e1, short e0)
-//	MMX: a sequence
-//	dst: an X register; it gets the result
-//	e3: a general register
-//	e2: a general register
-//	e1: a general register
-//	e0: a general register
+//      __m64 _mm_set_pi16(short e3, short e2, short e1, short e0)
+//      MMX: a sequence
+//      dst: an X register; it gets the result
+//      e3: a general register
+//      e2: a general register
+//      e1: a general register
+//      e0: a general register
 #define MMX_MM_SET_PI16(dst, e3, e2, e1, e0) \
-	MOVL e0, dst; \
-	PINSRW $1, e1, dst; \
-	PINSRW $2, e2, dst; \
-	PINSRW $3, e3, dst
+        MOVL e0, dst                         \
+        PINSRW $1, e1, dst                   \
+        PINSRW $2, e2, dst                   \
+        PINSRW $3, e3, dst
 
 
 // _mm_set1_pi32
 //
-//	__m64 _mm_set1_pi32(int a)
-//	MMX: a sequence
-//	dst: an X register; it gets the result
-//	a: a general register
+//      __m64 _mm_set1_pi32(int a)
+//      MMX: a sequence
+//      dst: an X register; it gets the result
+//      a: a general register
 #define MMX_MM_SET1_PI32(dst, a) \
-	MOVL a, dst; \
-	PSHUFD $80, dst, dst
+        MOVL a, dst              \
+        PSHUFD $80, dst, dst
 
 
 // _mm_set1_pi16
 //
-//	__m64 _mm_set1_pi16(short a)
-//	MMX: a sequence
-//	dst: an X register; it gets the result
-//	a: a general register
+//      __m64 _mm_set1_pi16(short a)
+//      MMX: a sequence
+//      dst: an X register; it gets the result
+//      a: a general register
 #define MMX_MM_SET1_PI16(dst, a) \
-	MOVL a, dst; \
-	PSHUFLW $0, dst, dst
+        MOVL a, dst              \
+        PSHUFLW $0, dst, dst
 
 
 // _mm_set1_pi8
 //
-//	__m64 _mm_set1_pi8(char a)
-//	MMX: a sequence
-//	dst: an X register; it gets the result
-//	a: a general register
+//      __m64 _mm_set1_pi8(char a)
+//      MMX: a sequence
+//      dst: an X register; it gets the result
+//      a: a general register
 #define MMX_MM_SET1_PI8(dst, a) \
-	MOVL a, dst; \
-	PUNPCKLBW dst, dst; \
-	PSHUFLW $0, dst, dst
+        MOVL a, dst             \
+        PUNPCKLBW dst, dst      \
+        PSHUFLW $0, dst, dst
 
 
 // _mm_setr_pi32
 //
-//	__m64 _mm_setr_pi32(int e1, int e0)
-//	MMX: a sequence
-//	dst: an X register; it gets the result
-//	e1: a general register
-//	e0: a general register
-//	t0: an X register
+//      __m64 _mm_setr_pi32(int e1, int e0)
+//      MMX: a sequence
+//      dst: an X register; it gets the result
+//      e1: a general register
+//      e0: a general register
+//      t0: an X register
 #define MMX_MM_SETR_PI32(dst, e1, e0, t0) \
-	MOVL e0, t0; \
-	MOVL e1, dst; \
-	PUNPCKLLQ t0, dst
+        MOVL e0, t0                       \
+        MOVL e1, dst                      \
+        PUNPCKLLQ t0, dst
 
 
 // _mm_setr_pi16
 //
-//	__m64 _mm_setr_pi16(short e3, short e2, short e1, short e0)
-//	MMX: a sequence
-//	dst: an X register; it gets the result
-//	e3: a general register
-//	e2: a general register
-//	e1: a general register
-//	e0: a general register
+//      __m64 _mm_setr_pi16(short e3, short e2, short e1, short e0)
+//      MMX: a sequence
+//      dst: an X register; it gets the result
+//      e3: a general register
+//      e2: a general register
+//      e1: a general register
+//      e0: a general register
 #define MMX_MM_SETR_PI16(dst, e3, e2, e1, e0) \
-	MOVL e3, dst; \
-	PINSRW $1, e2, dst; \
-	PINSRW $2, e1, dst; \
-	PINSRW $3, e0, dst
+        MOVL e3, dst                          \
+        PINSRW $1, e2, dst                    \
+        PINSRW $2, e1, dst                    \
+        PINSRW $3, e0, dst
 

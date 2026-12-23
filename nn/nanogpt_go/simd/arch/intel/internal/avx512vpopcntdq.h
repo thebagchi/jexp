@@ -41,290 +41,290 @@
 
 // _mm256_maskz_popcnt_epi64
 //
-//	__m256i _mm256_maskz_popcnt_epi64(__mmask8 k, __m256i a)
-//	AVX512VPOPCNTDQ, AVX512VL: vpopcntq ymm {z}, ymm
-//	dst: a Y register; it gets the result
-//	k: a K register
-//	a: a Y register
+//      __m256i _mm256_maskz_popcnt_epi64(__mmask8 k, __m256i a)
+//      AVX512VPOPCNTDQ, AVX512VL: vpopcntq ymm {z}, ymm
+//      dst: a Y register; it gets the result
+//      k: a K register
+//      a: a Y register
 #define AVX512VPOPCNTDQ_MM256_MASKZ_POPCNT_EPI64(dst, k, a) VPOPCNTQ.Z a, k, dst
 
 
 // _mm256_mask_popcnt_epi64
 //
-//	__m256i _mm256_mask_popcnt_epi64(__m256i src, __mmask8 k, __m256i a)
-//	AVX512VPOPCNTDQ, AVX512VL: vpopcntq ymm {k}, ymm
-//	src: a Y register; it gets the result
-//	k: a K register
-//	a: a Y register
+//      __m256i _mm256_mask_popcnt_epi64(__m256i src, __mmask8 k, __m256i a)
+//      AVX512VPOPCNTDQ, AVX512VL: vpopcntq ymm {k}, ymm
+//      src: a Y register; it gets the result
+//      k: a K register
+//      a: a Y register
 #define AVX512VPOPCNTDQ_MM256_MASK_POPCNT_EPI64(src, k, a) VPOPCNTQ a, k, src
 
 
 // _mm256_popcnt_epi64
 //
-//	__m256i _mm256_popcnt_epi64(__m256i a)
-//	AVX512VPOPCNTDQ, AVX512VL: vpopcntq ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
+//      __m256i _mm256_popcnt_epi64(__m256i a)
+//      AVX512VPOPCNTDQ, AVX512VL: vpopcntq ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
 #define AVX512VPOPCNTDQ_MM256_POPCNT_EPI64(dst, a) VPOPCNTQ a, dst
 
 
 // _mm_maskz_popcnt_epi64
 //
-//	__m128i _mm_maskz_popcnt_epi64(__mmask8 k, __m128i a)
-//	AVX512VPOPCNTDQ, AVX512VL: vpopcntq xmm {z}, xmm
-//	dst: an X register; it gets the result
-//	k: a K register
-//	a: an X register
+//      __m128i _mm_maskz_popcnt_epi64(__mmask8 k, __m128i a)
+//      AVX512VPOPCNTDQ, AVX512VL: vpopcntq xmm {z}, xmm
+//      dst: an X register; it gets the result
+//      k: a K register
+//      a: an X register
 #define AVX512VPOPCNTDQ_MM_MASKZ_POPCNT_EPI64(dst, k, a) VPOPCNTQ.Z a, k, dst
 
 
 // _mm_mask_popcnt_epi64
 //
-//	__m128i _mm_mask_popcnt_epi64(__m128i src, __mmask8 k, __m128i a)
-//	AVX512VPOPCNTDQ, AVX512VL: vpopcntq xmm {k}, xmm
-//	src: an X register; it gets the result
-//	k: a K register
-//	a: an X register
+//      __m128i _mm_mask_popcnt_epi64(__m128i src, __mmask8 k, __m128i a)
+//      AVX512VPOPCNTDQ, AVX512VL: vpopcntq xmm {k}, xmm
+//      src: an X register; it gets the result
+//      k: a K register
+//      a: an X register
 #define AVX512VPOPCNTDQ_MM_MASK_POPCNT_EPI64(src, k, a) VPOPCNTQ a, k, src
 
 
 // _mm_popcnt_epi64
 //
-//	__m128i _mm_popcnt_epi64(__m128i a)
-//	AVX512VPOPCNTDQ, AVX512VL: vpopcntq xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_popcnt_epi64(__m128i a)
+//      AVX512VPOPCNTDQ, AVX512VL: vpopcntq xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define AVX512VPOPCNTDQ_MM_POPCNT_EPI64(dst, a) VPOPCNTQ a, dst
 
 
 // _mm256_popcnt_epi32
 //
-//	__m256i _mm256_popcnt_epi32(__m256i a)
-//	AVX512VPOPCNTDQ, AVX512VL: vpopcntd ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
+//      __m256i _mm256_popcnt_epi32(__m256i a)
+//      AVX512VPOPCNTDQ, AVX512VL: vpopcntd ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
 #define AVX512VPOPCNTDQ_MM256_POPCNT_EPI32(dst, a) VPOPCNTD a, dst
 
 
 // _mm256_popcnt_epi32
 //
-//	__m256i _mm256_popcnt_epi32(__m256i a)
-//	AVX512VPOPCNTDQ, AVX512VL: vpopcntd ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
+//      __m256i _mm256_popcnt_epi32(__m256i a)
+//      AVX512VPOPCNTDQ, AVX512VL: vpopcntd ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
 #define AVX512VPOPCNTDQ_MM256_POPCNT_EPI32_VEX(dst, a) VPOPCNTD a, dst
 
 
 // _mm256_mask_popcnt_epi32
 //
-//	__m256i _mm256_mask_popcnt_epi32(__m256i src, __mmask8 k, __m256i a)
-//	AVX512VPOPCNTDQ, AVX512VL: vpopcntd ymm {k}, ymm
-//	src: a Y register; it gets the result
-//	k: a K register
-//	a: a Y register
+//      __m256i _mm256_mask_popcnt_epi32(__m256i src, __mmask8 k, __m256i a)
+//      AVX512VPOPCNTDQ, AVX512VL: vpopcntd ymm {k}, ymm
+//      src: a Y register; it gets the result
+//      k: a K register
+//      a: a Y register
 #define AVX512VPOPCNTDQ_MM256_MASK_POPCNT_EPI32(src, k, a) VPOPCNTD a, k, src
 
 
 // _mm256_mask_popcnt_epi32
 //
-//	__m256i _mm256_mask_popcnt_epi32(__m256i src, __mmask8 k, __m256i a)
-//	AVX512VPOPCNTDQ, AVX512VL: vpopcntd ymm {k}, ymm
-//	src: a Y register; it gets the result
-//	k: a K register
-//	a: a Y register
+//      __m256i _mm256_mask_popcnt_epi32(__m256i src, __mmask8 k, __m256i a)
+//      AVX512VPOPCNTDQ, AVX512VL: vpopcntd ymm {k}, ymm
+//      src: a Y register; it gets the result
+//      k: a K register
+//      a: a Y register
 #define AVX512VPOPCNTDQ_MM256_MASK_POPCNT_EPI32_VEX(src, k, a) VPOPCNTD a, k, src
 
 
 // _mm256_maskz_popcnt_epi32
 //
-//	__m256i _mm256_maskz_popcnt_epi32(__mmask8 k, __m256i a)
-//	AVX512VPOPCNTDQ, AVX512VL: vpopcntd ymm {z}, ymm
-//	dst: a Y register; it gets the result
-//	k: a K register
-//	a: a Y register
+//      __m256i _mm256_maskz_popcnt_epi32(__mmask8 k, __m256i a)
+//      AVX512VPOPCNTDQ, AVX512VL: vpopcntd ymm {z}, ymm
+//      dst: a Y register; it gets the result
+//      k: a K register
+//      a: a Y register
 #define AVX512VPOPCNTDQ_MM256_MASKZ_POPCNT_EPI32(dst, k, a) VPOPCNTD.Z a, k, dst
 
 
 // _mm256_maskz_popcnt_epi32
 //
-//	__m256i _mm256_maskz_popcnt_epi32(__mmask8 k, __m256i a)
-//	AVX512VPOPCNTDQ, AVX512VL: vpopcntd ymm {z}, ymm
-//	dst: a Y register; it gets the result
-//	k: a K register
-//	a: a Y register
+//      __m256i _mm256_maskz_popcnt_epi32(__mmask8 k, __m256i a)
+//      AVX512VPOPCNTDQ, AVX512VL: vpopcntd ymm {z}, ymm
+//      dst: a Y register; it gets the result
+//      k: a K register
+//      a: a Y register
 #define AVX512VPOPCNTDQ_MM256_MASKZ_POPCNT_EPI32_VEX(dst, k, a) VPOPCNTD.Z a, k, dst
 
 
 // _mm_popcnt_epi32
 //
-//	__m128i _mm_popcnt_epi32(__m128i a)
-//	AVX512VPOPCNTDQ, AVX512VL: vpopcntd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_popcnt_epi32(__m128i a)
+//      AVX512VPOPCNTDQ, AVX512VL: vpopcntd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define AVX512VPOPCNTDQ_MM_POPCNT_EPI32(dst, a) VPOPCNTD a, dst
 
 
 // _mm_popcnt_epi32
 //
-//	__m128i _mm_popcnt_epi32(__m128i a)
-//	AVX512VPOPCNTDQ, AVX512VL: vpopcntd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128i _mm_popcnt_epi32(__m128i a)
+//      AVX512VPOPCNTDQ, AVX512VL: vpopcntd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define AVX512VPOPCNTDQ_MM_POPCNT_EPI32_VEX(dst, a) VPOPCNTD a, dst
 
 
 // _mm_mask_popcnt_epi32
 //
-//	__m128i _mm_mask_popcnt_epi32(__m128i src, __mmask8 k, __m128i a)
-//	AVX512VPOPCNTDQ, AVX512VL: vpopcntd xmm {k}, xmm
-//	src: an X register; it gets the result
-//	k: a K register
-//	a: an X register
+//      __m128i _mm_mask_popcnt_epi32(__m128i src, __mmask8 k, __m128i a)
+//      AVX512VPOPCNTDQ, AVX512VL: vpopcntd xmm {k}, xmm
+//      src: an X register; it gets the result
+//      k: a K register
+//      a: an X register
 #define AVX512VPOPCNTDQ_MM_MASK_POPCNT_EPI32(src, k, a) VPOPCNTD a, k, src
 
 
 // _mm_mask_popcnt_epi32
 //
-//	__m128i _mm_mask_popcnt_epi32(__m128i src, __mmask8 k, __m128i a)
-//	AVX512VPOPCNTDQ, AVX512VL: vpopcntd xmm {k}, xmm
-//	src: an X register; it gets the result
-//	k: a K register
-//	a: an X register
+//      __m128i _mm_mask_popcnt_epi32(__m128i src, __mmask8 k, __m128i a)
+//      AVX512VPOPCNTDQ, AVX512VL: vpopcntd xmm {k}, xmm
+//      src: an X register; it gets the result
+//      k: a K register
+//      a: an X register
 #define AVX512VPOPCNTDQ_MM_MASK_POPCNT_EPI32_VEX(src, k, a) VPOPCNTD a, k, src
 
 
 // _mm_maskz_popcnt_epi32
 //
-//	__m128i _mm_maskz_popcnt_epi32(__mmask8 k, __m128i a)
-//	AVX512VPOPCNTDQ, AVX512VL: vpopcntd xmm {z}, xmm
-//	dst: an X register; it gets the result
-//	k: a K register
-//	a: an X register
+//      __m128i _mm_maskz_popcnt_epi32(__mmask8 k, __m128i a)
+//      AVX512VPOPCNTDQ, AVX512VL: vpopcntd xmm {z}, xmm
+//      dst: an X register; it gets the result
+//      k: a K register
+//      a: an X register
 #define AVX512VPOPCNTDQ_MM_MASKZ_POPCNT_EPI32(dst, k, a) VPOPCNTD.Z a, k, dst
 
 
 // _mm_maskz_popcnt_epi32
 //
-//	__m128i _mm_maskz_popcnt_epi32(__mmask8 k, __m128i a)
-//	AVX512VPOPCNTDQ, AVX512VL: vpopcntd xmm {z}, xmm
-//	dst: an X register; it gets the result
-//	k: a K register
-//	a: an X register
+//      __m128i _mm_maskz_popcnt_epi32(__mmask8 k, __m128i a)
+//      AVX512VPOPCNTDQ, AVX512VL: vpopcntd xmm {z}, xmm
+//      dst: an X register; it gets the result
+//      k: a K register
+//      a: an X register
 #define AVX512VPOPCNTDQ_MM_MASKZ_POPCNT_EPI32_VEX(dst, k, a) VPOPCNTD.Z a, k, dst
 
 
 // _mm512_popcnt_epi32
 //
-//	__m512i _mm512_popcnt_epi32(__m512i a)
-//	AVX512VPOPCNTDQ: vpopcntd zmm, zmm
-//	dst: a Z register; it gets the result
-//	a: a Z register
+//      __m512i _mm512_popcnt_epi32(__m512i a)
+//      AVX512VPOPCNTDQ: vpopcntd zmm, zmm
+//      dst: a Z register; it gets the result
+//      a: a Z register
 #define AVX512VPOPCNTDQ_MM512_POPCNT_EPI32(dst, a) VPOPCNTD a, dst
 
 
 // _mm512_popcnt_epi32
 //
-//	__m512i _mm512_popcnt_epi32(__m512i a)
-//	AVX512VPOPCNTDQ: vpopcntd zmm, zmm
-//	dst: a Z register; it gets the result
-//	a: a Z register
+//      __m512i _mm512_popcnt_epi32(__m512i a)
+//      AVX512VPOPCNTDQ: vpopcntd zmm, zmm
+//      dst: a Z register; it gets the result
+//      a: a Z register
 #define AVX512VPOPCNTDQ_MM512_POPCNT_EPI32_VEX(dst, a) VPOPCNTD a, dst
 
 
 // _mm512_mask_popcnt_epi32
 //
-//	__m512i _mm512_mask_popcnt_epi32(__m512i src, __mmask16 k, __m512i a)
-//	AVX512VPOPCNTDQ: vpopcntd zmm {k}, zmm
-//	src: a Z register; it gets the result
-//	k: a K register
-//	a: a Z register
+//      __m512i _mm512_mask_popcnt_epi32(__m512i src, __mmask16 k, __m512i a)
+//      AVX512VPOPCNTDQ: vpopcntd zmm {k}, zmm
+//      src: a Z register; it gets the result
+//      k: a K register
+//      a: a Z register
 #define AVX512VPOPCNTDQ_MM512_MASK_POPCNT_EPI32(src, k, a) VPOPCNTD a, k, src
 
 
 // _mm512_mask_popcnt_epi32
 //
-//	__m512i _mm512_mask_popcnt_epi32(__m512i src, __mmask16 k, __m512i a)
-//	AVX512VPOPCNTDQ: vpopcntd zmm {k}, zmm
-//	src: a Z register; it gets the result
-//	k: a K register
-//	a: a Z register
+//      __m512i _mm512_mask_popcnt_epi32(__m512i src, __mmask16 k, __m512i a)
+//      AVX512VPOPCNTDQ: vpopcntd zmm {k}, zmm
+//      src: a Z register; it gets the result
+//      k: a K register
+//      a: a Z register
 #define AVX512VPOPCNTDQ_MM512_MASK_POPCNT_EPI32_VEX(src, k, a) VPOPCNTD a, k, src
 
 
 // _mm512_maskz_popcnt_epi32
 //
-//	__m512i _mm512_maskz_popcnt_epi32(__mmask16 k, __m512i a)
-//	AVX512VPOPCNTDQ: vpopcntd zmm {z}, zmm
-//	dst: a Z register; it gets the result
-//	k: a K register
-//	a: a Z register
+//      __m512i _mm512_maskz_popcnt_epi32(__mmask16 k, __m512i a)
+//      AVX512VPOPCNTDQ: vpopcntd zmm {z}, zmm
+//      dst: a Z register; it gets the result
+//      k: a K register
+//      a: a Z register
 #define AVX512VPOPCNTDQ_MM512_MASKZ_POPCNT_EPI32(dst, k, a) VPOPCNTD.Z a, k, dst
 
 
 // _mm512_maskz_popcnt_epi32
 //
-//	__m512i _mm512_maskz_popcnt_epi32(__mmask16 k, __m512i a)
-//	AVX512VPOPCNTDQ: vpopcntd zmm {z}, zmm
-//	dst: a Z register; it gets the result
-//	k: a K register
-//	a: a Z register
+//      __m512i _mm512_maskz_popcnt_epi32(__mmask16 k, __m512i a)
+//      AVX512VPOPCNTDQ: vpopcntd zmm {z}, zmm
+//      dst: a Z register; it gets the result
+//      k: a K register
+//      a: a Z register
 #define AVX512VPOPCNTDQ_MM512_MASKZ_POPCNT_EPI32_VEX(dst, k, a) VPOPCNTD.Z a, k, dst
 
 
 // _mm512_popcnt_epi64
 //
-//	__m512i _mm512_popcnt_epi64(__m512i a)
-//	AVX512VPOPCNTDQ: vpopcntq zmm, zmm
-//	dst: a Z register; it gets the result
-//	a: a Z register
+//      __m512i _mm512_popcnt_epi64(__m512i a)
+//      AVX512VPOPCNTDQ: vpopcntq zmm, zmm
+//      dst: a Z register; it gets the result
+//      a: a Z register
 #define AVX512VPOPCNTDQ_MM512_POPCNT_EPI64(dst, a) VPOPCNTQ a, dst
 
 
 // _mm512_popcnt_epi64
 //
-//	__m512i _mm512_popcnt_epi64(__m512i a)
-//	AVX512VPOPCNTDQ: vpopcntq zmm, zmm
-//	dst: a Z register; it gets the result
-//	a: a Z register
+//      __m512i _mm512_popcnt_epi64(__m512i a)
+//      AVX512VPOPCNTDQ: vpopcntq zmm, zmm
+//      dst: a Z register; it gets the result
+//      a: a Z register
 #define AVX512VPOPCNTDQ_MM512_POPCNT_EPI64_VEX(dst, a) VPOPCNTQ a, dst
 
 
 // _mm512_mask_popcnt_epi64
 //
-//	__m512i _mm512_mask_popcnt_epi64(__m512i src, __mmask8 k, __m512i a)
-//	AVX512VPOPCNTDQ: vpopcntq zmm {k}, zmm
-//	src: a Z register; it gets the result
-//	k: a K register
-//	a: a Z register
+//      __m512i _mm512_mask_popcnt_epi64(__m512i src, __mmask8 k, __m512i a)
+//      AVX512VPOPCNTDQ: vpopcntq zmm {k}, zmm
+//      src: a Z register; it gets the result
+//      k: a K register
+//      a: a Z register
 #define AVX512VPOPCNTDQ_MM512_MASK_POPCNT_EPI64(src, k, a) VPOPCNTQ a, k, src
 
 
 // _mm512_mask_popcnt_epi64
 //
-//	__m512i _mm512_mask_popcnt_epi64(__m512i src, __mmask8 k, __m512i a)
-//	AVX512VPOPCNTDQ: vpopcntq zmm {k}, zmm
-//	src: a Z register; it gets the result
-//	k: a K register
-//	a: a Z register
+//      __m512i _mm512_mask_popcnt_epi64(__m512i src, __mmask8 k, __m512i a)
+//      AVX512VPOPCNTDQ: vpopcntq zmm {k}, zmm
+//      src: a Z register; it gets the result
+//      k: a K register
+//      a: a Z register
 #define AVX512VPOPCNTDQ_MM512_MASK_POPCNT_EPI64_VEX(src, k, a) VPOPCNTQ a, k, src
 
 
 // _mm512_maskz_popcnt_epi64
 //
-//	__m512i _mm512_maskz_popcnt_epi64(__mmask8 k, __m512i a)
-//	AVX512VPOPCNTDQ: vpopcntq zmm {z}, zmm
-//	dst: a Z register; it gets the result
-//	k: a K register
-//	a: a Z register
+//      __m512i _mm512_maskz_popcnt_epi64(__mmask8 k, __m512i a)
+//      AVX512VPOPCNTDQ: vpopcntq zmm {z}, zmm
+//      dst: a Z register; it gets the result
+//      k: a K register
+//      a: a Z register
 #define AVX512VPOPCNTDQ_MM512_MASKZ_POPCNT_EPI64(dst, k, a) VPOPCNTQ.Z a, k, dst
 
 
 // _mm512_maskz_popcnt_epi64
 //
-//	__m512i _mm512_maskz_popcnt_epi64(__mmask8 k, __m512i a)
-//	AVX512VPOPCNTDQ: vpopcntq zmm {z}, zmm
-//	dst: a Z register; it gets the result
-//	k: a K register
-//	a: a Z register
+//      __m512i _mm512_maskz_popcnt_epi64(__mmask8 k, __m512i a)
+//      AVX512VPOPCNTDQ: vpopcntq zmm {z}, zmm
+//      dst: a Z register; it gets the result
+//      k: a K register
+//      a: a Z register
 #define AVX512VPOPCNTDQ_MM512_MASKZ_POPCNT_EPI64_VEX(dst, k, a) VPOPCNTQ.Z a, k, dst
 

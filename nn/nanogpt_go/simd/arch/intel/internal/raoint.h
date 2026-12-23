@@ -41,134 +41,134 @@
 
 // _aadd_i32
 //
-//	void _aadd_i32(int* __A, int __B)
-//	RAO_INT: aadd m32, r32
-//	The Go assembler has no form of aadd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	__B: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-#define RAOINT_AADD_I32(__A, __B) \
-	BYTE $(0x40 ^ (((__A)&8)>>3) ^ (((__B)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0xfc; \
-	BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
+//      void _aadd_i32(int* __A, int __B)
+//      RAO_INT: aadd m32, r32
+//      The Go assembler has no form of aadd, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      __B: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+#define RAOINT_AADD_I32(__A, __B)                      \
+        BYTE $(0x40 ^ (((__A)&8)>>3) ^ (((__B)&8)>>1)) \
+        BYTE $0x0f                                     \
+        BYTE $0x38                                     \
+        BYTE $0xfc                                     \
+        BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
 
 
 // _aadd_i64
 //
-//	void _aadd_i64(__int64* __A, __int64 __B)
-//	RAO_INT: aadd m64, r64
-//	The Go assembler has no form of aadd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	__B: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-#define RAOINT_AADD_I64(__A, __B) \
-	BYTE $(0x48 ^ (((__A)&8)>>3) ^ (((__B)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0xfc; \
-	BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
+//      void _aadd_i64(__int64* __A, __int64 __B)
+//      RAO_INT: aadd m64, r64
+//      The Go assembler has no form of aadd, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      __B: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+#define RAOINT_AADD_I64(__A, __B)                      \
+        BYTE $(0x48 ^ (((__A)&8)>>3) ^ (((__B)&8)>>1)) \
+        BYTE $0x0f                                     \
+        BYTE $0x38                                     \
+        BYTE $0xfc                                     \
+        BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
 
 
 // _aand_i32
 //
-//	void _aand_i32(int* __A, int __B)
-//	RAO_INT: aand m32, r32
-//	The Go assembler has no form of aand, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	__B: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-#define RAOINT_AAND_I32(__A, __B) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((__A)&8)>>3) ^ (((__B)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0xfc; \
-	BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
+//      void _aand_i32(int* __A, int __B)
+//      RAO_INT: aand m32, r32
+//      The Go assembler has no form of aand, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      __B: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+#define RAOINT_AAND_I32(__A, __B)                      \
+        BYTE $0x66                                     \
+        BYTE $(0x40 ^ (((__A)&8)>>3) ^ (((__B)&8)>>1)) \
+        BYTE $0x0f                                     \
+        BYTE $0x38                                     \
+        BYTE $0xfc                                     \
+        BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
 
 
 // _aand_i64
 //
-//	void _aand_i64(__int64* __A, __int64 __B)
-//	RAO_INT: aand m64, r64
-//	The Go assembler has no form of aand, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	__B: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-#define RAOINT_AAND_I64(__A, __B) \
-	BYTE $0x66; \
-	BYTE $(0x48 ^ (((__A)&8)>>3) ^ (((__B)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0xfc; \
-	BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
+//      void _aand_i64(__int64* __A, __int64 __B)
+//      RAO_INT: aand m64, r64
+//      The Go assembler has no form of aand, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      __B: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+#define RAOINT_AAND_I64(__A, __B)                      \
+        BYTE $0x66                                     \
+        BYTE $(0x48 ^ (((__A)&8)>>3) ^ (((__B)&8)>>1)) \
+        BYTE $0x0f                                     \
+        BYTE $0x38                                     \
+        BYTE $0xfc                                     \
+        BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
 
 
 // _aor_i32
 //
-//	void _aor_i32(int* __A, int __B)
-//	RAO_INT: aor m32, r32
-//	The Go assembler has no form of aor, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	__B: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-#define RAOINT_AOR_I32(__A, __B) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((__A)&8)>>3) ^ (((__B)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0xfc; \
-	BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
+//      void _aor_i32(int* __A, int __B)
+//      RAO_INT: aor m32, r32
+//      The Go assembler has no form of aor, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      __B: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+#define RAOINT_AOR_I32(__A, __B)                       \
+        BYTE $0xf2                                     \
+        BYTE $(0x40 ^ (((__A)&8)>>3) ^ (((__B)&8)>>1)) \
+        BYTE $0x0f                                     \
+        BYTE $0x38                                     \
+        BYTE $0xfc                                     \
+        BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
 
 
 // _aor_i64
 //
-//	void _aor_i64(__int64* __A, __int64 __B)
-//	RAO_INT: aor m64, r64
-//	The Go assembler has no form of aor, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	__B: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-#define RAOINT_AOR_I64(__A, __B) \
-	BYTE $0xf2; \
-	BYTE $(0x48 ^ (((__A)&8)>>3) ^ (((__B)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0xfc; \
-	BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
+//      void _aor_i64(__int64* __A, __int64 __B)
+//      RAO_INT: aor m64, r64
+//      The Go assembler has no form of aor, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      __B: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+#define RAOINT_AOR_I64(__A, __B)                       \
+        BYTE $0xf2                                     \
+        BYTE $(0x48 ^ (((__A)&8)>>3) ^ (((__B)&8)>>1)) \
+        BYTE $0x0f                                     \
+        BYTE $0x38                                     \
+        BYTE $0xfc                                     \
+        BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
 
 
 // _axor_i32
 //
-//	void _axor_i32(int* __A, int __B)
-//	RAO_INT: axor m32, r32
-//	The Go assembler has no form of axor, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	__B: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-#define RAOINT_AXOR_I32(__A, __B) \
-	BYTE $0xf3; \
-	BYTE $(0x40 ^ (((__A)&8)>>3) ^ (((__B)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0xfc; \
-	BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
+//      void _axor_i32(int* __A, int __B)
+//      RAO_INT: axor m32, r32
+//      The Go assembler has no form of axor, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      __B: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+#define RAOINT_AXOR_I32(__A, __B)                      \
+        BYTE $0xf3                                     \
+        BYTE $(0x40 ^ (((__A)&8)>>3) ^ (((__B)&8)>>1)) \
+        BYTE $0x0f                                     \
+        BYTE $0x38                                     \
+        BYTE $0xfc                                     \
+        BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
 
 
 // _axor_i64
 //
-//	void _axor_i64(__int64* __A, __int64 __B)
-//	RAO_INT: axor m64, r64
-//	The Go assembler has no form of axor, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	__A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	__B: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-#define RAOINT_AXOR_I64(__A, __B) \
-	BYTE $0xf3; \
-	BYTE $(0x48 ^ (((__A)&8)>>3) ^ (((__B)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0xfc; \
-	BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
+//      void _axor_i64(__int64* __A, __int64 __B)
+//      RAO_INT: axor m64, r64
+//      The Go assembler has no form of axor, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      __A: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      __B: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+#define RAOINT_AXOR_I64(__A, __B)                      \
+        BYTE $0xf3                                     \
+        BYTE $(0x48 ^ (((__A)&8)>>3) ^ (((__B)&8)>>1)) \
+        BYTE $0x0f                                     \
+        BYTE $0x38                                     \
+        BYTE $0xfc                                     \
+        BYTE $(0x00 ^ ((__A)&7) ^ (((__B)&7)<<3))
 

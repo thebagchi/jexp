@@ -41,64 +41,64 @@
 
 // _readfsbase_u32
 //
-//	unsigned int _readfsbase_u32()
-//	FSGSBASE: rdfsbase r32
-//	dst: a general register; it gets the result
+//      unsigned int _readfsbase_u32()
+//      FSGSBASE: rdfsbase r32
+//      dst: a general register; it gets the result
 #define FSGSBASE_READFSBASE_U32(dst) RDFSBASEL dst
 
 
 // _readfsbase_u64
 //
-//	unsigned __int64 _readfsbase_u64()
-//	FSGSBASE: rdfsbase r64
-//	dst: a general register; it gets the result
+//      unsigned __int64 _readfsbase_u64()
+//      FSGSBASE: rdfsbase r64
+//      dst: a general register; it gets the result
 #define FSGSBASE_READFSBASE_U64(dst) RDFSBASEQ dst
 
 
 // _readgsbase_u32
 //
-//	unsigned int _readgsbase_u32()
-//	FSGSBASE: rdgsbase r32
-//	dst: a general register; it gets the result
+//      unsigned int _readgsbase_u32()
+//      FSGSBASE: rdgsbase r32
+//      dst: a general register; it gets the result
 #define FSGSBASE_READGSBASE_U32(dst) RDGSBASEL dst
 
 
 // _readgsbase_u64
 //
-//	unsigned __int64 _readgsbase_u64()
-//	FSGSBASE: rdgsbase r64
-//	dst: a general register; it gets the result
+//      unsigned __int64 _readgsbase_u64()
+//      FSGSBASE: rdgsbase r64
+//      dst: a general register; it gets the result
 #define FSGSBASE_READGSBASE_U64(dst) RDGSBASEQ dst
 
 
 // _writefsbase_u32
 //
-//	void _writefsbase_u32(unsigned int a)
-//	FSGSBASE: wrfsbase r32
-//	a: a general register
+//      void _writefsbase_u32(unsigned int a)
+//      FSGSBASE: wrfsbase r32
+//      a: a general register
 #define FSGSBASE_WRITEFSBASE_U32(a) WRFSBASEL a
 
 
 // _writefsbase_u64
 //
-//	void _writefsbase_u64(unsigned __int64 a)
-//	FSGSBASE: wrfsbase r64
-//	a: a general register
+//      void _writefsbase_u64(unsigned __int64 a)
+//      FSGSBASE: wrfsbase r64
+//      a: a general register
 #define FSGSBASE_WRITEFSBASE_U64(a) WRFSBASEQ a
 
 
 // _writegsbase_u32
 //
-//	void _writegsbase_u32(unsigned int a)
-//	FSGSBASE: wrgsbase r32
-//	a: a general register
+//      void _writegsbase_u32(unsigned int a)
+//      FSGSBASE: wrgsbase r32
+//      a: a general register
 #define FSGSBASE_WRITEGSBASE_U32(a) WRGSBASEL a
 
 
 // _writegsbase_u64
 //
-//	void _writegsbase_u64(unsigned __int64 a)
-//	FSGSBASE: wrgsbase r64
-//	a: a general register
+//      void _writegsbase_u64(unsigned __int64 a)
+//      FSGSBASE: wrgsbase r64
+//      a: a general register
 #define FSGSBASE_WRITEGSBASE_U64(a) WRGSBASEQ a
 

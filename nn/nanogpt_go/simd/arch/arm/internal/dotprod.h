@@ -28,152 +28,152 @@
 
 // vdot_u32
 //
-//	uint32x2_t vdot_u32(uint32x2_t r, uint8x8_t a, uint8x8_t b)
-//	dotprod: udot Vd.2S,Vn.8B,Vm.8B
-//	The Go assembler has no form of udot, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      uint32x2_t vdot_u32(uint32x2_t r, uint8x8_t a, uint8x8_t b)
+//      dotprod: udot Vd.2S,Vn.8B,Vm.8B
+//      The Go assembler has no form of udot, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define DOTPROD_VDOT_U32(r, a, b) WORD $(0x2e809400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vdot_s32
 //
-//	int32x2_t vdot_s32(int32x2_t r, int8x8_t a, int8x8_t b)
-//	dotprod: sdot Vd.2S,Vn.8B,Vm.8B
-//	The Go assembler has no form of sdot, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      int32x2_t vdot_s32(int32x2_t r, int8x8_t a, int8x8_t b)
+//      dotprod: sdot Vd.2S,Vn.8B,Vm.8B
+//      The Go assembler has no form of sdot, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define DOTPROD_VDOT_S32(r, a, b) WORD $(0x0e809400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vdotq_u32
 //
-//	uint32x4_t vdotq_u32(uint32x4_t r, uint8x16_t a, uint8x16_t b)
-//	dotprod: udot Vd.4S,Vn.16B,Vm.16B
-//	The Go assembler has no form of udot, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      uint32x4_t vdotq_u32(uint32x4_t r, uint8x16_t a, uint8x16_t b)
+//      dotprod: udot Vd.4S,Vn.16B,Vm.16B
+//      The Go assembler has no form of udot, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define DOTPROD_VDOTQ_U32(r, a, b) WORD $(0x6e809400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vdotq_s32
 //
-//	int32x4_t vdotq_s32(int32x4_t r, int8x16_t a, int8x16_t b)
-//	dotprod: sdot Vd.4S,Vn.16B,Vm.16B
-//	The Go assembler has no form of sdot, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
+//      int32x4_t vdotq_s32(int32x4_t r, int8x16_t a, int8x16_t b)
+//      dotprod: sdot Vd.4S,Vn.16B,Vm.16B
+//      The Go assembler has no form of sdot, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
 #define DOTPROD_VDOTQ_S32(r, a, b) WORD $(0x4e809400|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16))
 
 
 // vdot_lane_u32
 //
-//	uint32x2_t vdot_lane_u32(uint32x2_t r, uint8x8_t a, uint8x8_t b, const int lane)
-//	dotprod: udot Vd.2S,Vn.8B,Vm.4B[lane]
-//	The Go assembler has no form of udot, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 1
+//      uint32x2_t vdot_lane_u32(uint32x2_t r, uint8x8_t a, uint8x8_t b, const int lane)
+//      dotprod: udot Vd.2S,Vn.8B,Vm.4B[lane]
+//      The Go assembler has no form of udot, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 1
 #define DOTPROD_VDOT_LANE_U32(r, a, b, lane) WORD $(0x2f80e000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
 // vdot_lane_s32
 //
-//	int32x2_t vdot_lane_s32(int32x2_t r, int8x8_t a, int8x8_t b, const int lane)
-//	dotprod: sdot Vd.2S,Vn.8B,Vm.4B[lane]
-//	The Go assembler has no form of sdot, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 1
+//      int32x2_t vdot_lane_s32(int32x2_t r, int8x8_t a, int8x8_t b, const int lane)
+//      dotprod: sdot Vd.2S,Vn.8B,Vm.4B[lane]
+//      The Go assembler has no form of sdot, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 1
 #define DOTPROD_VDOT_LANE_S32(r, a, b, lane) WORD $(0x0f80e000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
 // vdotq_laneq_u32
 //
-//	uint32x4_t vdotq_laneq_u32(uint32x4_t r, uint8x16_t a, uint8x16_t b, const int lane)
-//	dotprod: udot Vd.4S,Vn.16B,Vm.4B[lane]
-//	The Go assembler has no form of udot, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 3
+//      uint32x4_t vdotq_laneq_u32(uint32x4_t r, uint8x16_t a, uint8x16_t b, const int lane)
+//      dotprod: udot Vd.4S,Vn.16B,Vm.4B[lane]
+//      The Go assembler has no form of udot, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 3
 #define DOTPROD_VDOTQ_LANEQ_U32(r, a, b, lane) WORD $(0x6f80e000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
 // vdotq_laneq_s32
 //
-//	int32x4_t vdotq_laneq_s32(int32x4_t r, int8x16_t a, int8x16_t b, const int lane)
-//	dotprod: sdot Vd.4S,Vn.16B,Vm.4B[lane]
-//	The Go assembler has no form of sdot, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 3
+//      int32x4_t vdotq_laneq_s32(int32x4_t r, int8x16_t a, int8x16_t b, const int lane)
+//      dotprod: sdot Vd.4S,Vn.16B,Vm.4B[lane]
+//      The Go assembler has no form of sdot, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 3
 #define DOTPROD_VDOTQ_LANEQ_S32(r, a, b, lane) WORD $(0x4f80e000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
 // vdot_laneq_u32
 //
-//	uint32x2_t vdot_laneq_u32(uint32x2_t r, uint8x8_t a, uint8x16_t b, const int lane)
-//	dotprod: udot Vd.2S,Vn.8B,Vm.4B[lane]
-//	The Go assembler has no form of udot, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 3
+//      uint32x2_t vdot_laneq_u32(uint32x2_t r, uint8x8_t a, uint8x16_t b, const int lane)
+//      dotprod: udot Vd.2S,Vn.8B,Vm.4B[lane]
+//      The Go assembler has no form of udot, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 3
 #define DOTPROD_VDOT_LANEQ_U32(r, a, b, lane) WORD $(0x2f80e000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
 // vdot_laneq_s32
 //
-//	int32x2_t vdot_laneq_s32(int32x2_t r, int8x8_t a, int8x16_t b, const int lane)
-//	dotprod: sdot Vd.2S,Vn.8B,Vm.4B[lane]
-//	The Go assembler has no form of sdot, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 3
+//      int32x2_t vdot_laneq_s32(int32x2_t r, int8x8_t a, int8x16_t b, const int lane)
+//      dotprod: sdot Vd.2S,Vn.8B,Vm.4B[lane]
+//      The Go assembler has no form of sdot, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 3
 #define DOTPROD_VDOT_LANEQ_S32(r, a, b, lane) WORD $(0x0f80e000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|((((lane)>>0)&1)<<21)|((((lane)>>1)&1)<<11))
 
 
 // vdotq_lane_u32
 //
-//	uint32x4_t vdotq_lane_u32(uint32x4_t r, uint8x16_t a, uint8x8_t b, const int lane)
-//	dotprod: udot Vd.4S,Vn.16B,Vm.4B[lane]
-//	The Go assembler has no form of udot, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 1
+//      uint32x4_t vdotq_lane_u32(uint32x4_t r, uint8x16_t a, uint8x8_t b, const int lane)
+//      dotprod: udot Vd.4S,Vn.16B,Vm.4B[lane]
+//      The Go assembler has no form of udot, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 1
 #define DOTPROD_VDOTQ_LANE_U32(r, a, b, lane) WORD $(0x6f80e000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 
 
 // vdotq_lane_s32
 //
-//	int32x4_t vdotq_lane_s32(int32x4_t r, int8x16_t a, int8x8_t b, const int lane)
-//	dotprod: sdot Vd.4S,Vn.16B,Vm.4B[lane]
-//	The Go assembler has no form of sdot, so the macro
-//	writes the machine word with WORD and takes register numbers.
-//	r: the number of a V register, 0 to 31; it gets the result
-//	a: the number of a V register, 0 to 31
-//	b: the number of a V register, 0 to 31
-//	lane: a constant, 0 to 1
+//      int32x4_t vdotq_lane_s32(int32x4_t r, int8x16_t a, int8x8_t b, const int lane)
+//      dotprod: sdot Vd.4S,Vn.16B,Vm.4B[lane]
+//      The Go assembler has no form of sdot, so the macro
+//      writes the machine word with WORD and takes register numbers.
+//      r: the number of a V register, 0 to 31; it gets the result
+//      a: the number of a V register, 0 to 31
+//      b: the number of a V register, 0 to 31
+//      lane: a constant, 0 to 1
 #define DOTPROD_VDOTQ_LANE_S32(r, a, b, lane) WORD $(0x4f80e000|((r)&31)|(((a)&31)<<5)|(((b)&31)<<16)|(((lane)&1)<<21))
 

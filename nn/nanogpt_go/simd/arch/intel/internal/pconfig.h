@@ -41,44 +41,44 @@
 
 // _pconfig_u32
 //
-//	unsigned int _pconfig_u32(int a, size_t* __data)
-//	PCONFIG: pconfig 
-//	The Go assembler has no form of push, pconfig, pop, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	The registers are fixed: __data in SI, a in DI.
-//	The result is in AX.
+//      unsigned int _pconfig_u32(int a, size_t* __data)
+//      PCONFIG: pconfig
+//      The Go assembler has no form of push, pconfig, pop, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      The registers are fixed: __data in SI, a in DI.
+//      The result is in AX.
 #define PCONFIG_PCONFIG_U32() \
-	BYTE $0x48; \
-	BYTE $0x8b; \
-	BYTE $0x4e; \
-	BYTE $0x08; \
-	BYTE $0x48; \
-	BYTE $0x8b; \
-	BYTE $0x56; \
-	BYTE $0x10; \
-	BYTE $0x40; \
-	BYTE $0x53; \
-	BYTE $0x40; \
-	BYTE $0x89; \
-	BYTE $0xf8; \
-	BYTE $0x48; \
-	BYTE $0x8b; \
-	BYTE $0x1e; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x01; \
-	BYTE $0xc5; \
-	BYTE $0x48; \
-	BYTE $0x89; \
-	BYTE $0x1e; \
-	BYTE $0x40; \
-	BYTE $0x5b; \
-	BYTE $0x48; \
-	BYTE $0x89; \
-	BYTE $0x4e; \
-	BYTE $0x08; \
-	BYTE $0x48; \
-	BYTE $0x89; \
-	BYTE $0x56; \
-	BYTE $0x10
+        BYTE $0x48            \
+        BYTE $0x8b            \
+        BYTE $0x4e            \
+        BYTE $0x08            \
+        BYTE $0x48            \
+        BYTE $0x8b            \
+        BYTE $0x56            \
+        BYTE $0x10            \
+        BYTE $0x40            \
+        BYTE $0x53            \
+        BYTE $0x40            \
+        BYTE $0x89            \
+        BYTE $0xf8            \
+        BYTE $0x48            \
+        BYTE $0x8b            \
+        BYTE $0x1e            \
+        BYTE $0x40            \
+        BYTE $0x0f            \
+        BYTE $0x01            \
+        BYTE $0xc5            \
+        BYTE $0x48            \
+        BYTE $0x89            \
+        BYTE $0x1e            \
+        BYTE $0x40            \
+        BYTE $0x5b            \
+        BYTE $0x48            \
+        BYTE $0x89            \
+        BYTE $0x4e            \
+        BYTE $0x08            \
+        BYTE $0x48            \
+        BYTE $0x89            \
+        BYTE $0x56            \
+        BYTE $0x10
 

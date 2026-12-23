@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/asmfmt"
 )
 
 // DirMode and FileMode are the permissions of the work files.
@@ -58,6 +60,24 @@ func WriteFile(name string, data []byte) error {
 	}
 
 	return nil
+}
+
+// WriteOutput writes a file of the output directory: a Go assembly file or header (.s, .h)
+// in the format of package asmfmt, another file as it is.
+//
+// Revisions:
+//   - 2026-12-24 00:04: initial creation
+func WriteOutput(name string, data []byte) error {
+	if asmfmt.IsAsm(name) {
+		code, err := asmfmt.Format(data, asmfmt.DefaultTab)
+		if err != nil {
+			return fmt.Errorf("format %s: %w", name, err)
+		}
+
+		data = code
+	}
+
+	return WriteFile(name, data)
 }
 
 // ReadFile reads a file.

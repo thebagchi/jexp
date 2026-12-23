@@ -41,64 +41,64 @@
 
 // _saveprevssp
 //
-//	void _saveprevssp()
-//	CET_SS: saveprevssp 
-//	The Go assembler has no form of saveprevssp, so the macro writes the
-//	machine code with BYTE and takes register numbers.
+//      void _saveprevssp()
+//      CET_SS: saveprevssp
+//      The Go assembler has no form of saveprevssp, so the macro writes the
+//      machine code with BYTE and takes register numbers.
 #define CETSS_SAVEPREVSSP() \
-	BYTE $0xf3; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x01; \
-	BYTE $0xea
+        BYTE $0xf3          \
+        BYTE $0x40          \
+        BYTE $0x0f          \
+        BYTE $0x01          \
+        BYTE $0xea
 
 
 // _setssbsy
 //
-//	void _setssbsy()
-//	CET_SS: setssbsy 
-//	The Go assembler has no form of setssbsy, so the macro writes the
-//	machine code with BYTE and takes register numbers.
+//      void _setssbsy()
+//      CET_SS: setssbsy
+//      The Go assembler has no form of setssbsy, so the macro writes the
+//      machine code with BYTE and takes register numbers.
 #define CETSS_SETSSBSY() \
-	BYTE $0xf3; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x01; \
-	BYTE $0xe8
+        BYTE $0xf3       \
+        BYTE $0x40       \
+        BYTE $0x0f       \
+        BYTE $0x01       \
+        BYTE $0xe8
 
 
 // _get_ssp
 //
-//	__int32 _get_ssp()
-//	CET_SS: rdsspd r32
-//	The Go assembler has no form of rdsspq, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
-#define CETSS_GET_SSP(dst) \
-	BYTE $(0x40 ^ ((((dst)>>3)&1)*0x05)); \
-	BYTE $0x31; \
-	BYTE $(0xc0 ^ ((((dst)>>0)&1)*0x09) ^ ((((dst)>>1)&1)*0x12) ^ ((((dst)>>2)&1)*0x24)); \
-	BYTE $0xf3; \
-	BYTE $(0x48 ^ (((dst)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x1e; \
-	BYTE $(0xc8 ^ ((dst)&7))
+//      __int32 _get_ssp()
+//      CET_SS: rdsspd r32
+//      The Go assembler has no form of rdsspq, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
+#define CETSS_GET_SSP(dst)                                                                   \
+        BYTE $(0x40 ^ ((((dst)>>3)&1)*0x05))                                                 \
+        BYTE $0x31                                                                           \
+        BYTE $(0xc0 ^ ((((dst)>>0)&1)*0x09) ^ ((((dst)>>1)&1)*0x12) ^ ((((dst)>>2)&1)*0x24)) \
+        BYTE $0xf3                                                                           \
+        BYTE $(0x48 ^ (((dst)&8)>>3))                                                        \
+        BYTE $0x0f                                                                           \
+        BYTE $0x1e                                                                           \
+        BYTE $(0xc8 ^ ((dst)&7))
 
 
 // _inc_ssp
 //
-//	void _inc_ssp(unsigned int a)
-//	CET_SS: incsspd r32
-//	The Go assembler has no form of incsspq, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	a: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); the macro overwrites it
-#define CETSS_INC_SSP(a) \
-	BYTE $(0x40 ^ ((((a)>>3)&1)*0x05)); \
-	BYTE $0x89; \
-	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)); \
-	BYTE $0xf3; \
-	BYTE $(0x48 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xae; \
-	BYTE $(0xe8 ^ ((a)&7))
+//      void _inc_ssp(unsigned int a)
+//      CET_SS: incsspd r32
+//      The Go assembler has no form of incsspq, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      a: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); the macro overwrites it
+#define CETSS_INC_SSP(a)                                                               \
+        BYTE $(0x40 ^ ((((a)>>3)&1)*0x05))                                             \
+        BYTE $0x89                                                                     \
+        BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)) \
+        BYTE $0xf3                                                                     \
+        BYTE $(0x48 ^ (((a)&8)>>3))                                                    \
+        BYTE $0x0f                                                                     \
+        BYTE $0xae                                                                     \
+        BYTE $(0xe8 ^ ((a)&7))
 

@@ -28,56 +28,56 @@
 
 // vaeseq_u8
 //
-//	uint8x16_t vaeseq_u8(uint8x16_t data, uint8x16_t key)
-//	aes: aese Vd.16B,Vn.16B
-//	data: a V register; it gets the result
-//	key: a V register
+//      uint8x16_t vaeseq_u8(uint8x16_t data, uint8x16_t key)
+//      aes: aese Vd.16B,Vn.16B
+//      data: a V register; it gets the result
+//      key: a V register
 #define AES_VAESEQ_U8(data, key) AESE key.B16, data.B16
 
 
 // vaesdq_u8
 //
-//	uint8x16_t vaesdq_u8(uint8x16_t data, uint8x16_t key)
-//	aes: aesd Vd.16B,Vn.16B
-//	data: a V register; it gets the result
-//	key: a V register
+//      uint8x16_t vaesdq_u8(uint8x16_t data, uint8x16_t key)
+//      aes: aesd Vd.16B,Vn.16B
+//      data: a V register; it gets the result
+//      key: a V register
 #define AES_VAESDQ_U8(data, key) AESD key.B16, data.B16
 
 
 // vaesmcq_u8
 //
-//	uint8x16_t vaesmcq_u8(uint8x16_t data)
-//	aes: aesmc Vd.16B,Vn.16B
-//	result: a V register; it gets the result
-//	data: a V register
+//      uint8x16_t vaesmcq_u8(uint8x16_t data)
+//      aes: aesmc Vd.16B,Vn.16B
+//      result: a V register; it gets the result
+//      data: a V register
 #define AES_VAESMCQ_U8(result, data) AESMC data.B16, result.B16
 
 
 // vaesimcq_u8
 //
-//	uint8x16_t vaesimcq_u8(uint8x16_t data)
-//	aes: aesimc Vd.16B,Vn.16B
-//	result: a V register; it gets the result
-//	data: a V register
+//      uint8x16_t vaesimcq_u8(uint8x16_t data)
+//      aes: aesimc Vd.16B,Vn.16B
+//      result: a V register; it gets the result
+//      data: a V register
 #define AES_VAESIMCQ_U8(result, data) AESIMC data.B16, result.B16
 
 
 // vmull_p64
 //
-//	poly128_t vmull_p64(poly64_t a, poly64_t b)
-//	aes: pmull Vd.1Q,Vn.1D,Vm.1D
-//	result: a V register; it gets the result
-//	a: a V register
-//	b: a V register
+//      poly128_t vmull_p64(poly64_t a, poly64_t b)
+//      aes: pmull Vd.1Q,Vn.1D,Vm.1D
+//      result: a V register; it gets the result
+//      a: a V register
+//      b: a V register
 #define AES_VMULL_P64(result, a, b) VPMULL b.D1, a.D1, result.Q1
 
 
 // vmull_high_p64
 //
-//	poly128_t vmull_high_p64(poly64x2_t a, poly64x2_t b)
-//	aes: pmull2 Vd.1Q,Vn.2D,Vm.2D
-//	result: a V register; it gets the result
-//	a: a V register
-//	b: a V register
+//      poly128_t vmull_high_p64(poly64x2_t a, poly64x2_t b)
+//      aes: pmull2 Vd.1Q,Vn.2D,Vm.2D
+//      result: a V register; it gets the result
+//      a: a V register
+//      b: a V register
 #define AES_VMULL_HIGH_P64(result, a, b) VPMULL2 b.D2, a.D2, result.Q1
 

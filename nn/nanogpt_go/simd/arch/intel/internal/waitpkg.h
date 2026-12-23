@@ -41,36 +41,36 @@
 
 // _tpause
 //
-//	unsigned char _tpause(unsigned int ctrl, unsigned __int64 counter)
-//	WAITPKG: tpause r32
-//	The registers are fixed: counter in SI, ctrl in DI.
-//	The result is in AX.
+//      unsigned char _tpause(unsigned int ctrl, unsigned __int64 counter)
+//      WAITPKG: tpause r32
+//      The registers are fixed: counter in SI, ctrl in DI.
+//      The result is in AX.
 #define WAITPKG_TPAUSE() \
-	MOVQ SI, DX; \
-	MOVQ SI, AX; \
-	SHRQ $32, DX; \
-	TPAUSE DI; \
-	SETCS AL
+        MOVQ SI, DX      \
+        MOVQ SI, AX      \
+        SHRQ $32, DX     \
+        TPAUSE DI        \
+        SETCS AL
 
 
 // _umwait
 //
-//	unsigned char _umwait(unsigned int ctrl, unsigned __int64 counter)
-//	WAITPKG: umwait r32
-//	The registers are fixed: counter in SI, ctrl in DI.
-//	The result is in AX.
+//      unsigned char _umwait(unsigned int ctrl, unsigned __int64 counter)
+//      WAITPKG: umwait r32
+//      The registers are fixed: counter in SI, ctrl in DI.
+//      The result is in AX.
 #define WAITPKG_UMWAIT() \
-	MOVQ SI, DX; \
-	MOVQ SI, AX; \
-	SHRQ $32, DX; \
-	UMWAIT DI; \
-	SETCS AL
+        MOVQ SI, DX      \
+        MOVQ SI, AX      \
+        SHRQ $32, DX     \
+        UMWAIT DI        \
+        SETCS AL
 
 
 // _umonitor
 //
-//	void _umonitor(void* a)
-//	WAITPKG: umonitor r16/r32/r64
-//	The registers are fixed: a in DI.
+//      void _umonitor(void* a)
+//      WAITPKG: umonitor r16/r32/r64
+//      The registers are fixed: a in DI.
 #define WAITPKG_UMONITOR() UMONITOR DI
 

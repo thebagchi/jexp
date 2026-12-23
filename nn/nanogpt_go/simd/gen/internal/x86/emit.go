@@ -197,6 +197,7 @@ func WriteHeaders(dir, version string, macros []Macro) error {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-24 00:04: asmfmt, the format of the assembly files
 func WriteHeader(dir, feature, version string, macros []Macro) error {
 	views := make([]core.MacroView, 0, len(macros))
 	for _, m := range macros {
@@ -214,7 +215,7 @@ func WriteHeader(dir, feature, version string, macros []Macro) error {
 		return err
 	}
 
-	return core.WriteFile(filepath.Join(dir, h.File()), []byte(text))
+	return core.WriteOutput(filepath.Join(dir, h.File()), []byte(text))
 }
 
 // IntelVersion gives the version attribute of the Intel data file.

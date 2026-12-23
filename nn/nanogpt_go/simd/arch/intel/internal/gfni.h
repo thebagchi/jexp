@@ -41,306 +41,306 @@
 
 // _mm512_maskz_gf2p8mul_epi8
 //
-//	__m512i _mm512_maskz_gf2p8mul_epi8(__mmask64 k, __m512i a, __m512i b)
-//	GFNI, AVX512F: vgf2p8mulb zmm {z}, zmm, zmm
-//	dst: a Z register; it gets the result
-//	k: a K register
-//	a: a Z register
-//	b: a Z register
+//      __m512i _mm512_maskz_gf2p8mul_epi8(__mmask64 k, __m512i a, __m512i b)
+//      GFNI, AVX512F: vgf2p8mulb zmm {z}, zmm, zmm
+//      dst: a Z register; it gets the result
+//      k: a K register
+//      a: a Z register
+//      b: a Z register
 #define GFNI_MM512_MASKZ_GF2P8MUL_EPI8(dst, k, a, b) VGF2P8MULB.Z b, a, k, dst
 
 
 // _mm512_mask_gf2p8mul_epi8
 //
-//	__m512i _mm512_mask_gf2p8mul_epi8(__m512i src, __mmask64 k, __m512i a, __m512i b)
-//	GFNI, AVX512F: vgf2p8mulb zmm {k}, zmm, zmm
-//	src: a Z register; it gets the result
-//	k: a K register
-//	a: a Z register
-//	b: a Z register
+//      __m512i _mm512_mask_gf2p8mul_epi8(__m512i src, __mmask64 k, __m512i a, __m512i b)
+//      GFNI, AVX512F: vgf2p8mulb zmm {k}, zmm, zmm
+//      src: a Z register; it gets the result
+//      k: a K register
+//      a: a Z register
+//      b: a Z register
 #define GFNI_MM512_MASK_GF2P8MUL_EPI8(src, k, a, b) VGF2P8MULB b, a, k, src
 
 
 // _mm512_gf2p8mul_epi8
 //
-//	__m512i _mm512_gf2p8mul_epi8(__m512i a, __m512i b)
-//	GFNI, AVX512F: vgf2p8mulb zmm, zmm, zmm
-//	dst: a Z register; it gets the result
-//	a: a Z register
-//	b: a Z register
+//      __m512i _mm512_gf2p8mul_epi8(__m512i a, __m512i b)
+//      GFNI, AVX512F: vgf2p8mulb zmm, zmm, zmm
+//      dst: a Z register; it gets the result
+//      a: a Z register
+//      b: a Z register
 #define GFNI_MM512_GF2P8MUL_EPI8(dst, a, b) VGF2P8MULB b, a, dst
 
 
 // _mm512_maskz_gf2p8affine_epi64_epi8
 //
-//	__m512i _mm512_maskz_gf2p8affine_epi64_epi8(__mmask64 k, __m512i x, __m512i A, int b)
-//	GFNI, AVX512F: vgf2p8affineqb zmm {z}, zmm, zmm, imm8
-//	dst: a Z register; it gets the result
-//	k: a K register
-//	x: a Z register
-//	A: a Z register
-//	b: a constant
+//      __m512i _mm512_maskz_gf2p8affine_epi64_epi8(__mmask64 k, __m512i x, __m512i A, int b)
+//      GFNI, AVX512F: vgf2p8affineqb zmm {z}, zmm, zmm, imm8
+//      dst: a Z register; it gets the result
+//      k: a K register
+//      x: a Z register
+//      A: a Z register
+//      b: a constant
 #define GFNI_MM512_MASKZ_GF2P8AFFINE_EPI64_EPI8(dst, k, x, A, b) VGF2P8AFFINEQB.Z $(b), A, x, k, dst
 
 
 // _mm512_mask_gf2p8affine_epi64_epi8
 //
-//	__m512i _mm512_mask_gf2p8affine_epi64_epi8(__m512i src, __mmask64 k, __m512i x, __m512i A, int b)
-//	GFNI, AVX512F: vgf2p8affineqb zmm {k}, zmm, zmm, imm8
-//	src: a Z register; it gets the result
-//	k: a K register
-//	x: a Z register
-//	A: a Z register
-//	b: a constant
+//      __m512i _mm512_mask_gf2p8affine_epi64_epi8(__m512i src, __mmask64 k, __m512i x, __m512i A, int b)
+//      GFNI, AVX512F: vgf2p8affineqb zmm {k}, zmm, zmm, imm8
+//      src: a Z register; it gets the result
+//      k: a K register
+//      x: a Z register
+//      A: a Z register
+//      b: a constant
 #define GFNI_MM512_MASK_GF2P8AFFINE_EPI64_EPI8(src, k, x, A, b) VGF2P8AFFINEQB $(b), A, x, k, src
 
 
 // _mm512_gf2p8affine_epi64_epi8
 //
-//	__m512i _mm512_gf2p8affine_epi64_epi8(__m512i x, __m512i A, int b)
-//	GFNI, AVX512F: vgf2p8affineqb zmm, zmm, zmm, imm8
-//	dst: a Z register; it gets the result
-//	x: a Z register
-//	A: a Z register
-//	b: a constant
+//      __m512i _mm512_gf2p8affine_epi64_epi8(__m512i x, __m512i A, int b)
+//      GFNI, AVX512F: vgf2p8affineqb zmm, zmm, zmm, imm8
+//      dst: a Z register; it gets the result
+//      x: a Z register
+//      A: a Z register
+//      b: a constant
 #define GFNI_MM512_GF2P8AFFINE_EPI64_EPI8(dst, x, A, b) VGF2P8AFFINEQB $(b), A, x, dst
 
 
 // _mm512_maskz_gf2p8affineinv_epi64_epi8
 //
-//	__m512i _mm512_maskz_gf2p8affineinv_epi64_epi8(__mmask64 k, __m512i x, __m512i A, int b)
-//	GFNI, AVX512F: vgf2p8affineinvqb zmm {z}, zmm, zmm, imm8
-//	dst: a Z register; it gets the result
-//	k: a K register
-//	x: a Z register
-//	A: a Z register
-//	b: a constant
+//      __m512i _mm512_maskz_gf2p8affineinv_epi64_epi8(__mmask64 k, __m512i x, __m512i A, int b)
+//      GFNI, AVX512F: vgf2p8affineinvqb zmm {z}, zmm, zmm, imm8
+//      dst: a Z register; it gets the result
+//      k: a K register
+//      x: a Z register
+//      A: a Z register
+//      b: a constant
 #define GFNI_MM512_MASKZ_GF2P8AFFINEINV_EPI64_EPI8(dst, k, x, A, b) VGF2P8AFFINEINVQB.Z $(b), A, x, k, dst
 
 
 // _mm512_mask_gf2p8affineinv_epi64_epi8
 //
-//	__m512i _mm512_mask_gf2p8affineinv_epi64_epi8(__m512i src, __mmask64 k, __m512i x, __m512i A, int b)
-//	GFNI, AVX512F: vgf2p8affineinvqb zmm {k}, zmm, zmm, imm8
-//	src: a Z register; it gets the result
-//	k: a K register
-//	x: a Z register
-//	A: a Z register
-//	b: a constant
+//      __m512i _mm512_mask_gf2p8affineinv_epi64_epi8(__m512i src, __mmask64 k, __m512i x, __m512i A, int b)
+//      GFNI, AVX512F: vgf2p8affineinvqb zmm {k}, zmm, zmm, imm8
+//      src: a Z register; it gets the result
+//      k: a K register
+//      x: a Z register
+//      A: a Z register
+//      b: a constant
 #define GFNI_MM512_MASK_GF2P8AFFINEINV_EPI64_EPI8(src, k, x, A, b) VGF2P8AFFINEINVQB $(b), A, x, k, src
 
 
 // _mm512_gf2p8affineinv_epi64_epi8
 //
-//	__m512i _mm512_gf2p8affineinv_epi64_epi8(__m512i x, __m512i A, int b)
-//	GFNI, AVX512F: vgf2p8affineinvqb zmm, zmm, zmm, imm8
-//	dst: a Z register; it gets the result
-//	x: a Z register
-//	A: a Z register
-//	b: a constant
+//      __m512i _mm512_gf2p8affineinv_epi64_epi8(__m512i x, __m512i A, int b)
+//      GFNI, AVX512F: vgf2p8affineinvqb zmm, zmm, zmm, imm8
+//      dst: a Z register; it gets the result
+//      x: a Z register
+//      A: a Z register
+//      b: a constant
 #define GFNI_MM512_GF2P8AFFINEINV_EPI64_EPI8(dst, x, A, b) VGF2P8AFFINEINVQB $(b), A, x, dst
 
 
 // _mm256_maskz_gf2p8mul_epi8
 //
-//	__m256i _mm256_maskz_gf2p8mul_epi8(__mmask32 k, __m256i a, __m256i b)
-//	GFNI, AVX512VL: vgf2p8mulb ymm {z}, ymm, ymm
-//	dst: a Y register; it gets the result
-//	k: a K register
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_maskz_gf2p8mul_epi8(__mmask32 k, __m256i a, __m256i b)
+//      GFNI, AVX512VL: vgf2p8mulb ymm {z}, ymm, ymm
+//      dst: a Y register; it gets the result
+//      k: a K register
+//      a: a Y register
+//      b: a Y register
 #define GFNI_MM256_MASKZ_GF2P8MUL_EPI8(dst, k, a, b) VGF2P8MULB.Z b, a, k, dst
 
 
 // _mm256_mask_gf2p8mul_epi8
 //
-//	__m256i _mm256_mask_gf2p8mul_epi8(__m256i src, __mmask32 k, __m256i a, __m256i b)
-//	GFNI, AVX512VL: vgf2p8mulb ymm {k}, ymm, ymm
-//	src: a Y register; it gets the result
-//	k: a K register
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_mask_gf2p8mul_epi8(__m256i src, __mmask32 k, __m256i a, __m256i b)
+//      GFNI, AVX512VL: vgf2p8mulb ymm {k}, ymm, ymm
+//      src: a Y register; it gets the result
+//      k: a K register
+//      a: a Y register
+//      b: a Y register
 #define GFNI_MM256_MASK_GF2P8MUL_EPI8(src, k, a, b) VGF2P8MULB b, a, k, src
 
 
 // _mm256_gf2p8mul_epi8
 //
-//	__m256i _mm256_gf2p8mul_epi8(__m256i a, __m256i b)
-//	GFNI, AVX512VL: vgf2p8mulb ymm, ymm, ymm
-//	dst: a Y register; it gets the result
-//	a: a Y register
-//	b: a Y register
+//      __m256i _mm256_gf2p8mul_epi8(__m256i a, __m256i b)
+//      GFNI, AVX512VL: vgf2p8mulb ymm, ymm, ymm
+//      dst: a Y register; it gets the result
+//      a: a Y register
+//      b: a Y register
 #define GFNI_MM256_GF2P8MUL_EPI8(dst, a, b) VGF2P8MULB b, a, dst
 
 
 // _mm_maskz_gf2p8mul_epi8
 //
-//	__m128i _mm_maskz_gf2p8mul_epi8(__mmask16 k, __m128i a, __m128i b)
-//	GFNI, AVX512VL: vgf2p8mulb xmm {z}, xmm, xmm
-//	dst: an X register; it gets the result
-//	k: a K register
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_maskz_gf2p8mul_epi8(__mmask16 k, __m128i a, __m128i b)
+//      GFNI, AVX512VL: vgf2p8mulb xmm {z}, xmm, xmm
+//      dst: an X register; it gets the result
+//      k: a K register
+//      a: an X register
+//      b: an X register
 #define GFNI_MM_MASKZ_GF2P8MUL_EPI8(dst, k, a, b) VGF2P8MULB.Z b, a, k, dst
 
 
 // _mm_mask_gf2p8mul_epi8
 //
-//	__m128i _mm_mask_gf2p8mul_epi8(__m128i src, __mmask16 k, __m128i a, __m128i b)
-//	GFNI, AVX512VL: vgf2p8mulb xmm {k}, xmm, xmm
-//	src: an X register; it gets the result
-//	k: a K register
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_mask_gf2p8mul_epi8(__m128i src, __mmask16 k, __m128i a, __m128i b)
+//      GFNI, AVX512VL: vgf2p8mulb xmm {k}, xmm, xmm
+//      src: an X register; it gets the result
+//      k: a K register
+//      a: an X register
+//      b: an X register
 #define GFNI_MM_MASK_GF2P8MUL_EPI8(src, k, a, b) VGF2P8MULB b, a, k, src
 
 
 // _mm_gf2p8mul_epi8
 //
-//	__m128i _mm_gf2p8mul_epi8(__m128i a, __m128i b)
-//	GFNI, AVX512VL: vgf2p8mulb xmm, xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128i _mm_gf2p8mul_epi8(__m128i a, __m128i b)
+//      GFNI, AVX512VL: vgf2p8mulb xmm, xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define GFNI_MM_GF2P8MUL_EPI8(dst, a, b) VGF2P8MULB b, a, dst
 
 
 // _mm256_maskz_gf2p8affine_epi64_epi8
 //
-//	__m256i _mm256_maskz_gf2p8affine_epi64_epi8(__mmask32 k, __m256i x, __m256i A, int b)
-//	GFNI, AVX512VL: vgf2p8affineqb ymm {z}, ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	k: a K register
-//	x: a Y register
-//	A: a Y register
-//	b: a constant
+//      __m256i _mm256_maskz_gf2p8affine_epi64_epi8(__mmask32 k, __m256i x, __m256i A, int b)
+//      GFNI, AVX512VL: vgf2p8affineqb ymm {z}, ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      k: a K register
+//      x: a Y register
+//      A: a Y register
+//      b: a constant
 #define GFNI_MM256_MASKZ_GF2P8AFFINE_EPI64_EPI8(dst, k, x, A, b) VGF2P8AFFINEQB.Z $(b), A, x, k, dst
 
 
 // _mm256_mask_gf2p8affine_epi64_epi8
 //
-//	__m256i _mm256_mask_gf2p8affine_epi64_epi8(__m256i src, __mmask32 k, __m256i x, __m256i A, int b)
-//	GFNI, AVX512VL: vgf2p8affineqb ymm {k}, ymm, ymm, imm8
-//	src: a Y register; it gets the result
-//	k: a K register
-//	x: a Y register
-//	A: a Y register
-//	b: a constant
+//      __m256i _mm256_mask_gf2p8affine_epi64_epi8(__m256i src, __mmask32 k, __m256i x, __m256i A, int b)
+//      GFNI, AVX512VL: vgf2p8affineqb ymm {k}, ymm, ymm, imm8
+//      src: a Y register; it gets the result
+//      k: a K register
+//      x: a Y register
+//      A: a Y register
+//      b: a constant
 #define GFNI_MM256_MASK_GF2P8AFFINE_EPI64_EPI8(src, k, x, A, b) VGF2P8AFFINEQB $(b), A, x, k, src
 
 
 // _mm256_gf2p8affine_epi64_epi8
 //
-//	__m256i _mm256_gf2p8affine_epi64_epi8(__m256i x, __m256i A, int b)
-//	GFNI, AVX512VL: vgf2p8affineqb ymm, ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	x: a Y register
-//	A: a Y register
-//	b: a constant
+//      __m256i _mm256_gf2p8affine_epi64_epi8(__m256i x, __m256i A, int b)
+//      GFNI, AVX512VL: vgf2p8affineqb ymm, ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      x: a Y register
+//      A: a Y register
+//      b: a constant
 #define GFNI_MM256_GF2P8AFFINE_EPI64_EPI8(dst, x, A, b) VGF2P8AFFINEQB $(b), A, x, dst
 
 
 // _mm_maskz_gf2p8affine_epi64_epi8
 //
-//	__m128i _mm_maskz_gf2p8affine_epi64_epi8(__mmask16 k, __m128i x, __m128i A, int b)
-//	GFNI, AVX512VL: vgf2p8affineqb xmm {z}, xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	k: a K register
-//	x: an X register
-//	A: an X register
-//	b: a constant
+//      __m128i _mm_maskz_gf2p8affine_epi64_epi8(__mmask16 k, __m128i x, __m128i A, int b)
+//      GFNI, AVX512VL: vgf2p8affineqb xmm {z}, xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      k: a K register
+//      x: an X register
+//      A: an X register
+//      b: a constant
 #define GFNI_MM_MASKZ_GF2P8AFFINE_EPI64_EPI8(dst, k, x, A, b) VGF2P8AFFINEQB.Z $(b), A, x, k, dst
 
 
 // _mm_mask_gf2p8affine_epi64_epi8
 //
-//	__m128i _mm_mask_gf2p8affine_epi64_epi8(__m128i src, __mmask16 k, __m128i x, __m128i A, int b)
-//	GFNI, AVX512VL: vgf2p8affineqb xmm {k}, xmm, xmm, imm8
-//	src: an X register; it gets the result
-//	k: a K register
-//	x: an X register
-//	A: an X register
-//	b: a constant
+//      __m128i _mm_mask_gf2p8affine_epi64_epi8(__m128i src, __mmask16 k, __m128i x, __m128i A, int b)
+//      GFNI, AVX512VL: vgf2p8affineqb xmm {k}, xmm, xmm, imm8
+//      src: an X register; it gets the result
+//      k: a K register
+//      x: an X register
+//      A: an X register
+//      b: a constant
 #define GFNI_MM_MASK_GF2P8AFFINE_EPI64_EPI8(src, k, x, A, b) VGF2P8AFFINEQB $(b), A, x, k, src
 
 
 // _mm_gf2p8affine_epi64_epi8
 //
-//	__m128i _mm_gf2p8affine_epi64_epi8(__m128i x, __m128i A, int b)
-//	GFNI, AVX512VL: vgf2p8affineqb xmm, xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	x: an X register
-//	A: an X register
-//	b: a constant
+//      __m128i _mm_gf2p8affine_epi64_epi8(__m128i x, __m128i A, int b)
+//      GFNI, AVX512VL: vgf2p8affineqb xmm, xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      x: an X register
+//      A: an X register
+//      b: a constant
 #define GFNI_MM_GF2P8AFFINE_EPI64_EPI8(dst, x, A, b) VGF2P8AFFINEQB $(b), A, x, dst
 
 
 // _mm256_maskz_gf2p8affineinv_epi64_epi8
 //
-//	__m256i _mm256_maskz_gf2p8affineinv_epi64_epi8(__mmask32 k, __m256i x, __m256i A, int b)
-//	GFNI, AVX512VL: vgf2p8affineinvqb ymm {z}, ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	k: a K register
-//	x: a Y register
-//	A: a Y register
-//	b: a constant
+//      __m256i _mm256_maskz_gf2p8affineinv_epi64_epi8(__mmask32 k, __m256i x, __m256i A, int b)
+//      GFNI, AVX512VL: vgf2p8affineinvqb ymm {z}, ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      k: a K register
+//      x: a Y register
+//      A: a Y register
+//      b: a constant
 #define GFNI_MM256_MASKZ_GF2P8AFFINEINV_EPI64_EPI8(dst, k, x, A, b) VGF2P8AFFINEINVQB.Z $(b), A, x, k, dst
 
 
 // _mm256_mask_gf2p8affineinv_epi64_epi8
 //
-//	__m256i _mm256_mask_gf2p8affineinv_epi64_epi8(__m256i src, __mmask32 k, __m256i x, __m256i A, int b)
-//	GFNI, AVX512VL: vgf2p8affineinvqb ymm {k}, ymm, ymm, imm8
-//	src: a Y register; it gets the result
-//	k: a K register
-//	x: a Y register
-//	A: a Y register
-//	b: a constant
+//      __m256i _mm256_mask_gf2p8affineinv_epi64_epi8(__m256i src, __mmask32 k, __m256i x, __m256i A, int b)
+//      GFNI, AVX512VL: vgf2p8affineinvqb ymm {k}, ymm, ymm, imm8
+//      src: a Y register; it gets the result
+//      k: a K register
+//      x: a Y register
+//      A: a Y register
+//      b: a constant
 #define GFNI_MM256_MASK_GF2P8AFFINEINV_EPI64_EPI8(src, k, x, A, b) VGF2P8AFFINEINVQB $(b), A, x, k, src
 
 
 // _mm256_gf2p8affineinv_epi64_epi8
 //
-//	__m256i _mm256_gf2p8affineinv_epi64_epi8(__m256i x, __m256i A, int b)
-//	GFNI, AVX512VL: vgf2p8affineinvqb ymm, ymm, ymm, imm8
-//	dst: a Y register; it gets the result
-//	x: a Y register
-//	A: a Y register
-//	b: a constant
+//      __m256i _mm256_gf2p8affineinv_epi64_epi8(__m256i x, __m256i A, int b)
+//      GFNI, AVX512VL: vgf2p8affineinvqb ymm, ymm, ymm, imm8
+//      dst: a Y register; it gets the result
+//      x: a Y register
+//      A: a Y register
+//      b: a constant
 #define GFNI_MM256_GF2P8AFFINEINV_EPI64_EPI8(dst, x, A, b) VGF2P8AFFINEINVQB $(b), A, x, dst
 
 
 // _mm_maskz_gf2p8affineinv_epi64_epi8
 //
-//	__m128i _mm_maskz_gf2p8affineinv_epi64_epi8(__mmask16 k, __m128i x, __m128i A, int b)
-//	GFNI, AVX512VL: vgf2p8affineinvqb xmm {z}, xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	k: a K register
-//	x: an X register
-//	A: an X register
-//	b: a constant
+//      __m128i _mm_maskz_gf2p8affineinv_epi64_epi8(__mmask16 k, __m128i x, __m128i A, int b)
+//      GFNI, AVX512VL: vgf2p8affineinvqb xmm {z}, xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      k: a K register
+//      x: an X register
+//      A: an X register
+//      b: a constant
 #define GFNI_MM_MASKZ_GF2P8AFFINEINV_EPI64_EPI8(dst, k, x, A, b) VGF2P8AFFINEINVQB.Z $(b), A, x, k, dst
 
 
 // _mm_mask_gf2p8affineinv_epi64_epi8
 //
-//	__m128i _mm_mask_gf2p8affineinv_epi64_epi8(__m128i src, __mmask16 k, __m128i x, __m128i A, int b)
-//	GFNI, AVX512VL: vgf2p8affineinvqb xmm {k}, xmm, xmm, imm8
-//	src: an X register; it gets the result
-//	k: a K register
-//	x: an X register
-//	A: an X register
-//	b: a constant
+//      __m128i _mm_mask_gf2p8affineinv_epi64_epi8(__m128i src, __mmask16 k, __m128i x, __m128i A, int b)
+//      GFNI, AVX512VL: vgf2p8affineinvqb xmm {k}, xmm, xmm, imm8
+//      src: an X register; it gets the result
+//      k: a K register
+//      x: an X register
+//      A: an X register
+//      b: a constant
 #define GFNI_MM_MASK_GF2P8AFFINEINV_EPI64_EPI8(src, k, x, A, b) VGF2P8AFFINEINVQB $(b), A, x, k, src
 
 
 // _mm_gf2p8affineinv_epi64_epi8
 //
-//	__m128i _mm_gf2p8affineinv_epi64_epi8(__m128i x, __m128i A, int b)
-//	GFNI, AVX512VL: vgf2p8affineinvqb xmm, xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	x: an X register
-//	A: an X register
-//	b: a constant
+//      __m128i _mm_gf2p8affineinv_epi64_epi8(__m128i x, __m128i A, int b)
+//      GFNI, AVX512VL: vgf2p8affineinvqb xmm, xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      x: an X register
+//      A: an X register
+//      b: a constant
 #define GFNI_MM_GF2P8AFFINEINV_EPI64_EPI8(dst, x, A, b) VGF2P8AFFINEINVQB $(b), A, x, dst
 

@@ -41,17 +41,17 @@
 
 // _movdir64b
 //
-//	void _movdir64b(void* dst, const void* src)
-//	MOVDIR64B: movdir64b r64, m512
-//	The Go assembler has no form of movdir64b, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	src: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-#define MOVDIR64B_MOVDIR64B(dst, src) \
-	BYTE $0x66; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((src)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x38; \
-	BYTE $0xf8; \
-	BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((src)&7))
+//      void _movdir64b(void* dst, const void* src)
+//      MOVDIR64B: movdir64b r64, m512
+//      The Go assembler has no form of movdir64b, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+//      src: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+#define MOVDIR64B_MOVDIR64B(dst, src)                  \
+        BYTE $0x66                                     \
+        BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((src)&8)>>3)) \
+        BYTE $0x0f                                     \
+        BYTE $0x38                                     \
+        BYTE $0xf8                                     \
+        BYTE $(0x00 ^ (((dst)&7)<<3) ^ ((src)&7))
 

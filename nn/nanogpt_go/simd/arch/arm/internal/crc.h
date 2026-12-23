@@ -28,80 +28,80 @@
 
 // __crc32b
 //
-//	uint32_t __crc32b(uint32_t a, uint8_t b)
-//	crc: crc32b Wd,Wn,Wm
-//	result: a general register (32 bits); it gets the result
-//	a: a general register (32 bits)
-//	b: a general register (32 bits)
+//      uint32_t __crc32b(uint32_t a, uint8_t b)
+//      crc: crc32b Wd,Wn,Wm
+//      result: a general register (32 bits); it gets the result
+//      a: a general register (32 bits)
+//      b: a general register (32 bits)
 #define CRC_CRC32B(result, a, b) CRC32B b, a, result
 
 
 // __crc32h
 //
-//	uint32_t __crc32h(uint32_t a, uint16_t b)
-//	crc: crc32h Wd,Wn,Wm
-//	result: a general register (32 bits); it gets the result
-//	a: a general register (32 bits)
-//	b: a general register (32 bits)
+//      uint32_t __crc32h(uint32_t a, uint16_t b)
+//      crc: crc32h Wd,Wn,Wm
+//      result: a general register (32 bits); it gets the result
+//      a: a general register (32 bits)
+//      b: a general register (32 bits)
 #define CRC_CRC32H(result, a, b) CRC32H b, a, result
 
 
 // __crc32w
 //
-//	uint32_t __crc32w(uint32_t a, uint32_t b)
-//	crc: crc32w Wd,Wn,Wm
-//	result: a general register (32 bits); it gets the result
-//	a: a general register (32 bits)
-//	b: a general register (32 bits)
+//      uint32_t __crc32w(uint32_t a, uint32_t b)
+//      crc: crc32w Wd,Wn,Wm
+//      result: a general register (32 bits); it gets the result
+//      a: a general register (32 bits)
+//      b: a general register (32 bits)
 #define CRC_CRC32W(result, a, b) CRC32W b, a, result
 
 
 // __crc32d
 //
-//	uint32_t __crc32d(uint32_t a, uint64_t b)
-//	crc: crc32x Wd,Wn,Xm
-//	result: a general register (32 bits); it gets the result
-//	a: a general register (32 bits)
-//	b: a general register (64 bits)
+//      uint32_t __crc32d(uint32_t a, uint64_t b)
+//      crc: crc32x Wd,Wn,Xm
+//      result: a general register (32 bits); it gets the result
+//      a: a general register (32 bits)
+//      b: a general register (64 bits)
 #define CRC_CRC32D(result, a, b) CRC32X b, a, result
 
 
 // __crc32cb
 //
-//	uint32_t __crc32cb(uint32_t a, uint8_t b)
-//	crc: crc32cb Wd,Wn,Wm
-//	result: a general register (32 bits); it gets the result
-//	a: a general register (32 bits)
-//	b: a general register (32 bits)
+//      uint32_t __crc32cb(uint32_t a, uint8_t b)
+//      crc: crc32cb Wd,Wn,Wm
+//      result: a general register (32 bits); it gets the result
+//      a: a general register (32 bits)
+//      b: a general register (32 bits)
 #define CRC_CRC32CB(result, a, b) CRC32CB b, a, result
 
 
 // __crc32ch
 //
-//	uint32_t __crc32ch(uint32_t a, uint16_t b)
-//	crc: crc32ch Wd,Wn,Wm
-//	result: a general register (32 bits); it gets the result
-//	a: a general register (32 bits)
-//	b: a general register (32 bits)
+//      uint32_t __crc32ch(uint32_t a, uint16_t b)
+//      crc: crc32ch Wd,Wn,Wm
+//      result: a general register (32 bits); it gets the result
+//      a: a general register (32 bits)
+//      b: a general register (32 bits)
 #define CRC_CRC32CH(result, a, b) CRC32CH b, a, result
 
 
 // __crc32cw
 //
-//	uint32_t __crc32cw(uint32_t a, uint32_t b)
-//	crc: crc32cw Wd,Wn,Wm
-//	result: a general register (32 bits); it gets the result
-//	a: a general register (32 bits)
-//	b: a general register (32 bits)
+//      uint32_t __crc32cw(uint32_t a, uint32_t b)
+//      crc: crc32cw Wd,Wn,Wm
+//      result: a general register (32 bits); it gets the result
+//      a: a general register (32 bits)
+//      b: a general register (32 bits)
 #define CRC_CRC32CW(result, a, b) CRC32CW b, a, result
 
 
 // __crc32cd
 //
-//	uint32_t __crc32cd(uint32_t a, uint64_t b)
-//	crc: crc32cx Wd,Wn,Xm
-//	result: a general register (32 bits); it gets the result
-//	a: a general register (32 bits)
-//	b: a general register (64 bits)
+//      uint32_t __crc32cd(uint32_t a, uint64_t b)
+//      crc: crc32cx Wd,Wn,Xm
+//      result: a general register (32 bits); it gets the result
+//      a: a general register (32 bits)
+//      b: a general register (64 bits)
 #define CRC_CRC32CD(result, a, b) CRC32CX b, a, result
 

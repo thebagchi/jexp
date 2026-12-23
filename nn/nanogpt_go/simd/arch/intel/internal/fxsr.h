@@ -41,32 +41,32 @@
 
 // _fxrstor
 //
-//	void _fxrstor(void * mem_addr)
-//	FXSR: fxrstor m512
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      void _fxrstor(void * mem_addr)
+//      FXSR: fxrstor m512
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define FXSR_FXRSTOR(mem_addr) FXRSTOR mem_addr
 
 
 // _fxrstor64
 //
-//	void _fxrstor64(void * mem_addr)
-//	FXSR: fxrstor64 m512
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      void _fxrstor64(void * mem_addr)
+//      FXSR: fxrstor64 m512
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define FXSR_FXRSTOR64(mem_addr) FXRSTOR64 mem_addr
 
 
 // _fxsave
 //
-//	void _fxsave(void * mem_addr)
-//	FXSR: fxsave m512
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      void _fxsave(void * mem_addr)
+//      FXSR: fxsave m512
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define FXSR_FXSAVE(mem_addr) FXSAVE mem_addr
 
 
 // _fxsave64
 //
-//	void _fxsave64(void * mem_addr)
-//	FXSR: fxsave64 m512
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      void _fxsave64(void * mem_addr)
+//      FXSR: fxsave64 m512
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define FXSR_FXSAVE64(mem_addr) FXSAVE64 mem_addr
 

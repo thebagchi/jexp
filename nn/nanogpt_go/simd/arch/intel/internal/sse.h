@@ -41,2629 +41,2629 @@
 
 // _mm_extract_pi16
 //
-//	int _mm_extract_pi16(__m64 a, int imm8)
-//	SSE: pextrw r32, mm, imm8
-//	The Go assembler has no form of pextrw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
-//	a: the number of an M register, 0 to 7
-//	imm8: a constant
-#define SSE_MM_EXTRACT_PI16(dst, a, imm8) \
-	BYTE $(0x40 ^ (((dst)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0xc5; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $(0x00 ^ (((imm8))&255))
+//      int _mm_extract_pi16(__m64 a, int imm8)
+//      SSE: pextrw r32, mm, imm8
+//      The Go assembler has no form of pextrw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
+//      a: the number of an M register, 0 to 7
+//      imm8: a constant
+#define SSE_MM_EXTRACT_PI16(dst, a, imm8)       \
+        BYTE $(0x40 ^ (((dst)&8)>>1))           \
+        BYTE $0x0f                              \
+        BYTE $0xc5                              \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)) \
+        BYTE $(0x00 ^ (((imm8))&255))
 
 
 // _m_pextrw
 //
-//	int _m_pextrw(__m64 a, int imm8)
-//	SSE: pextrw r32, mm, imm8
-//	The Go assembler has no form of pextrw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
-//	a: the number of an M register, 0 to 7
-//	imm8: a constant
-#define SSE_M_PEXTRW(dst, a, imm8) \
-	BYTE $(0x40 ^ (((dst)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0xc5; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $(0x00 ^ (((imm8))&255))
+//      int _m_pextrw(__m64 a, int imm8)
+//      SSE: pextrw r32, mm, imm8
+//      The Go assembler has no form of pextrw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
+//      a: the number of an M register, 0 to 7
+//      imm8: a constant
+#define SSE_M_PEXTRW(dst, a, imm8)              \
+        BYTE $(0x40 ^ (((dst)&8)>>1))           \
+        BYTE $0x0f                              \
+        BYTE $0xc5                              \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)) \
+        BYTE $(0x00 ^ (((imm8))&255))
 
 
 // _mm_insert_pi16
 //
-//	__m64 _mm_insert_pi16(__m64 a, int i, int imm8)
-//	SSE: pinsrw mm, r32, imm8
-//	The Go assembler has no form of pinsrw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	i: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	imm8: a constant
-#define SSE_MM_INSERT_PI16(dst, a, i, imm8) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $(0x40 ^ (((i)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xc4; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((i)&7)); \
-	BYTE $(0x00 ^ (((imm8))&255))
+//      __m64 _mm_insert_pi16(__m64 a, int i, int imm8)
+//      SSE: pinsrw mm, r32, imm8
+//      The Go assembler has no form of pinsrw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      i: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+//      imm8: a constant
+#define SSE_MM_INSERT_PI16(dst, a, i, imm8)     \
+        BYTE $0xf2                              \
+        BYTE $(0x40 ^ (((a)&8)>>3))             \
+        BYTE $0x0f                              \
+        BYTE $0xd6                              \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)) \
+        BYTE $(0x40 ^ (((i)&8)>>3))             \
+        BYTE $0x0f                              \
+        BYTE $0xc4                              \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((i)&7)) \
+        BYTE $(0x00 ^ (((imm8))&255))
 
 
 // _m_pinsrw
 //
-//	__m64 _m_pinsrw(__m64 a, int i, int imm8)
-//	SSE: pinsrw mm, r32, imm8
-//	The Go assembler has no form of pinsrw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	i: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
-//	imm8: a constant
-#define SSE_M_PINSRW(dst, a, i, imm8) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $(0x40 ^ (((i)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xc4; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((i)&7)); \
-	BYTE $(0x00 ^ (((imm8))&255))
+//      __m64 _m_pinsrw(__m64 a, int i, int imm8)
+//      SSE: pinsrw mm, r32, imm8
+//      The Go assembler has no form of pinsrw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      i: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4)
+//      imm8: a constant
+#define SSE_M_PINSRW(dst, a, i, imm8)           \
+        BYTE $0xf2                              \
+        BYTE $(0x40 ^ (((a)&8)>>3))             \
+        BYTE $0x0f                              \
+        BYTE $0xd6                              \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)) \
+        BYTE $(0x40 ^ (((i)&8)>>3))             \
+        BYTE $0x0f                              \
+        BYTE $0xc4                              \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((i)&7)) \
+        BYTE $(0x00 ^ (((imm8))&255))
 
 
 // _mm_shuffle_pi16
 //
-//	__m64 _mm_shuffle_pi16(__m64 a, int imm8)
-//	SSE: pshufw mm, mm, imm8
-//	dst: an M register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m64 _mm_shuffle_pi16(__m64 a, int imm8)
+//      SSE: pshufw mm, mm, imm8
+//      dst: an M register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define SSE_MM_SHUFFLE_PI16(dst, a, imm8) \
-	MOVQ a, dst; \
-	PSHUFW $(imm8), dst, dst
+        MOVQ a, dst                       \
+        PSHUFW $(imm8), dst, dst
 
 
 // _m_pshufw
 //
-//	__m64 _m_pshufw(__m64 a, int imm8)
-//	SSE: pshufw mm, mm, imm8
-//	dst: an M register; it gets the result
-//	a: an X register
-//	imm8: a constant
+//      __m64 _m_pshufw(__m64 a, int imm8)
+//      SSE: pshufw mm, mm, imm8
+//      dst: an M register; it gets the result
+//      a: an X register
+//      imm8: a constant
 #define SSE_M_PSHUFW(dst, a, imm8) \
-	MOVQ a, dst; \
-	PSHUFW $(imm8), dst, dst
+        MOVQ a, dst                \
+        PSHUFW $(imm8), dst, dst
 
 
 // _mm_shuffle_ps
 //
-//	__m128 _mm_shuffle_ps(__m128 a, __m128 b, unsigned int imm8)
-//	SSE: shufps xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
-//	imm8: a constant
+//      __m128 _mm_shuffle_ps(__m128 a, __m128 b, unsigned int imm8)
+//      SSE: shufps xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
+//      imm8: a constant
 #define SSE_MM_SHUFFLE_PS(a, b, imm8) SHUFPS $(imm8), b, a
 
 
 // _mm_shuffle_ps
 //
-//	__m128 _mm_shuffle_ps(__m128 a, __m128 b, unsigned int imm8)
-//	SSE: shufps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
-//	imm8: a constant
+//      __m128 _mm_shuffle_ps(__m128 a, __m128 b, unsigned int imm8)
+//      SSE: shufps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
+//      imm8: a constant
 #define SSE_MM_SHUFFLE_PS_VEX(dst, a, b, imm8) VSHUFPS $(imm8), b, a, dst
 
 
 // _mm_unpackhi_ps
 //
-//	__m128 _mm_unpackhi_ps(__m128 a, __m128 b)
-//	SSE: unpckhps xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_unpackhi_ps(__m128 a, __m128 b)
+//      SSE: unpckhps xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_UNPACKHI_PS(a, b) UNPCKHPS b, a
 
 
 // _mm_unpackhi_ps
 //
-//	__m128 _mm_unpackhi_ps(__m128 a, __m128 b)
-//	SSE: unpckhps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_unpackhi_ps(__m128 a, __m128 b)
+//      SSE: unpckhps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_UNPACKHI_PS_VEX(dst, a, b) VUNPCKHPS b, a, dst
 
 
 // _mm_unpacklo_ps
 //
-//	__m128 _mm_unpacklo_ps(__m128 a, __m128 b)
-//	SSE: unpcklps xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_unpacklo_ps(__m128 a, __m128 b)
+//      SSE: unpcklps xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_UNPACKLO_PS(a, b) UNPCKLPS b, a
 
 
 // _mm_unpacklo_ps
 //
-//	__m128 _mm_unpacklo_ps(__m128 a, __m128 b)
-//	SSE: unpcklps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_unpacklo_ps(__m128 a, __m128 b)
+//      SSE: unpcklps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_UNPACKLO_PS_VEX(dst, a, b) VUNPCKLPS b, a, dst
 
 
 // _mm_prefetch
 //
-//	void _mm_prefetch(char const* p, int i)
-//	SSE: prefetchnta m8; prefetcht0 m8; prefetcht1 m8; prefetcht2 m8
-//	p: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      void _mm_prefetch(char const* p, int i)
+//      SSE: prefetchnta m8; prefetcht0 m8; prefetcht1 m8; prefetcht2 m8
+//      p: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE_MM_PREFETCH(p) PREFETCHT0 p
 
 
 // _mm_sfence
 //
-//	void _mm_sfence()
-//	SSE: sfence 
+//      void _mm_sfence()
+//      SSE: sfence
 #define SSE_MM_SFENCE() SFENCE
 
 
 // _mm_undefined_ps
 //
-//	__m128 _mm_undefined_ps()
-//	SSE: a sequence
-//	dst: an X register; it gets the result
+//      __m128 _mm_undefined_ps()
+//      SSE: a sequence
+//      dst: an X register; it gets the result
 #define SSE_MM_UNDEFINED_PS(dst) PXOR dst, dst
 
 
 // _mm_max_pi16
 //
-//	__m64 _mm_max_pi16(__m64 a, __m64 b)
-//	SSE: pmaxsw mm, mm
-//	The Go assembler has no form of pmaxsw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSE_MM_MAX_PI16(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xee; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_max_pi16(__m64 a, __m64 b)
+//      SSE: pmaxsw mm, mm
+//      The Go assembler has no form of pmaxsw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSE_MM_MAX_PI16(dst, a, b, t0)           \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7))   \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))  \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xee                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _m_pmaxsw
 //
-//	__m64 _m_pmaxsw(__m64 a, __m64 b)
-//	SSE: pmaxsw mm, mm
-//	The Go assembler has no form of pmaxsw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSE_M_PMAXSW(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xee; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _m_pmaxsw(__m64 a, __m64 b)
+//      SSE: pmaxsw mm, mm
+//      The Go assembler has no form of pmaxsw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSE_M_PMAXSW(dst, a, b, t0)              \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7))   \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))  \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xee                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_max_pu8
 //
-//	__m64 _mm_max_pu8(__m64 a, __m64 b)
-//	SSE: pmaxub mm, mm
-//	The Go assembler has no form of pmaxub, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSE_MM_MAX_PU8(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xde; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_max_pu8(__m64 a, __m64 b)
+//      SSE: pmaxub mm, mm
+//      The Go assembler has no form of pmaxub, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSE_MM_MAX_PU8(dst, a, b, t0)            \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7))   \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))  \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xde                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _m_pmaxub
 //
-//	__m64 _m_pmaxub(__m64 a, __m64 b)
-//	SSE: pmaxub mm, mm
-//	The Go assembler has no form of pmaxub, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSE_M_PMAXUB(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xde; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _m_pmaxub(__m64 a, __m64 b)
+//      SSE: pmaxub mm, mm
+//      The Go assembler has no form of pmaxub, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSE_M_PMAXUB(dst, a, b, t0)              \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7))   \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))  \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xde                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_min_pi16
 //
-//	__m64 _mm_min_pi16(__m64 a, __m64 b)
-//	SSE: pminsw mm, mm
-//	The Go assembler has no form of pminsw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSE_MM_MIN_PI16(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xea; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_min_pi16(__m64 a, __m64 b)
+//      SSE: pminsw mm, mm
+//      The Go assembler has no form of pminsw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSE_MM_MIN_PI16(dst, a, b, t0)           \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7))   \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))  \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xea                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _m_pminsw
 //
-//	__m64 _m_pminsw(__m64 a, __m64 b)
-//	SSE: pminsw mm, mm
-//	The Go assembler has no form of pminsw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSE_M_PMINSW(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xea; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _m_pminsw(__m64 a, __m64 b)
+//      SSE: pminsw mm, mm
+//      The Go assembler has no form of pminsw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSE_M_PMINSW(dst, a, b, t0)              \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7))   \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))  \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xea                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_min_pu8
 //
-//	__m64 _mm_min_pu8(__m64 a, __m64 b)
-//	SSE: pminub mm, mm
-//	The Go assembler has no form of pminub, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSE_MM_MIN_PU8(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xda; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_min_pu8(__m64 a, __m64 b)
+//      SSE: pminub mm, mm
+//      The Go assembler has no form of pminub, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSE_MM_MIN_PU8(dst, a, b, t0)            \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7))   \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))  \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xda                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _m_pminub
 //
-//	__m64 _m_pminub(__m64 a, __m64 b)
-//	SSE: pminub mm, mm
-//	The Go assembler has no form of pminub, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSE_M_PMINUB(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xda; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _m_pminub(__m64 a, __m64 b)
+//      SSE: pminub mm, mm
+//      The Go assembler has no form of pminub, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSE_M_PMINUB(dst, a, b, t0)              \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7))   \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))  \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xda                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_min_ss: When both values are zero, or one is a NaN, the result is the second value.
 //
-//	__m128 _mm_min_ss(__m128 a, __m128 b)
-//	SSE: minss xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_min_ss(__m128 a, __m128 b)
+//      SSE: minss xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_MIN_SS(a, b) MINSS b, a
 
 
 // _mm_min_ss: When both values are zero, or one is a NaN, the result is the second value.
 //
-//	__m128 _mm_min_ss(__m128 a, __m128 b)
-//	SSE: minss xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_min_ss(__m128 a, __m128 b)
+//      SSE: minss xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_MIN_SS_VEX(dst, a, b) VMINSS b, a, dst
 
 
 // _mm_min_ps: When both values are zero, or one is a NaN, the result is the second value.
 //
-//	__m128 _mm_min_ps(__m128 a, __m128 b)
-//	SSE: minps xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_min_ps(__m128 a, __m128 b)
+//      SSE: minps xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_MIN_PS(a, b) MINPS b, a
 
 
 // _mm_min_ps: When both values are zero, or one is a NaN, the result is the second value.
 //
-//	__m128 _mm_min_ps(__m128 a, __m128 b)
-//	SSE: minps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_min_ps(__m128 a, __m128 b)
+//      SSE: minps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_MIN_PS_VEX(dst, a, b) VMINPS b, a, dst
 
 
 // _mm_max_ss: When both values are zero, or one is a NaN, the result is the second value.
 //
-//	__m128 _mm_max_ss(__m128 a, __m128 b)
-//	SSE: maxss xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_max_ss(__m128 a, __m128 b)
+//      SSE: maxss xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_MAX_SS(a, b) MAXSS b, a
 
 
 // _mm_max_ss: When both values are zero, or one is a NaN, the result is the second value.
 //
-//	__m128 _mm_max_ss(__m128 a, __m128 b)
-//	SSE: maxss xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_max_ss(__m128 a, __m128 b)
+//      SSE: maxss xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_MAX_SS_VEX(dst, a, b) VMAXSS b, a, dst
 
 
 // _mm_max_ps: When both values are zero, or one is a NaN, the result is the second value.
 //
-//	__m128 _mm_max_ps(__m128 a, __m128 b)
-//	SSE: maxps xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_max_ps(__m128 a, __m128 b)
+//      SSE: maxps xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_MAX_PS(a, b) MAXPS b, a
 
 
 // _mm_max_ps: When both values are zero, or one is a NaN, the result is the second value.
 //
-//	__m128 _mm_max_ps(__m128 a, __m128 b)
-//	SSE: maxps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_max_ps(__m128 a, __m128 b)
+//      SSE: maxps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_MAX_PS_VEX(dst, a, b) VMAXPS b, a, dst
 
 
 // _mm_mulhi_pu16
 //
-//	__m64 _mm_mulhi_pu16(__m64 a, __m64 b)
-//	SSE: pmulhuw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_mulhi_pu16(__m64 a, __m64 b)
+//      SSE: pmulhuw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define SSE_MM_MULHI_PU16(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PMULHUW t0, dst
+        MOVQ a, t0                       \
+        MOVQ b, dst                      \
+        PMULHUW t0, dst
 
 
 // _m_pmulhuw
 //
-//	__m64 _m_pmulhuw(__m64 a, __m64 b)
-//	SSE: pmulhuw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_pmulhuw(__m64 a, __m64 b)
+//      SSE: pmulhuw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define SSE_M_PMULHUW(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PMULHUW t0, dst
+        MOVQ a, t0                   \
+        MOVQ b, dst                  \
+        PMULHUW t0, dst
 
 
 // _mm_sad_pu8
 //
-//	__m64 _mm_sad_pu8(__m64 a, __m64 b)
-//	SSE: psadbw mm, mm
-//	The Go assembler has no form of psadbw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSE_MM_SAD_PU8(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xf6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_sad_pu8(__m64 a, __m64 b)
+//      SSE: psadbw mm, mm
+//      The Go assembler has no form of psadbw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSE_MM_SAD_PU8(dst, a, b, t0)            \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7))   \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))  \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xf6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _m_psadbw
 //
-//	__m64 _m_psadbw(__m64 a, __m64 b)
-//	SSE: psadbw mm, mm
-//	The Go assembler has no form of psadbw, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	t0: the number of an M register, 0 to 7
-#define SSE_M_PSADBW(dst, a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xf6; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _m_psadbw(__m64 a, __m64 b)
+//      SSE: psadbw mm, mm
+//      The Go assembler has no form of psadbw, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      t0: the number of an M register, 0 to 7
+#define SSE_M_PSADBW(dst, a, b, t0)              \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((a)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7))   \
+        BYTE $0xf2                               \
+        BYTE $(0x40 ^ (((b)&8)>>3))              \
+        BYTE $0x0f                               \
+        BYTE $0xd6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((b)&7))  \
+        BYTE $0x40                               \
+        BYTE $0x0f                               \
+        BYTE $0xf6                               \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_add_ss
 //
-//	__m128 _mm_add_ss(__m128 a, __m128 b)
-//	SSE: addss xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_add_ss(__m128 a, __m128 b)
+//      SSE: addss xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_ADD_SS(a, b) ADDSS b, a
 
 
 // _mm_add_ss
 //
-//	__m128 _mm_add_ss(__m128 a, __m128 b)
-//	SSE: addss xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_add_ss(__m128 a, __m128 b)
+//      SSE: addss xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_ADD_SS_VEX(dst, a, b) VADDSS b, a, dst
 
 
 // _mm_add_ps
 //
-//	__m128 _mm_add_ps(__m128 a, __m128 b)
-//	SSE: addps xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_add_ps(__m128 a, __m128 b)
+//      SSE: addps xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_ADD_PS(a, b) ADDPS b, a
 
 
 // _mm_add_ps
 //
-//	__m128 _mm_add_ps(__m128 a, __m128 b)
-//	SSE: addps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_add_ps(__m128 a, __m128 b)
+//      SSE: addps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_ADD_PS_VEX(dst, a, b) VADDPS b, a, dst
 
 
 // _mm_sub_ss
 //
-//	__m128 _mm_sub_ss(__m128 a, __m128 b)
-//	SSE: subss xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_sub_ss(__m128 a, __m128 b)
+//      SSE: subss xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_SUB_SS(a, b) SUBSS b, a
 
 
 // _mm_sub_ss
 //
-//	__m128 _mm_sub_ss(__m128 a, __m128 b)
-//	SSE: subss xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_sub_ss(__m128 a, __m128 b)
+//      SSE: subss xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_SUB_SS_VEX(dst, a, b) VSUBSS b, a, dst
 
 
 // _mm_sub_ps
 //
-//	__m128 _mm_sub_ps(__m128 a, __m128 b)
-//	SSE: subps xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_sub_ps(__m128 a, __m128 b)
+//      SSE: subps xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_SUB_PS(a, b) SUBPS b, a
 
 
 // _mm_sub_ps
 //
-//	__m128 _mm_sub_ps(__m128 a, __m128 b)
-//	SSE: subps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_sub_ps(__m128 a, __m128 b)
+//      SSE: subps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_SUB_PS_VEX(dst, a, b) VSUBPS b, a, dst
 
 
 // _mm_mul_ss
 //
-//	__m128 _mm_mul_ss(__m128 a, __m128 b)
-//	SSE: mulss xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_mul_ss(__m128 a, __m128 b)
+//      SSE: mulss xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_MUL_SS(a, b) MULSS b, a
 
 
 // _mm_mul_ss
 //
-//	__m128 _mm_mul_ss(__m128 a, __m128 b)
-//	SSE: mulss xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_mul_ss(__m128 a, __m128 b)
+//      SSE: mulss xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_MUL_SS_VEX(dst, a, b) VMULSS b, a, dst
 
 
 // _mm_mul_ps
 //
-//	__m128 _mm_mul_ps(__m128 a, __m128 b)
-//	SSE: mulps xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_mul_ps(__m128 a, __m128 b)
+//      SSE: mulps xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_MUL_PS(a, b) MULPS b, a
 
 
 // _mm_mul_ps
 //
-//	__m128 _mm_mul_ps(__m128 a, __m128 b)
-//	SSE: mulps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_mul_ps(__m128 a, __m128 b)
+//      SSE: mulps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_MUL_PS_VEX(dst, a, b) VMULPS b, a, dst
 
 
 // _mm_div_ss
 //
-//	__m128 _mm_div_ss(__m128 a, __m128 b)
-//	SSE: divss xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_div_ss(__m128 a, __m128 b)
+//      SSE: divss xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_DIV_SS(a, b) DIVSS b, a
 
 
 // _mm_div_ss
 //
-//	__m128 _mm_div_ss(__m128 a, __m128 b)
-//	SSE: divss xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_div_ss(__m128 a, __m128 b)
+//      SSE: divss xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_DIV_SS_VEX(dst, a, b) VDIVSS b, a, dst
 
 
 // _mm_div_ps
 //
-//	__m128 _mm_div_ps(__m128 a, __m128 b)
-//	SSE: divps xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_div_ps(__m128 a, __m128 b)
+//      SSE: divps xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_DIV_PS(a, b) DIVPS b, a
 
 
 // _mm_div_ps
 //
-//	__m128 _mm_div_ps(__m128 a, __m128 b)
-//	SSE: divps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_div_ps(__m128 a, __m128 b)
+//      SSE: divps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_DIV_PS_VEX(dst, a, b) VDIVPS b, a, dst
 
 
 // _mm_avg_pu8
 //
-//	__m64 _mm_avg_pu8(__m64 a, __m64 b)
-//	SSE: pavgb mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_avg_pu8(__m64 a, __m64 b)
+//      SSE: pavgb mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define SSE_MM_AVG_PU8(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PAVGB t0, dst
+        MOVQ a, t0                    \
+        MOVQ b, dst                   \
+        PAVGB t0, dst
 
 
 // _m_pavgb
 //
-//	__m64 _m_pavgb(__m64 a, __m64 b)
-//	SSE: pavgb mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_pavgb(__m64 a, __m64 b)
+//      SSE: pavgb mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define SSE_M_PAVGB(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PAVGB t0, dst
+        MOVQ a, t0                 \
+        MOVQ b, dst                \
+        PAVGB t0, dst
 
 
 // _mm_avg_pu16
 //
-//	__m64 _mm_avg_pu16(__m64 a, __m64 b)
-//	SSE: pavgw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _mm_avg_pu16(__m64 a, __m64 b)
+//      SSE: pavgw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define SSE_MM_AVG_PU16(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PAVGW t0, dst
+        MOVQ a, t0                     \
+        MOVQ b, dst                    \
+        PAVGW t0, dst
 
 
 // _m_pavgw
 //
-//	__m64 _m_pavgw(__m64 a, __m64 b)
-//	SSE: pavgw mm, mm
-//	dst: an M register; it gets the result
-//	a: an X register
-//	b: an X register
-//	t0: an M register
+//      __m64 _m_pavgw(__m64 a, __m64 b)
+//      SSE: pavgw mm, mm
+//      dst: an M register; it gets the result
+//      a: an X register
+//      b: an X register
+//      t0: an M register
 #define SSE_M_PAVGW(dst, a, b, t0) \
-	MOVQ a, t0; \
-	MOVQ b, dst; \
-	PAVGW t0, dst
+        MOVQ a, t0                 \
+        MOVQ b, dst                \
+        PAVGW t0, dst
 
 
 // _mm_cvtsi32_ss
 //
-//	__m128 _mm_cvtsi32_ss(__m128 a, int b)
-//	SSE: cvtsi2ss xmm, r32
-//	a: an X register; it gets the result
-//	b: a general register
+//      __m128 _mm_cvtsi32_ss(__m128 a, int b)
+//      SSE: cvtsi2ss xmm, r32
+//      a: an X register; it gets the result
+//      b: a general register
 #define SSE_MM_CVTSI32_SS(a, b) CVTSL2SS b, a
 
 
 // _mm_cvtsi32_ss
 //
-//	__m128 _mm_cvtsi32_ss(__m128 a, int b)
-//	SSE: cvtsi2ss xmm, r32
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: a general register
+//      __m128 _mm_cvtsi32_ss(__m128 a, int b)
+//      SSE: cvtsi2ss xmm, r32
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: a general register
 #define SSE_MM_CVTSI32_SS_VEX(dst, a, b) VCVTSI2SSL b, a, dst
 
 
 // _mm_cvt_si2ss
 //
-//	__m128 _mm_cvt_si2ss(__m128 a, int b)
-//	SSE: cvtsi2ss xmm, r32
-//	a: an X register; it gets the result
-//	b: a general register
+//      __m128 _mm_cvt_si2ss(__m128 a, int b)
+//      SSE: cvtsi2ss xmm, r32
+//      a: an X register; it gets the result
+//      b: a general register
 #define SSE_MM_CVT_SI2SS(a, b) CVTSL2SS b, a
 
 
 // _mm_cvt_si2ss
 //
-//	__m128 _mm_cvt_si2ss(__m128 a, int b)
-//	SSE: cvtsi2ss xmm, r32
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: a general register
+//      __m128 _mm_cvt_si2ss(__m128 a, int b)
+//      SSE: cvtsi2ss xmm, r32
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: a general register
 #define SSE_MM_CVT_SI2SS_VEX(dst, a, b) VCVTSI2SSL b, a, dst
 
 
 // _mm_cvtsi64_ss
 //
-//	__m128 _mm_cvtsi64_ss(__m128 a, __int64 b)
-//	SSE: cvtsi2ss xmm, r64
-//	a: an X register; it gets the result
-//	b: a general register
+//      __m128 _mm_cvtsi64_ss(__m128 a, __int64 b)
+//      SSE: cvtsi2ss xmm, r64
+//      a: an X register; it gets the result
+//      b: a general register
 #define SSE_MM_CVTSI64_SS(a, b) CVTSQ2SS b, a
 
 
 // _mm_cvtpi32_ps
 //
-//	__m128 _mm_cvtpi32_ps(__m128 a, __m64 b)
-//	SSE: cvtpi2ps xmm, mm
-//	The Go assembler has no form of cvtpi2ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	b: the number of an M register, 0 to 7
-#define SSE_MM_CVTPI32_PS(a, b) \
-	BYTE $(0x40 ^ (((a)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x2a; \
-	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
+//      __m128 _mm_cvtpi32_ps(__m128 a, __m64 b)
+//      SSE: cvtpi2ps xmm, mm
+//      The Go assembler has no form of cvtpi2ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      b: the number of an M register, 0 to 7
+#define SSE_MM_CVTPI32_PS(a, b)               \
+        BYTE $(0x40 ^ (((a)&8)>>1))           \
+        BYTE $0x0f                            \
+        BYTE $0x2a                            \
+        BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
 // _mm_cvt_pi2ps
 //
-//	__m128 _mm_cvt_pi2ps(__m128 a, __m64 b)
-//	SSE: cvtpi2ps xmm, mm
-//	The Go assembler has no form of cvtpi2ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	b: the number of an M register, 0 to 7
-#define SSE_MM_CVT_PI2PS(a, b) \
-	BYTE $(0x40 ^ (((a)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x2a; \
-	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
+//      __m128 _mm_cvt_pi2ps(__m128 a, __m64 b)
+//      SSE: cvtpi2ps xmm, mm
+//      The Go assembler has no form of cvtpi2ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      b: the number of an M register, 0 to 7
+#define SSE_MM_CVT_PI2PS(a, b)                \
+        BYTE $(0x40 ^ (((a)&8)>>1))           \
+        BYTE $0x0f                            \
+        BYTE $0x2a                            \
+        BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
 // _mm_cvtpi16_ps
 //
-//	__m128 _mm_cvtpi16_ps(__m64 a)
-//	SSE: a sequence
-//	The Go assembler has no form of movq, cvtpi2ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	t0: the number of an M register, 0 to 7
-//	t1: the number of an M register, 0 to 7
-//	t2: the number of an M register, 0 to 7
-#define SSE_MM_CVTPI16_PS(a, t0, t1, t2) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xef; \
-	BYTE $(0xc0 ^ ((((t1)>>0)&1)*0x09) ^ ((((t1)>>1)&1)*0x12) ^ ((((t1)>>2)&1)*0x24)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x65; \
-	BYTE $(0xc0 ^ (((t1)&7)<<3) ^ ((t0)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x6f; \
-	BYTE $(0xc0 ^ (((t2)&7)<<3) ^ ((t0)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x69; \
-	BYTE $(0xc0 ^ (((t2)&7)<<3) ^ ((t1)&7)); \
-	BYTE $(0x40 ^ ((((a)>>3)&1)*0x05)); \
-	BYTE $0x0f; \
-	BYTE $0x57; \
-	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)); \
-	BYTE $(0x40 ^ (((a)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x2a; \
-	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t2)&7)); \
-	BYTE $(0x40 ^ ((((a)>>3)&1)*0x05)); \
-	BYTE $0x0f; \
-	BYTE $0x16; \
-	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x61; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7)); \
-	BYTE $(0x40 ^ (((a)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x2a; \
-	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t0)&7))
+//      __m128 _mm_cvtpi16_ps(__m64 a)
+//      SSE: a sequence
+//      The Go assembler has no form of movq, cvtpi2ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      t0: the number of an M register, 0 to 7
+//      t1: the number of an M register, 0 to 7
+//      t2: the number of an M register, 0 to 7
+#define SSE_MM_CVTPI16_PS(a, t0, t1, t2)                                                  \
+        BYTE $0xf2                                                                        \
+        BYTE $(0x40 ^ (((a)&8)>>3))                                                       \
+        BYTE $0x0f                                                                        \
+        BYTE $0xd6                                                                        \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7))                                            \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0xef                                                                        \
+        BYTE $(0xc0 ^ ((((t1)>>0)&1)*0x09) ^ ((((t1)>>1)&1)*0x12) ^ ((((t1)>>2)&1)*0x24)) \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0x65                                                                        \
+        BYTE $(0xc0 ^ (((t1)&7)<<3) ^ ((t0)&7))                                           \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0x6f                                                                        \
+        BYTE $(0xc0 ^ (((t2)&7)<<3) ^ ((t0)&7))                                           \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0x69                                                                        \
+        BYTE $(0xc0 ^ (((t2)&7)<<3) ^ ((t1)&7))                                           \
+        BYTE $(0x40 ^ ((((a)>>3)&1)*0x05))                                                \
+        BYTE $0x0f                                                                        \
+        BYTE $0x57                                                                        \
+        BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24))    \
+        BYTE $(0x40 ^ (((a)&8)>>1))                                                       \
+        BYTE $0x0f                                                                        \
+        BYTE $0x2a                                                                        \
+        BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t2)&7))                                            \
+        BYTE $(0x40 ^ ((((a)>>3)&1)*0x05))                                                \
+        BYTE $0x0f                                                                        \
+        BYTE $0x16                                                                        \
+        BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24))    \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0x61                                                                        \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))                                           \
+        BYTE $(0x40 ^ (((a)&8)>>1))                                                       \
+        BYTE $0x0f                                                                        \
+        BYTE $0x2a                                                                        \
+        BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_cvtpu16_ps
 //
-//	__m128 _mm_cvtpu16_ps(__m64 a)
-//	SSE: a sequence
-//	The Go assembler has no form of movq, cvtpi2ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	t0: the number of an M register, 0 to 7
-//	t1: the number of an M register, 0 to 7
-//	t2: the number of an M register, 0 to 7
-#define SSE_MM_CVTPU16_PS(a, t0, t1, t2) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xef; \
-	BYTE $(0xc0 ^ ((((t1)>>0)&1)*0x09) ^ ((((t1)>>1)&1)*0x12) ^ ((((t1)>>2)&1)*0x24)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x6f; \
-	BYTE $(0xc0 ^ (((t2)&7)<<3) ^ ((t0)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x69; \
-	BYTE $(0xc0 ^ (((t2)&7)<<3) ^ ((t1)&7)); \
-	BYTE $(0x40 ^ ((((a)>>3)&1)*0x05)); \
-	BYTE $0x0f; \
-	BYTE $0x57; \
-	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)); \
-	BYTE $(0x40 ^ (((a)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x2a; \
-	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t2)&7)); \
-	BYTE $(0x40 ^ ((((a)>>3)&1)*0x05)); \
-	BYTE $0x0f; \
-	BYTE $0x16; \
-	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x61; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7)); \
-	BYTE $(0x40 ^ (((a)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x2a; \
-	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t0)&7))
+//      __m128 _mm_cvtpu16_ps(__m64 a)
+//      SSE: a sequence
+//      The Go assembler has no form of movq, cvtpi2ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      t0: the number of an M register, 0 to 7
+//      t1: the number of an M register, 0 to 7
+//      t2: the number of an M register, 0 to 7
+#define SSE_MM_CVTPU16_PS(a, t0, t1, t2)                                                  \
+        BYTE $0xf2                                                                        \
+        BYTE $(0x40 ^ (((a)&8)>>3))                                                       \
+        BYTE $0x0f                                                                        \
+        BYTE $0xd6                                                                        \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7))                                            \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0xef                                                                        \
+        BYTE $(0xc0 ^ ((((t1)>>0)&1)*0x09) ^ ((((t1)>>1)&1)*0x12) ^ ((((t1)>>2)&1)*0x24)) \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0x6f                                                                        \
+        BYTE $(0xc0 ^ (((t2)&7)<<3) ^ ((t0)&7))                                           \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0x69                                                                        \
+        BYTE $(0xc0 ^ (((t2)&7)<<3) ^ ((t1)&7))                                           \
+        BYTE $(0x40 ^ ((((a)>>3)&1)*0x05))                                                \
+        BYTE $0x0f                                                                        \
+        BYTE $0x57                                                                        \
+        BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24))    \
+        BYTE $(0x40 ^ (((a)&8)>>1))                                                       \
+        BYTE $0x0f                                                                        \
+        BYTE $0x2a                                                                        \
+        BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t2)&7))                                            \
+        BYTE $(0x40 ^ ((((a)>>3)&1)*0x05))                                                \
+        BYTE $0x0f                                                                        \
+        BYTE $0x16                                                                        \
+        BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24))    \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0x61                                                                        \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))                                           \
+        BYTE $(0x40 ^ (((a)&8)>>1))                                                       \
+        BYTE $0x0f                                                                        \
+        BYTE $0x2a                                                                        \
+        BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_cvtpi8_ps
 //
-//	__m128 _mm_cvtpi8_ps(__m64 a)
-//	SSE: a sequence
-//	The Go assembler has no form of movq, cvtpi2ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	t0: the number of an M register, 0 to 7
-//	t1: the number of an M register, 0 to 7
-//	t2: the number of an M register, 0 to 7
-#define SSE_MM_CVTPI8_PS(a, t0, t1, t2) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xef; \
-	BYTE $(0xc0 ^ ((((t1)>>0)&1)*0x09) ^ ((((t1)>>1)&1)*0x12) ^ ((((t1)>>2)&1)*0x24)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xef; \
-	BYTE $(0xc0 ^ ((((t2)>>0)&1)*0x09) ^ ((((t2)>>1)&1)*0x12) ^ ((((t2)>>2)&1)*0x24)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x64; \
-	BYTE $(0xc0 ^ (((t2)&7)<<3) ^ ((t0)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x60; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t2)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x65; \
-	BYTE $(0xc0 ^ (((t1)&7)<<3) ^ ((t0)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x6f; \
-	BYTE $(0xc0 ^ (((t2)&7)<<3) ^ ((t0)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x69; \
-	BYTE $(0xc0 ^ (((t2)&7)<<3) ^ ((t1)&7)); \
-	BYTE $(0x40 ^ ((((a)>>3)&1)*0x05)); \
-	BYTE $0x0f; \
-	BYTE $0x57; \
-	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)); \
-	BYTE $(0x40 ^ (((a)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x2a; \
-	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t2)&7)); \
-	BYTE $(0x40 ^ ((((a)>>3)&1)*0x05)); \
-	BYTE $0x0f; \
-	BYTE $0x16; \
-	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x61; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7)); \
-	BYTE $(0x40 ^ (((a)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x2a; \
-	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t0)&7))
+//      __m128 _mm_cvtpi8_ps(__m64 a)
+//      SSE: a sequence
+//      The Go assembler has no form of movq, cvtpi2ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      t0: the number of an M register, 0 to 7
+//      t1: the number of an M register, 0 to 7
+//      t2: the number of an M register, 0 to 7
+#define SSE_MM_CVTPI8_PS(a, t0, t1, t2)                                                   \
+        BYTE $0xf2                                                                        \
+        BYTE $(0x40 ^ (((a)&8)>>3))                                                       \
+        BYTE $0x0f                                                                        \
+        BYTE $0xd6                                                                        \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7))                                            \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0xef                                                                        \
+        BYTE $(0xc0 ^ ((((t1)>>0)&1)*0x09) ^ ((((t1)>>1)&1)*0x12) ^ ((((t1)>>2)&1)*0x24)) \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0xef                                                                        \
+        BYTE $(0xc0 ^ ((((t2)>>0)&1)*0x09) ^ ((((t2)>>1)&1)*0x12) ^ ((((t2)>>2)&1)*0x24)) \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0x64                                                                        \
+        BYTE $(0xc0 ^ (((t2)&7)<<3) ^ ((t0)&7))                                           \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0x60                                                                        \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t2)&7))                                           \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0x65                                                                        \
+        BYTE $(0xc0 ^ (((t1)&7)<<3) ^ ((t0)&7))                                           \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0x6f                                                                        \
+        BYTE $(0xc0 ^ (((t2)&7)<<3) ^ ((t0)&7))                                           \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0x69                                                                        \
+        BYTE $(0xc0 ^ (((t2)&7)<<3) ^ ((t1)&7))                                           \
+        BYTE $(0x40 ^ ((((a)>>3)&1)*0x05))                                                \
+        BYTE $0x0f                                                                        \
+        BYTE $0x57                                                                        \
+        BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24))    \
+        BYTE $(0x40 ^ (((a)&8)>>1))                                                       \
+        BYTE $0x0f                                                                        \
+        BYTE $0x2a                                                                        \
+        BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t2)&7))                                            \
+        BYTE $(0x40 ^ ((((a)>>3)&1)*0x05))                                                \
+        BYTE $0x0f                                                                        \
+        BYTE $0x16                                                                        \
+        BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24))    \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0x61                                                                        \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))                                           \
+        BYTE $(0x40 ^ (((a)&8)>>1))                                                       \
+        BYTE $0x0f                                                                        \
+        BYTE $0x2a                                                                        \
+        BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_cvtpu8_ps
 //
-//	__m128 _mm_cvtpu8_ps(__m64 a)
-//	SSE: a sequence
-//	The Go assembler has no form of movq, cvtpi2ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	t0: the number of an M register, 0 to 7
-//	t1: the number of an M register, 0 to 7
-//	t2: the number of an M register, 0 to 7
-#define SSE_MM_CVTPU8_PS(a, t0, t1, t2) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xef; \
-	BYTE $(0xc0 ^ ((((t1)>>0)&1)*0x09) ^ ((((t1)>>1)&1)*0x12) ^ ((((t1)>>2)&1)*0x24)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x60; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x65; \
-	BYTE $(0xc0 ^ (((t1)&7)<<3) ^ ((t0)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x6f; \
-	BYTE $(0xc0 ^ (((t2)&7)<<3) ^ ((t0)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x69; \
-	BYTE $(0xc0 ^ (((t2)&7)<<3) ^ ((t1)&7)); \
-	BYTE $(0x40 ^ ((((a)>>3)&1)*0x05)); \
-	BYTE $0x0f; \
-	BYTE $0x57; \
-	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)); \
-	BYTE $(0x40 ^ (((a)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x2a; \
-	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t2)&7)); \
-	BYTE $(0x40 ^ ((((a)>>3)&1)*0x05)); \
-	BYTE $0x0f; \
-	BYTE $0x16; \
-	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x61; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7)); \
-	BYTE $(0x40 ^ (((a)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x2a; \
-	BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t0)&7))
+//      __m128 _mm_cvtpu8_ps(__m64 a)
+//      SSE: a sequence
+//      The Go assembler has no form of movq, cvtpi2ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      t0: the number of an M register, 0 to 7
+//      t1: the number of an M register, 0 to 7
+//      t2: the number of an M register, 0 to 7
+#define SSE_MM_CVTPU8_PS(a, t0, t1, t2)                                                   \
+        BYTE $0xf2                                                                        \
+        BYTE $(0x40 ^ (((a)&8)>>3))                                                       \
+        BYTE $0x0f                                                                        \
+        BYTE $0xd6                                                                        \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7))                                            \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0xef                                                                        \
+        BYTE $(0xc0 ^ ((((t1)>>0)&1)*0x09) ^ ((((t1)>>1)&1)*0x12) ^ ((((t1)>>2)&1)*0x24)) \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0x60                                                                        \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))                                           \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0x65                                                                        \
+        BYTE $(0xc0 ^ (((t1)&7)<<3) ^ ((t0)&7))                                           \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0x6f                                                                        \
+        BYTE $(0xc0 ^ (((t2)&7)<<3) ^ ((t0)&7))                                           \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0x69                                                                        \
+        BYTE $(0xc0 ^ (((t2)&7)<<3) ^ ((t1)&7))                                           \
+        BYTE $(0x40 ^ ((((a)>>3)&1)*0x05))                                                \
+        BYTE $0x0f                                                                        \
+        BYTE $0x57                                                                        \
+        BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24))    \
+        BYTE $(0x40 ^ (((a)&8)>>1))                                                       \
+        BYTE $0x0f                                                                        \
+        BYTE $0x2a                                                                        \
+        BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t2)&7))                                            \
+        BYTE $(0x40 ^ ((((a)>>3)&1)*0x05))                                                \
+        BYTE $0x0f                                                                        \
+        BYTE $0x16                                                                        \
+        BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24))    \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0x61                                                                        \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((t1)&7))                                           \
+        BYTE $(0x40 ^ (((a)&8)>>1))                                                       \
+        BYTE $0x0f                                                                        \
+        BYTE $0x2a                                                                        \
+        BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_cvtpi32x2_ps
 //
-//	__m128 _mm_cvtpi32x2_ps(__m64 a, __m64 b)
-//	SSE: a sequence
-//	The Go assembler has no form of cvtpi2ps, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
-//	t0: the number of an M register, 0 to 7
-#define SSE_MM_CVTPI32X2_PS(a, b, t0) \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((b)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7)); \
-	BYTE $(0x40 ^ ((((b)>>3)&1)*0x05)); \
-	BYTE $0x0f; \
-	BYTE $0x57; \
-	BYTE $(0xc0 ^ ((((b)>>0)&1)*0x09) ^ ((((b)>>1)&1)*0x12) ^ ((((b)>>2)&1)*0x24)); \
-	BYTE $(0x40 ^ (((b)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x2a; \
-	BYTE $(0xc0 ^ (((b)&7)<<3) ^ ((t0)&7)); \
-	BYTE $(0x40 ^ ((((b)>>3)&1)*0x05)); \
-	BYTE $0x0f; \
-	BYTE $0x16; \
-	BYTE $(0xc0 ^ ((((b)>>0)&1)*0x09) ^ ((((b)>>1)&1)*0x12) ^ ((((b)>>2)&1)*0x24)); \
-	BYTE $0xf2; \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0xd6; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
-	BYTE $(0x40 ^ (((b)&8)>>1)); \
-	BYTE $0x0f; \
-	BYTE $0x2a; \
-	BYTE $(0xc0 ^ (((b)&7)<<3) ^ ((t0)&7))
+//      __m128 _mm_cvtpi32x2_ps(__m64 a, __m64 b)
+//      SSE: a sequence
+//      The Go assembler has no form of cvtpi2ps, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); it gets the result
+//      t0: the number of an M register, 0 to 7
+#define SSE_MM_CVTPI32X2_PS(a, b, t0)                                                  \
+        BYTE $0xf2                                                                     \
+        BYTE $(0x40 ^ (((b)&8)>>3))                                                    \
+        BYTE $0x0f                                                                     \
+        BYTE $0xd6                                                                     \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((b)&7))                                         \
+        BYTE $(0x40 ^ ((((b)>>3)&1)*0x05))                                             \
+        BYTE $0x0f                                                                     \
+        BYTE $0x57                                                                     \
+        BYTE $(0xc0 ^ ((((b)>>0)&1)*0x09) ^ ((((b)>>1)&1)*0x12) ^ ((((b)>>2)&1)*0x24)) \
+        BYTE $(0x40 ^ (((b)&8)>>1))                                                    \
+        BYTE $0x0f                                                                     \
+        BYTE $0x2a                                                                     \
+        BYTE $(0xc0 ^ (((b)&7)<<3) ^ ((t0)&7))                                         \
+        BYTE $(0x40 ^ ((((b)>>3)&1)*0x05))                                             \
+        BYTE $0x0f                                                                     \
+        BYTE $0x16                                                                     \
+        BYTE $(0xc0 ^ ((((b)>>0)&1)*0x09) ^ ((((b)>>1)&1)*0x12) ^ ((((b)>>2)&1)*0x24)) \
+        BYTE $0xf2                                                                     \
+        BYTE $(0x40 ^ (((a)&8)>>3))                                                    \
+        BYTE $0x0f                                                                     \
+        BYTE $0xd6                                                                     \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7))                                         \
+        BYTE $(0x40 ^ (((b)&8)>>1))                                                    \
+        BYTE $0x0f                                                                     \
+        BYTE $0x2a                                                                     \
+        BYTE $(0xc0 ^ (((b)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_cvtss_si32
 //
-//	int _mm_cvtss_si32(__m128 a)
-//	SSE: cvtss2si r32, xmm
-//	The Go assembler has no form of cvtss2si, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define SSE_MM_CVTSS_SI32(dst, a) \
-	BYTE $0xf3; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x2d; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
+//      int _mm_cvtss_si32(__m128 a)
+//      SSE: cvtss2si r32, xmm
+//      The Go assembler has no form of cvtss2si, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define SSE_MM_CVTSS_SI32(dst, a)                    \
+        BYTE $0xf3                                   \
+        BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((a)&8)>>3)) \
+        BYTE $0x0f                                   \
+        BYTE $0x2d                                   \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
 // _mm_cvtss_si32
 //
-//	int _mm_cvtss_si32(__m128 a)
-//	SSE: cvtss2si r32, xmm
-//	dst: a general register; it gets the result
-//	a: an X register
+//      int _mm_cvtss_si32(__m128 a)
+//      SSE: cvtss2si r32, xmm
+//      dst: a general register; it gets the result
+//      a: an X register
 #define SSE_MM_CVTSS_SI32_VEX(dst, a) VCVTSS2SI a, dst
 
 
 // _mm_cvt_ss2si
 //
-//	int _mm_cvt_ss2si(__m128 a)
-//	SSE: cvtss2si r32, xmm
-//	The Go assembler has no form of cvtss2si, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define SSE_MM_CVT_SS2SI(dst, a) \
-	BYTE $0xf3; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x2d; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
+//      int _mm_cvt_ss2si(__m128 a)
+//      SSE: cvtss2si r32, xmm
+//      The Go assembler has no form of cvtss2si, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define SSE_MM_CVT_SS2SI(dst, a)                     \
+        BYTE $0xf3                                   \
+        BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((a)&8)>>3)) \
+        BYTE $0x0f                                   \
+        BYTE $0x2d                                   \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
 // _mm_cvt_ss2si
 //
-//	int _mm_cvt_ss2si(__m128 a)
-//	SSE: cvtss2si r32, xmm
-//	dst: a general register; it gets the result
-//	a: an X register
+//      int _mm_cvt_ss2si(__m128 a)
+//      SSE: cvtss2si r32, xmm
+//      dst: a general register; it gets the result
+//      a: an X register
 #define SSE_MM_CVT_SS2SI_VEX(dst, a) VCVTSS2SI a, dst
 
 
 // _mm_cvtss_si64
 //
-//	__int64 _mm_cvtss_si64(__m128 a)
-//	SSE: cvtss2si r64, xmm
-//	The Go assembler has no form of cvtss2si, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define SSE_MM_CVTSS_SI64(dst, a) \
-	BYTE $0xf3; \
-	BYTE $(0x48 ^ (((dst)&8)>>1) ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x2d; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
+//      __int64 _mm_cvtss_si64(__m128 a)
+//      SSE: cvtss2si r64, xmm
+//      The Go assembler has no form of cvtss2si, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define SSE_MM_CVTSS_SI64(dst, a)                    \
+        BYTE $0xf3                                   \
+        BYTE $(0x48 ^ (((dst)&8)>>1) ^ (((a)&8)>>3)) \
+        BYTE $0x0f                                   \
+        BYTE $0x2d                                   \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
 // _mm_cvtps_pi32
 //
-//	__m64 _mm_cvtps_pi32(__m128 a)
-//	SSE: cvtps2pi mm, xmm
-//	The Go assembler has no form of cvtps2pi, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define SSE_MM_CVTPS_PI32(dst, a) \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x2d; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
+//      __m64 _mm_cvtps_pi32(__m128 a)
+//      SSE: cvtps2pi mm, xmm
+//      The Go assembler has no form of cvtps2pi, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define SSE_MM_CVTPS_PI32(dst, a)               \
+        BYTE $(0x40 ^ (((a)&8)>>3))             \
+        BYTE $0x0f                              \
+        BYTE $0x2d                              \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
 // _mm_cvt_ps2pi
 //
-//	__m64 _mm_cvt_ps2pi(__m128 a)
-//	SSE: cvtps2pi mm, xmm
-//	The Go assembler has no form of cvtps2pi, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define SSE_MM_CVT_PS2PI(dst, a) \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x2d; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
+//      __m64 _mm_cvt_ps2pi(__m128 a)
+//      SSE: cvtps2pi mm, xmm
+//      The Go assembler has no form of cvtps2pi, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define SSE_MM_CVT_PS2PI(dst, a)                \
+        BYTE $(0x40 ^ (((a)&8)>>3))             \
+        BYTE $0x0f                              \
+        BYTE $0x2d                              \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
 // _mm_cvttss_si32
 //
-//	int _mm_cvttss_si32(__m128 a)
-//	SSE: cvttss2si r32, xmm
-//	The Go assembler has no form of cvttss2si, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define SSE_MM_CVTTSS_SI32(dst, a) \
-	BYTE $0xf3; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x2c; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
+//      int _mm_cvttss_si32(__m128 a)
+//      SSE: cvttss2si r32, xmm
+//      The Go assembler has no form of cvttss2si, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define SSE_MM_CVTTSS_SI32(dst, a)                   \
+        BYTE $0xf3                                   \
+        BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((a)&8)>>3)) \
+        BYTE $0x0f                                   \
+        BYTE $0x2c                                   \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
 // _mm_cvttss_si32
 //
-//	int _mm_cvttss_si32(__m128 a)
-//	SSE: cvttss2si r32, xmm
-//	dst: a general register; it gets the result
-//	a: an X register
+//      int _mm_cvttss_si32(__m128 a)
+//      SSE: cvttss2si r32, xmm
+//      dst: a general register; it gets the result
+//      a: an X register
 #define SSE_MM_CVTTSS_SI32_VEX(dst, a) VCVTTSS2SI a, dst
 
 
 // _mm_cvtt_ss2si
 //
-//	int _mm_cvtt_ss2si(__m128 a)
-//	SSE: cvttss2si r32, xmm
-//	The Go assembler has no form of cvttss2si, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define SSE_MM_CVTT_SS2SI(dst, a) \
-	BYTE $0xf3; \
-	BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x2c; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
+//      int _mm_cvtt_ss2si(__m128 a)
+//      SSE: cvttss2si r32, xmm
+//      The Go assembler has no form of cvttss2si, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define SSE_MM_CVTT_SS2SI(dst, a)                    \
+        BYTE $0xf3                                   \
+        BYTE $(0x40 ^ (((dst)&8)>>1) ^ (((a)&8)>>3)) \
+        BYTE $0x0f                                   \
+        BYTE $0x2c                                   \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
 // _mm_cvtt_ss2si
 //
-//	int _mm_cvtt_ss2si(__m128 a)
-//	SSE: cvttss2si r32, xmm
-//	dst: a general register; it gets the result
-//	a: an X register
+//      int _mm_cvtt_ss2si(__m128 a)
+//      SSE: cvttss2si r32, xmm
+//      dst: a general register; it gets the result
+//      a: an X register
 #define SSE_MM_CVTT_SS2SI_VEX(dst, a) VCVTTSS2SI a, dst
 
 
 // _mm_cvttss_si64
 //
-//	__int64 _mm_cvttss_si64(__m128 a)
-//	SSE: cvttss2si r64, xmm
-//	The Go assembler has no form of cvttss2si, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define SSE_MM_CVTTSS_SI64(dst, a) \
-	BYTE $0xf3; \
-	BYTE $(0x48 ^ (((dst)&8)>>1) ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x2c; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
+//      __int64 _mm_cvttss_si64(__m128 a)
+//      SSE: cvttss2si r64, xmm
+//      The Go assembler has no form of cvttss2si, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of a general register (0 AX, 1 CX, 2 DX, 3 BX, 5 BP, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4); it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define SSE_MM_CVTTSS_SI64(dst, a)                   \
+        BYTE $0xf3                                   \
+        BYTE $(0x48 ^ (((dst)&8)>>1) ^ (((a)&8)>>3)) \
+        BYTE $0x0f                                   \
+        BYTE $0x2c                                   \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
 // _mm_cvttps_pi32
 //
-//	__m64 _mm_cvttps_pi32(__m128 a)
-//	SSE: cvttps2pi mm, xmm
-//	The Go assembler has no form of cvttps2pi, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define SSE_MM_CVTTPS_PI32(dst, a) \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x2c; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
+//      __m64 _mm_cvttps_pi32(__m128 a)
+//      SSE: cvttps2pi mm, xmm
+//      The Go assembler has no form of cvttps2pi, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define SSE_MM_CVTTPS_PI32(dst, a)              \
+        BYTE $(0x40 ^ (((a)&8)>>3))             \
+        BYTE $0x0f                              \
+        BYTE $0x2c                              \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
 // _mm_cvtt_ps2pi
 //
-//	__m64 _mm_cvtt_ps2pi(__m128 a)
-//	SSE: cvttps2pi mm, xmm
-//	The Go assembler has no form of cvttps2pi, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
-#define SSE_MM_CVTT_PS2PI(dst, a) \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x2c; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
+//      __m64 _mm_cvtt_ps2pi(__m128 a)
+//      SSE: cvttps2pi mm, xmm
+//      The Go assembler has no form of cvttps2pi, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3)
+#define SSE_MM_CVTT_PS2PI(dst, a)               \
+        BYTE $(0x40 ^ (((a)&8)>>3))             \
+        BYTE $0x0f                              \
+        BYTE $0x2c                              \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))
 
 
 // _mm_cvtps_pi16
 //
-//	__m64 _mm_cvtps_pi16(__m128 a)
-//	SSE: a sequence
-//	The Go assembler has no form of cvtps2pi, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); the macro overwrites it
-//	t0: the number of an M register, 0 to 7
-#define SSE_MM_CVTPS_PI16(dst, a, t0) \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x2d; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $(0x40 ^ ((((a)>>3)&1)*0x05)); \
-	BYTE $0x0f; \
-	BYTE $0x12; \
-	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)); \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x2d; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x6b; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_cvtps_pi16(__m128 a)
+//      SSE: a sequence
+//      The Go assembler has no form of cvtps2pi, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); the macro overwrites it
+//      t0: the number of an M register, 0 to 7
+#define SSE_MM_CVTPS_PI16(dst, a, t0)                                                  \
+        BYTE $(0x40 ^ (((a)&8)>>3))                                                    \
+        BYTE $0x0f                                                                     \
+        BYTE $0x2d                                                                     \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))                                        \
+        BYTE $(0x40 ^ ((((a)>>3)&1)*0x05))                                             \
+        BYTE $0x0f                                                                     \
+        BYTE $0x12                                                                     \
+        BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)) \
+        BYTE $(0x40 ^ (((a)&8)>>3))                                                    \
+        BYTE $0x0f                                                                     \
+        BYTE $0x2d                                                                     \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7))                                         \
+        BYTE $0x40                                                                     \
+        BYTE $0x0f                                                                     \
+        BYTE $0x6b                                                                     \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_cvtps_pi8
 //
-//	__m64 _mm_cvtps_pi8(__m128 a)
-//	SSE: a sequence
-//	The Go assembler has no form of cvtps2pi, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	dst: the number of an M register, 0 to 7; it gets the result
-//	a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); the macro overwrites it
-//	t0: the number of an M register, 0 to 7
-#define SSE_MM_CVTPS_PI8(dst, a, t0) \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x2d; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7)); \
-	BYTE $(0x40 ^ ((((a)>>3)&1)*0x05)); \
-	BYTE $0x0f; \
-	BYTE $0x12; \
-	BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24)); \
-	BYTE $(0x40 ^ (((a)&8)>>3)); \
-	BYTE $0x0f; \
-	BYTE $0x2d; \
-	BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x6b; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0xef; \
-	BYTE $(0xc0 ^ ((((t0)>>0)&1)*0x09) ^ ((((t0)>>1)&1)*0x12) ^ ((((t0)>>2)&1)*0x24)); \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x63; \
-	BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
+//      __m64 _mm_cvtps_pi8(__m128 a)
+//      SSE: a sequence
+//      The Go assembler has no form of cvtps2pi, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      dst: the number of an M register, 0 to 7; it gets the result
+//      a: the number of a vector register, 0 to 15 (3 means X3, Y3 or Z3); the macro overwrites it
+//      t0: the number of an M register, 0 to 7
+#define SSE_MM_CVTPS_PI8(dst, a, t0)                                                      \
+        BYTE $(0x40 ^ (((a)&8)>>3))                                                       \
+        BYTE $0x0f                                                                        \
+        BYTE $0x2d                                                                        \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((a)&7))                                           \
+        BYTE $(0x40 ^ ((((a)>>3)&1)*0x05))                                                \
+        BYTE $0x0f                                                                        \
+        BYTE $0x12                                                                        \
+        BYTE $(0xc0 ^ ((((a)>>0)&1)*0x09) ^ ((((a)>>1)&1)*0x12) ^ ((((a)>>2)&1)*0x24))    \
+        BYTE $(0x40 ^ (((a)&8)>>3))                                                       \
+        BYTE $0x0f                                                                        \
+        BYTE $0x2d                                                                        \
+        BYTE $(0xc0 ^ (((t0)&7)<<3) ^ ((a)&7))                                            \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0x6b                                                                        \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))                                          \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0xef                                                                        \
+        BYTE $(0xc0 ^ ((((t0)>>0)&1)*0x09) ^ ((((t0)>>1)&1)*0x12) ^ ((((t0)>>2)&1)*0x24)) \
+        BYTE $0x40                                                                        \
+        BYTE $0x0f                                                                        \
+        BYTE $0x63                                                                        \
+        BYTE $(0xc0 ^ (((dst)&7)<<3) ^ ((t0)&7))
 
 
 // _mm_stream_pi
 //
-//	void _mm_stream_pi(void* mem_addr, __m64 a)
-//	SSE: movntq m64, mm
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	a: an M register
+//      void _mm_stream_pi(void* mem_addr, __m64 a)
+//      SSE: movntq m64, mm
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      a: an M register
 #define SSE_MM_STREAM_PI(mem_addr, a) MOVNTQ a, mem_addr
 
 
 // _mm_maskmove_si64
 //
-//	void _mm_maskmove_si64(__m64 a, __m64 mask, char* mem_addr)
-//	SSE: maskmovq mm, mm
-//	The registers are fixed: a in X0, mask in X1, mem_addr in DI.
+//      void _mm_maskmove_si64(__m64 a, __m64 mask, char* mem_addr)
+//      SSE: maskmovq mm, mm
+//      The registers are fixed: a in X0, mask in X1, mem_addr in DI.
 #define SSE_MM_MASKMOVE_SI64() \
-	MOVQ X0, M0; \
-	MOVQ X1, M1; \
-	MASKMOVQ M1, M0
+        MOVQ X0, M0            \
+        MOVQ X1, M1            \
+        MASKMOVQ M1, M0
 
 
 // _m_maskmovq
 //
-//	void _m_maskmovq(__m64 a, __m64 mask, char* mem_addr)
-//	SSE: maskmovq mm, mm
-//	The registers are fixed: a in X0, mask in X1, mem_addr in DI.
+//      void _m_maskmovq(__m64 a, __m64 mask, char* mem_addr)
+//      SSE: maskmovq mm, mm
+//      The registers are fixed: a in X0, mask in X1, mem_addr in DI.
 #define SSE_M_MASKMOVQ() \
-	MOVQ X0, M0; \
-	MOVQ X1, M1; \
-	MASKMOVQ M1, M0
+        MOVQ X0, M0      \
+        MOVQ X1, M1      \
+        MASKMOVQ M1, M0
 
 
 // _mm_stream_ps
 //
-//	void _mm_stream_ps(void* mem_addr, __m128 a)
-//	SSE: movntps m128, xmm
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	a: an X register
+//      void _mm_stream_ps(void* mem_addr, __m128 a)
+//      SSE: movntps m128, xmm
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      a: an X register
 #define SSE_MM_STREAM_PS(mem_addr, a) MOVNTPS a, mem_addr
 
 
 // _mm_stream_ps
 //
-//	void _mm_stream_ps(void* mem_addr, __m128 a)
-//	SSE: movntps m128, xmm
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	a: an X register
+//      void _mm_stream_ps(void* mem_addr, __m128 a)
+//      SSE: movntps m128, xmm
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      a: an X register
 #define SSE_MM_STREAM_PS_VEX(mem_addr, a) VMOVNTPS a, mem_addr
 
 
 // _mm_storeh_pi
 //
-//	void _mm_storeh_pi(__m64* mem_addr, __m128 a)
-//	SSE: movhps m64, xmm
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	a: an X register
+//      void _mm_storeh_pi(__m64* mem_addr, __m128 a)
+//      SSE: movhps m64, xmm
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      a: an X register
 #define SSE_MM_STOREH_PI(mem_addr, a) MOVHPS a, mem_addr
 
 
 // _mm_storeh_pi
 //
-//	void _mm_storeh_pi(__m64* mem_addr, __m128 a)
-//	SSE: movhps m64, xmm
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	a: an X register
+//      void _mm_storeh_pi(__m64* mem_addr, __m128 a)
+//      SSE: movhps m64, xmm
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      a: an X register
 #define SSE_MM_STOREH_PI_VEX(mem_addr, a) VMOVHPS a, mem_addr
 
 
 // _mm_storel_pi
 //
-//	void _mm_storel_pi(__m64* mem_addr, __m128 a)
-//	SSE: movlps m64, xmm
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	a: an X register
+//      void _mm_storel_pi(__m64* mem_addr, __m128 a)
+//      SSE: movlps m64, xmm
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      a: an X register
 #define SSE_MM_STOREL_PI(mem_addr, a) MOVLPS a, mem_addr
 
 
 // _mm_storel_pi
 //
-//	void _mm_storel_pi(__m64* mem_addr, __m128 a)
-//	SSE: movlps m64, xmm
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	a: an X register
+//      void _mm_storel_pi(__m64* mem_addr, __m128 a)
+//      SSE: movlps m64, xmm
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      a: an X register
 #define SSE_MM_STOREL_PI_VEX(mem_addr, a) VMOVLPS a, mem_addr
 
 
 // _mm_store_ss
 //
-//	void _mm_store_ss(float* mem_addr, __m128 a)
-//	SSE: movss m32, xmm
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	a: an X register
+//      void _mm_store_ss(float* mem_addr, __m128 a)
+//      SSE: movss m32, xmm
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      a: an X register
 #define SSE_MM_STORE_SS(mem_addr, a) MOVSS a, mem_addr
 
 
 // _mm_store_ss
 //
-//	void _mm_store_ss(float* mem_addr, __m128 a)
-//	SSE: movss m32, xmm
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	a: an X register
+//      void _mm_store_ss(float* mem_addr, __m128 a)
+//      SSE: movss m32, xmm
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      a: an X register
 #define SSE_MM_STORE_SS_VEX(mem_addr, a) VMOVSS a, mem_addr
 
 
 // _mm_store1_ps
 //
-//	void _mm_store1_ps(float* mem_addr, __m128 a)
-//	SSE: a sequence
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	a: an X register; the macro overwrites it
+//      void _mm_store1_ps(float* mem_addr, __m128 a)
+//      SSE: a sequence
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      a: an X register; the macro overwrites it
 #define SSE_MM_STORE1_PS(mem_addr, a) \
-	SHUFPS $0, a, a; \
-	MOVUPS a, mem_addr
+        SHUFPS $0, a, a               \
+        MOVUPS a, mem_addr
 
 
 // _mm_store_ps1
 //
-//	void _mm_store_ps1(float* mem_addr, __m128 a)
-//	SSE: a sequence
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	a: an X register; the macro overwrites it
+//      void _mm_store_ps1(float* mem_addr, __m128 a)
+//      SSE: a sequence
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      a: an X register; the macro overwrites it
 #define SSE_MM_STORE_PS1(mem_addr, a) \
-	SHUFPS $0, a, a; \
-	MOVUPS a, mem_addr
+        SHUFPS $0, a, a               \
+        MOVUPS a, mem_addr
 
 
 // _mm_store_ps
 //
-//	void _mm_store_ps(float* mem_addr, __m128 a)
-//	SSE: movaps m128, xmm
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	a: an X register
+//      void _mm_store_ps(float* mem_addr, __m128 a)
+//      SSE: movaps m128, xmm
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      a: an X register
 #define SSE_MM_STORE_PS(mem_addr, a) MOVAPS a, mem_addr
 
 
 // _mm_storeu_ps
 //
-//	void _mm_storeu_ps(float* mem_addr, __m128 a)
-//	SSE: movups m128, xmm
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	a: an X register
+//      void _mm_storeu_ps(float* mem_addr, __m128 a)
+//      SSE: movups m128, xmm
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      a: an X register
 #define SSE_MM_STOREU_PS(mem_addr, a) MOVUPS a, mem_addr
 
 
 // _mm_storeu_ps
 //
-//	void _mm_storeu_ps(float* mem_addr, __m128 a)
-//	SSE: movups m128, xmm
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	a: an X register
+//      void _mm_storeu_ps(float* mem_addr, __m128 a)
+//      SSE: movups m128, xmm
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      a: an X register
 #define SSE_MM_STOREU_PS_VEX(mem_addr, a) VMOVUPS a, mem_addr
 
 
 // _mm_storer_ps
 //
-//	void _mm_storer_ps(float* mem_addr, __m128 a)
-//	SSE: movups m128, xmm
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
-//	a: an X register; the macro overwrites it
+//      void _mm_storer_ps(float* mem_addr, __m128 a)
+//      SSE: movups m128, xmm
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      a: an X register; the macro overwrites it
 #define SSE_MM_STORER_PS(mem_addr, a) \
-	SHUFPS $27, a, a; \
-	MOVAPS a, mem_addr
+        SHUFPS $27, a, a              \
+        MOVAPS a, mem_addr
 
 
 // _mm_movemask_pi8
 //
-//	int _mm_movemask_pi8(__m64 a)
-//	SSE: pmovmskb r32, mm
-//	dst: a general register; it gets the result
-//	a: an M register
+//      int _mm_movemask_pi8(__m64 a)
+//      SSE: pmovmskb r32, mm
+//      dst: a general register; it gets the result
+//      a: an M register
 #define SSE_MM_MOVEMASK_PI8(dst, a) PMOVMSKB a, dst
 
 
 // _m_pmovmskb
 //
-//	int _m_pmovmskb(__m64 a)
-//	SSE: pmovmskb r32, mm
-//	dst: a general register; it gets the result
-//	a: an M register
+//      int _m_pmovmskb(__m64 a)
+//      SSE: pmovmskb r32, mm
+//      dst: a general register; it gets the result
+//      a: an M register
 #define SSE_M_PMOVMSKB(dst, a) PMOVMSKB a, dst
 
 
 // _mm_movemask_ps
 //
-//	int _mm_movemask_ps(__m128 a)
-//	SSE: movmskps r32, xmm
-//	dst: a general register; it gets the result
-//	a: an X register
+//      int _mm_movemask_ps(__m128 a)
+//      SSE: movmskps r32, xmm
+//      dst: a general register; it gets the result
+//      a: an X register
 #define SSE_MM_MOVEMASK_PS(dst, a) MOVMSKPS a, dst
 
 
 // _mm_movemask_ps
 //
-//	int _mm_movemask_ps(__m128 a)
-//	SSE: movmskps r32, xmm
-//	dst: a general register; it gets the result
-//	a: an X register
+//      int _mm_movemask_ps(__m128 a)
+//      SSE: movmskps r32, xmm
+//      dst: a general register; it gets the result
+//      a: an X register
 #define SSE_MM_MOVEMASK_PS_VEX(dst, a) VMOVMSKPS a, dst
 
 
 // _mm_sqrt_ss
 //
-//	__m128 _mm_sqrt_ss(__m128 a)
-//	SSE: sqrtss xmm, xmm
-//	a: an X register; it gets the result
+//      __m128 _mm_sqrt_ss(__m128 a)
+//      SSE: sqrtss xmm, xmm
+//      a: an X register; it gets the result
 #define SSE_MM_SQRT_SS(a) SQRTSS a, a
 
 
 // _mm_sqrt_ss
 //
-//	__m128 _mm_sqrt_ss(__m128 a)
-//	SSE: sqrtss xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128 _mm_sqrt_ss(__m128 a)
+//      SSE: sqrtss xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE_MM_SQRT_SS_VEX(dst, a) VSQRTSS a, a, dst
 
 
 // _mm_sqrt_ps
 //
-//	__m128 _mm_sqrt_ps(__m128 a)
-//	SSE: sqrtps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128 _mm_sqrt_ps(__m128 a)
+//      SSE: sqrtps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE_MM_SQRT_PS(dst, a) SQRTPS a, dst
 
 
 // _mm_sqrt_ps
 //
-//	__m128 _mm_sqrt_ps(__m128 a)
-//	SSE: sqrtps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128 _mm_sqrt_ps(__m128 a)
+//      SSE: sqrtps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE_MM_SQRT_PS_VEX(dst, a) VSQRTPS a, dst
 
 
 // _mm_rcp_ss
 //
-//	__m128 _mm_rcp_ss(__m128 a)
-//	SSE: rcpss xmm, xmm
-//	a: an X register; it gets the result
+//      __m128 _mm_rcp_ss(__m128 a)
+//      SSE: rcpss xmm, xmm
+//      a: an X register; it gets the result
 #define SSE_MM_RCP_SS(a) RCPSS a, a
 
 
 // _mm_rcp_ss
 //
-//	__m128 _mm_rcp_ss(__m128 a)
-//	SSE: rcpss xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128 _mm_rcp_ss(__m128 a)
+//      SSE: rcpss xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE_MM_RCP_SS_VEX(dst, a) VRCPSS a, a, dst
 
 
 // _mm_rcp_ps
 //
-//	__m128 _mm_rcp_ps(__m128 a)
-//	SSE: rcpps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128 _mm_rcp_ps(__m128 a)
+//      SSE: rcpps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE_MM_RCP_PS(dst, a) RCPPS a, dst
 
 
 // _mm_rcp_ps
 //
-//	__m128 _mm_rcp_ps(__m128 a)
-//	SSE: rcpps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128 _mm_rcp_ps(__m128 a)
+//      SSE: rcpps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE_MM_RCP_PS_VEX(dst, a) VRCPPS a, dst
 
 
 // _mm_rsqrt_ss
 //
-//	__m128 _mm_rsqrt_ss(__m128 a)
-//	SSE: rsqrtss xmm, xmm
-//	a: an X register; it gets the result
+//      __m128 _mm_rsqrt_ss(__m128 a)
+//      SSE: rsqrtss xmm, xmm
+//      a: an X register; it gets the result
 #define SSE_MM_RSQRT_SS(a) RSQRTSS a, a
 
 
 // _mm_rsqrt_ss
 //
-//	__m128 _mm_rsqrt_ss(__m128 a)
-//	SSE: rsqrtss xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128 _mm_rsqrt_ss(__m128 a)
+//      SSE: rsqrtss xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE_MM_RSQRT_SS_VEX(dst, a) VRSQRTSS a, a, dst
 
 
 // _mm_rsqrt_ps
 //
-//	__m128 _mm_rsqrt_ps(__m128 a)
-//	SSE: rsqrtps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128 _mm_rsqrt_ps(__m128 a)
+//      SSE: rsqrtps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE_MM_RSQRT_PS(dst, a) RSQRTPS a, dst
 
 
 // _mm_rsqrt_ps
 //
-//	__m128 _mm_rsqrt_ps(__m128 a)
-//	SSE: rsqrtps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128 _mm_rsqrt_ps(__m128 a)
+//      SSE: rsqrtps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE_MM_RSQRT_PS_VEX(dst, a) VRSQRTPS a, dst
 
 
 // _mm_and_ps
 //
-//	__m128 _mm_and_ps(__m128 a, __m128 b)
-//	SSE: andps xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_and_ps(__m128 a, __m128 b)
+//      SSE: andps xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_AND_PS(a, b) ANDPS b, a
 
 
 // _mm_and_ps
 //
-//	__m128 _mm_and_ps(__m128 a, __m128 b)
-//	SSE: andps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_and_ps(__m128 a, __m128 b)
+//      SSE: andps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_AND_PS_VEX(dst, a, b) VANDPS b, a, dst
 
 
 // _mm_andnot_ps
 //
-//	__m128 _mm_andnot_ps(__m128 a, __m128 b)
-//	SSE: andnps xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_andnot_ps(__m128 a, __m128 b)
+//      SSE: andnps xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_ANDNOT_PS(a, b) ANDNPS b, a
 
 
 // _mm_andnot_ps
 //
-//	__m128 _mm_andnot_ps(__m128 a, __m128 b)
-//	SSE: andnps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_andnot_ps(__m128 a, __m128 b)
+//      SSE: andnps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_ANDNOT_PS_VEX(dst, a, b) VANDNPS b, a, dst
 
 
 // _mm_or_ps
 //
-//	__m128 _mm_or_ps(__m128 a, __m128 b)
-//	SSE: orps xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_or_ps(__m128 a, __m128 b)
+//      SSE: orps xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_OR_PS(a, b) ORPS b, a
 
 
 // _mm_or_ps
 //
-//	__m128 _mm_or_ps(__m128 a, __m128 b)
-//	SSE: orps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_or_ps(__m128 a, __m128 b)
+//      SSE: orps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_OR_PS_VEX(dst, a, b) VORPS b, a, dst
 
 
 // _mm_xor_ps
 //
-//	__m128 _mm_xor_ps(__m128 a, __m128 b)
-//	SSE: xorps xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_xor_ps(__m128 a, __m128 b)
+//      SSE: xorps xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_XOR_PS(a, b) XORPS b, a
 
 
 // _mm_xor_ps
 //
-//	__m128 _mm_xor_ps(__m128 a, __m128 b)
-//	SSE: xorps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_xor_ps(__m128 a, __m128 b)
+//      SSE: xorps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_XOR_PS_VEX(dst, a, b) VXORPS b, a, dst
 
 
 // _mm_cmpeq_ss
 //
-//	__m128 _mm_cmpeq_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_cmpeq_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_CMPEQ_SS(a, b) CMPSS b, a, $0
 
 
 // _mm_cmpeq_ss
 //
-//	__m128 _mm_cmpeq_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_cmpeq_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_CMPEQ_SS_VEX(dst, a, b) VCMPSS $0, b, a, dst
 
 
 // _mm_cmpeq_ps
 //
-//	__m128 _mm_cmpeq_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_cmpeq_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_CMPEQ_PS(a, b) CMPPS b, a, $0
 
 
 // _mm_cmpeq_ps
 //
-//	__m128 _mm_cmpeq_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_cmpeq_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_CMPEQ_PS_VEX(dst, a, b) VCMPPS $0, b, a, dst
 
 
 // _mm_cmplt_ss
 //
-//	__m128 _mm_cmplt_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_cmplt_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_CMPLT_SS(a, b) CMPSS b, a, $1
 
 
 // _mm_cmplt_ss
 //
-//	__m128 _mm_cmplt_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_cmplt_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_CMPLT_SS_VEX(dst, a, b) VCMPSS $1, b, a, dst
 
 
 // _mm_cmplt_ps
 //
-//	__m128 _mm_cmplt_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_cmplt_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_CMPLT_PS(a, b) CMPPS b, a, $1
 
 
 // _mm_cmplt_ps
 //
-//	__m128 _mm_cmplt_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_cmplt_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_CMPLT_PS_VEX(dst, a, b) VCMPPS $1, b, a, dst
 
 
 // _mm_cmple_ss
 //
-//	__m128 _mm_cmple_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_cmple_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_CMPLE_SS(a, b) CMPSS b, a, $2
 
 
 // _mm_cmple_ss
 //
-//	__m128 _mm_cmple_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_cmple_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_CMPLE_SS_VEX(dst, a, b) VCMPSS $2, b, a, dst
 
 
 // _mm_cmple_ps
 //
-//	__m128 _mm_cmple_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_cmple_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_CMPLE_PS(a, b) CMPPS b, a, $2
 
 
 // _mm_cmple_ps
 //
-//	__m128 _mm_cmple_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_cmple_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_CMPLE_PS_VEX(dst, a, b) VCMPPS $2, b, a, dst
 
 
 // _mm_cmpgt_ss
 //
-//	__m128 _mm_cmpgt_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register; the macro overwrites it
+//      __m128 _mm_cmpgt_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register; the macro overwrites it
 #define SSE_MM_CMPGT_SS(a, b) \
-	CMPPS a, b, $1; \
-	MOVSS b, a
+        CMPPS a, b, $1        \
+        MOVSS b, a
 
 
 // _mm_cmpgt_ss
 //
-//	__m128 _mm_cmpgt_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register; the macro overwrites it
+//      __m128 _mm_cmpgt_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register; the macro overwrites it
 #define SSE_MM_CMPGT_SS_VEX(a, b) \
-	VCMPPS $1, a, b, b; \
-	VMOVSS b, a, a
+        VCMPPS $1, a, b, b        \
+        VMOVSS b, a, a
 
 
 // _mm_cmpgt_ps
 //
-//	__m128 _mm_cmpgt_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	a: an X register
-//	b: an X register; it gets the result
+//      __m128 _mm_cmpgt_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      a: an X register
+//      b: an X register; it gets the result
 #define SSE_MM_CMPGT_PS(a, b) CMPPS a, b, $1
 
 
 // _mm_cmpgt_ps
 //
-//	__m128 _mm_cmpgt_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_cmpgt_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_CMPGT_PS_VEX(dst, a, b) VCMPPS $1, a, b, dst
 
 
 // _mm_cmpge_ss
 //
-//	__m128 _mm_cmpge_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register; the macro overwrites it
+//      __m128 _mm_cmpge_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register; the macro overwrites it
 #define SSE_MM_CMPGE_SS(a, b) \
-	CMPPS a, b, $2; \
-	MOVSS b, a
+        CMPPS a, b, $2        \
+        MOVSS b, a
 
 
 // _mm_cmpge_ss
 //
-//	__m128 _mm_cmpge_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register; the macro overwrites it
+//      __m128 _mm_cmpge_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register; the macro overwrites it
 #define SSE_MM_CMPGE_SS_VEX(a, b) \
-	VCMPPS $2, a, b, b; \
-	VMOVSS b, a, a
+        VCMPPS $2, a, b, b        \
+        VMOVSS b, a, a
 
 
 // _mm_cmpge_ps
 //
-//	__m128 _mm_cmpge_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	a: an X register
-//	b: an X register; it gets the result
+//      __m128 _mm_cmpge_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      a: an X register
+//      b: an X register; it gets the result
 #define SSE_MM_CMPGE_PS(a, b) CMPPS a, b, $2
 
 
 // _mm_cmpge_ps
 //
-//	__m128 _mm_cmpge_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_cmpge_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_CMPGE_PS_VEX(dst, a, b) VCMPPS $2, a, b, dst
 
 
 // _mm_cmpneq_ss
 //
-//	__m128 _mm_cmpneq_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_cmpneq_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_CMPNEQ_SS(a, b) CMPSS b, a, $4
 
 
 // _mm_cmpneq_ss
 //
-//	__m128 _mm_cmpneq_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_cmpneq_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_CMPNEQ_SS_VEX(dst, a, b) VCMPSS $4, b, a, dst
 
 
 // _mm_cmpneq_ps
 //
-//	__m128 _mm_cmpneq_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_cmpneq_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_CMPNEQ_PS(a, b) CMPPS b, a, $4
 
 
 // _mm_cmpneq_ps
 //
-//	__m128 _mm_cmpneq_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_cmpneq_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_CMPNEQ_PS_VEX(dst, a, b) VCMPPS $4, b, a, dst
 
 
 // _mm_cmpnlt_ss
 //
-//	__m128 _mm_cmpnlt_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_cmpnlt_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_CMPNLT_SS(a, b) CMPSS b, a, $5
 
 
 // _mm_cmpnlt_ss
 //
-//	__m128 _mm_cmpnlt_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_cmpnlt_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_CMPNLT_SS_VEX(dst, a, b) VCMPSS $5, b, a, dst
 
 
 // _mm_cmpnlt_ps
 //
-//	__m128 _mm_cmpnlt_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_cmpnlt_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_CMPNLT_PS(a, b) CMPPS b, a, $5
 
 
 // _mm_cmpnlt_ps
 //
-//	__m128 _mm_cmpnlt_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_cmpnlt_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_CMPNLT_PS_VEX(dst, a, b) VCMPPS $5, b, a, dst
 
 
 // _mm_cmpnle_ss
 //
-//	__m128 _mm_cmpnle_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_cmpnle_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_CMPNLE_SS(a, b) CMPSS b, a, $6
 
 
 // _mm_cmpnle_ss
 //
-//	__m128 _mm_cmpnle_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_cmpnle_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_CMPNLE_SS_VEX(dst, a, b) VCMPSS $6, b, a, dst
 
 
 // _mm_cmpnle_ps
 //
-//	__m128 _mm_cmpnle_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_cmpnle_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_CMPNLE_PS(a, b) CMPPS b, a, $6
 
 
 // _mm_cmpnle_ps
 //
-//	__m128 _mm_cmpnle_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_cmpnle_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_CMPNLE_PS_VEX(dst, a, b) VCMPPS $6, b, a, dst
 
 
 // _mm_cmpngt_ss
 //
-//	__m128 _mm_cmpngt_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register; the macro overwrites it
+//      __m128 _mm_cmpngt_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register; the macro overwrites it
 #define SSE_MM_CMPNGT_SS(a, b) \
-	CMPPS a, b, $5; \
-	MOVSS b, a
+        CMPPS a, b, $5         \
+        MOVSS b, a
 
 
 // _mm_cmpngt_ss
 //
-//	__m128 _mm_cmpngt_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register; the macro overwrites it
+//      __m128 _mm_cmpngt_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register; the macro overwrites it
 #define SSE_MM_CMPNGT_SS_VEX(a, b) \
-	VCMPPS $5, a, b, b; \
-	VMOVSS b, a, a
+        VCMPPS $5, a, b, b         \
+        VMOVSS b, a, a
 
 
 // _mm_cmpngt_ps
 //
-//	__m128 _mm_cmpngt_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	a: an X register
-//	b: an X register; it gets the result
+//      __m128 _mm_cmpngt_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      a: an X register
+//      b: an X register; it gets the result
 #define SSE_MM_CMPNGT_PS(a, b) CMPPS a, b, $5
 
 
 // _mm_cmpngt_ps
 //
-//	__m128 _mm_cmpngt_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_cmpngt_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_CMPNGT_PS_VEX(dst, a, b) VCMPPS $5, a, b, dst
 
 
 // _mm_cmpnge_ss
 //
-//	__m128 _mm_cmpnge_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register; the macro overwrites it
+//      __m128 _mm_cmpnge_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register; the macro overwrites it
 #define SSE_MM_CMPNGE_SS(a, b) \
-	CMPPS a, b, $6; \
-	MOVSS b, a
+        CMPPS a, b, $6         \
+        MOVSS b, a
 
 
 // _mm_cmpnge_ss
 //
-//	__m128 _mm_cmpnge_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register; the macro overwrites it
+//      __m128 _mm_cmpnge_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register; the macro overwrites it
 #define SSE_MM_CMPNGE_SS_VEX(a, b) \
-	VCMPPS $6, a, b, b; \
-	VMOVSS b, a, a
+        VCMPPS $6, a, b, b         \
+        VMOVSS b, a, a
 
 
 // _mm_cmpnge_ps
 //
-//	__m128 _mm_cmpnge_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	a: an X register
-//	b: an X register; it gets the result
+//      __m128 _mm_cmpnge_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      a: an X register
+//      b: an X register; it gets the result
 #define SSE_MM_CMPNGE_PS(a, b) CMPPS a, b, $6
 
 
 // _mm_cmpnge_ps
 //
-//	__m128 _mm_cmpnge_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_cmpnge_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_CMPNGE_PS_VEX(dst, a, b) VCMPPS $6, a, b, dst
 
 
 // _mm_cmpord_ss
 //
-//	__m128 _mm_cmpord_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_cmpord_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_CMPORD_SS(a, b) CMPSS b, a, $7
 
 
 // _mm_cmpord_ss
 //
-//	__m128 _mm_cmpord_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_cmpord_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_CMPORD_SS_VEX(dst, a, b) VCMPSS $7, b, a, dst
 
 
 // _mm_cmpord_ps
 //
-//	__m128 _mm_cmpord_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_cmpord_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_CMPORD_PS(a, b) CMPPS b, a, $7
 
 
 // _mm_cmpord_ps
 //
-//	__m128 _mm_cmpord_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_cmpord_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_CMPORD_PS_VEX(dst, a, b) VCMPPS $7, b, a, dst
 
 
 // _mm_cmpunord_ss
 //
-//	__m128 _mm_cmpunord_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_cmpunord_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_CMPUNORD_SS(a, b) CMPSS b, a, $3
 
 
 // _mm_cmpunord_ss
 //
-//	__m128 _mm_cmpunord_ss(__m128 a, __m128 b)
-//	SSE: cmpss xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_cmpunord_ss(__m128 a, __m128 b)
+//      SSE: cmpss xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_CMPUNORD_SS_VEX(dst, a, b) VCMPSS $3, b, a, dst
 
 
 // _mm_cmpunord_ps
 //
-//	__m128 _mm_cmpunord_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_cmpunord_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_CMPUNORD_PS(a, b) CMPPS b, a, $3
 
 
 // _mm_cmpunord_ps
 //
-//	__m128 _mm_cmpunord_ps(__m128 a, __m128 b)
-//	SSE: cmpps xmm, xmm, imm8
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_cmpunord_ps(__m128 a, __m128 b)
+//      SSE: cmpps xmm, xmm, imm8
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_CMPUNORD_PS_VEX(dst, a, b) VCMPPS $3, b, a, dst
 
 
 // _mm_comilt_ss
 //
-//	int _mm_comilt_ss(__m128 a, __m128 b)
-//	SSE: comiss xmm, xmm
-//	k: a general register; it gets the result
-//	k_b: the byte register of k (the same register); the macro overwrites it
-//	a: an X register
-//	b: an X register
+//      int _mm_comilt_ss(__m128 a, __m128 b)
+//      SSE: comiss xmm, xmm
+//      k: a general register; it gets the result
+//      k_b: the byte register of k (the same register); the macro overwrites it
+//      a: an X register
+//      b: an X register
 #define SSE_MM_COMILT_SS(k, k_b, a, b) \
-	XORL k, k; \
-	COMISS a, b; \
-	SETHI k_b
+        XORL k, k                      \
+        COMISS a, b                    \
+        SETHI k_b
 
 
 // _mm_comile_ss
 //
-//	int _mm_comile_ss(__m128 a, __m128 b)
-//	SSE: comiss xmm, xmm
-//	k: a general register; it gets the result
-//	k_b: the byte register of k (the same register); the macro overwrites it
-//	a: an X register
-//	b: an X register
+//      int _mm_comile_ss(__m128 a, __m128 b)
+//      SSE: comiss xmm, xmm
+//      k: a general register; it gets the result
+//      k_b: the byte register of k (the same register); the macro overwrites it
+//      a: an X register
+//      b: an X register
 #define SSE_MM_COMILE_SS(k, k_b, a, b) \
-	XORL k, k; \
-	COMISS a, b; \
-	SETCC k_b
+        XORL k, k                      \
+        COMISS a, b                    \
+        SETCC k_b
 
 
 // _mm_comigt_ss
 //
-//	int _mm_comigt_ss(__m128 a, __m128 b)
-//	SSE: comiss xmm, xmm
-//	k: a general register; it gets the result
-//	k_b: the byte register of k (the same register); the macro overwrites it
-//	a: an X register
-//	b: an X register
+//      int _mm_comigt_ss(__m128 a, __m128 b)
+//      SSE: comiss xmm, xmm
+//      k: a general register; it gets the result
+//      k_b: the byte register of k (the same register); the macro overwrites it
+//      a: an X register
+//      b: an X register
 #define SSE_MM_COMIGT_SS(k, k_b, a, b) \
-	XORL k, k; \
-	COMISS b, a; \
-	SETHI k_b
+        XORL k, k                      \
+        COMISS b, a                    \
+        SETHI k_b
 
 
 // _mm_comige_ss
 //
-//	int _mm_comige_ss(__m128 a, __m128 b)
-//	SSE: comiss xmm, xmm
-//	k: a general register; it gets the result
-//	k_b: the byte register of k (the same register); the macro overwrites it
-//	a: an X register
-//	b: an X register
+//      int _mm_comige_ss(__m128 a, __m128 b)
+//      SSE: comiss xmm, xmm
+//      k: a general register; it gets the result
+//      k_b: the byte register of k (the same register); the macro overwrites it
+//      a: an X register
+//      b: an X register
 #define SSE_MM_COMIGE_SS(k, k_b, a, b) \
-	XORL k, k; \
-	COMISS b, a; \
-	SETCC k_b
+        XORL k, k                      \
+        COMISS b, a                    \
+        SETCC k_b
 
 
 // _mm_ucomilt_ss
 //
-//	int _mm_ucomilt_ss(__m128 a, __m128 b)
-//	SSE: ucomiss xmm, xmm
-//	k: a general register; it gets the result
-//	k_b: the byte register of k (the same register); the macro overwrites it
-//	a: an X register
-//	b: an X register
+//      int _mm_ucomilt_ss(__m128 a, __m128 b)
+//      SSE: ucomiss xmm, xmm
+//      k: a general register; it gets the result
+//      k_b: the byte register of k (the same register); the macro overwrites it
+//      a: an X register
+//      b: an X register
 #define SSE_MM_UCOMILT_SS(k, k_b, a, b) \
-	XORL k, k; \
-	UCOMISS a, b; \
-	SETHI k_b
+        XORL k, k                       \
+        UCOMISS a, b                    \
+        SETHI k_b
 
 
 // _mm_ucomilt_ss
 //
-//	int _mm_ucomilt_ss(__m128 a, __m128 b)
-//	SSE: ucomiss xmm, xmm
-//	k: a general register; it gets the result
-//	k_b: the byte register of k (the same register); the macro overwrites it
-//	a: an X register
-//	b: an X register
+//      int _mm_ucomilt_ss(__m128 a, __m128 b)
+//      SSE: ucomiss xmm, xmm
+//      k: a general register; it gets the result
+//      k_b: the byte register of k (the same register); the macro overwrites it
+//      a: an X register
+//      b: an X register
 #define SSE_MM_UCOMILT_SS_VEX(k, k_b, a, b) \
-	XORL k, k; \
-	VUCOMISS a, b; \
-	SETHI k_b
+        XORL k, k                           \
+        VUCOMISS a, b                       \
+        SETHI k_b
 
 
 // _mm_ucomile_ss
 //
-//	int _mm_ucomile_ss(__m128 a, __m128 b)
-//	SSE: ucomiss xmm, xmm
-//	k: a general register; it gets the result
-//	k_b: the byte register of k (the same register); the macro overwrites it
-//	a: an X register
-//	b: an X register
+//      int _mm_ucomile_ss(__m128 a, __m128 b)
+//      SSE: ucomiss xmm, xmm
+//      k: a general register; it gets the result
+//      k_b: the byte register of k (the same register); the macro overwrites it
+//      a: an X register
+//      b: an X register
 #define SSE_MM_UCOMILE_SS(k, k_b, a, b) \
-	XORL k, k; \
-	UCOMISS a, b; \
-	SETCC k_b
+        XORL k, k                       \
+        UCOMISS a, b                    \
+        SETCC k_b
 
 
 // _mm_ucomile_ss
 //
-//	int _mm_ucomile_ss(__m128 a, __m128 b)
-//	SSE: ucomiss xmm, xmm
-//	k: a general register; it gets the result
-//	k_b: the byte register of k (the same register); the macro overwrites it
-//	a: an X register
-//	b: an X register
+//      int _mm_ucomile_ss(__m128 a, __m128 b)
+//      SSE: ucomiss xmm, xmm
+//      k: a general register; it gets the result
+//      k_b: the byte register of k (the same register); the macro overwrites it
+//      a: an X register
+//      b: an X register
 #define SSE_MM_UCOMILE_SS_VEX(k, k_b, a, b) \
-	XORL k, k; \
-	VUCOMISS a, b; \
-	SETCC k_b
+        XORL k, k                           \
+        VUCOMISS a, b                       \
+        SETCC k_b
 
 
 // _mm_ucomigt_ss
 //
-//	int _mm_ucomigt_ss(__m128 a, __m128 b)
-//	SSE: ucomiss xmm, xmm
-//	k: a general register; it gets the result
-//	k_b: the byte register of k (the same register); the macro overwrites it
-//	a: an X register
-//	b: an X register
+//      int _mm_ucomigt_ss(__m128 a, __m128 b)
+//      SSE: ucomiss xmm, xmm
+//      k: a general register; it gets the result
+//      k_b: the byte register of k (the same register); the macro overwrites it
+//      a: an X register
+//      b: an X register
 #define SSE_MM_UCOMIGT_SS(k, k_b, a, b) \
-	XORL k, k; \
-	UCOMISS b, a; \
-	SETHI k_b
+        XORL k, k                       \
+        UCOMISS b, a                    \
+        SETHI k_b
 
 
 // _mm_ucomigt_ss
 //
-//	int _mm_ucomigt_ss(__m128 a, __m128 b)
-//	SSE: ucomiss xmm, xmm
-//	k: a general register; it gets the result
-//	k_b: the byte register of k (the same register); the macro overwrites it
-//	a: an X register
-//	b: an X register
+//      int _mm_ucomigt_ss(__m128 a, __m128 b)
+//      SSE: ucomiss xmm, xmm
+//      k: a general register; it gets the result
+//      k_b: the byte register of k (the same register); the macro overwrites it
+//      a: an X register
+//      b: an X register
 #define SSE_MM_UCOMIGT_SS_VEX(k, k_b, a, b) \
-	XORL k, k; \
-	VUCOMISS b, a; \
-	SETHI k_b
+        XORL k, k                           \
+        VUCOMISS b, a                       \
+        SETHI k_b
 
 
 // _mm_ucomige_ss
 //
-//	int _mm_ucomige_ss(__m128 a, __m128 b)
-//	SSE: ucomiss xmm, xmm
-//	k: a general register; it gets the result
-//	k_b: the byte register of k (the same register); the macro overwrites it
-//	a: an X register
-//	b: an X register
+//      int _mm_ucomige_ss(__m128 a, __m128 b)
+//      SSE: ucomiss xmm, xmm
+//      k: a general register; it gets the result
+//      k_b: the byte register of k (the same register); the macro overwrites it
+//      a: an X register
+//      b: an X register
 #define SSE_MM_UCOMIGE_SS(k, k_b, a, b) \
-	XORL k, k; \
-	UCOMISS b, a; \
-	SETCC k_b
+        XORL k, k                       \
+        UCOMISS b, a                    \
+        SETCC k_b
 
 
 // _mm_ucomige_ss
 //
-//	int _mm_ucomige_ss(__m128 a, __m128 b)
-//	SSE: ucomiss xmm, xmm
-//	k: a general register; it gets the result
-//	k_b: the byte register of k (the same register); the macro overwrites it
-//	a: an X register
-//	b: an X register
+//      int _mm_ucomige_ss(__m128 a, __m128 b)
+//      SSE: ucomiss xmm, xmm
+//      k: a general register; it gets the result
+//      k_b: the byte register of k (the same register); the macro overwrites it
+//      a: an X register
+//      b: an X register
 #define SSE_MM_UCOMIGE_SS_VEX(k, k_b, a, b) \
-	XORL k, k; \
-	VUCOMISS b, a; \
-	SETCC k_b
+        XORL k, k                           \
+        VUCOMISS b, a                       \
+        SETCC k_b
 
 
 // _mm_set_ss
 //
-//	__m128 _mm_set_ss(float a)
-//	SSE: a sequence
-//	a: an X register; it gets the result
-//	t0: a general register
+//      __m128 _mm_set_ss(float a)
+//      SSE: a sequence
+//      a: an X register; it gets the result
+//      t0: a general register
 #define SSE_MM_SET_SS(a, t0) \
-	MOVL a, t0; \
-	MOVL t0, a
+        MOVL a, t0           \
+        MOVL t0, a
 
 
 // _mm_set1_ps
 //
-//	__m128 _mm_set1_ps(float a)
-//	SSE: a sequence
-//	a: an X register; it gets the result
+//      __m128 _mm_set1_ps(float a)
+//      SSE: a sequence
+//      a: an X register; it gets the result
 #define SSE_MM_SET1_PS(a) SHUFPS $0, a, a
 
 
 // _mm_set_ps1
 //
-//	__m128 _mm_set_ps1(float a)
-//	SSE: a sequence
-//	a: an X register; it gets the result
+//      __m128 _mm_set_ps1(float a)
+//      SSE: a sequence
+//      a: an X register; it gets the result
 #define SSE_MM_SET_PS1(a) SHUFPS $0, a, a
 
 
 // _mm_set_ps
 //
-//	__m128 _mm_set_ps(float e3, float e2, float e1, float e0)
-//	SSE: a sequence
-//	e3: an X register; it gets the result
-//	e2: an X register; the macro overwrites it
-//	e1: an X register
-//	e0: an X register
+//      __m128 _mm_set_ps(float e3, float e2, float e1, float e0)
+//      SSE: a sequence
+//      e3: an X register; it gets the result
+//      e2: an X register; the macro overwrites it
+//      e1: an X register
+//      e0: an X register
 #define SSE_MM_SET_PS(e3, e2, e1, e0) \
-	UNPCKLPS e3, e2; \
-	MOVAPS e0, e3; \
-	UNPCKLPS e1, e3; \
-	MOVLHPS e2, e3
+        UNPCKLPS e3, e2               \
+        MOVAPS e0, e3                 \
+        UNPCKLPS e1, e3               \
+        MOVLHPS e2, e3
 
 
 // _mm_setr_ps
 //
-//	__m128 _mm_setr_ps(float e3, float e2, float e1, float e0)
-//	SSE: a sequence
-//	e3: an X register; it gets the result
-//	e2: an X register
-//	e1: an X register; the macro overwrites it
-//	e0: an X register
+//      __m128 _mm_setr_ps(float e3, float e2, float e1, float e0)
+//      SSE: a sequence
+//      e3: an X register; it gets the result
+//      e2: an X register
+//      e1: an X register; the macro overwrites it
+//      e0: an X register
 #define SSE_MM_SETR_PS(e3, e2, e1, e0) \
-	UNPCKLPS e0, e1; \
-	UNPCKLPS e2, e3; \
-	MOVLHPS e1, e3
+        UNPCKLPS e0, e1                \
+        UNPCKLPS e2, e3                \
+        MOVLHPS e1, e3
 
 
 // _mm_setzero_ps
 //
-//	__m128 _mm_setzero_ps()
-//	SSE: xorps xmm, xmm
-//	dst: an X register; it gets the result
+//      __m128 _mm_setzero_ps()
+//      SSE: xorps xmm, xmm
+//      dst: an X register; it gets the result
 #define SSE_MM_SETZERO_PS(dst) PXOR dst, dst
 
 
 // _mm_loadh_pi
 //
-//	__m128 _mm_loadh_pi(__m128 a, __m64 const* mem_addr)
-//	SSE: movhps xmm, m64
-//	a: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      __m128 _mm_loadh_pi(__m128 a, __m64 const* mem_addr)
+//      SSE: movhps xmm, m64
+//      a: an X register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE_MM_LOADH_PI(a, mem_addr) MOVHPS mem_addr, a
 
 
 // _mm_loadh_pi
 //
-//	__m128 _mm_loadh_pi(__m128 a, __m64 const* mem_addr)
-//	SSE: movhps xmm, m64
-//	dst: an X register; it gets the result
-//	a: an X register
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      __m128 _mm_loadh_pi(__m128 a, __m64 const* mem_addr)
+//      SSE: movhps xmm, m64
+//      dst: an X register; it gets the result
+//      a: an X register
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE_MM_LOADH_PI_VEX(dst, a, mem_addr) VMOVHPS mem_addr, a, dst
 
 
 // _mm_loadl_pi
 //
-//	__m128 _mm_loadl_pi(__m128 a, __m64 const* mem_addr)
-//	SSE: movlps xmm, m64
-//	a: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      __m128 _mm_loadl_pi(__m128 a, __m64 const* mem_addr)
+//      SSE: movlps xmm, m64
+//      a: an X register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE_MM_LOADL_PI(a, mem_addr) MOVLPS mem_addr, a
 
 
 // _mm_loadl_pi
 //
-//	__m128 _mm_loadl_pi(__m128 a, __m64 const* mem_addr)
-//	SSE: movlps xmm, m64
-//	dst: an X register; it gets the result
-//	a: an X register
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      __m128 _mm_loadl_pi(__m128 a, __m64 const* mem_addr)
+//      SSE: movlps xmm, m64
+//      dst: an X register; it gets the result
+//      a: an X register
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE_MM_LOADL_PI_VEX(dst, a, mem_addr) VMOVLPS mem_addr, a, dst
 
 
 // _mm_load_ss
 //
-//	__m128 _mm_load_ss(float const* mem_addr)
-//	SSE: movss xmm, m32
-//	dst: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      __m128 _mm_load_ss(float const* mem_addr)
+//      SSE: movss xmm, m32
+//      dst: an X register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE_MM_LOAD_SS(dst, mem_addr) MOVSS mem_addr, dst
 
 
 // _mm_load_ss
 //
-//	__m128 _mm_load_ss(float const* mem_addr)
-//	SSE: movss xmm, m32
-//	dst: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      __m128 _mm_load_ss(float const* mem_addr)
+//      SSE: movss xmm, m32
+//      dst: an X register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE_MM_LOAD_SS_VEX(dst, mem_addr) VMOVSS mem_addr, dst
 
 
 // _mm_load1_ps
 //
-//	__m128 _mm_load1_ps(float const* mem_addr)
-//	SSE: a sequence
-//	dst: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      __m128 _mm_load1_ps(float const* mem_addr)
+//      SSE: a sequence
+//      dst: an X register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE_MM_LOAD1_PS(dst, mem_addr) \
-	MOVSS mem_addr, dst; \
-	SHUFPS $0, dst, dst
+        MOVSS mem_addr, dst            \
+        SHUFPS $0, dst, dst
 
 
 // _mm_load_ps1
 //
-//	__m128 _mm_load_ps1(float const* mem_addr)
-//	SSE: a sequence
-//	dst: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      __m128 _mm_load_ps1(float const* mem_addr)
+//      SSE: a sequence
+//      dst: an X register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE_MM_LOAD_PS1(dst, mem_addr) \
-	MOVSS mem_addr, dst; \
-	SHUFPS $0, dst, dst
+        MOVSS mem_addr, dst            \
+        SHUFPS $0, dst, dst
 
 
 // _mm_load_ps
 //
-//	__m128 _mm_load_ps(float const* mem_addr)
-//	SSE: movaps xmm, m128
-//	dst: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      __m128 _mm_load_ps(float const* mem_addr)
+//      SSE: movaps xmm, m128
+//      dst: an X register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE_MM_LOAD_PS(dst, mem_addr) MOVAPS mem_addr, dst
 
 
 // _mm_load_ps
 //
-//	__m128 _mm_load_ps(float const* mem_addr)
-//	SSE: movaps xmm, m128
-//	dst: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      __m128 _mm_load_ps(float const* mem_addr)
+//      SSE: movaps xmm, m128
+//      dst: an X register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE_MM_LOAD_PS_VEX(dst, mem_addr) VMOVAPS mem_addr, dst
 
 
 // _mm_loadu_ps
 //
-//	__m128 _mm_loadu_ps(float const* mem_addr)
-//	SSE: movups xmm, m128
-//	dst: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      __m128 _mm_loadu_ps(float const* mem_addr)
+//      SSE: movups xmm, m128
+//      dst: an X register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE_MM_LOADU_PS(dst, mem_addr) MOVUPS mem_addr, dst
 
 
 // _mm_loadu_ps
 //
-//	__m128 _mm_loadu_ps(float const* mem_addr)
-//	SSE: movups xmm, m128
-//	dst: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      __m128 _mm_loadu_ps(float const* mem_addr)
+//      SSE: movups xmm, m128
+//      dst: an X register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE_MM_LOADU_PS_VEX(dst, mem_addr) VMOVUPS mem_addr, dst
 
 
 // _mm_loadr_ps
 //
-//	__m128 _mm_loadr_ps(float const* mem_addr)
-//	SSE: a sequence
-//	dst: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      __m128 _mm_loadr_ps(float const* mem_addr)
+//      SSE: a sequence
+//      dst: an X register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE_MM_LOADR_PS(dst, mem_addr) \
-	MOVAPS mem_addr, dst; \
-	SHUFPS $27, dst, dst
+        MOVAPS mem_addr, dst           \
+        SHUFPS $27, dst, dst
 
 
 // _mm_move_ss
 //
-//	__m128 _mm_move_ss(__m128 a, __m128 b)
-//	SSE: movss xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_move_ss(__m128 a, __m128 b)
+//      SSE: movss xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_MOVE_SS(a, b) MOVSS b, a
 
 
 // _mm_move_ss
 //
-//	__m128 _mm_move_ss(__m128 a, __m128 b)
-//	SSE: movss xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_move_ss(__m128 a, __m128 b)
+//      SSE: movss xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_MOVE_SS_VEX(dst, a, b) VBLENDPS $14, a, b, dst
 
 
 // _mm_movehl_ps
 //
-//	__m128 _mm_movehl_ps(__m128 a, __m128 b)
-//	SSE: movhlps xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_movehl_ps(__m128 a, __m128 b)
+//      SSE: movhlps xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_MOVEHL_PS(a, b) MOVHLPS b, a
 
 
 // _mm_movehl_ps
 //
-//	__m128 _mm_movehl_ps(__m128 a, __m128 b)
-//	SSE: movhlps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_movehl_ps(__m128 a, __m128 b)
+//      SSE: movhlps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_MOVEHL_PS_VEX(dst, a, b) VMOVHLPS b, a, dst
 
 
 // _mm_movelh_ps
 //
-//	__m128 _mm_movelh_ps(__m128 a, __m128 b)
-//	SSE: movlhps xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_movelh_ps(__m128 a, __m128 b)
+//      SSE: movlhps xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE_MM_MOVELH_PS(a, b) MOVLHPS b, a
 
 
 // _mm_movelh_ps
 //
-//	__m128 _mm_movelh_ps(__m128 a, __m128 b)
-//	SSE: movlhps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_movelh_ps(__m128 a, __m128 b)
+//      SSE: movlhps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE_MM_MOVELH_PS_VEX(dst, a, b) VMOVLHPS b, a, dst
 

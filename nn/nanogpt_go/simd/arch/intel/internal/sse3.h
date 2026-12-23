@@ -41,203 +41,203 @@
 
 // _mm_addsub_ps
 //
-//	__m128 _mm_addsub_ps(__m128 a, __m128 b)
-//	SSE3: addsubps xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_addsub_ps(__m128 a, __m128 b)
+//      SSE3: addsubps xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE3_MM_ADDSUB_PS(a, b) ADDSUBPS b, a
 
 
 // _mm_addsub_ps
 //
-//	__m128 _mm_addsub_ps(__m128 a, __m128 b)
-//	SSE3: addsubps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_addsub_ps(__m128 a, __m128 b)
+//      SSE3: addsubps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE3_MM_ADDSUB_PS_VEX(dst, a, b) VADDSUBPS b, a, dst
 
 
 // _mm_addsub_pd
 //
-//	__m128d _mm_addsub_pd(__m128d a, __m128d b)
-//	SSE3: addsubpd xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128d _mm_addsub_pd(__m128d a, __m128d b)
+//      SSE3: addsubpd xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE3_MM_ADDSUB_PD(a, b) ADDSUBPD b, a
 
 
 // _mm_addsub_pd
 //
-//	__m128d _mm_addsub_pd(__m128d a, __m128d b)
-//	SSE3: addsubpd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128d _mm_addsub_pd(__m128d a, __m128d b)
+//      SSE3: addsubpd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE3_MM_ADDSUB_PD_VEX(dst, a, b) VADDSUBPD b, a, dst
 
 
 // _mm_hadd_pd
 //
-//	__m128d _mm_hadd_pd(__m128d a, __m128d b)
-//	SSE3: haddpd xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128d _mm_hadd_pd(__m128d a, __m128d b)
+//      SSE3: haddpd xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE3_MM_HADD_PD(a, b) HADDPD b, a
 
 
 // _mm_hadd_pd
 //
-//	__m128d _mm_hadd_pd(__m128d a, __m128d b)
-//	SSE3: haddpd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128d _mm_hadd_pd(__m128d a, __m128d b)
+//      SSE3: haddpd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE3_MM_HADD_PD_VEX(dst, a, b) VHADDPD b, a, dst
 
 
 // _mm_hadd_ps
 //
-//	__m128 _mm_hadd_ps(__m128 a, __m128 b)
-//	SSE3: haddps xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_hadd_ps(__m128 a, __m128 b)
+//      SSE3: haddps xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE3_MM_HADD_PS(a, b) HADDPS b, a
 
 
 // _mm_hadd_ps
 //
-//	__m128 _mm_hadd_ps(__m128 a, __m128 b)
-//	SSE3: haddps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_hadd_ps(__m128 a, __m128 b)
+//      SSE3: haddps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE3_MM_HADD_PS_VEX(dst, a, b) VHADDPS b, a, dst
 
 
 // _mm_hsub_pd
 //
-//	__m128d _mm_hsub_pd(__m128d a, __m128d b)
-//	SSE3: hsubpd xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128d _mm_hsub_pd(__m128d a, __m128d b)
+//      SSE3: hsubpd xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE3_MM_HSUB_PD(a, b) HSUBPD b, a
 
 
 // _mm_hsub_pd
 //
-//	__m128d _mm_hsub_pd(__m128d a, __m128d b)
-//	SSE3: hsubpd xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128d _mm_hsub_pd(__m128d a, __m128d b)
+//      SSE3: hsubpd xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE3_MM_HSUB_PD_VEX(dst, a, b) VHSUBPD b, a, dst
 
 
 // _mm_hsub_ps
 //
-//	__m128 _mm_hsub_ps(__m128 a, __m128 b)
-//	SSE3: hsubps xmm, xmm
-//	a: an X register; it gets the result
-//	b: an X register
+//      __m128 _mm_hsub_ps(__m128 a, __m128 b)
+//      SSE3: hsubps xmm, xmm
+//      a: an X register; it gets the result
+//      b: an X register
 #define SSE3_MM_HSUB_PS(a, b) HSUBPS b, a
 
 
 // _mm_hsub_ps
 //
-//	__m128 _mm_hsub_ps(__m128 a, __m128 b)
-//	SSE3: hsubps xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
-//	b: an X register
+//      __m128 _mm_hsub_ps(__m128 a, __m128 b)
+//      SSE3: hsubps xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
+//      b: an X register
 #define SSE3_MM_HSUB_PS_VEX(dst, a, b) VHSUBPS b, a, dst
 
 
 // _mm_lddqu_si128
 //
-//	__m128i _mm_lddqu_si128(__m128i const* mem_addr)
-//	SSE3: lddqu xmm, m128
-//	dst: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      __m128i _mm_lddqu_si128(__m128i const* mem_addr)
+//      SSE3: lddqu xmm, m128
+//      dst: an X register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE3_MM_LDDQU_SI128(dst, mem_addr) LDDQU mem_addr, dst
 
 
 // _mm_lddqu_si128
 //
-//	__m128i _mm_lddqu_si128(__m128i const* mem_addr)
-//	SSE3: lddqu xmm, m128
-//	dst: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      __m128i _mm_lddqu_si128(__m128i const* mem_addr)
+//      SSE3: lddqu xmm, m128
+//      dst: an X register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE3_MM_LDDQU_SI128_VEX(dst, mem_addr) VLDDQU mem_addr, dst
 
 
 // _mm_loaddup_pd
 //
-//	__m128d _mm_loaddup_pd(double const* mem_addr)
-//	SSE3: movddup xmm, m64
-//	dst: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      __m128d _mm_loaddup_pd(double const* mem_addr)
+//      SSE3: movddup xmm, m64
+//      dst: an X register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE3_MM_LOADDUP_PD(dst, mem_addr) MOVDDUP mem_addr, dst
 
 
 // _mm_loaddup_pd
 //
-//	__m128d _mm_loaddup_pd(double const* mem_addr)
-//	SSE3: movddup xmm, m64
-//	dst: an X register; it gets the result
-//	mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      __m128d _mm_loaddup_pd(double const* mem_addr)
+//      SSE3: movddup xmm, m64
+//      dst: an X register; it gets the result
+//      mem_addr: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define SSE3_MM_LOADDUP_PD_VEX(dst, mem_addr) VMOVDDUP mem_addr, dst
 
 
 // _mm_movedup_pd
 //
-//	__m128d _mm_movedup_pd(__m128d a)
-//	SSE3: movddup xmm, xmm
-//	a: an X register; it gets the result
+//      __m128d _mm_movedup_pd(__m128d a)
+//      SSE3: movddup xmm, xmm
+//      a: an X register; it gets the result
 #define SSE3_MM_MOVEDUP_PD(a) UNPCKLPD a, a
 
 
 // _mm_movedup_pd
 //
-//	__m128d _mm_movedup_pd(__m128d a)
-//	SSE3: movddup xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128d _mm_movedup_pd(__m128d a)
+//      SSE3: movddup xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE3_MM_MOVEDUP_PD_VEX(dst, a) VPERMILPD $0, a, dst
 
 
 // _mm_movehdup_ps
 //
-//	__m128 _mm_movehdup_ps(__m128 a)
-//	SSE3: movshdup xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128 _mm_movehdup_ps(__m128 a)
+//      SSE3: movshdup xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE3_MM_MOVEHDUP_PS(dst, a) MOVSHDUP a, dst
 
 
 // _mm_movehdup_ps
 //
-//	__m128 _mm_movehdup_ps(__m128 a)
-//	SSE3: movshdup xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128 _mm_movehdup_ps(__m128 a)
+//      SSE3: movshdup xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE3_MM_MOVEHDUP_PS_VEX(dst, a) VMOVSHDUP a, dst
 
 
 // _mm_moveldup_ps
 //
-//	__m128 _mm_moveldup_ps(__m128 a)
-//	SSE3: movsldup xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128 _mm_moveldup_ps(__m128 a)
+//      SSE3: movsldup xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE3_MM_MOVELDUP_PS(dst, a) MOVSLDUP a, dst
 
 
 // _mm_moveldup_ps
 //
-//	__m128 _mm_moveldup_ps(__m128 a)
-//	SSE3: movsldup xmm, xmm
-//	dst: an X register; it gets the result
-//	a: an X register
+//      __m128 _mm_moveldup_ps(__m128 a)
+//      SSE3: movsldup xmm, xmm
+//      dst: an X register; it gets the result
+//      a: an X register
 #define SSE3_MM_MOVELDUP_PS_VEX(dst, a) VMOVSLDUP a, dst
 

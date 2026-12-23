@@ -41,42 +41,42 @@
 
 // _rdseed16_step
 //
-//	int _rdseed16_step(unsigned short * val)
-//	RDSEED: rdseed r16
-//	dst: a general register; it gets the result
-//	dst_b: the byte register of dst (the same register); the macro overwrites it
-//	val: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      int _rdseed16_step(unsigned short * val)
+//      RDSEED: rdseed r16
+//      dst: a general register; it gets the result
+//      dst_b: the byte register of dst (the same register); the macro overwrites it
+//      val: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define RDSEED_RDSEED16_STEP(dst, dst_b, val) \
-	RDSEEDW dst; \
-	MOVW dst, val; \
-	SETCS dst_b; \
-	MOVBLZX dst_b, dst
+        RDSEEDW dst                           \
+        MOVW dst, val                         \
+        SETCS dst_b                           \
+        MOVBLZX dst_b, dst
 
 
 // _rdseed32_step
 //
-//	int _rdseed32_step(unsigned int * val)
-//	RDSEED: rdseed r32
-//	dst: a general register; it gets the result
-//	dst_b: the byte register of dst (the same register); the macro overwrites it
-//	val: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      int _rdseed32_step(unsigned int * val)
+//      RDSEED: rdseed r32
+//      dst: a general register; it gets the result
+//      dst_b: the byte register of dst (the same register); the macro overwrites it
+//      val: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define RDSEED_RDSEED32_STEP(dst, dst_b, val) \
-	RDSEEDL dst; \
-	MOVL dst, val; \
-	SETCS dst_b; \
-	MOVBLZX dst_b, dst
+        RDSEEDL dst                           \
+        MOVL dst, val                         \
+        SETCS dst_b                           \
+        MOVBLZX dst_b, dst
 
 
 // _rdseed64_step
 //
-//	int _rdseed64_step(unsigned __int64 * val)
-//	RDSEED: rdseed r64
-//	dst: a general register; it gets the result
-//	dst_b: the byte register of dst (the same register); the macro overwrites it
-//	val: a memory operand, such as (SI) or 16(SI)(CX*4)
+//      int _rdseed64_step(unsigned __int64 * val)
+//      RDSEED: rdseed r64
+//      dst: a general register; it gets the result
+//      dst_b: the byte register of dst (the same register); the macro overwrites it
+//      val: a memory operand, such as (SI) or 16(SI)(CX*4)
 #define RDSEED_RDSEED64_STEP(dst, dst_b, val) \
-	RDSEEDQ dst; \
-	MOVQ dst, val; \
-	SETCS dst_b; \
-	MOVBLZX dst_b, dst
+        RDSEEDQ dst                           \
+        MOVQ dst, val                         \
+        SETCS dst_b                           \
+        MOVBLZX dst_b, dst
 

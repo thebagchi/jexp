@@ -41,28 +41,28 @@
 
 // _xsusldtrk
 //
-//	void _xsusldtrk()
-//	TSXLDTRK: xsusldtrk 
-//	The Go assembler has no form of xsusldtrk, so the macro writes the
-//	machine code with BYTE and takes register numbers.
+//      void _xsusldtrk()
+//      TSXLDTRK: xsusldtrk
+//      The Go assembler has no form of xsusldtrk, so the macro writes the
+//      machine code with BYTE and takes register numbers.
 #define TSXLDTRK_XSUSLDTRK() \
-	BYTE $0xf2; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x01; \
-	BYTE $0xe8
+        BYTE $0xf2           \
+        BYTE $0x40           \
+        BYTE $0x0f           \
+        BYTE $0x01           \
+        BYTE $0xe8
 
 
 // _xresldtrk
 //
-//	void _xresldtrk()
-//	TSXLDTRK: xresldtrk 
-//	The Go assembler has no form of xresldtrk, so the macro writes the
-//	machine code with BYTE and takes register numbers.
+//      void _xresldtrk()
+//      TSXLDTRK: xresldtrk
+//      The Go assembler has no form of xresldtrk, so the macro writes the
+//      machine code with BYTE and takes register numbers.
 #define TSXLDTRK_XRESLDTRK() \
-	BYTE $0xf2; \
-	BYTE $0x40; \
-	BYTE $0x0f; \
-	BYTE $0x01; \
-	BYTE $0xe9
+        BYTE $0xf2           \
+        BYTE $0x40           \
+        BYTE $0x0f           \
+        BYTE $0x01           \
+        BYTE $0xe9
 

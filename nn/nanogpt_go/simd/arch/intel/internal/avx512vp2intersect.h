@@ -41,191 +41,191 @@
 
 // _mm512_2intersect_epi32
 //
-//	void _mm512_2intersect_epi32(__m512i a, __m512i b, __mmask16* k1, __mmask16* k2)
-//	AVX512_VP2INTERSECT, AVX512F: vp2intersectd k, zmm, zmm
-//	The Go assembler has no form of vp2intersectd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	k1: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	k2: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	t0: the number of a K register, 1 to 7
-//	t1: the number of a K register, 1 to 7
+//      void _mm512_2intersect_epi32(__m512i a, __m512i b, __mmask16* k1, __mmask16* k2)
+//      AVX512_VP2INTERSECT, AVX512F: vp2intersectd k, zmm, zmm
+//      The Go assembler has no form of vp2intersectd, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      k1: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      k2: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      t0: the number of a K register, 1 to 7
+//      t1: the number of a K register, 1 to 7
 #define AVX512VP2INTERSECT_MM512_2INTERSECT_EPI32(a, b, k1, k2, t0, t1) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ (((b)&24)<<2)); \
-	BYTE $(0x7f ^ (((a)&15)<<3)); \
-	BYTE $(0x48 ^ (((a)&16)>>1)); \
-	BYTE $0x68; \
-	BYTE $(0xc0 ^ (((t0)&6)<<3) ^ ((b)&7)); \
-	BYTE $0xc4; \
-	BYTE $(0xe1 ^ (((k1)&8)<<2)); \
-	BYTE $0x78; \
-	BYTE $0x91; \
-	BYTE $(0x00 ^ ((k1)&7) ^ (((t0)&7)<<3)); \
-	BYTE $0xc4; \
-	BYTE $(0xe1 ^ (((k2)&8)<<2)); \
-	BYTE $0x78; \
-	BYTE $0x91; \
-	BYTE $(0x00 ^ ((k2)&7) ^ (((t1)&7)<<3))
+        BYTE $0x62                                                      \
+        BYTE $(0xf2 ^ (((b)&24)<<2))                                    \
+        BYTE $(0x7f ^ (((a)&15)<<3))                                    \
+        BYTE $(0x48 ^ (((a)&16)>>1))                                    \
+        BYTE $0x68                                                      \
+        BYTE $(0xc0 ^ (((t0)&6)<<3) ^ ((b)&7))                          \
+        BYTE $0xc4                                                      \
+        BYTE $(0xe1 ^ (((k1)&8)<<2))                                    \
+        BYTE $0x78                                                      \
+        BYTE $0x91                                                      \
+        BYTE $(0x00 ^ ((k1)&7) ^ (((t0)&7)<<3))                         \
+        BYTE $0xc4                                                      \
+        BYTE $(0xe1 ^ (((k2)&8)<<2))                                    \
+        BYTE $0x78                                                      \
+        BYTE $0x91                                                      \
+        BYTE $(0x00 ^ ((k2)&7) ^ (((t1)&7)<<3))
 
 
 // _mm512_2intersect_epi64
 //
-//	void _mm512_2intersect_epi64(__m512i a, __m512i b, __mmask8* k1, __mmask8* k2)
-//	AVX512_VP2INTERSECT, AVX512F: vp2intersectq k, zmm, zmm
-//	CAUTION: this code also needs AVX512DQ.
-//	The Go assembler has no form of vp2intersectq, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	k1: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	k2: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	t0: the number of a K register, 1 to 7
-//	t1: the number of a K register, 1 to 7
+//      void _mm512_2intersect_epi64(__m512i a, __m512i b, __mmask8* k1, __mmask8* k2)
+//      AVX512_VP2INTERSECT, AVX512F: vp2intersectq k, zmm, zmm
+//      CAUTION: this code also needs AVX512DQ.
+//      The Go assembler has no form of vp2intersectq, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      k1: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      k2: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      t0: the number of a K register, 1 to 7
+//      t1: the number of a K register, 1 to 7
 #define AVX512VP2INTERSECT_MM512_2INTERSECT_EPI64(a, b, k1, k2, t0, t1) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ (((b)&24)<<2)); \
-	BYTE $(0xff ^ (((a)&15)<<3)); \
-	BYTE $(0x48 ^ (((a)&16)>>1)); \
-	BYTE $0x68; \
-	BYTE $(0xc0 ^ (((t0)&6)<<3) ^ ((b)&7)); \
-	BYTE $0xc4; \
-	BYTE $(0xe1 ^ (((k1)&8)<<2)); \
-	BYTE $0x79; \
-	BYTE $0x91; \
-	BYTE $(0x00 ^ ((k1)&7) ^ (((t0)&7)<<3)); \
-	BYTE $0xc4; \
-	BYTE $(0xe1 ^ (((k2)&8)<<2)); \
-	BYTE $0x79; \
-	BYTE $0x91; \
-	BYTE $(0x00 ^ ((k2)&7) ^ (((t1)&7)<<3))
+        BYTE $0x62                                                      \
+        BYTE $(0xf2 ^ (((b)&24)<<2))                                    \
+        BYTE $(0xff ^ (((a)&15)<<3))                                    \
+        BYTE $(0x48 ^ (((a)&16)>>1))                                    \
+        BYTE $0x68                                                      \
+        BYTE $(0xc0 ^ (((t0)&6)<<3) ^ ((b)&7))                          \
+        BYTE $0xc4                                                      \
+        BYTE $(0xe1 ^ (((k1)&8)<<2))                                    \
+        BYTE $0x79                                                      \
+        BYTE $0x91                                                      \
+        BYTE $(0x00 ^ ((k1)&7) ^ (((t0)&7)<<3))                         \
+        BYTE $0xc4                                                      \
+        BYTE $(0xe1 ^ (((k2)&8)<<2))                                    \
+        BYTE $0x79                                                      \
+        BYTE $0x91                                                      \
+        BYTE $(0x00 ^ ((k2)&7) ^ (((t1)&7)<<3))
 
 
 // _mm_2intersect_epi32
 //
-//	void _mm_2intersect_epi32(__m128i a, __m128i b, __mmask8* k1, __mmask8* k2)
-//	AVX512_VP2INTERSECT, AVX512VL: vp2intersectd k, xmm, xmm
-//	CAUTION: this code also needs AVX512DQ.
-//	The Go assembler has no form of vp2intersectd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	k1: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	k2: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	t0: the number of a K register, 1 to 7
-//	t1: the number of a K register, 1 to 7
+//      void _mm_2intersect_epi32(__m128i a, __m128i b, __mmask8* k1, __mmask8* k2)
+//      AVX512_VP2INTERSECT, AVX512VL: vp2intersectd k, xmm, xmm
+//      CAUTION: this code also needs AVX512DQ.
+//      The Go assembler has no form of vp2intersectd, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      k1: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      k2: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      t0: the number of a K register, 1 to 7
+//      t1: the number of a K register, 1 to 7
 #define AVX512VP2INTERSECT_MM_2INTERSECT_EPI32(a, b, k1, k2, t0, t1) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ (((b)&24)<<2)); \
-	BYTE $(0x7f ^ (((a)&15)<<3)); \
-	BYTE $(0x08 ^ (((a)&16)>>1)); \
-	BYTE $0x68; \
-	BYTE $(0xc0 ^ (((t0)&6)<<3) ^ ((b)&7)); \
-	BYTE $0xc4; \
-	BYTE $(0xe1 ^ (((k1)&8)<<2)); \
-	BYTE $0x79; \
-	BYTE $0x91; \
-	BYTE $(0x00 ^ ((k1)&7) ^ (((t0)&7)<<3)); \
-	BYTE $0xc4; \
-	BYTE $(0xe1 ^ (((k2)&8)<<2)); \
-	BYTE $0x79; \
-	BYTE $0x91; \
-	BYTE $(0x00 ^ ((k2)&7) ^ (((t1)&7)<<3))
+        BYTE $0x62                                                   \
+        BYTE $(0xf2 ^ (((b)&24)<<2))                                 \
+        BYTE $(0x7f ^ (((a)&15)<<3))                                 \
+        BYTE $(0x08 ^ (((a)&16)>>1))                                 \
+        BYTE $0x68                                                   \
+        BYTE $(0xc0 ^ (((t0)&6)<<3) ^ ((b)&7))                       \
+        BYTE $0xc4                                                   \
+        BYTE $(0xe1 ^ (((k1)&8)<<2))                                 \
+        BYTE $0x79                                                   \
+        BYTE $0x91                                                   \
+        BYTE $(0x00 ^ ((k1)&7) ^ (((t0)&7)<<3))                      \
+        BYTE $0xc4                                                   \
+        BYTE $(0xe1 ^ (((k2)&8)<<2))                                 \
+        BYTE $0x79                                                   \
+        BYTE $0x91                                                   \
+        BYTE $(0x00 ^ ((k2)&7) ^ (((t1)&7)<<3))
 
 
 // _mm256_2intersect_epi32
 //
-//	void _mm256_2intersect_epi32(__m256i a, __m256i b, __mmask8* k1, __mmask8* k2)
-//	AVX512_VP2INTERSECT, AVX512VL: vp2intersectd k, ymm, ymm
-//	CAUTION: this code also needs AVX512DQ.
-//	The Go assembler has no form of vp2intersectd, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	k1: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	k2: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	t0: the number of a K register, 1 to 7
-//	t1: the number of a K register, 1 to 7
+//      void _mm256_2intersect_epi32(__m256i a, __m256i b, __mmask8* k1, __mmask8* k2)
+//      AVX512_VP2INTERSECT, AVX512VL: vp2intersectd k, ymm, ymm
+//      CAUTION: this code also needs AVX512DQ.
+//      The Go assembler has no form of vp2intersectd, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      k1: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      k2: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      t0: the number of a K register, 1 to 7
+//      t1: the number of a K register, 1 to 7
 #define AVX512VP2INTERSECT_MM256_2INTERSECT_EPI32(a, b, k1, k2, t0, t1) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ (((b)&24)<<2)); \
-	BYTE $(0x7f ^ (((a)&15)<<3)); \
-	BYTE $(0x28 ^ (((a)&16)>>1)); \
-	BYTE $0x68; \
-	BYTE $(0xc0 ^ (((t0)&6)<<3) ^ ((b)&7)); \
-	BYTE $0xc4; \
-	BYTE $(0xe1 ^ (((k1)&8)<<2)); \
-	BYTE $0x79; \
-	BYTE $0x91; \
-	BYTE $(0x00 ^ ((k1)&7) ^ (((t0)&7)<<3)); \
-	BYTE $0xc4; \
-	BYTE $(0xe1 ^ (((k2)&8)<<2)); \
-	BYTE $0x79; \
-	BYTE $0x91; \
-	BYTE $(0x00 ^ ((k2)&7) ^ (((t1)&7)<<3))
+        BYTE $0x62                                                      \
+        BYTE $(0xf2 ^ (((b)&24)<<2))                                    \
+        BYTE $(0x7f ^ (((a)&15)<<3))                                    \
+        BYTE $(0x28 ^ (((a)&16)>>1))                                    \
+        BYTE $0x68                                                      \
+        BYTE $(0xc0 ^ (((t0)&6)<<3) ^ ((b)&7))                          \
+        BYTE $0xc4                                                      \
+        BYTE $(0xe1 ^ (((k1)&8)<<2))                                    \
+        BYTE $0x79                                                      \
+        BYTE $0x91                                                      \
+        BYTE $(0x00 ^ ((k1)&7) ^ (((t0)&7)<<3))                         \
+        BYTE $0xc4                                                      \
+        BYTE $(0xe1 ^ (((k2)&8)<<2))                                    \
+        BYTE $0x79                                                      \
+        BYTE $0x91                                                      \
+        BYTE $(0x00 ^ ((k2)&7) ^ (((t1)&7)<<3))
 
 
 // _mm_2intersect_epi64
 //
-//	void _mm_2intersect_epi64(__m128i a, __m128i b, __mmask8* k1, __mmask8* k2)
-//	AVX512_VP2INTERSECT, AVX512VL: vp2intersectq k, xmm, xmm
-//	CAUTION: this code also needs AVX512DQ.
-//	The Go assembler has no form of vp2intersectq, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	k1: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	k2: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	t0: the number of a K register, 1 to 7
-//	t1: the number of a K register, 1 to 7
+//      void _mm_2intersect_epi64(__m128i a, __m128i b, __mmask8* k1, __mmask8* k2)
+//      AVX512_VP2INTERSECT, AVX512VL: vp2intersectq k, xmm, xmm
+//      CAUTION: this code also needs AVX512DQ.
+//      The Go assembler has no form of vp2intersectq, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      k1: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      k2: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      t0: the number of a K register, 1 to 7
+//      t1: the number of a K register, 1 to 7
 #define AVX512VP2INTERSECT_MM_2INTERSECT_EPI64(a, b, k1, k2, t0, t1) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ (((b)&24)<<2)); \
-	BYTE $(0xff ^ (((a)&15)<<3)); \
-	BYTE $(0x08 ^ (((a)&16)>>1)); \
-	BYTE $0x68; \
-	BYTE $(0xc0 ^ (((t0)&6)<<3) ^ ((b)&7)); \
-	BYTE $0xc4; \
-	BYTE $(0xe1 ^ (((k1)&8)<<2)); \
-	BYTE $0x79; \
-	BYTE $0x91; \
-	BYTE $(0x00 ^ ((k1)&7) ^ (((t0)&7)<<3)); \
-	BYTE $0xc4; \
-	BYTE $(0xe1 ^ (((k2)&8)<<2)); \
-	BYTE $0x79; \
-	BYTE $0x91; \
-	BYTE $(0x00 ^ ((k2)&7) ^ (((t1)&7)<<3))
+        BYTE $0x62                                                   \
+        BYTE $(0xf2 ^ (((b)&24)<<2))                                 \
+        BYTE $(0xff ^ (((a)&15)<<3))                                 \
+        BYTE $(0x08 ^ (((a)&16)>>1))                                 \
+        BYTE $0x68                                                   \
+        BYTE $(0xc0 ^ (((t0)&6)<<3) ^ ((b)&7))                       \
+        BYTE $0xc4                                                   \
+        BYTE $(0xe1 ^ (((k1)&8)<<2))                                 \
+        BYTE $0x79                                                   \
+        BYTE $0x91                                                   \
+        BYTE $(0x00 ^ ((k1)&7) ^ (((t0)&7)<<3))                      \
+        BYTE $0xc4                                                   \
+        BYTE $(0xe1 ^ (((k2)&8)<<2))                                 \
+        BYTE $0x79                                                   \
+        BYTE $0x91                                                   \
+        BYTE $(0x00 ^ ((k2)&7) ^ (((t1)&7)<<3))
 
 
 // _mm256_2intersect_epi64
 //
-//	void _mm256_2intersect_epi64(__m256i a, __m256i b, __mmask8* k1, __mmask8* k2)
-//	AVX512_VP2INTERSECT, AVX512VL: vp2intersectq k, ymm, ymm
-//	CAUTION: this code also needs AVX512DQ.
-//	The Go assembler has no form of vp2intersectq, so the macro writes the
-//	machine code with BYTE and takes register numbers.
-//	a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//	k1: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	k2: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
-//	t0: the number of a K register, 1 to 7
-//	t1: the number of a K register, 1 to 7
+//      void _mm256_2intersect_epi64(__m256i a, __m256i b, __mmask8* k1, __mmask8* k2)
+//      AVX512_VP2INTERSECT, AVX512VL: vp2intersectq k, ymm, ymm
+//      CAUTION: this code also needs AVX512DQ.
+//      The Go assembler has no form of vp2intersectq, so the macro writes the
+//      machine code with BYTE and takes register numbers.
+//      a: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
+//      k1: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      k2: the number of the general register of the address (0 AX, 1 CX, 2 DX, 3 BX, 6 SI, 7 DI, 8 to 15 R8 to R15; not 4, 5, 12 or 13)
+//      t0: the number of a K register, 1 to 7
+//      t1: the number of a K register, 1 to 7
 #define AVX512VP2INTERSECT_MM256_2INTERSECT_EPI64(a, b, k1, k2, t0, t1) \
-	BYTE $0x62; \
-	BYTE $(0xf2 ^ (((b)&24)<<2)); \
-	BYTE $(0xff ^ (((a)&15)<<3)); \
-	BYTE $(0x28 ^ (((a)&16)>>1)); \
-	BYTE $0x68; \
-	BYTE $(0xc0 ^ (((t0)&6)<<3) ^ ((b)&7)); \
-	BYTE $0xc4; \
-	BYTE $(0xe1 ^ (((k1)&8)<<2)); \
-	BYTE $0x79; \
-	BYTE $0x91; \
-	BYTE $(0x00 ^ ((k1)&7) ^ (((t0)&7)<<3)); \
-	BYTE $0xc4; \
-	BYTE $(0xe1 ^ (((k2)&8)<<2)); \
-	BYTE $0x79; \
-	BYTE $0x91; \
-	BYTE $(0x00 ^ ((k2)&7) ^ (((t1)&7)<<3))
+        BYTE $0x62                                                      \
+        BYTE $(0xf2 ^ (((b)&24)<<2))                                    \
+        BYTE $(0xff ^ (((a)&15)<<3))                                    \
+        BYTE $(0x28 ^ (((a)&16)>>1))                                    \
+        BYTE $0x68                                                      \
+        BYTE $(0xc0 ^ (((t0)&6)<<3) ^ ((b)&7))                          \
+        BYTE $0xc4                                                      \
+        BYTE $(0xe1 ^ (((k1)&8)<<2))                                    \
+        BYTE $0x79                                                      \
+        BYTE $0x91                                                      \
+        BYTE $(0x00 ^ ((k1)&7) ^ (((t0)&7)<<3))                         \
+        BYTE $0xc4                                                      \
+        BYTE $(0xe1 ^ (((k2)&8)<<2))                                    \
+        BYTE $0x79                                                      \
+        BYTE $0x91                                                      \
+        BYTE $(0x00 ^ ((k2)&7) ^ (((t1)&7)<<3))
 
