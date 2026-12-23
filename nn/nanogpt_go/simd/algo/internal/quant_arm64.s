@@ -203,15 +203,17 @@ q1byte:
 
 // The integer kernels (qvector.go): x is Q8 blocks of int8 values (xq) with one scale for
 // each block (xs). SDOT adds 4 products of int8 values into each int32 lane, thus 2 SDOT
-// give the products of a block of 32 values in 4 lanes; the lanes become float32 and are
-// multiplied with d_w * d_x. Each row has its own registers, and the loads of the 4 rows
-// come first: with one set of registers for all rows, the kernel needed 2.2 times the
-// time on the Jetson Orin Nano.
+// give the products of a block of 32 values in 4 lanes. Each row has its own registers,
+// and the loads of the 4 rows come first: with one set of registers for all rows, the
+// kernel needed 2.2 times the time on the Jetson Orin Nano. In the Q8 and Q4 kernels, ADDP
+// puts the 4 int32 sums of the rows into the 4 lanes of one register, thus one SCVTF, one
+// FMUL and one FMLA do the 4 rows (Q8: 18 vector operations for each block in place of
+// 24).
 //
 // The registers: as QSTART, but R5 is xq and R14 xs. V0 V1 the 32 int8 values of x, V2
 // d_x in all lanes, V4..V11 the 32 int8 values of rows 0..3 (two registers each),
-// V12..V15 the int32 sums of rows 0..3, V20..V23 their d_w * d_x, V30 V31 the constants of
-// Q4INTSPLIT.
+// V12..V15 the int32 sums of rows 0..3, V20 the scales of the 4 rows (lanes), V24 the row
+// sums (lanes).
 
 // QINTSTART is QSTART for the integer kernels: R5 gets xq, R14 xs, R6 the number of
 // blocks of a row, len(xq) >> SHIFT (5 for blocks of 32 values, 7 for 128).
@@ -242,34 +244,6 @@ q1byte:
 	VLD1.P	32(R5), [V0.B16, V1.B16]; \
 	F_UNIFORM(V2, R14)
 
-// QINTDOT sets the int32 sum S (number SN) to the products of the row values (register
-// numbers A and B) with x, and SC to the scale at SPTR times d_x; SPTR += 4.
-#define QINTDOT(A, B, S, SN, SC, SPTR) \
-	F_ZERO(S); \
-	DOTPROD_VDOTQ_S32(SN, A, 0); \
-	DOTPROD_VDOTQ_S32(SN, B, 1); \
-	F_UNIFORM(SC, SPTR); \
-	F_MUL(SC, SC, V2)
-
-// QINTADD adds the 4 int32 sums times their scales to the row sums.
-#define QINTADD \
-	NEON_VCVTQ_F32_S32(V12, V12); \
-	NEON_VCVTQ_F32_S32(V13, V13); \
-	NEON_VCVTQ_F32_S32(V14, V14); \
-	NEON_VCVTQ_F32_S32(V15, V15); \
-	F_FMA(V24, V12, V20); \
-	F_FMA(V25, V13, V21); \
-	F_FMA(V26, V14, V22); \
-	F_FMA(V27, V15, V23)
-
-// QINTROWS does the blocks of the 4 rows, with their values in V4..V11.
-#define QINTROWS \
-	QINTDOT(4, 5, V12, 12, V20, R3); \
-	QINTDOT(6, 7, V13, 13, V21, R11); \
-	QINTDOT(8, 9, V14, 14, V22, R12); \
-	QINTDOT(10, 11, V15, 15, V23, R13); \
-	QINTADD
-
 // Q4INTSPLIT makes the 32 int8 values of a Q4 block from its 16 bytes in LO: the low 4
 // bits (values 0..15) to LO, the high 4 bits (values 16..31) to HI, minus 8. V30 has 15
 // in each byte, V31 has 8.
@@ -279,6 +253,33 @@ q1byte:
 	NEON_VSUBQ_S8(LO, LO, V31); \
 	NEON_VSUBQ_S8(HI, HI, V31)
 
+// QINTSCALES loads the scales of the block of the 4 rows into the lanes of V20.
+#define QINTSCALES \
+	VLD1.P	4(R3), V20.S[0]; \
+	VLD1.P	4(R11), V20.S[1]; \
+	VLD1.P	4(R12), V20.S[2]; \
+	VLD1.P	4(R13), V20.S[3]
+
+// QINTLANES puts the int32 sums of the 4 rows (V12..V15) into the 4 lanes of V12 (ADDP),
+// and adds them times the scales (V20) times d_x (V2) to the row sums in the lanes of V24.
+#define QINTLANES \
+	NEON_VPADDQ_S32(V12, V12, V13); \
+	NEON_VPADDQ_S32(V14, V14, V15); \
+	NEON_VPADDQ_S32(V12, V12, V14); \
+	NEON_VCVTQ_F32_S32(V12, V12); \
+	F_MUL(V20, V20, V2); \
+	F_FMA(V24, V12, V20)
+
+// QINTROW sets the int32 sum S (number SN) to the products of the row values (register
+// numbers A and B) with x.
+#define QINTROW(A, B, S, SN) \
+	F_ZERO(S); \
+	DOTPROD_VDOTQ_S32(SN, A, 0); \
+	DOTPROD_VDOTQ_S32(SN, B, 1)
+
+// The Q8 integer kernel: as the Q4 kernel below, the sums of the 4 rows go into the 4
+// lanes (QINTLANES) before SCVTF, FMUL and FMLA; V24 has the 4 row sums in its lanes.
+//
 // func Dot4IntQ8NEONAsm(a *QDotArgs)
 TEXT ·Dot4IntQ8NEONAsm(SB), NOSPLIT, $0-8
 	QINTSTART(5)
@@ -289,11 +290,16 @@ i8loop:
 	VLD1.P	32(R8), [V6.B16, V7.B16]
 	VLD1.P	32(R9), [V8.B16, V9.B16]
 	VLD1.P	32(R10), [V10.B16, V11.B16]
-	QINTROWS
+	QINTSCALES
+	QINTROW(4, 5, V12, 12)
+	QINTROW(6, 7, V13, 13)
+	QINTROW(8, 9, V14, 14)
+	QINTROW(10, 11, V15, 15)
+	QINTLANES
 	SUBS	$1, R6, R6
 	BNE	i8loop
 
-	QEND
+	VST1	[V24.S4], (R7)
 	RET
 
 // The Q4 integer kernel uses the 4-bit values 0..15 without the subtraction of 8: the
@@ -330,10 +336,7 @@ i4loop:
 	VLD1.P	16(R8), [V6.B16]
 	VLD1.P	16(R9), [V8.B16]
 	VLD1.P	16(R10), [V10.B16]
-	VLD1.P	4(R3), V20.S[0]
-	VLD1.P	4(R11), V20.S[1]
-	VLD1.P	4(R12), V20.S[2]
-	VLD1.P	4(R13), V20.S[3]
+	QINTSCALES
 	F_ZERO(V16)
 	DOTPROD_VDOTQ_S32(16, 0, 3)
 	DOTPROD_VDOTQ_S32(16, 1, 3)
@@ -345,12 +348,7 @@ i4loop:
 	Q4INTROW(6, 7, V13, 13)
 	Q4INTROW(8, 9, V14, 14)
 	Q4INTROW(10, 11, V15, 15)
-	NEON_VPADDQ_S32(V12, V12, V13)
-	NEON_VPADDQ_S32(V14, V14, V15)
-	NEON_VPADDQ_S32(V12, V12, V14)
-	NEON_VCVTQ_F32_S32(V12, V12)
-	F_MUL(V20, V20, V2)
-	F_FMA(V24, V12, V20)
+	QINTLANES
 	SUBS	$1, R6, R6
 	BNE	i4loop
 
