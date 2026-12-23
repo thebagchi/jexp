@@ -83,15 +83,37 @@ func (m *QMatrix) Dot4IntArgs(a *QDotArgs, r int, x QVector, sums *[TileRows]flo
 	}
 
 	*a = QDotArgs{
-		q:        m.q[r*rb : (r+TileRows)*rb],
+		q:        m.q[r*rb : (r+TileRows)*rb : len(m.q)],
 		rowBytes: rb,
-		scales:   m.scales[r*nb : (r+TileRows)*nb],
+		scales:   m.scales[r*nb : (r+TileRows)*nb : len(m.scales)],
 		x:        nil,
 		sums:     sums,
 		kind:     m.kind,
 		xq:       x.q,
 		xs:       x.scales,
 	}
+}
+
+// NextRows moves a (Dot4IntArgs) from the rows r..r+3 to the rows r+4..r+7 of the same
+// matrix, without the work of Dot4IntArgs; it panics if the matrix has no rows r+4..r+7.
+func (a *QDotArgs) NextRows() {
+	var (
+		nq = len(a.q)
+		ns = len(a.scales)
+	)
+
+	a.q = a.q[nq : 2*nq]
+	a.scales = a.scales[ns : 2*ns]
+}
+
+// SetIntX sets the vector x and the sums of a (Dot4IntArgs) for the next kernel call; it
+// panics if x does not have the length of the earlier x.
+func (a *QDotArgs) SetIntX(x QVector, sums *[TileRows]float32) {
+	if len(x.q) != len(a.xq) || len(x.scales) != len(a.xs) {
+		panic(fmt.Sprintf("integer dot4 x %d, not %d", len(x.q), len(a.xq)))
+	}
+
+	a.xq, a.xs, a.sums = x.q, x.scales, sums
 }
 
 // DotRowInt gives row r . x with the integer dot products, in pure Go.

@@ -48,19 +48,7 @@ func TestDot4Int(t *testing.T) {
 			}
 
 			for _, k := range AllKernels() {
-				for r := 0; r+TileRows <= m.rows; r += TileRows {
-					var (
-						a    QDotArgs
-						sums [TileRows]float32
-					)
-
-					m.Dot4IntArgs(&a, r, v, &sums)
-					k.Dot4Int(&a)
-
-					for i, s := range sums {
-						want.Check(t, k.Name(), float64(s), r+i)
-					}
-				}
+				want.CheckKernel(t, k, m, v)
 			}
 		}
 	}
@@ -114,6 +102,45 @@ func (w IntWant) Check(t *testing.T, name string, got float64, r int) {
 
 	if math.Abs(got-w.dots[r]) > QuantTol*w.sizes[r] {
 		t.Fatalf("%s: %g, want %g", name, got, w.dots[r])
+	}
+}
+
+// CheckKernel checks the integer dot4 of k for each 4 rows of m and v against w: with the
+// arguments of Dot4IntArgs, and with the arguments of the rows before moved by NextRows
+// and SetIntX.
+func (w IntWant) CheckKernel(t *testing.T, k *Kernels, m *QMatrix, v QVector) {
+	t.Helper()
+
+	var (
+		moved QDotArgs
+		msums [TileRows]float32
+	)
+
+	m.Dot4IntArgs(&moved, 0, v, &msums)
+
+	for r := 0; r+TileRows <= m.rows; r += TileRows {
+		var (
+			a    QDotArgs
+			sums [TileRows]float32
+		)
+
+		m.Dot4IntArgs(&a, r, v, &sums)
+		k.Dot4Int(&a)
+
+		if r > 0 {
+			moved.NextRows()
+		}
+
+		moved.SetIntX(v, &msums)
+		k.Dot4Int(&moved)
+
+		for i, s := range sums {
+			w.Check(t, k.Name(), float64(s), r+i)
+
+			if msums[i] != s {
+				t.Fatalf("%s row %d: moved %g, not %g", k.Name(), r+i, msums[i], s)
+			}
+		}
 	}
 }
 
@@ -171,11 +198,33 @@ func CheckQVectorPanics(t *testing.T, v QVector) {
 		"Args": func() {
 			m.Dot4IntArgs(new(QDotArgs), 0, v, new([TileRows]float32))
 		},
+		"NextRows": func() {
+			a := m.LastIntArgs()
+			a.NextRows()
+		},
+		"SetIntX": func() {
+			a := m.LastIntArgs()
+			a.SetIntX(v, new([TileRows]float32))
+		},
 	} {
 		if !Panics(f) {
 			t.Fatalf("%s does not panic", name)
 		}
 	}
+}
+
+// LastIntArgs gives the integer dot4 arguments of the last 4 rows of m, with a vector of
+// zeros.
+func (m *QMatrix) LastIntArgs() *QDotArgs {
+	var (
+		a QDotArgs
+		x QVector
+	)
+
+	x.Set(make([]float32, m.cols))
+	m.Dot4IntArgs(&a, m.rows-TileRows, x, new([TileRows]float32))
+
+	return &a
 }
 
 // Panics tells if f panics.

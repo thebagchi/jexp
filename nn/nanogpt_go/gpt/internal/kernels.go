@@ -426,32 +426,47 @@ func (d MatmulDims) ForwardColumnsInt(sp Span, out []float32, x algo.QVector, p 
 	defer d.pool.scratch.PutTile(t)
 
 	o := sp.start
-	for ; o+TileRows <= sp.end; o += TileRows {
-		for i := range d.n {
-			p.q.Dot4IntArgs(&t.Q, o, x.Part(i*d.c, (i+1)*d.c), &t.Sums)
-			d.pool.kern.Dot4Int(&t.Q)
-			row := out[i*d.oc+o : i*d.oc+o+TileRows]
+	if o+TileRows <= sp.end {
+		p.q.Dot4IntArgs(&t.Q, o, x.Part(0, d.c), &t.Sums)
+	}
 
-			for k, v := range t.Sums {
-				row[k] = v + p.Bias(o+k)
-			}
+	// the kernel writes the 4 sums into out: a copy through t.Sums waits for the end of
+	// the kernel, and the next kernel call does not start before the copy
+	for ; o+TileRows <= sp.end; o += TileRows {
+		if o > sp.start {
+			t.Q.NextRows()
+		}
+
+		for i := range d.n {
+			t.Q.SetIntX(x.Part(i*d.c, (i+1)*d.c), (*[TileRows]float32)(out[i*d.oc+o:]))
+			d.pool.kern.Dot4Int(&t.Q)
 		}
 	}
 
+	// t goes back to the scratch: no pointer into out stays in it
+	t.Q = algo.QDotArgs{}
+
 	for ; o < sp.end; o++ {
 		for i := range d.n {
-			out[i*d.oc+o] = p.Bias(o) + p.q.DotRowInt(o, x.Part(i*d.c, (i+1)*d.c))
+			out[i*d.oc+o] = p.q.DotRowInt(o, x.Part(i*d.c, (i+1)*d.c))
+		}
+	}
+
+	if len(p.bias) > 0 {
+		for i := range d.n {
+			AddBias(out[i*d.oc+sp.start:i*d.oc+sp.end], p.bias[sp.start:sp.end])
 		}
 	}
 }
 
-// Bias gives the bias of output column o, or 0 without bias.
-func (p Affine) Bias(o int) float32 {
-	if len(p.bias) == 0 {
-		return 0
+// AddBias adds bias to row; len(bias) must be len(row).
+//
+// No benchmark: BenchmarkQuantForward measures it with ForwardColumnsInt.
+func AddBias(row, bias []float32) {
+	bias = bias[:len(row)]
+	for k := range row {
+		row[k] += bias[k]
 	}
-
-	return p.bias[o]
 }
 
 // SetRows sets t.Rows to the weight rows o..o+3 as float32 values: the rows of a float32
