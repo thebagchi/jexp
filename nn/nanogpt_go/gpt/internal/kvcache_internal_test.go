@@ -78,13 +78,13 @@ func TestForwardCached(t *testing.T) {
 	}
 }
 
-// RefGenerate is Generate without a KV cache: each new token runs the full window.
+// RefGenerate is Generate without a KV cache: each new token runs the full window, and the
+// token selection is the code before SampleToken (SortKeepTopK, RefDrawToken).
 func RefGenerate(m *GPT, prompt []int32, opt GenerateOptions) []int32 {
 	var (
 		vocab  = m.cfg.vocabSize
 		seq    = slices.Clone(prompt)
 		scores = make([]float64, vocab)
-		sorted = make([]float64, vocab)
 	)
 
 	for range opt.maxNewTokens {
@@ -95,8 +95,8 @@ func RefGenerate(m *GPT, prompt []int32, opt GenerateOptions) []int32 {
 			scores[i] = float64(v) / opt.temperature
 		}
 
-		KeepTopK(scores, sorted, opt.topK)
-		seq = append(seq, DrawToken(scores, opt.rng))
+		SortKeepTopK(scores, opt.topK)
+		seq = append(seq, RefDrawToken(scores, opt.rng))
 	}
 
 	return seq

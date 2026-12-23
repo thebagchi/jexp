@@ -72,11 +72,10 @@ func (o GenerateOptions) WithTemperature(temperature float64) GenerateOptions {
 // block_size).
 func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 	var (
-		block  = m.cfg.blockSize
-		vocab  = m.cfg.vocabSize
-		seq    = slices.Clone(prompt)
-		scores = make([]float64, vocab)
-		top    = make([]float64, max(0, min(opt.topK, vocab)))
+		block   = m.cfg.blockSize
+		vocab   = m.cfg.vocabSize
+		seq     = slices.Clone(prompt)
+		sampler = NewSampler(opt.topK, vocab)
 	)
 
 	if first := min(block, len(prompt)); m.maxT < first {
@@ -95,37 +94,112 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 			m.Forward(seq[len(seq)-block:], nil, 1, block)
 		}
 
-		for i, v := range m.Logits()[:vocab] {
-			scores[i] = float64(v) / opt.temperature
-		}
-
-		KeepTopK(scores, top, opt.topK)
-		seq = append(seq, DrawToken(scores, opt.rng))
+		seq = append(seq, sampler.SampleToken(m.Logits()[:vocab], opt))
 	}
 
 	return seq
 }
 
-// KeepTopK sets all scores below the k-th largest score to -Inf; k <= 0 keeps all scores.
-// buf (k floats or more) holds the k largest scores (KthLargest), thus it makes no
-// garbage.
+// Sampler holds the buffers of SampleToken: the heap of KthLargest, the kept tokens and
+// their probabilities. With them a new token makes no garbage.
+type Sampler struct {
+	heap  []float32
+	kept  []int32
+	probs []float64
+}
+
+// NewSampler makes a Sampler for the k largest logits of a vocabulary of n tokens (all
+// tokens if k <= 0 or k >= n).
+func NewSampler(k, n int) Sampler {
+	var (
+		heap []float32
+		kept = n
+	)
+
+	if k > 0 && k < n {
+		heap, kept = make([]float32, k), k
+	}
+
+	return Sampler{
+		heap:  heap,
+		kept:  make([]int32, 0, kept),
+		probs: make([]float64, 0, kept),
+	}
+}
+
+// SampleToken selects the next token from the logits, as generate() in model.py: the
+// scores are the logits divided by the temperature, the scores below the k-th largest are
+// removed (top k), and one token is drawn at random with the softmax of the kept scores
+// as probabilities (torch.multinomial). The temperature is larger than 0, thus the order
+// of the logits is the order of the scores: KthLargest uses the logits, and only the kept
+// tokens get a division and an exponential. A division of all 50,257 logits of GPT-2 and
+// the passes of the softmax over all of them took about 0.4 ms for each token on the
+// Jetson, while the 5 other goroutines waited.
 //
 // Benchmark: BenchmarkSampleToken.
-func KeepTopK(scores, buf []float64, k int) {
-	if k <= 0 || k >= len(scores) {
-		return
+func (s *Sampler) SampleToken(logits []float32, opt GenerateOptions) int32 {
+	limit := float32(math.Inf(-1))
+	if k := opt.topK; k > 0 && k < len(logits) {
+		limit = KthLargest(logits, s.heap, k)
+	}
+
+	s.kept = s.kept[:0]
+
+	for i, v := range logits {
+		if v >= limit {
+			s.kept = append(s.kept, int32(i))
+		}
+	}
+
+	return s.Draw(logits, opt)
+}
+
+// Draw selects one of the kept tokens at random with the softmax of their scores as
+// probabilities. A score of -Inf gets the probability 0 without a call of math.Exp.
+//
+// Benchmark: BenchmarkSampleToken.
+func (s *Sampler) Draw(logits []float32, opt GenerateOptions) int32 {
+	var (
+		top = math.Inf(-1)
+		low = math.Inf(-1)
+		sum float64
+	)
+
+	for _, i := range s.kept {
+		top = max(top, float64(logits[i])/opt.temperature)
+	}
+
+	s.probs = s.probs[:0]
+
+	for _, i := range s.kept {
+		var p float64
+		if v := float64(logits[i]) / opt.temperature; v != low {
+			p = math.Exp(v - top)
+		}
+
+		s.probs = append(s.probs, p)
+		sum += p
 	}
 
 	var (
-		limit = KthLargest(scores, buf, k)
-		low   = math.Inf(-1)
+		target = opt.rng.Float64() * sum
+		last   = int32(0)
 	)
 
-	for i, v := range scores {
-		if v < limit {
-			scores[i] = low
+	for j, p := range s.probs {
+		if p == 0 {
+			continue
+		}
+
+		last = s.kept[j]
+
+		target -= p
+		if target < 0 {
+			return last
 		}
 	}
+
+	return last
 }
 
 // HeapArity is the number of children of a node of the heap of KthLargest: the children
@@ -141,7 +215,7 @@ const (
 // each value; a sort of the 50,257 scores of GPT-2 took 6 ms on the Jetson.
 //
 // Benchmark: BenchmarkSampleToken.
-func KthLargest(x, heap []float64, k int) float64 {
+func KthLargest(x, heap []float32, k int) float32 {
 	h := heap[:k]
 	copy(h, x[:k])
 
@@ -162,7 +236,7 @@ func KthLargest(x, heap []float64, k int) float64 {
 // SiftDown moves h[i] down the min-heap h until it is not larger than its children.
 //
 // Benchmark: BenchmarkSampleToken.
-func SiftDown(h []float64, i int) {
+func SiftDown(h []float32, i int) {
 	for {
 		c := HeapArity*i + 1
 		if c >= len(h) {
@@ -180,73 +254,4 @@ func SiftDown(h []float64, i int) {
 		h[i], h[c] = h[c], h[i]
 		i = c
 	}
-}
-
-// MaxScore gives the largest of the scores (not empty, no NaN). slices.Max also checks
-// for NaN at each value, and it took half of the time of DrawToken.
-//
-// Benchmark: BenchmarkSampleToken.
-func MaxScore(x []float64) float64 {
-	m := [SumLanes]float64{x[0], x[0], x[0], x[0]}
-
-	n4 := len(x) &^ (SumLanes - 1)
-	for j := 0; j < n4; j += SumLanes {
-		v := (*[SumLanes]float64)(x[j:])
-
-		for l := range SumLanes {
-			if v[l] > m[l] {
-				m[l] = v[l]
-			}
-		}
-	}
-
-	for _, v := range x[n4:] {
-		if v > m[0] {
-			m[0] = v
-		}
-	}
-
-	return max(m[0], m[1], m[2], m[3])
-}
-
-// DrawToken changes the scores into probabilities (softmax) and selects one token at
-// random with these probabilities, as torch.multinomial. A score of -Inf (KeepTopK) gets
-// the probability 0 without a call of math.Exp.
-func DrawToken(scores []float64, rng *rand.Rand) int32 {
-	var (
-		top = MaxScore(scores)
-		low = math.Inf(-1)
-		sum float64
-	)
-
-	for i, v := range scores {
-		if v == low {
-			scores[i] = 0
-
-			continue
-		}
-
-		scores[i] = math.Exp(v - top)
-		sum += scores[i]
-	}
-
-	var (
-		target = rng.Float64() * sum
-		last   = int32(0)
-	)
-
-	for i, p := range scores {
-		if p == 0 {
-			continue
-		}
-
-		last = int32(i)
-
-		target -= p
-		if target < 0 {
-			return last
-		}
-	}
-
-	return last
 }
