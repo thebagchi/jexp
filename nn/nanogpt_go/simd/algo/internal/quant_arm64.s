@@ -253,9 +253,11 @@ q1byte:
 	NEON_VSUBQ_S8(LO, LO, V31); \
 	NEON_VSUBQ_S8(HI, HI, V31)
 
-// QINTSCALES loads the scales of the block of the 4 rows into the lanes of V20.
+// QINTSCALES loads the scales of the block of the 4 rows into the lanes of V20. A lane load
+// waits for the value of the register before; FMOVS of lane 0 sets all of V20, thus the
+// lane loads of a block do not wait for the block before.
 #define QINTSCALES \
-	VLD1.P	4(R3), V20.S[0]; \
+	FMOVS.P	4(R3), F20; \
 	VLD1.P	4(R11), V20.S[1]; \
 	VLD1.P	4(R12), V20.S[2]; \
 	VLD1.P	4(R13), V20.S[3]
@@ -271,9 +273,11 @@ q1byte:
 	F_FMA(V24, V12, V20)
 
 // QINTROW sets the int32 sum S (number SN) to the products of the row values (register
-// numbers A and B) with x.
+// numbers A and B) with x. VMOVI sets S to zero without a read of S: F_ZERO (EOR) waits for
+// the last SDOT of the block before (Q8: 228.9 -> 194.5 us in BenchmarkDot4Q on the Jetson
+// Orin Nano).
 #define QINTROW(A, B, S, SN) \
-	F_ZERO(S); \
+	VMOVI	$0, S.B16; \
 	DOTPROD_VDOTQ_S32(SN, A, 0); \
 	DOTPROD_VDOTQ_S32(SN, B, 1)
 
@@ -337,7 +341,7 @@ i4loop:
 	VLD1.P	16(R9), [V8.B16]
 	VLD1.P	16(R10), [V10.B16]
 	QINTSCALES
-	F_ZERO(V16)
+	VMOVI	$0, V16.B16
 	DOTPROD_VDOTQ_S32(16, 0, 3)
 	DOTPROD_VDOTQ_S32(16, 1, 3)
 	Q4NIBBLES(V4, V5)

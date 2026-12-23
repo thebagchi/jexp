@@ -64,6 +64,7 @@ func Dot4Q1NEON(a *QDotArgs) {
 //
 // Revisions:
 //   - 2026-12-22 13:32: initial creation
+//   - 2026-12-23 23:21: VMOVI and FMOVS in the integer Q8 and Q4 kernels
 //
 //go:noescape
 func Dot4IntQ8NEONAsm(a *QDotArgs)
@@ -72,6 +73,7 @@ func Dot4IntQ8NEONAsm(a *QDotArgs)
 //
 // Revisions:
 //   - 2026-12-22 13:32: initial creation
+//   - 2026-12-23 23:21: VMOVI and FMOVS in the integer Q8 and Q4 kernels
 //
 //go:noescape
 func Dot4IntQ4NEONAsm(a *QDotArgs)
