@@ -296,13 +296,33 @@ i8loop:
 	QEND
 	RET
 
+// The Q4 integer kernel uses the 4-bit values 0..15 without the subtraction of 8: the
+// products of x with the values -8..7 are the products with 0..15 plus -8 times the sum of
+// x of the block. C (V16) is that sum (SDOT of x with -8 in each byte of V3), and the int32
+// sum of each row starts at C. ADDP puts the sums of the 4 rows into the 4 lanes of V12,
+// thus one SCVTF, one FMUL (the 4 scales in the lanes of V20, times d_x) and one FMLA do the
+// 4 rows; V24 has the 4 row sums in its lanes. V30 has 15 in each byte.
+
+// Q4NIBBLES sets LO to the low 4 bits (values 0..15 of the block) and HI to the high 4
+// bits (values 16..31) of the 16 bytes in LO.
+#define Q4NIBBLES(LO, HI) \
+	NEON_VSHRQ_N_U8(HI, LO, 4); \
+	NEON_VANDQ_U8(LO, LO, V30)
+
+// Q4INTROW sets the int32 sum S (number SN) to C plus the products of the row values
+// (register numbers A and B) with x.
+#define Q4INTROW(A, B, S, SN) \
+	NEON_VORRQ_S32(S, V16, V16); \
+	DOTPROD_VDOTQ_S32(SN, A, 0); \
+	DOTPROD_VDOTQ_S32(SN, B, 1)
+
 // func Dot4IntQ4NEONAsm(a *QDotArgs)
 TEXT ·Dot4IntQ4NEONAsm(SB), NOSPLIT, $0-8
 	QINTSTART(5)
 	MOVD	$15, R15
 	NEON_VDUPQ_N_U8(V30, R15)
-	MOVD	$8, R15
-	NEON_VDUPQ_N_U8(V31, R15)
+	MOVD	$248, R15
+	NEON_VDUPQ_N_U8(V3, R15)
 
 i4loop:
 	QINTX
@@ -310,15 +330,31 @@ i4loop:
 	VLD1.P	16(R8), [V6.B16]
 	VLD1.P	16(R9), [V8.B16]
 	VLD1.P	16(R10), [V10.B16]
-	Q4INTSPLIT(V4, V5)
-	Q4INTSPLIT(V6, V7)
-	Q4INTSPLIT(V8, V9)
-	Q4INTSPLIT(V10, V11)
-	QINTROWS
+	VLD1.P	4(R3), V20.S[0]
+	VLD1.P	4(R11), V20.S[1]
+	VLD1.P	4(R12), V20.S[2]
+	VLD1.P	4(R13), V20.S[3]
+	F_ZERO(V16)
+	DOTPROD_VDOTQ_S32(16, 0, 3)
+	DOTPROD_VDOTQ_S32(16, 1, 3)
+	Q4NIBBLES(V4, V5)
+	Q4NIBBLES(V6, V7)
+	Q4NIBBLES(V8, V9)
+	Q4NIBBLES(V10, V11)
+	Q4INTROW(4, 5, V12, 12)
+	Q4INTROW(6, 7, V13, 13)
+	Q4INTROW(8, 9, V14, 14)
+	Q4INTROW(10, 11, V15, 15)
+	NEON_VPADDQ_S32(V12, V12, V13)
+	NEON_VPADDQ_S32(V14, V14, V15)
+	NEON_VPADDQ_S32(V12, V12, V14)
+	NEON_VCVTQ_F32_S32(V12, V12)
+	F_MUL(V20, V20, V2)
+	F_FMA(V24, V12, V20)
 	SUBS	$1, R6, R6
 	BNE	i4loop
 
-	QEND
+	VST1	[V24.S4], (R7)
 	RET
 
 // The Q1 integer kernel: a block of 128 values has 16 bytes of sign bits and one d_w; x

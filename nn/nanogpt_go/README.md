@@ -474,7 +474,7 @@ The `f16` row uses a GGUF file with F16 matrices. `sample` changes F16 into floa
 | `f32` | 474 MB | 587 MB | 749 MB | 55 | 55 | 334 | 340 | 4.797 | 4.797 |
 | `f16` | 474 MB | 557 MB | 708 MB | 56 | 56 | 345 | 344 | 4.797 | 4.797 |
 | `q8_0` | 153 MB | 179 MB | 321 MB | 66 | 100 | 370 | 446 | 4.802 | 4.744 |
-| `q4_0` | 123 MB | 145 MB | 275 MB | 71 | 122 | 365 | 350 | 4.829 | 4.774 |
+| `q4_0` | 123 MB | 145 MB | 275 MB | 71 | 129 | 365 | 441 | 4.829 | 4.774 |
 | `q1_0` | 95 MB | 96 MB | 237 MB | 96 | 151 | 359 | 334 | 11.15 | 11.20 |
 
 The result shows these points:
@@ -482,7 +482,7 @@ The result shows these points:
 - `--int8` has no effect on `f32` and `f16`, because their matrices are float32 values.
 - With `--int8`, one token is 1.5 to 2 times faster.
 - Without `--int8`, a prompt of 16 tokens is a little faster with quantized matrices than with `f32`. For 2 tokens or more (4 for `q1_0`), the CPU decodes 4 rows of a quantized matrix one time into float32 values, and then uses them for all tokens. The CPU reads fewer bytes from the memory than with `f32`.
-- For a prompt of 16 tokens, `--int8` is faster only with `q8_0`. With `q4_0` and `q1_0`, it is a little slower.
+- For a prompt of 16 tokens, `--int8` is faster with `q8_0` and `q4_0`. With `q1_0`, it is a little slower.
 - The weights stay quantized in memory. `--int8` changes only the inputs of the matrix products into 8-bit values: for GPT-2, 864 bytes for each token in place of 3,072 bytes.
 - `--int8` changes the loss by approximately 0.05.
 - In the `q4_0` and `q1_0` rows, the token table (also the output layer, 38.6 million of the 124 million weights) stays `q8_0`. With all matrices in `q4_0`, the loss was 6.791, and one token was 75 tokens/s (146 with `--int8`). With all matrices in `q1_0`, the loss was 17.60, and one token was 124 tokens/s (208 with `--int8`). The token table in `q8_0` costs 19 MB for `q4_0` and 36 MB for `q1_0`.
@@ -499,13 +499,13 @@ The time includes the selection of each token: approximately 0.35 ms for the 50,
 | `f32` | 55 | 55 | 55 | 55 |
 | `f16` | 54 | 55 | 54 | 54 |
 | `q8_0` | 64 | 93 | 61 | 89 |
-| `q4_0` | 69 | 114 | 66 | 106 |
+| `q4_0` | 69 | 119 | 66 | 112 |
 | `q1_0` | 94 | 145 | 88 | 131 |
 
 The result shows these points:
 
 - Without the KV cache, writing 128 tokens was 6 to 7 tokens/s for all types, because each new token calculated all earlier tokens again.
-- Each new token is one row. Thus, `--int8` applies to all new tokens: with `q8_0`, `q4_0` and `q1_0`, writing is 46% to 62% faster.
+- Each new token is one row. Thus, `--int8` applies to all new tokens: with `q8_0`, `q4_0` and `q1_0`, writing is 45% to 72% faster.
 - The KV cache needs 72 KiB for each token of the sample (75.5 MB for 1,024 tokens). For 512 new tokens, the RAM is 670 MB (`f32`), 268 MB (`q8_0`), 216 MB (`q4_0`) and 151 MB (`q1_0`).
 - After 1,024 tokens, the positions move. Then each new token calculates the full window again, as without the cache.
 
