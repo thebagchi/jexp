@@ -23,19 +23,41 @@ type QVector struct {
 
 // Set encodes x as the vector (EncodeQ8 for each block); len(x) must be a multiple of
 // QBlock8. It uses the memory of the vector again when it is large enough.
-//
-// Benchmark: BenchmarkQVector.
 func (v *QVector) Set(x []float32) {
-	if len(x)%QBlock8 != 0 {
-		panic(fmt.Sprintf("a vector of %d values in blocks of %d", len(x), QBlock8))
+	v.SetLen(len(x))
+	v.SetPart(x, 0)
+}
+
+// SetLen makes v a vector of n values, a multiple of QBlock8; SetPart gives them their
+// values. It uses the memory of the vector again when it is large enough.
+func (v *QVector) SetLen(n int) {
+	if n%QBlock8 != 0 || n < 0 {
+		panic(fmt.Sprintf("a vector of %d values in blocks of %d", n, QBlock8))
 	}
 
-	nb := len(x) / QBlock8
-	v.q = slices.Grow(v.q[:0], len(x))[:len(x)]
+	nb := n / QBlock8
+	v.q = slices.Grow(v.q[:0], n)[:n]
 	v.scales = slices.Grow(v.scales[:0], nb)[:nb]
+}
 
-	for b := range nb {
-		v.scales[b] = EncodeQ8(x[b*QBlock8:(b+1)*QBlock8], v.q[b*QBlock8:(b+1)*QBlock8])
+// SetPart encodes x as the values start..start+len(x)-1 of v (EncodeQ8 for each block);
+// start and len(x) must be multiples of QBlock8. Goroutines can set parts that do not
+// overlap at the same time.
+//
+// Benchmark: BenchmarkQVector.
+func (v *QVector) SetPart(x []float32, start int) {
+	end := start + len(x)
+	if start%QBlock8 != 0 || len(x)%QBlock8 != 0 || start < 0 || end > len(v.q) {
+		panic(fmt.Sprintf("values %d..%d of a vector of %d", start, end-1, len(v.q)))
+	}
+
+	var (
+		q      = v.q[start:end]
+		scales = v.scales[start/QBlock8 : end/QBlock8]
+	)
+
+	for b := range scales {
+		scales[b] = EncodeQ8(x[b*QBlock8:(b+1)*QBlock8], q[b*QBlock8:(b+1)*QBlock8])
 	}
 }
 

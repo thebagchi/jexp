@@ -174,11 +174,29 @@ func TestQVector(t *testing.T) {
 		t.Fatal("Part")
 	}
 
+	CheckSetPart(t, x, v)
+
 	CheckQVectorPanics(t, v)
 }
 
-// CheckQVectorPanics checks that Set, Part and Dot4IntArgs panic for sizes and kinds that
-// do not fit.
+// CheckSetPart checks that SetLen and SetPart of the parts of x in another order give v
+// (Set of x).
+func CheckSetPart(t *testing.T, x []float32, v QVector) {
+	t.Helper()
+
+	var w QVector
+
+	w.SetLen(len(x))
+	w.SetPart(x[QBlock8:], QBlock8)
+	w.SetPart(x[:QBlock8], 0)
+
+	if !slices.Equal(w.q, v.q) || !slices.Equal(w.scales, v.scales) {
+		t.Fatal("SetPart differs from Set")
+	}
+}
+
+// CheckQVectorPanics checks that Set, Part, SetLen, SetPart and Dot4IntArgs panic for
+// sizes and kinds that do not fit.
 func CheckQVectorPanics(t *testing.T, v QVector) {
 	t.Helper()
 
@@ -194,6 +212,12 @@ func CheckQVectorPanics(t *testing.T, v QVector) {
 		},
 		"Part": func() {
 			v.Part(1, QBlock8)
+		},
+		"SetLen": func() {
+			v.SetLen(QBlock8 + 1)
+		},
+		"SetPart": func() {
+			v.SetPart(make([]float32, QBlock8), v.Len())
 		},
 		"Args": func() {
 			m.Dot4IntArgs(new(QDotArgs), 0, v, new([TileRows]float32))

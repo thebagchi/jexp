@@ -364,9 +364,74 @@ func (d MatmulDims) IntInput(inp []float32, p Affine) algo.QVector {
 		return algo.QVector{}
 	}
 
-	d.pool.scratch.acts.Set(inp[:d.n*d.c])
+	var (
+		s  = d.pool.scratch
+		in = inp[:d.n*d.c]
+	)
 
-	return d.pool.scratch.acts
+	// ForwardGelu made the blocks of in: they are used one time
+	if len(in) > 0 && len(s.aheadOf) == len(in) && &s.aheadOf[0] == &in[0] {
+		s.acts, s.ahead = s.ahead, s.acts
+	} else {
+		s.acts.Set(in)
+	}
+
+	s.aheadOf = nil
+
+	return s.acts
+}
+
+// ForwardGelu calculates out = inp x weight^T + bias (Forward) and gelu = GELU(out)
+// (GeluForward). With few rows the parts of the product (multiples of QBlock8 columns)
+// calculate the GELU of their columns, and with the integer dot products also the 8-bit
+// blocks of gelu for the next product (IntInput): no region for the GELU, and no
+// conversion of gelu on one goroutine. The next product (c_proj of the MLP) has the kind
+// of this one.
+//
+// Benchmark: BenchmarkQuantForward.
+func (d MatmulDims) ForwardGelu(out, gelu, inp []float32, p Affine) {
+	if d.n >= TileRows*d.pool.threads || d.oc%algo.QBlock8 != 0 {
+		d.Forward(out, inp, p)
+		d.pool.GeluForward(gelu, out)
+
+		return
+	}
+
+	var (
+		x     = d.IntInput(inp, p)
+		s     = d.pool.scratch
+		ahead = x.Len() > 0
+	)
+
+	if ahead {
+		s.ahead.SetLen(d.n * d.oc)
+	}
+
+	d.pool.ParallelFor(d.oc/algo.QBlock8, func(b, e int) {
+		sp := Span{b * algo.QBlock8, e * algo.QBlock8}
+		if ahead {
+			d.ForwardColumnsInt(sp, out, x, p)
+		} else {
+			d.ForwardColumns(sp, out, inp, p)
+		}
+
+		for i := range d.n {
+			var (
+				r = out[i*d.oc+sp.start : i*d.oc+sp.end]
+				g = gelu[i*d.oc+sp.start : i*d.oc+sp.end]
+			)
+
+			d.pool.kern.GeluForward(g, r)
+
+			if ahead {
+				s.ahead.SetPart(g, i*d.oc+sp.start)
+			}
+		}
+	})
+
+	if ahead {
+		s.aheadOf = gelu[:d.n*d.oc]
+	}
 }
 
 // Tile gives a DotTile of an earlier call, or a new one. Give it back with PutTile.

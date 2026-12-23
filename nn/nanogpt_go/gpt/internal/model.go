@@ -699,8 +699,7 @@ func BlockForward(m *GPT, l int) {
 	Matmul(m, bt, c, c).ForwardAdd(la.residual2, la.atty, la.norm1.inp, bp.attnProj)
 
 	RowShape(m, bt, c).LayernormForward(la.ln2, la.norm2, bp.ln2)
-	Matmul(m, bt, c, MlpRatio*c).Forward(la.fch, la.ln2, bp.fc)
-	m.workers.GeluForward(la.fchGelu, la.fch)
+	Matmul(m, bt, c, MlpRatio*c).ForwardGelu(la.fch, la.fchGelu, la.ln2, bp.fc)
 	Matmul(m, bt, MlpRatio*c, c).ForwardAdd(la.residual3, la.fchGelu, la.residual2, bp.fcProj)
 }
 

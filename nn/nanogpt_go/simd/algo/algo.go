@@ -11,6 +11,12 @@ const (
 	TileRows = internal.TileRows
 )
 
+// QBlock8 is the number of values of a block of a QVector (and of a Q8 row): QVector.SetPart
+// sets whole blocks.
+const (
+	QBlock8 = internal.QBlock8
+)
+
 // TextBlock is the number of bytes of text of one ByteMasks value.
 const (
 	TextBlock = internal.TextBlock

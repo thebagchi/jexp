@@ -112,17 +112,20 @@ func (p Pool) DirectB(job *GemmJob) bool {
 
 // Scratch holds the buffers that a Pool keeps between calls, so that a call does not
 // make new buffers each time: the packed blocks of B (floats), the partial sums of the
-// layernorm backward pass (norm), the input rows as 8-bit blocks (acts), the own buffers
+// layernorm backward pass (norm), the input rows as 8-bit blocks (acts; ahead holds the
+// blocks of aheadOf, made by ForwardGelu for the next product), the own buffers
 // of the goroutines of a product (own, GemmBuffers), the state of the attention
 // goroutines (attn, AttnWork) and the tiles of ForwardColumns (tiles, DotTile). The
 // products of one Pool must not run at the same time.
 type Scratch struct {
-	floats []float32
-	norm   []float32
-	acts   algo.QVector
-	own    sync.Pool
-	attn   sync.Pool
-	tiles  sync.Pool
+	floats  []float32
+	norm    []float32
+	acts    algo.QVector
+	ahead   algo.QVector
+	aheadOf []float32
+	own     sync.Pool
+	attn    sync.Pool
+	tiles   sync.Pool
 }
 
 // GemmBuffers are the own buffers of a goroutine in a product: the packed rows of A

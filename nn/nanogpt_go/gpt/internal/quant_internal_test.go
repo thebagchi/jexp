@@ -359,3 +359,131 @@ func BenchIntForward(b *testing.B, m *GPT, x []int32, name string) {
 		})
 	}
 }
+
+// GeluCase is one case of TestForwardGelu: the kernel set, the kind of the weights (0 for
+// float32), the integer dot products, the rows n and the output columns oc.
+type GeluCase struct {
+	kern   *algo.Kernels
+	kind   algo.QKind
+	intDot bool
+	n, oc  int
+}
+
+// TestForwardGelu compares ForwardGelu with Forward and the GELU of GeluRows, bit for bit,
+// and the next product (IntInput takes the blocks of ForwardGelu) with the next product after
+// them: float32 and Q4 weights, the integer dot products off and on, 1, 5 and 30 rows (30:
+// the blocked product), and 128 and 100 output columns (100: no blocks, float32 only).
+func TestForwardGelu(t *testing.T) {
+	t.Parallel()
+
+	rng := rand.New(rand.NewPCG(11, 12))
+
+	for _, k := range algo.AllKernels() {
+		for _, kind := range []algo.QKind{0, algo.QKindQ4} {
+			for _, sh := range [][2]int{{1, 128}, {5, 128}, {30, 128}, {1, 100}} {
+				for _, on := range []bool{false, true} {
+					GeluCase{k, kind, on, sh[0], sh[1]}.Run(t, rng)
+				}
+			}
+		}
+	}
+}
+
+// Run checks one case: c_fc with GELU, then c_proj, as in BlockForward. Then it changes
+// the GELU values: the next product converts them again (the blocks are used one time).
+func (gc GeluCase) Run(t *testing.T, rng *rand.Rand) {
+	t.Helper()
+
+	const c = 64
+
+	// a Q4 row of c_proj is a multiple of 32 values
+	if gc.kind != 0 && gc.oc%algo.QBlock8 != 0 {
+		return
+	}
+
+	pool := NewPool(3, gc.kern)
+	pool.intDot = gc.intDot
+
+	defer pool.team.Stop()
+
+	var (
+		n, oc = gc.n, gc.oc
+		name  = gc.String()
+		fc    = GeluAffine(t, rng, gc.kind, [2]int{oc, c})
+		proj  = GeluAffine(t, rng, gc.kind, [2]int{c, oc})
+		inp   = RandomSlice(rng, n*c)
+		d     = MatmulDims{pool: pool, n: n, c: c, oc: oc}
+		next  = MatmulDims{pool: pool, n: n, c: oc, oc: c}
+		want  = GeluBuffers(n, oc, c)
+		got   = GeluBuffers(n, oc, c)
+	)
+
+	d.Forward(want[0], inp, fc)
+	GeluRows(d, want[1], want[0])
+	next.Forward(want[2], want[1], proj)
+
+	d.ForwardGelu(got[0], got[1], inp, fc)
+	next.Forward(got[2], got[1], proj)
+
+	for i, part := range []string{"c_fc", "gelu", "c_proj"} {
+		if !slices.Equal(got[i], want[i]) {
+			t.Fatalf("%s: %s differs", name, part)
+		}
+	}
+
+	got[1][0], want[1][0] = got[1][0]+1, want[1][0]+1
+	next.Forward(want[2], want[1], proj)
+	next.Forward(got[2], got[1], proj)
+
+	if !slices.Equal(got[2], want[2]) {
+		t.Fatalf("%s: c_proj after a change of the GELU values differs", name)
+	}
+}
+
+// String names the case.
+func (gc GeluCase) String() string {
+	return fmt.Sprintf("%s %v int %v n %d oc %d", gc.kern.Name(), gc.kind, gc.intDot, gc.n,
+		gc.oc)
+}
+
+// GeluBuffers gives the outputs of c_fc (n x oc), of the GELU (n x oc) and of c_proj
+// (n x c).
+func GeluBuffers(n, oc, c int) [3][]float32 {
+	return [3][]float32{make([]float32, n*oc), make([]float32, n*oc), make([]float32, n*c)}
+}
+
+// GeluRows is the GELU of ForwardGelu: with few rows and blocks one kernel call for each
+// row (the parts of ForwardGelu are multiples of QBlock8 values, thus no part has a
+// shorter tail than the row; a SIMD kernel calculates the tail of a call with other
+// bits), else GeluForward of the Pool.
+func GeluRows(d MatmulDims, gelu, out []float32) {
+	if d.n >= TileRows*d.pool.threads || d.oc%algo.QBlock8 != 0 {
+		d.pool.GeluForward(gelu, out)
+
+		return
+	}
+
+	for i := range d.n {
+		d.pool.kern.GeluForward(RowOf(gelu, i, d.oc), RowOf(out, i, d.oc))
+	}
+}
+
+// GeluAffine gives a random weight of shape[0] rows of shape[1] values with a bias,
+// quantized as kind (float32 for 0).
+func GeluAffine(t *testing.T, rng *rand.Rand, kind algo.QKind, shape [2]int) Affine {
+	t.Helper()
+
+	p := NewAffine(RandomSlice(rng, shape[0]*shape[1]), RandomSlice(rng, shape[0]))
+	if kind == 0 {
+		return p
+	}
+
+	q, err := algo.Quantize(kind, p.weight, shape[0], shape[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	p.q = q
+
+	return p
+}
