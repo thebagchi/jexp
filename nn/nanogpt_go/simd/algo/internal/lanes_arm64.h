@@ -5,7 +5,11 @@
 //
 // Each macro is a macro of simd/arch (arch_arm64.h), named after its intrinsic: F_SUB is
 // vsubq_f32. Only the loads with a post-increment are Go instructions, since the
-// intrinsics have no post-increment.
+// intrinsics have no post-increment, and F_ZERO.
+//
+// F_ZERO is VMOVI, not EOR d, d, d (veorq_u8): on the Cortex-A78, EOR waits for the old
+// value of d, so a zero in a loop waits for the iteration before. VMOVI reads no register
+// (BenchmarkDot4Q on the Jetson Orin Nano: Q1_0int -5 %, Q4_0 -7 %).
 //
 // The arguments are register names (V0..V31) without an arrangement.
 
@@ -13,7 +17,7 @@
 
 // Moves and loads. MOV of a vector is ORR with the same register twice.
 #define F_MOV(d, a)            NEON_VORRQ_U8(d, a, a)       // d = a
-#define F_ZERO(d)              NEON_VEORQ_U8(d, d, d)       // d = 0
+#define F_ZERO(d)              VMOVI $0, d.B16              // d = 0
 #define F_DUP(d, a, i)         NEON_VDUPQ_LANEQ_F32(d, a, i) // d = lane i of a, in all lanes
 #define F_UNIFORM(d, p)        VLD1R.P 4(p), [d.S4]         // d = *p in all lanes; p += 4
 

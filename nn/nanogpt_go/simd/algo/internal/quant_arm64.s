@@ -273,7 +273,7 @@ q1byte:
         F_FMA(V24, V12, V20)
 
 // QINTROW sets the int32 sum S (number SN) to the products of the row values (register
-// numbers A and B) with x. VMOVI sets S to zero without a read of S: F_ZERO (EOR) waits for
+// numbers A and B) with x. VMOVI sets S to zero without a read of S: EOR S, S, S waits for
 // the last SDOT of the block before (Q8: 228.9 -> 194.5 us in BenchmarkDot4Q on the Jetson
 // Orin Nano).
 #define QINTROW(A, B, S, SN)        \
@@ -364,7 +364,7 @@ i4loop:
 // are the values of the low and the high 4 bits times 16; SDOT by lane k of x (V0 for the
 // low values 0..15, V1 for the high values 16..31) adds them for the 4 rows into the 4
 // lanes of V12 and V13. The 4 scales (divided by 16) are one load into V20: no lane
-// loads. VMOVI sets V12 and V13 to zero: F_ZERO (EOR) waits for the value of the block
+// loads. VMOVI sets V12 and V13 to zero: EOR V12, V12, V12 waits for the value of the block
 // before, a chain of ~20 cycles for each block on the Jetson Orin Nano (15 with VMOVI).
 // V30 has 0xf0 in each byte.
 //
