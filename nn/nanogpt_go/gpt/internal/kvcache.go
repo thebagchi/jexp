@@ -128,7 +128,8 @@ func (d Dims) CachedAttention(out, qkv []float32, r CacheRows) {
 
 // HeadCached calculates the attention of head h for each new row i: the scores of the
 // positions 0..start+i (q . k * scale), the softmax, and the sum of the values with
-// these weights.
+// these weights. A new row is one vector q, thus the scores and the sum are dot4 and axpy4
+// kernels on the rows of the cache, without the packing of the blocked product.
 //
 // Benchmark: BenchmarkCachedAttention.
 func (w *AttnWork) HeadCached(h int, out, qkv []float32, r CacheRows) {
@@ -141,19 +142,69 @@ func (w *AttnWork) HeadCached(h int, out, qkv []float32, r CacheRows) {
 
 	for i := range d.t {
 		var (
-			n   = r.start + i + 1
-			row = w.row[:n]
-			set = GemmInit{res: nil, bias: nil, set: true}
+			row = w.row[:r.start+i+1]
+			q   = qkv[i*s3+h*hs : i*s3+(h+1)*hs]
+			o   = out[i*d.c+h*hs : i*d.c+(h+1)*hs]
 		)
 
-		w.Product(GemmJob{
-			c: row, cStride: n, a: qkv[i*s3+h*hs:], aRow: s3, aK: 1,
-			b: r.k[h*hs:], bK: 1, bJ: d.c, rows: 1, cols: n, k: hs, init: set, bq: nil,
-		})
-		w.pool.SoftmaxCausal(row, n-1, sc)
-		w.Product(GemmJob{
-			c: out[i*d.c+h*hs:], cStride: d.c, a: row, aRow: n, aK: 1,
-			b: r.v[h*hs:], bK: d.c, bJ: 1, rows: 1, cols: hs, k: n, init: set, bq: nil,
-		})
+		w.Scores(row, q, r.k[h*hs:])
+		w.pool.SoftmaxCausal(row, len(row)-1, sc)
+		clear(o)
+		w.Values(o, row, r.v[h*hs:])
+	}
+}
+
+// Scores sets scores[j] to q . the key of position j (the row j of keys, d.c apart).
+//
+// Benchmark: BenchmarkCachedAttention.
+func (w *AttnWork) Scores(scores, q, keys []float32) {
+	var (
+		c = w.d.c
+		j = 0
+	)
+
+	for ; j+TileRows <= len(scores); j += TileRows {
+		w.pool.kern.Dot4(keys[j*c:], c, q, &w.sums)
+		copy(scores[j:j+TileRows], w.sums[:])
+	}
+
+	for ; j < len(scores); j++ {
+		var (
+			key = keys[j*c : j*c+len(q)]
+			sum float32
+		)
+
+		for t, x := range q {
+			sum += x * key[t]
+		}
+
+		scores[j] = sum
+	}
+}
+
+// Values adds to o the values of the positions (the rows of values, d.c apart) times
+// their weights.
+//
+// Benchmark: BenchmarkCachedAttention.
+func (w *AttnWork) Values(o, weights, values []float32) {
+	var (
+		c = w.d.c
+		j = 0
+	)
+
+	for ; j+TileRows <= len(weights); j += TileRows {
+		copy(w.sums[:], weights[j:j+TileRows])
+		w.pool.kern.Axpy4(o, values[j*c:], c, &w.sums)
+	}
+
+	for ; j < len(weights); j++ {
+		var (
+			v = values[j*c : j*c+len(o)]
+			p = weights[j]
+		)
+
+		for t := range o {
+			o[t] += p * v[t]
+		}
 	}
 }

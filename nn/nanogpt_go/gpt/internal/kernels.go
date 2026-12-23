@@ -556,14 +556,16 @@ const (
 
 // AttnWork is the state of one attention goroutine: a Pool of one goroutine for the
 // products of a head (with its own scratch buffers), the arguments of the current
-// product, the gradient of the softmax weights of a head, and the weights of one row
-// with the KV cache. The Pool scratch keeps it for the next call.
+// product, the gradient of the softmax weights of a head, the weights of one row with the
+// KV cache, and the 4 sums of a dot4 or the 4 weights of an axpy4 (in w, so that they are
+// not a heap object for each call). The Pool scratch keeps it for the next call.
 type AttnWork struct {
 	d    Dims
 	pool Pool
 	job  *GemmJob
 	datt []float32
 	row  []float32
+	sums [TileRows]float32
 }
 
 // AttnHead are the start indices of the vectors of one head: q, k and v in qkv (and in
@@ -589,6 +591,7 @@ func GetAttnWork(d Dims) *AttnWork {
 			job:  new(GemmJob),
 			datt: nil,
 			row:  nil,
+			sums: [TileRows]float32{},
 		}
 	}
 
