@@ -102,6 +102,10 @@ func TensorKind(i int, kind algo.QKind) algo.QKind {
 // Quantize changes the matrix tensors of m into quantized matrices of the kind (the kind
 // of TensorKind for each tensor), in place; the float32 memory of these tensors is freed.
 // The gradients and the AdamW state are removed.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-23 20:15: PackQuant at the end
 func (m *GPT) Quantize(kind algo.QKind) error {
 	var q [NumTensors]*algo.QMatrix
 
@@ -136,6 +140,7 @@ func (m *GPT) Quantize(kind algo.QKind) error {
 
 	m.grad, m.m, m.v, m.g = nil, nil, nil, none
 	FreeActs(m)
+	m.PackQuant()
 
 	return nil
 }

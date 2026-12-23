@@ -22,6 +22,10 @@ func KernelNames() []string {
 }
 
 // Apply sets the number of goroutines and the kernel set.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-23 20:15: packs the Q4 tensors (PackQuant)
 func (m *GPT) Apply(e Exec) error {
 	m.SetThreads(e.threads)
 
@@ -32,8 +36,30 @@ func (m *GPT) Apply(e Exec) error {
 
 	m.workers.kern = k
 	m.workers.intDot = e.intDot
+	m.PackQuant()
 
 	return nil
+}
+
+// PackQuant makes the packed copy of each Q4 tensor (QMatrix.PackInt) for the integer dot
+// products, or frees it without them: ~the memory of the Q4 tensors once more (48 MB for
+// GPT-2), but a token reads only the packed copy (the blocked product of a prompt the
+// other).
+//
+// No benchmark: a loop over the tensors; BenchmarkPackInt (simd/algo) measures PackInt.
+//
+// Revisions:
+//   - 2026-12-23 20:15: initial creation
+func (m *GPT) PackQuant() {
+	for _, t := range m.quant {
+		switch {
+		case t == nil:
+		case m.workers.intDot:
+			t.PackInt()
+		default:
+			t.UnpackInt()
+		}
+	}
 }
 
 // Kernels gives the name of the kernel set of the model.

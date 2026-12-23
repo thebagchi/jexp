@@ -49,6 +49,10 @@ var (
 
 // Kernels is a set of the inner loops of the matmul. Each function uses 4 rows with
 // stride floats between them; n is the length of the vector argument (w, dst or x).
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-23 20:15: dot4p4, the kernel of the packed Q4 rows
 type Kernels struct {
 	name string
 	// dot4 sets sums[k] = x[k*stride : k*stride+n] . w (forward pass).
@@ -101,6 +105,8 @@ type Kernels struct {
 	dot4i8 func(a *QDotArgs)
 	dot4i4 func(a *QDotArgs)
 	dot4i1 func(a *QDotArgs)
+	// dot4p4 is the integer dot4 kernel of the packed Q4 rows (QMatrix.PackInt).
+	dot4p4 func(a *QDotArgs)
 	// decode8, decode4 and decode1 write the values of Q8, Q4 and Q1 blocks as float32
 	// (QMatrix.DecodeRow).
 	decode8 func(y []float32, q []byte, scales []float32)
@@ -152,12 +158,20 @@ func (k *Kernels) Dot4Q(a *QDotArgs) {
 
 // Dot4Int does the integer dot4 of a (see QMatrix.Dot4IntArgs): sums[k] = row r+k of m . x
 // for k = 0..3, with x as Q8 blocks.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
+//   - 2026-12-23 20:15: the packed Q4 rows go to dot4p4
 func (k *Kernels) Dot4Int(a *QDotArgs) {
 	switch a.kind {
 	case QKindQ8:
 		k.dot4i8(a)
 	case QKindQ4:
-		k.dot4i4(a)
+		if a.packed {
+			k.dot4p4(a)
+		} else {
+			k.dot4i4(a)
+		}
 	case QKindQ1:
 		k.dot4i1(a)
 	}
@@ -314,6 +328,10 @@ func FindKernels(name string) (*Kernels, error) {
 }
 
 // GoKernels gives the pure-Go kernel set.
+//
+// Revisions:
+//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-23 20:15: dot4p4: Dot4IntQ4PackedGo
 func GoKernels() *Kernels {
 	return &Kernels{
 		name:         KernelsGo,
@@ -344,6 +362,7 @@ func GoKernels() *Kernels {
 		dot4i8:       Dot4IntQ8Go,
 		dot4i4:       Dot4IntQ4Go,
 		dot4i1:       Dot4IntQ1Go,
+		dot4p4:       Dot4IntQ4PackedGo,
 		decode8:      DecodeQ8Go,
 		decode4:      DecodeQ4Go,
 		decode1:      DecodeQ1Go,

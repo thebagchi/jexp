@@ -487,3 +487,53 @@ func GeluAffine(t *testing.T, rng *rand.Rand, kind algo.QKind, shape [2]int) Aff
 
 	return p
 }
+
+// TestPackQuant checks that Apply with the integer dot products makes the packed copy of
+// the Q4 tensors (QuantBytes grows) and frees it without them, and that the logits of 1
+// and 3 rows are the same bit for bit with and without the copy.
+//
+// Revisions:
+//   - 2026-12-23 20:15: initial creation
+func TestPackQuant(t *testing.T) {
+	t.Parallel()
+
+	q, _ := QuantPair(t, algo.QKindQ4)
+	base := q.QuantBytes()
+
+	if err := q.Apply(NewExec().WithThreads(2).WithIntDot(true)); err != nil {
+		t.Fatal(err)
+	}
+
+	if q.QuantBytes() <= base {
+		t.Fatalf("packed: %d bytes, %d without", q.QuantBytes(), base)
+	}
+
+	x := []int32{5, 17, 33}
+
+	for _, n := range []int{1, 3} {
+		q.Forward(x[:n], nil, 1, n)
+		packed := slices.Clone(q.Logits())
+
+		for _, m := range q.quant {
+			if m != nil {
+				m.UnpackInt()
+			}
+		}
+
+		q.Forward(x[:n], nil, 1, n)
+
+		if !slices.Equal(q.Logits(), packed) {
+			t.Fatalf("%d rows: other logits with the packed copy", n)
+		}
+
+		q.PackQuant()
+	}
+
+	if err := q.Apply(NewExec().WithThreads(2)); err != nil {
+		t.Fatal(err)
+	}
+
+	if q.QuantBytes() != base {
+		t.Fatalf("not packed: %d bytes, want %d", q.QuantBytes(), base)
+	}
+}

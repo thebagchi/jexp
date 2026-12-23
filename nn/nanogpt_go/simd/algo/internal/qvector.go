@@ -9,6 +9,7 @@ package internal
 // with the same d_w, and in a part each value is +x or -x (the sign bit).
 
 import (
+	"encoding/binary"
 	"fmt"
 	"slices"
 )
@@ -95,6 +96,10 @@ func (k QKind) IntBytes() int {
 // Dot4IntArgs sets a to the arguments of an integer dot4 kernel for the rows r..r+3, the
 // vector x and sums; it panics if the kind has no integer kernel, or if the rows or x do
 // not fit.
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
+//   - 2026-12-23 20:15: the packed copy for the rows from the start of a group
 func (m *QMatrix) Dot4IntArgs(a *QDotArgs, r int, x QVector, sums *[TileRows]float32) {
 	block, _ := m.kind.QInfo()
 	nb, rb := m.cols/block, m.RowBytes()
@@ -104,16 +109,93 @@ func (m *QMatrix) Dot4IntArgs(a *QDotArgs, r int, x QVector, sums *[TileRows]flo
 			r+TileRows-1, m.rows, len(x.q), m.cols))
 	}
 
+	q, scales, packed := m.q, m.scales, m.pq != nil && r%TileRows == 0
+	if packed {
+		q, scales = m.pq, m.ps
+	}
+
 	*a = QDotArgs{
-		q:        m.q[r*rb : (r+TileRows)*rb : len(m.q)],
+		q:        q[r*rb : (r+TileRows)*rb : len(q)],
 		rowBytes: rb,
-		scales:   m.scales[r*nb : (r+TileRows)*nb : len(m.scales)],
+		scales:   scales[r*nb : (r+TileRows)*nb : len(scales)],
 		x:        nil,
 		sums:     sums,
 		kind:     m.kind,
 		xq:       x.q,
 		xs:       x.scales,
+		packed:   packed,
 	}
+}
+
+// The packed Q4 layout (PackInt), as the Q4_0 repack of llama.cpp (block_q4_0x4): for each
+// TileRows rows and each block, QPackBytes bytes; part k (QPackPart bytes: QDotBytes bytes
+// of each row in turn) has the bytes QDotBytes*k.. of the 4 rows. Each byte is XOR
+// QPackXor: then b << 4 and b & 0xf0 as int8 are the values -8..7 of the low and the high
+// 4 bits times QPackScale. The 4 scales of the block are next to each other and divided by
+// QPackScale.
+//
+// Revisions:
+//   - 2026-12-23 20:15: initial creation
+const (
+	QDotBytes  = 4
+	QPackPart  = TileRows * QDotBytes
+	QPackBytes = TileRows * QBlock4 / 2
+	QPackXor   = 0x88888888
+	QPackScale = 16
+)
+
+// PackInt makes the packed copy of a Q4 matrix for the integer dot4 kernels (Dot4IntArgs).
+// With it one SDOT by lane gives the 4 rows in the 4 lanes, and the 4 scales are one
+// vector: the kernel has no lane loads and no -8 for each value. The int sums are
+// QPackScale times larger and the scales QPackScale times smaller, thus the sums are the
+// same bit for bit. The last Rows() % TileRows rows have no packed copy. PackInt does
+// nothing for the other kinds, or if the copy is there.
+//
+// Benchmark: BenchmarkPackInt.
+//
+// Revisions:
+//   - 2026-12-23 20:15: initial creation
+func (m *QMatrix) PackInt() {
+	if m.kind != QKindQ4 || m.pq != nil {
+		return
+	}
+
+	var (
+		nb     = m.cols / QBlock4
+		rb     = m.RowBytes()
+		groups = m.rows / TileRows
+		le     = binary.LittleEndian
+	)
+
+	m.pq = make([]byte, groups*TileRows*rb)
+	m.ps = make([]float32, groups*TileRows*nb)
+
+	for g := range groups {
+		for b := range nb {
+			for r := range TileRows {
+				var (
+					row = g*TileRows + r
+					out = m.pq[(g*nb+b)*QPackBytes+r*QDotBytes:]
+					src = m.q[row*rb+b*QPackBytes/TileRows:]
+				)
+
+				m.ps[(g*nb+b)*TileRows+r] = m.scales[row*nb+b] / QPackScale
+
+				for k := range QPackBytes / QPackPart {
+					w := le.Uint32(src[k*QDotBytes:]) ^ QPackXor
+					le.PutUint32(out[k*QPackPart:], w)
+				}
+			}
+		}
+	}
+}
+
+// UnpackInt frees the packed copy of PackInt.
+//
+// Revisions:
+//   - 2026-12-23 20:15: initial creation
+func (m *QMatrix) UnpackInt() {
+	m.pq, m.ps = nil, nil
 }
 
 // NextRows moves a (Dot4IntArgs) from the rows r..r+3 to the rows r+4..r+7 of the same
@@ -269,6 +351,42 @@ func Dot4IntQ8Go(a *QDotArgs) {
 // Dot4IntQ4Go is the integer Q4 dot4 kernel of the go set.
 func Dot4IntQ4Go(a *QDotArgs) {
 	Dot4IntGo(QKindQ4, a)
+}
+
+// Dot4IntQ4PackedGo is the integer Q4 dot4 kernel of the go set for the packed layout
+// (PackInt): the same sums as Dot4IntQ4Go.
+//
+// Benchmark: BenchmarkDot4Q.
+//
+// Revisions:
+//   - 2026-12-23 20:15: initial creation
+func Dot4IntQ4PackedGo(a *QDotArgs) {
+	var (
+		sums [TileRows]float32
+		le   = binary.LittleEndian
+	)
+
+	for b, dx := range a.xs {
+		var (
+			q  = a.q[b*QPackBytes : (b+1)*QPackBytes]
+			xq = a.xq[b*QBlock4 : (b+1)*QBlock4]
+		)
+
+		for r := range TileRows {
+			// the 16 bytes of row r as in the matrix (without XOR), then IntDotQ4
+			var row [QPackBytes / TileRows]byte
+
+			for k := range len(row) / QDotBytes {
+				w := le.Uint32(q[k*QPackPart+r*QDotBytes:]) ^ QPackXor
+				le.PutUint32(row[k*QDotBytes:], w)
+			}
+
+			s := IntDotQ4(row[:], xq) * QPackScale
+			sums[r] += a.scales[b*TileRows+r] * dx * float32(s)
+		}
+	}
+
+	*a.sums = sums
 }
 
 // Dot4IntQ1Go is the integer Q1 dot4 kernel of the go set.

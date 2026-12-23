@@ -102,6 +102,10 @@ func SimdKernels() []*Kernels {
 }
 
 // AVX2Kernels gives the kernel set avx2 (AVX2 and FMA).
+//
+// Revisions:
+//   - 2026-12-22 17:55: initial creation
+//   - 2026-12-23 20:15: dot4p4: Dot4IntQ4PackedGo
 func AVX2Kernels() *Kernels {
 	return &Kernels{
 		name:         "avx2",
@@ -132,6 +136,7 @@ func AVX2Kernels() *Kernels {
 		dot4i8:       Dot4IntQ8Go,
 		dot4i4:       Dot4IntQ4Go,
 		dot4i1:       Dot4IntQ1Go,
+		dot4p4:       Dot4IntQ4PackedGo,
 		decode8:      DecodeQ8Go,
 		decode4:      DecodeQ4Go,
 		decode1:      DecodeQ1Go,
@@ -139,6 +144,10 @@ func AVX2Kernels() *Kernels {
 }
 
 // SSEKernels gives the kernel set sse (SSE2).
+//
+// Revisions:
+//   - 2026-12-22 17:55: initial creation
+//   - 2026-12-23 20:15: dot4p4: Dot4IntQ4PackedGo
 func SSEKernels() *Kernels {
 	return &Kernels{
 		name:         "sse",
@@ -169,6 +178,7 @@ func SSEKernels() *Kernels {
 		dot4i8:       Dot4IntQ8Go,
 		dot4i4:       Dot4IntQ4Go,
 		dot4i1:       Dot4IntQ1Go,
+		dot4p4:       Dot4IntQ4PackedGo,
 		decode8:      DecodeQ8Go,
 		decode4:      DecodeQ4Go,
 		decode1:      DecodeQ1Go,

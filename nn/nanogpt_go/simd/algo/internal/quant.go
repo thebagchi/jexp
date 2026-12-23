@@ -86,21 +86,32 @@ type QKind int
 
 // QMatrix is a matrix of rows x cols weights in blocks: q has the blocks of each row one
 // after the other (RowBytes bytes for each row), scales one float32 for each block.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-23 20:15: the packed copy of PackInt (pq, ps)
 type QMatrix struct {
 	kind   QKind
 	rows   int
 	cols   int
 	q      []byte
 	scales []float32
+	pq     []byte
+	ps     []float32
 }
 
 // QDotArgs are the arguments of a quantized dot4 kernel: 4 rows of q (rowBytes apart) and
 // of scales (len(x)/block apart), the vector x and the 4 sums. The assembly code reads the
 // fields at fixed offsets (quant_*.s): q 0, rowBytes 24, scales 32, x 56, sums 80, xq 96,
-// xs 120. The kind selects the kernel. The integer kernels (qvector.go) read x as Q8
+// xs 120. The kind selects the kernel; packed selects the integer Q4 kernel of the packed
+// layout (PackInt). The integer kernels (qvector.go) read x as Q8
 // blocks from xq and xs, and not from x. The caller owns the arguments
 // and uses them again for each call: a call through a func field of Kernels makes its
 // argument escape, so arguments made for each call are a heap object for each call.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-23 20:15: packed selects the kernel of the packed Q4 rows
 type QDotArgs struct {
 	q        []byte
 	rowBytes int
@@ -110,6 +121,7 @@ type QDotArgs struct {
 	kind     QKind
 	xq       []byte
 	xs       []float32
+	packed   bool
 }
 
 // QInfo gives the number of values in a block and the number of bytes of q for a block.
@@ -183,7 +195,15 @@ func NewQMatrix(kind QKind, cols int, q []byte, scales []float32) (*QMatrix, err
 
 	rows := len(scales) / (cols / block)
 
-	return &QMatrix{kind: kind, rows: rows, cols: cols, q: q, scales: scales}, nil
+	return &QMatrix{
+		kind:   kind,
+		rows:   rows,
+		cols:   cols,
+		q:      q,
+		scales: scales,
+		pq:     nil,
+		ps:     nil,
+	}, nil
 }
 
 // Quantize encodes a matrix of rows x cols float32 values (one row after the other), as
@@ -331,9 +351,13 @@ func (m *QMatrix) RowBytes() int {
 	return m.cols / block * bytes
 }
 
-// Bytes gives the memory of the matrix: q and the scales.
+// Bytes gives the memory of the matrix: q and the scales, and the packed copy (PackInt).
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-23 20:15: counts the packed copy
 func (m *QMatrix) Bytes() int {
-	return len(m.q) + BytesPerFloat*len(m.scales)
+	return len(m.q) + len(m.pq) + BytesPerFloat*(len(m.scales)+len(m.ps))
 }
 
 // Parts gives q and the scales; the caller must not change them.
@@ -342,6 +366,10 @@ func (m *QMatrix) Parts() ([]byte, []float32) {
 }
 
 // SubRows gives the rows r0..r1-1 as a matrix; it shares the memory of m.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-23 20:15: keeps the packed copy from the start of a group
 func (m *QMatrix) SubRows(r0, r1 int) *QMatrix {
 	block, bytes := m.kind.QInfo()
 	nb := m.cols / block
@@ -350,13 +378,24 @@ func (m *QMatrix) SubRows(r0, r1 int) *QMatrix {
 		panic(fmt.Sprintf("rows %d..%d of %d", r0, r1-1, m.rows))
 	}
 
-	return &QMatrix{
+	sub := &QMatrix{
 		kind:   m.kind,
 		rows:   r1 - r0,
 		cols:   m.cols,
 		q:      m.q[r0*nb*bytes : r1*nb*bytes : r1*nb*bytes],
 		scales: m.scales[r0*nb : r1*nb : r1*nb],
+		pq:     nil,
+		ps:     nil,
 	}
+
+	// the packed copy has whole groups of TileRows rows
+	if m.pq != nil && r0%TileRows == 0 {
+		g1 := r1 / TileRows * TileRows
+		sub.pq = m.pq[r0*nb*bytes : g1*nb*bytes : g1*nb*bytes]
+		sub.ps = m.ps[r0*nb : g1*nb : g1*nb]
+	}
+
+	return sub
 }
 
 // DecodeRow writes the values n0..n0+len(dst)-1 of row r into dst. n0 and len(dst) must be
@@ -607,6 +646,7 @@ func (m *QMatrix) Dot4QArgs(a *QDotArgs, r int, x []float32, sums *[TileRows]flo
 		kind:     m.kind,
 		xq:       nil,
 		xs:       nil,
+		packed:   false,
 	}
 }
 

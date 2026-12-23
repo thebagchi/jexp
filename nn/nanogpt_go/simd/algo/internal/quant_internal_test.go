@@ -371,6 +371,10 @@ func TestParseQKind(t *testing.T) {
 // BenchmarkDot4Q measures the dot4 kernels over all rows of a GPT-2 MLP matrix (3072 rows
 // of 768 values) for each kernel set: f32 (Dot4 with float32 weights) and each quantized
 // kind. The bytes are the bytes of the weights.
+//
+// Revisions:
+//   - 2026-12-19 10:31: initial creation
+//   - 2026-12-23 20:15: the packed Q4 rows
 func BenchmarkDot4Q(b *testing.B) {
 	const rows, cols = 3072, 768
 
@@ -418,23 +422,40 @@ func BenchmarkDot4Q(b *testing.B) {
 			if kind.IntDot() {
 				BenchDot4Int(b, k, m, x)
 			}
+
+			if kind == QKindQ4 {
+				p := *m
+				p.PackInt()
+				BenchDot4Int(b, k, &p, x)
+			}
 		}
 	}
 }
 
 // BenchDot4Int runs the integer dot4 kernel of k over all rows of m, with Set of x in
-// each pass, as the model does for each input row. The bytes are the bytes of m.
+// each pass, as the model does for each input row; the name is the kind, then int, or
+// packed for the packed copy (PackInt). The bytes are the bytes of q and the scales of m
+// (one copy).
+//
+// Revisions:
+//   - 2026-12-22 13:32: initial creation
+//   - 2026-12-23 20:15: mode in the name; the bytes of one copy
 func BenchDot4Int(b *testing.B, k *Kernels, m *QMatrix, x []float32) {
 	b.Helper()
 
-	b.Run(m.kind.String()+"int/"+k.Name(), func(b *testing.B) {
+	mode := "int/"
+	if m.pq != nil {
+		mode = "packed/"
+	}
+
+	b.Run(m.kind.String()+mode+k.Name(), func(b *testing.B) {
 		var (
 			a    QDotArgs
 			v    QVector
 			sums [TileRows]float32
 		)
 
-		b.SetBytes(int64(m.Bytes()))
+		b.SetBytes(int64(len(m.q) + BytesPerFloat*len(m.scales)))
 
 		for b.Loop() {
 			v.Set(x)
@@ -445,6 +466,142 @@ func BenchDot4Int(b *testing.B, k *Kernels, m *QMatrix, x []float32) {
 			}
 		}
 	})
+}
+
+// BenchmarkPackInt measures PackInt of a GPT-2 MLP matrix (3072 x 768) of Q4; the bytes
+// are the bytes of q.
+//
+// Revisions:
+//   - 2026-12-23 20:15: initial creation
+func BenchmarkPackInt(b *testing.B) {
+	const rows, cols = 3072, 768
+
+	w := RandomSlice(rand.New(rand.NewPCG(1, 2)), rows*cols)
+
+	m, err := Quantize(QKindQ4, w, rows, cols)
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	b.SetBytes(int64(len(m.q)))
+
+	for b.Loop() {
+		m.UnpackInt()
+		m.PackInt()
+	}
+}
+
+// TestPackInt compares the integer dot4 of the packed Q4 rows (PackInt) with the rows
+// without it, bit for bit, for each kernel set: 10 rows (2 packed groups and 2 rows
+// without a copy), each start row and NextRows; then CheckPackedCopy. It also checks that
+// PackInt does nothing for Q8.
+//
+// Revisions:
+//   - 2026-12-23 20:15: initial creation
+func TestPackInt(t *testing.T) {
+	t.Parallel()
+
+	rng := rand.New(rand.NewPCG(13, 14))
+
+	for _, cols := range []int{32, 96, 768} {
+		m, err := Quantize(QKindQ4, RandomSlice(rng, 10*cols), 10, cols)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		var v QVector
+
+		v.Set(RandomSlice(rng, cols))
+
+		p := *m
+		p.PackInt()
+
+		for _, k := range AllKernels() {
+			CheckPacked(t, k, [2]*QMatrix{m, &p}, v)
+		}
+
+		CheckPackedCopy(t, m, &p)
+	}
+
+	q8, err := Quantize(QKindQ8, RandomSlice(rng, 4*QBlock8), 4, QBlock8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if q8.PackInt(); q8.pq != nil {
+		t.Fatal("PackInt of Q8")
+	}
+}
+
+// CheckPackedCopy checks the packed copy of p (m with PackInt, 10 rows): Bytes (8 of the
+// 10 rows once more), SubRows (the copy only from the start of a group) and UnpackInt.
+//
+// Revisions:
+//   - 2026-12-23 20:17: initial creation
+func CheckPackedCopy(t *testing.T, m, p *QMatrix) {
+	t.Helper()
+
+	bytes := m.Bytes()
+	if p.Bytes() != bytes+bytes*8/10 {
+		t.Fatalf("cols %d: %d bytes packed, %d without", m.cols, p.Bytes(), bytes)
+	}
+
+	if p.SubRows(4, 10).pq == nil || p.SubRows(2, 10).pq != nil {
+		t.Fatalf("cols %d: SubRows keeps the copy only from a group start", m.cols)
+	}
+
+	p.UnpackInt()
+
+	if p.pq != nil || p.Bytes() != bytes {
+		t.Fatalf("cols %d: UnpackInt", m.cols)
+	}
+}
+
+// CheckPacked checks that the integer dot4 of k gives the same sums for the matrix ms[1]
+// (packed) as for ms[0], for each start row, and for the rows that NextRows gives.
+//
+// Revisions:
+//   - 2026-12-23 20:15: initial creation
+func CheckPacked(t *testing.T, k *Kernels, ms [2]*QMatrix, v QVector) {
+	t.Helper()
+
+	var (
+		a, moved   QDotArgs
+		want, got  [TileRows]float32
+		next       [TileRows]float32
+		m, p, rows = ms[0], ms[1], ms[0].rows
+	)
+
+	p.Dot4IntArgs(&moved, 0, v, &next)
+
+	for r := 0; r+TileRows <= rows; r++ {
+		m.Dot4IntArgs(&a, r, v, &want)
+		k.Dot4Int(&a)
+		p.Dot4IntArgs(&a, r, v, &got)
+
+		if a.packed != (r%TileRows == 0) {
+			t.Fatalf("%s row %d: packed %v", k.Name(), r, a.packed)
+		}
+
+		k.Dot4Int(&a)
+
+		if got != want {
+			t.Fatalf("%s row %d: packed %v, want %v", k.Name(), r, got, want)
+		}
+
+		if r%TileRows == 0 {
+			if r > 0 {
+				moved.NextRows()
+			}
+
+			moved.SetIntX(v, &next)
+			k.Dot4Int(&moved)
+
+			if next != want {
+				t.Fatalf("%s row %d: moved %v, want %v", k.Name(), r, next, want)
+			}
+		}
+	}
 }
 
 // BenchmarkQuantize measures Quantize of a GPT-2 MLP matrix (3072 x 768) for each kind;
