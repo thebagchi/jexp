@@ -1,4 +1,4 @@
-// Command hotloops finds the hot loops in a CPU profile and counts the instructions of each
+// Command loopstat finds the hot loops in a CPU profile and counts the instructions of each
 // loop: loads, stores, vector, float and integer operations, branches, calls and bounds
 // checks. It also shows the instructions with the most samples. It reads the output of
 // go tool pprof -disasm, and decodes the WORD instructions (SDOT, UDOT, SMMLA, ...) that
@@ -7,15 +7,15 @@
 //
 //	go test -c -o /tmp/x.test ./gpt/internal
 //	/tmp/x.test -test.run='^$' -test.bench=Forward -test.cpuprofile=/tmp/cpu.out
-//	go run ./tools/hotloops -bin /tmp/x.test -prof /tmp/cpu.out
-//	go run ./tools/hotloops -bin /tmp/x.test -prof /tmp/cpu.out -func Dot4 -show
+//	go run ./tools/loopstat -bin /tmp/x.test -prof /tmp/cpu.out
+//	go run ./tools/loopstat -bin /tmp/x.test -prof /tmp/cpu.out -func Dot4 -show
 package main
 
 import (
 	"flag"
 	"os"
 
-	"github.com/thebagchi/jexp/nn/nanogpt_go/tools/hotloops/internal"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/tools/loopstat/internal"
 )
 
 func main() {

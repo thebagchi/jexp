@@ -1,7 +1,7 @@
-// Package internal is the code of the command hotloops. It reads the output of go tool
+// Package internal is the code of the command loopstat. It reads the output of go tool
 // pprof -disasm (disasm.go), finds the loops of each function and counts the kinds of
-// their instructions (loops.go, inst.go), decodes the WORD instructions of arm64 (word.go)
-// and writes the report (hotloops.go).
+// their instructions (loops.go, inst.go), decodes the WORD instructions of arm64 (word.go),
+// runs go tool pprof and go tool objdump (loopstat.go) and writes the report (report.go).
 //
 // No benchmark: a tool of the developers, not a part of the models.
 package internal

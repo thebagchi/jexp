@@ -74,7 +74,7 @@ func Run(out io.Writer, o Options) int {
 	}
 
 	if err != nil {
-		_, _ = fmt.Fprintln(os.Stderr, "hotloops:", err)
+		_, _ = fmt.Fprintln(os.Stderr, "loopstat:", err)
 
 		return ExitError
 	}
