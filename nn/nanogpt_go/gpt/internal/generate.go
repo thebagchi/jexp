@@ -7,6 +7,8 @@ import (
 	"math"
 	"math/rand/v2"
 	"slices"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
 // The defaults of GenerateOptions, as in sample.py.
@@ -23,6 +25,7 @@ const (
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-24 12:30: top k 0 in float32 (DrawAll), WithExactDraw for float64
 type GenerateOptions struct {
 	// rng selects the tokens; the same seed gives the same text.
 	rng *rand.Rand
@@ -33,6 +36,9 @@ type GenerateOptions struct {
 	// temperature divides the logits: less than 1 is more predictable, more than 1 is
 	// more random. It must be more than 0.
 	temperature float64
+	// exact draws with top k 0 in float64 (DrawAllExact), with the tokens of the code
+	// before 2026-12-24; the default is float32 (DrawAll).
+	exact bool
 }
 
 // NewGenerateOptions gives the settings of Generate with the defaults of sample.py. rng
@@ -46,6 +52,7 @@ func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 		maxNewTokens: DefNewTokens,
 		topK:         DefTopK,
 		temperature:  DefTemperature,
+		exact:        false,
 	}
 }
 
@@ -55,6 +62,19 @@ func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 //   - 2026-12-16 23:44: initial creation
 func (o GenerateOptions) WithMaxNewTokens(n int) GenerateOptions {
 	o.maxNewTokens = n
+
+	return o
+}
+
+// WithExactDraw gives o set to draw with top k 0 in float64 (exact), with the same tokens
+// as the code before 2026-12-24 for the same seed. The default (false) is float32, as
+// the softmax of PyTorch: approximately 4 times faster, and 1 token in 10,000 to 40,000
+// is another one.
+//
+// Revisions:
+//   - 2026-12-24 12:30: initial creation
+func (o GenerateOptions) WithExactDraw(exact bool) GenerateOptions {
+	o.exact = exact
 
 	return o
 }
@@ -96,12 +116,13 @@ func (o GenerateOptions) WithTemperature(temperature float64) GenerateOptions {
 //   - 2026-12-22 22:23: KV cache for Generate
 //   - 2026-12-22 23:41: faster selection of the next token
 //   - 2026-12-23 18:51: select the next token on the float32 logits
+//   - 2026-12-24 12:30: top k 0 with RowMax and the ExpScores kernel (DrawAll)
 func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 	var (
 		block   = m.cfg.blockSize
 		vocab   = m.cfg.vocabSize
 		seq     = slices.Clone(prompt)
-		sampler = NewSampler(opt.topK, vocab)
+		sampler = NewSampler(opt.topK, vocab, m.workers.kern)
 	)
 
 	if first := min(block, len(prompt)); m.maxT < first {
@@ -127,35 +148,42 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 }
 
 // Sampler holds the buffers of SampleToken: the heap of KthLargest, the kept tokens and
-// their probabilities. With them a new token makes no garbage.
+// their probabilities (float32 for DrawAll), and the kernel set of ExpSum and ExpScores.
+// With them a new token makes no garbage.
 //
 // Revisions:
 //   - 2026-12-23 18:51: initial creation
+//   - 2026-12-24 12:30: top k 0 with RowMax and the ExpScores kernel (DrawAll)
 type Sampler struct {
-	heap  []float32
-	kept  []int32
-	probs []float64
+	heap   []float32
+	kept   []int32
+	probs  []float64
+	probs4 []float32
+	kern   *algo.Kernels
 }
 
 // NewSampler makes a Sampler for the k largest logits of a vocabulary of n tokens (all
-// tokens if k <= 0 or k >= n).
+// tokens if k <= 0 or k >= n) with the kernel set kern.
 //
 // Revisions:
 //   - 2026-12-23 18:51: initial creation
-func NewSampler(k, n int) Sampler {
+//   - 2026-12-24 12:30: top k 0 with RowMax and the ExpScores kernel (DrawAll)
+func NewSampler(k, n int, kern *algo.Kernels) Sampler {
 	var (
 		heap []float32
-		kept = n
+		kept []int32
 	)
 
 	if k > 0 && k < n {
-		heap, kept = make([]float32, k), k
+		heap, kept = make([]float32, k), make([]int32, 0, k)
 	}
 
 	return Sampler{
-		heap:  heap,
-		kept:  make([]int32, 0, kept),
-		probs: make([]float64, 0, kept),
+		heap:   heap,
+		kept:   kept,
+		probs:  make([]float64, 0, max(len(heap), n)),
+		probs4: make([]float32, 0, n),
+		kern:   kern,
 	}
 }
 
@@ -172,11 +200,18 @@ func NewSampler(k, n int) Sampler {
 //
 // Revisions:
 //   - 2026-12-23 18:51: initial creation
+//   - 2026-12-24 12:30: top k 0 with RowMax and the ExpScores kernel (DrawAll)
 func (s *Sampler) SampleToken(logits []float32, opt GenerateOptions) int32 {
-	limit := float32(math.Inf(-1))
-	if k := opt.topK; k > 0 && k < len(logits) {
-		limit = KthLargest(logits, s.heap, k)
+	k := opt.topK
+	if (k <= 0 || k >= len(logits)) && opt.exact {
+		return s.DrawAllExact(logits, opt)
 	}
+
+	if k <= 0 || k >= len(logits) {
+		return s.DrawAll(logits, opt)
+	}
+
+	limit := KthLargest(logits, s.heap, k)
 
 	s.kept = s.kept[:0]
 
@@ -232,6 +267,101 @@ func (s *Sampler) Draw(logits []float32, opt GenerateOptions) int32 {
 		last = s.kept[j]
 
 		target -= p
+		if target < 0 {
+			return last
+		}
+	}
+
+	return last
+}
+
+// DrawAll is DrawAllExact in float32, as generate() of nanoGPT in PyTorch: the scores
+// are logits / temperature in float32 (a division, with the bits of PyTorch), and the
+// ExpSum kernel writes e^(score - max) for all of them, as F.softmax before the division
+// by the sum. The total is the float64 sum of these values, the same sum as the search of
+// Pick (a float32 total would move the limits of all tokens). A logit of -Inf gets the
+// probability 0. torch.multinomial draws one token as argmax(p / q) with q ~ Exp(1), one
+// random number for each token; Pick keeps the search of Draw (one random number). On the
+// Jetson: 0.30 ms for the 50,257 logits of GPT-2 (DrawAllExact 0.93 ms); each probability
+// is within 3e-6 of the float64 one, and 1 token in 10,000 to 40,000 is another one.
+//
+// Benchmark: BenchmarkSampleAll.
+//
+// Revisions:
+//   - 2026-12-24 12:30: initial creation
+func (s *Sampler) DrawAll(logits []float32, opt GenerateOptions) int32 {
+	if cap(s.probs4) < len(logits) {
+		s.probs4 = make([]float32, 0, len(logits))
+	}
+
+	var (
+		p    = s.probs4[:len(logits)]
+		low  = float32(math.Inf(-1))
+		temp = float32(opt.temperature)
+		sum  float64
+	)
+
+	// a loop in Go: NEON was not faster (the divider is the limit, 44 us on the Jetson)
+	for j, v := range logits {
+		p[j] = v / temp
+	}
+
+	s.kern.ExpSum(p, RowMax(logits)/temp, 1)
+
+	for j, v := range logits {
+		if v == low {
+			p[j] = 0
+		}
+
+		sum += float64(p[j])
+	}
+
+	return Pick(p, opt.rng.Float64()*sum)
+}
+
+// DrawAllExact is Draw for all tokens (top k 0), with the same bits: the largest score is
+// RowMax of the logits divided by the temperature (a division by a value larger than 0
+// keeps the order), and the ExpScores kernel gives the probabilities and their sum in the
+// order of the tokens, as math.Exp and the loop of Draw. There is no list of the kept
+// tokens: the index of a probability is its token. The logits have no NaN.
+//
+// Benchmark: BenchmarkSampleAllExact.
+//
+// Revisions:
+//   - 2026-12-24 12:30: initial creation
+func (s *Sampler) DrawAllExact(logits []float32, opt GenerateOptions) int32 {
+	if cap(s.probs) < len(logits) {
+		s.probs = make([]float64, 0, len(logits))
+	}
+
+	var (
+		top = float64(RowMax(logits)) / opt.temperature
+		p   = s.probs[:len(logits)]
+		sum = s.kern.ExpScores(p, logits, opt.temperature, top)
+	)
+
+	return Pick(p, opt.rng.Float64()*sum)
+}
+
+// Pick gives the token of the probability p[j] where the running sum of p first passes
+// target (the search of Draw over all tokens): the index j, the last token with p > 0 if
+// the rounding never passes it, 0 if all p are 0.
+//
+// Benchmark: BenchmarkSampleAll.
+//
+// Revisions:
+//   - 2026-12-24 12:30: initial creation
+func Pick[T float32 | float64](p []T, target float64) int32 {
+	last := int32(0)
+
+	for j, v := range p {
+		if v == 0 {
+			continue
+		}
+
+		last = int32(j)
+
+		target -= float64(v)
 		if target < 0 {
 			return last
 		}

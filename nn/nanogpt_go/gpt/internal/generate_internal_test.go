@@ -5,6 +5,8 @@ import (
 	"math/rand/v2"
 	"slices"
 	"testing"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
 // SortKeepTopK is KeepTopK with a sort of a copy of the scores (the code before
@@ -155,32 +157,128 @@ func TestSampleToken(t *testing.T) {
 	}
 }
 
-// CheckSampleToken checks 5 tokens of SampleToken against the code before it, for top k
-// and the temperature temp.
+// CheckSampleToken checks 5 tokens of SampleToken of each kernel set against the code
+// before it, for top k and the temperature temp (WithExactDraw for top k 0).
 //
 // Revisions:
 //   - 2026-12-23 18:51: initial creation
+//   - 2026-12-24 12:30: top k 0 with RowMax and the ExpScores kernel (DrawAll)
 func CheckSampleToken(t *testing.T, logits []float32, k int, temp float64) {
 	t.Helper()
 
+	scores := make([]float64, len(logits))
+
+	for _, kern := range algo.AllKernels() {
+		var (
+			opt = NewGenerateOptions(rand.New(rand.NewPCG(7, 8))).WithTopK(k).
+				WithTemperature(temp).WithExactDraw(true)
+			ref     = rand.New(rand.NewPCG(7, 8))
+			sampler = NewSampler(k, len(logits), kern)
+		)
+
+		for range 5 {
+			for i, v := range logits {
+				scores[i] = float64(v) / temp
+			}
+
+			SortKeepTopK(scores, k)
+
+			got, want := sampler.SampleToken(logits, opt), RefDrawToken(scores, ref)
+			if got != want {
+				t.Errorf("%s k %d, temperature %g: token %d, want %d",
+					kern.Name(), k, temp, got, want)
+			}
+		}
+	}
+}
+
+// TestDrawAll compares DrawAll (float32) of each kernel set with DrawAllExact (float64):
+// the probabilities within DrawTol of the float64 ones, no token with a logit of -Inf,
+// and the same token for almost all draws with the same random numbers.
+//
+// Revisions:
+//   - 2026-12-24 12:30: initial creation
+func TestDrawAll(t *testing.T) {
+	t.Parallel()
+
+	rng := rand.New(rand.NewPCG(21, 22))
+
+	for _, kern := range algo.AllKernels() {
+		for _, n := range []int{1, 7, 1000, 50257} {
+			logits := make([]float32, n)
+			for i := range logits {
+				logits[i] = float32(rng.NormFloat64() * 3)
+			}
+
+			if n > 1 {
+				logits[rng.IntN(n)] = float32(math.Inf(-1))
+			}
+
+			for _, temp := range []float64{0.8, 1.7} {
+				CheckDrawAll(t, NewSampler(0, n, kern), logits, temp)
+			}
+		}
+	}
+}
+
+// DrawTol is the largest relative difference of a probability of DrawAll from
+// DrawAllExact in TestDrawAll; DrawSame is the smallest part of the draws with the same
+// token.
+//
+// Revisions:
+//   - 2026-12-24 12:30: initial creation
+const (
+	DrawTol  = 1e-5
+	DrawSame = 0.99
+)
+
+// CheckDrawAll checks DrawAll of s against DrawAllExact for logits and temp (TestDrawAll):
+// the probabilities, then 200 draws with the same random numbers.
+//
+// Revisions:
+//   - 2026-12-24 12:30: initial creation
+func CheckDrawAll(t *testing.T, s Sampler, logits []float32, temp float64) {
+	t.Helper()
+
 	var (
-		opt = NewGenerateOptions(rand.New(rand.NewPCG(7, 8))).WithTopK(k).
-			WithTemperature(temp)
-		ref     = rand.New(rand.NewPCG(7, 8))
-		sampler = NewSampler(k, len(logits))
-		scores  = make([]float64, len(logits))
+		name  = s.kern.Name()
+		opt   = NewGenerateOptions(rand.New(rand.NewPCG(9, 10))).WithTemperature(temp)
+		exact = NewGenerateOptions(rand.New(rand.NewPCG(9, 10))).WithTemperature(temp)
+		same  = 0
 	)
 
-	for range 5 {
-		for i, v := range logits {
-			scores[i] = float64(v) / temp
+	for range 200 {
+		got, want := s.DrawAll(logits, opt), s.DrawAllExact(logits, exact)
+		if math.IsInf(float64(logits[got]), -1) {
+			t.Fatalf("%s n %d: token %d has the logit -Inf", name, len(logits), got)
 		}
 
-		SortKeepTopK(scores, k)
-
-		got, want := sampler.SampleToken(logits, opt), RefDrawToken(scores, ref)
-		if got != want {
-			t.Errorf("k %d, temperature %g: token %d, want %d", k, temp, got, want)
+		if got == want {
+			same++
 		}
+	}
+
+	var (
+		q4     = s.probs4[:len(logits)]
+		q8     = s.probs[:len(logits)]
+		s4, s8 float64
+	)
+
+	for j := range logits {
+		s4 += float64(q4[j])
+		s8 += q8[j]
+	}
+
+	for j := range logits {
+		p4, p8 := float64(q4[j])/s4, q8[j]/s8
+		if math.Abs(p4-p8) > DrawTol*p8 {
+			t.Fatalf("%s n %d temp %g: p[%d] %v, float64 %v", name, len(logits), temp,
+				j, p4, p8)
+		}
+	}
+
+	if float64(same) < DrawSame*200 {
+		t.Errorf("%s n %d temp %g: %d of 200 tokens the same", name, len(logits), temp,
+			same)
 	}
 }

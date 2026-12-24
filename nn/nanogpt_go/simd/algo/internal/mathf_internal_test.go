@@ -2,6 +2,8 @@ package internal
 
 import (
 	"math"
+	"math/rand/v2"
+	"slices"
 	"testing"
 )
 
@@ -153,5 +155,81 @@ func TestSoftmaxGrad(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// TestExpScores compares ExpScores of each kernel set with ExpScoresGo (math.Exp) bit for
+// bit: scores from 0 down past the underflow (the subnormal results and 0), values near
+// the largest one (near zero), -Inf, and all -Inf (top -Inf).
+//
+// Revisions:
+//   - 2026-12-24 12:30: initial creation
+func TestExpScores(t *testing.T) {
+	t.Parallel()
+
+	rng := rand.New(rand.NewPCG(17, 18))
+
+	for _, k := range AllKernels() {
+		for _, n := range []int{1, 2, 3, 7, 64, 1001} {
+			for _, temp := range []float64{0.01, 0.1, 0.8, 1.7} {
+				l := ScoreSlice(rng, n)
+				CheckExpScores(t, k, l, temp)
+			}
+		}
+
+		CheckExpScores(t, k, []float32{
+			float32(math.Inf(-1)),
+			float32(math.Inf(-1)),
+			float32(math.Inf(-1)),
+		}, 1)
+	}
+}
+
+// ScoreSlice gives n logits from 0 down to approximately -12: the largest is 0, some are
+// a little below it, and one is -Inf (for n > 2).
+//
+// Revisions:
+//   - 2026-12-24 12:30: initial creation
+func ScoreSlice(rng *rand.Rand, n int) []float32 {
+	l := make([]float32, n)
+	for j := range l {
+		l[j] = -12 * rng.Float32()
+	}
+
+	l[rng.IntN(n)] = 0
+
+	if n > 2 {
+		l[rng.IntN(n)] = -1e-9
+		l[rng.IntN(n)] = float32(math.Inf(-1))
+	}
+
+	return l
+}
+
+// CheckExpScores checks ExpScores of k against ExpScoresGo for the logits l and temp, with
+// top the largest of l divided by temp.
+//
+// Revisions:
+//   - 2026-12-24 12:30: initial creation
+func CheckExpScores(t *testing.T, k *Kernels, l []float32, temp float64) {
+	t.Helper()
+
+	var (
+		top  = float64(slices.Max(l)) / temp
+		got  = make([]float64, len(l))
+		want = make([]float64, len(l))
+		gs   = k.ExpScores(got, l, temp, top)
+		ws   = ExpScoresGo(want, l, temp, top)
+	)
+
+	for j := range got {
+		if math.Float64bits(got[j]) != math.Float64bits(want[j]) {
+			t.Fatalf("%s n %d temp %g: p[%d] %v, want %v (l %v)", k.name, len(l), temp,
+				j, got[j], want[j], l[j])
+		}
+	}
+
+	if math.Float64bits(gs) != math.Float64bits(ws) {
+		t.Fatalf("%s n %d temp %g: sum %v, want %v", k.name, len(l), temp, gs, ws)
 	}
 }

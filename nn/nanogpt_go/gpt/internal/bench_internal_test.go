@@ -314,7 +314,7 @@ func BenchmarkSampleToken(b *testing.B) {
 		rng     = rand.New(rand.NewPCG(1, 2))
 		logits  = make([]float32, BenchV)
 		opt     = NewGenerateOptions(rng).WithTopK(BenchTopK)
-		sampler = NewSampler(BenchTopK, BenchV)
+		sampler = NewSampler(BenchTopK, BenchV, algo.AllKernels()[0])
 	)
 
 	for i := range logits {
@@ -328,17 +328,42 @@ func BenchmarkSampleToken(b *testing.B) {
 	}
 }
 
-// BenchmarkSampleAll measures SampleToken with top k 0 (all tokens kept, temperature 0.8)
-// for the logits of the GPT-2 vocabulary.
+// BenchmarkSampleAll measures SampleToken with top k 0 (all tokens kept, temperature 0.8;
+// float32, DrawAll) for the logits of the GPT-2 vocabulary.
 //
 // Revisions:
 //   - 2026-12-24 07:15: initial creation
+//   - 2026-12-24 12:30: top k 0 in float32 (DrawAll), WithExactDraw for float64
 func BenchmarkSampleAll(b *testing.B) {
 	var (
 		rng     = rand.New(rand.NewPCG(1, 2))
 		logits  = make([]float32, BenchV)
 		opt     = NewGenerateOptions(rng).WithTopK(0)
-		sampler = NewSampler(0, BenchV)
+		sampler = NewSampler(0, BenchV, algo.AllKernels()[0])
+	)
+
+	for i := range logits {
+		logits[i] = float32(rng.NormFloat64())
+	}
+
+	b.SetBytes(int64(BenchV * BytesPerFloat))
+
+	for b.Loop() {
+		_ = sampler.SampleToken(logits, opt)
+	}
+}
+
+// BenchmarkSampleAllExact measures SampleToken with top k 0 and WithExactDraw (float64,
+// DrawAllExact) for the logits of the GPT-2 vocabulary.
+//
+// Revisions:
+//   - 2026-12-24 12:30: initial creation
+func BenchmarkSampleAllExact(b *testing.B) {
+	var (
+		rng     = rand.New(rand.NewPCG(1, 2))
+		logits  = make([]float32, BenchV)
+		opt     = NewGenerateOptions(rng).WithTopK(0).WithExactDraw(true)
+		sampler = NewSampler(0, BenchV, algo.AllKernels()[0])
 	)
 
 	for i := range logits {

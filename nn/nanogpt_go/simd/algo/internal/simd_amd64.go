@@ -157,6 +157,7 @@ func SimdKernels() []*Kernels {
 //   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 //   - 2026-12-24 07:15: packed Q8 rows for the integer dot products
 //   - 2026-12-24 07:15: the SoftmaxGrad kernel (ScoreGrads of the attention backward)
+//   - 2026-12-24 12:30: the ExpScores kernel (Sampler.Draw for all tokens)
 func AVX2Kernels() *Kernels {
 	return &Kernels{
 		name:         "avx2",
@@ -177,6 +178,7 @@ func AVX2Kernels() *Kernels {
 		geluBackward: GeluBackwardAVX2,
 		adamW:        AdamWAVX2,
 		expSum:       ExpSumGo,
+		expScores:    ExpScoresGo,
 		softmaxGrad:  SoftmaxGradGo,
 		normForward:  NormForwardGo,
 		normBackward: NormBackwardGo,
@@ -203,6 +205,7 @@ func AVX2Kernels() *Kernels {
 //   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 //   - 2026-12-24 07:15: packed Q8 rows for the integer dot products
 //   - 2026-12-24 07:15: the SoftmaxGrad kernel (ScoreGrads of the attention backward)
+//   - 2026-12-24 12:30: the ExpScores kernel (Sampler.Draw for all tokens)
 func SSEKernels() *Kernels {
 	return &Kernels{
 		name:         "sse",
@@ -223,6 +226,7 @@ func SSEKernels() *Kernels {
 		geluBackward: GeluBackwardSSE,
 		adamW:        AdamWSSE,
 		expSum:       ExpSumGo,
+		expScores:    ExpScoresGo,
 		softmaxGrad:  SoftmaxGradGo,
 		normForward:  NormForwardGo,
 		normBackward: NormBackwardGo,

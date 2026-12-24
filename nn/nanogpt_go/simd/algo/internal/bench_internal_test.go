@@ -2,6 +2,7 @@ package internal
 
 import (
 	"math/rand/v2"
+	"slices"
 	"strconv"
 	"testing"
 )
@@ -294,6 +295,32 @@ func BenchmarkSoftmaxGrad(b *testing.B) {
 				for r := 0; r < len(p); r += BenchT {
 					k.SoftmaxGrad(dp[r:r+BenchT], p[r:r+BenchT], scale)
 				}
+			}
+		})
+	}
+}
+
+// BenchmarkExpScores measures ExpScores of each kernel set for the logits of the GPT-2
+// vocabulary (50,257 values, temperature 0.8): the probabilities of all tokens of
+// Sampler.Draw with top k 0.
+//
+// Revisions:
+//   - 2026-12-24 12:30: initial creation
+func BenchmarkExpScores(b *testing.B) {
+	const vocab, temp = 50257, 0.8
+
+	var (
+		l   = RandomSlice(BenchRng(), vocab)
+		p   = make([]float64, vocab)
+		top = float64(slices.Max(l)) / temp
+	)
+
+	for _, k := range AllKernels() {
+		b.Run(k.Name(), func(b *testing.B) {
+			b.SetBytes(int64(len(l) * BytesPerFloat))
+
+			for b.Loop() {
+				k.ExpScores(p, l, temp, top)
 			}
 		})
 	}
