@@ -77,16 +77,16 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $64
         AVX2_MM256_MIN_EPU8(LANE_TMP, a, b)     /* tmp = min(a, b)            */ \
         AVX2_MM256_CMPEQ_EPI8(d, a, LANE_TMP)   /* d   = a == tmp             */
 
-// The constant tables (gelu.h): 8 copies of each float32, so that a constant is a memory
-// operand of all lanes. UNIFORM_DATA(i, bits) writes constant i of geluc<>.
+// The constant tables (gelu.h, expsum.h): 8 copies of each float32, so that a constant is
+// a memory operand of all lanes. UNIFORM_DATA(t, i, bits) writes constant i of t<>.
 #define UNIFORM_BYTES      32
 
-#define UNIFORM_DATA(i, bits)                         \
-        DATA geluc<>+(i)*UNIFORM_BYTES+0(SB)/4,  bits \
-        DATA geluc<>+(i)*UNIFORM_BYTES+4(SB)/4,  bits \
-        DATA geluc<>+(i)*UNIFORM_BYTES+8(SB)/4,  bits \
-        DATA geluc<>+(i)*UNIFORM_BYTES+12(SB)/4, bits \
-        DATA geluc<>+(i)*UNIFORM_BYTES+16(SB)/4, bits \
-        DATA geluc<>+(i)*UNIFORM_BYTES+20(SB)/4, bits \
-        DATA geluc<>+(i)*UNIFORM_BYTES+24(SB)/4, bits \
-        DATA geluc<>+(i)*UNIFORM_BYTES+28(SB)/4, bits
+#define UNIFORM_DATA(t, i, bits)                  \
+        DATA t<>+(i)*UNIFORM_BYTES+0(SB)/4,  bits \
+        DATA t<>+(i)*UNIFORM_BYTES+4(SB)/4,  bits \
+        DATA t<>+(i)*UNIFORM_BYTES+8(SB)/4,  bits \
+        DATA t<>+(i)*UNIFORM_BYTES+12(SB)/4, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+16(SB)/4, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+20(SB)/4, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+24(SB)/4, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+28(SB)/4, bits

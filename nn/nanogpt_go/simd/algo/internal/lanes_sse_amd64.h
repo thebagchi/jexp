@@ -169,12 +169,12 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $48
         MOVUPS LANE_TMP, d                 /* d   = min(a, b)                */ \
         SSE2_MM_CMPEQ_EPI8(d, a)           /* d   = min(a, b) == a           */
 
-// The constant tables (gelu.h): 4 copies of each float32, so that a constant is a memory
-// operand of all lanes. UNIFORM_DATA(i, bits) writes constant i of geluc<>.
+// The constant tables (gelu.h, expsum.h): 4 copies of each float32, so that a constant is
+// a memory operand of all lanes. UNIFORM_DATA(t, i, bits) writes constant i of t<>.
 #define UNIFORM_BYTES          16
 
-#define UNIFORM_DATA(i, bits)                         \
-        DATA geluc<>+(i)*UNIFORM_BYTES+0(SB)/4,  bits \
-        DATA geluc<>+(i)*UNIFORM_BYTES+4(SB)/4,  bits \
-        DATA geluc<>+(i)*UNIFORM_BYTES+8(SB)/4,  bits \
-        DATA geluc<>+(i)*UNIFORM_BYTES+12(SB)/4, bits
+#define UNIFORM_DATA(t, i, bits)                  \
+        DATA t<>+(i)*UNIFORM_BYTES+0(SB)/4,  bits \
+        DATA t<>+(i)*UNIFORM_BYTES+4(SB)/4,  bits \
+        DATA t<>+(i)*UNIFORM_BYTES+8(SB)/4,  bits \
+        DATA t<>+(i)*UNIFORM_BYTES+12(SB)/4, bits

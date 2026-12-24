@@ -1,26 +1,15 @@
 //go:build arm64 && !purego
 
 // The NEON kernel of softmax_arm64.go: x = e^(scale*(x - m)) for x <= m, and the sum, 4
-// lanes a step with the method of Expf (mathf.go). n rounds to the nearest integer; the
-// argument is at least the limit EXPMIN, so 2^n is a normal float32.
+// lanes a step; the exp itself (EXPSUM_STEP, the method of Expf) is in expsum.h.
 
 #include "textflag.h"
 #include "lanes_arm64.h"
+#include "expsum.h"
 
-// The bits of the constants, in the order of the registers V21..V31.
-DATA expc<>+0(SB)/4, $0xc2aeac4f  // EXPMIN -87.33654
-DATA expc<>+4(SB)/4, $0x3fb8aa3b  // LOG2E 1/ln(2)
-DATA expc<>+8(SB)/4, $0x3f318000  // LN2HI 0.693359375
-DATA expc<>+12(SB)/4, $0xb95e8083 // LN2LO -2.12194440e-4
-DATA expc<>+16(SB)/4, $0x39506967 // P0
-DATA expc<>+20(SB)/4, $0x3ab743ce // P1
-DATA expc<>+24(SB)/4, $0x3c088908 // P2
-DATA expc<>+28(SB)/4, $0x3d2aa9c1 // P3
-DATA expc<>+32(SB)/4, $0x3e2aaaaa // P4
-DATA expc<>+36(SB)/4, $0x3f000000 // P5
-DATA expc<>+40(SB)/4, $0x3f800000 // ONE
-DATA expc<>+44(SB)/4, $0x0000007f // BIAS 127 (int32)
-GLOBL expc<>(SB), RODATA|NOPTR, $48
+// The constants of expsum.h, loaded in the order of the registers V21..V31 and V19
+// (BIAS).
+EXPSUM_TABLE
 
 #define M V20
 #define EXPMIN V21
@@ -71,25 +60,7 @@ TEXT ·ExpSumNEONAsm(SB), NOSPLIT, $0-36
 
 exploop:
         VLD1    (R0), [W.S4]
-        F_SUB(W, W, M)
-        F_MUL(W, W, SCALE)
-        F_MAX(W, W, EXPMIN)
-        F_MUL(N, W, LOG2E)
-        F_ROUND(N, N)
-        F_FMS(W, N, LN2HI)
-        F_FMS(W, N, LN2LO)
-        F_MADD(PA, W, P0, P1)
-        F_MADD(PB, PA, W, P2)
-        F_MADD(PA, PB, W, P3)
-        F_MADD(PB, PA, W, P4)
-        F_MADD(PA, PB, W, P5)
-        F_MUL(RR, W, W)
-        F_ADD(E, W, ONE)
-        F_FMA(E, PA, RR)
-        F_TOINT(N, N)
-        I_ADD(N, N, BIAS)
-        I_SHL(N, N, 23)
-        F_MUL(E, E, N)
+        EXPSUM_STEP
         VST1.P  [E.S4], 16(R0)
         F_ADD(SUM, SUM, E)
         SUBS    $1, R2, R2

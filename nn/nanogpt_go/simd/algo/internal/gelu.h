@@ -2,7 +2,7 @@
 // gelu_arm64.s (NEON, 4 lanes), gelu_avx2_amd64.s (AVX2, 8 lanes) and gelu_sse_amd64.s
 // (SSE2, 4 lanes) include this file. Each target gives:
 //   - the lane macros F_* and I_* (lanes_arm64.h, lanes_avx2_amd64.h, lanes_sse_amd64.h);
-//   - UNIFORM_DATA(i, bits) and UNIFORM_BYTES: the layout of constant i in geluc<>;
+//   - UNIFORM_DATA(t, i, bits) and UNIFORM_BYTES: the layout of constant i in geluc<>;
 //   - the names of the uniform constants (ONE .. MHALF) and of the varying values
 //     (X .. E), as registers or memory operands.
 //
@@ -58,26 +58,26 @@
 // GELU_TABLE writes geluc<>: erfc of Abramowitz-Stegun 7.1.26 for z = |x|/sqrt(2)
 // (ERFP/sqrt(2) and A1/2 .. A5/2, so that the polynomial gives erfc(z)/2 from |x|) and
 // exp of Cephes (EXPMIN .. BIAS). A line break ends a statement, also in a macro.
-#define GELU_TABLE                                                                       \
-        UNIFORM_DATA(U_ONE,        $0x3f800000)   /* 1                                */ \
-        UNIFORM_DATA(U_ERFP,       $0x3e6d3388)   /* 0.3275911 / sqrt(2)              */ \
-        UNIFORM_DATA(U_A1,         $0x3e027906)   /* 0.254829592 / 2                  */ \
-        UNIFORM_DATA(U_A2,         $0xbe11a98e)   /* -0.284496736 / 2                 */ \
-        UNIFORM_DATA(U_A3,         $0x3f35f0e3)   /* 1.421413741 / 2                  */ \
-        UNIFORM_DATA(U_A4,         $0xbf3a00e3)   /* -1.453152027 / 2                 */ \
-        UNIFORM_DATA(U_A5,         $0x3f07dc22)   /* 1.061405429 / 2                  */ \
-        UNIFORM_DATA(U_EXPMIN,     $0xc2aeac4f)   /* -87.33655: exp(x) = 0 below      */ \
-        UNIFORM_DATA(U_LOG2E,      $0x3fb8aa3b)   /* 1 / ln(2)                        */ \
-        UNIFORM_DATA(U_LN2,        $0x3f317218)   /* ln(2)                            */ \
-        UNIFORM_DATA(U_P0,         $0x39506967)   /* 1.9875691500e-4                  */ \
-        UNIFORM_DATA(U_P1,         $0x3ab743ce)   /* 1.3981999507e-3                  */ \
-        UNIFORM_DATA(U_P2,         $0x3c088908)   /* 8.3334519073e-3                  */ \
-        UNIFORM_DATA(U_P3,         $0x3d2aa9c1)   /* 4.1665795894e-2                  */ \
-        UNIFORM_DATA(U_P4,         $0x3e2aaaaa)   /* 1.6666665459e-1                  */ \
-        UNIFORM_DATA(U_P5,         $0x3f000000)   /* 0.5                              */ \
-        UNIFORM_DATA(U_BIAS,       $0x0000007f)   /* 127 (int32): the exponent bias   */ \
-        UNIFORM_DATA(U_INVSQRT2PI, $0x3ecc422a)   /* 1 / sqrt(2 * pi)                 */ \
-        UNIFORM_DATA(U_MHALF,      $0xbf000000)   /* -0.5                             */ \
+#define GELU_TABLE                                                                              \
+        UNIFORM_DATA(geluc, U_ONE,        $0x3f800000)   /* 1                                */ \
+        UNIFORM_DATA(geluc, U_ERFP,       $0x3e6d3388)   /* 0.3275911 / sqrt(2)              */ \
+        UNIFORM_DATA(geluc, U_A1,         $0x3e027906)   /* 0.254829592 / 2                  */ \
+        UNIFORM_DATA(geluc, U_A2,         $0xbe11a98e)   /* -0.284496736 / 2                 */ \
+        UNIFORM_DATA(geluc, U_A3,         $0x3f35f0e3)   /* 1.421413741 / 2                  */ \
+        UNIFORM_DATA(geluc, U_A4,         $0xbf3a00e3)   /* -1.453152027 / 2                 */ \
+        UNIFORM_DATA(geluc, U_A5,         $0x3f07dc22)   /* 1.061405429 / 2                  */ \
+        UNIFORM_DATA(geluc, U_EXPMIN,     $0xc2aeac4f)   /* -87.33655: exp(x) = 0 below      */ \
+        UNIFORM_DATA(geluc, U_LOG2E,      $0x3fb8aa3b)   /* 1 / ln(2)                        */ \
+        UNIFORM_DATA(geluc, U_LN2,        $0x3f317218)   /* ln(2)                            */ \
+        UNIFORM_DATA(geluc, U_P0,         $0x39506967)   /* 1.9875691500e-4                  */ \
+        UNIFORM_DATA(geluc, U_P1,         $0x3ab743ce)   /* 1.3981999507e-3                  */ \
+        UNIFORM_DATA(geluc, U_P2,         $0x3c088908)   /* 8.3334519073e-3                  */ \
+        UNIFORM_DATA(geluc, U_P3,         $0x3d2aa9c1)   /* 4.1665795894e-2                  */ \
+        UNIFORM_DATA(geluc, U_P4,         $0x3e2aaaaa)   /* 1.6666665459e-1                  */ \
+        UNIFORM_DATA(geluc, U_P5,         $0x3f000000)   /* 0.5                              */ \
+        UNIFORM_DATA(geluc, U_BIAS,       $0x0000007f)   /* 127 (int32): the exponent bias   */ \
+        UNIFORM_DATA(geluc, U_INVSQRT2PI, $0x3ecc422a)   /* 1 / sqrt(2 * pi)                 */ \
+        UNIFORM_DATA(geluc, U_MHALF,      $0xbf000000)   /* -0.5                             */ \
         GLOBL geluc<>(SB), RODATA|NOPTR, $(U_COUNT*UNIFORM_BYTES)
 
 // GELU_CDF sets CDF = Phi(X) in all lanes of X, and E and N so that exp(-X*X/2) =

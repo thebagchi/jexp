@@ -61,6 +61,6 @@
 #define B_LE(d, a, b)          NEON_VCLEQ_U8(d, a, b)       // d = a <= b ? ~0 : 0
 
 // The constant tables (gelu.h): one float32 for each constant, copied to the lanes by
-// F_UNIFORM. UNIFORM_DATA(i, bits) writes constant i of geluc<>.
+// F_UNIFORM. UNIFORM_DATA(t, i, bits) writes constant i of t<>.
 #define UNIFORM_BYTES          4
-#define UNIFORM_DATA(i, bits)  DATA geluc<>+(i)*UNIFORM_BYTES(SB)/4, bits
+#define UNIFORM_DATA(t, i, bits) DATA t<>+(i)*UNIFORM_BYTES(SB)/4, bits
