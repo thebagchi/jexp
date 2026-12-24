@@ -15,15 +15,30 @@ import (
 )
 
 // QVector is a vector of float32 values as Q8 blocks of QBlock8 values: q has one int8 for
-// each value, scales one float32 for each block. The zero value is an empty vector; Set
-// gives it values.
+// each value, scales one float32 for each block, sums the sum of the int8 values of each
+// block (SumQ8). The zero value is an empty vector; Set gives it values.
 //
 // Revisions:
 //   - 2026-12-22 13:32: initial creation
+//   - 2026-12-24 01:41: the sums of the blocks of x for the Q1 integer kernel
 type QVector struct {
 	q      []byte
 	scales []float32
+	sums   []int32
 }
+
+// The SWAR constants of SumQ8: ByteLanes has 0x00ff in each 16-bit lane, LaneOnes 1 in each
+// 16-bit lane; LaneSumShift moves the sum of the 4 lanes to the low bits; ByteBias is the
+// bias of an int8 XOR HighBits (0..255 for -128..127).
+//
+// Revisions:
+//   - 2026-12-24 01:41: initial creation
+const (
+	ByteLanes    = 0x00ff00ff00ff00ff
+	LaneOnes     = 0x0001000100010001
+	LaneSumShift = 48
+	ByteBias     = 128
+)
 
 // Set encodes x as the vector (EncodeQ8 for each block); len(x) must be a multiple of
 // QBlock8. It uses the memory of the vector again when it is large enough.
@@ -41,6 +56,7 @@ func (v *QVector) Set(x []float32) {
 //
 // Revisions:
 //   - 2026-12-23 19:48: initial creation
+//   - 2026-12-24 01:41: the sums of the blocks of x for the Q1 integer kernel
 func (v *QVector) SetLen(n int) {
 	if n%QBlock8 != 0 || n < 0 {
 		panic(fmt.Sprintf("a vector of %d values in blocks of %d", n, QBlock8))
@@ -49,16 +65,18 @@ func (v *QVector) SetLen(n int) {
 	nb := n / QBlock8
 	v.q = slices.Grow(v.q[:0], n)[:n]
 	v.scales = slices.Grow(v.scales[:0], nb)[:nb]
+	v.sums = slices.Grow(v.sums[:0], nb)[:nb]
 }
 
-// SetPart encodes x as the values start..start+len(x)-1 of v (EncodeQ8 for each block);
-// start and len(x) must be multiples of QBlock8. Goroutines can set parts that do not
-// overlap at the same time.
+// SetPart encodes x as the values start..start+len(x)-1 of v (EncodeQ8 and SumQ8 for each
+// block); start and len(x) must be multiples of QBlock8. Goroutines can set parts that do
+// not overlap at the same time.
 //
 // Benchmark: BenchmarkQVector.
 //
 // Revisions:
 //   - 2026-12-23 19:48: initial creation
+//   - 2026-12-24 01:41: the sums of the blocks of x for the Q1 integer kernel
 func (v *QVector) SetPart(x []float32, start int) {
 	end := start + len(x)
 	if start%QBlock8 != 0 || len(x)%QBlock8 != 0 || start < 0 || end > len(v.q) {
@@ -68,11 +86,44 @@ func (v *QVector) SetPart(x []float32, start int) {
 	var (
 		q      = v.q[start:end]
 		scales = v.scales[start/QBlock8 : end/QBlock8]
+		sums   = v.sums[start/QBlock8 : end/QBlock8]
 	)
 
 	for b := range scales {
-		scales[b] = EncodeQ8(x[b*QBlock8:(b+1)*QBlock8], q[b*QBlock8:(b+1)*QBlock8])
+		block := q[b*QBlock8 : (b+1)*QBlock8]
+		scales[b] = EncodeQ8(x[b*QBlock8:(b+1)*QBlock8], block)
+		sums[b] = SumQ8(block)
 	}
+}
+
+// SumQ8 gives the sum of the QBlock8 int8 values of a Q8 block q. SWAR: each byte XOR 0x80
+// is the value plus 128 (0..255), the 16-bit lanes of a uint64 add the bytes of 4 words
+// (at most 2040 each), and a multiplication by LaneOnes adds the 4 lanes.
+//
+// Example:
+//
+//	q := make([]byte, QBlock8)
+//	q[0], q[1] = 5, 0xfd // 5 and -3
+//	s := SumQ8(q)        // 2
+//
+// Benchmark: BenchmarkSumQ8.
+//
+// Revisions:
+//   - 2026-12-24 01:41: initial creation
+func SumQ8(q []byte) int32 {
+	var (
+		le    = binary.LittleEndian
+		lanes uint64
+	)
+
+	q = q[:QBlock8]
+
+	for k := 0; k < QBlock8; k += Lanes8 {
+		w := le.Uint64(q[k:]) ^ HighBits
+		lanes += w&ByteLanes + w>>BitsPerByte&ByteLanes
+	}
+
+	return int32(lanes*LaneOnes>>LaneSumShift) - ByteBias*QBlock8
 }
 
 // Len gives the number of values.
@@ -88,6 +139,7 @@ func (v *QVector) Len() int {
 //
 // Revisions:
 //   - 2026-12-22 13:32: initial creation
+//   - 2026-12-24 01:41: the sums of the blocks of x for the Q1 integer kernel
 func (v *QVector) Part(start, end int) QVector {
 	if start%QBlock8 != 0 || end%QBlock8 != 0 || start < 0 || end < start || end > len(v.q) {
 		panic(fmt.Sprintf("values %d..%d of a vector of %d", start, end-1, len(v.q)))
@@ -96,6 +148,7 @@ func (v *QVector) Part(start, end int) QVector {
 	return QVector{
 		q:      v.q[start:end:end],
 		scales: v.scales[start/QBlock8 : end/QBlock8 : end/QBlock8],
+		sums:   v.sums[start/QBlock8 : end/QBlock8 : end/QBlock8],
 	}
 }
 
@@ -127,6 +180,7 @@ func (k QKind) IntBytes() int {
 //   - 2026-12-22 13:32: initial creation
 //   - 2026-12-23 17:46: integer dot4 writes the sums into the output
 //   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
+//   - 2026-12-24 01:41: the sums of the blocks of x for the Q1 integer kernel
 func (m *QMatrix) Dot4IntArgs(a *QDotArgs, r int, x QVector, sums *[TileRows]float32) {
 	block, _ := m.kind.QInfo()
 	nb, rb := m.cols/block, m.RowBytes()
@@ -151,6 +205,7 @@ func (m *QMatrix) Dot4IntArgs(a *QDotArgs, r int, x QVector, sums *[TileRows]flo
 		xq:       x.q,
 		xs:       x.scales,
 		packed:   packed,
+		xsums:    x.sums,
 	}
 }
 
@@ -245,12 +300,13 @@ func (a *QDotArgs) NextRows() {
 //
 // Revisions:
 //   - 2026-12-23 17:46: initial creation
+//   - 2026-12-24 01:41: the sums of the blocks of x for the Q1 integer kernel
 func (a *QDotArgs) SetIntX(x QVector, sums *[TileRows]float32) {
 	if len(x.q) != len(a.xq) || len(x.scales) != len(a.xs) {
 		panic(fmt.Sprintf("integer dot4 x %d, not %d", len(x.q), len(a.xq)))
 	}
 
-	a.xq, a.xs, a.sums = x.q, x.scales, sums
+	a.xq, a.xs, a.xsums, a.sums = x.q, x.scales, x.sums, sums
 }
 
 // DotRowInt gives row r . x with the integer dot products, in pure Go.

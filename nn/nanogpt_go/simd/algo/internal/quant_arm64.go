@@ -118,19 +118,22 @@ func Dot4IntQ4PackedNEON(a *QDotArgs) {
 }
 
 // Dot4IntQ1NEONAsm is the assembly part of Dot4IntQ1NEON: len(a.xq) a multiple of 128, not
-// 0.
+// 0; a.xsums the sums of the blocks of x.
 //
 // Revisions:
 //   - 2026-12-22 14:10: initial creation
+//   - 2026-12-24 01:41: the 4 rows in the lanes, the sums of the blocks of x
 //
 //go:noescape
 func Dot4IntQ1NEONAsm(a *QDotArgs)
 
-// Dot4IntQ1NEON is the integer Q1 dot4 kernel of the neon set (TBL, CMTST and ORN make
-// the signs +1 or -1, SDOT of dotprod adds the products).
+// Dot4IntQ1NEON is the integer Q1 dot4 kernel of the neon set (TBL and CMTST make a mask
+// of the sign bits, SDOT of dotprod adds the products, and the sums of the blocks of x
+// give the products with the signs +1 or -1).
 //
 // Revisions:
 //   - 2026-12-22 14:10: initial creation
+//   - 2026-12-24 01:41: the 4 rows in the lanes, the sums of the blocks of x
 func Dot4IntQ1NEON(a *QDotArgs) {
 	if len(a.xq) > 0 {
 		Dot4IntQ1NEONAsm(a)

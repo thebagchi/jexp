@@ -416,48 +416,58 @@ p4loop:
 
 // The Q1 integer kernel: a block of 128 values has 16 bytes of sign bits and one d_w; x
 // has a scale for each 32 values, thus a block is 4 parts of 32 values (Q1INTPART). In a
-// part, TBL copies each of the 4 sign bytes into 8 bytes, CMTST keeps bit k of byte k
-// (all ones if the bit is 1), and ORN of 1 with that mask gives +1 or -1 in each byte;
-// SDOT adds the products with x.
+// part, TBL copies each of the 4 sign bytes into 8 bytes, and CMTST keeps bit k of byte k:
+// the mask is -1 if the bit is 1 (sign +1), else 0 (sign -1). SDOT of the mask with x gives
+// M = -P, P the sum of the values of x with sign +1; with C the sum of the 32 values of x
+// (QVector.sums), the products with the signs are P - (C - P) = -(2M + C). ADDP puts the
+// sums of the 4 rows into the 4 lanes of V12, thus 2 ADD, one SCVTF, one FMUL and one FMLS
+// do the 4 rows. On the Jetson Orin Nano, BenchmarkDot4Q Q1_0int: 336 us with ORN (+1 or
+// -1 in each byte) and 4 FMLA for each part, 278 us with ADDP, 248 us without ORN.
 //
 // The registers: as the integer kernels, but V4..V7 the 16 sign bytes of rows 0..3, V8 V10
-// V16 V18 the signs of a row, V20..V23 the d_w of the rows, V3 and V28 the TBL indices of
-// values 0..15 and 16..31 of the part (bytes 0 1 and 2 3, +4 for each part), V29 4 in
-// each byte, V9 15 in each byte, V30 1 in each byte, V31 the bits 1, 2, 4, ... 128.
+// V16 V18 the masks of a row, V20 the d_w of the 4 rows (lanes, QINTSCALES once for each
+// block), V21 V20 times d_x, V22 C in each lane, R15 the pointer to C, V3 and V28 the TBL
+// indices of values 0..15 and 16..31 of the part (bytes 0 1 and 2 3, +4 for each part),
+// V29 4 in each byte, V9 15 in each byte, V31 the bits 1, 2, 4, ... 128.
 
-// Q1INTSIGNS sets M to +1 or -1 for the 16 values of the sign bytes in W at the indices IDX.
-#define Q1INTSIGNS(M, W, IDX)      \
+// Q1INTMASK sets M to -1 (bit 1) or 0 (bit 0) for the 16 values of the sign bytes in W at
+// the indices IDX.
+#define Q1INTMASK(M, W, IDX)       \
         NEON_VQTBL1Q_U8(M, W, IDX) \
-        NEON_VTSTQ_U8(M, M, V31)   \
+        NEON_VTSTQ_U8(M, M, V31)
+
+// Q1INTSIGNS sets M to +1 or -1 for the 16 values of the sign bytes in W at the indices IDX;
+// V30 has 1 in each byte.
+#define Q1INTSIGNS(M, W, IDX)    \
+        Q1INTMASK(M, W, IDX)     \
         NEON_VORNQ_U8(M, V30, M)
 
-// Q1INTROW sets the int32 sum S (number SN) to the products of the signs of a row (sign
-// bytes in W, signs to M, number MN) with x.
+// Q1INTROW sets the int32 sum S (number SN) to the products of the masks of a row (sign
+// bytes in W, masks to M, number MN) with x.
 #define Q1INTROW(W, M, MN, S, SN)    \
         F_ZERO(S)                    \
-        Q1INTSIGNS(M, W, V3)         \
+        Q1INTMASK(M, W, V3)          \
         DOTPROD_VDOTQ_S32(SN, 0, MN) \
-        Q1INTSIGNS(M, W, V28)        \
+        Q1INTMASK(M, W, V28)         \
         DOTPROD_VDOTQ_S32(SN, 1, MN)
 
-// Q1INTADD adds the 4 int32 sums times d_x times d_w to the row sums.
-#define Q1INTADD                     \
-        NEON_VCVTQ_F32_S32(V12, V12) \
-        NEON_VCVTQ_F32_S32(V13, V13) \
-        NEON_VCVTQ_F32_S32(V14, V14) \
-        NEON_VCVTQ_F32_S32(V15, V15) \
-        F_MUL(V12, V12, V2)          \
-        F_MUL(V13, V13, V2)          \
-        F_MUL(V14, V14, V2)          \
-        F_MUL(V15, V15, V2)          \
-        F_FMA(V24, V12, V20)         \
-        F_FMA(V25, V13, V21)         \
-        F_FMA(V26, V14, V22)         \
-        F_FMA(V27, V15, V23)
+// Q1INTADD puts the int32 sums M of the 4 rows (V12..V15) into the 4 lanes of V12 (ADDP),
+// and subtracts 2M + C times d_w (V20) times d_x (V2) from the row sums in the lanes of
+// V24.
+#define Q1INTADD                       \
+        NEON_VPADDQ_S32(V12, V12, V13) \
+        NEON_VPADDQ_S32(V14, V14, V15) \
+        NEON_VPADDQ_S32(V12, V12, V14) \
+        NEON_VADDQ_S32(V12, V12, V12)  \
+        NEON_VADDQ_S32(V12, V12, V22)  \
+        NEON_VCVTQ_F32_S32(V12, V12)   \
+        F_MUL(V21, V20, V2)            \
+        F_FMS(V24, V12, V21)
 
 // Q1INTPART does one part of 32 values of the 4 rows and moves the indices to the next part.
 #define Q1INTPART                      \
         QINTX                          \
+        VLD1R.P 4(R15), [V22.S4]       \
         Q1INTROW(V4, V8, 8, V12, 12)   \
         Q1INTROW(V5, V10, 10, V13, 13) \
         Q1INTROW(V6, V16, 16, V14, 14) \
@@ -469,8 +479,6 @@ p4loop:
 // func Dot4IntQ1NEONAsm(a *QDotArgs)
 TEXT ·Dot4IntQ1NEONAsm(SB), NOSPLIT, $0-8
         QINTSTART(7)
-        MOVD    $1, R15
-        NEON_VDUPQ_N_U8(V30, R15)
         MOVD    $4, R15
         NEON_VDUPQ_N_U8(V29, R15)
         MOVD    $15, R15
@@ -484,16 +492,14 @@ TEXT ·Dot4IntQ1NEONAsm(SB), NOSPLIT, $0-8
         VMOV    R15, V28.D[0]
         MOVD    $0x0303030303030303, R15
         VMOV    R15, V28.D[1]
+        MOVD    152(R0), R15
 
 i1loop:
         VLD1.P  16(R1), [V4.B16]
         VLD1.P  16(R8), [V5.B16]
         VLD1.P  16(R9), [V6.B16]
         VLD1.P  16(R10), [V7.B16]
-        F_UNIFORM(V20, R3)
-        F_UNIFORM(V21, R11)
-        F_UNIFORM(V22, R12)
-        F_UNIFORM(V23, R13)
+        QINTSCALES
         Q1INTPART
         Q1INTPART
         Q1INTPART
@@ -503,7 +509,7 @@ i1loop:
         SUBS    $1, R6, R6
         BNE     i1loop
 
-        QEND
+        VST1    [V24.S4], (R7)
         RET
 
 // The decode kernels (QMatrix.DecodeRow): y = d * the values of len(scales) blocks of q.

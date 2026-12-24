@@ -475,14 +475,14 @@ The `f16` row uses a GGUF file with F16 matrices. `sample` changes F16 into floa
 | `f16` | 474 MB | 555 MB | 707 MB | 55 | 56 | 342 | 341 | 5.306 | 5.306 |
 | `q8_0` | 153 MB | 178 MB | 315 MB | 66 | 106 | 374 | 636 | 5.315 | 5.286 |
 | `q4_0` | 123 MB | 141 MB | 275 MB | 73 | 160 | 372 | 645 | 5.361 | 5.338 |
-| `q1_0` | 95 MB | 94 MB | 237 MB | 99 | 165 | 366 | 374 | 11.11 | 11.15 |
+| `q1_0` | 95 MB | 94 MB | 237 MB | 99 | 182 | 366 | 473 | 11.11 | 11.15 |
 
 The result shows these points:
 
 - `--int8` has no effect on `f32` and `f16`, because their matrices are float32 values.
 - With `--int8`, one token is 1.6 to 2.2 times faster.
 - Without `--int8`, a prompt of 16 tokens is a little faster with quantized matrices than with `f32`. For 2 tokens or more (4 for `q1_0`), the CPU decodes 4 rows of a quantized matrix one time into float32 values, and then uses them for all tokens. The CPU reads fewer bytes from the memory than with `f32`.
-- For a prompt of 16 tokens, `--int8` is 1.7 times faster with `q8_0` and `q4_0`. With `q1_0`, it is almost the same.
+- For a prompt of 16 tokens, `--int8` is 1.7 times faster with `q8_0` and `q4_0`, and 1.3 times faster with `q1_0`.
 - The weights stay quantized in memory. `--int8` changes only the inputs of the matrix products into 8-bit values: for GPT-2, 864 bytes for each token in place of 3,072 bytes.
 - `--int8` changes the loss by less than 0.05.
 - In the `q4_0` and `q1_0` rows, the token table (also the output layer, 38.6 million of the 124 million weights) stays `q8_0`. With all matrices in `q4_0`, the loss was 1.96 more, and one token was 75 tokens/s (146 with `--int8`). With all matrices in `q1_0`, the loss was 6.45 more, and one token was 124 tokens/s (208 with `--int8`). The token table in `q8_0` costs 19 MB for `q4_0` and 36 MB for `q1_0`.
@@ -500,7 +500,7 @@ The time includes the selection of each token: approximately 0.16 ms for the 50,
 | `f16` | 58 | 57 | 56 | 56 |
 | `q8_0` | 66 | 105 | 64 | 101 |
 | `q4_0` | 74 | 158 | 72 | 151 |
-| `q1_0` | 97 | 164 | 94 | 155 |
+| `q1_0` | 97 | 181 | 94 | 167 |
 
 The result shows these points:
 

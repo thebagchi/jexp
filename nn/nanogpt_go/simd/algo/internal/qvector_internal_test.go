@@ -1,6 +1,8 @@
 package internal
 
 import (
+	"bytes"
+	"encoding/binary"
 	"math"
 	"math/rand/v2"
 	"slices"
@@ -161,12 +163,13 @@ func (w IntWant) CheckKernel(t *testing.T, k *Kernels, m *QMatrix, v QVector) {
 	}
 }
 
-// TestQVector checks Set (the blocks of EncodeQ8), Part and the panics for sizes that do
-// not fit.
+// TestQVector checks Set (the blocks of EncodeQ8 and SumQ8), Part and the panics for sizes
+// that do not fit.
 //
 // Revisions:
 //   - 2026-12-22 13:32: initial creation
 //   - 2026-12-23 19:48: GELU and the Q8 blocks of c_proj in the parts of c_fc
+//   - 2026-12-24 01:41: the sums of the blocks of x for the Q1 integer kernel
 func TestQVector(t *testing.T) {
 	t.Parallel()
 
@@ -185,19 +188,31 @@ func TestQVector(t *testing.T) {
 
 	for b := range 3 {
 		d := EncodeQ8(x[b*QBlock8:(b+1)*QBlock8], want)
-		if d != v.scales[b] || !slices.Equal(want, v.q[b*QBlock8:(b+1)*QBlock8]) {
-			t.Fatalf("block %d differs from EncodeQ8", b)
+		if d != v.scales[b] || !slices.Equal(want, v.q[b*QBlock8:(b+1)*QBlock8]) ||
+			v.sums[b] != SumQ8(want) {
+			t.Fatalf("block %d differs from EncodeQ8 and SumQ8", b)
 		}
 	}
 
-	p := v.Part(QBlock8, 3*QBlock8)
-	if p.Len() != 2*QBlock8 || p.scales[0] != v.scales[1] || p.q[0] != v.q[QBlock8] {
-		t.Fatal("Part")
-	}
-
+	CheckPart(t, v)
 	CheckSetPart(t, x, v)
 
 	CheckQVectorPanics(t, v)
+}
+
+// CheckPart checks that Part of the blocks 1 and 2 of v (3 blocks) shares the values, the
+// scales and the sums of v.
+//
+// Revisions:
+//   - 2026-12-24 01:41: initial creation
+func CheckPart(t *testing.T, v QVector) {
+	t.Helper()
+
+	p := v.Part(QBlock8, 3*QBlock8)
+	if p.Len() != 2*QBlock8 || p.scales[0] != v.scales[1] || p.q[0] != v.q[QBlock8] ||
+		len(p.sums) != 2 || p.sums[0] != v.sums[1] {
+		t.Fatal("Part")
+	}
 }
 
 // CheckSetPart checks that SetLen and SetPart of the parts of x in another order give v
@@ -205,6 +220,7 @@ func TestQVector(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-23 19:48: initial creation
+//   - 2026-12-24 01:41: the sums of the blocks of x for the Q1 integer kernel
 func CheckSetPart(t *testing.T, x []float32, v QVector) {
 	t.Helper()
 
@@ -214,7 +230,8 @@ func CheckSetPart(t *testing.T, x []float32, v QVector) {
 	w.SetPart(x[QBlock8:], QBlock8)
 	w.SetPart(x[:QBlock8], 0)
 
-	if !slices.Equal(w.q, v.q) || !slices.Equal(w.scales, v.scales) {
+	if !slices.Equal(w.q, v.q) || !slices.Equal(w.scales, v.scales) ||
+		!slices.Equal(w.sums, v.sums) {
 		t.Fatal("SetPart differs from Set")
 	}
 }
@@ -314,6 +331,85 @@ func TestAuxHasBit(t *testing.T) {
 	if !AuxHasBit(aux, AuxHwcap, HwcapAsimdDP) || AuxHasBit(aux, AuxHwcap, 2) ||
 		AuxHasBit(aux, 99, 1) || AuxHasBit(aux[:3], AuxHwcap, 1) {
 		t.Fatal("AuxHasBit")
+	}
+}
+
+// TestSumQ8 compares SumQ8 with a sum of the int8 values, for random blocks and for the
+// blocks of -128 and of 127 in each byte.
+//
+// Revisions:
+//   - 2026-12-24 01:41: initial creation
+func TestSumQ8(t *testing.T) {
+	t.Parallel()
+
+	rng := rand.New(rand.NewPCG(7, 8))
+
+	for k := range 1000 {
+		var (
+			block = SumQ8Block(k, rng)
+			want  int32
+		)
+
+		for _, b := range block {
+			want += int32(int8(b)) //nolint:gosec // the bits of an int8
+		}
+
+		if got := SumQ8(block); got != want {
+			t.Fatalf("block %d: SumQ8 %d, want %d", k, got, want)
+		}
+	}
+}
+
+// SumQ8Block gives the block k of TestSumQ8: -128 in each byte (k 0), 127 in each byte
+// (k 1), else random bytes.
+//
+// Revisions:
+//   - 2026-12-24 01:41: initial creation
+func SumQ8Block(k int, rng *rand.Rand) []byte {
+	switch k {
+	case 0:
+		return bytes.Repeat([]byte{0x80}, QBlock8)
+	case 1:
+		return bytes.Repeat([]byte{Q8Max}, QBlock8)
+	}
+
+	block := make([]byte, QBlock8)
+	FillBlock(block, rng.Uint64)
+
+	return block
+}
+
+// FillBlock sets the words of 8 bytes of a block to the values of next.
+//
+// Revisions:
+//   - 2026-12-24 01:41: initial creation
+func FillBlock(block []byte, next func() uint64) {
+	for i := 0; i+Lanes8 <= len(block); i += Lanes8 {
+		binary.LittleEndian.PutUint64(block[i:], next())
+	}
+}
+
+// BenchmarkSumQ8 measures SumQ8 for one block.
+//
+// Revisions:
+//   - 2026-12-24 01:41: initial creation
+func BenchmarkSumQ8(b *testing.B) {
+	var (
+		rng   = rand.New(rand.NewPCG(9, 10))
+		block = make([]byte, QBlock8)
+		sum   int32
+	)
+
+	FillBlock(block, rng.Uint64)
+
+	b.SetBytes(QBlock8)
+
+	for b.Loop() {
+		sum += SumQ8(block)
+	}
+
+	if sum == 1 {
+		b.Fatal(sum)
 	}
 }
 
