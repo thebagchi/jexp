@@ -471,23 +471,23 @@ The `f16` row uses a GGUF file with F16 matrices. `sample` changes F16 into floa
 
 | Matrices | Memory of the weights | RAM, 64 tokens | RAM, 1,024 tokens | One token | One token, `--int8` | Prompt 16 | Prompt 16, `--int8` | Loss | Loss, `--int8` |
 |---|---|---|---|---|---|---|---|---|---|
-| `f32` | 474 MB | 591 MB | 742 MB | 56 | 55 | 340 | 342 | 5.306 | 5.306 |
-| `f16` | 474 MB | 555 MB | 707 MB | 55 | 56 | 342 | 341 | 5.306 | 5.306 |
-| `q8_0` | 153 MB | 178 MB | 315 MB | 66 | 106 | 374 | 636 | 5.315 | 5.286 |
-| `q4_0` | 123 MB | 141 MB | 275 MB | 73 | 160 | 372 | 645 | 5.361 | 5.338 |
-| `q1_0` | 95 MB | 94 MB | 237 MB | 99 | 182 | 366 | 473 | 11.11 | 11.15 |
+| `f32` | 474 MB | 589 MB | 741 MB | 56 | 55 | 341 | 345 | 5.306 | 5.306 |
+| `f16` | 474 MB | 549 MB | 705 MB | 54 | 56 | 335 | 336 | 5.306 | 5.306 |
+| `q8_0` | 153 MB | 178 MB | 319 MB | 67 | 187 | 359 | 722 | 5.315 | 5.286 |
+| `q4_0` | 123 MB | 141 MB | 275 MB | 74 | 195 | 361 | 637 | 5.361 | 5.338 |
+| `q1_0` | 95 MB | 94 MB | 241 MB | 97 | 224 | 357 | 477 | 11.11 | 11.15 |
 
 The result shows these points:
 
 - `--int8` has no effect on `f32` and `f16`, because their matrices are float32 values.
-- With `--int8`, one token is 1.6 to 2.2 times faster.
+- With `--int8`, one token is 2.3 to 2.8 times faster.
 - Without `--int8`, a prompt of 16 tokens is a little faster with quantized matrices than with `f32`. For 2 tokens or more (4 for `q1_0`), the CPU decodes 4 rows of a quantized matrix one time into float32 values, and then uses them for all tokens. The CPU reads fewer bytes from the memory than with `f32`.
-- For a prompt of 16 tokens, `--int8` is 1.7 times faster with `q8_0` and `q4_0`, and 1.3 times faster with `q1_0`.
+- For a prompt of 16 tokens, `--int8` is 2.0 times faster with `q8_0`, 1.8 times faster with `q4_0`, and 1.3 times faster with `q1_0`.
 - The weights stay quantized in memory. `--int8` changes only the inputs of the matrix products into 8-bit values: for GPT-2, 864 bytes for each token in place of 3,072 bytes.
 - `--int8` changes the loss by less than 0.05.
-- In the `q4_0` and `q1_0` rows, the token table (also the output layer, 38.6 million of the 124 million weights) stays `q8_0`. With all matrices in `q4_0`, the loss was 1.96 more, and one token was 75 tokens/s (146 with `--int8`). With all matrices in `q1_0`, the loss was 6.45 more, and one token was 124 tokens/s (208 with `--int8`). The token table in `q8_0` costs 19 MB for `q4_0` and 36 MB for `q1_0`.
+- In the `q4_0` and `q1_0` rows, the token table (also the output layer, 38.6 million of the 124 million weights) stays `q8_0`. With all matrices in `q4_0`, the loss was 1.96 more. With all matrices in `q1_0`, the loss was 6.45 more. The token table in `q8_0` costs 19 MB for `q4_0` and 36 MB for `q1_0`.
 - `q4_0` is now almost as good as `f32`. `q1_0` still makes GPT-2 124M much worse. A model of this size needs more bits for each weight.
-- The RAM is more than the memory of the weights. The process also keeps the vocabulary, the buffers of the activations, the KV cache and the free memory of the Go heap. The buffers of the activations grow with the prompt. The KV cache grows with the prompt and the new tokens (see below). For the full context, the activations need approximately 100 MB more. `--int8` changes the RAM by less than 5 MB for `q8_0` and `q1_0`. For `q4_0`, `--int8` keeps a second copy of the `q4_0` matrices, with 4 rows in turn, as the integer dot products read them (as llama.cpp does). The RAM for 64 tokens is then 182 MB in place of 141 MB. The token table stays `q8_0` and has no second copy.
+- The RAM is more than the memory of the weights. The process also keeps the vocabulary, the buffers of the activations, the KV cache and the free memory of the Go heap. The buffers of the activations grow with the prompt. The KV cache grows with the prompt and the new tokens (see below). For the full context, the activations need approximately 100 MB more. `--int8` keeps a second copy of the `q8_0` and `q4_0` matrices, with 4 rows in turn, as the integer dot products read them (as llama.cpp does). The `q1_0` matrices have no second copy, but their token table (`q8_0`) has one. The RAM for 64 tokens with `--int8` is 296 MB for `q8_0` (178 MB without), 220 MB for `q4_0` (141 MB) and 134 MB for `q1_0` (94 MB).
 - `--int8` applies only to forward passes with few tokens: fewer than 4 tokens for each thread. A prompt of more than 24 tokens uses the float32 matrix product.
 
 `sample` keeps a KV cache: the keys and the values of all earlier positions. The prompt runs one time. Then each new token is a forward pass of one row.
@@ -496,16 +496,16 @@ The time includes the selection of each token: approximately 0.16 ms for the 50,
 
 | Matrices | Write 16 | Write 16, `--int8` | Write 128 | Write 128, `--int8` |
 |---|---|---|---|---|
-| `f32` | 58 | 57 | 56 | 57 |
-| `f16` | 58 | 57 | 56 | 56 |
-| `q8_0` | 66 | 105 | 64 | 101 |
-| `q4_0` | 74 | 158 | 72 | 151 |
-| `q1_0` | 97 | 181 | 94 | 167 |
+| `f32` | 56 | 57 | 56 | 56 |
+| `f16` | 56 | 56 | 56 | 55 |
+| `q8_0` | 67 | 178 | 65 | 179 |
+| `q4_0` | 72 | 192 | 70 | 181 |
+| `q1_0` | 94 | 220 | 93 | 203 |
 
 The result shows these points:
 
 - Without the KV cache, writing 128 tokens was 6 to 7 tokens/s for all types, because each new token calculated all earlier tokens again.
-- Each new token is one row. Thus, `--int8` applies to all new tokens: with `q8_0`, `q4_0` and `q1_0`, writing is 58% to 114% faster.
+- Each new token is one row. Thus, `--int8` applies to all new tokens: with `q8_0`, `q4_0` and `q1_0`, writing is 2.2 to 2.8 times faster.
 - The KV cache needs 72 KiB for each token of the sample (75.5 MB for 1,024 tokens). For 512 new tokens, the RAM is 637 MB (`f32`), 229 MB (`q8_0`), 175 MB (`q4_0`) and 141 MB (`q1_0`).
 - After 1,024 tokens, the positions move. Then each new token calculates the full window again, as without the cache.
 
