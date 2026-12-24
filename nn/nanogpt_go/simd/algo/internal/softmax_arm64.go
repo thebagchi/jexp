@@ -34,3 +34,41 @@ func ExpSumNEON(x []float32, m, scale float32) float32 {
 
 	return sum + ExpSumGo(x[n4:], m, scale)
 }
+
+// SoftmaxGradNEONAsm is the assembly part of SoftmaxGradNEON: len(dp) floats, a multiple
+// of 4, and len(p) the same; dot is the sum of p[j] * dp[j] of the other values of the row.
+// It gives the dot of the whole row.
+//
+// Revisions:
+//   - 2026-12-24 07:15: initial creation
+//
+//go:noescape
+func SoftmaxGradNEONAsm(dp, p []float32, dot, scale float32) float32
+
+// SoftmaxGradNEON is SoftmaxGradGo with NEON: 16 floats a step for the dot (4
+// accumulators), then 4 a step for dp. The tail of the row (len % 4) is in Go.
+//
+// Benchmark: BenchmarkSoftmaxGrad.
+//
+// Revisions:
+//   - 2026-12-24 07:15: initial creation
+func SoftmaxGradNEON(dp, p []float32, scale float32) {
+	var (
+		n4  = len(dp) &^ (ExpSumLanes - 1)
+		dot float32
+	)
+
+	p = p[:len(dp)]
+
+	for j := n4; j < len(dp); j++ {
+		dot += p[j] * dp[j]
+	}
+
+	if n4 > 0 {
+		dot = SoftmaxGradNEONAsm(dp[:n4], p[:n4], dot, scale)
+	}
+
+	for j := n4; j < len(dp); j++ {
+		dp[j] = p[j] * (dp[j] - dot) * scale
+	}
+}

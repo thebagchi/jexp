@@ -328,6 +328,30 @@ func BenchmarkSampleToken(b *testing.B) {
 	}
 }
 
+// BenchmarkSampleAll measures SampleToken with top k 0 (all tokens kept, temperature 0.8)
+// for the logits of the GPT-2 vocabulary.
+//
+// Revisions:
+//   - 2026-12-24 07:15: initial creation
+func BenchmarkSampleAll(b *testing.B) {
+	var (
+		rng     = rand.New(rand.NewPCG(1, 2))
+		logits  = make([]float32, BenchV)
+		opt     = NewGenerateOptions(rng).WithTopK(0)
+		sampler = NewSampler(0, BenchV)
+	)
+
+	for i := range logits {
+		logits[i] = float32(rng.NormFloat64())
+	}
+
+	b.SetBytes(int64(BenchV * BytesPerFloat))
+
+	for b.Loop() {
+		_ = sampler.SampleToken(logits, opt)
+	}
+}
+
 // BenchmarkCropBlockSize measures CropBlockSize to half the block size, for each model.
 //
 // Revisions:

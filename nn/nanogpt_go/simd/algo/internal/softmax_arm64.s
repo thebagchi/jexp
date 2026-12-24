@@ -100,3 +100,66 @@ expdone:
         NEON_VPADDQ_F32(SUM, SUM, SUM)
         FMOVS   F6, ret+32(FP)
         RET
+
+// The NEON kernel SoftmaxGradNEONAsm: the dot of p and dp in 4 accumulators (V0..V3, 16
+// floats a step, then 4 a step into V0), plus the dot of the tail (F16), then dp = p *
+// (dp - dot) * scale, 4 floats a step.
+//
+// func SoftmaxGradNEONAsm(dp, p []float32, dot, scale float32) float32
+TEXT ·SoftmaxGradNEONAsm(SB), NOSPLIT, $0-60
+        MOVD    dp_base+0(FP), R0
+        MOVD    dp_len+8(FP), R2
+        MOVD    p_base+24(FP), R1
+        MOVD    R0, R4
+        MOVD    R1, R5
+        LSR     $2, R2, R2
+        MOVD    R2, R6
+        F_ZERO(V0)
+        F_ZERO(V1)
+        F_ZERO(V2)
+        F_ZERO(V3)
+
+gdot16:
+        CMP     $4, R2
+        BLT     gdot4
+        VLD1.P  64(R0), [V4.S4, V5.S4, V6.S4, V7.S4]
+        VLD1.P  64(R1), [V8.S4, V9.S4, V10.S4, V11.S4]
+        F_FMA(V0, V4, V8)
+        F_FMA(V1, V5, V9)
+        F_FMA(V2, V6, V10)
+        F_FMA(V3, V7, V11)
+        SUB     $4, R2, R2
+        B       gdot16
+
+gdot4:
+        CBZ     R2, gsum
+        VLD1.P  16(R0), [V4.S4]
+        VLD1.P  16(R1), [V8.S4]
+        F_FMA(V0, V4, V8)
+        SUB     $1, R2, R2
+        B       gdot4
+
+gsum:
+        F_ADD(V0, V0, V1)
+        F_ADD(V2, V2, V3)
+        F_ADD(V0, V0, V2)
+        NEON_VPADDQ_F32(V0, V0, V0)
+        NEON_VPADDQ_F32(V0, V0, V0)
+        FMOVS   dot+48(FP), F16
+        FADDS   F16, F0, F0
+        FMOVS   F0, ret+56(FP)
+        F_DUP(V16, V0, 0)
+        FMOVS   scale+52(FP), F17
+        F_DUP(V17, V17, 0)
+
+gupdate:
+        VLD1    (R4), [V4.S4]
+        VLD1.P  16(R5), [V8.S4]
+        F_SUB(V4, V4, V16)
+        F_MUL(V4, V4, V8)
+        F_MUL(V4, V4, V17)
+        VST1.P  [V4.S4], 16(R4)
+        SUBS    $1, R6, R6
+        BNE     gupdate
+
+        RET

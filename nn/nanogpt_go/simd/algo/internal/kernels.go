@@ -109,6 +109,8 @@ type Kernels struct {
 	adamW func(a *AdamArgs)
 	// expSum is the exp and the sum of a softmax row (see ExpSumGo).
 	expSum func(x []float32, m, scale float32) float32
+	// softmaxGrad is the gradient of the scores of a softmax row (see SoftmaxGradGo).
+	softmaxGrad func(dp, p []float32, scale float32)
 	// normForward and normBackward are the layernorm of one row and its gradients.
 	normForward  func(a *NormArgs)
 	normBackward func(a *NormArgs)
@@ -372,6 +374,16 @@ func (k *Kernels) ExpSum(x []float32, m, scale float32) float32 {
 	return k.expSum(x, m, scale)
 }
 
+// SoftmaxGrad sets dp[j] = p[j] * (dp[j] - dot) * scale, with dot the sum of p[j] * dp[j]:
+// the gradient of the scores of a softmax row (weights p) from the gradient dp of the
+// weights. len(p) must be at least len(dp).
+//
+// Revisions:
+//   - 2026-12-24 07:15: initial creation
+func (k *Kernels) SoftmaxGrad(dp, p []float32, scale float32) {
+	k.softmaxGrad(dp, p, scale)
+}
+
 // NormForward normalizes a row (NormArgs) and applies the weight and the bias.
 //
 // Revisions:
@@ -447,6 +459,7 @@ func FindKernels(name string) (*Kernels, error) {
 //   - 2026-12-22 17:55: decode quantized rows once for prompts (NEON decode kernels)
 //   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 //   - 2026-12-24 07:15: packed Q8 rows for the integer dot products
+//   - 2026-12-24 07:15: the SoftmaxGrad kernel (ScoreGrads of the attention backward)
 func GoKernels() *Kernels {
 	return &Kernels{
 		name:         KernelsGo,
@@ -467,6 +480,7 @@ func GoKernels() *Kernels {
 		geluBackward: GeluBackwardGo,
 		adamW:        AdamWGo,
 		expSum:       ExpSumGo,
+		softmaxGrad:  SoftmaxGradGo,
 		normForward:  NormForwardGo,
 		normBackward: NormBackwardGo,
 		classify:     ClassifyGo,

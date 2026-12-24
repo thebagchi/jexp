@@ -115,3 +115,43 @@ func TestExpSum(t *testing.T) {
 		}
 	}
 }
+
+// TestSoftmaxGrad compares SoftmaxGrad of each kernel set with a float64 reference, for
+// rows with lengths that use the steps of the kernels (16 and 4 values) and the tail.
+//
+// Revisions:
+//   - 2026-12-24 07:15: initial creation
+func TestSoftmaxGrad(t *testing.T) {
+	t.Parallel()
+
+	for _, k := range AllKernels() {
+		for _, n := range []int{1, 3, 4, 9, 16, 21, 64, 1023} {
+			var (
+				p    = make([]float32, n)
+				dp   = make([]float32, n)
+				want = make([]float64, n)
+				dot  float64
+			)
+
+			for j := range p {
+				p[j] = float32(j%7+1) / float32(4*n)
+				dp[j] = float32(j%5) - 2.1
+				dot += float64(p[j]) * float64(dp[j])
+			}
+
+			for j := range p {
+				want[j] = float64(p[j]) * (float64(dp[j]) - dot) * TestScale
+			}
+
+			k.SoftmaxGrad(dp, p, TestScale)
+
+			for j, v := range dp {
+				tol := KernelTol * (math.Abs(want[j]) + 1e-3)
+				if math.Abs(float64(v)-want[j]) > tol {
+					t.Fatalf("%s n=%d: dp[%d] %v, want %v", k.name, n, j, v,
+						want[j])
+				}
+			}
+		}
+	}
+}

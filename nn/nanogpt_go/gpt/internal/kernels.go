@@ -743,11 +743,12 @@ func (d MatmulDims) Dot(i, o int, inp []float32, p Affine) float32 {
 
 // Backward calculates the gradients of out = inp . weight^T + bias: it sets dinp =
 // dout . weight, and adds dweight += dout^T . inp, dbias += the sum of the dout rows
-// (see gemm.go).
+// (see gemm.go and BiasGrad).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-24 07:15: the bias gradient with the Axpy4 kernel (BiasGrad)
 func (d MatmulDims) Backward(g GradIO, dp Affine, inp, weight []float32) {
 	d.pool.Gemm(&GemmJob{
 		c: g.dinp, cStride: d.c, a: g.dout, aRow: d.oc, aK: 1,
@@ -762,12 +763,32 @@ func (d MatmulDims) Backward(g GradIO, dp Affine, inp, weight []float32) {
 
 	if len(dp.bias) > 0 {
 		d.pool.ParallelFor(d.oc, func(s, e int) {
-			for i := range d.n {
-				for o, v := range g.dout[i*d.oc+s : i*d.oc+e] {
-					dp.bias[s+o] += v
-				}
-			}
+			d.BiasGrad(dp.bias[s:e], g.dout[s:])
 		})
+	}
+}
+
+// BiasGrad adds the sum of the d.n rows of dout (d.oc apart) to db: 4 rows in each Axpy4
+// call, the last d.n % 4 rows in Go.
+//
+// Benchmark: BenchmarkMatmulBackward.
+//
+// Revisions:
+//   - 2026-12-24 07:15: initial creation
+func (d MatmulDims) BiasGrad(db, dout []float32) {
+	var (
+		n4   = d.n &^ (TileRows - 1)
+		ones = [TileRows]float32{1, 1, 1, 1} // the weights of the 4 rows
+	)
+
+	for i := 0; i < n4; i += TileRows {
+		d.pool.kern.Axpy4(db, dout[i*d.oc:], d.oc, &ones)
+	}
+
+	for i := n4; i < d.n; i++ {
+		for o, v := range dout[i*d.oc : i*d.oc+len(db)] {
+			db[o] += v
+		}
 	}
 }
 
@@ -1045,6 +1066,7 @@ func (d Dims) AttentionBackward(g GradIO, qkv, att []float32) {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-24 07:15: the SoftmaxGrad kernel for the rows of dS
 func (w *AttnWork) ScoreGrads(hd AttnHead, g GradIO, sv AttSaved) {
 	d := w.d
 	s3, sc := QkvParts*d.c, d.Scale()
@@ -1062,17 +1084,8 @@ func (w *AttnWork) ScoreGrads(hd AttnHead, g GradIO, sv AttSaved) {
 		})
 
 		for i := r0; i < r1; i++ {
-			p, dp := RowOf(a, i, d.t)[:i+1], RowOf(ds, i, d.t)
-
-			var dot float32
-			for j, pv := range p {
-				dot += pv * dp[j]
-			}
-
-			for j, pv := range p {
-				dp[j] = pv * (dp[j] - dot) * sc
-			}
-
+			dp := RowOf(ds, i, d.t)
+			w.pool.kern.SoftmaxGrad(dp[:i+1], RowOf(a, i, d.t), sc)
 			clear(dp[i+1:])
 		}
 	}
@@ -1162,38 +1175,38 @@ func (r Rows) CrossEntropyForward(probs, losses, logits []float32, targets []int
 }
 
 // CrossEntropyLoss writes the loss of each row for its target; it keeps no
-// probabilities (eval mode).
+// probabilities (eval mode). It changes the rows of logits (RowLoss).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-24 07:15: RowMax and the ExpSum kernel in the cross-entropy loss
 func (r Rows) CrossEntropyLoss(losses, logits []float32, targets []int32) {
 	r.pool.ParallelFor(r.n, func(s, e int) {
 		for i := s; i < e; i++ {
-			losses[i] = RowLoss(RowOf(logits, i, r.c), int(targets[i]))
+			losses[i] = r.pool.RowLoss(RowOf(logits, i, r.c), int(targets[i]))
 		}
 	})
 }
 
 // RowLoss gives the cross-entropy loss of one row of logits for the target:
-// log(sum(exp(l))) - l[target], with the largest value taken out first.
+// log(sum(exp(l))) - l[target], with the largest value taken out first (RowMax). The
+// ExpSum kernel writes exp(l - max) into l: the row is not kept. The sum is a float32 sum
+// in the lanes of the kernel.
 //
 // Benchmark: BenchmarkCrossEntropy.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
-func RowLoss(l []float32, target int) float32 {
-	maxv := l[0]
-	for _, v := range l {
-		maxv = max(maxv, v)
-	}
+//   - 2026-12-24 07:15: RowMax and the ExpSum kernel in the cross-entropy loss
+func (p Pool) RowLoss(l []float32, target int) float32 {
+	var (
+		lt   = l[target]
+		maxv = RowMax(l)
+		sum  = p.kern.ExpSum(l, maxv, 1)
+	)
 
-	var sum float64
-	for _, v := range l {
-		sum += float64(algo.Expf(v - maxv))
-	}
-
-	return float32(math.Log(sum) - float64(l[target]-maxv))
+	return float32(math.Log(float64(sum)) - float64(lt-maxv))
 }
 
 // SoftmaxLoss writes the probabilities of row i and returns its loss for the target.
@@ -1204,31 +1217,26 @@ func RowLoss(l []float32, target int) float32 {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-24 07:15: RowMax and the ExpSum kernel in the cross-entropy loss
 func (r Rows) SoftmaxLoss(i int, probs, logits []float32, target int) float32 {
 	var (
-		l = RowOf(logits, i, r.c)
-		p = RowOf(probs, i, r.c)[:len(l)]
+		l    = RowOf(logits, i, r.c)
+		p    = RowOf(probs, i, r.c)[:len(l)]
+		maxv = RowMax(l)
 	)
 
-	maxv := l[0]
-	for _, v := range l {
-		maxv = max(maxv, v)
-	}
+	copy(p, l)
 
-	var sum float64
+	var (
+		sum = r.pool.kern.ExpSum(p, maxv, 1)
+		inv = 1 / sum
+	)
 
-	for j, v := range l {
-		ev := algo.Expf(v - maxv)
-		p[j] = ev
-		sum += float64(ev)
-	}
-
-	inv := 1 / sum
 	for j := range p {
-		p[j] = float32(float64(p[j]) * inv)
+		p[j] *= inv
 	}
 
-	return float32(math.Log(sum) - float64(l[target]-maxv))
+	return float32(math.Log(float64(sum)) - float64(l[target]-maxv))
 }
 
 // CrossEntropyBackward writes the gradient of (scale * the sum of the losses) for the

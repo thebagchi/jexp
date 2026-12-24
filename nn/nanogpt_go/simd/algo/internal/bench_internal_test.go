@@ -274,6 +274,31 @@ func BenchmarkAdamW(b *testing.B) {
 	}
 }
 
+// BenchmarkSoftmaxGrad measures the gradient of the softmax of each kernel set for the
+// attention weights of one GPT-2 head (BenchT rows of BenchT).
+//
+// Revisions:
+//   - 2026-12-24 07:15: initial creation
+func BenchmarkSoftmaxGrad(b *testing.B) {
+	var (
+		p     = RandomSlice(BenchRng(), BenchT*BenchT)
+		dp    = RandomSlice(BenchRng(), BenchT*BenchT)
+		scale = float32(1) / BenchHead
+	)
+
+	for _, k := range AllKernels() {
+		b.Run(k.Name(), func(b *testing.B) {
+			b.SetBytes(int64(len(p) * BytesPerFloat))
+
+			for b.Loop() {
+				for r := 0; r < len(p); r += BenchT {
+					k.SoftmaxGrad(dp[r:r+BenchT], p[r:r+BenchT], scale)
+				}
+			}
+		})
+	}
+}
+
 // BenchmarkExpSum measures the softmax exp of each kernel set for the attention scores of
 // one GPT-2 head (BenchT rows of BenchT). The maximum is 1 and the values are at most 1,
 // before and after the exp, so that each loop uses the same kind of values.

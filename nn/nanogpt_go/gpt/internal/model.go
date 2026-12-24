@@ -452,10 +452,12 @@ func (m *GPT) InitWeights(seed uint64) {
 }
 
 // Logits gives the logits buffer of the last Forward call: (B, T, V) with targets, (B, V)
-// without targets. Backward writes the logits gradient into the same buffer.
+// without targets. Backward writes the logits gradient into the same buffer. In eval mode
+// with targets the buffer holds no logits: the loss (EvalLoss) uses it as scratch.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-24 07:15: no logits in eval mode with targets (RowLoss writes into them)
 func (m *GPT) Logits() []float32 {
 	return m.acts.logits
 }
