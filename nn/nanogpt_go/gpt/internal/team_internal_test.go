@@ -14,21 +14,23 @@ const (
 	TeamPause = 3 * SpinTime
 )
 
-// TeamCase is one call of Run in TestTeam: n items in parts of chunk, and each part
-// takes pause.
+// TeamCase is one call of Run in TestTeam: n items in parts of chunk (guided parts with
+// split > 0, Team.RunGuided), and each part takes pause.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-24 07:15: guided parts (split)
 type TeamCase struct {
-	n, chunk int
-	pause    time.Duration
+	n, chunk, split int
+	pause           time.Duration
 }
 
-// TestTeam checks that Run does each item once: with fast and slow parts, after the
-// workers sleep, in a job of Run, after Resize and after Stop.
+// TestTeam checks that Run does each item once: with fixed and guided parts, fast and
+// slow parts, after the workers sleep, in a job of Run, after Resize and after Stop.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-24 07:15: guided parts (split)
 func TestTeam(t *testing.T) {
 	t.Parallel()
 
@@ -37,12 +39,13 @@ func TestTeam(t *testing.T) {
 
 	for _, n := range []int{1, 2, 7, 64, 1000} {
 		for _, chunk := range []int{1, 3, 100} {
-			RunCounts(t, team, TeamCase{n: n, chunk: chunk, pause: 0})
+			RunCounts(t, team, TeamCase{n: n, chunk: chunk, split: 0, pause: 0})
+			RunCounts(t, team, TeamCase{n: n, chunk: chunk, split: 4, pause: 0})
 		}
 	}
 
 	time.Sleep(TeamPause)
-	RunCounts(t, team, TeamCase{n: 8, chunk: 1, pause: TeamPause})
+	RunCounts(t, team, TeamCase{n: 8, chunk: 1, split: 0, pause: TeamPause})
 
 	var inner atomic.Int64
 
@@ -57,21 +60,22 @@ func TestTeam(t *testing.T) {
 	}
 
 	team.Resize(5)
-	RunCounts(t, team, TeamCase{n: 100, chunk: 2, pause: 0})
+	RunCounts(t, team, TeamCase{n: 100, chunk: 2, split: 0, pause: 0})
 	team.Stop()
-	RunCounts(t, team, TeamCase{n: 100, chunk: 2, pause: 0})
+	RunCounts(t, team, TeamCase{n: 100, chunk: 2, split: 0, pause: 0})
 }
 
 // RunCounts runs the case c with team and checks that each item was done once.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-24 07:15: guided parts (split)
 func RunCounts(t *testing.T, team *Team, c TeamCase) {
 	t.Helper()
 
 	counts := make([]atomic.Int32, c.n)
 
-	team.Run(c.n, c.chunk, func(s, e int) {
+	team.RunGuided(c.n, c.chunk, c.split, func(s, e int) {
 		time.Sleep(c.pause)
 
 		for i := s; i < e; i++ {
@@ -81,7 +85,8 @@ func RunCounts(t *testing.T, team *Team, c TeamCase) {
 
 	for i := range counts {
 		if n := counts[i].Load(); n != 1 {
-			t.Fatalf("n %d, chunk %d: item %d done %d times", c.n, c.chunk, i, n)
+			t.Fatalf("n %d, chunk %d, split %d: item %d done %d times",
+				c.n, c.chunk, c.split, i, n)
 		}
 	}
 }

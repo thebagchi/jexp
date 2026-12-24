@@ -66,16 +66,19 @@ type TeamWorker struct {
 	wake   chan struct{}
 }
 
-// TeamJob is one parallel region: fn on the items 0..n-1 in parts of chunk items. next
-// is the first item of the next part, done the number of items that are done. waiting
-// is set when Run sleeps until the job ends.
+// TeamJob is one parallel region: fn on the items 0..n-1 in parts of chunk items, or with
+// split > 0 in guided parts: the items that are left divided by split, at least chunk.
+// next is the first item of the next part, done the number of items that are done.
+// waiting is set when Run sleeps until the job ends.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-24 07:15: guided parts (split)
 type TeamJob struct {
 	fn      func(start, end int)
 	n       int64
 	chunk   int64
+	split   int64
 	next    atomic.Int64
 	done    atomic.Int64
 	waiting atomic.Bool
@@ -143,6 +146,16 @@ func (t *Team) Stop() {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 func (t *Team) Run(n, chunk int, fn func(start, end int)) {
+	t.RunGuided(n, chunk, 0, fn)
+}
+
+// RunGuided is Run with guided parts for split > 0: each part is the items that are left
+// divided by split, at least chunk. The first parts are large and the last ones small, so
+// the goroutines end at almost the same time with few parts.
+//
+// Revisions:
+//   - 2026-12-24 07:15: initial creation
+func (t *Team) RunGuided(n, chunk, split int, fn func(start, end int)) {
 	if !t.busy.CompareAndSwap(false, true) {
 		fn(0, n)
 
@@ -155,6 +168,7 @@ func (t *Team) Run(n, chunk int, fn func(start, end int)) {
 		fn:      fn,
 		n:       int64(n),
 		chunk:   int64(chunk),
+		split:   int64(split),
 		next:    atomic.Int64{},
 		done:    atomic.Int64{},
 		waiting: atomic.Bool{},
@@ -238,18 +252,44 @@ func NextJob(t *Team, w *TeamWorker, seen *TeamJob) *TeamJob {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-24 07:15: guided parts (split)
 func WorkJob(t *Team, j *TeamJob) {
 	for {
-		s := j.next.Add(j.chunk) - j.chunk
+		s, e := TakePart(j)
 		if s >= j.n {
 			return
 		}
 
-		e := min(s+j.chunk, j.n)
 		j.fn(int(s), int(e))
 
 		if j.done.Add(e-s) == j.n && j.waiting.CompareAndSwap(true, false) {
 			t.done <- struct{}{}
+		}
+	}
+}
+
+// TakePart takes the next part s..e-1 of j; s >= j.n if no part is left.
+//
+// Benchmark: BenchmarkTeam.
+//
+// Revisions:
+//   - 2026-12-24 07:15: initial creation
+func TakePart(j *TeamJob) (int64, int64) {
+	if j.split == 0 {
+		s := j.next.Add(j.chunk) - j.chunk
+
+		return s, min(s+j.chunk, j.n)
+	}
+
+	for {
+		s := j.next.Load()
+		if s >= j.n {
+			return s, s
+		}
+
+		e := min(s+max(j.chunk, (j.n-s)/j.split), j.n)
+		if j.next.CompareAndSwap(s, e) {
+			return s, e
 		}
 	}
 }

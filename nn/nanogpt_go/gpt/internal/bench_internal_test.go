@@ -894,3 +894,27 @@ func BenchmarkTeam(b *testing.B) {
 		})
 	}
 }
+
+// BenchmarkTeamGuided is BenchmarkTeam with the guided parts of ParallelForGuided
+// (Team.RunGuided): large parts first, then smaller ones.
+//
+// Revisions:
+//   - 2026-12-24 07:15: initial creation
+func BenchmarkTeamGuided(b *testing.B) {
+	var (
+		team    = NewTeam(runtime.NumCPU() - 1)
+		sums    = make([]float64, BenchT)
+		threads = runtime.NumCPU()
+		chunk   = BenchT/(threads*GuidedMin) + 1
+	)
+
+	b.Cleanup(team.Stop)
+
+	for b.Loop() {
+		team.RunGuided(BenchT, chunk, threads*GuidedSplit, func(s, e int) {
+			for i := s; i < e; i++ {
+				sums[i] += math.Sqrt(float64(i))
+			}
+		})
+	}
+}

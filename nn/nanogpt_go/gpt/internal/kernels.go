@@ -65,12 +65,22 @@ type Pool struct {
 	intDot  bool
 }
 
-// ChunksPerThread is the number of parts of a ParallelFor range for each thread.
+// ChunksPerThread is the number of parts of a ParallelFor range for each thread. The
+// guided parts of ParallelForGuided (Team.RunGuided) are the items that are left divided
+// by GuidedSplit times the threads, at least 1/GuidedMin of the items of a thread. On the
+// Jetson Orin Nano (GPT-2 --int8, tokens/s) at 3 threads: Q4 154.6 -> 167.5, Q8 118.8 ->
+// 125.8, Q1 152.0 -> 157.2 against 4 fixed parts for each thread; at 6 threads the same
+// (the threads share the memory). Split 2, or a smallest part of 1/4 or 1/16, was slower.
+// For all regions, the guided parts made the training of the README model 3% slower at
+// 6 threads: only the matmul of few rows uses them.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-24 07:15: guided parts for the matmul of few rows (ParallelForGuided)
 const (
 	ChunksPerThread = 4
+	GuidedSplit     = 1
+	GuidedMin       = 8
 )
 
 // Span is the range start..end-1 of rows (or columns) that one goroutine does.
@@ -202,6 +212,24 @@ func (p Pool) ParallelFor(n int, fn func(start, end int)) {
 
 	chunk := max(1, (n+workers*ChunksPerThread-1)/(workers*ChunksPerThread))
 	p.team.Run(n, chunk, fn)
+}
+
+// ParallelForGuided is ParallelFor with guided parts (Team.RunGuided): the items that are
+// left divided by GuidedSplit times the threads, at least 1/GuidedMin of the items of a
+// thread.
+//
+// Revisions:
+//   - 2026-12-24 07:15: initial creation
+func (p Pool) ParallelForGuided(n int, fn func(start, end int)) {
+	workers := min(p.threads, n)
+	if workers <= 1 || p.team == nil {
+		fn(0, n)
+
+		return
+	}
+
+	chunk := max(1, (n+workers*GuidedMin-1)/(workers*GuidedMin))
+	p.team.RunGuided(n, chunk, workers*GuidedSplit, fn)
 }
 
 // Zeroed sets all values of x to zero with all goroutines and returns x.
@@ -390,6 +418,7 @@ func (d MatmulDims) Forward(out, inp []float32, p Affine) {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
+//   - 2026-12-24 07:15: guided parts for the matmul of few rows (ParallelForGuided)
 func (d MatmulDims) ForwardAdd(out, inp, res []float32, p Affine) {
 	// few rows (sampling, one token): each goroutine owns a range of output columns
 	if d.n < TileRows*d.pool.threads {
@@ -398,7 +427,7 @@ func (d MatmulDims) ForwardAdd(out, inp, res []float32, p Affine) {
 			groups = (d.oc + TileRows - 1) / TileRows
 		)
 
-		d.pool.ParallelFor(groups, func(s, e int) {
+		d.pool.ParallelForGuided(groups, func(s, e int) {
 			sp := Span{s * TileRows, min(e*TileRows, d.oc)}
 			if x.Len() > 0 {
 				d.ForwardColumnsInt(sp, out, x, p)
@@ -508,6 +537,7 @@ func (d MatmulDims) IntInput(inp []float32, p Affine) algo.QVector {
 //
 // Revisions:
 //   - 2026-12-23 19:48: initial creation
+//   - 2026-12-24 07:15: guided parts for the matmul of few rows (ParallelForGuided)
 func (d MatmulDims) ForwardGelu(out, gelu, inp []float32, p Affine) {
 	if d.n >= TileRows*d.pool.threads || d.oc%algo.QBlock8 != 0 {
 		d.Forward(out, inp, p)
@@ -526,7 +556,7 @@ func (d MatmulDims) ForwardGelu(out, gelu, inp []float32, p Affine) {
 		s.ahead.SetLen(d.n * d.oc)
 	}
 
-	d.pool.ParallelFor(d.oc/algo.QBlock8, func(b, e int) {
+	d.pool.ParallelForGuided(d.oc/algo.QBlock8, func(b, e int) {
 		sp := Span{b * algo.QBlock8, e * algo.QBlock8}
 		if ahead {
 			d.ForwardColumnsInt(sp, out, x, p)
