@@ -414,6 +414,48 @@ p4loop:
         VST1    [V24.S4], (R7)
         RET
 
+// The packed Q8 integer kernel (QMatrix.PackInt): a block of the 4 rows is 128 bytes in
+// V4..V11, part k (V4+k) has 4 bytes of each row. SDOT by lane k of x (V0 for parts 0..3,
+// V1 lane k-4 for parts 4..7) adds them for the 4 rows into the 4 lanes of V12 and V13.
+// The 4 scales are one load into V20.
+//
+// func Dot4IntQ8PackedNEONAsm(a *QDotArgs)
+TEXT ·Dot4IntQ8PackedNEONAsm(SB), NOSPLIT, $0-8
+        MOVD    a+0(FP), R0
+        MOVD    0(R0), R1
+        MOVD    32(R0), R3
+        MOVD    96(R0), R5
+        MOVD    104(R0), R6
+        MOVD    120(R0), R14
+        MOVD    80(R0), R7
+        LSR     $5, R6, R6
+        F_ZERO(V24)
+
+p8loop:
+        QINTX
+        VLD1.P  64(R1), [V4.B16, V5.B16, V6.B16, V7.B16]
+        VLD1.P  64(R1), [V8.B16, V9.B16, V10.B16, V11.B16]
+        VLD1.P  16(R3), [V20.S4]
+        VMOVI   $0, V12.B16
+        VMOVI   $0, V13.B16
+        DOTPROD_VDOTQ_LANEQ_S32(12, 4, 0, 0)
+        DOTPROD_VDOTQ_LANEQ_S32(13, 5, 0, 1)
+        DOTPROD_VDOTQ_LANEQ_S32(12, 6, 0, 2)
+        DOTPROD_VDOTQ_LANEQ_S32(13, 7, 0, 3)
+        DOTPROD_VDOTQ_LANEQ_S32(12, 8, 1, 0)
+        DOTPROD_VDOTQ_LANEQ_S32(13, 9, 1, 1)
+        DOTPROD_VDOTQ_LANEQ_S32(12, 10, 1, 2)
+        DOTPROD_VDOTQ_LANEQ_S32(13, 11, 1, 3)
+        NEON_VADDQ_S32(V12, V12, V13)
+        NEON_VCVTQ_F32_S32(V12, V12)
+        F_MUL(V20, V20, V2)
+        F_FMA(V24, V12, V20)
+        SUBS    $1, R6, R6
+        BNE     p8loop
+
+        VST1    [V24.S4], (R7)
+        RET
+
 // The Q1 integer kernel: a block of 128 values has 16 bytes of sign bits and one d_w; x
 // has a scale for each 32 values, thus a block is 4 parts of 32 values (Q1INTPART). In a
 // part, TBL copies each of the 4 sign bytes into 8 bytes, and CMTST keeps bit k of byte k:

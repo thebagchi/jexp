@@ -117,6 +117,25 @@ func Dot4IntQ4PackedNEON(a *QDotArgs) {
 	}
 }
 
+// Dot4IntQ8PackedNEONAsm is the assembly part of Dot4IntQ8PackedNEON.
+//
+// Revisions:
+//   - 2026-12-24 07:15: initial creation
+//
+//go:noescape
+func Dot4IntQ8PackedNEONAsm(a *QDotArgs)
+
+// Dot4IntQ8PackedNEON is the integer Q8 dot4 kernel of the neon set for the packed layout
+// (QMatrix.PackInt): SDOT by lane of dotprod.
+//
+// Revisions:
+//   - 2026-12-24 07:15: initial creation
+func Dot4IntQ8PackedNEON(a *QDotArgs) {
+	if len(a.xq) > 0 {
+		Dot4IntQ8PackedNEONAsm(a)
+	}
+}
+
 // Dot4IntQ1NEONAsm is the assembly part of Dot4IntQ1NEON: len(a.xq) a multiple of 128, not
 // 0; a.xsums the sums of the blocks of x.
 //

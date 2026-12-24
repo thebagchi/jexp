@@ -124,8 +124,10 @@ type Kernels struct {
 	dot4i8 func(a *QDotArgs)
 	dot4i4 func(a *QDotArgs)
 	dot4i1 func(a *QDotArgs)
-	// dot4p4 is the integer dot4 kernel of the packed Q4 rows (QMatrix.PackInt).
+	// dot4p4 and dot4p8 are the integer dot4 kernels of the packed Q4 and Q8 rows
+	// (QMatrix.PackInt).
 	dot4p4 func(a *QDotArgs)
+	dot4p8 func(a *QDotArgs)
 	// decode8, decode4 and decode1 write the values of Q8, Q4 and Q1 blocks as float32
 	// (QMatrix.DecodeRow).
 	decode8 func(y []float32, q []byte, scales []float32)
@@ -198,10 +200,15 @@ func (k *Kernels) Dot4Q(a *QDotArgs) {
 //   - 2026-12-22 13:32: initial creation
 //   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
 //   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
+//   - 2026-12-24 07:15: packed Q8 rows for the integer dot products
 func (k *Kernels) Dot4Int(a *QDotArgs) {
 	switch a.kind {
 	case QKindQ8:
-		k.dot4i8(a)
+		if a.packed {
+			k.dot4p8(a)
+		} else {
+			k.dot4i8(a)
+		}
 	case QKindQ4:
 		if a.packed {
 			k.dot4p4(a)
@@ -439,6 +446,7 @@ func FindKernels(name string) (*Kernels, error) {
 //   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
 //   - 2026-12-22 17:55: decode quantized rows once for prompts (NEON decode kernels)
 //   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
+//   - 2026-12-24 07:15: packed Q8 rows for the integer dot products
 func GoKernels() *Kernels {
 	return &Kernels{
 		name:         KernelsGo,
@@ -470,6 +478,7 @@ func GoKernels() *Kernels {
 		dot4i4:       Dot4IntQ4Go,
 		dot4i1:       Dot4IntQ1Go,
 		dot4p4:       Dot4IntQ4PackedGo,
+		dot4p8:       Dot4IntQ8PackedGo,
 		decode8:      DecodeQ8Go,
 		decode4:      DecodeQ4Go,
 		decode1:      DecodeQ1Go,

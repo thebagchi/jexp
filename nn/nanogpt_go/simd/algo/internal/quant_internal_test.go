@@ -415,6 +415,7 @@ func TestParseQKind(t *testing.T) {
 //   - 2026-12-19 10:31: initial creation
 //   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
 //   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
+//   - 2026-12-24 07:15: packed Q8 rows for the integer dot products
 func BenchmarkDot4Q(b *testing.B) {
 	const rows, cols = 3072, 768
 
@@ -459,16 +460,27 @@ func BenchmarkDot4Q(b *testing.B) {
 				}
 			})
 
-			if kind.IntDot() {
-				BenchDot4Int(b, k, m, x)
-			}
-
-			if kind == QKindQ4 {
-				p := *m
-				p.PackInt()
-				BenchDot4Int(b, k, &p, x)
-			}
+			BenchDot4Ints(b, k, m, x)
 		}
+	}
+}
+
+// BenchDot4Ints runs BenchDot4Int for m if its kind has integer dot products, and for its
+// packed copy (PackInt) for Q4 and Q8.
+//
+// Revisions:
+//   - 2026-12-24 07:15: initial creation
+func BenchDot4Ints(b *testing.B, k *Kernels, m *QMatrix, x []float32) {
+	b.Helper()
+
+	if m.kind.IntDot() {
+		BenchDot4Int(b, k, m, x)
+	}
+
+	if m.kind == QKindQ4 || m.kind == QKindQ8 {
+		p := *m
+		p.PackInt()
+		BenchDot4Int(b, k, &p, x)
 	}
 }
 
@@ -531,20 +543,33 @@ func BenchmarkPackInt(b *testing.B) {
 	}
 }
 
-// TestPackInt compares the integer dot4 of the packed Q4 rows (PackInt) with the rows
-// without it, bit for bit, for each kernel set: 10 rows (2 packed groups and 2 rows
+// TestPackInt compares the integer dot4 of the packed Q4 and Q8 rows (PackInt) with the
+// rows without it, bit for bit, for each kernel set: 10 rows (2 packed groups and 2 rows
 // without a copy), each start row and NextRows; then CheckPackedCopy. It also checks that
-// PackInt does nothing for Q8.
+// PackInt does nothing for Q1.
 //
 // Revisions:
 //   - 2026-12-23 22:08: initial creation
+//   - 2026-12-24 07:15: packed Q8 rows for the integer dot products
 func TestPackInt(t *testing.T) {
 	t.Parallel()
 
 	rng := rand.New(rand.NewPCG(13, 14))
 
-	for _, cols := range []int{32, 96, 768} {
-		m, err := Quantize(QKindQ4, RandomSlice(rng, 10*cols), 10, cols)
+	for _, kc := range []struct {
+		kind QKind
+		cols int
+	}{
+		{QKindQ4, 32},
+		{QKindQ4, 96},
+		{QKindQ4, 768},
+		{QKindQ8, 32},
+		{QKindQ8, 96},
+		{QKindQ8, 768},
+	} {
+		cols := kc.cols
+
+		m, err := Quantize(kc.kind, RandomSlice(rng, 10*cols), 10, cols)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -563,13 +588,13 @@ func TestPackInt(t *testing.T) {
 		CheckPackedCopy(t, m, &p)
 	}
 
-	q8, err := Quantize(QKindQ8, RandomSlice(rng, 4*QBlock8), 4, QBlock8)
+	q1, err := Quantize(QKindQ1, RandomSlice(rng, 4*QBlock1), 4, QBlock1)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if q8.PackInt(); q8.pq != nil {
-		t.Fatal("PackInt of Q8")
+	if q1.PackInt(); q1.pq != nil {
+		t.Fatal("PackInt of Q1")
 	}
 }
 

@@ -49,15 +49,16 @@ func (m *GPT) Apply(e Exec) error {
 	return nil
 }
 
-// PackQuant makes the packed copy of each Q4 tensor (QMatrix.PackInt) for the integer dot
-// products, or frees it without them: ~the memory of the Q4 tensors once more (48 MB for
-// GPT-2), but a token reads only the packed copy (the blocked product of a prompt the
-// other).
+// PackQuant makes the packed copy of each Q4 and Q8 tensor (QMatrix.PackInt) for the
+// integer dot products, or frees it without them: ~the memory of these tensors once more
+// (GPT-2: +123 MB for q8_0, +42 MB for q4_0 and q1_0 with the Q8 token table), but a token
+// reads only the packed copy (the blocked product of a prompt the other).
 //
 // No benchmark: a loop over the tensors; BenchmarkPackInt (simd/algo) measures PackInt.
 //
 // Revisions:
 //   - 2026-12-23 22:08: initial creation
+//   - 2026-12-24 07:15: packed Q8 rows for the integer dot products
 func (m *GPT) PackQuant() {
 	for _, t := range m.quant {
 		switch {

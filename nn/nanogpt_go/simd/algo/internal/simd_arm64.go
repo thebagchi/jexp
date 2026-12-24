@@ -247,11 +247,14 @@ func HasDotProd() bool {
 //   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
 //   - 2026-12-22 17:55: decode quantized rows once for prompts (NEON decode kernels)
 //   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
+//   - 2026-12-24 07:15: packed Q8 rows for the integer dot products
 func SimdKernels() []*Kernels {
-	dot4i8, dot4i4, dot4i1, dot4p4 := Dot4IntQ8Go, Dot4IntQ4Go, Dot4IntQ1Go, Dot4IntQ4PackedGo
+	dot4i8, dot4i4, dot4i1 := Dot4IntQ8Go, Dot4IntQ4Go, Dot4IntQ1Go
+	dot4p4, dot4p8 := Dot4IntQ4PackedGo, Dot4IntQ8PackedGo
+
 	if HasDotProd() {
 		dot4i8, dot4i4, dot4i1 = Dot4IntQ8NEON, Dot4IntQ4NEON, Dot4IntQ1NEON
-		dot4p4 = Dot4IntQ4PackedNEON
+		dot4p4, dot4p8 = Dot4IntQ4PackedNEON, Dot4IntQ8PackedNEON
 	}
 
 	return []*Kernels{{
@@ -284,6 +287,7 @@ func SimdKernels() []*Kernels {
 		dot4i4:       dot4i4,
 		dot4i1:       dot4i1,
 		dot4p4:       dot4p4,
+		dot4p8:       dot4p8,
 		decode8:      DecodeQ8NEON,
 		decode4:      DecodeQ4NEON,
 		decode1:      DecodeQ1NEON,
