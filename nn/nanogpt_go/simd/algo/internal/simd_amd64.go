@@ -159,6 +159,7 @@ func SimdKernels() []*Kernels {
 //   - 2026-12-24 07:15: the SoftmaxGrad kernel (ScoreGrads of the attention backward)
 //   - 2026-12-24 12:30: the ExpScores kernel (Sampler.Draw for all tokens)
 //   - 2026-12-24 14:30: the ExpSum kernel with AVX2 and SSE (expsum.h)
+//   - 2026-12-25 00:30: the EncodeBlocks kernel (Go; QVector.SetPart)
 func AVX2Kernels() *Kernels {
 	return &Kernels{
 		name:         "avx2",
@@ -178,6 +179,7 @@ func AVX2Kernels() *Kernels {
 		geluForward:  GeluForwardAVX2,
 		geluBackward: GeluBackwardAVX2,
 		adamW:        AdamWAVX2,
+		encodeBlocks: EncodeBlocksGo,
 		expSum:       ExpSumAVX2,
 		expScores:    ExpScoresGo,
 		softmaxGrad:  SoftmaxGradGo,
@@ -208,6 +210,7 @@ func AVX2Kernels() *Kernels {
 //   - 2026-12-24 07:15: the SoftmaxGrad kernel (ScoreGrads of the attention backward)
 //   - 2026-12-24 12:30: the ExpScores kernel (Sampler.Draw for all tokens)
 //   - 2026-12-24 14:30: the ExpSum kernel with AVX2 and SSE (expsum.h)
+//   - 2026-12-25 00:30: the EncodeBlocks kernel (Go; QVector.SetPart)
 func SSEKernels() *Kernels {
 	return &Kernels{
 		name:         "sse",
@@ -227,6 +230,7 @@ func SSEKernels() *Kernels {
 		geluForward:  GeluForwardSSE,
 		geluBackward: GeluBackwardSSE,
 		adamW:        AdamWSSE,
+		encodeBlocks: EncodeBlocksGo,
 		expSum:       ExpSumSSE,
 		expScores:    ExpScoresGo,
 		softmaxGrad:  SoftmaxGradGo,

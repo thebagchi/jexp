@@ -107,6 +107,8 @@ type Kernels struct {
 	geluBackward func(dinp, inp, dout []float32)
 	// adamW is the AdamW step of a part of the parameters.
 	adamW func(a *AdamArgs)
+	// encodeBlocks writes the Q8 blocks of a QVector (see EncodeBlocksGo).
+	encodeBlocks func(q []byte, scales []float32, sums []int32, x []float32)
 	// expSum is the exp and the sum of a softmax row (see ExpSumGo).
 	expSum func(x []float32, m, scale float32) float32
 	// expScores is the float64 exp and the sum of the scores of all tokens (see
@@ -368,6 +370,16 @@ func (k *Kernels) AdamW(a *AdamArgs) {
 	k.adamW(a)
 }
 
+// EncodeBlocks writes the len(scales) Q8 blocks of x into q, scales and sums: the q, the
+// scale (EncodeQ8) and the sum of the int8 values (SumQ8) of each block of QBlock8
+// values, with the same bits in all kernel sets.
+//
+// Revisions:
+//   - 2026-12-25 00:30: initial creation
+func (k *Kernels) EncodeBlocks(q []byte, scales []float32, sums []int32, x []float32) {
+	k.encodeBlocks(q, scales, sums, x)
+}
+
 // ExpSum sets x[j] = e^(scale*(x[j] - m)) for x[j] <= m and scale > 0, and gives the sum
 // of the new x.
 //
@@ -474,6 +486,7 @@ func FindKernels(name string) (*Kernels, error) {
 //   - 2026-12-24 07:15: packed Q8 rows for the integer dot products
 //   - 2026-12-24 07:15: the SoftmaxGrad kernel (ScoreGrads of the attention backward)
 //   - 2026-12-24 12:30: the ExpScores kernel (Sampler.Draw for all tokens)
+//   - 2026-12-25 00:30: the EncodeBlocks kernel (QVector.SetPart)
 func GoKernels() *Kernels {
 	return &Kernels{
 		name:         KernelsGo,
@@ -493,6 +506,7 @@ func GoKernels() *Kernels {
 		geluForward:  GeluForwardGo,
 		geluBackward: GeluBackwardGo,
 		adamW:        AdamWGo,
+		encodeBlocks: EncodeBlocksGo,
 		expSum:       ExpSumGo,
 		expScores:    ExpScoresGo,
 		softmaxGrad:  SoftmaxGradGo,

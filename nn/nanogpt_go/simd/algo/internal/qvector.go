@@ -40,15 +40,16 @@ const (
 	ByteBias     = 128
 )
 
-// Set encodes x as the vector (EncodeQ8 for each block); len(x) must be a multiple of
-// QBlock8. It uses the memory of the vector again when it is large enough.
+// Set encodes x as the vector with the EncodeBlocks kernel of k; len(x) must be a multiple
+// of QBlock8. It uses the memory of the vector again when it is large enough.
 //
 // Revisions:
 //   - 2026-12-22 13:32: initial creation
 //   - 2026-12-23 19:48: GELU and the Q8 blocks of c_proj in the parts of c_fc
-func (v *QVector) Set(x []float32) {
+//   - 2026-12-25 00:30: the EncodeBlocks kernel of a kernel set (NEON)
+func (v *QVector) Set(k *Kernels, x []float32) {
 	v.SetLen(len(x))
-	v.SetPart(x, 0)
+	v.SetPart(k, x, 0)
 }
 
 // SetLen makes v a vector of n values, a multiple of QBlock8; SetPart gives them their
@@ -68,27 +69,34 @@ func (v *QVector) SetLen(n int) {
 	v.sums = slices.Grow(v.sums[:0], nb)[:nb]
 }
 
-// SetPart encodes x as the values start..start+len(x)-1 of v (EncodeQ8 and SumQ8 for each
-// block); start and len(x) must be multiples of QBlock8. Goroutines can set parts that do
+// SetPart encodes x as the values start..start+len(x)-1 of v with the EncodeBlocks kernel
+// of k; start and len(x) must be multiples of QBlock8. Goroutines can set parts that do
 // not overlap at the same time.
 //
-// Benchmark: BenchmarkQVector.
+// No benchmark: one call of the kernel (BenchmarkEncodeBlocks).
 //
 // Revisions:
 //   - 2026-12-23 19:48: initial creation
 //   - 2026-12-24 01:41: the sums of the blocks of x for the Q1 integer kernel
-func (v *QVector) SetPart(x []float32, start int) {
+//   - 2026-12-25 00:30: the EncodeBlocks kernel of a kernel set (NEON)
+func (v *QVector) SetPart(k *Kernels, x []float32, start int) {
 	end := start + len(x)
 	if start%QBlock8 != 0 || len(x)%QBlock8 != 0 || start < 0 || end > len(v.q) {
 		panic(fmt.Sprintf("values %d..%d of a vector of %d", start, end-1, len(v.q)))
 	}
 
-	var (
-		q      = v.q[start:end]
-		scales = v.scales[start/QBlock8 : end/QBlock8]
-		sums   = v.sums[start/QBlock8 : end/QBlock8]
-	)
+	k.EncodeBlocks(v.q[start:end], v.scales[start/QBlock8:end/QBlock8],
+		v.sums[start/QBlock8:end/QBlock8], x)
+}
 
+// EncodeBlocksGo writes the Q8 blocks of x into q, scales and sums: EncodeQ8 and SumQ8 for
+// each of the len(scales) blocks of QBlock8 values.
+//
+// Benchmark: BenchmarkEncodeBlocks.
+//
+// Revisions:
+//   - 2026-12-25 00:30: initial creation (the loop of QVector.SetPart)
+func EncodeBlocksGo(q []byte, scales []float32, sums []int32, x []float32) {
 	for b := range scales {
 		block := q[b*QBlock8 : (b+1)*QBlock8]
 		scales[b] = EncodeQ8(x[b*QBlock8:(b+1)*QBlock8], block)

@@ -483,6 +483,7 @@ func BenchmarkMinIndex(b *testing.B) {
 // Revisions:
 //   - 2026-12-19 21:41: initial creation
 //   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
+//   - 2026-12-25 00:30: QVector.Set and SetPart with a kernel set
 func BenchmarkDotRow(b *testing.B) {
 	var (
 		rng = BenchRng()
@@ -513,7 +514,7 @@ func BenchmarkDotRow(b *testing.B) {
 		b.Run(kind.String()+"int", func(b *testing.B) {
 			var v QVector
 
-			v.Set(x)
+			v.Set(GoKernels(), x)
 			b.SetBytes(int64(m.Bytes()))
 
 			for b.Loop() {

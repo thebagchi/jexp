@@ -19,6 +19,7 @@ import (
 //   - 2026-12-22 13:32: initial creation
 //   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
 //   - 2026-12-23 17:46: integer dot4 writes the sums into the output
+//   - 2026-12-25 00:30: QVector.Set and SetPart with a kernel set
 func TestDot4Int(t *testing.T) {
 	t.Parallel()
 
@@ -38,7 +39,7 @@ func TestDot4Int(t *testing.T) {
 				v QVector
 			)
 
-			v.Set(x)
+			v.Set(GoKernels(), x)
 
 			var (
 				want     = NewIntWant(m, x, v)
@@ -170,6 +171,7 @@ func (w IntWant) CheckKernel(t *testing.T, k *Kernels, m *QMatrix, v QVector) {
 //   - 2026-12-22 13:32: initial creation
 //   - 2026-12-23 19:48: GELU and the Q8 blocks of c_proj in the parts of c_fc
 //   - 2026-12-24 01:41: the sums of the blocks of x for the Q1 integer kernel
+//   - 2026-12-25 00:30: QVector.Set and SetPart with a kernel set
 func TestQVector(t *testing.T) {
 	t.Parallel()
 
@@ -179,8 +181,8 @@ func TestQVector(t *testing.T) {
 		want = make([]byte, QBlock8)
 	)
 
-	v.Set(make([]float32, 5*QBlock8))
-	v.Set(x)
+	v.Set(GoKernels(), make([]float32, 5*QBlock8))
+	v.Set(GoKernels(), x)
 
 	if v.Len() != len(x) || len(v.scales) != 3 {
 		t.Fatalf("Len %d, %d scales", v.Len(), len(v.scales))
@@ -221,14 +223,15 @@ func CheckPart(t *testing.T, v QVector) {
 // Revisions:
 //   - 2026-12-23 19:48: initial creation
 //   - 2026-12-24 01:41: the sums of the blocks of x for the Q1 integer kernel
+//   - 2026-12-25 00:30: QVector.Set and SetPart with a kernel set
 func CheckSetPart(t *testing.T, x []float32, v QVector) {
 	t.Helper()
 
 	var w QVector
 
 	w.SetLen(len(x))
-	w.SetPart(x[QBlock8:], QBlock8)
-	w.SetPart(x[:QBlock8], 0)
+	w.SetPart(GoKernels(), x[QBlock8:], QBlock8)
+	w.SetPart(GoKernels(), x[:QBlock8], 0)
 
 	if !slices.Equal(w.q, v.q) || !slices.Equal(w.scales, v.scales) ||
 		!slices.Equal(w.sums, v.sums) {
@@ -244,6 +247,7 @@ func CheckSetPart(t *testing.T, x []float32, v QVector) {
 //   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
 //   - 2026-12-23 17:46: integer dot4 writes the sums into the output
 //   - 2026-12-23 19:48: GELU and the Q8 blocks of c_proj in the parts of c_fc
+//   - 2026-12-25 00:30: QVector.Set and SetPart with a kernel set
 func CheckQVectorPanics(t *testing.T, v QVector) {
 	t.Helper()
 
@@ -255,7 +259,7 @@ func CheckQVectorPanics(t *testing.T, v QVector) {
 
 	for name, f := range map[string]func(){
 		"Set": func() {
-			v.Set(make([]float32, QBlock8+1))
+			v.Set(GoKernels(), make([]float32, QBlock8+1))
 		},
 		"Part": func() {
 			v.Part(1, QBlock8)
@@ -264,7 +268,7 @@ func CheckQVectorPanics(t *testing.T, v QVector) {
 			v.SetLen(QBlock8 + 1)
 		},
 		"SetPart": func() {
-			v.SetPart(make([]float32, QBlock8), v.Len())
+			v.SetPart(GoKernels(), make([]float32, QBlock8), v.Len())
 		},
 		"Args": func() {
 			m.Dot4IntArgs(new(QDotArgs), 0, v, new([TileRows]float32))
@@ -289,13 +293,14 @@ func CheckQVectorPanics(t *testing.T, v QVector) {
 //
 // Revisions:
 //   - 2026-12-23 17:46: initial creation
+//   - 2026-12-25 00:30: QVector.Set and SetPart with a kernel set
 func (m *QMatrix) LastIntArgs() *QDotArgs {
 	var (
 		a QDotArgs
 		x QVector
 	)
 
-	x.Set(make([]float32, m.cols))
+	x.Set(GoKernels(), make([]float32, m.cols))
 	m.Dot4IntArgs(&a, m.rows-TileRows, x, new([TileRows]float32))
 
 	return &a
@@ -417,6 +422,7 @@ func BenchmarkSumQ8(b *testing.B) {
 //
 // Revisions:
 //   - 2026-12-22 13:32: initial creation
+//   - 2026-12-25 00:30: QVector.Set and SetPart with a kernel set
 func BenchmarkQVector(b *testing.B) {
 	for _, n := range []int{BenchC, BenchH} {
 		x := RandomSlice(BenchRng(), n)
@@ -427,8 +433,138 @@ func BenchmarkQVector(b *testing.B) {
 			b.SetBytes(int64(n * BytesPerFloat))
 
 			for b.Loop() {
-				v.Set(x)
+				v.Set(GoKernels(), x)
 			}
 		})
+	}
+}
+
+// TestEncodeBlocks compares the EncodeBlocks kernel of each kernel set with EncodeBlocksGo,
+// bit for bit: random blocks and the special blocks of EncodeBlockCases, for 0 to 96
+// blocks.
+//
+// Revisions:
+//   - 2026-12-25 00:30: initial creation
+func TestEncodeBlocks(t *testing.T) {
+	t.Parallel()
+
+	var (
+		rng   = rand.New(rand.NewPCG(11, 12))
+		cases = EncodeBlockCases()
+	)
+
+	for _, nb := range []int{0, 1, 3, 24, 96} {
+		x := RandomSlice(rng, nb*QBlock8)
+		for b := range nb {
+			copy(x[b*QBlock8:(b+1)*QBlock8], cases[b%len(cases)])
+		}
+
+		for _, k := range AllKernels() {
+			CheckEncodeBlocks(t, k, x)
+		}
+	}
+}
+
+// EncodeCaseCount is the number of blocks of EncodeBlockCases.
+//
+// Revisions:
+//   - 2026-12-25 00:30: initial creation
+const (
+	EncodeCaseCount = 11
+)
+
+// EncodeBlockCases gives blocks with special values: random values (nil, not copied),
+// zeros, subnormal values, values just below and above the smallest maximum with a
+// normal scale (127 * 2^-126), ties of the rounding (scale 1), NaN, +-Inf and large
+// values.
+//
+// Revisions:
+//   - 2026-12-25 00:30: initial creation
+func EncodeBlockCases() [][]float32 {
+	var (
+		low   = float32(127 * math.Pow(2, -126))
+		cases = make([][]float32, 0, EncodeCaseCount)
+	)
+
+	cases = append(cases, nil, make([]float32, QBlock8))
+
+	for _, v := range []float32{1e-40, low * 0.99, low, low * 1.01} {
+		block := make([]float32, QBlock8)
+		for j := range block {
+			block[j] = v * float32(j%7-3) / 3
+		}
+
+		cases = append(cases, block)
+	}
+
+	ties := []float32{127, 0.5, -0.5, 1.5, -1.5, 2.5, -2.5, 126.5, -126.5}
+	cases = append(cases, ties)
+
+	for _, v := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), 1e30} {
+		block := slices.Repeat([]float32{0.25, -7}, QBlock8/2)
+		block[5] = float32(v)
+		cases = append(cases, block)
+	}
+
+	return cases
+}
+
+// CheckEncodeBlocks checks the EncodeBlocks kernel of k against EncodeBlocksGo for x.
+//
+// Revisions:
+//   - 2026-12-25 00:30: initial creation
+func CheckEncodeBlocks(t *testing.T, k *Kernels, x []float32) {
+	t.Helper()
+
+	var (
+		nb     = len(x) / QBlock8
+		q      = make([]byte, len(x))
+		scales = make([]float32, nb)
+		sums   = make([]int32, nb)
+		wq     = make([]byte, len(x))
+		ws     = make([]float32, nb)
+		wsums  = make([]int32, nb)
+	)
+
+	EncodeBlocksGo(wq, ws, wsums, x)
+	k.EncodeBlocks(q, scales, sums, x)
+
+	for b := range nb {
+		var (
+			s, e  = b * QBlock8, (b + 1) * QBlock8
+			bits  = math.Float32bits(scales[b]) == math.Float32bits(ws[b])
+			block = bytes.Equal(q[s:e], wq[s:e])
+		)
+
+		if !bits || sums[b] != wsums[b] || !block {
+			t.Errorf("%s: block %d of %d: scale %v sum %d, want %v %d", k.name, b, nb,
+				scales[b], sums[b], ws[b], wsums[b])
+		}
+	}
+}
+
+// BenchmarkEncodeBlocks measures the EncodeBlocks kernel of each kernel set for the widths
+// of GPT-2 (768 and 3072 values).
+//
+// Revisions:
+//   - 2026-12-25 00:30: initial creation
+func BenchmarkEncodeBlocks(b *testing.B) {
+	for _, k := range AllKernels() {
+		for _, n := range []int{BenchC, BenchH} {
+			var (
+				x      = RandomSlice(BenchRng(), n)
+				q      = make([]byte, n)
+				scales = make([]float32, n/QBlock8)
+				sums   = make([]int32, n/QBlock8)
+			)
+
+			b.Run(k.name+"/"+strconv.Itoa(n), func(b *testing.B) {
+				b.SetBytes(int64(n * BytesPerFloat))
+
+				for b.Loop() {
+					k.EncodeBlocks(q, scales, sums, x)
+				}
+			})
+		}
 	}
 }

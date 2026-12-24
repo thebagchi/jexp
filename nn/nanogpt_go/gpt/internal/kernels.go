@@ -504,6 +504,7 @@ const (
 // Revisions:
 //   - 2026-12-22 13:32: initial creation
 //   - 2026-12-23 19:48: GELU and the Q8 blocks of c_proj in the parts of c_fc
+//   - 2026-12-25 00:30: the EncodeBlocks kernel of the pool (NEON Q8 blocks)
 func (d MatmulDims) IntInput(inp []float32, p Affine) algo.QVector {
 	if !d.pool.intDot || p.q == nil || !p.q.Kind().IntDot() {
 		return algo.QVector{}
@@ -518,7 +519,7 @@ func (d MatmulDims) IntInput(inp []float32, p Affine) algo.QVector {
 	if len(in) > 0 && len(s.aheadOf) == len(in) && &s.aheadOf[0] == &in[0] {
 		s.acts, s.ahead = s.ahead, s.acts
 	} else {
-		s.acts.Set(in)
+		s.acts.Set(d.pool.kern, in)
 	}
 
 	s.aheadOf = nil
@@ -538,6 +539,7 @@ func (d MatmulDims) IntInput(inp []float32, p Affine) algo.QVector {
 // Revisions:
 //   - 2026-12-23 19:48: initial creation
 //   - 2026-12-24 07:15: guided parts for the matmul of few rows (ParallelForGuided)
+//   - 2026-12-25 00:30: the EncodeBlocks kernel of the pool (NEON Q8 blocks)
 func (d MatmulDims) ForwardGelu(out, gelu, inp []float32, p Affine) {
 	if d.n >= TileRows*d.pool.threads || d.oc%algo.QBlock8 != 0 {
 		d.Forward(out, inp, p)
@@ -573,7 +575,7 @@ func (d MatmulDims) ForwardGelu(out, gelu, inp []float32, p Affine) {
 			d.pool.kern.GeluForward(g, r)
 
 			if ahead {
-				s.ahead.SetPart(g, i*d.oc+sp.start)
+				s.ahead.SetPart(d.pool.kern, g, i*d.oc+sp.start)
 			}
 		}
 	})

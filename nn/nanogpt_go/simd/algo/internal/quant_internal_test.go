@@ -492,6 +492,7 @@ func BenchDot4Ints(b *testing.B, k *Kernels, m *QMatrix, x []float32) {
 // Revisions:
 //   - 2026-12-22 13:32: initial creation
 //   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
+//   - 2026-12-25 00:30: QVector.Set and SetPart with a kernel set
 func BenchDot4Int(b *testing.B, k *Kernels, m *QMatrix, x []float32) {
 	b.Helper()
 
@@ -510,7 +511,7 @@ func BenchDot4Int(b *testing.B, k *Kernels, m *QMatrix, x []float32) {
 		b.SetBytes(int64(len(m.q) + BytesPerFloat*len(m.scales)))
 
 		for b.Loop() {
-			v.Set(x)
+			v.Set(GoKernels(), x)
 
 			for r := 0; r+TileRows <= m.rows; r += TileRows {
 				m.Dot4IntArgs(&a, r, v, &sums)
@@ -551,6 +552,7 @@ func BenchmarkPackInt(b *testing.B) {
 // Revisions:
 //   - 2026-12-23 22:08: initial creation
 //   - 2026-12-24 07:15: packed Q8 rows for the integer dot products
+//   - 2026-12-25 00:30: QVector.Set and SetPart with a kernel set
 func TestPackInt(t *testing.T) {
 	t.Parallel()
 
@@ -576,7 +578,7 @@ func TestPackInt(t *testing.T) {
 
 		var v QVector
 
-		v.Set(RandomSlice(rng, cols))
+		v.Set(GoKernels(), RandomSlice(rng, cols))
 
 		p := *m
 		p.PackInt()
