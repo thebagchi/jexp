@@ -39,24 +39,6 @@
 // compiler or, for BYTE macros, as zig cc.
 
 
-// _mm_blend_pd
-//
-//      __m128d _mm_blend_pd(__m128d a, __m128d b, const int imm8)
-//      SSE4.1: blendpd xmm, xmm, imm8
-//      dst: an X register; it gets the result
-//      b: an X register
-#define SSE41_MM_BLEND_PD(dst, b) MOVAPD b, dst
-
-
-// _mm_blend_pd
-//
-//      __m128d _mm_blend_pd(__m128d a, __m128d b, const int imm8)
-//      SSE4.1: blendpd xmm, xmm, imm8
-//      dst: an X register; it gets the result
-//      b: an X register
-#define SSE41_MM_BLEND_PD_VEX(dst, b) VMOVAPD b, dst
-
-
 // _mm_blend_ps
 //
 //      __m128 _mm_blend_ps(__m128 a, __m128 b, const int imm8)

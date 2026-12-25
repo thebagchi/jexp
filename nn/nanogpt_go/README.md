@@ -589,6 +589,15 @@ For the descriptions, refer to the Intel Intrinsics Guide and to the Arm documen
 The comment of each Intel macro lists the CPU features of the intrinsic.
 If the code of the macro needs one more feature, the comment has a line with the word CAUTION.
 
+The generator makes sure that each macro uses all the parameters of its intrinsic.
+For some constants, the compiler writes a simpler instruction without the constant. For example, `_mm_shuffle_pd(a, b, 3)` becomes `unpckhpd`.
+The compiler can also write incorrect code. For example, gcc-13 does not use `a` in `_mm_mask3_fmadd_sd(a, b, c, k)`.
+When the code does not use a parameter, the generator compiles the intrinsic again, first with other constants, then with clang-14.
+It keeps the new code only if the code uses all the parameters and has only the instructions that the Intel data gives for the intrinsic.
+For some intrinsics, the value of a constant selects the instruction. For example, `_mm_prefetch(p, 3)` is `prefetcht0` and `_mm_prefetch(p, 2)` is `prefetcht1`.
+If the constant has a width of 3 bits or less, the generator writes one macro for each value, with the value at the end of the name: `SSE_MM_PREFETCH_3(p)` is `PREFETCHT0 p`.
+If no compile gives such code, the intrinsic has no macro, and `skipped.txt` gives the parameter that the code does not use.
+
 The generator reads 3 data files in `simd/gen/data/`.
 The repository does not have these files, because the terms of Intel and Arm do not allow copies.
 

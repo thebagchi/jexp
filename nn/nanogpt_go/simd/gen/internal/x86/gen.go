@@ -46,6 +46,7 @@ func NewGen(log io.Writer, o core.Options) *Gen {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-25 15:30: compile again the units whose code drops a parameter
 func (g *Gen) Analyze(ctx context.Context) error {
 	all, err := LoadIntel(g.o.Intel())
 	if err != nil {
@@ -61,6 +62,7 @@ func (g *Gen) Analyze(ctx context.Context) error {
 	)
 	maps.Copy(code, g.Compile(ctx, "wide", wide))
 	_, _ = fmt.Fprintf(g.log, "intel: %d units compiled with more features\n", len(wide))
+	maps.Copy(code, g.RetryDropped(ctx))
 	Report(g.log, g.units, code)
 
 	if g.table, err = LoadGoTable(ctx, g.o.Work()); err != nil {

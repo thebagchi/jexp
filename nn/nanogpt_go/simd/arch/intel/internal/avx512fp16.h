@@ -7256,24 +7256,6 @@
         BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask3_fmadd_sh
-//
-//      __m128h _mm_mask3_fmadd_sh(__m128h a, __m128h b, __m128h c, __mmask8 k)
-//      AVX512_FP16: vfmadd132sh xmm {k}, xmm, xmm; vfmadd213sh xmm {k}, xmm, xmm; vfmadd231sh xmm {k}, xmm, xmm
-//      The Go assembler has no form of vfmadd231sh, so the macro writes the
-//      machine code with BYTE and takes register numbers.
-//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//      c: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//      k: the number of a K register, 1 to 7
-#define AVX512FP16_MM_MASK3_FMADD_SH(b, c, k)                                    \
-        BYTE $0x62                                                               \
-        BYTE $(0xf6 ^ ((((c)>>3)&1)*0x80) ^ ((((c)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
-        BYTE $(0x7d ^ (((c)&15)<<3))                                             \
-        BYTE $(0x08 ^ (((c)&16)>>1) ^ ((k)&7))                                   \
-        BYTE $0xb9                                                               \
-        BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
-
-
 // _mm_maskz_fmadd_sh
 //
 //      __m128h _mm_maskz_fmadd_sh(__mmask8 k, __m128h a, __m128h b, __m128h c)
@@ -7334,27 +7316,6 @@
         BYTE $(0x18 ^ ((k)&7) ^ (((c)&16)>>1) ^ (((rounding)&3)<<5))             \
         BYTE $0x99                                                               \
         BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
-
-
-// _mm_mask3_fmadd_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
-// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
-// as MXCSR says.
-//
-//      __m128h _mm_mask3_fmadd_round_sh(__m128h a, __m128h b, __m128h c, __mmask8 k, const int rounding)
-//      AVX512_FP16: vfmadd132sh xmm {k}, xmm, xmm {er}; vfmadd213sh xmm {k}, xmm, xmm {er}; vfmadd231sh xmm {k}, xmm, xmm {er}
-//      The Go assembler has no form of vfmadd231sh, so the macro writes the
-//      machine code with BYTE and takes register numbers.
-//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//      c: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//      k: the number of a K register, 1 to 7
-//      rounding: the rounding as a number: 0 to nearest, 1 down, 2 up, 3 toward zero (all with SAE)
-#define AVX512FP16_MM_MASK3_FMADD_ROUND_SH(b, c, k, rounding)                    \
-        BYTE $0x62                                                               \
-        BYTE $(0xf6 ^ ((((c)>>3)&1)*0x80) ^ ((((c)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
-        BYTE $(0x7d ^ (((c)&15)<<3))                                             \
-        BYTE $(0x18 ^ (((c)&16)>>1) ^ ((k)&7) ^ (((rounding)&3)<<5))             \
-        BYTE $0xb9                                                               \
-        BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
 // _mm_maskz_fmadd_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
@@ -7578,24 +7539,6 @@
         BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask3_fnmadd_sh
-//
-//      __m128h _mm_mask3_fnmadd_sh(__m128h a, __m128h b, __m128h c, __mmask8 k)
-//      AVX512_FP16: vfnmadd132sh xmm {k}, xmm, xmm; vfnmadd213sh xmm {k}, xmm, xmm; vfnmadd231sh xmm {k}, xmm, xmm
-//      The Go assembler has no form of vfnmadd231sh, so the macro writes the
-//      machine code with BYTE and takes register numbers.
-//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//      c: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//      k: the number of a K register, 1 to 7
-#define AVX512FP16_MM_MASK3_FNMADD_SH(b, c, k)                                   \
-        BYTE $0x62                                                               \
-        BYTE $(0xf6 ^ ((((c)>>3)&1)*0x80) ^ ((((c)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
-        BYTE $(0x7d ^ (((c)&15)<<3))                                             \
-        BYTE $(0x08 ^ (((c)&16)>>1) ^ ((k)&7))                                   \
-        BYTE $0xbd                                                               \
-        BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
-
-
 // _mm_maskz_fnmadd_sh
 //
 //      __m128h _mm_maskz_fnmadd_sh(__mmask8 k, __m128h a, __m128h b, __m128h c)
@@ -7656,27 +7599,6 @@
         BYTE $(0x18 ^ ((k)&7) ^ (((c)&16)>>1) ^ (((rounding)&3)<<5))             \
         BYTE $0x9d                                                               \
         BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
-
-
-// _mm_mask3_fnmadd_round_sh: The rounding parameter rounds to nearest, down, up or toward
-// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
-// rounds as MXCSR says.
-//
-//      __m128h _mm_mask3_fnmadd_round_sh(__m128h a, __m128h b, __m128h c, __mmask8 k, const int rounding)
-//      AVX512_FP16: vfnmadd132sh xmm {k}, xmm, xmm {er}; vfnmadd213sh xmm {k}, xmm, xmm {er}; vfnmadd231sh xmm {k}, xmm, xmm {er}
-//      The Go assembler has no form of vfnmadd231sh, so the macro writes the
-//      machine code with BYTE and takes register numbers.
-//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//      c: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//      k: the number of a K register, 1 to 7
-//      rounding: the rounding as a number: 0 to nearest, 1 down, 2 up, 3 toward zero (all with SAE)
-#define AVX512FP16_MM_MASK3_FNMADD_ROUND_SH(b, c, k, rounding)                   \
-        BYTE $0x62                                                               \
-        BYTE $(0xf6 ^ ((((c)>>3)&1)*0x80) ^ ((((c)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
-        BYTE $(0x7d ^ (((c)&15)<<3))                                             \
-        BYTE $(0x18 ^ (((c)&16)>>1) ^ ((k)&7) ^ (((rounding)&3)<<5))             \
-        BYTE $0xbd                                                               \
-        BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
 // _mm_maskz_fnmadd_round_sh: The rounding parameter rounds to nearest, down, up or toward
@@ -7900,24 +7822,6 @@
         BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask3_fmsub_sh
-//
-//      __m128h _mm_mask3_fmsub_sh(__m128h a, __m128h b, __m128h c, __mmask8 k)
-//      AVX512_FP16: vfmsub132sh xmm {k}, xmm, xmm; vfmsub213sh xmm {k}, xmm, xmm; vfmsub231sh xmm {k}, xmm, xmm
-//      The Go assembler has no form of vfmsub231sh, so the macro writes the
-//      machine code with BYTE and takes register numbers.
-//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//      c: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//      k: the number of a K register, 1 to 7
-#define AVX512FP16_MM_MASK3_FMSUB_SH(b, c, k)                                    \
-        BYTE $0x62                                                               \
-        BYTE $(0xf6 ^ ((((c)>>3)&1)*0x80) ^ ((((c)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
-        BYTE $(0x7d ^ (((c)&15)<<3))                                             \
-        BYTE $(0x08 ^ (((c)&16)>>1) ^ ((k)&7))                                   \
-        BYTE $0xbb                                                               \
-        BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
-
-
 // _mm_maskz_fmsub_sh
 //
 //      __m128h _mm_maskz_fmsub_sh(__mmask8 k, __m128h a, __m128h b, __m128h c)
@@ -7978,27 +7882,6 @@
         BYTE $(0x18 ^ ((k)&7) ^ (((c)&16)>>1) ^ (((rounding)&3)<<5))             \
         BYTE $0x9b                                                               \
         BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
-
-
-// _mm_mask3_fmsub_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
-// RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round rounds
-// as MXCSR says.
-//
-//      __m128h _mm_mask3_fmsub_round_sh(__m128h a, __m128h b, __m128h c, __mmask8 k, const int rounding)
-//      AVX512_FP16: vfmsub132sh xmm {k}, xmm, xmm {er}; vfmsub213sh xmm {k}, xmm, xmm {er}; vfmsub231sh xmm {k}, xmm, xmm {er}
-//      The Go assembler has no form of vfmsub231sh, so the macro writes the
-//      machine code with BYTE and takes register numbers.
-//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//      c: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//      k: the number of a K register, 1 to 7
-//      rounding: the rounding as a number: 0 to nearest, 1 down, 2 up, 3 toward zero (all with SAE)
-#define AVX512FP16_MM_MASK3_FMSUB_ROUND_SH(b, c, k, rounding)                    \
-        BYTE $0x62                                                               \
-        BYTE $(0xf6 ^ ((((c)>>3)&1)*0x80) ^ ((((c)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
-        BYTE $(0x7d ^ (((c)&15)<<3))                                             \
-        BYTE $(0x18 ^ (((c)&16)>>1) ^ ((k)&7) ^ (((rounding)&3)<<5))             \
-        BYTE $0xbb                                                               \
-        BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
 // _mm_maskz_fmsub_round_sh: The rounding parameter rounds to nearest, down, up or toward zero:
@@ -8222,24 +8105,6 @@
         BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
 
 
-// _mm_mask3_fnmsub_sh
-//
-//      __m128h _mm_mask3_fnmsub_sh(__m128h a, __m128h b, __m128h c, __mmask8 k)
-//      AVX512_FP16: vfnmsub132sh xmm {k}, xmm, xmm; vfnmsub213sh xmm {k}, xmm, xmm; vfnmsub231sh xmm {k}, xmm, xmm
-//      The Go assembler has no form of vfnmsub231sh, so the macro writes the
-//      machine code with BYTE and takes register numbers.
-//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//      c: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//      k: the number of a K register, 1 to 7
-#define AVX512FP16_MM_MASK3_FNMSUB_SH(b, c, k)                                   \
-        BYTE $0x62                                                               \
-        BYTE $(0xf6 ^ ((((c)>>3)&1)*0x80) ^ ((((c)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
-        BYTE $(0x7d ^ (((c)&15)<<3))                                             \
-        BYTE $(0x08 ^ (((c)&16)>>1) ^ ((k)&7))                                   \
-        BYTE $0xbf                                                               \
-        BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
-
-
 // _mm_maskz_fnmsub_sh
 //
 //      __m128h _mm_maskz_fnmsub_sh(__mmask8 k, __m128h a, __m128h b, __m128h c)
@@ -8300,27 +8165,6 @@
         BYTE $(0x18 ^ ((k)&7) ^ (((c)&16)>>1) ^ (((rounding)&3)<<5))             \
         BYTE $0x9f                                                               \
         BYTE $(0xc0 ^ (((a)&7)<<3) ^ ((b)&7))
-
-
-// _mm_mask3_fnmsub_round_sh: The rounding parameter rounds to nearest, down, up or toward
-// zero: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (0 to 3 in a BYTE macro); the macro without _round
-// rounds as MXCSR says.
-//
-//      __m128h _mm_mask3_fnmsub_round_sh(__m128h a, __m128h b, __m128h c, __mmask8 k, const int rounding)
-//      AVX512_FP16: vfnmsub132sh xmm {k}, xmm, xmm {er}; vfnmsub213sh xmm {k}, xmm, xmm {er}; vfnmsub231sh xmm {k}, xmm, xmm {er}
-//      The Go assembler has no form of vfnmsub231sh, so the macro writes the
-//      machine code with BYTE and takes register numbers.
-//      b: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3)
-//      c: the number of a vector register, 0 to 31 (3 means X3, Y3 or Z3); it gets the result
-//      k: the number of a K register, 1 to 7
-//      rounding: the rounding as a number: 0 to nearest, 1 down, 2 up, 3 toward zero (all with SAE)
-#define AVX512FP16_MM_MASK3_FNMSUB_ROUND_SH(b, c, k, rounding)                   \
-        BYTE $0x62                                                               \
-        BYTE $(0xf6 ^ ((((c)>>3)&1)*0x80) ^ ((((c)>>4)&1)*0x10) ^ (((b)&24)<<2)) \
-        BYTE $(0x7d ^ (((c)&15)<<3))                                             \
-        BYTE $(0x18 ^ (((c)&16)>>1) ^ ((k)&7) ^ (((rounding)&3)<<5))             \
-        BYTE $0xbf                                                               \
-        BYTE $(0xc0 ^ (((c)&7)<<3) ^ ((b)&7))
 
 
 // _mm_maskz_fnmsub_round_sh: The rounding parameter rounds to nearest, down, up or toward

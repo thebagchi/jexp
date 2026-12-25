@@ -83,15 +83,19 @@ func LoadIntel(path string) ([]*Intrinsic, error) {
 }
 
 // The values of the Intel data that the generator tests: a true attribute, the void
-// type, and the immediate types of an index scale and of a rounding control.
+// type, and the immediate types of an index scale, of a rounding control, and of the two
+// parts of the immediate of getmant.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-25 15:30: the immediate types of getmant
 const (
-	DataTrue = "TRUE"
-	TypeVoid = "void"
-	ImmScale = "_MM_INDEX_SCALE"
-	ImmRound = "_MM_FROUND"
+	DataTrue    = "TRUE"
+	TypeVoid    = "void"
+	ImmScale    = "_MM_INDEX_SCALE"
+	ImmRound    = "_MM_FROUND"
+	ImmMantNorm = "_MM_MANTISSA_NORM"
+	ImmMantSign = "_MM_MANTISSA_SIGN"
 )
 
 // IntrinsicOf converts an <intrinsic> element.

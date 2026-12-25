@@ -43,6 +43,34 @@
 //
 //      void _mm_prefetch(char const* p, int i)
 //      PRFCHW: prefetchw m8; prefetchnta m8; prefetcht0 m8; prefetcht1 m8; prefetcht2 m8
+//      i is 0: the instruction depends on i, so each value has its own macro
 //      p: a memory operand, such as (SI) or 16(SI)(CX*4)
-#define PRFCHW_MM_PREFETCH(p) PREFETCHT0 p
+#define PRFCHW_MM_PREFETCH_0(p) PREFETCHNTA p
+
+
+// _mm_prefetch
+//
+//      void _mm_prefetch(char const* p, int i)
+//      PRFCHW: prefetchw m8; prefetchnta m8; prefetcht0 m8; prefetcht1 m8; prefetcht2 m8
+//      i is 1: the instruction depends on i, so each value has its own macro
+//      p: a memory operand, such as (SI) or 16(SI)(CX*4)
+#define PRFCHW_MM_PREFETCH_1(p) PREFETCHT2 p
+
+
+// _mm_prefetch
+//
+//      void _mm_prefetch(char const* p, int i)
+//      PRFCHW: prefetchw m8; prefetchnta m8; prefetcht0 m8; prefetcht1 m8; prefetcht2 m8
+//      i is 2: the instruction depends on i, so each value has its own macro
+//      p: a memory operand, such as (SI) or 16(SI)(CX*4)
+#define PRFCHW_MM_PREFETCH_2(p) PREFETCHT1 p
+
+
+// _mm_prefetch
+//
+//      void _mm_prefetch(char const* p, int i)
+//      PRFCHW: prefetchw m8; prefetchnta m8; prefetcht0 m8; prefetcht1 m8; prefetcht2 m8
+//      i is 3: the instruction depends on i, so each value has its own macro
+//      p: a memory operand, such as (SI) or 16(SI)(CX*4)
+#define PRFCHW_MM_PREFETCH_3(p) PREFETCHT0 p
 

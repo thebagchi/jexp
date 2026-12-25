@@ -5117,7 +5117,8 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512F_MM_MASK_SHUFFLE_PD(src, k, a, b) VUNPCKHPD b, a, k, src
+//      imm8: a constant
+#define AVX512F_MM_MASK_SHUFFLE_PD(src, k, a, b, imm8) VSHUFPD $(imm8), b, a, k, src
 
 
 // _mm_maskz_shuffle_pd
@@ -5128,7 +5129,8 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512F_MM_MASKZ_SHUFFLE_PD(dst, k, a, b) VUNPCKHPD.Z b, a, k, dst
+//      imm8: a constant
+#define AVX512F_MM_MASKZ_SHUFFLE_PD(dst, k, a, b, imm8) VSHUFPD.Z $(imm8), b, a, k, dst
 
 
 // _mm256_mask_shuffle_ps
@@ -13534,21 +13536,23 @@
 //
 //      __m128d _mm_mask3_fmadd_round_sd(__m128d a, __m128d b, __m128d c, __mmask8 k, int rounding)
 //      AVX512F: vfmadd132sd xmm {k}, xmm, xmm {er}; vfmadd213sd xmm {k}, xmm, xmm {er}; vfmadd231sd xmm {k}, xmm, xmm {er}
+//      a: an X register
 //      b: an X register
 //      c: an X register; it gets the result
 //      k: a K register
 //      rounding: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (round to nearest, down, up, toward zero)
-#define AVX512F_MM_MASK3_FMADD_ROUND_SD(b, c, k, rounding) VFMADD231SD.rounding b, c, k, c
+#define AVX512F_MM_MASK3_FMADD_ROUND_SD(a, b, c, k, rounding) VFMADD231SD.rounding b, a, k, c
 
 
 // _mm_mask3_fmadd_sd
 //
 //      __m128d _mm_mask3_fmadd_sd(__m128d a, __m128d b, __m128d c, __mmask8 k)
 //      AVX512F: vfmadd132sd xmm {k}, xmm, xmm; vfmadd213sd xmm {k}, xmm, xmm; vfmadd231sd xmm {k}, xmm, xmm
+//      a: an X register
 //      b: an X register
 //      c: an X register; it gets the result
 //      k: a K register
-#define AVX512F_MM_MASK3_FMADD_SD(b, c, k) VFMADD231SD b, c, k, c
+#define AVX512F_MM_MASK3_FMADD_SD(a, b, c, k) VFMADD231SD b, a, k, c
 
 
 // _mm_mask_fmadd_round_sd: The rounding parameter rounds to nearest, down, up or toward zero:
@@ -13607,21 +13611,23 @@
 //
 //      __m128 _mm_mask3_fmadd_round_ss(__m128 a, __m128 b, __m128 c, __mmask8 k, int rounding)
 //      AVX512F: vfmadd132ss xmm {k}, xmm, xmm {er}; vfmadd213ss xmm {k}, xmm, xmm {er}; vfmadd231ss xmm {k}, xmm, xmm {er}
+//      a: an X register
 //      b: an X register
 //      c: an X register; it gets the result
 //      k: a K register
 //      rounding: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (round to nearest, down, up, toward zero)
-#define AVX512F_MM_MASK3_FMADD_ROUND_SS(b, c, k, rounding) VFMADD231SS.rounding b, c, k, c
+#define AVX512F_MM_MASK3_FMADD_ROUND_SS(a, b, c, k, rounding) VFMADD231SS.rounding b, a, k, c
 
 
 // _mm_mask3_fmadd_ss
 //
 //      __m128 _mm_mask3_fmadd_ss(__m128 a, __m128 b, __m128 c, __mmask8 k)
 //      AVX512F: vfmadd132ss xmm {k}, xmm, xmm; vfmadd213ss xmm {k}, xmm, xmm; vfmadd231ss xmm {k}, xmm, xmm
+//      a: an X register
 //      b: an X register
 //      c: an X register; it gets the result
 //      k: a K register
-#define AVX512F_MM_MASK3_FMADD_SS(b, c, k) VFMADD231SS b, c, k, c
+#define AVX512F_MM_MASK3_FMADD_SS(a, b, c, k) VFMADD231SS b, a, k, c
 
 
 // _mm_fmadd_round_ss: The rounding parameter rounds to nearest, down, up or toward zero:
@@ -13952,21 +13958,23 @@
 //
 //      __m128d _mm_mask3_fmsub_round_sd(__m128d a, __m128d b, __m128d c, __mmask8 k, int rounding)
 //      AVX512F: vfmsub132sd xmm {k}, xmm, xmm {er}; vfmsub213sd xmm {k}, xmm, xmm {er}; vfmsub231sd xmm {k}, xmm, xmm {er}
+//      a: an X register
 //      b: an X register
 //      c: an X register; it gets the result
 //      k: a K register
 //      rounding: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (round to nearest, down, up, toward zero)
-#define AVX512F_MM_MASK3_FMSUB_ROUND_SD(b, c, k, rounding) VFMSUB231SD.rounding b, c, k, c
+#define AVX512F_MM_MASK3_FMSUB_ROUND_SD(a, b, c, k, rounding) VFMSUB231SD.rounding b, a, k, c
 
 
 // _mm_mask3_fmsub_sd
 //
 //      __m128d _mm_mask3_fmsub_sd(__m128d a, __m128d b, __m128d c, __mmask8 k)
 //      AVX512F: vfmsub132sd xmm {k}, xmm, xmm; vfmsub213sd xmm {k}, xmm, xmm; vfmsub231sd xmm {k}, xmm, xmm
+//      a: an X register
 //      b: an X register
 //      c: an X register; it gets the result
 //      k: a K register
-#define AVX512F_MM_MASK3_FMSUB_SD(b, c, k) VFMSUB231SD b, c, k, c
+#define AVX512F_MM_MASK3_FMSUB_SD(a, b, c, k) VFMSUB231SD b, a, k, c
 
 
 // _mm_mask_fmsub_round_sd: The rounding parameter rounds to nearest, down, up or toward zero:
@@ -14038,21 +14046,23 @@
 //
 //      __m128 _mm_mask3_fmsub_round_ss(__m128 a, __m128 b, __m128 c, __mmask8 k, int rounding)
 //      AVX512F: vfmsub132ss xmm {k}, xmm, xmm {er}; vfmsub213ss xmm {k}, xmm, xmm {er}; vfmsub231ss xmm {k}, xmm, xmm {er}
+//      a: an X register
 //      b: an X register
 //      c: an X register; it gets the result
 //      k: a K register
 //      rounding: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (round to nearest, down, up, toward zero)
-#define AVX512F_MM_MASK3_FMSUB_ROUND_SS(b, c, k, rounding) VFMSUB231SS.rounding b, c, k, c
+#define AVX512F_MM_MASK3_FMSUB_ROUND_SS(a, b, c, k, rounding) VFMSUB231SS.rounding b, a, k, c
 
 
 // _mm_mask3_fmsub_ss
 //
 //      __m128 _mm_mask3_fmsub_ss(__m128 a, __m128 b, __m128 c, __mmask8 k)
 //      AVX512F: vfmsub132ss xmm {k}, xmm, xmm; vfmsub213ss xmm {k}, xmm, xmm; vfmsub231ss xmm {k}, xmm, xmm
+//      a: an X register
 //      b: an X register
 //      c: an X register; it gets the result
 //      k: a K register
-#define AVX512F_MM_MASK3_FMSUB_SS(b, c, k) VFMSUB231SS b, c, k, c
+#define AVX512F_MM_MASK3_FMSUB_SS(a, b, c, k) VFMSUB231SS b, a, k, c
 
 
 // _mm_mask_fmsub_round_ss: The rounding parameter rounds to nearest, down, up or toward zero:
@@ -14370,21 +14380,23 @@
 //
 //      __m128d _mm_mask3_fnmadd_round_sd(__m128d a, __m128d b, __m128d c, __mmask8 k, int rounding)
 //      AVX512F: vfnmadd132sd xmm {k}, xmm, xmm {er}; vfnmadd213sd xmm {k}, xmm, xmm {er}; vfnmadd231sd xmm {k}, xmm, xmm {er}
+//      a: an X register
 //      b: an X register
 //      c: an X register; it gets the result
 //      k: a K register
 //      rounding: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (round to nearest, down, up, toward zero)
-#define AVX512F_MM_MASK3_FNMADD_ROUND_SD(b, c, k, rounding) VFNMADD231SD.rounding b, c, k, c
+#define AVX512F_MM_MASK3_FNMADD_ROUND_SD(a, b, c, k, rounding) VFNMADD231SD.rounding b, a, k, c
 
 
 // _mm_mask3_fnmadd_sd
 //
 //      __m128d _mm_mask3_fnmadd_sd(__m128d a, __m128d b, __m128d c, __mmask8 k)
 //      AVX512F: vfnmadd132sd xmm {k}, xmm, xmm; vfnmadd213sd xmm {k}, xmm, xmm; vfnmadd231sd xmm {k}, xmm, xmm
+//      a: an X register
 //      b: an X register
 //      c: an X register; it gets the result
 //      k: a K register
-#define AVX512F_MM_MASK3_FNMADD_SD(b, c, k) VFNMADD231SD b, c, k, c
+#define AVX512F_MM_MASK3_FNMADD_SD(a, b, c, k) VFNMADD231SD b, a, k, c
 
 
 // _mm_mask_fnmadd_round_sd: The rounding parameter rounds to nearest, down, up or toward zero:
@@ -14456,21 +14468,23 @@
 //
 //      __m128 _mm_mask3_fnmadd_round_ss(__m128 a, __m128 b, __m128 c, __mmask8 k, int rounding)
 //      AVX512F: vfnmadd132ss xmm {k}, xmm, xmm {er}; vfnmadd213ss xmm {k}, xmm, xmm {er}; vfnmadd231ss xmm {k}, xmm, xmm {er}
+//      a: an X register
 //      b: an X register
 //      c: an X register; it gets the result
 //      k: a K register
 //      rounding: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (round to nearest, down, up, toward zero)
-#define AVX512F_MM_MASK3_FNMADD_ROUND_SS(b, c, k, rounding) VFNMADD231SS.rounding b, c, k, c
+#define AVX512F_MM_MASK3_FNMADD_ROUND_SS(a, b, c, k, rounding) VFNMADD231SS.rounding b, a, k, c
 
 
 // _mm_mask3_fnmadd_ss
 //
 //      __m128 _mm_mask3_fnmadd_ss(__m128 a, __m128 b, __m128 c, __mmask8 k)
 //      AVX512F: vfnmadd132ss xmm {k}, xmm, xmm; vfnmadd213ss xmm {k}, xmm, xmm; vfnmadd231ss xmm {k}, xmm, xmm
+//      a: an X register
 //      b: an X register
 //      c: an X register; it gets the result
 //      k: a K register
-#define AVX512F_MM_MASK3_FNMADD_SS(b, c, k) VFNMADD231SS b, c, k, c
+#define AVX512F_MM_MASK3_FNMADD_SS(a, b, c, k) VFNMADD231SS b, a, k, c
 
 
 // _mm_mask_fnmadd_round_ss: The rounding parameter rounds to nearest, down, up or toward zero:
@@ -14592,21 +14606,23 @@
 //
 //      __m128d _mm_mask3_fnmsub_round_sd(__m128d a, __m128d b, __m128d c, __mmask8 k, int rounding)
 //      AVX512F: vfnmsub132sd xmm {k}, xmm, xmm {er}; vfnmsub213sd xmm {k}, xmm, xmm {er}; vfnmsub231sd xmm {k}, xmm, xmm {er}
+//      a: an X register
 //      b: an X register
 //      c: an X register; it gets the result
 //      k: a K register
 //      rounding: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (round to nearest, down, up, toward zero)
-#define AVX512F_MM_MASK3_FNMSUB_ROUND_SD(b, c, k, rounding) VFNMSUB231SD.rounding b, c, k, c
+#define AVX512F_MM_MASK3_FNMSUB_ROUND_SD(a, b, c, k, rounding) VFNMSUB231SD.rounding b, a, k, c
 
 
 // _mm_mask3_fnmsub_sd
 //
 //      __m128d _mm_mask3_fnmsub_sd(__m128d a, __m128d b, __m128d c, __mmask8 k)
 //      AVX512F: vfnmsub132sd xmm {k}, xmm, xmm; vfnmsub213sd xmm {k}, xmm, xmm; vfnmsub231sd xmm {k}, xmm, xmm
+//      a: an X register
 //      b: an X register
 //      c: an X register; it gets the result
 //      k: a K register
-#define AVX512F_MM_MASK3_FNMSUB_SD(b, c, k) VFNMSUB231SD b, c, k, c
+#define AVX512F_MM_MASK3_FNMSUB_SD(a, b, c, k) VFNMSUB231SD b, a, k, c
 
 
 // _mm_mask_fnmsub_round_sd: The rounding parameter rounds to nearest, down, up or toward zero:
@@ -14678,21 +14694,23 @@
 //
 //      __m128 _mm_mask3_fnmsub_round_ss(__m128 a, __m128 b, __m128 c, __mmask8 k, int rounding)
 //      AVX512F: vfnmsub132ss xmm {k}, xmm, xmm {er}; vfnmsub213ss xmm {k}, xmm, xmm {er}; vfnmsub231ss xmm {k}, xmm, xmm {er}
+//      a: an X register
 //      b: an X register
 //      c: an X register; it gets the result
 //      k: a K register
 //      rounding: RN_SAE, RD_SAE, RU_SAE or RZ_SAE (round to nearest, down, up, toward zero)
-#define AVX512F_MM_MASK3_FNMSUB_ROUND_SS(b, c, k, rounding) VFNMSUB231SS.rounding b, c, k, c
+#define AVX512F_MM_MASK3_FNMSUB_ROUND_SS(a, b, c, k, rounding) VFNMSUB231SS.rounding b, a, k, c
 
 
 // _mm_mask3_fnmsub_ss
 //
 //      __m128 _mm_mask3_fnmsub_ss(__m128 a, __m128 b, __m128 c, __mmask8 k)
 //      AVX512F: vfnmsub132ss xmm {k}, xmm, xmm; vfnmsub213ss xmm {k}, xmm, xmm; vfnmsub231ss xmm {k}, xmm, xmm
+//      a: an X register
 //      b: an X register
 //      c: an X register; it gets the result
 //      k: a K register
-#define AVX512F_MM_MASK3_FNMSUB_SS(b, c, k) VFNMSUB231SS b, c, k, c
+#define AVX512F_MM_MASK3_FNMSUB_SS(a, b, c, k) VFNMSUB231SS b, a, k, c
 
 
 // _mm_mask_fnmsub_round_ss: The rounding parameter rounds to nearest, down, up or toward zero:
@@ -19500,36 +19518,6 @@
         MOVBLZX k1_b, k1                                         \
         KMOVW k1, t0                                             \
         VCMPSS $(imm8), b, a, t0, k
-
-
-// _mm_comi_round_sd: Pass SAE as sae to suppress all floating-point exceptions.
-//
-//      int _mm_comi_round_sd(__m128d a, __m128d b, const int imm8, const int sae)
-//      AVX512F: vcomisd xmm, xmm {sae}
-//      k: a general register; it gets the result
-//      k_b: the byte register of k (the same register); the macro overwrites it
-//      a: an X register
-//      b: an X register
-//      sae: SAE (suppress all exceptions)
-#define AVX512F_MM_COMI_ROUND_SD(k, k_b, a, b, sae) \
-        XORL k, k                                   \
-        VCOMISD.sae a, b                            \
-        SETLS k_b
-
-
-// _mm_comi_round_ss: Pass SAE as sae to suppress all floating-point exceptions.
-//
-//      int _mm_comi_round_ss(__m128 a, __m128 b, const int imm8, const int sae)
-//      AVX512F: vcomiss xmm, xmm {sae}; vucomiss xmm, xmm {sae}
-//      k: a general register; it gets the result
-//      k_b: the byte register of k (the same register); the macro overwrites it
-//      a: an X register
-//      b: an X register
-//      sae: SAE (suppress all exceptions)
-#define AVX512F_MM_COMI_ROUND_SS(k, k_b, a, b, sae) \
-        XORL k, k                                   \
-        VCOMISS.sae a, b                            \
-        SETLS k_b
 
 
 // _mm512_cmplt_epi32_mask

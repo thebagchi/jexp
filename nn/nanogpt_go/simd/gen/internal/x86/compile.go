@@ -364,10 +364,11 @@ func StripComment(line string) string {
 }
 
 // NormalSpace gives the instruction with one space after the mnemonic and none around
-// the commas.
+// the commas, and no space before a { (clang writes xmm2 {k1}, gcc xmm2{k1}).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-25 15:30: no space before {, for the masks of clang-14
 func NormalSpace(line string) string {
 	f := strings.Fields(strings.TrimSpace(line))
 	if len(f) == 0 {
@@ -376,6 +377,7 @@ func NormalSpace(line string) string {
 
 	rest := strings.Join(f[1:], " ")
 	rest = strings.ReplaceAll(rest, ", ", ",")
+	rest = strings.ReplaceAll(rest, " {", "{")
 
 	if rest == "" {
 		return f[0]

@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
@@ -46,6 +47,7 @@ func FileOf(feature string) string {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
+//   - 2026-12-25 16:00: the note of a split unit
 func ViewOf(m Macro) core.MacroView {
 	var (
 		in = m.unit.in
@@ -63,6 +65,11 @@ func ViewOf(m Macro) core.MacroView {
 
 	if m.unit.needs != "" {
 		c = append(c, "\tCAUTION: this code also needs "+m.unit.needs+".")
+	}
+
+	if s := m.unit.split; s != "" {
+		c = append(c, "\t"+s+" is "+strconv.Itoa(m.unit.imms[s])+
+			": the instruction depends on "+s+", so each value has its own macro")
 	}
 
 	for _, n := range m.notes {

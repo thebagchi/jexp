@@ -4,7 +4,7 @@
 // of the headers is here so that go build sees a change of a header: it
 // tracks only the files of the package directory.
 //
-// arch headers: 4089e5208fd4312d
+// arch headers: 60a2f1ddd2fc5b64
 
 #include "../../arch/intel/internal/avx.h"
 #include "../../arch/intel/internal/avx2.h"

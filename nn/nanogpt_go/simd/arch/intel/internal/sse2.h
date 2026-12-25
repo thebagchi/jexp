@@ -3940,7 +3940,8 @@
 //      SSE2: shufpd xmm, xmm, imm8
 //      a: an X register; it gets the result
 //      b: an X register
-#define SSE2_MM_SHUFFLE_PD(a, b) UNPCKHPD b, a
+//      imm8: a constant
+#define SSE2_MM_SHUFFLE_PD(a, b, imm8) SHUFPD $(imm8), b, a
 
 
 // _mm_shuffle_pd
@@ -3950,7 +3951,8 @@
 //      dst: an X register; it gets the result
 //      a: an X register
 //      b: an X register
-#define SSE2_MM_SHUFFLE_PD_VEX(dst, a, b) VUNPCKHPD b, a, dst
+//      imm8: a constant
+#define SSE2_MM_SHUFFLE_PD_VEX(dst, a, b, imm8) VSHUFPD $(imm8), b, a, dst
 
 
 // _mm_sqrt_sd

@@ -576,30 +576,6 @@
 #define AVX_MM256_EXTRACTF128_SI256(dst, a, imm8) VEXTRACTF128 $(imm8), a, dst
 
 
-// _mm256_extract_epi32
-//
-//      __int32 _mm256_extract_epi32(__m256i a, const int index)
-//      AVX: a sequence
-//      dst: a general register; it gets the result
-//      a_x: the X register of a (the same register); the macro overwrites it
-//      a: a Y register; the macro overwrites it
-#define AVX_MM256_EXTRACT_EPI32(dst, a_x, a) \
-        VEXTRACTF128 $1, a, a_x              \
-        VPEXTRD $1, a_x, dst
-
-
-// _mm256_extract_epi64
-//
-//      __int64 _mm256_extract_epi64(__m256i a, const int index)
-//      AVX: a sequence
-//      dst: a general register; it gets the result
-//      a_x: the X register of a (the same register); the macro overwrites it
-//      a: a Y register; the macro overwrites it
-#define AVX_MM256_EXTRACT_EPI64(dst, a_x, a) \
-        VEXTRACTF128 $1, a, a_x              \
-        VPEXTRQ $1, a_x, dst
-
-
 // _mm256_permutevar_ps
 //
 //      __m256 _mm256_permutevar_ps(__m256 a, __m256i b)
@@ -687,7 +663,8 @@
 //      dst: a Y register; it gets the result
 //      a: a Y register
 //      b: a Y register
-#define AVX_MM256_PERMUTE2F128_PS(dst, a, b) VPERM2F128 $1, b, a, dst
+//      imm8: a constant
+#define AVX_MM256_PERMUTE2F128_PS(dst, a, b, imm8) VPERM2F128 $(imm8), b, a, dst
 
 
 // _mm256_permute2f128_pd
@@ -697,7 +674,8 @@
 //      dst: a Y register; it gets the result
 //      a: a Y register
 //      b: a Y register
-#define AVX_MM256_PERMUTE2F128_PD(dst, a, b) VPERM2F128 $1, b, a, dst
+//      imm8: a constant
+#define AVX_MM256_PERMUTE2F128_PD(dst, a, b, imm8) VPERM2F128 $(imm8), b, a, dst
 
 
 // _mm256_permute2f128_si256
@@ -707,7 +685,8 @@
 //      dst: a Y register; it gets the result
 //      a: a Y register
 //      b: a Y register
-#define AVX_MM256_PERMUTE2F128_SI256(dst, a, b) VPERM2F128 $1, b, a, dst
+//      imm8: a constant
+#define AVX_MM256_PERMUTE2F128_SI256(dst, a, b, imm8) VPERM2F128 $(imm8), b, a, dst
 
 
 // _mm256_insertf128_ps
@@ -769,32 +748,6 @@
 #define AVX_MM256_INSERT_EPI16(a_x, a, i, index, t0) \
         VPINSRW $(index), i, a_x, t0                 \
         VINSERTF128 $0, t0, a, a
-
-
-// _mm256_insert_epi32
-//
-//      __m256i _mm256_insert_epi32(__m256i a, __int32 i, const int index)
-//      AVX: a sequence
-//      a: a Y register; it gets the result
-//      i: a general register
-//      t0: an X register
-#define AVX_MM256_INSERT_EPI32(a, i, t0) \
-        VEXTRACTF128 $1, a, t0           \
-        VPINSRD $1, i, t0, t0            \
-        VINSERTF128 $1, t0, a, a
-
-
-// _mm256_insert_epi64
-//
-//      __m256i _mm256_insert_epi64(__m256i a, __int64 i, const int index)
-//      AVX: a sequence
-//      a: a Y register; it gets the result
-//      i: a general register
-//      t0: an X register
-#define AVX_MM256_INSERT_EPI64(a, i, t0) \
-        VEXTRACTF128 $1, a, t0           \
-        VPINSRQ $1, i, t0, t0            \
-        VINSERTF128 $1, t0, a, a
 
 
 // _mm256_unpackhi_pd

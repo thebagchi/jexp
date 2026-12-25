@@ -121,6 +121,10 @@ _mm256_svml_round_pd: a function of the SVML library, not an instruction
 _mm256_svml_round_ps: a function of the SVML library, not an instruction
 _mm256_trunc_pd: a function of the SVML library, not an instruction
 _mm256_trunc_ps: a function of the SVML library, not an instruction
+_mm256_extract_epi32: the code of the compilers does not use index
+_mm256_extract_epi64: the code of the compilers does not use index
+_mm256_insert_epi32: the code of the compilers does not use index
+_mm256_insert_epi64: the code of the compilers does not use index
 _mm256_cvtss_f32: no instruction
 _mm256_cvtsd_f64: no instruction
 _mm256_zeroupper: no instruction
@@ -399,6 +403,8 @@ _mm512_log2_ps: a function of the SVML library, not an instruction
 _mm512_mask_log2_ps: a function of the SVML library, not an instruction
 _mm256_mask_movedup_pd: uses the stack
 _mm256_maskz_movedup_pd: uses the stack
+_mm_comi_round_sd: the code of the compilers does not use imm8
+_mm_comi_round_ss: the code of the compilers does not use imm8
 _mm512_cvtss_f32: no instruction
 _mm512_cvtsd_f64: no instruction
 _mm512_mask_movedup_pd: uses the stack
@@ -627,6 +633,14 @@ _mm256_reduce_max_ph: operand a macro cannot take: vpshufb xmm1,xmm0,XMMWORD PTR
 _mm256_reduce_min_ph: operand a macro cannot take: vpshufb xmm1,xmm0,XMMWORD PTR .LC0[rip]
 _mm_reduce_max_ph: operand a macro cannot take: vpshufb xmm1,xmm0,XMMWORD PTR .LC0[rip]
 _mm_reduce_min_ph: operand a macro cannot take: vpshufb xmm1,xmm0,XMMWORD PTR .LC0[rip]
+_mm_mask3_fmadd_sh: the code of the compilers does not use a
+_mm_mask3_fmadd_round_sh: the code of the compilers does not use a
+_mm_mask3_fnmadd_sh: the code of the compilers does not use a
+_mm_mask3_fnmadd_round_sh: the code of the compilers does not use a
+_mm_mask3_fmsub_sh: the code of the compilers does not use a
+_mm_mask3_fmsub_round_sh: the code of the compilers does not use a
+_mm_mask3_fnmsub_sh: the code of the compilers does not use a
+_mm_mask3_fnmsub_round_sh: the code of the compilers does not use a
 _mm512_reduce_max_ph: operand a macro cannot take: vpshufb xmm1,xmm0,XMMWORD PTR .LC0[rip]
 _mm512_reduce_min_ph: operand a macro cannot take: vpshufb xmm1,xmm0,XMMWORD PTR .LC0[rip]
 _mm_cvtsh_h: no instruction
@@ -691,6 +705,8 @@ _wrussd: the assemblers do not have an instruction
 _wrussq: the assemblers do not have an instruction
 _clrssbsy: the assemblers do not have an instruction
 _mm_cldemote: operand a macro cannot take: jmp _mm_cldemote@PLT
+_cmpccxadd_epi32: the code of the compilers does not use __D
+_cmpccxadd_epi64: the code of the compilers does not use __D
 _invpcid: the compiler does not have it
 _mm_aesdec128kl_u8: operand a macro cannot take: je .L4
 _mm_aesdec256kl_u8: operand a macro cannot take: je .L7
@@ -905,5 +921,6 @@ _mm_castps_pd: no instruction
 _mm_castps_si128: no instruction
 _mm_castsi128_pd: no instruction
 _mm_castsi128_ps: no instruction
+_mm_blend_pd: the code of the compilers does not use a, imm8
 _urdmsr: the compiler does not have it
 _uwrmsr: the compiler does not have it

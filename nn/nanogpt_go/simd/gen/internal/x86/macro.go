@@ -110,14 +110,15 @@ func ResultName(in *Intrinsic) string {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-25 15:30: ImmMantNorm and ImmMantSign
 func (b *MacroBinder) NameImms() {
 	var norm, sign string
 
 	for _, p := range b.unit.in.params {
 		switch {
-		case p.immType == "_MM_MANTISSA_NORM":
+		case p.immType == ImmMantNorm:
 			norm = p.name
-		case p.immType == "_MM_MANTISSA_SIGN":
+		case p.immType == ImmMantSign:
 			sign = p.name
 		case p.immType == ImmScale:
 			b.scale = p.name
@@ -479,16 +480,23 @@ func ArgView(r Reg, p Param) Reg {
 }
 
 // MacroName gives the name of the macro of a unit in capital snake case: the feature of
-// its header, then the name of the intrinsic without its leading underscores, then _VEX
-// for the VEX form of an SSE intrinsic. _addcarryx_u64 in adx.h is ADX_ADDCARRYX_U64.
+// its header, then the name of the intrinsic without its leading underscores, then the
+// value of the immediate of a split unit, then _VEX for the VEX form of an SSE intrinsic.
+// _addcarryx_u64 in adx.h is ADX_ADDCARRYX_U64; _mm_prefetch(p, 3) in sse.h is
+// SSE_MM_PREFETCH_3.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-25 16:00: the value of the immediate of a split unit
 func MacroName(u *Unit) string {
 	var (
 		feature = strings.TrimSuffix(FileOf(FeatureOf(u.in)), ".h")
 		name    = strings.ToUpper(feature + "_" + strings.TrimLeft(u.in.name, "_"))
 	)
+
+	if u.split != "" {
+		name += "_" + strconv.Itoa(u.imms[u.split])
+	}
 
 	if u.variant == VariantVEX {
 		return name + "_VEX"

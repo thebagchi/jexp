@@ -252,12 +252,12 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $64
 #define LANE_TMPX          X14
 
 // a = the sum of the lanes of a in all lanes
-#define F_HSUM(a)                                                                \
-        AVX_MM256_PERMUTE2F128_PS(LANE_TMP, a, a) /* t = the halves swapped   */ \
-        AVX_MM256_ADD_PS(a, a, LANE_TMP)        /* a   = sum of the halves    */ \
-        AVX_MM256_PERMUTE_PS(LANE_TMP, a, 0x4e) /* t   = the pairs swapped    */ \
-        AVX_MM256_ADD_PS(a, a, LANE_TMP)        /* a   = sum of the pairs     */ \
-        AVX_MM256_PERMUTE_PS(LANE_TMP, a, 0xb1) /* t   = the lanes swapped    */ \
+#define F_HSUM(a)                                                                 \
+        AVX_MM256_PERMUTE2F128_PS(LANE_TMP, a, a, 1) /* t = the halves swapped */ \
+        AVX_MM256_ADD_PS(a, a, LANE_TMP)        /* a   = sum of the halves    */  \
+        AVX_MM256_PERMUTE_PS(LANE_TMP, a, 0x4e) /* t   = the pairs swapped    */  \
+        AVX_MM256_ADD_PS(a, a, LANE_TMP)        /* a   = sum of the pairs     */  \
+        AVX_MM256_PERMUTE_PS(LANE_TMP, a, 0xb1) /* t   = the lanes swapped    */  \
         AVX_MM256_ADD_PS(a, a, LANE_TMP)        /* a   = the sum              */
 
 // d = float32(r) in all lanes (r an int32 in a register)

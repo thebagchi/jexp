@@ -47,11 +47,13 @@ const (
 // function. With pad, a first parameter that the intrinsic does not use takes the first
 // vector register, so that the result has a register of its own; order is the order of
 // the parameters of the intrinsic (by index) in the C function, nil for their own order.
-// needs has the CPU features that the code needs and the Intel data does not name.
+// needs has the CPU features that the code needs and the Intel data does not name. split
+// names the immediate of a unit for one value of it (see SplitDropped), "" for the others.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
+//   - 2026-12-25 16:00: split, a unit for one value of an immediate
 type Unit struct {
 	in       *Intrinsic
 	variant  string
@@ -62,6 +64,7 @@ type Unit struct {
 	pad      bool
 	order    []int
 	needs    string
+	split    string
 }
 
 // NewUnit gives the unit of the intrinsic and the variant, with the function name fn.
@@ -69,6 +72,7 @@ type Unit struct {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
+//   - 2026-12-25 16:00: split
 func NewUnit(in *Intrinsic, variant, fn string) *Unit {
 	u := &Unit{
 		in:       in,
@@ -80,6 +84,7 @@ func NewUnit(in *Intrinsic, variant, fn string) *Unit {
 		pad:      false,
 		order:    nil,
 		needs:    "",
+		split:    "",
 	}
 
 	if UsesMMX(in) {
@@ -115,7 +120,17 @@ func UsesMMX(in *Intrinsic) bool {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-25 15:30: the values come from AssignImmsFrom
 func AssignImms(u *Unit) {
+	AssignImmsFrom(u, ImmValues)
+}
+
+// AssignImmsFrom gives each immediate parameter of the unit the first value of the list
+// (comma separated) that fits its width and that no other immediate of the intrinsic has.
+//
+// Revisions:
+//   - 2026-12-25 15:30: initial creation
+func AssignImmsFrom(u *Unit, values string) {
 	var used []int
 
 	for _, p := range u.in.params {
@@ -125,7 +140,7 @@ func AssignImms(u *Unit) {
 
 		limit := ImmLimit(p)
 
-		for f := range strings.SplitSeq(ImmValues, ",") {
+		for f := range strings.SplitSeq(values, ",") {
 			v, _ := strconv.Atoi(f)
 			if v <= limit && !slices.Contains(used, v) {
 				u.imms[p.name] = v
@@ -141,13 +156,14 @@ func AssignImms(u *Unit) {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-25 15:30: ImmMantNorm and ImmMantSign
 func ImmLimit(p Param) int {
 	limits := map[string]int{
-		"_MM_MANTISSA_NORM": MantNormMax,
-		"_MM_MANTISSA_SIGN": MantSignMax,
-		"_MM_CMPINT":        CmpIntMax,
-		"_CMP_":             CmpMax,
-		ImmRound:            RoundImmMax,
+		ImmMantNorm:  MantNormMax,
+		ImmMantSign:  MantSignMax,
+		"_MM_CMPINT": CmpIntMax,
+		"_CMP_":      CmpMax,
+		ImmRound:     RoundImmMax,
 	}
 
 	if v, ok := limits[p.immType]; ok {
