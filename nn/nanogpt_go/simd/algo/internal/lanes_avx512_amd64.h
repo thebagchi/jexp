@@ -210,6 +210,11 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $128
 // *p = the int32 lanes of a (-128..127) as bytes, 16 bytes (ax is not used)
 #define I_STOREB(p, a, ax) AVX512F_MM512_CVTEPI32_EPI8(p, a)         // *p = the low bytes of a
 
+// The byte loads of the decoders (decode.h): LANE_BYTES/4 bytes at p as int32 lanes.
+#define I_LOADB(d, p)      AVX512F_MM512_CVTEPI8_EPI32(d, p)         // d = int32(int8(*p)), 16 bytes
+#define I_LOADBU(d, p)     AVX512F_MM512_CVTEPU8_EPI32(d, p)         // d = int32(*p), 16 bytes
+#define I_BCAST(d, p)      AVX512F_MM512_BROADCASTD_EPI32(d, p)      // d = the int32 at p in all lanes
+
 // The steps of LANE_BYTES in 128 and 64 bytes: m(0), m(1) ...
 #define LANE_STEPS128(m) \
         m(0)             \

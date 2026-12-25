@@ -242,6 +242,11 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $64
         SSE2_MM_UNPACKLO_EPI32_VEX(ax, ax, LANE_ITMPX) /* the 8 bytes in order */ \
         SSE2_MM_STOREL_PD_VEX(p, ax)            /* *p  = the 8 bytes          */
 
+// The byte loads of the decoders (decode.h): LANE_BYTES/4 bytes at p as int32 lanes.
+#define I_LOADB(d, p)      AVX2_MM256_CVTEPI8_EPI32(d, p)            // d = int32(int8(*p)), 8 bytes
+#define I_LOADBU(d, p)     AVX2_MM256_CVTEPU8_EPI32(d, p)            // d = int32(*p), 8 bytes
+#define I_BCAST(d, p)      AVX2_MM256_BROADCASTD_EPI32(d, p)         // d = the int32 at p in all lanes
+
 // The steps of LANE_BYTES in 128, 64 and 32 bytes: m(0), m(1) ...
 #define LANE_STEPS128(m) \
         m(0)             \

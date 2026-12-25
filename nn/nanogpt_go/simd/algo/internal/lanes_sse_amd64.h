@@ -338,6 +338,28 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $48
         SSE2_MM_PACKS_EPI16(a, a)          /* bytes                          */ \
         SSE_MM_STORE_SS(p, a)              /* *p  = the 4 bytes              */
 
+// The byte loads of the decoders (decode.h): LANE_BYTES/4 bytes at p as int32 lanes. Each
+// byte goes to the top of a lane (2 unpacks with itself), then a shift moves it down.
+
+// d = int32(int8(*p)), 4 bytes
+#define I_LOADB(d, p)                \
+        SSE2_MM_LOADU_SI32(d, p)     \
+        SSE2_MM_UNPACKLO_EPI8(d, d)  \
+        SSE2_MM_UNPACKLO_EPI16(d, d) \
+        SSE2_MM_SRAI_EPI32(d, 24)
+
+// d = int32(*p), 4 bytes
+#define I_LOADBU(d, p)               \
+        SSE2_MM_LOADU_SI32(d, p)     \
+        SSE2_MM_UNPACKLO_EPI8(d, d)  \
+        SSE2_MM_UNPACKLO_EPI16(d, d) \
+        SSE2_MM_SRLI_EPI32(d, 24)
+
+// d = the int32 at p in all lanes
+#define I_BCAST(d, p)                  \
+        SSE2_MM_LOADU_SI32(d, p)       \
+        SSE2_MM_SHUFFLE_EPI32(d, d, 0)
+
 // The steps of LANE_BYTES in 128, 64 and 32 bytes: m(0), m(1) ...
 #define LANE_STEPS128(m) \
         m(0)             \

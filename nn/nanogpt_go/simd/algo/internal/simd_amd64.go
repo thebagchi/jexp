@@ -177,6 +177,7 @@ func SimdKernels() []*Kernels {
 //
 // Revisions:
 //   - 2026-12-25 12:30: initial creation
+//   - 2026-12-25 13:00: the decode kernels with AVX-512 (decode.h)
 func AVX512Kernels() *Kernels {
 	k := AVX2Kernels()
 	k.name = "avx512"
@@ -192,6 +193,9 @@ func AVX512Kernels() *Kernels {
 	k.dot4i1 = Dot4IntQ1AVX512Asm
 	k.dot4p4 = Dot4IntQ4PackedAVX512Asm
 	k.dot4p8 = Dot4IntQ8PackedAVX512Asm
+	k.decode8 = DecodeQ8AVX512
+	k.decode4 = DecodeQ4AVX512
+	k.decode1 = DecodeQ1AVX512
 
 	return k
 }
@@ -208,6 +212,7 @@ func AVX512Kernels() *Kernels {
 //   - 2026-12-25 00:30: the EncodeBlocks kernel (Go; QVector.SetPart)
 //   - 2026-12-25 10:00: the integer dot4 kernels with AVX2 (qdot.h)
 //   - 2026-12-25 12:00: the EncodeBlocks kernel with AVX2 (qencode.h)
+//   - 2026-12-25 13:00: the decode kernels with AVX2 (decode.h)
 func AVX2Kernels() *Kernels {
 	return &Kernels{
 		name:         "avx2",
@@ -243,9 +248,9 @@ func AVX2Kernels() *Kernels {
 		dot4i1:       Dot4IntQ1AVX2Asm,
 		dot4p4:       Dot4IntQ4PackedAVX2Asm,
 		dot4p8:       Dot4IntQ8PackedAVX2Asm,
-		decode8:      DecodeQ8Go,
-		decode4:      DecodeQ4Go,
-		decode1:      DecodeQ1Go,
+		decode8:      DecodeQ8AVX2,
+		decode4:      DecodeQ4AVX2,
+		decode1:      DecodeQ1AVX2,
 	}
 }
 
@@ -261,6 +266,7 @@ func AVX2Kernels() *Kernels {
 //   - 2026-12-25 00:30: the EncodeBlocks kernel (Go; QVector.SetPart)
 //   - 2026-12-25 10:00: the integer dot4 kernels with SSE2 (qdot.h)
 //   - 2026-12-25 12:00: the EncodeBlocks kernel with SSE2 (qencode.h)
+//   - 2026-12-25 13:00: the decode kernels with SSE2 (decode.h)
 func SSEKernels() *Kernels {
 	return &Kernels{
 		name:         "sse",
@@ -296,9 +302,9 @@ func SSEKernels() *Kernels {
 		dot4i1:       Dot4IntQ1SSEAsm,
 		dot4p4:       Dot4IntQ4PackedSSEAsm,
 		dot4p8:       Dot4IntQ8PackedSSEAsm,
-		decode8:      DecodeQ8Go,
-		decode4:      DecodeQ4Go,
-		decode1:      DecodeQ1Go,
+		decode8:      DecodeQ8SSE,
+		decode4:      DecodeQ4SSE,
+		decode1:      DecodeQ1SSE,
 	}
 }
 
