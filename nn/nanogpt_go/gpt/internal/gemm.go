@@ -29,9 +29,10 @@ import (
 // the part loop, so the result does not change with GemmMC.
 //
 // A kernel that can read A where it is (Kernels.ReadsA: avx2, sse and go for all A; neon
-// for A with aRow 1, the weight gradient) gets the full tiles of A without a copy; only
-// a tile at the end of C (fewer than tileRows rows) is copied, with zeros after the end.
-// The kernel does the same operations in the same order, so the result is the same.
+// for A with aRow 1) gets the full tiles of A without a copy; only a tile at the end of
+// C (fewer than tileRows rows) is copied, with zeros after the end. The kernel does the
+// same operations in the same order, so the result is the same. A with aRow 1 (the
+// weight gradient) is always copied (DirectA).
 
 // GroupFactor is the number of parts for each goroutine part (ChunksPerThread) that
 // ColumnGroups aims for: ParallelFor puts some items into one part.
@@ -314,6 +315,20 @@ func (p Pool) GemmItems(job *GemmJob, pk Packed, packed []float32, its Span) {
 	}
 }
 
+// DirectA tells if the tile kernel reads A where it is, without a copy (Kernels.ReadsA).
+// A with aRow 1 (the weight gradient: aK = OC) is always copied. Its k stride is often a
+// multiple of 4 KiB (OC 1024, 3072), so the GemmKC cache lines of a block of A share one
+// set of the L1 cache and push each other out; the packed copy is in memory order.
+// Gemm/columns, one thread: PC avx2 44.6 -> 32.4 ms, kit neon -3 %.
+//
+// Benchmark: BenchmarkGemm.
+//
+// Revisions:
+//   - 2026-12-25 18:30: initial creation
+func (p Pool) DirectA(job *GemmJob) bool {
+	return job.aRow != 1 && p.kern.ReadsA(job.aRow)
+}
+
 // RangeBuffers gives the own buffers of a goroutine for n tiles, from own: the packed
 // rows of A of a part (one tile if the kernel reads A without a copy) and the edge tile.
 //
@@ -321,10 +336,11 @@ func (p Pool) GemmItems(job *GemmJob, pk Packed, packed []float32, its Span) {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-22 21:03: less RAM for sample, and the RAM in the --int8 table
+//   - 2026-12-25 18:30: DirectA (A with aRow 1 is copied)
 func (p Pool) RangeBuffers(job *GemmJob, n int, own *GemmBuffers) Packed {
 	var (
 		tr     = p.kern.TileRows()
-		direct = p.kern.ReadsA(job.aRow)
+		direct = p.DirectA(job)
 	)
 
 	aTiles := min(n, GemmMC/tr)

@@ -468,6 +468,8 @@
 //     copied. The neon kernel reads A with any k stride (register post-increment in
 //     place of 32), so the weight gradient (A = dout^T, the 8 rows of each k next to
 //     each other) is not copied; the forward pass and the input gradient still copy A.
+//     Since 2026-12-25 A with aRow 1 is copied again for all sets (DirectA in gemm.go:
+//     its 4 KiB k strides share one L1 set; PC weight gradient -10 to -17 %).
 //     Short rows (4 to 16 floats) are copied as arrays, not with memmove (CopyRow).
 //     The losses of 15 training steps are the same as before (avx2, go, neon). Result
 //     2026-12-13, README model: PC one thread 76 -> 67.7 ms; Jetson one thread 235 ->
