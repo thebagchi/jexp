@@ -312,6 +312,11 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $64
         SSE2_MM_UNPACKHI_PD_VEX(LANE_TMPX, LANE_TMPX, LANE_TMPX) /* t = lane 3 */ \
         SSE2_MM_ADD_SD_VEX(s, s, LANE_TMPX)     /* s   = s + lane 3           */
 
+// The shuffles of the pack kernels (packcols.h), in each 128-bit part of the registers.
+#define F_UNPACKLO(d, a, b) AVX_MM256_UNPACKLO_PS(d, a, b)           // d = a0, b0, a1, b1
+#define F_UNPACKHI(d, a, b) AVX_MM256_UNPACKHI_PS(d, a, b)           // d = a2, b2, a3, b3
+#define F_SHUFFLE(d, a, b, imm) AVX_MM256_SHUFFLE_PS(d, a, b, imm)   // d = 2 lanes of a, 2 of b (imm)
+
 // The steps of LANE_BYTES in 128, 64 and 32 bytes: m(0), m(1) ...
 #define LANE_STEPS128(m) \
         m(0)             \

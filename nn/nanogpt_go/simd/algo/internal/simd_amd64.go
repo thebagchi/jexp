@@ -181,6 +181,7 @@ func SimdKernels() []*Kernels {
 //   - 2026-12-25 13:30: the layernorm kernels with AVX-512 (layernorm.h)
 //   - 2026-12-25 14:00: the SoftmaxGrad kernel with AVX-512 (softgrad.h)
 //   - 2026-12-25 14:30: the ExpScores kernel with AVX-512 (expscores.h)
+//   - 2026-12-25 15:00: the PackColumns kernel with AVX-512 (packcols.h)
 func AVX512Kernels() *Kernels {
 	k := AVX2Kernels()
 	k.name = "avx512"
@@ -203,6 +204,7 @@ func AVX512Kernels() *Kernels {
 	k.normBackward = NormBackwardAVX512
 	k.softmaxGrad = SoftmaxGradAVX512
 	k.expScores = ExpScoresAVX512
+	k.packColumns = PackColumnsAVX512
 
 	return k
 }
@@ -223,6 +225,7 @@ func AVX512Kernels() *Kernels {
 //   - 2026-12-25 13:30: the layernorm kernels with AVX2 (layernorm.h)
 //   - 2026-12-25 14:00: the SoftmaxGrad kernel with AVX2 (softgrad.h)
 //   - 2026-12-25 14:30: the ExpScores kernel with AVX2 (expscores.h)
+//   - 2026-12-25 15:00: the PackColumns kernel with AVX2 (packcols.h)
 func AVX2Kernels() *Kernels {
 	return &Kernels{
 		name:         "avx2",
@@ -237,7 +240,7 @@ func AVX2Kernels() *Kernels {
 		rowA:         0,
 		packRows:     PackRowsGo,
 		packPanel:    PackPanelGo,
-		packColumns:  PackRowsGo,
+		packColumns:  PackColumnsAVX2,
 		directB:      true,
 		geluForward:  GeluForwardAVX2,
 		geluBackward: GeluBackwardAVX2,
@@ -280,6 +283,7 @@ func AVX2Kernels() *Kernels {
 //   - 2026-12-25 13:30: the layernorm kernels with SSE2 (layernorm.h)
 //   - 2026-12-25 14:00: the SoftmaxGrad kernel with SSE2 (softgrad.h)
 //   - 2026-12-25 14:30: the ExpScores kernel with SSE2 on CPUs without FMA (expscores.h)
+//   - 2026-12-25 15:00: the PackColumns kernel with SSE2 (packcols.h)
 func SSEKernels() *Kernels {
 	return &Kernels{
 		name:         "sse",
@@ -294,7 +298,7 @@ func SSEKernels() *Kernels {
 		rowA:         0,
 		packRows:     PackRowsGo,
 		packPanel:    PackPanelGo,
-		packColumns:  PackRowsGo,
+		packColumns:  PackColumnsSSE,
 		directB:      true,
 		geluForward:  GeluForwardSSE,
 		geluBackward: GeluBackwardSSE,

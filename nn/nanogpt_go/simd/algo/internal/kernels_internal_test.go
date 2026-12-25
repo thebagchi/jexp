@@ -229,11 +229,12 @@ func TileWant(a, b, c []float32, s TileShape) {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-25 15:00: the steps of 8 and 16 k values (packcols.h)
 func TestPackPanels(t *testing.T) {
 	t.Parallel()
 
 	for _, k := range AllKernels() {
-		for _, n := range []int{1, 3, 4, 9, 128} {
+		for _, n := range []int{1, 3, 4, 8, 9, 16, 17, 33, 128} {
 			width, stride := k.TileWidth(), k.TileWidth()+n+5
 			b := make([]float32, width*stride+n*stride)
 

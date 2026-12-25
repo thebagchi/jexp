@@ -459,6 +459,22 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $48
         SSE2_MM_UNPACKHI_PD(LANE_TMP, LANE_TMP) /* tmp = lane 1              */ \
         SSE2_MM_ADD_SD(s, LANE_TMP)        /* s   = s + lane 1               */
 
+// The shuffles of the pack kernels (packcols.h); d must not be b.
+// d = a0, b0, a1, b1
+#define F_UNPACKLO(d, a, b)      \
+        MOVUPS a, d              \
+        SSE_MM_UNPACKLO_PS(d, b)
+
+// d = a2, b2, a3, b3
+#define F_UNPACKHI(d, a, b)      \
+        MOVUPS a, d              \
+        SSE_MM_UNPACKHI_PS(d, b)
+
+// d = 2 lanes of a, then 2 lanes of b (imm)
+#define F_SHUFFLE(d, a, b, imm)      \
+        MOVUPS a, d                  \
+        SSE_MM_SHUFFLE_PS(d, b, imm)
+
 // The steps of LANE_BYTES in 128, 64 and 32 bytes: m(0), m(1) ...
 #define LANE_STEPS128(m) \
         m(0)             \

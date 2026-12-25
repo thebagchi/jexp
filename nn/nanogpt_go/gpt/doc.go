@@ -120,6 +120,9 @@
 //	                 layernorm_avx2_amd64.s, layernorm_sse_amd64.s  the layernorm of
 //	                 the avx512, avx2 and sse sets, one source (steps of 32, 16 and 8
 //	                 floats with float32 sums, as NEON; other rows go to the next set)
+//	simd/algo/internal/packcols.h, packcols_amd64.go, packcols_*_amd64.s  packColumns
+//	                 of the avx512, avx2 and sse sets, one source (4x4 transposes of
+//	                 16, 16 and 8 columns); packRows and packPanel stay Go on amd64
 //	simd/algo/internal/mathf.go, gelu.go  Expf, Erff and NormCDF (float32 exp and erf
 //	                 for the softmax and the GELU); the GELU of the go set
 //	simd/algo/internal/simd_amd64.go, simd_amd64.s  "avx2" (AVX2 and FMA, chosen only
