@@ -568,3 +568,173 @@ func BenchmarkEncodeBlocks(b *testing.B) {
 		}
 	}
 }
+
+// TestIntDotSWAR compares the SWAR integer dot products of the go set with scalar loops:
+// IntDotQ1 with IntDotQ1Loop and Q4XLanes.Dot with IntDotQ4, for each byte value in each
+// position of q and of x (the other bytes random or extreme), and for blocks of one byte
+// value. Dot4IntQ4Go must give the same bits as Dot4IntGo.
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+func TestIntDotSWAR(t *testing.T) {
+	t.Parallel()
+
+	var (
+		rng = rand.New(rand.NewPCG(9, 10))
+		q   = make([]byte, QBlock8)
+		xq  = make([]byte, QBlock8)
+	)
+
+	for pos := range QBlock8 {
+		for v := range 256 {
+			for mode := range SWARModes * SWARModes {
+				SWARFill(rng, q, mode%SWARModes)
+				SWARFill(rng, xq, mode/SWARModes)
+
+				if v%2 == 0 {
+					q[pos] = byte(v)
+				} else {
+					xq[pos] = byte(v)
+				}
+
+				CheckIntDotSWAR(t, q, xq)
+			}
+		}
+	}
+
+	for b := range 256 {
+		for v := range 256 {
+			for i := range q {
+				q[i], xq[i] = byte(b), byte(v)
+			}
+
+			CheckIntDotSWAR(t, q, xq)
+		}
+	}
+
+	CheckDot4IntQ4(t, rng)
+}
+
+// SWARModes is the number of fills of SWARFill.
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+const (
+	SWARModes = 5
+)
+
+// SWARFill fills b with random bytes (mode 0, len(b) a multiple of 8), -128 (1), 127 (2),
+// the extreme bytes in a random order (3) or a sequence (4).
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+func SWARFill(rng *rand.Rand, b []byte, mode int) {
+	if mode == 0 {
+		for i := 0; i+Lanes8 <= len(b); i += Lanes8 {
+			binary.LittleEndian.PutUint64(b[i:], rng.Uint64())
+		}
+
+		return
+	}
+
+	var (
+		extremes = []byte{0x80, 0x7f, 0x81, 0x00, 0xff}
+		next     byte
+	)
+
+	for i := range b {
+		switch mode {
+		case 1:
+			b[i] = 0x80
+		case 2:
+			b[i] = 0x7f
+		case 3:
+			b[i] = extremes[rng.IntN(len(extremes))]
+		default:
+			b[i] = next
+			next += 37
+		}
+	}
+}
+
+// CheckIntDotSWAR fails the test if IntDotQ1 or Q4XLanes.Dot of q and xq is not the sum
+// of the scalar loop.
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+func CheckIntDotSWAR(t *testing.T, q, xq []byte) {
+	t.Helper()
+
+	var x Q4XLanes
+
+	x.Set(xq)
+
+	if got, want := IntDotQ1(q, xq), IntDotQ1Loop(q[:QDotBytes], xq); got != want {
+		t.Fatalf("IntDotQ1(%x, %x) = %d, want %d", q[:QDotBytes], xq, got, want)
+	}
+
+	if got, want := x.Dot(q), IntDotQ4(q[:QBlock4/2], xq); got != want {
+		t.Fatalf("Q4XLanes.Dot(%x, %x) = %d, want %d", q[:QBlock4/2], xq, got, want)
+	}
+}
+
+// IntDotQ1Loop is the scalar loop of IntDotQ1: +x where the bit is 1, else -x.
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+func IntDotQ1Loop(q, xq []byte) int32 {
+	var s int32
+
+	for j, v := range xq[:len(q)*BitsPerByte] {
+		x := int32(int8(v)) //nolint:gosec // the bits of an int8
+
+		if q[j/BitsPerByte]>>(j%BitsPerByte)&1 == 0 {
+			x = -x
+		}
+
+		s += x
+	}
+
+	return s
+}
+
+// CheckDot4IntQ4 fails the test if Dot4IntQ4Go does not give the same bits as Dot4IntGo,
+// for random Q4 rows with extreme bytes and random x.
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+func CheckDot4IntQ4(t *testing.T, rng *rand.Rand) {
+	t.Helper()
+
+	const cols = 768
+
+	m, err := Quantize(QKindQ4, RandomSlice(rng, 8*cols), 8, cols)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	SWARFill(rng, m.q[:len(m.q)/2], 3)
+
+	var v QVector
+
+	v.Set(GoKernels(), RandomSlice(rng, cols))
+
+	for r := 0; r+TileRows <= m.rows; r += TileRows {
+		var (
+			a, b       QDotArgs
+			got, wants [TileRows]float32
+		)
+
+		m.Dot4IntArgs(&a, r, v, &got)
+		m.Dot4IntArgs(&b, r, v, &wants)
+		Dot4IntQ4Go(&a)
+		Dot4IntGo(QKindQ4, &b)
+
+		for i := range got {
+			if math.Float32bits(got[i]) != math.Float32bits(wants[i]) {
+				t.Fatalf("row %d: Dot4IntQ4Go %g, Dot4IntGo %g", r+i, got[i],
+					wants[i])
+			}
+		}
+	}
+}

@@ -11,6 +11,7 @@ package internal
 import (
 	"encoding/binary"
 	"fmt"
+	"math/bits"
 	"slices"
 )
 
@@ -39,6 +40,139 @@ const (
 	LaneSumShift = 48
 	ByteBias     = 128
 )
+
+// The SWAR constants of the integer dot products of the go set (the lanes of a uint64):
+//   - ByteRep has 1 in each byte, BitSelect bit j in byte j: (b * ByteRep) & BitSelect
+//     has bit j of the byte b in byte j; Low7Bits has 0x7f in each byte. ByteSumShift
+//     moves the sum of the 8 bytes (after a multiplication by ByteRep) to the low bits.
+//   - LaneBits is the width of a 16-bit lane; WordLanes has 0xffff in the low half of each
+//     32-bit lane; NibbleLanes has 0x000f and LaneSigns 0x0080 in each 16-bit lane.
+//   - A product of two uint64 with 4 values in 16-bit lanes (one in the reverse order)
+//     has the sum of the 4 products in lane 3. LaneRound (2^47) rounds the lower lanes
+//     away, and 2^63 adds LaneBias to lane 3, so that the sum is unsigned there.
+//   - Q4Groups is the number of groups of 4 values in a half of a Q4 block (16 values).
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+const (
+	ByteRep      = 0x0101010101010101
+	BitSelect    = 0x8040201008040201
+	Low7Bits     = 0x7f7f7f7f7f7f7f7f
+	ByteSumShift = 56
+	LaneBits     = 16
+	WordLanes    = 0x0000ffff0000ffff
+	NibbleLanes  = 0x000f000f000f000f
+	LaneSigns    = 0x0080008000800080
+	LaneRound    = 1<<63 | 1<<47
+	LaneBias     = 1 << 15
+	Q4Groups     = QBlock4 / NibblesPerByte / QDotBytes
+)
+
+// Q4XLanes are the 32 int8 values of a block of x in 16-bit lanes, for the SWAR products of
+// Q4 (Dot): group g (4 values, in the reverse order, as signed lanes) of the block in
+// lane word g. The 4 rows of a dot4 kernel use the same lanes.
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+type Q4XLanes [QBlock4 / QDotBytes]uint64
+
+// Set sets the lanes from the first QBlock4 bytes of xq.
+//
+// Example:
+//
+//	var x Q4XLanes
+//	x.Set(xq[b*QBlock4:]) // block b of a QVector
+//	s := x.Dot(row)       // IntDotQ4(row, xq[b*QBlock4:])
+//
+// Benchmark: BenchmarkDot4Q.
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+func (l *Q4XLanes) Set(xq []byte) {
+	le := binary.LittleEndian
+
+	xq = xq[:QBlock4]
+
+	for g := range l {
+		l[g] = LaneSigned(Spread16(bits.ReverseBytes32(le.Uint32(xq[g*QDotBytes:]))))
+	}
+}
+
+// Dot is IntDotQ4 of the 16 bytes of a Q4 block q with the block of x of the lanes: for
+// each 4 bytes of q one multiplication for the low 4 bits and one for the high 4 bits.
+// Two sums of 4 products each keep lane 3 in 16 bits for all bytes of q and x.
+//
+// Example:
+//
+//	var x Q4XLanes
+//	x.Set(xq)
+//	s := x.Dot(q) // the same as IntDotQ4(q, xq)
+//
+// Benchmark: BenchmarkDot4Q.
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+func (l *Q4XLanes) Dot(q []byte) int32 {
+	var (
+		le  = binary.LittleEndian
+		sum [2]uint64
+	)
+
+	q = q[:QBlock4/NibblesPerByte]
+
+	for i := range Q4Groups {
+		var (
+			n  = Spread16(le.Uint32(q[i*QDotBytes:]))
+			lo = n&NibbleLanes - Q4Zero*LaneOnes
+			hi = n>>NibbleBits&NibbleLanes - Q4Zero*LaneOnes
+		)
+
+		sum[i/2] += lo*l[i] + hi*l[Q4Groups+i]
+	}
+
+	return LaneSum(sum[0]) + LaneSum(sum[1])
+}
+
+// Spread16 gives the 4 bytes of w in the 16-bit lanes of a uint64 (byte i in lane i).
+//
+// Example:
+//
+//	v := Spread16(0x04030201) // 0x0004000300020001
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+func Spread16(w uint32) uint64 {
+	v := uint64(w)
+	v = (v | v<<LaneBits) & WordLanes
+
+	return (v | v<<BitsPerByte) & ByteLanes
+}
+
+// LaneSigned makes the bytes in the 16-bit lanes of v signed: a lane of 128..255 becomes
+// -128..-1 (as a part of the sum of the lanes times 2^16i).
+//
+// Example:
+//
+//	v := LaneSigned(0x00ff) // -1 in lane 0
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+func LaneSigned(v uint64) uint64 {
+	return v - (v&LaneSigns)<<1
+}
+
+// LaneSum gives lane 3 of a sum of SWAR products (Q4XLanes.Dot): the sum must be in
+// -LaneBias..LaneBias-1, and the lower lanes in -2^47..2^47-1.
+//
+// Example:
+//
+//	s := LaneSum(uint64(5) << LaneSumShift) // 5
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+func LaneSum(v uint64) int32 {
+	return int32((v+LaneRound)>>LaneSumShift) - LaneBias
+}
 
 // Set encodes x as the vector with the EncodeBlocks kernel of k; len(x) must be a multiple
 // of QBlock8. It uses the memory of the vector again when it is large enough.
@@ -420,28 +554,46 @@ func IntDotQ4(q, xq []byte) int32 {
 	return s
 }
 
-// IntDotQ1 is IntDotPart for a part of a Q1 block: value j is +x where bit j%8 of byte
-// j/8 is 1, else -x (no branch: x XOR m - m with m = 0 or -1).
+// IntDotQ1 is IntDotPart for a part of a Q1 block (4 bytes, 32 values): value j is +x where
+// bit j%8 of byte j/8 is 1, else -x. SWAR with 8 bytes of x in a uint64: the bits of a
+// byte of q become byte masks, u = x XOR 0x80 is x + 128 (unsigned), and the 16-bit lanes
+// add the bytes u of the bits that are 1 (P + 128 times their number) and all bytes u
+// (C + 128 * 32). The sum is P - (C - P) = 2P - C.
 //
 // Benchmark: BenchmarkDot4Q.
 //
 // Revisions:
 //   - 2026-12-22 14:10: initial creation
+//   - 2026-12-25 12:30: SWAR (byte masks and the lane sums of SumQ8)
 func IntDotQ1(q, xq []byte) int32 {
-	var s int32
+	var (
+		le             = binary.LittleEndian
+		set, all, ones uint64
+	)
 
-	xq = xq[:len(q)*BitsPerByte]
+	q = q[:QBlock8/BitsPerByte]
+	xq = xq[:QBlock8]
 
-	for j, v := range xq {
+	for j, b := range q {
 		var (
-			x = int32(int8(v)) //nolint:gosec // the bits of an int8
-			m = int32(q[j/BitsPerByte]>>(j%BitsPerByte)&1) - 1
+			u = le.Uint64(xq[j*Lanes8:]) ^ HighBits
+			t = uint64(b) * ByteRep & BitSelect
+			f = (t&Low7Bits + Low7Bits | t) & HighBits
+			m = f | (f - f>>(BitsPerByte-1))
+			v = u & m
 		)
 
-		s += x ^ m - m
+		set += v&ByteLanes + v>>BitsPerByte&ByteLanes
+		all += u&ByteLanes + u>>BitsPerByte&ByteLanes
+		ones += m & ByteRep
 	}
 
-	return s
+	var (
+		p = int32(set*LaneOnes>>LaneSumShift) - ByteBias*int32(ones*ByteRep>>ByteSumShift)
+		c = int32(all*LaneOnes>>LaneSumShift) - ByteBias*QBlock8
+	)
+
+	return 2*p - c
 }
 
 // Dot4IntGo does the integer dot4 of a in pure Go for the kind of block (Q8, Q4 or Q1).
@@ -482,12 +634,33 @@ func Dot4IntQ8Go(a *QDotArgs) {
 	Dot4IntGo(QKindQ8, a)
 }
 
-// Dot4IntQ4Go is the integer Q4 dot4 kernel of the go set.
+// Dot4IntQ4Go is the integer Q4 dot4 kernel of the go set: for each block of x the lanes
+// of x (Q4XLanes) one time, then the 4 rows. The sum of each row has the same order as
+// Dot4IntGo.
+//
+// Benchmark: BenchmarkDot4Q.
 //
 // Revisions:
 //   - 2026-12-22 13:32: initial creation
+//   - 2026-12-25 12:30: SWAR, with the lanes of x for the 4 rows
 func Dot4IntQ4Go(a *QDotArgs) {
-	Dot4IntGo(QKindQ4, a)
+	var (
+		x    Q4XLanes
+		sums [TileRows]float32
+		n    = QBlock4 / NibblesPerByte
+		nb   = len(a.xq) / QBlock4
+	)
+
+	for b, dx := range a.xs {
+		x.Set(a.xq[b*QBlock4:])
+
+		for k := range TileRows {
+			s := x.Dot(a.q[k*a.rowBytes+b*n:])
+			sums[k] += a.scales[k*nb+b] * dx * float32(s)
+		}
+	}
+
+	*a.sums = sums
 }
 
 // Dot4IntQ4PackedGo is the integer Q4 dot4 kernel of the go set for the packed layout
@@ -497,17 +670,18 @@ func Dot4IntQ4Go(a *QDotArgs) {
 //
 // Revisions:
 //   - 2026-12-23 22:08: initial creation
+//   - 2026-12-25 12:30: SWAR, with the lanes of x for the 4 rows (Q4XLanes)
 func Dot4IntQ4PackedGo(a *QDotArgs) {
 	var (
+		x    Q4XLanes
 		sums [TileRows]float32
 		le   = binary.LittleEndian
 	)
 
 	for b, dx := range a.xs {
-		var (
-			q  = a.q[b*QPackBytes : (b+1)*QPackBytes]
-			xq = a.xq[b*QBlock4 : (b+1)*QBlock4]
-		)
+		q := a.q[b*QPackBytes : (b+1)*QPackBytes]
+
+		x.Set(a.xq[b*QBlock4:])
 
 		for r := range TileRows {
 			// the 16 bytes of row r as in the matrix (without XOR), then IntDotQ4
@@ -518,7 +692,7 @@ func Dot4IntQ4PackedGo(a *QDotArgs) {
 				le.PutUint32(row[k*QDotBytes:], w)
 			}
 
-			s := IntDotQ4(row[:], xq) * QPackScale
+			s := x.Dot(row[:]) * QPackScale
 			sums[r] += a.scales[b*TileRows+r] * dx * float32(s)
 		}
 	}
