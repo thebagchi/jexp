@@ -2,9 +2,11 @@
 
 package internal
 
-// The amd64 kernel sets: avx2 (AVX2 and FMA, 8 floats in a register) if the CPU and the
-// operating system support it, and sse (SSE, 4 floats in a register; all amd64 CPUs have
-// SSE2). The assembly code is in simd_amd64.s, and the GELU in gelu_*_amd64.s.
+// The amd64 kernel sets: avx2 (AVX2 and FMA, 8 floats in a register) and avx512 (AVX-512
+// with VNNI, 16 floats in a register; the kernels that it does not have are those of
+// avx2) if the CPU and the operating system support them, and sse (SSE, 4 floats in a
+// register; all amd64 CPUs have SSE2). The assembly code is in simd_amd64.s, and the
+// lane kernels in <name>_<set>_amd64.s.
 
 // CPUID bits: leaf 1 ECX, leaf 7 EBX, and the XCR0 bits for the SSE and AVX state.
 //
@@ -18,6 +20,18 @@ const (
 	Xcr0SSEAVX   = 1<<1 | 1<<2
 	LeafFeatures = 1
 	LeafExtended = 7
+)
+
+// CPUID bits of the avx512 set: leaf 7 EBX (AVX512F, DQ, BW and VL), leaf 7 ECX
+// (AVX512VNNI), and the XCR0 bits for the AVX-512 state (the mask registers and the 512-bit
+// registers).
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+const (
+	CpuidAVX512     = 1<<16 | 1<<17 | 1<<30 | 1<<31
+	CpuidAVX512VNNI = 1 << 11
+	Xcr0AVX512      = 1<<5 | 1<<6 | 1<<7
 )
 
 // SseAccs is the number of floats that dot4SSE writes: 4 rows, 4 lanes.
@@ -134,7 +148,9 @@ func TileAVX2Asm(t *TileArgs)
 //go:noescape
 func TileSSEAsm(t *TileArgs)
 
-// SimdKernels gives avx2 (if the CPU has it) and sse.
+// SimdKernels gives avx2 and avx512 (if the CPU has them) and sse. avx512 comes after
+// avx2: it is tested with an emulator, and it is the default only when it is measured
+// faster on a CPU with AVX-512.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
@@ -142,12 +158,42 @@ func TileSSEAsm(t *TileArgs)
 //   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
 //   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
 //   - 2026-12-22 17:55: decode quantized rows once for prompts (NEON decode kernels)
+//   - 2026-12-25 12:30: the avx512 set
 func SimdKernels() []*Kernels {
+	if HasAVX512() {
+		return []*Kernels{AVX2Kernels(), AVX512Kernels(), SSEKernels()}
+	}
+
 	if HasAVX2FMA() {
 		return []*Kernels{AVX2Kernels(), SSEKernels()}
 	}
 
 	return []*Kernels{SSEKernels()}
+}
+
+// AVX512Kernels gives the kernel set avx512 (AVX-512 F, DQ, BW, VL and VNNI): the kernels of
+// avx2 with the lane kernels of AVX-512 (16 lanes; the integer dot4 kernels with
+// VPDPBUSD).
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+func AVX512Kernels() *Kernels {
+	k := AVX2Kernels()
+	k.name = "avx512"
+	k.geluForward = GeluForwardAVX512
+	k.geluBackward = GeluBackwardAVX512
+	k.adamW = AdamWAVX512
+	k.encodeBlocks = EncodeBlocksAVX512
+	k.expSum = ExpSumAVX512
+	k.classify = ClassifyAVX512
+	k.minIndex = MinIndexAVX512
+	k.dot4i8 = Dot4IntQ8AVX512Asm
+	k.dot4i4 = Dot4IntQ4AVX512Asm
+	k.dot4i1 = Dot4IntQ1AVX512Asm
+	k.dot4p4 = Dot4IntQ4PackedAVX512Asm
+	k.dot4p8 = Dot4IntQ8PackedAVX512Asm
+
+	return k
 }
 
 // AVX2Kernels gives the kernel set avx2 (AVX2 and FMA).
@@ -276,6 +322,25 @@ func HasAVX2FMA() bool {
 	}
 
 	return CpuidRegs(LeafExtended).ebx&CpuidAVX2 != 0
+}
+
+// HasAVX512 tells if the CPU has the AVX-512 parts of the avx512 set (F, DQ, BW, VL and
+// VNNI), with AVX2 and FMA, and the operating system saves the AVX-512 registers.
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+func HasAVX512() bool {
+	if !HasAVX2FMA() {
+		return false
+	}
+
+	if xcr0, _ := Xgetbv(); xcr0&Xcr0AVX512 != Xcr0AVX512 {
+		return false
+	}
+
+	ext := CpuidRegs(LeafExtended)
+
+	return ext.ebx&CpuidAVX512 == CpuidAVX512 && ext.ecx&CpuidAVX512VNNI != 0
 }
 
 // Dot4AVX2 is dot4 with AVX2 and FMA.

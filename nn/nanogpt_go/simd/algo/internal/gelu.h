@@ -1,7 +1,9 @@
 // The GELU of the SIMD kernel sets, one source for all targets (the ISPC model):
-// gelu_arm64.s (NEON, 4 lanes), gelu_avx2_amd64.s (AVX2, 8 lanes) and gelu_sse_amd64.s
-// (SSE2, 4 lanes) include this file. Each target gives:
-//   - the lane macros F_* and I_* (lanes_arm64.h, lanes_avx2_amd64.h, lanes_sse_amd64.h);
+// gelu_arm64.s (NEON, 4 lanes), gelu_avx512_amd64.s (AVX-512, 16 lanes),
+// gelu_avx2_amd64.s (AVX2, 8 lanes) and gelu_sse_amd64.s (SSE2, 4 lanes) include this
+// file. Each target gives:
+//   - the lane macros F_* and I_* (lanes_arm64.h, lanes_avx512_amd64.h,
+//     lanes_avx2_amd64.h, lanes_sse_amd64.h);
 //   - UNIFORM_DATA(t, i, bits) and UNIFORM_BYTES: the layout of constant i in geluc<>;
 //   - the names of the uniform constants (ONE .. MHALF) and of the varying values
 //     (X .. E), as registers or memory operands.

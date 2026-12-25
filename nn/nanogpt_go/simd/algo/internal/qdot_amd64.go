@@ -2,10 +2,65 @@
 
 package internal
 
-// The integer dot4 kernels of the avx2 and the sse sets (qdot.h, qdot_avx2_amd64.s and
-// qdot_sse_amd64.s). Dot4IntArgs checks the bounds; len(a.xq) is a multiple of the block
-// (32 values, 128 for Q1), thus the assembly has no tail, and for len(a.xq) 0 it writes
-// zero sums. The kernels are the Kernels functions.
+// The integer dot4 kernels of the avx512, the avx2 and the sse sets (qdot.h,
+// qdot_avx512_amd64.s, qdot_avx2_amd64.s and qdot_sse_amd64.s). Dot4IntArgs checks the
+// bounds; len(a.xq) is a multiple of the block (32 values, 128 for Q1), thus the assembly
+// has no tail, and for len(a.xq) 0 it writes zero sums. The kernels are the Kernels functions.
+
+// Dot4IntQ8PackedAVX512Asm is the integer dot4 kernel of the avx512 set for the packed Q8
+// rows (QMatrix.PackInt).
+//
+// Benchmark: BenchmarkDot4Q.
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+//
+//go:noescape
+func Dot4IntQ8PackedAVX512Asm(a *QDotArgs)
+
+// Dot4IntQ4PackedAVX512Asm is the integer dot4 kernel of the avx512 set for the packed Q4
+// rows (QMatrix.PackInt).
+//
+// Benchmark: BenchmarkDot4Q.
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+//
+//go:noescape
+func Dot4IntQ4PackedAVX512Asm(a *QDotArgs)
+
+// Dot4IntQ8AVX512Asm is the integer dot4 kernel of the avx512 set for Q8, the rows as in the
+// matrix.
+//
+// Benchmark: BenchmarkDot4Q.
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+//
+//go:noescape
+func Dot4IntQ8AVX512Asm(a *QDotArgs)
+
+// Dot4IntQ4AVX512Asm is the integer dot4 kernel of the avx512 set for Q4, the rows as in the
+// matrix.
+//
+// Benchmark: BenchmarkDot4Q.
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+//
+//go:noescape
+func Dot4IntQ4AVX512Asm(a *QDotArgs)
+
+// Dot4IntQ1AVX512Asm is the integer dot4 kernel of the avx512 set for Q1, the rows as in the
+// matrix.
+//
+// Benchmark: BenchmarkDot4Q.
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+//
+//go:noescape
+func Dot4IntQ1AVX512Asm(a *QDotArgs)
 
 // Dot4IntQ8PackedAVX2Asm is the integer dot4 kernel of the avx2 set for the packed Q8 rows
 // (QMatrix.PackInt).

@@ -1,8 +1,8 @@
 // The Q8 encoder of the activations for the amd64 sets (EncodeBlocksGo: EncodeQ8 and
 // SumQ8 of each block of 32 values). One source for all targets (the ISPC model, as
-// qdot.h): qvector_avx2_amd64.s and qvector_sse_amd64.s give the lane macros
-// (lanes_*_amd64.h), the name of the kernel (NAME_ENC) and the vector registers, then
-// include this file.
+// qdot.h): qvector_avx512_amd64.s, qvector_avx2_amd64.s and qvector_sse_amd64.s give the
+// lane macros (lanes_*_amd64.h), the name of the kernel (NAME_ENC) and the vector
+// registers, then include this file.
 //
 // The steps are those of EncodeQ8, with the same instructions of IEEE float32 as the Go
 // code on amd64, thus the same bits for all x (also 0, subnormal, Inf and NaN): m the

@@ -1,0 +1,223 @@
+// Lane macros for the AVX-512 kernels: the same names and meaning as lanes_avx2_amd64.h
+// (the ISPC model: varying values and uniform values; the destination first, then the
+// operands in math order). Needs AVX512F, AVX512DQ, AVX512BW and AVX512VL, and
+// AVX512VNNI for the byte products.
+//
+// Two widths:
+//   - Z (the default): the macros take Z registers (16 lanes, 64 bytes) or X registers.
+//     The last operand (b) can be a memory operand of 64 bytes (16 for X). A comparison
+//     sets the mask register K1, then a vector of ~0 and 0 (as AVX2).
+//   - Y (the kernel defines LANES_Y before it includes this file): for the kernels with
+//     blocks of 32 bytes (qdot.h). The macros are those of lanes_avx2_amd64.h; the byte
+//     products are VPDPBUSD (AVX512VNNI with AVX512VL, 8 lanes).
+//
+// Each macro is one row: the name and arguments, the macro of simd/arch (arch_amd64.h,
+// named after its intrinsic), the meaning.
+
+#ifdef LANES_Y
+
+#include "lanes_avx2_amd64.h"
+
+// The byte products of VPDPBUSD: unsigned bytes times signed bytes. I8_DOT gives w + 128
+// (w XOR 0x80) times x, exact for all bytes; LANE_I8_BIAS tells the kernel to subtract
+// 128 times the sum of x after the block (I8_UNBIAS).
+#undef I8_DOT
+#undef U8_DOT
+
+#define LANE_I8_BIAS
+
+// The constant of I8_DOT: 0x80 in each byte.
+DATA   lanesv<>+0(SB)/8,  $0x8080808080808080
+DATA   lanesv<>+8(SB)/8,  $0x8080808080808080
+DATA   lanesv<>+16(SB)/8, $0x8080808080808080
+DATA   lanesv<>+24(SB)/8, $0x8080808080808080
+GLOBL  lanesv<>(SB), RODATA|NOPTR, $32
+
+#define LANE_K80           lanesv<>+0(SB)                            // 0x80 in each byte
+
+// d += the sums of 4 products (w + 128) * x in each int32 lane (signed bytes, all values)
+#define I8_DOT(d, w, x)                                                           \
+        AVX2_MM256_XOR_SI256(LANE_ITMP, w, LANE_K80) /* t1 = w + 128, unsigned */ \
+        AVX512VNNI_MM256_DPBUSD_EPI32(d, LANE_ITMP, x) /* d += t1 * x, 4 bytes */
+
+// d += the sums of 4 products u * x in each int32 lane (u unsigned)
+#define U8_DOT(d, u, x)    AVX512VNNI_MM256_DPBUSD_EPI32(d, u, x)    // d += u * x, 4 bytes
+
+// d = d - (c << n): c is the sum of x in all lanes (X registers); I8_UNBIAS uses LANE_ITMP
+#define I8_UNBIAS(d, c, n)                                                       \
+        I_SHL(LANE_ITMPX, c, n)                 /* t1  = c << n               */ \
+        I_SUB(d, d, LANE_ITMPX)                 /* d   = d - t1               */
+
+#else
+
+#include "arch_amd64.h"
+
+// The constants of the macros, 16 lanes each: the absolute-value mask (+0) and the sign
+// bit (+64).
+DATA   lanesc<>+0(SB)/8,   $0x7fffffff7fffffff
+DATA   lanesc<>+8(SB)/8,   $0x7fffffff7fffffff
+DATA   lanesc<>+16(SB)/8,  $0x7fffffff7fffffff
+DATA   lanesc<>+24(SB)/8,  $0x7fffffff7fffffff
+DATA   lanesc<>+32(SB)/8,  $0x7fffffff7fffffff
+DATA   lanesc<>+40(SB)/8,  $0x7fffffff7fffffff
+DATA   lanesc<>+48(SB)/8,  $0x7fffffff7fffffff
+DATA   lanesc<>+56(SB)/8,  $0x7fffffff7fffffff
+DATA   lanesc<>+64(SB)/8,  $0x8000000080000000
+DATA   lanesc<>+72(SB)/8,  $0x8000000080000000
+DATA   lanesc<>+80(SB)/8,  $0x8000000080000000
+DATA   lanesc<>+88(SB)/8,  $0x8000000080000000
+DATA   lanesc<>+96(SB)/8,  $0x8000000080000000
+DATA   lanesc<>+104(SB)/8, $0x8000000080000000
+DATA   lanesc<>+112(SB)/8, $0x8000000080000000
+DATA   lanesc<>+120(SB)/8, $0x8000000080000000
+GLOBL  lanesc<>(SB), RODATA|NOPTR, $128
+
+// The scratch registers of the macros (Z16..Z31 are not in the kernels of AVX2) and the
+// mask register of the comparisons.
+#define LANE_TMP           Z30
+#define LANE_ITMP          Z31
+#define LANE_K             K1
+
+// Moves. A copy has no intrinsic, so F_MOV and F_SIGNMASK are Go instructions; the
+// pointer step of F_UNIFORM is ADDQ.
+#define F_MOV(d, a)        VMOVUPS a, d                              // d = a (a can be memory)
+#define F_ZERO(d)          AVX512F_MM512_SETZERO_PS(d)               // d = 0
+
+// d = *p in all lanes; p += 4
+#define F_UNIFORM(d, p)                      \
+        AVX512F_MM512_BROADCASTSS_PS(d, (p)) \
+        ADDQ $4, p
+
+// Float arithmetic.
+#define F_ADD(d, a, b)     AVX512F_MM512_ADD_PS(d, a, b)             // d = a + b
+#define F_SUB(d, a, b)     AVX512F_MM512_SUB_PS(d, a, b)             // d = a - b
+#define F_MUL(d, a, b)     AVX512F_MM512_MUL_PS(d, a, b)             // d = a * b
+#define F_DIV(d, a, b)     AVX512F_MM512_DIV_PS(d, a, b)             // d = a / b
+#define F_SQRT(d, a)       AVX512F_MM512_SQRT_PS(d, a)               // d = sqrt(a)
+#define F_FMA(d, a, b)     AVX512F_MM512_FMADD_PS(a, b, d)           // d += a * b
+#define F_FMS(d, a, b)     AVX512F_MM512_FNMADD_PS(a, b, d)          // d -= a * b
+
+// d = a * b + c (d is not a or b)
+#define F_MADD(d, a, b, c) \
+        F_MOV(d, c)        \
+        F_FMA(d, a, b)
+#define F_MAX(d, a, b)     AVX512F_MM512_MAX_PS(d, a, b)             // d = max(a, b)
+#define F_ABS(d, a)        AVX512F_MM512_AND_EPI32(d, a, lanesc<>+0(SB)) // d = |a|
+#define F_NEG(d, a)        AVX512F_MM512_XOR_EPI32(d, a, lanesc<>+64(SB)) // d = -a
+#define F_FLOOR(d, a)      AVX512F_MM512_ROUNDSCALE_PS(d, a, 9)      // d = floor(a)
+#define F_ROUND(d, a)      AVX512F_MM512_ROUNDSCALE_PS(d, a, 8)      // d = round(a), ties to even
+#define F_TOINT(d, a)      AVX512F_MM512_CVTTPS_EPI32(d, a)          // d = int32(a), toward zero
+
+// Masks: as with AVX2, F_SIGNMASK is a copy, and F_SELECT reads the sign bit of each
+// lane of m (VPMOVD2M into LANE_K, then VBLENDMPS). _mm512_mask_blend_ps(k, a, b) takes
+// b where k is set.
+#define F_SIGNMASK(d, a)   VMOVAPS a, d                              // d = a < 0 (sign bit)
+
+// m = m ? a : b
+#define F_SELECT(m, a, b)                                                        \
+        AVX512DQ_MM512_MOVEPI32_MASK(LANE_K, m) /* k   = the sign bits of m   */ \
+        AVX512F_MM512_MASK_BLEND_PS(m, LANE_K, b, a) /* m = k ? a : b         */
+
+// Int32 arithmetic.
+#define I_ADD(d, a, b)     AVX512F_MM512_ADD_EPI32(d, a, b)          // d = a + b
+#define I_SHL(d, a, n)     AVX512F_MM512_SLLI_EPI32(d, a, n)         // d = a << n
+
+// Int32 comparisons for the text kernels.
+#define I_MIN(d, a, b)     AVX512F_MM512_MIN_EPI32(d, a, b)          // d = min(a, b)
+
+// d = a == b ? ~0 : 0
+#define I_EQ(d, a, b)                                                            \
+        AVX512F_MM512_CMPEQ_EPI32_MASK(LANE_K, a, b) /* k = a == b            */ \
+        AVX512DQ_MM512_MOVM_EPI32(d, LANE_K)    /* d   = k as ~0 and 0        */
+
+// Bytes: 64 unsigned values in a register.
+#define B_OR(d, a, b)      AVX512F_MM512_OR_SI512(d, a, b)           // d = a | b
+#define B_SUB(d, a, b)     AVX512BW_MM512_SUB_EPI8(d, a, b)          // d = a - b
+
+// d = a == b ? ~0 : 0
+#define B_EQ(d, a, b)                                                            \
+        AVX512BW_MM512_CMPEQ_EPI8_MASK(LANE_K, a, b) /* k = a == b            */ \
+        AVX512BW_MM512_MOVM_EPI8(d, LANE_K)     /* d   = k as ~0 and 0        */
+
+// r = the top bit of each byte (64 bits)
+#define B_MASK(r, a)                                                             \
+        AVX512BW_MM512_MOVEPI8_MASK(LANE_K, a)  /* k   = the top bits         */ \
+        AVX512BW_CVTMASK64_U64(r, LANE_K)       /* r   = k                    */
+
+// d = a <= b ? ~0 : 0
+#define B_LE(d, a, b)                                                            \
+        AVX512BW_MM512_CMPLE_EPU8_MASK(LANE_K, a, b) /* k = a <= b            */ \
+        AVX512BW_MM512_MOVM_EPI8(d, LANE_K)     /* d   = k as ~0 and 0        */
+
+// The constant tables (gelu.h, expsum.h): 16 copies of each float32, so that a constant
+// is a memory operand of all lanes. UNIFORM_DATA(t, i, bits) writes constant i of t<>.
+#define UNIFORM_BYTES      64
+
+#define UNIFORM_DATA(t, i, bits)                  \
+        DATA t<>+(i)*UNIFORM_BYTES+0(SB)/4,  bits \
+        DATA t<>+(i)*UNIFORM_BYTES+4(SB)/4,  bits \
+        DATA t<>+(i)*UNIFORM_BYTES+8(SB)/4,  bits \
+        DATA t<>+(i)*UNIFORM_BYTES+12(SB)/4, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+16(SB)/4, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+20(SB)/4, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+24(SB)/4, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+28(SB)/4, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+32(SB)/4, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+36(SB)/4, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+40(SB)/4, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+44(SB)/4, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+48(SB)/4, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+52(SB)/4, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+56(SB)/4, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+60(SB)/4, bits
+
+// The int32 macros of the Q8 encoder (qencode.h): a step is LANE_BYTES bytes.
+#define LANE_BYTES         64
+#define I_SUB(d, a, b)     AVX512F_MM512_SUB_EPI32(d, a, b)          // d = a - b
+#define I_TOF(d, a)        AVX512F_MM512_CVTEPI32_PS(d, a)           // d = float32(a)
+#define B_AND(d, a, b)     AVX512F_MM512_AND_SI512(d, a, b)          // d = a & b
+#define B_XOR(d, a, b)     AVX512F_MM512_XOR_SI512(d, a, b)          // d = a ^ b
+#define I_MAX(d, a, b)     AVX512F_MM512_MAX_EPI32(d, a, b)          // d = max(a, b)
+#define I_SAR(d, a, n)     AVX512F_MM512_SRAI_EPI32(d, a, n)         // d = a >> n, arithmetic
+#define B_ANDNOT(d, a, b)  AVX512F_MM512_ANDNOT_SI512(d, a, b)       // d = ~a & b
+#define F_SPREAD(y, x)     AVX512F_MM512_BROADCASTSS_PS(y, x)        // y = lane 0 of x in all lanes
+#define F_STORE1(p, a)     SSE_MM_STORE_SS_VEX(p, a)                 // *p = lane 0 of a
+
+// x = the max of the lanes of y in all lanes of y (x is the low part of y); I_HMAX uses
+// LANE_ITMP
+#define I_HMAX(x, y)                                                                \
+        AVX512F_MM512_SHUFFLE_I64X2(LANE_ITMP, y, y, 0x4e) /* t = halves swapped */ \
+        AVX512F_MM512_MAX_EPI32(y, y, LANE_ITMP) /* y  = max of the halves    */    \
+        AVX512F_MM512_SHUFFLE_I64X2(LANE_ITMP, y, y, 0xb1) /* t = 128s swapped */   \
+        AVX512F_MM512_MAX_EPI32(y, y, LANE_ITMP) /* y  = max of the quarters  */    \
+        AVX512F_MM512_SHUFFLE_EPI32(LANE_ITMP, y, 0x4e) /* t = pairs swapped */     \
+        AVX512F_MM512_MAX_EPI32(y, y, LANE_ITMP) /* y  = max of the pairs     */    \
+        AVX512F_MM512_SHUFFLE_EPI32(LANE_ITMP, y, 0xb1) /* t = lanes swapped */     \
+        AVX512F_MM512_MAX_EPI32(y, y, LANE_ITMP) /* y  = the max              */
+
+// x = the sum of the lanes of y in all lanes of y (x is the low part of y); I_HADD uses
+// LANE_ITMP
+#define I_HADD(x, y)                                                                \
+        AVX512F_MM512_SHUFFLE_I64X2(LANE_ITMP, y, y, 0x4e) /* t = halves swapped */ \
+        AVX512F_MM512_ADD_EPI32(y, y, LANE_ITMP) /* y  = sum of the halves    */    \
+        AVX512F_MM512_SHUFFLE_I64X2(LANE_ITMP, y, y, 0xb1) /* t = 128s swapped */   \
+        AVX512F_MM512_ADD_EPI32(y, y, LANE_ITMP) /* y  = sum of the quarters  */    \
+        AVX512F_MM512_SHUFFLE_EPI32(LANE_ITMP, y, 0x4e) /* t = pairs swapped */     \
+        AVX512F_MM512_ADD_EPI32(y, y, LANE_ITMP) /* y  = sum of the pairs     */    \
+        AVX512F_MM512_SHUFFLE_EPI32(LANE_ITMP, y, 0xb1) /* t = lanes swapped */     \
+        AVX512F_MM512_ADD_EPI32(y, y, LANE_ITMP) /* y  = the sum              */
+
+// *p = the int32 lanes of a (-128..127) as bytes, 16 bytes (ax is not used)
+#define I_STOREB(p, a, ax) AVX512F_MM512_CVTEPI32_EPI8(p, a)         // *p = the low bytes of a
+
+// The steps of LANE_BYTES in 128 and 64 bytes: m(0), m(1) ...
+#define LANE_STEPS128(m) \
+        m(0)             \
+        m(1)
+
+#define LANE_STEPS64(m)    m(0)
+
+// The end of a kernel: VZEROUPPER after Z registers.
+#define LANE_END           VZEROUPPER
+
+#endif

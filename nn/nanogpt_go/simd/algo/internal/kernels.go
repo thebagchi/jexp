@@ -5,7 +5,8 @@
 // kernel sets. Each platform file gives its
 // sets, best first (SimdKernels):
 //
-//	simd_amd64.go / simd_amd64.s   avx2 (AVX2 and FMA, if CPUID says yes), sse (always)
+//	simd_amd64.go / simd_amd64.s   avx2 (AVX2 and FMA, if CPUID says yes), avx512
+//	                               (AVX-512 with VNNI, if CPUID says yes), sse (always)
 //	simd_arm64.go / simd_arm64.s   neon (always on arm64)
 //	simd_other.go                  none (other platforms, or the purego build tag)
 //

@@ -110,25 +110,30 @@
 //	simd/algo/internal/mathf.go, gelu.go  Expf, Erff and NormCDF (float32 exp and erf
 //	                 for the softmax and the GELU); the GELU of the go set
 //	simd/algo/internal/simd_amd64.go, simd_amd64.s  "avx2" (AVX2 and FMA, chosen only
-//	                 if CPUID and XGETBV say that the CPU and the OS support it) and
-//	                 "sse" (SSE2 is in all amd64 CPUs)
+//	                 if CPUID and XGETBV say that the CPU and the OS support it),
+//	                 "avx512" (AVX-512 with VNNI, under the same check; the lane kernels
+//	                 of lanes_avx512_amd64.h, the other kernels of avx2) and "sse" (SSE2
+//	                 is in all amd64 CPUs)
 //	simd/algo/internal/simd_arm64.go, simd_arm64.s  "neon" (Advanced SIMD with FMLA)
 //	simd/algo/internal/gelu.h  the GELU of the SIMD sets, one source for all targets
 //	                 (after ISPC): the GELU_CDF macro and the constant table
 //	simd/algo/internal/gelu_arm64.go, gelu_arm64.s  the GELU of the neon set (4 lanes)
-//	simd/algo/internal/gelu_amd64.go, gelu_avx2_amd64.s, gelu_sse_amd64.s  the GELU of
-//	                 the avx2 set (8 lanes, then one SSE step of 4, then Go) and of the
-//	                 sse set (4 lanes, then Go)
+//	simd/algo/internal/gelu_amd64.go, gelu_avx512_amd64.s, gelu_avx2_amd64.s,
+//	                 gelu_sse_amd64.s  the GELU of the avx512 set (16 lanes, then as
+//	                 avx2), of the avx2 set (8 lanes, then one SSE step of 4, then Go)
+//	                 and of the sse set (4 lanes, then Go)
 //	simd/algo/internal/adamw.go, adamw.h  AdamArgs and the AdamW step of the go set;
 //	                 the ADAMW_STEP macro, one source for the SIMD sets
 //	simd/algo/internal/adamw_arm64.go, adamw_arm64.s, adamw_amd64.go,
-//	                 adamw_avx2_amd64.s, adamw_sse_amd64.s  the AdamW step of the neon,
-//	                 avx2 and sse sets (the lanes as for the GELU)
-//	simd/algo/internal/lanes_arm64.h, lanes_avx2_amd64.h, lanes_sse_amd64.h  the lane
-//	                 macros of each target, with the same names (F_MUL, F_FMA,
-//	                 F_SELECT, ...): math on varying and uniform values, the
-//	                 destination first. They and the .s files use the intrinsic macros
-//	                 of simd/arch (NEON_VFMAQ_F32, FMA_MM256_FMADD_PS, ...)
+//	                 adamw_avx512_amd64.s, adamw_avx2_amd64.s, adamw_sse_amd64.s  the
+//	                 AdamW step of the neon, avx512, avx2 and sse sets (the lanes as for
+//	                 the GELU)
+//	simd/algo/internal/lanes_arm64.h, lanes_avx512_amd64.h, lanes_avx2_amd64.h,
+//	                 lanes_sse_amd64.h  the lane macros of each target, with the same
+//	                 names (F_MUL, F_FMA, F_SELECT, ...): math on varying and uniform
+//	                 values, the destination first. They and the .s files use the
+//	                 intrinsic macros of simd/arch (NEON_VFMAQ_F32, FMA_MM256_FMADD_PS,
+//	                 ...)
 //	simd/algo/internal/arch_amd64.h, arch_arm64.h  written by simd/gen: they include
 //	                 the headers of simd/arch that the assembly uses, with a hash of
 //	                 those headers (go build does not see a change in a header
@@ -136,9 +141,10 @@
 //	simd/algo/internal/simd_other.go  no assembly: other platforms, or the purego
 //	                 build tag
 //	simd/algo/internal/text.go, text.h, text_arm64.go, text_arm64.s, text_amd64.go,
-//	                 text_avx2_amd64.s, text_sse_amd64.s  the text kernels of the
-//	                 tokenizers: classify (one bit for each byte and class, 64 bytes at a
-//	                 time) and minIndex (the pair with the lowest rank)
+//	                 text_avx512_amd64.s, text_avx2_amd64.s, text_sse_amd64.s  the text
+//	                 kernels of the tokenizers: classify (one bit for each byte and
+//	                 class, 64 bytes at a time) and minIndex (the pair with the lowest
+//	                 rank)
 //	tokenizer/tokenizer.go  the facade of the tokenizers: Vocab, LoadVocab(), Train()
 //	tokenizer/internal/vocab.go  the vocabulary file and its kinds: Encode(), Decode(),
 //	                 Save()

@@ -2,19 +2,40 @@
 
 package internal
 
-// The GELU of the avx2 and sse sets, one source (gelu.h) for 8 and 4 lanes. As in ISPC,
-// each call steps down from the widest registers: avx2 does 8 floats a step, then one
-// SSE step of 4 floats, then the last 0 to 3 floats in Go; sse does 4 floats a step,
-// then the rest in Go.
+// The GELU of the avx512, avx2 and sse sets, one source (gelu.h) for 16, 8 and 4 lanes.
+// As in ISPC, each call steps down from the widest registers: avx512 does 16 floats a
+// step, then the rest as avx2; avx2 does 8 floats a step, then one SSE step of 4 floats,
+// then the last 0 to 3 floats in Go; sse does 4 floats a step, then the rest in Go.
 
-// GeluLanesAVX2 and GeluLanesSSE are the numbers of floats in one step of the kernels.
+// GeluLanesAVX512, GeluLanesAVX2 and GeluLanesSSE are the numbers of floats in one step
+// of the kernels.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-25 12:30: the avx512 set (lanes_avx512_amd64.h)
 const (
-	GeluLanesAVX2 = 8
-	GeluLanesSSE  = 4
+	GeluLanesAVX512 = 16
+	GeluLanesAVX2   = 8
+	GeluLanesSSE    = 4
 )
+
+// GeluForwardAVX512Asm is the assembly part of GeluForwardAVX512: len(inp) floats, a
+// multiple of 16. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+//
+//go:noescape
+func GeluForwardAVX512Asm(out, inp []float32)
+
+// GeluBackwardAVX512Asm is the assembly part of GeluBackwardAVX512: len(inp) floats, a
+// multiple of 16. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+//
+//go:noescape
+func GeluBackwardAVX512Asm(dinp, inp, dout []float32)
 
 // GeluForwardAVX2Asm is the assembly part of GeluForwardAVX2: len(inp) floats, a multiple
 // of 8. The caller checks the bounds.
@@ -51,6 +72,40 @@ func GeluForwardSSEAsm(out, inp []float32)
 //
 //go:noescape
 func GeluBackwardSSEAsm(dinp, inp, dout []float32)
+
+// GeluForwardAVX512 is GeluForwardGo with AVX-512, then AVX2, SSE and Go for the rest.
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+func GeluForwardAVX512(out, inp []float32) {
+	var (
+		n   = len(inp)
+		n16 = n &^ (GeluLanesAVX512 - 1)
+	)
+
+	if n16 > 0 {
+		GeluForwardAVX512Asm(out[:n16], inp[:n16])
+	}
+
+	GeluForwardAVX2(out[n16:n], inp[n16:])
+}
+
+// GeluBackwardAVX512 is GeluBackwardGo with AVX-512, then AVX2, SSE and Go for the rest.
+//
+// Revisions:
+//   - 2026-12-25 12:30: initial creation
+func GeluBackwardAVX512(dinp, inp, dout []float32) {
+	var (
+		n   = len(inp)
+		n16 = n &^ (GeluLanesAVX512 - 1)
+	)
+
+	if n16 > 0 {
+		GeluBackwardAVX512Asm(dinp[:n16], inp[:n16], dout[:n16])
+	}
+
+	GeluBackwardAVX2(dinp[n16:n], inp[n16:], dout[n16:n])
+}
 
 // GeluForwardAVX2 is GeluForwardGo with AVX2, then SSE and Go for the rest.
 //

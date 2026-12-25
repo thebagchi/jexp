@@ -1,6 +1,6 @@
 // The byte classes of the text kernels (text.go), one source for all targets (the ISPC
-// model, as gelu.h): text_arm64.s (NEON), text_avx2_amd64.s and text_sse_amd64.s include
-// this file. Each target gives the byte macros B_* and the registers of the constants
+// model, as gelu.h): text_arm64.s (NEON), text_avx512_amd64.s, text_avx2_amd64.s and
+// text_sse_amd64.s include this file. Each target gives the byte macros B_* and the registers of the constants
 // (K_CASE .. K_4): one byte value in all lanes.
 //
 // A range of characters is one subtraction and one unsigned comparison: a letter is

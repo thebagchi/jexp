@@ -4,10 +4,14 @@
 // of the headers is here so that go build sees a change of a header: it
 // tracks only the files of the package directory.
 //
-// arch headers: 162c02376697ec79
+// arch headers: 4089e5208fd4312d
 
 #include "../../arch/intel/internal/avx.h"
 #include "../../arch/intel/internal/avx2.h"
+#include "../../arch/intel/internal/avx512bw.h"
+#include "../../arch/intel/internal/avx512dq.h"
+#include "../../arch/intel/internal/avx512f.h"
+#include "../../arch/intel/internal/avx512vnni.h"
 #include "../../arch/intel/internal/fma.h"
 #include "../../arch/intel/internal/sse.h"
 #include "../../arch/intel/internal/sse2.h"

@@ -1,8 +1,8 @@
 // The AdamW step of the SIMD kernel sets, one source for all targets (the ISPC model, as
-// gelu.h): adamw_arm64.s (NEON, 4 lanes), adamw_avx2_amd64.s (AVX2, 8 lanes) and
-// adamw_sse_amd64.s (SSE2, 4 lanes) include this file. Each target gives the lane macros
-// F_* and the register names of the uniform values (BETA1 .. DECAY, from AdamArgs.u)
-// and of the varying values (PARAM .. DEN).
+// gelu.h): adamw_arm64.s (NEON, 4 lanes), adamw_avx512_amd64.s (AVX-512, 16 lanes),
+// adamw_avx2_amd64.s (AVX2, 8 lanes) and adamw_sse_amd64.s (SSE2, 4 lanes) include this
+// file. Each target gives the lane macros F_* and the register names of the uniform
+// values (BETA1 .. DECAY, from AdamArgs.u) and of the varying values (PARAM .. DEN).
 
 // The offsets of the fields of AdamArgs (adamw.go).
 #define ADAM_P        0

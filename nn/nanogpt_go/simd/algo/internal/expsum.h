@@ -1,7 +1,9 @@
 // The exp of the softmax kernels (ExpSum), one source for all targets (the ISPC model):
-// softmax_arm64.s (NEON, 4 lanes), softmax_avx2_amd64.s (AVX2, 8 lanes) and
-// softmax_sse_amd64.s (SSE2, 4 lanes) include this file. Each target gives:
-//   - the lane macros F_* and I_* (lanes_arm64.h, lanes_avx2_amd64.h, lanes_sse_amd64.h);
+// softmax_arm64.s (NEON, 4 lanes), softmax_avx512_amd64.s (AVX-512, 16 lanes),
+// softmax_avx2_amd64.s (AVX2, 8 lanes) and softmax_sse_amd64.s (SSE2, 4 lanes) include
+// this file. Each target gives:
+//   - the lane macros F_* and I_* (lanes_arm64.h, lanes_avx512_amd64.h,
+//     lanes_avx2_amd64.h, lanes_sse_amd64.h);
 //   - UNIFORM_DATA(t, i, bits) and UNIFORM_BYTES: the layout of constant i in expc<>;
 //   - the names of the uniform constants (EXPMIN .. BIAS) and of the factors M and SCALE,
 //     as registers or memory operands;

@@ -1,13 +1,14 @@
 // The integer dot4 kernels of the amd64 sets (QMatrix.Dot4IntArgs): 4 rows of Q8, Q4 or
 // Q1 times x with 8 bits (QVector: xq, the scales xs, the sums of the blocks xsums), for
 // the rows as in the matrix and for the packed rows (QMatrix.PackInt). One source for
-// all targets (the ISPC model, as expsum.h): qdot_avx2_amd64.s and qdot_sse_amd64.s give
-// the lane macros (lanes_*_amd64.h), the names of the kernels (NAME_*) and the vector
-// registers, then include this file.
+// all targets (the ISPC model, as expsum.h): qdot_avx512_amd64.s (Y registers, VNNI),
+// qdot_avx2_amd64.s and qdot_sse_amd64.s give the lane macros (lanes_*_amd64.h), the
+// names of the kernels (NAME_*) and the vector registers, then include this file.
 //
 // A block of x is 32 values. The products of a block are int32 lanes (exact), and one
 // lane of the X register QI0X is one row; then the float part, also one lane for each
-// row: sum += (scale * dx) * float32(s), F_FMA (one rounding for avx2, two for sse).
+// row: sum += (scale * dx) * float32(s), F_FMA (one rounding for avx512 and avx2, two for
+// sse).
 // Thus the packed kernel and the kernel of the rows as in the matrix give the same sums.
 //
 // The packed rows (PackInt): part k of a block (16 bytes) has 4 bytes of each row, and
@@ -71,6 +72,22 @@ LANES_INT_TABLE
         F_UNIFORM(QD, R11)    \
         F_MUL(QS, QS, QD)     \
         F_FMA(QACC, QI0X, QS)
+
+// QFIX8 and QFIX1 subtract the bias of the byte products of I8_DOT (LANE_I8_BIAS: the
+// products of w + 128, lanes_avx512_amd64.h): 128 times the sum of the block of x (QFIX8,
+// after the int32 sums) or 256 times C (QFIX1, after 2M + C of a Q1 part). They are empty
+// for the targets with exact products.
+#ifdef LANE_I8_BIAS
+
+#define QFIX8                  \
+        F_UNIFORM(QC, R14)     \
+        I8_UNBIAS(QI0X, QC, 7)
+
+#define QFIX1 I8_UNBIAS(QI0X, QC, 8)
+#else
+#define QFIX8
+#define QFIX1
+#endif
 
 // QEND writes the 4 sums.
 #define QEND              \
@@ -143,6 +160,7 @@ p8loop:
         F_ZERO(QI0)
         LANE_STEPS128(Q8P_STEP)
         I_FOLD(QI0X, QI0)
+        QFIX8
         F_MOV(QS, (R8))
         QFLOAT
         ADDQ    $128, SI
@@ -190,6 +208,7 @@ i8loop:
         QZERO4
         LANE_STEPS32(Q8U_STEP)
         QROWS4
+        QFIX8
         QSCALES4
         QFLOAT
         ADDQ    $32, SI
@@ -244,6 +263,7 @@ i1part:
         I_ADD(QI0X, QI0X, QI0X)
         F_UNIFORM(QC, R14)
         I_ADD(QI0X, QI0X, QC)
+        QFIX1
         I_TOF(QI0X, QI0X)
         F_UNIFORM(QD, R11)
         F_MUL(QT, QS, QD)
