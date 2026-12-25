@@ -178,3 +178,142 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $48
         DATA t<>+(i)*UNIFORM_BYTES+4(SB)/4,  bits \
         DATA t<>+(i)*UNIFORM_BYTES+8(SB)/4,  bits \
         DATA t<>+(i)*UNIFORM_BYTES+12(SB)/4, bits
+
+// Int8 dot products (qdot.h). A register has LANE_PARTS part of 16 bytes: 4 bytes for
+// each of its 4 int32 lanes (one lane for each row). SSE2 has no byte products, thus
+// I8_DOT makes 16-bit values of the even and of the odd bytes (PMADDWD of each); it is
+// exact for all values. The macros use LANE_ITMP .. LANE_ITMP3 (I_HSUM4 and F_LOAD4 also
+// LANE_TMP); the constants are in lanesi<> (LANES_INT_TABLE).
+#define LANE_BYTES             16
+#define LANE_PARTS             1
+#define LANE_ITMP              X11
+#define LANE_ITMP2             X12
+#define LANE_ITMP3             X13
+#define LANE_K0F               lanesi<>+0(SB)                                  // 0x0f in each byte
+#define LANE_K88               lanesi<>+16(SB)                                 // 0x88 in each byte
+#define LANE_KBITS             lanesi<>+32(SB)                                 // 1, 2, 4 .. 128, again
+
+// The constants of the int8 macros: one DATA line for each 8 bytes.
+#define LANES_INT_TABLE                             \
+        DATA lanesi<>+0(SB)/8,  $0x0f0f0f0f0f0f0f0f \
+        DATA lanesi<>+8(SB)/8,  $0x0f0f0f0f0f0f0f0f \
+        DATA lanesi<>+16(SB)/8, $0x8888888888888888 \
+        DATA lanesi<>+24(SB)/8, $0x8888888888888888 \
+        DATA lanesi<>+32(SB)/8, $0x8040201008040201 \
+        DATA lanesi<>+40(SB)/8, $0x8040201008040201 \
+        GLOBL lanesi<>(SB), RODATA|NOPTR, $48
+
+// d = a & b
+#define B_AND(d, a, b)          \
+        MOVOU a, d              \
+        SSE2_MM_AND_SI128(d, b)
+
+// d = a ^ b
+#define B_XOR(d, a, b)          \
+        MOVOU a, d              \
+        SSE2_MM_XOR_SI128(d, b)
+
+// d = a >> n (16-bit lanes)
+#define H_SHR(d, a, n)           \
+        MOVOU a, d               \
+        SSE2_MM_SRLI_EPI16(d, n)
+
+// d = a - b
+#define I_SUB(d, a, b)          \
+        MOVOU a, d              \
+        SSE2_MM_SUB_EPI32(d, b)
+#define I_TOF(d, a)            SSE2_MM_CVTEPI32_PS(d, a)                       // d = float32(a)
+
+// d += the sums of 4 products w * x in each int32 lane (signed bytes); w and x stay
+#define I8_DOT(d, w, x)                                                         \
+        MOVOU w, LANE_ITMP                 /* t1  = w                        */ \
+        SSE2_MM_SLLI_EPI16(LANE_ITMP, 8)   /* the even bytes in the high     */ \
+        SSE2_MM_SRAI_EPI16(LANE_ITMP, 8)   /* t1  = the even bytes of w      */ \
+        MOVOU x, LANE_ITMP2                /* t2  = x                        */ \
+        SSE2_MM_SLLI_EPI16(LANE_ITMP2, 8)  /* the even bytes in the high     */ \
+        SSE2_MM_SRAI_EPI16(LANE_ITMP2, 8)  /* t2  = the even bytes of x      */ \
+        SSE2_MM_MADD_EPI16(LANE_ITMP, LANE_ITMP2) /* t1 = the even products  */ \
+        MOVOU w, LANE_ITMP2                /* t2  = w                        */ \
+        SSE2_MM_SRAI_EPI16(LANE_ITMP2, 8)  /* t2  = the odd bytes of w       */ \
+        MOVOU x, LANE_ITMP3                /* t3  = x                        */ \
+        SSE2_MM_SRAI_EPI16(LANE_ITMP3, 8)  /* t3  = the odd bytes of x       */ \
+        SSE2_MM_MADD_EPI16(LANE_ITMP2, LANE_ITMP3) /* t2 = the odd products  */ \
+        SSE2_MM_ADD_EPI32(d, LANE_ITMP)    /* d   = d + t1                   */ \
+        SSE2_MM_ADD_EPI32(d, LANE_ITMP2)   /* d   = d + t2                   */
+
+// d += the sums of 4 products u * x in each int32 lane (u unsigned, at most 15)
+#define U8_DOT(d, u, x)        I8_DOT(d, u, x)
+
+// d = the 4 bytes of part s of the x at (r) in each lane
+#define X_PART(d, s, r)                                                         \
+        SSE_MM_LOAD_SS(d, 0+4*(s)(r))      /* d   = the 4 bytes, 0, 0, 0     */ \
+        SSE2_MM_SHUFFLE_EPI32(d, d, 0)     /* d   = the 4 bytes in each lane */
+
+// d = the 16 values of step s (0 or 1) of the 16 bytes of Q4 at p: the low 4 bits of
+// byte j (value j) for step 0, the high 4 bits (value 16+j) for step 1, unsigned
+#define B_NIBSTEP(d, p, s)                                                      \
+        MOVOU p, d                         /* d   = the 16 bytes             */ \
+        SSE2_MM_SRLI_EPI16(d, 4*(s))       /* d   = d >> 4s                  */ \
+        SSE2_MM_AND_SI128(d, LANE_K0F)     /* d   = 4 bits in each byte      */
+
+// d = the masks of the 16 values of step s (0 or 1) of the 4 bytes of Q1 at p: ~0 where
+// bit j%8 of byte j/8 is 1, else 0
+#define B_BITSTEP(d, p, s)                                                      \
+        SSE_MM_LOAD_SS(d, p)               /* d   = b0 b1 b2 b3, 0 ..        */ \
+        SSE2_MM_UNPACKLO_EPI8(d, d)        /* d   = b0 b0 b1 b1 ..           */ \
+        SSE2_MM_UNPACKLO_EPI16(d, d)       /* d   = b0 x4, b1 x4 ..          */ \
+        SSE2_MM_SHUFFLE_EPI32(d, d, 0x50+0xaa*(s)) /* b(2s) x8, b(2s+1) x8   */ \
+        SSE2_MM_AND_SI128(d, LANE_KBITS)   /* d   = bit j%8 of the byte      */ \
+        SSE2_MM_CMPEQ_EPI8(d, LANE_KBITS)  /* d   = the bit is 1             */
+
+// a0 = lane k the sum of the 4 lanes of ak (a2 changes)
+#define I_HSUM4(a0, a1, a2, a3)                                                 \
+        MOVOU a0, LANE_TMP                 /* tmp = a0                       */ \
+        SSE2_MM_UNPACKLO_EPI32(a0, a1)     /* a0  = a0.0 a1.0 a0.1 a1.1      */ \
+        SSE2_MM_UNPACKHI_EPI32(LANE_TMP, a1) /* tmp = a0.2 a1.2 a0.3 a1.3    */ \
+        SSE2_MM_ADD_EPI32(a0, LANE_TMP)    /* a0  = a0, a1 by halves         */ \
+        MOVOU a2, LANE_TMP                 /* tmp = a2                       */ \
+        SSE2_MM_UNPACKLO_EPI32(a2, a3)     /* a2  = a2.0 a3.0 a2.1 a3.1      */ \
+        SSE2_MM_UNPACKHI_EPI32(LANE_TMP, a3) /* tmp = a2.2 a3.2 a2.3 a3.3    */ \
+        SSE2_MM_ADD_EPI32(a2, LANE_TMP)    /* a2  = a2, a3 by halves         */ \
+        MOVOU a0, LANE_TMP                 /* tmp = a0                       */ \
+        SSE2_MM_UNPACKLO_EPI64(a0, a2)     /* a0  = the first halves         */ \
+        SSE2_MM_UNPACKHI_EPI64(LANE_TMP, a2) /* tmp = the second halves      */ \
+        SSE2_MM_ADD_EPI32(a0, LANE_TMP)    /* a0  = the 4 sums               */
+
+// x = the sums of the groups of 4 lanes of y: one group, thus nothing
+#define I_FOLD(x, y)
+
+// d = *p0, *p1, *p2, *p3
+#define F_LOAD4(d, p0, p1, p2, p3)                                              \
+        SSE_MM_LOAD_SS(d, p0)              /* d   = *p0, 0, 0, 0             */ \
+        SSE_MM_LOAD_SS(LANE_TMP, p1)       /* tmp = *p1, 0, 0, 0             */ \
+        SSE_MM_UNPACKLO_PS(d, LANE_TMP)    /* d   = *p0, *p1, 0, 0           */ \
+        SSE_MM_LOAD_SS(LANE_TMP, p2)       /* tmp = *p2, 0, 0, 0             */ \
+        SSE_MM_LOAD_SS(LANE_ITMP, p3)      /* t1  = *p3, 0, 0, 0             */ \
+        SSE_MM_UNPACKLO_PS(LANE_TMP, LANE_ITMP) /* tmp = *p2, *p3, 0, 0      */ \
+        SSE_MM_MOVELH_PS(d, LANE_TMP)      /* d   = *p0, *p1, *p2, *p3       */
+
+// The steps of LANE_BYTES in 128, 64 and 32 bytes: m(0), m(1) ...
+#define LANE_STEPS128(m) \
+        m(0)             \
+        m(1)             \
+        m(2)             \
+        m(3)             \
+        m(4)             \
+        m(5)             \
+        m(6)             \
+        m(7)
+
+#define LANE_STEPS64(m) \
+        m(0)            \
+        m(1)            \
+        m(2)            \
+        m(3)
+
+#define LANE_STEPS32(m) \
+        m(0)            \
+        m(1)
+
+// The end of a kernel: nothing for X registers.
+#define LANE_END

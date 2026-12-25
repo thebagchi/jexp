@@ -90,3 +90,137 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $64
         DATA t<>+(i)*UNIFORM_BYTES+20(SB)/4, bits \
         DATA t<>+(i)*UNIFORM_BYTES+24(SB)/4, bits \
         DATA t<>+(i)*UNIFORM_BYTES+28(SB)/4, bits
+
+// Int8 dot products (qdot.h). A register has LANE_PARTS parts of 16 bytes; a part has 4
+// bytes for each of its 4 int32 lanes (one lane for each row). I8_DOT needs |x| <= 127
+// (VPSIGNB). The lanes of a register are 2 groups of 4 lanes (the halves of 128 bits);
+// I_FOLD adds them. The macros use LANE_ITMP and LANE_ITMP2; the constants are in
+// lanesi<> (LANES_INT_TABLE).
+#define LANE_BYTES         32
+#define LANE_PARTS         2
+#define LANE_ITMP          Y11
+#define LANE_ITMPX         X11
+#define LANE_ITMP2         Y12
+#define LANE_ITMP2X        X12
+#define LANE_KONES         lanesi<>+0(SB)                            // 1 in each 16-bit lane
+#define LANE_K0F           lanesi<>+32(SB)                           // 0x0f in each byte
+#define LANE_K88           lanesi<>+64(SB)                           // 0x88 in each byte
+#define LANE_KBITS         lanesi<>+96(SB)                           // 1, 2, 4 .. 128, again
+#define LANE_KSHUF         lanesi<>+128(SB)                          // the bytes 0, 1 | 2, 3, 8 times each
+#define LANE_KPERM(s)      lanesi<>+160+32*(s)(SB)                   // the int32 2s (4 lanes), 2s+1 (4 lanes)
+
+// The constants of the int8 macros: one DATA line for each 8 bytes.
+#define LANES_INT_TABLE                              \
+        DATA lanesi<>+0(SB)/8,   $0x0001000100010001 \
+        DATA lanesi<>+8(SB)/8,   $0x0001000100010001 \
+        DATA lanesi<>+16(SB)/8,  $0x0001000100010001 \
+        DATA lanesi<>+24(SB)/8,  $0x0001000100010001 \
+        DATA lanesi<>+32(SB)/8,  $0x0f0f0f0f0f0f0f0f \
+        DATA lanesi<>+40(SB)/8,  $0x0f0f0f0f0f0f0f0f \
+        DATA lanesi<>+48(SB)/8,  $0x0f0f0f0f0f0f0f0f \
+        DATA lanesi<>+56(SB)/8,  $0x0f0f0f0f0f0f0f0f \
+        DATA lanesi<>+64(SB)/8,  $0x8888888888888888 \
+        DATA lanesi<>+72(SB)/8,  $0x8888888888888888 \
+        DATA lanesi<>+80(SB)/8,  $0x8888888888888888 \
+        DATA lanesi<>+88(SB)/8,  $0x8888888888888888 \
+        DATA lanesi<>+96(SB)/8,  $0x8040201008040201 \
+        DATA lanesi<>+104(SB)/8, $0x8040201008040201 \
+        DATA lanesi<>+112(SB)/8, $0x8040201008040201 \
+        DATA lanesi<>+120(SB)/8, $0x8040201008040201 \
+        DATA lanesi<>+128(SB)/8, $0x0000000000000000 \
+        DATA lanesi<>+136(SB)/8, $0x0101010101010101 \
+        DATA lanesi<>+144(SB)/8, $0x0202020202020202 \
+        DATA lanesi<>+152(SB)/8, $0x0303030303030303 \
+        DATA lanesi<>+160(SB)/8, $0x0000000000000000 \
+        DATA lanesi<>+168(SB)/8, $0x0000000000000000 \
+        DATA lanesi<>+176(SB)/8, $0x0000000100000001 \
+        DATA lanesi<>+184(SB)/8, $0x0000000100000001 \
+        DATA lanesi<>+192(SB)/8, $0x0000000200000002 \
+        DATA lanesi<>+200(SB)/8, $0x0000000200000002 \
+        DATA lanesi<>+208(SB)/8, $0x0000000300000003 \
+        DATA lanesi<>+216(SB)/8, $0x0000000300000003 \
+        DATA lanesi<>+224(SB)/8, $0x0000000400000004 \
+        DATA lanesi<>+232(SB)/8, $0x0000000400000004 \
+        DATA lanesi<>+240(SB)/8, $0x0000000500000005 \
+        DATA lanesi<>+248(SB)/8, $0x0000000500000005 \
+        DATA lanesi<>+256(SB)/8, $0x0000000600000006 \
+        DATA lanesi<>+264(SB)/8, $0x0000000600000006 \
+        DATA lanesi<>+272(SB)/8, $0x0000000700000007 \
+        DATA lanesi<>+280(SB)/8, $0x0000000700000007 \
+        GLOBL lanesi<>(SB), RODATA|NOPTR, $288
+
+#define B_AND(d, a, b)     AVX2_MM256_AND_SI256(d, a, b)             // d = a & b
+#define B_XOR(d, a, b)     AVX2_MM256_XOR_SI256(d, a, b)             // d = a ^ b
+#define H_SHR(d, a, n)     AVX2_MM256_SRLI_EPI16(d, a, n)            // d = a >> n (16-bit lanes)
+#define I_SUB(d, a, b)     AVX2_MM256_SUB_EPI32(d, a, b)             // d = a - b
+#define I_TOF(d, a)        AVX_MM256_CVTEPI32_PS(d, a)               // d = float32(a)
+
+// d += the sums of 4 products w * x in each int32 lane (signed bytes, |x| <= 127)
+#define I8_DOT(d, w, x)                                                          \
+        AVX2_MM256_ABS_EPI8(LANE_ITMP, w)       /* t1 = |w|, unsigned         */ \
+        AVX2_MM256_SIGN_EPI8(LANE_ITMP2, x, w)  /* t2 = x with the sign of w  */ \
+        AVX2_MM256_MADDUBS_EPI16(LANE_ITMP, LANE_ITMP, LANE_ITMP2) /* pairs   */ \
+        AVX2_MM256_MADD_EPI16(LANE_ITMP, LANE_ITMP, LANE_KONES) /* 4 bytes    */ \
+        AVX2_MM256_ADD_EPI32(d, d, LANE_ITMP)   /* d   = d + t1               */
+
+// d += the sums of 4 products u * x in each int32 lane (u unsigned, at most 15)
+#define U8_DOT(d, u, x)                                                          \
+        AVX2_MM256_MADDUBS_EPI16(LANE_ITMP, u, x) /* t1 = u * x, pairs        */ \
+        AVX2_MM256_MADD_EPI16(LANE_ITMP, LANE_ITMP, LANE_KONES) /* 4 bytes    */ \
+        AVX2_MM256_ADD_EPI32(d, d, LANE_ITMP)   /* d   = d + t1               */
+
+// d = the 4 bytes of x for the parts of step s in each lane: part 2s (the low half)
+// and 2s+1 (the high half) of the 32 bytes at (r)
+#define X_PART(d, s, r)                                                          \
+        VMOVDQU LANE_KPERM(s), d                /* d   = the index of step s  */ \
+        AVX2_MM256_PERMUTEVAR8X32_EPI32(d, (r), d) /* d = x by the index      */
+
+// d = the 32 values of step s (0) of the 16 bytes of Q4 at p: the low 4 bits of byte j
+// (value j), then the high 4 bits (value 16+j), unsigned
+#define B_NIBSTEP(d, p, s)                                                       \
+        VMOVDQU p, LANE_ITMPX                   /* t1  = the 16 bytes         */ \
+        AVX2_MM256_SRLI_EPI16(LANE_ITMP2X, LANE_ITMPX, 4) /* t2 = t1 >> 4     */ \
+        AVX2_MM256_INSERTI128_SI256(d, LANE_ITMP, LANE_ITMP2X, 1) /* t1 | t2  */ \
+        AVX2_MM256_AND_SI256(d, d, LANE_K0F)    /* d   = 4 bits in each byte  */
+
+// d = the masks of the 32 values of step s (0) of the 4 bytes of Q1 at p: ~0 where bit
+// j%8 of byte j/8 is 1, else 0
+#define B_BITSTEP(d, p, s)                                                       \
+        AVX2_MM256_BROADCASTD_EPI32(d, p)       /* d   = the 4 bytes, 8 times */ \
+        AVX2_MM256_SHUFFLE_EPI8(d, d, LANE_KSHUF) /* byte j/8 in byte j       */ \
+        AVX2_MM256_AND_SI256(d, d, LANE_KBITS)  /* d   = bit j%8 of the byte  */ \
+        AVX2_MM256_CMPEQ_EPI8(d, d, LANE_KBITS) /* d   = the bit is 1         */
+
+// a0 = in each group of 4 lanes, lane k the sum of the 4 lanes of ak (a1..a3 change)
+#define I_HSUM4(a0, a1, a2, a3)                                                  \
+        AVX2_MM256_HADD_EPI32(a0, a0, a1)       /* a0  = a0, a1 by pairs      */ \
+        AVX2_MM256_HADD_EPI32(a2, a2, a3)       /* a2  = a2, a3 by pairs      */ \
+        AVX2_MM256_HADD_EPI32(a0, a0, a2)       /* a0  = the 4 sums           */
+
+// x = the sums of the 2 groups of 4 lanes of y (x is the low half of y)
+#define I_FOLD(x, y)                                                             \
+        AVX2_MM256_EXTRACTI128_SI256(LANE_ITMPX, y, 1) /* t1 = the high half  */ \
+        SSE2_MM_ADD_EPI32_VEX(x, x, LANE_ITMPX) /* x  = x + t1               */
+
+// d = *p0, *p1, *p2, *p3 (4 lanes, X registers)
+#define F_LOAD4(d, p0, p1, p2, p3)                                               \
+        SSE_MM_LOAD_SS_VEX(d, p0)               /* d   = *p0, 0, 0, 0         */ \
+        SSE41_MM_INSERT_PS_VEX(d, d, p1, 0x10)  /* lane 1 = *p1               */ \
+        SSE41_MM_INSERT_PS_VEX(d, d, p2, 0x20)  /* lane 2 = *p2               */ \
+        SSE41_MM_INSERT_PS_VEX(d, d, p3, 0x30)  /* lane 3 = *p3               */
+
+// The steps of LANE_BYTES in 128, 64 and 32 bytes: m(0), m(1) ...
+#define LANE_STEPS128(m) \
+        m(0)             \
+        m(1)             \
+        m(2)             \
+        m(3)
+
+#define LANE_STEPS64(m) \
+        m(0)            \
+        m(1)
+
+#define LANE_STEPS32(m)    m(0)
+
+// The end of a kernel: VZEROUPPER after Y registers.
+#define LANE_END           VZEROUPPER

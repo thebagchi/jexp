@@ -160,6 +160,7 @@ func SimdKernels() []*Kernels {
 //   - 2026-12-24 12:30: the ExpScores kernel (Sampler.Draw for all tokens)
 //   - 2026-12-24 14:30: the ExpSum kernel with AVX2 and SSE (expsum.h)
 //   - 2026-12-25 00:30: the EncodeBlocks kernel (Go; QVector.SetPart)
+//   - 2026-12-25 10:00: the integer dot4 kernels with AVX2 (qdot.h)
 func AVX2Kernels() *Kernels {
 	return &Kernels{
 		name:         "avx2",
@@ -190,11 +191,11 @@ func AVX2Kernels() *Kernels {
 		dot4q8:       Dot4Q8AVX2,
 		dot4q4:       Dot4Q4AVX2,
 		dot4q1:       Dot4Q1AVX2,
-		dot4i8:       Dot4IntQ8Go,
-		dot4i4:       Dot4IntQ4Go,
-		dot4i1:       Dot4IntQ1Go,
-		dot4p4:       Dot4IntQ4PackedGo,
-		dot4p8:       Dot4IntQ8PackedGo,
+		dot4i8:       Dot4IntQ8AVX2Asm,
+		dot4i4:       Dot4IntQ4AVX2Asm,
+		dot4i1:       Dot4IntQ1AVX2Asm,
+		dot4p4:       Dot4IntQ4PackedAVX2Asm,
+		dot4p8:       Dot4IntQ8PackedAVX2Asm,
 		decode8:      DecodeQ8Go,
 		decode4:      DecodeQ4Go,
 		decode1:      DecodeQ1Go,
@@ -211,6 +212,7 @@ func AVX2Kernels() *Kernels {
 //   - 2026-12-24 12:30: the ExpScores kernel (Sampler.Draw for all tokens)
 //   - 2026-12-24 14:30: the ExpSum kernel with AVX2 and SSE (expsum.h)
 //   - 2026-12-25 00:30: the EncodeBlocks kernel (Go; QVector.SetPart)
+//   - 2026-12-25 10:00: the integer dot4 kernels with SSE2 (qdot.h)
 func SSEKernels() *Kernels {
 	return &Kernels{
 		name:         "sse",
@@ -241,11 +243,11 @@ func SSEKernels() *Kernels {
 		dot4q8:       Dot4Q8Go,
 		dot4q4:       Dot4Q4Go,
 		dot4q1:       Dot4Q1Go,
-		dot4i8:       Dot4IntQ8Go,
-		dot4i4:       Dot4IntQ4Go,
-		dot4i1:       Dot4IntQ1Go,
-		dot4p4:       Dot4IntQ4PackedGo,
-		dot4p8:       Dot4IntQ8PackedGo,
+		dot4i8:       Dot4IntQ8SSEAsm,
+		dot4i4:       Dot4IntQ4SSEAsm,
+		dot4i1:       Dot4IntQ1SSEAsm,
+		dot4p4:       Dot4IntQ4PackedSSEAsm,
+		dot4p8:       Dot4IntQ8PackedSSEAsm,
 		decode8:      DecodeQ8Go,
 		decode4:      DecodeQ4Go,
 		decode1:      DecodeQ1Go,
