@@ -103,7 +103,11 @@
 //	                 product of gemm.go; packRows, packPanel and packColumns: the copies
 //	                 of A and B for it), TileArgs, and the pure-Go set "go"
 //	simd/algo/internal/softmax.go, softmax_arm64.go, softmax_arm64.s  ExpSum: the exp
-//	                 and the sum of a softmax row (NEON 4 lanes, Go for the other sets)
+//	                 and the sum of a softmax row, and SoftmaxGrad, its gradient (NEON 4
+//	                 lanes)
+//	simd/algo/internal/expsum.h, softgrad.h, softmax_amd64.go, softmax_*_amd64.s,
+//	                 softgrad_*_amd64.s  ExpSum and SoftmaxGrad of the avx512, avx2 and
+//	                 sse sets, one source for each (16, 8 and 4 lanes)
 //	simd/algo/internal/layernorm.go, layernorm_arm64.go, layernorm_arm64.s  NormArgs
 //	                 and the layernorm of one row, forward and backward (NEON 8 lanes
 //	                 with float32 sums; Go with float64 mean and variance)

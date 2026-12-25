@@ -179,6 +179,7 @@ func SimdKernels() []*Kernels {
 //   - 2026-12-25 12:30: initial creation
 //   - 2026-12-25 13:00: the decode kernels with AVX-512 (decode.h)
 //   - 2026-12-25 13:30: the layernorm kernels with AVX-512 (layernorm.h)
+//   - 2026-12-25 14:00: the SoftmaxGrad kernel with AVX-512 (softgrad.h)
 func AVX512Kernels() *Kernels {
 	k := AVX2Kernels()
 	k.name = "avx512"
@@ -199,6 +200,7 @@ func AVX512Kernels() *Kernels {
 	k.decode1 = DecodeQ1AVX512
 	k.normForward = NormForwardAVX512
 	k.normBackward = NormBackwardAVX512
+	k.softmaxGrad = SoftmaxGradAVX512
 
 	return k
 }
@@ -217,6 +219,7 @@ func AVX512Kernels() *Kernels {
 //   - 2026-12-25 12:00: the EncodeBlocks kernel with AVX2 (qencode.h)
 //   - 2026-12-25 13:00: the decode kernels with AVX2 (decode.h)
 //   - 2026-12-25 13:30: the layernorm kernels with AVX2 (layernorm.h)
+//   - 2026-12-25 14:00: the SoftmaxGrad kernel with AVX2 (softgrad.h)
 func AVX2Kernels() *Kernels {
 	return &Kernels{
 		name:         "avx2",
@@ -239,7 +242,7 @@ func AVX2Kernels() *Kernels {
 		encodeBlocks: EncodeBlocksAVX2,
 		expSum:       ExpSumAVX2,
 		expScores:    ExpScoresGo,
-		softmaxGrad:  SoftmaxGradGo,
+		softmaxGrad:  SoftmaxGradAVX2,
 		normForward:  NormForwardAVX2,
 		normBackward: NormBackwardAVX2,
 		classify:     ClassifyAVX2,
@@ -272,6 +275,7 @@ func AVX2Kernels() *Kernels {
 //   - 2026-12-25 12:00: the EncodeBlocks kernel with SSE2 (qencode.h)
 //   - 2026-12-25 13:00: the decode kernels with SSE2 (decode.h)
 //   - 2026-12-25 13:30: the layernorm kernels with SSE2 (layernorm.h)
+//   - 2026-12-25 14:00: the SoftmaxGrad kernel with SSE2 (softgrad.h)
 func SSEKernels() *Kernels {
 	return &Kernels{
 		name:         "sse",
@@ -294,7 +298,7 @@ func SSEKernels() *Kernels {
 		encodeBlocks: EncodeBlocksSSE,
 		expSum:       ExpSumSSE,
 		expScores:    ExpScoresGo,
-		softmaxGrad:  SoftmaxGradGo,
+		softmaxGrad:  SoftmaxGradSSE,
 		normForward:  NormForwardSSE,
 		normBackward: NormBackwardSSE,
 		classify:     ClassifySSE,
