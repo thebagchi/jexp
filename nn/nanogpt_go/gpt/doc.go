@@ -107,6 +107,10 @@
 //	simd/algo/internal/layernorm.go, layernorm_arm64.go, layernorm_arm64.s  NormArgs
 //	                 and the layernorm of one row, forward and backward (NEON 8 lanes
 //	                 with float32 sums; Go with float64 mean and variance)
+//	simd/algo/internal/layernorm.h, layernorm_amd64.go, layernorm_avx512_amd64.s,
+//	                 layernorm_avx2_amd64.s, layernorm_sse_amd64.s  the layernorm of
+//	                 the avx512, avx2 and sse sets, one source (steps of 32, 16 and 8
+//	                 floats with float32 sums, as NEON; other rows go to the next set)
 //	simd/algo/internal/mathf.go, gelu.go  Expf, Erff and NormCDF (float32 exp and erf
 //	                 for the softmax and the GELU); the GELU of the go set
 //	simd/algo/internal/simd_amd64.go, simd_amd64.s  "avx2" (AVX2 and FMA, chosen only

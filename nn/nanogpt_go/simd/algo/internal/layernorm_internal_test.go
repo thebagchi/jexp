@@ -16,16 +16,18 @@ const (
 
 // TestNorm compares the layernorm kernels of each kernel set with the Go kernels, for
 // rows that use the steps of the kernels and rows that do not, with and without bias.
+// The rows of 24 and 48 floats go to the next set (the steps of 16 and 32 floats).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-25 13:30: the rows of the steps of the amd64 kernels (layernorm.h)
 func TestNorm(t *testing.T) {
 	t.Parallel()
 
 	rng := rand.New(rand.NewPCG(5, 6))
 
 	for _, k := range AllKernels() {
-		for _, n := range []int{8, 12, 128} {
+		for _, n := range []int{8, 12, 16, 24, 32, 48, 128, 768} {
 			for _, nb := range []int{n, 0} {
 				x, w := RandomSlice(rng, n), RandomSlice(rng, n)
 				b := RandomSlice(rng, nb)

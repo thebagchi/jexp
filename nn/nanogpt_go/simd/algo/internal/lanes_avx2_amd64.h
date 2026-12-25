@@ -247,6 +247,29 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $64
 #define I_LOADBU(d, p)     AVX2_MM256_CVTEPU8_EPI32(d, p)            // d = int32(*p), 8 bytes
 #define I_BCAST(d, p)      AVX2_MM256_BROADCASTD_EPI32(d, p)         // d = the int32 at p in all lanes
 
+// The float macros of the layernorm kernels (layernorm.h). They use LANE_TMP (LANE_TMPX is
+// its low half).
+#define LANE_TMPX          X14
+
+// a = the sum of the lanes of a in all lanes
+#define F_HSUM(a)                                                                \
+        AVX_MM256_PERMUTE2F128_PS(LANE_TMP, a, a) /* t = the halves swapped   */ \
+        AVX_MM256_ADD_PS(a, a, LANE_TMP)        /* a   = sum of the halves    */ \
+        AVX_MM256_PERMUTE_PS(LANE_TMP, a, 0x4e) /* t   = the pairs swapped    */ \
+        AVX_MM256_ADD_PS(a, a, LANE_TMP)        /* a   = sum of the pairs     */ \
+        AVX_MM256_PERMUTE_PS(LANE_TMP, a, 0xb1) /* t   = the lanes swapped    */ \
+        AVX_MM256_ADD_PS(a, a, LANE_TMP)        /* a   = the sum              */
+
+// d = float32(r) in all lanes (r an int32 in a register)
+#define F_SETI(d, r)                                                             \
+        SSE_MM_CVTSI32_SS_VEX(LANE_TMPX, LANE_TMPX, r) /* t = float32(r)      */ \
+        AVX2_MM256_BROADCASTSS_PS(d, LANE_TMPX) /* d   = t in all lanes       */
+
+// d = float32(*p) in all lanes (p a float64 in memory)
+#define F_SETD(d, p)                                                             \
+        SSE2_MM_CVTSD_SS_VEX(LANE_TMPX, LANE_TMPX, p) /* t = float32(*p)      */ \
+        AVX2_MM256_BROADCASTSS_PS(d, LANE_TMPX) /* d   = t in all lanes       */
+
 // The steps of LANE_BYTES in 128, 64 and 32 bytes: m(0), m(1) ...
 #define LANE_STEPS128(m) \
         m(0)             \

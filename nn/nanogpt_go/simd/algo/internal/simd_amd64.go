@@ -178,6 +178,7 @@ func SimdKernels() []*Kernels {
 // Revisions:
 //   - 2026-12-25 12:30: initial creation
 //   - 2026-12-25 13:00: the decode kernels with AVX-512 (decode.h)
+//   - 2026-12-25 13:30: the layernorm kernels with AVX-512 (layernorm.h)
 func AVX512Kernels() *Kernels {
 	k := AVX2Kernels()
 	k.name = "avx512"
@@ -196,6 +197,8 @@ func AVX512Kernels() *Kernels {
 	k.decode8 = DecodeQ8AVX512
 	k.decode4 = DecodeQ4AVX512
 	k.decode1 = DecodeQ1AVX512
+	k.normForward = NormForwardAVX512
+	k.normBackward = NormBackwardAVX512
 
 	return k
 }
@@ -213,6 +216,7 @@ func AVX512Kernels() *Kernels {
 //   - 2026-12-25 10:00: the integer dot4 kernels with AVX2 (qdot.h)
 //   - 2026-12-25 12:00: the EncodeBlocks kernel with AVX2 (qencode.h)
 //   - 2026-12-25 13:00: the decode kernels with AVX2 (decode.h)
+//   - 2026-12-25 13:30: the layernorm kernels with AVX2 (layernorm.h)
 func AVX2Kernels() *Kernels {
 	return &Kernels{
 		name:         "avx2",
@@ -236,8 +240,8 @@ func AVX2Kernels() *Kernels {
 		expSum:       ExpSumAVX2,
 		expScores:    ExpScoresGo,
 		softmaxGrad:  SoftmaxGradGo,
-		normForward:  NormForwardGo,
-		normBackward: NormBackwardGo,
+		normForward:  NormForwardAVX2,
+		normBackward: NormBackwardAVX2,
 		classify:     ClassifyAVX2,
 		minIndex:     MinIndexAVX2,
 		dot4q8:       Dot4Q8AVX2,
@@ -267,6 +271,7 @@ func AVX2Kernels() *Kernels {
 //   - 2026-12-25 10:00: the integer dot4 kernels with SSE2 (qdot.h)
 //   - 2026-12-25 12:00: the EncodeBlocks kernel with SSE2 (qencode.h)
 //   - 2026-12-25 13:00: the decode kernels with SSE2 (decode.h)
+//   - 2026-12-25 13:30: the layernorm kernels with SSE2 (layernorm.h)
 func SSEKernels() *Kernels {
 	return &Kernels{
 		name:         "sse",
@@ -290,8 +295,8 @@ func SSEKernels() *Kernels {
 		expSum:       ExpSumSSE,
 		expScores:    ExpScoresGo,
 		softmaxGrad:  SoftmaxGradGo,
-		normForward:  NormForwardGo,
-		normBackward: NormBackwardGo,
+		normForward:  NormForwardSSE,
+		normBackward: NormBackwardSSE,
 		classify:     ClassifySSE,
 		minIndex:     MinIndexSSE,
 		dot4q8:       Dot4Q8Go,

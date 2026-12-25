@@ -360,6 +360,26 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $48
         SSE2_MM_LOADU_SI32(d, p)       \
         SSE2_MM_SHUFFLE_EPI32(d, d, 0)
 
+// The float macros of the layernorm kernels (layernorm.h). F_HSUM uses LANE_TMP.
+// a = the sum of the lanes of a in all lanes
+#define F_HSUM(a)                                                                 \
+        MOVUPS a, LANE_TMP                 /* tmp = a                        */   \
+        SSE_MM_SHUFFLE_PS(LANE_TMP, LANE_TMP, 0x4e) /* tmp = the pairs swapped */ \
+        SSE_MM_ADD_PS(a, LANE_TMP)         /* a   = sum of the pairs         */   \
+        MOVUPS a, LANE_TMP                 /* tmp = a                        */   \
+        SSE_MM_SHUFFLE_PS(LANE_TMP, LANE_TMP, 0xb1) /* tmp = the lanes swapped */ \
+        SSE_MM_ADD_PS(a, LANE_TMP)         /* a   = the sum                  */
+
+// d = float32(r) in all lanes (r an int32 in a register)
+#define F_SETI(d, r)               \
+        SSE_MM_CVTSI32_SS(d, r)    \
+        SSE_MM_SHUFFLE_PS(d, d, 0)
+
+// d = float32(*p) in all lanes (p a float64 in memory)
+#define F_SETD(d, p)               \
+        SSE2_MM_CVTSD_SS(d, p)     \
+        SSE_MM_SHUFFLE_PS(d, d, 0)
+
 // The steps of LANE_BYTES in 128, 64 and 32 bytes: m(0), m(1) ...
 #define LANE_STEPS128(m) \
         m(0)             \

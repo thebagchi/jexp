@@ -9,11 +9,12 @@ import (
 // eps; for the backward pass the gradient dout, the input gradient dinp (added to) and
 // the gradients dw and db of the weight and the bias (added to). The forward pass
 // writes mean and rstd (1/std); the backward pass reads them. The assembly code reads
-// the fields at fixed offsets (layernorm_arm64.s): x 0, w 24, b 48, out 72, dout 96,
-// dinp 120, dw 144, db 168, mean 192, rstd 196, eps 200.
+// the fields at fixed offsets (layernorm_arm64.s, layernorm.h): x 0, w 24, b 48, out 72,
+// dout 96, dinp 120, dw 144, db 168, mean 192, rstd 196, eps 200.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-25 13:30: the offsets are also those of layernorm.h (amd64)
 type NormArgs struct {
 	x, w       []float32
 	b, out     []float32
