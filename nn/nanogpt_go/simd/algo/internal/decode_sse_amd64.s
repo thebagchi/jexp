@@ -1,6 +1,7 @@
 //go:build amd64 && !purego
 
-// The SSE2 (4 lanes) kernels of decode_amd64.go: the decode kernels (decode.h).
+// The SSE2 (4 lanes) kernels of decode_amd64.go: the decode kernels (decode.h,
+// decode_amd64.h).
 
 #include "textflag.h"
 #include "lanes_sse_amd64.h"
@@ -18,4 +19,4 @@
 #define DT X4
 #define DZ X5
 
-#include "decode.h"
+#include "decode_amd64.h"

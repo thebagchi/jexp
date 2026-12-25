@@ -1,6 +1,7 @@
 //go:build amd64 && !purego
 
-// The AVX2 (8 lanes) kernels of decode_amd64.go: the decode kernels (decode.h).
+// The AVX2 (8 lanes) kernels of decode_amd64.go: the decode kernels (decode.h,
+// decode_amd64.h).
 
 #include "textflag.h"
 #include "lanes_avx2_amd64.h"
@@ -18,4 +19,4 @@
 #define DT Y4
 #define DZ Y5
 
-#include "decode.h"
+#include "decode_amd64.h"

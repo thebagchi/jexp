@@ -48,14 +48,19 @@
 
 // Int32 arithmetic.
 #define I_ADD(d, a, b)         NEON_VADDQ_S32(d, a, b)      // d = a + b
+#define I_SUB(d, a, b)         NEON_VSUBQ_S32(d, a, b)      // d = a - b
 #define I_SHL(d, a, n)         NEON_VSHLQ_N_S32(d, a, n)    // d = a << n
+#define I_SAR(d, a, n)         NEON_VSHRQ_N_S32(d, a, n)    // d = a >> n (arithmetic)
+#define I_TOF(d, a)            NEON_VCVTQ_F32_S32(d, a)     // d = float32(a)
 
 // Int32 comparisons for the text kernels.
 #define I_MIN(d, a, b)         NEON_VMINQ_S32(d, a, b)      // d = min(a, b)
 #define I_EQ(d, a, b)          NEON_VCEQQ_S32(d, a, b)      // d = a == b ? ~0 : 0
 
-// Bytes: 16 unsigned values in a register.
+// Bytes: 16 unsigned values in a register. The bit operations are the same for all lanes.
+#define B_AND(d, a, b)         NEON_VANDQ_U8(d, a, b)       // d = a & b
 #define B_OR(d, a, b)          NEON_VORRQ_U8(d, a, b)       // d = a | b
+#define B_XOR(d, a, b)         NEON_VEORQ_U8(d, a, b)       // d = a ^ b
 #define B_SUB(d, a, b)         NEON_VSUBQ_U8(d, a, b)       // d = a - b
 #define B_EQ(d, a, b)          NEON_VCEQQ_U8(d, a, b)       // d = a == b ? ~0 : 0
 #define B_LE(d, a, b)          NEON_VCLEQ_U8(d, a, b)       // d = a <= b ? ~0 : 0
@@ -64,3 +69,52 @@
 // F_UNIFORM. UNIFORM_DATA(t, i, bits) writes constant i of t<>.
 #define UNIFORM_BYTES          4
 #define UNIFORM_DATA(t, i, bits) DATA t<>+(i)*UNIFORM_BYTES(SB)/4, bits
+
+// The lanes of a step for the shared steps of the amd64 sets (decode.h): a register has
+// LANE_BYTES bytes, LANE_STEPS128(m) and LANE_STEPS64(m) are the steps m(0), m(1), ... of
+// 128 and 64 bytes of float32 values, and LANE_END ends a kernel (nothing on arm64).
+#define LANE_BYTES             16
+#define LANE_END
+
+#define LANE_STEPS128(m) \
+        m(0)             \
+        m(1)             \
+        m(2)             \
+        m(3)             \
+        m(4)             \
+        m(5)             \
+        m(6)             \
+        m(7)
+
+#define LANE_STEPS64(m) \
+        m(0)            \
+        m(1)            \
+        m(2)            \
+        m(3)
+
+// The loads and the stores at an offset. The Go assembler takes an offset only with the
+// F name of a register (FMOVS 8(R1), F31), so I_LOADB, I_LOADBU and B_ANDM load into
+// LANE_TMP (V31, F31), and F_STORE takes the F name vf of v. m and p are memory operands
+// such as 8(R1); I_BCAST takes only (R).
+#define LANE_TMP               V31
+#define LANE_TMPF              F31
+
+// d = int32 lanes of the 4 int8 bytes at p
+#define I_LOADB(d, p)              \
+        FMOVS   p, LANE_TMPF       \
+        NEON_VMOVL_S8(d, LANE_TMP) \
+        NEON_VMOVL_S16(d, d)
+
+// d = int32 lanes of the 4 uint8 bytes at p
+#define I_LOADBU(d, p)             \
+        FMOVS   p, LANE_TMPF       \
+        NEON_VMOVL_U8(d, LANE_TMP) \
+        NEON_VMOVL_U16(d, d)
+
+// d = a & the 16 bytes at m
+#define B_ANDM(d, a, m)               \
+        FMOVQ   m, LANE_TMPF          \
+        NEON_VANDQ_U8(d, a, LANE_TMP)
+
+#define I_BCAST(d, p)          VLD1R p, [d.S4]              // d = the int32 at p in all lanes
+#define F_STORE(m, v, vf)      FMOVQ vf, m                  // m = v

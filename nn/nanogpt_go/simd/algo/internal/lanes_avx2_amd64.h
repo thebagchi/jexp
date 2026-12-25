@@ -24,6 +24,8 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $64
 // Moves. A copy has no intrinsic, so F_MOV and F_SIGNMASK are Go instructions; the
 // pointer step of F_UNIFORM is ADDQ.
 #define F_MOV(d, a)        VMOVUPS a, d                              // d = a (a can be memory)
+#define F_STORE(m, v, vf)  F_MOV(m, v)                               // m = v (vf names v on arm64)
+#define B_ANDM(d, a, m)    B_AND(d, a, m)                            // d = a & m, m in memory
 #define F_ZERO(d)          AVX_MM256_SETZERO_PS(d)                   // d = 0
 
 // d = *p in all lanes; p += 4

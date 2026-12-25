@@ -478,12 +478,6 @@ p8loop:
         NEON_VQTBL1Q_U8(M, W, IDX) \
         NEON_VTSTQ_U8(M, M, V31)
 
-// Q1INTSIGNS sets M to +1 or -1 for the 16 values of the sign bytes in W at the indices IDX;
-// V30 has 1 in each byte.
-#define Q1INTSIGNS(M, W, IDX)    \
-        Q1INTMASK(M, W, IDX)     \
-        NEON_VORNQ_U8(M, V30, M)
-
 // Q1INTROW sets the int32 sum S (number SN) to the products of the masks of a row (sign
 // bytes in W, masks to M, number MN) with x.
 #define Q1INTROW(W, M, MN, S, SN)    \
@@ -554,10 +548,12 @@ i1loop:
         VST1    [V24.S4], (R7)
         RET
 
-// The decode kernels (QMatrix.DecodeRow): y = d * the values of len(scales) blocks of q.
-// DEC16 widens 16 int8 values to int32, changes them into float32, multiplies them by d
-// and stores them; the Q4 and Q1 kernels first make the int8 values (Q4INTSPLIT, the
-// signs +1 or -1 of Q1INTSIGNS). The results are the same as the Go decoders.
+// The Q8 and Q4 decode kernels (QMatrix.DecodeRow): y = d * the values of len(scales)
+// blocks of q. DEC16 widens 16 int8 values to int32, changes them into float32, multiplies
+// them by d and stores them; the Q4 kernel first makes the int8 values (Q4INTSPLIT). The
+// results are the same as the Go decoders. The steps of decode.h (4 bytes a step) are
+// slower here: Q8 +3 %, Q4 +10 % on the Jetson Orin Nano. The Q1 kernel is in
+// decode_arm64.s, with the steps of decode.h.
 //
 // The registers: R0 y, R1 q, R2 scales, R3 the blocks left; V2 d in all lanes; DEC16A
 // uses V16..V21, DEC16B V22..V27, so that two DEC16 do not wait for each other.
@@ -620,47 +616,4 @@ d4loop:
         DEC16B(V1)
         SUBS    $1, R3, R3
         BNE     d4loop
-        RET
-
-// DEC1PART writes the 32 values of the next 4 sign bytes of V4 (indices in V5 and V6)
-// and moves the indices to the next 4 bytes.
-#define DEC1PART                   \
-        Q1INTSIGNS(V0, V4, V5)     \
-        Q1INTSIGNS(V1, V4, V6)     \
-        DEC16A(V0)                 \
-        DEC16B(V1)                 \
-        NEON_VADDQ_U8(V5, V5, V29) \
-        NEON_VADDQ_U8(V6, V6, V29)
-
-// func DecodeQ1NEONAsm(y []float32, q []byte, scales []float32)
-TEXT ·DecodeQ1NEONAsm(SB), NOSPLIT, $0-72
-        MOVD    y+0(FP), R0
-        MOVD    q+24(FP), R1
-        MOVD    scales+48(FP), R2
-        MOVD    scales_len+56(FP), R3
-        MOVD    $1, R4
-        NEON_VDUPQ_N_U8(V30, R4)
-        MOVD    $4, R4
-        NEON_VDUPQ_N_U8(V29, R4)
-        MOVD    $0x8040201008040201, R4
-        VDUP    R4, V31.D2
-        F_ZERO(V3)
-        MOVD    $0x0101010101010101, R4
-        VMOV    R4, V3.D[1]
-        MOVD    $0x0202020202020202, R4
-        VMOV    R4, V7.D[0]
-        MOVD    $0x0303030303030303, R4
-        VMOV    R4, V7.D[1]
-
-d1loop:
-        F_UNIFORM(V2, R2)
-        VLD1.P  16(R1), [V4.B16]
-        NEON_VORRQ_U8(V5, V3, V3)
-        NEON_VORRQ_U8(V6, V7, V7)
-        DEC1PART
-        DEC1PART
-        DEC1PART
-        DEC1PART
-        SUBS    $1, R3, R3
-        BNE     d1loop
         RET
