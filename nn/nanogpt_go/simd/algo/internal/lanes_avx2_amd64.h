@@ -209,6 +209,39 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $64
         SSE41_MM_INSERT_PS_VEX(d, d, p2, 0x20)  /* lane 2 = *p2               */ \
         SSE41_MM_INSERT_PS_VEX(d, d, p3, 0x30)  /* lane 3 = *p3               */
 
+// The int32 macros of the Q8 encoder (qencode.h). I_HMAX and I_HADD use LANE_ITMP.
+#define I_MAX(d, a, b)     AVX2_MM256_MAX_EPI32(d, a, b)             // d = max(a, b)
+#define I_SAR(d, a, n)     AVX2_MM256_SRAI_EPI32(d, a, n)            // d = a >> n, arithmetic
+#define B_ANDNOT(d, a, b)  AVX2_MM256_ANDNOT_SI256(d, a, b)          // d = ~a & b
+#define F_SPREAD(y, x)     AVX2_MM256_BROADCASTSS_PS(y, x)           // y = lane 0 of x in all lanes
+#define F_STORE1(p, a)     SSE_MM_STORE_SS_VEX(p, a)                 // *p = lane 0 of a
+
+// x = the max of the lanes of y in the 4 lanes of x (x is the low half of y)
+#define I_HMAX(x, y)                                                               \
+        AVX2_MM256_EXTRACTI128_SI256(LANE_ITMPX, y, 1) /* t1 = the high half  */   \
+        AVX2_MM256_MAX_EPI32(x, x, LANE_ITMPX)  /* x   = max of the halves    */   \
+        AVX2_MM256_SHUFFLE_EPI32(LANE_ITMPX, x, 0x4e) /* t1 = the pairs swapped */ \
+        AVX2_MM256_MAX_EPI32(x, x, LANE_ITMPX)  /* x   = max of the pairs     */   \
+        AVX2_MM256_SHUFFLE_EPI32(LANE_ITMPX, x, 0xb1) /* t1 = the lanes swapped */ \
+        AVX2_MM256_MAX_EPI32(x, x, LANE_ITMPX)  /* x   = the max              */
+
+// x = the sum of the lanes of y in the 4 lanes of x (x is the low half of y)
+#define I_HADD(x, y)                                                               \
+        AVX2_MM256_EXTRACTI128_SI256(LANE_ITMPX, y, 1) /* t1 = the high half  */   \
+        AVX2_MM256_ADD_EPI32(x, x, LANE_ITMPX)  /* x   = sum of the halves    */   \
+        AVX2_MM256_SHUFFLE_EPI32(LANE_ITMPX, x, 0x4e) /* t1 = the pairs swapped */ \
+        AVX2_MM256_ADD_EPI32(x, x, LANE_ITMPX)  /* x   = sum of the pairs     */   \
+        AVX2_MM256_SHUFFLE_EPI32(LANE_ITMPX, x, 0xb1) /* t1 = the lanes swapped */ \
+        AVX2_MM256_ADD_EPI32(x, x, LANE_ITMPX)  /* x   = the sum              */
+
+// *p = the int32 lanes of a (-128..127) as bytes, 8 bytes; a changes (ax is its low half)
+#define I_STOREB(p, a, ax)                                                        \
+        AVX2_MM256_PACKS_EPI32(a, a, a)         /* 16-bit values, by halves   */  \
+        AVX2_MM256_PACKS_EPI16(a, a, a)         /* bytes, by halves           */  \
+        AVX2_MM256_EXTRACTI128_SI256(LANE_ITMPX, a, 1) /* t1 = the high half  */  \
+        SSE2_MM_UNPACKLO_EPI32_VEX(ax, ax, LANE_ITMPX) /* the 8 bytes in order */ \
+        SSE2_MM_STOREL_PD_VEX(p, ax)            /* *p  = the 8 bytes          */
+
 // The steps of LANE_BYTES in 128, 64 and 32 bytes: m(0), m(1) ...
 #define LANE_STEPS128(m) \
         m(0)             \

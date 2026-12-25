@@ -294,6 +294,50 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $48
         SSE_MM_UNPACKLO_PS(LANE_TMP, LANE_ITMP) /* tmp = *p2, *p3, 0, 0      */ \
         SSE_MM_MOVELH_PS(d, LANE_TMP)      /* d   = *p0, *p1, *p2, *p3       */
 
+// The int32 macros of the Q8 encoder (qencode.h). I_MAX uses LANE_TMP and LANE_ITMP; its d
+// must not be b. I_HMAX also uses LANE_ITMP2, I_HADD LANE_ITMP.
+// d = max(a, b)
+#define I_MAX(d, a, b)                                                          \
+        MOVOU b, LANE_TMP                  /* tmp = b                        */ \
+        SSE2_MM_CMPGT_EPI32(LANE_TMP, a)   /* tmp = b > a ? ~0 : 0           */ \
+        MOVOU a, d                         /* d   = a                        */ \
+        MOVOU b, LANE_ITMP                 /* t1  = b                        */ \
+        SSE2_MM_XOR_SI128(LANE_ITMP, d)    /* t1  = a ^ b                    */ \
+        SSE2_MM_AND_SI128(LANE_ITMP, LANE_TMP) /* t1 = a ^ b where b > a     */ \
+        SSE2_MM_XOR_SI128(d, LANE_ITMP)    /* d   = b where b > a, else a    */
+
+// d = a >> n, arithmetic
+#define I_SAR(d, a, n)           \
+        MOVOU a, d               \
+        SSE2_MM_SRAI_EPI32(d, n)
+
+// d = ~a & b; d must not be b
+#define B_ANDNOT(d, a, b)          \
+        MOVOU a, d                 \
+        SSE2_MM_ANDNOT_SI128(d, b)
+#define F_SPREAD(y, x)         MOVUPS x, y                                     // y = x (x has one value in its lanes)
+#define F_STORE1(p, a)         SSE_MM_STORE_SS(p, a)                           // *p = lane 0 of a
+
+// x = the max of the lanes of y in all lanes (x is y)
+#define I_HMAX(x, y)                                                            \
+        SSE2_MM_SHUFFLE_EPI32(LANE_ITMP2, x, 0x4e) /* t2 = the pairs swapped */ \
+        I_MAX(x, x, LANE_ITMP2)            /* x   = max of the pairs         */ \
+        SSE2_MM_SHUFFLE_EPI32(LANE_ITMP2, x, 0xb1) /* t2 = the lanes swapped */ \
+        I_MAX(x, x, LANE_ITMP2)            /* x   = the max                  */
+
+// x = the sum of the lanes of y in all lanes (x is y)
+#define I_HADD(x, y)                                                            \
+        SSE2_MM_SHUFFLE_EPI32(LANE_ITMP, x, 0x4e) /* t1 = the pairs swapped  */ \
+        SSE2_MM_ADD_EPI32(x, LANE_ITMP)    /* x   = sum of the pairs         */ \
+        SSE2_MM_SHUFFLE_EPI32(LANE_ITMP, x, 0xb1) /* t1 = the lanes swapped  */ \
+        SSE2_MM_ADD_EPI32(x, LANE_ITMP)    /* x   = the sum                  */
+
+// *p = the int32 lanes of a (-128..127) as bytes, 4 bytes; a changes (ax is a)
+#define I_STOREB(p, a, ax)                                                      \
+        SSE2_MM_PACKS_EPI32(a, a)          /* 16-bit values                  */ \
+        SSE2_MM_PACKS_EPI16(a, a)          /* bytes                          */ \
+        SSE_MM_STORE_SS(p, a)              /* *p  = the 4 bytes              */
+
 // The steps of LANE_BYTES in 128, 64 and 32 bytes: m(0), m(1) ...
 #define LANE_STEPS128(m) \
         m(0)             \

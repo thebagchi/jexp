@@ -161,6 +161,7 @@ func SimdKernels() []*Kernels {
 //   - 2026-12-24 14:30: the ExpSum kernel with AVX2 and SSE (expsum.h)
 //   - 2026-12-25 00:30: the EncodeBlocks kernel (Go; QVector.SetPart)
 //   - 2026-12-25 10:00: the integer dot4 kernels with AVX2 (qdot.h)
+//   - 2026-12-25 12:00: the EncodeBlocks kernel with AVX2 (qencode.h)
 func AVX2Kernels() *Kernels {
 	return &Kernels{
 		name:         "avx2",
@@ -180,7 +181,7 @@ func AVX2Kernels() *Kernels {
 		geluForward:  GeluForwardAVX2,
 		geluBackward: GeluBackwardAVX2,
 		adamW:        AdamWAVX2,
-		encodeBlocks: EncodeBlocksGo,
+		encodeBlocks: EncodeBlocksAVX2,
 		expSum:       ExpSumAVX2,
 		expScores:    ExpScoresGo,
 		softmaxGrad:  SoftmaxGradGo,
@@ -213,6 +214,7 @@ func AVX2Kernels() *Kernels {
 //   - 2026-12-24 14:30: the ExpSum kernel with AVX2 and SSE (expsum.h)
 //   - 2026-12-25 00:30: the EncodeBlocks kernel (Go; QVector.SetPart)
 //   - 2026-12-25 10:00: the integer dot4 kernels with SSE2 (qdot.h)
+//   - 2026-12-25 12:00: the EncodeBlocks kernel with SSE2 (qencode.h)
 func SSEKernels() *Kernels {
 	return &Kernels{
 		name:         "sse",
@@ -232,7 +234,7 @@ func SSEKernels() *Kernels {
 		geluForward:  GeluForwardSSE,
 		geluBackward: GeluBackwardSSE,
 		adamW:        AdamWSSE,
-		encodeBlocks: EncodeBlocksGo,
+		encodeBlocks: EncodeBlocksSSE,
 		expSum:       ExpSumSSE,
 		expScores:    ExpScoresGo,
 		softmaxGrad:  SoftmaxGradGo,
