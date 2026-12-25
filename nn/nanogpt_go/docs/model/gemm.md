@@ -101,6 +101,37 @@ Each of these loops reads a few streams in order or with a constant step, and th
 A software prefetch then only adds instructions, and it can push needed lines out of the cache.
 When a read is slow, find the cause first. The slow tile kernel of the last section did not need a prefetch: its lines all used one set.
 
+## What limits a kernel
+
+A kernel waits for one of three things: its own instructions (the arithmetic units and the results of earlier instructions), the memory, or the front end (the next instructions to decode).
+The CPU has counters for its events (the PMU). Four of them show which wait is the largest:
+
+1. **Instructions per cycle (IPC).** A high value means that the units are busy.
+2. **Back-end stall.** The cycles in which the next instruction cannot start: it waits for a result, for a free unit, or for the memory.
+3. **Memory stall.** The part of the back-end stall that waits for the memory.
+4. **Front-end stall.** The cycles in which no instruction is ready to start.
+
+Read them together:
+
+- Low IPC and a large memory stall: the kernel is memory-bound. Fewer bytes help (for example [quantized weights](../writing/quant.md)); fewer instructions do not.
+- High IPC and almost no memory stall: the kernel is compute-bound. Fewer or cheaper instructions help; a prefetch or fewer passes over the memory do not.
+
+The kernels of the Jetson, one thread, one pass over a GPT-2 matrix of 3,072 × 768:
+
+| Kernel | IPC | Back-end stall | Memory stall | Vector instructions | The limit |
+|---|---|---|---|---|---|
+| Tile 8 × 12 (float32) | 2.32 | 22% | 0.3% | 86% | The multiply-adds: about 1.9 for each cycle, of 2 that the core can do. |
+| Dot product of 4 rows, float32 weights | 0.99 | 66% | 58% | 49% | The memory: 9.4 MB of weights for each pass. |
+| Dot product of 4 rows, packed Q8_0, int8 x | 2.39 | 25% | 0.7% | 49% | Its own instructions. |
+| Dot product of 4 rows, packed Q4_0, int8 x | 2.39 | 27% | 0.04% | 61% | Its own instructions. |
+
+The table explains the trials of the last sections.
+The quantized kernels do not wait for the memory on one core, so a prefetch cannot help them.
+A trial that added the bias inside the quantized kernel, in place of a separate pass over the output, was not faster either: the separate pass was cheap.
+The tile kernel is near the limit of the multiply-adds, so a better order of its instructions (a software pipeline) can give at most about 4%.
+With 6 threads the cores share the memory, so the memory takes a larger part of the time. Measure with the threads of the real use before a change.
+The test TestPMU of the kernel package counts these events.
+
 ## Where the product appears
 
 | Product | X | W | Rows of Y |
