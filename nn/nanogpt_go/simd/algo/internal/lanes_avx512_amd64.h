@@ -240,6 +240,64 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $128
         SSE2_MM_CVTSD_SS_VEX(LANE_TMPX, LANE_TMPX, p) /* t = float32(*p)           */ \
         AVX512F_MM512_BROADCASTSS_PS(d, LANE_TMPX) /* d = t in all lanes           */
 
+// The float64 macros of the ExpScores kernels (expscores.h): 8 float64 lanes in a Z
+// register; their int32 values are in the Y register (I_GT is the AVX2 instruction:
+// Y0..Y15). D_SUM uses LANE_TMPX. DUNIFORM_DATA(t, i, bits) writes the float64 constant i
+// of t<>.
+#define DUNIFORM_DATA(t, i, bits)                 \
+        DATA t<>+(i)*UNIFORM_BYTES+0(SB)/8,  bits \
+        DATA t<>+(i)*UNIFORM_BYTES+8(SB)/8,  bits \
+        DATA t<>+(i)*UNIFORM_BYTES+16(SB)/8, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+24(SB)/8, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+32(SB)/8, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+40(SB)/8, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+48(SB)/8, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+56(SB)/8, bits
+#define D_UNIFORM(d, p)    AVX512F_MM512_BROADCASTSD_PD(d, p)        // d = the float64 at p in all lanes
+#define D_LOADF(d, p)      AVX512F_MM512_CVTPS_PD(d, p)              // d = float64 of the 8 float32 at p
+#define D_ADD(d, a, b)     AVX512F_MM512_ADD_PD(d, a, b)             // d = a + b
+#define D_SUB(d, a, b)     AVX512F_MM512_SUB_PD(d, a, b)             // d = a - b
+#define D_MUL(d, a, b)     AVX512F_MM512_MUL_PD(d, a, b)             // d = a * b
+#define D_DIV(d, a, b)     AVX512F_MM512_DIV_PD(d, a, b)             // d = a / b
+#define D_FMS(d, a, b)     AVX512F_MM512_FNMADD_PD(a, b, d)          // d -= a * b, one rounding
+
+// d = a * b + c, one rounding (d is not a or b)
+#define D_MADD(d, a, b, c)              \
+        VMOVUPD c, d                    \
+        AVX512F_MM512_FMADD_PD(a, b, d)
+
+// d = a == b ? ~0 : 0
+#define D_EQ(d, a, b)                                                            \
+        AVX512F_MM512_CMP_PD_MASK(LANE_K, a, b, 0) /* k = a == b              */ \
+        AVX512DQ_MM512_MOVM_EPI64(d, LANE_K)    /* d   = k as lanes of ~0, 0  */
+#define D_TOI(i, a)        AVX512F_MM512_CVTPD_EPI32(i, a)           // i = int32(a), rounded as MXCSR says
+#define D_FROMI(d, i)      AVX512F_MM512_CVTEPI32_PD(d, i)           // d = float64(i)
+#define D_MASKI(d, i)      AVX512F_MM512_CVTEPI32_EPI64(d, i)        // d = the int32 masks of i, 64 bits each
+#define I_GT(d, a, b)      AVX2_MM256_CMPGT_EPI32(d, a, b)           // d = a > b ? ~0 : 0 (int32)
+#define D_STORE1(p, a)     SSE2_MM_STORE_SD_VEX(p, a)                // *p = lane 0 of a
+
+// d = the int32 lanes of i (0 or more) as the exponent bits of float64 lanes: i << 52
+#define D_EXP52(d, i)                      \
+        AVX512F_MM512_CVTEPU32_EPI64(d, i) \
+        AVX512F_MM512_SLLI_EPI64(d, d, 52)
+
+// s += the 2 lanes of the X register x in order; x changes (D_SUM)
+#define D_SUM2(s, x)                                                                  \
+        SSE2_MM_ADD_SD_VEX(s, s, x)             /* s   = s + lane 0                */ \
+        SSE2_MM_UNPACKHI_PD_VEX(x, x, x)        /* x   = lane 1                    */ \
+        SSE2_MM_ADD_SD_VEX(s, s, x)             /* s   = s + lane 1                */
+
+// s += lane 0 .. 7 of a, in this order (s is an X register; ax is not used)
+#define D_SUM(s, a, ax)                                                               \
+        AVX512DQ_MM512_EXTRACTF64X2_PD(LANE_TMPX, a, 0) /* t = lanes 0 and 1       */ \
+        D_SUM2(s, LANE_TMPX)                                                          \
+        AVX512DQ_MM512_EXTRACTF64X2_PD(LANE_TMPX, a, 1) /* t = lanes 2 and 3       */ \
+        D_SUM2(s, LANE_TMPX)                                                          \
+        AVX512DQ_MM512_EXTRACTF64X2_PD(LANE_TMPX, a, 2) /* t = lanes 4 and 5       */ \
+        D_SUM2(s, LANE_TMPX)                                                          \
+        AVX512DQ_MM512_EXTRACTF64X2_PD(LANE_TMPX, a, 3) /* t = lanes 6 and 7       */ \
+        D_SUM2(s, LANE_TMPX)
+
 // The steps of LANE_BYTES in 128 and 64 bytes: m(0), m(1) ...
 #define LANE_STEPS128(m) \
         m(0)             \

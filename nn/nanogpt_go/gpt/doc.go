@@ -108,6 +108,11 @@
 //	simd/algo/internal/expsum.h, softgrad.h, softmax_amd64.go, softmax_*_amd64.s,
 //	                 softgrad_*_amd64.s  ExpSum and SoftmaxGrad of the avx512, avx2 and
 //	                 sse sets, one source for each (16, 8 and 4 lanes)
+//	simd/algo/internal/expscores.go, expscores.h, expscores_*.go, expscores_*.s
+//	                 ExpScores: the float64 exp of all scores and their sum (the exact
+//	                 draw of Sampler.Draw) with the operations of math.Exp of Go on each
+//	                 target (arm64; amd64 with FMA, and without FMA for sse), thus the
+//	                 same bits
 //	simd/algo/internal/layernorm.go, layernorm_arm64.go, layernorm_arm64.s  NormArgs
 //	                 and the layernorm of one row, forward and backward (NEON 8 lanes
 //	                 with float32 sums; Go with float64 mean and variance)

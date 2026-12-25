@@ -270,6 +270,48 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $64
         SSE2_MM_CVTSD_SS_VEX(LANE_TMPX, LANE_TMPX, p) /* t = float32(*p)      */ \
         AVX2_MM256_BROADCASTSS_PS(d, LANE_TMPX) /* d   = t in all lanes       */
 
+// The float64 macros of the ExpScores kernels (expscores.h): 4 float64 lanes in a Y
+// register; their int32 values are in the X register (I_GT, I_ADD, I_SUB, B_AND). D_SUM
+// uses LANE_TMPX. DUNIFORM_DATA(t, i, bits) writes the float64 constant i of t<>.
+#define DUNIFORM_DATA(t, i, bits)                 \
+        DATA t<>+(i)*UNIFORM_BYTES+0(SB)/8,  bits \
+        DATA t<>+(i)*UNIFORM_BYTES+8(SB)/8,  bits \
+        DATA t<>+(i)*UNIFORM_BYTES+16(SB)/8, bits \
+        DATA t<>+(i)*UNIFORM_BYTES+24(SB)/8, bits
+#define D_UNIFORM(d, p)    AVX_MM256_BROADCAST_SD(d, p)              // d = the float64 at p in all lanes
+#define D_LOADF(d, p)      AVX_MM256_CVTPS_PD(d, p)                  // d = float64 of the 4 float32 at p
+#define D_ADD(d, a, b)     AVX_MM256_ADD_PD(d, a, b)                 // d = a + b
+#define D_SUB(d, a, b)     AVX_MM256_SUB_PD(d, a, b)                 // d = a - b
+#define D_MUL(d, a, b)     AVX_MM256_MUL_PD(d, a, b)                 // d = a * b
+#define D_DIV(d, a, b)     AVX_MM256_DIV_PD(d, a, b)                 // d = a / b
+#define D_FMS(d, a, b)     FMA_MM256_FNMADD_PD(a, b, d)              // d -= a * b, one rounding
+
+// d = a * b + c, one rounding (d is not a or b)
+#define D_MADD(d, a, b, c)          \
+        VMOVUPD c, d                \
+        FMA_MM256_FMADD_PD(a, b, d)
+#define D_EQ(d, a, b)      AVX_MM256_CMP_PD(d, a, b, 0)              // d = a == b ? ~0 : 0
+#define D_TOI(i, a)        AVX_MM256_CVTPD_EPI32(i, a)               // i = int32(a), rounded as MXCSR says
+#define D_FROMI(d, i)      AVX_MM256_CVTEPI32_PD(d, i)               // d = float64(i)
+#define D_MASKI(d, i)      AVX2_MM256_CVTEPI32_EPI64(d, i)           // d = the int32 masks of i, 64 bits each
+#define I_GT(d, a, b)      SSE2_MM_CMPGT_EPI32_VEX(d, a, b)          // d = a > b ? ~0 : 0 (int32)
+#define D_STORE1(p, a)     SSE2_MM_STORE_SD_VEX(p, a)                // *p = lane 0 of a
+
+// d = the int32 lanes of i (0 or more) as the exponent bits of float64 lanes: i << 52
+#define D_EXP52(d, i)                   \
+        AVX2_MM256_CVTEPU32_EPI64(d, i) \
+        AVX2_MM256_SLLI_EPI64(d, d, 52)
+
+// s += lane 0, 1, 2 and 3 of a, in this order (s and ax are X registers, ax the low half of a)
+#define D_SUM(s, a, ax)                                                           \
+        SSE2_MM_ADD_SD_VEX(s, s, ax)            /* s   = s + lane 0           */  \
+        SSE2_MM_UNPACKHI_PD_VEX(LANE_TMPX, ax, ax) /* t = lane 1              */  \
+        SSE2_MM_ADD_SD_VEX(s, s, LANE_TMPX)     /* s   = s + lane 1           */  \
+        AVX_MM256_EXTRACTF128_PD(LANE_TMPX, a, 1) /* t = lanes 2 and 3        */  \
+        SSE2_MM_ADD_SD_VEX(s, s, LANE_TMPX)     /* s   = s + lane 2           */  \
+        SSE2_MM_UNPACKHI_PD_VEX(LANE_TMPX, LANE_TMPX, LANE_TMPX) /* t = lane 3 */ \
+        SSE2_MM_ADD_SD_VEX(s, s, LANE_TMPX)     /* s   = s + lane 3           */
+
 // The steps of LANE_BYTES in 128, 64 and 32 bytes: m(0), m(1) ...
 #define LANE_STEPS128(m) \
         m(0)             \

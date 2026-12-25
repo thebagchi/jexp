@@ -180,6 +180,7 @@ func SimdKernels() []*Kernels {
 //   - 2026-12-25 13:00: the decode kernels with AVX-512 (decode.h)
 //   - 2026-12-25 13:30: the layernorm kernels with AVX-512 (layernorm.h)
 //   - 2026-12-25 14:00: the SoftmaxGrad kernel with AVX-512 (softgrad.h)
+//   - 2026-12-25 14:30: the ExpScores kernel with AVX-512 (expscores.h)
 func AVX512Kernels() *Kernels {
 	k := AVX2Kernels()
 	k.name = "avx512"
@@ -201,6 +202,7 @@ func AVX512Kernels() *Kernels {
 	k.normForward = NormForwardAVX512
 	k.normBackward = NormBackwardAVX512
 	k.softmaxGrad = SoftmaxGradAVX512
+	k.expScores = ExpScoresAVX512
 
 	return k
 }
@@ -220,6 +222,7 @@ func AVX512Kernels() *Kernels {
 //   - 2026-12-25 13:00: the decode kernels with AVX2 (decode.h)
 //   - 2026-12-25 13:30: the layernorm kernels with AVX2 (layernorm.h)
 //   - 2026-12-25 14:00: the SoftmaxGrad kernel with AVX2 (softgrad.h)
+//   - 2026-12-25 14:30: the ExpScores kernel with AVX2 (expscores.h)
 func AVX2Kernels() *Kernels {
 	return &Kernels{
 		name:         "avx2",
@@ -241,7 +244,7 @@ func AVX2Kernels() *Kernels {
 		adamW:        AdamWAVX2,
 		encodeBlocks: EncodeBlocksAVX2,
 		expSum:       ExpSumAVX2,
-		expScores:    ExpScoresGo,
+		expScores:    ExpScoresAVX2,
 		softmaxGrad:  SoftmaxGradAVX2,
 		normForward:  NormForwardAVX2,
 		normBackward: NormBackwardAVX2,
@@ -276,6 +279,7 @@ func AVX2Kernels() *Kernels {
 //   - 2026-12-25 13:00: the decode kernels with SSE2 (decode.h)
 //   - 2026-12-25 13:30: the layernorm kernels with SSE2 (layernorm.h)
 //   - 2026-12-25 14:00: the SoftmaxGrad kernel with SSE2 (softgrad.h)
+//   - 2026-12-25 14:30: the ExpScores kernel with SSE2 on CPUs without FMA (expscores.h)
 func SSEKernels() *Kernels {
 	return &Kernels{
 		name:         "sse",
@@ -297,7 +301,7 @@ func SSEKernels() *Kernels {
 		adamW:        AdamWSSE,
 		encodeBlocks: EncodeBlocksSSE,
 		expSum:       ExpSumSSE,
-		expScores:    ExpScoresGo,
+		expScores:    SSEExpScores(),
 		softmaxGrad:  SoftmaxGradSSE,
 		normForward:  NormForwardSSE,
 		normBackward: NormBackwardSSE,
@@ -322,21 +326,42 @@ func SSEKernels() *Kernels {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-25 14:30: the check of AVX and FMA is HasAVXFMA
 func HasAVX2FMA() bool {
-	if CpuidRegs(0).eax < LeafExtended {
+	if CpuidRegs(0).eax < LeafExtended || !HasAVXFMA() {
 		return false
 	}
 
+	return CpuidRegs(LeafExtended).ebx&CpuidAVX2 != 0
+}
+
+// HasAVXFMA tells if the CPU has AVX and FMA and the operating system saves the AVX
+// registers: the check of math.Exp of Go (useFMA) for its path with FMA.
+//
+// Revisions:
+//   - 2026-12-25 14:30: initial creation
+func HasAVXFMA() bool {
 	ecx := CpuidRegs(LeafFeatures).ecx
 	if ecx&(CpuidFMA|CpuidOSXSAVE|CpuidAVX) != CpuidFMA|CpuidOSXSAVE|CpuidAVX {
 		return false
 	}
 
-	if xcr0, _ := Xgetbv(); xcr0&Xcr0SSEAVX != Xcr0SSEAVX {
-		return false
+	xcr0, _ := Xgetbv()
+
+	return xcr0&Xcr0SSEAVX == Xcr0SSEAVX
+}
+
+// SSEExpScores gives the ExpScores kernel of the sse set: ExpScoresSSE on CPUs without AVX
+// and FMA (there math.Exp takes its path without FMA, as ExpScoresSSE), else ExpScoresGo.
+//
+// Revisions:
+//   - 2026-12-25 14:30: initial creation
+func SSEExpScores() func(p []float64, l []float32, temp, top float64) float64 {
+	if HasAVXFMA() {
+		return ExpScoresGo
 	}
 
-	return CpuidRegs(LeafExtended).ebx&CpuidAVX2 != 0
+	return ExpScoresSSE
 }
 
 // HasAVX512 tells if the CPU has the AVX-512 parts of the avx512 set (F, DQ, BW, VL and

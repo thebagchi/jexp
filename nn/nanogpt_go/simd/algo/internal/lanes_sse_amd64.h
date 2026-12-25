@@ -380,6 +380,85 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $48
         SSE2_MM_CVTSD_SS(d, p)     \
         SSE_MM_SHUFFLE_PS(d, d, 0)
 
+// The float64 macros of the ExpScores kernels (expscores.h): 2 float64 lanes in an X
+// register; their int32 values are in its low half. SSE2 has no FMA: D_FMS and D_MADD
+// round twice. D_FMS, D_EXP52 and D_SUM use LANE_TMP. DUNIFORM_DATA(t, i, bits) writes
+// the float64 constant i of t<>.
+#define DUNIFORM_DATA(t, i, bits)                 \
+        DATA t<>+(i)*UNIFORM_BYTES+0(SB)/8,  bits \
+        DATA t<>+(i)*UNIFORM_BYTES+8(SB)/8,  bits
+
+// d = the float64 at p in all lanes
+#define D_UNIFORM(d, p)           \
+        SSE2_MM_LOAD_SD(d, p)     \
+        SSE2_MM_UNPACKLO_PD(d, d)
+#define D_LOADF(d, p)          SSE2_MM_CVTPS_PD(d, p)                          // d = float64 of the 2 float32 at p
+
+// d = a + b
+#define D_ADD(d, a, b)       \
+        MOVUPD a, d          \
+        SSE2_MM_ADD_PD(d, b)
+
+// d = a - b
+#define D_SUB(d, a, b)       \
+        MOVUPD a, d          \
+        SSE2_MM_SUB_PD(d, b)
+
+// d = a * b
+#define D_MUL(d, a, b)       \
+        MOVUPD a, d          \
+        SSE2_MM_MUL_PD(d, b)
+
+// d = a / b
+#define D_DIV(d, a, b)       \
+        MOVUPD a, d          \
+        SSE2_MM_DIV_PD(d, b)
+
+// d -= a * b (two roundings)
+#define D_FMS(d, a, b)                                                          \
+        MOVUPD a, LANE_TMP                 /* tmp = a                        */ \
+        SSE2_MM_MUL_PD(LANE_TMP, b)        /* tmp = a * b                    */ \
+        SSE2_MM_SUB_PD(d, LANE_TMP)        /* d   = d - a * b                */
+
+// d = a * b + c (two roundings); d must not be b or c
+#define D_MADD(d, a, b, c)                                                      \
+        MOVUPD a, d                        /* d   = a                        */ \
+        SSE2_MM_MUL_PD(d, b)               /* d   = a * b                    */ \
+        SSE2_MM_ADD_PD(d, c)               /* d   = a * b + c                */
+
+// d = a == b ? ~0 : 0
+#define D_EQ(d, a, b)          \
+        MOVUPD a, d            \
+        SSE2_MM_CMPEQ_PD(d, b)
+#define D_TOI(i, a)            SSE2_MM_CVTPD_EPI32(i, a)                       // i = int32(a), rounded as MXCSR says
+#define D_FROMI(d, i)          SSE2_MM_CVTEPI32_PD(d, i)                       // d = float64(i)
+
+// d = the int32 masks of i, 64 bits each
+#define D_MASKI(d, i)                \
+        MOVOU i, d                   \
+        SSE2_MM_UNPACKLO_EPI32(d, d)
+
+// d = a > b ? ~0 : 0 (int32); d must not be b
+#define I_GT(d, a, b)             \
+        MOVOU a, d                \
+        SSE2_MM_CMPGT_EPI32(d, b)
+#define D_STORE1(p, a)         SSE2_MM_STORE_SD(p, a)                          // *p = lane 0 of a
+
+// d = the int32 lanes of i (0 or more) as the exponent bits of float64 lanes: i << 52;
+// d must not be i
+#define D_EXP52(d, i)                                                           \
+        SSE2_MM_XOR_SI128(LANE_TMP, LANE_TMP) /* tmp = 0                     */ \
+        MOVOU i, d                         /* d   = i                        */ \
+        SSE2_MM_UNPACKLO_EPI32(d, LANE_TMP) /* d  = i0, 0, i1, 0             */ \
+        SSE2_MM_SLLI_EPI64(d, 52)          /* d   = the exponents            */
+
+// s += lane 0 and 1 of a, in this order (ax is a)
+#define D_SUM(s, a, ax)                                                         \
+        SSE2_MM_ADD_SD(s, a)               /* s   = s + lane 0               */ \
+        MOVUPD a, LANE_TMP                 /* tmp = a                        */ \
+        SSE2_MM_UNPACKHI_PD(LANE_TMP, LANE_TMP) /* tmp = lane 1              */ \
+        SSE2_MM_ADD_SD(s, LANE_TMP)        /* s   = s + lane 1               */
+
 // The steps of LANE_BYTES in 128, 64 and 32 bytes: m(0), m(1) ...
 #define LANE_STEPS128(m) \
         m(0)             \
