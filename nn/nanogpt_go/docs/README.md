@@ -36,7 +36,7 @@ A page defines the symbols of its own idea. These six are the same on every page
 | [model/gpt-forward.md](model/gpt-forward.md) | The GPT-2 forward pass: the main steps, the tensor shapes, and what causal means. |
 | [model/gpt-attention.md](model/gpt-attention.md) | Causal self-attention: one head with numbers, many heads, the memory of the weights, and the backward pass. |
 | [model/gpt-backward.md](model/gpt-backward.md) | The backward pass: the gradients from the loss back to the embedding, and the rule of one linear layer. |
-| [model/gemm.md](model/gemm.md) | A fast matrix product: a tile in the registers, blocks that stay in the cache, and packing. |
+| [model/gemm.md](model/gemm.md) | A fast matrix product: a tile in the registers, blocks that stay in the cache, packing, the cache sets, and prefetch. |
 | [model/team.md](model/team.md) | Many short parallel regions: more parts than workers, and a wake that is not lost. |
 | [model/memory.md](model/memory.md) | What a GPT stores: parameters, gradients, moments, and why training uses much more memory than writing text. |
 

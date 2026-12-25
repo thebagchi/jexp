@@ -66,6 +66,41 @@ The packing copies each panel once.
 Then the tile kernel reads the panel in memory order, and every tile row uses the same packed panel.
 The rows of X of a tile pack the same way.
 
+## The cache sets
+
+A cache keeps memory in lines of 64 bytes. The address of a line selects one set of the cache, and each set holds only a few lines (the ways).
+A kernel that reads X where it lies can be slow even when it needs only a few lines: when all its lines select the same set.
+
+![A toy cache of 8 sets and 2 ways: with a k stride of one way, the 16 lines of a tile row all go to set 0, only the last 2 stay and 14 are pushed out; packed, 4 k values share a line, the 4 lines go to sets 0 to 3 and all stay](../img/gemm-sets.svg)
+
+1. The set of a line is (address / 64) mod (the number of sets). One way is the number of sets × 64 bytes.
+2. When the distance from one k to the next is a multiple of one way, every k selects the same set.
+3. That set keeps only the last lines (as many as it has ways). The cache pushes the other lines out, and the next panel reads them again from a slower level.
+4. The packed copy puts the numbers of each k next to each other. It reads in memory order and uses all sets.
+
+The gradient of a weight matrix has this layout. X is dout transposed: the rows of one k are next to each other, and the next k is Out numbers away.
+In GPT-2 124M, Out is 3,072 for the first MLP layer: 12 KiB, three times the 4 KiB of one way on the PC.
+A tile kernel that read X where it lay was 40% slower than with the rows in order. A packed copy removed the difference: on the PC with one thread, 44.6 → 32.4 ms; on the Jetson, 3% faster.
+A cache with other sizes gives another number, but the rule is the same: a power-of-two stride is a risk, and memory order is safe.
+
+## Prefetch
+
+A prefetch loads a line into the cache before the kernel needs it.
+The CPU has a hardware prefetcher: it finds a stream of reads in memory order, or with a constant step, and loads the next lines itself.
+A software prefetch is an instruction in the loop (`PREFETCHT0` on x86, `PRFM` on Arm). It can help when the hardware prefetcher cannot find the next address.
+
+Three loops of the product got a software prefetch at several distances. None was kept:
+
+| Loop | What it reads | Software prefetch | Result |
+|---|---|---|---|
+| The packing of W | 8 to 16 rows of W, each in memory order | 256 to 2,048 bytes ahead in each row | The output layer of GPT-2: the same speed on the PC and on the Jetson. The packing alone: slower from 512 bytes ahead (up to 21%). |
+| The product of 4 quantized rows ([Quantized Weights](../writing/quant.md)) | one stream of packed blocks | 512 to 2,048 bytes ahead | Jetson: Q8_0 7 to 12% slower; Q4_0 the same. |
+| The tile kernel | the panel and the tile row | X 4 to 16 k ahead; the panel 256 or 512 bytes ahead | Jetson: the same (±1%). PC: no significant change. |
+
+Each of these loops reads a few streams in order or with a constant step, and the hardware prefetcher already follows them.
+A software prefetch then only adds instructions, and it can push needed lines out of the cache.
+When a read is slow, find the cause first. The slow tile kernel of the last section did not need a prefetch: its lines all used one set.
+
 ## Where the product appears
 
 | Product | X | W | Rows of Y |
