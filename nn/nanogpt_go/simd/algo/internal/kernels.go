@@ -89,8 +89,8 @@ type Kernels struct {
 	// the panel at the edge of C. Sets with no narrow kernel give tile again.
 	narrow      func(t *TileArgs)
 	narrowWidth int
-	// rowA is the row stride of A that tile needs (0: any row stride and any k stride).
-	rowA int
+	// readsA tells if tile reads A where it is, with any row stride and any k stride.
+	readsA bool
 	// packRows copies tileRows rows of A into the packed layout of tile (see PackRows).
 	packRows func(ap, a []float32, row, k int)
 	// packPanel and packColumns copy tileWidth columns of B into a packed panel of tile,
@@ -302,13 +302,14 @@ func (k *Kernels) NarrowWidth() int {
 	return k.narrowWidth
 }
 
-// ReadsA tells if Tile reads A(r, k) at a[r*row + k*step] for any k stride, so that A
-// needs no copy for the tile kernel (see tile.go).
+// ReadsA tells if Tile reads A(r, k) at a[r*row + k*step] for any row and k stride, so
+// that A needs no copy for the tile kernel (see tile.go).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-func (k *Kernels) ReadsA(row int) bool {
-	return k.rowA == 0 || k.rowA == row
+//   - 2026-12-25 21:00: a bool for each set (neon: the gemm always packs A)
+func (k *Kernels) ReadsA() bool {
+	return k.readsA
 }
 
 // PackRows copies TileRows() rows of A, k values each, into the packed layout of Tile:
@@ -488,6 +489,7 @@ func FindKernels(name string) (*Kernels, error) {
 //   - 2026-12-24 07:15: the SoftmaxGrad kernel (ScoreGrads of the attention backward)
 //   - 2026-12-24 12:30: the ExpScores kernel (Sampler.Draw for all tokens)
 //   - 2026-12-25 00:30: the EncodeBlocks kernel (QVector.SetPart)
+//   - 2026-12-25 21:00: readsA as a bool
 func GoKernels() *Kernels {
 	return &Kernels{
 		name:         KernelsGo,
@@ -499,7 +501,7 @@ func GoKernels() *Kernels {
 		tileWidth:    TileWidthGo,
 		narrow:       TileGoFull,
 		narrowWidth:  TileWidthGo,
-		rowA:         0,
+		readsA:       true,
 		packRows:     PackRowsGo,
 		packPanel:    PackPanelGo,
 		packColumns:  PackRowsGo,

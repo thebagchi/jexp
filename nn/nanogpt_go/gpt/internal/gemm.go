@@ -28,11 +28,11 @@ import (
 // B in memory order. Each value of C gets the blocks of k in the same order as before
 // the part loop, so the result does not change with GemmMC.
 //
-// A kernel that can read A where it is (Kernels.ReadsA: avx2, sse and go for all A; neon
-// for A with aRow 1) gets the full tiles of A without a copy; only a tile at the end of
-// C (fewer than tileRows rows) is copied, with zeros after the end. The kernel does the
-// same operations in the same order, so the result is the same. A with aRow 1 (the
-// weight gradient) is always copied (DirectA).
+// A kernel that can read A where it is (Kernels.ReadsA: avx2, sse and go) gets the full
+// tiles of A without a copy; only a tile at the end of C (fewer than tileRows rows) is
+// copied, with zeros after the end. The kernel does the same operations in the same
+// order, so the result is the same. A with aRow 1 (the weight gradient) is always copied
+// (DirectA); neon always copies A.
 
 // GroupFactor is the number of parts for each goroutine part (ChunksPerThread) that
 // ColumnGroups aims for: ParallelFor puts some items into one part.
@@ -325,8 +325,9 @@ func (p Pool) GemmItems(job *GemmJob, pk Packed, packed []float32, its Span) {
 //
 // Revisions:
 //   - 2026-12-25 18:30: initial creation
+//   - 2026-12-25 21:00: Kernels.ReadsA without the row stride
 func (p Pool) DirectA(job *GemmJob) bool {
-	return job.aRow != 1 && p.kern.ReadsA(job.aRow)
+	return job.aRow != 1 && p.kern.ReadsA()
 }
 
 // RangeBuffers gives the own buffers of a goroutine for n tiles, from own: the packed

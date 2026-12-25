@@ -226,6 +226,7 @@ func AVX512Kernels() *Kernels {
 //   - 2026-12-25 14:00: the SoftmaxGrad kernel with AVX2 (softgrad.h)
 //   - 2026-12-25 14:30: the ExpScores kernel with AVX2 (expscores.h)
 //   - 2026-12-25 15:00: the PackColumns kernel with AVX2 (packcols.h)
+//   - 2026-12-25 21:00: readsA as a bool
 func AVX2Kernels() *Kernels {
 	return &Kernels{
 		name:         "avx2",
@@ -237,7 +238,7 @@ func AVX2Kernels() *Kernels {
 		tileWidth:    TileWidthWide,
 		narrow:       TileAVX2,
 		narrowWidth:  TileWidthWide,
-		rowA:         0,
+		readsA:       true,
 		packRows:     PackRowsGo,
 		packPanel:    PackPanelGo,
 		packColumns:  PackColumnsAVX2,
@@ -284,6 +285,7 @@ func AVX2Kernels() *Kernels {
 //   - 2026-12-25 14:00: the SoftmaxGrad kernel with SSE2 (softgrad.h)
 //   - 2026-12-25 14:30: the ExpScores kernel with SSE2 on CPUs without FMA (expscores.h)
 //   - 2026-12-25 15:00: the PackColumns kernel with SSE2 (packcols.h)
+//   - 2026-12-25 21:00: readsA as a bool
 func SSEKernels() *Kernels {
 	return &Kernels{
 		name:         "sse",
@@ -295,7 +297,7 @@ func SSEKernels() *Kernels {
 		tileWidth:    TileWidthGo,
 		narrow:       TileSSE,
 		narrowWidth:  TileWidthGo,
-		rowA:         0,
+		readsA:       true,
 		packRows:     PackRowsGo,
 		packPanel:    PackPanelGo,
 		packColumns:  PackColumnsSSE,
