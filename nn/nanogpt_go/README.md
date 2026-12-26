@@ -463,7 +463,8 @@ We checked the GGUF files with llama.cpp:
 - With `f32` matrices, `llama-perplexity` and nanogpt_go give the same perplexity: the difference is less than 0.01%. llama.cpp uses the tanh form of GELU. nanogpt_go uses the exact form.
 - The `q8_0` file of nanogpt_go is the same, byte for byte, as the `q8_0` file that `llama-quantize` makes from the `f32` file.
 
-We measured the global option `--int8` on our Jetson Orin Nano (6 threads, power mode MAXN SUPER, the memory clock fixed at 3199 MHz) with GPT-2 124M.
+We measured the global option `--int8` on our Jetson Orin Nano (6 threads, power mode MAXN SUPER, the memory clock fixed at 3199 MHz) with GPT-2 124M,
+on 2026-12-26 at commit edea320 (the mean of 2 runs). The test `TestModelReadme` in `gpt/model_test.go` gives the speeds and the losses of the tables.
 The speed is in tokens per second. "One token" is a forward pass with one token. "Prompt 16" is a forward pass over 16 tokens.
 "Loss" is the mean loss of the next token for 400 windows of 16 tokens of `testdata/readme.txt`.
 The `f16` row uses a GGUF file with F16 matrices. `sample` changes F16 into float32 when it reads the file.
@@ -471,18 +472,28 @@ The `f16` row uses a GGUF file with F16 matrices. `sample` changes F16 into floa
 
 | Matrices | Memory of the weights | RAM, 64 tokens | RAM, 1,024 tokens | One token | One token, `--int8` | Prompt 16 | Prompt 16, `--int8` | Loss | Loss, `--int8` |
 |---|---|---|---|---|---|---|---|---|---|
-| `f32` | 474 MB | 589 MB | 741 MB | 57 | 58 | 381 | 383 | 5.306 | 5.306 |
-| `f16` | 474 MB | 549 MB | 705 MB | 56 | 57 | 374 | 378 | 5.306 | 5.306 |
-| `q8_0` | 153 MB | 178 MB | 319 MB | 77 | 190 | 380 | 783 | 5.315 | 5.286 |
-| `q4_0` | 123 MB | 141 MB | 275 MB | 80 | 254 | 363 | 684 | 5.361 | 5.338 |
-| `q1_0` | 95 MB | 94 MB | 241 MB | 106 | 256 | 369 | 498 | 11.11 | 11.15 |
+| `f32` | 474 MB | 589 MB | 741 MB | 57 | 57 | 381 | 375 | 5.306 | 5.306 |
+| `f16` | 474 MB | 549 MB | 705 MB | 57 | 56 | 377 | 383 | 5.306 | 5.306 |
+| `q8_0` | 153 MB | 178 MB | 319 MB | 77 | 196 | 378 | 890 | 5.315 | 5.286 |
+| `q4_0` | 123 MB | 141 MB | 275 MB | 81 | 262 | 371 | 753 | 5.361 | 5.338 |
+| `q1_0` | 95 MB | 94 MB | 241 MB | 106 | 270 | 384 | 528 | 11.11 | 11.15 |
+
+The earlier measurement (2026-12-24, commit b702c40, the mean of 2 runs), with the same method:
+
+| Matrices | One token | One token, `--int8` | Prompt 16 | Prompt 16, `--int8` |
+|---|---|---|---|---|
+| `f32` | 57 | 58 | 381 | 383 |
+| `f16` | 56 | 57 | 374 | 378 |
+| `q8_0` | 77 | 190 | 380 | 783 |
+| `q4_0` | 80 | 254 | 363 | 684 |
+| `q1_0` | 106 | 256 | 369 | 498 |
 
 The result shows these points:
 
 - `--int8` has no effect on `f32` and `f16`, because their matrices are float32 values.
-- With `--int8`, one token is 2.4 to 3.2 times faster.
+- With `--int8`, one token is 2.5 to 3.2 times faster.
 - Without `--int8`, a prompt of 16 tokens is almost as fast with quantized matrices as with `f32`. For 2 tokens or more (4 for `q1_0`), the CPU decodes 4 rows of a quantized matrix one time into float32 values, and then uses them for all tokens. The CPU reads fewer bytes from the memory than with `f32`.
-- For a prompt of 16 tokens, `--int8` is 2.1 times faster with `q8_0`, 1.9 times faster with `q4_0`, and 1.4 times faster with `q1_0`.
+- For a prompt of 16 tokens, `--int8` is 2.4 times faster with `q8_0`, 2.0 times faster with `q4_0`, and 1.4 times faster with `q1_0`.
 - The weights stay quantized in memory. `--int8` changes only the inputs of the matrix products into 8-bit values: for GPT-2, 864 bytes for each token in place of 3,072 bytes.
 - `--int8` changes the loss by less than 0.05.
 - In the `q4_0` and `q1_0` rows, the token table (also the output layer, 38.6 million of the 124 million weights) stays `q8_0`. With all matrices in `q4_0`, the loss was 1.96 more. With all matrices in `q1_0`, the loss was 6.45 more. The token table in `q8_0` costs 19 MB for `q4_0` and 36 MB for `q1_0`.
@@ -491,8 +502,18 @@ The result shows these points:
 - `--int8` applies only to forward passes with few tokens: fewer than 4 tokens for each thread. A prompt of more than 24 tokens uses the float32 matrix product.
 
 `sample` keeps a KV cache: the keys and the values of all earlier positions. The prompt runs one time. Then each new token is a forward pass of one row.
-We measured the speed of writing 16 and 128 tokens after a prompt of one token, with `top_k` 200, on the same Jetson (6 threads, the same memory clock), in tokens per second.
-The time includes the selection of each token: approximately 0.16 ms for the 50,257 scores of GPT-2.
+We measured the speed of writing 16 and 128 tokens after a prompt of one token, with `top_k` 200, on the same Jetson (6 threads, the same memory clock, the same date and commit), in tokens per second.
+The time includes the selection of each token: approximately 0.07 ms for the 50,257 scores of GPT-2.
+
+| Matrices | Write 16 | Write 16, `--int8` | Write 128 | Write 128, `--int8` |
+|---|---|---|---|---|
+| `f32` | 57 | 56 | 56 | 56 |
+| `f16` | 57 | 56 | 57 | 56 |
+| `q8_0` | 77 | 198 | 75 | 184 |
+| `q4_0` | 80 | 260 | 78 | 240 |
+| `q1_0` | 106 | 265 | 103 | 246 |
+
+The earlier measurement (2026-12-24, commit b702c40, the mean of 2 runs), with the same method:
 
 | Matrices | Write 16 | Write 16, `--int8` | Write 128 | Write 128, `--int8` |
 |---|---|---|---|---|
@@ -505,7 +526,7 @@ The time includes the selection of each token: approximately 0.16 ms for the 50,
 The result shows these points:
 
 - Without the KV cache, writing 128 tokens was 6 to 7 tokens/s for all types, because each new token calculated all earlier tokens again.
-- Each new token is one row. Thus, `--int8` applies to all new tokens: with `q8_0`, `q4_0` and `q1_0`, writing is 2.4 to 3.2 times faster.
+- Each new token is one row. Thus, `--int8` applies to all new tokens: with `q8_0`, `q4_0` and `q1_0`, writing is 2.4 to 3.3 times faster.
 - The KV cache needs 72 KiB for each token of the sample (75.5 MB for 1,024 tokens). For 512 new tokens, the RAM is 637 MB (`f32`), 229 MB (`q8_0`), 175 MB (`q4_0`) and 141 MB (`q1_0`).
 - After 1,024 tokens, the positions move. Then each new token calculates the full window again, as without the cache.
 
