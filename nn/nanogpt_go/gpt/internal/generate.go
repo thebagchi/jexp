@@ -147,20 +147,36 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 	return seq
 }
 
-// Sampler holds the buffers of SampleToken: the heap of KthLargest, the kept tokens and
-// their probabilities (float32 for DrawAll), and the kernel set of ExpSum and ExpScores.
-// With them a new token makes no garbage.
+// Sampler holds the buffers of SampleToken: the heap of KthLargest, the maxima of the
+// blocks of the logits and a copy for SelectKth, the blocks and the logits that KeepTopK
+// looks at again, the kept tokens and their probabilities (float32 for DrawAll), and the
+// kernel set of ExpSum and ExpScores. With them a new token makes no garbage.
 //
 // Revisions:
 //   - 2026-12-23 18:51: initial creation
 //   - 2026-12-24 12:30: top k 0 with RowMax and the ExpScores kernel (DrawAll)
+//   - 2026-12-26 03:00: the maxima of the blocks of 16 logits for top k (KeepTopK)
 type Sampler struct {
 	heap   []float32
+	maxima []float32
+	sel    []float32
+	blocks []int32
+	cand   []float32
 	kept   []int32
 	probs  []float64
 	probs4 []float32
 	kern   *algo.Kernels
 }
+
+// TopBlock is the number of logits in each block of KeepTopK; SelectKth sorts the parts of
+// SelectSmall values or fewer.
+//
+// Revisions:
+//   - 2026-12-26 03:00: initial creation
+const (
+	TopBlock    = 16
+	SelectSmall = 16
+)
 
 // NewSampler makes a Sampler for the k largest logits of a vocabulary of n tokens (all
 // tokens if k <= 0 or k >= n) with the kernel set kern.
@@ -168,18 +184,28 @@ type Sampler struct {
 // Revisions:
 //   - 2026-12-23 18:51: initial creation
 //   - 2026-12-24 12:30: top k 0 with RowMax and the ExpScores kernel (DrawAll)
+//   - 2026-12-26 03:00: the maxima of the blocks of 16 logits for top k (KeepTopK)
 func NewSampler(k, n int, kern *algo.Kernels) Sampler {
 	var (
-		heap []float32
-		kept []int32
+		heap, maxima, sel, cand []float32
+		blocks, kept            []int32
 	)
 
 	if k > 0 && k < n {
 		heap, kept = make([]float32, k), make([]int32, 0, k)
 	}
 
+	if nb := (n + TopBlock - 1) / TopBlock; k > 0 && k <= nb {
+		maxima, sel = make([]float32, nb), make([]float32, nb)
+		blocks, cand = make([]int32, 0, k), make([]float32, 0, k*TopBlock)
+	}
+
 	return Sampler{
 		heap:   heap,
+		maxima: maxima,
+		sel:    sel,
+		blocks: blocks,
+		cand:   cand,
 		kept:   kept,
 		probs:  make([]float64, 0, max(len(heap), n)),
 		probs4: make([]float32, 0, n),
@@ -191,7 +217,7 @@ func NewSampler(k, n int, kern *algo.Kernels) Sampler {
 // scores are the logits divided by the temperature, the scores below the k-th largest are
 // removed (top k), and one token is drawn at random with the softmax of the kept scores
 // as probabilities (torch.multinomial). The temperature is larger than 0, thus the order
-// of the logits is the order of the scores: KthLargest uses the logits, and only the kept
+// of the logits is the order of the scores: KeepTopK uses the logits, and only the kept
 // tokens get a division and an exponential. A division of all 50,257 logits of GPT-2 and
 // the passes of the softmax over all of them took about 0.4 ms for each token on the
 // Jetson, while the 5 other goroutines waited.
@@ -201,6 +227,7 @@ func NewSampler(k, n int, kern *algo.Kernels) Sampler {
 // Revisions:
 //   - 2026-12-23 18:51: initial creation
 //   - 2026-12-24 12:30: top k 0 with RowMax and the ExpScores kernel (DrawAll)
+//   - 2026-12-26 03:00: the kept tokens from KeepTopK
 func (s *Sampler) SampleToken(logits []float32, opt GenerateOptions) int32 {
 	k := opt.topK
 	if (k <= 0 || k >= len(logits)) && opt.exact {
@@ -211,17 +238,165 @@ func (s *Sampler) SampleToken(logits []float32, opt GenerateOptions) int32 {
 		return s.DrawAll(logits, opt)
 	}
 
-	limit := KthLargest(logits, s.heap, k)
+	s.KeepTopK(logits, k)
 
+	return s.Draw(logits, opt)
+}
+
+// KeepTopK sets kept to the tokens with a logit of at least the k-th largest logit, in the
+// order of the tokens (1 <= k < len(logits)). With at least k blocks of TopBlock logits it
+// looks first at the maxima of the blocks: their k-th largest L is at most the k-th largest
+// logit (k blocks have a logit of L or more), so each kept token is in a block with a
+// maximum of L or more. The limit (SelectKth of the logits of L or more in these blocks)
+// and the kept tokens then use only these blocks (approximately k blocks): the same limit
+// and the same tokens as a pass over all logits. The heap of KthLargest is slow here: for
+// 3,142 maxima it changes as often as for all 50,257 logits (about k ln(n/k) times). On
+// the Jetson (GPT-2, k 200): 146 -> 68 us.
+//
+// Benchmark: BenchmarkSampleToken.
+//
+// Revisions:
+//   - 2026-12-26 03:00: initial creation (from SampleToken)
+func (s *Sampler) KeepTopK(logits []float32, k int) {
 	s.kept = s.kept[:0]
 
-	for i, v := range logits {
-		if v >= limit {
-			s.kept = append(s.kept, int32(i))
+	if nb := (len(logits) + TopBlock - 1) / TopBlock; len(s.maxima) != nb {
+		limit := KthLargest(logits, s.heap, k)
+
+		for i, v := range logits {
+			if v >= limit {
+				s.kept = append(s.kept, int32(i))
+			}
+		}
+
+		return
+	}
+
+	BlockMaxima(s.maxima, logits)
+	copy(s.sel, s.maxima)
+
+	s.Candidates(logits, SelectKth(s.sel, k))
+
+	var (
+		limit = SelectKth(s.cand, k)
+		n     = int32(len(logits)) //nolint:gosec // fewer than 2^31 tokens
+	)
+
+	for _, b := range s.blocks {
+		for i := b * TopBlock; i < min((b+1)*TopBlock, n); i++ {
+			if logits[i] >= limit {
+				s.kept = append(s.kept, i)
+			}
+		}
+	}
+}
+
+// Candidates sets blocks to the blocks with a maximum of low or more, and cand to their
+// logits of low or more (KeepTopK).
+//
+// Benchmark: BenchmarkSampleToken.
+//
+// Revisions:
+//   - 2026-12-26 03:00: initial creation
+func (s *Sampler) Candidates(logits []float32, low float32) {
+	s.blocks, s.cand = s.blocks[:0], s.cand[:0]
+
+	for b, m := range s.maxima {
+		if m < low {
+			continue
+		}
+
+		s.blocks = append(s.blocks, int32(b))
+
+		for _, v := range logits[b*TopBlock : min((b+1)*TopBlock, len(logits))] {
+			if v >= low {
+				s.cand = append(s.cand, v)
+			}
+		}
+	}
+}
+
+// SelectKth gives the k-th largest value of x (1 <= k <= len(x)), as KthLargest, and
+// changes the order of x (quickselect): the median of 3 values is the pivot, a pass puts
+// the values below, equal to and above it in 3 parts, and the search goes on in the part
+// with the position len(x)-k (or ends in the equal part). Parts of SelectSmall values or
+// fewer are sorted. The values have no NaN.
+//
+// Benchmark: BenchmarkSampleToken.
+//
+// Revisions:
+//   - 2026-12-26 03:00: initial creation
+func SelectKth(x []float32, k int) float32 {
+	var (
+		t      = len(x) - k
+		lo, hi = 0, len(x)
+	)
+
+	for hi-lo > SelectSmall {
+		var (
+			a, b, c   = x[lo], x[lo+(hi-lo)/2], x[hi-1]
+			p         = max(min(a, b), min(max(a, b), c))
+			lt, i, gt = lo, lo, hi
+		)
+
+		for i < gt {
+			switch v := x[i]; {
+			case v < p:
+				x[lt], x[i] = v, x[lt]
+				lt++
+				i++
+			case v > p:
+				gt--
+				x[i], x[gt] = x[gt], v
+			default:
+				i++
+			}
+		}
+
+		switch {
+		case t < lt:
+			hi = lt
+		case t >= gt:
+			lo = gt
+		default:
+			return p
 		}
 	}
 
-	return s.Draw(logits, opt)
+	slices.Sort(x[lo:hi])
+
+	return x[t]
+}
+
+// BlockMaxima sets maxima[b] to the largest of the logits b*TopBlock..(b+1)*TopBlock-1
+// (the last block can be shorter), with 4 lanes as RowMax. The logits have no NaN.
+//
+// Benchmark: BenchmarkSampleToken.
+//
+// Revisions:
+//   - 2026-12-26 03:00: initial creation
+func BlockMaxima(maxima, logits []float32) {
+	full := len(logits) / TopBlock
+
+	for b := range full {
+		var (
+			v              = (*[TopBlock]float32)(logits[b*TopBlock:])
+			m0, m1, m2, m3 = v[0], v[1], v[2], v[3]
+		)
+
+		for j := SumLanes; j < TopBlock; j += SumLanes {
+			m0 = max(m0, v[j])
+			m1 = max(m1, v[j+1])
+			m2 = max(m2, v[j+2])
+			m3 = max(m3, v[j+3])
+		}
+
+		maxima[b] = max(m0, m1, m2, m3)
+	}
+
+	if full < len(maxima) {
+		maxima[full] = slices.Max(logits[full*TopBlock:])
+	}
 }
 
 // Draw selects one of the kept tokens at random with the softmax of their scores as

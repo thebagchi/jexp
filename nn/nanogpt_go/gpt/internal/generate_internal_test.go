@@ -101,11 +101,13 @@ func TopKInputs(rng *rand.Rand, n int) [][]float32 {
 	return [][]float32{random, up, down}
 }
 
-// TestKthLargest compares KthLargest with a sorted copy for each k from 1 to n.
+// TestKthLargest compares KthLargest and SelectKth with a sorted copy for each k from 1
+// to n.
 //
 // Revisions:
 //   - 2026-12-22 23:41: initial creation
 //   - 2026-12-23 18:51: select the next token on the float32 logits
+//   - 2026-12-26 03:00: SelectKth
 func TestKthLargest(t *testing.T) {
 	t.Parallel()
 
@@ -124,27 +126,39 @@ func TestKthLargest(t *testing.T) {
 					t.Fatalf("n %d, input %d, k %d: %v, want %v", n, j, k, got,
 						want)
 				}
+
+				if got = SelectKth(slices.Clone(x), k); got != want {
+					t.Fatalf("SelectKth n %d, input %d, k %d: %v, want %v",
+						n, j, k, got, want)
+				}
 			}
 		}
 	}
 }
 
 // TestSampleToken compares SampleToken with the code before it (the scores, SortKeepTopK
-// and RefDrawToken) for each k from 0 to n+1 and 3 temperatures: with the same random
-// numbers both give the same tokens.
+// and RefDrawToken) for k 200 and k from 0 to n+1, and 3 temperatures: with the same
+// random numbers both give the same tokens.
 //
 // Revisions:
 //   - 2026-12-23 18:51: initial creation
+//   - 2026-12-26 03:00: n 4007 and k 200 for the blocks of KeepTopK
 func TestSampleToken(t *testing.T) {
 	t.Parallel()
 
 	rng := rand.New(rand.NewPCG(5, 6))
 
-	for _, n := range []int{1, 2, 7, 100, 1000} {
+	for _, n := range []int{1, 2, 7, 100, 1000, 4007} {
 		for j, logits := range TopKInputs(rng, n) {
 			logits[rng.IntN(n)] = float32(math.Inf(-1))
 
+			ks := []int{min(200, n+1)} // the k of GPT-2
+
 			for k := 0; k <= n+1; k += max(1, n/37) {
+				ks = append(ks, k)
+			}
+
+			for _, k := range ks {
 				for _, temp := range []float64{0.8, 1, 1.7} {
 					CheckSampleToken(t, logits, k, temp)
 				}
