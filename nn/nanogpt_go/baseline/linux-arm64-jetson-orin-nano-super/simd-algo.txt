@@ -3,36 +3,6 @@ goarch: arm64
 pkg: github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo/internal
 PASS
 ok  	github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo/internal	556.486s
-BenchmarkDecodeRow/Q8_0-6           	     498	   2407793 ns/op	3919.43 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q8_0-6           	     499	   2405460 ns/op	3923.23 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q8_0-6           	     498	   2409008 ns/op	3917.46 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q8_0-6           	     499	   2404466 ns/op	3924.86 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q8_0-6           	     496	   2408838 ns/op	3917.73 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q8_0-6           	     498	   2407200 ns/op	3920.40 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q8_0-6           	     499	   2408863 ns/op	3917.69 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q8_0-6           	     498	   2401344 ns/op	3929.96 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q8_0-6           	     496	   2414352 ns/op	3908.79 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q8_0-6           	     499	   2402316 ns/op	3928.37 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q4_0-6           	     426	   2817804 ns/op	3349.13 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q4_0-6           	     424	   2839487 ns/op	3323.55 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q4_0-6           	     426	   2809309 ns/op	3359.25 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q4_0-6           	     421	   2822978 ns/op	3342.99 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q4_0-6           	     428	   2808624 ns/op	3360.07 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q4_0-6           	     426	   2815435 ns/op	3351.94 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q4_0-6           	     424	   2812632 ns/op	3355.29 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q4_0-6           	     426	   2821280 ns/op	3345.00 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q4_0-6           	     427	   2802231 ns/op	3367.74 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q4_0-6           	     423	   2823802 ns/op	3342.01 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q1_0-6           	     422	   2837166 ns/op	3326.27 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q1_0-6           	     422	   2833306 ns/op	3330.80 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q1_0-6           	     422	   2839815 ns/op	3323.17 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q1_0-6           	     421	   2835912 ns/op	3327.74 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q1_0-6           	     422	   2835299 ns/op	3328.46 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q1_0-6           	     422	   2839285 ns/op	3323.79 MB/s	     116 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q1_0-6           	     421	   2838138 ns/op	3325.13 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q1_0-6           	     422	   2837180 ns/op	3326.26 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q1_0-6           	     422	   2835904 ns/op	3327.75 MB/s	       0 B/op	       0 allocs/op
-BenchmarkDecodeRow/Q1_0-6           	     421	   2840876 ns/op	3321.93 MB/s	       0 B/op	       0 allocs/op
 BenchmarkAxpy4/neon-6     	    1645	    716978 ns/op	13162.45 MB/s	       0 B/op	       0 allocs/op
 BenchmarkAxpy4/neon-6     	    1675	    712378 ns/op	13247.43 MB/s	       0 B/op	       0 allocs/op
 BenchmarkAxpy4/neon-6     	    1681	    711744 ns/op	13259.25 MB/s	       0 B/op	       0 allocs/op
