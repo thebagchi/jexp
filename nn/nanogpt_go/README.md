@@ -527,8 +527,41 @@ The result shows these points:
 
 - Without the KV cache, writing 128 tokens was 6 to 7 tokens/s for all types, because each new token calculated all earlier tokens again.
 - Each new token is one row. Thus, `--int8` applies to all new tokens: with `q8_0`, `q4_0` and `q1_0`, writing is 2.4 to 3.3 times faster.
-- The KV cache needs 72 KiB for each token of the sample (75.5 MB for 1,024 tokens). For 512 new tokens, the RAM is 637 MB (`f32`), 229 MB (`q8_0`), 175 MB (`q4_0`) and 141 MB (`q1_0`).
+- The KV cache needs 36 KiB for each token of the sample (37.7 MB for 1,024 tokens), because it keeps float16 values (see below). Before 2026-12-26, it kept float32 values and needed 72 KiB for each token.
 - After 1,024 tokens, the positions move. Then each new token calculates the full window again, as without the cache.
+
+A long context makes each new token slower. The attention of a new token reads the keys and the values of all earlier positions. After 944 positions, this is 68 MB for each token with float32 values.
+Since 2026-12-26 (commit d533e7b), the KV cache keeps the keys and the values as float16 values, as llama.cpp does by default. This halves the memory of the cache and the bytes that each new token reads.
+The kernel set `go` keeps float32 values, because the conversion in Go costs more time than it saves (`q4_0`, `--int8`: 29 against 34 tokens/s after 880 tokens).
+
+We measured the speed of writing 128 tokens after a prompt of 880 tokens of `testdata/readme.txt` with `top_k` 200, on the same Jetson (6 threads, the same memory clock, the mean of 2 runs), in tokens per second.
+The time does not include the prompt. The test `TestModelContext` in `gpt/model_test.go` gives the speeds. The float32 cache is commit 5e72daa, the float16 cache is commit d533e7b.
+
+| Matrices | float32 cache | float32 cache, `--int8` | float16 cache | float16 cache, `--int8` |
+|---|---|---|---|---|
+| `f32` | 48 | 48 | 53 | 52 |
+| `f16` | 47 | 47 | 52 | 52 |
+| `q8_0` | 61 | 117 | 70 | 147 |
+| `q4_0` | 63 | 137 | 71 | 182 |
+| `q1_0` | 77 | 140 | 90 | 188 |
+
+We also measured the largest resident memory of the `sample` process for 512 new tokens after a prompt of one token, in MB (the mean of 2 runs):
+
+| Matrices | float32 cache | float32 cache, `--int8` | float16 cache | float16 cache, `--int8` |
+|---|---|---|---|---|
+| `f32` | 635 | 632 | 615 | 615 |
+| `f16` | 603 | 601 | 586 | 585 |
+| `q8_0` | 228 | 348 | 210 | 333 |
+| `q4_0` | 177 | 265 | 162 | 251 |
+| `q1_0` | 142 | 179 | 123 | 162 |
+
+The result shows these points:
+
+- With the float16 cache, writing after a long prompt is 1.1 to 1.35 times faster. The gain is largest with `--int8`, because there the matrix products take the least time.
+- With the float16 cache and `--int8`, writing after 880 tokens is approximately 1.3 times slower than after one token (`q4_0`: 182 against 240 tokens/s in the table above).
+- For 512 new tokens, the float16 cache needs approximately 18 MB less RAM. For 64 new tokens, the difference is 2.3 MB, less than the noise of the measurement.
+- The RAM for 1,024 tokens (the first table) does not change, because a prompt of the full window does not use the KV cache.
+- The float16 values change the loss of 880 tokens through the cache by less than 0.0001 (the test `TestModelCacheLoss`, `f32` and `q4_0` without `--int8`). With `--int8`, the change is in the range of the changes that `--int8` itself makes.
 
 ## 8. Speed
 
