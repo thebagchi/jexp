@@ -477,6 +477,107 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $48
         MOVUPS a, d                  \
         SSE_MM_SHUFFLE_PS(d, b, imm)
 
+// The float16 macros of the KV cache kernels (half.h). SSE2 has no conversion of float16,
+// thus H_LOAD and H_STORE are the lane algorithms of HalfFloat and FloatHalf (half.go),
+// with the same bits. The constants are in lanesh<> (LANES_HALF_TABLE). H_LOAD uses
+// LANE_TMP and LANE_ITMP; H_STORE uses LANE_TMP and LANE_ITMP .. LANE_ITMP3 and changes v;
+// F_HSUM4 uses LANE_TMP. m is a memory operand (8 bytes of halves for H_LOAD and H_STORE).
+#define LANE_KHSIGN            lanesh<>+0(SB)                                  // the float32 sign bit
+#define LANE_KHABS             lanesh<>+16(SB)                                 // 0x7fff0000: |h| << 16
+#define LANE_KHSCALE           lanesh<>+32(SB)                                 // 2^112 (HalfScale)
+#define LANE_KHINF1            lanesh<>+48(SB)                                 // HalfInfBits - 1
+#define LANE_KHINF             lanesh<>+64(SB)                                 // FloatInfBits
+#define LANE_KHONE             lanesh<>+80(SB)                                 // 1
+#define LANE_KHROUND           lanesh<>+96(SB)                                 // HalfRound
+#define LANE_KHMAGIC           lanesh<>+112(SB)                                // 0.5 (HalfMagic)
+#define LANE_KHNORMAL          lanesh<>+128(SB)                                // HalfNormalBits
+#define LANE_KHQUIET           lanesh<>+144(SB)                                // HalfNaN - HalfInf
+#define LANE_KHHINF            lanesh<>+160(SB)                                // HalfInf
+#define LANE_KHOVER1           lanesh<>+176(SB)                                // HalfOverBits - 1
+
+// The constants of the float16 macros.
+#define LANES_HALF_TABLE                                      \
+        UNIFORM_DATA(lanesh, 0, $0x80000000)                  \
+        UNIFORM_DATA(lanesh, 1, $0x7fff0000)                  \
+        UNIFORM_DATA(lanesh, 2, $0x77800000)                  \
+        UNIFORM_DATA(lanesh, 3, $0x0f7fffff)                  \
+        UNIFORM_DATA(lanesh, 4, $0x7f800000)                  \
+        UNIFORM_DATA(lanesh, 5, $0x00000001)                  \
+        UNIFORM_DATA(lanesh, 6, $0xc8000fff)                  \
+        UNIFORM_DATA(lanesh, 7, $0x3f000000)                  \
+        UNIFORM_DATA(lanesh, 8, $0x38800000)                  \
+        UNIFORM_DATA(lanesh, 9, $0x00000200)                  \
+        UNIFORM_DATA(lanesh, 10, $0x00007c00)                 \
+        UNIFORM_DATA(lanesh, 11, $0x477fffff)                 \
+        GLOBL lanesh<>(SB), RODATA|NOPTR, $(12*UNIFORM_BYTES)
+
+// d = the float32 values of the 4 halves at m
+#define H_LOAD(d, m)                                                            \
+        SSE2_MM_LOADL_EPI64(d, m)          /* d   = the 4 halves             */ \
+        SSE2_MM_XOR_SI128(LANE_TMP, LANE_TMP) /* tmp = 0                     */ \
+        SSE2_MM_UNPACKLO_EPI16(LANE_TMP, d) /* tmp = h << 16                 */ \
+        MOVOU LANE_TMP, LANE_ITMP          /* it  = h << 16                  */ \
+        SSE2_MM_AND_SI128(LANE_ITMP, LANE_KHSIGN) /* it = the sign bits      */ \
+        SSE2_MM_AND_SI128(LANE_TMP, LANE_KHABS) /* tmp = |h| << 16           */ \
+        SSE2_MM_SRLI_EPI32(LANE_TMP, 3)    /* tmp = |h| << 13                */ \
+        MOVOU LANE_TMP, d                  /* d   = |h| << 13                */ \
+        SSE_MM_MUL_PS(d, LANE_KHSCALE)     /* d   = |h| as float32           */ \
+        SSE2_MM_CMPGT_EPI32(LANE_TMP, LANE_KHINF1) /* tmp = Inf or NaN       */ \
+        SSE2_MM_AND_SI128(LANE_TMP, LANE_KHINF) /* tmp = their exponent bits */ \
+        SSE2_MM_OR_SI128(d, LANE_TMP)      /* d   = |h|, also Inf and NaN    */ \
+        SSE2_MM_OR_SI128(d, LANE_ITMP)     /* d   = h                        */
+
+// m = the 4 halves nearest to the float32 lanes of v (ties to even)
+#define H_STORE(m, v)                                                              \
+        MOVOU v, LANE_ITMP                 /* it  = v                        */    \
+        SSE2_MM_AND_SI128(LANE_ITMP, LANE_KHSIGN) /* it = the sign bits      */    \
+        SSE2_MM_XOR_SI128(v, LANE_ITMP)    /* v   = |v|                      */    \
+        MOVOU v, LANE_ITMP2                /* it2 = |v|                      */    \
+        SSE2_MM_SRLI_EPI32(LANE_ITMP2, 13) /* it2 = |v| >> 13                */    \
+        SSE2_MM_AND_SI128(LANE_ITMP2, LANE_KHONE) /* it2 = the last bit      */    \
+        SSE2_MM_ADD_EPI32(LANE_ITMP2, LANE_KHROUND) /* it2 += HalfRound      */    \
+        SSE2_MM_ADD_EPI32(LANE_ITMP2, v)   /* it2 += |v|                     */    \
+        SSE2_MM_SRLI_EPI32(LANE_ITMP2, 13) /* it2 = the normal half          */    \
+        MOVOU v, LANE_ITMP3                /* it3 = |v|                      */    \
+        SSE_MM_ADD_PS(LANE_ITMP3, LANE_KHMAGIC) /* it3 = |v| + 0.5           */    \
+        SSE2_MM_SUB_EPI32(LANE_ITMP3, LANE_KHMAGIC) /* it3 = the subnormal half */ \
+        MOVOU LANE_KHNORMAL, LANE_TMP      /* tmp = HalfNormalBits           */    \
+        SSE2_MM_CMPGT_EPI32(LANE_TMP, v)   /* tmp = |v| < HalfNormalBits     */    \
+        SSE2_MM_AND_SI128(LANE_ITMP3, LANE_TMP) /* it3 = the subnormal lanes */    \
+        SSE2_MM_ANDNOT_SI128(LANE_TMP, LANE_ITMP2) /* tmp = the normal lanes */    \
+        SSE2_MM_OR_SI128(LANE_ITMP3, LANE_TMP) /* it3 = the finite halves    */    \
+        MOVOU v, LANE_TMP                  /* tmp = |v|                      */    \
+        SSE2_MM_CMPGT_EPI32(LANE_TMP, LANE_KHINF) /* tmp = NaN               */    \
+        SSE2_MM_AND_SI128(LANE_TMP, LANE_KHQUIET) /* tmp = 0x200 for NaN     */    \
+        SSE2_MM_OR_SI128(LANE_TMP, LANE_KHHINF) /* tmp = Inf or NaN          */    \
+        SSE2_MM_CMPGT_EPI32(v, LANE_KHOVER1) /* v = |v| >= HalfOverBits      */    \
+        SSE2_MM_AND_SI128(LANE_TMP, v)     /* tmp = the Inf and NaN lanes    */    \
+        SSE2_MM_ANDNOT_SI128(v, LANE_ITMP3) /* v  = the finite lanes         */    \
+        SSE2_MM_OR_SI128(v, LANE_TMP)      /* v   = |the half|               */    \
+        SSE2_MM_SRLI_EPI32(LANE_ITMP, 16)  /* it  = the sign of the half     */    \
+        SSE2_MM_OR_SI128(v, LANE_ITMP)     /* v   = the half                 */    \
+        SSE2_MM_SLLI_EPI32(v, 16)          /* v   = the half << 16           */    \
+        SSE2_MM_SRAI_EPI32(v, 16)          /* v   = the half as int16        */    \
+        SSE2_MM_PACKS_EPI32(v, v)          /* v   = the 4 halves, 2 times    */    \
+        SSE2_MM_STOREL_EPI64(m, v)         /* m   = the 4 halves             */
+
+// x = lane k the sum of the lanes of ak, k = 0..3 (x is a0; a1..a3 change; y0..y3 are
+// the names of the Y parts for AVX-512, not used here)
+#define F_HSUM4(x, a0, a1, a2, a3, y0, y1, y2, y3)                              \
+        MOVUPS a0, LANE_TMP                /* tmp = a0                       */ \
+        SSE_MM_UNPACKLO_PS(a0, a1)         /* a0  = a0.0 a1.0 a0.1 a1.1      */ \
+        SSE_MM_UNPACKHI_PS(LANE_TMP, a1)   /* tmp = a0.2 a1.2 a0.3 a1.3      */ \
+        SSE_MM_ADD_PS(a0, LANE_TMP)        /* a0  = a0, a1 by halves         */ \
+        MOVUPS a2, LANE_TMP                /* tmp = a2                       */ \
+        SSE_MM_UNPACKLO_PS(a2, a3)         /* a2  = a2.0 a3.0 a2.1 a3.1      */ \
+        SSE_MM_UNPACKHI_PS(LANE_TMP, a3)   /* tmp = a2.2 a3.2 a2.3 a3.3      */ \
+        SSE_MM_ADD_PS(a2, LANE_TMP)        /* a2  = a2, a3 by halves         */ \
+        MOVUPS a0, LANE_TMP                /* tmp = a0                       */ \
+        SSE2_MM_UNPACKLO_PD(a0, a2)        /* a0  = the first halves         */ \
+        SSE2_MM_UNPACKHI_PD(LANE_TMP, a2)  /* tmp = the second halves        */ \
+        SSE_MM_ADD_PS(a0, LANE_TMP)        /* a0  = the 4 sums               */
+#define F_STORE4(m, x)         SSE_MM_STOREU_PS(m, x)                          // m = the 4 lanes of x
+
 // The steps of LANE_BYTES in 128, 64 and 32 bytes: m(0), m(1) ...
 #define LANE_STEPS128(m) \
         m(0)             \

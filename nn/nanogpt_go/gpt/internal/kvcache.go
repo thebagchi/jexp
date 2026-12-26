@@ -8,42 +8,61 @@ package internal
 
 import (
 	"fmt"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
 // KVCache keeps the keys and the values of the positions 0..n-1 of each layer. k and v
 // are (n_layer, size, C): the layer, then the position, then the C values of the
-// position (the heads one after the other), as the k and v parts of a row of qkv. active
-// is set while ForwardCached runs.
+// position (the heads one after the other), as the k and v parts of a row of qkv. With a
+// kernel set of HalfRows, kh and vh keep them as float16 bits in place of k and v: half
+// the memory and half the bytes that the attention of a new token reads. active is set
+// while ForwardCached runs.
 //
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
+//   - 2026-12-26 05:00: float16 keys and values (kh, vh)
 type KVCache struct {
 	k, v   []float32
+	kh, vh []uint16
 	size   int
 	n      int
 	active bool
 }
 
-// CacheRows are the keys and the values of one layer (rows of C values), and the
-// position of the first new row.
+// CacheRows are the keys and the values of one layer (rows of C values), float32 (k, v)
+// or float16 (kh, vh, the others are nil), and the position of the first new row.
 //
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
+//   - 2026-12-26 05:00: float16 keys and values (kh, vh)
 type CacheRows struct {
-	k, v  []float32
-	start int
+	k, v   []float32
+	kh, vh []uint16
+	start  int
 }
 
-// ResetCache empties the KV cache and makes room for size positions (at most block_size).
-// The buffers stay for the next call if they are large enough.
+// ResetCache empties the KV cache and makes room for size positions (at most block_size),
+// as float16 if the kernel set has HalfRows. The buffers stay for the next call if they
+// are large enough.
 //
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
+//   - 2026-12-26 05:00: float16 keys and values (HalfRows)
 func (m *GPT) ResetCache(size int) {
 	size = min(size, m.cfg.blockSize)
+	n := m.cfg.nLayer * size * m.cfg.nEmbd
 
-	if n := m.cfg.nLayer * size * m.cfg.nEmbd; len(m.kv.k) < n {
-		m.kv.k, m.kv.v = make([]float32, n), make([]float32, n)
+	if m.workers.kern.HalfRows() {
+		m.kv.k, m.kv.v = nil, nil
+		if len(m.kv.kh) < n {
+			m.kv.kh, m.kv.vh = make([]uint16, n), make([]uint16, n)
+		}
+	} else {
+		m.kv.kh, m.kv.vh = nil, nil
+		if len(m.kv.k) < n {
+			m.kv.k, m.kv.v = make([]float32, n), make([]float32, n)
+		}
 	}
 
 	m.kv.size, m.kv.n = size, 0
@@ -62,10 +81,20 @@ func (m *GPT) CacheLen() int {
 //
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
+//   - 2026-12-26 05:00: float16 keys and values
 func CacheLayer(m *GPT, l int) CacheRows {
-	n := m.kv.size * m.cfg.nEmbd
+	var (
+		n = m.kv.size * m.cfg.nEmbd
+		r = CacheRows{k: nil, v: nil, kh: nil, vh: nil, start: m.kv.n}
+	)
 
-	return CacheRows{k: RowOf(m.kv.k, l, n), v: RowOf(m.kv.v, l, n), start: m.kv.n}
+	if m.kv.kh != nil {
+		r.kh, r.vh = RowOf(m.kv.kh, l, n), RowOf(m.kv.vh, l, n)
+	} else {
+		r.k, r.v = RowOf(m.kv.k, l, n), RowOf(m.kv.v, l, n)
+	}
+
+	return r
 }
 
 // ForwardCached runs the model on the new tokens of one sequence (batch 1) at the
@@ -101,12 +130,13 @@ func (m *GPT) ForwardCached(inputs []int32) {
 //
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
+//   - 2026-12-26 05:00: float16 keys and values
 func Attend(m *GPT, l int, la LayerActs) {
 	d := DimsOf(m)
 
 	if m.kv.active {
 		r := CacheLayer(m, l)
-		r.Store(la.qkv, d.t, d.c)
+		r.Store(d.pool.kern, la.qkv, d.t, d.c)
 
 		if r.start > 0 {
 			d.CachedAttention(la.atty, la.qkv, r)
@@ -118,19 +148,31 @@ func Attend(m *GPT, l int, la LayerActs) {
 	d.AttentionForward(la.atty, la.att, la.qkv)
 }
 
-// Store copies the keys and the values of t new rows of qkv into the rows start..start+t-1.
+// Store writes the keys and the values of t new rows of qkv into the rows
+// start..start+t-1 (float16 with kh and vh).
 //
 // Benchmark: BenchmarkCachedAttention.
 //
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
-func (r CacheRows) Store(qkv []float32, t, c int) {
+//   - 2026-12-26 05:00: float16 keys and values
+func (r CacheRows) Store(kern *algo.Kernels, qkv []float32, t, c int) {
 	s3 := QkvParts * c
 
 	for i := range t {
-		row := RowOf(qkv, i, s3)
-		copy(RowOf(r.k, r.start+i, c), row[PartK*c:(PartK+1)*c])
-		copy(RowOf(r.v, r.start+i, c), row[PartV*c:(PartV+1)*c])
+		var (
+			row = RowOf(qkv, i, s3)
+			k   = row[PartK*c : (PartK+1)*c]
+			v   = row[PartV*c : (PartV+1)*c]
+		)
+
+		if r.kh != nil {
+			kern.EncodeHalf(RowOf(r.kh, r.start+i, c), k)
+			kern.EncodeHalf(RowOf(r.vh, r.start+i, c), v)
+		} else {
+			copy(RowOf(r.k, r.start+i, c), k)
+			copy(RowOf(r.v, r.start+i, c), v)
+		}
 	}
 }
 
@@ -163,6 +205,7 @@ func (d Dims) CachedAttention(out, qkv []float32, r CacheRows) {
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
 //   - 2026-12-23 17:08: the cached attention without the packing of the blocked product
+//   - 2026-12-26 05:00: float16 keys and values
 func (w *AttnWork) HeadCached(h int, out, qkv []float32, r CacheRows) {
 	d := w.d
 	hs, s3, sc := d.c/d.nh, QkvParts*d.c, d.Scale()
@@ -178,10 +221,20 @@ func (w *AttnWork) HeadCached(h int, out, qkv []float32, r CacheRows) {
 			o   = out[i*d.c+h*hs : i*d.c+(h+1)*hs]
 		)
 
-		w.Scores(row, q, r.k[h*hs:])
+		if r.kh != nil {
+			w.ScoresHalf(row, q, r.kh[h*hs:])
+		} else {
+			w.Scores(row, q, r.k[h*hs:])
+		}
+
 		w.pool.SoftmaxCausal(row, len(row)-1, sc)
 		clear(o)
-		w.Values(o, row, r.v[h*hs:])
+
+		if r.vh != nil {
+			w.ValuesHalf(o, row, r.vh[h*hs:])
+		} else {
+			w.Values(o, row, r.v[h*hs:])
+		}
 	}
 }
 
@@ -242,6 +295,66 @@ func (w *AttnWork) Values(o, weights, values []float32) {
 
 		for t := range o {
 			o[t] += p * v[t]
+		}
+	}
+}
+
+// ScoresHalf is Scores with float16 keys.
+//
+// Benchmark: BenchmarkCachedAttention.
+//
+// Revisions:
+//   - 2026-12-26 05:00: initial creation
+func (w *AttnWork) ScoresHalf(scores, q []float32, keys []uint16) {
+	var (
+		c = w.d.c
+		j = 0
+	)
+
+	for ; j+TileRows <= len(scores); j += TileRows {
+		w.pool.kern.Dot4Half(keys[j*c:], c, q, &w.sums)
+		copy(scores[j:j+TileRows], w.sums[:])
+	}
+
+	for ; j < len(scores); j++ {
+		var (
+			key = keys[j*c : j*c+len(q)]
+			sum float32
+		)
+
+		for t, x := range q {
+			sum += x * algo.HalfFloat(key[t])
+		}
+
+		scores[j] = sum
+	}
+}
+
+// ValuesHalf is Values with float16 values.
+//
+// Benchmark: BenchmarkCachedAttention.
+//
+// Revisions:
+//   - 2026-12-26 05:00: initial creation
+func (w *AttnWork) ValuesHalf(o, weights []float32, values []uint16) {
+	var (
+		c = w.d.c
+		j = 0
+	)
+
+	for ; j+TileRows <= len(weights); j += TileRows {
+		copy(w.sums[:], weights[j:j+TileRows])
+		w.pool.kern.Axpy4Half(o, values[j*c:], c, &w.sums)
+	}
+
+	for ; j < len(weights); j++ {
+		var (
+			v = values[j*c : j*c+len(o)]
+			p = weights[j]
+		)
+
+		for t := range o {
+			o[t] += p * algo.HalfFloat(v[t])
 		}
 	}
 }

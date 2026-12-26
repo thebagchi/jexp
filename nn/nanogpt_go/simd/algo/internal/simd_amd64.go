@@ -12,7 +12,9 @@ package internal
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-26 05:00: F16C
 const (
+	CpuidF16C    = 1 << 29
 	CpuidFMA     = 1 << 12
 	CpuidOSXSAVE = 1 << 27
 	CpuidAVX     = 1 << 28
@@ -182,6 +184,7 @@ func SimdKernels() []*Kernels {
 //   - 2026-12-25 14:00: the SoftmaxGrad kernel with AVX-512 (softgrad.h)
 //   - 2026-12-25 14:30: the ExpScores kernel with AVX-512 (expscores.h)
 //   - 2026-12-25 15:00: the PackColumns kernel with AVX-512 (packcols.h)
+//   - 2026-12-26 05:00: the float16 kernels of the KV cache with AVX-512 (half.h)
 func AVX512Kernels() *Kernels {
 	k := AVX2Kernels()
 	k.name = "avx512"
@@ -197,6 +200,9 @@ func AVX512Kernels() *Kernels {
 	k.dot4i1 = Dot4IntQ1AVX512Asm
 	k.dot4p4 = Dot4IntQ4PackedAVX512Asm
 	k.dot4p8 = Dot4IntQ8PackedAVX512Asm
+	k.dot4h = Dot4HalfAVX512
+	k.axpy4h = Axpy4HalfAVX512
+	k.encodeh = EncodeHalfAVX512
 	k.decode8 = DecodeQ8AVX512
 	k.decode4 = DecodeQ4AVX512
 	k.decode1 = DecodeQ1AVX512
@@ -227,6 +233,7 @@ func AVX512Kernels() *Kernels {
 //   - 2026-12-25 14:30: the ExpScores kernel with AVX2 (expscores.h)
 //   - 2026-12-25 15:00: the PackColumns kernel with AVX2 (packcols.h)
 //   - 2026-12-25 21:00: readsA as a bool
+//   - 2026-12-26 05:00: the float16 kernels of the KV cache (half_avx2_amd64.s)
 func AVX2Kernels() *Kernels {
 	return &Kernels{
 		name:         "avx2",
@@ -265,6 +272,10 @@ func AVX2Kernels() *Kernels {
 		decode8:      DecodeQ8AVX2,
 		decode4:      DecodeQ4AVX2,
 		decode1:      DecodeQ1AVX2,
+		dot4h:        Dot4HalfAVX2,
+		axpy4h:       Axpy4HalfAVX2,
+		encodeh:      EncodeHalfAVX2,
+		halfRows:     true,
 	}
 }
 
@@ -286,6 +297,7 @@ func AVX2Kernels() *Kernels {
 //   - 2026-12-25 14:30: the ExpScores kernel with SSE2 on CPUs without FMA (expscores.h)
 //   - 2026-12-25 15:00: the PackColumns kernel with SSE2 (packcols.h)
 //   - 2026-12-25 21:00: readsA as a bool
+//   - 2026-12-26 05:00: the float16 kernels of the KV cache (half_sse_amd64.s)
 func SSEKernels() *Kernels {
 	return &Kernels{
 		name:         "sse",
@@ -324,17 +336,26 @@ func SSEKernels() *Kernels {
 		decode8:      DecodeQ8SSE,
 		decode4:      DecodeQ4SSE,
 		decode1:      DecodeQ1SSE,
+		dot4h:        Dot4HalfSSE,
+		axpy4h:       Axpy4HalfSSE,
+		encodeh:      EncodeHalfSSE,
+		halfRows:     true,
 	}
 }
 
-// HasAVX2FMA tells if the CPU has AVX2 and FMA and the operating system saves the AVX
-// registers.
+// HasAVX2FMA tells if the CPU has AVX2, FMA and F16C (the float16 conversions; all CPUs
+// with AVX2 have it) and the operating system saves the AVX registers.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-25 14:30: the check of AVX and FMA is HasAVXFMA
+//   - 2026-12-26 05:00: F16C
 func HasAVX2FMA() bool {
 	if CpuidRegs(0).eax < LeafExtended || !HasAVXFMA() {
+		return false
+	}
+
+	if CpuidRegs(LeafFeatures).ecx&CpuidF16C == 0 {
 		return false
 	}
 

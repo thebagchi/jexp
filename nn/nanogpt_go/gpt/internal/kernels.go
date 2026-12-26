@@ -249,7 +249,8 @@ func (p Pool) Zeroed(x []float32) []float32 {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-func RowOf(x []float32, i, n int) []float32 {
+//   - 2026-12-26 05:00: any element type (the float16 rows of the KV cache)
+func RowOf[T any](x []T, i, n int) []T {
 	return x[i*n : (i+1)*n : (i+1)*n]
 }
 

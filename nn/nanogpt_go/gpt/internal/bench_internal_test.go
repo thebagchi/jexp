@@ -497,6 +497,19 @@ func BenchRandom(n int) []float32 {
 	return RandomSlice(rand.New(rand.NewPCG(3, 4)), n)
 }
 
+// BenchHalves gives n random float16 values (the bits).
+//
+// Revisions:
+//   - 2026-12-26 05:00: initial creation
+func BenchHalves(n int) []uint16 {
+	h := make([]uint16, n)
+	for i, v := range BenchRandom(n) {
+		h[i] = algo.FloatHalf(v)
+	}
+
+	return h
+}
+
 // BenchDims gives the shape of one GPT-2 row of BenchT tokens.
 //
 // Revisions:
@@ -811,30 +824,49 @@ func BenchmarkAttentionForward(b *testing.B) {
 }
 
 // BenchmarkCachedAttention measures Store and the attention of one new GPT-2 row with the
-// KV cache at the last position (BenchT-1 positions before it); the bytes are the bytes
-// of the keys and the values.
+// KV cache at the last position (BenchT-1 positions before it), with float32 rows (f32)
+// and float16 rows (f16); the bytes are the bytes of the keys and the values.
 //
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
+//   - 2026-12-26 05:00: float16 keys and values
 func BenchmarkCachedAttention(b *testing.B) {
 	var (
 		d   = BenchDims(b)
 		qkv = BenchRandom(QkvParts * BenchC)
 		out = make([]float32, BenchC)
-		r   = CacheRows{
-			k:     BenchRandom(BenchT * BenchC),
-			v:     BenchRandom(BenchT * BenchC),
+		n   = BenchT * BenchC
+		r32 = CacheRows{
+			k:     BenchRandom(n),
+			v:     BenchRandom(n),
+			kh:    nil,
+			vh:    nil,
+			start: BenchT - 1,
+		}
+		r16 = CacheRows{
+			k:     nil,
+			v:     nil,
+			kh:    BenchHalves(n),
+			vh:    BenchHalves(n),
 			start: BenchT - 1,
 		}
 	)
 
 	d.t = 1
 
-	b.SetBytes(int64(len(r.k) * 2 * BytesPerFloat))
+	for _, c := range []struct {
+		name  string
+		r     CacheRows
+		bytes int
+	}{{"f32", r32, BytesPerFloat}, {"f16", r16, HalfBytes}} {
+		b.Run(c.name, func(b *testing.B) {
+			b.SetBytes(int64(2 * n * c.bytes))
 
-	for b.Loop() {
-		r.Store(qkv, d.t, d.c)
-		d.CachedAttention(out, qkv, r)
+			for b.Loop() {
+				c.r.Store(d.pool.kern, qkv, d.t, d.c)
+				d.CachedAttention(out, qkv, c.r)
+			}
+		})
 	}
 }
 

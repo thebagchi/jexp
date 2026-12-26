@@ -353,3 +353,27 @@ func NewQMatrix(kind QKind, cols int, q []byte, scales []float32) (*QMatrix, err
 func ParseQKind(name string) (QKind, error) {
 	return internal.ParseQKind(name)
 }
+
+// HalfFloat changes the float16 bits h into a float32 (exact for all values).
+//
+// Example:
+//
+//	fmt.Println(algo.HalfFloat(0x3c00)) // 1
+//
+// Revisions:
+//   - 2026-12-26 05:00: initial creation
+func HalfFloat(h uint16) float32 {
+	return internal.HalfFloat(h)
+}
+
+// FloatHalf changes a float32 into the bits of the nearest float16 (ties to even).
+//
+// Example:
+//
+//	fmt.Printf("%#04x\n", algo.FloatHalf(1)) // 0x3c00
+//
+// Revisions:
+//   - 2026-12-26 05:00: initial creation
+func FloatHalf(f float32) uint16 {
+	return internal.FloatHalf(f)
+}

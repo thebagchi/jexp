@@ -69,12 +69,14 @@ const (
 	ActGrowth = 2
 )
 
-// BytesPerFloat is the size of a float32.
+// BytesPerFloat is the size of a float32, HalfBytes the size of a float16 (the KV cache).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-26 05:00: HalfBytes
 const (
 	BytesPerFloat = 4
+	HalfBytes     = 2
 )
 
 // ParamCopies is the number of floats for each parameter during training:

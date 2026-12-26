@@ -73,6 +73,7 @@ var (
 //   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
 //   - 2026-12-22 17:55: decode quantized rows once for prompts (NEON decode kernels)
 //   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
+//   - 2026-12-26 05:00: float16 rows for the KV cache
 type Kernels struct {
 	name string
 	// dot4 sets sums[k] = x[k*stride : k*stride+n] . w (forward pass).
@@ -141,6 +142,13 @@ type Kernels struct {
 	decode8 func(y []float32, q []byte, scales []float32)
 	decode4 func(y []float32, q []byte, scales []float32)
 	decode1 func(y []float32, q []byte, scales []float32)
+	// dot4h and axpy4h are dot4 and axpy4 with float16 rows (the KV cache, half.go);
+	// encodeh writes float16 values. halfRows tells if the KV cache keeps float16 rows
+	// with this set (HalfRows).
+	dot4h    func(x []uint16, stride int, w []float32, sums *[TileRows]float32)
+	axpy4h   func(dst []float32, w []uint16, stride int, c *[TileRows]float32)
+	encodeh  func(dst []uint16, src []float32)
+	halfRows bool
 }
 
 // KernelNames gives the names of the kernel sets of this CPU and build, best first.
@@ -167,6 +175,23 @@ func KernelNames() []string {
 //   - 2026-12-16 23:44: initial creation
 func (k *Kernels) Name() string {
 	return k.name
+}
+
+// HalfRows tells if the KV cache keeps float16 rows with this set: true for the SIMD
+// sets, where the attention of a new token is faster with half the bytes to read; false
+// for go, where the conversion in Go costs more than the bytes save (Jetson Orin Nano,
+// q4_0 --int8, 880 tokens of context: 33.6 tokens/s with float32, 28.9 with float16).
+//
+// Example:
+//
+//	if k.HalfRows() {
+//		k.EncodeHalf(row, kv)
+//	}
+//
+// Revisions:
+//   - 2026-12-26 05:00: initial creation
+func (k *Kernels) HalfRows() bool {
+	return k.halfRows
 }
 
 // Dot4 sets sums[k] = x[k*stride : k*stride+n] . w.
@@ -490,6 +515,7 @@ func FindKernels(name string) (*Kernels, error) {
 //   - 2026-12-24 12:30: the ExpScores kernel (Sampler.Draw for all tokens)
 //   - 2026-12-25 00:30: the EncodeBlocks kernel (QVector.SetPart)
 //   - 2026-12-25 21:00: readsA as a bool
+//   - 2026-12-26 05:00: the float16 kernels of the KV cache (Go)
 func GoKernels() *Kernels {
 	return &Kernels{
 		name:         KernelsGo,
@@ -528,6 +554,10 @@ func GoKernels() *Kernels {
 		decode8:      DecodeQ8Go,
 		decode4:      DecodeQ4Go,
 		decode1:      DecodeQ1Go,
+		dot4h:        Dot4HalfGo,
+		axpy4h:       Axpy4HalfGo,
+		encodeh:      EncodeHalfGo,
+		halfRows:     false,
 	}
 }
 

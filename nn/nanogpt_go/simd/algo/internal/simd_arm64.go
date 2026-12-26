@@ -252,6 +252,7 @@ func HasDotProd() bool {
 //   - 2026-12-24 12:30: the ExpScores kernel (Sampler.Draw for all tokens)
 //   - 2026-12-25 00:30: the EncodeBlocks kernel with NEON (QVector.SetPart)
 //   - 2026-12-25 21:00: readsA as a bool
+//   - 2026-12-26 05:00: the float16 kernels of the KV cache (half_arm64.s)
 func SimdKernels() []*Kernels {
 	dot4i8, dot4i4, dot4i1 := Dot4IntQ8Go, Dot4IntQ4Go, Dot4IntQ1Go
 	dot4p4, dot4p8 := Dot4IntQ4PackedGo, Dot4IntQ8PackedGo
@@ -298,6 +299,10 @@ func SimdKernels() []*Kernels {
 		decode8:      DecodeQ8NEON,
 		decode4:      DecodeQ4NEON,
 		decode1:      DecodeQ1NEON,
+		dot4h:        Dot4HalfNEON,
+		axpy4h:       Axpy4HalfNEON,
+		encodeh:      EncodeHalfNEON,
+		halfRows:     true,
 	}}
 }
 

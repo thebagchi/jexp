@@ -42,48 +42,63 @@ func CacheModel(t *testing.T, kind algo.QKind) *GPT {
 }
 
 // TestForwardCached compares the logits of ForwardCached with the logits of Forward on
-// the full sequence (no cache), after each part of CacheSteps, for float32 and each kind.
+// the full sequence (no cache), after each part of CacheSteps, for float32 and each kind,
+// with the best kernel set (float16 rows if it has HalfRows) and with go (float32 rows).
 //
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
+//   - 2026-12-26 05:00: the kernel sets go and the best (float16 and float32 rows)
 func TestForwardCached(t *testing.T) {
 	t.Parallel()
 
-	for _, kind := range []algo.QKind{0, algo.QKindQ8, algo.QKindQ4, algo.QKindQ1} {
-		var (
-			m     = CacheModel(t, kind)
-			vocab = m.cfg.vocabSize
-			seq   = make([]int32, m.cfg.blockSize)
-			n     = 0
-			tok   = int32(0)
-		)
-
-		for i := range seq {
-			seq[i] = tok
-			tok = (tok + 13) % 61 // ids below the vocabulary of QuantConfig (67)
+	for _, kern := range []*algo.Kernels{algo.AllKernels()[0], algo.GoKernels()} {
+		for _, kind := range []algo.QKind{0, algo.QKindQ8, algo.QKindQ4, algo.QKindQ1} {
+			m := CacheModel(t, kind)
+			m.workers.kern = kern
+			CheckForwardCached(t, m, kind)
 		}
+	}
+}
 
-		m.ResetCache(len(seq))
+// CheckForwardCached is TestForwardCached for one model.
+//
+// Revisions:
+//   - 2026-12-26 05:00: initial creation
+func CheckForwardCached(t *testing.T, m *GPT, kind algo.QKind) {
+	t.Helper()
 
-		for _, part := range CacheSteps() {
-			m.ForwardCached(seq[n : n+part])
-			n += part
-			got := slices.Clone(m.Logits()[:vocab])
+	var (
+		vocab = m.cfg.vocabSize
+		seq   = make([]int32, m.cfg.blockSize)
+		n     = 0
+		tok   = int32(0)
+	)
 
-			m.Forward(seq[:n], nil, 1, n)
+	for i := range seq {
+		seq[i] = tok
+		tok = (tok + 13) % 61 // ids below the vocabulary of QuantConfig (67)
+	}
 
-			for i, want := range m.Logits()[:vocab] {
-				if !Close(got[i], want) {
-					t.Fatalf("%v, %d tokens: logit %d %v, no cache %v",
-						kind, n, i, got[i], want)
-				}
+	m.ResetCache(len(seq))
+
+	for _, part := range CacheSteps() {
+		m.ForwardCached(seq[n : n+part])
+		n += part
+		got := slices.Clone(m.Logits()[:vocab])
+
+		m.Forward(seq[:n], nil, 1, n)
+
+		for i, want := range m.Logits()[:vocab] {
+			if !Close(got[i], want) {
+				t.Fatalf("%s %v, %d tokens: logit %d %v, no cache %v",
+					m.workers.kern.Name(), kind, n, i, got[i], want)
 			}
 		}
+	}
 
-		if m.CacheLen() != len(seq) {
-			t.Errorf("%v: %d positions in the cache, want %d", kind, m.CacheLen(),
-				len(seq))
-		}
+	if m.CacheLen() != len(seq) {
+		t.Errorf("%v: %d positions in the cache, want %d", kind, m.CacheLen(),
+			len(seq))
 	}
 }
 

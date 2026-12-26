@@ -1,8 +1,10 @@
 package gpt_test
 
 import (
+	"math"
 	"math/rand/v2"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -22,11 +24,14 @@ import (
 //	NANOGPT_TEMP     the temperature (default 1)
 //	NANOGPT_THREADS  the threads (default 1)
 //	NANOGPT_SECONDS  the time of TestModelSpeed (default 10), of each speed of
-//	                 TestModelReadme (default 4)
+//	                 TestModelReadme (default 4), of each part of TestModelContext (4)
+//	NANOGPT_PROMPT   the tokens of the prompt of TestModelContext, of the text of
+//	                 TestModelCacheLoss (default 880)
 //
 // Revisions:
 //   - 2026-12-25 17:30: initial creation
 //   - 2026-12-26 04:00: TestModelReadme
+//   - 2026-12-26 05:00: TestModelContext, TestModelCacheLoss
 const (
 	EnvModel   = "NANOGPT_MODEL"
 	EnvText    = "NANOGPT_TEXT"
@@ -36,6 +41,7 @@ const (
 	EnvTemp    = "NANOGPT_TEMP"
 	EnvThreads = "NANOGPT_THREADS"
 	EnvSeconds = "NANOGPT_SECONDS"
+	EnvPrompt  = "NANOGPT_PROMPT"
 )
 
 // The sizes of the model tests: the windows of the loss and their length, the tokens of
@@ -295,4 +301,115 @@ func TestModelReadme(t *testing.T) {
 
 	t.Logf("RESULT one %.0f prompt16 %.0f loss %.3f write16 %.0f write128 %.0f",
 		one, prompt, sum/ReadmeWindows, short, long)
+}
+
+// GenerateTime gives the mean time of Generate of n new tokens after prompt, for at least
+// d and 2 runs, after one run that is not counted.
+//
+// No benchmark: the measurement of TestModelContext.
+//
+// Revisions:
+//   - 2026-12-26 05:00: initial creation
+func GenerateTime(m *gpt.GPT, prompt []int32, n int, d time.Duration) time.Duration {
+	opt := gpt.NewGenerateOptions(rand.New(rand.NewPCG(1, 2))).WithMaxNewTokens(n)
+	m.Generate(prompt, opt)
+
+	start, k := time.Now(), 0
+	for k < 2 || time.Since(start) < d {
+		m.Generate(prompt, opt)
+
+		k++
+	}
+
+	return time.Since(start) / time.Duration(k)
+}
+
+// TestModelContext logs the tokens per second of writing SpeedTokens tokens after a prompt
+// of NANOGPT_PROMPT tokens of NANOGPT_TEXT, without the time of the prompt: the time of
+// Generate of SpeedTokens + 1 new tokens minus the time of 1 new token (the prompt and the
+// first token). The attention of each new token reads the keys and the values of all
+// earlier positions, so this shows the cost of a long context.
+//
+// Revisions:
+//   - 2026-12-26 05:00: initial creation
+//
+//nolint:paralleltest // other tests change the time
+func TestModelContext(t *testing.T) {
+	m, ids := LoadEnvModel(t)
+	EnvExec(t, m, os.Getenv(EnvKernels))
+
+	n := EnvInt(t, EnvPrompt, 880)
+	if len(ids) < n {
+		t.Fatalf("%s: %d tokens, need %d", EnvText, len(ids), n)
+	}
+
+	var (
+		d     = time.Duration(EnvInt(t, EnvSeconds, 4)) * time.Second
+		first = GenerateTime(m, ids[:n], 1, d)
+		all   = GenerateTime(m, ids[:n], SpeedTokens+1, d)
+	)
+
+	t.Logf("RESULT prompt %d: first token %.1f ms, write %d %.1f tokens/s", n,
+		first.Seconds()*1e3, SpeedTokens, SpeedTokens/(all-first).Seconds())
+}
+
+// CachedLoss gives the mean cross-entropy loss of y[i] after x[:i+1] for each i, with one
+// ForwardCached call for each token of x: the loss of the KV cache path of Generate.
+//
+// No benchmark: the measurement of TestModelCacheLoss.
+//
+// Revisions:
+//   - 2026-12-26 05:00: initial creation
+func CachedLoss(m *gpt.GPT, x, y []int32) float64 {
+	var (
+		vocab = m.Config().VocabSize()
+		sum   = 0.0
+	)
+
+	m.ResetCache(len(x))
+
+	for i := range x {
+		m.ForwardCached(x[i : i+1])
+
+		var (
+			logits = m.Logits()[:vocab]
+			top    = float64(slices.Max(logits))
+			exps   = 0.0
+		)
+
+		for _, v := range logits {
+			exps += math.Exp(float64(v) - top)
+		}
+
+		sum += top + math.Log(exps) - float64(logits[y[i]])
+	}
+
+	return sum / float64(len(x))
+}
+
+// TestModelCacheLoss logs the mean loss of the first NANOGPT_PROMPT tokens of NANOGPT_TEXT
+// in one Forward (no cache) and with one token at a time through the KV cache, and the
+// difference: the cost of the float16 cache in the quality.
+//
+// Revisions:
+//   - 2026-12-26 05:00: initial creation
+//
+//nolint:paralleltest // the model of the environment
+func TestModelCacheLoss(t *testing.T) {
+	m, ids := LoadEnvModel(t)
+	EnvExec(t, m, os.Getenv(EnvKernels))
+
+	n := EnvInt(t, EnvPrompt, 880)
+	if len(ids) < n+1 {
+		t.Fatalf("%s: %d tokens, need %d", EnvText, len(ids), n+1)
+	}
+
+	var (
+		x, y   = ids[:n], ids[1 : n+1]
+		full   = float64(m.Forward(x, y, 1, n))
+		cached = CachedLoss(m, x, y)
+	)
+
+	t.Logf("RESULT %d tokens: loss %.6f, cached %.6f, difference %+.2e", n, full, cached,
+		cached-full)
 }

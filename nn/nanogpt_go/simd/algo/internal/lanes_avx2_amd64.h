@@ -319,6 +319,23 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $64
 #define F_UNPACKHI(d, a, b) AVX_MM256_UNPACKHI_PS(d, a, b)           // d = a2, b2, a3, b3
 #define F_SHUFFLE(d, a, b, imm) AVX_MM256_SHUFFLE_PS(d, a, b, imm)   // d = 2 lanes of a, 2 of b (imm)
 
+// The float16 macros of the KV cache kernels (half.h): F16C, which the avx2 set needs
+// (HasAVX2FMA). The conversions round to the nearest, ties to even, as FloatHalf. No
+// constants. F_HSUM4 uses LANE_TMPX. m is a memory operand of 16 bytes of halves.
+#define LANES_HALF_TABLE
+#define H_LOAD(d, m)       F16C_MM256_CVTPH_PS(d, m)                 // d = the float32 values of the 8 halves at m
+#define H_STORE(m, v)      F16C_MM256_CVTPS_PH(m, v, 0)              // m = the 8 halves nearest to v
+
+// x = lane k the sum of the lanes of ak, k = 0..3 (x is the low half of a0; a1..a3
+// change; y0..y3 are the names of the Y parts for AVX-512, not used here)
+#define F_HSUM4(x, a0, a1, a2, a3, y0, y1, y2, y3)                               \
+        AVX_MM256_HADD_PS(a0, a0, a1)           /* a0  = a0, a1 by pairs      */ \
+        AVX_MM256_HADD_PS(a2, a2, a3)           /* a2  = a2, a3 by pairs      */ \
+        AVX_MM256_HADD_PS(a0, a0, a2)           /* a0  = the 4 sums, 2 halves */ \
+        AVX_MM256_EXTRACTF128_PS(LANE_TMPX, a0, 1) /* t = the high half       */ \
+        SSE_MM_ADD_PS_VEX(x, x, LANE_TMPX)      /* x   = the 4 sums           */
+#define F_STORE4(m, x)     SSE_MM_STOREU_PS_VEX(m, x)                // m = the 4 lanes of x
+
 // The steps of LANE_BYTES in 128, 64 and 32 bytes: m(0), m(1) ...
 #define LANE_STEPS128(m) \
         m(0)             \

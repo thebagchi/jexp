@@ -305,6 +305,37 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $128
 #define F_UNPACKHI(d, a, b) AVX512F_MM512_UNPACKHI_PS(d, a, b)       // d = a2, b2, a3, b3
 #define F_SHUFFLE(d, a, b, imm) AVX512F_MM512_SHUFFLE_PS(d, a, b, imm) // d = 2 lanes of a, 2 of b (imm)
 
+// The float16 macros of the KV cache kernels (half.h). The conversions round to the
+// nearest, ties to even, as FloatHalf; the 512-bit VCVTPS2PH writes a register (Y30), then
+// a store. No constants. H_STORE and F_HSUM4 use LANE_TMPY and LANE_TMPX. m is a memory
+// operand of 32 bytes of halves.
+#define LANES_HALF_TABLE
+#define LANE_TMPY          Y30
+#define H_LOAD(d, m)       AVX512F_MM512_CVTPH_PS(d, m)              // d = the float32 values of the 16 halves at m
+
+// m = the 16 halves nearest to v
+#define H_STORE(m, v)                             \
+        AVX512F_MM512_CVTPS_PH(LANE_TMPY, v, SAE) \
+        AVX_MM256_STOREU_PS(m, LANE_TMPY)
+
+// x = lane k the sum of the lanes of ak, k = 0..3 (x is the low quarter of a0, yk the
+// low half of ak; a0..a3 change): the halves of each ak, then the HADD of AVX2
+#define F_HSUM4(x, a0, a1, a2, a3, y0, y1, y2, y3)                                    \
+        AVX512F_MM512_EXTRACTF64X4_PD(LANE_TMPY, a0, 1) /* t = the high half of a0 */ \
+        AVX_MM256_ADD_PS(y0, y0, LANE_TMPY)     /* y0  = a0 by halves              */ \
+        AVX512F_MM512_EXTRACTF64X4_PD(LANE_TMPY, a1, 1) /* t = the high half of a1 */ \
+        AVX_MM256_ADD_PS(y1, y1, LANE_TMPY)     /* y1  = a1 by halves              */ \
+        AVX512F_MM512_EXTRACTF64X4_PD(LANE_TMPY, a2, 1) /* t = the high half of a2 */ \
+        AVX_MM256_ADD_PS(y2, y2, LANE_TMPY)     /* y2  = a2 by halves              */ \
+        AVX512F_MM512_EXTRACTF64X4_PD(LANE_TMPY, a3, 1) /* t = the high half of a3 */ \
+        AVX_MM256_ADD_PS(y3, y3, LANE_TMPY)     /* y3  = a3 by halves              */ \
+        AVX_MM256_HADD_PS(y0, y0, y1)           /* y0  = y0, y1 by pairs           */ \
+        AVX_MM256_HADD_PS(y2, y2, y3)           /* y2  = y2, y3 by pairs           */ \
+        AVX_MM256_HADD_PS(y0, y0, y2)           /* y0  = the 4 sums, 2 halves      */ \
+        AVX512F_MM512_EXTRACTF32X4_PS(LANE_TMPX, a0, 1) /* t = lanes 4..7 of y0    */ \
+        SSE_MM_ADD_PS_VEX(x, x, LANE_TMPX)      /* x   = the 4 sums                */
+#define F_STORE4(m, x)     SSE_MM_STOREU_PS_VEX(m, x)                // m = the 4 lanes of x
+
 // The steps of LANE_BYTES in 128 and 64 bytes: m(0), m(1) ...
 #define LANE_STEPS128(m) \
         m(0)             \
