@@ -146,14 +146,17 @@ func (p Pool) DirectB(job *GemmJob) bool {
 // layernorm backward pass (norm), the input rows as 8-bit blocks (acts; ahead holds the
 // blocks of aheadOf, made by ForwardGelu for the next product), the own buffers
 // of the goroutines of a product (own, GemmBuffers), the state of the attention
-// goroutines (attn, AttnWork) and the tiles of ForwardColumns (tiles, DotTile). The
-// products of one Pool must not run at the same time.
+// goroutines (attn, AttnWork), the tiles of ForwardColumns (tiles, DotTile) and the 4
+// weights 1 of BiasGrad (ones; NewScratch sets them, so they are not a new heap object in
+// each call). The products of one Pool must not run at the same time.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
 //   - 2026-12-23 19:48: GELU and the Q8 blocks of c_proj in the parts of c_fc
+//   - 2026-12-26 01:00: the weights 1 of BiasGrad (ones)
 type Scratch struct {
+	ones    [TileRows]float32
 	floats  []float32
 	norm    []float32
 	acts    algo.QVector
@@ -162,6 +165,17 @@ type Scratch struct {
 	own     sync.Pool
 	attn    sync.Pool
 	tiles   sync.Pool
+}
+
+// NewScratch makes an empty Scratch with the 4 weights 1 of BiasGrad.
+//
+// Revisions:
+//   - 2026-12-26 01:00: initial creation
+func NewScratch() *Scratch {
+	s := new(Scratch)
+	s.ones = [TileRows]float32{1, 1, 1, 1}
+
+	return s
 }
 
 // GemmBuffers are the own buffers of a goroutine in a product: the packed rows of A

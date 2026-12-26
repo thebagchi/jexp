@@ -185,11 +185,12 @@ type AttSaved struct {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
+//   - 2026-12-26 01:00: the scratch from NewScratch
 func NewPool(n int, kern *algo.Kernels) Pool {
 	return Pool{
 		threads: n,
 		kern:    kern,
-		scratch: new(Scratch),
+		scratch: NewScratch(),
 		team:    NewTeam(n - 1),
 		intDot:  false,
 	}
@@ -801,20 +802,19 @@ func (d MatmulDims) Backward(g GradIO, dp Affine, inp, weight []float32) {
 }
 
 // BiasGrad adds the sum of the d.n rows of dout (d.oc apart) to db: 4 rows in each Axpy4
-// call, the last d.n % 4 rows in Go.
+// call, with the weights 1 of the scratch (a local array escapes to the heap through the
+// func value Axpy4), the last d.n % 4 rows in Go.
 //
 // Benchmark: BenchmarkMatmulBackward.
 //
 // Revisions:
 //   - 2026-12-24 07:15: initial creation
+//   - 2026-12-26 01:00: the weights 1 of the scratch, no heap object in each call
 func (d MatmulDims) BiasGrad(db, dout []float32) {
-	var (
-		n4   = d.n &^ (TileRows - 1)
-		ones = [TileRows]float32{1, 1, 1, 1} // the weights of the 4 rows
-	)
+	n4 := d.n &^ (TileRows - 1)
 
 	for i := 0; i < n4; i += TileRows {
-		d.pool.kern.Axpy4(db, dout[i*d.oc:], d.oc, &ones)
+		d.pool.kern.Axpy4(db, dout[i*d.oc:], d.oc, &d.pool.scratch.ones)
 	}
 
 	for i := n4; i < d.n; i++ {
@@ -887,6 +887,7 @@ type AttnHead struct {
 //   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
 //   - 2026-12-22 22:23: KV cache for Generate
 //   - 2026-12-23 17:08: the cached attention without the packing of the blocked product
+//   - 2026-12-26 01:00: the scratch from NewScratch
 func GetAttnWork(d Dims) *AttnWork {
 	w, ok := d.pool.scratch.AttnWork()
 	if !ok {
@@ -895,7 +896,7 @@ func GetAttnWork(d Dims) *AttnWork {
 			pool: Pool{
 				threads: 1,
 				kern:    d.pool.kern,
-				scratch: new(Scratch),
+				scratch: NewScratch(),
 				team:    nil,
 				intDot:  false,
 			},
