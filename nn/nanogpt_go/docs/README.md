@@ -53,6 +53,7 @@ A page defines the symbols of its own idea. These six are the same on every page
 | File | Idea |
 |---|---|
 | [writing/generate.md](writing/generate.md) | From the logits to the next token: temperature, top-k, and the window of the block size. |
+| [writing/kv-cache.md](writing/kv-cache.md) | The KV cache: keep the keys and the values of the earlier positions, so that each new token is one row. |
 | [writing/quant.md](writing/quant.md) | Weights in fewer bits: a scale for each block, and a product that decodes while it multiplies. |
 | [writing/swar.md](writing/swar.md) | Several bytes in one integer, with no carry from one byte into the next. |
 | [writing/gguf.md](writing/gguf.md) | The GGUF file: header, keys, tensor list, alignment, and the tensor data. |

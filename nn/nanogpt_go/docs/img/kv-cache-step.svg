@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="574" viewBox="0 0 1000 574">
+  <title>The KV Cache: One New Token in One Layer</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <marker id="arrowo" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c0661c"/>
+    </marker>
+    <style>
+      .box { fill: #eef3fb; stroke: #3b5b92; stroke-width: 1.5; }
+      .attn { fill: #fdf1e3; stroke: #b7712a; stroke-width: 1.5; }
+      .line { stroke: #333; stroke-width: 1.5; fill: none; }
+      .hot { stroke: #c0661c; stroke-width: 2; fill: none; }
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tk { fill: #f9e3c8; stroke: #b7712a; stroke-width: 1.2; }
+      .tv { fill: #dcefe1; stroke: #2a8a4a; stroke-width: 1.2; }
+      .tsh { fill: #f4f6fa; stroke: #c3cbd8; stroke-width: 1; }
+      .cmsk { fill: #e6e6e6; stroke: #9aa7bd; stroke-width: 1; }
+      .chot { fill: none; stroke: #c0661c; stroke-width: 2.5; }
+      .num { font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+      .mskt { font-size: 12px; fill: #999; text-anchor: middle; dominant-baseline: middle; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+      .ol { font-size: 12px; fill: #c0661c; }
+    </style>
+  </defs>
+  <rect width="1000" height="574" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The KV Cache: One New Token in One Layer</text>
+  <text x="500" y="62" class="c sm">The text "To␣be" is in the cache (positions 0 to 4). The new token "," has position 5. Each row has 4 numbers in the picture (GPT-2: 64 in each head).</text>
+  <rect x="60" y="100" width="30" height="30" rx="0" class="cmsk"/>
+  <text x="75" y="115" class="mskt">T</text>
+  <text x="75" y="142" class="c sm">0</text>
+  <rect x="90" y="100" width="30" height="30" rx="0" class="cmsk"/>
+  <text x="105" y="115" class="mskt">o</text>
+  <text x="105" y="142" class="c sm">1</text>
+  <rect x="120" y="100" width="30" height="30" rx="0" class="cmsk"/>
+  <text x="135" y="115" class="mskt">␣</text>
+  <text x="135" y="142" class="c sm">2</text>
+  <rect x="150" y="100" width="30" height="30" rx="0" class="cmsk"/>
+  <text x="165" y="115" class="mskt">b</text>
+  <text x="165" y="142" class="c sm">3</text>
+  <rect x="180" y="100" width="30" height="30" rx="0" class="cmsk"/>
+  <text x="195" y="115" class="mskt">e</text>
+  <text x="195" y="142" class="c sm">4</text>
+  <rect x="210" y="100" width="30" height="30" rx="0" class="tv"/>
+  <text x="225" y="115" class="num">,</text>
+  <text x="225" y="142" class="c sm">5</text>
+  <path d="M225,152 L225,186" class="line" marker-end="url(#arrow)"/>
+  <rect x="50" y="190" width="230" height="44" rx="6" class="box"/>
+  <text x="165" y="212" class="c sm">Linear layer: one row</text>
+  <rect x="120" y="270" width="30" height="30" rx="0" class="tq"/>
+  <rect x="150" y="270" width="30" height="30" rx="0" class="tq"/>
+  <rect x="180" y="270" width="30" height="30" rx="0" class="tq"/>
+  <rect x="210" y="270" width="30" height="30" rx="0" class="tq"/>
+  <text x="112" y="285" class="r sm">q</text>
+  <rect x="120" y="320" width="30" height="30" rx="0" class="tk"/>
+  <rect x="150" y="320" width="30" height="30" rx="0" class="tk"/>
+  <rect x="180" y="320" width="30" height="30" rx="0" class="tk"/>
+  <rect x="210" y="320" width="30" height="30" rx="0" class="tk"/>
+  <text x="112" y="335" class="r sm">k</text>
+  <rect x="120" y="370" width="30" height="30" rx="0" class="tv"/>
+  <rect x="150" y="370" width="30" height="30" rx="0" class="tv"/>
+  <rect x="180" y="370" width="30" height="30" rx="0" class="tv"/>
+  <rect x="210" y="370" width="30" height="30" rx="0" class="tv"/>
+  <text x="112" y="385" class="r sm">v</text>
+  <path d="M165,236 L165,266" class="line" marker-end="url(#arrow)"/>
+  <text x="480" y="126" class="c">Keys in the cache</text>
+  <rect x="420" y="140" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="450" y="140" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="480" y="140" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="510" y="140" width="30" height="30" rx="0" class="tsh"/>
+  <text x="412" y="155" class="r sm">0</text>
+  <rect x="420" y="170" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="450" y="170" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="480" y="170" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="510" y="170" width="30" height="30" rx="0" class="tsh"/>
+  <text x="412" y="185" class="r sm">1</text>
+  <rect x="420" y="200" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="450" y="200" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="480" y="200" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="510" y="200" width="30" height="30" rx="0" class="tsh"/>
+  <text x="412" y="215" class="r sm">2</text>
+  <rect x="420" y="230" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="450" y="230" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="480" y="230" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="510" y="230" width="30" height="30" rx="0" class="tsh"/>
+  <text x="412" y="245" class="r sm">3</text>
+  <rect x="420" y="260" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="450" y="260" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="480" y="260" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="510" y="260" width="30" height="30" rx="0" class="tsh"/>
+  <text x="412" y="275" class="r sm">4</text>
+  <rect x="420" y="290" width="30" height="30" rx="0" class="tk"/>
+  <rect x="450" y="290" width="30" height="30" rx="0" class="tk"/>
+  <rect x="480" y="290" width="30" height="30" rx="0" class="tk"/>
+  <rect x="510" y="290" width="30" height="30" rx="0" class="tk"/>
+  <text x="412" y="305" class="r sm">5</text>
+  <rect x="417" y="287" width="126" height="36" rx="3" class="chot"/>
+  <text x="740" y="126" class="c">Values in the cache</text>
+  <rect x="680" y="140" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="710" y="140" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="740" y="140" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="770" y="140" width="30" height="30" rx="0" class="tsh"/>
+  <text x="672" y="155" class="r sm">0</text>
+  <rect x="680" y="170" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="710" y="170" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="740" y="170" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="770" y="170" width="30" height="30" rx="0" class="tsh"/>
+  <text x="672" y="185" class="r sm">1</text>
+  <rect x="680" y="200" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="710" y="200" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="740" y="200" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="770" y="200" width="30" height="30" rx="0" class="tsh"/>
+  <text x="672" y="215" class="r sm">2</text>
+  <rect x="680" y="230" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="710" y="230" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="740" y="230" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="770" y="230" width="30" height="30" rx="0" class="tsh"/>
+  <text x="672" y="245" class="r sm">3</text>
+  <rect x="680" y="260" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="710" y="260" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="740" y="260" width="30" height="30" rx="0" class="tsh"/>
+  <rect x="770" y="260" width="30" height="30" rx="0" class="tsh"/>
+  <text x="672" y="275" class="r sm">4</text>
+  <rect x="680" y="290" width="30" height="30" rx="0" class="tv"/>
+  <rect x="710" y="290" width="30" height="30" rx="0" class="tv"/>
+  <rect x="740" y="290" width="30" height="30" rx="0" class="tv"/>
+  <rect x="770" y="290" width="30" height="30" rx="0" class="tv"/>
+  <text x="672" y="305" class="r sm">5</text>
+  <rect x="677" y="287" width="126" height="36" rx="3" class="chot"/>
+  <path d="M244,335 L370,335 L370,305 L396,305" class="hot" marker-end="url(#arrowo)"/>
+  <text x="254" y="323" class="l ol">add as row 5</text>
+  <path d="M244,385 L630,385 L630,305 L656,305" class="hot" marker-end="url(#arrowo)"/>
+  <text x="254" y="373" class="l ol">add as row 5</text>
+  <path d="M90,285 L80,285 L80,435 L414,435" class="line" marker-end="url(#arrow)"/>
+  <rect x="93.60000000000001" y="426" width="192.79999999999998" height="18" fill="#ffffff" opacity="0.9"/>
+  <text x="190" y="435" class="c sm">q · the key of each position</text>
+  <rect x="420" y="420" width="30" height="30" rx="0" class="attn"/>
+  <text x="435" y="462" class="c sm">0</text>
+  <rect x="450" y="420" width="30" height="30" rx="0" class="attn"/>
+  <text x="465" y="462" class="c sm">1</text>
+  <rect x="480" y="420" width="30" height="30" rx="0" class="attn"/>
+  <text x="495" y="462" class="c sm">2</text>
+  <rect x="510" y="420" width="30" height="30" rx="0" class="attn"/>
+  <text x="525" y="462" class="c sm">3</text>
+  <rect x="540" y="420" width="30" height="30" rx="0" class="attn"/>
+  <text x="555" y="462" class="c sm">4</text>
+  <rect x="570" y="420" width="30" height="30" rx="0" class="attn"/>
+  <text x="585" y="462" class="c sm">5</text>
+  <text x="510" y="480" class="c sm">Scores, then softmax: 6 weights</text>
+  <path d="M480,326 L480,414" class="line" marker-end="url(#arrow)"/>
+  <path d="M606,435 L674,435" class="line" marker-end="url(#arrow)"/>
+  <path d="M740,326 L740,414" class="line" marker-end="url(#arrow)"/>
+  <rect x="680" y="420" width="30" height="30" rx="0" class="box"/>
+  <rect x="710" y="420" width="30" height="30" rx="0" class="box"/>
+  <rect x="740" y="420" width="30" height="30" rx="0" class="box"/>
+  <rect x="770" y="420" width="30" height="30" rx="0" class="box"/>
+  <text x="810" y="435" class="l sm">output of position 5:</text>
+  <text x="810" y="451" class="l sm">the sum of the weights</text>
+  <text x="810" y="467" class="l sm">times the values</text>
+  <text x="40" y="520" class="l sm">Grey rows: the keys and the values of the earlier positions. The new token does not change them, so the model keeps them.</text>
+  <text x="40" y="540" class="l sm">Orange frame: the new row. Each layer adds one row of keys and one row of values for each new token, for each head.</text>
+</svg>

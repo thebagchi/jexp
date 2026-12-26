@@ -187,5 +187,5 @@
   <text x="941" y="405" class="num">n</text>
   <text x="70" y="484" class="l">Result after 4 steps: To␣be,␣or␣n</text>
   <text x="70" y="512" class="l sm">Orange frame: the window, the last 8 tokens at most. Grey: the tokens before the window stay in the text, but the model does not see them.</text>
-  <text x="70" y="532" class="l sm">Green: the new tokens. Each step does the forward pass of the whole window again (no KV cache), and calculates the logits of the last position only.</text>
+  <text x="70" y="532" class="l sm">Green: the new tokens. This loop has no KV cache: each step does the forward pass of the whole window again, and uses the logits of the last position only.</text>
 </svg>

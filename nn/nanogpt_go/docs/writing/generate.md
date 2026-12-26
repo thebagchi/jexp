@@ -61,11 +61,16 @@ With k = 0, all V tokens stay.
 Once the text is longer than the block size, the window is the last block-size tokens. The earlier tokens stay in the written text.
 Inside the window the positions start at 0 again. The position embedding has a row for each position from 0 to block size − 1.
 
-Each step can keep the keys and values of the tokens already in the window, or it can run the window from the start. The loop in the picture runs the window from the start.
-While the text is shorter than the block size, each step does a little more work than the step before it.
+The loop in the picture runs the whole window in each step.
+While the text is shorter than the block size, each step then does a little more work than the step before it.
 After that, each step is a forward pass of block-size tokens.
 
+A KV cache keeps the keys and the values of the earlier positions. Then the prompt runs one time, and each new token is a forward pass of one row (see [The KV Cache](kv-cache.md)).
+With the position embedding of GPT-2, the cache works only while the text fits in the block size.
+When the window moves, each token gets a new position, and each step runs the full window again.
+
 Writing text uses the small activation buffer of evaluation. For GPT-2 124M that is about 811 MB (see [The Memory of the Model](../model/memory.md)).
+The KV cache adds 72 KiB for each token of the sample.
 
 ## A usual setting
 
@@ -84,6 +89,7 @@ The prompt is text, turned into token ids (see [BPE Encode](../tokenizer/bpe-enc
 ## See also
 
 The logits come from the [GPT-2 Forward Pass](../model/gpt-forward.md) with no targets.
+The keys and the values of the earlier positions stay in [The KV Cache](kv-cache.md).
 The bytes of this use are in [The Memory of the Model](../model/memory.md).
 The prompt becomes token ids in [BPE Encode](../tokenizer/bpe-encode.md).
 A model can also be loaded from a [GGUF file](gguf.md).

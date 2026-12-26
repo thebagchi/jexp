@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="384" viewBox="0 0 1000 384">
+  <title>The Rows of the Forward Pass in Each Step</title>
+  <defs>
+    <style>
+      .tq { fill: #dbe7f7; stroke: #3b5b92; stroke-width: 1.2; }
+      .tv { fill: #dcefe1; stroke: #2a8a4a; stroke-width: 1.2; }
+      text { font-family: sans-serif; font-size: 14px; fill: #222; }
+      .c { text-anchor: middle; dominant-baseline: middle; }
+      .r { text-anchor: end; dominant-baseline: middle; }
+      .l { dominant-baseline: middle; }
+      .sm { font-size: 11.5px; fill: #555; }
+      .ttl { font-size: 20px; font-weight: bold; text-anchor: middle; }
+    </style>
+  </defs>
+  <rect width="1000" height="384" fill="#ffffff"/>
+  <text x="500" y="32" class="ttl">The Rows of the Forward Pass in Each Step</text>
+  <text x="500" y="62" class="c sm">A prompt of 4 tokens, then 6 new tokens. One square is one row (one token) of the forward pass.</text>
+  <text x="251" y="88" class="c">Without a cache: the whole text in each step</text>
+  <rect x="90" y="246" width="28" height="12" rx="1" class="tq"/>
+  <rect x="90" y="232" width="28" height="12" rx="1" class="tq"/>
+  <rect x="90" y="218" width="28" height="12" rx="1" class="tq"/>
+  <rect x="90" y="204" width="28" height="12" rx="1" class="tq"/>
+  <text x="104" y="274" class="c sm">1</text>
+  <text x="104" y="194" class="c sm">4</text>
+  <rect x="136" y="246" width="28" height="12" rx="1" class="tv"/>
+  <rect x="136" y="232" width="28" height="12" rx="1" class="tv"/>
+  <rect x="136" y="218" width="28" height="12" rx="1" class="tv"/>
+  <rect x="136" y="204" width="28" height="12" rx="1" class="tv"/>
+  <rect x="136" y="190" width="28" height="12" rx="1" class="tv"/>
+  <text x="150" y="274" class="c sm">2</text>
+  <text x="150" y="180" class="c sm">5</text>
+  <rect x="182" y="246" width="28" height="12" rx="1" class="tv"/>
+  <rect x="182" y="232" width="28" height="12" rx="1" class="tv"/>
+  <rect x="182" y="218" width="28" height="12" rx="1" class="tv"/>
+  <rect x="182" y="204" width="28" height="12" rx="1" class="tv"/>
+  <rect x="182" y="190" width="28" height="12" rx="1" class="tv"/>
+  <rect x="182" y="176" width="28" height="12" rx="1" class="tv"/>
+  <text x="196" y="274" class="c sm">3</text>
+  <text x="196" y="166" class="c sm">6</text>
+  <rect x="228" y="246" width="28" height="12" rx="1" class="tv"/>
+  <rect x="228" y="232" width="28" height="12" rx="1" class="tv"/>
+  <rect x="228" y="218" width="28" height="12" rx="1" class="tv"/>
+  <rect x="228" y="204" width="28" height="12" rx="1" class="tv"/>
+  <rect x="228" y="190" width="28" height="12" rx="1" class="tv"/>
+  <rect x="228" y="176" width="28" height="12" rx="1" class="tv"/>
+  <rect x="228" y="162" width="28" height="12" rx="1" class="tv"/>
+  <text x="242" y="274" class="c sm">4</text>
+  <text x="242" y="152" class="c sm">7</text>
+  <rect x="274" y="246" width="28" height="12" rx="1" class="tv"/>
+  <rect x="274" y="232" width="28" height="12" rx="1" class="tv"/>
+  <rect x="274" y="218" width="28" height="12" rx="1" class="tv"/>
+  <rect x="274" y="204" width="28" height="12" rx="1" class="tv"/>
+  <rect x="274" y="190" width="28" height="12" rx="1" class="tv"/>
+  <rect x="274" y="176" width="28" height="12" rx="1" class="tv"/>
+  <rect x="274" y="162" width="28" height="12" rx="1" class="tv"/>
+  <rect x="274" y="148" width="28" height="12" rx="1" class="tv"/>
+  <text x="288" y="274" class="c sm">5</text>
+  <text x="288" y="138" class="c sm">8</text>
+  <rect x="320" y="246" width="28" height="12" rx="1" class="tv"/>
+  <rect x="320" y="232" width="28" height="12" rx="1" class="tv"/>
+  <rect x="320" y="218" width="28" height="12" rx="1" class="tv"/>
+  <rect x="320" y="204" width="28" height="12" rx="1" class="tv"/>
+  <rect x="320" y="190" width="28" height="12" rx="1" class="tv"/>
+  <rect x="320" y="176" width="28" height="12" rx="1" class="tv"/>
+  <rect x="320" y="162" width="28" height="12" rx="1" class="tv"/>
+  <rect x="320" y="148" width="28" height="12" rx="1" class="tv"/>
+  <rect x="320" y="134" width="28" height="12" rx="1" class="tv"/>
+  <text x="334" y="274" class="c sm">6</text>
+  <text x="334" y="124" class="c sm">9</text>
+  <rect x="366" y="246" width="28" height="12" rx="1" class="tv"/>
+  <rect x="366" y="232" width="28" height="12" rx="1" class="tv"/>
+  <rect x="366" y="218" width="28" height="12" rx="1" class="tv"/>
+  <rect x="366" y="204" width="28" height="12" rx="1" class="tv"/>
+  <rect x="366" y="190" width="28" height="12" rx="1" class="tv"/>
+  <rect x="366" y="176" width="28" height="12" rx="1" class="tv"/>
+  <rect x="366" y="162" width="28" height="12" rx="1" class="tv"/>
+  <rect x="366" y="148" width="28" height="12" rx="1" class="tv"/>
+  <rect x="366" y="134" width="28" height="12" rx="1" class="tv"/>
+  <rect x="366" y="120" width="28" height="12" rx="1" class="tv"/>
+  <text x="380" y="274" class="c sm">7</text>
+  <text x="380" y="110" class="c sm">10</text>
+  <text x="76" y="274" class="r sm">step</text>
+  <text x="251" y="300" class="c">Rows in all steps: 49</text>
+  <text x="751" y="88" class="c">With a cache: the prompt once, then one row</text>
+  <rect x="590" y="246" width="28" height="12" rx="1" class="tq"/>
+  <rect x="590" y="232" width="28" height="12" rx="1" class="tq"/>
+  <rect x="590" y="218" width="28" height="12" rx="1" class="tq"/>
+  <rect x="590" y="204" width="28" height="12" rx="1" class="tq"/>
+  <text x="604" y="274" class="c sm">1</text>
+  <text x="604" y="194" class="c sm">4</text>
+  <rect x="636" y="246" width="28" height="12" rx="1" class="tv"/>
+  <text x="650" y="274" class="c sm">2</text>
+  <text x="650" y="236" class="c sm">1</text>
+  <rect x="682" y="246" width="28" height="12" rx="1" class="tv"/>
+  <text x="696" y="274" class="c sm">3</text>
+  <text x="696" y="236" class="c sm">1</text>
+  <rect x="728" y="246" width="28" height="12" rx="1" class="tv"/>
+  <text x="742" y="274" class="c sm">4</text>
+  <text x="742" y="236" class="c sm">1</text>
+  <rect x="774" y="246" width="28" height="12" rx="1" class="tv"/>
+  <text x="788" y="274" class="c sm">5</text>
+  <text x="788" y="236" class="c sm">1</text>
+  <rect x="820" y="246" width="28" height="12" rx="1" class="tv"/>
+  <text x="834" y="274" class="c sm">6</text>
+  <text x="834" y="236" class="c sm">1</text>
+  <rect x="866" y="246" width="28" height="12" rx="1" class="tv"/>
+  <text x="880" y="274" class="c sm">7</text>
+  <text x="880" y="236" class="c sm">1</text>
+  <text x="576" y="274" class="r sm">step</text>
+  <text x="751" y="300" class="c">Rows in all steps: 10</text>
+  <text x="70" y="330" class="l sm">Blue: the prompt in step 1. Green: the rows of the later steps. Without a cache the rows grow by one in each step.</text>
+  <text x="70" y="350" class="l sm">With a cache the attention of the new row still reads the keys and the values of all earlier positions.</text>
+</svg>
