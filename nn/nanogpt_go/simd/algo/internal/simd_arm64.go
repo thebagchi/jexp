@@ -304,6 +304,7 @@ func SimdKernels() []*Kernels {
 		axpyrh:       AxpyRowsHalfNEON,
 		encodeh:      EncodeHalfNEON,
 		halfRows:     true,
+		axpyrq8:      AxpyRowsQ8NEON,
 	}}
 }
 

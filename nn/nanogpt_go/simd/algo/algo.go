@@ -126,6 +126,13 @@ type QDotArgs = internal.QDotArgs
 //   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
 type QVector = internal.QVector
 
+// QRows are rows of Q8 blocks one after the other (the keys or the values of one head of
+// a Q8 KV cache), for Kernels.DotRowsQ8 and Kernels.AxpyRowsQ8.
+//
+// Revisions:
+//   - 2026-12-27 06:00: initial creation
+type QRows = internal.QRows
+
 // ByteMasks are the classes of TextBlock bytes of a text, one bit for each byte.
 //
 // Revisions:
@@ -376,4 +383,17 @@ func HalfFloat(h uint16) float32 {
 //   - 2026-12-26 05:00: initial creation
 func FloatHalf(f float32) uint16 {
 	return internal.FloatHalf(f)
+}
+
+// NewQRows gives the rows of n values (a multiple of QBlock8) in q and scales: row j at
+// q[j*n:], its scales at scales[j*n/QBlock8:].
+//
+// Example:
+//
+//	keys := algo.NewQRows(kq, ks, 64)
+//
+// Revisions:
+//   - 2026-12-27 06:00: initial creation
+func NewQRows(q []byte, scales []float32, n int) QRows {
+	return internal.NewQRows(q, scales, n)
 }

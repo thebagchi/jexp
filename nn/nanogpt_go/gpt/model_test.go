@@ -20,6 +20,7 @@ import (
 //	NANOGPT_TEXT     the text for the loss and the prompt (TestModelTokens)
 //	NANOGPT_KERNELS  the kernel sets, comma separated (default: the default set)
 //	NANOGPT_INT8     1 for the integer dot products (--int8)
+//	NANOGPT_CACHE    q8 for the Q8 KV cache (default: the cache of the kernel set)
 //	NANOGPT_TOPK     the top k of the samples (default 1: greedy)
 //	NANOGPT_TEMP     the temperature (default 1)
 //	NANOGPT_THREADS  the threads (default 1)
@@ -32,6 +33,7 @@ import (
 //   - 2026-12-25 17:30: initial creation
 //   - 2026-12-26 04:00: TestModelReadme
 //   - 2026-12-26 05:00: TestModelContext, TestModelCacheLoss
+//   - 2026-12-27 06:00: NANOGPT_CACHE
 const (
 	EnvModel   = "NANOGPT_MODEL"
 	EnvText    = "NANOGPT_TEXT"
@@ -42,6 +44,7 @@ const (
 	EnvThreads = "NANOGPT_THREADS"
 	EnvSeconds = "NANOGPT_SECONDS"
 	EnvPrompt  = "NANOGPT_PROMPT"
+	EnvCache   = "NANOGPT_CACHE"
 )
 
 // The sizes of the model tests: the windows of the loss and their length, the tokens of
@@ -119,16 +122,17 @@ func LoadEnvModel(t *testing.T) (*gpt.GPT, []int32) {
 	return m, ids
 }
 
-// EnvExec applies the threads, the kernel set kn ("" for the default) and NANOGPT_INT8 to
-// the model.
+// EnvExec applies the threads, the kernel set kn ("" for the default), NANOGPT_INT8 and
+// NANOGPT_CACHE to the model.
 //
 // Revisions:
 //   - 2026-12-25 17:30: initial creation
+//   - 2026-12-27 06:00: NANOGPT_CACHE
 func EnvExec(t *testing.T, m *gpt.GPT, kn string) {
 	t.Helper()
 
 	e := gpt.NewExec().WithThreads(EnvInt(t, EnvThreads, 1)).
-		WithIntDot(os.Getenv(EnvInt8) == "1")
+		WithIntDot(os.Getenv(EnvInt8) == "1").WithCacheQ8(os.Getenv(EnvCache) == "q8")
 	if kn != "" {
 		e = e.WithKernels(kn)
 	}

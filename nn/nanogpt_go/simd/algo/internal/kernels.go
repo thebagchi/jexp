@@ -150,6 +150,8 @@ type Kernels struct {
 	axpyrh   func(o []float32, x []uint16, stride int, p []float32)
 	encodeh  func(dst []uint16, src []float32)
 	halfRows bool
+	// axpyrq8 is the weighted sum of the Q8 rows of one head of the KV cache (kvq8.go).
+	axpyrq8 func(o []float32, r QRows, p []float32)
 }
 
 // KernelNames gives the names of the kernel sets of this CPU and build, best first.
@@ -560,6 +562,7 @@ func GoKernels() *Kernels {
 		axpyrh:       AxpyRowsHalfGo,
 		encodeh:      EncodeHalfGo,
 		halfRows:     false,
+		axpyrq8:      AxpyRowsQ8Go,
 	}
 }
 

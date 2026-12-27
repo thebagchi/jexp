@@ -158,8 +158,9 @@ func (i Info) HasOptimizer() bool {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
+//   - 2026-12-27 06:00: the Q8 KV cache
 func NewExec() Exec {
-	return Exec{threads: 0, kernels: "", intDot: false}
+	return Exec{threads: 0, kernels: "", intDot: false, cacheQ8: false}
 }
 
 // WithThreads gives e with the number of goroutines; 0 stands for one for each CPU.
@@ -192,6 +193,20 @@ func (e Exec) WithKernels(name string) Exec {
 //   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
 func (e Exec) WithIntDot(on bool) Exec {
 	e.intDot = on
+
+	return e
+}
+
+// WithCacheQ8 gives e with the KV cache as Q8 blocks (on: about a quarter of float32,
+// as llama.cpp -ctk q8_0 -ctv q8_0) or as the kernel set keeps it (float16 or float32).
+// The scores q . k then use the integer dot products with q as Q8 blocks; the results are
+// not the same as without it. It needs a head size of a multiple of 32 (else the cache
+// stays float16 or float32); ResetCache makes the new cache.
+//
+// Revisions:
+//   - 2026-12-27 06:00: initial creation
+func (e Exec) WithCacheQ8(on bool) Exec {
+	e.cacheQ8 = on
 
 	return e
 }

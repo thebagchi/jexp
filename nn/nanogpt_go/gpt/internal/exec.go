@@ -7,17 +7,20 @@ import (
 )
 
 // Exec are the run-time settings of the model: the number of goroutines, the kernel set and
-// the integer dot products (WithIntDot). Zero values select the defaults: one goroutine
-// for each CPU, the best kernels, and float32 activations.
+// the integer dot products (WithIntDot), and the Q8 KV cache (WithCacheQ8). Zero values
+// select the defaults: one goroutine for each CPU, the best kernels, float32 activations,
+// and the KV cache of the kernel set (float16 or float32).
 // The kernel sets are in simd/algo.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
+//   - 2026-12-27 06:00: the Q8 KV cache
 type Exec struct {
 	threads int
 	kernels string
 	intDot  bool
+	cacheQ8 bool
 }
 
 // KernelNames gives the names of the kernel sets of this CPU and build, best first.
@@ -28,12 +31,14 @@ func KernelNames() []string {
 	return algo.KernelNames()
 }
 
-// Apply sets the number of goroutines and the kernel set.
+// Apply sets the number of goroutines, the kernel set, the integer dot products and the
+// kind of the KV cache (for the next ResetCache).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
 //   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
+//   - 2026-12-27 06:00: the Q8 KV cache
 func (m *GPT) Apply(e Exec) error {
 	m.SetThreads(e.threads)
 
@@ -44,6 +49,7 @@ func (m *GPT) Apply(e Exec) error {
 
 	m.workers.kern = k
 	m.workers.intDot = e.intDot
+	m.kv.q8 = e.cacheQ8
 	m.PackQuant()
 
 	return nil

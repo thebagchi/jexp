@@ -83,7 +83,7 @@ Do these steps in the `nanogpt_go` folder.
 The command line is:
 
 ```
-nanogpt_go [--threads=N] [--kernels=NAME] [--int8] <command> [arguments]
+nanogpt_go [--threads=N] [--kernels=NAME] [--int8] [--kv-q8] <command> [arguments]
 ```
 
 | Command | What it does |
@@ -98,13 +98,16 @@ nanogpt_go [--threads=N] [--kernels=NAME] [--int8] <command> [arguments]
 
 To see the options of `sample`, `bench`, `tokens`, `encode` and `gguf`, add `-h`, for example `./nanogpt_go sample -h`.
 
-The three global options:
+The four global options:
 
 - `--threads=N` sets the number of goroutines. The default is one goroutine for each CPU.
 - `--kernels=NAME` selects the matrix kernels: `neon` (arm64), `avx2` or `sse` (amd64), or `go` (all platforms).
   The default is the fastest set for the CPU.
 - `--int8` changes the activations into 8-bit values for the Q8_0, Q4_0 and Q1_0 weights when the model writes text, as llama.cpp does.
   The matrix products are then faster, but the results are not the same as with float32 activations.
+- `--kv-q8` keeps the KV cache of `sample` as Q8_0 blocks, as llama.cpp does with `-ctk q8_0 -ctv q8_0`.
+  The cache then needs approximately half the memory of the default float16 cache, and writing after a long prompt is faster.
+  The results are not the same as with the default cache (see section 7.1).
 
 The `train` command reads the same config files and `--key=value` arguments as `train.py`.
 It also has three settings of its own: `data_root` (default `../nanogpt/data`), `seed` (default `1337`) and `eval_exact` (default `False`).
@@ -562,6 +565,42 @@ The result shows these points:
 - For 512 new tokens, the float16 cache needs approximately 18 MB less RAM. For 64 new tokens, the difference is 2.3 MB, less than the noise of the measurement.
 - The RAM for 1,024 tokens (the first table) does not change, because a prompt of the full window does not use the KV cache.
 - The float16 values change the loss of 880 tokens through the cache by less than 0.0001 (the test `TestModelCacheLoss`, `f32` and `q4_0` without `--int8`). With `--int8`, the change is in the range of the changes that `--int8` itself makes.
+
+Since 2026-12-27, the global option `--kv-q8` keeps the keys and the values as Q8_0 blocks: 32 int8 values and one float32 scale for each block.
+This is 1.125 bytes for each value: 20.25 KiB for each token (21.2 MB for 1,024 tokens) against 36 KiB for the float16 cache.
+The cache keeps the rows of each head together. The scores q · k change q into Q8_0 blocks and use the integer dot products of `--int8`.
+The sum of the values multiplies each int8 value by its scale and its weight in float32.
+All kernel sets (also `go`) can use the Q8 cache. It applies only if the size of a head is a multiple of 32 (GPT-2: 64). The default is the float16 cache.
+
+We measured the speed of writing 128 tokens after a prompt of 880 tokens with the same method (the mean of 2 runs, in tokens per second).
+The float16 cache is the default cache, the Q8 cache is `--kv-q8`.
+
+| Matrices | float16 cache | float16 cache, `--int8` | Q8 cache | Q8 cache, `--int8` |
+|---|---|---|---|---|
+| `f32` | 52 | 53 | 54 | 55 |
+| `f16` | 52 | 53 | 53 | 53 |
+| `q8_0` | 69 | 149 | 71 | 158 |
+| `q4_0` | 71 | 182 | 74 | 204 |
+| `q1_0` | 91 | 184 | 93 | 200 |
+
+We also measured the largest resident memory of the `sample` process for 512 new tokens after a prompt of one token, in MB (the mean of 2 runs):
+
+| Matrices | float16 cache | float16 cache, `--int8` | Q8 cache | Q8 cache, `--int8` |
+|---|---|---|---|---|
+| `f32` | 622 | 620 | 620 | 622 |
+| `f16` | 588 | 588 | 585 | 587 |
+| `q8_0` | 214 | 333 | 211 | 333 |
+| `q4_0` | 162 | 251 | 158 | 252 |
+| `q1_0` | 123 | 157 | 123 | 155 |
+
+The result shows these points:
+
+- With the Q8 cache and `--int8`, writing after 880 tokens is 1.06 to 1.12 times faster (`q4_0`: 204 against 182 tokens/s). Without `--int8`, the gain is 2% to 3%.
+- The attention of one new token reads fewer bytes from the memory. The benchmark `BenchmarkCachedLayers` (the attention of 12 layers after 1,024 positions, 6 threads) takes 1.2 ms with the Q8 cache against 1.6 to 1.8 ms with the float16 cache.
+- The first token (the prompt of 880 tokens) takes up to 30 ms more (1.32 to 1.36 s), because the cache changes the keys and the values into Q8_0 blocks.
+- The RAM does not change more than the noise of the measurement, also for 1,000 new tokens (206 MB for `q4_0` with the two caches), although the cache is 8 MB smaller for 512 tokens and 16 MB smaller for 1,000 tokens.
+  The Go heap causes this: the last garbage collection is at the end of the load, and the heap then grows with each token until the next one. Thus, the free memory of the heap, not the cache, sets the largest resident memory.
+- The Q8 values change the loss of 880 tokens through the cache by 0.002 to 0.003 (`f32` and `q4_0` without `--int8`). This is approximately 40 times the change of the float16 values, but less than the changes that `--int8` itself makes (-0.024 to +0.007).
 
 ## 8. Speed
 

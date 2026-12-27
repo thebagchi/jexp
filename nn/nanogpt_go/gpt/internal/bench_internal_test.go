@@ -841,6 +841,7 @@ func BenchmarkCachedAttention(b *testing.B) {
 			v:     BenchRandom(n),
 			kh:    nil,
 			vh:    nil,
+			q:     nil,
 			start: BenchT - 1,
 		}
 		r16 = CacheRows{
@@ -848,6 +849,7 @@ func BenchmarkCachedAttention(b *testing.B) {
 			v:     nil,
 			kh:    BenchHalves(n),
 			vh:    BenchHalves(n),
+			q:     nil,
 			start: BenchT - 1,
 		}
 	)
@@ -878,7 +880,14 @@ func BenchmarkCachedAttention(b *testing.B) {
 func BenchCacheRows() CacheRows {
 	n := BenchT * BenchC
 
-	return CacheRows{k: BenchRandom(n), v: BenchRandom(n), kh: nil, vh: nil, start: BenchT - 1}
+	return CacheRows{
+		k:     BenchRandom(n),
+		v:     BenchRandom(n),
+		kh:    nil,
+		vh:    nil,
+		q:     nil,
+		start: BenchT - 1,
+	}
 }
 
 // BenchHalfRows is BenchCacheRows with float16 rows.
@@ -888,15 +897,52 @@ func BenchCacheRows() CacheRows {
 func BenchHalfRows() CacheRows {
 	n := BenchT * BenchC
 
-	return CacheRows{k: nil, v: nil, kh: BenchHalves(n), vh: BenchHalves(n), start: BenchT - 1}
+	return CacheRows{
+		k:     nil,
+		v:     nil,
+		kh:    BenchHalves(n),
+		vh:    BenchHalves(n),
+		q:     nil,
+		start: BenchT - 1,
+	}
+}
+
+// BenchQ8Rows is BenchCacheRows with Q8 rows (the random values of BenchRandom as blocks).
+//
+// Revisions:
+//   - 2026-12-27 06:00: initial creation
+func BenchQ8Rows() CacheRows {
+	var (
+		n  = BenchT * BenchC
+		hs = BenchC / BenchNH
+		q  = Q8Rows{
+			kq:   make([]byte, n),
+			vq:   make([]byte, n),
+			ks:   make([]float32, n/algo.QBlock8),
+			vs:   make([]float32, n/algo.QBlock8),
+			sums: make([]int32, hs/algo.QBlock8),
+			size: BenchT,
+			hs:   hs,
+		}
+		x    = BenchRandom(BenchC)
+		kern = algo.AllKernels()[0]
+	)
+
+	for j := range BenchT {
+		q.Store(kern, x, x, j)
+	}
+
+	return CacheRows{k: nil, v: nil, kh: nil, vh: nil, q: &q, start: BenchT - 1}
 }
 
 // BenchmarkCachedLayers is BenchmarkCachedAttention over the KV caches of all BenchLayers
-// layers, one after the other, as in the model: the 38 MB (f16) or 75 MB (f32) of keys
-// and values do not stay in the caches of the CPU, thus the rows come from the memory.
+// layers, one after the other, as in the model: the 21 MB (q8), 38 MB (f16) or 75 MB (f32)
+// of keys and values do not stay in the caches of the CPU, thus the rows come from the
+// memory.
 //
 // Revisions:
 //   - 2026-12-27 00:30: initial creation
+//   - 2026-12-27 06:00: Q8 rows (q8)
 func BenchmarkCachedLayers(b *testing.B) {
 	var (
 		d   = BenchDims(b)
@@ -910,7 +956,11 @@ func BenchmarkCachedLayers(b *testing.B) {
 		name  string
 		rows  func() CacheRows
 		bytes int
-	}{{"f32", BenchCacheRows, BytesPerFloat}, {"f16", BenchHalfRows, HalfBytes}} {
+	}{
+		{"f32", BenchCacheRows, BytesPerFloat},
+		{"f16", BenchHalfRows, HalfBytes},
+		{"q8", BenchQ8Rows, 1},
+	} {
 		b.Run(c.name, func(b *testing.B) {
 			layers := make([]CacheRows, BenchLayers)
 			for l := range layers {

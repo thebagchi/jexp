@@ -204,6 +204,7 @@ func AVX512Kernels() *Kernels {
 	k.dotrh = DotRowsHalfAVX512
 	k.axpyrh = AxpyRowsHalfAVX512
 	k.encodeh = EncodeHalfAVX512
+	k.axpyrq8 = AxpyRowsQ8AVX512
 	k.decode8 = DecodeQ8AVX512
 	k.decode4 = DecodeQ4AVX512
 	k.decode1 = DecodeQ1AVX512
@@ -278,6 +279,7 @@ func AVX2Kernels() *Kernels {
 		axpyrh:       AxpyRowsHalfAVX2,
 		encodeh:      EncodeHalfAVX2,
 		halfRows:     true,
+		axpyrq8:      AxpyRowsQ8AVX2,
 	}
 }
 
@@ -343,6 +345,7 @@ func SSEKernels() *Kernels {
 		axpyrh:       AxpyRowsHalfSSE,
 		encodeh:      EncodeHalfSSE,
 		halfRows:     true,
+		axpyrq8:      AxpyRowsQ8SSE,
 	}
 }
 

@@ -29,8 +29,10 @@ import (
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 //   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
 //   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
+//   - 2026-12-27 06:00: the Q8 KV cache (--kv-q8)
 const (
-	Usage = `usage: nanogpt_go [--threads=N] [--kernels=NAME] [--int8] <command> [arguments]
+	Usage = `usage: nanogpt_go [--threads=N] [--kernels=NAME] [--int8] [--kv-q8]
+                  <command> [arguments]
 
   --threads=N      goroutines of the model, to read and write model files, and
                    to train a tokenizer (default: one for each CPU)
@@ -39,6 +41,9 @@ const (
   --int8           8-bit activations for the quantized weights (q8_0, q4_0,
                    q1_0) when the model writes text: faster, but not the
                    same results
+  --kv-q8          the KV cache as Q8 blocks (default: float16 with the SIMD
+                   kernels): about half the memory and faster at long
+                   texts, but not the same results
 
 commands:
   check <file> [<file> ...]   compare the Go model with PyTorch
@@ -63,15 +68,18 @@ commands:
 )
 
 // ThreadsFlag sets the number of goroutines of the kernels; KernelsFlag selects the
-// kernel set (see gpt/internal/simd.go); IntDotFlag sets the integer dot products.
+// kernel set (see gpt/internal/simd.go); IntDotFlag sets the integer dot products,
+// CacheQ8Flag the Q8 KV cache.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
+//   - 2026-12-27 06:00: the Q8 KV cache (--kv-q8)
 const (
 	ThreadsFlag = "--threads="
 	KernelsFlag = "--kernels="
 	IntDotFlag  = "--int8"
+	CacheQ8Flag = "--kv-q8"
 )
 
 // The exit codes: ExitOK when the command succeeds, ExitError when it fails, ExitUsage
@@ -143,7 +151,7 @@ func Run(errOut io.Writer, args []string) int {
 	return ExitOK
 }
 
-// GlobalOptions reads --threads=N, --kernels=NAME and --int8 at the start of the
+// GlobalOptions reads --threads=N, --kernels=NAME, --int8 and --kv-q8 at the start of the
 // arguments; it returns them and the other arguments.
 //
 // No benchmark: it reads the command line one time.
@@ -152,6 +160,7 @@ func Run(errOut io.Writer, args []string) int {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
+//   - 2026-12-27 06:00: the Q8 KV cache (--kv-q8)
 func GlobalOptions(args []string) (gpt.Exec, []string, error) {
 	ex := gpt.NewExec()
 
@@ -166,6 +175,8 @@ func GlobalOptions(args []string) (gpt.Exec, []string, error) {
 			ex = ex.WithKernels(name)
 		case args[0] == IntDotFlag:
 			ex = ex.WithIntDot(true)
+		case args[0] == CacheQ8Flag:
+			ex = ex.WithCacheQ8(true)
 		case threads:
 			n, err := strconv.Atoi(v)
 			if err != nil || n < 1 {

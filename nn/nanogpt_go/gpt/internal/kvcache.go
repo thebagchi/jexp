@@ -16,56 +16,108 @@ import (
 // are (n_layer, size, C): the layer, then the position, then the C values of the
 // position (the heads one after the other), as the k and v parts of a row of qkv. With a
 // kernel set of HalfRows, kh and vh keep them as float16 bits in place of k and v: half
-// the memory and half the bytes that the attention of a new token reads. active is set
-// while ForwardCached runs.
+// the memory and half the bytes that the attention of a new token reads. With q8 (Exec
+// WithCacheQ8) kq and vq keep them as Q8 blocks (scales in ks and vs), in the order layer,
+// head, position: the rows of a head one after the other (Q8Rows). active is set while
+// ForwardCached runs.
 //
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
 //   - 2026-12-26 05:00: float16 keys and values (kh, vh)
+//   - 2026-12-27 06:00: Q8 keys and values (kq, vq)
 type KVCache struct {
 	k, v   []float32
 	kh, vh []uint16
+	kq, vq []byte
+	ks, vs []float32
+	sums   []int32
+	q8     bool
 	size   int
 	n      int
 	active bool
 }
 
-// CacheRows are the keys and the values of one layer (rows of C values), float32 (k, v)
-// or float16 (kh, vh, the others are nil), and the position of the first new row.
+// Q8Rows are the keys and the values of one layer as Q8 blocks: the row of position j of
+// head h (hs values) at (h*size + j)*hs in kq and vq, its scales at (h*size + j)*hs/32 in
+// ks and vs. sums is the room for the block sums of EncodeBlocks (hs/32).
+//
+// Revisions:
+//   - 2026-12-27 06:00: initial creation
+type Q8Rows struct {
+	kq, vq   []byte
+	ks, vs   []float32
+	sums     []int32
+	size, hs int
+}
+
+// CacheRows are the keys and the values of one layer (rows of C values), float32 (k, v),
+// float16 (kh, vh) or Q8 (q; the others are nil), and the position of the first new row.
 //
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
 //   - 2026-12-26 05:00: float16 keys and values (kh, vh)
+//   - 2026-12-27 06:00: Q8 keys and values (q)
 type CacheRows struct {
 	k, v   []float32
 	kh, vh []uint16
+	q      *Q8Rows
 	start  int
 }
 
-// ResetCache empties the KV cache and makes room for size positions (at most block_size),
-// as float16 if the kernel set has HalfRows. The buffers stay for the next call if they
-// are large enough.
+// ResetCache empties the KV cache and makes room for size positions (at most block_size):
+// Q8 with q8 and a head size of a multiple of 32, float16 if the kernel set has HalfRows,
+// else float32. The buffers stay for the next call if they are large enough.
 //
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
 //   - 2026-12-26 05:00: float16 keys and values (HalfRows)
+//   - 2026-12-27 06:00: Q8 keys and values
 func (m *GPT) ResetCache(size int) {
-	size = min(size, m.cfg.blockSize)
-	n := m.cfg.nLayer * size * m.cfg.nEmbd
+	var (
+		hs = m.cfg.nEmbd / m.cfg.nHead
+		kv = &m.kv
+	)
 
-	if m.workers.kern.HalfRows() {
-		m.kv.k, m.kv.v = nil, nil
-		if len(m.kv.kh) < n {
-			m.kv.kh, m.kv.vh = make([]uint16, n), make([]uint16, n)
-		}
-	} else {
-		m.kv.kh, m.kv.vh = nil, nil
-		if len(m.kv.k) < n {
-			m.kv.k, m.kv.v = make([]float32, n), make([]float32, n)
-		}
+	size = min(size, m.cfg.blockSize)
+
+	var (
+		n          = m.cfg.nLayer * size * m.cfg.nEmbd
+		nf, nh, nq int
+	)
+
+	switch {
+	case kv.q8 && hs%algo.QBlock8 == 0:
+		nq = n
+	case m.workers.kern.HalfRows():
+		nh = n
+	default:
+		nf = n
 	}
 
-	m.kv.size, m.kv.n = size, 0
+	kv.k, kv.v = Keep(kv.k, nf), Keep(kv.v, nf)
+	kv.kh, kv.vh = Keep(kv.kh, nh), Keep(kv.vh, nh)
+	kv.kq, kv.vq = Keep(kv.kq, nq), Keep(kv.vq, nq)
+	kv.ks, kv.vs = Keep(kv.ks, nq/algo.QBlock8), Keep(kv.vs, nq/algo.QBlock8)
+	kv.sums = Keep(kv.sums, min(nq, hs)/algo.QBlock8)
+	kv.size, kv.n = size, 0
+}
+
+// Keep gives b with n elements: b itself (its first n) if it has room for them, a new
+// slice if not, nil for n = 0 (the memory of an unused kind goes to the GC).
+//
+// No benchmark: a call of make.
+//
+// Revisions:
+//   - 2026-12-27 06:00: initial creation
+func Keep[T any](b []T, n int) []T {
+	switch {
+	case n == 0:
+		return nil
+	case cap(b) >= n:
+		return b[:n]
+	default:
+		return make([]T, n)
+	}
 }
 
 // CacheLen gives the number of positions in the KV cache.
@@ -82,16 +134,29 @@ func (m *GPT) CacheLen() int {
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
 //   - 2026-12-26 05:00: float16 keys and values
+//   - 2026-12-27 06:00: Q8 keys and values
 func CacheLayer(m *GPT, l int) CacheRows {
 	var (
-		n = m.kv.size * m.cfg.nEmbd
-		r = CacheRows{k: nil, v: nil, kh: nil, vh: nil, start: m.kv.n}
+		kv = &m.kv
+		n  = kv.size * m.cfg.nEmbd
+		r  = CacheRows{k: nil, v: nil, kh: nil, vh: nil, q: nil, start: kv.n}
 	)
 
-	if m.kv.kh != nil {
-		r.kh, r.vh = RowOf(m.kv.kh, l, n), RowOf(m.kv.vh, l, n)
-	} else {
-		r.k, r.v = RowOf(m.kv.k, l, n), RowOf(m.kv.v, l, n)
+	switch {
+	case kv.kq != nil:
+		r.q = &Q8Rows{
+			kq:   RowOf(kv.kq, l, n),
+			vq:   RowOf(kv.vq, l, n),
+			ks:   RowOf(kv.ks, l, n/algo.QBlock8),
+			vs:   RowOf(kv.vs, l, n/algo.QBlock8),
+			sums: kv.sums,
+			size: kv.size,
+			hs:   m.cfg.nEmbd / m.cfg.nHead,
+		}
+	case kv.kh != nil:
+		r.kh, r.vh = RowOf(kv.kh, l, n), RowOf(kv.vh, l, n)
+	default:
+		r.k, r.v = RowOf(kv.k, l, n), RowOf(kv.v, l, n)
 	}
 
 	return r
@@ -149,13 +214,14 @@ func Attend(m *GPT, l int, la LayerActs) {
 }
 
 // Store writes the keys and the values of t new rows of qkv into the rows
-// start..start+t-1 (float16 with kh and vh).
+// start..start+t-1 (float16 with kh and vh, Q8 with q).
 //
 // Benchmark: BenchmarkCachedAttention.
 //
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
 //   - 2026-12-26 05:00: float16 keys and values
+//   - 2026-12-27 06:00: Q8 keys and values
 func (r CacheRows) Store(kern *algo.Kernels, qkv []float32, t, c int) {
 	s3 := QkvParts * c
 
@@ -166,14 +232,58 @@ func (r CacheRows) Store(kern *algo.Kernels, qkv []float32, t, c int) {
 			v   = row[PartV*c : (PartV+1)*c]
 		)
 
-		if r.kh != nil {
+		switch {
+		case r.q != nil:
+			r.q.Store(kern, k, v, r.start+i)
+		case r.kh != nil:
 			kern.EncodeHalf(RowOf(r.kh, r.start+i, c), k)
 			kern.EncodeHalf(RowOf(r.vh, r.start+i, c), v)
-		} else {
+		default:
 			copy(RowOf(r.k, r.start+i, c), k)
 			copy(RowOf(r.v, r.start+i, c), v)
 		}
 	}
+}
+
+// Store writes the key k and the value v (C values each) of position j as Q8 blocks into
+// the rows of each head.
+//
+// Benchmark: BenchmarkCachedLayers (q8).
+//
+// Revisions:
+//   - 2026-12-27 06:00: initial creation
+func (q Q8Rows) Store(kern *algo.Kernels, k, v []float32, j int) {
+	nb := q.hs / algo.QBlock8
+
+	for h := range len(k) / q.hs {
+		var (
+			at = h*q.size + j
+			x  = h * q.hs
+		)
+
+		kern.EncodeBlocks(RowOf(q.kq, at, q.hs), RowOf(q.ks, at, nb), q.sums, k[x:x+q.hs])
+		kern.EncodeBlocks(RowOf(q.vq, at, q.hs), RowOf(q.vs, at, nb), q.sums, v[x:x+q.hs])
+	}
+}
+
+// Keys gives the Q8 key rows of head h.
+//
+// Revisions:
+//   - 2026-12-27 06:00: initial creation
+func (q Q8Rows) Keys(h int) algo.QRows {
+	n := q.size * q.hs
+
+	return algo.NewQRows(RowOf(q.kq, h, n), RowOf(q.ks, h, n/algo.QBlock8), q.hs)
+}
+
+// Values gives the Q8 value rows of head h.
+//
+// Revisions:
+//   - 2026-12-27 06:00: initial creation
+func (q Q8Rows) Values(h int) algo.QRows {
+	n := q.size * q.hs
+
+	return algo.NewQRows(RowOf(q.vq, h, n), RowOf(q.vs, h, n/algo.QBlock8), q.hs)
 }
 
 // CachedAttention calculates the causal attention of the d.t new rows of qkv (batch 1)
@@ -208,6 +318,7 @@ func (d Dims) CachedAttention(out, qkv []float32, r CacheRows) {
 //   - 2026-12-23 17:08: the cached attention without the packing of the blocked product
 //   - 2026-12-26 05:00: float16 keys and values
 //   - 2026-12-27 00:30: the float16 kernels of all rows of a head
+//   - 2026-12-27 06:00: Q8 keys and values (CachedScores, CachedValues)
 func (w *AttnWork) HeadCached(h int, out, qkv []float32, r CacheRows) {
 	d := w.d
 	hs, s3, sc := d.c/d.nh, QkvParts*d.c, d.Scale()
@@ -223,20 +334,59 @@ func (w *AttnWork) HeadCached(h int, out, qkv []float32, r CacheRows) {
 			o   = out[i*d.c+h*hs : i*d.c+(h+1)*hs]
 		)
 
-		if r.kh != nil {
-			w.pool.kern.DotRowsHalf(row, r.kh[h*hs:], d.c, q)
-		} else {
-			w.Scores(row, q, r.k[h*hs:])
-		}
-
+		w.CachedScores(row, q, r, h)
 		w.pool.SoftmaxCausal(row, len(row)-1, sc)
 		clear(o)
+		w.CachedValues(o, row, r, h)
+	}
+}
 
-		if r.vh != nil {
-			w.pool.kern.AxpyRowsHalf(o, r.vh[h*hs:], d.c, row)
-		} else {
-			w.Values(o, row, r.v[h*hs:])
-		}
+// CachedScores sets scores[j] to q . the key of position j of head h, with the kernels of
+// the kind of the cache.
+//
+// Benchmark: BenchmarkCachedLayers.
+//
+// Revisions:
+//   - 2026-12-27 06:00: initial creation
+func (w *AttnWork) CachedScores(scores, q []float32, r CacheRows, h int) {
+	var (
+		c    = w.d.c
+		hs   = c / w.d.nh
+		kern = w.pool.kern
+	)
+
+	switch {
+	case r.q != nil:
+		w.qv.Set(kern, q)
+		kern.DotRowsQ8(&w.qargs, scores, r.q.Keys(h), w.qv)
+	case r.kh != nil:
+		kern.DotRowsHalf(scores, r.kh[h*hs:], c, q)
+	default:
+		w.Scores(scores, q, r.k[h*hs:])
+	}
+}
+
+// CachedValues adds to o the values of the positions of head h times their weights, with
+// the kernels of the kind of the cache.
+//
+// Benchmark: BenchmarkCachedLayers.
+//
+// Revisions:
+//   - 2026-12-27 06:00: initial creation
+func (w *AttnWork) CachedValues(o, weights []float32, r CacheRows, h int) {
+	var (
+		c    = w.d.c
+		hs   = c / w.d.nh
+		kern = w.pool.kern
+	)
+
+	switch {
+	case r.q != nil:
+		kern.AxpyRowsQ8(o, r.q.Values(h), weights)
+	case r.vh != nil:
+		kern.AxpyRowsHalf(o, r.vh[h*hs:], c, weights)
+	default:
+		w.Values(o, weights, r.v[h*hs:])
 	}
 }
 

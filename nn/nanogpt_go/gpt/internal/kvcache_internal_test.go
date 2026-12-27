@@ -1,11 +1,22 @@
 package internal
 
 import (
+	"math"
 	"math/rand/v2"
 	"slices"
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
+)
+
+// Q8CacheTol is the tolerance of the logits with the Q8 KV cache (CheckForwardCached):
+// the largest error of TestForwardCachedQ8 is 1.8e-3 in each kernel set (2026-12-27), a
+// wrong row or scale gives errors of 0.1 and more.
+//
+// Revisions:
+//   - 2026-12-27 06:00: initial creation
+const (
+	Q8CacheTol = 5e-3
 )
 
 // CacheSteps are the parts of the test sequence that TestForwardCached gives to
@@ -55,7 +66,30 @@ func TestForwardCached(t *testing.T) {
 		for _, kind := range []algo.QKind{0, algo.QKindQ8, algo.QKindQ4, algo.QKindQ1} {
 			m := CacheModel(t, kind)
 			m.workers.kern = kern
-			CheckForwardCached(t, m, kind)
+			CheckForwardCached(t, m, kind, QuantTol)
+		}
+	}
+}
+
+// TestForwardCachedQ8 is TestForwardCached with the Q8 KV cache (WithCacheQ8) in each
+// kernel set: the keys, the values and q of the scores are Q8 blocks, thus the logits
+// are near those of Forward (Q8CacheTol), not the same.
+//
+// Revisions:
+//   - 2026-12-27 06:00: initial creation
+func TestForwardCachedQ8(t *testing.T) {
+	t.Parallel()
+
+	for _, kern := range algo.AllKernels() {
+		for _, kind := range []algo.QKind{0, algo.QKindQ8, algo.QKindQ4} {
+			m := CacheModel(t, kind)
+			m.workers.kern = kern
+			m.kv.q8 = true
+			CheckForwardCached(t, m, kind, Q8CacheTol)
+
+			if m.kv.kq == nil {
+				t.Fatalf("%s %v: the cache is not Q8", kern.Name(), kind)
+			}
 		}
 	}
 }
@@ -64,7 +98,8 @@ func TestForwardCached(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
-func CheckForwardCached(t *testing.T, m *GPT, kind algo.QKind) {
+//   - 2026-12-27 06:00: the tolerance tol (as QuantTol)
+func CheckForwardCached(t *testing.T, m *GPT, kind algo.QKind, tol float64) {
 	t.Helper()
 
 	var (
@@ -89,7 +124,7 @@ func CheckForwardCached(t *testing.T, m *GPT, kind algo.QKind) {
 		m.Forward(seq[:n], nil, 1, n)
 
 		for i, want := range m.Logits()[:vocab] {
-			if !Close(got[i], want) {
+			if math.Abs(float64(got[i]-want)) > tol*(1+math.Abs(float64(want))) {
 				t.Fatalf("%s %v, %d tokens: logit %d %v, no cache %v",
 					m.workers.kern.Name(), kind, n, i, got[i], want)
 			}

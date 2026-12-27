@@ -862,13 +862,16 @@ const (
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-22 22:23: KV cache for Generate
 //   - 2026-12-23 17:08: the cached attention without the packing of the blocked product
+//   - 2026-12-27 06:00: q as Q8 blocks and the dot4 arguments of a Q8 KV cache
 type AttnWork struct {
-	d    Dims
-	pool Pool
-	job  *GemmJob
-	datt []float32
-	row  []float32
-	sums [TileRows]float32
+	d     Dims
+	pool  Pool
+	job   *GemmJob
+	datt  []float32
+	row   []float32
+	sums  [TileRows]float32
+	qv    algo.QVector
+	qargs algo.QDotArgs
 }
 
 // AttnHead are the start indices of the vectors of one head: q, k and v in qkv (and in
@@ -901,10 +904,12 @@ func GetAttnWork(d Dims) *AttnWork {
 				team:    nil,
 				intDot:  false,
 			},
-			job:  new(GemmJob),
-			datt: nil,
-			row:  nil,
-			sums: [TileRows]float32{},
+			job:   new(GemmJob),
+			datt:  nil,
+			row:   nil,
+			sums:  [TileRows]float32{},
+			qv:    algo.QVector{},
+			qargs: algo.QDotArgs{},
 		}
 	}
 
