@@ -343,6 +343,12 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $128
 
 #define LANE_STEPS64(m)    m(0)
 
+// The steps of 128 bytes with a register for each step: m(0, Z0), m(1, Z1) ... (the
+// values of o in the registers of half.h).
+#define LANE_STEPS128R(m) \
+        m(0, Z0)          \
+        m(1, Z1)
+
 // The end of a kernel: VZEROUPPER after Z registers.
 #define LANE_END           VZEROUPPER
 

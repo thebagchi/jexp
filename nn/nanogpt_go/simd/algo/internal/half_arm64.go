@@ -6,23 +6,23 @@ package internal
 // changes 8 halves into 8 floats with FCVTL and FCVTL2, and 8 floats into 8 halves with
 // FCVTN and FCVTN2 (round to the nearest, ties to even).
 
-// Dot4HalfNEONAsm is the assembly part of Dot4HalfNEON: the first len(w) values, a
-// multiple of 8. The caller checks the bounds.
+// DotRowsHalfNEONAsm is the assembly part of DotRowsHalfNEON: len(scores) a multiple of
+// 4, len(q) a multiple of 8. The caller checks the bounds.
 //
 // Revisions:
-//   - 2026-12-26 05:00: initial creation
+//   - 2026-12-27 00:30: initial creation
 //
 //go:noescape
-func Dot4HalfNEONAsm(x []uint16, stride int, w []float32, sums *[TileRows]float32)
+func DotRowsHalfNEONAsm(scores []float32, x []uint16, stride int, q []float32)
 
-// Axpy4HalfNEONAsm is the assembly part of Axpy4HalfNEON: the first len(dst) values, a
-// multiple of 8. The caller checks the bounds.
+// AxpyRowsHalfNEONAsm is the assembly part of AxpyRowsHalfNEON: len(o) a multiple of
+// HalfChunkNEON. The caller checks the bounds.
 //
 // Revisions:
-//   - 2026-12-26 05:00: initial creation
+//   - 2026-12-27 00:30: initial creation
 //
 //go:noescape
-func Axpy4HalfNEONAsm(dst []float32, w []uint16, stride int, c *[TileRows]float32)
+func AxpyRowsHalfNEONAsm(o []float32, x []uint16, stride int, p []float32)
 
 // EncodeHalfNEONAsm is the assembly part of EncodeHalfNEON: the first len(src) values, a
 // multiple of 8. The caller checks the bounds.
@@ -33,45 +33,58 @@ func Axpy4HalfNEONAsm(dst []float32, w []uint16, stride int, c *[TileRows]float3
 //go:noescape
 func EncodeHalfNEONAsm(dst []uint16, src []float32)
 
-// Dot4HalfNEON is dot4h with NEON.
+// DotRowsHalfNEON is dotrh with NEON: the groups of 4 rows and the first values of a
+// multiple of 8 in the assembly code, the rest in Go.
 //
-// Benchmark: BenchmarkDot4Half (neon).
+// Benchmark: BenchmarkDotRowsHalf (neon).
 //
 // Revisions:
-//   - 2026-12-26 05:00: initial creation
-func Dot4HalfNEON(x []uint16, stride int, w []float32, sums *[TileRows]float32) {
+//   - 2026-12-27 00:30: initial creation
+func DotRowsHalfNEON(scores []float32, x []uint16, stride int, q []float32) {
 	var (
-		n  = len(w)
+		n  = len(q)
 		n8 = n &^ (SimdBlock - 1)
+		r4 = len(scores) &^ (TileRows - 1)
 	)
-	CheckHalfRows(x, stride, n)
+	CheckHalfRows(x, stride, len(scores), n)
 
-	*sums = [TileRows]float32{}
-	if n8 > 0 {
-		Dot4HalfNEONAsm(x, stride, w[:n8], sums)
+	if n8 == 0 || r4 == 0 {
+		DotRowsHalfGo(scores, x, stride, q)
+
+		return
 	}
 
-	Dot4HalfAdd(x[n8:], stride, w[n8:], sums)
+	DotRowsHalfNEONAsm(scores[:r4], x, stride, q[:n8])
+	DotRowsHalfAdd(scores[:r4], x[n8:], stride, q[n8:])
+
+	if r4 < len(scores) {
+		DotRowsHalfGo(scores[r4:], x[r4*stride:], stride, q)
+	}
 }
 
-// Axpy4HalfNEON is axpy4h with NEON.
+// AxpyRowsHalfNEON is axpyrh with NEON: the first values of o of a multiple of
+// HalfChunkNEON in the assembly code, the rest in Go.
 //
-// Benchmark: BenchmarkAxpy4Half (neon).
+// Benchmark: BenchmarkAxpyRowsHalf (neon).
 //
 // Revisions:
-//   - 2026-12-26 05:00: initial creation
-func Axpy4HalfNEON(dst []float32, w []uint16, stride int, c *[TileRows]float32) {
+//   - 2026-12-27 00:30: initial creation
+func AxpyRowsHalfNEON(o []float32, x []uint16, stride int, p []float32) {
 	var (
-		n  = len(dst)
-		n8 = n &^ (SimdBlock - 1)
+		n   = len(o)
+		n64 = n &^ (HalfChunkNEON - 1)
 	)
-	CheckHalfRows(w, stride, n)
+	CheckHalfRows(x, stride, len(p), n)
 
-	if n8 > 0 {
-		Axpy4HalfNEONAsm(dst[:n8], w, stride, c)
+	if len(p) == 0 {
+		return
 	}
 
-	Axpy4HalfGo(dst[n8:], w[n8:], stride, c)
+	if n64 > 0 {
+		AxpyRowsHalfNEONAsm(o[:n64], x, stride, p)
+	}
+
+	AxpyRowsHalfGo(o[n64:], x[n64:], stride, p)
 }
 
 // EncodeHalfNEON is encodeh with NEON.

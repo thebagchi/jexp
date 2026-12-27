@@ -1,34 +1,45 @@
 //go:build arm64 && !purego
 
 // The float16 kernels of half_arm64.go. The Go wrappers check the bounds and give n as a
-// multiple of 8. Row k of a 4-row block is at base + k*stride*2 bytes. The Go assembler
-// has no fcvtl and fcvtn, so these NEON_ macros take register numbers.
+// multiple of 8 (64 for AxpyRowsHalfNEONAsm). Row j is at base + j*stride*2 bytes. The Go
+// assembler has no fcvtl and fcvtn, so these NEON_ macros take register numbers. The
+// zeros are VMOVI (see lanes_arm64.h).
 
 #include "textflag.h"
 #include "arch_arm64.h"
 
-// func Dot4HalfNEONAsm(x []uint16, stride int, w []float32, sums *[4]float32)
-// sums[k] = x row k . w; 8 values a step, 2 accumulators for each row.
-TEXT ·Dot4HalfNEONAsm(SB), NOSPLIT, $0-64
-        MOVD    x_base+0(FP), R0
-        MOVD    stride+24(FP), R9
+// func DotRowsHalfNEONAsm(scores []float32, x []uint16, stride int, q []float32)
+// scores[j] = x row j . q; len(scores) a multiple of 4, len(q) a multiple of 8. A group
+// of 4 rows does 8 values a step, with 2 accumulators for each row, then 4 scores.
+TEXT ·DotRowsHalfNEONAsm(SB), NOSPLIT, $0-80
+        MOVD    scores_base+0(FP), R7
+        MOVD    scores_len+8(FP), R8
+        MOVD    x_base+24(FP), R12
+        MOVD    stride+48(FP), R9
         LSL     $1, R9, R9
+        LSL     $2, R9, R13
+        MOVD    q_base+56(FP), R10
+        MOVD    q_len+64(FP), R11
+        LSR     $3, R11, R11
+        LSR     $2, R8, R8
+        CBZ     R8, done
+        CBZ     R11, done
+
+group:
+        MOVD    R12, R0
         ADD     R9, R0, R1
         ADD     R9, R1, R2
         ADD     R9, R2, R3
-        MOVD    w_base+32(FP), R4
-        MOVD    w_len+40(FP), R5
-        MOVD    sums+56(FP), R6
-        NEON_VEORQ_U8(V0, V0, V0)
-        NEON_VEORQ_U8(V1, V1, V1)
-        NEON_VEORQ_U8(V2, V2, V2)
-        NEON_VEORQ_U8(V3, V3, V3)
-        NEON_VEORQ_U8(V4, V4, V4)
-        NEON_VEORQ_U8(V5, V5, V5)
-        NEON_VEORQ_U8(V6, V6, V6)
-        NEON_VEORQ_U8(V7, V7, V7)
-        LSR     $3, R5, R5
-        CBZ     R5, sum
+        MOVD    R10, R4
+        MOVD    R11, R5
+        VMOVI   $0, V0.B16
+        VMOVI   $0, V1.B16
+        VMOVI   $0, V2.B16
+        VMOVI   $0, V3.B16
+        VMOVI   $0, V4.B16
+        VMOVI   $0, V5.B16
+        VMOVI   $0, V6.B16
+        VMOVI   $0, V7.B16
 
 loop:
         VLD1.P  32(R4), [V16.S4, V17.S4]
@@ -54,8 +65,6 @@ loop:
         NEON_VFMAQ_F32(V7, V29, V17)
         SUBS    $1, R5, R5
         BNE     loop
-
-sum:
         NEON_VADDQ_F32(V0, V0, V4)
         NEON_VADDQ_F32(V1, V1, V5)
         NEON_VADDQ_F32(V2, V2, V6)
@@ -63,54 +72,95 @@ sum:
         NEON_VPADDQ_F32(V8, V0, V1)
         NEON_VPADDQ_F32(V9, V2, V3)
         NEON_VPADDQ_F32(V10, V8, V9)
-        VST1    [V10.S4], (R6)
+        VST1.P  [V10.S4], 16(R7)
+        ADD     R13, R12, R12
+        SUBS    $1, R8, R8
+        BNE     group
+
+done:
         RET
 
-// func Axpy4HalfNEONAsm(dst []float32, w []uint16, stride int, c *[4]float32)
-// dst += sum over k of c[k] * w row k; 8 values a step.
-TEXT ·Axpy4HalfNEONAsm(SB), NOSPLIT, $0-64
-        MOVD    dst_base+0(FP), R0
-        MOVD    dst_len+8(FP), R5
-        MOVD    w_base+24(FP), R1
+// func AxpyRowsHalfNEONAsm(o []float32, x []uint16, stride int, p []float32)
+// o += p[j] * x row j for each j; len(o) a multiple of 64, len(p) at least 1. A chunk of
+// 64 values of o stays in V0..V15 for all rows; a row adds 64 values (128 bytes), thus
+// one pass over the rows reads a row of a GPT-2 head (64 values) in one piece. PRFM loads
+// the row 8 rows ahead (R13 = 8 strides): the rows of the KV cache come from the memory.
+TEXT ·AxpyRowsHalfNEONAsm(SB), NOSPLIT, $0-80
+        MOVD    o_base+0(FP), R0
+        MOVD    o_len+8(FP), R5
+        MOVD    x_base+24(FP), R1
         MOVD    stride+48(FP), R9
         LSL     $1, R9, R9
-        ADD     R9, R1, R2
-        ADD     R9, R2, R3
-        ADD     R9, R3, R4
-        MOVD    c+56(FP), R6
-        VLD1    (R6), [V28.S4]
-        NEON_VDUPQ_LANEQ_F32(V24, V28, 0)
-        NEON_VDUPQ_LANEQ_F32(V25, V28, 1)
-        NEON_VDUPQ_LANEQ_F32(V26, V28, 2)
-        NEON_VDUPQ_LANEQ_F32(V27, V28, 3)
-        LSR     $3, R5, R5
+        MOVD    p_base+56(FP), R10
+        MOVD    p_len+64(FP), R11
+        LSL     $3, R9, R13
+        LSR     $6, R5, R5
         CBZ     R5, done
+        CBZ     R11, done
 
-loop:
-        VLD1    (R0), [V0.S4, V1.S4]
-        VLD1.P  16(R1), [V18.H8]
-        VLD1.P  16(R2), [V19.H8]
-        VLD1.P  16(R3), [V20.H8]
-        VLD1.P  16(R4), [V21.H8]
-        NEON_VCVT_F32_F16(2, 18)
-        NEON_VCVT_HIGH_F32_F16(3, 18)
-        NEON_VCVT_F32_F16(4, 19)
-        NEON_VCVT_HIGH_F32_F16(5, 19)
-        NEON_VCVT_F32_F16(6, 20)
-        NEON_VCVT_HIGH_F32_F16(7, 20)
-        NEON_VCVT_F32_F16(16, 21)
-        NEON_VCVT_HIGH_F32_F16(17, 21)
-        NEON_VFMAQ_F32(V0, V2, V24)
-        NEON_VFMAQ_F32(V1, V3, V24)
-        NEON_VFMAQ_F32(V0, V4, V25)
-        NEON_VFMAQ_F32(V1, V5, V25)
-        NEON_VFMAQ_F32(V0, V6, V26)
-        NEON_VFMAQ_F32(V1, V7, V26)
-        NEON_VFMAQ_F32(V0, V16, V27)
-        NEON_VFMAQ_F32(V1, V17, V27)
-        VST1.P  [V0.S4, V1.S4], 32(R0)
+chunk:
+        ADD     $64, R0, R6
+        ADD     $128, R0, R7
+        ADD     $192, R0, R8
+        VLD1    (R0), [V0.S4, V1.S4, V2.S4, V3.S4]
+        VLD1    (R6), [V4.S4, V5.S4, V6.S4, V7.S4]
+        VLD1    (R7), [V8.S4, V9.S4, V10.S4, V11.S4]
+        VLD1    (R8), [V12.S4, V13.S4, V14.S4, V15.S4]
+        MOVD    R1, R2
+        MOVD    R10, R3
+        MOVD    R11, R4
+
+row:
+        ADD     R13, R2, R14
+        PRFM    (R14), PLDL1KEEP
+        PRFM    64(R14), PLDL1KEEP
+        VLD1R.P 4(R3), [V16.S4]
+        ADD     $64, R2, R12
+        VLD1    (R2), [V17.H8, V18.H8, V19.H8, V20.H8]
+        VLD1    (R12), [V21.H8, V22.H8, V23.H8, V24.H8]
+        ADD     R9, R2, R2
+        NEON_VCVT_F32_F16(25, 17)
+        NEON_VCVT_HIGH_F32_F16(26, 17)
+        NEON_VCVT_F32_F16(27, 18)
+        NEON_VCVT_HIGH_F32_F16(28, 18)
+        NEON_VCVT_F32_F16(29, 19)
+        NEON_VCVT_HIGH_F32_F16(30, 19)
+        NEON_VFMAQ_F32(V0, V25, V16)
+        NEON_VFMAQ_F32(V1, V26, V16)
+        NEON_VFMAQ_F32(V2, V27, V16)
+        NEON_VFMAQ_F32(V3, V28, V16)
+        NEON_VFMAQ_F32(V4, V29, V16)
+        NEON_VFMAQ_F32(V5, V30, V16)
+        NEON_VCVT_F32_F16(25, 20)
+        NEON_VCVT_HIGH_F32_F16(26, 20)
+        NEON_VCVT_F32_F16(27, 21)
+        NEON_VCVT_HIGH_F32_F16(28, 21)
+        NEON_VCVT_F32_F16(29, 22)
+        NEON_VCVT_HIGH_F32_F16(30, 22)
+        NEON_VFMAQ_F32(V6, V25, V16)
+        NEON_VFMAQ_F32(V7, V26, V16)
+        NEON_VFMAQ_F32(V8, V27, V16)
+        NEON_VFMAQ_F32(V9, V28, V16)
+        NEON_VFMAQ_F32(V10, V29, V16)
+        NEON_VFMAQ_F32(V11, V30, V16)
+        NEON_VCVT_F32_F16(25, 23)
+        NEON_VCVT_HIGH_F32_F16(26, 23)
+        NEON_VCVT_F32_F16(27, 24)
+        NEON_VCVT_HIGH_F32_F16(28, 24)
+        NEON_VFMAQ_F32(V12, V25, V16)
+        NEON_VFMAQ_F32(V13, V26, V16)
+        NEON_VFMAQ_F32(V14, V27, V16)
+        NEON_VFMAQ_F32(V15, V28, V16)
+        SUBS    $1, R4, R4
+        BNE     row
+        VST1    [V0.S4, V1.S4, V2.S4, V3.S4], (R0)
+        VST1    [V4.S4, V5.S4, V6.S4, V7.S4], (R6)
+        VST1    [V8.S4, V9.S4, V10.S4, V11.S4], (R7)
+        VST1    [V12.S4, V13.S4, V14.S4, V15.S4], (R8)
+        ADD     $256, R0, R0
+        ADD     $128, R1, R1
         SUBS    $1, R5, R5
-        BNE     loop
+        BNE     chunk
 
 done:
         RET

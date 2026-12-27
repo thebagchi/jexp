@@ -185,6 +185,7 @@ func SimdKernels() []*Kernels {
 //   - 2026-12-25 14:30: the ExpScores kernel with AVX-512 (expscores.h)
 //   - 2026-12-25 15:00: the PackColumns kernel with AVX-512 (packcols.h)
 //   - 2026-12-26 05:00: the float16 kernels of the KV cache with AVX-512 (half.h)
+//   - 2026-12-27 00:30: the float16 kernels of all rows of a head
 func AVX512Kernels() *Kernels {
 	k := AVX2Kernels()
 	k.name = "avx512"
@@ -200,8 +201,8 @@ func AVX512Kernels() *Kernels {
 	k.dot4i1 = Dot4IntQ1AVX512Asm
 	k.dot4p4 = Dot4IntQ4PackedAVX512Asm
 	k.dot4p8 = Dot4IntQ8PackedAVX512Asm
-	k.dot4h = Dot4HalfAVX512
-	k.axpy4h = Axpy4HalfAVX512
+	k.dotrh = DotRowsHalfAVX512
+	k.axpyrh = AxpyRowsHalfAVX512
 	k.encodeh = EncodeHalfAVX512
 	k.decode8 = DecodeQ8AVX512
 	k.decode4 = DecodeQ4AVX512
@@ -234,6 +235,7 @@ func AVX512Kernels() *Kernels {
 //   - 2026-12-25 15:00: the PackColumns kernel with AVX2 (packcols.h)
 //   - 2026-12-25 21:00: readsA as a bool
 //   - 2026-12-26 05:00: the float16 kernels of the KV cache (half_avx2_amd64.s)
+//   - 2026-12-27 00:30: the float16 kernels of all rows of a head
 func AVX2Kernels() *Kernels {
 	return &Kernels{
 		name:         "avx2",
@@ -272,8 +274,8 @@ func AVX2Kernels() *Kernels {
 		decode8:      DecodeQ8AVX2,
 		decode4:      DecodeQ4AVX2,
 		decode1:      DecodeQ1AVX2,
-		dot4h:        Dot4HalfAVX2,
-		axpy4h:       Axpy4HalfAVX2,
+		dotrh:        DotRowsHalfAVX2,
+		axpyrh:       AxpyRowsHalfAVX2,
 		encodeh:      EncodeHalfAVX2,
 		halfRows:     true,
 	}
@@ -298,6 +300,7 @@ func AVX2Kernels() *Kernels {
 //   - 2026-12-25 15:00: the PackColumns kernel with SSE2 (packcols.h)
 //   - 2026-12-25 21:00: readsA as a bool
 //   - 2026-12-26 05:00: the float16 kernels of the KV cache (half_sse_amd64.s)
+//   - 2026-12-27 00:30: the float16 kernels of all rows of a head
 func SSEKernels() *Kernels {
 	return &Kernels{
 		name:         "sse",
@@ -336,8 +339,8 @@ func SSEKernels() *Kernels {
 		decode8:      DecodeQ8SSE,
 		decode4:      DecodeQ4SSE,
 		decode1:      DecodeQ1SSE,
-		dot4h:        Dot4HalfSSE,
-		axpy4h:       Axpy4HalfSSE,
+		dotrh:        DotRowsHalfSSE,
+		axpyrh:       AxpyRowsHalfSSE,
 		encodeh:      EncodeHalfSSE,
 		halfRows:     true,
 	}

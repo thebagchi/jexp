@@ -198,7 +198,8 @@ func (d Dims) CachedAttention(out, qkv []float32, r CacheRows) {
 // HeadCached calculates the attention of head h for each new row i: the scores of the
 // positions 0..start+i (q . k * scale), the softmax, and the sum of the values with
 // these weights. A new row is one vector q, thus the scores and the sum are dot4 and axpy4
-// kernels on the rows of the cache, without the packing of the blocked product.
+// kernels on the rows of the cache, without the packing of the blocked product. With a
+// float16 cache, one kernel call does all the rows of the head.
 //
 // Benchmark: BenchmarkCachedAttention.
 //
@@ -206,6 +207,7 @@ func (d Dims) CachedAttention(out, qkv []float32, r CacheRows) {
 //   - 2026-12-22 22:23: initial creation
 //   - 2026-12-23 17:08: the cached attention without the packing of the blocked product
 //   - 2026-12-26 05:00: float16 keys and values
+//   - 2026-12-27 00:30: the float16 kernels of all rows of a head
 func (w *AttnWork) HeadCached(h int, out, qkv []float32, r CacheRows) {
 	d := w.d
 	hs, s3, sc := d.c/d.nh, QkvParts*d.c, d.Scale()
@@ -222,7 +224,7 @@ func (w *AttnWork) HeadCached(h int, out, qkv []float32, r CacheRows) {
 		)
 
 		if r.kh != nil {
-			w.ScoresHalf(row, q, r.kh[h*hs:])
+			w.pool.kern.DotRowsHalf(row, r.kh[h*hs:], d.c, q)
 		} else {
 			w.Scores(row, q, r.k[h*hs:])
 		}
@@ -231,7 +233,7 @@ func (w *AttnWork) HeadCached(h int, out, qkv []float32, r CacheRows) {
 		clear(o)
 
 		if r.vh != nil {
-			w.ValuesHalf(o, row, r.vh[h*hs:])
+			w.pool.kern.AxpyRowsHalf(o, r.vh[h*hs:], d.c, row)
 		} else {
 			w.Values(o, row, r.v[h*hs:])
 		}
@@ -295,66 +297,6 @@ func (w *AttnWork) Values(o, weights, values []float32) {
 
 		for t := range o {
 			o[t] += p * v[t]
-		}
-	}
-}
-
-// ScoresHalf is Scores with float16 keys.
-//
-// Benchmark: BenchmarkCachedAttention.
-//
-// Revisions:
-//   - 2026-12-26 05:00: initial creation
-func (w *AttnWork) ScoresHalf(scores, q []float32, keys []uint16) {
-	var (
-		c = w.d.c
-		j = 0
-	)
-
-	for ; j+TileRows <= len(scores); j += TileRows {
-		w.pool.kern.Dot4Half(keys[j*c:], c, q, &w.sums)
-		copy(scores[j:j+TileRows], w.sums[:])
-	}
-
-	for ; j < len(scores); j++ {
-		var (
-			key = keys[j*c : j*c+len(q)]
-			sum float32
-		)
-
-		for t, x := range q {
-			sum += x * algo.HalfFloat(key[t])
-		}
-
-		scores[j] = sum
-	}
-}
-
-// ValuesHalf is Values with float16 values.
-//
-// Benchmark: BenchmarkCachedAttention.
-//
-// Revisions:
-//   - 2026-12-26 05:00: initial creation
-func (w *AttnWork) ValuesHalf(o, weights []float32, values []uint16) {
-	var (
-		c = w.d.c
-		j = 0
-	)
-
-	for ; j+TileRows <= len(weights); j += TileRows {
-		copy(w.sums[:], weights[j:j+TileRows])
-		w.pool.kern.Axpy4Half(o, values[j*c:], c, &w.sums)
-	}
-
-	for ; j < len(weights); j++ {
-		var (
-			v = values[j*c : j*c+len(o)]
-			p = weights[j]
-		)
-
-		for t := range o {
-			o[t] += p * algo.HalfFloat(v[t])
 		}
 	}
 }

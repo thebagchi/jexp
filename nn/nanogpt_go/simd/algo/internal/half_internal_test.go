@@ -81,17 +81,18 @@ func TestHalfFloat(t *testing.T) {
 	}
 }
 
-// TestHalfLoad checks the conversion of each float16 in the kernels of each set: axpy4h
-// of one row 4 times (stride 0) with c = 1 gives exactly 4 times HalfFloat (NaN for NaN).
+// TestHalfLoad checks the conversion of each float16 in the kernels of each set: axpyrh
+// of one row 4 times (stride 0) with p = 1 gives exactly 4 times HalfFloat (NaN for NaN).
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
+//   - 2026-12-27 00:30: axpyrh
 func TestHalfLoad(t *testing.T) {
 	t.Parallel()
 
 	var (
 		all = make([]uint16, math.MaxUint16+1)
-		c   = [TileRows]float32{1, 1, 1, 1}
+		p   = []float32{1, 1, 1, 1}
 	)
 
 	for h := range all {
@@ -101,11 +102,11 @@ func TestHalfLoad(t *testing.T) {
 	for _, k := range AllKernels() {
 		dst := make([]float32, len(all))
 		for i := 0; i < len(all); i += BenchHead {
-			k.axpy4h(dst[i:i+BenchHead], all[i:], 0, &c)
+			k.axpyrh(dst[i:i+BenchHead], all[i:], 0, p)
 		}
 
 		for h, got := range dst {
-			if want := TileRows * HalfFloat(uint16(h)); !SameValue(got, want) {
+			if want := float32(len(p)) * HalfFloat(uint16(h)); !SameValue(got, want) {
 				t.Fatalf("%s: half %#04x gives %g, want %g", k.name, h, got, want)
 			}
 		}
@@ -157,18 +158,57 @@ func CheckEncodeHalf(t *testing.T, k *Kernels, src []float32) {
 	}
 }
 
+// CheckRowsHalf compares dotrh and axpyrh of k with the pure-Go set on rows float16 rows
+// of n values, the rows n+5 apart.
+//
+// Revisions:
+//   - 2026-12-27 00:30: initial creation
+func CheckRowsHalf(t *testing.T, k *Kernels, rows, n int) {
+	t.Helper()
+
+	var (
+		ref    = GoKernels()
+		rng    = rand.New(rand.NewPCG(5, 6))
+		stride = n + 5
+		x      = RandomHalves(rng, rows*stride)
+		q      = RandomSlice(rng, n)
+		p      = RandomSlice(rng, rows)
+		got    = RandomSlice(rng, rows)
+		want   = make([]float32, rows)
+	)
+
+	k.dotrh(got, x, stride, q)
+	ref.dotrh(want, x, stride, q)
+
+	if !CloseTo(got, want) {
+		t.Errorf("%s dotrh rows=%d n=%d: got %v, want %v", k.name, rows, n, got, want)
+	}
+
+	oGot, oWant := RandomSlice(rng, n), make([]float32, n)
+	copy(oWant, oGot)
+	k.axpyrh(oGot, x, stride, p)
+	ref.axpyrh(oWant, x, stride, p)
+
+	if !CloseTo(oGot, oWant) {
+		t.Errorf("%s axpyrh rows=%d n=%d", k.name, rows, n)
+	}
+}
+
 // TestKernelsHalf compares the float16 kernels of each kernel set with the pure-Go set,
-// for lengths with and without a remainder of 8. EncodeHalf must give the same bits, also
-// for the special values.
+// for row counts with and without a remainder of 4 and lengths with and without a
+// remainder of 8, 16 and 32. EncodeHalf must give the same bits, also for the special
+// values.
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
+//   - 2026-12-27 00:30: the kernels of all rows
 func TestKernelsHalf(t *testing.T) {
 	t.Parallel()
 
 	var (
-		ref     = GoKernels()
 		rng     = rand.New(rand.NewPCG(3, 4))
+		rows    = []int{0, 1, 3, 4, 5, 9, 17}
+		lengths = []int{0, 1, 7, 8, 9, 15, 16, 17, 24, 31, 32, 33, 64, 127, 128, 131, 384}
 		special = []float32{
 			0, float32(math.Copysign(0, -1)), 1e-8, -3e-6, 6.1e-5, 65504, 65520, -7e4,
 			float32(math.Inf(1)), float32(math.NaN()), 0.1, -2.5,
@@ -178,31 +218,9 @@ func TestKernelsHalf(t *testing.T) {
 	)
 
 	for _, k := range AllKernels() {
-		lengths := []int{0, 1, 7, 8, 9, 15, 16, 17, 24, 33, 64, 127, 128, 131, 384}
 		for _, n := range lengths {
-			var (
-				stride = n + 5
-				x      = RandomHalves(rng, 3*stride+n)
-				w      = RandomSlice(rng, n)
-				c      = [TileRows]float32(RandomSlice(rng, TileRows))
-			)
-
-			var got, want [TileRows]float32
-
-			k.dot4h(x, stride, w, &got)
-			ref.dot4h(x, stride, w, &want)
-
-			if !CloseTo(got[:], want[:]) {
-				t.Errorf("%s dot4h n=%d: got %v, want %v", k.name, n, got, want)
-			}
-
-			dstGot, dstWant := RandomSlice(rng, n), make([]float32, n)
-			copy(dstWant, dstGot)
-			k.axpy4h(dstGot, x, stride, &c)
-			ref.axpy4h(dstWant, x, stride, &c)
-
-			if !CloseTo(dstGot, dstWant) {
-				t.Errorf("%s axpy4h n=%d", k.name, n)
+			for _, r := range rows {
+				CheckRowsHalf(t, k, r, n)
 			}
 
 			CheckEncodeHalf(t, k, append(RandomSlice(rng, n), special...))
@@ -210,17 +228,17 @@ func TestKernelsHalf(t *testing.T) {
 	}
 }
 
-// BenchmarkDot4Half measures dot4h of each kernel set over the keys of one head of a full
-// KV cache (BenchT positions, the rows BenchC apart, BenchHead values).
+// BenchmarkDotRowsHalf measures dotrh of each kernel set over the keys of one head of a
+// full KV cache (BenchT positions, the rows BenchC apart, BenchHead values).
 //
 // Revisions:
-//   - 2026-12-26 05:00: initial creation
-func BenchmarkDot4Half(b *testing.B) {
+//   - 2026-12-27 00:30: initial creation
+func BenchmarkDotRowsHalf(b *testing.B) {
 	var (
-		rng  = BenchRng()
-		keys = RandomHalves(rng, BenchT*BenchC)
-		q    = RandomSlice(rng, BenchHead)
-		sums [TileRows]float32
+		rng    = BenchRng()
+		keys   = RandomHalves(rng, BenchT*BenchC)
+		q      = RandomSlice(rng, BenchHead)
+		scores = make([]float32, BenchT)
 	)
 
 	for _, k := range AllKernels() {
@@ -228,25 +246,23 @@ func BenchmarkDot4Half(b *testing.B) {
 			b.SetBytes(int64(BenchT * BenchHead * HalfBytes))
 
 			for b.Loop() {
-				for j := 0; j < BenchT; j += TileRows {
-					k.Dot4Half(keys[j*BenchC:], BenchC, q, &sums)
-				}
+				k.DotRowsHalf(scores, keys, BenchC, q)
 			}
 		})
 	}
 }
 
-// BenchmarkAxpy4Half measures axpy4h of each kernel set over the values of one head of a
-// full KV cache.
+// BenchmarkAxpyRowsHalf measures axpyrh of each kernel set over the values of one head of
+// a full KV cache.
 //
 // Revisions:
-//   - 2026-12-26 05:00: initial creation
-func BenchmarkAxpy4Half(b *testing.B) {
+//   - 2026-12-27 00:30: initial creation
+func BenchmarkAxpyRowsHalf(b *testing.B) {
 	var (
 		rng    = BenchRng()
 		values = RandomHalves(rng, BenchT*BenchC)
 		o      = make([]float32, BenchHead)
-		c      = [TileRows]float32{0.1, 0.2, 0.3, 0.4}
+		p      = RandomSlice(rng, BenchT)
 	)
 
 	for _, k := range AllKernels() {
@@ -254,9 +270,7 @@ func BenchmarkAxpy4Half(b *testing.B) {
 			b.SetBytes(int64(BenchT * BenchHead * HalfBytes))
 
 			for b.Loop() {
-				for j := 0; j < BenchT; j += TileRows {
-					k.Axpy4Half(o, values[j*BenchC:], BenchC, &c)
-				}
+				k.AxpyRowsHalf(o, values, BenchC, p)
 			}
 		})
 	}

@@ -12,19 +12,24 @@ import (
 
 // The fields of a float16: the sign bit, the absolute value, the bits of the fraction,
 // the exponent bias, and the bits of +Inf and of the quiet NaN of the conversions.
-// HalfBlock is the number of values of each row in a step of the amd64 kernels.
+// HalfBlock is the number of values of each row in a step of the amd64 dot kernels, and
+// HalfChunk the number of values of o in the registers of the amd64 axpy kernels
+// (HalfChunkNEON in the neon kernel: one GPT-2 head).
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
+//   - 2026-12-27 00:30: HalfChunk, HalfChunkNEON
 const (
-	HalfSignBit  = 0x8000
-	HalfAbsMask  = 0x7fff
-	HalfFracBits = 10
-	HalfBias     = 15
-	HalfInf      = 0x7c00
-	HalfNaN      = 0x7e00
-	HalfShift    = FloatFracBits - HalfFracBits
-	HalfBlock    = 16
+	HalfSignBit   = 0x8000
+	HalfAbsMask   = 0x7fff
+	HalfFracBits  = 10
+	HalfBias      = 15
+	HalfInf       = 0x7c00
+	HalfNaN       = 0x7e00
+	HalfShift     = FloatFracBits - HalfFracBits
+	HalfBlock     = 16
+	HalfChunk     = 32
+	HalfChunkNEON = 64
 )
 
 // The float32 constants of the lane algorithms of HalfFloat and FloatHalf:
@@ -65,7 +70,7 @@ const (
 //
 //	f := HalfFloat(0x3c00) // 1
 //
-// Benchmark: BenchmarkDot4Half (go).
+// Benchmark: BenchmarkDotRowsHalf (go).
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
@@ -116,29 +121,30 @@ func FloatHalf(f float32) uint16 {
 	return uint16(o | sign>>FloatSignBits) //nolint:gosec // 16 bits
 }
 
-// Dot4Half sets sums[k] = x[k*stride : k*stride+n] . w, with x float16 rows.
+// DotRowsHalf sets scores[j] = x[j*stride : j*stride+n] . q for each j, n = len(q), with x
+// float16 rows: the scores of one head against all its keys in the KV cache.
 //
 // Example:
 //
-//	k.Dot4Half(keys[j*c:], c, q, &sums)
+//	k.DotRowsHalf(scores, keys[h*hs:], c, q)
 //
 // Revisions:
-//   - 2026-12-26 05:00: initial creation
-func (k *Kernels) Dot4Half(x []uint16, stride int, w []float32, sums *[TileRows]float32) {
-	k.dot4h(x, stride, w, sums)
+//   - 2026-12-27 00:30: initial creation
+func (k *Kernels) DotRowsHalf(scores []float32, x []uint16, stride int, q []float32) {
+	k.dotrh(scores, x, stride, q)
 }
 
-// Axpy4Half adds sum over k of c[k] * w[k*stride : k*stride+n] to dst, with w float16
-// rows.
+// AxpyRowsHalf adds p[j] * x[j*stride : j*stride+n] to o for each j, n = len(o), with x
+// float16 rows: the sum of the values of one head with their weights.
 //
 // Example:
 //
-//	k.Axpy4Half(o, values[j*c:], c, &weights)
+//	k.AxpyRowsHalf(o, values[h*hs:], c, weights)
 //
 // Revisions:
-//   - 2026-12-26 05:00: initial creation
-func (k *Kernels) Axpy4Half(dst []float32, w []uint16, stride int, c *[TileRows]float32) {
-	k.axpy4h(dst, w, stride, c)
+//   - 2026-12-27 00:30: initial creation
+func (k *Kernels) AxpyRowsHalf(o []float32, x []uint16, stride int, p []float32) {
+	k.axpyrh(o, x, stride, p)
 }
 
 // EncodeHalf writes src into dst as float16 bits (FloatHalf); dst is as long as src.
@@ -153,53 +159,119 @@ func (k *Kernels) EncodeHalf(dst []uint16, src []float32) {
 	k.encodeh(dst, src)
 }
 
-// Dot4HalfGo is dot4h in pure Go.
+// DotRowsHalfGo is dotrh in pure Go.
 //
 // Revisions:
-//   - 2026-12-26 05:00: initial creation
-func Dot4HalfGo(x []uint16, stride int, w []float32, sums *[TileRows]float32) {
-	*sums = [TileRows]float32{}
-	Dot4HalfAdd(x, stride, w, sums)
+//   - 2026-12-27 00:30: initial creation
+func DotRowsHalfGo(scores []float32, x []uint16, stride int, q []float32) {
+	clear(scores)
+	DotRowsHalfAdd(scores, x, stride, q)
 }
 
-// Dot4HalfAdd adds x row k . w to sums[k], with x float16 rows. The SIMD wrappers use it
-// for the last n%8 values.
+// DotRowsHalfAdd adds x row j . q to scores[j], with x float16 rows. The SIMD wrappers use
+// it for the last values of the rows.
 //
-// Benchmark: BenchmarkDot4Half (go).
+// Benchmark: BenchmarkDotRowsHalf (go).
 //
 // Revisions:
-//   - 2026-12-26 05:00: initial creation
-func Dot4HalfAdd(x []uint16, stride int, w []float32, sums *[TileRows]float32) {
-	n := len(w)
-	x0, x1 := x[:n], x[stride:stride+n]
-	x2, x3 := x[2*stride:2*stride+n], x[3*stride:3*stride+n]
-	s0, s1, s2, s3 := sums[0], sums[1], sums[2], sums[3]
+//   - 2026-12-27 00:30: initial creation
+func DotRowsHalfAdd(scores []float32, x []uint16, stride int, q []float32) {
+	if len(q) == 0 {
+		return
+	}
 
-	for j, wv := range w {
-		s0 += HalfFloat(x0[j]) * wv
-		s1 += HalfFloat(x1[j]) * wv
-		s2 += HalfFloat(x2[j]) * wv
-		s3 += HalfFloat(x3[j]) * wv
+	j := 0
+	for ; j+TileRows <= len(scores); j += TileRows {
+		DotFourHalf((*[TileRows]float32)(scores[j:]), x[j*stride:], stride, q)
+	}
+
+	for ; j < len(scores); j++ {
+		var (
+			row = x[j*stride : j*stride+len(q)]
+			sum = scores[j]
+		)
+
+		for t, v := range q {
+			sum += HalfFloat(row[t]) * v
+		}
+
+		scores[j] = sum
+	}
+}
+
+// DotFourHalf adds the rows 0..3 of x (float16, stride apart) . q to sums: four sums at
+// once, the same q value for each.
+//
+// Benchmark: BenchmarkDotRowsHalf (go).
+//
+// Revisions:
+//   - 2026-12-27 00:30: initial creation
+func DotFourHalf(sums *[TileRows]float32, x []uint16, stride int, q []float32) {
+	var (
+		n      = len(q)
+		x0, x1 = x[:n], x[stride : stride+n]
+		x2, x3 = x[2*stride : 2*stride+n], x[3*stride : 3*stride+n]
+		s0, s1 = sums[0], sums[1]
+		s2, s3 = sums[2], sums[3]
+	)
+
+	for t, v := range q {
+		s0 += HalfFloat(x0[t]) * v
+		s1 += HalfFloat(x1[t]) * v
+		s2 += HalfFloat(x2[t]) * v
+		s3 += HalfFloat(x3[t]) * v
 	}
 
 	*sums = [TileRows]float32{s0, s1, s2, s3}
 }
 
-// Axpy4HalfGo is axpy4h in pure Go.
+// AxpyRowsHalfGo is axpyrh in pure Go: four rows in each pass over o, then the last rows
+// one by one.
 //
-// Benchmark: BenchmarkAxpy4Half (go).
+// Benchmark: BenchmarkAxpyRowsHalf (go).
 //
 // Revisions:
-//   - 2026-12-26 05:00: initial creation
-func Axpy4HalfGo(dst []float32, w []uint16, stride int, c *[TileRows]float32) {
-	n := len(dst)
-	w0, w1 := w[:n], w[stride:stride+n]
-	w2, w3 := w[2*stride:2*stride+n], w[3*stride:3*stride+n]
-	c0, c1, c2, c3 := c[0], c[1], c[2], c[3]
+//   - 2026-12-27 00:30: initial creation
+func AxpyRowsHalfGo(o []float32, x []uint16, stride int, p []float32) {
+	if len(o) == 0 {
+		return
+	}
 
-	for j := range dst {
-		dst[j] += c0*HalfFloat(w0[j]) + c1*HalfFloat(w1[j]) + c2*HalfFloat(w2[j]) +
-			c3*HalfFloat(w3[j])
+	j := 0
+	for ; j+TileRows <= len(p); j += TileRows {
+		AxpyFourHalf(o, x[j*stride:], stride, (*[TileRows]float32)(p[j:]))
+	}
+
+	for ; j < len(p); j++ {
+		var (
+			row = x[j*stride : j*stride+len(o)]
+			c   = p[j]
+		)
+
+		for t := range o {
+			o[t] += c * HalfFloat(row[t])
+		}
+	}
+}
+
+// AxpyFourHalf adds c[i] * the row i of x (float16, stride apart) to o, for i = 0..3.
+//
+// Benchmark: BenchmarkAxpyRowsHalf (go).
+//
+// Revisions:
+//   - 2026-12-27 00:30: initial creation
+func AxpyFourHalf(o []float32, x []uint16, stride int, c *[TileRows]float32) {
+	var (
+		n      = len(o)
+		x0, x1 = x[:n], x[stride : stride+n]
+		x2, x3 = x[2*stride : 2*stride+n], x[3*stride : 3*stride+n]
+		c0, c1 = c[0], c[1]
+		c2, c3 = c[2], c[3]
+	)
+
+	for t := range o {
+		o[t] += c0*HalfFloat(x0[t]) + c1*HalfFloat(x1[t]) + c2*HalfFloat(x2[t]) +
+			c3*HalfFloat(x3[t])
 	}
 }
 
@@ -217,13 +289,14 @@ func EncodeHalfGo(dst []uint16, src []float32) {
 	}
 }
 
-// CheckHalfRows panics if the 4 rows of n halves with the stride are not all in x; the
+// CheckHalfRows panics if the rows of n halves with the stride are not all in x; the
 // assembly code reads them without bounds checks.
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
-func CheckHalfRows(x []uint16, stride, n int) {
-	if n > 0 {
-		_ = x[(TileRows-1)*stride+n-1]
+//   - 2026-12-27 00:30: any number of rows
+func CheckHalfRows(x []uint16, stride, rows, n int) {
+	if rows > 0 && n > 0 {
+		_ = x[(rows-1)*stride+n-1]
 	}
 }

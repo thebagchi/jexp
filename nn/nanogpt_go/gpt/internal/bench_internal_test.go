@@ -870,6 +870,65 @@ func BenchmarkCachedAttention(b *testing.B) {
 	}
 }
 
+// BenchCacheRows gives the float32 KV cache rows of one GPT-2 layer at the last position
+// (BenchT-1 positions before it).
+//
+// Revisions:
+//   - 2026-12-27 00:30: initial creation
+func BenchCacheRows() CacheRows {
+	n := BenchT * BenchC
+
+	return CacheRows{k: BenchRandom(n), v: BenchRandom(n), kh: nil, vh: nil, start: BenchT - 1}
+}
+
+// BenchHalfRows is BenchCacheRows with float16 rows.
+//
+// Revisions:
+//   - 2026-12-27 00:30: initial creation
+func BenchHalfRows() CacheRows {
+	n := BenchT * BenchC
+
+	return CacheRows{k: nil, v: nil, kh: BenchHalves(n), vh: BenchHalves(n), start: BenchT - 1}
+}
+
+// BenchmarkCachedLayers is BenchmarkCachedAttention over the KV caches of all BenchLayers
+// layers, one after the other, as in the model: the 38 MB (f16) or 75 MB (f32) of keys
+// and values do not stay in the caches of the CPU, thus the rows come from the memory.
+//
+// Revisions:
+//   - 2026-12-27 00:30: initial creation
+func BenchmarkCachedLayers(b *testing.B) {
+	var (
+		d   = BenchDims(b)
+		qkv = BenchRandom(QkvParts * BenchC)
+		out = make([]float32, BenchC)
+	)
+
+	d.t = 1
+
+	for _, c := range []struct {
+		name  string
+		rows  func() CacheRows
+		bytes int
+	}{{"f32", BenchCacheRows, BytesPerFloat}, {"f16", BenchHalfRows, HalfBytes}} {
+		b.Run(c.name, func(b *testing.B) {
+			layers := make([]CacheRows, BenchLayers)
+			for l := range layers {
+				layers[l] = c.rows()
+			}
+
+			b.SetBytes(int64(2 * BenchLayers * BenchT * BenchC * c.bytes))
+
+			for b.Loop() {
+				for _, r := range layers {
+					r.Store(d.pool.kern, qkv, d.t, d.c)
+					d.CachedAttention(out, qkv, r)
+				}
+			}
+		})
+	}
+}
+
 // BenchmarkAttentionBackward measures the attention gradients of one GPT-2 row.
 //
 // Revisions:

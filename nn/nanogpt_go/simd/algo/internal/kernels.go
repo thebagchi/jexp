@@ -74,6 +74,7 @@ var (
 //   - 2026-12-22 17:55: decode quantized rows once for prompts (NEON decode kernels)
 //   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 //   - 2026-12-26 05:00: float16 rows for the KV cache
+//   - 2026-12-27 00:30: the float16 kernels of all rows of a head
 type Kernels struct {
 	name string
 	// dot4 sets sums[k] = x[k*stride : k*stride+n] . w (forward pass).
@@ -142,11 +143,11 @@ type Kernels struct {
 	decode8 func(y []float32, q []byte, scales []float32)
 	decode4 func(y []float32, q []byte, scales []float32)
 	decode1 func(y []float32, q []byte, scales []float32)
-	// dot4h and axpy4h are dot4 and axpy4 with float16 rows (the KV cache, half.go);
-	// encodeh writes float16 values. halfRows tells if the KV cache keeps float16 rows
-	// with this set (HalfRows).
-	dot4h    func(x []uint16, stride int, w []float32, sums *[TileRows]float32)
-	axpy4h   func(dst []float32, w []uint16, stride int, c *[TileRows]float32)
+	// dotrh and axpyrh are the dot products and the weighted sum of all float16 rows of
+	// one head of the KV cache (half.go); encodeh writes float16 values. halfRows tells if
+	// the KV cache keeps float16 rows with this set (HalfRows).
+	dotrh    func(scores []float32, x []uint16, stride int, q []float32)
+	axpyrh   func(o []float32, x []uint16, stride int, p []float32)
 	encodeh  func(dst []uint16, src []float32)
 	halfRows bool
 }
@@ -516,6 +517,7 @@ func FindKernels(name string) (*Kernels, error) {
 //   - 2026-12-25 00:30: the EncodeBlocks kernel (QVector.SetPart)
 //   - 2026-12-25 21:00: readsA as a bool
 //   - 2026-12-26 05:00: the float16 kernels of the KV cache (Go)
+//   - 2026-12-27 00:30: the float16 kernels of all rows of a head
 func GoKernels() *Kernels {
 	return &Kernels{
 		name:         KernelsGo,
@@ -554,8 +556,8 @@ func GoKernels() *Kernels {
 		decode8:      DecodeQ8Go,
 		decode4:      DecodeQ4Go,
 		decode1:      DecodeQ1Go,
-		dot4h:        Dot4HalfGo,
-		axpy4h:       Axpy4HalfGo,
+		dotrh:        DotRowsHalfGo,
+		axpyrh:       AxpyRowsHalfGo,
 		encodeh:      EncodeHalfGo,
 		halfRows:     false,
 	}

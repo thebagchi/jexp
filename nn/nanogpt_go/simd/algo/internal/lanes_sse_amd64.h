@@ -599,5 +599,17 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $48
         m(0)            \
         m(1)
 
+// The steps of 128 bytes with a register for each step: m(0, X0), m(1, X1) ... (the
+// values of o in the registers of half.h).
+#define LANE_STEPS128R(m) \
+        m(0, X0)          \
+        m(1, X1)          \
+        m(2, X2)          \
+        m(3, X3)          \
+        m(4, X4)          \
+        m(5, X5)          \
+        m(6, X6)          \
+        m(7, X7)
+
 // The end of a kernel: nothing for X registers.
 #define LANE_END

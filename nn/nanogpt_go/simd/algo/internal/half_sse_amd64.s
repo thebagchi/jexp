@@ -7,12 +7,12 @@
 #include "lanes_sse_amd64.h"
 
 // The kernels.
-#define NAME_HDOT ·Dot4HalfSSEAsm
-#define NAME_HAXPY ·Axpy4HalfSSEAsm
+#define NAME_HDOT ·DotRowsHalfSSEAsm
+#define NAME_HAXPY ·AxpyRowsHalfSSEAsm
 #define NAME_HENC ·EncodeHalfSSEAsm
 
-// The vector registers of half.h, and the X and Y parts of HS0..HS3 for F_HSUM4. dot4h
-// uses HS0..HS3 and axpy4h HC0..HC3: the same registers.
+// The vector registers of half.h, and the X and Y parts of HS0..HS3 for F_HSUM4. The
+// registers of o in axpyrh (LANE_STEPS128R) are X0 and up; HP and HT come after them.
 #define HS0 X0
 #define HS1 X1
 #define HS2 X2
@@ -22,14 +22,12 @@
 #define HS1Y Y1
 #define HS2Y Y2
 #define HS3Y Y3
-#define HC0 X0
-#define HC1 X1
-#define HC2 X2
-#define HC3 X3
 #define HV X4
 #define HA X5
 #define HB X6
 #define HC X7
 #define HD X8
+#define HP X9
+#define HT X10
 
 #include "half_amd64.h"
