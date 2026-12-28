@@ -360,3 +360,27 @@ func CheckTensor(t *testing.T, g *File, typ Type, x []float32) {
 		t.Errorf("%v: other values, error %v", typ, err)
 	}
 }
+
+// TestRunPartsPanic checks that a panic of fn goes to the caller of RunParts as a
+// *safe.PanicError.
+//
+// Revisions:
+//   - 2026-12-28 11:00: initial creation
+func TestRunPartsPanic(t *testing.T) {
+	t.Parallel()
+
+	for _, bad := range []int{0, 5 * PartValues, 9 * PartValues} {
+		p := must.Panic(t, func() {
+			_ = RunParts(4, 10*PartValues, func(_, start, _ int) error {
+				if start == bad {
+					panic(bad)
+				}
+
+				return nil
+			})
+		})
+		if p.Value() != bad {
+			t.Errorf("panic %v, want %d", p.Value(), bad)
+		}
+	}
+}

@@ -4,6 +4,8 @@ import (
 	"runtime"
 	"sync/atomic"
 	"time"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/safe"
 )
 
 // A Team keeps the goroutines of a Pool alive between the parallel regions (ParallelFor),
@@ -92,12 +94,13 @@ type TeamWorker struct {
 // split > 0 in guided parts: the items that are left divided by split, at least chunk.
 // next is the first item of the next part, done the number of items that are done.
 // waiting is set when Run sleeps until the job ends. users is the number of workers that
-// look at the job.
+// look at the job. fault keeps the first panic of fn.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-24 07:15: guided parts (split)
 //   - 2026-12-28 00:30: the users of a job of the ring
+//   - 2026-12-28 11:00: the first panic of fn (fault)
 type TeamJob struct {
 	fn      func(start, end int)
 	n       int64
@@ -107,6 +110,7 @@ type TeamJob struct {
 	done    atomic.Int64
 	waiting atomic.Bool
 	users   atomic.Int32
+	fault   safe.Slot
 }
 
 // NewTeam starts a Team of n goroutines (none if n < 1).
@@ -178,11 +182,14 @@ func (t *Team) Run(n, chunk int, fn func(start, end int)) {
 
 // RunGuided is Run with guided parts for split > 0: each part is the items that are left
 // divided by split, at least chunk. The first parts are large and the last ones small, so
-// the goroutines end at almost the same time with few parts.
+// the goroutines end at almost the same time with few parts. If fn panics on a goroutine
+// of the Team or on the caller, RunGuided panics on the caller with the first panic (a
+// *safe.PanicError) after the job ends; the Team can do the next job.
 //
 // Revisions:
 //   - 2026-12-24 07:15: initial creation
 //   - 2026-12-28 00:30: the jobs of the ring (no heap object for each region)
+//   - 2026-12-28 11:00: a panic of fn goes to the caller
 func (t *Team) RunGuided(n, chunk, split int, fn func(start, end int)) {
 	if !t.busy.CompareAndSwap(false, true) {
 		fn(0, n)
@@ -218,6 +225,7 @@ func (t *Team) RunGuided(n, chunk, split int, fn func(start, end int)) {
 
 	// the Team keeps j: without fn it does not keep the values of fn (and the model)
 	j.fn = nil
+	j.fault.Raise()
 }
 
 // JoinJob adds the worker to the users of j, the job of number g, if g is still the last
@@ -307,7 +315,7 @@ func NextJob(t *Team, w *TeamWorker, seen uint64) (*TeamJob, uint64) {
 }
 
 // WorkJob takes parts of j until none is left. The goroutine that does the last part
-// wakes Run if it sleeps.
+// wakes Run if it sleeps. A panic of fn ends the job (StopJob); j.fault keeps it.
 //
 // Benchmark: BenchmarkTeam.
 //
@@ -315,19 +323,47 @@ func NextJob(t *Team, w *TeamWorker, seen uint64) (*TeamJob, uint64) {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-24 07:15: guided parts (split)
+//   - 2026-12-28 11:00: a panic of fn ends the job
 func WorkJob(t *Team, j *TeamJob) {
+	var s, e int64
+
+	defer func() {
+		if v := recover(); v != nil {
+			j.fault.Keep(v)
+			StopJob(t, j, e-s)
+		}
+	}()
+
 	for {
-		s, e := TakePart(j)
+		s, e = TakePart(j)
 		if s >= j.n {
 			return
 		}
 
 		j.fn(int(s), int(e))
-
-		if j.done.Add(e-s) == j.n && j.waiting.CompareAndSwap(true, false) {
-			t.done <- struct{}{}
-		}
+		EndPart(t, j, e-s)
 	}
+}
+
+// EndPart counts n items of j as done. The goroutine that ends the job wakes Run if it
+// sleeps.
+//
+// Revisions:
+//   - 2026-12-28 11:00: initial creation (from WorkJob)
+func EndPart(t *Team, j *TeamJob, n int64) {
+	if j.done.Add(n) == j.n && j.waiting.CompareAndSwap(true, false) {
+		t.done <- struct{}{}
+	}
+}
+
+// StopJob ends j after a panic in a part of n items: no goroutine takes a new part, and the
+// items of the part and of the parts that nobody took count as done.
+//
+// Revisions:
+//   - 2026-12-28 11:00: initial creation
+func StopJob(t *Team, j *TeamJob, n int64) {
+	left := max(0, j.n-j.next.Swap(j.n))
+	EndPart(t, j, n+left)
 }
 
 // TakePart takes the next part s..e-1 of j; s >= j.n if no part is left.

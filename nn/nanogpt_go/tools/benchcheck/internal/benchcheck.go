@@ -22,6 +22,7 @@ import (
 	"strings"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/safe"
 )
 
 // The exit codes: ExitOK when no benchmark is worse than the baseline, ExitWorse when
@@ -155,17 +156,20 @@ func ParseOptions(errOut io.Writer, args []string) (Options, error) {
 //
 // Revisions:
 //   - 2026-12-28 08:00: initial creation (from main)
+//   - 2026-12-28 11:00: a panic gives ExitPanic (safe.Main)
 func Main(out, errOut io.Writer, args []string) int {
-	opt, err := ParseOptions(errOut, args)
+	return safe.Main(errOut, func() int {
+		opt, err := ParseOptions(errOut, args)
 
-	switch {
-	case errors.Is(err, flag.ErrHelp):
-		return ExitOK
-	case err != nil:
-		return ExitError
-	}
+		switch {
+		case errors.Is(err, flag.ErrHelp):
+			return ExitOK
+		case err != nil:
+			return ExitError
+		}
 
-	return Run(out, opt)
+		return Run(out, opt)
+	})
 }
 
 // Run runs the benchmarks of each package of o and compares them with the baseline (or

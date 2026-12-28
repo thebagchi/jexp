@@ -28,5 +28,5 @@ func main() {
 	flag.Parse()
 
 	opt := internal.NewOptions().WithFix(*fix).WithGenerated(*all).WithBench(*bench)
-	os.Exit(internal.Run(os.Stdout, flag.Args(), opt))
+	os.Exit(internal.Run(os.Stdout, os.Stderr, flag.Args(), opt))
 }

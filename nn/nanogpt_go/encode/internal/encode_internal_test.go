@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -130,5 +131,55 @@ func TestCutPoint(t *testing.T) {
 		if got := CutPoint([]byte(text)); got != want {
 			t.Errorf("%q: got %d, want %d", text, got, want)
 		}
+	}
+}
+
+// PanicReader is a reader that panics, for TestEncodePanic.
+//
+// Revisions:
+//   - 2026-12-28 11:00: initial creation
+type PanicReader struct{}
+
+// Read panics.
+//
+// Revisions:
+//   - 2026-12-28 11:00: initial creation
+func (PanicReader) Read([]byte) (int, error) {
+	panic("read")
+}
+
+// TestEncodePanic checks that a panic of Split (a reader that panics) and of Work (no
+// vocabulary) goes to the caller of Encode as a *safe.PanicError.
+//
+// Revisions:
+//   - 2026-12-28 11:00: initial creation
+func TestEncodePanic(t *testing.T) {
+	t.Parallel()
+
+	var (
+		opt     = NewOptions("", "", "").WithWorkers(3).WithChunk(MinChunk)
+		trained = must.Get(tokenizer.Train(tokenizer.KindSuperBPE, "some text", 260)).Of(t)
+	)
+
+	for name, in := range map[string]io.Reader{
+		"Split": PanicReader{},
+		"Work":  strings.NewReader(strings.Repeat("some text ", MinChunk)),
+	} {
+		vocab := trained
+		if name == "Work" {
+			vocab = nil
+		}
+
+		_ = must.Panic(t, func() {
+			_, _ = Encode(
+				Job{
+					vocab: vocab,
+					in:    in,
+					out:   io.Discard,
+					log:   io.Discard,
+					opt:   opt,
+				},
+			)
+		})
 	}
 }

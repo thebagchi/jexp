@@ -156,7 +156,7 @@ func TestCheckBench(t *testing.T) {
 		t.Errorf("output %q, want T.Count and Wrong", got)
 	}
 
-	if code := Run(&out, []string{root}, NewOptions().WithBench(false)); code != ExitOK {
+	if code := Run(&out, &out, []string{root}, NewOptions().WithBench(false)); code != ExitOK {
 		t.Errorf("without the benchmark check: exit code %d", code)
 	}
 

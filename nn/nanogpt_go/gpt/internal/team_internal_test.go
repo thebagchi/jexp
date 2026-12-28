@@ -4,6 +4,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 )
 
 // TeamPause is longer than SpinTime, so that the goroutines of a Team sleep.
@@ -156,4 +158,58 @@ func TestTeamAllocs(t *testing.T) {
 	if n != 0 {
 		t.Errorf("Run: %.1f heap objects for each region, want 0", n)
 	}
+}
+
+// TeamPanicItems is the number of items of the jobs of TestTeamPanic.
+//
+// Revisions:
+//   - 2026-12-28 11:00: initial creation
+const (
+	TeamPanicItems = 1000
+)
+
+// TestTeamPanic checks that a panic of a part goes to the caller of Run as a *safe.PanicError,
+// with fixed and guided parts, for the first, a middle and the last part (part 0 sleeps,
+// so the workers take the other parts), and when each part panics; the Team then does the
+// next job.
+//
+// Revisions:
+//   - 2026-12-28 11:00: initial creation
+func TestTeamPanic(t *testing.T) {
+	t.Parallel()
+
+	team := NewTeam(3)
+	t.Cleanup(team.Stop)
+
+	for _, split := range []int{0, 4} {
+		for _, bad := range []int{0, TeamPanicItems / 2, TeamPanicItems - 1} {
+			p := must.Panic(t, func() {
+				team.RunGuided(TeamPanicItems, 10, split, func(s, e int) {
+					if s == 0 {
+						time.Sleep(TeamPause)
+					}
+
+					if s <= bad && bad < e {
+						panic(bad)
+					}
+				})
+			})
+			if p.Value() != bad {
+				t.Errorf("split %d: panic %v, want %d", split, p.Value(), bad)
+			}
+
+			RunCounts(
+				t,
+				team,
+				TeamCase{n: TeamPanicItems, chunk: 10, split: split, pause: 0},
+			)
+		}
+	}
+
+	_ = must.Panic(t, func() {
+		team.Run(TeamPanicItems, 1, func(int, int) {
+			panic("each part")
+		})
+	})
+	RunCounts(t, team, TeamCase{n: TeamPanicItems, chunk: 1, split: 0, pause: 0})
 }

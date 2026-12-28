@@ -13,6 +13,7 @@ import (
 	"github.com/thebagchi/jexp/nn/nanogpt_go/encode"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gguf"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/safe"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/sample"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokens"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/train"
@@ -83,10 +84,11 @@ const (
 )
 
 // The exit codes: ExitOK when the command succeeds, ExitError when it fails, ExitUsage
-// for a wrong command line.
+// for a wrong command line. A panic gives safe.ExitPanic (2, as the Go runtime).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 11:00: safe.ExitPanic
 const (
 	ExitOK    = 0
 	ExitError = 1
@@ -101,7 +103,8 @@ const (
 type Command = func([]string, gpt.Exec) error
 
 // Run reads the global options, then runs the command. It writes the errors and the
-// usage text to errOut and gives the exit code of the process.
+// usage text to errOut and gives the exit code of the process; after a panic the panic
+// and the stack, and the exit code safe.ExitPanic.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
@@ -109,7 +112,18 @@ type Command = func([]string, gpt.Exec) error
 //   - 2026-12-19 00:19: GGUF export and inference
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
+//   - 2026-12-28 11:00: a panic gives ExitPanic (safe.Main); the commands in Dispatch
 func Run(errOut io.Writer, args []string) int {
+	return safe.Main(errOut, func() int {
+		return Dispatch(errOut, args)
+	})
+}
+
+// Dispatch is Run without the handling of a panic.
+//
+// Revisions:
+//   - 2026-12-28 11:00: initial creation (from Run)
+func Dispatch(errOut io.Writer, args []string) int {
 	ex, args, err := GlobalOptions(args)
 	if err != nil {
 		_, _ = fmt.Fprintln(errOut, err)

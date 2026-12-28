@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/safe"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/gen/internal/core"
 )
 
@@ -28,17 +29,20 @@ const (
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 11:00: a panic gives ExitPanic (safe.Main)
 func Run(errOut io.Writer, args []string) int {
-	o, err := core.ParseOptions(errOut, args)
-	if err != nil {
-		return ExitUsage
-	}
+	return safe.Main(errOut, func() int {
+		o, err := core.ParseOptions(errOut, args)
+		if err != nil {
+			return ExitUsage
+		}
 
-	if err := Generate(context.Background(), errOut, o); err != nil {
-		_, _ = fmt.Fprintln(errOut, err)
+		if err := Generate(context.Background(), errOut, o); err != nil {
+			_, _ = fmt.Fprintln(errOut, err)
 
-		return ExitError
-	}
+			return ExitError
+		}
 
-	return ExitOK
+		return ExitOK
+	})
 }

@@ -21,6 +21,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/safe"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -315,11 +316,13 @@ func Write(j Job) error {
 }
 
 // Encode reads the text in parts, encodes the parts in parallel and writes the token ids
-// in order.
+// in order. A panic of a goroutine of Split or Work ends its channels; Encode then panics
+// with the first panic (a *safe.PanicError).
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-28 11:00: a panic of a goroutine goes to the caller
 func Encode(j Job) (Stats, error) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -327,32 +330,40 @@ func Encode(j Job) (Stats, error) {
 	var (
 		ins  = make([]chan Piece, j.opt.workers)
 		outs = make([]chan Piece, j.opt.workers)
+		slot safe.Slot
 	)
 
 	for w := range ins {
 		ins[w], outs[w] = make(chan Piece, 1), make(chan Piece, 1)
-		go j.Work(ctx, ins[w], outs[w])
+
+		go j.Work(ctx, ins[w], outs[w], &slot)
 	}
 
-	go j.Split(ctx, ins)
+	go j.Split(ctx, ins, &slot)
 
-	return j.Collect(outs)
+	s, err := j.Collect(outs)
+
+	slot.Raise()
+
+	return s, err
 }
 
 // Split reads the parts of the text and gives part i to goroutine i mod workers. A read
-// error goes to the goroutine of the next part.
+// error goes to the goroutine of the next part. slot gets a panic before the channels end.
 //
 // Benchmark: BenchmarkEncode.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
-func (j Job) Split(ctx context.Context, ins []chan Piece) {
+//   - 2026-12-28 11:00: a panic goes to slot
+func (j Job) Split(ctx context.Context, ins []chan Piece, slot *safe.Slot) {
 	defer func() {
 		for _, in := range ins {
 			close(in)
 		}
 	}()
+	defer slot.Catch()
 
 	var carry []byte
 
@@ -380,15 +391,18 @@ func (j Job) Split(ctx context.Context, ins []chan Piece) {
 	}
 }
 
-// Work encodes the parts of one goroutine, in their order.
+// Work encodes the parts of one goroutine, in their order. slot gets a panic before out
+// ends.
 //
 // Benchmark: BenchmarkEncode.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
-func (j Job) Work(ctx context.Context, in <-chan Piece, out chan<- Piece) {
+//   - 2026-12-28 11:00: a panic goes to slot
+func (j Job) Work(ctx context.Context, in <-chan Piece, out chan<- Piece, slot *safe.Slot) {
 	defer close(out)
+	defer slot.Catch()
 
 	for p := range in {
 		if p.err == nil {

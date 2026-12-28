@@ -9,6 +9,8 @@ import (
 	"runtime"
 	"sync"
 	"sync/atomic"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/safe"
 )
 
 // BlockItems is the number of items in a block.
@@ -33,19 +35,30 @@ func ThreadCount(n int) int {
 }
 
 // RunBlocks calls work for all blocks of n items, with at most threads goroutines. Calls with
-// the same worker, a number from 0, do not run at the same time.
+// the same worker, a number from 0, do not run at the same time. After a panic of work no
+// goroutine takes a new block, and RunBlocks panics with the first panic (a *safe.PanicError)
+// when all goroutines end.
 //
 // Benchmark: BenchmarkTrainThreads.
 //
 // Revisions:
 //   - 2026-12-21 22:50: initial creation
+//   - 2026-12-28 11:00: a panic of work goes to the caller
 func RunBlocks(threads, n int, work func(worker, start, end int)) {
 	var (
 		next atomic.Int64
 		wg   sync.WaitGroup
+		slot safe.Slot
 	)
 
 	run := func(worker int) {
+		defer func() {
+			if v := recover(); v != nil {
+				slot.Keep(v)
+				next.Store(int64(n)) // no new blocks
+			}
+		}()
+
 		for {
 			start := int(next.Add(BlockItems)) - BlockItems
 			if start >= n {
@@ -64,6 +77,7 @@ func RunBlocks(threads, n int, work func(worker, start, end int)) {
 
 	run(0)
 	wg.Wait()
+	slot.Raise()
 }
 
 // Share is the use of a piece by the splits of a word: part is the probability that a split

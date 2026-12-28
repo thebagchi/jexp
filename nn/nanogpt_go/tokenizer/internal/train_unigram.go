@@ -18,6 +18,8 @@ import (
 	"slices"
 	"strings"
 	"sync"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/safe"
 )
 
 // The settings of the trainer, as in SentencePiece.
@@ -138,14 +140,18 @@ func IsChar(text string) bool {
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-20 22:14: count the texts of the unigram trainer faster
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
+//   - 2026-12-28 11:00: a panic of a goroutine goes to the caller
 func SeedPieces(words []Word, base []string, threads int) []Piece {
 	var (
 		parts = make([][]Piece, threads)
 		wg    sync.WaitGroup
+		slot  safe.Slot
 	)
 
 	for i := range parts {
 		wg.Go(func() {
+			defer slot.Catch()
+
 			counts := NewTextCounts(base, i, threads)
 			for _, w := range words {
 				counts.Add(w)
@@ -156,6 +162,7 @@ func SeedPieces(words []Word, base []string, threads int) []Piece {
 	}
 
 	wg.Wait()
+	slot.Raise()
 
 	pieces := slices.Concat(parts...)
 	RankPieces(pieces)

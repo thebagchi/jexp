@@ -16,6 +16,7 @@ import (
 	"strings"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/safe"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/asmfmt"
 )
 
@@ -123,17 +124,20 @@ func ParseOptions(errOut io.Writer, args []string) (Options, error) {
 //
 // Revisions:
 //   - 2026-12-28 08:00: initial creation (from main)
+//   - 2026-12-28 11:00: a panic gives ExitPanic (safe.Main)
 func Main(out, errOut io.Writer, args []string) int {
-	opt, err := ParseOptions(errOut, args)
+	return safe.Main(errOut, func() int {
+		opt, err := ParseOptions(errOut, args)
 
-	switch {
-	case errors.Is(err, flag.ErrHelp):
-		return ExitOK
-	case err != nil:
-		return ExitError
-	}
+		switch {
+		case errors.Is(err, flag.ErrHelp):
+			return ExitOK
+		case err != nil:
+			return ExitError
+		}
 
-	return Run(out, opt)
+		return Run(out, opt)
+	})
 }
 
 // Run formats the files of o.paths and gives the exit code.

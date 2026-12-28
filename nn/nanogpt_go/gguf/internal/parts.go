@@ -8,6 +8,8 @@ import (
 	"runtime"
 	"sync"
 	"sync/atomic"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/safe"
 )
 
 // PartValues is the number of values in a part: a multiple of the block length of all types.
@@ -40,12 +42,15 @@ func ThreadCount(n int) int {
 type PartFunc func(worker, start, end int) error
 
 // RunParts calls fn for all parts of n values, with at most threads goroutines. It gives an
-// error if a call of fn does; then some parts can be left out.
+// error if a call of fn does; then some parts can be left out. After a panic of fn no
+// goroutine takes a new part, and RunParts panics with the first panic (a *safe.PanicError)
+// when all goroutines end.
 //
 // Benchmark: BenchmarkThreads.
 //
 // Revisions:
 //   - 2026-12-21 21:09: initial creation
+//   - 2026-12-28 11:00: a panic of fn goes to the caller
 func RunParts(threads, n int, fn PartFunc) error {
 	var (
 		workers = min(threads, (n+PartValues-1)/PartValues)
@@ -53,9 +58,17 @@ func RunParts(threads, n int, fn PartFunc) error {
 		wg      sync.WaitGroup
 		once    sync.Once
 		failed  error
+		slot    safe.Slot
 	)
 
 	work := func(worker int) {
+		defer func() {
+			if v := recover(); v != nil {
+				slot.Keep(v)
+				next.Store(int64(n)) // no new parts
+			}
+		}()
+
 		for {
 			start := int(next.Add(PartValues)) - PartValues
 			if start >= n {
@@ -80,6 +93,7 @@ func RunParts(threads, n int, fn PartFunc) error {
 
 	work(0)
 	wg.Wait()
+	slot.Raise()
 
 	return failed
 }

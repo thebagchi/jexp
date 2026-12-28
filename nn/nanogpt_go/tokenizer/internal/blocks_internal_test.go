@@ -9,6 +9,7 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
@@ -367,5 +368,27 @@ func TestSortPieces(t *testing.T) {
 
 	if got.String() != "zabc" {
 		t.Errorf("got the order %s, want zabc", got.String())
+	}
+}
+
+// TestRunBlocksPanic checks that a panic of work goes to the caller of RunBlocks as a
+// *safe.PanicError.
+//
+// Revisions:
+//   - 2026-12-28 11:00: initial creation
+func TestRunBlocksPanic(t *testing.T) {
+	t.Parallel()
+
+	for _, bad := range []int{0, 5 * BlockItems, 9 * BlockItems} {
+		p := must.Panic(t, func() {
+			RunBlocks(4, 10*BlockItems, func(_, start, _ int) {
+				if start == bad {
+					panic(bad)
+				}
+			})
+		})
+		if p.Value() != bad {
+			t.Errorf("panic %v, want %d", p.Value(), bad)
+		}
 	}
 }

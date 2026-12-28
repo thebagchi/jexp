@@ -21,6 +21,7 @@ import (
 	"strings"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/safe"
 )
 
 // The exit codes: ExitOK when every file keeps the conventions, ExitFound when some file
@@ -105,27 +106,30 @@ func (o Options) WithGenerated(generated bool) Options {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
-func Run(out io.Writer, dirs []string, o Options) int {
-	if len(dirs) == 0 {
-		dirs = []string{"."}
-	}
-
-	code := ExitOK
-
-	for _, dir := range dirs {
-		found, err := CheckDir(out, dir, o)
-		if err != nil {
-			_, _ = fmt.Fprintln(out, err)
-
-			return ExitError
+//   - 2026-12-28 11:00: a panic gives ExitPanic (safe.Main)
+func Run(out, errOut io.Writer, dirs []string, o Options) int {
+	return safe.Main(errOut, func() int {
+		if len(dirs) == 0 {
+			dirs = []string{"."}
 		}
 
-		if found {
-			code = ExitFound
-		}
-	}
+		code := ExitOK
 
-	return code
+		for _, dir := range dirs {
+			found, err := CheckDir(out, dir, o)
+			if err != nil {
+				_, _ = fmt.Fprintln(out, err)
+
+				return ExitError
+			}
+
+			if found {
+				code = ExitFound
+			}
+		}
+
+		return code
+	})
 }
 
 // CheckDir checks the Go files under dir (CheckFile, and CheckBench when the options ask)
