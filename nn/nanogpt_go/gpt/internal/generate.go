@@ -117,11 +117,12 @@ func (o GenerateOptions) WithTemperature(temperature float64) GenerateOptions {
 //   - 2026-12-22 23:41: faster selection of the next token
 //   - 2026-12-23 18:51: select the next token on the float32 logits
 //   - 2026-12-24 12:30: top k 0 with RowMax and the ExpScores kernel (DrawAll)
+//   - 2026-12-28 00:30: room for all new tokens in seq (no garbage for each token)
 func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 	var (
 		block   = m.cfg.blockSize
 		vocab   = m.cfg.vocabSize
-		seq     = slices.Clone(prompt)
+		seq     = append(make([]int32, 0, len(prompt)+opt.maxNewTokens), prompt...)
 		sampler = NewSampler(opt.topK, vocab, m.workers.kern)
 	)
 

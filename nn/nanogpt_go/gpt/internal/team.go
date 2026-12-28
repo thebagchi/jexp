@@ -1,6 +1,7 @@
 package internal
 
 import (
+	"runtime"
 	"sync/atomic"
 	"time"
 )
@@ -20,6 +21,14 @@ import (
 // the state again, and sleeps only if nothing changed. The other side changes the state
 // first, and sends a value only if it can clear the flag. Thus no wake is lost, and each
 // value that is sent is received.
+//
+// The jobs are TeamJobRing structs that Run uses again in turn, so a region makes no heap
+// object. gen counts the jobs; job g is jobs[g % TeamJobRing]. A worker that sees job g
+// adds itself to its users, then reads gen again: if gen is not g, the worker leaves the
+// job without a look at its fields. Run writes the fields of a job only when it has no
+// users, and before it sets job and gen. Thus a worker that is late (it still has job g
+// when Run needs the struct for job g + TeamJobRing) either is a user, and Run waits for
+// it, or sees another gen and does not read the fields.
 
 // SpinTime is how long a goroutine of a Team checks for work, or for the end of the
 // work, before it sleeps. A wake from the channel takes tens of µs on the Jetson, and
@@ -42,17 +51,30 @@ const (
 	SpinCheck = 64
 )
 
+// TeamJobRing is the number of TeamJob structs that Run uses in turn. With more than one,
+// Run almost never waits for a late worker.
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation
+const (
+	TeamJobRing = 4
+)
+
 // Team is the set of goroutines of a Pool after the first one (the caller of Run). The
 // methods of a Team must not run at the same time, except Run in a job of Run: that call
-// does the job on its own goroutine.
+// does the job on its own goroutine. job is the last job, gen its number, jobs the ring
+// of the TeamJob structs.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 00:30: a ring of jobs and the number of the job (gen)
 type Team struct {
 	job     atomic.Pointer[TeamJob]
+	gen     atomic.Uint64
 	busy    atomic.Bool
 	done    chan struct{}
 	workers []*TeamWorker
+	jobs    [TeamJobRing]TeamJob
 }
 
 // TeamWorker is one goroutine of a Team. wake gets a value when the worker sleeps and a
@@ -69,11 +91,13 @@ type TeamWorker struct {
 // TeamJob is one parallel region: fn on the items 0..n-1 in parts of chunk items, or with
 // split > 0 in guided parts: the items that are left divided by split, at least chunk.
 // next is the first item of the next part, done the number of items that are done.
-// waiting is set when Run sleeps until the job ends.
+// waiting is set when Run sleeps until the job ends. users is the number of workers that
+// look at the job.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-24 07:15: guided parts (split)
+//   - 2026-12-28 00:30: the users of a job of the ring
 type TeamJob struct {
 	fn      func(start, end int)
 	n       int64
@@ -82,6 +106,7 @@ type TeamJob struct {
 	next    atomic.Int64
 	done    atomic.Int64
 	waiting atomic.Bool
+	users   atomic.Int32
 }
 
 // NewTeam starts a Team of n goroutines (none if n < 1).
@@ -91,9 +116,11 @@ type TeamJob struct {
 func NewTeam(n int) *Team {
 	t := &Team{
 		job:     atomic.Pointer[TeamJob]{},
+		gen:     atomic.Uint64{},
 		busy:    atomic.Bool{},
 		done:    make(chan struct{}, 1),
 		workers: nil,
+		jobs:    [TeamJobRing]TeamJob{},
 	}
 	t.Resize(n)
 
@@ -111,7 +138,7 @@ func (t *Team) Resize(n int) {
 	t.Stop()
 
 	t.workers = make([]*TeamWorker, max(n, 0))
-	seen := t.job.Load()
+	seen := t.gen.Load()
 
 	for i := range t.workers {
 		w := &TeamWorker{
@@ -155,6 +182,7 @@ func (t *Team) Run(n, chunk int, fn func(start, end int)) {
 //
 // Revisions:
 //   - 2026-12-24 07:15: initial creation
+//   - 2026-12-28 00:30: the jobs of the ring (no heap object for each region)
 func (t *Team) RunGuided(n, chunk, split int, fn func(start, end int)) {
 	if !t.busy.CompareAndSwap(false, true) {
 		fn(0, n)
@@ -164,16 +192,22 @@ func (t *Team) RunGuided(n, chunk, split int, fn func(start, end int)) {
 
 	defer t.busy.Store(false)
 
-	j := &TeamJob{
-		fn:      fn,
-		n:       int64(n),
-		chunk:   int64(chunk),
-		split:   int64(split),
-		next:    atomic.Int64{},
-		done:    atomic.Int64{},
-		waiting: atomic.Bool{},
+	var (
+		g = t.gen.Load() + 1
+		j = &t.jobs[g%TeamJobRing]
+	)
+
+	// a late worker of job g - TeamJobRing only takes no part and leaves
+	for j.users.Load() != 0 {
+		runtime.Gosched()
 	}
+
+	j.fn, j.n, j.chunk, j.split = fn, int64(n), int64(chunk), int64(split)
+	j.next.Store(0)
+	j.done.Store(0)
+	j.waiting.Store(false)
 	t.job.Store(j)
+	t.gen.Store(g)
 
 	for _, w := range t.workers {
 		WakeWorker(w)
@@ -184,6 +218,24 @@ func (t *Team) RunGuided(n, chunk, split int, fn func(start, end int)) {
 
 	// the Team keeps j: without fn it does not keep the values of fn (and the model)
 	j.fn = nil
+}
+
+// JoinJob adds the worker to the users of j, the job of number g, if g is still the last
+// job; else it gives false, and the worker does not look at j. Give a true back with
+// j.users.Add(-1).
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation
+func JoinJob(t *Team, j *TeamJob, g uint64) bool {
+	j.users.Add(1)
+
+	if t.gen.Load() == g {
+		return true
+	}
+
+	j.users.Add(-1)
+
+	return false
 }
 
 // WakeWorker sends a value to w if it sleeps.
@@ -204,44 +256,54 @@ func WakeWorker(w *TeamWorker) {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
-func TeamLoop(t *Team, w *TeamWorker, seen *TeamJob) {
+//   - 2026-12-28 00:30: the number of the job (gen) and its users
+func TeamLoop(t *Team, w *TeamWorker, seen uint64) {
 	for {
-		j := NextJob(t, w, seen)
+		j, g := NextJob(t, w, seen)
 		if w.quit.Load() {
 			return
 		}
 
-		WorkJob(t, j)
-		seen = j
+		if JoinJob(t, j, g) {
+			WorkJob(t, j)
+			j.users.Add(-1)
+		}
+
+		seen = g
 	}
 }
 
-// NextJob waits until the job of the Team is not seen or quit is set, and gives the job.
+// NextJob waits until the number of the last job (gen) is not seen or quit is set, and
+// gives the job and its number. It reads gen before job, so the job is job g or a later
+// one (Run sets job before gen); JoinJob then checks g.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-func NextJob(t *Team, w *TeamWorker, seen *TeamJob) *TeamJob {
-	var j *TeamJob
+//   - 2026-12-28 00:30: the number of the job (gen)
+func NextJob(t *Team, w *TeamWorker, seen uint64) (*TeamJob, uint64) {
+	var g uint64
 
 	ready := func() bool {
-		j = t.job.Load()
+		g = t.gen.Load()
 
-		return j != seen || w.quit.Load()
+		return g != seen || w.quit.Load()
 	}
 
 	if Spin(ready) {
-		return j
+		return t.job.Load(), g
 	}
 
 	w.asleep.Store(true)
 
 	if ready() && w.asleep.CompareAndSwap(true, false) {
-		return j
+		return t.job.Load(), g
 	}
 
 	<-w.wake
 
-	return t.job.Load()
+	g = t.gen.Load()
+
+	return t.job.Load(), g
 }
 
 // WorkJob takes parts of j until none is left. The goroutine that does the last part

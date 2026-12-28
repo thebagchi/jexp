@@ -263,30 +263,62 @@ func RowOf[T any](x []T, i, n int) []T {
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-22 17:55: decode quantized rows once for prompts (NEON decode kernels)
 //   - 2026-12-22 22:23: KV cache for Generate
+//   - 2026-12-28 00:30: a Task in place of a closure (no garbage)
 func (d Dims) EncoderForward(out []float32, e Embedding, inp []int32) {
-	d.pool.ParallelFor(d.b*d.t, func(s, end int) {
-		for i := s; i < end; i++ {
-			var (
-				o = RowOf(out, i, d.c)
-				p = RowOf(e.wpe, e.start+i%d.t, d.c)[:len(o)]
-			)
+	var (
+		tp = &d.pool.scratch.tasks.encoder
+		t  = tp.Get()
+	)
 
-			if e.q != nil {
-				d.pool.kern.DecodeRow(e.q, o, int(inp[i]), 0)
+	t.args = EncoderArgs{d: d, out: out, e: e, inp: inp}
+	d.pool.ParallelFor(d.b*d.t, t.fn)
+	tp.Put(t)
+}
 
-				for j := range o {
-					o[j] += p[j]
-				}
+// EncoderArgs are the arguments of the Task of EncoderForward.
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation
+type EncoderArgs struct {
+	d   Dims
+	out []float32
+	e   Embedding
+	inp []int32
+}
 
-				continue
-			}
+// Part calculates the positions s..e-1 of EncoderForward.
+//
+// Benchmark: BenchmarkEncoderForward.
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation (from EncoderForward)
+func (a *EncoderArgs) Part(s, end int) {
+	var (
+		d   = a.d
+		emb = a.e
+	)
 
-			w := RowOf(e.wte, int(inp[i]), d.c)[:len(o)]
+	for i := s; i < end; i++ {
+		var (
+			o = RowOf(a.out, i, d.c)
+			p = RowOf(emb.wpe, emb.start+i%d.t, d.c)[:len(o)]
+		)
+
+		if emb.q != nil {
+			d.pool.kern.DecodeRow(emb.q, o, int(a.inp[i]), 0)
+
 			for j := range o {
-				o[j] = w[j] + p[j]
+				o[j] += p[j]
 			}
+
+			continue
 		}
-	})
+
+		w := RowOf(emb.wte, int(a.inp[i]), d.c)[:len(o)]
+		for j := range o {
+			o[j] = w[j] + p[j]
+		}
+	}
 }
 
 // EncoderBackward adds the gradient of each position to the rows of wte and wpe that
@@ -325,17 +357,55 @@ const (
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 00:30: a Task in place of a closure (no garbage)
 func (r Rows) LayernormForward(out []float32, sv NormSaved, p Affine) {
-	r.pool.ParallelFor(r.n, func(s, e int) {
-		a := new(algo.NormArgs)
+	var (
+		tp = &r.pool.scratch.tasks.norm
+		t  = tp.Get()
+	)
 
-		for i := s; i < e; i++ {
-			a.SetRow(RowOf(sv.inp, i, r.c), p.weight)
-			a.SetForward(RowOf(out, i, r.c), p.bias, LnEps)
-			r.pool.kern.NormForward(a)
-			sv.mean[i], sv.rstd[i] = a.Stats()
-		}
-	})
+	t.args = NormRowsArgs{r: r, out: out, sv: sv, p: p}
+	r.pool.ParallelFor(r.n, t.fn)
+	tp.Put(t)
+}
+
+// NormRowsArgs are the arguments of the Task of LayernormForward.
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation
+type NormRowsArgs struct {
+	r   Rows
+	out []float32
+	sv  NormSaved
+	p   Affine
+}
+
+// Part normalizes the rows s..e-1 (LayernormForward), with algo.NormArgs from the scratch.
+//
+// Benchmark: BenchmarkLayernormForward.
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation (from LayernormForward)
+func (a *NormRowsArgs) Part(s, e int) {
+	var (
+		r       = a.r
+		pool    = &r.pool.scratch.tasks.normArg
+		n, ok   = pool.Get().(*algo.NormArgs)
+		sv, out = a.sv, a.out
+	)
+
+	if !ok {
+		n = new(algo.NormArgs)
+	}
+
+	for i := s; i < e; i++ {
+		n.SetRow(RowOf(sv.inp, i, r.c), a.p.weight)
+		n.SetForward(RowOf(out, i, r.c), a.p.bias, LnEps)
+		r.pool.kern.NormForward(n)
+		sv.mean[i], sv.rstd[i] = n.Stats()
+	}
+
+	pool.Put(n)
 }
 
 // LayernormBackward adds the gradients of LayernormForward: g.dinp for the input, dp for
@@ -404,6 +474,40 @@ func (r Rows) NormPart(sums []float32, b int) ([]float32, []float32) {
 	return sums[at : at+r.c], sums[at+r.c : at+NormSumRows*r.c]
 }
 
+// ColumnsArgs are the arguments of the Task of ForwardAdd with few rows: x holds the 8-bit
+// blocks of inp for the integer dot products, or is empty.
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation
+type ColumnsArgs struct {
+	d             MatmulDims
+	out, inp, res []float32
+	p             Affine
+	x             algo.QVector
+}
+
+// Part calculates the groups s..e-1 of TileRows output columns of ForwardAdd and adds
+// res to them.
+//
+// Benchmark: BenchmarkQuantForward.
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation (from ForwardAdd)
+func (a *ColumnsArgs) Part(s, e int) {
+	var (
+		d  = a.d
+		sp = Span{s * TileRows, min(e*TileRows, d.oc)}
+	)
+
+	if a.x.Len() > 0 {
+		d.ForwardColumnsInt(sp, a.out, a.x, a.p)
+	} else {
+		d.ForwardColumns(sp, a.out, a.inp, a.p)
+	}
+
+	d.AddColumns(sp, a.out, a.res)
+}
+
 // Forward calculates out = inp x weight^T + bias, with inp (N, C), weight (OC, C),
 // bias (OC) or empty, out (N, OC).
 //
@@ -421,24 +525,20 @@ func (d MatmulDims) Forward(out, inp []float32, p Affine) {
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
 //   - 2026-12-24 07:15: guided parts for the matmul of few rows (ParallelForGuided)
+//   - 2026-12-28 00:30: a Task in place of a closure (no garbage)
 func (d MatmulDims) ForwardAdd(out, inp, res []float32, p Affine) {
 	// few rows (sampling, one token): each goroutine owns a range of output columns
 	if d.n < TileRows*d.pool.threads {
 		var (
-			x      = d.IntInput(inp, p)
-			groups = (d.oc + TileRows - 1) / TileRows
+			tp = &d.pool.scratch.tasks.columns
+			t  = tp.Get()
 		)
 
-		d.pool.ParallelForGuided(groups, func(s, e int) {
-			sp := Span{s * TileRows, min(e*TileRows, d.oc)}
-			if x.Len() > 0 {
-				d.ForwardColumnsInt(sp, out, x, p)
-			} else {
-				d.ForwardColumns(sp, out, inp, p)
-			}
-
-			d.AddColumns(sp, out, res)
-		})
+		t.args = ColumnsArgs{
+			d: d, out: out, inp: inp, res: res, p: p, x: d.IntInput(inp, p),
+		}
+		d.pool.ParallelForGuided((d.oc+TileRows-1)/TileRows, t.fn)
+		tp.Put(t)
 
 		return
 	}
@@ -542,6 +642,7 @@ func (d MatmulDims) IntInput(inp []float32, p Affine) algo.QVector {
 //   - 2026-12-23 19:48: initial creation
 //   - 2026-12-24 07:15: guided parts for the matmul of few rows (ParallelForGuided)
 //   - 2026-12-25 00:30: the EncodeBlocks kernel of the pool (NEON Q8 blocks)
+//   - 2026-12-28 00:30: a Task in place of a closure (no garbage)
 func (d MatmulDims) ForwardGelu(out, gelu, inp []float32, p Affine) {
 	if d.n >= TileRows*d.pool.threads || d.oc%algo.QBlock8 != 0 {
 		d.Forward(out, inp, p)
@@ -551,39 +652,68 @@ func (d MatmulDims) ForwardGelu(out, gelu, inp []float32, p Affine) {
 	}
 
 	var (
-		x     = d.IntInput(inp, p)
-		s     = d.pool.scratch
-		ahead = x.Len() > 0
+		s  = d.pool.scratch
+		tp = &s.tasks.gelu
+		t  = tp.Get()
+		x  = d.IntInput(inp, p)
 	)
 
-	if ahead {
+	if x.Len() > 0 {
 		s.ahead.SetLen(d.n * d.oc)
 	}
 
-	d.pool.ParallelForGuided(d.oc/algo.QBlock8, func(b, e int) {
-		sp := Span{b * algo.QBlock8, e * algo.QBlock8}
-		if ahead {
-			d.ForwardColumnsInt(sp, out, x, p)
-		} else {
-			d.ForwardColumns(sp, out, inp, p)
-		}
+	t.args = GeluArgs{d: d, out: out, gelu: gelu, inp: inp, p: p, x: x}
+	d.pool.ParallelForGuided(d.oc/algo.QBlock8, t.fn)
+	tp.Put(t)
 
-		for i := range d.n {
-			var (
-				r = out[i*d.oc+sp.start : i*d.oc+sp.end]
-				g = gelu[i*d.oc+sp.start : i*d.oc+sp.end]
-			)
+	if x.Len() > 0 {
+		s.aheadOf = gelu[:d.n*d.oc]
+	}
+}
 
-			d.pool.kern.GeluForward(g, r)
+// GeluArgs are the arguments of the Task of ForwardGelu: x holds the 8-bit blocks of inp
+// for the integer dot products, or is empty (then the parts make no blocks of gelu).
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation
+type GeluArgs struct {
+	d              MatmulDims
+	out, gelu, inp []float32
+	p              Affine
+	x              algo.QVector
+}
 
-			if ahead {
-				s.ahead.SetPart(d.pool.kern, g, i*d.oc+sp.start)
-			}
-		}
-	})
+// Part calculates the blocks b..e-1 of QBlock8 output columns of ForwardGelu, their GELU
+// and, with the integer dot products, their 8-bit blocks for the next product.
+//
+// Benchmark: BenchmarkQuantForward.
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation (from ForwardGelu)
+func (a *GeluArgs) Part(b, e int) {
+	var (
+		d     = a.d
+		sp    = Span{b * algo.QBlock8, e * algo.QBlock8}
+		ahead = a.x.Len() > 0
+	)
 
 	if ahead {
-		s.aheadOf = gelu[:d.n*d.oc]
+		d.ForwardColumnsInt(sp, a.out, a.x, a.p)
+	} else {
+		d.ForwardColumns(sp, a.out, a.inp, a.p)
+	}
+
+	for i := range d.n {
+		var (
+			r = a.out[i*d.oc+sp.start : i*d.oc+sp.end]
+			g = a.gelu[i*d.oc+sp.start : i*d.oc+sp.end]
+		)
+
+		d.pool.kern.GeluForward(g, r)
+
+		if ahead {
+			d.pool.scratch.ahead.SetPart(d.pool.kern, g, i*d.oc+sp.start)
+		}
 	}
 }
 

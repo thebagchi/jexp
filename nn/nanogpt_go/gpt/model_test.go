@@ -4,6 +4,7 @@ import (
 	"math"
 	"math/rand/v2"
 	"os"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -28,12 +29,14 @@ import (
 //	                 TestModelReadme (default 4), of each part of TestModelContext (4)
 //	NANOGPT_PROMPT   the tokens of the prompt of TestModelContext, of the text of
 //	                 TestModelCacheLoss (default 880)
+//	NANOGPT_NEW      the new tokens of TestModelMemory (default 1000)
 //
 // Revisions:
 //   - 2026-12-25 17:30: initial creation
 //   - 2026-12-26 04:00: TestModelReadme
 //   - 2026-12-26 05:00: TestModelContext, TestModelCacheLoss
 //   - 2026-12-27 06:00: NANOGPT_CACHE
+//   - 2026-12-28 00:30: NANOGPT_NEW, TestModelMemory
 const (
 	EnvModel   = "NANOGPT_MODEL"
 	EnvText    = "NANOGPT_TEXT"
@@ -45,6 +48,7 @@ const (
 	EnvSeconds = "NANOGPT_SECONDS"
 	EnvPrompt  = "NANOGPT_PROMPT"
 	EnvCache   = "NANOGPT_CACHE"
+	EnvNew     = "NANOGPT_NEW"
 )
 
 // The sizes of the model tests: the windows of the loss and their length, the tokens of
@@ -416,4 +420,87 @@ func TestModelCacheLoss(t *testing.T) {
 
 	t.Logf("RESULT %d tokens: loss %.6f, cached %.6f, difference %+.2e", n, full, cached,
 		cached-full)
+}
+
+// ProcMemory gives the resident memory (VmRSS) and its largest value (VmHWM) of the
+// process in MB, from /proc/self/status; 0 and 0 if the file does not exist (not Linux).
+//
+// No benchmark: the measurement of TestModelMemory.
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation
+func ProcMemory() (int, int) {
+	b, err := os.ReadFile("/proc/self/status")
+	if err != nil {
+		return 0, 0
+	}
+
+	var rss, hwm int
+
+	for line := range strings.Lines(string(b)) {
+		f := strings.Fields(line)
+		if len(f) < 2 {
+			continue
+		}
+
+		kb, err := strconv.Atoi(f[1])
+		if err != nil {
+			continue
+		}
+
+		switch f[0] {
+		case "VmRSS:":
+			rss = kb / 1024
+		case "VmHWM:":
+			hwm = kb / 1024
+		}
+	}
+
+	return rss, hwm
+}
+
+// TestModelMemory logs the memory of Generate of NANOGPT_NEW tokens after a prompt of one
+// token (top k 200, temperature 0.8, as sample). The first Generate makes the KV cache and
+// gives the resident memory of the process (as sample). The second one reuses the cache and
+// gives the bytes and the allocations of the Go heap for each new token. Each new token
+// should make no garbage: else the heap grows until the next garbage collection, and the
+// resident memory with it.
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation
+//
+//nolint:paralleltest // the memory of the process
+func TestModelMemory(t *testing.T) {
+	m, _ := LoadEnvModel(t)
+	EnvExec(t, m, os.Getenv(EnvKernels))
+
+	var (
+		n          = EnvInt(t, EnvNew, 1000)
+		rng        = rand.New(rand.NewPCG(1, 2))
+		opt        = gpt.NewGenerateOptions(rng).WithMaxNewTokens(n)
+		rss0, hwm0 = ProcMemory()
+	)
+
+	m.Generate([]int32{0}, opt)
+
+	rss1, hwm1 := ProcMemory()
+
+	var before, after runtime.MemStats
+
+	runtime.GC()
+	runtime.ReadMemStats(&before)
+
+	m.Generate([]int32{0}, opt)
+
+	runtime.ReadMemStats(&after)
+
+	var (
+		bytes  = float64(after.TotalAlloc-before.TotalAlloc) / float64(n)
+		allocs = float64(after.Mallocs-before.Mallocs) / float64(n)
+	)
+
+	t.Logf("RESULT %d tokens: RSS %d -> %d MB, HWM %d -> %d MB; again: %.0f bytes and %.1f "+
+		"allocations for each token, heap in use %d -> %d MB, %d GCs", n, rss0, rss1, hwm0,
+		hwm1, bytes, allocs, before.HeapInuse>>20, after.HeapInuse>>20,
+		after.NumGC-before.NumGC)
 }

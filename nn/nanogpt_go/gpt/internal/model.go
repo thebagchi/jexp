@@ -165,6 +165,7 @@ type GradActs struct {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-22 22:23: KV cache for Generate
+//   - 2026-12-28 00:30: the rows of each layer of the quantized tensors (qrows)
 type GPT struct {
 	cfg     Config
 	sizes   [NumTensors]int
@@ -184,6 +185,7 @@ type GPT struct {
 	targets []int32
 	eval    bool
 	quant   [NumTensors]*algo.QMatrix
+	qrows   [NumTensors][]*algo.QMatrix
 	kv      KVCache
 }
 
@@ -544,8 +546,9 @@ func (m *GPT) Train() {
 	}
 }
 
-// FreeActs removes the activation and gradient buffers and the KV cache; the next Forward
-// call makes them again for the mode of the model.
+// FreeActs removes the activation and gradient buffers and the KV cache (it keeps the kind
+// of the cache that Apply set); the next Forward call makes them again for the mode of the
+// model.
 //
 // No benchmark: frees the buffers (one time for each change of mode).
 //
@@ -553,6 +556,7 @@ func (m *GPT) Train() {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-22 22:23: KV cache for Generate
+//   - 2026-12-28 00:30: keep the kind of the KV cache (q8, from Apply)
 func FreeActs(m *GPT) {
 	for _, b := range m.acts.Buffers(SizesOf(m.cfg, 0, 0)) {
 		*b.p = nil
@@ -564,9 +568,13 @@ func FreeActs(m *GPT) {
 
 	m.maxB, m.maxT = 0, 0
 
-	var none KVCache
+	var (
+		none KVCache
+		q8   = m.kv.q8
+	)
 
 	m.kv = none
+	m.kv.q8 = q8
 }
 
 // ZeroGrad sets all parameter gradients to zero; it makes the gradient memory at the

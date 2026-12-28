@@ -3,6 +3,7 @@ package internal
 import (
 	"math"
 	"math/rand/v2"
+	"runtime/debug"
 	"slices"
 	"testing"
 
@@ -243,4 +244,102 @@ func TestCachePanics(t *testing.T) {
 	}()
 
 	m.ForwardCached([]int32{1, 2, 3, 4, 5})
+}
+
+// CacheAllocRuns is the number of tokens that CachedAllocs counts (after one token that is
+// not counted); with the prompt of 3 tokens they fit into the block of QuantConfig (16).
+// CacheAllocTries is the number of tries of TestForwardCachedAllocs.
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation
+const (
+	CacheAllocRuns  = 8
+	CacheAllocTries = 3
+)
+
+// TestForwardCachedAllocs checks that ForwardCached of one new token makes no heap object
+// (no garbage for each token of Generate): for the best kernel set and go, float32 and
+// each kind, with and without the integer dot products and the Q8 cache. A sync.Pool can
+// grow its queue of a P (one heap object) for a few tokens, when an object comes back on
+// another P; garbage for each token shows in each try, thus the test takes the smallest
+// count of CacheAllocTries tries. The race detector makes sync.Pool drop objects at
+// random, thus the test does not run with it; a garbage collection empties the pools,
+// thus the garbage collector is off while the test runs.
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation
+//
+//nolint:paralleltest // AllocsPerRun counts the objects of all goroutines
+func TestForwardCachedAllocs(t *testing.T) {
+	if RaceEnabled {
+		t.Skip("the race detector drops objects of sync.Pool")
+	}
+
+	defer debug.SetGCPercent(debug.SetGCPercent(-1))
+
+	for _, kern := range []*algo.Kernels{algo.AllKernels()[0], algo.GoKernels()} {
+		for _, kind := range []algo.QKind{0, algo.QKindQ8, algo.QKindQ4, algo.QKindQ1} {
+			for _, mode := range []int{0, 1, 2, 3} {
+				m := CacheModel(t, kind)
+				m.workers.kern = kern
+				m.workers.intDot = mode&1 != 0
+				m.kv.q8 = mode&2 != 0
+				m.PackQuant()
+
+				if n := CachedAllocs(m); n != 0 {
+					t.Errorf("%s %v int8 %v q8 %v: %.1f objects/token",
+						kern.Name(), kind, m.workers.intDot, m.kv.q8, n)
+				}
+			}
+		}
+	}
+}
+
+// CachedAllocs gives the smallest number of heap objects for each token of ForwardCached in
+// CacheAllocTries tries: a new cache, a prompt of 3 tokens, then CacheAllocRuns tokens.
+//
+// No benchmark: the measurement of TestForwardCachedAllocs.
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation
+func CachedAllocs(m *GPT) float64 {
+	var (
+		best = math.Inf(1)
+		tok  = make([]int32, 1) // a new slice in each run would be a heap object
+	)
+
+	for range CacheAllocTries {
+		m.ResetCache(m.cfg.blockSize)
+		m.ForwardCached([]int32{1, 2, 3})
+
+		best = min(best, testing.AllocsPerRun(CacheAllocRuns, func() {
+			tok[0] = int32(m.kv.n % 61)
+			m.ForwardCached(tok)
+		}))
+	}
+
+	return best
+}
+
+// TestCacheQ8AfterEval checks that the Q8 cache of Apply stays after Eval (sample calls
+// Apply, then Eval): before 2026-12-28, Eval made the cache float16 again.
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation
+func TestCacheQ8AfterEval(t *testing.T) {
+	t.Parallel()
+
+	m := New(QuantConfig())
+	m.InitWeights(7)
+
+	if err := m.Apply(NewExec().WithThreads(1).WithCacheQ8(true)); err != nil {
+		t.Fatal(err)
+	}
+
+	m.Eval()
+	m.ResetCache(m.cfg.blockSize)
+
+	if m.kv.kq == nil {
+		t.Fatal("after Apply (Q8 cache) and Eval, the cache is not Q8")
+	}
 }

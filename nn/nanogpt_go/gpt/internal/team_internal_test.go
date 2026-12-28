@@ -90,3 +90,70 @@ func RunCounts(t *testing.T, team *Team, c TeamCase) {
 		}
 	}
 }
+
+// TeamRegions is the number of short regions of TestTeamRing.
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation
+const (
+	TeamRegions = 50000
+)
+
+// TestTeamRing runs TeamRegions short regions one after the other, so that late workers
+// meet the TeamJob structs of the ring again, and checks that each region does each item
+// once.
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation
+func TestTeamRing(t *testing.T) {
+	t.Parallel()
+
+	team := NewTeam(3)
+	t.Cleanup(team.Stop)
+
+	var counts [TeamRegions][4]atomic.Int32
+
+	for r := range TeamRegions {
+		team.RunGuided(len(counts[r]), 1, r%2*2, func(s, e int) {
+			for i := s; i < e; i++ {
+				counts[r][i].Add(1)
+			}
+		})
+	}
+
+	for r := range counts {
+		for i := range counts[r] {
+			if n := counts[r][i].Load(); n != 1 {
+				t.Fatalf("region %d: item %d done %d times", r, i, n)
+			}
+		}
+	}
+}
+
+// TestTeamAllocs checks that a region with a func value that exists makes no heap object
+// (the TeamJob structs of the ring).
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation
+//
+//nolint:paralleltest // AllocsPerRun counts the objects of all goroutines
+func TestTeamAllocs(t *testing.T) {
+	var (
+		team = NewTeam(3)
+		sums [64]atomic.Int64
+		fn   = func(s, e int) {
+			for i := s; i < e; i++ {
+				sums[i].Add(1)
+			}
+		}
+	)
+
+	t.Cleanup(team.Stop)
+
+	n := testing.AllocsPerRun(1000, func() {
+		team.Run(len(sums), 4, fn)
+	})
+	if n != 0 {
+		t.Errorf("Run: %.1f heap objects for each region, want 0", n)
+	}
+}

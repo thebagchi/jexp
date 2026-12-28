@@ -583,23 +583,36 @@ The float16 cache is the default cache, the Q8 cache is `--kv-q8`.
 | `q4_0` | 71 | 182 | 74 | 204 |
 | `q1_0` | 91 | 184 | 93 | 200 |
 
-We also measured the largest resident memory of the `sample` process for 512 new tokens after a prompt of one token, in MB (the mean of 2 runs):
+We also measured the largest resident memory of the `sample` process for 512 new tokens after a prompt of one token, in MB (2026-12-28, the mean of 2 runs):
 
 | Matrices | float16 cache | float16 cache, `--int8` | Q8 cache | Q8 cache, `--int8` |
 |---|---|---|---|---|
-| `f32` | 622 | 620 | 620 | 622 |
-| `f16` | 588 | 588 | 585 | 587 |
-| `q8_0` | 214 | 333 | 211 | 333 |
-| `q4_0` | 162 | 251 | 158 | 252 |
-| `q1_0` | 123 | 157 | 123 | 155 |
+| `f32` | 599 | 601 | 592 | 586 |
+| `f16` | 565 | 563 | 557 | 555 |
+| `q8_0` | 188 | 319 | 180 | 310 |
+| `q4_0` | 149 | 235 | 143 | 228 |
+| `q1_0` | 106 | 149 | 98 | 139 |
+
+And for 1,000 new tokens, with the measurement before 2026-12-28 (float16 cache, commit cbaa5eb) in the first two columns:
+
+| Matrices | Before | Before, `--int8` | float16 cache | float16 cache, `--int8` | Q8 cache | Q8 cache, `--int8` |
+|---|---|---|---|---|---|---|
+| `f32` | 662 | 662 | 613 | 617 | 598 | 599 |
+| `f16` | | | 581 | 581 | 565 | 568 |
+| `q8_0` | 256 | 378 | 205 | 334 | 189 | 319 |
+| `q4_0` | 206 | 291 | 167 | 252 | 152 | 236 |
+| `q1_0` | 152 | 207 | 123 | 165 | 106 | 148 |
 
 The result shows these points:
 
 - With the Q8 cache and `--int8`, writing after 880 tokens is 1.06 to 1.12 times faster (`q4_0`: 204 against 182 tokens/s). Without `--int8`, the gain is 2% to 3%.
 - The attention of one new token reads fewer bytes from the memory. The benchmark `BenchmarkCachedLayers` (the attention of 12 layers after 1,024 positions, 6 threads) takes 1.2 ms with the Q8 cache against 1.6 to 1.8 ms with the float16 cache.
 - The first token (the prompt of 880 tokens) takes up to 30 ms more (1.32 to 1.36 s), because the cache changes the keys and the values into Q8_0 blocks.
-- The RAM does not change more than the noise of the measurement, also for 1,000 new tokens (206 MB for `q4_0` with the two caches), although the cache is 8 MB smaller for 512 tokens and 16 MB smaller for 1,000 tokens.
-  The Go heap causes this: the last garbage collection is at the end of the load, and the heap then grows with each token until the next one. Thus, the free memory of the heap, not the cache, sets the largest resident memory.
+- With the Q8 cache, the RAM is 6 to 15 MB less for 512 new tokens and 13 to 18 MB less for 1,000 new tokens. The cache itself is 8.5 MB and 16.6 MB smaller.
+- Before 2026-12-28, each new token made approximately 40 KB of garbage in the Go heap: the closures and the jobs of the parallel regions, and the matrices of the quantized layers. No garbage collection ran while the model wrote, thus the resident memory grew by approximately 40 MB for 1,000 tokens.
+  Now the parallel regions use buffers that stay. The test `TestForwardCachedAllocs` makes sure that a new token makes no heap object, and the test `TestModelMemory` in `gpt/model_test.go` measures the memory of `Generate`.
+  The RAM for 1,000 new tokens is 29 to 52 MB less (`q4_0`: 167 against 206 MB). The speed did not change.
+- Also before 2026-12-28, `sample` did not use the Q8 cache: `Eval` set the cache back to float16 after `--kv-q8`. An earlier version of the table for 512 tokens thus showed no difference between the two caches.
 - The Q8 values change the loss of 880 tokens through the cache by 0.002 to 0.003 (`f32` and `q4_0` without `--int8`). This is approximately 40 times the change of the float16 values, but less than the changes that `--int8` itself makes (-0.024 to +0.007).
 
 ## 8. Speed

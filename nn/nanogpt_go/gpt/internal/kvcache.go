@@ -12,25 +12,38 @@ import (
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
+// HeadRowMin is the smallest row of the scores of HeadCached; a longer row has HeadRowGrow
+// times the room of the row before, so that the row is not new for each new token.
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation
+const (
+	HeadRowMin  = 64
+	HeadRowGrow = 2
+)
+
 // KVCache keeps the keys and the values of the positions 0..n-1 of each layer. k and v
 // are (n_layer, size, C): the layer, then the position, then the C values of the
 // position (the heads one after the other), as the k and v parts of a row of qkv. With a
 // kernel set of HalfRows, kh and vh keep them as float16 bits in place of k and v: half
 // the memory and half the bytes that the attention of a new token reads. With q8 (Exec
 // WithCacheQ8) kq and vq keep them as Q8 blocks (scales in ks and vs), in the order layer,
-// head, position: the rows of a head one after the other (Q8Rows). active is set while
+// head, position: the rows of a head one after the other (Q8Rows); layers holds the
+// Q8Rows of each layer, so that CacheLayer makes no heap object. active is set while
 // ForwardCached runs.
 //
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
 //   - 2026-12-26 05:00: float16 keys and values (kh, vh)
 //   - 2026-12-27 06:00: Q8 keys and values (kq, vq)
+//   - 2026-12-28 00:30: the Q8Rows of each layer (layers)
 type KVCache struct {
 	k, v   []float32
 	kh, vh []uint16
 	kq, vq []byte
 	ks, vs []float32
 	sums   []int32
+	layers []Q8Rows
 	q8     bool
 	size   int
 	n      int
@@ -68,10 +81,13 @@ type CacheRows struct {
 // Q8 with q8 and a head size of a multiple of 32, float16 if the kernel set has HalfRows,
 // else float32. The buffers stay for the next call if they are large enough.
 //
+// No benchmark: one call for each Generate; the loop sets the Q8Rows of the layers.
+//
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
 //   - 2026-12-26 05:00: float16 keys and values (HalfRows)
 //   - 2026-12-27 06:00: Q8 keys and values
+//   - 2026-12-28 00:30: the Q8Rows of each layer
 func (m *GPT) ResetCache(size int) {
 	var (
 		hs = m.cfg.nEmbd / m.cfg.nHead
@@ -100,6 +116,20 @@ func (m *GPT) ResetCache(size int) {
 	kv.ks, kv.vs = Keep(kv.ks, nq/algo.QBlock8), Keep(kv.vs, nq/algo.QBlock8)
 	kv.sums = Keep(kv.sums, min(nq, hs)/algo.QBlock8)
 	kv.size, kv.n = size, 0
+	kv.layers = Keep(kv.layers, min(nq, m.cfg.nLayer))
+
+	for l := range kv.layers {
+		n := size * m.cfg.nEmbd
+		kv.layers[l] = Q8Rows{
+			kq:   RowOf(kv.kq, l, n),
+			vq:   RowOf(kv.vq, l, n),
+			ks:   RowOf(kv.ks, l, n/algo.QBlock8),
+			vs:   RowOf(kv.vs, l, n/algo.QBlock8),
+			sums: kv.sums,
+			size: size,
+			hs:   hs,
+		}
+	}
 }
 
 // Keep gives b with n elements: b itself (its first n) if it has room for them, a new
@@ -135,6 +165,7 @@ func (m *GPT) CacheLen() int {
 //   - 2026-12-22 22:23: initial creation
 //   - 2026-12-26 05:00: float16 keys and values
 //   - 2026-12-27 06:00: Q8 keys and values
+//   - 2026-12-28 00:30: the Q8Rows of the layer from the cache (no heap object)
 func CacheLayer(m *GPT, l int) CacheRows {
 	var (
 		kv = &m.kv
@@ -144,15 +175,7 @@ func CacheLayer(m *GPT, l int) CacheRows {
 
 	switch {
 	case kv.kq != nil:
-		r.q = &Q8Rows{
-			kq:   RowOf(kv.kq, l, n),
-			vq:   RowOf(kv.vq, l, n),
-			ks:   RowOf(kv.ks, l, n/algo.QBlock8),
-			vs:   RowOf(kv.vs, l, n/algo.QBlock8),
-			sums: kv.sums,
-			size: kv.size,
-			hs:   m.cfg.nEmbd / m.cfg.nHead,
-		}
+		r.q = &kv.layers[l]
 	case kv.kh != nil:
 		r.kh, r.vh = RowOf(kv.kh, l, n), RowOf(kv.vh, l, n)
 	default:
@@ -293,16 +316,42 @@ func (q Q8Rows) Values(h int) algo.QRows {
 //
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
+//   - 2026-12-28 00:30: a Task in place of a closure (no garbage)
 func (d Dims) CachedAttention(out, qkv []float32, r CacheRows) {
-	d.pool.ParallelFor(d.nh, func(s, e int) {
-		w := GetAttnWork(d)
+	var (
+		tp = &d.pool.scratch.tasks.heads
+		t  = tp.Get()
+	)
 
-		for h := s; h < e; h++ {
-			w.HeadCached(h, out, qkv, r)
-		}
+	t.args = HeadsArgs{d: d, out: out, qkv: qkv, r: r}
+	d.pool.ParallelFor(d.nh, t.fn)
+	tp.Put(t)
+}
 
-		d.pool.scratch.PutAttnWork(w)
-	})
+// HeadsArgs are the arguments of the Task of CachedAttention.
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation
+type HeadsArgs struct {
+	d        Dims
+	out, qkv []float32
+	r        CacheRows
+}
+
+// Part calculates the heads s..e-1 of CachedAttention with an AttnWork of the scratch.
+//
+// Benchmark: BenchmarkCachedAttention.
+//
+// Revisions:
+//   - 2026-12-28 00:30: initial creation (from CachedAttention)
+func (a *HeadsArgs) Part(s, e int) {
+	w := GetAttnWork(a.d)
+
+	for h := s; h < e; h++ {
+		w.HeadCached(h, a.out, a.qkv, a.r)
+	}
+
+	a.d.pool.scratch.PutAttnWork(w)
 }
 
 // HeadCached calculates the attention of head h for each new row i: the scores of the
@@ -319,12 +368,14 @@ func (d Dims) CachedAttention(out, qkv []float32, r CacheRows) {
 //   - 2026-12-26 05:00: float16 keys and values
 //   - 2026-12-27 00:30: the float16 kernels of all rows of a head
 //   - 2026-12-27 06:00: Q8 keys and values (CachedScores, CachedValues)
+//   - 2026-12-28 00:30: the row of the scores grows to twice its size (HeadRowMin)
 func (w *AttnWork) HeadCached(h int, out, qkv []float32, r CacheRows) {
 	d := w.d
 	hs, s3, sc := d.c/d.nh, QkvParts*d.c, d.Scale()
 
+	// more room: not a new row for each new token
 	if n := r.start + d.t; len(w.row) < n {
-		w.row = make([]float32, n)
+		w.row = make([]float32, max(n, HeadRowGrow*len(w.row), HeadRowMin))
 	}
 
 	for i := range d.t {

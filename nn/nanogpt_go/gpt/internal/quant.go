@@ -210,16 +210,27 @@ func (m *GPT) MustTrain(op string) {
 }
 
 // QuantRows gives the rows of layer l of the quantized tensor i (n rows for each layer),
-// or nil if tensor i is float32.
+// or nil if tensor i is float32. The first call for a layer makes the matrix (SubRows) and
+// keeps it in qrows, so that a new token makes no heap object; Quantize and PackQuant
+// clear qrows.
 //
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
+//   - 2026-12-28 00:30: keep the matrices of the layers (qrows)
 func (m *GPT) QuantRows(i, l, n int) *algo.QMatrix {
 	if m.quant[i] == nil {
 		return nil
 	}
 
-	return m.quant[i].SubRows(l*n, (l+1)*n)
+	if m.qrows[i] == nil {
+		m.qrows[i] = make([]*algo.QMatrix, m.cfg.nLayer)
+	}
+
+	if m.qrows[i][l] == nil {
+		m.qrows[i][l] = m.quant[i].SubRows(l*n, (l+1)*n)
+	}
+
+	return m.qrows[i][l]
 }
 
 // LayerParams gives the weights and biases of block l, with the quantized matrices.
