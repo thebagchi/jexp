@@ -3,6 +3,8 @@ package internal
 import (
 	"errors"
 	"math/rand/v2"
+	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
@@ -10,11 +12,12 @@ import (
 )
 
 // TestMisuse checks that each wrong use of the model gives ErrInput or ErrState, not a
-// panic: a model that New did not make, wrong sizes, token ids outside the vocabulary, a
-// wrong order of the calls, and options that NewGenerateOptions did not make.
+// panic: a model that New did not make, a closed model, wrong sizes, token ids outside the
+// vocabulary, a wrong order of the calls, and options that NewGenerateOptions did not make.
 //
 // Revisions:
 //   - 2026-12-28 08:30: initial creation
+//   - 2026-12-28 10:00: a closed model (ClosedCases)
 func TestMisuse(t *testing.T) {
 	t.Parallel()
 
@@ -24,9 +27,10 @@ func TestMisuse(t *testing.T) {
 		opt = NewGenerateOptions(rand.New(rand.NewPCG(1, 2))).WithMaxNewTokens(2)
 	)
 
+	must.Close(t, m)
 	m.InitWeights(7)
 
-	for _, c := range MisuseCases(t, m, x, opt) {
+	for _, c := range append(MisuseCases(t, m, x, opt), ClosedCases(t, x, opt)...) {
 		if !errors.Is(c.err, c.want) {
 			t.Errorf("%s: %v, want %v", c.name, c.err, c.want)
 		}
@@ -100,5 +104,113 @@ func MisuseCases(tb testing.TB, m *GPT, x []int32, opt GenerateOptions) []Misuse
 		{"top_k -1", topK, ErrInput},
 		{"ResetCache(0)", m.ResetCache(0), ErrInput},
 		{"Backward in eval mode", m.Backward(1), ErrState},
+	}
+}
+
+// ClosedCases makes the calls of TestMisuse on a closed model: each call that can fail
+// gives ErrState.
+//
+// Revisions:
+//   - 2026-12-28 10:00: initial creation
+func ClosedCases(tb testing.TB, x []int32, opt GenerateOptions) []Misuse {
+	tb.Helper()
+
+	m := must.Get(New(QuantConfig())).Of(tb)
+	m.InitWeights(7)
+	must.OK(tb, m.Close())
+
+	var (
+		_, forward  = m.Forward(x, x, 1, len(x))
+		_, generate = m.Generate(x, opt)
+		_, crop     = m.CropBlockSize(8)
+		path        = filepath.Join(tb.TempDir(), "ckpt.bin")
+	)
+
+	return []Misuse{
+		{"closed model Forward", forward, ErrState},
+		{"closed model Generate", generate, ErrState},
+		{"closed model ResetCache", m.ResetCache(4), ErrState},
+		{"closed model ForwardCached", m.ForwardCached(x), ErrState},
+		{"closed model ZeroGrad", m.ZeroGrad(), ErrState},
+		{"closed model Backward", m.Backward(1), ErrState},
+		{"closed model Update", m.Update(NewAdamW(BenchLR)), ErrState},
+		{"closed model CropBlockSize", crop, ErrState},
+		{"closed model Save", m.Save(path, NewInfo("test")), ErrState},
+		{"closed model Apply", m.Apply(NewExec()), ErrState},
+		{"closed model Quantize", m.Quantize(algo.QKindQ8), ErrState},
+	}
+}
+
+// TestClose checks Close: it stops the goroutines of the model, a second Close and Close
+// of a nil model give nil, and the methods without an error result do not panic on a
+// closed model or on the zero GPT.
+//
+// Revisions:
+//   - 2026-12-28 10:00: initial creation
+func TestClose(t *testing.T) {
+	t.Parallel()
+
+	m := must.Get(New(QuantConfig())).Of(t)
+	m.SetThreads(4)
+
+	team := m.workers.team
+
+	for range 2 {
+		if err := m.Close(); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if err := (*GPT)(nil).Close(); err != nil {
+		t.Error(err)
+	}
+
+	if len(team.workers) != 0 {
+		t.Errorf("%d workers after Close", len(team.workers))
+	}
+
+	for name, g := range map[string]*GPT{"closed": m, "zero": new(GPT)} {
+		CheckInert(t, name, g)
+	}
+}
+
+// CheckInert calls each method of g without an error result; g is closed or the zero GPT.
+// The values must be those of an empty model.
+//
+// Revisions:
+//   - 2026-12-28 10:00: initial creation
+func CheckInert(t *testing.T, name string, g *GPT) {
+	t.Helper()
+
+	g.SetThreads(3)
+	g.InitWeights(1)
+	g.Eval()
+	g.Train()
+
+	var (
+		none  Config
+		norm  = g.ClipGradNorm(1)
+		sizes = []int{
+			g.Threads(),
+			g.NumParams(),
+			len(g.Params()),
+			len(g.Grads()),
+			len(g.Logits()),
+			len(g.Losses()),
+			len(g.Tensor(0)),
+		}
+	)
+
+	if slices.Max(sizes) != 0 || norm != 0 || g.Quantized() || g.QuantTensor(0) != nil ||
+		g.Config() != none || g.Kernels() != "" {
+		t.Errorf(
+			"%s: sizes %v, norm %g, quantized %v, config %+v, kernels %q",
+			name,
+			sizes,
+			norm,
+			g.Quantized(),
+			g.Config(),
+			g.Kernels(),
+		)
 	}
 }

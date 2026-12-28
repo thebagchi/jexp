@@ -326,6 +326,7 @@ func CheckContext(t *testing.T, m *GPT, n int) {
 	t.Helper()
 
 	c := must.Get(m.CropBlockSize(n)).Of(t)
+	must.Close(t, c)
 	c.Eval()
 
 	for _, plen := range []int{1, 3, 10} {

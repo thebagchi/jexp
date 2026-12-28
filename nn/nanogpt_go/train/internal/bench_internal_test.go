@@ -93,6 +93,7 @@ func BenchTrainer(b *testing.B) *Trainer {
 	t.s.gradientAccumulationSteps = 1
 	t.m = must.Get(gpt.New(gpt.NewConfig(BenchBlock, BenchVocab).
 		WithLayers(BenchLayers, BenchHeads, BenchEmbd))).Of(b)
+	must.Close(b, t.m)
 	t.m.InitWeights(1)
 	t.splits = [NumSplits]*data.Tokens{split, split}
 	t.rng = rand.New(rand.NewPCG(1, 2))

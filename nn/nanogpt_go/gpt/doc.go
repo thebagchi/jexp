@@ -78,9 +78,10 @@
 //	                 goroutine pool; with the argument types (Affine, GradIO,
 //	                 NormSaved) each function has 4 parameters or less.
 //	gpt/internal/model.go  Config, the parameter layout (TensorSpecs: 16 tensors in
-//	                 one flat block), the activations, New(), Forward(), Backward(),
-//	                 ClipGradNorm(), Update() (AdamW), InitWeights(), CropBlockSize(),
-//	                 Logits(), SetThreads(), Threads(). There are no global variables.
+//	                 one flat block), the activations, New(), Close(), Forward(),
+//	                 Backward(), ClipGradNorm(), Update() (AdamW), InitWeights(),
+//	                 CropBlockSize(), Logits(), SetThreads(), Threads(). There are no
+//	                 global variables.
 //	gpt/internal/checkpoint.go  Save() and Load() of a model file: a 256-byte header
 //	                 (the size of the model, the data set name, iter_num,
 //	                 best_val_loss), the parameters and, as an option, the AdamW

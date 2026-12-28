@@ -135,7 +135,12 @@ func TensorKind(i int, kind algo.QKind) algo.QKind {
 //   - 2026-12-19 10:31: initial creation
 //   - 2026-12-22 21:28: wte in Q8_0 for Q4_0 and Q1_0, and an own Team for CropBlockSize
 //   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
+//   - 2026-12-28 10:00: ErrState for a closed model; Close the model of the new tensors
 func (m *GPT) Quantize(kind algo.QKind) error {
+	if err := CheckModel(m); err != nil {
+		return err
+	}
+
 	var q [NumTensors]*algo.QMatrix
 
 	for _, i := range QuantTensors() {
@@ -164,6 +169,10 @@ func (m *GPT) Quantize(kind algo.QKind) error {
 	}
 
 	m.sizes, m.mem, m.p, m.quant = out.sizes, out.mem, out.p, out.quant
+
+	if err := out.Close(); err != nil {
+		return err
+	}
 
 	var none Params
 

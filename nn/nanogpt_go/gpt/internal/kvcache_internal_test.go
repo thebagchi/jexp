@@ -41,6 +41,7 @@ func CacheModel(t *testing.T, kind algo.QKind) *GPT {
 	t.Helper()
 
 	m := must.Get(New(QuantConfig())).Of(t)
+	must.Close(t, m)
 	m.InitWeights(7)
 
 	if kind != 0 {
@@ -349,6 +350,7 @@ func TestCacheQ8AfterEval(t *testing.T) {
 	t.Parallel()
 
 	m := must.Get(New(QuantConfig())).Of(t)
+	must.Close(t, m)
 	m.InitWeights(7)
 
 	if err := m.Apply(NewExec().WithThreads(1).WithCacheQ8(true)); err != nil {

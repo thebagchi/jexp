@@ -118,6 +118,8 @@ func LoadEnvModel(t *testing.T) (*gpt.GPT, []int32) {
 		t.Fatal(err)
 	}
 
+	must.Close(t, m)
+
 	m.Eval()
 
 	var ids []int32

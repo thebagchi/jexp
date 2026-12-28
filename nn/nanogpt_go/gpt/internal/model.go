@@ -167,10 +167,12 @@ type GradActs struct {
 //   - 2026-12-22 22:23: KV cache for Generate
 //   - 2026-12-28 00:30: the rows of each layer of the quantized tensors (qrows)
 //   - 2026-12-28 08:30: back (Backward only after a Forward with targets)
+//   - 2026-12-28 10:00: cleanup (Close stops the cleanup of the garbage collector)
 type GPT struct {
 	cfg     Config
 	sizes   [NumTensors]int
 	workers Pool
+	cleanup runtime.Cleanup
 	mem     []float32
 	grad    []float32
 	m, v    []float32
@@ -226,18 +228,22 @@ type LayerActs struct {
 }
 
 // New makes a model with all parameters set to zero. It gives ErrInput for a size of cfg
-// less than 1, or an n_embd that is not a multiple of n_head.
+// less than 1, or an n_embd that is not a multiple of n_head. Call Close when you do not
+// need the model.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-28 08:30: an error for a wrong use, not a panic
+//   - 2026-12-28 10:00: Close
 func New(cfg Config) (*GPT, error) {
 	return NewSized(cfg, TensorSizes(cfg))
 }
 
 // NewSized makes a model with float32 tensors of these sizes, set to zero (a quantized
-// tensor has the size 0). It gives the error of CheckConfig.
+// tensor has the size 0). It gives the error of CheckConfig. Call Close when you do not
+// need the model; the garbage collector also stops the goroutines of a model that nobody
+// uses, but later.
 //
 // Benchmark: BenchmarkNew.
 //
@@ -245,6 +251,7 @@ func New(cfg Config) (*GPT, error) {
 //   - 2026-12-19 10:31: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-28 08:30: an error for a wrong use, not a panic
+//   - 2026-12-28 10:00: Close
 func NewSized(cfg Config, sizes [NumTensors]int) (*GPT, error) {
 	if err := CheckConfig(cfg); err != nil {
 		return nil, err
@@ -259,11 +266,32 @@ func NewSized(cfg Config, sizes [NumTensors]int) (*GPT, error) {
 	m.cfg = cfg
 	m.sizes = sizes
 	m.workers = NewPool(runtime.NumCPU(), algo.AllKernels()[0])
-	runtime.AddCleanup(m, (*Team).Stop, m.workers.team)
+	m.cleanup = runtime.AddCleanup(m, (*Team).Stop, m.workers.team)
 	m.mem = make([]float32, total)
 	m.p = NewParams(m.mem, m.sizes)
 
 	return m, nil
+}
+
+// Close stops the goroutines of the model and frees its memory. After Close the model is
+// as the zero GPT: each method that can fail gives ErrState. Close can be called more than
+// one time; it always gives nil.
+//
+// Revisions:
+//   - 2026-12-28 10:00: initial creation
+func (m *GPT) Close() error {
+	if m == nil || m.workers.team == nil {
+		return nil
+	}
+
+	m.cleanup.Stop()
+	m.workers.team.Stop()
+
+	var closed GPT
+
+	*m = closed
+
+	return nil
 }
 
 // ParamCount gives the number of floats in all parameter tensors of a config.
@@ -403,11 +431,16 @@ func (m *GPT) NumParams() int {
 }
 
 // SetThreads sets the number of goroutines of the kernels; a value less than 1 means one
-// goroutine for each CPU.
+// goroutine for each CPU. On a closed model (or the zero GPT) it does nothing.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 10:00: nothing on a closed model (no Team)
 func (m *GPT) SetThreads(n int) {
+	if m.workers.team == nil {
+		return
+	}
+
 	if n < 1 {
 		n = runtime.NumCPU()
 	}
@@ -812,13 +845,15 @@ func (m *GPT) Update(opt AdamW) error {
 
 // CropBlockSize gives a copy of the model with a shorter context: it keeps only the
 // first rows of wpe, as crop_block_size in model.py. It gives ErrInput for a blockSize
-// less than 1 or more than the block_size of m.
+// less than 1 or more than the block_size of m. The copy has its own goroutines: Close it
+// as well as m.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-22 21:28: wte in Q8_0 for Q4_0 and Q1_0, and an own Team for CropBlockSize
 //   - 2026-12-28 08:30: an error for a wrong use, not a panic
+//   - 2026-12-28 10:00: Close
 func (m *GPT) CropBlockSize(blockSize int) (*GPT, error) {
 	if err := CheckModel(m); err != nil {
 		return nil, err

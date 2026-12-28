@@ -1,11 +1,14 @@
 // Package must stops a test or a benchmark at an error of the code under test, so that a
-// test can use a function with an error result in an expression. Only tests import it.
+// test can use a function with an error result in an expression; Close closes a value at
+// the end of the test. Only tests import it.
 //
 // Revisions:
 //   - 2026-12-28 08:30: initial creation
+//   - 2026-12-28 10:00: Close
 package must
 
 import (
+	"io"
 	"testing"
 )
 
@@ -63,4 +66,20 @@ func OK(tb testing.TB, err error) {
 	if err != nil {
 		tb.Fatal(err)
 	}
+}
+
+// Close closes c at the end of the test tb (tb.Cleanup); the error of Close is ignored.
+//
+// Example:
+//
+//	m := must.Get(gpt.New(cfg)).Of(t)
+//	must.Close(t, m)
+//
+// Revisions:
+//   - 2026-12-28 10:00: initial creation
+func Close(tb testing.TB, c io.Closer) {
+	tb.Helper()
+	tb.Cleanup(func() {
+		_ = c.Close()
+	})
 }

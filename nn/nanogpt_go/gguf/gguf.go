@@ -108,6 +108,8 @@ func Open(path string) (*File, error) {
 //		return err
 //	}
 //
+//	defer model.Close()
+//
 //	model.Eval()
 //
 //	ids, err := vocab.Encode("Hello, I am a language model,")
@@ -121,6 +123,7 @@ func Open(path string) (*File, error) {
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-28 10:00: Close in the example
 func Load(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
 	return internal.Load(path)
 }
@@ -135,6 +138,8 @@ func Load(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
 //		return err
 //	}
 //
+//	defer model.Close()
+//
 //	opt := gguf.NewExportOptions("gpt2-q8_0.gguf").WithType(gguf.TypeQ8_0)
 //	if err := gguf.Export(model, vocab, opt); err != nil {
 //		return err
@@ -142,6 +147,7 @@ func Load(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
 //
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
+//   - 2026-12-28 10:00: Close in the example
 func LoadFloat(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
 	return internal.LoadFloat(path)
 }
@@ -158,10 +164,13 @@ func LoadFloat(path string) (*gpt.GPT, *tokenizer.Vocab, error) {
 //		return err
 //	}
 //
+//	defer model.Close()
+//
 //	fmt.Println(model.Quantized(), vocab.Size())
 //
 // Revisions:
 //   - 2026-12-21 21:09: initial creation
+//   - 2026-12-28 10:00: Close in the example
 func NewLoadOptions(path string) LoadOptions {
 	return internal.NewLoadOptions(path)
 }
@@ -177,10 +186,13 @@ func NewLoadOptions(path string) LoadOptions {
 //		return err
 //	}
 //
+//	defer model.Close()
+//
 //	fmt.Println(model.Quantized()) // false
 //
 // Revisions:
 //   - 2026-12-21 21:09: initial creation
+//   - 2026-12-28 10:00: Close in the example
 func LoadWith(opt LoadOptions) (*gpt.GPT, *tokenizer.Vocab, error) {
 	return internal.LoadWith(opt)
 }
@@ -194,6 +206,8 @@ func LoadWith(opt LoadOptions) (*gpt.GPT, *tokenizer.Vocab, error) {
 //		return err
 //	}
 //
+//	defer model.Close()
+//
 //	vocab, err := tokenizer.LoadVocab("vocab/gpt2.bin")
 //	if err != nil {
 //		return err
@@ -206,6 +220,7 @@ func LoadWith(opt LoadOptions) (*gpt.GPT, *tokenizer.Vocab, error) {
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
+//   - 2026-12-28 10:00: Close in the example
 func Export(m *gpt.GPT, vocab *tokenizer.Vocab, opt ExportOptions) error {
 	return internal.Export(m, vocab, opt)
 }
@@ -221,6 +236,8 @@ func Export(m *gpt.GPT, vocab *tokenizer.Vocab, opt ExportOptions) error {
 //		return err
 //	}
 //
+//	defer model.Close()
+//
 //	vocab, err := tokenizer.LoadVocab("vocab/shakespeare_char.bin")
 //	if err != nil {
 //		return err
@@ -234,6 +251,7 @@ func Export(m *gpt.GPT, vocab *tokenizer.Vocab, opt ExportOptions) error {
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
+//   - 2026-12-28 10:00: Close in the example
 func NewExportOptions(out string) ExportOptions {
 	return internal.NewExportOptions(out)
 }

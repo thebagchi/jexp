@@ -29,6 +29,7 @@ func TestEvalMode(t *testing.T) {
 	const batch, seqLen = 5, 3
 
 	m := must.Get(New(SmallConfig())).Of(t)
+	must.Close(t, m)
 	m.InitWeights(3)
 
 	rng := rand.New(rand.NewPCG(1, 2))

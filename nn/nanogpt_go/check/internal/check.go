@@ -359,6 +359,7 @@ func (d *Data) CheckSizes() error {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 08:30: the errors of the model
+//   - 2026-12-28 10:00: Close the model
 func (c *Checker) RunFile(path string) error {
 	d, err := ReadFile(path)
 	if err != nil {
@@ -371,6 +372,10 @@ func (c *Checker) RunFile(path string) error {
 	if err != nil {
 		return fmt.Errorf("check: %w", err)
 	}
+
+	defer func() {
+		_ = m.Close()
+	}()
 
 	if err := m.Apply(c.ex); err != nil {
 		return fmt.Errorf("check: %w", err)

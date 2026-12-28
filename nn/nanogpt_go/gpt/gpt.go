@@ -7,10 +7,12 @@ import (
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
-// GPT is a model: the parameters, the activations and the optimizer state.
+// GPT is a model: the parameters, the activations and the optimizer state. It has its own
+// goroutines: call Close when you do not need the model.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 10:00: Close
 type GPT = internal.GPT
 
 // Config is the size of a model, as GPTConfig in model.py.
@@ -98,12 +100,15 @@ const (
 //		return err
 //	}
 //
+//	defer model.Close()
+//
 //	model.InitWeights(1337)
 //	fmt.Println(model.NumParams(), "parameters")
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 08:30: an error for a wrong config, not a panic
+//   - 2026-12-28 10:00: Close in the example
 func New(cfg Config) (*GPT, error) {
 	return internal.New(cfg)
 }
@@ -117,10 +122,13 @@ func New(cfg Config) (*GPT, error) {
 //		return err
 //	}
 //
+//	defer model.Close()
+//
 //	fmt.Println(info.Dataset(), model.Config().VocabSize())
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 10:00: Close in the example
 func Load(path string) (*GPT, Info, error) {
 	return internal.Load(path)
 }
@@ -140,10 +148,13 @@ func Load(path string) (*GPT, Info, error) {
 //		return err
 //	}
 //
+//	defer model.Close()
+//
 //	fmt.Println(model.Threads(), info.HasOptimizer()) // 4 false
 //
 // Revisions:
 //   - 2026-12-21 21:29: initial creation
+//   - 2026-12-28 10:00: Close in the example
 func NewLoadOptions(path string) LoadOptions {
 	return internal.NewLoadOptions(path)
 }
@@ -160,10 +171,13 @@ func NewLoadOptions(path string) LoadOptions {
 //		return err
 //	}
 //
+//	defer model.Close()
+//
 //	model.Eval()
 //
 // Revisions:
 //   - 2026-12-21 21:29: initial creation
+//   - 2026-12-28 10:00: Close in the example
 func LoadWith(opt LoadOptions) (*GPT, Info, error) {
 	return internal.LoadWith(opt)
 }
@@ -193,6 +207,8 @@ func NewConfig(blockSize, vocabSize int) Config {
 //		return err
 //	}
 //
+//	defer model.Close()
+//
 //	info := gpt.NewInfo("shakespeare_char").
 //		WithProgress(5000, 1.47). // iteration, best validation loss
 //		WithOptimizer()
@@ -202,6 +218,7 @@ func NewConfig(blockSize, vocabSize int) Config {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 10:00: Close in the example
 func NewInfo(dataset string) Info {
 	return internal.NewInfo(dataset)
 }
@@ -216,12 +233,15 @@ func NewInfo(dataset string) Info {
 //		return err
 //	}
 //
+//	defer model.Close()
+//
 //	if err := model.Apply(gpt.NewExec().WithThreads(4).WithKernels("go")); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 10:00: Close in the example
 func NewExec() Exec {
 	return internal.NewExec()
 }
@@ -235,6 +255,8 @@ func NewExec() Exec {
 //	if err != nil {
 //		return err
 //	}
+//
+//	defer model.Close()
 //
 //	model.InitWeights(1337)
 //
@@ -264,6 +286,7 @@ func NewExec() Exec {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 10:00: Close in the example
 func NewAdamW(lr float64) AdamW {
 	return internal.NewAdamW(lr)
 }
@@ -277,6 +300,8 @@ func NewAdamW(lr float64) AdamW {
 //	if err != nil {
 //		return err
 //	}
+//
+//	defer model.Close()
 //
 //	model.Eval()
 //
@@ -294,6 +319,7 @@ func NewAdamW(lr float64) AdamW {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 10:00: Close in the example
 func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 	return internal.NewGenerateOptions(rng)
 }
@@ -401,10 +427,13 @@ func KernelNames() []string {
 //		return err
 //	}
 //
+//	defer model.Close()
+//
 //	fmt.Println(model.Quantized()) // true
 //
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
+//   - 2026-12-28 10:00: Close in the example
 func NewQuantized(cfg Config, q [NumTensors]*algo.QMatrix) (*GPT, error) {
 	return internal.NewQuantized(cfg, q)
 }

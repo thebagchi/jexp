@@ -176,6 +176,7 @@ func RunArgs(args []string, ex gpt.Exec) error {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 08:30: the errors of the model
+//   - 2026-12-28 10:00: Close the model
 func Run(opt Options, ex gpt.Exec) error {
 	if err := Validate(&opt); err != nil {
 		return err
@@ -185,6 +186,10 @@ func Run(opt Options, ex gpt.Exec) error {
 	if err != nil {
 		return fmt.Errorf("bench: %w", err)
 	}
+
+	defer func() {
+		_ = m.Close()
+	}()
 
 	m.InitWeights(DefSeed)
 

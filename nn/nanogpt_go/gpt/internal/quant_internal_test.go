@@ -42,6 +42,7 @@ func DecodedTwin(tb testing.TB, q *GPT) *GPT {
 	tb.Helper()
 
 	m := must.Get(New(q.cfg)).Of(tb)
+	must.Close(tb, m)
 
 	for i, t := range m.p.tensors {
 		qt := q.quant[i]
@@ -68,6 +69,7 @@ func QuantPair(t *testing.T, kind algo.QKind) (*GPT, *GPT) {
 	t.Helper()
 
 	q := must.Get(New(QuantConfig())).Of(t)
+	must.Close(t, q)
 	q.InitWeights(5)
 
 	if err := q.Quantize(kind); err != nil {
@@ -308,6 +310,8 @@ func TestCropQuantized(t *testing.T) {
 		x = []int32{4, 5, 6}
 	)
 
+	must.Close(t, c)
+
 	must.Get(q.Forward(x, nil, 1, len(x))).Of(t)
 	want := slices.Clone(q.Logits()[:67])
 
@@ -328,11 +332,14 @@ func TestCropTeam(t *testing.T) {
 	t.Parallel()
 
 	m := must.Get(New(QuantConfig())).Of(t)
+	must.Close(t, m)
+
 	if err := m.Apply(NewExec().WithThreads(3).WithIntDot(true)); err != nil {
 		t.Fatal(err)
 	}
 
 	c := must.Get(m.CropBlockSize(8)).Of(t)
+	must.Close(t, c)
 
 	if c.workers.team == m.workers.team {
 		t.Error("the cropped model uses the Team of the model")
@@ -367,6 +374,7 @@ func BenchmarkQuantForward(b *testing.B) {
 
 	for _, kind := range []algo.QKind{0, algo.QKindQ8, algo.QKindQ4, algo.QKindQ1} {
 		m := must.Get(New(cfg)).Of(b)
+		must.Close(b, m)
 		m.InitWeights(1)
 
 		name := "f32"

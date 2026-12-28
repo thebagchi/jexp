@@ -239,6 +239,7 @@ func LoadWith(opt LoadOptions) (*GPT, Info, error) {
 //
 // Revisions:
 //   - 2026-12-21 21:29: initial creation
+//   - 2026-12-28 10:00: Close the model on an error
 func ReadModel(f *os.File, opt LoadOptions) (*GPT, Info, error) {
 	var info Info
 
@@ -267,7 +268,7 @@ func ReadModel(f *os.File, opt LoadOptions) (*GPT, Info, error) {
 	}
 
 	if err := m.Apply(opt.exec); err != nil {
-		return nil, info, err
+		return nil, info, errors.Join(err, m.Close())
 	}
 
 	info = h.Info()
@@ -278,7 +279,11 @@ func ReadModel(f *os.File, opt LoadOptions) (*GPT, Info, error) {
 		m.step = int(h.step)
 	}
 
-	return m, info, ReadState(m, f, info)
+	if err := ReadState(m, f, info); err != nil {
+		return nil, info, errors.Join(err, m.Close())
+	}
+
+	return m, info, nil
 }
 
 // Save writes the model to path: first to a temporary file in the same folder, then it
@@ -288,7 +293,12 @@ func ReadModel(f *os.File, opt LoadOptions) (*GPT, Info, error) {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-28 08:00: the file through a temporary file (fileio)
+//   - 2026-12-28 10:00: ErrState for a closed model (CheckModel)
 func (m *GPT) Save(path string, info Info) error {
+	if err := CheckModel(m); err != nil {
+		return err
+	}
+
 	if m.Quantized() {
 		return fmt.Errorf("%w: a model file has float32 tensors only", ErrQuantized)
 	}

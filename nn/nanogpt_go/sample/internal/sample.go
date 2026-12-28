@@ -277,6 +277,7 @@ func RunArgs(args []string, ex gpt.Exec) error {
 //   - 2026-12-28 03:00: the size of the context (ctx_size)
 //   - 2026-12-28 05:00: the context shift (ctx_shift)
 //   - 2026-12-28 08:30: the errors of the model
+//   - 2026-12-28 10:00: Close the model
 func Run(opt Options, ex gpt.Exec) error {
 	if err := Validate(&opt); err != nil {
 		return err
@@ -286,6 +287,10 @@ func Run(opt Options, ex gpt.Exec) error {
 	if err != nil {
 		return fmt.Errorf("sample: %w", err)
 	}
+
+	defer func() {
+		_ = m.Close()
+	}()
 
 	if err := m.Apply(ex); err != nil {
 		return fmt.Errorf("sample: %w", err)
@@ -330,6 +335,7 @@ func Run(opt Options, ex gpt.Exec) error {
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
 //   - 2026-12-21 21:29: read the model file in parts, on several cores
+//   - 2026-12-28 10:00: Close the model on an error
 func LoadModel(opt *Options, ex gpt.Exec) (*gpt.GPT, *tokenizer.Vocab, error) {
 	var (
 		m       *gpt.GPT
@@ -359,14 +365,17 @@ func LoadModel(opt *Options, ex gpt.Exec) (*gpt.GPT, *tokenizer.Vocab, error) {
 	}
 
 	if err := QuantizeModel(m, opt.quant); err != nil {
-		return nil, nil, err
+		return nil, nil, errors.Join(err, m.Close())
 	}
 
 	if vocab == nil || opt.vocab != "" {
 		vocab, err = tokenizer.LoadVocab(tokenizer.VocabPath(opt.vocab, dataset))
+		if err != nil {
+			return nil, nil, errors.Join(err, m.Close())
+		}
 	}
 
-	return m, vocab, err //nolint:wrapcheck // Run adds the command name
+	return m, vocab, nil
 }
 
 // Validate checks the ranges of the options.

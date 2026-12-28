@@ -133,6 +133,7 @@ func TestThreads(t *testing.T) {
 		m     = must.Get(gpt.New(cfg)).Of(t)
 	)
 
+	must.Close(t, m)
 	m.InitWeights(1)
 
 	for _, typ := range ExportTypes() {
@@ -202,6 +203,8 @@ func LoadTensors(t *testing.T, opt LoadOptions) [][]float32 {
 	if err != nil {
 		t.Fatal(err)
 	}
+
+	must.Close(t, m)
 
 	return ModelTensors(m)
 }

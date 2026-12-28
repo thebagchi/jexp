@@ -170,6 +170,7 @@ func RunArgs(args []string, ex gpt.Exec) error {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 17:32: Add the exact evaluation and the encode command
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-28 10:00: Trainer.Close closes the model
 func Run(opt Options, ex gpt.Exec) error {
 	if err := Validate(&opt); err != nil {
 		return fmt.Errorf("train: %w", err)
@@ -195,7 +196,9 @@ func Run(opt Options, ex gpt.Exec) error {
 		t.Printf("note: %s\n", note)
 	}
 
-	defer t.Close()
+	defer func() {
+		_ = t.Close()
+	}()
 
 	if err := t.Setup(ex); err != nil {
 		return fmt.Errorf("train: %w", err)
@@ -331,6 +334,8 @@ func (t *Trainer) InitModel(ex gpt.Exec) error {
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-21 21:29: read the model file in parts, on several cores
 //   - 2026-12-28 08:30: the errors of the model
+//   - 2026-12-28 10:00: the model in t at once (Trainer.Close closes it); Close the model
+//     that CropBlockSize copies
 func (t *Trainer) LoadModel(ex gpt.Exec) error {
 	var (
 		s      = &t.s
@@ -352,6 +357,8 @@ func (t *Trainer) LoadModel(ex gpt.Exec) error {
 		return fmt.Errorf("init_from: %w", err)
 	}
 
+	t.m = m
+
 	if resume {
 		t.iterNum, t.bestVal = info.IterNum(), float64(info.BestValLoss())
 	}
@@ -367,12 +374,17 @@ func (t *Trainer) LoadModel(ex gpt.Exec) error {
 	case s.blockSize < cfg.BlockSize():
 		t.Printf("crop the block size from %d to %d\n", cfg.BlockSize(), s.blockSize)
 		// CropBlockSize does not copy the AdamW state
-		if m, err = m.CropBlockSize(s.blockSize); err != nil {
+		crop, err := m.CropBlockSize(s.blockSize)
+		if err != nil {
+			return fmt.Errorf("init_from: %w", err)
+		}
+
+		t.m = crop
+
+		if err := m.Close(); err != nil {
 			return fmt.Errorf("init_from: %w", err)
 		}
 	}
-
-	t.m = m
 
 	return nil
 }
@@ -631,19 +643,25 @@ func (t *Trainer) Printf(format string, args ...any) {
 	}
 }
 
-// Close closes the token files.
+// Close closes the token files and the model. It gives the first error of the token
+// files.
 //
 // No benchmark: it closes the 2 token files.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
-func (t *Trainer) Close() {
+//   - 2026-12-28 10:00: Close the model; the error of the token files
+func (t *Trainer) Close() error {
+	errs := []error{t.m.Close()}
+
 	for _, split := range t.splits {
 		if split != nil {
-			_ = split.Close()
+			errs = append(errs, split.Close())
 		}
 	}
+
+	return errors.Join(errs...)
 }
 
 // SeedOf gives the seed as uint64; settings.validate makes sure that it is 0 or more.

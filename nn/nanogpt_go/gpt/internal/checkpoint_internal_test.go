@@ -30,6 +30,7 @@ func TestSaveLoad(t *testing.T) {
 	t.Parallel()
 
 	m := must.Get(New(SmallConfig())).Of(t)
+	must.Close(t, m)
 	m.InitWeights(7)
 	m.m = make([]float32, len(m.mem))
 	m.v = make([]float32, len(m.mem))
@@ -54,6 +55,8 @@ func TestSaveLoad(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+
+	must.Close(t, got)
 
 	switch {
 	case info != want:
@@ -82,6 +85,7 @@ func TrainedModel(tb testing.TB) *GPT {
 	tb.Helper()
 
 	m := must.Get(New(NewConfig(64, 1000).WithLayers(2, 4, 128).WithBias(true))).Of(tb)
+	must.Close(tb, m)
 	m.InitWeights(7)
 	m.m, m.v, m.step = slices.Clone(m.mem), slices.Clone(m.mem), 42
 
@@ -127,6 +131,7 @@ func TestLoadWith(t *testing.T) {
 		path = filepath.Join(t.TempDir(), "ckpt.bin")
 	)
 
+	must.Close(t, bare)
 	copy(bare.mem, m.mem)
 
 	if err := m.Save(path, NewInfo("test").WithOptimizer()); err != nil {
@@ -144,6 +149,8 @@ func TestLoadWith(t *testing.T) {
 			t.Fatal(err)
 		}
 
+		must.Close(t, got)
+
 		if got.Threads() != threads || got.Kernels() != "go" {
 			t.Errorf("%d threads, kernels %s", got.Threads(), got.Kernels())
 		}
@@ -154,6 +161,8 @@ func TestLoadWith(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+
+		must.Close(t, got)
 
 		CheckLoaded(t, bare, got, info)
 	}
@@ -166,10 +175,13 @@ func TestLoadWith(t *testing.T) {
 func TestLoadKernels(t *testing.T) {
 	t.Parallel()
 
-	path := filepath.Join(t.TempDir(), "ckpt.bin")
-	if err := must.Get(New(SmallConfig())).Of(t).Save(path, NewInfo("test")); err != nil {
-		t.Fatal(err)
-	}
+	var (
+		path = filepath.Join(t.TempDir(), "ckpt.bin")
+		m    = must.Get(New(SmallConfig())).Of(t)
+	)
+
+	must.Close(t, m)
+	must.OK(t, m.Save(path, NewInfo("test")))
 
 	opt := NewLoadOptions(path).WithExec(NewExec().WithKernels("no such set"))
 	if _, _, err := LoadWith(opt); err == nil {
@@ -185,10 +197,13 @@ func TestLoadKernels(t *testing.T) {
 func TestDamagedFile(t *testing.T) {
 	t.Parallel()
 
-	path := filepath.Join(t.TempDir(), "ckpt.bin")
-	if err := must.Get(New(SmallConfig())).Of(t).Save(path, NewInfo("test")); err != nil {
-		t.Fatal(err)
-	}
+	var (
+		path = filepath.Join(t.TempDir(), "ckpt.bin")
+		m    = must.Get(New(SmallConfig())).Of(t)
+	)
+
+	must.Close(t, m)
+	must.OK(t, m.Save(path, NewInfo("test")))
 
 	good, err := os.ReadFile(path)
 	if err != nil {

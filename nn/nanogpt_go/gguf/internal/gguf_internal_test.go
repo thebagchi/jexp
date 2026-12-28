@@ -334,6 +334,8 @@ func TestModel(t *testing.T) {
 				WithBias(bias)
 			m = must.Get(gpt.New(cfg)).Of(t)
 		)
+
+		must.Close(t, m)
 		m.InitWeights(1)
 
 		for i := range m.Params() { // biases that are not zero
@@ -349,6 +351,8 @@ func TestModel(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+
+		must.Close(t, got)
 
 		if got.Config() != cfg || !reflect.DeepEqual(got.Params(), m.Params()) {
 			t.Errorf("bias %v: the model is not the same: %+v", bias, got.Config())
@@ -376,6 +380,7 @@ func TestQuantModel(t *testing.T) {
 		m     = must.Get(gpt.New(cfg)).Of(t)
 	)
 
+	must.Close(t, m)
 	m.InitWeights(2)
 
 	for _, typ := range []Type{TypeQ8_0, TypeQ4_0, TypeQ1_0} {
@@ -389,10 +394,14 @@ func TestQuantModel(t *testing.T) {
 			t.Fatal(err)
 		}
 
+		must.Close(t, q)
+
 		f, _, err := LoadFloat(path)
 		if err != nil {
 			t.Fatal(err)
 		}
+
+		must.Close(t, f)
 
 		if !q.Quantized() || f.Quantized() {
 			t.Fatalf("%v: quantized %v, float %v", typ, q.Quantized(), f.Quantized())

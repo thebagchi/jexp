@@ -546,6 +546,7 @@ func NoQuants(*File, gpt.Config) ([gpt.NumTensors]*algo.QMatrix, error) {
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
+//   - 2026-12-28 10:00: Close the model on an error
 func LoadWith(opt LoadOptions) (*gpt.GPT, *tokenizer.Vocab, error) {
 	g, err := Open(opt.path)
 	if err != nil {
@@ -565,7 +566,7 @@ func LoadWith(opt LoadOptions) (*gpt.GPT, *tokenizer.Vocab, error) {
 
 	vocab, err := LoadVocab(g)
 	if err != nil {
-		return nil, nil, fmt.Errorf("%s: %w", opt.path, err)
+		return nil, nil, fmt.Errorf("%s: %w", opt.path, errors.Join(err, m.Close()))
 	}
 
 	return m, vocab, nil
@@ -576,6 +577,7 @@ func LoadWith(opt LoadOptions) (*gpt.GPT, *tokenizer.Vocab, error) {
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-28 10:00: Close the model on an error
 func LoadModel(g *File, read QuantReader) (*gpt.GPT, error) {
 	cfg, err := ModelConfig(g)
 	if err != nil {
@@ -600,11 +602,11 @@ func LoadModel(g *File, read QuantReader) (*gpt.GPT, error) {
 	}
 
 	if err := ReadTensors(g, m); err != nil {
-		return nil, err
+		return nil, errors.Join(err, m.Close())
 	}
 
 	if err := CheckOutput(g); err != nil {
-		return nil, err
+		return nil, errors.Join(err, m.Close())
 	}
 
 	return m, nil

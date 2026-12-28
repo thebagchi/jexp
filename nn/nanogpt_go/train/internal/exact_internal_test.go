@@ -43,6 +43,7 @@ func TestExactLoss(t *testing.T) {
 	tr.s = Defaults()
 	tr.s.blockSize, tr.s.batchSize = ExactBlock, ExactBatch
 	tr.m = must.Get(gpt.New(gpt.NewConfig(ExactBlock, ExactVocab).WithLayers(1, 2, 4))).Of(t)
+	must.Close(t, tr.m)
 	tr.m.InitWeights(1)
 	tr.ex, tr.ey = make([]int32, ExactBatch*ExactBlock), make([]int32, ExactBatch*ExactBlock)
 	tr.tokenBytes = []int{0, 1, 2, 3, 1, 2, 3, 1, 2} // token 0 is a special token

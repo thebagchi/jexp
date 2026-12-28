@@ -171,6 +171,7 @@ func ParseOptions(args []string) (Options, error) {
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
 //   - 2026-12-21 21:29: read the model file in parts, on several cores
+//   - 2026-12-28 10:00: Close the model
 func Run(opt Options) error {
 	typ, err := ParseType(opt.typ)
 	if err != nil {
@@ -183,6 +184,10 @@ func Run(opt Options) error {
 	if err != nil {
 		return fmt.Errorf("gguf: %w", err)
 	}
+
+	defer func() {
+		_ = m.Close()
+	}()
 
 	vocab, err := tokenizer.LoadVocab(tokenizer.VocabPath(opt.vocab, info.Dataset()))
 	if err != nil {

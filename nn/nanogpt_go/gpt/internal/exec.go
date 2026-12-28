@@ -39,7 +39,12 @@ func KernelNames() []string {
 //   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
 //   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 //   - 2026-12-27 06:00: the Q8 KV cache
+//   - 2026-12-28 10:00: ErrState for a closed model (CheckModel)
 func (m *GPT) Apply(e Exec) error {
+	if err := CheckModel(m); err != nil {
+		return err
+	}
+
 	m.SetThreads(e.threads)
 
 	k, err := algo.FindKernels(e.kernels)
@@ -81,10 +86,16 @@ func PackQuant(m *GPT) {
 	}
 }
 
-// Kernels gives the name of the kernel set of the model.
+// Kernels gives the name of the kernel set of the model; "" for a closed model (or the zero
+// GPT).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 10:00: "" for a closed model
 func (m *GPT) Kernels() string {
+	if m.workers.kern == nil {
+		return ""
+	}
+
 	return m.workers.kern.Name()
 }

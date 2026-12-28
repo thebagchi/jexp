@@ -158,6 +158,7 @@ func BenchModel(tb testing.TB, v *tokenizer.Vocab) *gpt.GPT {
 	m := must.Get(gpt.New(gpt.NewConfig(BenchContext, v.Size()).
 		WithLayers(BenchLayers, BenchHeads, BenchEmbd).
 		WithBias(true))).Of(tb)
+	must.Close(tb, m)
 	m.InitWeights(1)
 
 	return m
@@ -279,9 +280,12 @@ func BenchmarkLoad(b *testing.B) {
 				b.SetBytes(size)
 
 				for b.Loop() {
-					if _, _, err := load(path); err != nil {
+					m, _, err := load(path)
+					if err != nil {
 						b.Fatal(err)
 					}
+
+					must.OK(b, m.Close())
 				}
 			})
 		}
@@ -312,6 +316,7 @@ func BenchmarkThreads(b *testing.B) {
 		dir = b.TempDir()
 	)
 
+	must.Close(b, m)
 	m.InitWeights(1)
 
 	for _, typ := range []Type{TypeF16, TypeQ8_0} {
@@ -343,9 +348,12 @@ func BenchmarkThreads(b *testing.B) {
 				b.SetBytes(size)
 
 				for b.Loop() {
-					if _, _, err := LoadWith(load); err != nil {
+					m, _, err := LoadWith(load)
+					if err != nil {
 						b.Fatal(err)
 					}
+
+					must.OK(b, m.Close())
 				}
 			})
 		}

@@ -132,6 +132,7 @@ func (bm BenchModel) Model(tb testing.TB) *GPT {
 	tb.Helper()
 
 	m := must.Get(New(bm.cfg)).Of(tb)
+	must.Close(tb, m)
 	m.InitWeights(1)
 
 	return m
@@ -180,6 +181,7 @@ func BenchmarkNew(b *testing.B) {
 			for b.Loop() {
 				m := must.Get(New(bm.cfg)).Of(b)
 				m.InitWeights(1)
+				must.OK(b, m.Close())
 			}
 		})
 	}
@@ -396,7 +398,8 @@ func BenchmarkCropBlockSize(b *testing.B) {
 			b.SetBytes(int64(ParamCount(bm.cfg) * BytesPerFloat))
 
 			for b.Loop() {
-				_ = must.Get(m.CropBlockSize(bm.cfg.blockSize / 2)).Of(b)
+				c := must.Get(m.CropBlockSize(bm.cfg.blockSize / 2)).Of(b)
+				must.OK(b, c.Close())
 			}
 		})
 	}
@@ -426,9 +429,8 @@ func BenchmarkNewQuantized(b *testing.B) {
 			b.SetBytes(int64(QuantBytes(m)))
 
 			for b.Loop() {
-				if _, err := NewQuantized(bm.cfg, q); err != nil {
-					b.Fatal(err)
-				}
+				out := must.Get(NewQuantized(bm.cfg, q)).Of(b)
+				must.OK(b, out.Close())
 			}
 		})
 	}
@@ -474,9 +476,12 @@ func BenchmarkLoad(b *testing.B) {
 			b.SetBytes(int64(ParamCopies * ParamCount(bm.cfg) * BytesPerFloat))
 
 			for b.Loop() {
-				if _, _, err := Load(path); err != nil {
+				m, _, err := Load(path)
+				if err != nil {
 					b.Fatal(err)
 				}
+
+				must.OK(b, m.Close())
 			}
 		})
 	}
