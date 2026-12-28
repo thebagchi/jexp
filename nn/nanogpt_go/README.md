@@ -533,6 +533,21 @@ The result shows these points:
 - The KV cache needs 36 KiB for each token of the sample (37.7 MB for 1,024 tokens), because it keeps float16 values (see below). Before 2026-12-26, it kept float32 values and needed 72 KiB for each token.
 - After 1,024 tokens, the positions move. Then each new token calculates the full window again, as without the cache.
 
+The `sample` option `--ctx_size=N` sets the number of positions that the model sees, as `-c` of llama.cpp (default 0: the `block_size` of the model, 1,024 for GPT-2).
+The prompt, the activations and the KV cache then use at most N positions. The text is the same as with a model of `block_size` N (`CropBlockSize`).
+We measured `q4_0` with `--int8` on the same Jetson (the mean of 2 runs, 2026-12-28):
+
+| Run | `--ctx_size` | RAM (MB) | Time (s) |
+|---|---|---|---|
+| 16 new tokens after `testdata/readme.txt` (longer than 1,024 tokens) | 1,024 | 377 | 26.2 |
+| | 512 | 296 | 12.6 |
+| | 256 | 261 | 6.6 |
+| 512 new tokens after one token | 1,024 | 236 | 2.6 |
+| | 256 | 331 | 103.2 |
+
+- A prompt that is longer than the context does not use the KV cache: each new token calculates the full window. A smaller context makes this 2 to 4 times faster and needs 80 to 116 MB less RAM, but the model sees less of the prompt.
+- If the text becomes longer than the context, each new token also calculates the full window. With 256 positions, 512 new tokens took 40 times longer than with 1,024 positions, and the buffers for 256 rows needed more RAM.
+
 A long context makes each new token slower. The attention of a new token reads the keys and the values of all earlier positions. After 944 positions, this is 68 MB for each token with float32 values.
 Since 2026-12-26 (commit d533e7b), the KV cache keeps the keys and the values as float16 values, as llama.cpp does by default. This halves the memory of the cache and the bytes that each new token reads.
 The kernel set `go` keeps float32 values, because the conversion in Go costs more time than it saves (`q4_0`, `--int8`: 29 against 34 tokens/s after 880 tokens).

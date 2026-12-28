@@ -296,3 +296,57 @@ func CheckDrawAll(t *testing.T, s Sampler, logits []float32, temp float64) {
 			same)
 	}
 }
+
+// TestGenerateContext checks that Generate with WithContext(n) gives the tokens of the
+// model with block_size n (CropBlockSize): for float32 and Q4_0, prompts shorter and
+// longer than n, and more new tokens than n (the window moves).
+//
+// Revisions:
+//   - 2026-12-28 03:00: initial creation
+func TestGenerateContext(t *testing.T) {
+	t.Parallel()
+
+	for _, kind := range []algo.QKind{0, algo.QKindQ4} {
+		m := CacheModel(t, kind)
+
+		for _, n := range []int{4, 8} {
+			CheckContext(t, m, n)
+		}
+	}
+}
+
+// CheckContext is TestGenerateContext for the context n of m.
+//
+// Revisions:
+//   - 2026-12-28 03:00: initial creation
+func CheckContext(t *testing.T, m *GPT, n int) {
+	t.Helper()
+
+	c := m.CropBlockSize(n)
+	c.Eval()
+
+	for _, plen := range []int{1, 3, 10} {
+		prompt := make([]int32, plen)
+		for i := range prompt {
+			prompt[i] = int32(i*7%61 + 1)
+		}
+
+		var (
+			got  = m.Generate(prompt, ContextOptions().WithContext(n))
+			want = c.Generate(prompt, ContextOptions())
+		)
+
+		if !slices.Equal(got, want) {
+			t.Fatalf("context %d prompt %d: %v, want %v", n, plen, got, want)
+		}
+	}
+}
+
+// ContextOptions gives the options of TestGenerateContext: 20 new tokens, with a new
+// random source of the same seed for each call.
+//
+// Revisions:
+//   - 2026-12-28 03:00: initial creation
+func ContextOptions() GenerateOptions {
+	return NewGenerateOptions(rand.New(rand.NewPCG(3, 4))).WithMaxNewTokens(20)
+}

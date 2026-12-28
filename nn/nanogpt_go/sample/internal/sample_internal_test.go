@@ -13,6 +13,7 @@ import (
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 03:00: ctx_size
 func TestOptions(t *testing.T) {
 	t.Parallel()
 
@@ -37,6 +38,9 @@ func TestOptions(t *testing.T) {
 		{NewOptions("m.bin").WithPrompt("from a file").WithTopK(3).WithSeed(4), []string{
 			"--init_from=m.bin", "--start=FILE:" + file, "--top_k=3", "--seed=4",
 		}},
+		{NewOptions("m.bin").WithContext(256), []string{
+			"--init_from=m.bin", "--ctx_size=256",
+		}},
 	}
 
 	for i, c := range cases {
@@ -55,6 +59,7 @@ func TestOptions(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 03:00: ctx_size
 func TestValidate(t *testing.T) {
 	t.Parallel()
 
@@ -63,6 +68,7 @@ func TestValidate(t *testing.T) {
 		NewOptions("m.bin").WithSamples(-1, 1),
 		NewOptions("m.bin").WithSamples(1, -1),
 		NewOptions("m.bin").WithTopK(-1),
+		NewOptions("m.bin").WithContext(-1),
 	} {
 		if err := Validate(&opt); !errors.Is(err, ErrOption) {
 			t.Errorf("case %d: got %v, want %v", i, err, ErrOption)

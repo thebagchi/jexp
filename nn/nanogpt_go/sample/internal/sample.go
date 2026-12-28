@@ -98,11 +98,13 @@ var (
 )
 
 // Options are the options of sample.py. promptIDs, if it is set, is used in place of prompt.
-// vocab "" stands for the vocabulary of the data set of the model.
+// vocab "" stands for the vocabulary of the data set of the model. ctxSize is the number of
+// positions that the model sees (0: block_size).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-28 03:00: the size of the context (ctxSize)
 type Options struct {
 	model, prompt, vocab           string
 	promptIDs                      []int32
@@ -110,6 +112,7 @@ type Options struct {
 	temperature                    float64
 	seed                           uint64
 	quant                          string
+	ctxSize                        int
 }
 
 // NewOptions gives the options to write text with a model file. All other options have the
@@ -118,6 +121,7 @@ type Options struct {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-28 03:00: the size of the context (ctxSize)
 func NewOptions(model string) Options {
 	return Options{
 		model:        model,
@@ -130,6 +134,7 @@ func NewOptions(model string) Options {
 		temperature:  DefaultTemperature,
 		seed:         DefaultSeed,
 		quant:        "",
+		ctxSize:      0,
 	}
 }
 
@@ -219,6 +224,19 @@ func (o Options) WithQuant(quant string) Options {
 	return o
 }
 
+// WithContext gives o with the number of positions that the model sees, as -c of
+// llama.cpp: a smaller context needs less memory for a long prompt, and a longer text
+// moves the window after n tokens. It must not be more than the block_size of the model.
+// The default 0 is block_size.
+//
+// Revisions:
+//   - 2026-12-28 03:00: initial creation
+func (o Options) WithContext(n int) Options {
+	o.ctxSize = n
+
+	return o
+}
+
 // RunArgs reads the command line arguments and writes the samples.
 //
 // Revisions:
@@ -239,6 +257,7 @@ func RunArgs(args []string, ex gpt.Exec) error {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 00:19: GGUF export and inference
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
+//   - 2026-12-28 03:00: the size of the context (ctx_size)
 func Run(opt Options, ex gpt.Exec) error {
 	if err := Validate(&opt); err != nil {
 		return err
@@ -255,6 +274,11 @@ func Run(opt Options, ex gpt.Exec) error {
 
 	m.Eval() // sampling needs no gradients
 
+	if block := m.Config().BlockSize(); opt.ctxSize > block {
+		return fmt.Errorf("%w: ctx_size %d is more than the block_size %d of the model",
+			ErrOption, opt.ctxSize, block)
+	}
+
 	prompt, err := Prompt(&opt, vocab, m.Config().VocabSize())
 	if err != nil {
 		return fmt.Errorf("sample: %w", err)
@@ -263,7 +287,8 @@ func Run(opt Options, ex gpt.Exec) error {
 	gen := gpt.NewGenerateOptions(rand.New(rand.NewPCG(opt.seed, opt.seed))).
 		WithMaxNewTokens(opt.maxNewTokens).
 		WithTopK(opt.topK).
-		WithTemperature(opt.temperature)
+		WithTemperature(opt.temperature).
+		WithContext(opt.ctxSize)
 
 	return WriteSamples(os.Stdout, opt.numSamples, func() string {
 		return vocab.Decode(m.Generate(prompt, gen))
@@ -324,12 +349,13 @@ func LoadModel(opt *Options, ex gpt.Exec) (*gpt.GPT, *tokenizer.Vocab, error) {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-28 03:00: the size of the context (ctx_size)
 func Validate(opt *Options) error {
 	switch {
 	case opt.temperature <= 0:
 		return fmt.Errorf("%w: temperature must be more than 0", ErrOption)
-	case opt.numSamples < 0 || opt.maxNewTokens < 0 || opt.topK < 0:
-		return fmt.Errorf("%w: num_samples, max_new_tokens and top_k must be >= 0",
+	case opt.numSamples < 0 || opt.maxNewTokens < 0 || opt.topK < 0 || opt.ctxSize < 0:
+		return fmt.Errorf("%w: num_samples, max_new_tokens, top_k, ctx_size must be >= 0",
 			ErrOption)
 	}
 
@@ -374,6 +400,7 @@ func QuantizeModel(m *gpt.GPT, quant string) error {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 00:19: GGUF export and inference
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-28 03:00: the size of the context (ctx_size)
 func ParseOptions(args []string) (Options, error) {
 	var (
 		opt = NewOptions("")
@@ -387,6 +414,7 @@ func ParseOptions(args []string) (Options, error) {
 	fs.IntVar(&opt.topK, "top_k", DefaultTopK, "keep the top_k tokens; 0 keeps all")
 	fs.Uint64Var(&opt.seed, "seed", DefaultSeed, "seed of the random numbers")
 	fs.StringVar(&opt.quant, "quant", "", "weights: as in the file, f32, q8_0, q4_0 or q1_0")
+	fs.IntVar(&opt.ctxSize, "ctx_size", 0, "positions that the model sees (0: block_size)")
 
 	var (
 		outDir   = fs.String("out_dir", "out", "folder of ckpt.bin (init_from=resume)")

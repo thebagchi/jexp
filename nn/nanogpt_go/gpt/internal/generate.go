@@ -26,6 +26,7 @@ const (
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-24 12:30: top k 0 in float32 (DrawAll), WithExactDraw for float64
+//   - 2026-12-28 03:00: the size of the context (WithContext)
 type GenerateOptions struct {
 	// rng selects the tokens; the same seed gives the same text.
 	rng *rand.Rand
@@ -39,6 +40,9 @@ type GenerateOptions struct {
 	// exact draws with top k 0 in float64 (DrawAllExact), with the tokens of the code
 	// before 2026-12-24; the default is float32 (DrawAll).
 	exact bool
+	// context is the number of positions that the model sees (at most block_size);
+	// 0 is block_size.
+	context int
 }
 
 // NewGenerateOptions gives the settings of Generate with the defaults of sample.py. rng
@@ -46,6 +50,7 @@ type GenerateOptions struct {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 03:00: the size of the context (WithContext)
 func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 	return GenerateOptions{
 		rng:          rng,
@@ -53,6 +58,7 @@ func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 		topK:         DefTopK,
 		temperature:  DefTemperature,
 		exact:        false,
+		context:      0,
 	}
 }
 
@@ -75,6 +81,20 @@ func (o GenerateOptions) WithMaxNewTokens(n int) GenerateOptions {
 //   - 2026-12-24 12:30: initial creation
 func (o GenerateOptions) WithExactDraw(exact bool) GenerateOptions {
 	o.exact = exact
+
+	return o
+}
+
+// WithContext gives o with the number of positions that the model sees, as -c of
+// llama.cpp: the prompt, the activations and the KV cache use at most n positions, and a
+// longer text moves the window as after block_size tokens. The model is not changed: the
+// tokens are those of a model with block_size n (CropBlockSize). n = 0 (the default) or
+// n > block_size is block_size.
+//
+// Revisions:
+//   - 2026-12-28 03:00: initial creation
+func (o GenerateOptions) WithContext(n int) GenerateOptions {
+	o.context = n
 
 	return o
 }
@@ -118,9 +138,10 @@ func (o GenerateOptions) WithTemperature(temperature float64) GenerateOptions {
 //   - 2026-12-23 18:51: select the next token on the float32 logits
 //   - 2026-12-24 12:30: top k 0 with RowMax and the ExpScores kernel (DrawAll)
 //   - 2026-12-28 00:30: room for all new tokens in seq (no garbage for each token)
+//   - 2026-12-28 03:00: the size of the context (WithContext)
 func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 	var (
-		block   = m.cfg.blockSize
+		block   = ContextOf(m, opt)
 		vocab   = m.cfg.vocabSize
 		seq     = append(make([]int32, 0, len(prompt)+opt.maxNewTokens), prompt...)
 		sampler = NewSampler(opt.topK, vocab, m.workers.kern)
@@ -132,7 +153,7 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 
 	cached := len(prompt) < block // a full window never uses the cache
 	if cached {
-		m.ResetCache(len(prompt) + opt.maxNewTokens)
+		m.ResetCache(min(len(prompt)+opt.maxNewTokens, block))
 	}
 
 	for range opt.maxNewTokens {
@@ -146,6 +167,19 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 	}
 
 	return seq
+}
+
+// ContextOf gives the number of positions that Generate uses: the context of opt if it is
+// more than 0 and at most block_size, else block_size.
+//
+// Revisions:
+//   - 2026-12-28 03:00: initial creation
+func ContextOf(m *GPT, opt GenerateOptions) int {
+	if opt.context > 0 && opt.context < m.cfg.blockSize {
+		return opt.context
+	}
+
+	return m.cfg.blockSize
 }
 
 // Sampler holds the buffers of SampleToken: the heap of KthLargest, the maxima of the
