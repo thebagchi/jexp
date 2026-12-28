@@ -13,6 +13,7 @@ import (
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gguf"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 )
 
 // The tests of a whole model need a GGUF file, thus they run only when NANOGPT_MODEL
@@ -135,6 +136,16 @@ func LoadEnvModel(t *testing.T) (*gpt.GPT, []int32) {
 	return m, ids
 }
 
+// ModelRun is the test and the model of the measurements of the model tests: a method
+// stops the test at an error of the model.
+//
+// Revisions:
+//   - 2026-12-28 08:30: initial creation
+type ModelRun struct {
+	tb testing.TB
+	m  *gpt.GPT
+}
+
 // EnvExec applies the threads, the kernel set kn ("" for the default), NANOGPT_INT8 and
 // NANOGPT_CACHE to the model.
 //
@@ -186,14 +197,14 @@ func TestModelTokens(t *testing.T) {
 				y = ids[k*LossLength+1 : (k+1)*LossLength+1]
 			)
 
-			sum += float64(m.Forward(x, y, 1, LossLength))
+			sum += float64(must.Get(m.Forward(x, y, 1, LossLength)).Of(t))
 		}
 
 		var (
 			rng = rand.New(rand.NewPCG(1, 2))
 			opt = gpt.NewGenerateOptions(rng).WithMaxNewTokens(TokensNew).
 				WithTopK(EnvInt(t, EnvTopK, 1)).WithTemperature(temp)
-			out = m.Generate(ids[:PromptLen], opt)
+			out = must.Get(m.Generate(ids[:PromptLen], opt)).Of(t)
 		)
 
 		t.Logf("RESULT %s loss %.9f tokens %v", kn, sum/LossWindows,
@@ -220,11 +231,11 @@ func TestModelSpeed(t *testing.T) {
 		eot  = []int32{50256}
 	)
 
-	m.Generate(eot, opt)
+	must.Get(m.Generate(eot, opt)).Of(t)
 
 	start, n := time.Now(), 0
 	for time.Since(start) < secs {
-		m.Generate(eot, opt)
+		must.Get(m.Generate(eot, opt)).Of(t)
 
 		n++
 	}
@@ -241,13 +252,17 @@ func TestModelSpeed(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-26 04:00: initial creation (the README method)
-func ForwardSpeed(m *gpt.GPT, ids []int32, n int, d time.Duration) float64 {
-	m.Forward(ids[:n], nil, 1, n)
+//   - 2026-12-28 08:30: a method of ModelRun (the errors of the model)
+func (r ModelRun) ForwardSpeed(ids []int32, n int, d time.Duration) float64 {
+	r.tb.Helper()
+
+	m := r.m
+	must.Get(m.Forward(ids[:n], nil, 1, n)).Of(r.tb)
 
 	start, k := time.Now(), 0
 	for k < 2 || time.Since(start) < d {
 		at := k % ReadmeStarts
-		m.Forward(ids[at:at+n], nil, 1, n)
+		must.Get(m.Forward(ids[at:at+n], nil, 1, n)).Of(r.tb)
 
 		k++
 	}
@@ -263,14 +278,21 @@ func ForwardSpeed(m *gpt.GPT, ids []int32, n int, d time.Duration) float64 {
 //
 // Revisions:
 //   - 2026-12-26 04:00: initial creation (the README method)
-func WriteSpeed(m *gpt.GPT, ids []int32, n int, d time.Duration) float64 {
-	opt := gpt.NewGenerateOptions(rand.New(rand.NewPCG(1, 2))).WithMaxNewTokens(n)
-	m.Generate(ids[:1], opt)
+//   - 2026-12-28 08:30: a method of ModelRun (the errors of the model)
+func (r ModelRun) WriteSpeed(ids []int32, n int, d time.Duration) float64 {
+	r.tb.Helper()
+
+	var (
+		m   = r.m
+		opt = gpt.NewGenerateOptions(rand.New(rand.NewPCG(1, 2))).WithMaxNewTokens(n)
+	)
+
+	must.Get(m.Generate(ids[:1], opt)).Of(r.tb)
 
 	start, k := time.Now(), 0
 	for k < 2 || time.Since(start) < d {
 		at := k % ReadmeStarts
-		m.Generate(ids[at:at+1], opt)
+		must.Get(m.Generate(ids[at:at+1], opt)).Of(r.tb)
 
 		k++
 	}
@@ -285,11 +307,14 @@ func WriteSpeed(m *gpt.GPT, ids []int32, n int, d time.Duration) float64 {
 //
 // Revisions:
 //   - 2026-12-26 04:00: initial creation (the README method, before only in a scratch file)
+//   - 2026-12-28 08:30: the helpers in ModelRun (the errors of the model)
 //
 //nolint:paralleltest // other tests change the time
 func TestModelReadme(t *testing.T) {
 	m, ids := LoadEnvModel(t)
 	EnvExec(t, m, os.Getenv(EnvKernels))
+
+	run := ModelRun{tb: t, m: m}
 
 	if len(ids) < ReadmeWindows*LossLength+1 {
 		t.Fatalf("%s: %d tokens, need %d", EnvText, len(ids), ReadmeWindows*LossLength+1)
@@ -306,14 +331,14 @@ func TestModelReadme(t *testing.T) {
 			y = ids[k*LossLength+1 : (k+1)*LossLength+1]
 		)
 
-		sum += float64(m.Forward(x, y, 1, LossLength))
+		sum += float64(must.Get(m.Forward(x, y, 1, LossLength)).Of(t))
 	}
 
 	var (
-		one    = ForwardSpeed(m, ids, 1, d)
-		prompt = ForwardSpeed(m, ids, ReadmePrompt, d)
-		short  = WriteSpeed(m, ids, ReadmeWrite, d)
-		long   = WriteSpeed(m, ids, SpeedTokens, d)
+		one    = run.ForwardSpeed(ids, 1, d)
+		prompt = run.ForwardSpeed(ids, ReadmePrompt, d)
+		short  = run.WriteSpeed(ids, ReadmeWrite, d)
+		long   = run.WriteSpeed(ids, SpeedTokens, d)
 	)
 
 	t.Logf("RESULT one %.0f prompt16 %.0f loss %.3f write16 %.0f write128 %.0f",
@@ -327,13 +352,20 @@ func TestModelReadme(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
-func GenerateTime(m *gpt.GPT, prompt []int32, n int, d time.Duration) time.Duration {
-	opt := gpt.NewGenerateOptions(rand.New(rand.NewPCG(1, 2))).WithMaxNewTokens(n)
-	m.Generate(prompt, opt)
+//   - 2026-12-28 08:30: a method of ModelRun (the errors of the model)
+func (r ModelRun) GenerateTime(prompt []int32, n int, d time.Duration) time.Duration {
+	r.tb.Helper()
+
+	var (
+		m   = r.m
+		opt = gpt.NewGenerateOptions(rand.New(rand.NewPCG(1, 2))).WithMaxNewTokens(n)
+	)
+
+	must.Get(m.Generate(prompt, opt)).Of(r.tb)
 
 	start, k := time.Now(), 0
 	for k < 2 || time.Since(start) < d {
-		m.Generate(prompt, opt)
+		must.Get(m.Generate(prompt, opt)).Of(r.tb)
 
 		k++
 	}
@@ -349,11 +381,14 @@ func GenerateTime(m *gpt.GPT, prompt []int32, n int, d time.Duration) time.Durat
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
+//   - 2026-12-28 08:30: the helpers in ModelRun (the errors of the model)
 //
 //nolint:paralleltest // other tests change the time
 func TestModelContext(t *testing.T) {
 	m, ids := LoadEnvModel(t)
 	EnvExec(t, m, os.Getenv(EnvKernels))
+
+	run := ModelRun{tb: t, m: m}
 
 	n := EnvInt(t, EnvPrompt, 880)
 	if len(ids) < n {
@@ -362,8 +397,8 @@ func TestModelContext(t *testing.T) {
 
 	var (
 		d     = time.Duration(EnvInt(t, EnvSeconds, 4)) * time.Second
-		first = GenerateTime(m, ids[:n], 1, d)
-		all   = GenerateTime(m, ids[:n], SpeedTokens+1, d)
+		first = run.GenerateTime(ids[:n], 1, d)
+		all   = run.GenerateTime(ids[:n], SpeedTokens+1, d)
 	)
 
 	t.Logf("RESULT prompt %d: first token %.1f ms, write %d %.1f tokens/s", n,
@@ -378,16 +413,20 @@ func TestModelContext(t *testing.T) {
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
 //   - 2026-12-28 07:00: the loss of each token in TokenLoss
-func CachedLoss(m *gpt.GPT, x, y []int32) float64 {
+//   - 2026-12-28 08:30: a method of ModelRun (the errors of the model)
+func (r ModelRun) CachedLoss(x, y []int32) float64 {
+	r.tb.Helper()
+
 	var (
+		m     = r.m
 		vocab = m.Config().VocabSize()
 		sum   = 0.0
 	)
 
-	m.ResetCache(len(x))
+	must.OK(r.tb, m.ResetCache(len(x)))
 
 	for i := range x {
-		m.ForwardCached(x[i : i+1])
+		must.OK(r.tb, m.ForwardCached(x[i:i+1]))
 		sum += TokenLoss(m.Logits()[:vocab], y[i])
 	}
 
@@ -424,26 +463,30 @@ func TokenLoss(logits []float32, target int32) float64 {
 //
 // Revisions:
 //   - 2026-12-28 07:00: initial creation
-func ContextLosses(m *gpt.GPT, ids []int32, c int, shift bool) []float64 {
+//   - 2026-12-28 08:30: a method of ModelRun (the errors of the model)
+func (r ModelRun) ContextLosses(ids []int32, c int, shift bool) []float64 {
+	r.tb.Helper()
+
 	var (
+		m      = r.m
 		vocab  = m.Config().VocabSize()
 		x, y   = ids[:len(ids)-1], ids[1:]
 		losses = make([]float64, len(x))
 		base   = 0
 	)
 
-	m.ResetCache(c)
+	must.OK(r.tb, m.ResetCache(c))
 
 	for i := range x {
 		switch {
 		case i+1-base <= c:
-			m.ForwardCached(x[i : i+1])
+			must.OK(r.tb, m.ForwardCached(x[i:i+1]))
 		case shift:
 			base = i + 1 - max(1, c/ShiftPart)
-			m.ResetCache(c)
-			m.ForwardCached(x[base : i+1])
+			must.OK(r.tb, m.ResetCache(c))
+			must.OK(r.tb, m.ForwardCached(x[base:i+1]))
 		default:
-			m.Forward(x[i+1-c:i+1], nil, 1, c)
+			must.Get(m.Forward(x[i+1-c:i+1], nil, 1, c)).Of(r.tb)
 		}
 
 		losses[i] = TokenLoss(m.Logits()[:vocab], y[i])
@@ -475,11 +518,14 @@ func MeanLoss(losses []float64) float64 {
 //
 // Revisions:
 //   - 2026-12-28 07:00: initial creation
+//   - 2026-12-28 08:30: the helpers in ModelRun (the errors of the model)
 //
 //nolint:paralleltest // the model of the environment
 func TestModelShiftLoss(t *testing.T) {
 	m, ids := LoadEnvModel(t)
 	EnvExec(t, m, os.Getenv(EnvKernels))
+
+	run := ModelRun{tb: t, m: m}
 
 	var (
 		n = EnvInt(t, EnvPrompt, ShiftTokens)
@@ -491,8 +537,8 @@ func TestModelShiftLoss(t *testing.T) {
 	}
 
 	var (
-		window = ContextLosses(m, ids[:n+1], c, false)
-		shift  = ContextLosses(m, ids[:n+1], c, true)
+		window = run.ContextLosses(ids[:n+1], c, false)
+		shift  = run.ContextLosses(ids[:n+1], c, true)
 		after  = MeanLoss(shift[c:]) - MeanLoss(window[c:])
 	)
 
@@ -507,11 +553,14 @@ func TestModelShiftLoss(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
+//   - 2026-12-28 08:30: the helpers in ModelRun (the errors of the model)
 //
 //nolint:paralleltest // the model of the environment
 func TestModelCacheLoss(t *testing.T) {
 	m, ids := LoadEnvModel(t)
 	EnvExec(t, m, os.Getenv(EnvKernels))
+
+	run := ModelRun{tb: t, m: m}
 
 	n := EnvInt(t, EnvPrompt, 880)
 	if len(ids) < n+1 {
@@ -520,8 +569,8 @@ func TestModelCacheLoss(t *testing.T) {
 
 	var (
 		x, y   = ids[:n], ids[1 : n+1]
-		full   = float64(m.Forward(x, y, 1, n))
-		cached = CachedLoss(m, x, y)
+		full   = float64(must.Get(m.Forward(x, y, 1, n)).Of(t))
+		cached = run.CachedLoss(x, y)
 	)
 
 	t.Logf("RESULT %d tokens: loss %.6f, cached %.6f, difference %+.2e", n, full, cached,
@@ -587,7 +636,7 @@ func TestModelMemory(t *testing.T) {
 		rss0, hwm0 = ProcMemory()
 	)
 
-	m.Generate([]int32{0}, opt)
+	must.Get(m.Generate([]int32{0}, opt)).Of(t)
 
 	rss1, hwm1 := ProcMemory()
 
@@ -596,7 +645,7 @@ func TestModelMemory(t *testing.T) {
 	runtime.GC()
 	runtime.ReadMemStats(&before)
 
-	m.Generate([]int32{0}, opt)
+	must.Get(m.Generate([]int32{0}, opt)).Of(t)
 
 	runtime.ReadMemStats(&after)
 

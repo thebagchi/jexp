@@ -58,16 +58,22 @@ const (
 )
 
 // The errors of Load, Save and Apply; ErrQuantized for an operation that a quantized
-// model cannot do (Save, Backward, Update) or a quantized tensor that does not fit.
+// model cannot do (Save, Backward, Update) or a quantized tensor that does not fit;
+// ErrInput for a wrong argument (a size, a token id, an option); ErrState for a call in a
+// wrong state or order (Backward without a Forward with targets, ForwardCached without
+// ResetCache, a model that New or Load did not make).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-28 08:30: ErrInput, ErrState
 var (
 	ErrModelFile   = internal.ErrModelFile
 	ErrHeaderValue = internal.ErrHeaderValue
 	ErrKernels     = algo.ErrKernels
 	ErrQuantized   = internal.ErrQuantized
+	ErrInput       = internal.ErrInput
+	ErrState       = internal.ErrState
 )
 
 // The indices of the matrix tensors that can be quantized (see TensorName).
@@ -82,17 +88,23 @@ const (
 	TensorFcProjW  = internal.TensorFcProjW
 )
 
-// New makes a model with all parameters set to zero.
+// New makes a model with all parameters set to zero. It gives ErrInput for a size of cfg
+// less than 1, or an n_embd that is not a multiple of n_head.
 //
 // Example:
 //
-//	model := gpt.New(gpt.NewConfig(256, 65).WithLayers(6, 6, 384))
+//	model, err := gpt.New(gpt.NewConfig(256, 65).WithLayers(6, 6, 384))
+//	if err != nil {
+//		return err
+//	}
+//
 //	model.InitWeights(1337)
 //	fmt.Println(model.NumParams(), "parameters")
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-func New(cfg Config) *GPT {
+//   - 2026-12-28 08:30: an error for a wrong config, not a panic
+func New(cfg Config) (*GPT, error) {
 	return internal.New(cfg)
 }
 
@@ -176,7 +188,10 @@ func NewConfig(blockSize, vocabSize int) Config {
 //
 // Example:
 //
-//	model := gpt.New(gpt.NewConfig(256, 65).WithLayers(6, 6, 384))
+//	model, err := gpt.New(gpt.NewConfig(256, 65).WithLayers(6, 6, 384))
+//	if err != nil {
+//		return err
+//	}
 //
 //	info := gpt.NewInfo("shakespeare_char").
 //		WithProgress(5000, 1.47). // iteration, best validation loss
@@ -196,7 +211,11 @@ func NewInfo(dataset string) Info {
 //
 // Example:
 //
-//	model := gpt.New(gpt.NewConfig(256, 65).WithLayers(6, 6, 384))
+//	model, err := gpt.New(gpt.NewConfig(256, 65).WithLayers(6, 6, 384))
+//	if err != nil {
+//		return err
+//	}
+//
 //	if err := model.Apply(gpt.NewExec().WithThreads(4).WithKernels("go")); err != nil {
 //		return err
 //	}
@@ -212,17 +231,35 @@ func NewExec() Exec {
 //
 // Example:
 //
-//	model := gpt.New(gpt.NewConfig(8, 65).WithLayers(2, 2, 32))
+//	model, err := gpt.New(gpt.NewConfig(8, 65).WithLayers(2, 2, 32))
+//	if err != nil {
+//		return err
+//	}
+//
 //	model.InitWeights(1337)
 //
 //	inputs, targets := []int32{1, 2, 3, 4}, []int32{2, 3, 4, 5}
 //	opt := gpt.NewAdamW(1e-3).WithBetas(0.9, 0.99).WithWeightDecay(0.1)
 //
 //	for range 10 {
-//		model.ZeroGrad()
-//		fmt.Println("loss", model.Forward(inputs, targets, 1, len(inputs)))
-//		model.Backward(1 / float32(len(inputs)))
-//		model.Update(opt)
+//		if err := model.ZeroGrad(); err != nil {
+//			return err
+//		}
+//
+//		loss, err := model.Forward(inputs, targets, 1, len(inputs))
+//		if err != nil {
+//			return err
+//		}
+//
+//		fmt.Println("loss", loss)
+//
+//		if err := model.Backward(1 / float32(len(inputs))); err != nil {
+//			return err
+//		}
+//
+//		if err := model.Update(opt); err != nil {
+//			return err
+//		}
 //	}
 //
 // Revisions:
@@ -247,7 +284,13 @@ func NewAdamW(lr float64) AdamW {
 //		WithMaxNewTokens(100).
 //		WithTopK(200).
 //		WithTemperature(0.8)
-//	fmt.Println(model.Generate([]int32{15496, 11}, opt))
+//
+//	ids, err := model.Generate([]int32{15496, 11}, opt)
+//	if err != nil {
+//		return err
+//	}
+//
+//	fmt.Println(ids)
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation

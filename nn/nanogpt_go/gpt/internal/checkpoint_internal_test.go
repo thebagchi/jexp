@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 )
 
 // SmallConfig is a small model for the tests.
@@ -27,7 +29,7 @@ func SmallConfig() Config {
 func TestSaveLoad(t *testing.T) {
 	t.Parallel()
 
-	m := New(SmallConfig())
+	m := must.Get(New(SmallConfig())).Of(t)
 	m.InitWeights(7)
 	m.m = make([]float32, len(m.mem))
 	m.v = make([]float32, len(m.mem))
@@ -75,8 +77,11 @@ func TestSaveLoad(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-21 21:29: initial creation
-func TrainedModel() *GPT {
-	m := New(NewConfig(64, 1000).WithLayers(2, 4, 128).WithBias(true))
+//   - 2026-12-28 08:30: tb for the errors of the model
+func TrainedModel(tb testing.TB) *GPT {
+	tb.Helper()
+
+	m := must.Get(New(NewConfig(64, 1000).WithLayers(2, 4, 128).WithBias(true))).Of(tb)
 	m.InitWeights(7)
 	m.m, m.v, m.step = slices.Clone(m.mem), slices.Clone(m.mem), 42
 
@@ -117,8 +122,8 @@ func TestLoadWith(t *testing.T) {
 	t.Parallel()
 
 	var (
-		m    = TrainedModel()
-		bare = New(m.cfg) // the same parameters, no AdamW state
+		m    = TrainedModel(t)
+		bare = must.Get(New(m.cfg)).Of(t) // the same parameters, no AdamW state
 		path = filepath.Join(t.TempDir(), "ckpt.bin")
 	)
 
@@ -162,7 +167,7 @@ func TestLoadKernels(t *testing.T) {
 	t.Parallel()
 
 	path := filepath.Join(t.TempDir(), "ckpt.bin")
-	if err := New(SmallConfig()).Save(path, NewInfo("test")); err != nil {
+	if err := must.Get(New(SmallConfig())).Of(t).Save(path, NewInfo("test")); err != nil {
 		t.Fatal(err)
 	}
 
@@ -181,7 +186,7 @@ func TestDamagedFile(t *testing.T) {
 	t.Parallel()
 
 	path := filepath.Join(t.TempDir(), "ckpt.bin")
-	if err := New(SmallConfig()).Save(path, NewInfo("test")); err != nil {
+	if err := must.Get(New(SmallConfig())).Of(t).Save(path, NewInfo("test")); err != nil {
 		t.Fatal(err)
 	}
 
@@ -281,7 +286,7 @@ func TestReadError(t *testing.T) {
 	t.Parallel()
 
 	var (
-		m    = TrainedModel()
+		m    = TrainedModel(t)
 		size = int64(HeaderLen + len(m.mem)*BytesPerFloat)
 	)
 

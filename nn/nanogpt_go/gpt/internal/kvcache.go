@@ -79,7 +79,8 @@ type CacheRows struct {
 
 // ResetCache empties the KV cache and makes room for size positions (at most block_size):
 // Q8 with q8 and a head size of a multiple of 32, float16 if the kernel set has HalfRows,
-// else float32. The buffers stay for the next call if they are large enough.
+// else float32. The buffers stay for the next call if they are large enough. It gives
+// ErrInput for a size less than 1, ErrState for a model without weights.
 //
 // No benchmark: one call for each Generate; the loop sets the Q8Rows of the layers.
 //
@@ -88,7 +89,17 @@ type CacheRows struct {
 //   - 2026-12-26 05:00: float16 keys and values (HalfRows)
 //   - 2026-12-27 06:00: Q8 keys and values
 //   - 2026-12-28 00:30: the Q8Rows of each layer
-func (m *GPT) ResetCache(size int) {
+//   - 2026-12-28 08:30: an error for a wrong use, not a panic
+func (m *GPT) ResetCache(size int) error {
+	if err := CheckModel(m); err != nil {
+		return err
+	}
+
+	if size < 1 {
+		return fmt.Errorf("%w: a KV cache of %d positions: it must be 1 or more", ErrInput,
+			size)
+	}
+
 	var (
 		hs = m.cfg.nEmbd / m.cfg.nHead
 		kv = &m.kv
@@ -130,6 +141,8 @@ func (m *GPT) ResetCache(size int) {
 			hs:   hs,
 		}
 	}
+
+	return nil
 }
 
 // Keep gives b with n elements: b itself (its first n) if it has room for them, a new
@@ -190,27 +203,53 @@ func CacheLayer(m *GPT, l int) CacheRows {
 // positions after the positions in the KV cache, and calculates the logits of the last
 // new token into Logits()[:V]. The keys and the values of the new tokens go into the
 // cache; the cache must have room for them (ResetCache). Backward is not possible after
-// this call.
+// this call. It gives ErrState before the first ResetCache, ErrInput for no tokens, more
+// tokens than the room in the cache, or an id that is not a token of the vocabulary.
 //
 // Benchmark: BenchmarkGenerate.
 //
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
-func (m *GPT) ForwardCached(inputs []int32) {
-	t := len(inputs)
-	if t == 0 || m.kv.n+t > m.kv.size {
-		panic(fmt.Sprintf("%d new tokens after %d do not fit in a KV cache of %d", t,
-			m.kv.n, m.kv.size))
+//   - 2026-12-28 08:30: an error for a wrong use, not a panic
+func (m *GPT) ForwardCached(inputs []int32) error {
+	if err := CheckCached(m, inputs); err != nil {
+		return err
 	}
 
+	t := len(inputs)
 	Prepare(m, inputs, 1, t)
 
 	m.kv.active = true
 	RunBlocks(m, inputs, m.kv.n)
 	m.kv.active = false
+	m.back = false
 
 	LastLogits(m)
 	m.kv.n += t
+
+	return nil
+}
+
+// CheckCached gives the error of ForwardCached for inputs, or nil.
+//
+// Revisions:
+//   - 2026-12-28 08:30: initial creation (from the panic of ForwardCached)
+func CheckCached(m *GPT, inputs []int32) error {
+	if err := CheckModel(m); err != nil {
+		return err
+	}
+
+	t := len(inputs)
+
+	switch {
+	case m.kv.size == 0:
+		return fmt.Errorf("%w: no KV cache: call ResetCache first", ErrState)
+	case t == 0 || m.kv.n+t > m.kv.size:
+		return fmt.Errorf("%w: %d new tokens after %d do not fit in a KV cache of %d",
+			ErrInput, t, m.kv.n, m.kv.size)
+	}
+
+	return CheckTokens(m, inputs, t)
 }
 
 // Attend runs the attention of a block. With an active KV cache, the keys and the values

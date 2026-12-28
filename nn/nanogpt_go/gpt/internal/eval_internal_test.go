@@ -5,6 +5,8 @@ import (
 	"math/rand/v2"
 	"slices"
 	"testing"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 )
 
 // EvalTol is the largest relative difference between the losses of train mode and eval
@@ -26,7 +28,7 @@ func TestEvalMode(t *testing.T) {
 
 	const batch, seqLen = 5, 3
 
-	m := New(SmallConfig())
+	m := must.Get(New(SmallConfig())).Of(t)
 	m.InitWeights(3)
 
 	rng := rand.New(rand.NewPCG(1, 2))
@@ -36,18 +38,18 @@ func TestEvalMode(t *testing.T) {
 		x[i], y[i] = rng.Int32N(11), rng.Int32N(11)
 	}
 
-	want := m.Forward(x, y, batch, seqLen)
-	m.Forward(x, nil, batch, seqLen)
+	want := must.Get(m.Forward(x, y, batch, seqLen)).Of(t)
+	must.Get(m.Forward(x, nil, batch, seqLen)).Of(t)
 	wantLast := slices.Clone(m.Logits()[:batch*11])
 
 	m.Eval()
 
-	got := m.Forward(x, y, batch, seqLen)
+	got := must.Get(m.Forward(x, y, batch, seqLen)).Of(t)
 	if math.Abs(float64(got-want)) > EvalTol*math.Abs(float64(want)) {
 		t.Errorf("eval loss %v, train loss %v", got, want)
 	}
 
-	m.Forward(x, nil, batch, seqLen)
+	must.Get(m.Forward(x, nil, batch, seqLen)).Of(t)
 
 	for i, v := range m.Logits()[:batch*11] {
 		if math.Abs(float64(v-wantLast[i])) > EvalTol*(1+math.Abs(float64(wantLast[i]))) {
@@ -57,7 +59,7 @@ func TestEvalMode(t *testing.T) {
 
 	m.Train()
 
-	if again := m.Forward(x, y, batch, seqLen); again != want {
+	if again := must.Get(m.Forward(x, y, batch, seqLen)).Of(t); again != want {
 		t.Errorf("train loss after Train(): %v, before Eval(): %v", again, want)
 	}
 }

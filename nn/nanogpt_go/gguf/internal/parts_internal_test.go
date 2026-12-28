@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
@@ -129,7 +130,7 @@ func TestThreads(t *testing.T) {
 	var (
 		vocab = SmallVocab(t)
 		cfg   = gpt.NewConfig(context, vocab.Size()).WithLayers(2, 4, embd).WithBias(true)
-		m     = gpt.New(cfg)
+		m     = must.Get(gpt.New(cfg)).Of(t)
 	)
 
 	m.InitWeights(1)

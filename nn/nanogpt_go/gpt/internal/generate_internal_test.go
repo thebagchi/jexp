@@ -7,6 +7,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
@@ -324,14 +325,15 @@ func TestGenerateContext(t *testing.T) {
 func CheckContext(t *testing.T, m *GPT, n int) {
 	t.Helper()
 
-	c := m.CropBlockSize(n)
+	c := must.Get(m.CropBlockSize(n)).Of(t)
 	c.Eval()
 
 	for _, plen := range []int{1, 3, 10} {
 		var (
 			prompt = ContextPrompt(plen)
-			got    = m.Generate(prompt, ContextOptions().WithContext(n))
-			want   = c.Generate(prompt, ContextOptions())
+			got    = must.Get(m.Generate(prompt, ContextOptions().WithContext(n))).
+				Of(t)
+			want = must.Get(c.Generate(prompt, ContextOptions())).Of(t)
 		)
 
 		if !slices.Equal(got, want) {
@@ -413,7 +415,7 @@ func CheckShift(t *testing.T, m *GPT, n int, prompt []int32) {
 
 	var (
 		opt   = ContextOptions().WithContext(n).WithShift(true).WithTopK(1)
-		got   = m.Generate(prompt, opt)
+		got   = must.Get(m.Generate(prompt, opt)).Of(t)
 		vocab = m.cfg.vocabSize
 		last  = slices.Clone(m.Logits()[:vocab])
 		cache = CacheLen(m)
@@ -426,7 +428,7 @@ func CheckShift(t *testing.T, m *GPT, n int, prompt []int32) {
 			base = i - ShiftKeep(n)
 		}
 
-		m.Forward(got[base:i], nil, 1, i-base)
+		must.Get(m.Forward(got[base:i], nil, 1, i-base)).Of(t)
 
 		var (
 			logits = m.Logits()[:vocab]
@@ -464,10 +466,12 @@ func CheckNoShift(t *testing.T, m *GPT, n int, prompt []int32) {
 	}
 
 	var (
-		fill  = n - len(prompt)
-		plain = m.Generate(prompt, ContextOptions().WithContext(n).WithMaxNewTokens(fill))
-		shift = m.Generate(prompt, ContextOptions().WithContext(n).WithMaxNewTokens(fill).
-			WithShift(true))
+		fill = n - len(prompt)
+		opt  = func() GenerateOptions {
+			return ContextOptions().WithContext(n).WithMaxNewTokens(fill)
+		}
+		plain = must.Get(m.Generate(prompt, opt())).Of(t)
+		shift = must.Get(m.Generate(prompt, opt().WithShift(true))).Of(t)
 	)
 
 	if !slices.Equal(shift, plain) {

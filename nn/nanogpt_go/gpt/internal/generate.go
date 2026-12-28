@@ -4,6 +4,7 @@ package internal
 // then each new token runs as one row (kvcache.go).
 
 import (
+	"fmt"
 	"math"
 	"math/rand/v2"
 	"slices"
@@ -163,7 +164,12 @@ func (o GenerateOptions) WithTemperature(temperature float64) GenerateOptions {
 //   - 2026-12-28 00:30: room for all new tokens in seq (no garbage for each token)
 //   - 2026-12-28 03:00: the size of the context (WithContext)
 //   - 2026-12-28 05:00: the context shift (WithShift)
-func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
+//   - 2026-12-28 08:30: an error for a wrong use, not a panic
+func (m *GPT) Generate(prompt []int32, opt GenerateOptions) ([]int32, error) {
+	if err := CheckGenerate(m, prompt, opt); err != nil {
+		return nil, err
+	}
+
 	var (
 		block   = ContextOf(m, opt)
 		vocab   = m.cfg.vocabSize
@@ -171,34 +177,93 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 		sampler = NewSampler(opt.topK, vocab, m.workers.kern)
 	)
 
-	// The cache has the tokens seq[base:]. Without the shift, a full window never uses
-	// the cache.
-	base, cached := max(0, len(prompt)-block), len(prompt) < block || opt.shift
+	// Without the shift, a full window never uses the cache.
+	w := GenWindow{
+		base:   max(0, len(prompt)-block),
+		block:  block,
+		cached: len(prompt) < block || opt.shift,
+		shift:  opt.shift,
+	}
 
 	if first := min(block, len(prompt)); m.maxT < first {
 		AllocActs(m, max(1, m.maxB), first)
 	}
 
-	if cached {
-		m.ResetCache(min(len(prompt)-base+opt.maxNewTokens, block))
+	if w.cached && opt.maxNewTokens > 0 {
+		if err := m.ResetCache(
+			min(len(prompt)-w.base+opt.maxNewTokens, block),
+		); err != nil {
+			return nil, err
+		}
 	}
 
 	for range opt.maxNewTokens {
-		switch {
-		case cached && len(seq)-base <= block:
-			m.ForwardCached(seq[base+m.kv.n:])
-		case cached && opt.shift:
-			base = len(seq) - ShiftKeep(block)
-			m.ResetCache(block)
-			m.ForwardCached(seq[base:])
-		default:
-			m.Forward(seq[len(seq)-block:], nil, 1, block)
+		if err := w.Step(m, seq); err != nil {
+			return nil, err
 		}
 
 		seq = append(seq, sampler.SampleToken(m.Logits()[:vocab], opt))
 	}
 
-	return seq
+	return seq, nil
+}
+
+// CheckGenerate gives the error of Generate: ErrState for a model without weights,
+// ErrInput for an empty prompt, an id that is not a token of the vocabulary, or the
+// options (CheckOptions).
+//
+// Revisions:
+//   - 2026-12-28 08:30: initial creation
+func CheckGenerate(m *GPT, prompt []int32, opt GenerateOptions) error {
+	if err := CheckModel(m); err != nil {
+		return err
+	}
+
+	if len(prompt) == 0 {
+		return fmt.Errorf(
+			"%w: an empty prompt: Generate needs one token or more",
+			ErrInput,
+		)
+	}
+
+	if err := CheckTokens(m, prompt, len(prompt)); err != nil {
+		return fmt.Errorf("prompt: %w", err)
+	}
+
+	return CheckOptions(opt)
+}
+
+// GenWindow is the window of Generate: the cache has the tokens seq[base:], block is the
+// context. cached is false for a full window without the context shift (shift).
+//
+// Revisions:
+//   - 2026-12-28 08:30: initial creation (from Generate)
+type GenWindow struct {
+	base, block   int
+	cached, shift bool
+}
+
+// Step runs the model for the next token after seq: through the KV cache, after a context
+// shift (the last ShiftKeep(block) tokens as a new prompt), or on the full window.
+//
+// Revisions:
+//   - 2026-12-28 08:30: initial creation (from Generate)
+func (w *GenWindow) Step(m *GPT, seq []int32) error {
+	switch {
+	case w.cached && len(seq)-w.base <= w.block:
+		return m.ForwardCached(seq[w.base+m.kv.n:])
+	case w.cached && w.shift:
+		w.base = len(seq) - ShiftKeep(w.block)
+		if err := m.ResetCache(w.block); err != nil {
+			return err
+		}
+
+		return m.ForwardCached(seq[w.base:])
+	}
+
+	_, err := m.Forward(seq[len(seq)-w.block:], nil, 1, w.block)
+
+	return err
 }
 
 // ShiftKeep gives the number of tokens that the context shift keeps of a full window of

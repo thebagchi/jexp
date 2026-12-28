@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
@@ -331,7 +332,7 @@ func TestModel(t *testing.T) {
 			cfg = gpt.NewConfig(16, vocab.Size()+3).
 				WithLayers(2, 2, BlockLen).
 				WithBias(bias)
-			m = gpt.New(cfg)
+			m = must.Get(gpt.New(cfg)).Of(t)
 		)
 		m.InitWeights(1)
 
@@ -372,7 +373,7 @@ func TestQuantModel(t *testing.T) {
 	var (
 		vocab = SmallVocab(t)
 		cfg   = gpt.NewConfig(16, vocab.Size()+3).WithLayers(2, 2, Q1Len).WithBias(true)
-		m     = gpt.New(cfg)
+		m     = must.Get(gpt.New(cfg)).Of(t)
 	)
 
 	m.InitWeights(2)

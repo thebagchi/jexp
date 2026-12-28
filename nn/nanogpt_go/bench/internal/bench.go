@@ -175,12 +175,17 @@ func RunArgs(args []string, ex gpt.Exec) error {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 08:30: the errors of the model
 func Run(opt Options, ex gpt.Exec) error {
 	if err := Validate(&opt); err != nil {
 		return err
 	}
 
-	m := gpt.New(opt.cfg)
+	m, err := gpt.New(opt.cfg)
+	if err != nil {
+		return fmt.Errorf("bench: %w", err)
+	}
+
 	m.InitWeights(DefSeed)
 
 	out := &Writer{w: os.Stdout, err: nil}
@@ -201,7 +206,12 @@ func Run(opt Options, ex gpt.Exec) error {
 				return fmt.Errorf("bench: %w", err)
 			}
 
-			out.Result(m, opt, Measure(m, opt))
+			times, err := Measure(m, opt)
+			if err != nil {
+				return fmt.Errorf("bench: %w", err)
+			}
+
+			out.Result(m, opt, times)
 		}
 	}
 
@@ -346,7 +356,8 @@ func ThreadCounts(opt *Options, ex gpt.Exec) []int {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-func Measure(m *gpt.GPT, opt Options) Times {
+//   - 2026-12-28 08:30: the errors of the model
+func Measure(m *gpt.GPT, opt Options) (Times, error) {
 	b, t := opt.batch, opt.cfg.BlockSize()
 	rng := rand.New(rand.NewPCG(DefSeed, DefSeed))
 	x, y := make([]int32, b*t), make([]int32, b*t)
@@ -366,29 +377,59 @@ func Measure(m *gpt.GPT, opt Options) Times {
 	for it := range opt.warmup + opt.iters {
 		t0 := time.Now()
 
-		m.Forward(x, y, b, t)
-
-		t1 := time.Now()
-
-		m.ZeroGrad()
-		m.Backward(1 / float32(b*t))
-		m.ClipGradNorm(1)
-
-		t2 := time.Now()
-
-		m.Update(adamW)
-
-		t3 := time.Now()
+		ts, err := Step(m, opt, [2][]int32{x, y}, adamW)
+		if err != nil {
+			return r, err
+		}
 
 		if it >= opt.warmup {
-			r.forward = append(r.forward, t1.Sub(t0))
-			r.backward = append(r.backward, t2.Sub(t1))
-			r.update = append(r.update, t3.Sub(t2))
-			r.iter = append(r.iter, t3.Sub(t0))
+			r.forward = append(r.forward, ts[0].Sub(t0))
+			r.backward = append(r.backward, ts[1].Sub(ts[0]))
+			r.update = append(r.update, ts[2].Sub(ts[1]))
+			r.iter = append(r.iter, ts[2].Sub(t0))
 		}
 	}
 
-	return r
+	return r, nil
+}
+
+// Step runs one training iteration on the inputs xy[0] and the targets xy[1] (batch rows
+// of block_size tokens), and gives the times at the end of the forward pass, of the
+// backward pass and of the update.
+//
+// Revisions:
+//   - 2026-12-28 08:30: initial creation (from Measure)
+func Step(m *gpt.GPT, opt Options, xy [2][]int32, adamW gpt.AdamW) ([3]time.Time, error) {
+	var (
+		ts   [3]time.Time
+		b, t = opt.batch, opt.cfg.BlockSize()
+	)
+
+	if _, err := m.Forward(xy[0], xy[1], b, t); err != nil {
+		return ts, err
+	}
+
+	ts[0] = time.Now()
+
+	if err := m.ZeroGrad(); err != nil {
+		return ts, err
+	}
+
+	if err := m.Backward(1 / float32(b*t)); err != nil {
+		return ts, err
+	}
+
+	m.ClipGradNorm(1)
+
+	ts[1] = time.Now()
+
+	if err := m.Update(adamW); err != nil {
+		return ts, err
+	}
+
+	ts[2] = time.Now()
+
+	return ts, nil
 }
 
 // StartProfile starts the CPU profile; the returned function stops it.

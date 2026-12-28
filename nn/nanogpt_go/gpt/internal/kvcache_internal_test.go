@@ -1,12 +1,14 @@
 package internal
 
 import (
+	"errors"
 	"math"
 	"math/rand/v2"
 	"runtime/debug"
 	"slices"
 	"testing"
 
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
@@ -38,7 +40,7 @@ func CacheSteps() []int {
 func CacheModel(t *testing.T, kind algo.QKind) *GPT {
 	t.Helper()
 
-	m := New(QuantConfig())
+	m := must.Get(New(QuantConfig())).Of(t)
 	m.InitWeights(7)
 
 	if kind != 0 {
@@ -115,14 +117,14 @@ func CheckForwardCached(t *testing.T, m *GPT, kind algo.QKind, tol float64) {
 		tok = (tok + 13) % 61 // ids below the vocabulary of QuantConfig (67)
 	}
 
-	m.ResetCache(len(seq))
+	must.OK(t, m.ResetCache(len(seq)))
 
 	for _, part := range CacheSteps() {
-		m.ForwardCached(seq[n : n+part])
+		must.OK(t, m.ForwardCached(seq[n:n+part]))
 		n += part
 		got := slices.Clone(m.Logits()[:vocab])
 
-		m.Forward(seq[:n], nil, 1, n)
+		must.Get(m.Forward(seq[:n], nil, 1, n)).Of(t)
 
 		for i, want := range m.Logits()[:vocab] {
 			if math.Abs(float64(got[i]-want)) > tol*(1+math.Abs(float64(want))) {
@@ -144,7 +146,10 @@ func CheckForwardCached(t *testing.T, m *GPT, kind algo.QKind, tol float64) {
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
 //   - 2026-12-23 18:51: select the next token on the float32 logits
-func RefGenerate(m *GPT, prompt []int32, opt GenerateOptions) []int32 {
+//   - 2026-12-28 08:30: tb for the errors of the model
+func RefGenerate(tb testing.TB, m *GPT, prompt []int32, opt GenerateOptions) []int32 {
+	tb.Helper()
+
 	var (
 		vocab  = m.cfg.vocabSize
 		seq    = slices.Clone(prompt)
@@ -153,7 +158,7 @@ func RefGenerate(m *GPT, prompt []int32, opt GenerateOptions) []int32 {
 
 	for range opt.maxNewTokens {
 		cond := seq[max(0, len(seq)-m.cfg.blockSize):]
-		m.Forward(cond, nil, 1, len(cond))
+		must.Get(m.Forward(cond, nil, 1, len(cond))).Of(tb)
 
 		for i, v := range m.Logits()[:vocab] {
 			scores[i] = float64(v) / opt.temperature
@@ -186,8 +191,8 @@ func TestGenerateCache(t *testing.T) {
 	}
 
 	var (
-		got  = m.Generate(prompt, opt())
-		want = RefGenerate(m, prompt, opt())
+		got  = must.Get(m.Generate(prompt, opt())).Of(t)
+		want = RefGenerate(t, m, prompt, opt())
 	)
 
 	if !slices.Equal(got, want) {
@@ -218,8 +223,8 @@ func TestGenerateFullWindow(t *testing.T) {
 	}
 
 	var (
-		got  = m.Generate(prompt, opt())
-		want = RefGenerate(m, prompt, opt())
+		got  = must.Get(m.Generate(prompt, opt())).Of(t)
+		want = RefGenerate(t, m, prompt, opt())
 	)
 
 	if !slices.Equal(got, want) {
@@ -227,23 +232,34 @@ func TestGenerateFullWindow(t *testing.T) {
 	}
 }
 
-// TestCachePanics checks that ForwardCached stops when the new tokens do not fit.
+// TestCacheErrors checks the errors of ForwardCached: ErrState before ResetCache, ErrInput
+// for new tokens that do not fit, no tokens, and an id outside the vocabulary. The cache
+// does not change after an error.
 //
 // Revisions:
-//   - 2026-12-22 22:23: initial creation
-func TestCachePanics(t *testing.T) {
+//   - 2026-12-22 22:23: initial creation (TestCachePanics)
+//   - 2026-12-28 08:30: errors, not a panic (TestCacheErrors)
+func TestCacheErrors(t *testing.T) {
 	t.Parallel()
 
 	m := CacheModel(t, 0)
-	m.ResetCache(4)
+	if err := m.ForwardCached([]int32{1}); !errors.Is(err, ErrState) {
+		t.Errorf("before ResetCache: %v, want %v", err, ErrState)
+	}
 
-	defer func() {
-		if recover() == nil {
-			t.Error("no panic for 5 tokens in a cache of 4")
+	must.OK(t, m.ResetCache(4))
+
+	for _, in := range [][]int32{{1, 2, 3, 4, 5}, {}, {1, 67}, {-1}} {
+		if err := m.ForwardCached(in); !errors.Is(err, ErrInput) {
+			t.Errorf("%v: %v, want %v", in, err, ErrInput)
 		}
-	}()
+	}
 
-	m.ForwardCached([]int32{1, 2, 3, 4, 5})
+	if CacheLen(m) != 0 {
+		t.Errorf("%d positions in the cache after the errors, want 0", CacheLen(m))
+	}
+
+	must.OK(t, m.ForwardCached([]int32{1, 2, 3, 4}))
 }
 
 // CacheAllocRuns is the number of tokens that CachedAllocs counts (after one token that is
@@ -286,7 +302,7 @@ func TestForwardCachedAllocs(t *testing.T) {
 				m.kv.q8 = mode&2 != 0
 				PackQuant(m)
 
-				if n := CachedAllocs(m); n != 0 {
+				if n := CachedAllocs(t, m); n != 0 {
 					t.Errorf("%s %v int8 %v q8 %v: %.1f objects/token",
 						kern.Name(), kind, m.workers.intDot, m.kv.q8, n)
 				}
@@ -302,19 +318,22 @@ func TestForwardCachedAllocs(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-28 00:30: initial creation
-func CachedAllocs(m *GPT) float64 {
+//   - 2026-12-28 08:30: tb for the errors of the model
+func CachedAllocs(tb testing.TB, m *GPT) float64 {
+	tb.Helper()
+
 	var (
 		best = math.Inf(1)
 		tok  = make([]int32, 1) // a new slice in each run would be a heap object
 	)
 
 	for range CacheAllocTries {
-		m.ResetCache(m.cfg.blockSize)
-		m.ForwardCached([]int32{1, 2, 3})
+		must.OK(tb, m.ResetCache(m.cfg.blockSize))
+		must.OK(tb, m.ForwardCached([]int32{1, 2, 3}))
 
 		best = min(best, testing.AllocsPerRun(CacheAllocRuns, func() {
 			tok[0] = int32(m.kv.n % 61)
-			m.ForwardCached(tok)
+			must.OK(tb, m.ForwardCached(tok))
 		}))
 	}
 
@@ -329,7 +348,7 @@ func CachedAllocs(m *GPT) float64 {
 func TestCacheQ8AfterEval(t *testing.T) {
 	t.Parallel()
 
-	m := New(QuantConfig())
+	m := must.Get(New(QuantConfig())).Of(t)
 	m.InitWeights(7)
 
 	if err := m.Apply(NewExec().WithThreads(1).WithCacheQ8(true)); err != nil {
@@ -337,7 +356,7 @@ func TestCacheQ8AfterEval(t *testing.T) {
 	}
 
 	m.Eval()
-	m.ResetCache(m.cfg.blockSize)
+	must.OK(t, m.ResetCache(m.cfg.blockSize))
 
 	if m.kv.kq == nil {
 		t.Fatal("after Apply (Q8 cache) and Eval, the cache is not Q8")

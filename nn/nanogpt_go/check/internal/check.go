@@ -358,6 +358,7 @@ func (d *Data) CheckSizes() error {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 08:30: the errors of the model
 func (c *Checker) RunFile(path string) error {
 	d, err := ReadFile(path)
 	if err != nil {
@@ -366,7 +367,11 @@ func (c *Checker) RunFile(path string) error {
 
 	cfg := d.cfg
 
-	m := gpt.New(cfg)
+	m, err := gpt.New(cfg)
+	if err != nil {
+		return fmt.Errorf("check: %w", err)
+	}
+
 	if err := m.Apply(c.ex); err != nil {
 		return fmt.Errorf("check: %w", err)
 	}
@@ -379,8 +384,14 @@ func (c *Checker) RunFile(path string) error {
 	c.Printf("  %d threads, kernels %s\n", m.Threads(), m.Kernels())
 
 	copy(m.Params(), d.params)
-	c.CheckForwardBackward(m, d)
-	c.CheckAdamW(m, d)
+
+	if err := c.CheckForwardBackward(m, d); err != nil {
+		return fmt.Errorf("check: %w", err)
+	}
+
+	if err := c.CheckAdamW(m, d); err != nil {
+		return fmt.Errorf("check: %w", err)
+	}
 
 	return nil
 }
@@ -389,17 +400,27 @@ func (c *Checker) RunFile(path string) error {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-func (c *Checker) CheckForwardBackward(m *gpt.GPT, d *Data) {
+//   - 2026-12-28 08:30: the errors of the model
+func (c *Checker) CheckForwardBackward(m *gpt.GPT, d *Data) error {
 	b, t, vocab := d.b, d.t, d.cfg.VocabSize()
 
 	// forward pass with targets: all logits and the loss
-	loss := m.Forward(d.x, d.y, b, t)
+	loss, err := m.Forward(d.x, d.y, b, t)
+	if err != nil {
+		return err
+	}
+
 	c.Compare("logits", m.Logits()[:b*t*vocab], d.logits, TolForward)
 	c.Compare("loss", []float32{loss}, []float32{d.loss}, TolLoss)
 
 	// backward pass: the gradient of the mean loss for each tensor
-	m.ZeroGrad()
-	m.Backward(1 / float32(b*t))
+	if err := m.ZeroGrad(); err != nil {
+		return err
+	}
+
+	if err := m.Backward(1 / float32(b*t)); err != nil {
+		return err
+	}
 
 	off := 0
 
@@ -413,7 +434,9 @@ func (c *Checker) CheckForwardBackward(m *gpt.GPT, d *Data) {
 	}
 
 	// forward pass without targets: only the logits of the last position of each row
-	m.Forward(d.x, nil, b, t)
+	if _, err := m.Forward(d.x, nil, b, t); err != nil {
+		return err
+	}
 
 	last := make([]float32, 0, b*vocab)
 	for row := range b {
@@ -421,6 +444,8 @@ func (c *Checker) CheckForwardBackward(m *gpt.GPT, d *Data) {
 	}
 
 	c.Compare("logits (last position)", m.Logits()[:b*vocab], last, TolForward)
+
+	return nil
 }
 
 // CheckAdamW runs the AdamW steps with gradient clip from the same start values, and
@@ -429,7 +454,8 @@ func (c *Checker) CheckForwardBackward(m *gpt.GPT, d *Data) {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
-func (c *Checker) CheckAdamW(m *gpt.GPT, d *Data) {
+//   - 2026-12-28 08:30: the errors of the model
+func (c *Checker) CheckAdamW(m *gpt.GPT, d *Data) error {
 	var (
 		h     = d.adamw
 		adamW = gpt.NewAdamW(h.learningRate).
@@ -442,11 +468,12 @@ func (c *Checker) CheckAdamW(m *gpt.GPT, d *Data) {
 	copy(m.Params(), d.params)
 
 	for s := range losses {
-		m.ZeroGrad()
-		losses[s] = m.Forward(d.x, d.y, d.b, d.t)
-		m.Backward(1 / float32(d.b*d.t))
-		norms[s] = float32(m.ClipGradNorm(h.gradClip))
-		m.Update(adamW)
+		loss, norm, err := AdamStep(m, d, adamW)
+		if err != nil {
+			return err
+		}
+
+		losses[s], norms[s] = loss, float32(norm)
 	}
 
 	c.Compare("AdamW step losses", losses, d.losses, TolForward)
@@ -457,6 +484,32 @@ func (c *Checker) CheckAdamW(m *gpt.GPT, d *Data) {
 		c.Printf("  %4d  %.6f    %.6f      %.6f   %.6f\n",
 			s, losses[s], d.losses[s], norms[s], d.norms[s])
 	}
+
+	return nil
+}
+
+// AdamStep runs one AdamW step of CheckAdamW on the batch of d, with the gradient clip of
+// d, and gives the loss and the gradient norm before the clip.
+//
+// Revisions:
+//   - 2026-12-28 08:30: initial creation (from CheckAdamW)
+func AdamStep(m *gpt.GPT, d *Data, adamW gpt.AdamW) (float32, float64, error) {
+	if err := m.ZeroGrad(); err != nil {
+		return 0, 0, err
+	}
+
+	loss, err := m.Forward(d.x, d.y, d.b, d.t)
+	if err != nil {
+		return 0, 0, err
+	}
+
+	if err := m.Backward(1 / float32(d.b*d.t)); err != nil {
+		return 0, 0, err
+	}
+
+	norm := m.ClipGradNorm(d.adamw.gradClip)
+
+	return loss, norm, m.Update(adamW)
 }
 
 // Diff gives the largest absolute difference and the largest absolute reference value.

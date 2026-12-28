@@ -166,6 +166,7 @@ type GradActs struct {
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-22 22:23: KV cache for Generate
 //   - 2026-12-28 00:30: the rows of each layer of the quantized tensors (qrows)
+//   - 2026-12-28 08:30: back (Backward only after a Forward with targets)
 type GPT struct {
 	cfg     Config
 	sizes   [NumTensors]int
@@ -184,6 +185,7 @@ type GPT struct {
 	inputs  []int32
 	targets []int32
 	eval    bool
+	back    bool
 	quant   [NumTensors]*algo.QMatrix
 	qrows   [NumTensors][]*algo.QMatrix
 	kv      KVCache
@@ -223,27 +225,29 @@ type LayerActs struct {
 	norm1, norm2                                                 NormSaved
 }
 
-// New makes a model with all parameters set to zero.
+// New makes a model with all parameters set to zero. It gives ErrInput for a size of cfg
+// less than 1, or an n_embd that is not a multiple of n_head.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
-func New(cfg Config) *GPT {
+//   - 2026-12-28 08:30: an error for a wrong use, not a panic
+func New(cfg Config) (*GPT, error) {
 	return NewSized(cfg, TensorSizes(cfg))
 }
 
 // NewSized makes a model with float32 tensors of these sizes, set to zero (a quantized
-// tensor has the size 0).
+// tensor has the size 0). It gives the error of CheckConfig.
 //
 // Benchmark: BenchmarkNew.
 //
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
-func NewSized(cfg Config, sizes [NumTensors]int) *GPT {
-	if cfg.nEmbd%cfg.nHead != 0 {
-		panic(fmt.Sprintf("n_embd %d is not a multiple of n_head %d",
-			cfg.nEmbd, cfg.nHead))
+//   - 2026-12-28 08:30: an error for a wrong use, not a panic
+func NewSized(cfg Config, sizes [NumTensors]int) (*GPT, error) {
+	if err := CheckConfig(cfg); err != nil {
+		return nil, err
 	}
 
 	total := 0
@@ -259,7 +263,7 @@ func NewSized(cfg Config, sizes [NumTensors]int) *GPT {
 	m.mem = make([]float32, total)
 	m.p = NewParams(m.mem, m.sizes)
 
-	return m
+	return m, nil
 }
 
 // ParamCount gives the number of floats in all parameter tensors of a config.
@@ -477,27 +481,65 @@ func (m *GPT) Losses() []float32 {
 
 // Forward runs the model on inputs (B, T). With targets it calculates the logits of all
 // positions and returns the mean loss. Without targets it calculates only the logits of
-// the last position of each row, into Logits()[b*V : (b+1)*V], and returns 0.
+// the last position of each row, into Logits()[b*V : (b+1)*V], and returns 0. It gives
+// ErrInput for a wrong shape (CheckShape), less than B*T inputs or targets, or an id that
+// is not a token of the vocabulary; ErrState for a model without weights.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-22 22:23: KV cache for Generate
-func (m *GPT) Forward(inputs, targets []int32, batch, seqLen int) float32 {
+//   - 2026-12-28 08:30: an error for a wrong use, not a panic
+func (m *GPT) Forward(inputs, targets []int32, batch, seqLen int) (float32, error) {
+	if err := CheckForward(m, inputs, targets, [2]int{batch, seqLen}); err != nil {
+		return 0, err
+	}
+
 	Prepare(m, inputs, batch, seqLen)
 	RunBlocks(m, inputs, 0)
 
-	if targets == nil {
+	m.back = targets != nil && !m.eval
+
+	switch {
+	case targets == nil:
 		LastLogits(m)
 
-		return 0
+		return 0, nil
+	case m.eval:
+		return EvalLoss(m, targets), nil
 	}
 
-	if m.eval {
-		return EvalLoss(m, targets)
+	return Loss(m, targets), nil
+}
+
+// CheckForward gives the error of Forward for the inputs and the targets of the shape
+// (batch, seqLen) in shape, or nil.
+//
+// Revisions:
+//   - 2026-12-28 08:30: initial creation
+func CheckForward(m *GPT, inputs, targets []int32, shape [2]int) error {
+	if err := CheckModel(m); err != nil {
+		return err
 	}
 
-	return Loss(m, targets)
+	if err := CheckShape(m, shape[0], shape[1]); err != nil {
+		return err
+	}
+
+	n := shape[0] * shape[1]
+	if err := CheckTokens(m, inputs, n); err != nil {
+		return fmt.Errorf("inputs: %w", err)
+	}
+
+	if targets == nil {
+		return nil
+	}
+
+	if err := CheckTokens(m, targets, n); err != nil {
+		return fmt.Errorf("targets: %w", err)
+	}
+
+	return nil
 }
 
 // RunBlocks runs the embedding (the first position is start), all blocks and ln_f on the
@@ -575,17 +617,36 @@ func FreeActs(m *GPT) {
 
 	m.kv = none
 	m.kv.q8 = q8
+	m.back = false
 }
 
 // ZeroGrad sets all parameter gradients to zero; it makes the gradient memory at the
-// first call.
+// first call. It gives ErrQuantized for a quantized model, ErrState for a model without
+// weights.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
-func (m *GPT) ZeroGrad() {
-	MustTrain(m, "ZeroGrad")
+//   - 2026-12-28 08:30: an error for a wrong use, not a panic
+func (m *GPT) ZeroGrad() error {
+	if err := CheckModel(m); err != nil {
+		return err
+	}
 
+	if err := CheckTrain(m, "ZeroGrad"); err != nil {
+		return err
+	}
+
+	ClearGrads(m)
+
+	return nil
+}
+
+// ClearGrads is ZeroGrad without the checks, for a float32 model.
+//
+// Revisions:
+//   - 2026-12-28 08:30: initial creation (from ZeroGrad)
+func ClearGrads(m *GPT) {
 	if m.grad == nil {
 		m.grad = make([]float32, len(m.mem))
 		m.g = NewParams(m.grad, m.sizes)
@@ -595,17 +656,27 @@ func (m *GPT) ZeroGrad() {
 }
 
 // Backward adds the gradients of (scale * the sum of the losses of the last Forward call)
-// to the parameter gradients. Use scale = 1 / (B * T * gradient_accumulation_steps).
+// to the parameter gradients. Use scale = 1 / (B * T * gradient_accumulation_steps). It
+// gives ErrState if the last forward pass was not a Forward with targets in train mode
+// (Train), ErrQuantized for a quantized model.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
-func (m *GPT) Backward(scale float32) {
-	if m.eval {
-		panic("Backward in eval mode: call Train() first")
+//   - 2026-12-28 08:30: an error for a wrong use, not a panic
+func (m *GPT) Backward(scale float32) error {
+	if err := CheckModel(m); err != nil {
+		return err
 	}
 
-	MustTrain(m, "Backward")
+	if err := CheckTrain(m, "Backward"); err != nil {
+		return err
+	}
+
+	if !m.back {
+		return fmt.Errorf("%w: Backward needs a Forward with targets in train mode first",
+			ErrState)
+	}
 
 	EnsureGrads(m)
 	bt, c, vocab := m.curB*m.curT, m.cfg.nEmbd, m.cfg.vocabSize
@@ -632,6 +703,8 @@ func (m *GPT) Backward(scale float32) {
 	}
 
 	DimsOf(m).EncoderBackward(m.g.wte, m.g.wpe, dres, m.inputs)
+
+	return nil
 }
 
 // ClipGradNorm scales the gradients down if their total norm is more than maxNorm, as
@@ -682,13 +755,26 @@ func (m *GPT) ClipGradNorm(maxNorm float64) float64 {
 }
 
 // Update does one AdamW step, as torch.optim.AdamW. The weight decay applies only to
-// the matrices.
+// the matrices. It gives ErrState before the first ZeroGrad (no gradients), ErrQuantized
+// for a quantized model.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
-func (m *GPT) Update(opt AdamW) {
-	MustTrain(m, "Update")
+//   - 2026-12-28 08:30: an error for a wrong use, not a panic
+func (m *GPT) Update(opt AdamW) error {
+	if err := CheckModel(m); err != nil {
+		return err
+	}
+
+	if err := CheckTrain(m, "Update"); err != nil {
+		return err
+	}
+
+	if m.grad == nil {
+		return fmt.Errorf("%w: Update needs the gradients: ZeroGrad and Backward first",
+			ErrState)
+	}
 
 	if m.m == nil {
 		m.m = make([]float32, len(m.mem))
@@ -720,22 +806,39 @@ func (m *GPT) Update(opt AdamW) {
 
 		off = end
 	}
+
+	return nil
 }
 
 // CropBlockSize gives a copy of the model with a shorter context: it keeps only the
-// first rows of wpe, as crop_block_size in model.py.
+// first rows of wpe, as crop_block_size in model.py. It gives ErrInput for a blockSize
+// less than 1 or more than the block_size of m.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-22 21:28: wte in Q8_0 for Q4_0 and Q1_0, and an own Team for CropBlockSize
-func (m *GPT) CropBlockSize(blockSize int) *GPT {
+//   - 2026-12-28 08:30: an error for a wrong use, not a panic
+func (m *GPT) CropBlockSize(blockSize int) (*GPT, error) {
+	if err := CheckModel(m); err != nil {
+		return nil, err
+	}
+
+	if blockSize < 1 || blockSize > m.cfg.blockSize {
+		return nil, fmt.Errorf(
+			"%w: block_size %d: it must be 1 to %d",
+			ErrInput,
+			blockSize,
+			m.cfg.blockSize,
+		)
+	}
+
 	cfg := m.cfg
 	cfg.blockSize = blockSize
 
 	out, err := NewQuantized(cfg, m.quant)
 	if err != nil {
-		panic(err) // the same shapes as m
+		return nil, err
 	}
 
 	out.SetThreads(m.workers.threads)
@@ -745,7 +848,7 @@ func (m *GPT) CropBlockSize(blockSize int) *GPT {
 		copy(out.p.tensors[i], m.p.tensors[i])
 	}
 
-	return out
+	return out, nil
 }
 
 // AllocActs makes the activation buffers for a batch size and a maximum sequence length.
@@ -776,8 +879,8 @@ func AllocActs(m *GPT, batch, seqLen int) {
 //   - 2026-12-22 21:03: less RAM for sample, and the RAM in the --int8 table
 func Prepare(m *GPT, inputs []int32, batch, seqLen int) {
 	if seqLen > m.cfg.blockSize {
-		panic(fmt.Sprintf("sequence length %d is more than block_size %d", seqLen,
-			m.cfg.blockSize))
+		panic(fmt.Sprintf("sequence length %d is more than block_size %d: the caller "+
+			"checks the shape (CheckShape)", seqLen, m.cfg.blockSize))
 	}
 
 	t := m.maxT
@@ -991,9 +1094,10 @@ func EvalLoss(m *GPT, targets []int32) float32 {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-28 08:30: ClearGrads (Backward checks the model first)
 func EnsureGrads(m *GPT) {
 	if m.grad == nil {
-		m.ZeroGrad()
+		ClearGrads(m)
 	}
 
 	if m.grads.dres == nil {

@@ -77,7 +77,8 @@ func (t *Trainer) LoadTokenBytes() error {
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
-func (t *Trainer) ExactLoss(split *data.Tokens) Exact {
+//   - 2026-12-28 08:30: the errors of the model
+func (t *Trainer) ExactLoss(split *data.Tokens) (Exact, error) {
 	var (
 		e     Exact
 		n     = t.s.blockSize
@@ -93,19 +94,24 @@ func (t *Trainer) ExactLoss(split *data.Tokens) Exact {
 		}
 
 		if rows > 0 {
-			t.Score(&e, rows, n)
+			if err := t.Score(&e, rows, n); err != nil {
+				return e, err
+			}
 
 			continue
 		}
 
 		tail := total - start
 		split.Window(t.ex[:tail], t.ey[:tail], start)
-		t.Score(&e, 1, tail)
+
+		if err := t.Score(&e, 1, tail); err != nil {
+			return e, err
+		}
 
 		start = total
 	}
 
-	return e
+	return e, nil
 }
 
 // Score runs the model on the rows of the evaluation batch and adds the losses to e.
@@ -115,8 +121,12 @@ func (t *Trainer) ExactLoss(split *data.Tokens) Exact {
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
-func (t *Trainer) Score(e *Exact, rows, seqLen int) {
-	t.m.Forward(t.ex[:rows*seqLen], t.ey[:rows*seqLen], rows, seqLen)
+//   - 2026-12-28 08:30: the errors of the model
+func (t *Trainer) Score(e *Exact, rows, seqLen int) error {
+	_, err := t.m.Forward(t.ex[:rows*seqLen], t.ey[:rows*seqLen], rows, seqLen)
+	if err != nil {
+		return err
+	}
 
 	for i, loss := range t.m.Losses() {
 		e.nats += float64(loss)
@@ -127,6 +137,8 @@ func (t *Trainer) Score(e *Exact, rows, seqLen int) {
 			e.bytes += t.tokenBytes[id]
 		}
 	}
+
+	return nil
 }
 
 // PrintExact writes the result of an exact evaluation to the log.

@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
@@ -126,8 +127,11 @@ func (bm BenchModel) Vocab() int32 {
 //
 // Revisions:
 //   - 2026-12-19 21:41: initial creation
-func (bm BenchModel) Model() *GPT {
-	m := New(bm.cfg)
+//   - 2026-12-28 08:30: tb for the errors of the model
+func (bm BenchModel) Model(tb testing.TB) *GPT {
+	tb.Helper()
+
+	m := must.Get(New(bm.cfg)).Of(tb)
 	m.InitWeights(1)
 
 	return m
@@ -138,16 +142,19 @@ func (bm BenchModel) Model() *GPT {
 //
 // Revisions:
 //   - 2026-12-19 21:41: initial creation
-func (bm BenchModel) Trained() *GPT {
+//   - 2026-12-28 08:30: tb for the errors of the model
+func (bm BenchModel) Trained(tb testing.TB) *GPT {
+	tb.Helper()
+
 	var (
-		m    = bm.Model()
+		m    = bm.Model(tb)
 		x, y = bm.Tokens()
 	)
 
-	m.Forward(x, y, bm.batch, bm.seqLen)
-	m.ZeroGrad()
-	m.Backward(1)
-	m.Update(NewAdamW(BenchLR))
+	must.Get(m.Forward(x, y, bm.batch, bm.seqLen)).Of(tb)
+	must.OK(tb, m.ZeroGrad())
+	must.OK(tb, m.Backward(1))
+	must.OK(tb, m.Update(NewAdamW(BenchLR)))
 
 	return m
 }
@@ -171,7 +178,7 @@ func BenchmarkNew(b *testing.B) {
 			b.SetBytes(int64(ParamCount(bm.cfg) * BytesPerFloat))
 
 			for b.Loop() {
-				m := New(bm.cfg)
+				m := must.Get(New(bm.cfg)).Of(b)
 				m.InitWeights(1)
 			}
 		})
@@ -186,14 +193,14 @@ func BenchmarkNew(b *testing.B) {
 func BenchmarkForward(b *testing.B) {
 	for _, bm := range BenchModels() {
 		var (
-			m    = bm.Model()
+			m    = bm.Model(b)
 			x, y = bm.Tokens()
 			n    = bm.batch * bm.seqLen
 		)
 
 		b.Run(bm.name+"/train", func(b *testing.B) {
 			for b.Loop() {
-				m.Forward(x, y, bm.batch, bm.seqLen)
+				must.Get(m.Forward(x, y, bm.batch, bm.seqLen)).Of(b)
 			}
 
 			ReportTokens(b, n)
@@ -203,7 +210,7 @@ func BenchmarkForward(b *testing.B) {
 
 		b.Run(bm.name+"/eval", func(b *testing.B) {
 			for b.Loop() {
-				m.Forward(x, y, bm.batch, bm.seqLen)
+				must.Get(m.Forward(x, y, bm.batch, bm.seqLen)).Of(b)
 			}
 
 			ReportTokens(b, n)
@@ -211,7 +218,7 @@ func BenchmarkForward(b *testing.B) {
 
 		b.Run(bm.name+"/logits", func(b *testing.B) {
 			for b.Loop() {
-				m.Forward(x, nil, bm.batch, bm.seqLen)
+				must.Get(m.Forward(x, nil, bm.batch, bm.seqLen)).Of(b)
 			}
 
 			ReportTokens(b, n)
@@ -229,14 +236,14 @@ func BenchmarkBackward(b *testing.B) {
 	for _, bm := range BenchModels() {
 		b.Run(bm.name, func(b *testing.B) {
 			var (
-				m    = bm.Model()
+				m    = bm.Model(b)
 				x, y = bm.Tokens()
 			)
 
 			for b.Loop() {
-				m.Forward(x, y, bm.batch, bm.seqLen)
-				m.ZeroGrad()
-				m.Backward(1)
+				must.Get(m.Forward(x, y, bm.batch, bm.seqLen)).Of(b)
+				must.OK(b, m.ZeroGrad())
+				must.OK(b, m.Backward(1))
 			}
 
 			ReportTokens(b, bm.batch*bm.seqLen)
@@ -251,12 +258,12 @@ func BenchmarkBackward(b *testing.B) {
 func BenchmarkUpdate(b *testing.B) {
 	for _, bm := range BenchModels() {
 		b.Run(bm.name, func(b *testing.B) {
-			m := bm.Trained()
+			m := bm.Trained(b)
 
 			b.SetBytes(int64(ParamCount(bm.cfg) * BytesPerFloat))
 
 			for b.Loop() {
-				m.Update(NewAdamW(BenchLR))
+				must.OK(b, m.Update(NewAdamW(BenchLR)))
 			}
 		})
 	}
@@ -269,7 +276,7 @@ func BenchmarkUpdate(b *testing.B) {
 func BenchmarkClipGradNorm(b *testing.B) {
 	for _, bm := range BenchModels() {
 		b.Run(bm.name, func(b *testing.B) {
-			m := bm.Trained()
+			m := bm.Trained(b)
 
 			b.SetBytes(int64(ParamCount(bm.cfg) * BytesPerFloat))
 
@@ -288,13 +295,13 @@ func BenchmarkClipGradNorm(b *testing.B) {
 func BenchmarkGenerate(b *testing.B) {
 	for _, bm := range BenchModels() {
 		b.Run(bm.name, func(b *testing.B) {
-			m := bm.Model()
+			m := bm.Model(b)
 			m.Eval()
 
 			for b.Loop() {
 				opt := NewGenerateOptions(rand.New(rand.NewPCG(1, 2))).
 					WithMaxNewTokens(BenchNew).WithTopK(BenchTopK)
-				m.Generate([]int32{0}, opt)
+				must.Get(m.Generate([]int32{0}, opt)).Of(b)
 			}
 
 			ReportTokens(b, BenchNew)
@@ -384,12 +391,12 @@ func BenchmarkSampleAllExact(b *testing.B) {
 func BenchmarkCropBlockSize(b *testing.B) {
 	for _, bm := range BenchModels() {
 		b.Run(bm.name, func(b *testing.B) {
-			m := bm.Model()
+			m := bm.Model(b)
 
 			b.SetBytes(int64(ParamCount(bm.cfg) * BytesPerFloat))
 
 			for b.Loop() {
-				_ = m.CropBlockSize(bm.cfg.blockSize / 2)
+				_ = must.Get(m.CropBlockSize(bm.cfg.blockSize / 2)).Of(b)
 			}
 		})
 	}
@@ -404,7 +411,7 @@ func BenchmarkNewQuantized(b *testing.B) {
 	for _, bm := range BenchModels() {
 		b.Run(bm.name, func(b *testing.B) {
 			var (
-				m = bm.Model()
+				m = bm.Model(b)
 				q [NumTensors]*algo.QMatrix
 			)
 
@@ -436,7 +443,7 @@ func BenchmarkSave(b *testing.B) {
 	for _, bm := range BenchModels() {
 		b.Run(bm.name, func(b *testing.B) {
 			var (
-				m    = bm.Trained()
+				m    = bm.Trained(b)
 				path = filepath.Join(b.TempDir(), "ckpt.bin")
 			)
 
@@ -459,7 +466,7 @@ func BenchmarkLoad(b *testing.B) {
 	for _, bm := range BenchModels() {
 		b.Run(bm.name, func(b *testing.B) {
 			path := filepath.Join(b.TempDir(), "ckpt.bin")
-			if err := bm.Trained().Save(path, BenchInfo()); err != nil {
+			if err := bm.Trained(b).Save(path, BenchInfo()); err != nil {
 				b.Fatal(err)
 			}
 

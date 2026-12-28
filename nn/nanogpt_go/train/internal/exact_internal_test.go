@@ -10,6 +10,7 @@ import (
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/data"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 )
 
 // ExactTest is the setting of TestExactLoss: 2 full batches of 2 windows of 8 tokens, and 5
@@ -29,6 +30,7 @@ const (
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
+//   - 2026-12-28 08:30: the errors of the model
 func TestExactLoss(t *testing.T) {
 	t.Parallel()
 
@@ -40,13 +42,13 @@ func TestExactLoss(t *testing.T) {
 	tr := new(Trainer)
 	tr.s = Defaults()
 	tr.s.blockSize, tr.s.batchSize = ExactBlock, ExactBatch
-	tr.m = gpt.New(gpt.NewConfig(ExactBlock, ExactVocab).WithLayers(1, 2, 4))
+	tr.m = must.Get(gpt.New(gpt.NewConfig(ExactBlock, ExactVocab).WithLayers(1, 2, 4))).Of(t)
 	tr.m.InitWeights(1)
 	tr.ex, tr.ey = make([]int32, ExactBatch*ExactBlock), make([]int32, ExactBatch*ExactBlock)
 	tr.tokenBytes = []int{0, 1, 2, 3, 1, 2, 3, 1, 2} // token 0 is a special token
 	tr.out = io.Discard
 
-	got := tr.ExactLoss(split)
+	got := must.Get(tr.ExactLoss(split)).Of(t)
 
 	var want Exact
 
@@ -55,7 +57,7 @@ func TestExactLoss(t *testing.T) {
 	for start := 0; start < ExactLen-1; start += ExactBlock {
 		n := min(ExactBlock, ExactLen-1-start)
 		split.Window(x[:n], y[:n], start)
-		tr.m.Forward(x[:n], y[:n], 1, n)
+		must.Get(tr.m.Forward(x[:n], y[:n], 1, n)).Of(t)
 
 		for i, loss := range tr.m.Losses() {
 			want.nats += float64(loss)

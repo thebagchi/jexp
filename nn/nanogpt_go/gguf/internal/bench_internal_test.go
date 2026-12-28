@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -150,10 +151,13 @@ func BenchVocab(b *testing.B) *tokenizer.Vocab {
 //
 // Revisions:
 //   - 2026-12-19 21:41: initial creation
-func BenchModel(v *tokenizer.Vocab) *gpt.GPT {
-	m := gpt.New(gpt.NewConfig(BenchContext, v.Size()).
+//   - 2026-12-28 08:30: tb for the errors of the model
+func BenchModel(tb testing.TB, v *tokenizer.Vocab) *gpt.GPT {
+	tb.Helper()
+
+	m := must.Get(gpt.New(gpt.NewConfig(BenchContext, v.Size()).
 		WithLayers(BenchLayers, BenchHeads, BenchEmbd).
-		WithBias(true))
+		WithBias(true))).Of(tb)
 	m.InitWeights(1)
 
 	return m
@@ -182,7 +186,7 @@ func FileSize(b *testing.B, path string) int64 {
 func BenchmarkExport(b *testing.B) {
 	var (
 		v = BenchVocab(b)
-		m = BenchModel(v)
+		m = BenchModel(b, v)
 	)
 
 	for _, typ := range ExportTypes() {
@@ -215,7 +219,7 @@ func BenchmarkExport(b *testing.B) {
 func BenchmarkEncodeFile(b *testing.B) {
 	var (
 		v   = BenchVocab(b)
-		m   = BenchModel(v)
+		m   = BenchModel(b, v)
 		out bytes.Buffer
 		g   = NewBuilder()
 	)
@@ -255,7 +259,7 @@ type LoadFunc func(path string) (*gpt.GPT, *tokenizer.Vocab, error)
 func BenchmarkLoad(b *testing.B) {
 	var (
 		v   = BenchVocab(b)
-		m   = BenchModel(v)
+		m   = BenchModel(b, v)
 		dir = b.TempDir()
 	)
 
@@ -302,9 +306,9 @@ const (
 func BenchmarkThreads(b *testing.B) {
 	var (
 		v = BenchVocab(b)
-		m = gpt.New(gpt.NewConfig(BenchContext, v.Size()).
+		m = must.Get(gpt.New(gpt.NewConfig(BenchContext, v.Size()).
 			WithLayers(ThreadsLayers, BenchHeads, ThreadsEmbd).
-			WithBias(true))
+			WithBias(true))).Of(b)
 		dir = b.TempDir()
 	)
 
@@ -412,7 +416,11 @@ func BenchmarkOpen(b *testing.B) {
 		path = filepath.Join(b.TempDir(), "model.gguf")
 	)
 
-	if err := Export(BenchModel(v), v, NewExportOptions(path).WithType(TypeQ8_0)); err != nil {
+	if err := Export(
+		BenchModel(b, v),
+		v,
+		NewExportOptions(path).WithType(TypeQ8_0),
+	); err != nil {
 		b.Fatal(err)
 	}
 

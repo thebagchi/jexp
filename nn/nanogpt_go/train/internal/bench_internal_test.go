@@ -10,6 +10,7 @@ import (
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/data"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 )
 
 // BenchBlock, BenchBatch, BenchVocab, BenchLayers, BenchHeads and BenchEmbd are the shape of
@@ -90,8 +91,8 @@ func BenchTrainer(b *testing.B) *Trainer {
 	t.s = Defaults()
 	t.s.blockSize, t.s.batchSize, t.s.evalIters = BenchBlock, BenchBatch, BenchEvalIters
 	t.s.gradientAccumulationSteps = 1
-	t.m = gpt.New(gpt.NewConfig(BenchBlock, BenchVocab).
-		WithLayers(BenchLayers, BenchHeads, BenchEmbd))
+	t.m = must.Get(gpt.New(gpt.NewConfig(BenchBlock, BenchVocab).
+		WithLayers(BenchLayers, BenchHeads, BenchEmbd))).Of(b)
 	t.m.InitWeights(1)
 	t.splits = [NumSplits]*data.Tokens{split, split}
 	t.rng = rand.New(rand.NewPCG(1, 2))
@@ -123,13 +124,14 @@ func ReportTokens(b *testing.B, tokens int) {
 //
 // Revisions:
 //   - 2026-12-19 21:41: initial creation
+//   - 2026-12-28 08:30: the errors of the model
 func BenchmarkStep(b *testing.B) {
 	t := BenchTrainer(b)
 
 	b.SetBytes(int64(len(t.x) * IDBytes))
 
 	for b.Loop() {
-		_ = t.Step(BenchLR)
+		must.Get(t.Step(BenchLR)).Of(b)
 	}
 
 	ReportTokens(b, len(t.x))
@@ -139,6 +141,7 @@ func BenchmarkStep(b *testing.B) {
 //
 // Revisions:
 //   - 2026-12-19 21:41: initial creation
+//   - 2026-12-28 08:30: the errors of the model
 func BenchmarkMeanLoss(b *testing.B) {
 	t := BenchTrainer(b)
 	t.m.Eval()
@@ -146,7 +149,7 @@ func BenchmarkMeanLoss(b *testing.B) {
 	b.SetBytes(int64(BenchEvalIters * len(t.ex) * IDBytes))
 
 	for b.Loop() {
-		_ = t.MeanLoss(t.splits[SplitVal])
+		must.Get(t.MeanLoss(t.splits[SplitVal])).Of(b)
 	}
 
 	ReportTokens(b, BenchEvalIters*len(t.ex))
@@ -157,6 +160,7 @@ func BenchmarkMeanLoss(b *testing.B) {
 //
 // Revisions:
 //   - 2026-12-19 21:41: initial creation
+//   - 2026-12-28 08:30: the errors of the model
 func BenchmarkExactLoss(b *testing.B) {
 	t := BenchTrainer(b)
 	t.m.Eval()
@@ -166,7 +170,7 @@ func BenchmarkExactLoss(b *testing.B) {
 	b.SetBytes(int64(split.Len() * IDBytes))
 
 	for b.Loop() {
-		_ = t.ExactLoss(split)
+		must.Get(t.ExactLoss(split)).Of(b)
 	}
 
 	ReportTokens(b, split.Len()-1)

@@ -71,11 +71,17 @@ func QuantShape(cfg Config, i int) (int, int, bool) {
 }
 
 // NewQuantized makes a model with the quantized tensors q (nil for a float32 tensor); the
-// float32 tensors are zero. Each quantized tensor must have the shape of QuantShape.
+// float32 tensors are zero. Each quantized tensor must have the shape of QuantShape
+// (else ErrQuantized); a wrong cfg gives the error of CheckConfig.
 //
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
+//   - 2026-12-28 08:30: CheckConfig first
 func NewQuantized(cfg Config, q [NumTensors]*algo.QMatrix) (*GPT, error) {
+	if err := CheckConfig(cfg); err != nil {
+		return nil, err
+	}
+
 	sizes := TensorSizes(cfg)
 
 	for i, t := range q {
@@ -97,7 +103,11 @@ func NewQuantized(cfg Config, q [NumTensors]*algo.QMatrix) (*GPT, error) {
 		sizes[i] = 0
 	}
 
-	m := NewSized(cfg, sizes)
+	m, err := NewSized(cfg, sizes)
+	if err != nil {
+		return nil, err
+	}
+
 	m.quant = q
 
 	return m, nil
@@ -196,18 +206,6 @@ func (m *GPT) QuantTensor(i int) *algo.QMatrix {
 //   - 2026-12-19 10:31: initial creation
 func (m *GPT) Tensor(i int) []float32 {
 	return m.p.tensors[i]
-}
-
-// MustTrain panics if the model is quantized: op (for example "Backward") needs the
-// float32 weights.
-//
-// Revisions:
-//   - 2026-12-19 10:31: initial creation
-//   - 2026-12-28 08:00: a function, not a method (not public API)
-func MustTrain(m *GPT, op string) {
-	if m.Quantized() {
-		panic(op + " of a quantized model")
-	}
 }
 
 // QuantRows gives the rows of layer l of the quantized tensor i (n rows for each layer),

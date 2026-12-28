@@ -261,7 +261,11 @@ func ReadModel(f *os.File, opt LoadOptions) (*GPT, Info, error) {
 		return nil, info, err
 	}
 
-	m := New(h.Config())
+	m, err := New(h.Config())
+	if err != nil {
+		return nil, info, err
+	}
+
 	if err := m.Apply(opt.exec); err != nil {
 		return nil, info, err
 	}

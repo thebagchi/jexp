@@ -276,6 +276,7 @@ func RunArgs(args []string, ex gpt.Exec) error {
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
 //   - 2026-12-28 03:00: the size of the context (ctx_size)
 //   - 2026-12-28 05:00: the context shift (ctx_shift)
+//   - 2026-12-28 08:30: the errors of the model
 func Run(opt Options, ex gpt.Exec) error {
 	if err := Validate(&opt); err != nil {
 		return err
@@ -309,8 +310,13 @@ func Run(opt Options, ex gpt.Exec) error {
 		WithContext(opt.ctxSize).
 		WithShift(opt.ctxShift)
 
-	return WriteSamples(os.Stdout, opt.numSamples, func() string {
-		return vocab.Decode(m.Generate(prompt, gen))
+	return WriteSamples(os.Stdout, opt.numSamples, func() (string, error) {
+		ids, err := m.Generate(prompt, gen)
+		if err != nil {
+			return "", fmt.Errorf("sample: %w", err)
+		}
+
+		return vocab.Decode(ids), nil
 	})
 }
 
@@ -548,13 +554,20 @@ func ParseIDs(list string) ([]int32, error) {
 	return ids, nil
 }
 
-// WriteSamples writes n samples to w, each followed by the separator line.
+// WriteSamples writes n samples of next to w, each followed by the separator line. It
+// stops at the first error of next or of w.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-func WriteSamples(w io.Writer, n int, next func() string) error {
+//   - 2026-12-28 08:30: the errors of the model
+func WriteSamples(w io.Writer, n int, next func() (string, error)) error {
 	for range n {
-		if _, err := fmt.Fprintf(w, "%s\n%s\n", next(), Separator); err != nil {
+		text, err := next()
+		if err != nil {
+			return err
+		}
+
+		if _, err := fmt.Fprintf(w, "%s\n%s\n", text, Separator); err != nil {
 			return fmt.Errorf("sample: write: %w", err)
 		}
 	}

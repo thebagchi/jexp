@@ -291,6 +291,7 @@ func (t *Trainer) Setup(ex gpt.Exec) error {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-21 21:29: read the model file in parts, on several cores
+//   - 2026-12-28 08:30: the errors of the model
 func (t *Trainer) InitModel(ex gpt.Exec) error {
 	s := &t.s
 
@@ -302,10 +303,15 @@ func (t *Trainer) InitModel(ex gpt.Exec) error {
 		}
 
 		t.Printf("Initializing a new model from scratch\n")
-		t.m = gpt.New(
+
+		t.m, err = gpt.New(
 			gpt.NewConfig(s.blockSize, vocab).WithLayers(s.nLayer, s.nHead, s.nEmbd).
 				WithBias(s.bias),
 		)
+		if err != nil {
+			return fmt.Errorf("init_from: %w", err)
+		}
+
 		t.m.InitWeights(SeedOf(s.seed))
 
 		return nil
@@ -324,6 +330,7 @@ func (t *Trainer) InitModel(ex gpt.Exec) error {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-21 21:29: read the model file in parts, on several cores
+//   - 2026-12-28 08:30: the errors of the model
 func (t *Trainer) LoadModel(ex gpt.Exec) error {
 	var (
 		s      = &t.s
@@ -359,7 +366,10 @@ func (t *Trainer) LoadModel(ex gpt.Exec) error {
 			ErrSetting, s.blockSize, cfg.BlockSize())
 	case s.blockSize < cfg.BlockSize():
 		t.Printf("crop the block size from %d to %d\n", cfg.BlockSize(), s.blockSize)
-		m = m.CropBlockSize(s.blockSize) // CropBlockSize does not copy the AdamW state
+		// CropBlockSize does not copy the AdamW state
+		if m, err = m.CropBlockSize(s.blockSize); err != nil {
+			return fmt.Errorf("init_from: %w", err)
+		}
 	}
 
 	t.m = m
@@ -402,6 +412,7 @@ func (t *Trainer) VocabSize() (int, error) {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-28 08:30: the errors of the model
 func (t *Trainer) Loop() error {
 	var (
 		s      = &t.s
@@ -424,10 +435,14 @@ func (t *Trainer) Loop() error {
 			return nil
 		}
 
+		loss, err := t.Step(lr)
+		if err != nil {
+			return err
+		}
+
 		var (
-			loss = t.Step(lr)
-			t1   = time.Now()
-			dt   = t1.Sub(t0)
+			t1 = time.Now()
+			dt = t1.Sub(t0)
 		)
 
 		t0 = t1
@@ -455,31 +470,44 @@ func (t *Trainer) Loop() error {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-func (t *Trainer) Step(lr float64) float32 {
+//   - 2026-12-28 08:30: the errors of the model
+func (t *Trainer) Step(lr float64) (float32, error) {
 	s := &t.s
 	b, n := s.batchSize, s.blockSize
 	scale := 1 / float32(b*n*s.gradientAccumulationSteps)
 
 	var loss float32
 
-	t.m.ZeroGrad()
+	if err := t.m.ZeroGrad(); err != nil {
+		return 0, fmt.Errorf("train: %w", err)
+	}
 
 	for range s.gradientAccumulationSteps {
-		loss = t.m.Forward(t.x, t.y, b, n)
+		var err error
+		if loss, err = t.m.Forward(t.x, t.y, b, n); err != nil {
+			return 0, fmt.Errorf("train: %w", err)
+		}
+
 		// the model keeps a copy of the batch, so the next batch can come now
 		t.splits[SplitTrain].Batch(t.rng, t.x, t.y, n)
-		t.m.Backward(scale)
+
+		if err := t.m.Backward(scale); err != nil {
+			return 0, fmt.Errorf("train: %w", err)
+		}
 	}
 
 	if s.gradClip != 0 {
 		t.m.ClipGradNorm(s.gradClip)
 	}
 
-	t.m.Update(gpt.NewAdamW(lr).
+	err := t.m.Update(gpt.NewAdamW(lr).
 		WithBetas(s.beta1, s.beta2).
 		WithWeightDecay(s.weightDecay))
+	if err != nil {
+		return 0, fmt.Errorf("train: %w", err)
+	}
 
-	return loss
+	return loss, nil
 }
 
 // Evaluate prints the mean loss of eval_iters batches of each split, as estimate_loss in
@@ -492,6 +520,7 @@ func (t *Trainer) Step(lr float64) float32 {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 17:32: Add the exact evaluation and the encode command
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-28 08:30: the errors of the model
 func (t *Trainer) Evaluate() error {
 	s := &t.s
 
@@ -501,14 +530,18 @@ func (t *Trainer) Evaluate() error {
 	)
 
 	for i, split := range t.splits {
-		if i == SplitVal && s.evalExact {
-			exact = t.ExactLoss(split)
-			losses[i] = exact.Mean()
+		var err error
 
-			continue
+		if i == SplitVal && s.evalExact {
+			exact, err = t.ExactLoss(split)
+			losses[i] = exact.Mean()
+		} else {
+			losses[i], err = t.MeanLoss(split)
 		}
 
-		losses[i] = t.MeanLoss(split)
+		if err != nil {
+			return fmt.Errorf("eval: %w", err)
+		}
 	}
 
 	t.Printf("step %d: train loss %.4f, val loss %.4f\n", t.iterNum, losses[SplitTrain],
@@ -544,15 +577,22 @@ func (t *Trainer) Evaluate() error {
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
-func (t *Trainer) MeanLoss(split *data.Tokens) float64 {
+//   - 2026-12-28 08:30: the errors of the model
+func (t *Trainer) MeanLoss(split *data.Tokens) (float64, error) {
 	var sum float64
 
 	for range t.s.evalIters {
 		split.Batch(t.rng, t.ex, t.ey, t.s.blockSize)
-		sum += float64(t.m.Forward(t.ex, t.ey, t.s.batchSize, t.s.blockSize))
+
+		loss, err := t.m.Forward(t.ex, t.ey, t.s.batchSize, t.s.blockSize)
+		if err != nil {
+			return 0, err
+		}
+
+		sum += float64(loss)
 	}
 
-	return sum / float64(t.s.evalIters)
+	return sum / float64(t.s.evalIters), nil
 }
 
 // LearningRate gives the learning rate of iteration it, as get_lr in train.py: a linear

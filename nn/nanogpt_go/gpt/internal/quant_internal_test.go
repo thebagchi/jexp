@@ -9,6 +9,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
@@ -36,8 +37,11 @@ func QuantConfig() Config {
 //
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
-func DecodedTwin(q *GPT) *GPT {
-	m := New(q.cfg)
+//   - 2026-12-28 08:30: tb for the errors of the model
+func DecodedTwin(tb testing.TB, q *GPT) *GPT {
+	tb.Helper()
+
+	m := must.Get(New(q.cfg)).Of(tb)
 
 	for i, t := range m.p.tensors {
 		qt := q.quant[i]
@@ -63,14 +67,14 @@ func DecodedTwin(q *GPT) *GPT {
 func QuantPair(t *testing.T, kind algo.QKind) (*GPT, *GPT) {
 	t.Helper()
 
-	q := New(QuantConfig())
+	q := must.Get(New(QuantConfig())).Of(t)
 	q.InitWeights(5)
 
 	if err := q.Quantize(kind); err != nil {
 		t.Fatal(err)
 	}
 
-	f := DecodedTwin(q)
+	f := DecodedTwin(t, q)
 	q.SetThreads(2)
 	f.SetThreads(2)
 
@@ -92,6 +96,7 @@ func Close(got, want float32) bool {
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
 //   - 2026-12-22 17:55: decode quantized rows once for prompts (NEON decode kernels)
+//   - 2026-12-28 08:30: the errors of the model
 func TestQuantForward(t *testing.T) {
 	t.Parallel()
 
@@ -108,20 +113,12 @@ func TestQuantForward(t *testing.T) {
 				x[i], y[i] = rng.Int32N(67), rng.Int32N(67)
 			}
 
-			if got, want := q.Forward(
-				x,
-				y,
-				b,
-				tt,
-			), f.Forward(
-				x,
-				y,
-				b,
-				tt,
-			); !Close(
-				got,
-				want,
-			) {
+			var (
+				got  = must.Get(q.Forward(x, y, b, tt)).Of(t)
+				want = must.Get(f.Forward(x, y, b, tt)).Of(t)
+			)
+
+			if !Close(got, want) {
 				t.Errorf(
 					"%v B=%d T=%d: loss %v, float32 %v",
 					kind,
@@ -132,8 +129,8 @@ func TestQuantForward(t *testing.T) {
 				)
 			}
 
-			q.Forward(x, nil, b, tt)
-			f.Forward(x, nil, b, tt)
+			must.Get(q.Forward(x, nil, b, tt)).Of(t)
+			must.Get(f.Forward(x, nil, b, tt)).Of(t)
 
 			for i, want := range f.Logits()[:b*67] {
 				if got := q.Logits()[i]; !Close(got, want) {
@@ -192,13 +189,16 @@ func TestIntDotForward(t *testing.T) {
 				x[i], y[i] = rng.Int32N(67), rng.Int32N(67)
 			}
 
-			got, want := q.Forward(x, y, b, tt), f.Forward(x, y, b, tt)
+			got, want := must.Get(q.Forward(x, y, b, tt)).
+				Of(t),
+				must.Get(f.Forward(x, y, b, tt)).
+					Of(t)
 			if b*tt > TileRows && !Close(got, want) {
 				t.Fatalf("%s: loss %v, float32 %v", name, got, want)
 			}
 
-			q.Forward(x, nil, b, tt)
-			f.Forward(x, nil, b, tt)
+			must.Get(q.Forward(x, nil, b, tt)).Of(t)
+			must.Get(f.Forward(x, nil, b, tt)).Of(t)
 
 			if CheckIntLogits(t, name, q.Logits(), f.Logits()[:b*67]) {
 				t.Fatalf("%s: the same logits as float32", name)
@@ -228,10 +228,11 @@ func CheckIntLogits(t *testing.T, name string, got, want []float32) bool {
 	return same
 }
 
-// TestQuantLimits checks what a quantized model cannot do, and its sizes.
+// TestQuantLimits checks what a quantized model cannot do (ErrQuantized), and its sizes.
 //
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
+//   - 2026-12-28 08:30: ErrQuantized for ZeroGrad, Backward and Update, not a panic
 func TestQuantLimits(t *testing.T) {
 	t.Parallel()
 
@@ -254,15 +255,18 @@ func TestQuantLimits(t *testing.T) {
 		t.Errorf("Save: %v", err)
 	}
 
-	defer func() {
-		if recover() == nil {
-			t.Error("no panic in Backward")
-		}
-	}()
-
 	x := []int32{1, 2, 3}
-	q.Forward(x, x, 1, len(x))
-	q.Backward(1)
+	must.Get(q.Forward(x, x, 1, len(x))).Of(t)
+
+	for name, err := range map[string]error{
+		"ZeroGrad": q.ZeroGrad(),
+		"Backward": q.Backward(1),
+		"Update":   q.Update(NewAdamW(BenchLR)),
+	} {
+		if !errors.Is(err, ErrQuantized) {
+			t.Errorf("%s: %v, want %v", name, err, ErrQuantized)
+		}
+	}
 }
 
 // TestQuantKinds checks the kind of each quantized tensor: wte is Q8_0 when the kind is
@@ -300,14 +304,14 @@ func TestCropQuantized(t *testing.T) {
 	q, _ := QuantPair(t, algo.QKindQ4)
 
 	var (
-		c = q.CropBlockSize(8)
+		c = must.Get(q.CropBlockSize(8)).Of(t)
 		x = []int32{4, 5, 6}
 	)
 
-	q.Forward(x, nil, 1, len(x))
+	must.Get(q.Forward(x, nil, 1, len(x))).Of(t)
 	want := slices.Clone(q.Logits()[:67])
 
-	c.Forward(x, nil, 1, len(x))
+	must.Get(c.Forward(x, nil, 1, len(x))).Of(t)
 
 	if !slices.Equal(c.Logits()[:67], want) {
 		t.Error("the cropped model gives other logits")
@@ -323,12 +327,12 @@ func TestCropQuantized(t *testing.T) {
 func TestCropTeam(t *testing.T) {
 	t.Parallel()
 
-	m := New(QuantConfig())
+	m := must.Get(New(QuantConfig())).Of(t)
 	if err := m.Apply(NewExec().WithThreads(3).WithIntDot(true)); err != nil {
 		t.Fatal(err)
 	}
 
-	c := m.CropBlockSize(8)
+	c := must.Get(m.CropBlockSize(8)).Of(t)
 
 	if c.workers.team == m.workers.team {
 		t.Error("the cropped model uses the Team of the model")
@@ -362,7 +366,7 @@ func BenchmarkQuantForward(b *testing.B) {
 	}
 
 	for _, kind := range []algo.QKind{0, algo.QKindQ8, algo.QKindQ4, algo.QKindQ1} {
-		m := New(cfg)
+		m := must.Get(New(cfg)).Of(b)
 		m.InitWeights(1)
 
 		name := "f32"
@@ -378,7 +382,7 @@ func BenchmarkQuantForward(b *testing.B) {
 		for _, n := range []int{1, 16, tokens} {
 			b.Run(fmt.Sprintf("%s/%d", name, n), func(b *testing.B) {
 				for b.Loop() {
-					m.Forward(x[:n], nil, 1, n)
+					must.Get(m.Forward(x[:n], nil, 1, n)).Of(b)
 				}
 			})
 		}
@@ -403,7 +407,7 @@ func BenchIntForward(b *testing.B, m *GPT, x []int32, name string) {
 	for _, n := range []int{1, 16} {
 		b.Run(fmt.Sprintf("%sint/%d", name, n), func(b *testing.B) {
 			for b.Loop() {
-				m.Forward(x[:n], nil, 1, n)
+				must.Get(m.Forward(x[:n], nil, 1, n)).Of(b)
 			}
 		})
 	}
@@ -581,7 +585,7 @@ func TestPackQuant(t *testing.T) {
 	x := []int32{5, 17, 33}
 
 	for _, n := range []int{1, 3} {
-		q.Forward(x[:n], nil, 1, n)
+		must.Get(q.Forward(x[:n], nil, 1, n)).Of(t)
 		packed := slices.Clone(q.Logits())
 
 		for _, m := range q.quant {
@@ -590,7 +594,7 @@ func TestPackQuant(t *testing.T) {
 			}
 		}
 
-		q.Forward(x[:n], nil, 1, n)
+		must.Get(q.Forward(x[:n], nil, 1, n)).Of(t)
 
 		if !slices.Equal(q.Logits(), packed) {
 			t.Fatalf("%d rows: other logits with the packed copy", n)
