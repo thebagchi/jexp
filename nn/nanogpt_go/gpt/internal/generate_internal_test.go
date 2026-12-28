@@ -366,20 +366,29 @@ func ContextPrompt(n int) []int32 {
 // k 1) of the model on the window that the shift keeps: its logit is the largest logit of
 // Forward (no cache) on that window, within QuantTol. When the window is never full, the
 // shift does not change the tokens. For float32 and Q4_0, contexts 4 and 8, prompts shorter
-// and longer than the context, and more new tokens than the context (some shifts).
+// and longer than the context, and more new tokens than the context (some shifts), with
+// the float cache (QuantTol) and the Q8 cache (Q8CacheTol).
 //
 // Revisions:
 //   - 2026-12-28 05:00: initial creation
+//   - 2026-12-28 07:00: the Q8 cache
 func TestGenerateShift(t *testing.T) {
 	t.Parallel()
 
-	for _, kind := range []algo.QKind{0, algo.QKindQ4} {
-		m := CacheModel(t, kind)
+	for _, q8 := range []bool{false, true} {
+		for _, kind := range []algo.QKind{0, algo.QKindQ4} {
+			m := CacheModel(t, kind)
+			m.kv.q8 = q8
 
-		for _, n := range []int{4, 8} {
-			for _, plen := range []int{1, 3, 10} {
-				CheckShift(t, m, n, ContextPrompt(plen))
-				CheckNoShift(t, m, n, ContextPrompt(plen))
+			for _, n := range []int{4, 8} {
+				for _, plen := range []int{1, 3, 10} {
+					CheckShift(t, m, n, ContextPrompt(plen))
+					CheckNoShift(t, m, n, ContextPrompt(plen))
+				}
+			}
+
+			if q8 && m.kv.kq == nil {
+				t.Fatalf("%v: the cache is not Q8", kind)
 			}
 		}
 	}
@@ -388,12 +397,19 @@ func TestGenerateShift(t *testing.T) {
 // CheckShift is the greedy check of TestGenerateShift for the context n of m. The window
 // starts at base = max(0, len(prompt)-n); when the next token does not fit, base moves to
 // keep the last ShiftKeep(n) tokens, as in Generate. At the end the cache has the last
-// window, and the last logits of Generate are those of Forward on it, within QuantTol.
+// window, and the last logits of Generate are those of Forward on it, within QuantTol
+// (Q8CacheTol with the Q8 cache).
 //
 // Revisions:
 //   - 2026-12-28 05:00: initial creation
+//   - 2026-12-28 07:00: the tolerance of the Q8 cache
 func CheckShift(t *testing.T, m *GPT, n int, prompt []int32) {
 	t.Helper()
+
+	tol := QuantTol
+	if m.kv.q8 {
+		tol = Q8CacheTol
+	}
 
 	var (
 		opt   = ContextOptions().WithContext(n).WithShift(true).WithTopK(1)
@@ -418,7 +434,7 @@ func CheckShift(t *testing.T, m *GPT, n int, prompt []int32) {
 			chosen = float64(logits[got[i]])
 		)
 
-		if best-chosen > QuantTol*(1+math.Abs(best)) {
+		if best-chosen > tol*(1+math.Abs(best)) {
 			t.Fatalf("%s, token %d (window %d:%d): logit %v, max %v", name, i, base,
 				i, chosen, best)
 		}
@@ -429,7 +445,7 @@ func CheckShift(t *testing.T, m *GPT, n int, prompt []int32) {
 	}
 
 	for i, want := range m.Logits()[:vocab] {
-		if math.Abs(float64(last[i]-want)) > QuantTol*(1+math.Abs(float64(want))) {
+		if math.Abs(float64(last[i]-want)) > tol*(1+math.Abs(float64(want))) {
 			t.Fatalf("%s: last logit %d %v, no cache %v", name, i, last[i], want)
 		}
 	}

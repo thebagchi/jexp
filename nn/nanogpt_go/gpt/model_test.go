@@ -28,8 +28,9 @@ import (
 //	NANOGPT_SECONDS  the time of TestModelSpeed (default 10), of each speed of
 //	                 TestModelReadme (default 4), of each part of TestModelContext (4)
 //	NANOGPT_PROMPT   the tokens of the prompt of TestModelContext, of the text of
-//	                 TestModelCacheLoss (default 880)
+//	                 TestModelCacheLoss (default 880), of TestModelShiftLoss (2048)
 //	NANOGPT_NEW      the new tokens of TestModelMemory (default 1000)
+//	NANOGPT_CTX      the context of TestModelShiftLoss (default 256)
 //
 // Revisions:
 //   - 2026-12-25 17:30: initial creation
@@ -37,6 +38,7 @@ import (
 //   - 2026-12-26 05:00: TestModelContext, TestModelCacheLoss
 //   - 2026-12-27 06:00: NANOGPT_CACHE
 //   - 2026-12-28 00:30: NANOGPT_NEW, TestModelMemory
+//   - 2026-12-28 07:00: NANOGPT_CTX, TestModelShiftLoss
 const (
 	EnvModel   = "NANOGPT_MODEL"
 	EnvText    = "NANOGPT_TEXT"
@@ -49,16 +51,20 @@ const (
 	EnvPrompt  = "NANOGPT_PROMPT"
 	EnvCache   = "NANOGPT_CACHE"
 	EnvNew     = "NANOGPT_NEW"
+	EnvCtx     = "NANOGPT_CTX"
 )
 
 // The sizes of the model tests: the windows of the loss and their length, the tokens of
 // the prompt, the new tokens of TestModelTokens, and of each Generate of TestModelSpeed;
 // for TestModelReadme the windows of the loss, the tokens of the prompt 16 and of the
-// short write, and the start positions of the runs (0..ReadmeStarts-1).
+// short write, and the start positions of the runs (0..ReadmeStarts-1); the tokens and the
+// context of TestModelShiftLoss, and the part of the window that the shift keeps (1/2, as
+// the doc comment of WithShift says).
 //
 // Revisions:
 //   - 2026-12-25 17:30: initial creation
 //   - 2026-12-26 04:00: the sizes of TestModelReadme
+//   - 2026-12-28 07:00: the sizes of TestModelShiftLoss
 const (
 	LossWindows   = 24
 	LossLength    = 16
@@ -69,6 +75,9 @@ const (
 	ReadmePrompt  = 16
 	ReadmeWrite   = 16
 	ReadmeStarts  = 64
+	ShiftTokens   = 2048
+	ShiftContext  = 256
+	ShiftPart     = 2
 )
 
 // EnvInt gives the integer in the environment variable name, or def.
@@ -368,6 +377,7 @@ func TestModelContext(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
+//   - 2026-12-28 07:00: the loss of each token in TokenLoss
 func CachedLoss(m *gpt.GPT, x, y []int32) float64 {
 	var (
 		vocab = m.Config().VocabSize()
@@ -378,21 +388,117 @@ func CachedLoss(m *gpt.GPT, x, y []int32) float64 {
 
 	for i := range x {
 		m.ForwardCached(x[i : i+1])
-
-		var (
-			logits = m.Logits()[:vocab]
-			top    = float64(slices.Max(logits))
-			exps   = 0.0
-		)
-
-		for _, v := range logits {
-			exps += math.Exp(float64(v) - top)
-		}
-
-		sum += top + math.Log(exps) - float64(logits[y[i]])
+		sum += TokenLoss(m.Logits()[:vocab], y[i])
 	}
 
 	return sum / float64(len(x))
+}
+
+// TokenLoss gives the cross-entropy loss of the token target for the logits: the log of
+// the sum of exp(logits) less the logit of target, in float64.
+//
+// No benchmark: the measurement of the loss tests.
+//
+// Revisions:
+//   - 2026-12-28 07:00: initial creation (from CachedLoss)
+func TokenLoss(logits []float32, target int32) float64 {
+	var (
+		top  = float64(slices.Max(logits))
+		exps = 0.0
+	)
+
+	for _, v := range logits {
+		exps += math.Exp(float64(v) - top)
+	}
+
+	return top + math.Log(exps) - float64(logits[target])
+}
+
+// ContextLosses gives the cross-entropy loss of ids[i+1] after ids[:i+1] for each i, with
+// a context of c positions, as Generate. While the window is not full, the tokens go
+// through the KV cache. Then each token runs the full window of the last c tokens (shift
+// false, Generate without WithShift), or the window keeps its last half (at least one
+// token) as a new prompt in a new cache (shift true, WithShift).
+//
+// No benchmark: the measurement of TestModelShiftLoss.
+//
+// Revisions:
+//   - 2026-12-28 07:00: initial creation
+func ContextLosses(m *gpt.GPT, ids []int32, c int, shift bool) []float64 {
+	var (
+		vocab  = m.Config().VocabSize()
+		x, y   = ids[:len(ids)-1], ids[1:]
+		losses = make([]float64, len(x))
+		base   = 0
+	)
+
+	m.ResetCache(c)
+
+	for i := range x {
+		switch {
+		case i+1-base <= c:
+			m.ForwardCached(x[i : i+1])
+		case shift:
+			base = i + 1 - max(1, c/ShiftPart)
+			m.ResetCache(c)
+			m.ForwardCached(x[base : i+1])
+		default:
+			m.Forward(x[i+1-c:i+1], nil, 1, c)
+		}
+
+		losses[i] = TokenLoss(m.Logits()[:vocab], y[i])
+	}
+
+	return losses
+}
+
+// MeanLoss gives the mean of the losses.
+//
+// No benchmark: the measurement of TestModelShiftLoss.
+//
+// Revisions:
+//   - 2026-12-28 07:00: initial creation
+func MeanLoss(losses []float64) float64 {
+	sum := 0.0
+	for _, v := range losses {
+		sum += v
+	}
+
+	return sum / float64(len(losses))
+}
+
+// TestModelShiftLoss logs the mean loss of the first NANOGPT_PROMPT tokens of NANOGPT_TEXT
+// with the context NANOGPT_CTX, with a full window for each token after the first window
+// (as Generate) and with the context shift (WithShift): all tokens, and the tokens after
+// the first window, where the two differ. The difference is the cost of the shift in the
+// quality.
+//
+// Revisions:
+//   - 2026-12-28 07:00: initial creation
+//
+//nolint:paralleltest // the model of the environment
+func TestModelShiftLoss(t *testing.T) {
+	m, ids := LoadEnvModel(t)
+	EnvExec(t, m, os.Getenv(EnvKernels))
+
+	var (
+		n = EnvInt(t, EnvPrompt, ShiftTokens)
+		c = EnvInt(t, EnvCtx, ShiftContext)
+	)
+
+	if len(ids) < n+1 || c < 1 || c >= n || c > m.Config().BlockSize() {
+		t.Fatalf("%s: %d tokens, need %d; context %d", EnvText, len(ids), n+1, c)
+	}
+
+	var (
+		window = ContextLosses(m, ids[:n+1], c, false)
+		shift  = ContextLosses(m, ids[:n+1], c, true)
+		after  = MeanLoss(shift[c:]) - MeanLoss(window[c:])
+	)
+
+	t.Logf("RESULT ctx %d, %d tokens: loss %.4f, shift %.4f; after %d tokens %.4f, "+
+		"shift %.4f, difference %+.4f", c, n, MeanLoss(window), MeanLoss(shift), c,
+		MeanLoss(window[c:]), MeanLoss(shift[c:]), after)
 }
 
 // TestModelCacheLoss logs the mean loss of the first NANOGPT_PROMPT tokens of NANOGPT_TEXT
