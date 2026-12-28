@@ -196,11 +196,11 @@ func TestReport(t *testing.T) {
 
 			var (
 				out  bytes.Buffer
-				o    = DefaultOptions()
+				o    = NewOptions()
 				a, b = WriteRuns(t, BenchLines(1000, 2000, 3), c.cur)
 			)
 
-			o.Root = Root
+			o.root = Root
 
 			worse, err := Report(&out, a, b, o)
 			if err != nil {
@@ -305,8 +305,8 @@ func TestPackageDir(t *testing.T) {
 func TestPackages(t *testing.T) {
 	t.Parallel()
 
-	o := DefaultOptions()
-	o.Root = Root
+	o := NewOptions()
+	o.root = Root
 
 	pkgs, err := Packages(o)
 	if err != nil {

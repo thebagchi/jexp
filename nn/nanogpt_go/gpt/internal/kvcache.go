@@ -154,7 +154,8 @@ func Keep[T any](b []T, n int) []T {
 //
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
-func (m *GPT) CacheLen() int {
+//   - 2026-12-28 08:00: a function, not a method (not public API)
+func CacheLen(m *GPT) int {
 	return m.kv.n
 }
 

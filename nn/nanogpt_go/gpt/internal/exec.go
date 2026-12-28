@@ -50,7 +50,7 @@ func (m *GPT) Apply(e Exec) error {
 	m.workers.kern = k
 	m.workers.intDot = e.intDot
 	m.kv.q8 = e.cacheQ8
-	m.PackQuant()
+	PackQuant(m)
 
 	return nil
 }
@@ -66,7 +66,8 @@ func (m *GPT) Apply(e Exec) error {
 //   - 2026-12-23 22:08: initial creation
 //   - 2026-12-24 07:15: packed Q8 rows for the integer dot products
 //   - 2026-12-28 00:30: clear the matrices of the layers (QuantRows)
-func (m *GPT) PackQuant() {
+//   - 2026-12-28 08:00: a function, not a method (not public API)
+func PackQuant(m *GPT) {
 	m.qrows = [NumTensors][]*algo.QMatrix{}
 
 	for _, t := range m.quant {

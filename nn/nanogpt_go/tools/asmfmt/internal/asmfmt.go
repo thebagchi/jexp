@@ -6,6 +6,8 @@ package internal
 
 import (
 	"bytes"
+	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"io/fs"
@@ -13,6 +15,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/asmfmt"
 )
 
@@ -45,10 +48,10 @@ const (
 // Revisions:
 //   - 2026-12-23 23:53: initial creation
 type Options struct {
-	Paths []string
-	Tab   int
-	List  bool
-	Write bool
+	paths []string
+	tab   int
+	list  bool
+	write bool
 }
 
 // Result is the format of one file: its path, its new text, and whether the text is not
@@ -62,30 +65,85 @@ type Result struct {
 	Changed bool
 }
 
-// DefaultOptions gives the options of a run without flags: the formatted text of the files
+// NewOptions gives the options of a run without flags: the formatted text of the files
 // of the current folder to the output.
 //
-//	opt := DefaultOptions()
+//	opt := NewOptions()
 //
 // Revisions:
 //   - 2026-12-23 23:53: initial creation
-func DefaultOptions() Options {
+//   - 2026-12-28 08:00: lowercase fields, NewOptions, the flags in ParseOptions
+func NewOptions() Options {
 	return Options{
-		Paths: nil,
-		Tab:   asmfmt.DefaultTab,
-		List:  false,
-		Write: false,
+		paths: nil,
+		tab:   asmfmt.DefaultTab,
+		list:  false,
+		write: false,
 	}
 }
 
-// Run formats the files of o.Paths and gives the exit code.
+// ParseOptions gives the options of the flags in args, with the defaults of NewOptions.
+// fs writes the usage to errOut for -h and for a wrong flag.
+//
+//	opt, err := ParseOptions(os.Stderr, os.Args[1:])
+//
+// Revisions:
+//   - 2026-12-28 08:00: initial creation (from main)
+func ParseOptions(errOut io.Writer, args []string) (Options, error) {
+	var (
+		def = NewOptions()
+		fs  = flag.NewFlagSet("asmfmt", flag.ContinueOnError)
+	)
+
+	fs.SetOutput(errOut)
+
+	// The flags, with the defaults of NewOptions.
+	var (
+		list  = fs.Bool("l", def.list, "list the files that change (exit code 1)")
+		write = fs.Bool("w", def.write, "write the format to the files")
+		tab   = fs.Int("tab", def.tab, "the columns of a tab")
+	)
+
+	if err := fs.Parse(args); err != nil {
+		return def, fmt.Errorf("asmfmt: %w", err)
+	}
+
+	return Options{
+		paths: fs.Args(),
+		tab:   *tab,
+		list:  *list,
+		write: *write,
+	}, nil
+}
+
+// Main parses the flags in args and runs the command. It gives the exit code of Run,
+// ExitOK for -h and ExitError for a wrong flag.
+//
+//	os.Exit(Main(os.Stdout, os.Stderr, os.Args[1:]))
+//
+// Revisions:
+//   - 2026-12-28 08:00: initial creation (from main)
+func Main(out, errOut io.Writer, args []string) int {
+	opt, err := ParseOptions(errOut, args)
+
+	switch {
+	case errors.Is(err, flag.ErrHelp):
+		return ExitOK
+	case err != nil:
+		return ExitError
+	}
+
+	return Run(out, opt)
+}
+
+// Run formats the files of o.paths and gives the exit code.
 //
 //	os.Exit(Run(os.Stdout, opt))
 //
 // Revisions:
 //   - 2026-12-23 23:53: initial creation
 func Run(out io.Writer, o Options) int {
-	files, err := Files(o.Paths)
+	files, err := Files(o.paths)
 	if err != nil {
 		_, _ = fmt.Fprintln(os.Stderr, "asmfmt:", err)
 
@@ -101,7 +159,7 @@ func Run(out io.Writer, o Options) int {
 		case err != nil:
 			_, _ = fmt.Fprintf(os.Stderr, "asmfmt: %s: %v\n", f, err)
 			code = ExitError
-		case changed && o.List && code == ExitOK:
+		case changed && o.list && code == ExitOK:
 			code = ExitDiff
 		}
 	}
@@ -188,7 +246,7 @@ func FormatFile(out io.Writer, path string, o Options) (bool, error) {
 		return false, fmt.Errorf("read: %w", err)
 	}
 
-	dst, err := asmfmt.Format(src, o.Tab)
+	dst, err := asmfmt.Format(src, o.tab)
 	if err != nil {
 		return false, fmt.Errorf("format: %w", err)
 	}
@@ -205,21 +263,22 @@ func FormatFile(out io.Writer, path string, o Options) (bool, error) {
 //
 // Revisions:
 //   - 2026-12-23 23:53: initial creation
+//   - 2026-12-28 08:00: the file through a temporary file (fileio)
 func Output(out io.Writer, r Result, o Options) error {
-	if o.List && r.Changed {
+	if o.list && r.Changed {
 		if _, err := fmt.Fprintln(out, r.Path); err != nil {
 			return fmt.Errorf("write the name: %w", err)
 		}
 	}
 
-	if o.Write && r.Changed {
-		err := os.WriteFile(r.Path, r.Text, FileMode)
+	if o.write && r.Changed {
+		err := fileio.WriteBytes(r.Path, FileMode, r.Text)
 		if err != nil {
 			return fmt.Errorf("write: %w", err)
 		}
 	}
 
-	if !o.List && !o.Write {
+	if !o.list && !o.write {
 		if _, err := out.Write(r.Text); err != nil {
 			return fmt.Errorf("write the text: %w", err)
 		}

@@ -159,7 +159,7 @@ func (m *GPT) Quantize(kind algo.QKind) error {
 
 	m.grad, m.m, m.v, m.g = nil, nil, nil, none
 	FreeActs(m)
-	m.PackQuant()
+	PackQuant(m)
 
 	return nil
 }
@@ -203,7 +203,8 @@ func (m *GPT) Tensor(i int) []float32 {
 //
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
-func (m *GPT) MustTrain(op string) {
+//   - 2026-12-28 08:00: a function, not a method (not public API)
+func MustTrain(m *GPT, op string) {
 	if m.Quantized() {
 		panic(op + " of a quantized model")
 	}
@@ -217,7 +218,8 @@ func (m *GPT) MustTrain(op string) {
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
 //   - 2026-12-28 00:30: keep the matrices of the layers (qrows)
-func (m *GPT) QuantRows(i, l, n int) *algo.QMatrix {
+//   - 2026-12-28 08:00: a function, not a method (not public API)
+func QuantRows(m *GPT, i, l, n int) *algo.QMatrix {
 	if m.quant[i] == nil {
 		return nil
 	}
@@ -243,10 +245,10 @@ func LayerParams(m *GPT, l int) BlockParams {
 		bp = m.p.Block(l, c)
 	)
 
-	bp.attn.q = m.QuantRows(TensorQkvW, l, QkvParts*c)
-	bp.attnProj.q = m.QuantRows(TensorAttProjW, l, c)
-	bp.fc.q = m.QuantRows(TensorFcW, l, MlpRatio*c)
-	bp.fcProj.q = m.QuantRows(TensorFcProjW, l, c)
+	bp.attn.q = QuantRows(m, TensorQkvW, l, QkvParts*c)
+	bp.attnProj.q = QuantRows(m, TensorAttProjW, l, c)
+	bp.fc.q = QuantRows(m, TensorFcW, l, MlpRatio*c)
+	bp.fcProj.q = QuantRows(m, TensorFcProjW, l, c)
 
 	return bp
 }
@@ -266,7 +268,8 @@ func LmHead(m *GPT) Affine {
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
-func (m *GPT) QuantParams() int {
+//   - 2026-12-28 08:00: a function, not a method (not public API)
+func QuantParams(m *GPT) int {
 	n := 0
 
 	for _, t := range m.quant {
@@ -282,7 +285,8 @@ func (m *GPT) QuantParams() int {
 //
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
-func (m *GPT) QuantBytes() int {
+//   - 2026-12-28 08:00: a function, not a method (not public API)
+func QuantBytes(m *GPT) int {
 	n := 0
 
 	for _, t := range m.quant {

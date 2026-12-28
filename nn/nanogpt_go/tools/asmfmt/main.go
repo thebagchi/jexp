@@ -11,30 +11,11 @@
 package main
 
 import (
-	"flag"
 	"os"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tools/asmfmt/internal"
 )
 
 func main() {
-	def := internal.DefaultOptions()
-
-	// The flags, with the defaults of DefaultOptions.
-	var (
-		list  = flag.Bool("l", def.List, "list the files that change (exit code 1)")
-		write = flag.Bool("w", def.Write, "write the format to the files")
-		tab   = flag.Int("tab", def.Tab, "the columns of a tab")
-	)
-
-	flag.Parse()
-
-	opt := internal.Options{
-		Paths: flag.Args(),
-		Tab:   *tab,
-		List:  *list,
-		Write: *write,
-	}
-
-	os.Exit(internal.Run(os.Stdout, opt))
+	os.Exit(internal.Main(os.Stdout, os.Stderr, os.Args[1:]))
 }

@@ -416,7 +416,7 @@ func BenchmarkNewQuantized(b *testing.B) {
 				q[i] = m.QuantTensor(i)
 			}
 
-			b.SetBytes(int64(m.QuantBytes()))
+			b.SetBytes(int64(QuantBytes(m)))
 
 			for b.Loop() {
 				if _, err := NewQuantized(bm.cfg, q); err != nil {

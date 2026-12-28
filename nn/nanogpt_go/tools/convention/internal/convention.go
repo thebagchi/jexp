@@ -19,6 +19,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
 )
 
 // The exit codes: ExitOK when every file keeps the conventions, ExitFound when some file
@@ -475,6 +477,7 @@ func BlockOf(n ast.Node) Block {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-28 08:00: the file through a temporary file (fileio)
 func WriteEdited(file string, src []byte, edits []Edit) error {
 	sort.SliceStable(edits, func(i, j int) bool {
 		return edits[i].at > edits[j].at
@@ -490,8 +493,7 @@ func WriteEdited(file string, src []byte, edits []Edit) error {
 		return fmt.Errorf("format %s: %w", file, err)
 	}
 
-	//nolint:gosec // a Go file under a directory of the command line
-	if err := os.WriteFile(file, code, FileMode); err != nil {
+	if err := fileio.WriteBytes(file, FileMode, code); err != nil {
 		return fmt.Errorf("write: %w", err)
 	}
 

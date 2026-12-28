@@ -395,7 +395,7 @@ func EvalMemoryBytes(cfg Config, batch, seqLen int) int {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (m *GPT) NumParams() int {
-	return len(m.mem) - m.sizes[1] + m.QuantParams()
+	return len(m.mem) - m.sizes[1] + QuantParams(m)
 }
 
 // SetThreads sets the number of goroutines of the kernels; a value less than 1 means one
@@ -584,7 +584,7 @@ func FreeActs(m *GPT) {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (m *GPT) ZeroGrad() {
-	m.MustTrain("ZeroGrad")
+	MustTrain(m, "ZeroGrad")
 
 	if m.grad == nil {
 		m.grad = make([]float32, len(m.mem))
@@ -605,7 +605,7 @@ func (m *GPT) Backward(scale float32) {
 		panic("Backward in eval mode: call Train() first")
 	}
 
-	m.MustTrain("Backward")
+	MustTrain(m, "Backward")
 
 	EnsureGrads(m)
 	bt, c, vocab := m.curB*m.curT, m.cfg.nEmbd, m.cfg.vocabSize
@@ -688,7 +688,7 @@ func (m *GPT) ClipGradNorm(maxNorm float64) float64 {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 func (m *GPT) Update(opt AdamW) {
-	m.MustTrain("Update")
+	MustTrain(m, "Update")
 
 	if m.m == nil {
 		m.m = make([]float32, len(m.mem))

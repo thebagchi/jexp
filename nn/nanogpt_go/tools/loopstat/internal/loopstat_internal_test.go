@@ -430,10 +430,10 @@ func TestRun(t *testing.T) {
 
 	var (
 		buf bytes.Buffer
-		opt = DefaultOptions()
+		opt = NewOptions()
 	)
 
-	opt.Disasm, opt.Min = file, 0
+	opt.disasm, opt.least = file, 0
 
 	if code := Run(&buf, opt); code != ExitOK {
 		t.Fatalf("exit code %d", code)
@@ -454,7 +454,7 @@ func TestRun(t *testing.T) {
 		}
 	}
 
-	opt.Disasm = ""
+	opt.disasm = ""
 	if code := Run(&buf, opt); code != ExitError {
 		t.Errorf("no input: exit code %d", code)
 	}

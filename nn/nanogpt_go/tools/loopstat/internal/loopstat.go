@@ -6,6 +6,7 @@ import (
 	"debug/elf"
 	"debug/macho"
 	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"os"
@@ -52,31 +53,93 @@ var (
 // Revisions:
 //   - 2026-12-23 00:19: initial creation
 type Options struct {
-	Bin    string
-	Prof   string
-	Disasm string
-	Func   string
-	Top    int
-	Min    float64
-	Show   bool
+	bin    string
+	prof   string
+	disasm string
+	match  string
+	top    int
+	least  float64
+	show   bool
 }
 
-// DefaultOptions gives the options of a run without flags.
+// NewOptions gives the options of a run without flags.
 //
-//	opt := DefaultOptions()
+//	opt := NewOptions()
 //
 // Revisions:
 //   - 2026-12-23 00:19: initial creation
-func DefaultOptions() Options {
+//   - 2026-12-28 08:00: lowercase fields, NewOptions, the flags in ParseOptions
+func NewOptions() Options {
 	return Options{
-		Bin:    "",
-		Prof:   "",
-		Disasm: "",
-		Func:   ".",
-		Top:    DefaultTop,
-		Min:    DefaultMin,
-		Show:   false,
+		bin:    "",
+		prof:   "",
+		disasm: "",
+		match:  ".",
+		top:    DefaultTop,
+		least:  DefaultMin,
+		show:   false,
 	}
+}
+
+// ParseOptions gives the options of the flags in args, with the defaults of NewOptions.
+// fs writes the usage to errOut for -h and for a wrong flag.
+//
+//	opt, err := ParseOptions(os.Stderr, os.Args[1:])
+//
+// Revisions:
+//   - 2026-12-28 08:00: initial creation (from main)
+func ParseOptions(errOut io.Writer, args []string) (Options, error) {
+	var (
+		def = NewOptions()
+		fs  = flag.NewFlagSet("loopstat", flag.ContinueOnError)
+	)
+
+	fs.SetOutput(errOut)
+
+	// The flags, with the defaults of NewOptions.
+	var (
+		bin    = fs.String("bin", def.bin, "the binary of the profile")
+		prof   = fs.String("prof", def.prof, "the CPU profile")
+		disasm = fs.String("disasm", def.disasm, "a file with pprof -disasm output")
+		match  = fs.String("func", def.match, "a regexp: only the functions that match")
+		top    = fs.Int("top", def.top, "the number of functions (most samples first)")
+		least  = fs.Float64("min", def.least, "show only what has this % of the time")
+		show   = fs.Bool("show", def.show, "show each instruction of each loop")
+	)
+
+	if err := fs.Parse(args); err != nil {
+		return def, fmt.Errorf("loopstat: %w", err)
+	}
+
+	return Options{
+		bin:    *bin,
+		prof:   *prof,
+		disasm: *disasm,
+		match:  *match,
+		top:    *top,
+		least:  *least,
+		show:   *show,
+	}, nil
+}
+
+// Main parses the flags in args and runs the command. It gives the exit code of Run,
+// ExitOK for -h and ExitError for a wrong flag.
+//
+//	os.Exit(Main(os.Stdout, os.Stderr, os.Args[1:]))
+//
+// Revisions:
+//   - 2026-12-28 08:00: initial creation (from main)
+func Main(out, errOut io.Writer, args []string) int {
+	opt, err := ParseOptions(errOut, args)
+
+	switch {
+	case errors.Is(err, flag.ErrHelp):
+		return ExitOK
+	case err != nil:
+		return ExitError
+	}
+
+	return Run(out, opt)
 }
 
 // Run writes the report of the hot loops to out and gives the exit code.
@@ -101,7 +164,7 @@ func Run(out io.Writer, o Options) int {
 	return ExitOK
 }
 
-// ReadDisasm reads the file o.Disasm, or runs go tool pprof -disasm with o.Bin and o.Prof.
+// ReadDisasm reads the file o.disasm, or runs go tool pprof -disasm with o.bin and o.prof.
 //
 //	d, err := ReadDisasm(opt)
 //
@@ -110,8 +173,8 @@ func Run(out io.Writer, o Options) int {
 func ReadDisasm(o Options) (Disasm, error) {
 	var none Disasm
 
-	if o.Disasm != "" {
-		text, err := os.ReadFile(o.Disasm)
+	if o.disasm != "" {
+		text, err := os.ReadFile(o.disasm)
 		if err != nil {
 			return none, fmt.Errorf("read the disassembly: %w", err)
 		}
@@ -119,11 +182,11 @@ func ReadDisasm(o Options) (Disasm, error) {
 		return ParseDisasm(bytes.NewReader(text))
 	}
 
-	if o.Bin == "" || o.Prof == "" {
+	if o.bin == "" || o.prof == "" {
 		return none, ErrInput
 	}
 
-	text, err := GoTool("pprof", "-disasm="+o.Func, o.Bin, o.Prof)
+	text, err := GoTool("pprof", "-disasm="+o.match, o.bin, o.prof)
 	if err != nil {
 		return none, err
 	}

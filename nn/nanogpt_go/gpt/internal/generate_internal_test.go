@@ -416,7 +416,7 @@ func CheckShift(t *testing.T, m *GPT, n int, prompt []int32) {
 		got   = m.Generate(prompt, opt)
 		vocab = m.cfg.vocabSize
 		last  = slices.Clone(m.Logits()[:vocab])
-		cache = m.CacheLen()
+		cache = CacheLen(m)
 		base  = max(0, len(prompt)-n)
 		name  = fmt.Sprintf("context %d prompt %d", n, len(prompt))
 	)

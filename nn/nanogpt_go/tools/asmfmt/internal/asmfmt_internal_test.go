@@ -69,13 +69,13 @@ func TestRun(t *testing.T) {
 		dir  = t.TempDir()
 		file = filepath.Join(dir, "a_arm64.s")
 		out  bytes.Buffer
-		opt  = DefaultOptions()
+		opt  = NewOptions()
 	)
 
 	WriteFile(t, file, Before)
 	WriteFile(t, filepath.Join(dir, "a.go"), "package a\n")
 
-	opt.Paths = []string{dir}
+	opt.paths = []string{dir}
 
 	if code := Run(&out, opt); code != ExitOK || out.String() != After {
 		t.Fatalf("no flags: exit %d\n%s", code, out.String())
@@ -83,24 +83,24 @@ func TestRun(t *testing.T) {
 
 	out.Reset()
 
-	opt.List = true
+	opt.list = true
 	if code := Run(&out, opt); code != ExitDiff || out.String() != file+"\n" {
 		t.Fatalf("-l: exit %d, %q", code, out.String())
 	}
 
 	out.Reset()
 
-	opt.List, opt.Write = false, true
+	opt.list, opt.write = false, true
 	if code := Run(&out, opt); code != ExitOK || ReadFile(t, file) != After {
 		t.Fatalf("-w: exit %d\n%s", code, ReadFile(t, file))
 	}
 
-	opt.List, opt.Write = true, false
+	opt.list, opt.write = true, false
 	if code := Run(&out, opt); code != ExitOK || out.Len() != 0 {
 		t.Fatalf("-l after -w: exit %d, %q", code, out.String())
 	}
 
-	opt.Paths = []string{filepath.Join(dir, "none")}
+	opt.paths = []string{filepath.Join(dir, "none")}
 	if code := Run(&out, opt); code != ExitError {
 		t.Fatalf("no file: exit %d", code)
 	}

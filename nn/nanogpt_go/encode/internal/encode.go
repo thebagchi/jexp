@@ -20,6 +20,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -281,25 +282,24 @@ func OpenInput(path string) (io.ReadCloser, error) {
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
+//   - 2026-12-28 08:00: the file through a temporary file (fileio)
 func Write(j Job) error {
-	f, err := os.OpenFile(j.opt.output, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, FileMode)
-	if err != nil {
-		return fmt.Errorf("encode: %w", err)
-	}
+	var (
+		start = time.Now()
+		s     Stats
+	)
 
-	w := bufio.NewWriterSize(f, DefChunk)
-	j.out = w
-	start := time.Now()
+	err := fileio.WriteFile(j.opt.output, FileMode, func(f io.Writer) error {
+		w := bufio.NewWriterSize(f, DefChunk)
+		j.out = w
 
-	s, err := Encode(j)
-	if err == nil {
-		err = w.Flush()
-	}
+		var err error
+		if s, err = Encode(j); err != nil {
+			return err
+		}
 
-	if closeErr := f.Close(); err == nil {
-		err = closeErr
-	}
-
+		return w.Flush()
+	})
 	if err != nil {
 		return fmt.Errorf("encode: %w", err)
 	}

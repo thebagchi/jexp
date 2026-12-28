@@ -7,9 +7,9 @@ import (
 	"encoding/binary"
 	"fmt"
 	"io"
-	"os"
-	"path/filepath"
 	"reflect"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
 )
 
 // FileMode is the mode of a new GGUF file.
@@ -150,31 +150,9 @@ func (b *Builder) AddTensor(name string, dims []int, t Type, x []float32) error 
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
+//   - 2026-12-28 08:00: the file through a temporary file (fileio)
 func (b *Builder) Write(path string) error {
-	tmp, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".tmp*")
-	if err != nil {
-		return fmt.Errorf("write the GGUF file: %w", err)
-	}
-
-	defer func() {
-		_ = os.Remove(tmp.Name())
-	}()
-
-	if err := b.Encode(tmp); err != nil {
-		_ = tmp.Close()
-
-		return err
-	}
-
-	if err := tmp.Close(); err != nil {
-		return fmt.Errorf("write the GGUF file: %w", err)
-	}
-
-	if err := os.Chmod(tmp.Name(), FileMode); err != nil {
-		return fmt.Errorf("write the GGUF file: %w", err)
-	}
-
-	if err := os.Rename(tmp.Name(), path); err != nil {
+	if err := fileio.WriteFile(path, FileMode, b.Encode); err != nil {
 		return fmt.Errorf("write the GGUF file: %w", err)
 	}
 

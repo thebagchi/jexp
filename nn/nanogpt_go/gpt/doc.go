@@ -70,7 +70,7 @@
 //	                 GenerateOptions, New(), Load(), NewConfig(), NewExec(),
 //	                 NewAdamW(), ...
 //	gpt/internal/api.go  the constructors and the getters of Config, Info, Exec and
-//	                 GenerateOptions, and Params(), Grads(), ResetOptimizer() of GPT
+//	                 GenerateOptions, and Params(), Grads() of GPT
 //	gpt/internal/adamw.go  the settings of an AdamW step, for Update()
 //	gpt/internal/kernels.go  the forward pass and the backward pass of each layer:
 //	                 encoder, layernorm, matmul, attention, gelu, residual,

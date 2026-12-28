@@ -12,8 +12,9 @@ import (
 	"io"
 	"math"
 	"os"
-	"path/filepath"
 	"sync"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
 )
 
 // FileMagic and FileVersion are the first two values of a model file.
@@ -282,6 +283,7 @@ func ReadModel(f *os.File, opt LoadOptions) (*GPT, Info, error) {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-28 08:00: the file through a temporary file (fileio)
 func (m *GPT) Save(path string, info Info) error {
 	if m.Quantized() {
 		return fmt.Errorf("%w: a model file has float32 tensors only", ErrQuantized)
@@ -292,26 +294,10 @@ func (m *GPT) Save(path string, info Info) error {
 		return err
 	}
 
-	tmp, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".tmp*")
+	err = fileio.WriteFile(path, fileio.FileMode, func(w io.Writer) error {
+		return WriteState(m, w, h)
+	})
 	if err != nil {
-		return fmt.Errorf("save the model: %w", err)
-	}
-
-	defer func() {
-		_ = os.Remove(tmp.Name())
-	}()
-
-	if err := WriteState(m, tmp, h); err != nil {
-		_ = tmp.Close()
-
-		return fmt.Errorf("save the model: %w", err)
-	}
-
-	if err := tmp.Close(); err != nil {
-		return fmt.Errorf("save the model: %w", err)
-	}
-
-	if err := os.Rename(tmp.Name(), path); err != nil {
 		return fmt.Errorf("save the model: %w", err)
 	}
 

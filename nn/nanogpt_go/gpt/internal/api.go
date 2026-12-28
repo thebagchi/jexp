@@ -236,15 +236,6 @@ func (m *GPT) Grads() []float32 {
 	return m.grad
 }
 
-// ResetOptimizer removes the AdamW state and sets the step count to 0, for a new
-// training run that starts from loaded weights.
-//
-// Revisions:
-//   - 2026-12-16 23:44: initial creation
-func (m *GPT) ResetOptimizer() {
-	m.m, m.v, m.step = nil, nil, 0
-}
-
 // Threads gives the number of goroutines (0: one for each CPU).
 //
 // Revisions:

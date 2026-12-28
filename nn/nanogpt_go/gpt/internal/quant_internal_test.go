@@ -568,14 +568,14 @@ func TestPackQuant(t *testing.T) {
 	t.Parallel()
 
 	q, _ := QuantPair(t, algo.QKindQ4)
-	base := q.QuantBytes()
+	base := QuantBytes(q)
 
 	if err := q.Apply(NewExec().WithThreads(2).WithIntDot(true)); err != nil {
 		t.Fatal(err)
 	}
 
-	if q.QuantBytes() <= base {
-		t.Fatalf("packed: %d bytes, %d without", q.QuantBytes(), base)
+	if QuantBytes(q) <= base {
+		t.Fatalf("packed: %d bytes, %d without", QuantBytes(q), base)
 	}
 
 	x := []int32{5, 17, 33}
@@ -596,14 +596,14 @@ func TestPackQuant(t *testing.T) {
 			t.Fatalf("%d rows: other logits with the packed copy", n)
 		}
 
-		q.PackQuant()
+		PackQuant(q)
 	}
 
 	if err := q.Apply(NewExec().WithThreads(2)); err != nil {
 		t.Fatal(err)
 	}
 
-	if q.QuantBytes() != base {
-		t.Fatalf("not packed: %d bytes, want %d", q.QuantBytes(), base)
+	if QuantBytes(q) != base {
+		t.Fatalf("not packed: %d bytes, want %d", QuantBytes(q), base)
 	}
 }

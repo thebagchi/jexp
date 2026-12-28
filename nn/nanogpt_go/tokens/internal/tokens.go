@@ -17,6 +17,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -426,6 +427,7 @@ func Encode(vocab *tokenizer.Vocab, text string) ([]int32, float64, error) {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 08:00: the file through a temporary file (fileio)
 func (c *Comparison) Save(name string, vocab *tokenizer.Vocab, train, val []int32) error {
 	dir := filepath.Join(c.opt.dataRoot, name)
 
@@ -446,7 +448,7 @@ func (c *Comparison) Save(name string, vocab *tokenizer.Vocab, train, val []int3
 			raw = binary.LittleEndian.AppendUint16(raw, uint16(id))
 		}
 
-		if err := os.WriteFile(filepath.Join(dir, file), raw, FileMode); err != nil {
+		if err := fileio.WriteBytes(filepath.Join(dir, file), FileMode, raw); err != nil {
 			return fmt.Errorf("save: %w", err)
 		}
 	}

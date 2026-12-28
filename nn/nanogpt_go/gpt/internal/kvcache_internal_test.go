@@ -132,8 +132,8 @@ func CheckForwardCached(t *testing.T, m *GPT, kind algo.QKind, tol float64) {
 		}
 	}
 
-	if m.CacheLen() != len(seq) {
-		t.Errorf("%v: %d positions in the cache, want %d", kind, m.CacheLen(),
+	if CacheLen(m) != len(seq) {
+		t.Errorf("%v: %d positions in the cache, want %d", kind, CacheLen(m),
 			len(seq))
 	}
 }
@@ -284,7 +284,7 @@ func TestForwardCachedAllocs(t *testing.T) {
 				m.workers.kern = kern
 				m.workers.intDot = mode&1 != 0
 				m.kv.q8 = mode&2 != 0
-				m.PackQuant()
+				PackQuant(m)
 
 				if n := CachedAllocs(m); n != 0 {
 					t.Errorf("%s %v int8 %v q8 %v: %.1f objects/token",

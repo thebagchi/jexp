@@ -36,6 +36,8 @@ import (
 	"slices"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
 )
 
 // The kinds of vocabulary.
@@ -334,8 +336,9 @@ func NewVocab(kind Kind, tokens [][]byte, values []float32) (*Vocab, error) {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 00:19: GGUF export and inference
+//   - 2026-12-28 08:00: the file through a temporary file (fileio)
 func (v *Vocab) Save(path string) error {
-	if err := os.WriteFile(path, v.Bytes(), VocabMode); err != nil { //nolint:gosec // any file
+	if err := fileio.WriteBytes(path, VocabMode, v.Bytes()); err != nil {
 		return fmt.Errorf("save the vocabulary: %w", err)
 	}
 

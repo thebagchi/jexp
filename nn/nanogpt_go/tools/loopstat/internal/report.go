@@ -51,12 +51,12 @@ func Report(out io.Writer, d Disasm, o Options) error {
 
 	amd64 := false
 
-	if o.Bin != "" {
-		if err := DecodeFuncs(funcs, o.Bin); err != nil {
+	if o.bin != "" {
+		if err := DecodeFuncs(funcs, o.bin); err != nil {
 			return err
 		}
 
-		amd64 = IsAMD64(o.Bin)
+		amd64 = IsAMD64(o.bin)
 	}
 
 	var (
@@ -64,8 +64,8 @@ func Report(out io.Writer, d Disasm, o Options) error {
 		r = Reporter{
 			W:    w,
 			P:    NewPatterns(),
-			Min:  time.Duration(float64(d.Total) * o.Min / Percent),
-			Show: o.Show,
+			Min:  time.Duration(float64(d.Total) * o.least / Percent),
+			Show: o.show,
 		}
 	)
 
@@ -89,28 +89,28 @@ func Report(out io.Writer, d Disasm, o Options) error {
 	return nil
 }
 
-// HotFuncs gives the functions of d that match o.Func and that have at least o.Min % of
-// the time, at most o.Top of them, the most samples first.
+// HotFuncs gives the functions of d that match o.match and that have at least o.least % of
+// the time, at most o.top of them, the most samples first.
 //
 //	funcs, err := HotFuncs(d, opt)
 //
 // Revisions:
 //   - 2026-12-23 00:19: initial creation
 func HotFuncs(d Disasm, o Options) ([]Func, error) {
-	re, err := regexp.Compile(o.Func)
+	re, err := regexp.Compile(o.match)
 	if err != nil {
 		return nil, fmt.Errorf("-func: %w", err)
 	}
 
 	funcs := slices.DeleteFunc(slices.Clone(d.Funcs), func(f Func) bool {
-		return !re.MatchString(f.Name) || Share(f.Flat, d.Total) < o.Min
+		return !re.MatchString(f.Name) || Share(f.Flat, d.Total) < o.least
 	})
 
 	slices.SortStableFunc(funcs, func(a, b Func) int {
 		return cmp.Compare(b.Flat, a.Flat)
 	})
 
-	return funcs[:min(o.Top, len(funcs))], nil
+	return funcs[:min(o.top, len(funcs))], nil
 }
 
 // IsAsm tells if the code of f is in an assembly file (.s).

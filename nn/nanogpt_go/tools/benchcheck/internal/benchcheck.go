@@ -9,6 +9,8 @@ package internal
 import (
 	"bytes"
 	"context"
+	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"io/fs"
@@ -18,6 +20,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
 )
 
 // The exit codes: ExitOK when no benchmark is worse than the baseline, ExitWorse when
@@ -61,43 +65,111 @@ const (
 // Revisions:
 //   - 2026-12-20 19:00: initial creation
 type Options struct {
-	Root      string
-	Machine   string
-	Bench     string
-	BenchTime string
-	Count     int
-	Short     bool
-	Update    bool
-	Out       string
-	Threshold float64
-	Alpha     float64
-	Packages  []string
+	root      string
+	machine   string
+	bench     string
+	benchTime string
+	count     int
+	short     bool
+	update    bool
+	out       string
+	threshold float64
+	alpha     float64
+	packages  []string
 }
 
-// DefaultOptions gives the options of a run without flags: all benchmarks of all packages
+// NewOptions gives the options of a run without flags: all benchmarks of all packages
 // in the current directory, the baseline of this machine, -short on a machine with less
 // than 12 GiB.
 //
 // Revisions:
 //   - 2026-12-20 19:00: initial creation
-func DefaultOptions() Options {
+//   - 2026-12-28 08:00: lowercase fields, NewOptions, the flags in ParseOptions
+func NewOptions() Options {
 	return Options{
-		Root:      ".",
-		Machine:   MachineName(),
-		Bench:     ".",
-		BenchTime: "1s",
-		Count:     DefaultCount,
-		Short:     IsSmall(),
-		Update:    false,
-		Out:       filepath.Join(os.TempDir(), "benchcheck"),
-		Threshold: DefaultThreshold,
-		Alpha:     DefaultAlpha,
-		Packages:  nil,
+		root:      ".",
+		machine:   MachineName(),
+		bench:     ".",
+		benchTime: "1s",
+		count:     DefaultCount,
+		short:     IsSmall(),
+		update:    false,
+		out:       filepath.Join(os.TempDir(), "benchcheck"),
+		threshold: DefaultThreshold,
+		alpha:     DefaultAlpha,
+		packages:  nil,
 	}
 }
 
+// ParseOptions gives the options of the flags in args, with the defaults of NewOptions.
+// fs writes the usage to errOut for -h and for a wrong flag.
+//
+//	opt, err := ParseOptions(os.Stderr, os.Args[1:])
+//
+// Revisions:
+//   - 2026-12-28 08:00: initial creation (from main)
+func ParseOptions(errOut io.Writer, args []string) (Options, error) {
+	var (
+		def = NewOptions()
+		fs  = flag.NewFlagSet("benchcheck", flag.ContinueOnError)
+	)
+
+	fs.SetOutput(errOut)
+
+	// The flags, with the defaults of NewOptions.
+	var (
+		machine   = fs.String("machine", def.machine, "the directory in baseline/")
+		bench     = fs.String("bench", def.bench, "run only the benchmarks that match")
+		benchTime = fs.String("benchtime", def.benchTime, "the -benchtime of go test")
+		count     = fs.Int("count", def.count, "the number of runs of each benchmark")
+		short     = fs.Bool("short", def.short, "leave out GPT-2 124M (5.3 GB)")
+		update    = fs.Bool("update", def.update, "write the results to the baseline")
+		out       = fs.String("out", def.out, "directory of the results and profiles")
+		threshold = fs.Float64("threshold", def.threshold, "the change in % that fails")
+		alpha     = fs.Float64("alpha", def.alpha, "a change is real below this p-value")
+	)
+
+	if err := fs.Parse(args); err != nil {
+		return def, fmt.Errorf("benchcheck: %w", err)
+	}
+
+	return Options{
+		root:      def.root,
+		machine:   *machine,
+		bench:     *bench,
+		benchTime: *benchTime,
+		count:     *count,
+		short:     *short,
+		update:    *update,
+		out:       *out,
+		threshold: *threshold,
+		alpha:     *alpha,
+		packages:  fs.Args(),
+	}, nil
+}
+
+// Main parses the flags in args and runs the command. It gives the exit code of Run,
+// ExitOK for -h and ExitError for a wrong flag.
+//
+//	os.Exit(Main(os.Stdout, os.Stderr, os.Args[1:]))
+//
+// Revisions:
+//   - 2026-12-28 08:00: initial creation (from main)
+func Main(out, errOut io.Writer, args []string) int {
+	opt, err := ParseOptions(errOut, args)
+
+	switch {
+	case errors.Is(err, flag.ErrHelp):
+		return ExitOK
+	case err != nil:
+		return ExitError
+	}
+
+	return Run(out, opt)
+}
+
 // Run runs the benchmarks of each package of o and compares them with the baseline (or
-// writes the baseline with o.Update). It writes what it does and each change to out and
+// writes the baseline with o.update). It writes what it does and each change to out and
 // gives the exit code.
 //
 // Revisions:
@@ -105,11 +177,11 @@ func DefaultOptions() Options {
 func Run(out io.Writer, o Options) int {
 	pkgs, err := Packages(o)
 	if err == nil {
-		o.Out, err = filepath.Abs(o.Out)
+		o.out, err = filepath.Abs(o.out)
 	}
 
 	if err == nil {
-		err = os.MkdirAll(o.Out, DirMode)
+		err = os.MkdirAll(o.out, DirMode)
 	}
 
 	if err != nil {
@@ -137,19 +209,19 @@ func Run(out io.Writer, o Options) int {
 }
 
 // Packages gives the package directories of o (PackageDir), or else each directory under
-// o.Root (not tools/) with a benchmark.
+// o.root (not tools/) with a benchmark.
 //
 // Revisions:
 //   - 2026-12-20 19:00: initial creation
 func Packages(o Options) ([]string, error) {
-	if len(o.Packages) == 0 {
-		return FindPackages(o.Root)
+	if len(o.packages) == 0 {
+		return FindPackages(o.root)
 	}
 
-	pkgs := make([]string, len(o.Packages))
+	pkgs := make([]string, len(o.packages))
 
-	for i, p := range o.Packages {
-		pkgs[i] = PackageDir(o.Root, p)
+	for i, p := range o.packages {
+		pkgs[i] = PackageDir(o.root, p)
 	}
 
 	return pkgs, nil
@@ -246,15 +318,15 @@ func FileName(pkg string) string {
 }
 
 // CheckPackage runs the benchmarks of pkg and compares them with its baseline, or writes
-// the baseline with o.Update. It gives the number of values that are worse.
+// the baseline with o.update. It gives the number of values that are worse.
 //
 // Revisions:
 //   - 2026-12-20 19:00: initial creation
 func CheckPackage(out io.Writer, pkg string, o Options) (int, error) {
 	var (
 		name = FileName(pkg)
-		base = filepath.Join(o.Root, BaselineDir, o.Machine, name+".txt")
-		cur  = filepath.Join(o.Out, name+".txt")
+		base = filepath.Join(o.root, BaselineDir, o.machine, name+".txt")
+		cur  = filepath.Join(o.out, name+".txt")
 	)
 
 	_, _ = fmt.Fprintf(out, "%s: go test -bench (results in %s)\n", pkg, cur)
@@ -264,7 +336,7 @@ func CheckPackage(out io.Writer, pkg string, o Options) (int, error) {
 		return 0, err
 	}
 
-	if o.Update {
+	if o.update {
 		return 0, UpdateBaseline(out, base, data)
 	}
 
@@ -288,17 +360,17 @@ func Report(out io.Writer, base, cur string, o Options) (int, error) {
 		return 0, fmt.Errorf("baseline: %w", err)
 	}
 
-	data, err := Benchstat(o.Root, abs, cur, o.Alpha)
+	data, err := Benchstat(o.root, abs, cur, o.alpha)
 	if err != nil {
 		return 0, err
 	}
 
-	changes, err := ParseTables(data, o.Threshold/Percent)
+	changes, err := ParseTables(data, o.threshold/Percent)
 	if err != nil {
 		return 0, err
 	}
 
-	if o.Bench != "." {
+	if o.bench != "." {
 		changes = slices.DeleteFunc(changes, func(c Change) bool {
 			return c.Kind == Gone
 		})
@@ -319,19 +391,20 @@ func Report(out io.Writer, base, cur string, o Options) (int, error) {
 //
 // Revisions:
 //   - 2026-12-20 19:00: initial creation
+//   - 2026-12-28 08:00: the file through a temporary file (fileio)
 func RunBench(pkg, cur string, o Options) ([]byte, error) {
 	var (
 		name = strings.TrimSuffix(filepath.Base(cur), ".txt")
 		args = []string{
-			"test", "-run=^$", "-bench=" + o.Bench, "-benchmem",
+			"test", "-run=^$", "-bench=" + o.bench, "-benchmem",
 			"-timeout=0",
-			"-count=" + strconv.Itoa(o.Count), "-benchtime=" + o.BenchTime,
-			"-o=" + filepath.Join(o.Out, name+".test"), "-outputdir=" + o.Out,
+			"-count=" + strconv.Itoa(o.count), "-benchtime=" + o.benchTime,
+			"-o=" + filepath.Join(o.out, name+".test"), "-outputdir=" + o.out,
 			"-cpuprofile=" + name + ".cpu", "-memprofile=" + name + ".mem",
 		}
 	)
 
-	if o.Short {
+	if o.short {
 		args = append(args, "-short")
 	}
 
@@ -342,10 +415,10 @@ func RunBench(pkg, cur string, o Options) ([]byte, error) {
 			append(args, "./"+filepath.ToSlash(pkg))...)
 	)
 
-	cmd.Dir, cmd.Stdout, cmd.Stderr = o.Root, &buf, os.Stderr
+	cmd.Dir, cmd.Stdout, cmd.Stderr = o.root, &buf, os.Stderr
 
 	err := cmd.Run()
-	if err := os.WriteFile(cur, buf.Bytes(), FileMode); err != nil {
+	if err := fileio.WriteBytes(cur, FileMode, buf.Bytes()); err != nil {
 		return nil, fmt.Errorf("write the results: %w", err)
 	}
 
@@ -361,6 +434,7 @@ func RunBench(pkg, cur string, o Options) ([]byte, error) {
 //
 // Revisions:
 //   - 2026-12-20 19:00: initial creation
+//   - 2026-12-28 08:00: the file through a temporary file (fileio)
 func UpdateBaseline(out io.Writer, path string, data []byte) error {
 	old, err := os.ReadFile(path)
 	if err == nil {
@@ -368,8 +442,7 @@ func UpdateBaseline(out io.Writer, path string, data []byte) error {
 	}
 
 	if err = os.MkdirAll(filepath.Dir(path), DirMode); err == nil {
-		//nolint:gosec // the path of the baseline, from the command line of the developer
-		err = os.WriteFile(path, data, FileMode)
+		err = fileio.WriteBytes(path, FileMode, data)
 	}
 
 	if err != nil {
