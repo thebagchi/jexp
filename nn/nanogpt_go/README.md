@@ -531,7 +531,7 @@ The result shows these points:
 - Without the KV cache, writing 128 tokens was 6 to 7 tokens/s for all types, because each new token calculated all earlier tokens again.
 - Each new token is one row. Thus, `--int8` applies to all new tokens: with `q8_0`, `q4_0` and `q1_0`, writing is 2.4 to 3.3 times faster.
 - The KV cache needs 36 KiB for each token of the sample (37.7 MB for 1,024 tokens), because it keeps float16 values (see below). Before 2026-12-26, it kept float32 values and needed 72 KiB for each token.
-- After 1,024 tokens, the positions move. Then each new token calculates the full window again, as without the cache.
+- After 1,024 tokens, the positions move. Then each new token calculates the full window again, as without the cache (but see `--ctx_shift` below).
 
 The `sample` option `--ctx_size=N` sets the number of positions that the model sees, as `-c` of llama.cpp (default 0: the `block_size` of the model, 1,024 for GPT-2).
 The prompt, the activations and the KV cache then use at most N positions. The text is the same as with a model of `block_size` N (`CropBlockSize`).
@@ -547,6 +547,24 @@ We measured `q4_0` with `--int8` on the same Jetson (the mean of 2 runs, 2026-12
 
 - A prompt that is longer than the context does not use the KV cache: each new token calculates the full window. A smaller context makes this 2 to 4 times faster and needs 80 to 116 MB less RAM, but the model sees less of the prompt.
 - If the text becomes longer than the context, each new token also calculates the full window. With 256 positions, 512 new tokens took 40 times longer than with 1,024 positions, and the buffers for 256 rows needed more RAM.
+
+The `sample` option `--ctx_shift` (default off) keeps the KV cache in use when the window is full, as the "context shift" of llama.cpp.
+When the window is full, the model keeps the last half of the window and calculates it again as a new prompt, at the positions 0 to N/2-1. Then the new tokens use the cache again.
+GPT-2 has an embedding for each position (`wpe`). Thus the keys and the values of the kept tokens change with their new positions, and the model must calculate them again.
+A prompt that is longer than the context also uses the cache: the model calculates the last N tokens of the prompt one time.
+The text is then not the same as without `--ctx_shift`: after a shift, the model sees only the last half of the window. Before the window is full, the text is the same.
+We measured `q4_0` with `--int8` on the same Jetson (the mean of 2 runs, 2026-12-28; 2,000 tokens without `--ctx_shift`: 1 run):
+
+| Run | `--ctx_size` | RAM (MB) | Time (s) | RAM with `--ctx_shift` (MB) | Time with `--ctx_shift` (s) |
+|---|---|---|---|---|---|
+| 16 new tokens after `testdata/readme.txt` | 1,024 | 379 | 26.2 | 399 | 2.75 |
+| | 256 | 262 | 6.6 | 270 | 0.89 |
+| 512 new tokens after one token | 256 | 330 | 103.2 | 258 | 2.92 |
+| 2,000 new tokens after one token | 1,024 | 448 | 1,592 | 326 | 12.6 |
+
+- With `--ctx_shift`, a long prompt is 7 to 10 times faster, because the 16 new tokens use the cache. The cache needs 8 to 20 MB more RAM.
+- With `--ctx_shift`, a text that is longer than the context is 35 to 126 times faster and needs 72 to 122 MB less RAM. Each shift calculates N/2 tokens again, one time for each N/2 new tokens.
+- We did not measure the quality of the text after a shift. The test `TestGenerateShift` checks that each new token is the token of the model on the window that the shift keeps.
 
 A long context makes each new token slower. The attention of a new token reads the keys and the values of all earlier positions. After 944 positions, this is 68 MB for each token with float32 values.
 Since 2026-12-26 (commit d533e7b), the KV cache keeps the keys and the values as float16 values, as llama.cpp does by default. This halves the memory of the cache and the bytes that each new token reads.

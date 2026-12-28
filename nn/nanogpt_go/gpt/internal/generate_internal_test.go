@@ -1,6 +1,7 @@
 package internal
 
 import (
+	"fmt"
 	"math"
 	"math/rand/v2"
 	"slices"
@@ -319,6 +320,7 @@ func TestGenerateContext(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-28 03:00: initial creation
+//   - 2026-12-28 05:00: the prompt from ContextPrompt
 func CheckContext(t *testing.T, m *GPT, n int) {
 	t.Helper()
 
@@ -326,14 +328,10 @@ func CheckContext(t *testing.T, m *GPT, n int) {
 	c.Eval()
 
 	for _, plen := range []int{1, 3, 10} {
-		prompt := make([]int32, plen)
-		for i := range prompt {
-			prompt[i] = int32(i*7%61 + 1)
-		}
-
 		var (
-			got  = m.Generate(prompt, ContextOptions().WithContext(n))
-			want = c.Generate(prompt, ContextOptions())
+			prompt = ContextPrompt(plen)
+			got    = m.Generate(prompt, ContextOptions().WithContext(n))
+			want   = c.Generate(prompt, ContextOptions())
 		)
 
 		if !slices.Equal(got, want) {
@@ -349,4 +347,115 @@ func CheckContext(t *testing.T, m *GPT, n int) {
 //   - 2026-12-28 03:00: initial creation
 func ContextOptions() GenerateOptions {
 	return NewGenerateOptions(rand.New(rand.NewPCG(3, 4))).WithMaxNewTokens(20)
+}
+
+// ContextPrompt gives a prompt of n token ids below the vocabulary of QuantConfig.
+//
+// Revisions:
+//   - 2026-12-28 05:00: initial creation
+func ContextPrompt(n int) []int32 {
+	prompt := make([]int32, n)
+	for i := range prompt {
+		prompt[i] = int32(i*7%61 + 1)
+	}
+
+	return prompt
+}
+
+// TestGenerateShift checks Generate with WithShift. Each new token is the greedy choice (top
+// k 1) of the model on the window that the shift keeps: its logit is the largest logit of
+// Forward (no cache) on that window, within QuantTol. When the window is never full, the
+// shift does not change the tokens. For float32 and Q4_0, contexts 4 and 8, prompts shorter
+// and longer than the context, and more new tokens than the context (some shifts).
+//
+// Revisions:
+//   - 2026-12-28 05:00: initial creation
+func TestGenerateShift(t *testing.T) {
+	t.Parallel()
+
+	for _, kind := range []algo.QKind{0, algo.QKindQ4} {
+		m := CacheModel(t, kind)
+
+		for _, n := range []int{4, 8} {
+			for _, plen := range []int{1, 3, 10} {
+				CheckShift(t, m, n, ContextPrompt(plen))
+				CheckNoShift(t, m, n, ContextPrompt(plen))
+			}
+		}
+	}
+}
+
+// CheckShift is the greedy check of TestGenerateShift for the context n of m. The window
+// starts at base = max(0, len(prompt)-n); when the next token does not fit, base moves to
+// keep the last ShiftKeep(n) tokens, as in Generate. At the end the cache has the last
+// window, and the last logits of Generate are those of Forward on it, within QuantTol.
+//
+// Revisions:
+//   - 2026-12-28 05:00: initial creation
+func CheckShift(t *testing.T, m *GPT, n int, prompt []int32) {
+	t.Helper()
+
+	var (
+		opt   = ContextOptions().WithContext(n).WithShift(true).WithTopK(1)
+		got   = m.Generate(prompt, opt)
+		vocab = m.cfg.vocabSize
+		last  = slices.Clone(m.Logits()[:vocab])
+		cache = m.CacheLen()
+		base  = max(0, len(prompt)-n)
+		name  = fmt.Sprintf("context %d prompt %d", n, len(prompt))
+	)
+
+	for i := len(prompt); i < len(got); i++ {
+		if i-base > n {
+			base = i - ShiftKeep(n)
+		}
+
+		m.Forward(got[base:i], nil, 1, i-base)
+
+		var (
+			logits = m.Logits()[:vocab]
+			best   = float64(slices.Max(logits))
+			chosen = float64(logits[got[i]])
+		)
+
+		if best-chosen > QuantTol*(1+math.Abs(best)) {
+			t.Fatalf("%s, token %d (window %d:%d): logit %v, max %v", name, i, base,
+				i, chosen, best)
+		}
+	}
+
+	if want := len(got) - 1 - base; cache != want {
+		t.Fatalf("%s: %d positions in the cache, want %d", name, cache, want)
+	}
+
+	for i, want := range m.Logits()[:vocab] {
+		if math.Abs(float64(last[i]-want)) > QuantTol*(1+math.Abs(float64(want))) {
+			t.Fatalf("%s: last logit %d %v, no cache %v", name, i, last[i], want)
+		}
+	}
+}
+
+// CheckNoShift checks that WithShift does not change the tokens when the window of the
+// context n is never full: a prompt shorter than n and n-len(prompt) new tokens.
+//
+// Revisions:
+//   - 2026-12-28 05:00: initial creation
+func CheckNoShift(t *testing.T, m *GPT, n int, prompt []int32) {
+	t.Helper()
+
+	if len(prompt) >= n {
+		return
+	}
+
+	var (
+		fill  = n - len(prompt)
+		plain = m.Generate(prompt, ContextOptions().WithContext(n).WithMaxNewTokens(fill))
+		shift = m.Generate(prompt, ContextOptions().WithContext(n).WithMaxNewTokens(fill).
+			WithShift(true))
+	)
+
+	if !slices.Equal(shift, plain) {
+		t.Fatalf("context %d prompt %d: %v with the shift, want %v", n, len(prompt), shift,
+			plain)
+	}
 }

@@ -14,6 +14,7 @@ import (
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 03:00: ctx_size
+//   - 2026-12-28 05:00: ctx_shift
 func TestOptions(t *testing.T) {
 	t.Parallel()
 
@@ -38,8 +39,8 @@ func TestOptions(t *testing.T) {
 		{NewOptions("m.bin").WithPrompt("from a file").WithTopK(3).WithSeed(4), []string{
 			"--init_from=m.bin", "--start=FILE:" + file, "--top_k=3", "--seed=4",
 		}},
-		{NewOptions("m.bin").WithContext(256), []string{
-			"--init_from=m.bin", "--ctx_size=256",
+		{NewOptions("m.bin").WithContext(256).WithShift(true), []string{
+			"--init_from=m.bin", "--ctx_size=256", "--ctx_shift",
 		}},
 	}
 

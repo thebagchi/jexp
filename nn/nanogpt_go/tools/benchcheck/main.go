@@ -19,20 +19,36 @@ import (
 )
 
 func main() {
-	opt := internal.DefaultOptions()
+	def := internal.DefaultOptions()
 
-	flag.StringVar(&opt.Machine, "machine", opt.Machine, "the directory in baseline/")
-	flag.StringVar(&opt.Bench, "bench", opt.Bench, "run only the benchmarks that match")
-	flag.StringVar(&opt.BenchTime, "benchtime", opt.BenchTime, "the -benchtime of go test")
-	flag.IntVar(&opt.Count, "count", opt.Count, "the number of runs of each benchmark")
-	flag.BoolVar(&opt.Short, "short", opt.Short, "leave out GPT-2 124M (needs 5.3 GB)")
-	flag.BoolVar(&opt.Update, "update", opt.Update, "write the results to the baseline")
-	flag.StringVar(&opt.Out, "out", opt.Out, "the directory of the results and the profiles")
-	flag.Float64Var(&opt.Threshold, "threshold", opt.Threshold, "the change in % that fails")
-	flag.Float64Var(&opt.Alpha, "alpha", opt.Alpha, "the p-value below which a change is real")
+	// The flags, with the defaults of DefaultOptions.
+	var (
+		machine   = flag.String("machine", def.Machine, "the directory in baseline/")
+		bench     = flag.String("bench", def.Bench, "run only the benchmarks that match")
+		benchTime = flag.String("benchtime", def.BenchTime, "the -benchtime of go test")
+		count     = flag.Int("count", def.Count, "the number of runs of each benchmark")
+		short     = flag.Bool("short", def.Short, "leave out GPT-2 124M (5.3 GB)")
+		update    = flag.Bool("update", def.Update, "write the results to the baseline")
+		out       = flag.String("out", def.Out, "directory of the results and profiles")
+		threshold = flag.Float64("threshold", def.Threshold, "the change in % that fails")
+		alpha     = flag.Float64("alpha", def.Alpha, "a change is real below this p-value")
+	)
+
 	flag.Parse()
 
-	opt.Packages = flag.Args()
+	opt := internal.Options{
+		Root:      def.Root,
+		Machine:   *machine,
+		Bench:     *bench,
+		BenchTime: *benchTime,
+		Count:     *count,
+		Short:     *short,
+		Update:    *update,
+		Out:       *out,
+		Threshold: *threshold,
+		Alpha:     *alpha,
+		Packages:  flag.Args(),
+	}
 
 	os.Exit(internal.Run(os.Stdout, opt))
 }

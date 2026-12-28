@@ -27,6 +27,7 @@ const (
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-24 12:30: top k 0 in float32 (DrawAll), WithExactDraw for float64
 //   - 2026-12-28 03:00: the size of the context (WithContext)
+//   - 2026-12-28 05:00: the context shift (WithShift)
 type GenerateOptions struct {
 	// rng selects the tokens; the same seed gives the same text.
 	rng *rand.Rand
@@ -43,6 +44,9 @@ type GenerateOptions struct {
 	// context is the number of positions that the model sees (at most block_size);
 	// 0 is block_size.
 	context int
+	// shift keeps the last half of the window in a new cache when the window is full,
+	// in place of a full window for each token (WithShift).
+	shift bool
 }
 
 // NewGenerateOptions gives the settings of Generate with the defaults of sample.py. rng
@@ -51,6 +55,7 @@ type GenerateOptions struct {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 03:00: the size of the context (WithContext)
+//   - 2026-12-28 05:00: the context shift (WithShift)
 func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 	return GenerateOptions{
 		rng:          rng,
@@ -59,6 +64,7 @@ func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 		temperature:  DefTemperature,
 		exact:        false,
 		context:      0,
+		shift:        false,
 	}
 }
 
@@ -95,6 +101,23 @@ func (o GenerateOptions) WithExactDraw(exact bool) GenerateOptions {
 //   - 2026-12-28 03:00: initial creation
 func (o GenerateOptions) WithContext(n int) GenerateOptions {
 	o.context = n
+
+	return o
+}
+
+// WithShift gives o with the context shift (as llama.cpp) on or off. Without it (the
+// default, as generate() in model.py), each new token after a full window calculates the
+// whole window again: the window moves by one position for each token. With it, a full
+// window keeps its last half (ShiftKeep): these tokens run again as a new prompt, at the
+// positions 0.., into a new KV cache, and the next tokens use the cache. This costs one
+// prompt of half the window for each half window of new tokens, but the text is not the
+// same as without it: the model sees the last half to one window of tokens, at other
+// positions. A prompt longer than the window also uses the cache: its last window.
+//
+// Revisions:
+//   - 2026-12-28 05:00: initial creation
+func (o GenerateOptions) WithShift(on bool) GenerateOptions {
+	o.shift = on
 
 	return o
 }
@@ -139,6 +162,7 @@ func (o GenerateOptions) WithTemperature(temperature float64) GenerateOptions {
 //   - 2026-12-24 12:30: top k 0 with RowMax and the ExpScores kernel (DrawAll)
 //   - 2026-12-28 00:30: room for all new tokens in seq (no garbage for each token)
 //   - 2026-12-28 03:00: the size of the context (WithContext)
+//   - 2026-12-28 05:00: the context shift (WithShift)
 func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 	var (
 		block   = ContextOf(m, opt)
@@ -147,19 +171,27 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 		sampler = NewSampler(opt.topK, vocab, m.workers.kern)
 	)
 
+	// The cache has the tokens seq[base:]. Without the shift, a full window never uses
+	// the cache.
+	base, cached := max(0, len(prompt)-block), len(prompt) < block || opt.shift
+
 	if first := min(block, len(prompt)); m.maxT < first {
 		AllocActs(m, max(1, m.maxB), first)
 	}
 
-	cached := len(prompt) < block // a full window never uses the cache
 	if cached {
-		m.ResetCache(min(len(prompt)+opt.maxNewTokens, block))
+		m.ResetCache(min(len(prompt)-base+opt.maxNewTokens, block))
 	}
 
 	for range opt.maxNewTokens {
-		if cached && len(seq) <= block {
-			m.ForwardCached(seq[m.kv.n:])
-		} else {
+		switch {
+		case cached && len(seq)-base <= block:
+			m.ForwardCached(seq[base+m.kv.n:])
+		case cached && opt.shift:
+			base = len(seq) - ShiftKeep(block)
+			m.ResetCache(block)
+			m.ForwardCached(seq[base:])
+		default:
 			m.Forward(seq[len(seq)-block:], nil, 1, block)
 		}
 
@@ -168,6 +200,24 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) []int32 {
 
 	return seq
 }
+
+// ShiftKeep gives the number of tokens that the context shift keeps of a full window of
+// block positions: the last half (at least one).
+//
+// Revisions:
+//   - 2026-12-28 05:00: initial creation
+func ShiftKeep(block int) int {
+	return max(1, block/ShiftPart)
+}
+
+// ShiftPart is the part of the window that the context shift keeps (1/ShiftPart), as the
+// half that llama.cpp keeps.
+//
+// Revisions:
+//   - 2026-12-28 05:00: initial creation
+const (
+	ShiftPart = 2
+)
 
 // ContextOf gives the number of positions that Generate uses: the context of opt if it is
 // more than 0 and at most block_size, else block_size.

@@ -19,16 +19,30 @@ import (
 )
 
 func main() {
-	opt := internal.DefaultOptions()
+	def := internal.DefaultOptions()
 
-	flag.StringVar(&opt.Bin, "bin", opt.Bin, "the binary of the profile")
-	flag.StringVar(&opt.Prof, "prof", opt.Prof, "the CPU profile")
-	flag.StringVar(&opt.Disasm, "disasm", opt.Disasm, "a file with pprof -disasm output")
-	flag.StringVar(&opt.Func, "func", opt.Func, "a regexp: only the functions that match")
-	flag.IntVar(&opt.Top, "top", opt.Top, "the number of functions (most samples first)")
-	flag.Float64Var(&opt.Min, "min", opt.Min, "show only what has this % of the time or more")
-	flag.BoolVar(&opt.Show, "show", opt.Show, "show each instruction of each loop")
+	// The flags, with the defaults of DefaultOptions.
+	var (
+		bin    = flag.String("bin", def.Bin, "the binary of the profile")
+		prof   = flag.String("prof", def.Prof, "the CPU profile")
+		disasm = flag.String("disasm", def.Disasm, "a file with pprof -disasm output")
+		fn     = flag.String("func", def.Func, "a regexp: only the functions that match")
+		top    = flag.Int("top", def.Top, "the number of functions (most samples first)")
+		least  = flag.Float64("min", def.Min, "show only what has this % of the time")
+		show   = flag.Bool("show", def.Show, "show each instruction of each loop")
+	)
+
 	flag.Parse()
+
+	opt := internal.Options{
+		Bin:    *bin,
+		Prof:   *prof,
+		Disasm: *disasm,
+		Func:   *fn,
+		Top:    *top,
+		Min:    *least,
+		Show:   *show,
+	}
 
 	os.Exit(internal.Run(os.Stdout, opt))
 }

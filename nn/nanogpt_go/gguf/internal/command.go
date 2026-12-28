@@ -134,26 +134,33 @@ func RunArgs(args []string, ex gpt.Exec) error {
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-28 05:00: the flags in one var block
 func ParseOptions(args []string) (Options, error) {
 	var (
-		opt = NewOptions(DefaultModel)
+		def = NewOptions(DefaultModel)
 		fs  = flag.NewFlagSet("gguf", flag.ContinueOnError)
 	)
 
-	fs.StringVar(&opt.model, "model", DefaultModel, "model file of nanogpt_go")
-	fs.StringVar(&opt.vocab, "vocab", "", "vocabulary file (default vocab/<dataset>.bin)")
-	fs.StringVar(&opt.out, "out", "", "GGUF file to write (default: model file with .gguf)")
-	fs.StringVar(&opt.typ, "type", opt.typ, "type of the matrices: f32, f16, q8_0, q4_0, q1_0")
-	fs.StringVar(&opt.name, "name", "", "model name in the file (default: the data set)")
-	fs.StringVar(&opt.show, "show", "", "show the keys and the tensors of a GGUF file")
+	// The flags: the files, then the contents of the GGUF file.
+	var (
+		model = fs.String("model", DefaultModel, "model file of nanogpt_go")
+		vocab = fs.String("vocab", "", "vocabulary file (default vocab/<dataset>.bin)")
+		out   = fs.String("out", "", "GGUF file to write (default: model file with .gguf)")
+		show  = fs.String("show", "", "show the keys and the tensors of a GGUF file")
+		typ   = fs.String("type", def.typ, "matrices: f32, f16, q8_0, q4_0 or q1_0")
+		name  = fs.String("name", "", "model name in the file (default: the data set)")
+	)
 
 	if err := fs.Parse(args); err != nil {
-		return opt, fmt.Errorf("gguf: %w", err)
+		return def, fmt.Errorf("gguf: %w", err)
 	}
 
 	if fs.NArg() > 0 {
-		return opt, fmt.Errorf("gguf: %w: unexpected argument %q", ErrValue, fs.Arg(0))
+		return def, fmt.Errorf("gguf: %w: unexpected argument %q", ErrValue, fs.Arg(0))
 	}
+
+	opt := NewOptions(*model).WithVocab(*vocab).WithOut(*out).WithType(*typ)
+	opt.name, opt.show = *name, *show
 
 	return opt, nil
 }

@@ -18,14 +18,23 @@ import (
 )
 
 func main() {
-	opt := internal.DefaultOptions()
+	def := internal.DefaultOptions()
 
-	flag.BoolVar(&opt.List, "l", opt.List, "list the files whose format changes (exit code 1)")
-	flag.BoolVar(&opt.Write, "w", opt.Write, "write the format to the files")
-	flag.IntVar(&opt.Tab, "tab", opt.Tab, "the columns of a tab")
+	// The flags, with the defaults of DefaultOptions.
+	var (
+		list  = flag.Bool("l", def.List, "list the files that change (exit code 1)")
+		write = flag.Bool("w", def.Write, "write the format to the files")
+		tab   = flag.Int("tab", def.Tab, "the columns of a tab")
+	)
+
 	flag.Parse()
 
-	opt.Paths = flag.Args()
+	opt := internal.Options{
+		Paths: flag.Args(),
+		Tab:   *tab,
+		List:  *list,
+		Write: *write,
+	}
 
 	os.Exit(internal.Run(os.Stdout, opt))
 }

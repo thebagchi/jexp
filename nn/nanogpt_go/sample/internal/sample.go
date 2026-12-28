@@ -99,12 +99,13 @@ var (
 
 // Options are the options of sample.py. promptIDs, if it is set, is used in place of prompt.
 // vocab "" stands for the vocabulary of the data set of the model. ctxSize is the number of
-// positions that the model sees (0: block_size).
+// positions that the model sees (0: block_size), ctxShift the context shift.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-28 03:00: the size of the context (ctxSize)
+//   - 2026-12-28 05:00: the context shift (ctxShift)
 type Options struct {
 	model, prompt, vocab           string
 	promptIDs                      []int32
@@ -113,6 +114,7 @@ type Options struct {
 	seed                           uint64
 	quant                          string
 	ctxSize                        int
+	ctxShift                       bool
 }
 
 // NewOptions gives the options to write text with a model file. All other options have the
@@ -122,6 +124,7 @@ type Options struct {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-28 03:00: the size of the context (ctxSize)
+//   - 2026-12-28 05:00: the context shift (ctxShift)
 func NewOptions(model string) Options {
 	return Options{
 		model:        model,
@@ -135,6 +138,7 @@ func NewOptions(model string) Options {
 		seed:         DefaultSeed,
 		quant:        "",
 		ctxSize:      0,
+		ctxShift:     false,
 	}
 }
 
@@ -237,6 +241,19 @@ func (o Options) WithContext(n int) Options {
 	return o
 }
 
+// WithShift gives o with the context shift on or off: when the window is full, the model
+// keeps its last half in a new KV cache (as llama.cpp), in place of the full window for
+// each new token (the default, as sample.py). It is faster for long texts, but the text is
+// not the same.
+//
+// Revisions:
+//   - 2026-12-28 05:00: initial creation
+func (o Options) WithShift(on bool) Options {
+	o.ctxShift = on
+
+	return o
+}
+
 // RunArgs reads the command line arguments and writes the samples.
 //
 // Revisions:
@@ -258,6 +275,7 @@ func RunArgs(args []string, ex gpt.Exec) error {
 //   - 2026-12-19 00:19: GGUF export and inference
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
 //   - 2026-12-28 03:00: the size of the context (ctx_size)
+//   - 2026-12-28 05:00: the context shift (ctx_shift)
 func Run(opt Options, ex gpt.Exec) error {
 	if err := Validate(&opt); err != nil {
 		return err
@@ -288,7 +306,8 @@ func Run(opt Options, ex gpt.Exec) error {
 		WithMaxNewTokens(opt.maxNewTokens).
 		WithTopK(opt.topK).
 		WithTemperature(opt.temperature).
-		WithContext(opt.ctxSize)
+		WithContext(opt.ctxSize).
+		WithShift(opt.ctxShift)
 
 	return WriteSamples(os.Stdout, opt.numSamples, func() string {
 		return vocab.Decode(m.Generate(prompt, gen))
@@ -401,39 +420,48 @@ func QuantizeModel(m *gpt.GPT, quant string) error {
 //   - 2026-12-19 00:19: GGUF export and inference
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-28 03:00: the size of the context (ctx_size)
+//   - 2026-12-28 05:00: the flags in one var block, the context shift (ctx_shift)
 func ParseOptions(args []string) (Options, error) {
-	var (
-		opt = NewOptions("")
-		fs  = flag.NewFlagSet("sample", flag.ContinueOnError)
-	)
+	fs := flag.NewFlagSet("sample", flag.ContinueOnError)
 
-	fs.StringVar(&opt.vocab, "vocab", "", "vocabulary file (default vocab/<dataset>.bin)")
-	fs.IntVar(&opt.numSamples, "num_samples", DefaultSamples, "number of samples")
-	fs.IntVar(&opt.maxNewTokens, "max_new_tokens", DefaultNewTokens, "tokens in each sample")
-	fs.Float64Var(&opt.temperature, "temperature", DefaultTemperature, "more than 0")
-	fs.IntVar(&opt.topK, "top_k", DefaultTopK, "keep the top_k tokens; 0 keeps all")
-	fs.Uint64Var(&opt.seed, "seed", DefaultSeed, "seed of the random numbers")
-	fs.StringVar(&opt.quant, "quant", "", "weights: as in the file, f32, q8_0, q4_0 or q1_0")
-	fs.IntVar(&opt.ctxSize, "ctx_size", 0, "positions that the model sees (0: block_size)")
-
+	// The flags: the model and the prompt, then the samples, then the context.
 	var (
-		outDir   = fs.String("out_dir", "out", "folder of ckpt.bin (init_from=resume)")
-		initFrom = fs.String("init_from", Resume, "'resume', a model file or a .gguf file")
-		start    = fs.String("start", DefaultPrompt, "prompt text, or FILE:<path>")
-		startIDs = fs.String("start_ids", "", "prompt token ids, for example 15496,11")
+		outDir      = fs.String("out_dir", "out", "folder of ckpt.bin (init_from=resume)")
+		initFrom    = fs.String("init_from", Resume, "resume, a model file or a GGUF file")
+		vocab       = fs.String("vocab", "", "vocabulary (default vocab/<dataset>.bin)")
+		quant       = fs.String("quant", "", "f32, q8_0, q4_0, q1_0 (default: as in file)")
+		start       = fs.String("start", DefaultPrompt, "prompt text, or FILE:<path>")
+		startIDs    = fs.String("start_ids", "", "prompt token ids, for example 15496,11")
+		numSamples  = fs.Int("num_samples", DefaultSamples, "number of samples")
+		newTokens   = fs.Int("max_new_tokens", DefaultNewTokens, "tokens in each sample")
+		temperature = fs.Float64("temperature", DefaultTemperature, "more than 0")
+		topK        = fs.Int("top_k", DefaultTopK, "keep the top_k tokens; 0 keeps all")
+		seed        = fs.Uint64("seed", DefaultSeed, "seed of the random numbers")
+		ctxSize     = fs.Int("ctx_size", 0, "positions the model sees (0: block_size)")
+		ctxShift    = fs.Bool("ctx_shift", false, "keep the last half of a full window")
 	)
 
 	if err := fs.Parse(args); err != nil {
-		return opt, fmt.Errorf("sample: %w", err)
+		return NewOptions(""), fmt.Errorf("sample: %w", err)
 	}
+
+	model := *initFrom
+	if model == Resume {
+		model = filepath.Join(*outDir, ModelFile)
+	}
+
+	opt := NewOptions(model).
+		WithVocab(*vocab).
+		WithQuant(*quant).
+		WithSamples(*numSamples, *newTokens).
+		WithTemperature(*temperature).
+		WithTopK(*topK).
+		WithSeed(*seed).
+		WithContext(*ctxSize).
+		WithShift(*ctxShift)
 
 	if fs.NArg() > 0 {
 		return opt, fmt.Errorf("%w: unexpected argument %q", ErrOption, fs.Arg(0))
-	}
-
-	opt.model = *initFrom
-	if opt.model == Resume {
-		opt.model = filepath.Join(*outDir, ModelFile)
 	}
 
 	var err error

@@ -46,42 +46,47 @@ type Options struct {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 05:00: the flags in one var block
 func ParseOptions(errOut io.Writer, args []string) (Options, error) {
 	fs := flag.NewFlagSet("gen", flag.ContinueOnError)
 	fs.SetOutput(errOut)
 
-	o := Options{
-		intel: "", arm: "", ops: "", out: "", work: "", zig: "", debug: "", goOnly: false,
-		hwtest: false, isa: "", armhw: "",
-	}
-	fs.StringVar(
-		&o.intel,
-		"intel",
-		"simd/gen/data/intel.xml",
-		"data file of the Intel Intrinsics Guide",
+	// The flags: the data files and the directories, then what to generate.
+	var (
+		intel = fs.String("intel", "simd/gen/data/intel.xml",
+			"data file of the Intel Intrinsics Guide")
+		arm  = fs.String("arm", "simd/gen/data/arm.json", "intrinsics data file of Arm")
+		ops  = fs.String("armops", "simd/gen/data/armops.json", "operations file of Arm")
+		out  = fs.String("out", "simd/arch", "directory of the generated packages")
+		work = fs.String("work", filepath.Join(os.TempDir(), "simdgen"), "work directory")
+		zig  = fs.String("zig", "",
+			"reference assembler (default: zig "+ZigVersion+", downloaded)")
+		debug  = fs.String("debug", "", "print the shape of the intrinsics with this name")
+		goOnly = fs.Bool("goonly", false, "write only the Go equivalents, not the macros")
+		hwtest = fs.Bool("hwtest", false, "test the Go equivalents on this CPU (gcc-13)")
+		armhw  = fs.String("armhw", "", "directory for the NEON hardware test")
+		isa    = fs.String("isa", ISAAll, "the intrinsics to generate: intel, arm or all")
 	)
-	fs.StringVar(&o.arm, "arm", "simd/gen/data/arm.json", "intrinsics data file of Arm")
-	fs.StringVar(&o.ops, "armops", "simd/gen/data/armops.json", "operations data file of Arm")
-	fs.StringVar(&o.out, "out", "simd/arch", "directory of the generated packages (simd/arch)")
-	fs.StringVar(&o.work, "work", filepath.Join(os.TempDir(), "simdgen"), "work directory")
-	fs.StringVar(
-		&o.zig,
-		"zig",
-		"",
-		"zig command, the reference assembler (default: zig "+ZigVersion+", downloaded)",
-	)
-
-	fs.StringVar(&o.debug, "debug", "", "print the shape of the intrinsics with this name")
-	fs.BoolVar(&o.goOnly, "goonly", false, "write only the Go equivalents, not the macros")
-	fs.BoolVar(&o.hwtest, "hwtest", false, "compare the Go equivalents with this CPU (gcc-13)")
-	fs.StringVar(&o.armhw, "armhw", "", "write the hardware test of NEON into this directory")
-	fs.StringVar(&o.isa, "isa", ISAAll, "the intrinsics to generate: intel, arm or all")
 
 	if err := fs.Parse(args); err != nil {
-		return o, fmt.Errorf("%w: %w", ErrUsage, err)
+		var none Options
+
+		return none, fmt.Errorf("%w: %w", ErrUsage, err)
 	}
 
-	return o, nil
+	return Options{
+		intel:  *intel,
+		arm:    *arm,
+		ops:    *ops,
+		out:    *out,
+		work:   *work,
+		zig:    *zig,
+		debug:  *debug,
+		isa:    *isa,
+		goOnly: *goOnly,
+		hwtest: *hwtest,
+		armhw:  *armhw,
+	}, nil
 }
 
 // Intel gives the data file of the Intel Intrinsics Guide.
