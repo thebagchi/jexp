@@ -2,6 +2,7 @@ package internal
 
 import (
 	"bytes"
+	"context"
 	"encoding/binary"
 	"errors"
 	"io"
@@ -12,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/safe"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -149,40 +151,96 @@ func (PanicReader) Read([]byte) (int, error) {
 	panic("read")
 }
 
-// TestEncodePanic checks that a panic of Split (a reader that panics) and of Work (no
-// vocabulary) goes to the caller of Encode as a *safe.PanicError.
+// PanicContext is a context whose Done panics: Work then panics in its select.
+//
+// Revisions:
+//   - 2026-12-28 15:00: initial creation
+type PanicContext struct {
+	context.Context //nolint:containedctx // the methods other than Done
+}
+
+// Done panics.
+//
+// Revisions:
+//   - 2026-12-28 15:00: initial creation
+func (PanicContext) Done() <-chan struct{} {
+	panic("done")
+}
+
+// TestEncodePanic checks that a panic of Split (a reader that panics) goes to the caller
+// of Encode as a *safe.PanicError, and that no vocabulary gives tokenizer.ErrEmpty, not a
+// panic.
 //
 // Revisions:
 //   - 2026-12-28 11:00: initial creation
+//   - 2026-12-28 15:00: no vocabulary gives ErrEmpty (the Work panic in TestWorkPanic)
 func TestEncodePanic(t *testing.T) {
 	t.Parallel()
 
 	var (
-		opt     = NewOptions("", "", "").WithWorkers(3).WithChunk(MinChunk)
-		trained = must.Get(tokenizer.Train(tokenizer.KindSuperBPE, "some text", 260)).Of(t)
+		opt  = NewOptions("", "", "").WithWorkers(3).WithChunk(MinChunk)
+		text = strings.Repeat("some text ", MinChunk)
+		job  = Job{
+			vocab: must.Get(tokenizer.Train(tokenizer.KindSuperBPE, "some text", 260)).
+				Of(t),
+			in:  PanicReader{},
+			out: io.Discard,
+			log: io.Discard,
+			opt: opt,
+		}
 	)
 
-	for name, in := range map[string]io.Reader{
-		"Split": PanicReader{},
-		"Work":  strings.NewReader(strings.Repeat("some text ", MinChunk)),
-	} {
-		vocab := trained
-		if name == "Work" {
-			vocab = nil
-		}
+	_ = must.Panic(t, func() {
+		_, _ = Encode(t.Context(), job)
+	})
 
-		_ = must.Panic(t, func() {
-			_, _ = Encode(t.Context(),
-				Job{
-					vocab: vocab,
-					in:    in,
-					out:   io.Discard,
-					log:   io.Discard,
-					opt:   opt,
-				},
-			)
-		})
+	job.vocab, job.in = nil, strings.NewReader(text)
+
+	if _, err := Encode(t.Context(), job); !errors.Is(err, tokenizer.ErrEmpty) {
+		t.Errorf("no vocabulary: got %v, want %v", err, tokenizer.ErrEmpty)
 	}
+}
+
+// TestWorkPanic checks that a panic in Work (a context whose Done panics) goes to its slot
+// and that Work closes out.
+//
+// Revisions:
+//   - 2026-12-28 15:00: initial creation (from TestEncodePanic)
+func TestWorkPanic(t *testing.T) {
+	t.Parallel()
+
+	var (
+		vocab = must.Get(tokenizer.Train(tokenizer.KindSuperBPE, "some text", 260)).Of(t)
+		job   = Job{
+			vocab: vocab,
+			in:    nil,
+			out:   io.Discard,
+			log:   io.Discard,
+			opt:   NewOptions("", "", ""),
+		}
+		piece = Piece{
+			text:   "some text",
+			raw:    nil,
+			size:   len("some text"),
+			tokens: 0,
+			err:    nil,
+		}
+		in   = make(chan Piece, 1)
+		out  = make(chan Piece)
+		slot safe.Slot
+	)
+
+	in <- piece
+
+	close(in)
+
+	job.Work(PanicContext{t.Context()}, in, out, &slot)
+
+	if _, ok := <-out; ok {
+		t.Error("out is not closed")
+	}
+
+	_ = must.Panic(t, slot.Raise)
 }
 
 // TestEncodeStop checks that Encode gives the cause of an ended context.

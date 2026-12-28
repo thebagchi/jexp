@@ -81,12 +81,13 @@ func SlowMerges(vocab *tokenizer.Vocab) []string {
 	)
 
 	for id := range vocab.Size() {
-		tok := vocab.Token(id)
+		tok, _ := vocab.Token(id) // id is in the vocabulary
 		names[string(tok)] = string(AppendUnicode(nil, &runes, tok))
 	}
 
 	for id := range vocab.Size() {
-		tok := string(vocab.Token(id))
+		text, _ := vocab.Token(id) // id is in the vocabulary
+		tok := string(text)
 
 		for cut := 1; cut < len(tok) && tok != EndOfText; cut++ {
 			left, isLeft := names[tok[:cut]]
@@ -115,7 +116,8 @@ func TestMerges(t *testing.T) {
 	)
 
 	for id := range small.Size() {
-		tokens = append(tokens, small.Token(id))
+		tok, _ := small.Token(id) // id is in the vocabulary
+		tokens = append(tokens, tok)
 	}
 
 	for _, text := range []string{
@@ -277,12 +279,13 @@ func TestTokenBytes(t *testing.T) {
 	}
 
 	for id, tok := range got {
-		if id >= vocab.Size() {
-			if tok != nil {
-				t.Errorf("unused token %d: %q", id, tok)
-			}
-		} else if !bytes.Equal(tok, vocab.Token(id)) || cap(tok) != len(tok) {
-			t.Errorf("token %d: %q, want %q", id, tok, vocab.Token(id))
+		want, ok := vocab.Token(id)
+
+		switch {
+		case !ok && tok != nil:
+			t.Errorf("unused token %d: %q", id, tok)
+		case ok && (!bytes.Equal(tok, want) || cap(tok) != len(tok)):
+			t.Errorf("token %d: %q, want %q", id, tok, want)
 		}
 	}
 }

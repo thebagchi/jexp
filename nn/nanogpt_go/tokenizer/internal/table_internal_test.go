@@ -106,9 +106,12 @@ func TestMerges(t *testing.T) {
 		}
 
 		for i, m := range merges {
-			left, right := v.vocab.Token(m.Left()), v.vocab.Token(m.Right())
+			var (
+				tokens = v.vocab.tokens
+				got    = string(tokens[m.Left()]) + string(tokens[m.Right()])
+				want   = string(tokens[m.Made()])
+			)
 
-			got, want := string(left)+string(right), string(v.vocab.Token(m.Made()))
 			if got != want || m.Made() < last {
 				t.Fatalf("%s: rule %d: %q makes %q", v.name, i, got, want)
 			}

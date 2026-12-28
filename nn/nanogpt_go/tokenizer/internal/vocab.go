@@ -74,12 +74,16 @@ var (
 	ErrVocabFile = errors.New("not a nanogpt_go vocabulary file")
 )
 
-// ErrUnknownChar is the error for a character or a byte that is not in the vocabulary.
+// ErrUnknownChar is the error for a character or a byte that is not in the vocabulary;
+// ErrEmpty for the encoder of a Vocab that LoadVocab, ParseVocab, NewVocab or Train did not
+// make (the zero Vocab).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 15:00: ErrEmpty
 var (
 	ErrUnknownChar = errors.New("character is not in the vocabulary")
+	ErrEmpty       = errors.New("empty vocabulary: make it with LoadVocab or Train")
 )
 
 // Kind is the kind of tokens of a vocabulary.
@@ -397,20 +401,40 @@ func VocabPath(path, dataset string) string {
 	return filepath.Join(VocabDir, Gpt2Vocab+".bin")
 }
 
-// Size gives the number of tokens.
+// Size gives the number of tokens; 0 for a nil Vocab.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 15:00: 0 for a nil Vocab
 func (v *Vocab) Size() int {
+	if v == nil {
+		return 0
+	}
+
 	return len(v.tokens)
 }
 
-// Token gives the text of a token id. The caller must not change the bytes.
+// Token gives a copy of the text of a token id; ok is false for an id outside 0..Size-1.
+// AppendToken needs no new memory for each token.
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
-func (v *Vocab) Token(id int) []byte {
-	return v.tokens[id]
+//   - 2026-12-28 15:00: a copy and ok, not the bytes of the vocabulary
+func (v *Vocab) Token(id int) ([]byte, bool) {
+	return v.AppendToken(nil, id)
+}
+
+// AppendToken adds the text of a token id to dst and gives the longer slice; ok is false
+// (and dst is the same) for an id outside 0..Size-1.
+//
+// Revisions:
+//   - 2026-12-28 15:00: initial creation (from Token)
+func (v *Vocab) AppendToken(dst []byte, id int) ([]byte, bool) {
+	if id < 0 || id >= v.Size() {
+		return dst, false
+	}
+
+	return append(dst, v.tokens[id]...), true
 }
 
 // TokenBytes gives the number of bytes of the text of each token, as token_bytes of nanochat.
@@ -478,11 +502,16 @@ func (v *Vocab) Decode(ids []int32) string {
 	return b.String()
 }
 
-// Encode gives the token ids of a text.
+// Encode gives the token ids of a text; ErrEmpty for a nil or zero Vocab.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 15:00: ErrEmpty for the zero Vocab, not a panic
 func (v *Vocab) Encode(text string) ([]int32, error) {
+	if v == nil || v.model == nil {
+		return nil, ErrEmpty
+	}
+
 	return v.model.Append(make([]int32, 0, len(text)/TokenBytes+1), text)
 }
 

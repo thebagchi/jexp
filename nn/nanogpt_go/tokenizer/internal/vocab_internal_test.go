@@ -254,7 +254,7 @@ func TestVocabBytes(t *testing.T) {
 
 	clear(data)
 
-	_ = append(got.Token(0), 'x') // must not change token 1
+	_ = append(got.tokens[0], 'x') // must not change token 1
 
 	if !slices.EqualFunc(got.tokens, v.tokens, bytes.Equal) {
 		t.Error("the tokens are different")
@@ -295,5 +295,82 @@ func TestParseVocabErrors(t *testing.T) {
 		if _, err := ParseVocab(wrong); !errors.Is(err, ErrVocabFile) {
 			t.Errorf("a wrong byte %d: got the error %v", at, err)
 		}
+	}
+}
+
+// TestToken checks that Token gives a copy (a change of it does not change the vocabulary)
+// and that AppendToken adds to dst.
+//
+// Revisions:
+//   - 2026-12-28 15:00: initial creation
+func TestToken(t *testing.T) {
+	t.Parallel()
+
+	var (
+		v    = FileVocab(t)
+		last = v.Size() - 1
+	)
+
+	tok, ok := v.Token(last)
+	if !ok || string(tok) != "ab" {
+		t.Fatalf("token %d: got %q, %v, want \"ab\", true", last, tok, ok)
+	}
+
+	tok[0] = 'x'
+
+	if again, _ := v.Token(last); string(again) != "ab" {
+		t.Errorf("a change of the copy changed token %d to %q", last, again)
+	}
+
+	if got, ok := v.AppendToken([]byte("<"), last); !ok || string(got) != "<ab" {
+		t.Errorf("append: got %q, %v, want \"<ab\", true", got, ok)
+	}
+}
+
+// TestTokenOutside checks that an id outside the vocabulary gives ok false: no token, and
+// the same dst.
+//
+// Revisions:
+//   - 2026-12-28 15:00: initial creation
+func TestTokenOutside(t *testing.T) {
+	t.Parallel()
+
+	v := FileVocab(t)
+
+	for _, id := range []int{-1, v.Size(), v.Size() + 1} {
+		if tok, ok := v.Token(id); ok || tok != nil {
+			t.Errorf("token %d: got %q, %v, want nil, false", id, tok, ok)
+		}
+
+		if got, ok := v.AppendToken([]byte("<"), id); ok || string(got) != "<" {
+			t.Errorf("append %d: got %q, %v, want \"<\", false", id, got, ok)
+		}
+	}
+}
+
+// TestEmptyVocab checks that the zero Vocab and a nil Vocab give ErrEmpty for Encode and
+// an empty result for the other methods, not a panic.
+//
+// Revisions:
+//   - 2026-12-28 15:00: initial creation
+func TestEmptyVocab(t *testing.T) {
+	t.Parallel()
+
+	for name, v := range map[string]*Vocab{"zero": new(Vocab), "nil": nil} {
+		if ids, err := v.Encode("a"); !errors.Is(err, ErrEmpty) || ids != nil {
+			t.Errorf("%s: encode: got %v, %v, want ErrEmpty", name, ids, err)
+		}
+
+		if tok, ok := v.Token(0); ok || tok != nil || v.Size() != 0 {
+			t.Errorf("%s: token 0: got %q, %v, size %d", name, tok, ok, v.Size())
+		}
+	}
+
+	var zero Vocab
+
+	if got := zero.Decode([]int32{0, 1}); got != "" || len(zero.TokenBytes()) != 0 ||
+		zero.Merges() != nil {
+		t.Errorf("zero: decode %q, %d token bytes, merges %v", got, len(zero.TokenBytes()),
+			zero.Merges())
 	}
 }

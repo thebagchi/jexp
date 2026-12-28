@@ -54,14 +54,16 @@ type Merge = internal.Merge
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 type Options = internal.Options
 
-// The errors of LoadVocab, Encode and Train.
+// The errors of LoadVocab, Encode and Train; ErrEmpty for Encode on the zero Vocab.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 15:00: ErrEmpty
 var (
 	ErrVocabFile   = internal.ErrVocabFile
 	ErrUnknownChar = internal.ErrUnknownChar
 	ErrTrain       = internal.ErrTrain
+	ErrEmpty       = internal.ErrEmpty
 )
 
 // Train makes a vocabulary of at most size tokens from a text. The size must be 256 or more,

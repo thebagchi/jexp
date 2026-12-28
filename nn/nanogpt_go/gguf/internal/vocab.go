@@ -243,21 +243,26 @@ func SetVocabKeys(b *Builder, vocab *tokenizer.Vocab, vocabSize int) {
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
+//   - 2026-12-28 15:00: the tokens through AppendToken (one buffer)
 func TokenList(vocab *tokenizer.Vocab, vocabSize int) ([]string, []int32) {
 	var (
 		runes = ByteRunes()
 		list  = NewTextList(vocabSize)
 		types = make([]int32, vocabSize)
+		tok   []byte
+		ok    bool
 	)
 
 	for id := range vocabSize {
+		tok, ok = vocab.AppendToken(tok[:0], id)
+
 		switch {
-		case id >= vocab.Size():
+		case !ok:
 			list.buf, types[id] = fmt.Appendf(list.buf, PadFormat, id), TokenUnused
-		case string(vocab.Token(id)) == EndOfText:
+		case string(tok) == EndOfText:
 			list.buf, types[id] = append(list.buf, EndOfText...), TokenControl
 		default:
-			list.buf = AppendUnicode(list.buf, &runes, vocab.Token(id))
+			list.buf = AppendUnicode(list.buf, &runes, tok)
 			types[id] = TokenNormal
 		}
 
