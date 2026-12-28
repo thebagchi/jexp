@@ -5,6 +5,7 @@
 package internal
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -131,11 +132,12 @@ type Checker struct {
 }
 
 // Run compares the Go model with each reference file. ex has the goroutines and the kernel
-// set of the model.
+// set of the model. When ctx ends it stops before the next file and gives the cause of ctx.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-func Run(files []string, ex gpt.Exec) error {
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func Run(ctx context.Context, files []string, ex gpt.Exec) error {
 	if len(files) == 0 {
 		return ErrUsage
 	}
@@ -143,6 +145,10 @@ func Run(files []string, ex gpt.Exec) error {
 	c := &Checker{out: os.Stdout, err: nil, failed: 0, ex: ex}
 
 	for _, path := range files {
+		if ctx.Err() != nil {
+			return fmt.Errorf("check: before %s: %w", path, context.Cause(ctx))
+		}
+
 		if err := c.RunFile(path); err != nil {
 			return err
 		}

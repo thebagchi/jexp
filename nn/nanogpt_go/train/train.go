@@ -4,6 +4,8 @@
 package train
 
 import (
+	"context"
+
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/train/internal"
 )
@@ -56,33 +58,37 @@ func NewOptions(dataset string) Options {
 }
 
 // Run trains a model and writes the log to standard output. ex has the goroutines and the
-// kernel set of the model.
+// kernel set of the model. It stops at the next iteration or evaluation batch when ctx
+// ends. The error is then the cause of ctx (context.Cause).
 //
 // Example:
 //
 //	opt := train.NewOptions("shakespeare_char").WithMaxIters(100)
-//	if err := train.Run(opt, gpt.NewExec()); err != nil {
+//	if err := train.Run(ctx, opt, gpt.NewExec()); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-func Run(opt Options, ex gpt.Exec) error {
-	return internal.Run(opt, ex)
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
+	return internal.Run(ctx, opt, ex)
 }
 
-// RunArgs is Run for the command line: args are the arguments of train.py, config files and
-// --key=value settings.
+// RunArgs is Run for the command line: args are the arguments of train.py, config files
+// and --key=value settings. It stops as Run when ctx ends. The error is then the cause of
+// ctx (context.Cause).
 //
 // Example:
 //
 //	args := []string{"--dataset=shakespeare_char", "--max_iters=100"}
-//	if err := train.RunArgs(args, gpt.NewExec()); err != nil {
+//	if err := train.RunArgs(ctx, args, gpt.NewExec()); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-func RunArgs(args []string, ex gpt.Exec) error {
-	return internal.RunArgs(args, ex)
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
+	return internal.RunArgs(ctx, args, ex)
 }

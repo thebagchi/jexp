@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 )
 
 // TestOptions sets the same values with the methods and with the arguments: the results must
@@ -69,5 +70,25 @@ func TestValidate(t *testing.T) {
 		if err := Validate(&opt); !errors.Is(err, ErrOption) {
 			t.Errorf("case %d: got %v, want %v", i, err, ErrOption)
 		}
+	}
+}
+
+// TestMeasureStop checks that Measure gives the cause of an ended context before the first
+// iteration.
+//
+// Revisions:
+//   - 2026-12-28 12:00: initial creation
+func TestMeasureStop(t *testing.T) {
+	t.Parallel()
+
+	var (
+		m   = must.Get(gpt.New(gpt.NewConfig(8, 16).WithLayers(1, 1, 8))).Of(t)
+		opt = NewOptions(m.Config(), 1)
+	)
+
+	must.Close(t, m)
+
+	if _, err := Measure(must.Canceled(t), m, opt); !errors.Is(err, must.ErrStop) {
+		t.Errorf("error %v, want must.ErrStop", err)
 	}
 }

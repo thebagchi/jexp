@@ -63,12 +63,14 @@ const (
 // model cannot do (Save, Backward, Update) or a quantized tensor that does not fit;
 // ErrInput for a wrong argument (a size, a token id, an option); ErrState for a call in a
 // wrong state or order (Backward without a Forward with targets, ForwardCached without
-// ResetCache, a model that New or Load did not make).
+// ResetCache, a model that New or Load did not make); ErrStopped for Generate after the
+// stop channel of GenerateOptions.WithStop is closed.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-28 08:30: ErrInput, ErrState
+//   - 2026-12-28 12:00: ErrStopped
 var (
 	ErrModelFile   = internal.ErrModelFile
 	ErrHeaderValue = internal.ErrHeaderValue
@@ -76,6 +78,7 @@ var (
 	ErrQuantized   = internal.ErrQuantized
 	ErrInput       = internal.ErrInput
 	ErrState       = internal.ErrState
+	ErrStopped     = internal.ErrStopped
 )
 
 // The indices of the matrix tensors that can be quantized (see TensorName).
@@ -308,7 +311,8 @@ func NewAdamW(lr float64) AdamW {
 //	opt := gpt.NewGenerateOptions(rand.New(rand.NewPCG(1, 2))).
 //		WithMaxNewTokens(100).
 //		WithTopK(200).
-//		WithTemperature(0.8)
+//		WithTemperature(0.8).
+//		WithStop(ctx.Done()) // Ctrl-C stops before the next token (ErrStopped)
 //
 //	ids, err := model.Generate([]int32{15496, 11}, opt)
 //	if err != nil {
@@ -320,6 +324,7 @@ func NewAdamW(lr float64) AdamW {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 10:00: Close in the example
+//   - 2026-12-28 12:00: WithStop in the example
 func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 	return internal.NewGenerateOptions(rng)
 }

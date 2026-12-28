@@ -29,6 +29,7 @@ const (
 //   - 2026-12-24 12:30: top k 0 in float32 (DrawAll), WithExactDraw for float64
 //   - 2026-12-28 03:00: the size of the context (WithContext)
 //   - 2026-12-28 05:00: the context shift (WithShift)
+//   - 2026-12-28 12:00: the stop channel (WithStop)
 type GenerateOptions struct {
 	// rng selects the tokens; the same seed gives the same text.
 	rng *rand.Rand
@@ -48,6 +49,8 @@ type GenerateOptions struct {
 	// shift keeps the last half of the window in a new cache when the window is full,
 	// in place of a full window for each token (WithShift).
 	shift bool
+	// stop ends Generate before the next token when it is closed (WithStop); nil never.
+	stop <-chan struct{}
 }
 
 // NewGenerateOptions gives the settings of Generate with the defaults of sample.py. rng
@@ -57,6 +60,7 @@ type GenerateOptions struct {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 03:00: the size of the context (WithContext)
 //   - 2026-12-28 05:00: the context shift (WithShift)
+//   - 2026-12-28 12:00: the stop channel (WithStop)
 func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 	return GenerateOptions{
 		rng:          rng,
@@ -66,7 +70,19 @@ func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 		exact:        false,
 		context:      0,
 		shift:        false,
+		stop:         nil,
 	}
+}
+
+// WithStop gives o set to stop Generate before the next token when done is closed, such as
+// ctx.Done() of a context; Generate then gives the tokens so far and ErrStopped.
+//
+// Revisions:
+//   - 2026-12-28 12:00: initial creation
+func (o GenerateOptions) WithStop(done <-chan struct{}) GenerateOptions {
+	o.stop = done
+
+	return o
 }
 
 // WithMaxNewTokens gives o with the number of tokens to add. The default is 500.
@@ -151,7 +167,8 @@ func (o GenerateOptions) WithTemperature(temperature float64) GenerateOptions {
 // longer than block_size, the model sees only the last block_size tokens; the positions
 // then move, so each new token runs the full window again. The activations are made for
 // the prompt (not more than block_size), the cache for all tokens (not more than
-// block_size).
+// block_size). If the stop channel of opt (WithStop) is closed, Generate gives the prompt
+// with the tokens so far and ErrStopped.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
@@ -165,6 +182,7 @@ func (o GenerateOptions) WithTemperature(temperature float64) GenerateOptions {
 //   - 2026-12-28 03:00: the size of the context (WithContext)
 //   - 2026-12-28 05:00: the context shift (WithShift)
 //   - 2026-12-28 08:30: an error for a wrong use, not a panic
+//   - 2026-12-28 12:00: the stop channel (WithStop)
 func (m *GPT) Generate(prompt []int32, opt GenerateOptions) ([]int32, error) {
 	if err := CheckGenerate(m, prompt, opt); err != nil {
 		return nil, err
@@ -198,6 +216,14 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) ([]int32, error) {
 	}
 
 	for range opt.maxNewTokens {
+		if Stopped(opt.stop) {
+			return seq, fmt.Errorf(
+				"%w after %d new tokens",
+				ErrStopped,
+				len(seq)-len(prompt),
+			)
+		}
+
 		if err := w.Step(m, seq); err != nil {
 			return nil, err
 		}
@@ -206,6 +232,19 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) ([]int32, error) {
 	}
 
 	return seq, nil
+}
+
+// Stopped tells if the channel done is closed; a nil channel is never closed.
+//
+// Revisions:
+//   - 2026-12-28 12:00: initial creation
+func Stopped(done <-chan struct{}) bool {
+	select {
+	case <-done:
+		return true
+	default:
+		return false
+	}
 }
 
 // CheckGenerate gives the error of Generate: ErrState for a model without weights,

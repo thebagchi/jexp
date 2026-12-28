@@ -3,6 +3,7 @@ package internal
 import (
 	"bytes"
 	"encoding/binary"
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
@@ -65,7 +66,7 @@ func EncodeText(t *testing.T, vocab *tokenizer.Vocab, text string, opt Options) 
 
 	j := Job{vocab: vocab, in: strings.NewReader(text), out: &out, log: io.Discard, opt: opt}
 
-	s, err := Encode(j)
+	s, err := Encode(t.Context(), j)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -171,7 +172,7 @@ func TestEncodePanic(t *testing.T) {
 		}
 
 		_ = must.Panic(t, func() {
-			_, _ = Encode(
+			_, _ = Encode(t.Context(),
 				Job{
 					vocab: vocab,
 					in:    in,
@@ -181,5 +182,27 @@ func TestEncodePanic(t *testing.T) {
 				},
 			)
 		})
+	}
+}
+
+// TestEncodeStop checks that Encode gives the cause of an ended context.
+//
+// Revisions:
+//   - 2026-12-28 12:00: initial creation
+func TestEncodeStop(t *testing.T) {
+	t.Parallel()
+
+	var (
+		opt   = NewOptions("", "", "").WithWorkers(3).WithChunk(MinChunk)
+		vocab = must.Get(tokenizer.Train(tokenizer.KindSuperBPE, "some text", 260)).Of(t)
+		in    = strings.NewReader(strings.Repeat("some text ", MinChunk))
+	)
+
+	_, err := Encode(
+		must.Canceled(t),
+		Job{vocab: vocab, in: in, out: io.Discard, log: io.Discard, opt: opt},
+	)
+	if !errors.Is(err, must.ErrStop) {
+		t.Errorf("error %v, want must.ErrStop", err)
 	}
 }

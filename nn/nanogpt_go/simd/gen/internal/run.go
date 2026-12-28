@@ -25,19 +25,21 @@ const (
 	ExitUsage = 2
 )
 
-// Run runs the generator with the arguments of the command line.
+// Run runs the generator with the arguments of the command line. SIGINT and SIGTERM end
+// the context of Generate.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 11:00: a panic gives ExitPanic (safe.Main)
+//   - 2026-12-28 12:00: SIGINT and SIGTERM stop the generator (safe.Command)
 func Run(errOut io.Writer, args []string) int {
-	return safe.Main(errOut, func() int {
+	return safe.Command(errOut, func(ctx context.Context) int {
 		o, err := core.ParseOptions(errOut, args)
 		if err != nil {
 			return ExitUsage
 		}
 
-		if err := Generate(context.Background(), errOut, o); err != nil {
+		if err := Generate(ctx, errOut, o); err != nil {
 			_, _ = fmt.Fprintln(errOut, err)
 
 			return ExitError

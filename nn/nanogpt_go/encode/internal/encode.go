@@ -175,17 +175,18 @@ func (o Options) WithChunk(n int) Options {
 	return o
 }
 
-// RunArgs reads the command line arguments and encodes the text.
+// RunArgs reads the command line arguments and encodes the text, until ctx ends.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
-func RunArgs(args []string) error {
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func RunArgs(ctx context.Context, args []string) error {
 	opt, err := ParseOptions(args)
 	if err != nil {
 		return err
 	}
 
-	return Run(opt)
+	return Run(ctx, opt)
 }
 
 // ParseOptions reads the options of the command line.
@@ -232,10 +233,13 @@ func Validate(o *Options) error {
 }
 
 // Run encodes the text file into the token file and writes a summary to standard output.
+// When ctx ends it stops at the next part, does not write the token file, and gives the
+// cause of ctx.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
-func Run(opt Options) error {
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func Run(ctx context.Context, opt Options) error {
 	if err := Validate(&opt); err != nil {
 		return err
 	}
@@ -259,7 +263,7 @@ func Run(opt Options) error {
 		_ = in.Close()
 	}()
 
-	return Write(Job{vocab: vocab, in: in, out: nil, log: os.Stdout, opt: opt})
+	return Write(ctx, Job{vocab: vocab, in: in, out: nil, log: os.Stdout, opt: opt})
 }
 
 // OpenInput opens the text file; "-" is the standard input.
@@ -279,12 +283,14 @@ func OpenInput(path string) (io.ReadCloser, error) {
 	return f, nil
 }
 
-// Write creates the token file, encodes the text into it and writes the summary.
+// Write creates the token file, encodes the text into it and writes the summary; when ctx
+// ends, the error of Encode removes the file.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-28 08:00: the file through a temporary file (fileio)
-func Write(j Job) error {
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func Write(ctx context.Context, j Job) error {
 	var (
 		start = time.Now()
 		s     Stats
@@ -295,7 +301,7 @@ func Write(j Job) error {
 		j.out = w
 
 		var err error
-		if s, err = Encode(j); err != nil {
+		if s, err = Encode(ctx, j); err != nil {
 			return err
 		}
 
@@ -317,14 +323,16 @@ func Write(j Job) error {
 
 // Encode reads the text in parts, encodes the parts in parallel and writes the token ids
 // in order. A panic of a goroutine of Split or Work ends its channels; Encode then panics
-// with the first panic (a *safe.PanicError).
+// with the first panic (a *safe.PanicError). When parent ends, the goroutines stop at the
+// next part and Encode gives the cause of parent.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-28 11:00: a panic of a goroutine goes to the caller
-func Encode(j Job) (Stats, error) {
-	ctx, cancel := context.WithCancel(context.Background())
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func Encode(parent context.Context, j Job) (Stats, error) {
+	ctx, cancel := context.WithCancel(parent)
 	defer cancel()
 
 	var (
@@ -344,6 +352,10 @@ func Encode(j Job) (Stats, error) {
 	s, err := j.Collect(outs)
 
 	slot.Raise()
+
+	if err == nil && parent.Err() != nil {
+		err = fmt.Errorf("after %d bytes of text: %w", s.bytes, context.Cause(parent))
+	}
 
 	return s, err
 }

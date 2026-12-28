@@ -1,18 +1,30 @@
 // Package must stops a test or a benchmark at an error of the code under test, so that a
 // test can use a function with an error result in an expression; Close closes a value at
-// the end of the test, Panic gives the panic of a function. Only tests import it.
+// the end of the test, Panic gives the panic of a function, Canceled an ended context. Only
+// tests import it.
 //
 // Revisions:
 //   - 2026-12-28 08:30: initial creation
 //   - 2026-12-28 10:00: Close
 //   - 2026-12-28 11:00: Panic and Recovered
+//   - 2026-12-28 12:00: Canceled
 package must
 
 import (
+	"context"
+	"errors"
 	"io"
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/safe"
+)
+
+// ErrStop is the cause of the context of Canceled.
+//
+// Revisions:
+//   - 2026-12-28 12:00: initial creation
+var (
+	ErrStop = errors.New("stopped by the test")
 )
 
 // Result is the value and the error of a call, for Of.
@@ -131,4 +143,23 @@ func Recovered(fn func()) any {
 	}()
 
 	return v
+}
+
+// Canceled gives a context that has ended with the cause ErrStop, for a test of a stop.
+//
+// Example:
+//
+//	if err := Run(must.Canceled(t), opt); !errors.Is(err, must.ErrStop) {
+//		t.Errorf("error %v, want ErrStop", err)
+//	}
+//
+// Revisions:
+//   - 2026-12-28 12:00: initial creation
+func Canceled(tb testing.TB) context.Context {
+	tb.Helper()
+
+	ctx, cancel := context.WithCancelCause(tb.Context())
+	cancel(ErrStop)
+
+	return ctx
 }

@@ -1,12 +1,15 @@
 package internal
 
 import (
+	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/data"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -39,7 +42,7 @@ func TestCompare(t *testing.T) {
 	}
 
 	var out strings.Builder
-	if err := Compare(&out, opt, readme); err != nil {
+	if err := Compare(t.Context(), &out, opt, readme); err != nil {
 		t.Fatal(err)
 	}
 
@@ -95,5 +98,18 @@ func TestCutText(t *testing.T) {
 		if got := CutText("aéb", n); got != want {
 			t.Errorf("%d bytes: got %q, want %q", n, got, want)
 		}
+	}
+}
+
+// TestCompareStop checks that Compare gives the cause of an ended context.
+//
+// Revisions:
+//   - 2026-12-28 12:00: initial creation
+func TestCompareStop(t *testing.T) {
+	t.Parallel()
+
+	err := Compare(must.Canceled(t), io.Discard, NewOptions("x", 400), "a text, a text")
+	if !errors.Is(err, must.ErrStop) {
+		t.Errorf("error %v, want must.ErrStop", err)
 	}
 }

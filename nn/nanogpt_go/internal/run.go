@@ -3,6 +3,7 @@
 package internal
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"strconv"
@@ -95,16 +96,19 @@ const (
 	ExitUsage = 2
 )
 
-// Command is the function of one command: it gets the arguments after the command name
-// and the goroutines and kernel set of the model.
+// Command is the function of one command: it gets the context (it ends at SIGINT or
+// SIGTERM), the arguments after the command name and the goroutines and kernel set of the
+// model.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-type Command = func([]string, gpt.Exec) error
+//   - 2026-12-28 12:00: the context
+type Command = func(context.Context, []string, gpt.Exec) error
 
 // Run reads the global options, then runs the command. It writes the errors and the
 // usage text to errOut and gives the exit code of the process; after a panic the panic
-// and the stack, and the exit code safe.ExitPanic.
+// and the stack, and the exit code safe.ExitPanic. The command stops at the next step after
+// SIGINT or SIGTERM; the exit code is then 130 or 143 (safe.Command).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
@@ -113,17 +117,19 @@ type Command = func([]string, gpt.Exec) error
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 //   - 2026-12-28 11:00: a panic gives ExitPanic (safe.Main); the commands in Dispatch
+//   - 2026-12-28 12:00: SIGINT and SIGTERM (safe.Command)
 func Run(errOut io.Writer, args []string) int {
-	return safe.Main(errOut, func() int {
-		return Dispatch(errOut, args)
+	return safe.Command(errOut, func(ctx context.Context) int {
+		return Dispatch(ctx, errOut, args)
 	})
 }
 
-// Dispatch is Run without the handling of a panic.
+// Dispatch is Run without the handling of a panic and of the signals; the command gets ctx.
 //
 // Revisions:
 //   - 2026-12-28 11:00: initial creation (from Run)
-func Dispatch(errOut io.Writer, args []string) int {
+//   - 2026-12-28 12:00: the context
+func Dispatch(ctx context.Context, errOut io.Writer, args []string) int {
 	ex, args, err := GlobalOptions(args)
 	if err != nil {
 		_, _ = fmt.Fprintln(errOut, err)
@@ -140,8 +146,8 @@ func Dispatch(errOut io.Writer, args []string) int {
 	commands := map[string]Command{
 		"bench": bench.RunArgs,
 		"check": check.Run,
-		"encode": func(args []string, _ gpt.Exec) error {
-			return encode.RunArgs(args)
+		"encode": func(ctx context.Context, args []string, _ gpt.Exec) error {
+			return encode.RunArgs(ctx, args)
 		},
 		"gguf":   gguf.RunArgs,
 		"sample": sample.RunArgs,
@@ -156,7 +162,7 @@ func Dispatch(errOut io.Writer, args []string) int {
 		return ExitUsage
 	}
 
-	if err := run(args[1:], ex); err != nil {
+	if err := run(ctx, args[1:], ex); err != nil {
 		_, _ = fmt.Fprintln(errOut, err)
 
 		return ExitError

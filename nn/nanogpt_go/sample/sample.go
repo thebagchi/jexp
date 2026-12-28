@@ -3,6 +3,8 @@
 package sample
 
 import (
+	"context"
+
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/sample/internal"
 )
@@ -45,33 +47,37 @@ func NewOptions(model string) Options {
 	return internal.NewOptions(model)
 }
 
-// Run loads the model file and writes the samples to standard output. ex has the goroutines
-// and the kernel set of the model.
+// Run loads the model file and writes the samples to standard output. ex has the
+// goroutines and the kernel set of the model. It stops at the next token when ctx ends.
+// The error is then the cause of ctx (context.Cause).
 //
 // Example:
 //
 //	opt := sample.NewOptions("out-gpt2/ckpt.bin").WithPrompt("Hello").WithSamples(1, 20)
-//	if err := sample.Run(opt, gpt.NewExec()); err != nil {
+//	if err := sample.Run(ctx, opt, gpt.NewExec()); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-func Run(opt Options, ex gpt.Exec) error {
-	return internal.Run(opt, ex)
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
+	return internal.Run(ctx, opt, ex)
 }
 
-// RunArgs is Run for the command line: args are the options of sample.py.
+// RunArgs is Run for the command line: args are the options of sample.py. It stops as Run
+// when ctx ends. The error is then the cause of ctx (context.Cause).
 //
 // Example:
 //
 //	args := []string{"--init_from=out-gpt2/ckpt.bin", "--start=Hello", "--num_samples=1"}
-//	if err := sample.RunArgs(args, gpt.NewExec()); err != nil {
+//	if err := sample.RunArgs(ctx, args, gpt.NewExec()); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-func RunArgs(args []string, ex gpt.Exec) error {
-	return internal.RunArgs(args, ex)
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
+	return internal.RunArgs(ctx, args, ex)
 }

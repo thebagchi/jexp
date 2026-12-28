@@ -3,6 +3,7 @@ package internal
 // The gguf command: write a model file as a GGUF file, or show the content of a GGUF file.
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"io"
@@ -109,12 +110,14 @@ func (o Options) WithThreads(n int) Options {
 	return o
 }
 
-// RunArgs reads the command line arguments and runs the command with the goroutines of ex.
+// RunArgs reads the command line arguments and runs the command with the goroutines of ex,
+// until ctx ends (Run).
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
-func RunArgs(args []string, ex gpt.Exec) error {
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
 	opt, err := ParseOptions(args)
 	if err != nil {
 		return err
@@ -126,7 +129,7 @@ func RunArgs(args []string, ex gpt.Exec) error {
 		return Show(os.Stdout, opt.show)
 	}
 
-	return Run(opt)
+	return Run(ctx, opt)
 }
 
 // ParseOptions reads the options of the command line.
@@ -165,14 +168,16 @@ func ParseOptions(args []string) (Options, error) {
 	return opt, nil
 }
 
-// Run writes the GGUF file of a model file.
+// Run writes the GGUF file of a model file. When ctx ends during the load, it gives the
+// cause of ctx and does not write the file.
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
 //   - 2026-12-21 21:29: read the model file in parts, on several cores
 //   - 2026-12-28 10:00: Close the model
-func Run(opt Options) error {
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func Run(ctx context.Context, opt Options) error {
 	typ, err := ParseType(opt.typ)
 	if err != nil {
 		return fmt.Errorf("gguf: %w", err)
@@ -192,6 +197,10 @@ func Run(opt Options) error {
 	vocab, err := tokenizer.LoadVocab(tokenizer.VocabPath(opt.vocab, info.Dataset()))
 	if err != nil {
 		return fmt.Errorf("gguf: %w", err)
+	}
+
+	if ctx.Err() != nil {
+		return fmt.Errorf("gguf: %w", context.Cause(ctx))
 	}
 
 	out := opt.out

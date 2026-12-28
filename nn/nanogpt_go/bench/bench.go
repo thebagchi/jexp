@@ -4,6 +4,8 @@
 package bench
 
 import (
+	"context"
+
 	"github.com/thebagchi/jexp/nn/nanogpt_go/bench/internal"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 )
@@ -43,34 +45,38 @@ func NewOptions(cfg gpt.Config, batchSize int) Options {
 	return internal.NewOptions(cfg, batchSize)
 }
 
-// Run measures the speed of a training iteration and writes a table to standard output, with
-// one line for each kernel set and thread count. ex has the goroutines and the kernel set when
-// opt does not have them.
+// Run measures the speed of a training iteration and writes a table to standard output,
+// with one line for each kernel set and thread count. ex has the goroutines and the kernel
+// set when opt does not have them. It stops after the iteration that runs when ctx ends.
+// The error is then the cause of ctx (context.Cause).
 //
 // Example:
 //
 //	opt := bench.NewOptions(gpt.NewConfig(64, 65).WithLayers(4, 4, 128), 12)
-//	if err := bench.Run(opt, gpt.NewExec()); err != nil {
+//	if err := bench.Run(ctx, opt, gpt.NewExec()); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-func Run(opt Options, ex gpt.Exec) error {
-	return internal.Run(opt, ex)
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
+	return internal.Run(ctx, opt, ex)
 }
 
-// RunArgs is Run for the command line: args are the options of the command bench.
+// RunArgs is Run for the command line: args are the options of the command bench. It stops
+// as Run when ctx ends. The error is then the cause of ctx (context.Cause).
 //
 // Example:
 //
 //	args := []string{"--n_layer=4", "--sweep=1,2,4"}
-//	if err := bench.RunArgs(args, gpt.NewExec()); err != nil {
+//	if err := bench.RunArgs(ctx, args, gpt.NewExec()); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-func RunArgs(args []string, ex gpt.Exec) error {
-	return internal.RunArgs(args, ex)
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
+	return internal.RunArgs(ctx, args, ex)
 }

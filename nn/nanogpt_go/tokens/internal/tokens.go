@@ -5,6 +5,7 @@
 package internal
 
 import (
+	"context"
 	"encoding/binary"
 	"errors"
 	"flag"
@@ -212,26 +213,29 @@ func Methods() []Method {
 	}
 }
 
-// RunArgs reads the command line arguments and compares the tokenizers. The training uses the
-// number of goroutines of ex.
+// RunArgs reads the command line arguments and compares the tokenizers, until ctx ends. The
+// training uses the number of goroutines of ex.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
-func RunArgs(args []string, ex gpt.Exec) error {
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
 	opt, err := ParseOptions(args)
 	if err != nil {
 		return err
 	}
 
-	return Run(opt.WithThreads(ex.Threads()))
+	return Run(ctx, opt.WithThreads(ex.Threads()))
 }
 
-// Run compares the tokenizers and writes the table to standard output.
+// Run compares the tokenizers and writes the table to standard output. When ctx ends it
+// stops before the next tokenizer and gives the cause of ctx.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-func Run(opt Options) error {
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func Run(ctx context.Context, opt Options) error {
 	if err := Validate(&opt); err != nil {
 		return err
 	}
@@ -241,7 +245,7 @@ func Run(opt Options) error {
 		return fmt.Errorf("tokens: %w", err)
 	}
 
-	return Compare(os.Stdout, opt, CutText(string(raw), opt.maxBytes))
+	return Compare(ctx, os.Stdout, opt, CutText(string(raw), opt.maxBytes))
 }
 
 // Validate checks the ranges of the options.
@@ -313,12 +317,13 @@ func CutText(text string, n int) string {
 }
 
 // Compare trains each tokenizer on the first part of the text, and measures it on the last
-// part.
+// part. When ctx ends it stops before the next tokenizer and gives the cause of ctx.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
-func Compare(w io.Writer, opt Options, text string) error {
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func Compare(ctx context.Context, w io.Writer, opt Options, text string) error {
 	var (
 		train = CutText(text, len(text)-len(text)/ValPart)
 		c     = &Comparison{opt: opt, w: w, train: train, test: text[len(train):]}
@@ -331,6 +336,10 @@ func Compare(w io.Writer, opt Options, text string) error {
 	}
 
 	for _, m := range Methods() {
+		if ctx.Err() != nil {
+			return fmt.Errorf("tokens: %w", context.Cause(ctx))
+		}
+
 		if m.size == 0 {
 			m.size = opt.vocabSize
 		}

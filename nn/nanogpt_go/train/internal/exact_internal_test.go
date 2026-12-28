@@ -2,8 +2,10 @@ package internal
 
 import (
 	"encoding/binary"
+	"errors"
 	"io"
 	"math"
+	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"testing"
@@ -26,11 +28,12 @@ const (
 )
 
 // TestExactLoss compares ExactLoss with one forward pass for each window, and checks the
-// number of tokens and bytes.
+// number of tokens and bytes, and the stop of ExactLoss, MeanLoss and Loop (CheckStop).
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-28 08:30: the errors of the model
+//   - 2026-12-28 12:00: CheckStop
 func TestExactLoss(t *testing.T) {
 	t.Parallel()
 
@@ -49,7 +52,7 @@ func TestExactLoss(t *testing.T) {
 	tr.tokenBytes = []int{0, 1, 2, 3, 1, 2, 3, 1, 2} // token 0 is a special token
 	tr.out = io.Discard
 
-	got := must.Get(tr.ExactLoss(split)).Of(t)
+	got := must.Get(tr.ExactLoss(t.Context(), split)).Of(t)
 
 	var want Exact
 
@@ -80,6 +83,35 @@ func TestExactLoss(t *testing.T) {
 		math.Abs(got.BitsPerByte()-want.BitsPerByte()) > 1e-5 {
 		t.Errorf("loss %v, bits per byte %v; want %v, %v", got.Mean(), got.BitsPerByte(),
 			want.Mean(), want.BitsPerByte())
+	}
+
+	CheckStop(t, tr, split)
+}
+
+// CheckStop checks that ExactLoss, MeanLoss and Loop give the cause of an ended context.
+//
+// Revisions:
+//   - 2026-12-28 12:00: initial creation
+func CheckStop(t *testing.T, tr *Trainer, split *data.Tokens) {
+	t.Helper()
+
+	var (
+		ctx      = must.Canceled(t)
+		_, exact = tr.ExactLoss(ctx, split)
+		_, mean  = tr.MeanLoss(ctx, split)
+	)
+
+	tr.splits = [NumSplits]*data.Tokens{split, split}
+	tr.rng = rand.New(rand.NewPCG(1, 2))
+	tr.x, tr.y = tr.ex, tr.ey
+
+	for name, err := range map[string]error{
+		"ExactLoss": exact, "MeanLoss": mean,
+		"Loop": tr.Loop(ctx),
+	} {
+		if !errors.Is(err, must.ErrStop) {
+			t.Errorf("%s: error %v, want must.ErrStop", name, err)
+		}
 	}
 }
 

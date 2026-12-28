@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 )
 
 // TestReferenceFiles compares the Go model with the PyTorch results of each reference file.
@@ -45,5 +46,18 @@ func TestParseDataErrors(t *testing.T) {
 		if _, err := ParseData([]byte(text)); !errors.Is(err, ErrFormat) {
 			t.Errorf("%s: err %v, want %v", text, err, ErrFormat)
 		}
+	}
+}
+
+// TestRunStop checks that Run gives the cause of an ended context before the first file.
+//
+// Revisions:
+//   - 2026-12-28 12:00: initial creation
+func TestRunStop(t *testing.T) {
+	t.Parallel()
+
+	err := Run(must.Canceled(t), []string{"no such file"}, gpt.NewExec())
+	if !errors.Is(err, must.ErrStop) {
+		t.Errorf("error %v, want must.ErrStop", err)
 	}
 }

@@ -4,6 +4,8 @@
 package encode
 
 import (
+	"context"
+
 	"github.com/thebagchi/jexp/nn/nanogpt_go/encode/internal"
 )
 
@@ -41,32 +43,37 @@ func NewOptions(vocab, input, output string) Options {
 }
 
 // Run encodes the text file into the token file, and writes a summary to standard output.
-// The input "-" is the standard input.
+// The input "-" is the standard input. It stops at the next part of the text when ctx
+// ends; the token file is then not written. The error is then the cause of ctx
+// (context.Cause).
 //
 // Example:
 //
 //	opt := encode.NewOptions("vocab/owt_superbpe.bin", "val.txt", "val.bin")
-//	if err := encode.Run(opt); err != nil {
+//	if err := encode.Run(ctx, opt); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
-func Run(opt Options) error {
-	return internal.Run(opt)
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func Run(ctx context.Context, opt Options) error {
+	return internal.Run(ctx, opt)
 }
 
-// RunArgs is Run for the command line: args are the options of the command encode.
+// RunArgs is Run for the command line: args are the options of the command encode. It
+// stops as Run when ctx ends. The error is then the cause of ctx (context.Cause).
 //
 // Example:
 //
 //	args := []string{"--vocab=vocab/owt_superbpe.bin", "--input=val.txt", "--out=val.bin"}
-//	if err := encode.RunArgs(args); err != nil {
+//	if err := encode.RunArgs(ctx, args); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
-func RunArgs(args []string) error {
-	return internal.RunArgs(args)
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func RunArgs(ctx context.Context, args []string) error {
+	return internal.RunArgs(ctx, args)
 }

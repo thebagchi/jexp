@@ -2,6 +2,7 @@
 package internal
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -146,7 +147,8 @@ type Trainer struct {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
-func RunArgs(args []string, ex gpt.Exec) error {
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
 	opt, log, err := Parse(args)
 
 	for _, line := range log {
@@ -159,10 +161,12 @@ func RunArgs(args []string, ex gpt.Exec) error {
 		return fmt.Errorf("train: %w", err)
 	}
 
-	return Run(opt, ex)
+	return Run(ctx, opt, ex)
 }
 
-// Run trains a model. ex has the goroutines and the kernel set of the model.
+// Run trains a model. ex has the goroutines and the kernel set of the model. When ctx ends
+// it stops at the next iteration or evaluation batch, without a checkpoint, and gives the
+// cause of ctx.
 //
 // No benchmark: the command; the work is in Trainer.Loop (BenchmarkStep).
 //
@@ -171,7 +175,8 @@ func RunArgs(args []string, ex gpt.Exec) error {
 //   - 2026-12-18 17:32: Add the exact evaluation and the encode command
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-28 10:00: Trainer.Close closes the model
-func Run(opt Options, ex gpt.Exec) error {
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 	if err := Validate(&opt); err != nil {
 		return fmt.Errorf("train: %w", err)
 	}
@@ -204,7 +209,7 @@ func Run(opt Options, ex gpt.Exec) error {
 		return fmt.Errorf("train: %w", err)
 	}
 
-	if err := t.Loop(); err != nil {
+	if err := t.Loop(ctx); err != nil {
 		return fmt.Errorf("train: %w", err)
 	}
 
@@ -416,7 +421,8 @@ func (t *Trainer) VocabSize() (int, error) {
 	return Gpt2VocabSize, nil
 }
 
-// Loop is the training loop of train.py.
+// Loop is the training loop of train.py. When ctx ends it stops before the next iteration
+// (or in the evaluation) and gives the cause of ctx.
 //
 // Benchmark: BenchmarkStep.
 //
@@ -425,7 +431,8 @@ func (t *Trainer) VocabSize() (int, error) {
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-28 08:30: the errors of the model
-func (t *Trainer) Loop() error {
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func (t *Trainer) Loop(ctx context.Context) error {
 	var (
 		s      = &t.s
 		tokens = s.gradientAccumulationSteps * s.batchSize * s.blockSize
@@ -435,10 +442,14 @@ func (t *Trainer) Loop() error {
 	t0 := time.Now()
 
 	for {
+		if ctx.Err() != nil {
+			return fmt.Errorf("iteration %d: %w", t.iterNum, context.Cause(ctx))
+		}
+
 		lr := t.LearningRate(t.iterNum)
 
 		if t.iterNum%s.evalInterval == 0 {
-			if err := t.Evaluate(); err != nil {
+			if err := t.Evaluate(ctx); err != nil {
 				return err
 			}
 		}
@@ -524,7 +535,8 @@ func (t *Trainer) Step(lr float64) (float32, error) {
 
 // Evaluate prints the mean loss of eval_iters batches of each split, as estimate_loss in
 // train.py, and saves the model if the validation loss is better (or always, if
-// always_save_checkpoint is set).
+// always_save_checkpoint is set). When ctx ends it stops at the next batch and gives the
+// cause of ctx.
 //
 // Benchmark: BenchmarkMeanLoss, BenchmarkExactLoss.
 //
@@ -533,7 +545,8 @@ func (t *Trainer) Step(lr float64) (float32, error) {
 //   - 2026-12-18 17:32: Add the exact evaluation and the encode command
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-28 08:30: the errors of the model
-func (t *Trainer) Evaluate() error {
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func (t *Trainer) Evaluate(ctx context.Context) error {
 	s := &t.s
 
 	var (
@@ -545,10 +558,10 @@ func (t *Trainer) Evaluate() error {
 		var err error
 
 		if i == SplitVal && s.evalExact {
-			exact, err = t.ExactLoss(split)
+			exact, err = t.ExactLoss(ctx, split)
 			losses[i] = exact.Mean()
 		} else {
-			losses[i], err = t.MeanLoss(split)
+			losses[i], err = t.MeanLoss(ctx, split)
 		}
 
 		if err != nil {
@@ -585,15 +598,20 @@ func (t *Trainer) Evaluate() error {
 }
 
 // MeanLoss gives the mean loss of eval_iters random batches of a split, as estimate_loss in
-// train.py.
+// train.py. When ctx ends it stops before the next batch and gives the cause of ctx.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-28 08:30: the errors of the model
-func (t *Trainer) MeanLoss(split *data.Tokens) (float64, error) {
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func (t *Trainer) MeanLoss(ctx context.Context, split *data.Tokens) (float64, error) {
 	var sum float64
 
 	for range t.s.evalIters {
+		if ctx.Err() != nil {
+			return 0, fmt.Errorf("mean loss: %w", context.Cause(ctx))
+		}
+
 		split.Batch(t.rng, t.ex, t.ey, t.s.blockSize)
 
 		loss, err := t.m.Forward(t.ex, t.ey, t.s.batchSize, t.s.blockSize)

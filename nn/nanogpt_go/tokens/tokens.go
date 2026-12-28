@@ -3,6 +3,8 @@
 package tokens
 
 import (
+	"context"
+
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokens/internal"
 )
@@ -46,34 +48,38 @@ func NewOptions(input string, vocabSize int) Options {
 	return internal.NewOptions(input, vocabSize)
 }
 
-// Run compares the tokenizers and writes a table to standard output.
+// Run compares the tokenizers and writes a table to standard output. It stops before the
+// next tokenizer when ctx ends. The error is then the cause of ctx (context.Cause).
 //
 // Example:
 //
 //	opt := tokens.NewOptions("../nanogpt/data/shakespeare/input.txt", 1000)
-//	if err := tokens.Run(opt); err != nil {
+//	if err := tokens.Run(ctx, opt); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-func Run(opt Options) error {
-	return internal.Run(opt)
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func Run(ctx context.Context, opt Options) error {
+	return internal.Run(ctx, opt)
 }
 
-// RunArgs is Run for the command line: args are the options of the command tokens, and ex has
-// the number of goroutines.
+// RunArgs is Run for the command line: args are the options of the command tokens, and ex
+// has the number of goroutines. It stops as Run when ctx ends. The error is then the cause
+// of ctx (context.Cause).
 //
 // Example:
 //
 //	args := []string{"--input=../nanogpt/data/shakespeare/input.txt", "--vocab_size=1000"}
-//	if err := tokens.RunArgs(args, gpt.NewExec().WithThreads(4)); err != nil {
+//	if err := tokens.RunArgs(ctx, args, gpt.NewExec().WithThreads(4)); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
-func RunArgs(args []string, ex gpt.Exec) error {
-	return internal.RunArgs(args, ex)
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
+	return internal.RunArgs(ctx, args, ex)
 }

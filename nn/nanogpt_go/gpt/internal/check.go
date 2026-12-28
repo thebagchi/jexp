@@ -7,13 +7,16 @@ import (
 )
 
 // The errors of a wrong use of the model: ErrInput for a wrong argument, ErrState for a
-// call in a wrong state or in a wrong order.
+// call in a wrong state or in a wrong order. ErrStopped is the error of Generate after the
+// stop channel of WithStop is closed.
 //
 // Revisions:
 //   - 2026-12-28 08:30: initial creation
+//   - 2026-12-28 12:00: ErrStopped
 var (
-	ErrInput = errors.New("bad input")
-	ErrState = errors.New("wrong state")
+	ErrInput   = errors.New("bad input")
+	ErrState   = errors.New("wrong state")
+	ErrStopped = errors.New("stopped")
 )
 
 // CheckConfig gives ErrInput if a size of cfg is less than 1, or if n_embd is not a

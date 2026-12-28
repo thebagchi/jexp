@@ -53,7 +53,7 @@ func BenchmarkEncode(b *testing.B) {
 					opt:   opt,
 				}
 
-				if _, err := Encode(j); err != nil {
+				if _, err := Encode(b.Context(), j); err != nil {
 					b.Fatal(err)
 				}
 			}

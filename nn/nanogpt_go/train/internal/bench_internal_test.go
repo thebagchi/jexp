@@ -150,7 +150,7 @@ func BenchmarkMeanLoss(b *testing.B) {
 	b.SetBytes(int64(BenchEvalIters * len(t.ex) * IDBytes))
 
 	for b.Loop() {
-		must.Get(t.MeanLoss(t.splits[SplitVal])).Of(b)
+		must.Get(t.MeanLoss(b.Context(), t.splits[SplitVal])).Of(b)
 	}
 
 	ReportTokens(b, BenchEvalIters*len(t.ex))
@@ -171,7 +171,7 @@ func BenchmarkExactLoss(b *testing.B) {
 	b.SetBytes(int64(split.Len() * IDBytes))
 
 	for b.Loop() {
-		must.Get(t.ExactLoss(split)).Of(b)
+		must.Get(t.ExactLoss(b.Context(), split)).Of(b)
 	}
 
 	ReportTokens(b, split.Len()-1)

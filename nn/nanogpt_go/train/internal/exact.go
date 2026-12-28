@@ -4,6 +4,7 @@ package internal
 // evaluate_bpb in nanochat/loss_eval.py.
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -73,12 +74,13 @@ func (t *Trainer) LoadTokenBytes() error {
 
 // ExactLoss evaluates each token of a split one time, in order: windows of block_size
 // tokens, batch_size windows in each forward pass, then one shorter window for the last
-// tokens.
+// tokens. When ctx ends it stops before the next batch and gives the cause of ctx.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-28 08:30: the errors of the model
-func (t *Trainer) ExactLoss(split *data.Tokens) (Exact, error) {
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func (t *Trainer) ExactLoss(ctx context.Context, split *data.Tokens) (Exact, error) {
 	var (
 		e     Exact
 		n     = t.s.blockSize
@@ -86,6 +88,14 @@ func (t *Trainer) ExactLoss(split *data.Tokens) (Exact, error) {
 	)
 
 	for start := 0; start < total; {
+		if ctx.Err() != nil {
+			return e, fmt.Errorf(
+				"exact loss at token %d: %w",
+				start,
+				context.Cause(ctx),
+			)
+		}
+
 		rows := 0
 
 		for rows < t.s.batchSize && start+n <= total {

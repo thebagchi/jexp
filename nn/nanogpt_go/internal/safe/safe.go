@@ -1,9 +1,11 @@
-// Package safe handles panics: a goroutine that does a part of a job gives its panic to the
-// goroutine that waits for the job (Slot), and a command writes a panic and its stack and
-// ends with the exit code ExitPanic (Main).
+// Package safe handles panics and signals: a goroutine that does a part of a job gives its
+// panic to the goroutine that waits for the job (Slot), a command writes a panic and its
+// stack and ends with the exit code ExitPanic (Main), and a command stops at the next step
+// after SIGINT or SIGTERM (Signals, Command).
 //
 // Revisions:
 //   - 2026-12-28 11:00: initial creation
+//   - 2026-12-28 12:00: Signals and Command
 package safe
 
 import (

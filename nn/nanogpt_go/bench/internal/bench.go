@@ -5,6 +5,7 @@
 package internal
 
 import (
+	"context"
 	"errors"
 	"flag"
 	"fmt"
@@ -158,26 +159,28 @@ func (o Options) WithProfile(path string) Options {
 	return o
 }
 
-// RunArgs reads the command line arguments and measures the speed.
+// RunArgs reads the command line arguments and measures the speed until ctx ends.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-func RunArgs(args []string, ex gpt.Exec) error {
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
 	opt, err := ParseOptions(args)
 	if err != nil {
 		return err
 	}
 
-	return Run(opt, ex)
+	return Run(ctx, opt, ex)
 }
 
-// Run prints one result line for each kernel set and thread count.
+// Run prints one result line for each kernel set and thread count, until ctx ends.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 08:30: the errors of the model
 //   - 2026-12-28 10:00: Close the model
-func Run(opt Options, ex gpt.Exec) error {
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 	if err := Validate(&opt); err != nil {
 		return err
 	}
@@ -211,7 +214,7 @@ func Run(opt Options, ex gpt.Exec) error {
 				return fmt.Errorf("bench: %w", err)
 			}
 
-			times, err := Measure(m, opt)
+			times, err := Measure(ctx, m, opt)
 			if err != nil {
 				return fmt.Errorf("bench: %w", err)
 			}
@@ -357,12 +360,13 @@ func ThreadCounts(opt *Options, ex gpt.Exec) []int {
 }
 
 // Measure runs warmup + iters training iterations and gives the times of the measured
-// iterations.
+// iterations. When ctx ends it stops after the iteration and gives the cause of ctx.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 08:30: the errors of the model
-func Measure(m *gpt.GPT, opt Options) (Times, error) {
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func Measure(ctx context.Context, m *gpt.GPT, opt Options) (Times, error) {
 	b, t := opt.batch, opt.cfg.BlockSize()
 	rng := rand.New(rand.NewPCG(DefSeed, DefSeed))
 	x, y := make([]int32, b*t), make([]int32, b*t)
@@ -380,6 +384,10 @@ func Measure(m *gpt.GPT, opt Options) (Times, error) {
 	var r Times
 
 	for it := range opt.warmup + opt.iters {
+		if ctx.Err() != nil {
+			return r, fmt.Errorf("iteration %d: %w", it, context.Cause(ctx))
+		}
+
 		t0 := time.Now()
 
 		ts, err := Step(m, opt, [2][]int32{x, y}, adamW)

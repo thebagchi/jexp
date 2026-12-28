@@ -3,6 +3,8 @@
 package check
 
 import (
+	"context"
+
 	"github.com/thebagchi/jexp/nn/nanogpt_go/check/internal"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 )
@@ -19,18 +21,20 @@ var (
 )
 
 // Run compares the Go model with each reference file and writes the results to standard
-// output. files are the paths of the files. ex has the goroutines and the kernel set of the
-// model.
+// output. files are the paths of the files. ex has the goroutines and the kernel set of
+// the model. It stops before the next file when ctx ends. The error is then the cause of
+// ctx (context.Cause).
 //
 // Example:
 //
 //	files := []string{"checks/check_bias.json", "checks/check_nobias.json"}
-//	if err := check.Run(files, gpt.NewExec()); err != nil {
+//	if err := check.Run(ctx, files, gpt.NewExec()); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-func Run(files []string, ex gpt.Exec) error {
-	return internal.Run(files, ex)
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func Run(ctx context.Context, files []string, ex gpt.Exec) error {
+	return internal.Run(ctx, files, ex)
 }

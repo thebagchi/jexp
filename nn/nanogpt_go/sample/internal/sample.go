@@ -4,6 +4,7 @@
 package internal
 
 import (
+	"context"
 	"errors"
 	"flag"
 	"fmt"
@@ -254,21 +255,23 @@ func (o Options) WithShift(on bool) Options {
 	return o
 }
 
-// RunArgs reads the command line arguments and writes the samples.
+// RunArgs reads the command line arguments and writes the samples, until ctx ends.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
-func RunArgs(args []string, ex gpt.Exec) error {
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
 	opt, err := ParseOptions(args)
 	if err != nil {
 		return err
 	}
 
-	return Run(opt, ex)
+	return Run(ctx, opt, ex)
 }
 
 // Run loads the model and the vocabulary, and writes the samples to standard output. ex has
-// the goroutines and the kernel set of the model.
+// the goroutines and the kernel set of the model. When ctx ends it stops before the next
+// token and gives the cause of ctx.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
@@ -278,7 +281,8 @@ func RunArgs(args []string, ex gpt.Exec) error {
 //   - 2026-12-28 05:00: the context shift (ctx_shift)
 //   - 2026-12-28 08:30: the errors of the model
 //   - 2026-12-28 10:00: Close the model
-func Run(opt Options, ex gpt.Exec) error {
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 	if err := Validate(&opt); err != nil {
 		return err
 	}
@@ -313,10 +317,15 @@ func Run(opt Options, ex gpt.Exec) error {
 		WithTopK(opt.topK).
 		WithTemperature(opt.temperature).
 		WithContext(opt.ctxSize).
-		WithShift(opt.ctxShift)
+		WithShift(opt.ctxShift).
+		WithStop(ctx.Done())
 
 	return WriteSamples(os.Stdout, opt.numSamples, func() (string, error) {
 		ids, err := m.Generate(prompt, gen)
+		if errors.Is(err, gpt.ErrStopped) {
+			return "", fmt.Errorf("sample: %w", context.Cause(ctx))
+		}
+
 		if err != nil {
 			return "", fmt.Errorf("sample: %w", err)
 		}

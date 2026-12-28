@@ -1,6 +1,8 @@
 package gguf
 
 import (
+	"context"
+
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gguf/internal"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
@@ -293,35 +295,40 @@ func NewOptions(model string) Options {
 	return internal.NewOptions(model)
 }
 
-// Run writes the GGUF file of a model file, and writes a summary to standard output.
+// Run writes the GGUF file of a model file, and writes a summary to standard output. It
+// stops before the export when ctx ends. The error is then the cause of ctx
+// (context.Cause).
 //
 // Example:
 //
 //	opt := gguf.NewOptions("out/ckpt.bin").WithVocab("vocab/gpt2.bin")
-//	if err := gguf.Run(opt); err != nil {
+//	if err := gguf.Run(ctx, opt); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
-func Run(opt Options) error {
-	return internal.Run(opt)
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func Run(ctx context.Context, opt Options) error {
+	return internal.Run(ctx, opt)
 }
 
 // RunArgs is Run for the command line: args are the options of the command gguf, and ex
-// has the number of goroutines. With
-// --show=FILE it writes the keys and the tensors of a GGUF file.
+// has the number of goroutines. With --show=FILE it writes the keys and the tensors of a
+// GGUF file. It stops as Run when ctx ends. The error is then the cause of ctx
+// (context.Cause).
 //
 // Example:
 //
 //	args := []string{"--model=out/ckpt.bin", "--type=q8_0"}
-//	if err := gguf.RunArgs(args, gpt.NewExec().WithThreads(4)); err != nil {
+//	if err := gguf.RunArgs(ctx, args, gpt.NewExec().WithThreads(4)); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
-func RunArgs(args []string, ex gpt.Exec) error {
-	return internal.RunArgs(args, ex)
+//   - 2026-12-28 12:00: the context (stop at the next step)
+func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
+	return internal.RunArgs(ctx, args, ex)
 }

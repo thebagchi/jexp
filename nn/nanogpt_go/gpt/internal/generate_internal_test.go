@@ -1,6 +1,7 @@
 package internal
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"math/rand/v2"
@@ -478,5 +479,34 @@ func CheckNoShift(t *testing.T, m *GPT, n int, prompt []int32) {
 	if !slices.Equal(shift, plain) {
 		t.Fatalf("context %d prompt %d: %v with the shift, want %v", n, len(prompt), shift,
 			plain)
+	}
+}
+
+// TestGenerateStop checks that Generate with a closed stop channel gives the prompt and
+// ErrStopped, and that a nil channel does not stop it.
+//
+// Revisions:
+//   - 2026-12-28 12:00: initial creation
+func TestGenerateStop(t *testing.T) {
+	t.Parallel()
+
+	var (
+		m      = must.Get(New(QuantConfig())).Of(t)
+		prompt = []int32{1, 2, 3}
+		done   = make(chan struct{})
+		opt    = NewGenerateOptions(rand.New(rand.NewPCG(1, 2))).WithMaxNewTokens(4)
+	)
+
+	must.Close(t, m)
+	m.InitWeights(7)
+	close(done)
+
+	ids, err := m.Generate(prompt, opt.WithStop(done))
+	if !errors.Is(err, ErrStopped) || !slices.Equal(ids, prompt) {
+		t.Errorf("ids %v, error %v; want the prompt and ErrStopped", ids, err)
+	}
+
+	if ids := must.Get(m.Generate(prompt, opt.WithStop(nil))).Of(t); len(ids) != 7 {
+		t.Errorf("%d ids without a stop, want 7", len(ids))
 	}
 }
