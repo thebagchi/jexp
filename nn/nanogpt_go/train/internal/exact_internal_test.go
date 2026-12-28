@@ -60,7 +60,7 @@ func TestExactLoss(t *testing.T) {
 
 	for start := 0; start < ExactLen-1; start += ExactBlock {
 		n := min(ExactBlock, ExactLen-1-start)
-		split.Window(x[:n], y[:n], start)
+		must.OK(t, split.Window(x[:n], y[:n], start))
 		must.Get(tr.m.Forward(x[:n], y[:n], 1, n)).Of(t)
 
 		for i, loss := range tr.m.Losses() {

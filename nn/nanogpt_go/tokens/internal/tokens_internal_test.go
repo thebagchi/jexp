@@ -81,7 +81,7 @@ func DecodeVal(t *testing.T, name string) string {
 
 	ids := make([]int32, val.Len())
 	for i := range ids {
-		ids[i] = val.At(i)
+		ids[i] = must.Get(val.At(i)).Of(t)
 	}
 
 	return vocab.Decode(ids)

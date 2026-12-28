@@ -106,7 +106,7 @@ func BenchTrainer(b *testing.B) *Trainer {
 		t.tokenBytes[i] = 1
 	}
 
-	t.splits[SplitTrain].Batch(t.rng, t.x, t.y, BenchBlock)
+	must.OK(b, t.splits[SplitTrain].Batch(t.rng, t.x, t.y, BenchBlock))
 
 	return t
 }

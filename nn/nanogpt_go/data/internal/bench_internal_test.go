@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 )
 
 // BenchTokens is the number of tokens of the token file of the benchmarks.
@@ -80,7 +82,7 @@ func BenchmarkBatch(b *testing.B) {
 			b.SetBytes(int64(len(x) * TokenBytes))
 
 			for b.Loop() {
-				toks.Batch(rng, x, y, s.seqLen)
+				must.OK(b, toks.Batch(rng, x, y, s.seqLen))
 			}
 		})
 	}
@@ -109,7 +111,7 @@ func BenchmarkWindow(b *testing.B) {
 					start = 0
 				}
 
-				toks.Window(x, y, start)
+				must.OK(b, toks.Window(x, y, start))
 				start += n
 			}
 		})

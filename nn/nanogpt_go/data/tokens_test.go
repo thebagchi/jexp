@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/data"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 )
 
 // TestBatch writes the tokens 0..999 and checks that each row of a batch is a run of
@@ -43,7 +44,7 @@ func TestBatch(t *testing.T) {
 	}
 
 	x, y := make([]int32, rows*seqLen), make([]int32, rows*seqLen)
-	tok.Batch(rand.New(rand.NewPCG(1, 2)), x, y, seqLen)
+	must.OK(t, tok.Batch(rand.New(rand.NewPCG(1, 2)), x, y, seqLen))
 
 	for i, v := range x {
 		if y[i] != v+1 {

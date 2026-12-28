@@ -432,12 +432,13 @@ func (t *Trainer) VocabSize() (int, error) {
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-28 08:30: the errors of the model
 //   - 2026-12-28 12:00: the context (stop at the next step)
+//   - 2026-12-28 13:00: the errors of data.Tokens
 func (t *Trainer) Loop(ctx context.Context) error {
-	var (
-		s      = &t.s
-		tokens = s.gradientAccumulationSteps * s.batchSize * s.blockSize
-	)
-	t.splits[SplitTrain].Batch(t.rng, t.x, t.y, s.blockSize)
+	s := &t.s
+
+	if err := t.splits[SplitTrain].Batch(t.rng, t.x, t.y, s.blockSize); err != nil {
+		return fmt.Errorf("batch: %w", err)
+	}
 
 	t0 := time.Now()
 
@@ -470,16 +471,7 @@ func (t *Trainer) Loop(ctx context.Context) error {
 
 		t0 = t1
 
-		if t.iterNum%s.logInterval == 0 {
-			t.Printf(
-				"iter %d: loss %.4f, time %.2fms, %s tok/s\n",
-				t.iterNum,
-				loss,
-				dt.Seconds()*MsPerSecond,
-				Commas(int(float64(tokens)/dt.Seconds())),
-			)
-		}
-
+		t.LogIter(loss, dt)
 		t.iterNum++
 
 		if t.iterNum > s.maxIters || t.err != nil {
@@ -488,12 +480,36 @@ func (t *Trainer) Loop(ctx context.Context) error {
 	}
 }
 
+// LogIter writes the line of an iteration (loss, time, tokens/s), as train.py, at each
+// log_interval.
+//
+// No benchmark: one line of text for each iteration.
+//
+// Revisions:
+//   - 2026-12-28 13:00: initial creation (from Loop)
+func (t *Trainer) LogIter(loss float32, dt time.Duration) {
+	s := &t.s
+	if t.iterNum%s.logInterval != 0 {
+		return
+	}
+
+	tokens := s.gradientAccumulationSteps * s.batchSize * s.blockSize
+	t.Printf(
+		"iter %d: loss %.4f, time %.2fms, %s tok/s\n",
+		t.iterNum,
+		loss,
+		dt.Seconds()*MsPerSecond,
+		Commas(int(float64(tokens)/dt.Seconds())),
+	)
+}
+
 // Step does one iteration: forward and backward passes for each micro-step, the
 // gradient clip and the AdamW update. It returns the loss of the last micro-step.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 08:30: the errors of the model
+//   - 2026-12-28 13:00: the errors of data.Tokens
 func (t *Trainer) Step(lr float64) (float32, error) {
 	s := &t.s
 	b, n := s.batchSize, s.blockSize
@@ -512,7 +528,9 @@ func (t *Trainer) Step(lr float64) (float32, error) {
 		}
 
 		// the model keeps a copy of the batch, so the next batch can come now
-		t.splits[SplitTrain].Batch(t.rng, t.x, t.y, n)
+		if err := t.splits[SplitTrain].Batch(t.rng, t.x, t.y, n); err != nil {
+			return 0, fmt.Errorf("batch: %w", err)
+		}
 
 		if err := t.m.Backward(scale); err != nil {
 			return 0, fmt.Errorf("train: %w", err)
@@ -604,6 +622,7 @@ func (t *Trainer) Evaluate(ctx context.Context) error {
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-28 08:30: the errors of the model
 //   - 2026-12-28 12:00: the context (stop at the next step)
+//   - 2026-12-28 13:00: the errors of data.Tokens
 func (t *Trainer) MeanLoss(ctx context.Context, split *data.Tokens) (float64, error) {
 	var sum float64
 
@@ -612,7 +631,9 @@ func (t *Trainer) MeanLoss(ctx context.Context, split *data.Tokens) (float64, er
 			return 0, fmt.Errorf("mean loss: %w", context.Cause(ctx))
 		}
 
-		split.Batch(t.rng, t.ex, t.ey, t.s.blockSize)
+		if err := split.Batch(t.rng, t.ex, t.ey, t.s.blockSize); err != nil {
+			return 0, fmt.Errorf("batch: %w", err)
+		}
 
 		loss, err := t.m.Forward(t.ex, t.ey, t.s.batchSize, t.s.blockSize)
 		if err != nil {

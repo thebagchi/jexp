@@ -80,6 +80,7 @@ func (t *Trainer) LoadTokenBytes() error {
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-28 08:30: the errors of the model
 //   - 2026-12-28 12:00: the context (stop at the next step)
+//   - 2026-12-28 13:00: the errors of data.Tokens
 func (t *Trainer) ExactLoss(ctx context.Context, split *data.Tokens) (Exact, error) {
 	var (
 		e     Exact
@@ -99,7 +100,15 @@ func (t *Trainer) ExactLoss(ctx context.Context, split *data.Tokens) (Exact, err
 		rows := 0
 
 		for rows < t.s.batchSize && start+n <= total {
-			split.Window(t.ex[rows*n:(rows+1)*n], t.ey[rows*n:(rows+1)*n], start)
+			err := split.Window(
+				t.ex[rows*n:(rows+1)*n],
+				t.ey[rows*n:(rows+1)*n],
+				start,
+			)
+			if err != nil {
+				return e, fmt.Errorf("exact loss: %w", err)
+			}
+
 			rows, start = rows+1, start+n
 		}
 
@@ -112,7 +121,9 @@ func (t *Trainer) ExactLoss(ctx context.Context, split *data.Tokens) (Exact, err
 		}
 
 		tail := total - start
-		split.Window(t.ex[:tail], t.ey[:tail], start)
+		if err := split.Window(t.ex[:tail], t.ey[:tail], start); err != nil {
+			return e, fmt.Errorf("exact loss: %w", err)
+		}
 
 		if err := t.Score(&e, 1, tail); err != nil {
 			return e, err
