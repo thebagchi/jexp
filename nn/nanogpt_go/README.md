@@ -564,7 +564,21 @@ We measured `q4_0` with `--int8` on the same Jetson (the mean of 2 runs, 2026-12
 
 - With `--ctx_shift`, a long prompt is 7 to 10 times faster, because the 16 new tokens use the cache. The cache needs 8 to 20 MB more RAM.
 - With `--ctx_shift`, a text that is longer than the context is 35 to 126 times faster and needs 72 to 122 MB less RAM. Each shift calculates N/2 tokens again, one time for each N/2 new tokens.
-- We did not measure the quality of the text after a shift. The test `TestGenerateShift` checks that each new token is the token of the model on the window that the shift keeps.
+- With `--kv-q8`, `--ctx_shift` has the same speed and needs 4 to 18 MB less RAM (mean of 2 runs): 16 tokens after `testdata/readme.txt` 384 MB, 2.72 s; with `--ctx_size=256` 265 MB, 0.87 s; 512 tokens with `--ctx_size=256` 254 MB, 2.89 s; 2,000 tokens 308 MB, 11.7 s.
+
+A shift makes the text worse, because after a shift the model sees only the last half of the window.
+We measured the mean loss of the first 2,048 tokens of `testdata/readme.txt` (`q4_0`, `--int8`), each token after the tokens before it, as `sample` sees them: with a full window for each token (without `--ctx_shift`), and with the shift.
+The test `TestModelShiftLoss` in `gpt/model_test.go` gives these values. The table shows the tokens after the first window, because before it the two are the same:
+
+| `--ctx_size` | Loss without `--ctx_shift` | Loss with `--ctx_shift` | Difference | Perplexity |
+|---|---|---|---|---|
+| 256 | 3.529 | 3.691 | +0.163 | +18 % |
+| 512 | 3.339 | 3.385 | +0.046 | +5 % |
+| 1,024 | 3.291 | 3.327 | +0.035 | +4 % |
+
+- With the default context of 1,024 positions, the shift costs 4 % in perplexity, and makes a long text 126 times faster. With 256 positions, it costs 18 %.
+- The Q8 cache (`--kv-q8`) gives the same loss with the shift as the float16 cache (3.691 at 256 positions).
+- The test `TestGenerateShift` checks that each new token is the token of the model on the window that the shift keeps.
 
 A long context makes each new token slower. The attention of a new token reads the keys and the values of all earlier positions. After 944 positions, this is 68 MB for each token with float32 values.
 Since 2026-12-26 (commit d533e7b), the KV cache keeps the keys and the values as float16 values, as llama.cpp does by default. This halves the memory of the cache and the bytes that each new token reads.
