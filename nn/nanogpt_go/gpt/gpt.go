@@ -384,7 +384,8 @@ func TensorSizes(cfg Config) [NumTensors]int {
 	return internal.TensorSizes(cfg)
 }
 
-// TensorName gives the name of tensor i, in the order of the parameter memory.
+// TensorName gives the name of tensor i, in the order of the parameter memory; "" for an i
+// outside 0..NumTensors-1.
 //
 // Example:
 //
@@ -394,6 +395,7 @@ func TensorSizes(cfg Config) [NumTensors]int {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 14:00: "" for an i outside the tensors
 func TensorName(i int) string {
 	return internal.TensorName(i)
 }

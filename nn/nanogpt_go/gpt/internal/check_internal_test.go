@@ -214,3 +214,40 @@ func CheckInert(t *testing.T, name string, g *GPT) {
 		)
 	}
 }
+
+// TestTensorIndex checks that a tensor index outside 0..NumTensors-1 gives nil or "", not a
+// panic, for a float32 and a quantized model, and that the indices inside give a tensor.
+//
+// Revisions:
+//   - 2026-12-28 14:00: initial creation
+func TestTensorIndex(t *testing.T) {
+	t.Parallel()
+
+	var (
+		m = must.Get(New(QuantConfig())).Of(t)
+		q = must.Get(New(QuantConfig())).Of(t)
+	)
+
+	must.Close(t, m)
+	must.Close(t, q)
+	must.OK(t, q.Quantize(algo.QKindQ8))
+
+	for _, i := range []int{-1, NumTensors, NumTensors + 1} {
+		for name, g := range map[string]*GPT{"float32": m, "quantized": q} {
+			if g.Tensor(i) != nil || g.QuantTensor(i) != nil || TensorName(i) != "" {
+				t.Errorf(
+					"%s: tensor %d: got %v, %v, %q, want empty values",
+					name,
+					i,
+					g.Tensor(i),
+					g.QuantTensor(i),
+					TensorName(i),
+				)
+			}
+		}
+	}
+
+	if TensorName(0) != "wte" || len(m.Tensor(NumTensors-1)) == 0 || q.QuantTensor(0) == nil {
+		t.Error("a tensor inside 0..NumTensors-1 is missing")
+	}
+}

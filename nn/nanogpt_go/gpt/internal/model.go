@@ -368,12 +368,26 @@ func TensorSpecs() [NumTensors]TensorSpec {
 	}
 }
 
-// TensorName gives the name of parameter tensor i, for example "attn.c_attn.weight".
+// TensorName gives the name of parameter tensor i, for example "attn.c_attn.weight"; ""
+// for an i outside 0..NumTensors-1.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 14:00: "" for an i outside the tensors
 func TensorName(i int) string {
+	if !ValidTensor(i) {
+		return ""
+	}
+
 	return TensorSpecs()[i].name
+}
+
+// ValidTensor tells if i is the index of a parameter tensor: 0..NumTensors-1.
+//
+// Revisions:
+//   - 2026-12-28 14:00: initial creation
+func ValidTensor(i int) bool {
+	return i >= 0 && i < NumTensors
 }
 
 // MemoryBytes estimates the memory for training: the parameters, the gradients, the
@@ -494,20 +508,25 @@ func (m *GPT) InitWeights(seed uint64) {
 
 // Logits gives the logits buffer of the last Forward call: (B, T, V) with targets, (B, V)
 // without targets. Backward writes the logits gradient into the same buffer. In eval mode
-// with targets the buffer holds no logits: the loss (EvalLoss) uses it as scratch.
+// with targets the buffer holds no logits: the loss (EvalLoss) uses it as scratch. The
+// buffer is the model's own, not a copy: the next Forward, ForwardCached or Generate writes
+// into it or makes a new one, and Quantize and Close drop it; copy the values to keep them.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-24 07:15: no logits in eval mode with targets (RowLoss writes into them)
+//   - 2026-12-28 14:00: how long the buffer is valid
 func (m *GPT) Logits() []float32 {
 	return m.acts.logits
 }
 
 // Losses gives the loss of each position of the last Forward call with targets: B*T values,
-// one row of the batch after the other.
+// one row of the batch after the other. As Logits, the buffer is valid until the next
+// Forward, ForwardCached, Generate, Quantize or Close.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
+//   - 2026-12-28 14:00: how long the buffer is valid
 func (m *GPT) Losses() []float32 {
 	return m.acts.losses[:m.curB*m.curT]
 }

@@ -200,20 +200,32 @@ func (m *GPT) Quantized() bool {
 	return false
 }
 
-// QuantTensor gives tensor i as a quantized matrix, or nil if it is float32.
+// QuantTensor gives tensor i as a quantized matrix; nil if it is float32 or i is outside
+// 0..NumTensors-1.
 //
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
+//   - 2026-12-28 14:00: nil for an i outside the tensors
 func (m *GPT) QuantTensor(i int) *algo.QMatrix {
+	if !ValidTensor(i) {
+		return nil
+	}
+
 	return m.quant[i]
 }
 
-// Tensor gives the float32 values of tensor i (all layers); a quantized tensor gives an
-// empty slice.
+// Tensor gives the float32 values of tensor i (all layers): a part of Params, so a write
+// changes the model; Quantize makes new memory. A quantized tensor gives an empty slice, an
+// i outside 0..NumTensors-1 gives nil.
 //
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
+//   - 2026-12-28 14:00: nil for an i outside the tensors
 func (m *GPT) Tensor(i int) []float32 {
+	if !ValidTensor(i) {
+		return nil
+	}
+
 	return m.p.tensors[i]
 }
 

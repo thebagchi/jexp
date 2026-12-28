@@ -220,18 +220,24 @@ func (m *GPT) Config() Config {
 }
 
 // Params gives the parameters, all tensors in one slice (see TensorName for the order).
+// The slice is the model's memory, not a copy: a write changes the model, and InitWeights
+// and Update write into it. Quantize makes new memory (without the quantized tensors) and
+// Close drops it; after that the old slice is no longer the model's.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 14:00: the slice is the model's memory
 func (m *GPT) Params() []float32 {
 	return m.mem
 }
 
 // Grads gives the gradients of the parameters, in the same layout as Params; nil before
-// the first ZeroGrad.
+// the first ZeroGrad. The slice is the model's own: ZeroGrad clears it, Backward adds to
+// it, ClipGradNorm scales it; Quantize and Close drop it.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 14:00: the slice is the model's own
 func (m *GPT) Grads() []float32 {
 	return m.grad
 }
