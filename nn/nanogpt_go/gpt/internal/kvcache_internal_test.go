@@ -301,7 +301,7 @@ func TestForwardCachedAllocs(t *testing.T) {
 				m.workers.kern = kern
 				m.workers.intDot = mode&1 != 0
 				m.kv.q8 = mode&2 != 0
-				PackQuant(m)
+				must.OK(t, PackQuant(m))
 
 				if n := CachedAllocs(t, m); n != 0 {
 					t.Errorf("%s %v int8 %v q8 %v: %.1f objects/token",

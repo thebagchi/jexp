@@ -52,15 +52,19 @@ type KVCache struct {
 
 // Q8Rows are the keys and the values of one layer as Q8 blocks: the row of position j of
 // head h (hs values) at (h*size + j)*hs in kq and vq, its scales at (h*size + j)*hs/32 in
-// ks and vs. sums is the room for the block sums of EncodeBlocks (hs/32).
+// ks and vs. sums is the room for the block sums of EncodeBlocks (hs/32). keys and values
+// are the same memory as algo.QRows of all heads (SetRows), so that a token makes no new
+// rows and has no error.
 //
 // Revisions:
 //   - 2026-12-27 06:00: initial creation
+//   - 2026-12-28 16:00: keys and values (SetRows)
 type Q8Rows struct {
-	kq, vq   []byte
-	ks, vs   []float32
-	sums     []int32
-	size, hs int
+	kq, vq       []byte
+	ks, vs       []float32
+	sums         []int32
+	keys, values algo.QRows
+	size, hs     int
 }
 
 // CacheRows are the keys and the values of one layer (rows of C values), float32 (k, v),
@@ -90,6 +94,7 @@ type CacheRows struct {
 //   - 2026-12-27 06:00: Q8 keys and values
 //   - 2026-12-28 00:30: the Q8Rows of each layer
 //   - 2026-12-28 08:30: an error for a wrong use, not a panic
+//   - 2026-12-28 16:00: the QRows of each layer one time (SetRows)
 func (m *GPT) ResetCache(size int) error {
 	if err := CheckModel(m); err != nil {
 		return err
@@ -132,15 +137,41 @@ func (m *GPT) ResetCache(size int) error {
 	for l := range kv.layers {
 		n := size * m.cfg.nEmbd
 		kv.layers[l] = Q8Rows{
-			kq:   RowOf(kv.kq, l, n),
-			vq:   RowOf(kv.vq, l, n),
-			ks:   RowOf(kv.ks, l, n/algo.QBlock8),
-			vs:   RowOf(kv.vs, l, n/algo.QBlock8),
-			sums: kv.sums,
-			size: size,
-			hs:   hs,
+			kq:     RowOf(kv.kq, l, n),
+			vq:     RowOf(kv.vq, l, n),
+			ks:     RowOf(kv.ks, l, n/algo.QBlock8),
+			vs:     RowOf(kv.vs, l, n/algo.QBlock8),
+			sums:   kv.sums,
+			keys:   algo.QRows{},
+			values: algo.QRows{},
+			size:   size,
+			hs:     hs,
+		}
+
+		if err := SetRows(&kv.layers[l]); err != nil {
+			return fmt.Errorf("the Q8 rows of layer %d: %w", l, err)
 		}
 	}
+
+	return nil
+}
+
+// SetRows makes the keys and the values of q: the rows of hs values in kq, ks and vq, vs.
+//
+// Revisions:
+//   - 2026-12-28 16:00: initial creation (from Keys and Values)
+func SetRows(q *Q8Rows) error {
+	keys, err := algo.NewQRows(q.kq, q.ks, q.hs)
+	if err != nil {
+		return fmt.Errorf("keys: %w", err)
+	}
+
+	values, err := algo.NewQRows(q.vq, q.vs, q.hs)
+	if err != nil {
+		return fmt.Errorf("values: %w", err)
+	}
+
+	q.keys, q.values = keys, values
 
 	return nil
 }
@@ -329,24 +360,22 @@ func (q Q8Rows) Store(kern *algo.Kernels, k, v []float32, j int) {
 	}
 }
 
-// Keys gives the Q8 key rows of head h.
+// Keys gives the Q8 key rows of head h: the rows h*size..(h+1)*size-1 of keys.
 //
 // Revisions:
 //   - 2026-12-27 06:00: initial creation
+//   - 2026-12-28 16:00: a part of keys (SetRows)
 func (q Q8Rows) Keys(h int) algo.QRows {
-	n := q.size * q.hs
-
-	return algo.NewQRows(RowOf(q.kq, h, n), RowOf(q.ks, h, n/algo.QBlock8), q.hs)
+	return q.keys.Part(h*q.size, (h+1)*q.size)
 }
 
-// Values gives the Q8 value rows of head h.
+// Values gives the Q8 value rows of head h: the rows h*size..(h+1)*size-1 of values.
 //
 // Revisions:
 //   - 2026-12-27 06:00: initial creation
+//   - 2026-12-28 16:00: a part of values (SetRows)
 func (q Q8Rows) Values(h int) algo.QRows {
-	n := q.size * q.hs
-
-	return algo.NewQRows(RowOf(q.vq, h, n), RowOf(q.vs, h, n/algo.QBlock8), q.hs)
+	return q.values.Part(h*q.size, (h+1)*q.size)
 }
 
 // CachedAttention calculates the causal attention of the d.t new rows of qkv (batch 1)

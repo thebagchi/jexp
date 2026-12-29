@@ -1,6 +1,7 @@
 package internal
 
 import (
+	"errors"
 	"math"
 	"math/rand/v2"
 	"slices"
@@ -357,10 +358,50 @@ func TestSWAR(t *testing.T) {
 	}
 }
 
+// SubOf gives the rows r0..r1-1 of m (SubRows); the test stops on an error.
+//
+// Revisions:
+//   - 2026-12-28 16:00: initial creation
+func SubOf(t *testing.T, m *QMatrix, r0, r1 int) *QMatrix {
+	t.Helper()
+
+	sub, err := m.SubRows(r0, r1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return sub
+}
+
+// TestSubRowsErrors checks that rows outside the matrix give ErrQuant, not a panic, and
+// that the empty range at each end is good.
+//
+// Revisions:
+//   - 2026-12-28 16:00: initial creation
+func TestSubRowsErrors(t *testing.T) {
+	t.Parallel()
+
+	m, err := Quantize(QKindQ8, make([]float32, 4*QBlock8), 4, QBlock8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, r := range [][2]int{{-1, 2}, {3, 2}, {0, 5}, {5, 5}} {
+		if sub, err := m.SubRows(r[0], r[1]); !errors.Is(err, ErrQuant) || sub != nil {
+			t.Errorf("rows %d..%d: got %v, %v, want ErrQuant", r[0], r[1]-1, sub, err)
+		}
+	}
+
+	if SubOf(t, m, 0, 0).Rows() != 0 || SubOf(t, m, 4, 4).Rows() != 0 {
+		t.Error("an empty range has rows")
+	}
+}
+
 // TestSubRows compares the rows of a SubRows view with the rows of the matrix.
 //
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
+//   - 2026-12-28 16:00: SubRows gives an error
 func TestSubRows(t *testing.T) {
 	t.Parallel()
 
@@ -374,7 +415,7 @@ func TestSubRows(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		sub := m.SubRows(4, 9)
+		sub := SubOf(t, m, 4, 9)
 		want, got := make([]float32, cols), make([]float32, cols)
 
 		for r := range sub.Rows() {
@@ -613,7 +654,7 @@ func CheckPackedCopy(t *testing.T, m, p *QMatrix) {
 		t.Fatalf("cols %d: %d bytes packed, %d without", m.cols, p.Bytes(), bytes)
 	}
 
-	if p.SubRows(4, 10).pq == nil || p.SubRows(2, 10).pq != nil {
+	if SubOf(t, p, 4, 10).pq == nil || SubOf(t, p, 2, 10).pq != nil {
 		t.Fatalf("cols %d: SubRows keeps the copy only from a group start", m.cols)
 	}
 

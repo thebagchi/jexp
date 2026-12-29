@@ -147,7 +147,8 @@ func (k *Kernels) AxpyRowsHalf(o []float32, x []uint16, stride int, p []float32)
 	k.axpyrh(o, x, stride, p)
 }
 
-// EncodeHalf writes src into dst as float16 bits (FloatHalf); dst is as long as src.
+// EncodeHalf writes src into dst as float16 bits (FloatHalf). dst has at least len(src)
+// values, else it panics.
 //
 // Example:
 //
@@ -155,6 +156,7 @@ func (k *Kernels) AxpyRowsHalf(o []float32, x []uint16, stride int, p []float32)
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (k *Kernels) EncodeHalf(dst []uint16, src []float32) {
 	k.encodeh(dst, src)
 }

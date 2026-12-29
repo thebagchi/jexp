@@ -40,6 +40,7 @@ func KernelNames() []string {
 //   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 //   - 2026-12-27 06:00: the Q8 KV cache
 //   - 2026-12-28 10:00: ErrState for a closed model (CheckModel)
+//   - 2026-12-28 16:00: the error of PackQuant
 func (m *GPT) Apply(e Exec) error {
 	if err := CheckModel(m); err != nil {
 		return err
@@ -55,9 +56,8 @@ func (m *GPT) Apply(e Exec) error {
 	m.workers.kern = k
 	m.workers.intDot = e.intDot
 	m.kv.q8 = e.cacheQ8
-	PackQuant(m)
 
-	return nil
+	return PackQuant(m)
 }
 
 // PackQuant makes the packed copy of each Q4 and Q8 tensor (QMatrix.PackInt) for the
@@ -72,9 +72,8 @@ func (m *GPT) Apply(e Exec) error {
 //   - 2026-12-24 07:15: packed Q8 rows for the integer dot products
 //   - 2026-12-28 00:30: clear the matrices of the layers (QuantRows)
 //   - 2026-12-28 08:00: a function, not a method (not public API)
-func PackQuant(m *GPT) {
-	m.qrows = [NumTensors][]*algo.QMatrix{}
-
+//   - 2026-12-28 16:00: the matrices of the layers again (LayerRows)
+func PackQuant(m *GPT) error {
 	for _, t := range m.quant {
 		switch {
 		case t == nil:
@@ -84,6 +83,8 @@ func PackQuant(m *GPT) {
 			t.UnpackInt()
 		}
 	}
+
+	return LayerRows(m)
 }
 
 // Kernels gives the name of the kernel set of the model; "" for a closed model (or the zero

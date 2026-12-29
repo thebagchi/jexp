@@ -24,27 +24,33 @@ type NormArgs struct {
 	eps        float64
 }
 
-// SetRow sets the input row x and the weight w.
+// SetRow sets the input row x (n = len(x) values) and the weight w (at least n values,
+// else NormForward and NormBackward panic).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (a *NormArgs) SetRow(x, w []float32) {
 	a.x, a.w = x, w
 }
 
-// SetForward sets the output row, the bias (or empty) and the epsilon.
+// SetForward sets the output row, the bias (or empty) and the epsilon. out and a bias have
+// at least len(x) values, else NormForward panics.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (a *NormArgs) SetForward(out, b []float32, eps float64) {
 	a.out, a.b, a.eps = out, b, eps
 }
 
 // SetBackward sets the gradients: dout and dinp of the row, dw and db of the weight and
-// the bias.
+// the bias. Each has at least len(x) values (db also without a bias), else NormBackward
+// panics.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (a *NormArgs) SetBackward(dinp, dout, dw, db []float32) {
 	a.dinp, a.dout, a.dw, a.db = dinp, dout, dw, db
 }

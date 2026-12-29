@@ -197,18 +197,22 @@ func (k *Kernels) HalfRows() bool {
 	return k.halfRows
 }
 
-// Dot4 sets sums[k] = x[k*stride : k*stride+n] . w.
+// Dot4 sets sums[k] = x[k*stride : k*stride+n] . w for k = 0..3, with n = len(w). x has at
+// least 3*stride+n values, else it panics.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (k *Kernels) Dot4(x []float32, stride int, w []float32, sums *[TileRows]float32) {
 	k.dot4(x, stride, w, sums)
 }
 
-// Axpy4 adds sum over k of c[k] * w[k*stride : k*stride+n] to dst.
+// Axpy4 adds sum over k = 0..3 of c[k] * w[k*stride : k*stride+n] to dst, with n =
+// len(dst). w has at least 3*stride+n values, else it panics.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (k *Kernels) Axpy4(dst, w []float32, stride int, c *[TileRows]float32) {
 	k.axpy4(dst, w, stride, c)
 }
@@ -282,10 +286,12 @@ func (k *Kernels) DecodeRow(m *QMatrix, dst []float32, r, n0 int) {
 	}
 }
 
-// Ger4 adds c[k] * x to g[k*stride : k*stride+n].
+// Ger4 adds c[k] * x to g[k*stride : k*stride+n] for k = 0..3, with n = len(x). g has at
+// least 3*stride+n values, else it panics.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (k *Kernels) Ger4(g []float32, stride int, x []float32, c *[TileRows]float32) {
 	k.ger4(g, stride, x, c)
 }
@@ -340,29 +346,35 @@ func (k *Kernels) ReadsA() bool {
 	return k.readsA
 }
 
-// PackRows copies TileRows() rows of A, k values each, into the packed layout of Tile:
-// ap[kk*TileRows() + r] = a[r*row + kk].
+// PackRows copies TileRows() rows of A, n values each, into the packed layout of Tile:
+// ap[kk*TileRows() + r] = a[r*row + kk]. ap has TileRows()*n values and a at least
+// (TileRows()-1)*row + n, else it panics; n = 0 does nothing.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (k *Kernels) PackRows(ap, a []float32, row, n int) {
 	k.packRows(ap, a, row, n)
 }
 
-// PackPanel copies TileWidth() columns of B, k rows, into the packed layout of Tile:
-// panel[kk*TileWidth() + j] = b[kk*stride + j].
+// PackPanel copies TileWidth() columns of B, n rows, into the packed layout of Tile:
+// panel[kk*TileWidth() + j] = b[kk*stride + j]. panel has TileWidth()*n values and b at
+// least (n-1)*stride + TileWidth(), else it panics; n = 0 does nothing.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (k *Kernels) PackPanel(panel, b []float32, stride, n int) {
 	k.packPanel(panel, b, stride, n)
 }
 
-// PackColumns copies TileWidth() columns of B, k values each, into the packed layout of
-// Tile: panel[kk*TileWidth() + j] = b[j*col + kk].
+// PackColumns copies TileWidth() columns of B, n values each, into the packed layout of
+// Tile: panel[kk*TileWidth() + j] = b[j*col + kk]. panel has TileWidth()*n values and b at
+// least (TileWidth()-1)*col + n, else it panics; n = 0 does nothing.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (k *Kernels) PackColumns(panel, b []float32, col, n int) {
 	k.packColumns(panel, b, col, n)
 }
@@ -376,18 +388,21 @@ func (k *Kernels) ReadsB() bool {
 	return k.directB
 }
 
-// GeluForward sets out = GELU(inp).
+// GeluForward sets out[i] = GELU(inp[i]). out has at least len(inp) values, else it panics.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (k *Kernels) GeluForward(out, inp []float32) {
 	k.geluForward(out, inp)
 }
 
-// GeluBackward writes the gradient of the GELU into dinp.
+// GeluBackward writes the gradient of the GELU into dinp: dinp[i] = (Phi(x) + x*phi(x)) *
+// dout[i] with x = inp[i]. dinp and dout have at least len(inp) values, else it panics.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (k *Kernels) GeluBackward(dinp, inp, dout []float32) {
 	k.geluBackward(dinp, inp, dout)
 }
@@ -410,21 +425,26 @@ func (k *Kernels) EncodeBlocks(q []byte, scales []float32, sums []int32, x []flo
 	k.encodeBlocks(q, scales, sums, x)
 }
 
-// ExpSum sets x[j] = e^(scale*(x[j] - m)) for x[j] <= m and scale > 0, and gives the sum
-// of the new x.
+// ExpSum sets x[j] = e^(scale*(x[j] - m)) and gives the sum of the new x. It is made for
+// a softmax row: m at least the largest x[j] and scale > 0; it does not check them (other
+// values can give +Inf).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (k *Kernels) ExpSum(x []float32, m, scale float32) float32 {
 	return k.expSum(x, m, scale)
 }
 
 // ExpScores sets p[j] = e^(v - top) with v = float64(l[j]) / temp (0 for v = -Inf) and
 // gives the sum of p in the order of j: the probabilities of all tokens of Sampler.Draw,
-// before the division by the sum, with the bits of math.Exp.
+// before the division by the sum, with the bits of math.Exp. l has at least len(p) values,
+// else it panics; temp > 0 and top at least the largest v are not checked (other values
+// can give +Inf or NaN).
 //
 // Revisions:
 //   - 2026-12-24 12:30: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (k *Kernels) ExpScores(p []float64, l []float32, temp, top float64) float64 {
 	return k.expScores(p, l, temp, top)
 }

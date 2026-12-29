@@ -53,11 +53,13 @@ const (
 )
 
 // ErrKernels is the error for a kernel set name that this CPU or build does not have;
-// ErrQuant for a quantized matrix with sizes or data that do not fit.
+// ErrQuant for a quantized matrix or Q8 rows with sizes or data that do not fit (also
+// NewQRows and QMatrix.SubRows).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-28 16:00: also NewQRows and SubRows
 var (
 	ErrKernels = internal.ErrKernels
 	ErrQuant   = internal.ErrQuant
@@ -385,15 +387,20 @@ func FloatHalf(f float32) uint16 {
 	return internal.FloatHalf(f)
 }
 
-// NewQRows gives the rows of n values (a multiple of QBlock8) in q and scales: row j at
-// q[j*n:], its scales at scales[j*n/QBlock8:].
+// NewQRows gives the len(q)/n rows of n values in q and scales: row j at q[j*n:], its
+// scales at scales[j*n/QBlock8:]. It gives ErrQuant if n is not a multiple of QBlock8 (1 or
+// more) or if scales is too short.
 //
 // Example:
 //
-//	keys := algo.NewQRows(kq, ks, 64)
+//	keys, err := algo.NewQRows(kq, ks, 64)
+//	if err != nil {
+//		return err
+//	}
 //
 // Revisions:
 //   - 2026-12-27 06:00: initial creation
-func NewQRows(q []byte, scales []float32, n int) QRows {
+//   - 2026-12-28 16:00: ErrQuant, not a panic
+func NewQRows(q []byte, scales []float32, n int) (QRows, error) {
 	return internal.NewQRows(q, scales, n)
 }

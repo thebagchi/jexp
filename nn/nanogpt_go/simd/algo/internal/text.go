@@ -43,10 +43,12 @@ const (
 //   - 2026-12-16 23:44: initial creation
 type ByteMasks [MaskCount]uint64
 
-// Set sets the bit of byte i in mask c.
+// Set sets the bit of byte i in mask c: c in 0..MaskCount-1 (else it panics) and i in
+// 0..TextBlock-1 (a larger i sets no bit, a negative i panics).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (m *ByteMasks) Set(c, i int) {
 	m[c] |= 1 << i
 }

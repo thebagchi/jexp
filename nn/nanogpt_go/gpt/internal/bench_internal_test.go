@@ -885,11 +885,14 @@ func BenchmarkCachedAttention(b *testing.B) {
 }
 
 // BenchCacheRows gives the float32 KV cache rows of one GPT-2 layer at the last position
-// (BenchT-1 positions before it).
+// (BenchT-1 positions before it). tb is for the same type as BenchQ8Rows.
 //
 // Revisions:
 //   - 2026-12-27 00:30: initial creation
-func BenchCacheRows() CacheRows {
+//   - 2026-12-28 16:00: tb (the type of BenchQ8Rows)
+func BenchCacheRows(tb testing.TB) CacheRows {
+	tb.Helper()
+
 	n := BenchT * BenchC
 
 	return CacheRows{
@@ -906,7 +909,10 @@ func BenchCacheRows() CacheRows {
 //
 // Revisions:
 //   - 2026-12-27 00:30: initial creation
-func BenchHalfRows() CacheRows {
+//   - 2026-12-28 16:00: tb (the type of BenchQ8Rows)
+func BenchHalfRows(tb testing.TB) CacheRows {
+	tb.Helper()
+
 	n := BenchT * BenchC
 
 	return CacheRows{
@@ -923,18 +929,23 @@ func BenchHalfRows() CacheRows {
 //
 // Revisions:
 //   - 2026-12-27 06:00: initial creation
-func BenchQ8Rows() CacheRows {
+//   - 2026-12-28 16:00: tb for the error of SetRows
+func BenchQ8Rows(tb testing.TB) CacheRows {
+	tb.Helper()
+
 	var (
 		n  = BenchT * BenchC
 		hs = BenchC / BenchNH
 		q  = Q8Rows{
-			kq:   make([]byte, n),
-			vq:   make([]byte, n),
-			ks:   make([]float32, n/algo.QBlock8),
-			vs:   make([]float32, n/algo.QBlock8),
-			sums: make([]int32, hs/algo.QBlock8),
-			size: BenchT,
-			hs:   hs,
+			kq:     make([]byte, n),
+			vq:     make([]byte, n),
+			ks:     make([]float32, n/algo.QBlock8),
+			vs:     make([]float32, n/algo.QBlock8),
+			sums:   make([]int32, hs/algo.QBlock8),
+			keys:   algo.QRows{},
+			values: algo.QRows{},
+			size:   BenchT,
+			hs:     hs,
 		}
 		x    = BenchRandom(BenchC)
 		kern = algo.AllKernels()[0]
@@ -943,6 +954,8 @@ func BenchQ8Rows() CacheRows {
 	for j := range BenchT {
 		q.Store(kern, x, x, j)
 	}
+
+	must.OK(tb, SetRows(&q))
 
 	return CacheRows{k: nil, v: nil, kh: nil, vh: nil, q: &q, start: BenchT - 1}
 }
@@ -955,6 +968,7 @@ func BenchQ8Rows() CacheRows {
 // Revisions:
 //   - 2026-12-27 00:30: initial creation
 //   - 2026-12-27 06:00: Q8 rows (q8)
+//   - 2026-12-28 16:00: tb for the Q8 rows
 func BenchmarkCachedLayers(b *testing.B) {
 	var (
 		d   = BenchDims(b)
@@ -966,7 +980,7 @@ func BenchmarkCachedLayers(b *testing.B) {
 
 	for _, c := range []struct {
 		name  string
-		rows  func() CacheRows
+		rows  func(testing.TB) CacheRows
 		bytes int
 	}{
 		{"f32", BenchCacheRows, BytesPerFloat},
@@ -976,7 +990,7 @@ func BenchmarkCachedLayers(b *testing.B) {
 		b.Run(c.name, func(b *testing.B) {
 			layers := make([]CacheRows, BenchLayers)
 			for l := range layers {
-				layers[l] = c.rows()
+				layers[l] = c.rows(b)
 			}
 
 			b.SetBytes(int64(2 * BenchLayers * BenchT * BenchC * c.bytes))

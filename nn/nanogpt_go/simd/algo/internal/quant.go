@@ -445,17 +445,19 @@ func (m *QMatrix) Parts() ([]byte, []float32) {
 	return m.q, m.scales
 }
 
-// SubRows gives the rows r0..r1-1 as a matrix; it shares the memory of m.
+// SubRows gives the rows r0..r1-1 as a matrix; it shares the memory of m. It gives
+// ErrQuant unless 0 <= r0 <= r1 <= Rows.
 //
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
 //   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
-func (m *QMatrix) SubRows(r0, r1 int) *QMatrix {
+//   - 2026-12-28 16:00: ErrQuant, not a panic
+func (m *QMatrix) SubRows(r0, r1 int) (*QMatrix, error) {
 	block, bytes := m.kind.QInfo()
 	nb := m.cols / block
 
 	if r0 < 0 || r1 < r0 || r1 > m.rows {
-		panic(fmt.Sprintf("rows %d..%d of %d", r0, r1-1, m.rows))
+		return nil, fmt.Errorf("%w: rows %d..%d of %d", ErrQuant, r0, r1-1, m.rows)
 	}
 
 	sub := &QMatrix{
@@ -475,7 +477,7 @@ func (m *QMatrix) SubRows(r0, r1 int) *QMatrix {
 		sub.ps = m.ps[r0*nb : g1*nb : g1*nb]
 	}
 
-	return sub
+	return sub, nil
 }
 
 // DecodeRow writes the values n0..n0+len(dst)-1 of row r into dst. n0 and len(dst) must be

@@ -608,7 +608,7 @@ func TestPackQuant(t *testing.T) {
 			t.Fatalf("%d rows: other logits with the packed copy", n)
 		}
 
-		PackQuant(q)
+		must.OK(t, PackQuant(q))
 	}
 
 	if err := q.Apply(NewExec().WithThreads(2)); err != nil {

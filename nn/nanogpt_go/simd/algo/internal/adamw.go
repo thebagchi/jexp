@@ -37,10 +37,12 @@ type AdamArgs struct {
 }
 
 // SetBetas sets the moment rates beta1 and beta2, the epsilon of the denominator and the
-// step count (1 for the first step), for the bias correction.
+// step count (1 for the first step), for the bias correction. It does not check them:
+// beta1 and beta2 in 0..1 (not 1) and step 1 or more, else the step size is +Inf or NaN.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (a *AdamArgs) SetBetas(beta1, beta2, eps float64, step int) {
 	bc2 := 1 - math.Pow(beta2, float64(step))
 	a.bc1 = 1 - math.Pow(beta1, float64(step))
@@ -60,10 +62,11 @@ func (a *AdamArgs) SetRate(lr, weightDecay float64) {
 }
 
 // SetTensors sets the parameters, the gradients and the two moments: slices of the same
-// length.
+// length. If g, m or v is shorter than p, Part and AdamW panic.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (a *AdamArgs) SetTensors(p, g, m, v []float32) {
 	a.p, a.g, a.m, a.v = p, g, m, v
 }

@@ -30,24 +30,29 @@ type QRows struct {
 	n      int
 }
 
-// NewQRows gives the rows of n values in q and scales; it panics if n is not a multiple of
-// QBlock8 or if q and scales do not have the same number of rows.
+// NewQRows gives the len(q)/n rows of n values in q and scales. It gives ErrQuant if n is
+// not a multiple of QBlock8 (1 or more), or if scales has less than one scale for each
+// block of these rows.
 //
 // Example:
 //
-//	rows := NewQRows(kq[h*size*hs:(h+1)*size*hs], ks[h*size*hs/QBlock8:], hs)
+//	rows, err := NewQRows(kq[h*size*hs:(h+1)*size*hs], ks[h*size*hs/QBlock8:], hs)
 //
 // Revisions:
 //   - 2026-12-27 06:00: initial creation
-func NewQRows(q []byte, scales []float32, n int) QRows {
+//   - 2026-12-28 16:00: ErrQuant, not a panic
+func NewQRows(q []byte, scales []float32, n int) (QRows, error) {
 	if n <= 0 || n%QBlock8 != 0 {
-		panic(fmt.Sprintf("Q8 rows of %d values", n))
+		return QRows{}, fmt.Errorf("%w: Q8 rows of %d values", ErrQuant, n)
 	}
 
 	rows := len(q) / n
-	scales = scales[:rows*n/QBlock8]
+	if len(scales) < rows*n/QBlock8 {
+		return QRows{}, fmt.Errorf("%w: %d scales for %d Q8 rows of %d values", ErrQuant,
+			len(scales), rows, n)
+	}
 
-	return QRows{q: q[:rows*n], scales: scales, n: n}
+	return QRows{q: q[:rows*n], scales: scales[:rows*n/QBlock8], n: n}, nil
 }
 
 // Rows gives the number of rows.
@@ -58,10 +63,12 @@ func (r QRows) Rows() int {
 	return len(r.q) / r.n
 }
 
-// Part gives the rows start..end-1.
+// Part gives the rows start..end-1; the caller checks 0 <= start <= end <= Rows (else it
+// panics). It shares the memory of r.
 //
 // Revisions:
 //   - 2026-12-27 06:00: initial creation
+//   - 2026-12-28 16:00: the precondition
 func (r QRows) Part(start, end int) QRows {
 	nb := r.n / QBlock8
 

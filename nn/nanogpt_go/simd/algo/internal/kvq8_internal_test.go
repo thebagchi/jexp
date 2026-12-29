@@ -1,6 +1,7 @@
 package internal
 
 import (
+	"errors"
 	"math/rand/v2"
 	"testing"
 )
@@ -9,7 +10,10 @@ import (
 //
 // Revisions:
 //   - 2026-12-27 06:00: initial creation
-func RandomQRows(rng *rand.Rand, rows, n int) QRows {
+//   - 2026-12-28 16:00: tb for the error of NewQRows
+func RandomQRows(tb testing.TB, rng *rand.Rand, rows, n int) QRows {
+	tb.Helper()
+
 	var (
 		q      = make([]byte, rows*n)
 		scales = make([]float32, rows*n/QBlock8)
@@ -18,7 +22,46 @@ func RandomQRows(rng *rand.Rand, rows, n int) QRows {
 
 	EncodeBlocksGo(q, scales, sums, RandomSlice(rng, rows*n))
 
-	return NewQRows(q, scales, n)
+	r, err := NewQRows(q, scales, n)
+	if err != nil {
+		tb.Fatal(err)
+	}
+
+	return r
+}
+
+// TestNewQRowsErrors checks that a bad row length or too few scales give ErrQuant, not a
+// panic, and that the rows of a good call share q.
+//
+// Revisions:
+//   - 2026-12-28 16:00: initial creation
+func TestNewQRowsErrors(t *testing.T) {
+	t.Parallel()
+
+	var (
+		q      = make([]byte, 3*QBlock8)
+		scales = make([]float32, 3)
+	)
+
+	for _, c := range []struct {
+		name   string
+		scales []float32
+		n      int
+	}{
+		{"n 0", scales, 0},
+		{"n -32", scales, -QBlock8},
+		{"n 16", scales, QBlock8 / 2},
+		{"few scales", scales[:2], QBlock8},
+	} {
+		if _, err := NewQRows(q, c.scales, c.n); !errors.Is(err, ErrQuant) {
+			t.Errorf("%s: got %v, want ErrQuant", c.name, err)
+		}
+	}
+
+	r, err := NewQRows(q, scales, QBlock8)
+	if err != nil || r.Rows() != len(q)/QBlock8 || &r.q[0] != &q[0] {
+		t.Errorf("good rows: %d rows, %v", r.Rows(), err)
+	}
 }
 
 // RandomQVector gives a QVector of n random values.
@@ -43,7 +86,7 @@ func CheckRowsQ8(t *testing.T, k *Kernels, rows, n int) {
 
 	var (
 		rng  = rand.New(rand.NewPCG(7, 8))
-		r    = RandomQRows(rng, rows, n)
+		r    = RandomQRows(t, rng, rows, n)
 		x    = RandomQVector(rng, n)
 		p    = RandomSlice(rng, rows)
 		got  = RandomSlice(rng, rows)
@@ -96,7 +139,7 @@ func TestKernelsQ8Rows(t *testing.T) {
 func BenchmarkDotRowsQ8(b *testing.B) {
 	var (
 		rng    = BenchRng()
-		keys   = RandomQRows(rng, BenchT, BenchHead)
+		keys   = RandomQRows(b, rng, BenchT, BenchHead)
 		x      = RandomQVector(rng, BenchHead)
 		scores = make([]float32, BenchT)
 		a      QDotArgs
@@ -121,7 +164,7 @@ func BenchmarkDotRowsQ8(b *testing.B) {
 func BenchmarkAxpyRowsQ8(b *testing.B) {
 	var (
 		rng    = BenchRng()
-		values = RandomQRows(rng, BenchT, BenchHead)
+		values = RandomQRows(b, rng, BenchT, BenchHead)
 		o      = make([]float32, BenchHead)
 		p      = RandomSlice(rng, BenchT)
 	)

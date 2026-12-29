@@ -77,6 +77,7 @@ func QuantShape(cfg Config, i int) (int, int, bool) {
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
 //   - 2026-12-28 08:30: CheckConfig first
+//   - 2026-12-28 16:00: the matrices of the layers (LayerRows)
 func NewQuantized(cfg Config, q [NumTensors]*algo.QMatrix) (*GPT, error) {
 	if err := CheckConfig(cfg); err != nil {
 		return nil, err
@@ -110,6 +111,10 @@ func NewQuantized(cfg Config, q [NumTensors]*algo.QMatrix) (*GPT, error) {
 
 	m.quant = q
 
+	if err := LayerRows(m); err != nil {
+		return nil, errors.Join(err, m.Close())
+	}
+
 	return m, nil
 }
 
@@ -136,6 +141,7 @@ func TensorKind(i int, kind algo.QKind) algo.QKind {
 //   - 2026-12-22 21:28: wte in Q8_0 for Q4_0 and Q1_0, and an own Team for CropBlockSize
 //   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 //   - 2026-12-28 10:00: ErrState for a closed model; Close the model of the new tensors
+//   - 2026-12-28 16:00: the error of PackQuant
 func (m *GPT) Quantize(kind algo.QKind) error {
 	if err := CheckModel(m); err != nil {
 		return err
@@ -178,9 +184,8 @@ func (m *GPT) Quantize(kind algo.QKind) error {
 
 	m.grad, m.m, m.v, m.g = nil, nil, nil, none
 	FreeActs(m)
-	PackQuant(m)
 
-	return nil
+	return PackQuant(m)
 }
 
 // Quantized tells if the model has a quantized tensor.
@@ -229,29 +234,57 @@ func (m *GPT) Tensor(i int) []float32 {
 	return m.p.tensors[i]
 }
 
-// QuantRows gives the rows of layer l of the quantized tensor i (n rows for each layer),
-// or nil if tensor i is float32. The first call for a layer makes the matrix (SubRows) and
-// keeps it in qrows, so that a new token makes no heap object; Quantize and PackQuant
-// clear qrows.
+// QuantRows gives the rows of layer l of the quantized tensor i, or nil if tensor i is
+// float32: the matrix that LayerRows made, so that a new token makes no heap object and
+// has no error.
 //
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
 //   - 2026-12-28 00:30: keep the matrices of the layers (qrows)
 //   - 2026-12-28 08:00: a function, not a method (not public API)
-func QuantRows(m *GPT, i, l, n int) *algo.QMatrix {
-	if m.quant[i] == nil {
+//   - 2026-12-28 16:00: the matrices of LayerRows
+func QuantRows(m *GPT, i, l int) *algo.QMatrix {
+	if m.qrows[i] == nil {
 		return nil
 	}
 
-	if m.qrows[i] == nil {
-		m.qrows[i] = make([]*algo.QMatrix, m.cfg.nLayer)
-	}
-
-	if m.qrows[i][l] == nil {
-		m.qrows[i][l] = m.quant[i].SubRows(l*n, (l+1)*n)
-	}
-
 	return m.qrows[i][l]
+}
+
+// LayerRows makes qrows: the rows of each layer of each quantized layer tensor (SubRows),
+// with the packed copy that the tensor has now. NewQuantized and PackQuant call it.
+//
+// No benchmark: a loop over the tensors and the layers; SubRows makes no copy.
+//
+// Revisions:
+//   - 2026-12-28 16:00: initial creation (from QuantRows)
+func LayerRows(m *GPT) error {
+	m.qrows = [NumTensors][]*algo.QMatrix{}
+
+	for _, i := range QuantTensors() {
+		t := m.quant[i]
+		if t == nil || i == TensorWte {
+			continue
+		}
+
+		var (
+			n    = t.Rows() / m.cfg.nLayer
+			rows = make([]*algo.QMatrix, m.cfg.nLayer)
+		)
+
+		for l := range rows {
+			sub, err := t.SubRows(l*n, (l+1)*n)
+			if err != nil {
+				return fmt.Errorf("tensor %s, layer %d: %w", TensorName(i), l, err)
+			}
+
+			rows[l] = sub
+		}
+
+		m.qrows[i] = rows
+	}
+
+	return nil
 }
 
 // LayerParams gives the weights and biases of block l, with the quantized matrices.
@@ -264,10 +297,10 @@ func LayerParams(m *GPT, l int) BlockParams {
 		bp = m.p.Block(l, c)
 	)
 
-	bp.attn.q = QuantRows(m, TensorQkvW, l, QkvParts*c)
-	bp.attnProj.q = QuantRows(m, TensorAttProjW, l, c)
-	bp.fc.q = QuantRows(m, TensorFcW, l, MlpRatio*c)
-	bp.fcProj.q = QuantRows(m, TensorFcProjW, l, c)
+	bp.attn.q = QuantRows(m, TensorQkvW, l)
+	bp.attnProj.q = QuantRows(m, TensorAttProjW, l)
+	bp.fc.q = QuantRows(m, TensorFcW, l)
+	bp.fcProj.q = QuantRows(m, TensorFcProjW, l)
 
 	return bp
 }

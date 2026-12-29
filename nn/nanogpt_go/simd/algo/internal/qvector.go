@@ -462,13 +462,15 @@ func (a *QDotArgs) SetIntX(x QVector, sums *[TileRows]float32) {
 	a.xq, a.xs, a.xsums, a.sums = x.q, x.scales, x.sums, sums
 }
 
-// DotRowInt gives row r . x with the integer dot products, in pure Go.
+// DotRowInt gives row r . x with the integer dot products, in pure Go: r in 0..Rows-1 and
+// x a vector of Cols values (QVector.Set), else it panics.
 //
 // Benchmark: BenchmarkDotRow.
 //
 // Revisions:
 //   - 2026-12-22 13:32: initial creation
 //   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
+//   - 2026-12-28 16:00: the preconditions
 func (m *QMatrix) DotRowInt(r int, x QVector) float32 {
 	var (
 		block, _ = m.kind.QInfo()

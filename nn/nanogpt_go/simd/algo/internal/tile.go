@@ -21,10 +21,12 @@ type TileArgs struct {
 	panels  int
 }
 
-// SetC sets the tile of C and the stride of its rows.
+// SetC sets the tile of C and the stride of its rows: C(r, j) at c[r*stride + j]. Tile and
+// Narrow check the slices of the arguments (CheckTile) and panic if a tile is not in them.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (t *TileArgs) SetC(c []float32, stride int) {
 	t.c, t.cStride = c, stride
 }
@@ -38,26 +40,31 @@ func (t *TileArgs) C() ([]float32, int) {
 }
 
 // SetA sets A (packed, or the matrix itself if ReadsA): A(r, k) is at a[r*row + k*step].
+// a has the TileRows() rows of the K values, else Tile panics.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (t *TileArgs) SetA(a []float32, row, step int) {
 	t.a, t.aRow, t.aK = a, row, step
 }
 
 // SetB sets B (packed, or the matrix itself if its rows are contiguous): B(k, j) is at
-// b[k*stride + j]. All tile kernels read B with any stride.
+// b[k*stride + j]. All tile kernels read B with any stride. b has the K rows of each of the
+// Panels() tiles, one after the other, else Tile panics.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (t *TileArgs) SetB(b []float32, stride int) {
 	t.b, t.bStride = b, stride
 }
 
-// SetK sets the number of k values.
+// SetK sets the number of k values: 0 or more.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (t *TileArgs) SetK(k int) {
 	t.k = k
 }
@@ -79,10 +86,12 @@ func (t *TileArgs) Panels() int {
 }
 
 // Panel gives the arguments of tile p of the tiles side by side, for tiles of width
-// columns.
+// columns: p in 0..Panels()-1 and width the width of the kernel, else it panics or the
+// tile is not tile p.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-28 16:00: the preconditions
 func (t *TileArgs) Panel(p, width int) TileArgs {
 	s := *t
 	s.c = t.c[p*width:]
