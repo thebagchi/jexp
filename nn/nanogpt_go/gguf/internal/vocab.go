@@ -38,6 +38,15 @@ const (
 	TokNone = "none"
 )
 
+// TokenRoom is the start capacity of the token buffer of TokenList: the longest token of
+// GPT-2 has 128 bytes, so that the buffer does not grow.
+//
+// Revisions:
+//   - 2026-12-29 09:00: initial creation
+const (
+	TokenRoom = 128
+)
+
 // The token types of llama.cpp (llama_token_type).
 //
 // Revisions:
@@ -244,12 +253,13 @@ func SetVocabKeys(b *Builder, vocab *tokenizer.Vocab, vocabSize int) {
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
 //   - 2026-12-28 15:00: the tokens through AppendToken (one buffer)
+//   - 2026-12-29 09:00: the buffer with TokenRoom (no growth)
 func TokenList(vocab *tokenizer.Vocab, vocabSize int) ([]string, []int32) {
 	var (
 		runes = ByteRunes()
 		list  = NewTextList(vocabSize)
 		types = make([]int32, vocabSize)
-		tok   []byte
+		tok   = make([]byte, 0, TokenRoom)
 		ok    bool
 	)
 

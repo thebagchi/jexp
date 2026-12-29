@@ -534,6 +534,7 @@ func BenchDot4Ints(b *testing.B, k *Kernels, m *QMatrix, x []float32) {
 //   - 2026-12-22 13:32: initial creation
 //   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 //   - 2026-12-25 00:30: QVector.Set and SetPart with a kernel set
+//   - 2026-12-29 09:00: GoKernels once, not in the loop (a heap object each time)
 func BenchDot4Int(b *testing.B, k *Kernels, m *QMatrix, x []float32) {
 	b.Helper()
 
@@ -547,12 +548,13 @@ func BenchDot4Int(b *testing.B, k *Kernels, m *QMatrix, x []float32) {
 			a    QDotArgs
 			v    QVector
 			sums [TileRows]float32
+			kern = GoKernels()
 		)
 
 		b.SetBytes(int64(len(m.q) + BytesPerFloat*len(m.scales)))
 
 		for b.Loop() {
-			v.Set(GoKernels(), x)
+			v.Set(kern, x)
 
 			for r := 0; r+TileRows <= m.rows; r += TileRows {
 				m.Dot4IntArgs(&a, r, v, &sums)

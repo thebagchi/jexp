@@ -53,6 +53,18 @@ const (
 	SpinCheck = 64
 )
 
+// CacheLine is the size of a cache line (64 bytes on the A78AE and on x86-64). The fields
+// of a TeamJob that the workers write (next, done) are in their own line: in the line of
+// the fields that they only read (fn, n, chunk, split), each write made the other cores
+// read the line again (false sharing). Kit, 6 threads: BenchmarkTeam 9.0 -> 4.8 µs,
+// BenchmarkTeamGuided 11.3 -> 9.3 µs, BenchmarkGenerate/owt 4.27 -> 3.99 ms.
+//
+// Revisions:
+//   - 2026-12-29 09:00: initial creation
+const (
+	CacheLine = 64
+)
+
 // TeamJobRing is the number of TeamJob structs that Run uses in turn. With more than one,
 // Run almost never waits for a late worker.
 //
@@ -65,11 +77,13 @@ const (
 // Team is the set of goroutines of a Pool after the first one (the caller of Run). The
 // methods of a Team must not run at the same time, except Run in a job of Run: that call
 // does the job on its own goroutine. job is the last job, gen its number, jobs the ring
-// of the TeamJob structs.
+// of the TeamJob structs. fault keeps the first panic of the fn of the job: one job runs
+// at a time, and a worker keeps its panic before the job ends.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 00:30: a ring of jobs and the number of the job (gen)
+//   - 2026-12-29 09:00: fault (from TeamJob: a TeamJob of 64 bytes was slower)
 type Team struct {
 	job     atomic.Pointer[TeamJob]
 	gen     atomic.Uint64
@@ -77,6 +91,7 @@ type Team struct {
 	done    chan struct{}
 	workers []*TeamWorker
 	jobs    [TeamJobRing]TeamJob
+	fault   safe.Slot
 }
 
 // TeamWorker is one goroutine of a Team. wake gets a value when the worker sleeps and a
@@ -94,23 +109,26 @@ type TeamWorker struct {
 // split > 0 in guided parts: the items that are left divided by split, at least chunk.
 // next is the first item of the next part, done the number of items that are done.
 // waiting is set when Run sleeps until the job ends. users is the number of workers that
-// look at the job. fault keeps the first panic of fn.
+// look at the job. The fields that the workers write are in their own cache line
+// (CacheLine).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-24 07:15: guided parts (split)
 //   - 2026-12-28 00:30: the users of a job of the ring
 //   - 2026-12-28 11:00: the first panic of fn (fault)
+//   - 2026-12-29 09:00: fault in Team; next, done, waiting and users in their own cache line
 type TeamJob struct {
 	fn      func(start, end int)
 	n       int64
 	chunk   int64
 	split   int64
+	_       [CacheLine]byte
 	next    atomic.Int64
 	done    atomic.Int64
 	waiting atomic.Bool
 	users   atomic.Int32
-	fault   safe.Slot
+	_       [CacheLine]byte
 }
 
 // NewTeam starts a Team of n goroutines (none if n < 1).
@@ -125,6 +143,7 @@ func NewTeam(n int) *Team {
 		done:    make(chan struct{}, 1),
 		workers: nil,
 		jobs:    [TeamJobRing]TeamJob{},
+		fault:   safe.Slot{},
 	}
 	t.Resize(n)
 
@@ -190,6 +209,7 @@ func (t *Team) Run(n, chunk int, fn func(start, end int)) {
 //   - 2026-12-24 07:15: initial creation
 //   - 2026-12-28 00:30: the jobs of the ring (no heap object for each region)
 //   - 2026-12-28 11:00: a panic of fn goes to the caller
+//   - 2026-12-29 09:00: the panic from t.fault
 func (t *Team) RunGuided(n, chunk, split int, fn func(start, end int)) {
 	if !t.busy.CompareAndSwap(false, true) {
 		fn(0, n)
@@ -225,7 +245,8 @@ func (t *Team) RunGuided(n, chunk, split int, fn func(start, end int)) {
 
 	// the Team keeps j: without fn it does not keep the values of fn (and the model)
 	j.fn = nil
-	j.fault.Raise()
+
+	t.fault.Raise()
 }
 
 // JoinJob adds the worker to the users of j, the job of number g, if g is still the last
@@ -315,7 +336,7 @@ func NextJob(t *Team, w *TeamWorker, seen uint64) (*TeamJob, uint64) {
 }
 
 // WorkJob takes parts of j until none is left. The goroutine that does the last part
-// wakes Run if it sleeps. A panic of fn ends the job (StopJob); j.fault keeps it.
+// wakes Run if it sleeps. A panic of fn ends the job (StopJob); t.fault keeps it.
 //
 // Benchmark: BenchmarkTeam.
 //
@@ -324,12 +345,13 @@ func NextJob(t *Team, w *TeamWorker, seen uint64) (*TeamJob, uint64) {
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-24 07:15: guided parts (split)
 //   - 2026-12-28 11:00: a panic of fn ends the job
+//   - 2026-12-29 09:00: the panic in t.fault
 func WorkJob(t *Team, j *TeamJob) {
 	var s, e int64
 
 	defer func() {
 		if v := recover(); v != nil {
-			j.fault.Keep(v)
+			t.fault.Keep(v)
 			StopJob(t, j, e-s)
 		}
 	}()

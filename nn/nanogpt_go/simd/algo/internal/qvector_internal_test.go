@@ -423,7 +423,10 @@ func BenchmarkSumQ8(b *testing.B) {
 // Revisions:
 //   - 2026-12-22 13:32: initial creation
 //   - 2026-12-25 00:30: QVector.Set and SetPart with a kernel set
+//   - 2026-12-29 09:00: GoKernels once, not in the loop (a heap object each time)
 func BenchmarkQVector(b *testing.B) {
+	kern := GoKernels()
+
 	for _, n := range []int{BenchC, BenchH} {
 		x := RandomSlice(BenchRng(), n)
 
@@ -433,7 +436,7 @@ func BenchmarkQVector(b *testing.B) {
 			b.SetBytes(int64(n * BytesPerFloat))
 
 			for b.Loop() {
-				v.Set(GoKernels(), x)
+				v.Set(kern, x)
 			}
 		})
 	}
