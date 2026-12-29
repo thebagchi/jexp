@@ -46,10 +46,12 @@ const (
 )
 
 // TileWidthGo and TileWidthWide are the column counts of the tile kernels: go and
-// sse use 8; avx2 (2 registers of 8) and neon (4 registers of 4) use 16.
+// sse use 8; avx2 and avx512 (2 registers of 8) use 16. neon has its own tile of 8 rows
+// and 12 columns (TileRowsNEON, TileWidthNEON).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-29 21:00: neon uses TileWidthNEON (12), not 16; avx512 uses 16
 const (
 	TileWidthGo   = 8
 	TileWidthWide = 16
