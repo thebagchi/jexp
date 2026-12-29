@@ -481,10 +481,14 @@ func (j Job) Progress(s Stats, d time.Duration) {
 // NextPart reads up to size bytes after the carry from the last part. It cuts the text after
 // the last empty line (the end of a document); without one, after the last new line, or
 // before the last character. It gives the part, the rest for the next part, and io.EOF at
-// the end of the input with all the remaining text.
+// the end of the input with all the remaining text. The tokens of the parts can differ from
+// one encode of the full text at a cut (GPT-2: ↵↵ is one token at the end of a part, two
+// in the full text); the text stays the same. This is on purpose: a cut that keeps the
+// tokens depends on the split rules of each vocabulary.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
+//   - 2026-12-29 21:30: the tokens at a cut (on purpose)
 func NextPart(r io.Reader, carry []byte, size int) (string, []byte, error) {
 	buf := make([]byte, len(carry)+size)
 	copy(buf, carry)

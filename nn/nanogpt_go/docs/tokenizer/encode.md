@@ -51,6 +51,8 @@ With parts of 1,024 bytes, 1,056 of the 1,089 cuts fall after an empty line, and
 With parts of 64 KiB, all 17 cuts fall after an empty line.
 A larger part has fewer cuts. With parts of a few megabytes, each part has at most one empty-line change.
 
+The encoder keeps these cuts on purpose. A cut that always gives the tokens of one encode depends on the split rules of each vocabulary: the GPT-4 rules join a punctuation mark and the new lines after it, and a SuperBPE token can contain more than one word. With the usual part of 4 MiB (about one million tokens), the cuts change about one token in a million.
+
 ## Workers, still in order
 
 ![9 parts and 3 workers: part i goes to worker i mod 3; the writer takes part 0 from worker 0, part 1 from worker 1, and so on; the token file has the parts in order](../img/encode-workers.svg)
