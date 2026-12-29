@@ -57,10 +57,13 @@ const (
 // of a TeamJob that the workers write (next, done) are in their own line: in the line of
 // the fields that they only read (fn, n, chunk, split), each write made the other cores
 // read the line again (false sharing). Kit, 6 threads: BenchmarkTeam 9.0 -> 4.8 µs,
-// BenchmarkTeamGuided 11.3 -> 9.3 µs, BenchmarkGenerate/owt 4.27 -> 3.99 ms.
+// BenchmarkTeamGuided 11.3 -> 9.3 µs, BenchmarkGenerate/owt 4.27 -> 3.99 ms. users has a
+// line of its own too: each worker adds to it when it joins a job, while the others take
+// parts from next. Kit: BenchmarkTeam 4.76 -> 4.52 µs, BenchmarkTeamGuided 9.37 -> 8.37 µs.
 //
 // Revisions:
 //   - 2026-12-29 09:00: initial creation
+//   - 2026-12-29 20:00: users in its own line
 const (
 	CacheLine = 64
 )
@@ -110,7 +113,7 @@ type TeamWorker struct {
 // next is the first item of the next part, done the number of items that are done.
 // waiting is set when Run sleeps until the job ends. users is the number of workers that
 // look at the job. The fields that the workers write are in their own cache line
-// (CacheLine).
+// (CacheLine), and users in one more line.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
@@ -118,6 +121,7 @@ type TeamWorker struct {
 //   - 2026-12-28 00:30: the users of a job of the ring
 //   - 2026-12-28 11:00: the first panic of fn (fault)
 //   - 2026-12-29 09:00: fault in Team; next, done, waiting and users in their own cache line
+//   - 2026-12-29 20:00: users in its own cache line (not with next and done)
 type TeamJob struct {
 	fn      func(start, end int)
 	n       int64
@@ -127,6 +131,7 @@ type TeamJob struct {
 	next    atomic.Int64
 	done    atomic.Int64
 	waiting atomic.Bool
+	_       [CacheLine]byte
 	users   atomic.Int32
 	_       [CacheLine]byte
 }
