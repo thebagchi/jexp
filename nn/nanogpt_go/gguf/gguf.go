@@ -199,7 +199,9 @@ func LoadWith(opt LoadOptions) (*gpt.GPT, *tokenizer.Vocab, error) {
 	return internal.LoadWith(opt)
 }
 
-// Export writes a model and its vocabulary as a GGUF file that llama.cpp can read.
+// Export writes a model and its vocabulary as a GGUF file that llama.cpp can read. It gives
+// ErrModel for a nil or closed model, a nil or empty vocabulary, or more tokens than
+// vocab_size.
 //
 // Example:
 //
@@ -223,6 +225,7 @@ func LoadWith(opt LoadOptions) (*gpt.GPT, *tokenizer.Vocab, error) {
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-28 10:00: Close in the example
+//   - 2026-12-29 09:00: ErrModel for no model or no vocabulary
 func Export(m *gpt.GPT, vocab *tokenizer.Vocab, opt ExportOptions) error {
 	return internal.Export(m, vocab, opt)
 }

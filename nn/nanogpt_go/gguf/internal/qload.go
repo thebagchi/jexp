@@ -89,6 +89,7 @@ type QuantParts struct {
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-21 21:09: convert the weights of GGUF files faster
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
+//   - 2026-12-29 09:00: ReadParts is a function
 func ReadQuant(g *File, cfg gpt.Config, spec TensorSpec) (*algo.QMatrix, error) {
 	var (
 		rows, cols, _ = gpt.QuantShape(cfg, spec.index)
@@ -129,7 +130,7 @@ func ReadQuant(g *File, cfg gpt.Config, spec TensorSpec) (*algo.QMatrix, error) 
 
 		at := l * (rows / layers) * cols // the first value of the layer
 
-		err := g.ReadParts(t, func(raw []byte, start, end int) error {
+		err := ReadParts(g, t, func(raw []byte, start, end int) error {
 			return parts.Put(t.Type(), raw, at+start, at+end)
 		})
 		if err != nil {

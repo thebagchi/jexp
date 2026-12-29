@@ -10,6 +10,7 @@ import (
 	"io"
 	"math"
 	"os"
+	"reflect"
 	"slices"
 )
 
@@ -576,12 +577,21 @@ func ReadSlice[T any](r *Reader, n uint64, read func(*Reader) (T, error)) ([]T, 
 	return out, nil
 }
 
-// Close closes the file.
+// Close closes the file. A second Close and Close of a nil File give nil; after Close the
+// keys and the tensor list stay, and reading tensor data gives os.ErrClosed.
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
+//   - 2026-12-29 09:00: more than one time; os.ErrClosed after it
 func (g *File) Close() error {
-	if err := g.f.Close(); err != nil {
+	if g == nil || g.f == nil {
+		return nil
+	}
+
+	f := g.f
+	g.f = nil
+
+	if err := f.Close(); err != nil {
 		return fmt.Errorf("close the GGUF file: %w", err)
 	}
 
@@ -612,11 +622,23 @@ func (g *File) Keys() []string {
 	return names
 }
 
-// Value gives the value of a key.
+// Value gives the value of a key; a slice is a copy (CloneValue), so that a change of it
+// does not change the file.
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
+//   - 2026-12-29 09:00: a copy of a slice
 func (g *File) Value(key string) (any, bool) {
+	v, ok := ValueOf(g, key)
+
+	return CloneValue(v), ok
+}
+
+// ValueOf is Value without the copy, for the code of this package (the vocabulary).
+//
+// Revisions:
+//   - 2026-12-29 09:00: initial creation (from Value)
+func ValueOf(g *File, key string) (any, bool) {
 	i, ok := g.index[key]
 	if !ok {
 		return nil, false
@@ -625,12 +647,37 @@ func (g *File) Value(key string) (any, bool) {
 	return g.keys[i].value, true
 }
 
+// CloneValue gives a copy of a slice value (also of the slices in an []any), and v itself
+// for the other values.
+//
+// No benchmark: one key value of the public Value; the package reads with ValueOf.
+//
+// Revisions:
+//   - 2026-12-29 09:00: initial creation
+func CloneValue(v any) any {
+	rv := reflect.ValueOf(v)
+	if rv.Kind() != reflect.Slice {
+		return v
+	}
+
+	out := reflect.MakeSlice(rv.Type(), rv.Len(), rv.Len())
+	reflect.Copy(out, rv)
+
+	if list, ok := reflect.TypeAssert[[]any](out); ok {
+		for i, e := range list {
+			list[i] = CloneValue(e)
+		}
+	}
+
+	return out.Interface()
+}
+
 // String gives the value of a key of type string.
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 func (g *File) String(key string) (string, bool) {
-	v, _ := g.Value(key)
+	v, _ := ValueOf(g, key)
 	s, ok := v.(string)
 
 	return s, ok
@@ -641,7 +688,7 @@ func (g *File) String(key string) (string, bool) {
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 func (g *File) Uint(key string) (uint64, bool) {
-	v, _ := g.Value(key)
+	v, _ := ValueOf(g, key)
 
 	switch x := v.(type) {
 	case uint8:
@@ -689,7 +736,7 @@ func SignedUint(v any) (uint64, bool) {
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 func (g *File) Float(key string) (float64, bool) {
-	v, _ := g.Value(key)
+	v, _ := ValueOf(g, key)
 
 	switch x := v.(type) {
 	case float32:
@@ -701,23 +748,35 @@ func (g *File) Float(key string) (float64, bool) {
 	}
 }
 
-// Strings gives the value of a key that is an array of strings.
+// Strings gives a copy of the value of a key that is an array of strings.
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
+//   - 2026-12-29 09:00: a copy
 func (g *File) Strings(key string) ([]string, bool) {
-	v, _ := g.Value(key)
+	s, ok := StringsOf(g, key)
+
+	return slices.Clone(s), ok
+}
+
+// StringsOf is Strings without the copy, for the code of this package (the vocabulary).
+//
+// Revisions:
+//   - 2026-12-29 09:00: initial creation (from Strings)
+func StringsOf(g *File, key string) ([]string, bool) {
+	v, _ := ValueOf(g, key)
 	s, ok := v.([]string)
 
 	return s, ok
 }
 
-// Tensors gives the tensors in the order of the file.
+// Tensors gives a copy of the list of the tensors, in the order of the file.
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
+//   - 2026-12-29 09:00: a copy
 func (g *File) Tensors() []Tensor {
-	return g.tensors
+	return slices.Clone(g.tensors)
 }
 
 // Tensor gives the tensor with a name.
@@ -784,7 +843,7 @@ func (g *File) ReadInto(name string, x []float32) error {
 		)
 	}
 
-	return g.ReadParts(t, func(raw []byte, start, end int) error {
+	return ReadParts(g, t, func(raw []byte, start, end int) error {
 		return DecodeInto(t.typ, raw, x[start:end])
 	})
 }
@@ -799,11 +858,17 @@ func (g *File) SetThreads(n int) {
 }
 
 // ReadParts reads the data of a tensor in parts, with the goroutines of g, and calls fn with
-// the raw bytes of the values start..end-1. fn must not keep raw.
+// the raw bytes of the values start..end-1. fn must not keep raw. It gives os.ErrClosed
+// after Close.
 //
 // Revisions:
 //   - 2026-12-21 21:09: initial creation
-func (g *File) ReadParts(t Tensor, fn func(raw []byte, start, end int) error) error {
+//   - 2026-12-29 09:00: a function, not a method (not public API); os.ErrClosed
+func ReadParts(g *File, t Tensor, fn func(raw []byte, start, end int) error) error {
+	if g.f == nil {
+		return fmt.Errorf("tensor %s: %w", t.name, os.ErrClosed)
+	}
+
 	n, _ := t.Elements()
 	if _, err := RowBytes(t.typ, n); err != nil {
 		return fmt.Errorf("tensor %s: %w", t.name, err)
@@ -835,15 +900,21 @@ func (g *File) ReadParts(t Tensor, fn func(raw []byte, start, end int) error) er
 	})
 }
 
-// RawTensor gives a tensor and the bytes of its data, as they are in the file.
+// RawTensor gives a tensor and the bytes of its data, as they are in the file; os.ErrClosed
+// after Close.
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-29 09:00: os.ErrClosed after Close
 func (g *File) RawTensor(name string) (Tensor, []byte, error) {
 	t, ok := g.Tensor(name)
 	if !ok {
 		return t, nil, fmt.Errorf("%w: tensor %s", ErrMissing, name)
+	}
+
+	if g.f == nil {
+		return t, nil, fmt.Errorf("tensor %s: %w", name, os.ErrClosed)
 	}
 
 	n, _ := t.Elements()

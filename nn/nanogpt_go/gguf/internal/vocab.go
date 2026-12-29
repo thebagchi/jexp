@@ -308,8 +308,9 @@ func Merges(vocab *tokenizer.Vocab, names []string) []string {
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
+//   - 2026-12-29 09:00: the values without a copy (ValueOf, StringsOf)
 func LoadVocab(g *File) (*tokenizer.Vocab, error) {
-	if v, ok := g.Value(KeyNanoVocab); ok {
+	if v, ok := ValueOf(g, KeyNanoVocab); ok {
 		raw, ok := v.([]uint8)
 		if !ok {
 			return nil, fmt.Errorf(
@@ -334,6 +335,7 @@ func LoadVocab(g *File) (*tokenizer.Vocab, error) {
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
+//   - 2026-12-29 09:00: the values without a copy (ValueOf, StringsOf)
 func BPEVocab(g *File) (*tokenizer.Vocab, error) {
 	model, _ := g.String(KeyTokModel)
 	pre, _ := g.String(KeyTokPre)
@@ -343,7 +345,7 @@ func BPEVocab(g *File) (*tokenizer.Vocab, error) {
 		return nil, fmt.Errorf("%w: tokenizer %q, pre-tokenizer %q", ErrModel, model, pre)
 	}
 
-	names, ok := g.Strings(KeyTokens)
+	names, ok := StringsOf(g, KeyTokens)
 	if !ok {
 		return nil, fmt.Errorf("%w: key %s", ErrMissing, KeyTokens)
 	}
@@ -375,8 +377,9 @@ func BPEVocab(g *File) (*tokenizer.Vocab, error) {
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
+//   - 2026-12-29 09:00: the values without a copy (ValueOf, StringsOf)
 func TokenBytes(g *File, names []string) ([][]byte, error) {
-	types, _ := g.Value(KeyTokenTypes)
+	types, _ := ValueOf(g, KeyTokenTypes)
 	typeOf, _ := types.([]int32)
 
 	size := 0
@@ -433,8 +436,9 @@ func TokenBytes(g *File, names []string) ([][]byte, error) {
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
+//   - 2026-12-29 09:00: the values without a copy (ValueOf, StringsOf)
 func CheckMergeOrder(g *File, names []string) error {
-	merges, _ := g.Strings(KeyMerges)
+	merges, _ := StringsOf(g, KeyMerges)
 	made := 0
 
 	for rank, merge := range merges {

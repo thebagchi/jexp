@@ -314,13 +314,22 @@ func (s TensorSpec) Layers(cfg gpt.Config) int {
 }
 
 // Export writes a model and its vocabulary as a GGUF file. A model without biases gets
-// biases of zero, because llama.cpp needs them.
+// biases of zero, because llama.cpp needs them. It gives ErrModel for a nil, closed or zero
+// model, a nil or empty vocabulary, or a vocabulary with more tokens than vocab_size.
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
+//   - 2026-12-29 09:00: ErrModel for no model or no vocabulary, not a panic
 func Export(m *gpt.GPT, vocab *tokenizer.Vocab, opt ExportOptions) error {
+	switch {
+	case m == nil || m.NumParams() == 0:
+		return fmt.Errorf("%w: no model (nil, closed or not made by gpt.New)", ErrModel)
+	case vocab.Size() == 0:
+		return fmt.Errorf("%w: no vocabulary (nil or empty)", ErrModel)
+	}
+
 	var (
 		b   = NewBuilder()
 		cfg = m.Config()
