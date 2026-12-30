@@ -71,7 +71,7 @@ With `--files=N`, the command does at most N files, and then it stops.
 A document goes to `val.bin` with a probability of 0.0005 (seed 2357), as in `prepare.py`.
 But `prepare.py` makes this choice over all documents at once, and the command makes it for each file.
 Thus, its `val.bin` (4.4 million tokens) has different documents than the `val.bin` of `prepare.py`.
-On our Jetson Orin Nano, the command encodes one file in approximately 3 seconds: 146 to 175 MB/s of text with 6 goroutines, 159 MB/s with 4 (`--threads=4`).
+On our Jetson Orin Nano, the command encodes one file in approximately 2.5 seconds: 195 to 214 MB/s of text with 6 goroutines, and approximately 3 seconds with 4 (`--threads=4`).
 The download of a file takes approximately 1 minute at 4 MB/s.
 
 ## 3. Build and test

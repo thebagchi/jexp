@@ -8,7 +8,9 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -412,23 +414,22 @@ func BenchmarkEncodeBatch(b *testing.B) {
 }
 
 // BenchmarkFileJob measures FileJob.Encode on the Parquet test file, or on the file of
-// EnvOWT with the vocabulary of EnvGPT2 when both are set.
+// EnvOWT with the vocabulary of EnvGPT2 when both are set, with 1, 2, 4 and all CPUs of
+// goroutines of the tokenizer.
 //
 // Revisions:
 //   - 2026-12-30 15:01: initial creation
+//   - 2026-12-30 18:31: the numbers of goroutines
 //   - 2026-12-30 18:32: the kernels (AppendTokens)
 func BenchmarkFileJob(b *testing.B) {
 	var (
 		path = TestParquet
-		o    = NewOptions(DatasetOWT).WithLog(nil)
 		v    *tokenizer.Vocab
 	)
 
 	if os.Getenv(EnvOWT) != "" && os.Getenv(EnvGPT2) != "" {
-		path, v = os.Getenv(
-			EnvOWT,
-		), must.Get(tokenizer.LoadVocab(os.Getenv(EnvGPT2))).
-			Of(b)
+		path = os.Getenv(EnvOWT)
+		v = must.Get(tokenizer.LoadVocab(os.Getenv(EnvGPT2))).Of(b)
 	} else {
 		v = must.Get(tokenizer.NewVocab(tokenizer.KindChars,
 			CharTokens(strings.Join(TextList(b), "")))).Of(b)
@@ -437,13 +438,19 @@ func BenchmarkFileJob(b *testing.B) {
 	p := must.Get(parquet.Open(path)).Of(b)
 	must.Close(b, p)
 
-	for b.Loop() {
-		j := FileJob{
-			work: WorkOf(&o, v, ""), file: p, index: 0, batch: BatchDocs,
-			train: io.Discard, val: io.Discard,
-		}
+	for _, threads := range slices.Compact([]int{1, 2, 4, runtime.NumCPU()}) {
+		b.Run("threads="+strconv.Itoa(threads), func(b *testing.B) {
+			o := NewOptions(DatasetOWT).WithLog(nil).WithThreads(threads)
 
-		c := must.Get(j.Encode(context.Background())).Of(b)
-		b.SetBytes(c.bytes)
+			for b.Loop() {
+				j := FileJob{
+					work: WorkOf(&o, v, ""), file: p, index: 0,
+					batch: BatchDocs, train: io.Discard, val: io.Discard,
+				}
+
+				c := must.Get(j.Encode(context.Background())).Of(b)
+				b.SetBytes(c.bytes)
+			}
+		})
 	}
 }
