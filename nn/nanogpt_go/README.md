@@ -110,12 +110,16 @@ The four global options:
   The results are not the same as with the default cache (see section 7.1).
 
 The `train` command reads the same config files and `--key=value` arguments as `train.py`.
-It also has four settings of its own: `data_root` (default `../nanogpt/data`), `seed` (default `1337`), `eval_exact` (default `False`) and `n_params` (not set).
+It also has five settings of its own: `data_root` (default `../nanogpt/data`), `seed` (default `1337`), `eval_exact` (default `False`), `n_params` (not set) and `depth` (not set).
 
 With `--n_params=10M`, the training makes a new model with approximately this number of parameters.
 The model has `n_embd` = 64 × `n_layer` and `n_head` = `n_layer`, and the training selects the number of layers that gives the nearest count.
 The log shows the size that it selected. The value can have the suffix K, M or B.
 You cannot use `n_params` together with `n_layer`, `n_head` or `n_embd`, or with `init_from` other than `scratch`.
+
+With `--depth=4`, the training makes a new model with 4 layers, 4 heads and `n_embd` = 64 × 4 = 256, as `--depth` of nanochat.
+The rules for `n_params` also apply to `depth`, and you cannot use `depth` together with `n_params`.
+The setting `depth` gives the size only. The learning rate and the number of tokens do not change with the depth.
 
 Before the first step, the training compares its memory estimate with the available memory.
 If the estimate (with a margin of 10 % and 128 MiB) is larger, the training stops with an error that gives the two numbers.

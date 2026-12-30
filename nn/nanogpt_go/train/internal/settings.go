@@ -95,14 +95,15 @@ var (
 )
 
 // Options are the settings of train.py, with the same names in lower case and with
-// underscores (OutDir is out_dir), and four Go settings: data_root, seed, eval_exact and
-// n_params. sizeSet tells that n_layer, n_head or n_embd has a value from a config file, an
-// argument or WithLayers: n_params with one of them is an error.
+// underscores (OutDir is out_dir), and five Go settings: data_root, seed, eval_exact,
+// n_params and depth. sizeSet tells that n_layer, n_head or n_embd has a value from a config
+// file, an argument or WithLayers: n_params or depth with one of them is an error.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 17:32: Add the exact evaluation and the encode command
 //   - 2026-12-30 11:00: n_params and sizeSet
+//   - 2026-12-30 12:00: depth
 type Options struct {
 	outDir                    string
 	evalInterval              int
@@ -141,18 +142,23 @@ type Options struct {
 	seed                      int
 	evalExact                 bool
 	nParams                   Count
+	depth                     int
 	sizeSet                   bool
 }
 
 // KeyLayer, KeyHead and KeyEmbd are the names of the settings of the model size (a value of
-// one of them sets sizeSet).
+// one of them sets sizeSet); KeyParams and KeyDepth the names of the two settings that give
+// the size in place of them.
 //
 // Revisions:
 //   - 2026-12-30 11:00: initial creation
+//   - 2026-12-30 12:00: KeyParams, KeyDepth
 const (
-	KeyLayer = "n_layer"
-	KeyHead  = "n_head"
-	KeyEmbd  = "n_embd"
+	KeyLayer  = "n_layer"
+	KeyHead   = "n_head"
+	KeyEmbd   = "n_embd"
+	KeyParams = "n_params"
+	KeyDepth  = "depth"
 )
 
 // Field is the name of a setting and a pointer to its value (*int, *float64, *bool or
@@ -210,6 +216,7 @@ func Defaults() Options {
 		seed:                      DefaultSeed,
 		evalExact:                 false,
 		nParams:                   0,
+		depth:                     0,
 		sizeSet:                   false,
 	}
 }
@@ -309,6 +316,7 @@ func Notes(s *Options) []string {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 17:32: Add the exact evaluation and the encode command
 //   - 2026-12-30 11:00: n_params
+//   - 2026-12-30 12:00: depth
 func Fields(s *Options) []Field {
 	return []Field{
 		{"out_dir", &s.outDir},
@@ -347,7 +355,8 @@ func Fields(s *Options) []Field {
 		{"data_root", &s.dataRoot},
 		{"seed", &s.seed},
 		{"eval_exact", &s.evalExact},
-		{"n_params", &s.nParams},
+		{KeyParams, &s.nParams},
+		{KeyDepth, &s.depth},
 	}
 }
 
@@ -452,7 +461,7 @@ func ApplyFile(s *Options, path string) ([]string, error) {
 	return log, nil
 }
 
-// Validate checks the ranges of the settings, and n_params (ValidateParams).
+// Validate checks the ranges of the settings, and n_params and depth (ValidateSize).
 //
 // No benchmark: it reads the settings one time, at the start.
 //
@@ -460,6 +469,7 @@ func ApplyFile(s *Options, path string) ([]string, error) {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-30 11:00: n_params
+//   - 2026-12-30 12:00: depth
 func Validate(s *Options) error {
 	positive := []Field{
 		{"eval_interval", &s.evalInterval},
@@ -500,27 +510,51 @@ func Validate(s *Options) error {
 		)
 	}
 
-	return ValidateParams(s)
+	return ValidateSize(s)
 }
 
-// ValidateParams checks n_params: not with n_layer, n_head or n_embd, and only for a new
-// model (init_from scratch).
+// ValidateSize checks n_params and depth: depth 0 or more, not both, not with n_layer,
+// n_head or n_embd, and only for a new model (init_from scratch).
 //
 // Revisions:
-//   - 2026-12-30 11:00: initial creation
-func ValidateParams(s *Options) error {
+//   - 2026-12-30 11:00: initial creation (ValidateParams)
+//   - 2026-12-30 12:00: depth (ValidateSize)
+func ValidateSize(s *Options) error {
+	name := s.SizeName()
+
 	switch {
-	case s.nParams == 0:
+	case s.depth < 0:
+		return fmt.Errorf("%w: depth = %d; it must be 0 (not set) or more", ErrValue,
+			s.depth)
+	case s.depth > 0 && s.nParams > 0:
+		return fmt.Errorf("%w: n_params with depth; give one of them", ErrValue)
+	case s.depth == 0 && s.nParams == 0:
 		return nil
 	case s.sizeSet:
-		return fmt.Errorf("%w: n_params with n_layer, n_head or n_embd; give one of them",
-			ErrValue)
+		return fmt.Errorf("%w: %s with n_layer, n_head or n_embd; give one of them",
+			ErrValue, name)
 	case s.initFrom != InitScratch:
-		return fmt.Errorf("%w: n_params is for a new model; init_from %s takes the size "+
-			"of its model", ErrValue, s.initFrom)
+		return fmt.Errorf("%w: %s is for a new model; init_from %s takes the size of its "+
+			"model", ErrValue, name, s.initFrom)
 	}
 
 	return nil
+}
+
+// SizeName gives the setting that gives the size of a new model: n_params, depth, or
+// "n_layer or n_embd".
+//
+// Revisions:
+//   - 2026-12-30 12:00: initial creation
+func (o Options) SizeName() string {
+	switch {
+	case o.nParams > 0:
+		return KeyParams
+	case o.depth > 0:
+		return KeyDepth
+	}
+
+	return KeyLayer + " or " + KeyEmbd
 }
 
 // Literal reads a simple Python value: True, False, a quoted string, an integer, a float

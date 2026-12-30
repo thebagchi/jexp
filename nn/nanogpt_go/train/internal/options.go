@@ -55,7 +55,8 @@ func (o Options) WithResume() Options {
 }
 
 // WithLayers gives o with the number of layers, the number of heads and the width of a new
-// model. The default is 12, 12, 768. Run gives an error for WithLayers with WithParams.
+// model. The default is 12, 12, 768. Run gives an error for WithLayers with WithParams or
+// WithDepth.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
@@ -75,6 +76,18 @@ func (o Options) WithLayers(nLayer, nHead, nEmbd int) Options {
 //   - 2026-12-30 11:00: initial creation
 func (o Options) WithParams(n int) Options {
 	o.nParams = Count(n)
+
+	return o
+}
+
+// WithDepth gives o with the size of a new model from its number of layers, as the setting
+// depth and --depth of nanochat: n_layer = n_head = depth, n_embd = 64 * depth. Run gives
+// an error for WithDepth with WithLayers or WithParams, or for a model that is not new.
+//
+// Revisions:
+//   - 2026-12-30 12:00: initial creation
+func (o Options) WithDepth(depth int) Options {
+	o.depth = depth
 
 	return o
 }
