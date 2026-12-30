@@ -15,6 +15,7 @@ import (
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/data"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/sysmem"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -216,7 +217,9 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 	return t.err
 }
 
-// Setup opens the data, makes or loads the model and makes the batch buffers.
+// Setup opens the data, makes or loads the model and makes the batch buffers. It gives an
+// error that wraps sysmem.ErrMemory when the memory estimate of the training (or of
+// eval_only) with a margin is more than the memory that is available.
 //
 // No benchmark: it opens the 2 token files and makes the model one time.
 //
@@ -226,6 +229,7 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-21 21:29: read the model file in parts, on several cores
+//   - 2026-12-29 22:00: stop when the model does not fit in the memory (CheckMemory)
 func (t *Trainer) Setup(ex gpt.Exec) error {
 	var (
 		s      = &t.s
@@ -274,7 +278,23 @@ func (t *Trainer) Setup(ex gpt.Exec) error {
 	t.ex, t.ey = make([]int32, n), make([]int32, n)
 	seed := SeedOf(s.seed)
 	t.rng = rand.New(rand.NewPCG(seed, seed^RngStream))
-	mem, use := gpt.MemoryBytes(t.m.Config(), s.batchSize, s.blockSize), "training"
+
+	return t.CheckMemory()
+}
+
+// CheckMemory logs the number of parameters and the memory estimate of the training (or of
+// eval_only, which puts the model in eval mode), and gives an error that wraps
+// sysmem.ErrMemory when the estimate with a margin is more than the available memory. It
+// runs after the model is made: the gradients, the AdamW state and the activations come
+// at the first step.
+//
+// Revisions:
+//   - 2026-12-29 22:00: initial creation (from Setup), the memory check
+func (t *Trainer) CheckMemory() error {
+	var (
+		s        = &t.s
+		mem, use = gpt.MemoryBytes(t.m.Config(), s.batchSize, s.blockSize), "training"
+	)
 
 	if s.evalOnly {
 		// eval_only needs no gradients: eval mode keeps one block of activations
@@ -289,6 +309,11 @@ func (t *Trainer) Setup(ex gpt.Exec) error {
 	t.Printf("number of parameters: %.2fM\n", float64(t.m.NumParams())/PerMillion)
 	t.Printf("memory for %s: %s MiB, %d threads, kernels %s\n", use,
 		Commas(mem/BytesPerMiB), t.m.Threads(), t.m.Kernels())
+
+	if err := sysmem.Check(use, int64(mem)); err != nil {
+		return fmt.Errorf("%w; a smaller batch_size, block_size, n_layer or n_embd needs "+
+			"less", err)
+	}
 
 	return nil
 }
