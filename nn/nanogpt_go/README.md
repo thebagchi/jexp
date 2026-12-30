@@ -418,6 +418,8 @@ NOTE: The Qwen tokenizers first change the text to the Unicode form NFC. The Go 
 
    The `weights` command downloads `model.safetensors` of the model from Hugging Face (548 MB), and checks its SHA-256.
    It keeps the download in the user cache folder (`--cache=<folder>` changes it).
+   The file `model.safetensors.sha256` keeps the SHA-256, the size and the time of the download.
+   If the size and the time do not change, the next run does not read the file again to check it.
    The model file has 124,439,808 parameters (498 MB).
    It is the same as the file of `python tools/export.py weights --gpt2 gpt2`, byte for byte.
    For the larger models, use `--gpt2=gpt2-medium`, `gpt2-large` or `gpt2-xl`.

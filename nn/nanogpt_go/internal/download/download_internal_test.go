@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -12,6 +13,9 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 )
 
 // ServeBody is the file of the test server; the path /sum gives it with its SHA-256 in
@@ -190,5 +194,140 @@ func TestSumOfHeader(t *testing.T) {
 		if got := SumOfHeader(v); got != want {
 			t.Errorf("%q: %q, want %q", v, got, want)
 		}
+	}
+}
+
+// TestStamp checks the stamp of a download: Get writes it, Have takes it for the sum while
+// the size and the time of the file stay (even if the bytes change), and reads the file
+// again when the time changes or the stamp is bad.
+//
+// Revisions:
+//   - 2026-12-30 21:10: initial creation
+func TestStamp(t *testing.T) {
+	t.Parallel()
+
+	var (
+		srv, _ = ServeTest(t)
+		path   = filepath.Join(t.TempDir(), "s.txt")
+		sum    = sha256.Sum256([]byte(ServeBody))
+		r      = NewRequest(srv.URL+"/x", path).WithSum(hex.EncodeToString(sum[:]))
+		other  = []byte(strings.ToUpper(ServeBody))
+	)
+
+	must.OK(t, Get(context.Background(), r))
+
+	info := StatFile(t, path)
+	if got, err := ReadStamp(path); err != nil || got != StampOf(info, r.sum) {
+		t.Fatalf("stamp after Get: %v, %v", got, err)
+	}
+
+	WriteKeepTime(t, path, other, info.ModTime())
+
+	if ok, err := Have(r); !ok || err != nil {
+		t.Errorf("same size and time: %v, %v, want the stamp", ok, err)
+	}
+
+	must.OK(t, os.Chtimes(path, info.ModTime(), info.ModTime().Add(time.Second)))
+
+	if ok, _ := Have(r); ok {
+		t.Error("a new time: true for other bytes")
+	}
+
+	WriteKeepTime(t, path, []byte(ServeBody), info.ModTime())
+	must.OK(t, os.WriteFile(path+StampSuffix, []byte("bad"), ServeMode))
+
+	if ok, err := Have(r); !ok || err != nil {
+		t.Errorf("a bad stamp: %v, %v", ok, err)
+	}
+
+	if got, err := ReadStamp(path); err != nil || got != StampOf(StatFile(t, path), r.sum) {
+		t.Errorf("stamp after Have: %v, %v", got, err)
+	}
+}
+
+// StatFile gives the information of the file path, or stops the test.
+//
+// Revisions:
+//   - 2026-12-30 21:10: initial creation
+func StatFile(t *testing.T, path string) os.FileInfo {
+	t.Helper()
+
+	info, err := os.Stat(path)
+	must.OK(t, err)
+
+	return info
+}
+
+// WriteKeepTime writes data into the file path and gives it the modification time at.
+//
+// Revisions:
+//   - 2026-12-30 21:10: initial creation
+func WriteKeepTime(t *testing.T, path string, data []byte, at time.Time) {
+	t.Helper()
+
+	must.OK(t, os.WriteFile(path, data, ServeMode))
+	must.OK(t, os.Chtimes(path, at, at))
+}
+
+// TestParseStamp checks that ParseStamp gives the stamp of Stamp.String, and an error for a
+// text with other fields.
+//
+// Revisions:
+//   - 2026-12-30 21:10: initial creation
+func TestParseStamp(t *testing.T) {
+	t.Parallel()
+
+	var (
+		sum  = strings.Repeat("ab", sha256.Size)
+		want = Stamp{sum: sum, size: 548105171, mtime: 1767100000123456789}
+	)
+
+	if got, err := ParseStamp(want.String()); err != nil || got != want {
+		t.Errorf("round trip: %v, %v, want %v", got, err, want)
+	}
+
+	if got, err := ParseStamp(strings.ToUpper(sum) + " 1 2"); err != nil || got.sum != sum {
+		t.Errorf("upper case: %v, %v", got, err)
+	}
+
+	for _, text := range []string{
+		"", sum, sum + " 1", sum + " 1 2 3", "00 1 2", sum + " x 2", sum + " 1 y",
+	} {
+		if _, err := ParseStamp(text); err == nil {
+			t.Errorf("%q: no error", text)
+		}
+	}
+}
+
+// TestRemove checks that Remove deletes a file with or without its stamp, and gives an
+// error for a file that is not there.
+//
+// Revisions:
+//   - 2026-12-30 21:10: initial creation
+func TestRemove(t *testing.T) {
+	t.Parallel()
+
+	path := filepath.Join(t.TempDir(), "f")
+
+	for _, stamp := range []bool{true, false} {
+		must.OK(t, os.WriteFile(path, []byte("x"), ServeMode))
+
+		if stamp {
+			must.OK(t, os.WriteFile(path+StampSuffix, []byte("x"), ServeMode))
+		}
+
+		if err := Remove(path); err != nil {
+			t.Errorf("stamp %v: %v", stamp, err)
+		}
+
+		for _, p := range []string{path, path + StampSuffix} {
+			if _, err := os.Stat(p); !errors.Is(err, fs.ErrNotExist) {
+				t.Errorf("stamp %v: %s is there (%v)", stamp, p, err)
+			}
+		}
+	}
+
+	if err := Remove(path); err == nil {
+		t.Error("no file: no error")
 	}
 }

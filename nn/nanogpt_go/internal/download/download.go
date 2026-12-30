@@ -1,11 +1,14 @@
 // Package download gets a file over HTTPS into a local path, and checks its SHA-256. The
 // file goes through a temporary file (fileio): an error or a stop leaves no part of a file.
-// A file that is there already, with the correct SHA-256, is not downloaded again.
+// A file that is there already, with the correct SHA-256, is not downloaded again. A stamp
+// file next to it (StampSuffix) keeps its sum, size and modification time: while these do
+// not change, a run does not read the file again for its sum.
 //
 // No benchmark: the time is the time of the network.
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2026-12-30 21:10: the stamp file
 package download
 
 import (
@@ -16,36 +19,46 @@ import (
 	"fmt"
 	"hash"
 	"io"
+	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
 )
 
 // ErrStatus is the error for an HTTP answer that is not 200 OK; ErrSum for a file whose
-// SHA-256 is not the expected one.
+// SHA-256 is not the expected one; ErrNoSum for a stamp without a sum.
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2026-12-30 21:10: ErrNoSum
 var (
 	ErrStatus = errors.New("download failed")
 	ErrSum    = errors.New("wrong SHA-256")
+	ErrNoSum  = errors.New("no SHA-256")
 )
 
 // HeaderSum is the HTTP header of Hugging Face with the SHA-256 of a large file; DirMode
 // is the mode of a new directory; ProgressStep is the number of bytes between two progress
-// lines; UserAgent is the User-Agent of the requests; MiB is the bytes of a mebibyte.
+// lines; UserAgent is the User-Agent of the requests; MiB is the bytes of a mebibyte;
+// StampSuffix is the end of the name of a stamp file, StampMax its most bytes and
+// StampFields the number of its fields.
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2026-12-30 21:10: StampSuffix, StampMax, StampFields
 const (
 	HeaderSum    = "X-Linked-Etag"
 	DirMode      = 0o755
 	ProgressStep = 64 << 20
 	UserAgent    = "nanogpt_go"
 	MiB          = 1 << 20
+	StampSuffix  = ".sha256"
+	StampMax     = 256
+	StampFields  = 3
 )
 
 // Request is one download: the URL, the local path, the expected SHA-256 (hex; "" for the
@@ -155,16 +168,25 @@ func Get(ctx context.Context, r Request) error {
 }
 
 // Have tells if the file of r is there already: any file without an expected SHA-256, else
-// a file with that sum.
+// a file with that sum. A stamp with that sum and the size and modification time of the
+// file stands for the sum; else Have reads the file and, for the correct sum, writes the
+// stamp (a folder that cannot have it only makes the next run read the file again).
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2026-12-30 21:10: the stamp file
 func Have(r Request) (bool, error) {
-	if _, err := os.Stat(r.path); err != nil {
+	info, err := os.Stat(r.path)
+	if err != nil {
 		return false, nil //nolint:nilerr // no file: download it
 	}
 
 	if r.sum == "" {
+		return true, nil
+	}
+
+	want := StampOf(info, r.sum)
+	if got, err := ReadStamp(r.path); err == nil && got == want {
 		return true, nil
 	}
 
@@ -173,14 +195,134 @@ func Have(r Request) (bool, error) {
 		return false, err
 	}
 
-	return sum == r.sum, nil
+	if sum != r.sum {
+		return false, nil
+	}
+
+	_ = WriteStamp(r.path, want) // the stat before the sum: a later change shows
+
+	return true, nil
+}
+
+// Stamp is the SHA-256 (hex) of a file with its size and modification time (Unix
+// nanoseconds) at the time of the sum. StampOf makes it.
+//
+// Revisions:
+//   - 2026-12-30 21:10: initial creation
+type Stamp struct {
+	sum   string
+	size  int64
+	mtime int64
+}
+
+// StampOf gives the stamp of a file with the information info and the SHA-256 sum.
+//
+// Revisions:
+//   - 2026-12-30 21:10: initial creation
+func StampOf(info os.FileInfo, sum string) Stamp {
+	return Stamp{sum: sum, size: info.Size(), mtime: info.ModTime().UnixNano()}
+}
+
+// String gives the text of the stamp file: the sum, the size and the time, with a space
+// between them.
+//
+// Revisions:
+//   - 2026-12-30 21:10: initial creation
+func (s Stamp) String() string {
+	return fmt.Sprintf("%s %d %d\n", s.sum, s.size, s.mtime)
+}
+
+// ParseStamp gives the stamp of the text of a stamp file (Stamp.String).
+//
+// Revisions:
+//   - 2026-12-30 21:10: initial creation
+func ParseStamp(text string) (Stamp, error) {
+	var (
+		f        = strings.Fields(text)
+		none     Stamp
+		size, at int64
+		err      error
+	)
+
+	if len(f) != StampFields || SumOfHeader(f[0]) == "" {
+		return none, fmt.Errorf("%w: stamp %q", ErrNoSum, text)
+	}
+
+	if size, err = strconv.ParseInt(f[1], 10, 64); err != nil {
+		return none, fmt.Errorf("stamp size: %w", err)
+	}
+
+	if at, err = strconv.ParseInt(f[2], 10, 64); err != nil {
+		return none, fmt.Errorf("stamp time: %w", err)
+	}
+
+	return Stamp{sum: SumOfHeader(f[0]), size: size, mtime: at}, nil
+}
+
+// ReadStamp gives the stamp of the file path, from the file path+StampSuffix.
+//
+// Revisions:
+//   - 2026-12-30 21:10: initial creation
+func ReadStamp(path string) (Stamp, error) {
+	f, err := os.Open(path + StampSuffix)
+	if err != nil {
+		return Stamp{}, fmt.Errorf("stamp: %w", err)
+	}
+
+	defer func() {
+		_ = f.Close()
+	}()
+
+	text, err := io.ReadAll(io.LimitReader(f, StampMax))
+	if err != nil {
+		return Stamp{}, fmt.Errorf("stamp: %w", err)
+	}
+
+	return ParseStamp(string(text))
+}
+
+// WriteStamp writes the stamp s of the file path into path+StampSuffix.
+//
+// Revisions:
+//   - 2026-12-30 21:10: initial creation
+func WriteStamp(path string, s Stamp) error {
+	err := fileio.WriteBytes(path+StampSuffix, fileio.FileMode, []byte(s.String()))
+	if err != nil {
+		return fmt.Errorf("stamp: %w", err)
+	}
+
+	return nil
+}
+
+// Remove deletes the downloaded file path and its stamp file, if it has one.
+//
+// Example:
+//
+//	if err := download.Remove(r.Path()); err != nil {
+//		return err
+//	}
+//
+// Revisions:
+//   - 2026-12-30 21:10: initial creation
+func Remove(path string) error {
+	if err := os.Remove(path + StampSuffix); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return fmt.Errorf("remove: %w", err)
+	}
+
+	if err := os.Remove(path); err != nil {
+		return fmt.Errorf("remove: %w", err)
+	}
+
+	return nil
 }
 
 // Save writes body into the file of r and checks its SHA-256 against r.sum (no check for
-// ""). size is the length of body for the progress lines; -1 when it is not known.
+// ""). size is the length of body for the progress lines; -1 when it is not known. With a
+// sum, it writes the stamp of the new file too.
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2026-12-30 21:10: the stamp file
 func Save(r Request, body io.Reader, size int64) error {
 	var (
 		sum = sha256.New()
@@ -196,6 +338,10 @@ func Save(r Request, body io.Reader, size int64) error {
 	})
 	if err != nil {
 		return fmt.Errorf("download: %w", err)
+	}
+
+	if info, err := os.Stat(r.path); err == nil && r.sum != "" {
+		_ = WriteStamp(r.path, StampOf(info, r.sum)) // without it, Have reads the file
 	}
 
 	if r.log != nil {

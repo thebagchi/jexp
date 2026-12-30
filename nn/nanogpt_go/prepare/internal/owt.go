@@ -402,15 +402,16 @@ func PrepareFile(ctx context.Context, w OWTWork, st *State, index int) error {
 	return nil
 }
 
-// RemoveDownload deletes the downloaded file path, then the folders between it and the
-// folder of the downloads of dir when they are empty.
+// RemoveDownload deletes the downloaded file path and its stamp, then the folders between
+// it and the folder of the downloads of dir when they are empty.
 //
 // No benchmark: one file.
 //
 // Revisions:
 //   - 2026-12-30 15:01: initial creation
+//   - 2026-12-30 21:10: the stamp file too (download.Remove)
 func RemoveDownload(dir, path string) error {
-	if err := os.Remove(path); err != nil {
+	if err := download.Remove(path); err != nil {
 		return fmt.Errorf("prepare: %w", err)
 	}
 

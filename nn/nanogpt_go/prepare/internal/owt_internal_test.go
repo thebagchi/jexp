@@ -14,6 +14,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/download"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/parquet"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
@@ -145,11 +146,12 @@ func TestTodo(t *testing.T) {
 	}
 }
 
-// TestRemoveDownload checks RemoveDownload: the file and the empty folders go, the folder
-// of the data set and a folder with another file stay.
+// TestRemoveDownload checks RemoveDownload: the file, its stamp and the empty folders go,
+// the folder of the data set and a folder with another file stay.
 //
 // Revisions:
 //   - 2026-12-30 15:01: initial creation
+//   - 2026-12-30 21:10: the stamp file
 func TestRemoveDownload(t *testing.T) {
 	t.Parallel()
 
@@ -161,6 +163,7 @@ func TestRemoveDownload(t *testing.T) {
 
 	must.OK(t, os.MkdirAll(sub, DirMode))
 	must.OK(t, os.WriteFile(path, nil, FileMode))
+	must.OK(t, os.WriteFile(path+download.StampSuffix, nil, FileMode))
 	must.OK(t, RemoveDownload(dir, path))
 
 	if _, err := os.Stat(filepath.Join(dir, DownloadDir)); !errors.Is(err, os.ErrNotExist) {
