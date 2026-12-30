@@ -29,29 +29,50 @@ It also builds for macOS.
 | Item | Use |
 |---|---|
 | Go 1.27 or later | Build the program. |
-| The nanoGPT folder, next to `nanogpt_go` (`../nanogpt`) | The data sets, the config files and `model.py`. |
-| Python 3 with `torch`, `numpy` and `tiktoken` | `tools/export.py` and `tools/bench_torch.py` only. |
-| Python package `transformers` | Load the OpenAI GPT-2 weights only. |
+| The nanoGPT folder, next to `nanogpt_go` (`../nanogpt`) | Optional: the config files, and `model.py` for the reference files. |
+| Python 3 with `torch`, `numpy` and `tiktoken` | The reference files of the tests and the comparisons with PyTorch only (`tools/*.py`). |
+| Python package `transformers` | `tools/export.py` only. |
 
 The Go program does not need Python.
-Python is necessary only to make the model files, the vocabulary files and the reference files.
+It writes the data sets (`prepare`), the vocabulary files (`vocab`) and the model files (`weights`).
+Python is necessary only to make the reference files and to compare the results with PyTorch.
 
-The program finds the data sets at `../nanogpt/data/<dataset>/`.
-To use a different folder, add `--data_root=<folder>` to the `train` command.
+The program keeps the data sets at `../nanogpt/data/<dataset>/`.
+To use a different folder, add `--data_root=<folder>` to the `prepare` and `train` commands.
 
-To get nanoGPT, do this step in the `nanogpt_go` folder:
-
-```bash
-git clone https://github.com/karpathy/nanoGPT.git ../nanogpt
-```
-
-Each data set has a script, `prepare.py`, that downloads the text and writes `train.bin` and `val.bin`.
-The scripts need the Python packages `numpy` and `requests`, and `tiktoken` for the GPT-2 tokens.
-For example, prepare the Shakespeare text with one token for each character:
+For example, prepare the Shakespeare text with one token for each character (in the `nanogpt_go` folder):
 
 ```bash
-python ../nanogpt/data/shakespeare_char/prepare.py
+./nanogpt_go prepare --dataset=shakespeare_char
 ```
+
+The command downloads the text, and writes `train.bin`, `val.bin` and the vocabulary file `vocab/shakespeare_char.bin`.
+The files are the same as those of the `prepare.py` scripts of nanoGPT, byte for byte.
+The command keeps the downloads in the user cache folder (`--cache=<folder>` changes it).
+The data sets:
+
+| `--dataset` | Tokens | Size |
+|---|---|---|
+| `shakespeare_char` | One token for each character (65 tokens). | 1.1 million tokens. |
+| `shakespeare` | GPT-2 tokens. The command first writes `vocab/gpt2.bin`. | 338,025 tokens. |
+| `openwebtext` | GPT-2 tokens, an end-of-text token after each document. | 9.0 billion tokens (17 GB) from 80 Parquet files of 290 MB. |
+
+For `openwebtext`, the command does one Parquet file at a time:
+
+1. It downloads the file into the folder of the data set, and checks its SHA-256.
+2. It adds the tokens of each document to `train.bin` or `val.bin`.
+3. It deletes the file, and records the file in `prepare_by_file.json`.
+
+Thus, the command needs only the disk space of the result and of one file.
+If the command stops (an error, the network, Ctrl+C), start it again.
+It continues after the last file that is done. It first cuts `train.bin` and `val.bin` back to the sizes of that file.
+With `--files=N`, the command does at most N files, and then it stops.
+
+A document goes to `val.bin` with a probability of 0.0005 (seed 2357), as in `prepare.py`.
+But `prepare.py` makes this choice over all documents at once, and the command makes it for each file.
+Thus, its `val.bin` (4.4 million tokens) has different documents than the `val.bin` of `prepare.py`.
+On our Jetson Orin Nano, the command encodes one file in approximately 3 seconds: 146 to 175 MB/s of text with 6 goroutines, 159 MB/s with 4 (`--threads=4`).
+The download of a file takes approximately 1 minute at 4 MB/s.
 
 ## 3. Build and test
 
@@ -95,8 +116,11 @@ nanogpt_go [--threads=N] [--kernels=NAME] [--int8] [--kv-q8] <command> [argument
 | `tokens --input=FILE [options]` | Trains the tokenizers on a text and compares them. |
 | `encode --vocab=FILE --input=FILE --out=FILE [options]` | Changes a text file of any size into a token file. |
 | `gguf --model=FILE [options]` | Writes a model file as a GGUF file for llama.cpp. With `--show=FILE`, it shows the keys and the tensors of a GGUF file. |
+| `prepare --dataset=NAME [options]` | Writes a data set (`train.bin`, `val.bin`) and its vocabulary file, as the `prepare.py` scripts of nanoGPT. |
+| `vocab --gpt2 \| --gpt4 \| --tokenizer=FILE [--out=FILE]` | Writes a vocabulary file (section 5.2). |
+| `weights --gpt2=NAME \| --ckpt=FILE --out=FILE` | Writes the model file of an OpenAI GPT-2 model or of a nanoGPT `ckpt.pt` (sections 6 and 7). |
 
-To see the options of `sample`, `bench`, `tokens`, `encode` and `gguf`, add `-h`, for example `./nanogpt_go sample -h`.
+To see the options of `sample`, `bench`, `tokens`, `encode`, `gguf`, `prepare`, `vocab` and `weights`, add `-h`, for example `./nanogpt_go sample -h`.
 
 The four global options:
 
@@ -110,6 +134,18 @@ The four global options:
   The results are not the same as with the default cache (see section 7.1).
 
 The `train` command reads the same config files and `--key=value` arguments as `train.py`.
+It reads a config file as text, and it does not run it.
+In place of a config file, you can give `--preset=NAME`. A preset has the settings of a config file of nanoGPT, without the `wandb_*` settings:
+
+| `--preset` | The settings of |
+|---|---|
+| `train_shakespeare_char` | `config/train_shakespeare_char.py` |
+| `train_gpt2` | `config/train_gpt2.py` |
+| `finetune_shakespeare` | `config/finetune_shakespeare.py`. It starts from `out-gpt2-xl/ckpt.bin`. |
+| `eval_gpt2`, `eval_gpt2_medium`, `eval_gpt2_large`, `eval_gpt2_xl` | `config/eval_gpt2*.py`. Each starts from `out-<model>/ckpt.bin`, for example `out-gpt2/ckpt.bin`. |
+
+The command applies the presets, the config files and the `--key=value` arguments in their order. Thus, a later argument changes a value of the preset.
+The log shows each value of the preset.
 It also has six settings of its own: `data_root` (default `../nanogpt/data`), `seed` (default `1337`), `eval_exact` (default `False`), `n_params` (not set), `depth` (not set) and `target_param_data_ratio` (default `12`).
 
 With `--n_params=10M`, the training makes a new model with approximately this number of parameters.
@@ -151,22 +187,16 @@ For each of these values, it prints a note.
 
 This example is the CPU example of the nanoGPT README: 4 layers, 4 heads, width 128, block 64, batch 12, 2,000 iterations.
 
-1. Prepare the data set (in the nanoGPT folder):
+1. Prepare the data set and the vocabulary file `vocab/shakespeare_char.bin` (in the `nanogpt_go` folder):
 
    ```bash
-   python data/shakespeare_char/prepare.py
+   ./nanogpt_go prepare --dataset=shakespeare_char
    ```
 
-2. Write the vocabulary file `vocab/shakespeare_char.bin` (in the `nanogpt_go` folder):
+2. Train the model:
 
    ```bash
-   python tools/export.py vocab --dataset shakespeare_char
-   ```
-
-3. Train the model:
-
-   ```bash
-   ./nanogpt_go train ../nanogpt/config/train_shakespeare_char.py --device=cpu \
+   ./nanogpt_go train --preset=train_shakespeare_char --device=cpu \
      --compile=False --eval_iters=20 --log_interval=1 --block_size=64 \
      --batch_size=12 --n_layer=4 --n_head=4 --n_embd=128 --max_iters=2000 \
      --lr_decay_iters=2000 --dropout=0.0 --out_dir=out-cpu-test
@@ -177,7 +207,7 @@ This example is the CPU example of the nanoGPT README: 4 layers, 4 heads, width 
    Our run gave val loss 1.9065 at step 2000.
    The difference comes from the small number of eval batches and from the random batches.
 
-4. Write text with the model:
+3. Write text with the model:
 
    ```bash
    ./nanogpt_go sample --out_dir=out-cpu-test
@@ -285,7 +315,7 @@ To write text with one of the models, use its folder:
 
 OpenWebText is a larger text than Shakespeare. Use the first 100 MB of it.
 
-1. Prepare OpenWebText with `data/openwebtext/prepare.py` of nanoGPT. The script writes the GPT-2 tokens to `train.bin`.
+1. Prepare OpenWebText with `./nanogpt_go prepare --dataset=openwebtext`. The command writes the GPT-2 tokens to `train.bin`.
 
 2. Write the first 100 MB of OpenWebText as text (in the `nanogpt_go` folder):
 
@@ -358,16 +388,18 @@ A token file has uint16 values. Thus, the vocabulary can have at most 65,536 tok
 ### 5.2 Use the vocabulary of a different model
 
 The Go encoder can use the vocabularies of GPT-2, GPT-4, Llama 3, Qwen 2, Qwen 3 and Qwen 3.5.
-`tools/export.py` writes the vocabulary file (in the `nanogpt_go` folder):
+The `vocab` command writes the vocabulary file (in the `nanogpt_go` folder):
 
 ```bash
-python tools/export.py vocab --gpt2
-python tools/export.py vocab --gpt4
-python tools/export.py vocab --tokenizer=tokenizer.json --out=vocab/qwen3.bin
+./nanogpt_go vocab --gpt2
+./nanogpt_go vocab --gpt4
+./nanogpt_go vocab --tokenizer=tokenizer.json --out=vocab/qwen3.bin
 ```
 
-`--gpt4` gets the vocabulary `cl100k_base` from tiktoken.
+`--gpt2` downloads the vocabulary `r50k_base` of tiktoken, and `--gpt4` downloads `cl100k_base`. The command checks the SHA-256 of each download.
 `--tokenizer` reads the `tokenizer.json` file of a Llama 3 or Qwen model from Hugging Face.
+Without `--out`, the command writes `vocab/gpt2.bin` or `vocab/gpt4.bin`.
+The files are the same as those of `python tools/export.py vocab`, byte for byte.
 
 In a Go program, `tokenizer.LoadVocab("vocab/qwen3.bin")` reads the file.
 
@@ -380,18 +412,20 @@ NOTE: The Qwen tokenizers first change the text to the Unicode form NFC. The Go 
 1. Write the GPT-2 model file and the GPT-2 vocabulary file (in the `nanogpt_go` folder):
 
    ```bash
-   python tools/export.py weights --gpt2 gpt2 --out out-gpt2/ckpt.bin
-   python tools/export.py vocab --gpt2
+   ./nanogpt_go weights --gpt2=gpt2 --out=out-gpt2/ckpt.bin
+   ./nanogpt_go vocab --gpt2
    ```
 
+   The `weights` command downloads `model.safetensors` of the model from Hugging Face (548 MB), and checks its SHA-256.
+   It keeps the download in the user cache folder (`--cache=<folder>` changes it).
    The model file has 124,439,808 parameters (498 MB).
+   It is the same as the file of `python tools/export.py weights --gpt2 gpt2`, byte for byte.
+   For the larger models, use `--gpt2=gpt2-medium`, `gpt2-large` or `gpt2-xl`.
 
-2. Measure the loss on OpenWebText, with the settings of `config/eval_gpt2.py`:
+2. Prepare OpenWebText (section 2), then measure the loss with the settings of `config/eval_gpt2.py`:
 
    ```bash
-   ./nanogpt_go train --init_from=out-gpt2/ckpt.bin --dataset=openwebtext \
-     --eval_only=True --eval_iters=500 --batch_size=8 --block_size=1024 \
-     --out_dir=out-gpt2-eval --device=cpu --compile=False
+   ./nanogpt_go train --preset=eval_gpt2 --out_dir=out-gpt2-eval
    ```
 
    The evaluation needs approximately 1.5 GiB of memory.
@@ -424,7 +458,7 @@ The results on our Jetson Orin Nano 8 GB, with the settings of `config/eval_gpt2
 | nanoGPT in PyTorch, GPU (float32) | 3.1066 | 3.1245 | 13 min 42 s |
 | nanoGPT README | 3.11 | 3.12 | |
 
-Our `val.bin` comes from `prepare_by_file.py`.
+Our `val.bin` comes from `prepare --dataset=openwebtext` (section 2).
 It has different documents than the `val.bin` of `prepare.py`.
 Go and PyTorch also use different random batches.
 Thus, the losses agree only within the noise of the batches.
@@ -434,10 +468,13 @@ Thus, the losses agree only within the noise of the batches.
 To use a model that `train.py` trained, change its `ckpt.pt` into a model file:
 
 ```bash
-python tools/export.py weights --ckpt ../nanogpt/out-shakespeare-char/ckpt.pt \
-  --out out-shakespeare-char/ckpt.bin
+./nanogpt_go weights --ckpt=../nanogpt/out-shakespeare-char/ckpt.pt \
+  --out=out-shakespeare-char/ckpt.bin
 ./nanogpt_go sample --out_dir=out-shakespeare-char
 ```
+
+The `weights` command reads the PyTorch file without Python. It changes float16 and bfloat16 tensors into float32.
+The model file is the same as the file of `python tools/export.py weights --ckpt`, byte for byte.
 
 With `--top_k=1`, the Go text is the same as the PyTorch text, byte for byte.
 To get the PyTorch text, use `python tools/export.py greedy --ckpt <ckpt.pt>`.
@@ -744,8 +781,11 @@ With one thread and the `schedutil` governor, the program needs up to 24% more t
 | `tokenizer/` | The tokenizers: characters, GPT-2 BPE, SentencePiece BPE and Unigram, WordPiece, SuperBPE, GPT-4 BPE. Encoders and trainers. |
 | `tokens/` | The `tokens` command. It compares the tokenizers. |
 | `gguf/` | The GGUF files of llama.cpp: read, write, the tensor types, and the `gguf` command. `gguf/doc.go` has a diagram of the file format. |
+| `prepare/`, `weights/` | The `prepare`, `vocab` and `weights` commands: the data sets, the vocabulary files and the model files, without Python. |
+| `internal/parquet/`, `internal/download/` | A reader of the text columns of Parquet files, and the downloads with a check of the SHA-256. |
 | `train/`, `sample/`, `bench/`, `check/` | The commands. In Go code, use `NewOptions` and `Run`, for example `train.Run(train.NewOptions("shakespeare_char").WithMaxIters(100), gpt.NewExec())`. The name of each package starts with `github.com/thebagchi/jexp/nn/nanogpt_go/`. |
-| `tools/export.py` | Writes the model files, the vocabulary files, the reference files and the GPT-2 token ids. |
+| `tools/export.py` | Writes the reference files and the GPT-2 token ids. It also writes the model files and the vocabulary files, to compare them with those of `weights` and `vocab`. |
+| `tools/parquet_testdata.py`, `tools/ckpt_testdata.py` | Write the test files of `internal/parquet` with pyarrow, and of `weights` with PyTorch. |
 | `tools/bench_torch.py` | The `bench` command in PyTorch. |
 | `tools/gguf_testdata.py` | Writes the reference file of the `gguf` tests with `gguf-py`, the Python package of llama.cpp. |
 | `tools/compare_tokenizers.py` | Trains and evaluates one model for each tokenizer. It needs only Python 3. |
@@ -754,7 +794,7 @@ With one thread and the `schedutil` governor, the program needs up to 24% more t
 | `tools/loopstat/` | Finds the hot loops in a CPU profile and counts the instructions of each loop. |
 | `docs/` | The algorithms as pictures (SVG), with the steps in text. Start at `docs/README.md`. The other pages are in subfolders. |
 | `checks/` | The reference files of the `check` command: JSON text with the settings, the start values and the PyTorch results of a small random model. |
-| `out-*/ckpt.bin`, `vocab/*.bin` | Model files and vocabulary files. `tools/export.py` and `train` make them. |
+| `out-*/ckpt.bin`, `vocab/*.bin` | Model files and vocabulary files. `weights`, `vocab`, `prepare` and `train` make them. |
 | `LICENSE` | The MIT license. |
 
 ## 11. The SIMD generator

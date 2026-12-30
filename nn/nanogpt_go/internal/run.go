@@ -15,9 +15,11 @@ import (
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gguf"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/safe"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/prepare"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/sample"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokens"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/train"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/weights"
 )
 
 // Usage is the help text of the command line.
@@ -32,6 +34,8 @@ import (
 //   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
 //   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
 //   - 2026-12-27 06:00: the Q8 KV cache (--kv-q8)
+//   - 2026-12-30 14:41: the commands prepare and vocab
+//   - 2026-12-30 15:01: the command weights
 const (
 	Usage = `usage: nanogpt_go [--threads=N] [--kernels=NAME] [--int8] [--kv-q8]
                   <command> [arguments]
@@ -66,6 +70,16 @@ commands:
   encode --vocab=FILE --input=FILE --out=FILE [options]
                               change a text file of any size into a token file
                               (options: nanogpt_go encode -h)
+  prepare --dataset=NAME [options]
+                              write a data set (shakespeare_char, shakespeare,
+                              openwebtext) and its vocabulary, as prepare.py
+                              (options: nanogpt_go prepare -h)
+  vocab --gpt2 | --gpt4 | --tokenizer=FILE --out=FILE
+                              write a vocabulary file (options: nanogpt_go vocab -h)
+  weights --gpt2=NAME | --ckpt=FILE --out=FILE
+                              write the model file of GPT-2 (gpt2, gpt2-medium,
+                              gpt2-large, gpt2-xl) or of a nanoGPT ckpt.pt
+                              (options: nanogpt_go weights -h)
 `
 )
 
@@ -129,6 +143,8 @@ func Run(errOut io.Writer, args []string) int {
 // Revisions:
 //   - 2026-12-28 11:00: initial creation (from Run)
 //   - 2026-12-28 12:00: the context
+//   - 2026-12-30 14:41: the commands prepare and vocab
+//   - 2026-12-30 15:01: the command weights
 func Dispatch(ctx context.Context, errOut io.Writer, args []string) int {
 	ex, args, err := GlobalOptions(args)
 	if err != nil {
@@ -149,10 +165,19 @@ func Dispatch(ctx context.Context, errOut io.Writer, args []string) int {
 		"encode": func(ctx context.Context, args []string, _ gpt.Exec) error {
 			return encode.RunArgs(ctx, args)
 		},
-		"gguf":   gguf.RunArgs,
+		"gguf": gguf.RunArgs,
+		"prepare": func(ctx context.Context, args []string, _ gpt.Exec) error {
+			return prepare.RunArgs(ctx, args)
+		},
 		"sample": sample.RunArgs,
 		"tokens": tokens.RunArgs,
 		"train":  train.RunArgs,
+		"vocab": func(ctx context.Context, args []string, _ gpt.Exec) error {
+			return prepare.VocabArgs(ctx, args)
+		},
+		"weights": func(ctx context.Context, args []string, _ gpt.Exec) error {
+			return weights.RunArgs(ctx, args)
+		},
 	}
 
 	run, ok := commands[args[0]]
