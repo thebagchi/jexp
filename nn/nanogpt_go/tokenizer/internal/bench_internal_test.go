@@ -2,7 +2,9 @@ package internal
 
 import (
 	"fmt"
+	"io"
 	"math/rand/v2"
+	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -23,6 +25,17 @@ const (
 	BenchSize   = 1024
 	BenchCopies = 16
 	WideCopies  = 8192
+)
+
+// EnvText is the variable with the path of a large text for BenchmarkEncodeText, for
+// example the first 100 MB of OpenWebText (README, section 5.1); TextBytes is the most
+// bytes that the benchmark reads from it.
+//
+// Revisions:
+//   - 2026-12-30 20:29: initial creation
+const (
+	EnvText   = "NANOGPT_ENCODE_TEXT"
+	TextBytes = 32 << 20
 )
 
 // EntryBytes is the number of bytes of an entry of a PairTable.
@@ -170,6 +183,51 @@ func BenchmarkEncode(b *testing.B) {
 					}
 				}
 			})
+		}
+	}
+}
+
+// BenchmarkEncodeText measures Encoder.AddText with the GPT-2 vocabulary on one goroutine,
+// on the first TextBytes of the text of EnvText: a text with many different words, whose
+// tables do not stay in the caches as those of readme.txt do. It is skipped when EnvText is
+// not set.
+//
+// Revisions:
+//   - 2026-12-30 20:29: initial creation
+func BenchmarkEncodeText(b *testing.B) {
+	path := os.Getenv(EnvText)
+	if path == "" {
+		b.Skip(EnvText + " is not set")
+	}
+
+	bpe, err := NewBPE(Gpt2(b))
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	f, err := os.Open(path) //nolint:gosec // the text of the benchmark
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	raw, err := io.ReadAll(io.LimitReader(f, TextBytes))
+	_ = f.Close()
+
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	var (
+		text = string(raw)
+		ids  = make([]int32, 0, len(text)/TokenBytes)
+	)
+
+	b.SetBytes(int64(len(text)))
+
+	for b.Loop() {
+		e := bpe.NewEncoder(ids[:0])
+		if err := e.AddText(text); err != nil {
+			b.Fatal(err)
 		}
 	}
 }

@@ -238,58 +238,131 @@ type WordKey struct {
 	n      int
 }
 
-// WordEntry is an entry of WordTable: the key and the token id. An empty entry has the
-// length 0.
+// ShortEntry is an entry of WordTable for a key of at most WordBytes bytes: the bytes of
+// the key and meta, its length and its token id (MetaOf). An empty entry has meta 0.
 //
 // Revisions:
-//   - 2026-12-16 23:44: initial creation
-type WordEntry struct {
-	key WordKey
-	id  int32
+//   - 2026-12-30 20:29: initial creation (from WordEntry)
+type ShortEntry struct {
+	lo   uint64
+	meta uint64
 }
 
-// WordTable gives the token of a piece of at most MaxWord bytes.
+// LongEntry is an entry of WordTable for a key of WordBytes+1 to MaxWord bytes.
+//
+// Revisions:
+//   - 2026-12-30 20:29: initial creation (from WordEntry)
+type LongEntry struct {
+	lo, hi uint64
+	meta   uint64
+}
+
+// MetaShift is the position of the length of a key in the meta of an entry.
+//
+// Revisions:
+//   - 2026-12-30 20:29: initial creation
+const (
+	MetaShift = 32
+)
+
+// MetaOf gives the meta of an entry: the length n of the key (1 or more, thus the meta of
+// an entry is never 0) and the token id.
+//
+// Revisions:
+//   - 2026-12-30 20:29: initial creation
+func MetaOf(n int, id int32) uint64 {
+	return uint64(n)<<MetaShift | uint64(uint32(id)) //nolint:gosec // 0 < n <= MaxWord, id>=0
+}
+
+// WordTable gives the token of a piece of at most MaxWord bytes. The keys of at most
+// WordBytes bytes (most of the pieces of a text) are in short, with 16 bytes for each
+// entry, the longer ones in long. Thus the table of most lookups is half as large as one
+// table of all keys, and it stays in the caches of the CPU.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-30 20:29: a table of the short keys and one of the long keys
 type WordTable struct {
-	entries []WordEntry
-	mask    uint64
-	shift   int
+	short []ShortEntry
+	long  []LongEntry
+	smask uint64
+	lmask uint64
+	sbits int
+	lbits int
 }
 
 // NewWordTable makes the table of the tokens; the id of a token is its position. It
-// leaves out the tokens with more than MaxWord bytes.
+// leaves out the tokens with more than MaxWord bytes. If two tokens have the same bytes,
+// it keeps the last one.
+//
+// Benchmark: BenchmarkNewVocab.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-30 20:29: a table of the short keys and one of the long keys
 func NewWordTable(tokens [][]byte) WordTable {
+	var nshort, nlong int
+
+	for _, tok := range tokens {
+		switch n := len(tok); {
+		case n > 0 && n <= WordBytes:
+			nshort++
+		case n > WordBytes && n <= MaxWord:
+			nlong++
+		}
+	}
+
 	var (
-		size = TableBits(len(tokens))
-		t    = WordTable{
-			entries: make([]WordEntry, 1<<size),
-			mask:    1<<size - 1,
-			shift:   bits.UintSize - size,
+		sbits = TableBits(nshort)
+		lbits = TableBits(nlong)
+		t     = WordTable{
+			short: make([]ShortEntry, 1<<sbits),
+			long:  make([]LongEntry, 1<<lbits),
+			smask: 1<<sbits - 1,
+			lmask: 1<<lbits - 1,
+			sbits: bits.UintSize - sbits,
+			lbits: bits.UintSize - lbits,
 		}
 	)
 
 	for id, tok := range tokens {
-		if len(tok) == 0 || len(tok) > MaxWord {
-			continue
+		if len(tok) > 0 && len(tok) <= MaxWord {
+			t.Put(KeyOf(string(tok), 0, len(tok)), int32(id))
 		}
-
-		key := KeyOf(string(tok), 0, len(tok))
-
-		i := key.Hash() >> t.shift
-		for t.entries[i].key.n != 0 && t.entries[i].key != key {
-			i = (i + 1) & t.mask
-		}
-
-		t.entries[i] = WordEntry{key: key, id: int32(id)}
 	}
 
 	return t
+}
+
+// Put puts the token id of a key into the table, in place of an earlier id of the key.
+//
+// Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-30 20:29: initial creation (from NewWordTable)
+func (t *WordTable) Put(key WordKey, id int32) {
+	meta := MetaOf(key.n, id)
+
+	if key.n <= WordBytes {
+		i := key.Hash() >> t.sbits
+		for t.short[i].meta != 0 && (t.short[i].lo != key.lo ||
+			t.short[i].meta>>MetaShift != meta>>MetaShift) {
+			i = (i + 1) & t.smask
+		}
+
+		t.short[i] = ShortEntry{lo: key.lo, meta: meta}
+
+		return
+	}
+
+	i := key.Hash() >> t.lbits
+	for t.long[i].meta != 0 && (t.long[i].lo != key.lo || t.long[i].hi != key.hi ||
+		t.long[i].meta>>MetaShift != meta>>MetaShift) {
+		i = (i + 1) & t.lmask
+	}
+
+	t.long[i] = LongEntry{lo: key.lo, hi: key.hi, meta: meta}
 }
 
 // HashFold is the shift that brings the best bits of a product to the low half.
@@ -315,14 +388,53 @@ func (k *WordKey) Hash() uint64 {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-30 20:29: a table of the short keys and one of the long keys
 func (t *WordTable) Find(key WordKey) (int32, bool) {
-	for i := key.Hash() >> t.shift; ; i = (i + 1) & t.mask {
-		e := &t.entries[i]
-		if e.key == key {
-			return e.id, true
+	if key.n <= WordBytes {
+		return t.FindShort(key)
+	}
+
+	return t.FindLong(key)
+}
+
+// FindShort is Find for a key of at most WordBytes bytes. An entry with the bytes of the key
+// and its length has meta>>MetaShift == n; the XOR of the two is then below 2^MetaShift.
+//
+// Benchmark: BenchmarkWordTable.
+//
+// Revisions:
+//   - 2026-12-30 20:29: initial creation
+func (t *WordTable) FindShort(key WordKey) (int32, bool) {
+	want := uint64(key.n) << MetaShift //nolint:gosec // 0 < n <= WordBytes
+
+	for i := key.Hash() >> t.sbits; ; i = (i + 1) & t.smask {
+		e := &t.short[i]
+		if e.lo == key.lo && e.meta^want < 1<<MetaShift {
+			return int32(uint32(e.meta)), true //nolint:gosec // an id of the table
 		}
 
-		if e.key.n == 0 {
+		if e.meta == 0 {
+			return 0, false
+		}
+	}
+}
+
+// FindLong is Find for a key of WordBytes+1 to MaxWord bytes.
+//
+// Benchmark: BenchmarkWordTable.
+//
+// Revisions:
+//   - 2026-12-30 20:29: initial creation
+func (t *WordTable) FindLong(key WordKey) (int32, bool) {
+	want := uint64(key.n) << MetaShift //nolint:gosec // WordBytes < n <= MaxWord
+
+	for i := key.Hash() >> t.lbits; ; i = (i + 1) & t.lmask {
+		e := &t.long[i]
+		if e.lo == key.lo && e.hi == key.hi && e.meta^want < 1<<MetaShift {
+			return int32(uint32(e.meta)), true //nolint:gosec // an id of the table
+		}
+
+		if e.meta == 0 {
 			return 0, false
 		}
 	}

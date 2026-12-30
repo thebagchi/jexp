@@ -17,6 +17,7 @@ import (
 	"fmt"
 	"math"
 	"strings"
+	"sync"
 	"unicode/utf8"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
@@ -72,11 +73,13 @@ const (
 )
 
 // BPE has the tables of byte pair encoding for a vocabulary. They do not change, thus more
-// than one goroutine can use them.
+// than one goroutine can use them. pieces has the caches of the encoders (cache.go), one
+// for each goroutine; it is nil until the tables are complete.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-20 21:44: split text with wide characters faster
+//   - 2026-12-30 20:29: the caches of the pieces
 type BPE struct {
 	bytes   [ByteValues]int32
 	pairs   PairTable
@@ -86,6 +89,7 @@ type BPE struct {
 	rule    Rule
 	kernels *algo.Kernels
 	classes func() *RuneClasses
+	pieces  *sync.Pool
 }
 
 // Merge is a pair of tokens that the encoder can join: the two token ids, and the id of the
@@ -97,17 +101,20 @@ type Merge struct {
 	left, right, made int32
 }
 
-// Encoder does one call of BPE.Append: the result, and the tokens of the current piece
-// with the rank of each pair (token i with token i+1).
+// Encoder does one call of BPE.Append: the result, the tokens of the current piece with
+// the rank of each pair (token i with token i+1), and the cache of the pieces (nil until
+// the first piece that is not one token).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-30 20:29: the cache of the pieces
 type Encoder struct {
 	bpe   *BPE
 	split *Splitter
 	out   []int32
 	ids   []int32
 	ranks []int32
+	cache *PieceCache
 }
 
 // NewBPE makes the tables of a vocabulary, with the best kernel set of this CPU.
@@ -133,11 +140,14 @@ func NewBPE(v *Vocab) (*BPE, error) {
 		rule:    RuleOf(v.kind),
 		kernels: algo.AllKernels()[0],
 		classes: LazyClasses(),
+		pieces:  nil,
 	}
 
 	if p.chars {
 		p.KeepReachable(v)
 	}
+
+	p.pieces = NewCachePool() // after KeepReachable: the tables do not change any more
 
 	return p, nil
 }
@@ -254,6 +264,38 @@ func (p *BPE) NewEncoder(ids []int32) *Encoder {
 		out:   ids,
 		ids:   nil,
 		ranks: nil,
+		cache: nil,
+	}
+}
+
+// Cache gives the cache of the pieces of e, from the pool of the BPE; nil while the BPE is
+// not complete.
+//
+// Revisions:
+//   - 2026-12-30 20:29: initial creation
+func (e *Encoder) Cache() *PieceCache {
+	if e.cache == nil && e.bpe.pieces != nil {
+		e.cache, _ = e.bpe.pieces.Get().(*PieceCache)
+	}
+
+	return e.cache
+}
+
+// Release gives the cache of e back to the pool of the BPE, for the next encoder. Call it
+// when e has done its work; an encoder that does not call it only makes the next one take a
+// new cache.
+//
+// Example:
+//
+//	e := p.NewEncoder(ids)
+//	defer e.Release()
+//
+// Revisions:
+//   - 2026-12-30 20:29: initial creation
+func (e *Encoder) Release() {
+	if e.cache != nil {
+		e.bpe.pieces.Put(e.cache)
+		e.cache = nil
 	}
 }
 
@@ -261,8 +303,10 @@ func (p *BPE) NewEncoder(ids []int32) *Encoder {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-30 20:29: give the cache of the pieces back
 func (p *BPE) Append(ids []int32, text string) ([]int32, error) {
 	e := p.NewEncoder(ids)
+	defer e.Release()
 
 	end, special := p.long[EndOfText]
 
@@ -339,7 +383,37 @@ func (p *BPE) FindWord(text string, at, end int) (int32, bool) {
 	return id, ok
 }
 
-// AddPiece adds the token ids of a piece that is not one token. It starts with one token
+// AddPiece adds the token ids of a piece that is not one token: from the cache of e, else
+// with MergePiece, and then it keeps them in the cache.
+//
+// Revisions:
+//   - 2026-12-30 20:29: initial creation (from MergePiece)
+func (e *Encoder) AddPiece(piece string) error {
+	c := e.Cache()
+	if c == nil || len(piece) > CacheText {
+		return e.MergePiece(piece)
+	}
+
+	slot := c.Slot(piece)
+
+	out, ok := slot.Find(e.out, piece)
+	if ok {
+		e.out = out
+
+		return nil
+	}
+
+	start := len(e.out)
+	if err := e.MergePiece(piece); err != nil {
+		return err
+	}
+
+	slot.Keep(piece, e.out[start:])
+
+	return nil
+}
+
+// MergePiece adds the token ids of a piece that is not one token. It starts with one token
 // for each byte (or character), and joins the pair with the lowest rank (the first one, if
 // some are equal) until no pair is a token.
 //
@@ -349,7 +423,8 @@ func (p *BPE) FindWord(text string, at, end int) (int32, bool) {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
-func (e *Encoder) AddPiece(piece string) error {
+//   - 2026-12-30 20:29: AddPiece calls it after the cache
+func (e *Encoder) MergePiece(piece string) error {
 	e.ids = e.ids[:0]
 
 	for i := 0; i < len(piece); {

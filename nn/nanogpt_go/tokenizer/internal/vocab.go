@@ -527,6 +527,7 @@ func (v *Vocab) Encode(text string) ([]int32, error) {
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2026-12-30 20:29: give the cache of the pieces back
 func (v *Vocab) EncodeOrdinary(text string) ([]int32, error) {
 	if v == nil || v.model == nil {
 		return nil, ErrEmpty
@@ -540,6 +541,8 @@ func (v *Vocab) EncodeOrdinary(text string) ([]int32, error) {
 	}
 
 	e := p.NewEncoder(ids)
+	defer e.Release()
+
 	if err := e.AddText(text); err != nil {
 		return nil, err
 	}

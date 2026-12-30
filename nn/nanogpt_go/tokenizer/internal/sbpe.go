@@ -197,12 +197,16 @@ func (p *SuperBPE) NewEncoder(ids []int32) *SuperEncoder {
 //
 // Revisions:
 //   - 2026-12-18 00:17: initial creation
+//   - 2026-12-30 20:29: give the caches of the pieces back
 func (p *SuperBPE) Append(ids []int32, text string) ([]int32, error) {
 	if text == "" {
 		return ids, nil
 	}
 
 	e := p.NewEncoder(ids)
+	defer e.words.Release()
+	defer e.super.Release()
+
 	if err := e.AddWords(text); err != nil {
 		return nil, err
 	}
