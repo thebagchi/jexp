@@ -336,6 +336,24 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $64
         SSE_MM_ADD_PS_VEX(x, x, LANE_TMPX)      /* x   = the 4 sums           */
 #define F_STORE4(m, x)     SSE_MM_STOREU_PS_VEX(m, x)                // m = the 4 lanes of x
 
+// The macros of the narrow kernel (narrow.h). U16_STORE2 changes a; I_HOR uses LANE_ITMPX.
+// m = the low 16 bits of the int32 lanes of a, then of b, 32 bytes (exact for 0..65535;
+// unsigned saturation for other values); mh is not used
+#define U16_STORE2(m, mh, a, b)                                                  \
+        AVX2_MM256_PACKUS_EPI32(a, a, b)        /* 16-bit values, by halves   */ \
+        AVX2_MM256_PERMUTE4X64_EPI64(a, a, 0xd8) /* the halves in order       */ \
+        F_MOV(m, a)                             /* m   = the 16 values        */
+
+// x = the OR of the lanes of y in lane 0 of x (x is the low half of y)
+#define I_HOR(x, y)                                                              \
+        AVX2_MM256_EXTRACTI128_SI256(LANE_ITMPX, y, 1) /* t1 = the high half  */ \
+        SSE2_MM_OR_SI128_VEX(x, x, LANE_ITMPX)  /* x   = OR of the halves     */ \
+        SSE2_MM_SHUFFLE_EPI32_VEX(LANE_ITMPX, x, 0x4e) /* t1 = pairs swapped  */ \
+        SSE2_MM_OR_SI128_VEX(x, x, LANE_ITMPX)  /* x   = OR of the pairs      */ \
+        SSE2_MM_SHUFFLE_EPI32_VEX(LANE_ITMPX, x, 0xb1) /* t1 = lanes swapped  */ \
+        SSE2_MM_OR_SI128_VEX(x, x, LANE_ITMPX)  /* x   = the OR               */
+#define I_LANE0(r, x)      SSE2_MM_CVTSI128_SI32_VEX(r, x)           // r = lane 0 of x (32 bits)
+
 // The steps of LANE_BYTES in 128, 64 and 32 bytes: m(0), m(1) ...
 #define LANE_STEPS128(m) \
         m(0)             \

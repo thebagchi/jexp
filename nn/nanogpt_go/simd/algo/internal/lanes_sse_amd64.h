@@ -578,6 +578,27 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $48
         SSE_MM_ADD_PS(a0, LANE_TMP)        /* a0  = the 4 sums               */
 #define F_STORE4(m, x)         SSE_MM_STOREU_PS(m, x)                          // m = the 4 lanes of x
 
+// The macros of the narrow kernel (narrow.h). U16_STORE2 changes a and b; I_HOR uses
+// LANE_ITMP.
+// m = the low 16 bits of the int32 lanes of a, then of b, 16 bytes: the shifts make each
+// lane the int16 value of its low 16 bits, then the signed saturation of PACKSSDW keeps
+// all of them (exact for all values); mh is not used
+#define U16_STORE2(m, mh, a, b)                                                 \
+        SSE2_MM_SLLI_EPI32(a, 16)          /* the low half of a at the top   */ \
+        SSE2_MM_SRAI_EPI32(a, 16)          /* a   = int16(a) in each lane    */ \
+        SSE2_MM_SLLI_EPI32(b, 16)          /* the low half of b at the top   */ \
+        SSE2_MM_SRAI_EPI32(b, 16)          /* b   = int16(b) in each lane    */ \
+        SSE2_MM_PACKS_EPI32(a, b)          /* a   = the 8 16-bit values      */ \
+        MOVOU a, m                         /* m   = a                        */
+
+// x = the OR of the lanes of y in all lanes (x is y)
+#define I_HOR(x, y)                                                             \
+        SSE2_MM_SHUFFLE_EPI32(LANE_ITMP, x, 0x4e) /* t1 = the pairs swapped  */ \
+        SSE2_MM_OR_SI128(x, LANE_ITMP)     /* x   = OR of the pairs          */ \
+        SSE2_MM_SHUFFLE_EPI32(LANE_ITMP, x, 0xb1) /* t1 = the lanes swapped  */ \
+        SSE2_MM_OR_SI128(x, LANE_ITMP)     /* x   = the OR                   */
+#define I_LANE0(r, x)          SSE2_MM_CVTSI128_SI32(r, x)                     // r = lane 0 of x (32 bits)
+
 // The steps of LANE_BYTES in 128, 64 and 32 bytes: m(0), m(1) ...
 #define LANE_STEPS128(m) \
         m(0)             \

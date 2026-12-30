@@ -336,6 +336,24 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $128
         SSE_MM_ADD_PS_VEX(x, x, LANE_TMPX)      /* x   = the 4 sums                */
 #define F_STORE4(m, x)     SSE_MM_STOREU_PS_VEX(m, x)                // m = the 4 lanes of x
 
+// The macros of the narrow kernel (narrow.h). I_HOR uses LANE_ITMP and changes y.
+// m = the low 16 bits of the int32 lanes of a (32 bytes), mh = those of b (m + 32)
+#define U16_STORE2(m, mh, a, b)                                                  \
+        AVX512F_MM512_CVTEPI32_EPI16(m, a)      /* m   = the low halves of a  */ \
+        AVX512F_MM512_CVTEPI32_EPI16(mh, b)     /* mh  = the low halves of b  */
+
+// x = the OR of the lanes of y in lane 0 of x (x is the low part of y)
+#define I_HOR(x, y)                                                                 \
+        AVX512F_MM512_SHUFFLE_I64X2(LANE_ITMP, y, y, 0x4e) /* t = halves swapped */ \
+        AVX512F_MM512_OR_SI512(y, y, LANE_ITMP) /* y  = OR of the halves      */    \
+        AVX512F_MM512_SHUFFLE_I64X2(LANE_ITMP, y, y, 0xb1) /* t = 128s swapped */   \
+        AVX512F_MM512_OR_SI512(y, y, LANE_ITMP) /* y  = OR of the quarters    */    \
+        AVX512F_MM512_SHUFFLE_EPI32(LANE_ITMP, y, 0x4e) /* t = pairs swapped */     \
+        AVX512F_MM512_OR_SI512(y, y, LANE_ITMP) /* y  = OR of the pairs       */    \
+        AVX512F_MM512_SHUFFLE_EPI32(LANE_ITMP, y, 0xb1) /* t = lanes swapped */     \
+        AVX512F_MM512_OR_SI512(y, y, LANE_ITMP) /* y  = the OR                */
+#define I_LANE0(r, x)      SSE2_MM_CVTSI128_SI32_VEX(r, x)           // r = lane 0 of x (32 bits)
+
 // The steps of LANE_BYTES in 128 and 64 bytes: m(0), m(1) ...
 #define LANE_STEPS128(m) \
         m(0)             \

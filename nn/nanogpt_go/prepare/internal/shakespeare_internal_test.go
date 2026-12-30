@@ -7,10 +7,12 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
 // EnvRef is the variable with the folder of the reference files of TestReference: the
@@ -81,22 +83,41 @@ func TestCharTokens(t *testing.T) {
 	}
 }
 
-// TestAppendTokens checks AppendTokens: little-endian uint16, ErrData below 0 and above
-// 65535.
+// TestAppendTokens checks AppendTokens with each kernel set: little-endian uint16 after
+// the bytes of dst, a long list (the loop of the kernel), ErrData with the id below 0 and
+// above 65535.
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2026-12-30 18:32: each kernel set, the bytes of dst, a long list
 func TestAppendTokens(t *testing.T) {
 	t.Parallel()
 
-	got := must.Get(AppendTokens(nil, []int32{1, 258, 65535})).Of(t)
-	if !bytes.Equal(got, []byte{1, 0, 2, 1, 255, 255}) {
-		t.Errorf("%v", got)
+	long := make([]int32, 100)
+	for i := range long {
+		long[i] = int32(655 * i)
 	}
 
-	for _, id := range []int32{-1, 65536} {
-		if _, err := AppendTokens(nil, []int32{id}); !errors.Is(err, ErrData) {
-			t.Errorf("%d: %v, want ErrData", id, err)
+	for _, k := range algo.AllKernels() {
+		got := must.Get(AppendTokens(k, []byte{7}, []int32{1, 258, 65535})).Of(t)
+		if !bytes.Equal(got, []byte{7, 1, 0, 2, 1, 255, 255}) {
+			t.Errorf("%s: %v", k.Name(), got)
+		}
+
+		got = must.Get(AppendTokens(k, nil, long)).Of(t)
+		if len(got) != 200 || got[198] != 0x4d || got[199] != 0xfd { // 655*99 = 0xfd4d
+			t.Errorf("%s: long list %v", k.Name(), got[190:])
+		}
+
+		for _, id := range []int32{-1, 65536} {
+			var (
+				_, err = AppendTokens(k, nil, append(long[:50:50], id))
+				text   = strconv.Itoa(int(id))
+			)
+
+			if !errors.Is(err, ErrData) || !strings.Contains(err.Error(), text) {
+				t.Errorf("%s, %d: %v, want ErrData with the id", k.Name(), id, err)
+			}
 		}
 	}
 }
@@ -288,10 +309,12 @@ func BenchmarkCharTokens(b *testing.B) {
 	}
 }
 
-// BenchmarkAppendTokens measures AppendTokens on 64 Ki token ids.
+// BenchmarkAppendTokens measures AppendTokens on 64 Ki token ids, with the best kernel
+// set.
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2026-12-30 18:32: the NarrowU16 kernel
 func BenchmarkAppendTokens(b *testing.B) {
 	var (
 		ids = make([]int32, 1<<16)
@@ -304,7 +327,9 @@ func BenchmarkAppendTokens(b *testing.B) {
 
 	b.SetBytes(int64(len(dst)))
 
+	k := algo.AllKernels()[0]
+
 	for b.Loop() {
-		_ = must.Get(AppendTokens(dst[:0], ids)).Of(b)
+		_ = must.Get(AppendTokens(k, dst[:0], ids)).Of(b)
 	}
 }

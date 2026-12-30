@@ -186,6 +186,7 @@ func SimdKernels() []*Kernels {
 //   - 2026-12-25 15:00: the PackColumns kernel with AVX-512 (packcols.h)
 //   - 2026-12-26 05:00: the float16 kernels of the KV cache with AVX-512 (half.h)
 //   - 2026-12-27 00:30: the float16 kernels of all rows of a head
+//   - 2026-12-30 18:32: the NarrowU16 kernel of the token files
 func AVX512Kernels() *Kernels {
 	k := AVX2Kernels()
 	k.name = "avx512"
@@ -213,6 +214,7 @@ func AVX512Kernels() *Kernels {
 	k.softmaxGrad = SoftmaxGradAVX512
 	k.expScores = ExpScoresAVX512
 	k.packColumns = PackColumnsAVX512
+	k.narrowU16 = NarrowU16AVX512
 
 	return k
 }
@@ -237,6 +239,7 @@ func AVX512Kernels() *Kernels {
 //   - 2026-12-25 21:00: readsA as a bool
 //   - 2026-12-26 05:00: the float16 kernels of the KV cache (half_avx2_amd64.s)
 //   - 2026-12-27 00:30: the float16 kernels of all rows of a head
+//   - 2026-12-30 18:32: the NarrowU16 kernel of the token files
 func AVX2Kernels() *Kernels {
 	return &Kernels{
 		name:         "avx2",
@@ -280,6 +283,7 @@ func AVX2Kernels() *Kernels {
 		encodeh:      EncodeHalfAVX2,
 		halfRows:     true,
 		axpyrq8:      AxpyRowsQ8AVX2,
+		narrowU16:    NarrowU16AVX2,
 	}
 }
 
@@ -303,6 +307,7 @@ func AVX2Kernels() *Kernels {
 //   - 2026-12-25 21:00: readsA as a bool
 //   - 2026-12-26 05:00: the float16 kernels of the KV cache (half_sse_amd64.s)
 //   - 2026-12-27 00:30: the float16 kernels of all rows of a head
+//   - 2026-12-30 18:32: the NarrowU16 kernel of the token files
 func SSEKernels() *Kernels {
 	return &Kernels{
 		name:         "sse",
@@ -346,6 +351,7 @@ func SSEKernels() *Kernels {
 		encodeh:      EncodeHalfSSE,
 		halfRows:     true,
 		axpyrq8:      AxpyRowsQ8SSE,
+		narrowU16:    NarrowU16SSE,
 	}
 }
 

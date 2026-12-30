@@ -17,6 +17,7 @@ import (
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/parquet"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/safe"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -86,15 +87,17 @@ type Counts struct {
 	val   int64
 }
 
-// OWTWork is the work of PrepareOWT: the options, the GPT-2 vocabulary and the folder of
-// the data set.
+// OWTWork is the work of PrepareOWT: the options, the GPT-2 vocabulary, the folder of the
+// data set and the kernel set of the token files (AppendTokens).
 //
 // Revisions:
 //   - 2026-12-30 15:01: initial creation
+//   - 2026-12-30 18:32: the kernels
 type OWTWork struct {
-	opt   *Options
-	vocab *tokenizer.Vocab
-	dir   string
+	opt     *Options
+	vocab   *tokenizer.Vocab
+	dir     string
+	kernels *algo.Kernels
 }
 
 // FileJob encodes the documents of one Parquet file: the work, the file, its index in the
@@ -142,6 +145,7 @@ type Batch struct {
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
 //   - 2026-12-30 15:01: the data set, as prepare_by_file.py
+//   - 2026-12-30 18:32: the kernels of the token files
 func PrepareOWT(ctx context.Context, o *Options) error {
 	dir, err := DataDir(o)
 	if err != nil {
@@ -169,7 +173,7 @@ func PrepareOWT(ctx context.Context, o *Options) error {
 	for _, i := range todo {
 		if err := PrepareFile(
 			ctx,
-			OWTWork{opt: o, vocab: v, dir: dir},
+			OWTWork{opt: o, vocab: v, dir: dir, kernels: algo.AllKernels()[0]},
 			&st,
 			i,
 		); err != nil {
@@ -659,13 +663,14 @@ func NewBatch(n int) Batch {
 //
 // Revisions:
 //   - 2026-12-30 15:01: initial creation
+//   - 2026-12-30 18:32: the kernels of the work (EncodeBatch)
 func (j FileJob) Work(ctx context.Context, in <-chan Batch, out chan<- Batch, slot *safe.Slot) {
 	defer close(out)
 	defer slot.Catch()
 
 	for b := range in {
 		if b.err == nil {
-			b.err = EncodeBatch(j.work.vocab, &b)
+			b.err = EncodeBatch(j.work.kernels, j.work.vocab, &b)
 		}
 
 		select {
@@ -678,13 +683,14 @@ func (j FileJob) Work(ctx context.Context, in <-chan Batch, out chan<- Batch, sl
 
 // EncodeBatch encodes the texts of b as encode_ordinary of tiktoken, adds an end-of-text
 // token after each and puts the tokens into b.train or b.val, as b.picks tells. It drops
-// the texts.
+// the texts. The kernels k write the token ids (AppendTokens).
 //
 // Benchmark: BenchmarkEncodeBatch.
 //
 // Revisions:
 //   - 2026-12-30 15:01: initial creation
-func EncodeBatch(v *tokenizer.Vocab, b *Batch) error {
+//   - 2026-12-30 18:32: the NarrowU16 kernel of k
+func EncodeBatch(k *algo.Kernels, v *tokenizer.Vocab, b *Batch) error {
 	for i, text := range b.texts {
 		ids, err := v.EncodeOrdinary(text)
 		if err != nil {
@@ -694,9 +700,9 @@ func EncodeBatch(v *tokenizer.Vocab, b *Batch) error {
 		ids = append(ids, GPT2EndOfText)
 
 		if b.picks[i] {
-			b.val, err = AppendTokens(b.val, ids)
+			b.val, err = AppendTokens(k, b.val, ids)
 		} else {
-			b.train, err = AppendTokens(b.train, ids)
+			b.train, err = AppendTokens(k, b.train, ids)
 		}
 
 		if err != nil {

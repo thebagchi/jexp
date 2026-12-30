@@ -10,7 +10,6 @@ import (
 	"bufio"
 	"bytes"
 	"context"
-	"encoding/binary"
 	"errors"
 	"flag"
 	"fmt"
@@ -22,6 +21,7 @@ import (
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/safe"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -82,12 +82,15 @@ const (
 	FileMode = 0o644
 )
 
-// ErrOption is the error for a value that is not correct.
+// ErrOption is the error for a value that is not correct; ErrRange for a token id that is
+// not a uint16.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
+//   - 2026-12-30 18:32: ErrRange
 var (
 	ErrOption = errors.New("bad option")
+	ErrRange  = errors.New("token id out of range")
 )
 
 // EmptyLine is the end of a document in the text files of tools/export.py text.
@@ -412,13 +415,16 @@ func (j Job) Split(ctx context.Context, ins []chan Piece, slot *safe.Slot) {
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-28 11:00: a panic goes to slot
+//   - 2026-12-30 18:32: the NarrowU16 kernel (EncodePart)
 func (j Job) Work(ctx context.Context, in <-chan Piece, out chan<- Piece, slot *safe.Slot) {
 	defer close(out)
 	defer slot.Catch()
 
+	k := algo.AllKernels()[0]
+
 	for p := range in {
 		if p.err == nil {
-			p.raw, p.tokens, p.err = EncodePart(j.vocab, p.text)
+			p.raw, p.tokens, p.err = EncodePart(k, j.vocab, p.text)
 			p.text = ""
 		}
 
@@ -535,23 +541,25 @@ func CutPoint(b []byte) int {
 	return len(b)
 }
 
-// EncodePart gives the token ids of a text as uint16 values, and the number of tokens.
+// EncodePart gives the token ids of a text as uint16 values (the NarrowU16 kernel of k),
+// and the number of tokens. Run checks that the vocabulary has at most MaxTokens tokens;
+// an id out of 0..65535 is ErrRange.
 //
 // Benchmark: BenchmarkEncode.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
-func EncodePart(vocab *tokenizer.Vocab, text string) ([]byte, int, error) {
+//   - 2026-12-30 18:32: the NarrowU16 kernel
+func EncodePart(k *algo.Kernels, vocab *tokenizer.Vocab, text string) ([]byte, int, error) {
 	ids, err := vocab.Encode(text)
 	if err != nil {
 		return nil, 0, fmt.Errorf("encode: %w", err)
 	}
 
-	raw := make([]byte, 0, TokenBytes*len(ids))
-	for _, id := range ids {
-		//nolint:gosec // Run checks that the vocabulary has at most MaxTokens tokens
-		raw = binary.LittleEndian.AppendUint16(raw, uint16(id))
+	raw := make([]byte, TokenBytes*len(ids))
+	if !k.NarrowU16(raw, ids) {
+		return nil, 0, fmt.Errorf("%w: a token id is not a uint16", ErrRange)
 	}
 
 	return raw, len(ids), nil

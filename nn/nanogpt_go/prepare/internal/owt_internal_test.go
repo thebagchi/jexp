@@ -14,6 +14,7 @@ import (
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/parquet"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -183,6 +184,7 @@ func TestRemoveDownload(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-30 15:01: initial creation
+//   - 2026-12-30 18:32: the kernels (AppendTokens)
 func TestEncodeBatch(t *testing.T) {
 	t.Parallel()
 
@@ -192,7 +194,7 @@ func TestEncodeBatch(t *testing.T) {
 	)
 
 	b.texts, b.picks = []string{"ab", "c", "ba"}, []bool{false, true, false}
-	must.OK(t, EncodeBatch(v, &b))
+	must.OK(t, EncodeBatch(algo.AllKernels()[0], v, &b))
 
 	var (
 		eot   = []byte{GPT2EndOfText & 0xff, GPT2EndOfText >> 8}
@@ -209,7 +211,7 @@ func TestEncodeBatch(t *testing.T) {
 	b = NewBatch(1)
 	b.texts, b.picks = []string{"x"}, []bool{false}
 
-	if err := EncodeBatch(v, &b); err == nil {
+	if err := EncodeBatch(algo.AllKernels()[0], v, &b); err == nil {
 		t.Error("a character that is not in the vocabulary: no error")
 	}
 }
@@ -221,6 +223,7 @@ func TestEncodeBatch(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-30 15:01: initial creation
+//   - 2026-12-30 18:32: the kernels (AppendTokens)
 func TestFileJob(t *testing.T) {
 	t.Parallel()
 
@@ -234,8 +237,8 @@ func TestFileJob(t *testing.T) {
 		o             = NewOptions(DatasetOWT).WithThreads(3).WithLog(nil)
 		got           [2]bytes.Buffer
 		j             = FileJob{
-			work: OWTWork{opt: &o, vocab: v, dir: ""}, file: p,
-			index: index, batch: 2, train: &got[0], val: &got[1],
+			work: WorkOf(&o, v, ""), file: p, index: index, batch: 2, train: &got[0],
+			val: &got[1],
 		}
 	)
 
@@ -251,6 +254,16 @@ func TestFileJob(t *testing.T) {
 	if _, err := j.Encode(must.Canceled(t)); !errors.Is(err, must.ErrStop) {
 		t.Errorf("stopped: %v, want ErrStop", err)
 	}
+}
+
+// WorkOf gives the work of the tests: o, v, the folder dir and the best kernel set.
+//
+// No benchmark: a test helper.
+//
+// Revisions:
+//   - 2026-12-30 18:32: initial creation
+func WorkOf(o *Options, v *tokenizer.Vocab, dir string) OWTWork {
+	return OWTWork{opt: o, vocab: v, dir: dir, kernels: algo.AllKernels()[0]}
 }
 
 // TextList gives the texts of the Parquet test file.
@@ -293,6 +306,7 @@ func ValIndex(n int) int {
 //
 // Revisions:
 //   - 2026-12-30 15:01: initial creation
+//   - 2026-12-30 18:32: AppendTokens with the go kernels
 func PlainSplit(tb testing.TB, v *tokenizer.Vocab, texts []string, index int) ([]byte,
 	[]byte, Counts,
 ) {
@@ -300,20 +314,21 @@ func PlainSplit(tb testing.TB, v *tokenizer.Vocab, texts []string, index int) ([
 
 	var (
 		rng        = SplitRNG(index)
+		k          = algo.GoKernels()
 		train, val []byte
 		c          Counts
 	)
 
 	for _, text := range texts {
-		ids := append(must.Get(v.EncodeOrdinary(text)).Of(tb), GPT2EndOfText)
+		var (
+			ids = append(must.Get(v.EncodeOrdinary(text)).Of(tb), GPT2EndOfText)
+			n   = int64(len(ids))
+		)
+
 		if rng.Random() < OWTValPart {
-			val, c.val = must.Get(AppendTokens(val, ids)).Of(tb), c.val+int64(len(ids))
+			val, c.val = must.Get(AppendTokens(k, val, ids)).Of(tb), c.val+n
 		} else {
-			train, c.train = must.Get(AppendTokens(train, ids)).
-				Of(tb),
-				c.train+int64(
-					len(ids),
-				)
+			train, c.train = must.Get(AppendTokens(k, train, ids)).Of(tb), c.train+n
 		}
 
 		c.docs, c.bytes = c.docs+1, c.bytes+int64(len(text))
@@ -328,6 +343,7 @@ func PlainSplit(tb testing.TB, v *tokenizer.Vocab, texts []string, index int) ([
 //
 // Revisions:
 //   - 2026-12-30 15:01: initial creation
+//   - 2026-12-30 18:32: the kernels (AppendTokens)
 func TestOWTReference(t *testing.T) {
 	t.Parallel()
 
@@ -345,8 +361,7 @@ func TestOWTReference(t *testing.T) {
 		dir = t.TempDir()
 		o   = NewOptions(DatasetOWT).WithLog(os.Stdout)
 		v   = must.Get(tokenizer.LoadVocab(gpt2)).Of(t)
-		c   = must.Get(AppendFile(t.Context(), OWTWork{opt: &o, vocab: v, dir: dir}, path,
-			0)).Of(t)
+		c   = must.Get(AppendFile(t.Context(), WorkOf(&o, v, dir), path, 0)).Of(t)
 	)
 
 	t.Logf("%+v", c)
@@ -372,11 +387,13 @@ func TestOWTReference(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-30 15:01: initial creation
+//   - 2026-12-30 18:32: the kernels (AppendTokens)
 func BenchmarkEncodeBatch(b *testing.B) {
 	var (
 		texts = TextList(b)
 		v     = must.Get(tokenizer.NewVocab(tokenizer.KindChars,
 			CharTokens(strings.Join(texts, "")))).Of(b)
+		k    = algo.AllKernels()[0]
 		size = 0
 	)
 
@@ -390,7 +407,7 @@ func BenchmarkEncodeBatch(b *testing.B) {
 		batch := NewBatch(len(texts))
 		batch.texts, batch.picks = texts, make([]bool, len(texts))
 
-		must.OK(b, EncodeBatch(v, &batch))
+		must.OK(b, EncodeBatch(k, v, &batch))
 	}
 }
 
@@ -399,6 +416,7 @@ func BenchmarkEncodeBatch(b *testing.B) {
 //
 // Revisions:
 //   - 2026-12-30 15:01: initial creation
+//   - 2026-12-30 18:32: the kernels (AppendTokens)
 func BenchmarkFileJob(b *testing.B) {
 	var (
 		path = TestParquet
@@ -421,8 +439,8 @@ func BenchmarkFileJob(b *testing.B) {
 
 	for b.Loop() {
 		j := FileJob{
-			work: OWTWork{opt: &o, vocab: v, dir: ""}, file: p, index: 0,
-			batch: BatchDocs, train: io.Discard, val: io.Discard,
+			work: WorkOf(&o, v, ""), file: p, index: 0, batch: BatchDocs,
+			train: io.Discard, val: io.Discard,
 		}
 
 		c := must.Get(j.Encode(context.Background())).Of(b)

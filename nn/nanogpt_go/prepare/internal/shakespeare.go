@@ -7,7 +7,6 @@ package internal
 
 import (
 	"context"
-	"encoding/binary"
 	"fmt"
 	"math"
 	"os"
@@ -18,6 +17,7 @@ import (
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/download"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -223,8 +223,9 @@ func WriteSplits(dir string, o *Options, text string, encode func(string) ([]int
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2026-12-30 18:32: the NarrowU16 kernel (AppendTokens)
 func WriteTokens(path string, ids []int32) error {
-	raw, err := AppendTokens(make([]byte, 0, TokenBytes*len(ids)), ids)
+	raw, err := AppendTokens(algo.AllKernels()[0], make([]byte, 0, TokenBytes*len(ids)), ids)
 	if err != nil {
 		return err
 	}
@@ -236,23 +237,41 @@ func WriteTokens(path string, ids []int32) error {
 	return nil
 }
 
-// AppendTokens adds the token ids to dst as uint16 values (little-endian); ErrData for an
-// id below 0 or above 65535.
+// AppendTokens adds the token ids to dst as uint16 values (little-endian) with the
+// NarrowU16 kernel of k; ErrData for an id below 0 or above 65535 (the first such id is
+// in the error).
 //
 // Benchmark: BenchmarkAppendTokens.
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
-func AppendTokens(dst []byte, ids []int32) ([]byte, error) {
-	for _, id := range ids {
-		if id < 0 || id > math.MaxUint16 {
-			return nil, fmt.Errorf("%w: token id %d is not a uint16", ErrData, id)
-		}
+//   - 2026-12-30 18:32: the NarrowU16 kernel
+func AppendTokens(k *algo.Kernels, dst []byte, ids []int32) ([]byte, error) {
+	n := len(dst)
 
-		dst = binary.LittleEndian.AppendUint16(dst, uint16(id))
+	dst = slices.Grow(dst, TokenBytes*len(ids))[:n+TokenBytes*len(ids)]
+	if k.NarrowU16(dst[n:], ids) {
+		return dst, nil
 	}
 
-	return dst, nil
+	return nil, BadToken(ids)
+}
+
+// BadToken gives the ErrData of the first id of ids below 0 or above 65535 (the error of
+// AppendTokens), or ErrData without an id.
+//
+// No benchmark: only after an error of the kernel.
+//
+// Revisions:
+//   - 2026-12-30 18:32: initial creation
+func BadToken(ids []int32) error {
+	for _, id := range ids {
+		if id < 0 || id > math.MaxUint16 {
+			return fmt.Errorf("%w: token id %d is not a uint16", ErrData, id)
+		}
+	}
+
+	return fmt.Errorf("%w: a token id is not a uint16", ErrData)
 }
 
 // SaveVocab writes v as vocab_dir/<name>.bin.

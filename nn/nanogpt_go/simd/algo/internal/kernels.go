@@ -154,6 +154,8 @@ type Kernels struct {
 	halfRows bool
 	// axpyrq8 is the weighted sum of the Q8 rows of one head of the KV cache (kvq8.go).
 	axpyrq8 func(o []float32, r QRows, p []float32)
+	// narrowU16 writes int32 values as uint16 values and checks their range (narrow.go).
+	narrowU16 func(dst []byte, src []int32) bool
 }
 
 // KernelNames gives the names of the kernel sets of this CPU and build, best first.
@@ -542,6 +544,7 @@ func FindKernels(name string) (*Kernels, error) {
 //   - 2026-12-25 21:00: readsA as a bool
 //   - 2026-12-26 05:00: the float16 kernels of the KV cache (Go)
 //   - 2026-12-27 00:30: the float16 kernels of all rows of a head
+//   - 2026-12-30 18:32: the NarrowU16 kernel of the token files
 func GoKernels() *Kernels {
 	return &Kernels{
 		name:         KernelsGo,
@@ -585,6 +588,7 @@ func GoKernels() *Kernels {
 		encodeh:      EncodeHalfGo,
 		halfRows:     false,
 		axpyrq8:      AxpyRowsQ8Go,
+		narrowU16:    NarrowU16Go,
 	}
 }
 
