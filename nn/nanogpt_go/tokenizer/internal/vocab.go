@@ -515,6 +515,38 @@ func (v *Vocab) Encode(text string) ([]int32, error) {
 	return v.model.Append(make([]int32, 0, len(text)/TokenBytes+1), text)
 }
 
+// EncodeOrdinary gives the token ids of a text as Encode, but the text "<|endoftext|>" is
+// ordinary text, as encode_ordinary of tiktoken (prepare.py of nanoGPT); ErrEmpty for a nil
+// or zero Vocab. Only the byte-level BPE kinds have the special token.
+//
+// Example:
+//
+//	ids, err := v.EncodeOrdinary("a <|endoftext|> b") // the bytes of "<|endoftext|>" too
+//
+// Benchmark: BenchmarkEncode.
+//
+// Revisions:
+//   - 2026-12-30 14:41: initial creation
+func (v *Vocab) EncodeOrdinary(text string) ([]int32, error) {
+	if v == nil || v.model == nil {
+		return nil, ErrEmpty
+	}
+
+	ids := make([]int32, 0, len(text)/TokenBytes+1)
+
+	p, ok := v.model.(*BPE)
+	if !ok {
+		return v.model.Append(ids, text)
+	}
+
+	e := p.NewEncoder(ids)
+	if err := e.AddText(text); err != nil {
+		return nil, err
+	}
+
+	return e.out, nil
+}
+
 // Chars is the encoder of KindChars: a character is a token. ascii has the id of each ASCII
 // character, or NoToken; index has the other characters.
 //

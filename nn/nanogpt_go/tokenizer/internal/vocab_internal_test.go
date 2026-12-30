@@ -7,6 +7,8 @@ import (
 	"io"
 	"slices"
 	"testing"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 )
 
 // TestTokenBytes checks the bytes of each token, and 0 for <|endoftext|>.
@@ -372,5 +374,52 @@ func TestEmptyVocab(t *testing.T) {
 		zero.Merges() != nil {
 		t.Errorf("zero: decode %q, %d token bytes, merges %v", got, len(zero.TokenBytes()),
 			zero.Merges())
+	}
+}
+
+// TestEncodeOrdinary checks EncodeOrdinary on the 256 bytes and "<|endoftext|>": Encode
+// gives the special token, EncodeOrdinary the bytes of its text; a char vocabulary gives
+// the ids of Encode; the zero Vocab gives ErrEmpty.
+//
+// Revisions:
+//   - 2026-12-30 14:41: initial creation
+func TestEncodeOrdinary(t *testing.T) {
+	t.Parallel()
+
+	tokens := make([][]byte, 0, ByteValues+1)
+	for b := range ByteValues {
+		tokens = append(tokens, []byte{byte(b)})
+	}
+
+	v, err := NewVocab(KindBytes, append(tokens, []byte(EndOfText)), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var (
+		text      = "a" + EndOfText + "b"
+		special   = must.Get(v.Encode(text)).Of(t)
+		ordinary  = must.Get(v.EncodeOrdinary(text)).Of(t)
+		wantBytes = len(text)
+	)
+
+	if !slices.Equal(special, []int32{'a', ByteValues, 'b'}) || len(ordinary) != wantBytes ||
+		ordinary[1] != '<' {
+		t.Errorf("Encode %v, EncodeOrdinary %v", special, ordinary)
+	}
+
+	var (
+		ab          = [][]byte{[]byte("a"), []byte("b")}
+		chars       = must.Get(NewVocab(KindChars, ab, nil)).Of(t)
+		ids, idsErr = chars.EncodeOrdinary("ab")
+	)
+
+	if idsErr != nil || !slices.Equal(ids, []int32{0, 1}) {
+		t.Errorf("chars: %v, %v", ids, idsErr)
+	}
+
+	var zero Vocab
+	if _, err := zero.EncodeOrdinary("a"); !errors.Is(err, ErrEmpty) {
+		t.Errorf("zero Vocab: %v, want ErrEmpty", err)
 	}
 }
