@@ -289,6 +289,7 @@ func (t *Trainer) Setup(ex gpt.Exec) error {
 //
 // Revisions:
 //   - 2026-12-29 22:00: initial creation (from Setup), the memory check
+//   - 2026-12-30 11:00: n_params in the error, if it gives the size
 func (t *Trainer) CheckMemory() error {
 	var (
 		s        = &t.s
@@ -309,9 +310,14 @@ func (t *Trainer) CheckMemory() error {
 	t.Printf("memory for %s: %s MiB, %d threads, kernels %s\n", use,
 		Commas(mem/BytesPerMiB), t.m.Threads(), t.m.Kernels())
 
+	size := "n_layer or n_embd"
+	if s.nParams > 0 {
+		size = "n_params"
+	}
+
 	if err := sysmem.Check(use, int64(mem)); err != nil {
-		return fmt.Errorf("%w; a smaller batch_size, block_size, n_layer or n_embd needs "+
-			"less", err)
+		return fmt.Errorf("%w; a smaller batch_size, block_size or %s needs less", err,
+			size)
 	}
 
 	return nil
@@ -324,6 +330,7 @@ func (t *Trainer) CheckMemory() error {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-21 21:29: read the model file in parts, on several cores
 //   - 2026-12-28 08:30: the errors of the model
+//   - 2026-12-30 11:00: the size of a new model in NewConfig (n_params)
 func (t *Trainer) InitModel(ex gpt.Exec) error {
 	s := &t.s
 
@@ -336,10 +343,7 @@ func (t *Trainer) InitModel(ex gpt.Exec) error {
 
 		t.Printf("Initializing a new model from scratch\n")
 
-		t.m, err = gpt.New(
-			gpt.NewConfig(s.blockSize, vocab).WithLayers(s.nLayer, s.nHead, s.nEmbd).
-				WithBias(s.bias),
-		)
+		t.m, err = gpt.New(t.NewConfig(vocab))
 		if err != nil {
 			return fmt.Errorf("init_from: %w", err)
 		}
@@ -354,6 +358,28 @@ func (t *Trainer) InitModel(ex gpt.Exec) error {
 	}
 
 	return t.LoadModel(ex)
+}
+
+// NewConfig gives the size of a new model for a vocabulary of vocab tokens: n_layer, n_head
+// and n_embd, or with n_params the size of SizeFor. With n_params it writes the size to
+// the log and to the settings.
+//
+// Revisions:
+//   - 2026-12-30 11:00: initial creation (from InitModel), n_params
+func (t *Trainer) NewConfig(vocab int) gpt.Config {
+	s := &t.s
+
+	if s.nParams == 0 {
+		return gpt.NewConfig(s.blockSize, vocab).WithLayers(s.nLayer, s.nHead, s.nEmbd).
+			WithBias(s.bias)
+	}
+
+	cfg, n := SizeFor(s.nParams, s.blockSize, vocab, s.bias)
+	s.nLayer, s.nHead, s.nEmbd = cfg.NLayer(), cfg.NHead(), cfg.NEmbd()
+	t.Printf("n_params = %s: n_layer = %d, n_head = %d, n_embd = %d, %s parameters\n",
+		s.nParams, s.nLayer, s.nHead, s.nEmbd, Count(n))
+
+	return cfg
 }
 
 // LoadModel loads the model of init_from (resume or a model file) with the goroutines of ex.

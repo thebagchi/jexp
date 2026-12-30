@@ -95,11 +95,14 @@ var (
 )
 
 // Options are the settings of train.py, with the same names in lower case and with
-// underscores (OutDir is out_dir), and three Go settings: data_root, seed and eval_exact.
+// underscores (OutDir is out_dir), and four Go settings: data_root, seed, eval_exact and
+// n_params. sizeSet tells that n_layer, n_head or n_embd has a value from a config file, an
+// argument or WithLayers: n_params with one of them is an error.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 17:32: Add the exact evaluation and the encode command
+//   - 2026-12-30 11:00: n_params and sizeSet
 type Options struct {
 	outDir                    string
 	evalInterval              int
@@ -137,7 +140,20 @@ type Options struct {
 	dataRoot                  string
 	seed                      int
 	evalExact                 bool
+	nParams                   Count
+	sizeSet                   bool
 }
+
+// KeyLayer, KeyHead and KeyEmbd are the names of the settings of the model size (a value of
+// one of them sets sizeSet).
+//
+// Revisions:
+//   - 2026-12-30 11:00: initial creation
+const (
+	KeyLayer = "n_layer"
+	KeyHead  = "n_head"
+	KeyEmbd  = "n_embd"
+)
 
 // Field is the name of a setting and a pointer to its value (*int, *float64, *bool or
 // *string).
@@ -193,6 +209,8 @@ func Defaults() Options {
 		dataRoot:                  DefaultDataRoot,
 		seed:                      DefaultSeed,
 		evalExact:                 false,
+		nParams:                   0,
+		sizeSet:                   false,
 	}
 }
 
@@ -290,6 +308,7 @@ func Notes(s *Options) []string {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 17:32: Add the exact evaluation and the encode command
+//   - 2026-12-30 11:00: n_params
 func Fields(s *Options) []Field {
 	return []Field{
 		{"out_dir", &s.outDir},
@@ -306,9 +325,9 @@ func Fields(s *Options) []Field {
 		{"gradient_accumulation_steps", &s.gradientAccumulationSteps},
 		{"batch_size", &s.batchSize},
 		{"block_size", &s.blockSize},
-		{"n_layer", &s.nLayer},
-		{"n_head", &s.nHead},
-		{"n_embd", &s.nEmbd},
+		{KeyLayer, &s.nLayer},
+		{KeyHead, &s.nHead},
+		{KeyEmbd, &s.nEmbd},
 		{"dropout", &s.dropout},
 		{"bias", &s.bias},
 		{"learning_rate", &s.learningRate},
@@ -328,17 +347,20 @@ func Fields(s *Options) []Field {
 		{"data_root", &s.dataRoot},
 		{"seed", &s.seed},
 		{"eval_exact", &s.evalExact},
+		{"n_params", &s.nParams},
 	}
 }
 
 // Set gives a value to the setting name. The type of the value must be the type of the
-// setting; an integer is also a correct value for a float setting.
+// setting; an integer is also a correct value for a float setting. A value of n_layer,
+// n_head or n_embd sets sizeSet.
 //
 // No benchmark: it reads the settings one time, at the start.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-30 11:00: sizeSet
 func Set(s *Options, name string, v any) error {
 	for _, f := range Fields(s) {
 		if f.name != name {
@@ -349,6 +371,10 @@ func Set(s *Options, name string, v any) error {
 			return fmt.Errorf("%w: %s = %v", ErrType, name, v)
 		}
 
+		if name == KeyLayer || name == KeyHead || name == KeyEmbd {
+			s.sizeSet = true
+		}
+
 		return nil
 	}
 
@@ -356,10 +382,11 @@ func Set(s *Options, name string, v any) error {
 }
 
 // Assign puts v into the setting that ptr points to. It returns false if the type of v
-// is not correct for the setting.
+// is not correct for the setting (for a Count: CountOf).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-30 11:00: Count (n_params)
 func Assign(ptr, v any) bool {
 	ok := false
 
@@ -376,6 +403,8 @@ func Assign(ptr, v any) bool {
 		}
 
 		*p, ok = v.(float64)
+	case *Count:
+		*p, ok = CountOf(v)
 	}
 
 	return ok
@@ -423,13 +452,14 @@ func ApplyFile(s *Options, path string) ([]string, error) {
 	return log, nil
 }
 
-// Validate checks the ranges of the settings.
+// Validate checks the ranges of the settings, and n_params (ValidateParams).
 //
 // No benchmark: it reads the settings one time, at the start.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-30 11:00: n_params
 func Validate(s *Options) error {
 	positive := []Field{
 		{"eval_interval", &s.evalInterval},
@@ -438,9 +468,9 @@ func Validate(s *Options) error {
 		{"gradient_accumulation_steps", &s.gradientAccumulationSteps},
 		{"batch_size", &s.batchSize},
 		{"block_size", &s.blockSize},
-		{"n_layer", &s.nLayer},
-		{"n_head", &s.nHead},
-		{"n_embd", &s.nEmbd},
+		{KeyLayer, &s.nLayer},
+		{KeyHead, &s.nHead},
+		{KeyEmbd, &s.nEmbd},
 	}
 
 	for _, f := range positive {
@@ -468,6 +498,26 @@ func Validate(s *Options) error {
 				"or more",
 			ErrValue,
 		)
+	}
+
+	return ValidateParams(s)
+}
+
+// ValidateParams checks n_params: not with n_layer, n_head or n_embd, and only for a new
+// model (init_from scratch).
+//
+// Revisions:
+//   - 2026-12-30 11:00: initial creation
+func ValidateParams(s *Options) error {
+	switch {
+	case s.nParams == 0:
+		return nil
+	case s.sizeSet:
+		return fmt.Errorf("%w: n_params with n_layer, n_head or n_embd; give one of them",
+			ErrValue)
+	case s.initFrom != InitScratch:
+		return fmt.Errorf("%w: n_params is for a new model; init_from %s takes the size "+
+			"of its model", ErrValue, s.initFrom)
 	}
 
 	return nil

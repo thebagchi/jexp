@@ -55,12 +55,26 @@ func (o Options) WithResume() Options {
 }
 
 // WithLayers gives o with the number of layers, the number of heads and the width of a new
-// model. The default is 12, 12, 768.
+// model. The default is 12, 12, 768. Run gives an error for WithLayers with WithParams.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-30 11:00: sizeSet (not with WithParams)
 func (o Options) WithLayers(nLayer, nHead, nEmbd int) Options {
 	o.nLayer, o.nHead, o.nEmbd = nLayer, nHead, nEmbd
+	o.sizeSet = true
+
+	return o
+}
+
+// WithParams gives o with the size of a new model as a number of parameters, as the setting
+// n_params (SizeFor: n_embd = 64 * n_layer, n_head = n_layer). Run gives an error for
+// WithParams with WithLayers, or for a model that is not new.
+//
+// Revisions:
+//   - 2026-12-30 11:00: initial creation
+func (o Options) WithParams(n int) Options {
+	o.nParams = Count(n)
 
 	return o
 }

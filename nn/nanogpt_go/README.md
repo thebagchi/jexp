@@ -110,13 +110,23 @@ The four global options:
   The results are not the same as with the default cache (see section 7.1).
 
 The `train` command reads the same config files and `--key=value` arguments as `train.py`.
-It also has three settings of its own: `data_root` (default `../nanogpt/data`), `seed` (default `1337`) and `eval_exact` (default `False`).
+It also has four settings of its own: `data_root` (default `../nanogpt/data`), `seed` (default `1337`), `eval_exact` (default `False`) and `n_params` (not set).
+
+With `--n_params=10M`, the training makes a new model with approximately this number of parameters.
+The model has `n_embd` = 64 × `n_layer` and `n_head` = `n_layer`, and the training selects the number of layers that gives the nearest count.
+The log shows the size that it selected. The value can have the suffix K, M or B.
+You cannot use `n_params` together with `n_layer`, `n_head` or `n_embd`, or with `init_from` other than `scratch`.
+
+Before the first step, the training compares its memory estimate with the available memory.
+If the estimate (with a margin of 10 % and 128 MiB) is larger, the training stops with an error that gives the two numbers.
 
 With `--eval_exact=True`, the evaluation reads all tokens of `val.bin` one time, in order, in place of `eval_iters` random batches.
 Thus, two evaluations of the same model give the same validation loss.
 The log then has one more line: the number of tokens, the loss and the bits per byte.
 The bits per byte need the vocabulary file `vocab/<dataset>.bin`. The special token `<|endoftext|>` has no bytes, and the evaluation does not count it.
 The training loss still comes from `eval_iters` random batches.
+Without `eval_exact`, each evaluation line also gives the bits per byte of the random batches of `val.bin`, if the vocabulary file exists.
+For a data set without its own vocabulary file, the training uses `vocab/gpt2.bin`.
 It reads `device`, `dtype`, `compile`, `backend`, `dropout` and `wandb_*`, but it does not use them.
 For each of these values, it prints a note.
 
