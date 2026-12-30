@@ -51,23 +51,42 @@ func (e Exact) BitsPerByte() float64 {
 }
 
 // LoadTokenBytes reads the number of bytes of each token from vocab/<dataset>.bin. Without
-// that file, it gives nil: the evaluation then gives no bits per byte.
+// that file it reads vocab/gpt2.bin (tokenizer.VocabPath), as VocabSize takes the size of
+// the GPT-2 vocabulary then, but only for a model with the GPT-2 tokens (at least the
+// tokens of that file, at most Gpt2VocabSize). Else, and without the files, it gives nil:
+// the evaluation then gives no bits per byte. It runs after the model is made.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-30 09:00: for each evaluation, not only eval_exact
+//   - 2026-12-30 10:00: vocab/gpt2.bin for a data set without its own vocabulary file
 func (t *Trainer) LoadTokenBytes() error {
-	path := filepath.Join("vocab", t.s.dataset+".bin")
+	var (
+		own  = filepath.Join("vocab", t.s.dataset+".bin")
+		path = tokenizer.VocabPath("", t.s.dataset)
+	)
 
 	v, err := tokenizer.LoadVocab(path)
 	if errors.Is(err, fs.ErrNotExist) {
-		t.Printf("eval: %s does not exist; the log gives no bits per byte\n", path)
+		t.Printf("eval: %s and %s do not exist; the log gives no bits per byte\n", own,
+			path)
 
 		return nil
 	}
 
 	if err != nil {
 		return fmt.Errorf("token bytes: %w", err)
+	}
+
+	if n := t.m.Config().VocabSize(); path != own && (n < v.Size() || n > Gpt2VocabSize) {
+		t.Printf("eval: %s does not exist, and the model has %d tokens, not those of %s; "+
+			"the log gives no bits per byte\n", own, n, path)
+
+		return nil
+	}
+
+	if path != own {
+		t.Printf("eval: the bytes of the tokens from %s (%s does not exist)\n", path, own)
 	}
 
 	t.tokenBytes = v.TokenBytes()

@@ -8,11 +8,13 @@ import (
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/data"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
 // ExactTest is the setting of TestExactLoss: 2 full batches of 2 windows of 8 tokens, and 5
@@ -201,4 +203,74 @@ func ExactSplit(t *testing.T) *data.Tokens {
 	}
 
 	return split
+}
+
+// BytesCase is one case of TestLoadTokenBytes: the data set, the tokens of the model, and the
+// number of token sizes that LoadTokenBytes gives (0: none).
+//
+// Revisions:
+//   - 2026-12-30 10:00: initial creation
+type BytesCase struct {
+	dataset string
+	vocab   int
+	want    int
+}
+
+// SaveBytesVocab saves a vocabulary of KindBytes with n tokens (256 bytes, then pairs of
+// "a") at path.
+//
+// Revisions:
+//   - 2026-12-30 10:00: initial creation
+func SaveBytesVocab(t *testing.T, path string, n int) {
+	t.Helper()
+
+	tokens := make([][]byte, 0, n)
+	for c := range 256 {
+		tokens = append(tokens, []byte{byte(c)})
+	}
+
+	for len(tokens) < n {
+		tokens = append(tokens, []byte(strings.Repeat("a", len(tokens)-254)))
+	}
+
+	must.OK(t, must.Get(tokenizer.NewVocab(tokenizer.KindBytes, tokens)).Of(t).Save(path))
+}
+
+// TestLoadTokenBytes checks the vocabulary files of LoadTokenBytes in a directory with
+// vocab/gpt2.bin (256 tokens) and vocab/own.bin (300 tokens): the own file for any model;
+// gpt2.bin for a data set without its own file and a model with the GPT-2 tokens (from 256
+// to Gpt2VocabSize); none for a model with fewer or more tokens.
+//
+// Revisions:
+//   - 2026-12-30 10:00: initial creation
+//
+//nolint:paralleltest // Chdir
+func TestLoadTokenBytes(t *testing.T) {
+	t.Chdir(t.TempDir())
+	must.OK(t, os.Mkdir("vocab", 0o750))
+	SaveBytesVocab(t, filepath.Join("vocab", "gpt2.bin"), 256)
+	SaveBytesVocab(t, filepath.Join("vocab", "own.bin"), 300)
+
+	for _, c := range []BytesCase{
+		{dataset: "own", vocab: 300, want: 300},
+		{dataset: "own", vocab: 65, want: 300},
+		{dataset: "openwebtext", vocab: Gpt2VocabSize, want: 256},
+		{dataset: "openwebtext", vocab: 256, want: 256},
+		{dataset: "openwebtext", vocab: 65, want: 0},
+		{dataset: "openwebtext", vocab: Gpt2VocabSize + 1, want: 0},
+	} {
+		tr := new(Trainer)
+		tr.s = Defaults()
+		tr.s.dataset = c.dataset
+		tr.m = must.Get(gpt.New(gpt.NewConfig(4, c.vocab).WithLayers(1, 1, 4))).Of(t)
+		must.Close(t, tr.m)
+		tr.out = io.Discard
+
+		must.OK(t, tr.LoadTokenBytes())
+
+		if len(tr.tokenBytes) != c.want {
+			t.Errorf("%s, %d tokens: %d token sizes, want %d", c.dataset, c.vocab,
+				len(tr.tokenBytes), c.want)
+		}
+	}
 }
