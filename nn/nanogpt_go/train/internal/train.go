@@ -230,6 +230,7 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-21 21:29: read the model file in parts, on several cores
 //   - 2026-12-29 22:00: stop when the model does not fit in the memory (CheckMemory)
+//   - 2026-12-30 09:00: the bytes of the tokens for each evaluation, not only eval_exact
 func (t *Trainer) Setup(ex gpt.Exec) error {
 	var (
 		s      = &t.s
@@ -267,10 +268,8 @@ func (t *Trainer) Setup(ex gpt.Exec) error {
 		return fmt.Errorf("exec: %w", err)
 	}
 
-	if s.evalExact {
-		if err := t.LoadTokenBytes(); err != nil {
-			return err
-		}
+	if err := t.LoadTokenBytes(); err != nil {
+		return err
 	}
 
 	n := s.batchSize * s.blockSize
@@ -589,22 +588,23 @@ func (t *Trainer) Step(lr float64) (float32, error) {
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-28 08:30: the errors of the model
 //   - 2026-12-28 12:00: the context (stop at the next step)
+//   - 2026-12-30 09:00: the bits per byte of the random batches of val.bin
 func (t *Trainer) Evaluate(ctx context.Context) error {
 	s := &t.s
 
 	var (
 		losses [NumSplits]float64
-		exact  Exact
+		evals  [NumSplits]Exact
 	)
 
 	for i, split := range t.splits {
 		var err error
 
 		if i == SplitVal && s.evalExact {
-			exact, err = t.ExactLoss(ctx, split)
-			losses[i] = exact.Mean()
+			evals[i], err = t.ExactLoss(ctx, split)
+			losses[i] = evals[i].Mean()
 		} else {
-			losses[i], err = t.MeanLoss(ctx, split)
+			losses[i], err = t.MeanLoss(ctx, split, &evals[i])
 		}
 
 		if err != nil {
@@ -612,11 +612,10 @@ func (t *Trainer) Evaluate(ctx context.Context) error {
 		}
 	}
 
-	t.Printf("step %d: train loss %.4f, val loss %.4f\n", t.iterNum, losses[SplitTrain],
-		losses[SplitVal])
+	t.PrintStep(losses, evals[SplitVal])
 
 	if s.evalExact {
-		t.PrintExact(exact)
+		t.PrintExact(evals[SplitVal])
 	}
 
 	if losses[SplitVal] >= t.bestVal && !s.alwaysSaveCheckpoint {
@@ -640,15 +639,36 @@ func (t *Trainer) Evaluate(ctx context.Context) error {
 	return nil
 }
 
+// PrintStep writes the losses of an evaluation to the log, as train.py, and the bits per byte
+// of val when its tokens have bytes (val of random batches; without the vocabulary file
+// or with eval_exact, val has no bytes here).
+//
+// Revisions:
+//   - 2026-12-30 09:00: initial creation (from Evaluate), the bits per byte
+func (t *Trainer) PrintStep(losses [NumSplits]float64, val Exact) {
+	if t.s.evalExact || val.bytes == 0 {
+		t.Printf("step %d: train loss %.4f, val loss %.4f\n", t.iterNum,
+			losses[SplitTrain], losses[SplitVal])
+
+		return
+	}
+
+	t.Printf("step %d: train loss %.4f, val loss %.4f, val %.4f bits per byte\n", t.iterNum,
+		losses[SplitTrain], losses[SplitVal], val.BitsPerByte())
+}
+
 // MeanLoss gives the mean loss of eval_iters random batches of a split, as estimate_loss in
-// train.py. When ctx ends it stops before the next batch and gives the cause of ctx.
+// train.py, and adds the losses of each token to e (AddLosses), for the bits per byte. The
+// mean is the mean of the batch losses, as train.py. When ctx ends it stops before the next
+// batch and gives the cause of ctx.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-28 08:30: the errors of the model
 //   - 2026-12-28 12:00: the context (stop at the next step)
 //   - 2026-12-28 13:00: the errors of data.Tokens
-func (t *Trainer) MeanLoss(ctx context.Context, split *data.Tokens) (float64, error) {
+//   - 2026-12-30 09:00: the losses of each token in e (bits per byte)
+func (t *Trainer) MeanLoss(ctx context.Context, split *data.Tokens, e *Exact) (float64, error) {
 	var sum float64
 
 	for range t.s.evalIters {
@@ -666,6 +686,8 @@ func (t *Trainer) MeanLoss(ctx context.Context, split *data.Tokens) (float64, er
 		}
 
 		sum += float64(loss)
+
+		t.AddLosses(e)
 	}
 
 	return sum / float64(t.s.evalIters), nil

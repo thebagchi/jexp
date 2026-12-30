@@ -138,19 +138,25 @@ func BenchmarkStep(b *testing.B) {
 	ReportTokens(b, len(t.x))
 }
 
-// BenchmarkMeanLoss measures Trainer.MeanLoss: eval_iters random batches.
+// BenchmarkMeanLoss measures Trainer.MeanLoss: eval_iters random batches, with the sums of
+// the bits per byte (each token of BenchTrainer has 1 byte).
 //
 // Revisions:
 //   - 2026-12-19 21:41: initial creation
 //   - 2026-12-28 08:30: the errors of the model
+//   - 2026-12-30 09:00: the sums of the bits per byte
 func BenchmarkMeanLoss(b *testing.B) {
-	t := BenchTrainer(b)
+	var (
+		t = BenchTrainer(b)
+		e Exact
+	)
+
 	t.m.Eval()
 
 	b.SetBytes(int64(BenchEvalIters * len(t.ex) * IDBytes))
 
 	for b.Loop() {
-		must.Get(t.MeanLoss(b.Context(), t.splits[SplitVal])).Of(b)
+		must.Get(t.MeanLoss(b.Context(), t.splits[SplitVal], &e)).Of(b)
 	}
 
 	ReportTokens(b, BenchEvalIters*len(t.ex))

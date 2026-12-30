@@ -15,11 +15,13 @@ import (
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
-// Exact is the result of an exact evaluation: the sum of the losses (nats) and the number of
-// the predicted tokens; and the same for the tokens with text, with the number of their bytes.
+// Exact is the result of an evaluation (exact, or of random batches): the sum of the losses
+// (nats) and the number of the predicted tokens; and the same for the tokens with text, with
+// the number of their bytes.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
+//   - 2026-12-30 09:00: also the bits per byte of the random batches (MeanLoss)
 type Exact struct {
 	nats     float64
 	tokens   int
@@ -53,18 +55,19 @@ func (e Exact) BitsPerByte() float64 {
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
+//   - 2026-12-30 09:00: for each evaluation, not only eval_exact
 func (t *Trainer) LoadTokenBytes() error {
 	path := filepath.Join("vocab", t.s.dataset+".bin")
 
 	v, err := tokenizer.LoadVocab(path)
 	if errors.Is(err, fs.ErrNotExist) {
-		t.Printf("eval_exact: %s does not exist; the log gives no bits per byte\n", path)
+		t.Printf("eval: %s does not exist; the log gives no bits per byte\n", path)
 
 		return nil
 	}
 
 	if err != nil {
-		return fmt.Errorf("eval_exact: %w", err)
+		return fmt.Errorf("token bytes: %w", err)
 	}
 
 	t.tokenBytes = v.TokenBytes()
@@ -143,12 +146,26 @@ func (t *Trainer) ExactLoss(ctx context.Context, split *data.Tokens) (Exact, err
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-28 08:30: the errors of the model
+//   - 2026-12-30 09:00: the sums in AddLosses
 func (t *Trainer) Score(e *Exact, rows, seqLen int) error {
 	_, err := t.m.Forward(t.ex[:rows*seqLen], t.ey[:rows*seqLen], rows, seqLen)
 	if err != nil {
 		return err
 	}
 
+	t.AddLosses(e)
+
+	return nil
+}
+
+// AddLosses adds the losses of the last Forward (Losses, with the targets in ey) to e: all
+// tokens, and the tokens with text with their bytes (tokenBytes).
+//
+// Benchmark: BenchmarkMeanLoss, BenchmarkExactLoss.
+//
+// Revisions:
+//   - 2026-12-30 09:00: initial creation (from Score)
+func (t *Trainer) AddLosses(e *Exact) {
 	for i, loss := range t.m.Losses() {
 		e.nats += float64(loss)
 		e.tokens++
@@ -158,8 +175,6 @@ func (t *Trainer) Score(e *Exact, rows, seqLen int) error {
 			e.bytes += t.tokenBytes[id]
 		}
 	}
-
-	return nil
 }
 
 // PrintExact writes the result of an exact evaluation to the log.

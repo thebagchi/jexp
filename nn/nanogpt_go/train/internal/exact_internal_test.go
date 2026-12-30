@@ -88,17 +88,79 @@ func TestExactLoss(t *testing.T) {
 	CheckStop(t, tr, split)
 }
 
+// TestMeanLossBytes compares the mean loss and the bits per byte of MeanLoss with the same
+// random batches (the same seed), one forward pass for each batch.
+//
+// Revisions:
+//   - 2026-12-30 09:00: initial creation
+func TestMeanLossBytes(t *testing.T) {
+	t.Parallel()
+
+	split := ExactSplit(t)
+	defer func() {
+		_ = split.Close()
+	}()
+
+	tr := new(Trainer)
+	tr.s = Defaults()
+	tr.s.blockSize, tr.s.batchSize, tr.s.evalIters = ExactBlock, ExactBatch, 3
+	tr.m = must.Get(gpt.New(gpt.NewConfig(ExactBlock, ExactVocab).WithLayers(1, 2, 4))).Of(t)
+	must.Close(t, tr.m)
+	tr.m.InitWeights(1)
+	tr.ex, tr.ey = make([]int32, ExactBatch*ExactBlock), make([]int32, ExactBatch*ExactBlock)
+	tr.tokenBytes = []int{0, 1, 2, 3, 1, 2, 3, 1, 2} // token 0 is a special token
+	tr.rng = rand.New(rand.NewPCG(3, 4))
+	tr.out = io.Discard
+
+	var got Exact
+
+	mean := must.Get(tr.MeanLoss(t.Context(), split, &got)).Of(t)
+
+	var (
+		want Exact
+		sum  float64
+		rng  = rand.New(rand.NewPCG(3, 4))
+		x, y = make([]int32, ExactBatch*ExactBlock), make([]int32, ExactBatch*ExactBlock)
+	)
+
+	for range tr.s.evalIters {
+		must.OK(t, split.Batch(rng, x, y, ExactBlock))
+		sum += float64(must.Get(tr.m.Forward(x, y, ExactBatch, ExactBlock)).Of(t))
+
+		for i, loss := range tr.m.Losses() {
+			want.nats += float64(loss)
+			want.tokens++
+
+			if b := tr.tokenBytes[y[i]]; b > 0 {
+				want.textNats += float64(loss)
+				want.bytes += b
+			}
+		}
+	}
+
+	if want.bytes == 0 || got.tokens != want.tokens || got.bytes != want.bytes {
+		t.Errorf("tokens %d, bytes %d; want %d, %d", got.tokens, got.bytes, want.tokens,
+			want.bytes)
+	}
+
+	if math.Abs(mean-sum/3) > 1e-6 || math.Abs(got.BitsPerByte()-want.BitsPerByte()) > 1e-6 {
+		t.Errorf("loss %v, bits per byte %v; want %v, %v", mean, got.BitsPerByte(), sum/3,
+			want.BitsPerByte())
+	}
+}
+
 // CheckStop checks that ExactLoss, MeanLoss and Loop give the cause of an ended context.
 //
 // Revisions:
 //   - 2026-12-28 12:00: initial creation
+//   - 2026-12-30 09:00: the Exact of MeanLoss
 func CheckStop(t *testing.T, tr *Trainer, split *data.Tokens) {
 	t.Helper()
 
 	var (
 		ctx      = must.Canceled(t)
 		_, exact = tr.ExactLoss(ctx, split)
-		_, mean  = tr.MeanLoss(ctx, split)
+		_, mean  = tr.MeanLoss(ctx, split, new(Exact))
 	)
 
 	tr.splits = [NumSplits]*data.Tokens{split, split}
