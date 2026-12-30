@@ -221,6 +221,30 @@ const (
 	KeyMinLR      = "min_lr"
 )
 
+// The names of the other settings that more than one place uses (Fields, Validate and the
+// presets).
+//
+// Revisions:
+//   - 2026-12-30 14:41: initial creation
+const (
+	KeyOutDir       = "out_dir"
+	KeyEvalInterval = "eval_interval"
+	KeyEvalIters    = "eval_iters"
+	KeyLogInterval  = "log_interval"
+	KeySaveAlways   = "always_save_checkpoint"
+	KeyDataset      = "dataset"
+	KeyAccum        = "gradient_accumulation_steps"
+	KeyBatch        = "batch_size"
+	KeyBlock        = "block_size"
+	KeyInitFrom     = "init_from"
+	KeyEvalOnly     = "eval_only"
+	KeyDropout      = "dropout"
+	KeyBeta2        = "beta2"
+	KeyWarmup       = "warmup_iters"
+	KeyDecayLR      = "decay_lr"
+	KeyWeightDecay  = "weight_decay"
+)
+
 // Field is the name of a setting and a pointer to its value (*int, *float64, *bool or
 // *string).
 //
@@ -282,21 +306,34 @@ func Defaults() Options {
 	}
 }
 
-// Parse applies the arguments to the defaults, in order: an argument with "=" is
-// --key=value, another argument is a config file. It returns the settings and the
-// messages of configurator.py (the config files and each override). Run checks the ranges.
+// Parse applies the arguments to the defaults, in order: --preset=NAME applies a preset
+// (ApplyPreset), another argument with "=" is --key=value, another argument is a config
+// file. It returns the settings and the messages of configurator.py (the config files, the
+// presets and each override). Run checks the ranges.
 //
 // No benchmark: it reads the settings one time, at the start.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-30 14:41: --preset=NAME
 func Parse(args []string) (Options, []string, error) {
 	s := Defaults()
 
 	var log []string
 
 	for _, arg := range args {
+		if preset, ok := strings.CutPrefix(arg, PresetFlag); ok {
+			lines, err := ApplyPreset(&s, preset)
+			log = append(log, lines...)
+
+			if err != nil {
+				return s, log, err
+			}
+
+			continue
+		}
+
 		key, val, isPair := strings.Cut(arg, "=")
 		if !isPair {
 			lines, err := ApplyFile(&s, arg)
@@ -380,33 +417,33 @@ func Notes(s *Options) []string {
 //   - 2026-12-30 12:00: depth
 func Fields(s *Options) []Field {
 	return []Field{
-		{"out_dir", &s.outDir},
-		{"eval_interval", &s.evalInterval},
-		{"log_interval", &s.logInterval},
-		{"eval_iters", &s.evalIters},
-		{"eval_only", &s.evalOnly},
-		{"always_save_checkpoint", &s.alwaysSaveCheckpoint},
-		{"init_from", &s.initFrom},
+		{KeyOutDir, &s.outDir},
+		{KeyEvalInterval, &s.evalInterval},
+		{KeyLogInterval, &s.logInterval},
+		{KeyEvalIters, &s.evalIters},
+		{KeyEvalOnly, &s.evalOnly},
+		{KeySaveAlways, &s.alwaysSaveCheckpoint},
+		{KeyInitFrom, &s.initFrom},
 		{"wandb_log", &s.wandbLog},
 		{"wandb_project", &s.wandbProject},
 		{"wandb_run_name", &s.wandbRunName},
-		{"dataset", &s.dataset},
-		{"gradient_accumulation_steps", &s.gradientAccumulationSteps},
-		{"batch_size", &s.batchSize},
-		{"block_size", &s.blockSize},
+		{KeyDataset, &s.dataset},
+		{KeyAccum, &s.gradientAccumulationSteps},
+		{KeyBatch, &s.batchSize},
+		{KeyBlock, &s.blockSize},
 		{KeyLayer, &s.nLayer},
 		{KeyHead, &s.nHead},
 		{KeyEmbd, &s.nEmbd},
-		{"dropout", &s.dropout},
+		{KeyDropout, &s.dropout},
 		{"bias", &s.bias},
 		{KeyLR, &s.learningRate},
 		{KeyMaxIters, &s.maxIters},
-		{"weight_decay", &s.weightDecay},
+		{KeyWeightDecay, &s.weightDecay},
 		{"beta1", &s.beta1},
-		{"beta2", &s.beta2},
+		{KeyBeta2, &s.beta2},
 		{"grad_clip", &s.gradClip},
-		{"decay_lr", &s.decayLR},
-		{"warmup_iters", &s.warmupIters},
+		{KeyDecayLR, &s.decayLR},
+		{KeyWarmup, &s.warmupIters},
 		{KeyDecayIters, &s.lRDecayIters},
 		{KeyMinLR, &s.minLR},
 		{"backend", &s.backend},
@@ -558,12 +595,12 @@ func ApplyFile(s *Options, path string) ([]string, error) {
 //   - 2026-12-30 13:00: target_param_data_ratio
 func Validate(s *Options) error {
 	positive := []Field{
-		{"eval_interval", &s.evalInterval},
-		{"log_interval", &s.logInterval},
-		{"eval_iters", &s.evalIters},
-		{"gradient_accumulation_steps", &s.gradientAccumulationSteps},
-		{"batch_size", &s.batchSize},
-		{"block_size", &s.blockSize},
+		{KeyEvalInterval, &s.evalInterval},
+		{KeyLogInterval, &s.logInterval},
+		{KeyEvalIters, &s.evalIters},
+		{KeyAccum, &s.gradientAccumulationSteps},
+		{KeyBatch, &s.batchSize},
+		{KeyBlock, &s.blockSize},
 		{KeyLayer, &s.nLayer},
 		{KeyHead, &s.nHead},
 		{KeyEmbd, &s.nEmbd},
