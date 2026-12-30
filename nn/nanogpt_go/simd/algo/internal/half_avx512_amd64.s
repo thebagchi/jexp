@@ -10,6 +10,9 @@
 #define NAME_HDOT ·DotRowsHalfAVX512Asm
 #define NAME_HAXPY ·AxpyRowsHalfAVX512Asm
 #define NAME_HENC ·EncodeHalfAVX512Asm
+#define NAME_HDEC ·DecodeHalfAVX512Asm
+#define NAME_BDEC ·DecodeBF16AVX512Asm
+#define NAME_FDEC ·DecodeFloat32AVX512Asm
 
 // The vector registers of half.h, and the X and Y parts of HS0..HS3 for F_HSUM4. The
 // registers of o in axpyrh (LANE_STEPS128R) are Z0 and up; HP and HT come after them.

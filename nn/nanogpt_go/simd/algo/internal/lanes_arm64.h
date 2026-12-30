@@ -118,3 +118,15 @@
 
 #define I_BCAST(d, p)          VLD1R p, [d.S4]              // d = the int32 at p in all lanes
 #define F_STORE(m, v, vf)      FMOVQ vf, m                  // m = v
+
+// The 4 x 4 blocks of Transpose (transpose_arm64.s): r0..r3 = the columns of the rows
+// r0..r3 (t0..t3 change)
+#define F_T4X4(r0, r1, r2, r3, t0, t1, t2, t3)                             \
+        NEON_VTRN1Q_F32(t0, r0, r1)        /* t0 = a0 b0 a2 b2          */ \
+        NEON_VTRN2Q_F32(t1, r0, r1)        /* t1 = a1 b1 a3 b3          */ \
+        NEON_VTRN1Q_F32(t2, r2, r3)        /* t2 = c0 d0 c2 d2          */ \
+        NEON_VTRN2Q_F32(t3, r2, r3)        /* t3 = c1 d1 c3 d3          */ \
+        NEON_VTRN1Q_F64(r0, t0, t2)        /* r0 = a0 b0 c0 d0          */ \
+        NEON_VTRN1Q_F64(r1, t1, t3)        /* r1 = a1 b1 c1 d1          */ \
+        NEON_VTRN2Q_F64(r2, t0, t2)        /* r2 = a2 b2 c2 d2          */ \
+        NEON_VTRN2Q_F64(r3, t1, t3)        /* r3 = a3 b3 c3 d3          */

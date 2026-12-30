@@ -312,6 +312,12 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $128
 #define LANES_HALF_TABLE
 #define LANE_TMPY          Y30
 #define H_LOAD(d, m)       AVX512F_MM512_CVTPH_PS(d, m)              // d = the float32 values of the 16 halves at m
+#define H_QUIET(d)                                                   // AVX512F sets the quiet bit of a NaN
+
+// d = the float32 values of the 16 bfloat16 values at m (32 bytes): the bits shifted left by 16
+#define BF_LOAD(d, m)                      \
+        AVX512F_MM512_CVTEPU16_EPI32(d, m) \
+        AVX512F_MM512_SLLI_EPI32(d, d, 16)
 
 // m = the 16 halves nearest to v
 #define H_STORE(m, v)                             \
@@ -335,6 +341,20 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $128
         AVX512F_MM512_EXTRACTF32X4_PS(LANE_TMPX, a0, 1) /* t = lanes 4..7 of y0    */ \
         SSE_MM_ADD_PS_VEX(x, x, LANE_TMPX)      /* x   = the 4 sums                */
 #define F_STORE4(m, x)     SSE_MM_STOREU_PS_VEX(m, x)                // m = the 4 lanes of x
+
+// The 4 x 4 blocks of Transpose (transpose.h), in X registers (VEX).
+#define F_LOAD4X(x, m)     SSE_MM_LOADU_PS_VEX(x, m)                 // x = the 4 lanes at m
+
+// r0..r3 = the columns of the rows r0..r3 (t0..t3 change)
+#define F_T4X4(r0, r1, r2, r3, t0, t1, t2, t3)                                   \
+        SSE_MM_UNPACKLO_PS_VEX(t0, r0, r1)      /* t0 = a0 b0 a1 b1           */ \
+        SSE_MM_UNPACKHI_PS_VEX(t1, r0, r1)      /* t1 = a2 b2 a3 b3           */ \
+        SSE_MM_UNPACKLO_PS_VEX(t2, r2, r3)      /* t2 = c0 d0 c1 d1           */ \
+        SSE_MM_UNPACKHI_PS_VEX(t3, r2, r3)      /* t3 = c2 d2 c3 d3           */ \
+        SSE_MM_MOVELH_PS_VEX(r0, t0, t2)        /* r0 = a0 b0 c0 d0           */ \
+        SSE_MM_MOVEHL_PS_VEX(r1, t2, t0)        /* r1 = a1 b1 c1 d1           */ \
+        SSE_MM_MOVELH_PS_VEX(r2, t1, t3)        /* r2 = a2 b2 c2 d2           */ \
+        SSE_MM_MOVEHL_PS_VEX(r3, t3, t1)        /* r3 = a3 b3 c3 d3           */
 
 // The macros of the narrow kernel (narrow.h). I_HOR uses LANE_ITMP and changes y.
 // m = the low 16 bits of the int32 lanes of a (32 bytes), mh = those of b (m + 32)

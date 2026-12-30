@@ -4,7 +4,8 @@ package internal
 
 // The float16 kernels of the neon set (half.go). The assembly code is in half_arm64.s: it
 // changes 8 halves into 8 floats with FCVTL and FCVTL2, and 8 floats into 8 halves with
-// FCVTN and FCVTN2 (round to the nearest, ties to even).
+// FCVTN and FCVTN2 (round to the nearest, ties to even). DecodeBF16NEONAsm puts each
+// bfloat16 value into the high half of a float32 with ZIP1 and ZIP2.
 
 // DotRowsHalfNEONAsm is the assembly part of DotRowsHalfNEON: len(scores) a multiple of
 // 4, len(q) a multiple of 8. The caller checks the bounds.
@@ -106,4 +107,97 @@ func EncodeHalfNEON(dst []uint16, src []float32) {
 	}
 
 	EncodeHalfGo(dst[n8:], src[n8:])
+}
+
+// DecodeHalfNEONAsm is the assembly part of DecodeHalfNEON: len(dst) a multiple of
+// HalfBlock. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+//
+//go:noescape
+func DecodeHalfNEONAsm(dst []float32, src []byte)
+
+// DecodeHalfNEON is decodeh with NEON: the first values of a multiple of HalfBlock in the
+// assembly code, the rest in Go.
+//
+// Benchmark: BenchmarkDecodeHalf (neon).
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+func DecodeHalfNEON(dst []float32, src []byte) {
+	var (
+		n   = len(dst)
+		n16 = n &^ (HalfBlock - 1)
+	)
+
+	src = src[:HalfBytes*n]
+
+	if n16 > 0 {
+		DecodeHalfNEONAsm(dst[:n16], src[:HalfBytes*n16])
+	}
+
+	DecodeHalfGo(dst[n16:], src[HalfBytes*n16:])
+}
+
+// DecodeBF16NEONAsm is the assembly part of DecodeBF16NEON: len(dst) a multiple of
+// HalfBlock. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+//
+//go:noescape
+func DecodeBF16NEONAsm(dst []float32, src []byte)
+
+// DecodeBF16NEON is decodeb with NEON: the first values of a multiple of HalfBlock in the
+// assembly code, the rest in Go.
+//
+// Benchmark: BenchmarkDecodeBF16 (neon).
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+func DecodeBF16NEON(dst []float32, src []byte) {
+	var (
+		n   = len(dst)
+		n16 = n &^ (HalfBlock - 1)
+	)
+
+	src = src[:HalfBytes*n]
+
+	if n16 > 0 {
+		DecodeBF16NEONAsm(dst[:n16], src[:HalfBytes*n16])
+	}
+
+	DecodeBF16Go(dst[n16:], src[HalfBytes*n16:])
+}
+
+// DecodeFloat32NEONAsm is the assembly part of DecodeFloat32NEON: len(dst) a
+// multiple of HalfChunk. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-30 18:52: initial creation
+//
+//go:noescape
+func DecodeFloat32NEONAsm(dst []float32, src []byte)
+
+// DecodeFloat32NEON is decodef with NEON: the first values of a multiple of HalfChunk
+// in the assembly code, the rest in Go.
+//
+// Benchmark: BenchmarkDecodeFloat32 (neon).
+//
+// Revisions:
+//   - 2026-12-30 18:52: initial creation
+func DecodeFloat32NEON(dst []float32, src []byte) {
+	var (
+		n   = len(dst)
+		n32 = n &^ (HalfChunk - 1)
+	)
+
+	src = src[:BytesPerFloat*n]
+
+	if n32 > 0 {
+		DecodeFloat32NEONAsm(dst[:n32], src[:BytesPerFloat*n32])
+	}
+
+	DecodeFloat32Go(dst[n32:], src[BytesPerFloat*n32:])
 }

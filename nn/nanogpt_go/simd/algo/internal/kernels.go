@@ -77,6 +77,8 @@ var (
 //   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 //   - 2026-12-26 05:00: float16 rows for the KV cache
 //   - 2026-12-27 00:30: the float16 kernels of all rows of a head
+//   - 2026-12-30 18:31: the float16 and bfloat16 decoders of files
+//   - 2026-12-30 18:52: the float32 decoder and the transpose of files
 type Kernels struct {
 	name string
 	// dot4 sets sums[k] = x[k*stride : k*stride+n] . w (forward pass).
@@ -152,6 +154,14 @@ type Kernels struct {
 	axpyrh   func(o []float32, x []uint16, stride int, p []float32)
 	encodeh  func(dst []uint16, src []float32)
 	halfRows bool
+	// decodeh and decodeb write the float32 values of float16 and bfloat16 values of a
+	// file (half.go).
+	decodeh func(dst []float32, src []byte)
+	decodeb func(dst []float32, src []byte)
+	// decodef writes the float32 values of little-endian bytes (half.go).
+	decodef func(dst []float32, src []byte)
+	// transpose writes the transpose of a float32 matrix (transpose.go).
+	transpose func(dst, src []float32, rows, cols int)
 	// axpyrq8 is the weighted sum of the Q8 rows of one head of the KV cache (kvq8.go).
 	axpyrq8 func(o []float32, r QRows, p []float32)
 	// narrowU16 writes int32 values as uint16 values and checks their range (narrow.go).
@@ -544,7 +554,9 @@ func FindKernels(name string) (*Kernels, error) {
 //   - 2026-12-25 21:00: readsA as a bool
 //   - 2026-12-26 05:00: the float16 kernels of the KV cache (Go)
 //   - 2026-12-27 00:30: the float16 kernels of all rows of a head
+//   - 2026-12-30 18:31: the float16 and bfloat16 decoders of files
 //   - 2026-12-30 18:32: the NarrowU16 kernel of the token files
+//   - 2026-12-30 18:52: the float32 decoder and the transpose of files
 func GoKernels() *Kernels {
 	return &Kernels{
 		name:         KernelsGo,
@@ -587,6 +599,10 @@ func GoKernels() *Kernels {
 		axpyrh:       AxpyRowsHalfGo,
 		encodeh:      EncodeHalfGo,
 		halfRows:     false,
+		decodeh:      DecodeHalfGo,
+		decodeb:      DecodeBF16Go,
+		decodef:      DecodeFloat32Go,
+		transpose:    TransposeGo,
 		axpyrq8:      AxpyRowsQ8Go,
 		narrowU16:    NarrowU16Go,
 	}

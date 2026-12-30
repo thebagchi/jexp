@@ -254,7 +254,9 @@ func HasDotProd() bool {
 //   - 2026-12-25 21:00: readsA as a bool
 //   - 2026-12-26 05:00: the float16 kernels of the KV cache (half_arm64.s)
 //   - 2026-12-27 00:30: the float16 kernels of all rows of a head
+//   - 2026-12-30 18:31: the float16 and bfloat16 decoders of files
 //   - 2026-12-30 18:32: the NarrowU16 kernel of the token files
+//   - 2026-12-30 18:52: the float32 decoder and the transpose of files
 func SimdKernels() []*Kernels {
 	dot4i8, dot4i4, dot4i1 := Dot4IntQ8Go, Dot4IntQ4Go, Dot4IntQ1Go
 	dot4p4, dot4p8 := Dot4IntQ4PackedGo, Dot4IntQ8PackedGo
@@ -305,6 +307,10 @@ func SimdKernels() []*Kernels {
 		axpyrh:       AxpyRowsHalfNEON,
 		encodeh:      EncodeHalfNEON,
 		halfRows:     true,
+		decodeh:      DecodeHalfNEON,
+		decodeb:      DecodeBF16NEON,
+		decodef:      DecodeFloat32NEON,
+		transpose:    TransposeNEON,
 		axpyrq8:      AxpyRowsQ8NEON,
 		narrowU16:    NarrowU16NEON,
 	}}

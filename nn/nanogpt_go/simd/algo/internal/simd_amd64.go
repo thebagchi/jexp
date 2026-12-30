@@ -186,7 +186,9 @@ func SimdKernels() []*Kernels {
 //   - 2026-12-25 15:00: the PackColumns kernel with AVX-512 (packcols.h)
 //   - 2026-12-26 05:00: the float16 kernels of the KV cache with AVX-512 (half.h)
 //   - 2026-12-27 00:30: the float16 kernels of all rows of a head
+//   - 2026-12-30 18:31: the float16 and bfloat16 decoders of files
 //   - 2026-12-30 18:32: the NarrowU16 kernel of the token files
+//   - 2026-12-30 18:52: the float32 decoder and the transpose of files
 func AVX512Kernels() *Kernels {
 	k := AVX2Kernels()
 	k.name = "avx512"
@@ -205,6 +207,9 @@ func AVX512Kernels() *Kernels {
 	k.dotrh = DotRowsHalfAVX512
 	k.axpyrh = AxpyRowsHalfAVX512
 	k.encodeh = EncodeHalfAVX512
+	k.decodeh = DecodeHalfAVX512
+	k.decodeb = DecodeBF16AVX512
+	k.decodef = DecodeFloat32AVX512
 	k.axpyrq8 = AxpyRowsQ8AVX512
 	k.decode8 = DecodeQ8AVX512
 	k.decode4 = DecodeQ4AVX512
@@ -239,7 +244,9 @@ func AVX512Kernels() *Kernels {
 //   - 2026-12-25 21:00: readsA as a bool
 //   - 2026-12-26 05:00: the float16 kernels of the KV cache (half_avx2_amd64.s)
 //   - 2026-12-27 00:30: the float16 kernels of all rows of a head
+//   - 2026-12-30 18:31: the float16 and bfloat16 decoders of files
 //   - 2026-12-30 18:32: the NarrowU16 kernel of the token files
+//   - 2026-12-30 18:52: the float32 decoder and the transpose of files
 func AVX2Kernels() *Kernels {
 	return &Kernels{
 		name:         "avx2",
@@ -282,6 +289,10 @@ func AVX2Kernels() *Kernels {
 		axpyrh:       AxpyRowsHalfAVX2,
 		encodeh:      EncodeHalfAVX2,
 		halfRows:     true,
+		decodeh:      DecodeHalfAVX2,
+		decodeb:      DecodeBF16AVX2,
+		decodef:      DecodeFloat32AVX2,
+		transpose:    TransposeAVX2,
 		axpyrq8:      AxpyRowsQ8AVX2,
 		narrowU16:    NarrowU16AVX2,
 	}
@@ -307,7 +318,9 @@ func AVX2Kernels() *Kernels {
 //   - 2026-12-25 21:00: readsA as a bool
 //   - 2026-12-26 05:00: the float16 kernels of the KV cache (half_sse_amd64.s)
 //   - 2026-12-27 00:30: the float16 kernels of all rows of a head
+//   - 2026-12-30 18:31: the float16 and bfloat16 decoders of files
 //   - 2026-12-30 18:32: the NarrowU16 kernel of the token files
+//   - 2026-12-30 18:52: the float32 decoder and the transpose of files
 func SSEKernels() *Kernels {
 	return &Kernels{
 		name:         "sse",
@@ -350,6 +363,10 @@ func SSEKernels() *Kernels {
 		axpyrh:       AxpyRowsHalfSSE,
 		encodeh:      EncodeHalfSSE,
 		halfRows:     true,
+		decodeh:      DecodeHalfSSE,
+		decodeb:      DecodeBF16SSE,
+		decodef:      DecodeFloat32SSE,
+		transpose:    TransposeSSE,
 		axpyrq8:      AxpyRowsQ8SSE,
 		narrowU16:    NarrowU16SSE,
 	}

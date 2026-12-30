@@ -312,3 +312,282 @@ func EncodeHalfSSE(dst []uint16, src []float32) {
 
 	EncodeHalfGo(dst[n16:], src[n16:])
 }
+
+// DecodeHalfAVX512Asm is the assembly part of DecodeHalfAVX512: len(dst) a multiple of
+// HalfBlock. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+//
+//go:noescape
+func DecodeHalfAVX512Asm(dst []float32, src []byte)
+
+// DecodeHalfAVX512 is decodeh with AVX-512: the first values of a multiple of HalfBlock in the
+// assembly code, the rest in Go.
+//
+// Benchmark: BenchmarkDecodeHalf (avx512).
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+func DecodeHalfAVX512(dst []float32, src []byte) {
+	var (
+		n   = len(dst)
+		n16 = n &^ (HalfBlock - 1)
+	)
+
+	src = src[:HalfBytes*n]
+
+	if n16 > 0 {
+		DecodeHalfAVX512Asm(dst[:n16], src[:HalfBytes*n16])
+	}
+
+	DecodeHalfGo(dst[n16:], src[HalfBytes*n16:])
+}
+
+// DecodeBF16AVX512Asm is the assembly part of DecodeBF16AVX512: len(dst) a multiple of
+// HalfBlock. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+//
+//go:noescape
+func DecodeBF16AVX512Asm(dst []float32, src []byte)
+
+// DecodeBF16AVX512 is decodeb with AVX-512: the first values of a multiple of HalfBlock in the
+// assembly code, the rest in Go.
+//
+// Benchmark: BenchmarkDecodeBF16 (avx512).
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+func DecodeBF16AVX512(dst []float32, src []byte) {
+	var (
+		n   = len(dst)
+		n16 = n &^ (HalfBlock - 1)
+	)
+
+	src = src[:HalfBytes*n]
+
+	if n16 > 0 {
+		DecodeBF16AVX512Asm(dst[:n16], src[:HalfBytes*n16])
+	}
+
+	DecodeBF16Go(dst[n16:], src[HalfBytes*n16:])
+}
+
+// DecodeHalfAVX2Asm is the assembly part of DecodeHalfAVX2: len(dst) a multiple of
+// HalfBlock. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+//
+//go:noescape
+func DecodeHalfAVX2Asm(dst []float32, src []byte)
+
+// DecodeHalfAVX2 is decodeh with AVX2 (F16C): the first values of a multiple of HalfBlock in the
+// assembly code, the rest in Go.
+//
+// Benchmark: BenchmarkDecodeHalf (avx2).
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+func DecodeHalfAVX2(dst []float32, src []byte) {
+	var (
+		n   = len(dst)
+		n16 = n &^ (HalfBlock - 1)
+	)
+
+	src = src[:HalfBytes*n]
+
+	if n16 > 0 {
+		DecodeHalfAVX2Asm(dst[:n16], src[:HalfBytes*n16])
+	}
+
+	DecodeHalfGo(dst[n16:], src[HalfBytes*n16:])
+}
+
+// DecodeBF16AVX2Asm is the assembly part of DecodeBF16AVX2: len(dst) a multiple of
+// HalfBlock. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+//
+//go:noescape
+func DecodeBF16AVX2Asm(dst []float32, src []byte)
+
+// DecodeBF16AVX2 is decodeb with AVX2 (F16C): the first values of a multiple of HalfBlock in the
+// assembly code, the rest in Go.
+//
+// Benchmark: BenchmarkDecodeBF16 (avx2).
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+func DecodeBF16AVX2(dst []float32, src []byte) {
+	var (
+		n   = len(dst)
+		n16 = n &^ (HalfBlock - 1)
+	)
+
+	src = src[:HalfBytes*n]
+
+	if n16 > 0 {
+		DecodeBF16AVX2Asm(dst[:n16], src[:HalfBytes*n16])
+	}
+
+	DecodeBF16Go(dst[n16:], src[HalfBytes*n16:])
+}
+
+// DecodeHalfSSEAsm is the assembly part of DecodeHalfSSE: len(dst) a multiple of
+// HalfBlock. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+//
+//go:noescape
+func DecodeHalfSSEAsm(dst []float32, src []byte)
+
+// DecodeHalfSSE is decodeh with SSE2: the first values of a multiple of HalfBlock in the
+// assembly code, the rest in Go.
+//
+// Benchmark: BenchmarkDecodeHalf (sse).
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+func DecodeHalfSSE(dst []float32, src []byte) {
+	var (
+		n   = len(dst)
+		n16 = n &^ (HalfBlock - 1)
+	)
+
+	src = src[:HalfBytes*n]
+
+	if n16 > 0 {
+		DecodeHalfSSEAsm(dst[:n16], src[:HalfBytes*n16])
+	}
+
+	DecodeHalfGo(dst[n16:], src[HalfBytes*n16:])
+}
+
+// DecodeBF16SSEAsm is the assembly part of DecodeBF16SSE: len(dst) a multiple of
+// HalfBlock. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+//
+//go:noescape
+func DecodeBF16SSEAsm(dst []float32, src []byte)
+
+// DecodeBF16SSE is decodeb with SSE2: the first values of a multiple of HalfBlock in the
+// assembly code, the rest in Go.
+//
+// Benchmark: BenchmarkDecodeBF16 (sse).
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+func DecodeBF16SSE(dst []float32, src []byte) {
+	var (
+		n   = len(dst)
+		n16 = n &^ (HalfBlock - 1)
+	)
+
+	src = src[:HalfBytes*n]
+
+	if n16 > 0 {
+		DecodeBF16SSEAsm(dst[:n16], src[:HalfBytes*n16])
+	}
+
+	DecodeBF16Go(dst[n16:], src[HalfBytes*n16:])
+}
+
+// DecodeFloat32AVX512Asm is the assembly part of DecodeFloat32AVX512: len(dst) a
+// multiple of HalfChunk. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-30 18:52: initial creation
+//
+//go:noescape
+func DecodeFloat32AVX512Asm(dst []float32, src []byte)
+
+// DecodeFloat32AVX512 is decodef with AVX-512: the first values of a multiple of HalfChunk
+// in the assembly code, the rest in Go.
+//
+// Benchmark: BenchmarkDecodeFloat32 (avx512).
+//
+// Revisions:
+//   - 2026-12-30 18:52: initial creation
+func DecodeFloat32AVX512(dst []float32, src []byte) {
+	var (
+		n   = len(dst)
+		n32 = n &^ (HalfChunk - 1)
+	)
+
+	src = src[:BytesPerFloat*n]
+
+	if n32 > 0 {
+		DecodeFloat32AVX512Asm(dst[:n32], src[:BytesPerFloat*n32])
+	}
+
+	DecodeFloat32Go(dst[n32:], src[BytesPerFloat*n32:])
+}
+
+// DecodeFloat32AVX2Asm is the assembly part of DecodeFloat32AVX2: len(dst) a
+// multiple of HalfChunk. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-30 18:52: initial creation
+//
+//go:noescape
+func DecodeFloat32AVX2Asm(dst []float32, src []byte)
+
+// DecodeFloat32AVX2 is decodef with AVX2: the first values of a multiple of HalfChunk
+// in the assembly code, the rest in Go.
+//
+// Benchmark: BenchmarkDecodeFloat32 (avx2).
+//
+// Revisions:
+//   - 2026-12-30 18:52: initial creation
+func DecodeFloat32AVX2(dst []float32, src []byte) {
+	var (
+		n   = len(dst)
+		n32 = n &^ (HalfChunk - 1)
+	)
+
+	src = src[:BytesPerFloat*n]
+
+	if n32 > 0 {
+		DecodeFloat32AVX2Asm(dst[:n32], src[:BytesPerFloat*n32])
+	}
+
+	DecodeFloat32Go(dst[n32:], src[BytesPerFloat*n32:])
+}
+
+// DecodeFloat32SSEAsm is the assembly part of DecodeFloat32SSE: len(dst) a
+// multiple of HalfChunk. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-30 18:52: initial creation
+//
+//go:noescape
+func DecodeFloat32SSEAsm(dst []float32, src []byte)
+
+// DecodeFloat32SSE is decodef with SSE2: the first values of a multiple of HalfChunk
+// in the assembly code, the rest in Go.
+//
+// Benchmark: BenchmarkDecodeFloat32 (sse).
+//
+// Revisions:
+//   - 2026-12-30 18:52: initial creation
+func DecodeFloat32SSE(dst []float32, src []byte) {
+	var (
+		n   = len(dst)
+		n32 = n &^ (HalfChunk - 1)
+	)
+
+	src = src[:BytesPerFloat*n]
+
+	if n32 > 0 {
+		DecodeFloat32SSEAsm(dst[:n32], src[:BytesPerFloat*n32])
+	}
+
+	DecodeFloat32Go(dst[n32:], src[BytesPerFloat*n32:])
+}

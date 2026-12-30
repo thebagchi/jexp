@@ -10,6 +10,9 @@
 #define NAME_HDOT ·DotRowsHalfSSEAsm
 #define NAME_HAXPY ·AxpyRowsHalfSSEAsm
 #define NAME_HENC ·EncodeHalfSSEAsm
+#define NAME_HDEC ·DecodeHalfSSEAsm
+#define NAME_BDEC ·DecodeBF16SSEAsm
+#define NAME_FDEC ·DecodeFloat32SSEAsm
 
 // The vector registers of half.h, and the X and Y parts of HS0..HS3 for F_HSUM4. The
 // registers of o in axpyrh (LANE_STEPS128R) are X0 and up; HP and HT come after them.

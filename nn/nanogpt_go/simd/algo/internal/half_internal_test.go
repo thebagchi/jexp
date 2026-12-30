@@ -1,20 +1,25 @@
 package internal
 
 import (
+	"encoding/binary"
 	"math"
 	"math/rand/v2"
 	"testing"
 )
 
-// HalfBytes is the size of a float16, HalfPastMax the step after the largest float16
-// (65504), and HalfChecks the number of random values of TestHalfFloat.
+// HalfPastMax is the step after the largest float16 (65504), HalfChecks the number of
+// random values of TestHalfFloat, DecodeValues the values of BenchmarkDecodeHalf and
+// BenchmarkDecodeBF16 (768 x 768, a matrix of GPT-2 124M) and WeightScale the standard
+// deviation of the weights of BenchmarkDecodeHalf. HalfBytes is in half.go.
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
+//   - 2026-12-30 18:31: HalfBytes in half.go, DecodeValues
 const (
-	HalfBytes   = 2
-	HalfPastMax = 65536
-	HalfChecks  = 500
+	DecodeValues = 768 * 768
+	WeightScale  = 0.02
+	HalfPastMax  = 65536
+	HalfChecks   = 500
 )
 
 // NearestHalf gives the float16 bits nearest to the finite f (ties to even) by a search
@@ -294,6 +299,263 @@ func BenchmarkEncodeHalf(b *testing.B) {
 
 			for b.Loop() {
 				k.EncodeHalf(dst, src)
+			}
+		})
+	}
+}
+
+// RefHalf gives the float32 bits of the float16 bits h by the definition: (-1)^sign *
+// 2^(exp-15) * 1.frac, 2^-14 * 0.frac for exp 0, Inf for exp 31 and frac 0, and the quiet
+// NaN with the payload for the other values of exp 31 (as torch.Tensor.float()).
+//
+// No benchmark: a test helper.
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+func RefHalf(h uint16) uint32 {
+	var (
+		sign = uint32(h&HalfSignBit) << FloatSignBits
+		exp  = int(h>>HalfFracBits) & 0x1f
+		frac = uint32(h) & (1<<HalfFracBits - 1)
+	)
+
+	switch {
+	case exp == 0x1f && frac == 0:
+		return sign | FloatInfBits
+	case exp == 0x1f:
+		return sign | FloatInfBits | FloatQuietBit | frac<<HalfShift
+	case exp == 0:
+		return sign | math.Float32bits(float32(math.Ldexp(float64(frac), -24)))
+	}
+
+	return sign | math.Float32bits(float32(math.Ldexp(float64(frac|1<<HalfFracBits),
+		exp-HalfBias-HalfFracBits)))
+}
+
+// AllHalfBytes gives the 65536 float16 (or bfloat16) bit patterns in order, as
+// little-endian bytes, then extra copies of the first values: n values in all.
+//
+// No benchmark: a test helper.
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+func AllHalfBytes(n int) []byte {
+	raw := make([]byte, HalfBytes*n)
+	for i := range n {
+		raw[HalfBytes*i], raw[HalfBytes*i+1] = byte(i), byte(i>>8)
+	}
+
+	return raw
+}
+
+// TestDecodeHalf checks decodeh and decodeb of each kernel set by the bits: all 65536
+// patterns (NaN payloads, subnormal values, -0), lengths with each remainder of 16, a
+// short src that panics. HalfQuiet must agree with RefHalf.
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+func TestDecodeHalf(t *testing.T) {
+	t.Parallel()
+
+	for h := range math.MaxUint16 + 1 {
+		got, want := math.Float32bits(HalfQuiet(uint16(h))), RefHalf(uint16(h))
+		if got != want {
+			t.Fatalf("HalfQuiet(%#04x) = %#08x, want %#08x", h, got, want)
+		}
+	}
+
+	for _, k := range AllKernels() {
+		for _, n := range []int{0, 1, 15, 16, 17, 31, 33, math.MaxUint16 + 1 + 7} {
+			CheckDecodeHalf(t, k, n)
+		}
+
+		var (
+			short = make([]byte, 5)
+			half  = func() {
+				k.DecodeHalf(make([]float32, 3), short)
+			}
+			bf16 = func() {
+				k.DecodeBF16(make([]float32, 3), short)
+			}
+		)
+
+		if !Panics(half) || !Panics(bf16) {
+			t.Errorf("%s: no panic for a short src", k.name)
+		}
+	}
+}
+
+// CheckDecodeHalf compares decodeh and decodeb of k on n values (the patterns in order) with
+// RefHalf and with the shift of the bfloat16 bits.
+//
+// No benchmark: a test helper.
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+func CheckDecodeHalf(t *testing.T, k *Kernels, n int) {
+	t.Helper()
+
+	var (
+		raw  = AllHalfBytes(n)
+		half = make([]float32, n+1)
+		bf16 = make([]float32, n+1)
+	)
+
+	half[n], bf16[n] = 7, 7 // must not change
+	k.DecodeHalf(half[:n], raw)
+	k.DecodeBF16(bf16[:n], raw)
+
+	for i := range n {
+		h := uint16(i)
+		if got, want := math.Float32bits(half[i]), RefHalf(h); got != want {
+			t.Fatalf("%s decodeh n=%d [%d] %#04x = %#08x, want %#08x", k.name, n, i, h,
+				got, want)
+		}
+
+		if got, want := math.Float32bits(bf16[i]), uint32(h)<<BF16Shift; got != want {
+			t.Fatalf("%s decodeb n=%d [%d] %#04x = %#08x, want %#08x", k.name, n, i, h,
+				got, want)
+		}
+	}
+
+	if half[n] != 7 || bf16[n] != 7 {
+		t.Errorf("%s n=%d: a write after dst", k.name, n)
+	}
+}
+
+// BenchmarkDecodeHalf measures decodeh of each kernel set on DecodeValues values of a
+// checkpoint (normal values, standard deviation 0.02, as the weights of GPT-2), the bytes
+// of the result per second.
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+func BenchmarkDecodeHalf(b *testing.B) {
+	var (
+		rng = BenchRng()
+		raw = make([]byte, HalfBytes*DecodeValues)
+		dst = make([]float32, DecodeValues)
+	)
+
+	for i := range DecodeValues {
+		h := FloatHalf(float32(rng.NormFloat64() * WeightScale))
+		raw[HalfBytes*i], raw[HalfBytes*i+1] = byte(h), byte(h>>8) //nolint:gosec // bytes
+	}
+
+	for _, k := range AllKernels() {
+		b.Run(k.Name(), func(b *testing.B) {
+			b.SetBytes(int64(len(dst) * BytesPerFloat))
+
+			for b.Loop() {
+				k.DecodeHalf(dst, raw)
+			}
+		})
+	}
+}
+
+// BenchmarkDecodeBF16 measures decodeb of each kernel set on DecodeValues values (the
+// bytes of the result per second).
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+func BenchmarkDecodeBF16(b *testing.B) {
+	var (
+		raw = AllHalfBytes(DecodeValues)
+		dst = make([]float32, DecodeValues)
+	)
+
+	for _, k := range AllKernels() {
+		b.Run(k.Name(), func(b *testing.B) {
+			b.SetBytes(int64(len(dst) * BytesPerFloat))
+
+			for b.Loop() {
+				k.DecodeBF16(dst, raw)
+			}
+		})
+	}
+}
+
+// TestDecodeFloat32 checks decodef of each kernel set by the bits: random bits, signaling
+// and quiet NaN payloads of each sign, subnormal values, -0 and Inf; lengths with each
+// remainder of 32; no write after dst; a panic for a short src.
+//
+// Revisions:
+//   - 2026-12-30 18:52: initial creation
+func TestDecodeFloat32(t *testing.T) {
+	t.Parallel()
+
+	var (
+		rng     = rand.New(rand.NewPCG(7, 8))
+		special = []uint32{
+			0, FloatSignBit, 1, 0x807fffff, FloatInfBits, 0xff800000, 0x7f800001,
+			0xff812345, 0x7fc00000, 0x7fffffff, 0x3f800000,
+		}
+	)
+
+	for _, k := range AllKernels() {
+		for _, n := range []int{0, 1, 11, 31, 32, 33, 63, 64, 65, 1000} {
+			var (
+				want = make([]uint32, n)
+				raw  = make([]byte, BytesPerFloat*n)
+				got  = make([]float32, n+1)
+			)
+
+			for i := range want {
+				want[i] = rng.Uint32()
+				if i < len(special) {
+					want[(i*7)%n] = special[i]
+				}
+			}
+
+			for i, w := range want {
+				binary.LittleEndian.PutUint32(raw[BytesPerFloat*i:], w)
+			}
+
+			got[n] = 7
+			k.DecodeFloat32(got[:n], raw)
+
+			for i, w := range want {
+				if math.Float32bits(got[i]) != w {
+					t.Fatalf("%s n=%d [%d] = %#08x, want %#08x", k.name, n, i,
+						math.Float32bits(got[i]), w)
+				}
+			}
+
+			if got[n] != 7 {
+				t.Errorf("%s n=%d: a write after dst", k.name, n)
+			}
+		}
+
+		short := func() {
+			k.DecodeFloat32(make([]float32, 3), make([]byte, 11))
+		}
+
+		if !Panics(short) {
+			t.Errorf("%s: no panic for a short src", k.name)
+		}
+	}
+}
+
+// BenchmarkDecodeFloat32 measures decodef of each kernel set on DecodeValues values (the
+// bytes of the result per second).
+//
+// Revisions:
+//   - 2026-12-30 18:52: initial creation
+func BenchmarkDecodeFloat32(b *testing.B) {
+	var (
+		raw = make([]byte, BytesPerFloat*DecodeValues)
+		dst = make([]float32, DecodeValues)
+	)
+
+	for i := range raw {
+		raw[i] = byte(i * 7)
+	}
+
+	for _, k := range AllKernels() {
+		b.Run(k.Name(), func(b *testing.B) {
+			b.SetBytes(int64(len(dst) * BytesPerFloat))
+
+			for b.Loop() {
+				k.DecodeFloat32(dst, raw)
 			}
 		})
 	}

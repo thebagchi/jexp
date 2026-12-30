@@ -16,6 +16,28 @@ const (
 	BenchCols = 2304
 )
 
+// The parts of a float16 value: the bits of the exponent and the mantissa, the exponent
+// bias of float16 and of float32, the shift of a bfloat16 value into a float32, and the bit
+// of a quiet float32 NaN.
+//
+// Revisions:
+//   - 2026-12-30 14:46: initial creation
+//   - 2026-12-30 18:31: in the test (DecodeFloats uses simd/algo)
+const (
+	HalfSign     = 0x8000
+	HalfExpMask  = 0x1f
+	HalfExpShift = 10
+	HalfManMask  = 0x3ff
+	HalfBias     = 15
+	SingleBias   = 127
+	SingleExpPos = 23
+	ManShift     = 13
+	SignShift    = 16
+	BF16Shift    = 16
+	HalfManTop   = 0x400
+	QuietBit     = 0x00400000
+)
+
 // HalfReference gives the float32 value of a float16 value from its definition, in float64.
 //
 // No benchmark: the reference of a test.
@@ -45,28 +67,93 @@ func HalfReference(h uint16) float32 {
 	return float32(sign * math.Ldexp(1+man/HalfManTop, exp-HalfBias))
 }
 
-// TestHalfToFloat checks HalfToFloat for all 65536 float16 values against HalfReference:
-// the same bits (a NaN: a NaN with the same mantissa bits); the zero of each sign.
+// TestDecodeHalf checks DecodeFloats of float16 for all 65536 values against
+// HalfReference: the same bits; a NaN is the quiet NaN with the payload (as PyTorch).
 //
 // Revisions:
-//   - 2026-12-30 14:46: initial creation
-func TestHalfToFloat(t *testing.T) {
+//   - 2026-12-30 14:46: initial creation (TestHalfToFloat)
+//   - 2026-12-30 18:31: DecodeFloats, the quiet NaN
+func TestDecodeHalf(t *testing.T) {
 	t.Parallel()
+
+	var (
+		raw = make([]byte, (math.MaxUint16+1)*BytesF16)
+		got = make([]float32, math.MaxUint16+1)
+	)
+
+	for h := range math.MaxUint16 + 1 {
+		binary.LittleEndian.PutUint16(raw[h*BytesF16:], uint16(h))
+	}
+
+	if err := DecodeFloats(got, raw, DTypeF16); err != nil {
+		t.Fatal(err)
+	}
 
 	for h := range math.MaxUint16 + 1 {
 		var (
-			got  = HalfToFloat(uint16(h))
-			want = HalfReference(uint16(h))
-			nan  = math.IsNaN(float64(want))
+			bits = math.Float32bits(got[h])
+			want = math.Float32bits(HalfReference(uint16(h)))
 		)
 
-		if nan && (!math.IsNaN(float64(got)) || math.Float32bits(got)&0x7fffff !=
-			uint32(h&HalfManMask)<<ManShift) {
-			t.Fatalf("0x%04x: %v (0x%08x), want NaN", h, got, math.Float32bits(got))
+		if math.IsNaN(float64(HalfReference(uint16(h)))) {
+			var (
+				sign = uint32(h&HalfSign) << SignShift
+				nan  = QuietBit | uint32(h&HalfManMask)<<ManShift
+			)
+
+			want = sign | math.MaxUint8<<SingleExpPos | nan
 		}
 
-		if !nan && math.Float32bits(got) != math.Float32bits(want) {
-			t.Fatalf("0x%04x: %v, want %v", h, got, want)
+		if bits != want {
+			t.Fatalf("0x%04x: 0x%08x, want 0x%08x", h, bits, want)
+		}
+	}
+}
+
+// TestDecodeFloat32 checks that DecodeFloats keeps all bits of float32 values: NaN
+// payloads (signaling and quiet), infinities, zeros, subnormals and random bits, at lengths
+// with and without a tail of the SIMD kernels.
+//
+// Revisions:
+//   - 2026-12-30 18:52: initial creation
+func TestDecodeFloat32(t *testing.T) {
+	t.Parallel()
+
+	var (
+		special = []uint32{
+			0x7f800001, 0xffbfffff, 0x7fc00001, 0x7f800000, 0x80000000, 0x00000001,
+		}
+		state = uint32(0x9e3779b9)
+	)
+
+	for _, n := range []int{0, 1, 7, 31, 32, 33, 1027} {
+		var (
+			want = make([]uint32, n)
+			raw  = make([]byte, n*BytesF32)
+			got  = make([]float32, n)
+		)
+
+		for i := range want {
+			state ^= state << 13
+			state ^= state >> 17
+			state ^= state << 5
+			want[i] = state
+
+			if i < len(special) {
+				want[i] = special[i]
+			}
+
+			binary.LittleEndian.PutUint32(raw[i*BytesF32:], want[i])
+		}
+
+		if err := DecodeFloats(got, raw, DTypeF32); err != nil {
+			t.Fatal(err)
+		}
+
+		for i := range want {
+			if bits := math.Float32bits(got[i]); bits != want[i] {
+				t.Fatalf("n %d, %d: 0x%08x, want 0x%08x", n, i, bits, want[i])
+			}
 		}
 	}
 }

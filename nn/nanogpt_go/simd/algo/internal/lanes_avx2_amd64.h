@@ -325,6 +325,12 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $64
 #define LANES_HALF_TABLE
 #define H_LOAD(d, m)       F16C_MM256_CVTPH_PS(d, m)                 // d = the float32 values of the 8 halves at m
 #define H_STORE(m, v)      F16C_MM256_CVTPS_PH(m, v, 0)              // m = the 8 halves nearest to v
+#define H_QUIET(d)                                                   // F16C sets the quiet bit of a NaN
+
+// d = the float32 values of the 8 bfloat16 values at m (16 bytes): the bits shifted left by 16
+#define BF_LOAD(d, m)                   \
+        AVX2_MM256_CVTEPU16_EPI32(d, m) \
+        AVX2_MM256_SLLI_EPI32(d, d, 16)
 
 // x = lane k the sum of the lanes of ak, k = 0..3 (x is the low half of a0; a1..a3
 // change; y0..y3 are the names of the Y parts for AVX-512, not used here)
@@ -335,6 +341,20 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $64
         AVX_MM256_EXTRACTF128_PS(LANE_TMPX, a0, 1) /* t = the high half       */ \
         SSE_MM_ADD_PS_VEX(x, x, LANE_TMPX)      /* x   = the 4 sums           */
 #define F_STORE4(m, x)     SSE_MM_STOREU_PS_VEX(m, x)                // m = the 4 lanes of x
+
+// The 4 x 4 blocks of Transpose (transpose.h), in X registers (VEX).
+#define F_LOAD4X(x, m)     SSE_MM_LOADU_PS_VEX(x, m)                 // x = the 4 lanes at m
+
+// r0..r3 = the columns of the rows r0..r3 (t0..t3 change)
+#define F_T4X4(r0, r1, r2, r3, t0, t1, t2, t3)                                   \
+        SSE_MM_UNPACKLO_PS_VEX(t0, r0, r1)      /* t0 = a0 b0 a1 b1           */ \
+        SSE_MM_UNPACKHI_PS_VEX(t1, r0, r1)      /* t1 = a2 b2 a3 b3           */ \
+        SSE_MM_UNPACKLO_PS_VEX(t2, r2, r3)      /* t2 = c0 d0 c1 d1           */ \
+        SSE_MM_UNPACKHI_PS_VEX(t3, r2, r3)      /* t3 = c2 d2 c3 d3           */ \
+        SSE_MM_MOVELH_PS_VEX(r0, t0, t2)        /* r0 = a0 b0 c0 d0           */ \
+        SSE_MM_MOVEHL_PS_VEX(r1, t2, t0)        /* r1 = a1 b1 c1 d1           */ \
+        SSE_MM_MOVELH_PS_VEX(r2, t1, t3)        /* r2 = a2 b2 c2 d2           */ \
+        SSE_MM_MOVEHL_PS_VEX(r3, t3, t1)        /* r3 = a3 b3 c3 d3           */
 
 // The macros of the narrow kernel (narrow.h). U16_STORE2 changes a; I_HOR uses LANE_ITMPX.
 // m = the low 16 bits of the int32 lanes of a, then of b, 32 bytes (exact for 0..65535;

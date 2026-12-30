@@ -1,9 +1,11 @@
 // The float16 kernels of the amd64 sets (half_amd64.go), with the steps of half.h:
 // half_avx512_amd64.s, half_avx2_amd64.s and half_sse_amd64.s give the lane macros
-// (lanes_*_amd64.h), the names of the kernels (NAME_HDOT, NAME_HAXPY, NAME_HENC) and the
-// vector registers, then include this file. A loop step of dotrh and encodeh does
-// HalfBlock (16) values of each row: 64 bytes of float32 values and 32 bytes of halves
-// (LANE_STEPS64); a row of axpyrh does HalfChunk (32) values (LANE_STEPS128R).
+// (lanes_*_amd64.h), the names of the kernels (NAME_HDOT, NAME_HAXPY, NAME_HENC, NAME_HDEC,
+// NAME_BDEC, NAME_FDEC) and the vector registers, then include this file. decodef does
+// HalfChunk (32) values a step (LANE_STEPS128R). A loop step of dotrh, encodeh, decodeh
+// and decodeb does HalfBlock (16) values of each row: 64 bytes of float32 values and 32
+// bytes of halves (LANE_STEPS64); a row of axpyrh does HalfChunk (32) values
+// (LANE_STEPS128R).
 //
 // The registers: SI, R8, R9 and R10 the rows, DX the stride in bytes, DI q, o or src, BX
 // scores, p or dst, CX the loop steps; R11, R12, R13 and AX as the kernels tell.
@@ -135,5 +137,72 @@ heloop:
         JNZ     heloop
 
 hedone:
+        LANE_END
+        RET
+
+// The decodeh kernel: dst = the float32 values of the halves in src; len(dst) a multiple
+// of HalfBlock.
+//
+// func NAME_HDEC(dst []float32, src []byte)
+TEXT NAME_HDEC(SB), NOSPLIT, $0-48
+        MOVQ    dst_base+0(FP), HW
+        MOVQ    dst_len+8(FP), CX
+        MOVQ    src_base+24(FP), HE
+        SHRQ    $4, CX
+        JZ      hddecdone
+
+hdecloop:
+        LANE_STEPS64(HDEC_STEP)
+        ADDQ    $64, HW
+        ADDQ    $32, HE
+        DECQ    CX
+        JNZ     hdecloop
+
+hddecdone:
+        LANE_END
+        RET
+
+// The decodeb kernel: dst = the float32 values of the bfloat16 values in src; len(dst) a
+// multiple of HalfBlock.
+//
+// func NAME_BDEC(dst []float32, src []byte)
+TEXT NAME_BDEC(SB), NOSPLIT, $0-48
+        MOVQ    dst_base+0(FP), HW
+        MOVQ    dst_len+8(FP), CX
+        MOVQ    src_base+24(FP), HE
+        SHRQ    $4, CX
+        JZ      bdecdone
+
+bdecloop:
+        LANE_STEPS64(BDEC_STEP)
+        ADDQ    $64, HW
+        ADDQ    $32, HE
+        DECQ    CX
+        JNZ     bdecloop
+
+bdecdone:
+        LANE_END
+        RET
+
+// The decodef kernel: dst = the float32 values of the little-endian bytes in src; len(dst)
+// a multiple of HalfChunk.
+//
+// func NAME_FDEC(dst []float32, src []byte)
+TEXT NAME_FDEC(SB), NOSPLIT, $0-48
+        MOVQ    dst_base+0(FP), HW
+        MOVQ    dst_len+8(FP), CX
+        MOVQ    src_base+24(FP), HE
+        SHRQ    $5, CX
+        JZ      fdecdone
+
+fdecloop:
+        LANE_STEPS128R(FDEC_LOAD)
+        LANE_STEPS128R(FDEC_STORE)
+        ADDQ    $128, HW
+        ADDQ    $128, HE
+        DECQ    CX
+        JNZ     fdecloop
+
+fdecdone:
         LANE_END
         RET

@@ -4,9 +4,11 @@ package internal
 // IEEE 754 half-precision numbers (the uint16 bits), half the bytes of float32. The
 // kernels read the half rows, change each value into a float32 and calculate in float32,
 // as the f16 KV cache of llama.cpp. EncodeHalf writes the halves, rounded to the nearest
-// (ties to even), as torch.Tensor.half().
+// (ties to even), as torch.Tensor.half(). DecodeHalf and DecodeBF16 change the float16 and
+// bfloat16 values of a file (little-endian bytes) into float32, as torch.Tensor.float().
 
 import (
+	"encoding/binary"
 	"math"
 )
 
@@ -60,6 +62,36 @@ const (
 	HalfRound      = 0xc8000fff
 	HalfMagicBits  = 0x3f000000
 	HalfMagic      = 0.5
+)
+
+// FloatQuietBit is the bit of a quiet float32 NaN; HalfBytes the bytes of a float16 or
+// bfloat16 value; BF16Shift the shift of the bfloat16 bits into a float32, and BF16Low
+// the low bits that it clears; PairBytes and PairBits the bytes and bits of two 16-bit
+// values (a step of DecodeHalfGo), QuadValues and QuadBytes the values and bytes of a step
+// of DecodeBF16Go; OctValues the float32 values of a step of DecodeFloat32Go. The normal
+// halves have exponent bits from HalfExpOne (exponent 1) to HalfExpOne + HalfNormalSpan - 1
+// (exponent 30), and PairExpHigh, PairExpOne and PairNormalSpan are the same for the high
+// half of a uint32. HalfRebias is the change of the exponent bias, (127 - 15) << 23.
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+//   - 2026-12-30 18:52: OctValues
+const (
+	FloatQuietBit  = 0x00400000
+	HalfBytes      = 2
+	BF16Shift      = 16
+	BF16Low        = 0xffff
+	PairBytes      = 4
+	PairBits       = 32
+	QuadValues     = 4
+	QuadBytes      = 8
+	OctValues      = 8
+	HalfExpOne     = 0x0400
+	HalfNormalSpan = 0x7800
+	PairExpHigh    = 0x7c000000
+	PairExpOne     = 0x04000000
+	PairNormalSpan = 0x78000000
+	HalfRebias     = 0x38000000
 )
 
 // HalfFloat changes the float16 bits h into a float32 (exact for all values), in the
@@ -159,6 +191,201 @@ func (k *Kernels) AxpyRowsHalf(o []float32, x []uint16, stride int, p []float32)
 //   - 2026-12-28 16:00: the preconditions
 func (k *Kernels) EncodeHalf(dst []uint16, src []float32) {
 	k.encodeh(dst, src)
+}
+
+// DecodeHalf writes the float32 values of the float16 values in src (little-endian, 2
+// bytes each) into dst: exact for all values. A signaling NaN becomes the quiet NaN with
+// its payload, as torch.Tensor.float() and the conversion instructions of the CPUs (F16C,
+// FCVTL). src has at least 2*len(dst) bytes, else it panics.
+//
+// Example:
+//
+//	k.DecodeHalf(w, raw) // raw: len(w) float16 values of a checkpoint
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+func (k *Kernels) DecodeHalf(dst []float32, src []byte) {
+	k.decodeh(dst, src)
+}
+
+// DecodeBF16 writes the float32 values of the bfloat16 values in src (little-endian, 2
+// bytes each) into dst: the bits shifted left by 16, exact for all values (a NaN keeps its
+// bits). src has at least 2*len(dst) bytes, else it panics.
+//
+// Example:
+//
+//	k.DecodeBF16(w, raw) // raw: len(w) bfloat16 values of a checkpoint
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+func (k *Kernels) DecodeBF16(dst []float32, src []byte) {
+	k.decodeb(dst, src)
+}
+
+// DecodeFloat32 writes the float32 values of the little-endian bytes in src into dst (4
+// bytes each): a copy of the bits, NaN payloads too. src has at least 4*len(dst) bytes,
+// else it panics.
+//
+// Example:
+//
+//	k.DecodeFloat32(w, raw) // raw: len(w) float32 values of a checkpoint
+//
+// Revisions:
+//   - 2026-12-30 18:52: initial creation
+func (k *Kernels) DecodeFloat32(dst []float32, src []byte) {
+	k.decodef(dst, src)
+}
+
+// DecodeFloat32Go is decodef in pure Go, eight values of four uint64 a step. Kit 12.1 GB/s,
+// against 7.6 for four values a step, 2.7 for two and 2.0 for a uint32 a value (PC 13.2,
+// 14.4, 7.3 and 4.9 GB/s).
+//
+// Benchmark: BenchmarkDecodeFloat32 (go).
+//
+// Revisions:
+//   - 2026-12-30 18:52: initial creation
+func DecodeFloat32Go(dst []float32, src []byte) {
+	var (
+		n    = len(dst)
+		octs = n / OctValues
+		step = BytesPerFloat * OctValues
+	)
+
+	src = src[:BytesPerFloat*n]
+
+	for i := range octs {
+		var (
+			s = src[step*i : step*i+step]
+			d = dst[OctValues*i : OctValues*i+OctValues]
+			a = binary.LittleEndian.Uint64(s)
+			b = binary.LittleEndian.Uint64(s[QuadBytes:])
+			c = binary.LittleEndian.Uint64(s[2*QuadBytes:])
+			e = binary.LittleEndian.Uint64(s[3*QuadBytes:])
+		)
+
+		d[0], d[1] = LowFloat(a), math.Float32frombits(uint32(a>>PairBits))
+		d[2], d[3] = LowFloat(b), math.Float32frombits(uint32(b>>PairBits))
+		d[4], d[5] = LowFloat(c), math.Float32frombits(uint32(c>>PairBits))
+		d[6], d[7] = LowFloat(e), math.Float32frombits(uint32(e>>PairBits))
+	}
+
+	for i := octs * OctValues; i < n; i++ {
+		dst[i] = math.Float32frombits(binary.LittleEndian.Uint32(src[BytesPerFloat*i:]))
+	}
+}
+
+// LowFloat is the float32 of the low 32 bits of w.
+//
+// Example:
+//
+//	f := LowFloat(0x3f800000) // 1
+//
+// No benchmark: one conversion, inlined into DecodeFloat32Go.
+//
+// Revisions:
+//   - 2026-12-30 18:52: initial creation
+func LowFloat(w uint64) float32 {
+	return math.Float32frombits(uint32(w)) //nolint:gosec // the low half
+}
+
+// HalfQuiet is HalfFloat with the quiet bit in a NaN: the float32 of DecodeHalf.
+//
+// Example:
+//
+//	f := HalfQuiet(0x7c01) // the NaN with the bits 0x7fc02000
+//
+// Benchmark: BenchmarkDecodeHalf (go).
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+func HalfQuiet(h uint16) float32 {
+	var (
+		abs   = int32(h & HalfAbsMask)
+		quiet = uint32((HalfInf-abs)>>FloatSignShift) & FloatQuietBit
+	)
+
+	return math.Float32frombits(math.Float32bits(HalfFloat(h)) | quiet)
+}
+
+// DecodeHalfGo is decodeh in pure Go, two values of a uint32 a step (SWAR): when both are
+// normal, each is its bits shifted into a float32 with HalfRebias; else HalfQuiet. Faster
+// than HalfQuiet for each value and than a loop with a branch for each value (768 x 768
+// normal values of a checkpoint: Jetson Orin Nano 1460, 541 and 1028 MB/s of float32).
+//
+// Benchmark: BenchmarkDecodeHalf (go).
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+func DecodeHalfGo(dst []float32, src []byte) {
+	var (
+		n     = len(dst)
+		pairs = n / 2
+	)
+
+	src = src[:HalfBytes*n]
+
+	for i := range pairs {
+		var (
+			w      = binary.LittleEndian.Uint32(src[PairBytes*i:])
+			lowOK  = w&HalfInf-HalfExpOne < HalfNormalSpan
+			highOK = w&PairExpHigh-PairExpOne < PairNormalSpan
+		)
+
+		if lowOK && highOK {
+			var (
+				lo   = (w & HalfAbsMask) << HalfShift
+				hi   = (w >> FloatSignBits & HalfAbsMask) << HalfShift
+				sign = (w & HalfSignBit) << FloatSignBits
+			)
+
+			dst[2*i] = math.Float32frombits(lo + HalfRebias | sign)
+			dst[2*i+1] = math.Float32frombits(hi + HalfRebias | w&FloatSignBit)
+
+			continue
+		}
+
+		dst[2*i] = HalfQuiet(uint16(w)) //nolint:gosec // the low half
+		dst[2*i+1] = HalfQuiet(uint16(w >> FloatSignBits))
+	}
+
+	if n%2 == 1 {
+		dst[n-1] = HalfQuiet(binary.LittleEndian.Uint16(src[HalfBytes*(n-1):]))
+	}
+}
+
+// DecodeBF16Go is decodeb in pure Go, four values of a uint64 a step (SWAR): in each
+// uint32 half, the low value shifted up and the high value with the low bits cleared.
+// Faster than two values of a uint32 a step (Jetson Orin Nano: 5.2 and 2.7 GB/s of
+// float32).
+//
+// Benchmark: BenchmarkDecodeBF16 (go).
+//
+// Revisions:
+//   - 2026-12-30 18:31: initial creation
+func DecodeBF16Go(dst []float32, src []byte) {
+	var (
+		n     = len(dst)
+		quads = n / QuadValues
+	)
+
+	src = src[:HalfBytes*n]
+
+	for i := range quads {
+		var (
+			w  = binary.LittleEndian.Uint64(src[QuadBytes*i:])
+			lo = uint32(w)             //nolint:gosec // the low half
+			hi = uint32(w >> PairBits) //nolint:gosec // the high half
+			d  = dst[QuadValues*i : QuadValues*i+QuadValues]
+		)
+
+		d[0], d[1] = math.Float32frombits(lo<<BF16Shift), math.Float32frombits(lo&^BF16Low)
+		d[2], d[3] = math.Float32frombits(hi<<BF16Shift), math.Float32frombits(hi&^BF16Low)
+	}
+
+	for i := quads * QuadValues; i < n; i++ {
+		h := uint32(binary.LittleEndian.Uint16(src[HalfBytes*i:]))
+		dst[i] = math.Float32frombits(h << BF16Shift)
+	}
 }
 
 // DotRowsHalfGo is dotrh in pure Go.

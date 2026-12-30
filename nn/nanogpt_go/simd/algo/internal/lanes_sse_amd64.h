@@ -480,8 +480,9 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $48
 // The float16 macros of the KV cache kernels (half.h). SSE2 has no conversion of float16,
 // thus H_LOAD and H_STORE are the lane algorithms of HalfFloat and FloatHalf (half.go),
 // with the same bits. The constants are in lanesh<> (LANES_HALF_TABLE). H_LOAD uses
-// LANE_TMP and LANE_ITMP; H_STORE uses LANE_TMP and LANE_ITMP .. LANE_ITMP3 and changes v;
-// F_HSUM4 uses LANE_TMP. m is a memory operand (8 bytes of halves for H_LOAD and H_STORE).
+// LANE_TMP and LANE_ITMP; H_QUIET and BF_LOAD use LANE_TMP; H_STORE uses LANE_TMP and
+// LANE_ITMP .. LANE_ITMP3 and changes v; F_HSUM4 uses LANE_TMP. m is a memory operand (8
+// bytes of halves for H_LOAD, H_STORE and BF_LOAD).
 #define LANE_KHSIGN            lanesh<>+0(SB)                                  // the float32 sign bit
 #define LANE_KHABS             lanesh<>+16(SB)                                 // 0x7fff0000: |h| << 16
 #define LANE_KHSCALE           lanesh<>+32(SB)                                 // 2^112 (HalfScale)
@@ -494,6 +495,7 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $48
 #define LANE_KHQUIET           lanesh<>+144(SB)                                // HalfNaN - HalfInf
 #define LANE_KHHINF            lanesh<>+160(SB)                                // HalfInf
 #define LANE_KHOVER1           lanesh<>+176(SB)                                // HalfOverBits - 1
+#define LANE_KHQNAN            lanesh<>+192(SB)                                // FloatQuietBit
 
 // The constants of the float16 macros.
 #define LANES_HALF_TABLE                                      \
@@ -509,7 +511,8 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $48
         UNIFORM_DATA(lanesh, 9, $0x00000200)                  \
         UNIFORM_DATA(lanesh, 10, $0x00007c00)                 \
         UNIFORM_DATA(lanesh, 11, $0x477fffff)                 \
-        GLOBL lanesh<>(SB), RODATA|NOPTR, $(12*UNIFORM_BYTES)
+        UNIFORM_DATA(lanesh, 12, $0x00400000)                 \
+        GLOBL lanesh<>(SB), RODATA|NOPTR, $(13*UNIFORM_BYTES)
 
 // d = the float32 values of the 4 halves at m
 #define H_LOAD(d, m)                                                            \
@@ -526,6 +529,22 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $48
         SSE2_MM_AND_SI128(LANE_TMP, LANE_KHINF) /* tmp = their exponent bits */ \
         SSE2_MM_OR_SI128(d, LANE_TMP)      /* d   = |h|, also Inf and NaN    */ \
         SSE2_MM_OR_SI128(d, LANE_ITMP)     /* d   = h                        */
+
+// d |= the quiet bit in the NaN lanes, as F16C (uses LANE_TMP)
+#define H_QUIET(d)                                                              \
+        MOVOU d, LANE_TMP                  /* tmp = d                        */ \
+        SSE2_MM_SLLI_EPI32(LANE_TMP, 1)    /* tmp = d without the sign       */ \
+        SSE2_MM_SRLI_EPI32(LANE_TMP, 1)    /* tmp = |d|                      */ \
+        SSE2_MM_CMPGT_EPI32(LANE_TMP, LANE_KHINF) /* tmp = the NaN lanes     */ \
+        SSE2_MM_AND_SI128(LANE_TMP, LANE_KHQNAN) /* tmp = their quiet bit    */ \
+        SSE2_MM_OR_SI128(d, LANE_TMP)      /* d   = d, NaN quiet             */
+
+// d = the float32 values of the 4 bfloat16 values at m (8 bytes): the bits shifted left
+// by 16 (uses LANE_TMP)
+#define BF_LOAD(d, m)                                                           \
+        SSE2_MM_LOADL_EPI64(LANE_TMP, m)   /* tmp = the 4 values             */ \
+        SSE2_MM_XOR_SI128(d, d)            /* d   = 0                        */ \
+        SSE2_MM_UNPACKLO_EPI16(d, LANE_TMP) /* d  = the values << 16         */
 
 // m = the 4 halves nearest to the float32 lanes of v (ties to even)
 #define H_STORE(m, v)                                                              \
@@ -577,6 +596,26 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $48
         SSE2_MM_UNPACKHI_PD(LANE_TMP, a2)  /* tmp = the second halves        */ \
         SSE_MM_ADD_PS(a0, LANE_TMP)        /* a0  = the 4 sums               */
 #define F_STORE4(m, x)         SSE_MM_STOREU_PS(m, x)                          // m = the 4 lanes of x
+
+// The 4 x 4 blocks of Transpose (transpose.h).
+#define F_LOAD4X(x, m)         SSE_MM_LOADU_PS(x, m)                           // x = the 4 lanes at m
+
+// r0..r3 = the columns of the rows r0..r3 (t0 and t1 change; t2 and t3 are not used)
+#define F_T4X4(r0, r1, r2, r3, t0, t1, t2, t3)                                     \
+        F_MOV(t0, r0)                      /* t0 = a0 a1 a2 a3                  */ \
+        SSE_MM_UNPACKLO_PS(t0, r1)         /* t0 = a0 b0 a1 b1                  */ \
+        SSE_MM_UNPACKHI_PS(r0, r1)         /* r0 = a2 b2 a3 b3                  */ \
+        F_MOV(t1, r2)                      /* t1 = c0 c1 c2 c3                  */ \
+        SSE_MM_UNPACKLO_PS(t1, r3)         /* t1 = c0 d0 c1 d1                  */ \
+        SSE_MM_UNPACKHI_PS(r2, r3)         /* r2 = c2 d2 c3 d3                  */ \
+        F_MOV(r1, t1)                      /* r1 = c0 d0 c1 d1                  */ \
+        SSE_MM_MOVEHL_PS(r1, t0)           /* r1 = a1 b1 c1 d1                  */ \
+        F_MOV(r3, r2)                      /* r3 = c2 d2 c3 d3                  */ \
+        SSE_MM_MOVEHL_PS(r3, r0)           /* r3 = a3 b3 c3 d3                  */ \
+        SSE_MM_MOVELH_PS(r0, r2)           /* r0 = a2 b2 c2 d2                  */ \
+        F_MOV(r2, r0)                      /* r2 = a2 b2 c2 d2                  */ \
+        SSE_MM_MOVELH_PS(t0, t1)           /* t0 = a0 b0 c0 d0                  */ \
+        F_MOV(r0, t0)                      /* r0 = a0 b0 c0 d0                  */
 
 // The macros of the narrow kernel (narrow.h). U16_STORE2 changes a and b; I_HOR uses
 // LANE_ITMP.

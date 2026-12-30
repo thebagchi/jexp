@@ -1,7 +1,8 @@
 //go:build arm64 && !purego
 
-// The float16 kernels of half_arm64.go. The Go wrappers check the bounds and give n as a
-// multiple of 8 (64 for AxpyRowsHalfNEONAsm). Row j is at base + j*stride*2 bytes. The Go
+// The float16 kernels of half_arm64.go, and the bfloat16 decoder. The Go wrappers check
+// the bounds and give n as a multiple of 8 (64 for AxpyRowsHalfNEONAsm, 16 for the
+// decoders). Row j is at base + j*stride*2 bytes. The Go
 // assembler has no fcvtl and fcvtn, so these NEON_ macros take register numbers. The
 // zeros are VMOVI (see lanes_arm64.h).
 
@@ -179,6 +180,72 @@ loop:
         NEON_VCVT_F16_F32(2, 0)
         NEON_VCVT_HIGH_F16_F32(2, 1)
         VST1.P  [V2.H8], 16(R0)
+        SUBS    $1, R5, R5
+        BNE     loop
+
+done:
+        RET
+
+// func DecodeHalfNEONAsm(dst []float32, src []byte)
+// dst = the float32 values of the halves in src (FCVTL quiets a NaN); 16 values a step.
+TEXT ·DecodeHalfNEONAsm(SB), NOSPLIT, $0-48
+        MOVD    dst_base+0(FP), R0
+        MOVD    dst_len+8(FP), R5
+        MOVD    src_base+24(FP), R1
+        LSR     $4, R5, R5
+        CBZ     R5, done
+
+loop:
+        VLD1.P  32(R1), [V0.H8, V1.H8]
+        NEON_VCVT_F32_F16(2, 0)
+        NEON_VCVT_HIGH_F32_F16(3, 0)
+        NEON_VCVT_F32_F16(4, 1)
+        NEON_VCVT_HIGH_F32_F16(5, 1)
+        VST1.P  [V2.S4, V3.S4, V4.S4, V5.S4], 64(R0)
+        SUBS    $1, R5, R5
+        BNE     loop
+
+done:
+        RET
+
+// func DecodeBF16NEONAsm(dst []float32, src []byte)
+// dst = the float32 values of the bfloat16 values in src: ZIP1 and ZIP2 with zeros put
+// each value in the high half of a 32-bit lane; 16 values a step.
+TEXT ·DecodeBF16NEONAsm(SB), NOSPLIT, $0-48
+        MOVD    dst_base+0(FP), R0
+        MOVD    dst_len+8(FP), R5
+        MOVD    src_base+24(FP), R1
+        LSR     $4, R5, R5
+        CBZ     R5, done
+        VMOVI   $0, V6.B16
+
+loop:
+        VLD1.P  32(R1), [V0.H8, V1.H8]
+        NEON_VZIP1Q_U16(V2, V6, V0)
+        NEON_VZIP2Q_U16(V3, V6, V0)
+        NEON_VZIP1Q_U16(V4, V6, V1)
+        NEON_VZIP2Q_U16(V5, V6, V1)
+        VST1.P  [V2.S4, V3.S4, V4.S4, V5.S4], 64(R0)
+        SUBS    $1, R5, R5
+        BNE     loop
+
+done:
+        RET
+
+// func DecodeFloat32NEONAsm(dst []float32, src []byte)
+// dst = the float32 values of the little-endian bytes in src: a copy, 32 values a step.
+TEXT ·DecodeFloat32NEONAsm(SB), NOSPLIT, $0-48
+        MOVD    dst_base+0(FP), R0
+        MOVD    dst_len+8(FP), R5
+        MOVD    src_base+24(FP), R1
+        LSR     $5, R5, R5
+        CBZ     R5, done
+
+loop:
+        VLD1.P  64(R1), [V0.S4, V1.S4, V2.S4, V3.S4]
+        VLD1.P  64(R1), [V4.S4, V5.S4, V6.S4, V7.S4]
+        VST1.P  [V0.S4, V1.S4, V2.S4, V3.S4], 64(R0)
+        VST1.P  [V4.S4, V5.S4, V6.S4, V7.S4], 64(R0)
         SUBS    $1, R5, R5
         BNE     loop
 
