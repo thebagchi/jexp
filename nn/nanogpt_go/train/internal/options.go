@@ -61,9 +61,10 @@ func (o Options) WithResume() Options {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-30 11:00: sizeSet (not with WithParams)
+//   - 2026-12-30 13:00: GivenSize in place of sizeSet
 func (o Options) WithLayers(nLayer, nHead, nEmbd int) Options {
 	o.nLayer, o.nHead, o.nEmbd = nLayer, nHead, nEmbd
-	o.sizeSet = true
+	o.given |= GivenSize
 
 	return o
 }
@@ -81,13 +82,31 @@ func (o Options) WithParams(n int) Options {
 }
 
 // WithDepth gives o with the size of a new model from its number of layers, as the setting
-// depth and --depth of nanochat: n_layer = n_head = depth, n_embd = 64 * depth. Run gives
-// an error for WithDepth with WithLayers or WithParams, or for a model that is not new.
+// depth and --depth of nanochat: n_layer = n_head = depth, n_embd = 64 * depth. The
+// training also calculates the schedule (Schedule): without WithMaxIters, the number of
+// iterations from WithParamDataRatio; without WithDecayIters, the decay to the last
+// iteration; without WithLearningRate or WithMinLR, that rate times sqrt(768 / n_embd).
+// Run gives an error for WithDepth with WithLayers or WithParams, or for a model that is
+// not new.
 //
 // Revisions:
 //   - 2026-12-30 12:00: initial creation
+//   - 2026-12-30 13:00: the schedule from the depth
 func (o Options) WithDepth(depth int) Options {
 	o.depth = depth
+
+	return o
+}
+
+// WithParamDataRatio gives o with the number of training tokens for each scaling parameter
+// of a model of WithDepth, as the setting target_param_data_ratio. The default is 12, as in
+// nanochat. Run gives an error for WithParamDataRatio without WithDepth.
+//
+// Revisions:
+//   - 2026-12-30 13:00: initial creation
+func (o Options) WithParamDataRatio(ratio float64) Options {
+	o.paramDataRatio = ratio
+	o.given |= GivenRatio
 
 	return o
 }
@@ -127,8 +146,10 @@ func (o Options) WithAccumulation(steps int) Options {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-30 13:00: given (the schedule of WithDepth)
 func (o Options) WithMaxIters(n int) Options {
 	o.maxIters = n
+	o.given |= GivenIters
 
 	return o
 }
@@ -138,8 +159,10 @@ func (o Options) WithMaxIters(n int) Options {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-30 13:00: given (the schedule of WithDepth)
 func (o Options) WithLearningRate(rate float64) Options {
 	o.learningRate = rate
+	o.given |= GivenRate
 
 	return o
 }
@@ -148,8 +171,10 @@ func (o Options) WithLearningRate(rate float64) Options {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-30 13:00: given (the schedule of WithDepth)
 func (o Options) WithMinLR(rate float64) Options {
 	o.minLR = rate
+	o.given |= GivenMinRate
 
 	return o
 }
@@ -170,8 +195,10 @@ func (o Options) WithWarmup(iters int) Options {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-30 13:00: given (the schedule of WithDepth)
 func (o Options) WithDecayIters(iters int) Options {
 	o.lRDecayIters = iters
+	o.given |= GivenDecay
 
 	return o
 }

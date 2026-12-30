@@ -62,6 +62,25 @@ const (
 	DefMinLR        = 6e-5
 )
 
+// DefParamDataRatio is the default of target_param_data_ratio, as in nanochat: the number
+// of training tokens for each scaling parameter of a model of the setting depth (Chinchilla
+// takes 20).
+//
+// Revisions:
+//   - 2026-12-30 13:00: initial creation
+const (
+	DefParamDataRatio = 12
+)
+
+// MaxParamDataRatio is the largest target_param_data_ratio: with it, the number of
+// training tokens stays far below the largest int.
+//
+// Revisions:
+//   - 2026-12-30 13:00: initial creation
+const (
+	MaxParamDataRatio = 1e6
+)
+
 // ErrSyntax is the error for an argument or a config line that is not correct.
 //
 // Revisions:
@@ -95,15 +114,18 @@ var (
 )
 
 // Options are the settings of train.py, with the same names in lower case and with
-// underscores (OutDir is out_dir), and five Go settings: data_root, seed, eval_exact,
-// n_params and depth. sizeSet tells that n_layer, n_head or n_embd has a value from a config
-// file, an argument or WithLayers: n_params or depth with one of them is an error.
+// underscores (OutDir is out_dir), and six Go settings: data_root, seed, eval_exact,
+// n_params, depth and target_param_data_ratio. given tells which groups of settings have a
+// value from a config file, an argument or an Options method (GivenOf): n_params or depth
+// with n_layer is an error, and depth calculates max_iters and the learning rate only if they
+// are not given.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 17:32: Add the exact evaluation and the encode command
 //   - 2026-12-30 11:00: n_params and sizeSet
 //   - 2026-12-30 12:00: depth
+//   - 2026-12-30 13:00: target_param_data_ratio; given in place of sizeSet
 type Options struct {
 	outDir                    string
 	evalInterval              int
@@ -143,22 +165,60 @@ type Options struct {
 	evalExact                 bool
 	nParams                   Count
 	depth                     int
-	sizeSet                   bool
+	paramDataRatio            float64
+	given                     Given
 }
 
-// KeyLayer, KeyHead and KeyEmbd are the names of the settings of the model size (a value of
-// one of them sets sizeSet); KeyParams and KeyDepth the names of the two settings that give
-// the size in place of them.
+// Given is a set of groups of settings that have a value from a config file, an argument
+// or an Options method: GivenSize (n_layer, n_head, n_embd), GivenIters (max_iters),
+// GivenDecay (lr_decay_iters), GivenRate (learning_rate), GivenMinRate (min_lr) and
+// GivenRatio (target_param_data_ratio).
+//
+// Revisions:
+//   - 2026-12-30 13:00: initial creation (from sizeSet)
+type Given uint8
+
+// The groups of Given, one bit each.
+//
+// Revisions:
+//   - 2026-12-30 13:00: initial creation
+const (
+	GivenSize Given = 1 << iota
+	GivenIters
+	GivenDecay
+	GivenRate
+	GivenMinRate
+	GivenRatio
+)
+
+// Has tells if the set g has the group x.
+//
+// Revisions:
+//   - 2026-12-30 13:00: initial creation
+func (g Given) Has(x Given) bool {
+	return g&x != 0
+}
+
+// KeyLayer, KeyHead and KeyEmbd are the names of the settings of the model size; KeyParams
+// and KeyDepth the names of the two settings that give the size in place of them; KeyRatio,
+// KeyMaxIters, KeyDecayIters, KeyLR and KeyMinLR the names of the settings of the schedule
+// that depth calculates.
 //
 // Revisions:
 //   - 2026-12-30 11:00: initial creation
 //   - 2026-12-30 12:00: KeyParams, KeyDepth
+//   - 2026-12-30 13:00: KeyRatio and the keys of the schedule
 const (
-	KeyLayer  = "n_layer"
-	KeyHead   = "n_head"
-	KeyEmbd   = "n_embd"
-	KeyParams = "n_params"
-	KeyDepth  = "depth"
+	KeyLayer      = "n_layer"
+	KeyHead       = "n_head"
+	KeyEmbd       = "n_embd"
+	KeyParams     = "n_params"
+	KeyDepth      = "depth"
+	KeyRatio      = "target_param_data_ratio"
+	KeyMaxIters   = "max_iters"
+	KeyDecayIters = "lr_decay_iters"
+	KeyLR         = "learning_rate"
+	KeyMinLR      = "min_lr"
 )
 
 // Field is the name of a setting and a pointer to its value (*int, *float64, *bool or
@@ -217,7 +277,8 @@ func Defaults() Options {
 		evalExact:                 false,
 		nParams:                   0,
 		depth:                     0,
-		sizeSet:                   false,
+		paramDataRatio:            DefParamDataRatio,
+		given:                     0,
 	}
 }
 
@@ -338,16 +399,16 @@ func Fields(s *Options) []Field {
 		{KeyEmbd, &s.nEmbd},
 		{"dropout", &s.dropout},
 		{"bias", &s.bias},
-		{"learning_rate", &s.learningRate},
-		{"max_iters", &s.maxIters},
+		{KeyLR, &s.learningRate},
+		{KeyMaxIters, &s.maxIters},
 		{"weight_decay", &s.weightDecay},
 		{"beta1", &s.beta1},
 		{"beta2", &s.beta2},
 		{"grad_clip", &s.gradClip},
 		{"decay_lr", &s.decayLR},
 		{"warmup_iters", &s.warmupIters},
-		{"lr_decay_iters", &s.lRDecayIters},
-		{"min_lr", &s.minLR},
+		{KeyDecayIters, &s.lRDecayIters},
+		{KeyMinLR, &s.minLR},
 		{"backend", &s.backend},
 		{"device", &s.device},
 		{"dtype", &s.dtype},
@@ -357,12 +418,13 @@ func Fields(s *Options) []Field {
 		{"eval_exact", &s.evalExact},
 		{KeyParams, &s.nParams},
 		{KeyDepth, &s.depth},
+		{KeyRatio, &s.paramDataRatio},
 	}
 }
 
 // Set gives a value to the setting name. The type of the value must be the type of the
-// setting; an integer is also a correct value for a float setting. A value of n_layer,
-// n_head or n_embd sets sizeSet.
+// setting; an integer is also a correct value for a float setting. It adds the group of
+// name (GivenOf) to the given groups.
 //
 // No benchmark: it reads the settings one time, at the start.
 //
@@ -370,6 +432,7 @@ func Fields(s *Options) []Field {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-30 11:00: sizeSet
+//   - 2026-12-30 13:00: given (GivenOf) in place of sizeSet
 func Set(s *Options, name string, v any) error {
 	for _, f := range Fields(s) {
 		if f.name != name {
@@ -380,14 +443,35 @@ func Set(s *Options, name string, v any) error {
 			return fmt.Errorf("%w: %s = %v", ErrType, name, v)
 		}
 
-		if name == KeyLayer || name == KeyHead || name == KeyEmbd {
-			s.sizeSet = true
-		}
+		s.given |= GivenOf(name)
 
 		return nil
 	}
 
 	return fmt.Errorf("%w: %s", ErrUnknownKey, name)
+}
+
+// GivenOf gives the group of Given of the setting name; 0 for a setting outside the groups.
+//
+// Revisions:
+//   - 2026-12-30 13:00: initial creation
+func GivenOf(name string) Given {
+	switch name {
+	case KeyLayer, KeyHead, KeyEmbd:
+		return GivenSize
+	case KeyMaxIters:
+		return GivenIters
+	case KeyDecayIters:
+		return GivenDecay
+	case KeyLR:
+		return GivenRate
+	case KeyMinLR:
+		return GivenMinRate
+	case KeyRatio:
+		return GivenRatio
+	}
+
+	return 0
 }
 
 // Assign puts v into the setting that ptr points to. It returns false if the type of v
@@ -461,7 +545,8 @@ func ApplyFile(s *Options, path string) ([]string, error) {
 	return log, nil
 }
 
-// Validate checks the ranges of the settings, and n_params and depth (ValidateSize).
+// Validate checks the ranges of the settings, target_param_data_ratio (ValidateRatio), and
+// n_params and depth (ValidateSize).
 //
 // No benchmark: it reads the settings one time, at the start.
 //
@@ -470,6 +555,7 @@ func ApplyFile(s *Options, path string) ([]string, error) {
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-30 11:00: n_params
 //   - 2026-12-30 12:00: depth
+//   - 2026-12-30 13:00: target_param_data_ratio
 func Validate(s *Options) error {
 	positive := []Field{
 		{"eval_interval", &s.evalInterval},
@@ -510,7 +596,28 @@ func Validate(s *Options) error {
 		)
 	}
 
+	if err := ValidateRatio(s); err != nil {
+		return err
+	}
+
 	return ValidateSize(s)
+}
+
+// ValidateRatio checks target_param_data_ratio: more than 0, at most MaxParamDataRatio,
+// and only with depth.
+//
+// Revisions:
+//   - 2026-12-30 13:00: initial creation
+func ValidateRatio(s *Options) error {
+	switch {
+	case !(s.paramDataRatio > 0 && s.paramDataRatio <= MaxParamDataRatio):
+		return fmt.Errorf("%w: %s = %v; it must be more than 0 and at most %v", ErrValue,
+			KeyRatio, s.paramDataRatio, MaxParamDataRatio)
+	case s.given.Has(GivenRatio) && s.depth == 0:
+		return fmt.Errorf("%w: %s is for depth; give depth too", ErrValue, KeyRatio)
+	}
+
+	return nil
 }
 
 // ValidateSize checks n_params and depth: depth 0 or more, not both, not with n_layer,
@@ -530,7 +637,7 @@ func ValidateSize(s *Options) error {
 		return fmt.Errorf("%w: n_params with depth; give one of them", ErrValue)
 	case s.depth == 0 && s.nParams == 0:
 		return nil
-	case s.sizeSet:
+	case s.given.Has(GivenSize):
 		return fmt.Errorf("%w: %s with n_layer, n_head or n_embd; give one of them",
 			ErrValue, name)
 	case s.initFrom != InitScratch:

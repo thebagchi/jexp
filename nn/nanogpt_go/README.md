@@ -110,7 +110,7 @@ The four global options:
   The results are not the same as with the default cache (see section 7.1).
 
 The `train` command reads the same config files and `--key=value` arguments as `train.py`.
-It also has five settings of its own: `data_root` (default `../nanogpt/data`), `seed` (default `1337`), `eval_exact` (default `False`), `n_params` (not set) and `depth` (not set).
+It also has six settings of its own: `data_root` (default `../nanogpt/data`), `seed` (default `1337`), `eval_exact` (default `False`), `n_params` (not set), `depth` (not set) and `target_param_data_ratio` (default `12`).
 
 With `--n_params=10M`, the training makes a new model with approximately this number of parameters.
 The model has `n_embd` = 64 × `n_layer` and `n_head` = `n_layer`, and the training selects the number of layers that gives the nearest count.
@@ -119,7 +119,20 @@ You cannot use `n_params` together with `n_layer`, `n_head` or `n_embd`, or with
 
 With `--depth=4`, the training makes a new model with 4 layers, 4 heads and `n_embd` = 64 × 4 = 256, as `--depth` of nanochat.
 The rules for `n_params` also apply to `depth`, and you cannot use `depth` together with `n_params`.
-The setting `depth` gives the size only. The learning rate and the number of tokens do not change with the depth.
+
+The setting `depth` also gives the schedule of the training, as nanochat does:
+
+- `max_iters` = `target_param_data_ratio` × the scaling parameters / the tokens per iteration.
+  The scaling parameters are the parameters of the blocks and of `lm_head` (it shares `wte`). `wpe` and `ln_f` do not count.
+- `lr_decay_iters` = `max_iters`.
+- `learning_rate` and `min_lr` are multiplied by √(768 / `n_embd`). For `depth` 4, the factor is 1.73.
+
+Each of these four settings keeps the value that you give.
+The log shows each step of the calculation, and the settings that give the same schedule without `depth`.
+It also shows the number of passes over `train.bin`.
+With more than one pass, the training repeats the data and it can overfit. The ratio of nanochat assumes new data.
+Use these settings with `init_from` `resume`, because `depth` is only for a new model.
+You can use `target_param_data_ratio` only together with `depth`.
 
 Before the first step, the training compares its memory estimate with the available memory.
 If the estimate (with a margin of 10 % and 128 MiB) is larger, the training stops with an error that gives the two numbers.

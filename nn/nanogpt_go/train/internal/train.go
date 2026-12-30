@@ -231,10 +231,11 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 //   - 2026-12-21 21:29: read the model file in parts, on several cores
 //   - 2026-12-29 22:00: stop when the model does not fit in the memory (CheckMemory)
 //   - 2026-12-30 09:00: the bytes of the tokens for each evaluation, not only eval_exact
+//   - 2026-12-30 13:00: TokensPerIter
 func (t *Trainer) Setup(ex gpt.Exec) error {
 	var (
 		s      = &t.s
-		tokens = s.gradientAccumulationSteps * s.batchSize * s.blockSize
+		tokens = TokensPerIter(s)
 	)
 	t.Printf("tokens per iteration will be: %s\n", Commas(tokens))
 
@@ -359,11 +360,13 @@ func (t *Trainer) InitModel(ex gpt.Exec) error {
 // NewConfig gives the size of a new model for a vocabulary of vocab tokens: n_layer, n_head
 // and n_embd; with depth n_layer = n_head = depth and n_embd = HeadSize * depth; with
 // n_params the size of SizeFor. With depth or n_params it writes the size to the log and
-// to the settings.
+// to the settings; with depth also the schedule (ScheduleFor) and its calculation.
 //
 // Revisions:
 //   - 2026-12-30 11:00: initial creation (from InitModel), n_params
 //   - 2026-12-30 12:00: depth
+//   - 2026-12-30 13:00: the schedule of depth
+//   - 2026-12-30 14:00: the train tokens for the schedule
 func (t *Trainer) NewConfig(vocab int) gpt.Config {
 	var (
 		s   = &t.s
@@ -382,6 +385,20 @@ func (t *Trainer) NewConfig(vocab int) gpt.Config {
 	s.nLayer, s.nHead, s.nEmbd = cfg.NLayer(), cfg.NHead(), cfg.NEmbd()
 	t.Printf("%s: n_layer = %d, n_head = %d, n_embd = %d, %s parameters\n", t.SizeText(),
 		s.nLayer, s.nHead, s.nEmbd, Count(gpt.ParamCount(cfg)))
+
+	if s.depth > 0 {
+		train := 0
+		if split := t.splits[SplitTrain]; split != nil {
+			train = split.Len()
+		}
+
+		p := ScheduleFor(s, cfg, train)
+		p.Apply(s)
+
+		for _, line := range p.Lines() {
+			t.Printf("%s: %s\n", t.SizeText(), line)
+		}
+	}
 
 	return cfg
 }
