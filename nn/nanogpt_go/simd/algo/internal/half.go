@@ -68,7 +68,8 @@ const (
 // bfloat16 value; BF16Shift the shift of the bfloat16 bits into a float32, and BF16Low
 // the low bits that it clears; PairBytes and PairBits the bytes and bits of two 16-bit
 // values (a step of DecodeHalfGo), QuadValues and QuadBytes the values and bytes of a step
-// of DecodeBF16Go; OctValues the float32 values of a step of DecodeFloat32Go. The normal
+// of DecodeBF16Go; OctValues the float32 values of a step of DecodeFloat32Go and
+// EncodeFloat32Go. The normal
 // halves have exponent bits from HalfExpOne (exponent 1) to HalfExpOne + HalfNormalSpan - 1
 // (exponent 30), and PairExpHigh, PairExpOne and PairNormalSpan are the same for the high
 // half of a uint32. HalfRebias is the change of the exponent bias, (127 - 15) << 23.
@@ -272,6 +273,67 @@ func DecodeFloat32Go(dst []float32, src []byte) {
 	for i := octs * OctValues; i < n; i++ {
 		dst[i] = math.Float32frombits(binary.LittleEndian.Uint32(src[BytesPerFloat*i:]))
 	}
+}
+
+// EncodeFloat32 writes the little-endian bytes of the float32 values in src into dst (4
+// bytes each): a copy of the bits, NaN payloads too. dst has at least 4*len(src) bytes,
+// else it panics.
+//
+// Example:
+//
+//	k.EncodeFloat32(raw, w) // raw: the bytes of the len(w) values in a model file
+//
+// Revisions:
+//   - 2026-12-30 21:30: initial creation
+func (k *Kernels) EncodeFloat32(dst []byte, src []float32) {
+	k.encodef(dst, src)
+}
+
+// EncodeFloat32Go is encodef in pure Go, eight values of four uint64 a step (as
+// DecodeFloat32Go).
+//
+// Benchmark: BenchmarkEncodeFloat32 (go).
+//
+// Revisions:
+//   - 2026-12-30 21:30: initial creation
+func EncodeFloat32Go(dst []byte, src []float32) {
+	var (
+		n    = len(src)
+		octs = n / OctValues
+		step = BytesPerFloat * OctValues
+	)
+
+	dst = dst[:BytesPerFloat*n]
+
+	for i := range octs {
+		var (
+			s = src[OctValues*i : OctValues*i+OctValues]
+			d = dst[step*i : step*i+step]
+		)
+
+		binary.LittleEndian.PutUint64(d, PairWord(s[0], s[1]))
+		binary.LittleEndian.PutUint64(d[QuadBytes:], PairWord(s[2], s[3]))
+		binary.LittleEndian.PutUint64(d[2*QuadBytes:], PairWord(s[4], s[5]))
+		binary.LittleEndian.PutUint64(d[3*QuadBytes:], PairWord(s[6], s[7]))
+	}
+
+	for i := octs * OctValues; i < n; i++ {
+		binary.LittleEndian.PutUint32(dst[BytesPerFloat*i:], math.Float32bits(src[i]))
+	}
+}
+
+// PairWord is the uint64 of the bits of a (the low half) and b (the high half).
+//
+// Example:
+//
+//	w := PairWord(1, 0) // 0x3f800000
+//
+// No benchmark: one conversion, inlined into EncodeFloat32Go.
+//
+// Revisions:
+//   - 2026-12-30 21:30: initial creation
+func PairWord(a, b float32) uint64 {
+	return uint64(math.Float32bits(a)) | uint64(math.Float32bits(b))<<PairBits
 }
 
 // LowFloat is the float32 of the low 32 bits of w.

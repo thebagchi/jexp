@@ -79,6 +79,7 @@ var (
 //   - 2026-12-27 00:30: the float16 kernels of all rows of a head
 //   - 2026-12-30 18:31: the float16 and bfloat16 decoders of files
 //   - 2026-12-30 18:52: the float32 decoder and the transpose of files
+//   - 2026-12-30 21:30: the float32 encoder of files
 type Kernels struct {
 	name string
 	// dot4 sets sums[k] = x[k*stride : k*stride+n] . w (forward pass).
@@ -158,8 +159,10 @@ type Kernels struct {
 	// file (half.go).
 	decodeh func(dst []float32, src []byte)
 	decodeb func(dst []float32, src []byte)
-	// decodef writes the float32 values of little-endian bytes (half.go).
+	// decodef writes the float32 values of little-endian bytes (half.go); encodef writes
+	// the little-endian bytes of float32 values.
 	decodef func(dst []float32, src []byte)
+	encodef func(dst []byte, src []float32)
 	// transpose writes the transpose of a float32 matrix (transpose.go).
 	transpose func(dst, src []float32, rows, cols int)
 	// axpyrq8 is the weighted sum of the Q8 rows of one head of the KV cache (kvq8.go).
@@ -557,6 +560,7 @@ func FindKernels(name string) (*Kernels, error) {
 //   - 2026-12-30 18:31: the float16 and bfloat16 decoders of files
 //   - 2026-12-30 18:32: the NarrowU16 kernel of the token files
 //   - 2026-12-30 18:52: the float32 decoder and the transpose of files
+//   - 2026-12-30 21:30: the float32 encoder of files
 func GoKernels() *Kernels {
 	return &Kernels{
 		name:         KernelsGo,
@@ -602,6 +606,7 @@ func GoKernels() *Kernels {
 		decodeh:      DecodeHalfGo,
 		decodeb:      DecodeBF16Go,
 		decodef:      DecodeFloat32Go,
+		encodef:      EncodeFloat32Go,
 		transpose:    TransposeGo,
 		axpyrq8:      AxpyRowsQ8Go,
 		narrowU16:    NarrowU16Go,

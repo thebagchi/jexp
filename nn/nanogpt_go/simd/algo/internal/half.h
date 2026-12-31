@@ -1,6 +1,6 @@
 // The steps of the float16 kernels of the KV cache (Kernels.DotRowsHalf, AxpyRowsHalf and
 // EncodeHalf, half.go) and of the decoders of files (DecodeHalf, DecodeBF16,
-// DecodeFloat32), one source
+// DecodeFloat32, and the encoder EncodeFloat32), one source
 // for the amd64 sets (the ISPC model, as decode.h): half_amd64.h (the avx512, avx2 and sse
 // kernels) gives the lane macros (lanes_*.h), the registers, writes the loops, and
 // includes this file. The neon kernels (half_arm64.s) change 16 bytes of halves with FCVTL
@@ -57,6 +57,7 @@ LANES_HALF_TABLE
 
 // FDEC_LOAD and FDEC_STORE are step s of decodef, with the register r of LANE_STEPS128R:
 // r = the float32 values of src (little-endian bytes), then dst = r: a copy of the bits.
+// encodef uses them too, with src (float32 values) in HE and dst (bytes) in HW.
 #define FDEC_LOAD(s, r)                  F_MOV(r, 0+(s)*LANE_BYTES(HE))
 
 #define FDEC_STORE(s, r)                 F_STORE(0+(s)*LANE_BYTES(HW), r, r)

@@ -591,3 +591,96 @@ func DecodeFloat32SSE(dst []float32, src []byte) {
 
 	DecodeFloat32Go(dst[n32:], src[BytesPerFloat*n32:])
 }
+
+// EncodeFloat32AVX512Asm is the assembly part of EncodeFloat32AVX512: len(src) a
+// multiple of HalfChunk. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-30 21:30: initial creation
+//
+//go:noescape
+func EncodeFloat32AVX512Asm(dst []byte, src []float32)
+
+// EncodeFloat32AVX512 is encodef with AVX-512: the first values of a multiple of HalfChunk
+// in the assembly code, the rest in Go.
+//
+// Benchmark: BenchmarkEncodeFloat32 (avx512).
+//
+// Revisions:
+//   - 2026-12-30 21:30: initial creation
+func EncodeFloat32AVX512(dst []byte, src []float32) {
+	var (
+		n   = len(src)
+		n32 = n &^ (HalfChunk - 1)
+	)
+
+	dst = dst[:BytesPerFloat*n]
+
+	if n32 > 0 {
+		EncodeFloat32AVX512Asm(dst[:BytesPerFloat*n32], src[:n32])
+	}
+
+	EncodeFloat32Go(dst[BytesPerFloat*n32:], src[n32:])
+}
+
+// EncodeFloat32AVX2Asm is the assembly part of EncodeFloat32AVX2: len(src) a
+// multiple of HalfChunk. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-30 21:30: initial creation
+//
+//go:noescape
+func EncodeFloat32AVX2Asm(dst []byte, src []float32)
+
+// EncodeFloat32AVX2 is encodef with AVX2: the first values of a multiple of HalfChunk
+// in the assembly code, the rest in Go.
+//
+// Benchmark: BenchmarkEncodeFloat32 (avx2).
+//
+// Revisions:
+//   - 2026-12-30 21:30: initial creation
+func EncodeFloat32AVX2(dst []byte, src []float32) {
+	var (
+		n   = len(src)
+		n32 = n &^ (HalfChunk - 1)
+	)
+
+	dst = dst[:BytesPerFloat*n]
+
+	if n32 > 0 {
+		EncodeFloat32AVX2Asm(dst[:BytesPerFloat*n32], src[:n32])
+	}
+
+	EncodeFloat32Go(dst[BytesPerFloat*n32:], src[n32:])
+}
+
+// EncodeFloat32SSEAsm is the assembly part of EncodeFloat32SSE: len(src) a
+// multiple of HalfChunk. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-30 21:30: initial creation
+//
+//go:noescape
+func EncodeFloat32SSEAsm(dst []byte, src []float32)
+
+// EncodeFloat32SSE is encodef with SSE2: the first values of a multiple of HalfChunk
+// in the assembly code, the rest in Go.
+//
+// Benchmark: BenchmarkEncodeFloat32 (sse).
+//
+// Revisions:
+//   - 2026-12-30 21:30: initial creation
+func EncodeFloat32SSE(dst []byte, src []float32) {
+	var (
+		n   = len(src)
+		n32 = n &^ (HalfChunk - 1)
+	)
+
+	dst = dst[:BytesPerFloat*n]
+
+	if n32 > 0 {
+		EncodeFloat32SSEAsm(dst[:BytesPerFloat*n32], src[:n32])
+	}
+
+	EncodeFloat32Go(dst[BytesPerFloat*n32:], src[n32:])
+}

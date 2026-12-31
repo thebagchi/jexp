@@ -560,3 +560,94 @@ func BenchmarkDecodeFloat32(b *testing.B) {
 		})
 	}
 }
+
+// TestEncodeFloat32 checks encodef of each kernel set by the bits, with the values of
+// TestDecodeFloat32: random bits, NaN payloads, subnormal values, -0 and Inf; lengths with
+// each remainder of 32; no write after dst; DecodeFloat32 gives the values back; a panic
+// for a short dst.
+//
+// Revisions:
+//   - 2026-12-30 21:30: initial creation
+func TestEncodeFloat32(t *testing.T) {
+	t.Parallel()
+
+	var (
+		rng     = rand.New(rand.NewPCG(9, 10))
+		special = []uint32{
+			0, FloatSignBit, 1, 0x807fffff, FloatInfBits, 0xff800000, 0x7f800001,
+			0xff812345, 0x7fc00000, 0x7fffffff, 0x3f800000,
+		}
+	)
+
+	for _, k := range AllKernels() {
+		for _, n := range []int{0, 1, 7, 9, 31, 32, 33, 63, 64, 65, 1000} {
+			var (
+				src  = make([]float32, n)
+				got  = make([]byte, BytesPerFloat*n+1)
+				back = make([]float32, n)
+			)
+
+			for i := range src {
+				src[i] = math.Float32frombits(rng.Uint32())
+				if i < len(special) {
+					src[(i*7)%n] = math.Float32frombits(special[i])
+				}
+			}
+
+			got[BytesPerFloat*n] = 7
+			k.EncodeFloat32(got[:BytesPerFloat*n], src)
+			k.DecodeFloat32(back, got)
+
+			for i, v := range src {
+				var (
+					w    = binary.LittleEndian.Uint32(got[BytesPerFloat*i:])
+					want = math.Float32bits(v)
+					b    = math.Float32bits(back[i])
+				)
+
+				if w != want || b != want {
+					t.Fatalf("%s n=%d [%d] = %#08x, back %#08x, want %#08x",
+						k.name, n, i, w, b, want)
+				}
+			}
+
+			if got[BytesPerFloat*n] != 7 {
+				t.Errorf("%s n=%d: a write after dst", k.name, n)
+			}
+		}
+
+		short := func() {
+			k.EncodeFloat32(make([]byte, 11), make([]float32, 3))
+		}
+
+		if !Panics(short) {
+			t.Errorf("%s: no panic for a short dst", k.name)
+		}
+	}
+}
+
+// BenchmarkEncodeFloat32 measures encodef of each kernel set on DecodeValues values (the
+// bytes of the result per second).
+//
+// Revisions:
+//   - 2026-12-30 21:30: initial creation
+func BenchmarkEncodeFloat32(b *testing.B) {
+	var (
+		src = make([]float32, DecodeValues)
+		dst = make([]byte, BytesPerFloat*DecodeValues)
+	)
+
+	for i := range src {
+		src[i] = float32(i) * 0.25
+	}
+
+	for _, k := range AllKernels() {
+		b.Run(k.Name(), func(b *testing.B) {
+			b.SetBytes(int64(len(dst)))
+
+			for b.Loop() {
+				k.EncodeFloat32(dst, src)
+			}
+		})
+	}
+}

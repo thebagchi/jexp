@@ -251,3 +251,23 @@ loop:
 
 done:
         RET
+
+// func EncodeFloat32NEONAsm(dst []byte, src []float32)
+// dst = the little-endian bytes of the float32 values in src: a copy, 32 values a step.
+TEXT ·EncodeFloat32NEONAsm(SB), NOSPLIT, $0-48
+        MOVD    dst_base+0(FP), R0
+        MOVD    src_base+24(FP), R1
+        MOVD    src_len+32(FP), R5
+        LSR     $5, R5, R5
+        CBZ     R5, done
+
+loop:
+        VLD1.P  64(R1), [V0.S4, V1.S4, V2.S4, V3.S4]
+        VLD1.P  64(R1), [V4.S4, V5.S4, V6.S4, V7.S4]
+        VST1.P  [V0.S4, V1.S4, V2.S4, V3.S4], 64(R0)
+        VST1.P  [V4.S4, V5.S4, V6.S4, V7.S4], 64(R0)
+        SUBS    $1, R5, R5
+        BNE     loop
+
+done:
+        RET

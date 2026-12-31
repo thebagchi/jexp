@@ -1,8 +1,8 @@
 // The float16 kernels of the amd64 sets (half_amd64.go), with the steps of half.h:
 // half_avx512_amd64.s, half_avx2_amd64.s and half_sse_amd64.s give the lane macros
 // (lanes_*_amd64.h), the names of the kernels (NAME_HDOT, NAME_HAXPY, NAME_HENC, NAME_HDEC,
-// NAME_BDEC, NAME_FDEC) and the vector registers, then include this file. decodef does
-// HalfChunk (32) values a step (LANE_STEPS128R). A loop step of dotrh, encodeh, decodeh
+// NAME_BDEC, NAME_FDEC, NAME_FENC) and the vector registers, then include this file.
+// decodef and encodef do HalfChunk (32) values a step (LANE_STEPS128R). A loop step of dotrh, encodeh, decodeh
 // and decodeb does HalfBlock (16) values of each row: 64 bytes of float32 values and 32
 // bytes of halves (LANE_STEPS64); a row of axpyrh does HalfChunk (32) values
 // (LANE_STEPS128R).
@@ -204,5 +204,28 @@ fdecloop:
         JNZ     fdecloop
 
 fdecdone:
+        LANE_END
+        RET
+
+// The encodef kernel: dst = the little-endian bytes of the float32 values in src; len(src)
+// a multiple of HalfChunk. The steps of decodef, with src in HE and dst in HW.
+//
+// func NAME_FENC(dst []byte, src []float32)
+TEXT NAME_FENC(SB), NOSPLIT, $0-48
+        MOVQ    dst_base+0(FP), HW
+        MOVQ    src_base+24(FP), HE
+        MOVQ    src_len+32(FP), CX
+        SHRQ    $5, CX
+        JZ      fencdone
+
+fencloop:
+        LANE_STEPS128R(FDEC_LOAD)
+        LANE_STEPS128R(FDEC_STORE)
+        ADDQ    $128, HW
+        ADDQ    $128, HE
+        DECQ    CX
+        JNZ     fencloop
+
+fencdone:
         LANE_END
         RET

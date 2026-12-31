@@ -201,3 +201,34 @@ func DecodeFloat32NEON(dst []float32, src []byte) {
 
 	DecodeFloat32Go(dst[n32:], src[BytesPerFloat*n32:])
 }
+
+// EncodeFloat32NEONAsm is the assembly part of EncodeFloat32NEON: len(src) a
+// multiple of HalfChunk. The caller checks the bounds.
+//
+// Revisions:
+//   - 2026-12-30 21:30: initial creation
+//
+//go:noescape
+func EncodeFloat32NEONAsm(dst []byte, src []float32)
+
+// EncodeFloat32NEON is encodef with NEON: the first values of a multiple of HalfChunk
+// in the assembly code, the rest in Go.
+//
+// Benchmark: BenchmarkEncodeFloat32 (neon).
+//
+// Revisions:
+//   - 2026-12-30 21:30: initial creation
+func EncodeFloat32NEON(dst []byte, src []float32) {
+	var (
+		n   = len(src)
+		n32 = n &^ (HalfChunk - 1)
+	)
+
+	dst = dst[:BytesPerFloat*n]
+
+	if n32 > 0 {
+		EncodeFloat32NEONAsm(dst[:BytesPerFloat*n32], src[:n32])
+	}
+
+	EncodeFloat32Go(dst[BytesPerFloat*n32:], src[n32:])
+}

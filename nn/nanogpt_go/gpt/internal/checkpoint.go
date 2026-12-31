@@ -385,6 +385,7 @@ func Header(m *GPT, info Info) (FileHeader, error) {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2026-12-30 21:32: the floats with the kernel EncodeFloat32
 func WriteState(m *GPT, f io.Writer, h FileHeader) error {
 	w := bufio.NewWriter(f)
 
@@ -398,7 +399,7 @@ func WriteState(m *GPT, f io.Writer, h FileHeader) error {
 	}
 
 	for _, p := range parts {
-		if err := WriteFloats(w, p); err != nil {
+		if err := m.workers.WriteFloats(w, p); err != nil {
 			return err
 		}
 	}
@@ -500,7 +501,8 @@ func (h *FileHeader) Info() Info {
 	}
 }
 
-// WriteFloats writes x in parts of IoChunk floats, with one buffer for all parts.
+// WriteFloats writes x in parts of IoChunk floats, with one buffer for all parts. The
+// kernel EncodeFloat32 of p gives the bytes of a part.
 //
 // Benchmark: BenchmarkSave.
 //
@@ -508,15 +510,14 @@ func (h *FileHeader) Info() Info {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-21 21:29: read the model file in parts, on several cores
-func WriteFloats(w io.Writer, x []float32) error {
+//   - 2026-12-30 21:32: a method of Pool, with the kernel EncodeFloat32
+func (p Pool) WriteFloats(w io.Writer, x []float32) error {
 	buf := make([]byte, min(len(x), IoChunk)*BytesPerFloat)
 
 	for start := 0; start < len(x); start += IoChunk {
 		part := x[start:min(start+IoChunk, len(x))]
 
-		for i, v := range part {
-			binary.LittleEndian.PutUint32(buf[i*BytesPerFloat:], math.Float32bits(v))
-		}
+		p.kern.EncodeFloat32(buf, part)
 
 		if _, err := w.Write(buf[:len(part)*BytesPerFloat]); err != nil {
 			return fmt.Errorf("write the floats: %w", err)
@@ -533,6 +534,7 @@ func WriteFloats(w io.Writer, x []float32) error {
 //
 // Revisions:
 //   - 2026-12-21 21:29: initial creation
+//   - 2026-12-30 21:32: ReadPart of p (the kernel DecodeFloat32)
 func (p Pool) ReadFloats(r io.ReaderAt, at int64, x []float32) error {
 	var (
 		once   sync.Once
@@ -545,7 +547,7 @@ func (p Pool) ReadFloats(r io.ReaderAt, at int64, x []float32) error {
 		for i := s; i < e; i++ {
 			part := x[i*IoChunk : min((i+1)*IoChunk, len(x))]
 
-			err := ReadPart(r, at+int64(i*IoChunk*BytesPerFloat), part, buf)
+			err := p.ReadPart(r, at+int64(i*IoChunk*BytesPerFloat), part, buf)
 			if err != nil {
 				once.Do(func() {
 					failed = err
@@ -560,6 +562,7 @@ func (p Pool) ReadFloats(r io.ReaderAt, at int64, x []float32) error {
 }
 
 // ReadPart fills x with the floats from position at of r. buf has space for their bytes.
+// The kernel DecodeFloat32 of p gives the floats.
 //
 // Benchmark: BenchmarkLoad.
 //
@@ -567,15 +570,14 @@ func (p Pool) ReadFloats(r io.ReaderAt, at int64, x []float32) error {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-21 21:29: read the model file in parts, on several cores
-func ReadPart(r io.ReaderAt, at int64, x []float32, buf []byte) error {
+//   - 2026-12-30 21:32: a method of Pool, with the kernel DecodeFloat32
+func (p Pool) ReadPart(r io.ReaderAt, at int64, x []float32, buf []byte) error {
 	raw := buf[:len(x)*BytesPerFloat]
 	if _, err := r.ReadAt(raw, at); err != nil {
 		return fmt.Errorf("read the floats: %w", err)
 	}
 
-	for i := range x {
-		x[i] = math.Float32frombits(binary.LittleEndian.Uint32(raw[i*BytesPerFloat:]))
-	}
+	p.kern.DecodeFloat32(x, raw)
 
 	return nil
 }

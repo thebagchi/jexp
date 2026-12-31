@@ -189,6 +189,7 @@ func SimdKernels() []*Kernels {
 //   - 2026-12-30 18:31: the float16 and bfloat16 decoders of files
 //   - 2026-12-30 18:32: the NarrowU16 kernel of the token files
 //   - 2026-12-30 18:52: the float32 decoder and the transpose of files
+//   - 2026-12-30 21:30: the float32 encoder of files
 func AVX512Kernels() *Kernels {
 	k := AVX2Kernels()
 	k.name = "avx512"
@@ -210,6 +211,7 @@ func AVX512Kernels() *Kernels {
 	k.decodeh = DecodeHalfAVX512
 	k.decodeb = DecodeBF16AVX512
 	k.decodef = DecodeFloat32AVX512
+	k.encodef = EncodeFloat32AVX512
 	k.axpyrq8 = AxpyRowsQ8AVX512
 	k.decode8 = DecodeQ8AVX512
 	k.decode4 = DecodeQ4AVX512
@@ -247,6 +249,7 @@ func AVX512Kernels() *Kernels {
 //   - 2026-12-30 18:31: the float16 and bfloat16 decoders of files
 //   - 2026-12-30 18:32: the NarrowU16 kernel of the token files
 //   - 2026-12-30 18:52: the float32 decoder and the transpose of files
+//   - 2026-12-30 21:30: the float32 encoder of files
 func AVX2Kernels() *Kernels {
 	return &Kernels{
 		name:         "avx2",
@@ -292,6 +295,7 @@ func AVX2Kernels() *Kernels {
 		decodeh:      DecodeHalfAVX2,
 		decodeb:      DecodeBF16AVX2,
 		decodef:      DecodeFloat32AVX2,
+		encodef:      EncodeFloat32AVX2,
 		transpose:    TransposeAVX2,
 		axpyrq8:      AxpyRowsQ8AVX2,
 		narrowU16:    NarrowU16AVX2,
@@ -321,6 +325,7 @@ func AVX2Kernels() *Kernels {
 //   - 2026-12-30 18:31: the float16 and bfloat16 decoders of files
 //   - 2026-12-30 18:32: the NarrowU16 kernel of the token files
 //   - 2026-12-30 18:52: the float32 decoder and the transpose of files
+//   - 2026-12-30 21:30: the float32 encoder of files
 func SSEKernels() *Kernels {
 	return &Kernels{
 		name:         "sse",
@@ -366,6 +371,7 @@ func SSEKernels() *Kernels {
 		decodeh:      DecodeHalfSSE,
 		decodeb:      DecodeBF16SSE,
 		decodef:      DecodeFloat32SSE,
+		encodef:      EncodeFloat32SSE,
 		transpose:    TransposeSSE,
 		axpyrq8:      AxpyRowsQ8SSE,
 		narrowU16:    NarrowU16SSE,
