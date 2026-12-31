@@ -26,6 +26,25 @@ func TestSpecialsFile(t *testing.T) {
 	}
 }
 
+// TestSpecialsOurs checks the family nanogpt_go: 13 tokens without fixed ids, <|bos|> first.
+//
+// Revisions:
+//   - 2026-12-31 15:44: initial creation
+func TestSpecialsOurs(t *testing.T) {
+	t.Parallel()
+
+	ours := FamilySpecials(FamilyNanogptGo)
+	if len(ours) != 13 || ours[0].Text() != "<|bos|>" || ours[0].Role() != RoleDocStart {
+		t.Fatalf("nanogpt_go: %d tokens", len(ours))
+	}
+
+	for _, s := range ours {
+		if _, fixed := s.ID(); fixed {
+			t.Errorf("nanogpt_go %s has a fixed id", s.Text())
+		}
+	}
+}
+
 // TestFindSpecial checks three tokens of specials.txt: the document end of GPT-2 is
 // EndOfText with the id 50256 of tiktoken, nanochat has a document start without a fixed
 // id, and GPT-2 has no document start.

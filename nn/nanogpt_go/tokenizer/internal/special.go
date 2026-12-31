@@ -37,17 +37,20 @@ var (
 //   - 2026-12-31 15:21: initial creation
 type Family string
 
-// The families of specials.txt: GPT-2 (r50k_base of tiktoken), GPT-4 (cl100k_base), the
-// vocabularies of the trainers of nanochat, Llama 3, and Qwen 2, 3 and 3.5.
+// The families of specials.txt: the vocabularies of our trainers (nanogpt_go), GPT-2
+// (r50k_base of tiktoken), GPT-4 (cl100k_base), the vocabularies of the trainers of
+// nanochat, Llama 3, and Qwen 2, 3 and 3.5.
 //
 // Revisions:
 //   - 2026-12-31 15:21: initial creation
+//   - 2026-12-31 15:44: FamilyNanogptGo
 const (
-	FamilyGPT2     Family = "gpt2"
-	FamilyGPT4     Family = "gpt4"
-	FamilyNanochat Family = "nanochat"
-	FamilyLlama3   Family = "llama3"
-	FamilyQwen     Family = "qwen"
+	FamilyNanogptGo Family = "nanogpt_go"
+	FamilyGPT2      Family = "gpt2"
+	FamilyGPT4      Family = "gpt4"
+	FamilyNanochat  Family = "nanochat"
+	FamilyLlama3    Family = "llama3"
+	FamilyQwen      Family = "qwen"
 )
 
 // Role is the job of a special token.
@@ -57,8 +60,9 @@ const (
 type Role string
 
 // The roles of the special tokens. RoleDocStart comes before the first token of a
-// document (BOS, Beginning Of Sequence) and RoleDocEnd after the last one. The chat roles
-// mark the parts of a conversation: a message of the user or of the assistant, a tool call
+// document (BOS, Beginning Of Sequence) and RoleDocEnd after the last one (EOS, End Of
+// Sequence); RolePad fills a row that is not full. The chat roles mark the parts of a
+// conversation: the system message, a message of the user or of the assistant, a tool call
 // (code that the assistant runs) and its output, the name of a role (header), and a message
 // (start and end). The fill-in-the-middle roles mark the parts of a code completion.
 // RoleOther is a special token that the code does not use (an added token of a
@@ -66,9 +70,13 @@ type Role string
 //
 // Revisions:
 //   - 2026-12-31 15:21: initial creation
+//   - 2026-12-31 15:44: RolePad, RoleSystemStart, RoleSystemEnd
 const (
 	RoleDocStart       Role = "doc_start"
 	RoleDocEnd         Role = "doc_end"
+	RolePad            Role = "pad"
+	RoleSystemStart    Role = "system_start"
+	RoleSystemEnd      Role = "system_end"
 	RoleUserStart      Role = "user_start"
 	RoleUserEnd        Role = "user_end"
 	RoleAssistantStart Role = "assistant_start"
@@ -313,8 +321,16 @@ func CheckSpecial(list []Special, s Special) error {
 //
 // Revisions:
 //   - 2026-12-31 15:21: initial creation
+//   - 2026-12-31 15:44: FamilyNanogptGo
 func Families() []Family {
-	return []Family{FamilyGPT2, FamilyGPT4, FamilyNanochat, FamilyLlama3, FamilyQwen}
+	return []Family{
+		FamilyNanogptGo,
+		FamilyGPT2,
+		FamilyGPT4,
+		FamilyNanochat,
+		FamilyLlama3,
+		FamilyQwen,
+	}
 }
 
 // Roles gives the roles of the special tokens.
@@ -323,10 +339,14 @@ func Families() []Family {
 //
 // Revisions:
 //   - 2026-12-31 15:21: initial creation
+//   - 2026-12-31 15:44: RolePad, RoleSystemStart, RoleSystemEnd
 func Roles() []Role {
 	return []Role{
 		RoleDocStart,
 		RoleDocEnd,
+		RolePad,
+		RoleSystemStart,
+		RoleSystemEnd,
 		RoleUserStart,
 		RoleUserEnd,
 		RoleAssistantStart,

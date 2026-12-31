@@ -2,17 +2,36 @@
 #
 #   family  role  id  text
 #
-# family: gpt2 (r50k_base of tiktoken), gpt4 (cl100k_base), nanochat (the vocabularies
-# that the trainers of nanochat make), llama3 (Llama 3) and qwen (Qwen 2, 3 and 3.5).
+# family: nanogpt_go (the vocabularies of our trainers), gpt2 (r50k_base of tiktoken), gpt4
+# (cl100k_base), nanochat (the vocabularies that the trainers of nanochat make), llama3
+# (Llama 3) and qwen (Qwen 2, 3 and 3.5).
 # role: the job of the token (the Role constants of special.go).
 # id: the token id in the vocabulary of the family. "-": the vocabulary file gives the id
-# (the tokenizer.json of Llama 3 and Qwen), or a trainer gives the last ids (nanochat).
+# (the tokenizer.json of Llama 3 and Qwen), or a trainer gives the last ids (nanogpt_go,
+# nanochat).
 # text: the text of the token. No other token of the vocabulary can make it.
 #
 # The ids of gpt2 and gpt4 are those of tiktoken_ext/openai_public.py: the tiktoken files
 # have no special tokens. A family lists only the tokens that the code uses; the other added
 # tokens of a tokenizer.json come in with the role "other". A family has each role and each
 # text one time.
+
+# Our trainers give these tokens the last ids of the vocabulary, in the order of this list;
+# the vocabulary file then keeps the ids. The names are those of nanochat where the job is
+# the same; the tool tokens are not only for Python.
+nanogpt_go  doc_start        -       <|bos|>
+nanogpt_go  doc_end          -       <|eos|>
+nanogpt_go  pad              -       <|pad|>
+nanogpt_go  system_start     -       <|system_start|>
+nanogpt_go  system_end       -       <|system_end|>
+nanogpt_go  user_start       -       <|user_start|>
+nanogpt_go  user_end         -       <|user_end|>
+nanogpt_go  assistant_start  -       <|assistant_start|>
+nanogpt_go  assistant_end    -       <|assistant_end|>
+nanogpt_go  tool_start       -       <|tool_start|>
+nanogpt_go  tool_end         -       <|tool_end|>
+nanogpt_go  output_start     -       <|output_start|>
+nanogpt_go  output_end       -       <|output_end|>
 
 gpt2      doc_end          50256   <|endoftext|>
 

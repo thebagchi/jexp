@@ -252,30 +252,38 @@ type Role = internal.Role
 //   - 2026-12-31 15:21: initial creation
 type Special = internal.Special
 
-// The families of the special tokens: GPT-2 (r50k_base of tiktoken), GPT-4 (cl100k_base),
-// the vocabularies of the trainers of nanochat, Llama 3, and Qwen 2, 3 and 3.5.
+// The families of the special tokens: the vocabularies of our trainers (nanogpt_go), GPT-2
+// (r50k_base of tiktoken), GPT-4 (cl100k_base), the vocabularies of the trainers of
+// nanochat, Llama 3, and Qwen 2, 3 and 3.5.
 //
 // Revisions:
 //   - 2026-12-31 15:21: initial creation
+//   - 2026-12-31 15:44: FamilyNanogptGo
 const (
-	FamilyGPT2     = internal.FamilyGPT2
-	FamilyGPT4     = internal.FamilyGPT4
-	FamilyNanochat = internal.FamilyNanochat
-	FamilyLlama3   = internal.FamilyLlama3
-	FamilyQwen     = internal.FamilyQwen
+	FamilyNanogptGo = internal.FamilyNanogptGo
+	FamilyGPT2      = internal.FamilyGPT2
+	FamilyGPT4      = internal.FamilyGPT4
+	FamilyNanochat  = internal.FamilyNanochat
+	FamilyLlama3    = internal.FamilyLlama3
+	FamilyQwen      = internal.FamilyQwen
 )
 
 // The roles of the special tokens. RoleDocStart comes before the first token of a
-// document (BOS, Beginning Of Sequence) and RoleDocEnd after the last one. The chat roles
-// mark a message of the user or of the assistant, a tool call and its output, the name of a
-// role (header) and a message; the fill-in-the-middle roles mark the parts of a code
-// completion. RoleOther is a special token that the code does not use.
+// document (BOS, Beginning Of Sequence) and RoleDocEnd after the last one (EOS, End Of
+// Sequence); RolePad fills a row that is not full. The chat roles mark the system message, a
+// message of the user or of the assistant, a tool call and its output, the name of a role
+// (header) and a message; the fill-in-the-middle roles mark the parts of a code completion.
+// RoleOther is a special token that the code does not use.
 //
 // Revisions:
 //   - 2026-12-31 15:21: initial creation
+//   - 2026-12-31 15:44: RolePad, RoleSystemStart, RoleSystemEnd
 const (
 	RoleDocStart       = internal.RoleDocStart
 	RoleDocEnd         = internal.RoleDocEnd
+	RolePad            = internal.RolePad
+	RoleSystemStart    = internal.RoleSystemStart
+	RoleSystemEnd      = internal.RoleSystemEnd
 	RoleUserStart      = internal.RoleUserStart
 	RoleUserEnd        = internal.RoleUserEnd
 	RoleAssistantStart = internal.RoleAssistantStart
