@@ -146,12 +146,15 @@ func CheckChars(t *testing.T, v *Vocab, text string) {
 // Revisions:
 //   - 2026-12-20 20:26: initial creation
 //   - 2026-12-22 00:51: decode tokens of one byte faster
+//   - 2026-12-31 22:45: a token of more than SlotBytes bytes; the kind KindChars (DecodeChars)
 func TestDecode(t *testing.T) {
 	t.Parallel()
 
-	v := NewTokens(KindBytes, [][]byte{
-		[]byte("a"), []byte("é"), []byte("\xff"), {}, []byte(" the "),
-	}, nil)
+	const long = "a token of 23 bytes...."
+
+	tokens := [][]byte{
+		[]byte("a"), []byte("é"), []byte("\xff"), {}, []byte(" the "), []byte(long),
+	}
 
 	tests := []struct {
 		ids  []int32
@@ -160,15 +163,21 @@ func TestDecode(t *testing.T) {
 		{ids: nil, want: ""},
 		{ids: []int32{0, 1, 0}, want: "aéa"},
 		{ids: []int32{2, 1}, want: "\xffé"},
-		{ids: []int32{-1, 0, 5, 1, 50303}, want: "aé"},
-		{ids: []int32{-1, 5}, want: ""},
+		{ids: []int32{-1, 0, 6, 1, 50303}, want: "aé"},
+		{ids: []int32{-1, 6}, want: ""},
 		{ids: []int32{3}, want: ""},
 		{ids: []int32{4, 0, 3, 4, 2}, want: " the a the \xff"},
+		{ids: []int32{5, 1, 5, 6, 2}, want: long + "é" + long + "\xff"},
 	}
 
-	for _, test := range tests {
-		if got := v.Decode(test.ids); got != test.want {
-			t.Errorf("%v: got %q, want %q", test.ids, got, test.want)
+	for _, kind := range []Kind{KindBytes, KindChars} {
+		v := NewTokens(kind, tokens, nil)
+
+		for _, test := range tests {
+			if got := v.Decode(test.ids); got != test.want {
+				t.Errorf("kind %d, %v: got %q, want %q",
+					kind, test.ids, got, test.want)
+			}
 		}
 	}
 }

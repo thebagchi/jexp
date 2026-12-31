@@ -285,6 +285,29 @@ func BenchmarkDecode(b *testing.B) {
 	}
 }
 
+// BenchmarkOldDecode measures OldDecode as BenchmarkDecode, to compare the two.
+//
+// Revisions:
+//   - 2026-12-31 22:45: initial creation
+func BenchmarkOldDecode(b *testing.B) {
+	text := BenchTexts(b)["readme"]
+
+	for _, v := range BenchVocabs(b) {
+		ids, err := v.vocab.Encode(text)
+		if err != nil {
+			b.Fatal(err)
+		}
+
+		b.Run(v.name, func(b *testing.B) {
+			b.SetBytes(int64(len(text)))
+
+			for b.Loop() {
+				_ = OldDecode(v.vocab, ids)
+			}
+		})
+	}
+}
+
 // BenchmarkTrain measures Train for each kind on readme.txt, with BenchSize tokens.
 //
 // Revisions:

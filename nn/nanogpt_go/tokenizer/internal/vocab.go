@@ -39,7 +39,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 	"unicode/utf8"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
@@ -117,6 +116,7 @@ type Model interface {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-31 16:04: the special tokens
 //   - 2026-12-31 17:35: index without the special tokens
+//   - 2026-12-31 22:43: slots and sizes for Decode
 type Vocab struct {
 	tokens  [][]byte
 	values  []float32
@@ -124,7 +124,19 @@ type Vocab struct {
 	kind    Kind
 	model   Model
 	special SpecialSet
+	slots   []byte
+	sizes   []uint8
 }
+
+// SlotBytes is the size of the slot of a token for Decode (NewSlots); a token with more bytes
+// has the size LongToken, and Decode copies it from tokens.
+//
+// Revisions:
+//   - 2026-12-31 22:43: initial creation
+const (
+	SlotBytes = 16
+	LongToken = SlotBytes + 1
+)
 
 // VocabHeaderLen is the number of int32 values in the header of a vocabulary file.
 //
@@ -351,6 +363,7 @@ func (k Kind) IsBytes() bool {
 //
 // Revisions:
 //   - 2026-12-20 20:39: initial creation
+//   - 2026-12-31 22:44: the slots of Decode (NewSlots)
 func NewTokens(kind Kind, tokens [][]byte, values []float32) *Vocab {
 	v := &Vocab{
 		tokens:  tokens,
@@ -359,11 +372,15 @@ func NewTokens(kind Kind, tokens [][]byte, values []float32) *Vocab {
 		kind:    kind,
 		model:   nil,
 		special: SpecialSet{ids: nil, roles: nil, texts: nil, firsts: ""},
+		slots:   nil,
+		sizes:   nil,
 	}
 
 	for i, text := range Texts(tokens) {
 		v.index[text] = int32(i)
 	}
+
+	v.slots, v.sizes = NewSlots(tokens)
 
 	return v
 }
@@ -425,6 +442,33 @@ func NewVocabSpecials(kind Kind, tokens [][]byte, values []float32, specials []i
 	}
 
 	return v, nil
+}
+
+// NewSlots gives the slots of Decode: SlotBytes bytes for each token (its bytes, then
+// zeros), and the size of each token, or LongToken for a token of more than SlotBytes bytes.
+//
+// Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-31 22:43: initial creation
+func NewSlots(tokens [][]byte) ([]byte, []uint8) {
+	var (
+		slots = make([]byte, len(tokens)*SlotBytes)
+		sizes = make([]uint8, len(tokens))
+	)
+
+	for id, tok := range tokens {
+		if len(tok) > SlotBytes {
+			sizes[id] = LongToken
+
+			continue
+		}
+
+		n := copy(slots[id*SlotBytes:], tok)
+		sizes[id] = uint8(n) //nolint:gosec // at most SlotBytes
+	}
+
+	return slots, sizes
 }
 
 // RemoveSpecials takes the texts of the special tokens out of the index of v, and gives v
@@ -721,9 +765,10 @@ func (v *Vocab) Kind() Kind {
 }
 
 // Decode gives the text of a token sequence. An id that is not in the vocabulary (the
-// padding ids of a model with vocab_size 50304) gives no text. The first loop adds the
-// lengths, thus the text needs only one heap object. A token of one byte needs no copy call:
-// most tokens of KindChars have one byte.
+// padding ids of a model with vocab_size 50304) gives no text. The first loop adds the sizes;
+// the second one copies the slot of SlotBytes bytes of each token (two 8-byte moves, no copy
+// call) and moves on by its size, thus the zeros after a token go under the next one. Only a
+// token of more than SlotBytes bytes needs a copy call. The kind KindChars uses DecodeChars.
 //
 // Benchmark: BenchmarkDecode.
 //
@@ -731,33 +776,109 @@ func (v *Vocab) Kind() Kind {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-20 20:26: faster char encode, decode and vocabulary file
 //   - 2026-12-22 00:51: decode tokens of one byte faster
+//   - 2026-12-31 22:43: a copy of a fixed size for each token (NewSlots)
+//   - 2026-12-31 22:53: DecodeChars for the kind KindChars
 func (v *Vocab) Decode(ids []int32) string {
+	if v.kind == KindChars {
+		return v.DecodeChars(ids)
+	}
+
 	var (
-		b    strings.Builder
-		size = 0
+		size = v.DecodeSize(ids)
+		buf  = make([]byte, size+SlotBytes)
+		pos  = 0
 	)
 
 	for _, id := range ids {
-		if id >= 0 && int(id) < len(v.tokens) {
-			size += len(v.tokens[id])
-		}
-	}
-
-	b.Grow(size)
-
-	for _, id := range ids {
-		if id < 0 || int(id) >= len(v.tokens) {
+		if id < 0 || int(id) >= len(v.sizes) {
 			continue
 		}
 
-		if tok := v.tokens[id]; len(tok) == 1 {
-			b.WriteByte(tok[0])
-		} else {
-			b.Write(tok)
+		n := int(v.sizes[id])
+		if n == LongToken {
+			pos += copy(buf[pos:], v.tokens[id])
+
+			continue
+		}
+
+		*(*[SlotBytes]byte)(buf[pos:]) = *(*[SlotBytes]byte)(v.slots[int(id)*SlotBytes:])
+		pos += n
+	}
+
+	return string(buf[:size])
+}
+
+// DecodeChars is Decode for the kind KindChars: most tokens have one byte, thus one byte move
+// is faster for them than the copy of a slot (kit: 250 against 182 MB/s; the slot copy is
+// faster for the other kinds: gpt2 440 against 346 MB/s).
+//
+// Benchmark: BenchmarkDecode.
+//
+// Revisions:
+//   - 2026-12-31 22:53: initial creation
+func (v *Vocab) DecodeChars(ids []int32) string {
+	var (
+		size = v.DecodeSize(ids)
+		buf  = make([]byte, size+SlotBytes)
+		pos  = 0
+	)
+
+	for _, id := range ids {
+		if id < 0 || int(id) >= len(v.sizes) {
+			continue
+		}
+
+		var (
+			n    = int(v.sizes[id])
+			slot = int(id) * SlotBytes
+		)
+
+		switch n {
+		case 1:
+			buf[pos] = v.slots[slot]
+			pos++
+		case LongToken:
+			pos += copy(buf[pos:], v.tokens[id])
+		default:
+			*(*[SlotBytes]byte)(buf[pos:]) = *(*[SlotBytes]byte)(v.slots[slot:])
+			pos += n
 		}
 	}
 
-	return b.String()
+	return string(buf[:size])
+}
+
+// DecodeSize gives the number of bytes of the text of ids: the ids that are not in the
+// vocabulary give no bytes.
+//
+// Benchmark: BenchmarkDecode.
+//
+// Revisions:
+//   - 2026-12-31 22:53: initial creation (from Decode)
+func (v *Vocab) DecodeSize(ids []int32) int {
+	size := 0
+
+	for _, id := range ids {
+		if id >= 0 && int(id) < len(v.sizes) {
+			size += v.TokenSize(id)
+		}
+	}
+
+	return size
+}
+
+// TokenSize gives the number of bytes of token id, a valid id of the slots.
+//
+// Benchmark: BenchmarkDecode.
+//
+// Revisions:
+//   - 2026-12-31 22:43: initial creation
+func (v *Vocab) TokenSize(id int32) int {
+	if n := int(v.sizes[id]); n != LongToken {
+		return n
+	}
+
+	return len(v.tokens[id])
 }
 
 // Encode gives the token ids of a text; ErrEmpty for a nil or zero Vocab. The text of a
