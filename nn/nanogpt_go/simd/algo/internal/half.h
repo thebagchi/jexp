@@ -44,9 +44,10 @@ LANES_HALF_TABLE
 
 #define HO_STORE(s, r)                   F_STORE(0+(s)*LANE_BYTES(HW), r, r)
 
-// HENC_STEP is step s of encodeh: the halves of src.
+// HENC_STEP is step s of encodeh: the halves of src, and the NaN flag in HN (H_NAN).
 #define HENC_STEP(s)                          \
         F_MOV(HV, 0+(s)*LANE_BYTES(HW))       \
+        H_NAN(HN, HV)                         \
         H_STORE(0+(s)*(LANE_BYTES/2)(HE), HV)
 
 // HDEC_STEP is step s of decodeh: the float32 values of the halves, NaN quiet.

@@ -166,17 +166,23 @@ row:
 done:
         RET
 
-// func EncodeHalfNEONAsm(dst []uint16, src []float32)
-// dst = src as float16 bits; 8 values a step.
-TEXT ·EncodeHalfNEONAsm(SB), NOSPLIT, $0-48
+// func EncodeHalfNEONAsm(dst []uint16, src []float32) bool
+// dst = src as float16 bits; 8 values a step. The result tells if a value of src was NaN:
+// FCVTN keeps the payload of a NaN, and the Go wrapper changes such a half (PlainNaNs).
+// V5 and V6 are the FMAX of the values: FMAX gives a NaN if a value is NaN.
+TEXT ·EncodeHalfNEONAsm(SB), NOSPLIT, $0-49
         MOVD    dst_base+0(FP), R0
         MOVD    src_base+24(FP), R1
         MOVD    src_len+32(FP), R5
+        VMOVI   $0, V5.B16
+        VMOVI   $0, V6.B16
         LSR     $3, R5, R5
         CBZ     R5, done
 
 loop:
         VLD1.P  32(R1), [V0.S4, V1.S4]
+        NEON_VMAXQ_F32(V5, V5, V0)
+        NEON_VMAXQ_F32(V6, V6, V1)
         NEON_VCVT_F16_F32(2, 0)
         NEON_VCVT_HIGH_F16_F32(2, 1)
         VST1.P  [V2.H8], 16(R0)
@@ -184,6 +190,14 @@ loop:
         BNE     loop
 
 done:
+        NEON_VMAXQ_F32(V5, V5, V6)
+        NEON_VCEQQ_F32(V5, V5, V5)
+        NEON_VGETQ_LANE_U64(R2, V5, 0)
+        NEON_VGETQ_LANE_U64(R3, V5, 1)
+        AND     R3, R2, R2
+        CMN     $1, R2
+        CSET    NE, R2
+        MOVB    R2, ret+48(FP)
         RET
 
 // func DecodeHalfNEONAsm(dst []float32, src []byte)

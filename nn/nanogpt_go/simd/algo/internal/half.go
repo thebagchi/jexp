@@ -119,9 +119,10 @@ func HalfFloat(h uint16) float32 {
 }
 
 // FloatHalf changes a float32 into the bits of the nearest float16 (ties to even), as the
-// conversion instructions of the CPUs, in the lanes of the SIMD kernels: Inf (NaN for
-// NaN) from HalfOverBits, the subnormal halves with HalfMagic, and the normal halves with
-// HalfRound.
+// conversion instructions of the CPUs, in the lanes of the SIMD kernels: Inf from
+// HalfOverBits (sign | HalfNaN for a NaN, as PyTorch; the CPUs keep payload bits, which
+// the SIMD kernels clear first), the subnormal halves with HalfMagic, and the normal
+// halves with HalfRound.
 //
 // Example:
 //
@@ -131,6 +132,7 @@ func HalfFloat(h uint16) float32 {
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
+//   - 2026-12-31 09:52: the doc of a NaN (the kernels give the same bits)
 func FloatHalf(f float32) uint16 {
 	var (
 		b    = math.Float32bits(f)
@@ -180,8 +182,9 @@ func (k *Kernels) AxpyRowsHalf(o []float32, x []uint16, stride int, p []float32)
 	k.axpyrh(o, x, stride, p)
 }
 
-// EncodeHalf writes src into dst as float16 bits (FloatHalf). dst has at least len(src)
-// values, else it panics.
+// EncodeHalf writes src into dst as float16 bits (FloatHalf): the same bits on each kernel
+// set, a NaN sign | 0x7e00 as PyTorch (fp16_ieee_from_fp32_value). dst has at least
+// len(src) values, else it panics.
 //
 // Example:
 //
@@ -190,6 +193,7 @@ func (k *Kernels) AxpyRowsHalf(o []float32, x []uint16, stride int, p []float32)
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
 //   - 2026-12-28 16:00: the preconditions
+//   - 2026-12-31 09:52: a NaN gives sign | 0x7e00 on each set, without its payload
 func (k *Kernels) EncodeHalf(dst []uint16, src []float32) {
 	k.encodeh(dst, src)
 }
@@ -577,6 +581,27 @@ func EncodeHalfGo(dst []uint16, src []float32) {
 
 	for i, v := range src {
 		dst[i] = FloatHalf(v)
+	}
+}
+
+// PlainNaNs changes each NaN half of dst into sign | HalfNaN (the payload goes), as
+// FloatHalf and PyTorch: the conversion of the CPUs keeps the payload. The SIMD encoders call
+// it only after a NaN.
+//
+// Example:
+//
+//	h := []uint16{0x7f00, 0x3c00}
+//	PlainNaNs(h) // 0x7e00, 0x3c00
+//
+// No benchmark: it runs only for the halves of a row with a NaN.
+//
+// Revisions:
+//   - 2026-12-31 10:31: initial creation
+func PlainNaNs(dst []uint16) {
+	for i, h := range dst {
+		if h&HalfAbsMask > HalfInf {
+			dst[i] = h&HalfSignBit | HalfNaN
+		}
 	}
 }
 

@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"math"
 	"math/rand/v2"
+	"slices"
 	"testing"
 )
 
@@ -137,18 +138,11 @@ func RandomHalves(rng *rand.Rand, n int) []uint16 {
 	return h
 }
 
-// SameHalf tells if the float16 bits a and b are the same, or both NaN.
+// CheckEncodeHalf compares encodeh of k with the pure-Go set on src, by the bits (NaN too).
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
-func SameHalf(a, b uint16) bool {
-	return a == b || (a&HalfAbsMask > HalfInf && b&HalfAbsMask > HalfInf)
-}
-
-// CheckEncodeHalf compares encodeh of k with the pure-Go set on src.
-//
-// Revisions:
-//   - 2026-12-26 05:00: initial creation
+//   - 2026-12-31 09:52: the bits of a NaN too
 func CheckEncodeHalf(t *testing.T, k *Kernels, src []float32) {
 	t.Helper()
 
@@ -157,7 +151,7 @@ func CheckEncodeHalf(t *testing.T, k *Kernels, src []float32) {
 	EncodeHalfGo(want, src)
 
 	for i, v := range src {
-		if !SameHalf(got[i], want[i]) {
+		if got[i] != want[i] {
 			t.Errorf("%s encodeh(%g) = %#04x, want %#04x", k.name, v, got[i], want[i])
 		}
 	}
@@ -202,11 +196,12 @@ func CheckRowsHalf(t *testing.T, k *Kernels, rows, n int) {
 // TestKernelsHalf compares the float16 kernels of each kernel set with the pure-Go set,
 // for row counts with and without a remainder of 4 and lengths with and without a
 // remainder of 8, 16 and 32. EncodeHalf must give the same bits, also for the special
-// values.
+// values: NaN payloads of each sign, signaling and quiet, give sign | 0x7e00.
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
 //   - 2026-12-27 00:30: the kernels of all rows
+//   - 2026-12-31 09:52: NaN payloads
 func TestKernelsHalf(t *testing.T) {
 	t.Parallel()
 
@@ -219,6 +214,10 @@ func TestKernelsHalf(t *testing.T) {
 			float32(math.Inf(1)), float32(math.NaN()), 0.1, -2.5,
 			1 + 0x1p-11, 1 + 3*0x1p-11, -(2 + 0x1p-10), 0x1p-25, 3 * 0x1p-25, 0x1p-15,
 			0x1p-14 - 0x1p-25, 65519, -65520, 65535,
+			math.Float32frombits(0x7f800001), math.Float32frombits(0x7fa00000),
+			math.Float32frombits(0xff812345), math.Float32frombits(0x7fc12345),
+			math.Float32frombits(0x7fffffff), math.Float32frombits(0xffffe000),
+			math.Float32frombits(0xffc00001),
 		}
 	)
 
@@ -649,5 +648,29 @@ func BenchmarkEncodeFloat32(b *testing.B) {
 				k.EncodeFloat32(dst, src)
 			}
 		})
+	}
+}
+
+// TestPlainNaNs checks that PlainNaNs changes each NaN half into sign | HalfNaN and keeps
+// the other halves (Inf, the largest finite half, zero, one).
+//
+// Revisions:
+//   - 2026-12-31 10:31: initial creation
+func TestPlainNaNs(t *testing.T) {
+	t.Parallel()
+
+	var (
+		got = []uint16{
+			0x7c01, 0x7f00, 0xfe09, 0x7fff, 0x7e00, 0x7c00, 0xfc00, 0x7bff, 0, 0x3c00,
+		}
+		want = []uint16{
+			0x7e00, 0x7e00, 0xfe00, 0x7e00, 0x7e00, 0x7c00, 0xfc00, 0x7bff, 0, 0x3c00,
+		}
+	)
+
+	PlainNaNs(got)
+
+	if !slices.Equal(got, want) {
+		t.Errorf("got %#04x, want %#04x", got, want)
 	}
 }

@@ -580,6 +580,12 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $48
         SSE2_MM_PACKS_EPI32(v, v)          /* v   = the 4 halves, 2 times    */    \
         SSE2_MM_STOREL_EPI64(m, v)         /* m   = the 4 halves             */
 
+// The NaN flag of encodeh (see lanes_avx2_amd64.h): H_STORE gives sign | 0x7e00 for a NaN
+// already (the lane algorithm of FloatHalf), thus the flag is false.
+#define H_NAN_INIT(a)
+#define H_NAN(a, v)
+#define H_NAN_FLAG(a, m)   MOVB $0, m
+
 // x = lane k the sum of the lanes of ak, k = 0..3 (x is a0; a1..a3 change; y0..y3 are
 // the names of the Y parts for AVX-512, not used here)
 #define F_HSUM4(x, a0, a1, a2, a3, y0, y1, y2, y3)                              \

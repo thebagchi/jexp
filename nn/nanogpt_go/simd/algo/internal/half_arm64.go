@@ -30,9 +30,10 @@ func AxpyRowsHalfNEONAsm(o []float32, x []uint16, stride int, p []float32)
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
+//   - 2026-12-31 10:31: tells if a value was NaN (its half keeps the payload)
 //
 //go:noescape
-func EncodeHalfNEONAsm(dst []uint16, src []float32)
+func EncodeHalfNEONAsm(dst []uint16, src []float32) bool
 
 // DotRowsHalfNEON is dotrh with NEON: the groups of 4 rows and the first values of a
 // multiple of 8 in the assembly code, the rest in Go.
@@ -94,6 +95,7 @@ func AxpyRowsHalfNEON(o []float32, x []uint16, stride int, p []float32) {
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
+//   - 2026-12-31 10:31: a NaN gives sign | 0x7e00 (PlainNaNs after a NaN flag)
 func EncodeHalfNEON(dst []uint16, src []float32) {
 	var (
 		n  = len(src)
@@ -102,8 +104,8 @@ func EncodeHalfNEON(dst []uint16, src []float32) {
 
 	dst = dst[:n]
 
-	if n8 > 0 {
-		EncodeHalfNEONAsm(dst[:n8], src[:n8])
+	if n8 > 0 && EncodeHalfNEONAsm(dst[:n8], src[:n8]) {
+		PlainNaNs(dst[:n8])
 	}
 
 	EncodeHalfGo(dst[n8:], src[n8:])

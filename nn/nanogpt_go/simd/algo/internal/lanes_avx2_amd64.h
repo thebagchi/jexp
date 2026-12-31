@@ -325,6 +325,20 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $64
 #define LANES_HALF_TABLE
 #define H_LOAD(d, m)       F16C_MM256_CVTPH_PS(d, m)                 // d = the float32 values of the 8 halves at m
 #define H_STORE(m, v)      F16C_MM256_CVTPS_PH(m, v, 0)              // m = the 8 halves nearest to v
+
+// The NaN flag of encodeh: VCVTPS2PH keeps the payload of a NaN, and the Go wrapper changes
+// such a half into sign | 0x7e00 (as FloatHalf and PyTorch) when the flag is set. a (a
+// vector register) gets ~0 in the lanes where a value was NaN; H_NAN uses LANE_TMP; m of
+// H_NAN_FLAG is the bool result.
+#define H_NAN_INIT(a)      AVX_MM256_XOR_PS(a, a, a)                 // a = 0
+
+#define H_NAN(a, v)                                                       \
+        AVX_MM256_CMP_PS(LANE_TMP, v, v, 3) /* t = ~0 in the NaN lanes */ \
+        AVX_MM256_OR_PS(a, a, LANE_TMP)     /* a = a | t               */
+
+#define H_NAN_FLAG(a, m)                         \
+        VPTEST  a, a      /* ZF = no NaN lane */ \
+        SETNE   m
 #define H_QUIET(d)                                                   // F16C sets the quiet bit of a NaN
 
 // d = the float32 values of the 8 bfloat16 values at m (16 bytes): the bits shifted left by 16

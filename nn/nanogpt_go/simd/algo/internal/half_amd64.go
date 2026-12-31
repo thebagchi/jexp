@@ -30,9 +30,10 @@ func AxpyRowsHalfAVX512Asm(o []float32, x []uint16, stride int, p []float32)
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
+//   - 2026-12-31 10:31: tells if a value was NaN (its half keeps the payload)
 //
 //go:noescape
-func EncodeHalfAVX512Asm(dst []uint16, src []float32)
+func EncodeHalfAVX512Asm(dst []uint16, src []float32) bool
 
 // DotRowsHalfAVX512 is dotrh with AVX-512: the groups of 4 rows and the first values of a
 // multiple of HalfBlock in the assembly code, the rest in Go.
@@ -94,6 +95,7 @@ func AxpyRowsHalfAVX512(o []float32, x []uint16, stride int, p []float32) {
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
+//   - 2026-12-31 10:31: a NaN gives sign | 0x7e00 (PlainNaNs after a NaN flag)
 func EncodeHalfAVX512(dst []uint16, src []float32) {
 	var (
 		n   = len(src)
@@ -102,8 +104,8 @@ func EncodeHalfAVX512(dst []uint16, src []float32) {
 
 	dst = dst[:n]
 
-	if n16 > 0 {
-		EncodeHalfAVX512Asm(dst[:n16], src[:n16])
+	if n16 > 0 && EncodeHalfAVX512Asm(dst[:n16], src[:n16]) {
+		PlainNaNs(dst[:n16])
 	}
 
 	EncodeHalfGo(dst[n16:], src[n16:])
@@ -132,9 +134,10 @@ func AxpyRowsHalfAVX2Asm(o []float32, x []uint16, stride int, p []float32)
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
+//   - 2026-12-31 10:31: tells if a value was NaN (its half keeps the payload)
 //
 //go:noescape
-func EncodeHalfAVX2Asm(dst []uint16, src []float32)
+func EncodeHalfAVX2Asm(dst []uint16, src []float32) bool
 
 // DotRowsHalfAVX2 is dotrh with AVX2 and F16C: the groups of 4 rows and the first values of a
 // multiple of HalfBlock in the assembly code, the rest in Go.
@@ -196,6 +199,7 @@ func AxpyRowsHalfAVX2(o []float32, x []uint16, stride int, p []float32) {
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
+//   - 2026-12-31 10:31: a NaN gives sign | 0x7e00 (PlainNaNs after a NaN flag)
 func EncodeHalfAVX2(dst []uint16, src []float32) {
 	var (
 		n   = len(src)
@@ -204,8 +208,8 @@ func EncodeHalfAVX2(dst []uint16, src []float32) {
 
 	dst = dst[:n]
 
-	if n16 > 0 {
-		EncodeHalfAVX2Asm(dst[:n16], src[:n16])
+	if n16 > 0 && EncodeHalfAVX2Asm(dst[:n16], src[:n16]) {
+		PlainNaNs(dst[:n16])
 	}
 
 	EncodeHalfGo(dst[n16:], src[n16:])
@@ -234,9 +238,10 @@ func AxpyRowsHalfSSEAsm(o []float32, x []uint16, stride int, p []float32)
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
+//   - 2026-12-31 10:31: tells if a value was NaN (its half keeps the payload)
 //
 //go:noescape
-func EncodeHalfSSEAsm(dst []uint16, src []float32)
+func EncodeHalfSSEAsm(dst []uint16, src []float32) bool
 
 // DotRowsHalfSSE is dotrh with SSE2: the groups of 4 rows and the first values of a
 // multiple of HalfBlock in the assembly code, the rest in Go.
@@ -298,6 +303,7 @@ func AxpyRowsHalfSSE(o []float32, x []uint16, stride int, p []float32) {
 //
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
+//   - 2026-12-31 10:31: a NaN gives sign | 0x7e00 (PlainNaNs after a NaN flag)
 func EncodeHalfSSE(dst []uint16, src []float32) {
 	var (
 		n   = len(src)
@@ -306,8 +312,8 @@ func EncodeHalfSSE(dst []uint16, src []float32) {
 
 	dst = dst[:n]
 
-	if n16 > 0 {
-		EncodeHalfSSEAsm(dst[:n16], src[:n16])
+	if n16 > 0 && EncodeHalfSSEAsm(dst[:n16], src[:n16]) {
+		PlainNaNs(dst[:n16])
 	}
 
 	EncodeHalfGo(dst[n16:], src[n16:])

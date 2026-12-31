@@ -119,13 +119,18 @@ hadone:
         LANE_END
         RET
 
-// The encodeh kernel: dst = the halves of src.
+// The encodeh kernel: dst = the halves of src; the result tells if a value of src was
+// NaN (H_NAN_FLAG; the halves of such values keep their payload, the Go wrapper changes
+// them). HN is the register of the flag (HA, which encodeh does not use otherwise).
 //
-// func NAME_HENC(dst []uint16, src []float32)
-TEXT NAME_HENC(SB), NOSPLIT, $0-48
+// func NAME_HENC(dst []uint16, src []float32) bool
+#define HN HA
+
+TEXT NAME_HENC(SB), NOSPLIT, $0-49
         MOVQ    dst_base+0(FP), HE
         MOVQ    src_base+24(FP), HW
         MOVQ    src_len+32(FP), CX
+        H_NAN_INIT(HN)
         SHRQ    $4, CX
         JZ      hedone
 
@@ -137,6 +142,7 @@ heloop:
         JNZ     heloop
 
 hedone:
+        H_NAN_FLAG(HN, ret+48(FP))
         LANE_END
         RET
 

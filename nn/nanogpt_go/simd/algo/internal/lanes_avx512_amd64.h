@@ -324,6 +324,19 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $128
         AVX512F_MM512_CVTPS_PH(LANE_TMPY, v, SAE) \
         AVX_MM256_STOREU_PS(m, LANE_TMPY)
 
+// The NaN flag of encodeh (see lanes_avx2_amd64.h): the mask register K2 gets the lanes
+// where a value was NaN (a is not used); H_NAN uses LANE_K; m of H_NAN_FLAG is the bool
+// result.
+#define H_NAN_INIT(a)      KXORW K2, K2, K2                          // K2 = 0
+
+#define H_NAN(a, v)                                                        \
+        AVX512F_MM512_CMP_PS_MASK(LANE_K, v, v, 3) /* k = the NaN lanes */ \
+        AVX512F_MM512_KOR(K2, K2, LANE_K)          /* K2 = K2 | k       */
+
+#define H_NAN_FLAG(a, m)                           \
+        KORTESTW K2, K2     /* ZF = no NaN lane */ \
+        SETNE    m
+
 // x = lane k the sum of the lanes of ak, k = 0..3 (x is the low quarter of a0, yk the
 // low half of ak; a0..a3 change): the halves of each ak, then the HADD of AVX2
 #define F_HSUM4(x, a0, a1, a2, a3, y0, y1, y2, y3)                                    \
