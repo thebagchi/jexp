@@ -103,3 +103,48 @@ func TestUnknownType(t *testing.T) {
 		t.Errorf("ReadTensor: %v, want ErrType", err)
 	}
 }
+
+// TestDecodeF32 checks that DecodeInto keeps all bits of float32 values: signaling and quiet
+// NaN payloads, subnormal values, -0 and Inf, for lengths with each remainder of 32.
+//
+// Revisions:
+//   - 2026-12-31 08:38: initial creation
+func TestDecodeF32(t *testing.T) {
+	t.Parallel()
+
+	special := []uint32{
+		0, 0x80000000, 1, 0x807fffff, 0x7f800000, 0xff800000, 0x7f800001, 0xff812345,
+		0x7fc00000, 0x7fffffff, 0x3f800000,
+	}
+
+	for _, n := range []int{1, 11, 31, 32, 33, 64, 1000} {
+		var (
+			raw = make([]byte, FloatBytes*n)
+			got = make([]float32, n)
+		)
+
+		for i := range n {
+			w := uint32(i)*0x9e3779b9 + 1
+			if i < len(special) {
+				w = special[i]
+			}
+
+			binary.LittleEndian.PutUint32(raw[FloatBytes*i:], w)
+		}
+
+		if err := DecodeInto(TypeF32, raw, got); err != nil {
+			t.Fatal(err)
+		}
+
+		for i, v := range got {
+			var (
+				bits = math.Float32bits(v)
+				want = binary.LittleEndian.Uint32(raw[FloatBytes*i:])
+			)
+
+			if bits != want {
+				t.Fatalf("n=%d [%d] = %#08x, want %#08x", n, i, bits, want)
+			}
+		}
+	}
+}

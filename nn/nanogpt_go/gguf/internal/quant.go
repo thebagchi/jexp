@@ -426,17 +426,17 @@ func Signed(w, offset uint64) uint64 {
 	return (w | TopBit) - offset ^ TopBit
 }
 
-// DecodeF32 decodes float32 values.
+// DecodeF32 decodes float32 values with the kernel DecodeFloat32 of the best kernel set: a
+// copy of the bits, NaN payloads too.
 //
 // Benchmark: BenchmarkBlocks.
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-21 21:09: convert the weights of GGUF files faster
+//   - 2026-12-31 08:38: the kernel DecodeFloat32
 func DecodeF32(b []byte, y []float32) {
-	for i := range y {
-		y[i] = math.Float32frombits(binary.LittleEndian.Uint32(b[i*FloatBytes:]))
-	}
+	algo.AllKernels()[0].DecodeFloat32(y, b)
 }
 
 // DecodeF16 decodes float16 values. A normal number needs only a new exponent.
