@@ -268,6 +268,20 @@ func (o Options) WithExactEval() Options {
 	return o
 }
 
+// WithBestFit gives o set to train on rows of whole documents (bos_bestfit), as nanochat:
+// each row starts with the start token of a document and has only whole documents, the
+// largest that fit from a buffer of 1,000; when none fits, the shortest one is cut. The start
+// token comes from the vocabulary file (DocumentStart), else it is <|endoftext|> of GPT-2.
+// The evaluation also uses such rows, from a random place of each split.
+//
+// Revisions:
+//   - 2026-12-31 17:55: initial creation
+func (o Options) WithBestFit() Options {
+	o.bosBestfit = true
+
+	return o
+}
+
 // WithSaveBest gives o set to write the model file only when the validation loss is better.
 // The default is to write it after each evaluation.
 //

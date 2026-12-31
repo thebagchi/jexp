@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"math"
 	"math/rand/v2"
 	"os"
@@ -125,11 +126,16 @@ var (
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 17:32: Add the exact evaluation and the encode command
+//   - 2026-12-31 17:56: rows of whole documents (bos_bestfit): bos and packer
 type Trainer struct {
 	s      Options
 	m      *gpt.GPT
 	splits [NumSplits]*data.Tokens
 	rng    *rand.Rand
+	// bos is the start token of the documents and packer gives the training batches, with
+	// bos_bestfit; else packer is nil
+	bos    int32
+	packer *data.Packer
 	x, y   []int32 // the training batch
 	ex, ey []int32 // the evaluation batch
 	// tokenBytes is the number of bytes of each token, for eval_exact; nil without the
@@ -187,6 +193,8 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 		m:          nil,
 		splits:     [NumSplits]*data.Tokens{},
 		rng:        nil,
+		bos:        0,
+		packer:     nil,
 		x:          nil,
 		y:          nil,
 		ex:         nil,
@@ -232,6 +240,7 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 //   - 2026-12-29 22:00: stop when the model does not fit in the memory (CheckMemory)
 //   - 2026-12-30 09:00: the bytes of the tokens for each evaluation, not only eval_exact
 //   - 2026-12-30 13:00: TokensPerIter
+//   - 2026-12-31 17:56: rows of whole documents (bos_bestfit, SetupBestFit)
 func (t *Trainer) Setup(ex gpt.Exec) error {
 	var (
 		s      = &t.s
@@ -279,7 +288,85 @@ func (t *Trainer) Setup(ex gpt.Exec) error {
 	seed := SeedOf(s.seed)
 	t.rng = rand.New(rand.NewPCG(seed, seed^RngStream))
 
+	if err := t.SetupBestFit(); err != nil {
+		return err
+	}
+
 	return t.CheckMemory()
+}
+
+// SetupBestFit finds the start token for bos_bestfit (StartToken), checks that both splits
+// have it, and makes the packer of the training batches at a random place of train.bin.
+// Without bos_bestfit it does nothing.
+//
+// No benchmark: it runs one time; the work is in data.Packer (BenchmarkPack).
+//
+// Revisions:
+//   - 2026-12-31 17:56: initial creation
+func (t *Trainer) SetupBestFit() error {
+	if !t.s.bosBestfit {
+		return nil
+	}
+
+	bos, err := t.StartToken()
+	if err != nil {
+		return err
+	}
+
+	for i, split := range t.splits {
+		packer, err := split.NewPacker(bos, t.rng.IntN(split.Len()))
+		if err != nil {
+			return fmt.Errorf("%w: bos_bestfit: %w", ErrSetting, err)
+		}
+
+		if i == SplitTrain {
+			t.packer = packer
+		}
+	}
+
+	t.bos = bos
+	t.Printf("bos_bestfit: rows of whole documents that start with token %d\n", bos)
+
+	return nil
+}
+
+// StartToken gives the start token of the documents for bos_bestfit: DocumentStart of the
+// vocabulary file of the data set (tokenizer.VocabPath), or <|endoftext|> of GPT-2 when no
+// file exists and the model has the vocabulary size of GPT-2. It gives ErrSetting for a
+// vocabulary without a start token, or vocab/gpt2.bin for a model of another vocabulary.
+//
+// No benchmark: it reads the vocabulary file one time.
+//
+// Revisions:
+//   - 2026-12-31 17:56: initial creation
+func (t *Trainer) StartToken() (int32, error) {
+	var (
+		path = tokenizer.VocabPath("", t.s.dataset)
+		own  = filepath.Join("vocab", t.s.dataset+".bin")
+		n    = t.m.Config().VocabSize()
+	)
+
+	v, err := tokenizer.LoadVocab(path)
+
+	switch {
+	case errors.Is(err, fs.ErrNotExist) && n == Gpt2VocabSize:
+		eot, _ := tokenizer.FindSpecial(tokenizer.FamilyGPT2, tokenizer.RoleDocEnd)
+		id, _ := eot.ID()
+
+		return id, nil
+	case err != nil:
+		return 0, fmt.Errorf("%w: bos_bestfit needs the vocabulary: %w", ErrSetting, err)
+	case path != own && (n < v.Size() || n > Gpt2VocabSize):
+		return 0, fmt.Errorf("%w: bos_bestfit: the model has %d tokens, not those of %s",
+			ErrSetting, n, path)
+	}
+
+	bos, ok := v.DocumentStart()
+	if !ok {
+		return 0, fmt.Errorf("%w: bos_bestfit: %s has no start token", ErrSetting, path)
+	}
+
+	return bos, nil
 }
 
 // CheckMemory logs the number of parameters and the memory estimate of the training (or of
@@ -517,11 +604,12 @@ func (t *Trainer) VocabSize() (int, error) {
 //   - 2026-12-28 08:30: the errors of the model
 //   - 2026-12-28 12:00: the context (stop at the next step)
 //   - 2026-12-28 13:00: the errors of data.Tokens
+//   - 2026-12-31 17:56: rows of whole documents (TrainBatch)
 func (t *Trainer) Loop(ctx context.Context) error {
 	s := &t.s
 
-	if err := t.splits[SplitTrain].Batch(t.rng, t.x, t.y, s.blockSize); err != nil {
-		return fmt.Errorf("batch: %w", err)
+	if err := t.TrainBatch(); err != nil {
+		return err
 	}
 
 	t0 := time.Now()
@@ -594,6 +682,7 @@ func (t *Trainer) LogIter(loss float32, dt time.Duration) {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 08:30: the errors of the model
 //   - 2026-12-28 13:00: the errors of data.Tokens
+//   - 2026-12-31 17:56: rows of whole documents (TrainBatch)
 func (t *Trainer) Step(lr float64) (float32, error) {
 	s := &t.s
 	b, n := s.batchSize, s.blockSize
@@ -612,8 +701,8 @@ func (t *Trainer) Step(lr float64) (float32, error) {
 		}
 
 		// the model keeps a copy of the batch, so the next batch can come now
-		if err := t.splits[SplitTrain].Batch(t.rng, t.x, t.y, n); err != nil {
-			return 0, fmt.Errorf("batch: %w", err)
+		if err := t.TrainBatch(); err != nil {
+			return 0, err
 		}
 
 		if err := t.m.Backward(scale); err != nil {
@@ -635,6 +724,28 @@ func (t *Trainer) Step(lr float64) (float32, error) {
 	return loss, nil
 }
 
+// TrainBatch fills t.x and t.y with the next training batch: rows of whole documents with
+// bos_bestfit, else random rows of train.bin, as get_batch in train.py.
+//
+// Benchmark: BenchmarkPack and BenchmarkBatch of package data.
+//
+// Revisions:
+//   - 2026-12-31 17:56: initial creation (from Loop and Step)
+func (t *Trainer) TrainBatch() error {
+	var err error
+	if t.packer != nil {
+		err = t.packer.Batch(t.x, t.y, t.s.blockSize)
+	} else {
+		err = t.splits[SplitTrain].Batch(t.rng, t.x, t.y, t.s.blockSize)
+	}
+
+	if err != nil {
+		return fmt.Errorf("batch: %w", err)
+	}
+
+	return nil
+}
+
 // Evaluate prints the mean loss of eval_iters batches of each split, as estimate_loss in
 // train.py, and saves the model if the validation loss is better (or always, if
 // always_save_checkpoint is set). When ctx ends it stops at the next batch and gives the
@@ -649,6 +760,7 @@ func (t *Trainer) Step(lr float64) (float32, error) {
 //   - 2026-12-28 08:30: the errors of the model
 //   - 2026-12-28 12:00: the context (stop at the next step)
 //   - 2026-12-30 09:00: the bits per byte of the random batches of val.bin
+//   - 2026-12-31 17:59: the cut tokens of bos_bestfit (PrintLost)
 func (t *Trainer) Evaluate(ctx context.Context) error {
 	s := &t.s
 
@@ -673,6 +785,7 @@ func (t *Trainer) Evaluate(ctx context.Context) error {
 	}
 
 	t.PrintStep(losses, evals[SplitVal])
+	t.PrintLost()
 
 	if s.evalExact {
 		t.PrintExact(evals[SplitVal])
@@ -697,6 +810,22 @@ func (t *Trainer) Evaluate(ctx context.Context) error {
 	}
 
 	return nil
+}
+
+// PrintLost writes the part of the document tokens of the training that the rows of
+// bos_bestfit cut off; without bos_bestfit it writes nothing.
+//
+// No benchmark: one line of text for each evaluation.
+//
+// Revisions:
+//   - 2026-12-31 17:59: initial creation
+func (t *Trainer) PrintLost() {
+	if t.packer == nil {
+		return
+	}
+
+	t.Printf("bos_bestfit: %.1f%% of the document tokens of the training are cut off\n",
+		Percent*t.packer.Lost())
 }
 
 // PrintStep writes the losses of an evaluation to the log, as train.py, and the bits per byte
@@ -728,16 +857,27 @@ func (t *Trainer) PrintStep(losses [NumSplits]float64, val Exact) {
 //   - 2026-12-28 12:00: the context (stop at the next step)
 //   - 2026-12-28 13:00: the errors of data.Tokens
 //   - 2026-12-30 09:00: the losses of each token in e (bits per byte)
+//   - 2026-12-31 17:56: rows of whole documents from a random place (bos_bestfit)
 func (t *Trainer) MeanLoss(ctx context.Context, split *data.Tokens, e *Exact) (float64, error) {
-	var sum float64
+	var (
+		sum    float64
+		packer *data.Packer
+		err    error
+	)
+
+	if t.s.bosBestfit {
+		if packer, err = split.NewPacker(t.bos, t.rng.IntN(split.Len())); err != nil {
+			return 0, fmt.Errorf("batch: %w", err)
+		}
+	}
 
 	for range t.s.evalIters {
 		if ctx.Err() != nil {
 			return 0, fmt.Errorf("mean loss: %w", context.Cause(ctx))
 		}
 
-		if err := split.Batch(t.rng, t.ex, t.ey, t.s.blockSize); err != nil {
-			return 0, fmt.Errorf("batch: %w", err)
+		if err := t.EvalBatch(split, packer); err != nil {
+			return 0, err
 		}
 
 		loss, err := t.m.Forward(t.ex, t.ey, t.s.batchSize, t.s.blockSize)
@@ -751,6 +891,28 @@ func (t *Trainer) MeanLoss(ctx context.Context, split *data.Tokens, e *Exact) (f
 	}
 
 	return sum / float64(t.s.evalIters), nil
+}
+
+// EvalBatch fills t.ex and t.ey with an evaluation batch of split: the next rows of packer,
+// or random rows when packer is nil.
+//
+// Benchmark: BenchmarkPack and BenchmarkBatch of package data.
+//
+// Revisions:
+//   - 2026-12-31 17:56: initial creation (from MeanLoss)
+func (t *Trainer) EvalBatch(split *data.Tokens, packer *data.Packer) error {
+	var err error
+	if packer != nil {
+		err = packer.Batch(t.ex, t.ey, t.s.blockSize)
+	} else {
+		err = split.Batch(t.rng, t.ex, t.ey, t.s.blockSize)
+	}
+
+	if err != nil {
+		return fmt.Errorf("batch: %w", err)
+	}
+
+	return nil
 }
 
 // LearningRate gives the learning rate of iteration it, as get_lr in train.py: a linear

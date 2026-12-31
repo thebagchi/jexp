@@ -114,11 +114,11 @@ var (
 )
 
 // Options are the settings of train.py, with the same names in lower case and with
-// underscores (OutDir is out_dir), and six Go settings: data_root, seed, eval_exact,
-// n_params, depth and target_param_data_ratio. given tells which groups of settings have a
-// value from a config file, an argument or an Options method (GivenOf): n_params or depth
-// with n_layer is an error, and depth calculates max_iters and the learning rate only if they
-// are not given.
+// underscores (OutDir is out_dir), and seven Go settings: data_root, seed, eval_exact,
+// bos_bestfit, n_params, depth and target_param_data_ratio. given tells which groups of
+// settings have a value from a config file, an argument or an Options method (GivenOf):
+// n_params or depth with n_layer is an error, and depth calculates max_iters and the learning
+// rate only if they are not given.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
@@ -126,6 +126,7 @@ var (
 //   - 2026-12-30 11:00: n_params and sizeSet
 //   - 2026-12-30 12:00: depth
 //   - 2026-12-30 13:00: target_param_data_ratio; given in place of sizeSet
+//   - 2026-12-31 17:55: bos_bestfit
 type Options struct {
 	outDir                    string
 	evalInterval              int
@@ -163,6 +164,7 @@ type Options struct {
 	dataRoot                  string
 	seed                      int
 	evalExact                 bool
+	bosBestfit                bool
 	nParams                   Count
 	depth                     int
 	paramDataRatio            float64
@@ -261,6 +263,7 @@ type Field struct {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 17:32: Add the exact evaluation and the encode command
+//   - 2026-12-31 17:55: bos_bestfit
 func Defaults() Options {
 	return Options{
 		outDir:                    "out",
@@ -299,6 +302,7 @@ func Defaults() Options {
 		dataRoot:                  DefaultDataRoot,
 		seed:                      DefaultSeed,
 		evalExact:                 false,
+		bosBestfit:                false,
 		nParams:                   0,
 		depth:                     0,
 		paramDataRatio:            DefParamDataRatio,
@@ -415,6 +419,7 @@ func Notes(s *Options) []string {
 //   - 2026-12-18 17:32: Add the exact evaluation and the encode command
 //   - 2026-12-30 11:00: n_params
 //   - 2026-12-30 12:00: depth
+//   - 2026-12-31 17:55: bos_bestfit
 func Fields(s *Options) []Field {
 	return []Field{
 		{KeyOutDir, &s.outDir},
@@ -453,6 +458,7 @@ func Fields(s *Options) []Field {
 		{"data_root", &s.dataRoot},
 		{"seed", &s.seed},
 		{"eval_exact", &s.evalExact},
+		{"bos_bestfit", &s.bosBestfit},
 		{KeyParams, &s.nParams},
 		{KeyDepth, &s.depth},
 		{KeyRatio, &s.paramDataRatio},

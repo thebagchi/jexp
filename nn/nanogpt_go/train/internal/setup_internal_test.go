@@ -92,6 +92,8 @@ func TestSetupMemory(t *testing.T) {
 		m:          nil,
 		splits:     [NumSplits]*data.Tokens{},
 		rng:        nil,
+		bos:        0,
+		packer:     nil,
 		x:          nil,
 		y:          nil,
 		ex:         nil,

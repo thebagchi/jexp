@@ -146,7 +146,7 @@ In place of a config file, you can give `--preset=NAME`. A preset has the settin
 
 The command applies the presets, the config files and the `--key=value` arguments in their order. Thus, a later argument changes a value of the preset.
 The log shows each value of the preset.
-It also has six settings of its own: `data_root` (default `../nanogpt/data`), `seed` (default `1337`), `eval_exact` (default `False`), `n_params` (not set), `depth` (not set) and `target_param_data_ratio` (default `12`).
+It also has seven settings of its own: `data_root` (default `../nanogpt/data`), `seed` (default `1337`), `eval_exact` (default `False`), `bos_bestfit` (default `False`), `n_params` (not set), `depth` (not set) and `target_param_data_ratio` (default `12`).
 
 With `--n_params=10M`, the training makes a new model with approximately this number of parameters.
 The model has `n_embd` = 64 × `n_layer` and `n_head` = `n_layer`, and the training selects the number of layers that gives the nearest count.
@@ -178,6 +178,16 @@ Thus, two evaluations of the same model give the same validation loss.
 The log then has one more line: the number of tokens, the loss and the bits per byte.
 The bits per byte need the vocabulary file `vocab/<dataset>.bin`. The special token `<|endoftext|>` has no bytes, and the evaluation does not count it.
 The training loss still comes from `eval_iters` random batches.
+
+With `--bos_bestfit=True`, each row of a batch has only whole documents, as the data loader of nanochat.
+Each row starts with the start token of a document. Thus, each token can see the start of its document.
+The training keeps a buffer of 1,000 documents. For each place in a row, it takes the largest document that fits.
+If no document fits, it cuts the shortest document to fill the row, and it does not use the rest of that document.
+The rows have no padding.
+The start token comes from the vocabulary file of the data set. Without a vocabulary file, it is `<|endoftext|>` of GPT-2 (50256).
+In `openwebtext`, this token is between the documents.
+The training reads `train.bin` in order from a random place. Each evaluation reads such rows from a random place of each split.
+After each evaluation, the log shows the part of the document tokens that the training did not use.
 Without `eval_exact`, each evaluation line also gives the bits per byte of the random batches of `val.bin`, if the vocabulary file exists.
 For a data set without its own vocabulary file, the training uses `vocab/gpt2.bin`.
 It reads `device`, `dtype`, `compile`, `backend`, `dropout` and `wandb_*`, but it does not use them.

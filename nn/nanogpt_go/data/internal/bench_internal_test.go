@@ -1,6 +1,7 @@
 package internal
 
 import (
+	"encoding/binary"
 	"math/rand/v2"
 	"os"
 	"path/filepath"
@@ -115,5 +116,64 @@ func BenchmarkWindow(b *testing.B) {
 				start += n
 			}
 		})
+	}
+}
+
+// BenchmarkPack measures Packer.Batch for each shape of BenchShapes, on documents of 1 to
+// 2,000 tokens (about the mean length of OpenWebText). The bytes are the bytes of the tokens
+// of x.
+//
+// Revisions:
+//   - 2026-12-31 17:55: initial creation
+func BenchmarkPack(b *testing.B) {
+	var (
+		rng  = rand.New(rand.NewPCG(1, 2))
+		toks = WriteIDs(b, RandomDocs(rng, BenchTokens, 2000))
+	)
+
+	for _, s := range BenchShapes() {
+		b.Run(s.name, func(b *testing.B) {
+			var (
+				p    = must.Get(toks.NewPacker(TestBOS, 0)).Of(b)
+				n    = s.rows * s.seqLen
+				x, y = make([]int32, n), make([]int32, n)
+			)
+
+			b.SetBytes(int64(len(x) * TokenBytes))
+
+			for b.Loop() {
+				must.OK(b, p.Batch(x, y, s.seqLen))
+			}
+		})
+	}
+}
+
+// BenchmarkIndexToken measures Tokens.IndexToken over the random tokens of BenchFile, for an
+// id that is not in the file (the bytes are those of the file).
+//
+// Revisions:
+//   - 2026-12-31 17:55: initial creation
+func BenchmarkIndexToken(b *testing.B) {
+	var (
+		raw  = BenchFile(b)
+		ids  = make([]uint16, raw.Len())
+		none = uint16(0)
+	)
+
+	for i := range ids {
+		ids[i] = binary.LittleEndian.Uint16(raw.raw[i*TokenBytes:])
+		if ids[i] == none {
+			ids[i] = 1
+		}
+	}
+
+	toks := WriteIDs(b, ids)
+
+	b.SetBytes(int64(toks.Len() * TokenBytes))
+
+	for b.Loop() {
+		if toks.IndexToken(none, 0) >= 0 {
+			b.Fatal("found")
+		}
 	}
 }

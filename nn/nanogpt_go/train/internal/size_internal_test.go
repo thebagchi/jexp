@@ -224,12 +224,15 @@ func TestNewConfig(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-30 12:00: initial creation
+//   - 2026-12-31 17:59: bos and packer
 func SizeTrainer(opt Options, out io.Writer) *Trainer {
 	return &Trainer{
 		s:          opt,
 		m:          nil,
 		splits:     [NumSplits]*data.Tokens{},
 		rng:        nil,
+		bos:        0,
+		packer:     nil,
 		x:          nil,
 		y:          nil,
 		ex:         nil,
