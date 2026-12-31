@@ -45,15 +45,17 @@ type Word struct {
 	count int
 }
 
-// Options are the settings of TrainWith.
+// Options are the settings of TrainWith. transition 0 stands for DefaultTransition.
 //
 // Revisions:
 //   - 2026-12-18 00:17: initial creation
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
+//   - 2026-12-31 17:36: the special tokens of a family (WithSpecials)
 type Options struct {
 	kind             Kind
 	size, transition int
 	threads          int
+	specials         Family
 }
 
 // NewOptions gives the options for a vocabulary of at most size tokens.
@@ -61,21 +63,25 @@ type Options struct {
 // Revisions:
 //   - 2026-12-18 00:17: initial creation
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
+//   - 2026-12-31 17:36: the special tokens of a family (WithSpecials)
 func NewOptions(kind Kind, size int) Options {
 	return Options{
 		kind:       kind,
 		size:       size,
-		transition: DefaultTransition(size),
+		transition: 0,
 		threads:    0,
+		specials:   "",
 	}
 }
 
 // WithTransition gives o with the number of tokens of stage 1 of KindSuperBPE: the tokens that
-// are in one word. The other tokens can have more than one word. The value is 256 to the size
-// of the vocabulary; the default is 90% of the size. The other kinds do not use it.
+// are in one word. The other tokens can have more than one word. The value is 256 to the
+// number of learned tokens; 0 stands for the default, 90% of the learned tokens. The other
+// kinds do not use it.
 //
 // Revisions:
 //   - 2026-12-18 00:17: initial creation
+//   - 2026-12-31 17:36: 0 for the default
 func (o Options) WithTransition(tokens int) Options {
 	o.transition = tokens
 
@@ -94,6 +100,19 @@ func (o Options) WithThreads(n int) Options {
 	return o
 }
 
+// WithSpecials gives o with the special tokens of family f as the last ids of the vocabulary,
+// in the order of specials.txt; the trainer learns the other tokens of the size. The tokens
+// of f must have no fixed id (as FamilyNanogptGo, FamilyNanochat, FamilyLlama3, FamilyQwen).
+// The default "" gives no special token.
+//
+// Revisions:
+//   - 2026-12-31 17:36: initial creation
+func (o Options) WithSpecials(f Family) Options {
+	o.specials = f
+
+	return o
+}
+
 // Train makes a vocabulary of at most size tokens from a text. KindChars ignores the size.
 //
 // Revisions:
@@ -103,21 +122,117 @@ func Train(kind Kind, text string, size int) (*Vocab, error) {
 	return TrainWith(text, NewOptions(kind, size))
 }
 
-// TrainWith makes a vocabulary from a text with the options.
+// TrainWith makes a vocabulary from a text with the options: the learned tokens
+// (TrainTokens), then the special tokens of the option specials (AddSpecials).
 //
 // Revisions:
 //   - 2026-12-18 00:17: initial creation
 //   - 2026-12-20 21:44: split text with wide characters faster
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
+//   - 2026-12-31 17:36: the special tokens of a family (WithSpecials)
 func TrainWith(text string, o Options) (*Vocab, error) {
+	specials, err := TrainSpecials(o.specials)
+	if err != nil {
+		return nil, err
+	}
+
+	if o.kind != KindChars && (o.size < ByteValues+len(specials) || o.size > IDMask) {
+		return nil, fmt.Errorf("%w: the size must be %d to %d", ErrTrain,
+			ByteValues+len(specials), IDMask)
+	}
+
+	o.size -= len(specials)
+	if o.transition == 0 {
+		o.transition = DefaultTransition(o.size)
+	}
+
+	vocab, err := TrainTokens(text, o)
+	if err != nil {
+		return nil, err
+	}
+
+	return AddSpecials(vocab, specials)
+}
+
+// TrainSpecials gives the texts of the special tokens of family f for WithSpecials, or none
+// for "". It gives ErrTrain for a family without tokens, or with a fixed id.
+//
+// No benchmark: Specials.
+//
+// Revisions:
+//   - 2026-12-31 17:36: initial creation
+func TrainSpecials(f Family) ([]string, error) {
+	if f == "" {
+		return nil, nil
+	}
+
+	var (
+		list  = FamilySpecials(f)
+		texts = make([]string, len(list))
+	)
+
+	if len(list) == 0 {
+		return nil, fmt.Errorf("%w: no special tokens of the family %q", ErrTrain, f)
+	}
+
+	for i, s := range list {
+		if _, fixed := s.ID(); fixed {
+			return nil, fmt.Errorf("%w: the family %q has fixed ids", ErrTrain, f)
+		}
+
+		texts[i] = s.text
+	}
+
+	return texts, nil
+}
+
+// AddSpecials gives v with the special tokens texts as the last ids, with the value 0 if the
+// kind has values. It gives ErrTrain if v has a token with the text of one of them. Without
+// texts it gives v.
+//
+// Benchmark: BenchmarkTrain.
+//
+// Revisions:
+//   - 2026-12-31 17:36: initial creation
+func AddSpecials(v *Vocab, texts []string) (*Vocab, error) {
+	if len(texts) == 0 {
+		return v, nil
+	}
+
+	var (
+		n      = len(v.tokens)
+		tokens = slices.Grow(slices.Clone(v.tokens), len(texts))
+		values = v.values
+		ids    = make([]int32, len(texts))
+	)
+
+	for _, text := range Texts(v.tokens) {
+		if slices.Contains(texts, text) {
+			return nil, fmt.Errorf("%w: a learned token is %q", ErrTrain, text)
+		}
+	}
+
+	if values != nil {
+		values = append(slices.Clone(values), make([]float32, len(texts))...)
+	}
+
+	for i, text := range texts {
+		tokens = append(tokens, []byte(text))
+		ids[i] = int32(n + i) //nolint:gosec // at most IDMask tokens
+	}
+
+	return NewVocabSpecials(v.kind, tokens, values, ids)
+}
+
+// TrainTokens makes the learned tokens of TrainWith: a vocabulary of at most o.size tokens, or
+// for KindChars the characters of the text.
+//
+// Revisions:
+//   - 2026-12-31 17:36: initial creation (from TrainWith)
+func TrainTokens(text string, o Options) (*Vocab, error) {
 	kind, size := o.kind, o.size
 	if kind == KindChars {
 		return TrainChars(text)
-	}
-
-	if size < ByteValues || size > IDMask {
-		return nil, fmt.Errorf("%w: the size must be %d to %d", ErrTrain,
-			ByteValues, IDMask)
 	}
 
 	var (

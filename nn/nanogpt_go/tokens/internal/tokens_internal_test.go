@@ -113,3 +113,45 @@ func TestCompareStop(t *testing.T) {
 		t.Errorf("error %v, want must.ErrStop", err)
 	}
 }
+
+// TestCompareSpecials compares the tokenizers on README.md with the special tokens of
+// nanogpt_go: each vocabulary keeps its size, also the byte tokenizer (256 learned tokens),
+// and an unknown family gives ErrTrain.
+//
+// Revisions:
+//   - 2026-12-31 17:38: initial creation
+func TestCompareSpecials(t *testing.T) {
+	t.Parallel()
+
+	raw, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	args := []string{"--input=x", "--vocab_size=400", "--specials=nanogpt_go"}
+
+	opt, err := ParseOptions(args)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if want := NewOptions("x", 400).WithSpecials(tokenizer.FamilyNanogptGo); opt != want {
+		t.Errorf("options: got %+v, want %+v", opt, want)
+	}
+
+	var out strings.Builder
+	if err := Compare(t.Context(), &out, opt, string(raw)); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, line := range []string{"\nbyte           269 ", "\nbytebpe        400 "} {
+		if !strings.Contains(out.String(), line) {
+			t.Errorf("the table has no line %q:\n%s", line, out.String())
+		}
+	}
+
+	err = Compare(t.Context(), io.Discard, opt.WithSpecials("nope"), string(raw))
+	if !errors.Is(err, tokenizer.ErrTrain) {
+		t.Errorf("an unknown family: %v", err)
+	}
+}

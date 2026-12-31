@@ -224,3 +224,36 @@ func TestReadSpecialIDs(t *testing.T) {
 		}
 	}
 }
+
+// TestRemoveSpecials checks the view of the encoders: a special token between ordinary
+// tokens has no text in a copy; special tokens and gaps at the end are cut off. The index has
+// no special text.
+//
+// Revisions:
+//   - 2026-12-31 17:40: initial creation
+func TestRemoveSpecials(t *testing.T) {
+	t.Parallel()
+
+	mid := SpecialVocab(t).RemoveSpecials()
+	if len(mid.tokens) != ByteValues+3 || mid.tokens[256] != nil || mid.tokens[257] != nil ||
+		string(mid.tokens[258]) != "ab" {
+		t.Errorf("middle: %q", Texts(mid.tokens[ByteValues:]))
+	}
+
+	if _, has := mid.index["<|bos|>"]; has {
+		t.Error("middle: the index has <|bos|>")
+	}
+
+	tokens := slices.Clone(SpecialVocab(t).tokens)
+	tokens[258] = nil
+	tokens = append(tokens, []byte("<|eos|>"))
+
+	v := must.Get(NewVocabSpecials(KindBytes, tokens, nil, []int32{256, 257, 259})).Of(t)
+	if tail := v.RemoveSpecials(); len(tail.tokens) != ByteValues || len(v.tokens) != 260 {
+		t.Errorf("tail: %d tokens, the vocabulary %d", len(tail.tokens), len(v.tokens))
+	}
+
+	if _, has := v.index["<|eos|>"]; has {
+		t.Error("tail: the index has <|eos|>")
+	}
+}

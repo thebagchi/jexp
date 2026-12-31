@@ -106,10 +106,12 @@ var (
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
+//   - 2026-12-31 17:38: the special tokens of a family (WithSpecials)
 type Options struct {
 	input, save, dataRoot string
 	vocabSize, maxBytes   int
 	transition, threads   int
+	specials              tokenizer.Family
 }
 
 // NewOptions gives the options to compare the tokenizers on a text file, with vocabSize
@@ -119,6 +121,7 @@ type Options struct {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
+//   - 2026-12-31 17:38: the special tokens of a family (WithSpecials)
 func NewOptions(input string, vocabSize int) Options {
 	return Options{
 		input:      input,
@@ -128,6 +131,7 @@ func NewOptions(input string, vocabSize int) Options {
 		maxBytes:   DefMaxBytes,
 		transition: 0,
 		threads:    0,
+		specials:   "",
 	}
 }
 
@@ -149,6 +153,18 @@ func (o Options) WithTransition(tokens int) Options {
 //   - 2026-12-21 22:50: initial creation
 func (o Options) WithThreads(n int) Options {
 	o.threads = n
+
+	return o
+}
+
+// WithSpecials gives o with the special tokens of family f as the last ids of each
+// vocabulary; "" (the default) gives none. Each vocabulary keeps its size: the trainer learns
+// the other tokens.
+//
+// Revisions:
+//   - 2026-12-31 17:38: initial creation
+func (o Options) WithSpecials(f tokenizer.Family) Options {
+	o.specials = f
 
 	return o
 }
@@ -274,6 +290,7 @@ func Validate(opt *Options) error {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
+//   - 2026-12-31 17:38: the option specials
 func ParseOptions(args []string) (Options, error) {
 	fs := flag.NewFlagSet("tokens", flag.ContinueOnError)
 
@@ -284,6 +301,7 @@ func ParseOptions(args []string) (Options, error) {
 		maxBytes  = fs.Int("max_bytes", DefMaxBytes, "use this part of the text")
 		save      = fs.String("save", "", "write the data sets <save>_<tokenizer>")
 		dataRoot  = fs.String("data_root", DefDataRoot, "folder of the data sets")
+		specials  = fs.String("specials", "", "special tokens of a family (nanogpt_go)")
 	)
 
 	if err := fs.Parse(args); err != nil {
@@ -297,7 +315,8 @@ func ParseOptions(args []string) (Options, error) {
 	return NewOptions(*input, *vocabSize).
 		WithTransition(*stage1).
 		WithMaxBytes(*maxBytes).
-		WithSave(*save, *dataRoot), nil
+		WithSave(*save, *dataRoot).
+		WithSpecials(tokenizer.Family(*specials)), nil
 }
 
 // CutText gives the first n bytes of a text, or less, so that it does not cut a character.
@@ -323,6 +342,7 @@ func CutText(text string, n int) string {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-28 12:00: the context (stop at the next step)
+//   - 2026-12-31 17:38: a fixed size has room for the special tokens
 func Compare(ctx context.Context, w io.Writer, opt Options, text string) error {
 	var (
 		train = CutText(text, len(text)-len(text)/ValPart)
@@ -342,6 +362,8 @@ func Compare(ctx context.Context, w io.Writer, opt Options, text string) error {
 
 		if m.size == 0 {
 			m.size = opt.vocabSize
+		} else {
+			m.size += len(tokenizer.FamilySpecials(opt.specials))
 		}
 
 		if err := c.Measure(m); err != nil {
@@ -359,13 +381,16 @@ func Compare(ctx context.Context, w io.Writer, opt Options, text string) error {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
+//   - 2026-12-31 17:38: the special tokens of a family (WithSpecials)
 func (c *Comparison) Measure(m Method) error {
 	source := c.train
 	if m.kind == tokenizer.KindChars {
 		source = c.train + c.test // it has no token for a character that it did not see
 	}
 
-	opt := tokenizer.NewOptions(m.kind, m.size).WithThreads(c.opt.threads)
+	opt := tokenizer.NewOptions(m.kind, m.size).
+		WithThreads(c.opt.threads).
+		WithSpecials(c.opt.specials)
 	if c.opt.transition > 0 {
 		opt = opt.WithTransition(c.opt.transition)
 	}

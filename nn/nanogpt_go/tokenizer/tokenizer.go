@@ -47,11 +47,13 @@ const (
 type Merge = internal.Merge
 
 // Options are the settings of TrainWith. WithTransition gives a copy with another number of
-// tokens for stage 1 of SuperBPE, and WithThreads one with another number of goroutines.
+// tokens for stage 1 of SuperBPE, WithThreads one with another number of goroutines, and
+// WithSpecials one with the special tokens of a family as the last ids.
 //
 // Revisions:
 //   - 2026-12-18 00:17: initial creation
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
+//   - 2026-12-31 17:38: WithSpecials
 type Options = internal.Options
 
 // The errors of LoadVocab, Encode and Train; ErrEmpty for Encode on the zero Vocab.
@@ -92,9 +94,12 @@ func Train(kind Kind, text string, size int) (*Vocab, error) {
 }
 
 // NewOptions gives the options of TrainWith for a vocabulary of at most size tokens. For
-// KindSuperBPE, 90% of the tokens are in one word; WithTransition changes this. The training of
-// KindUnigram uses one goroutine for each CPU; WithThreads changes this. The vocabulary is the
-// same for each number of goroutines.
+// KindSuperBPE, 90% of the learned tokens are in one word; WithTransition changes this. The
+// training of KindUnigram uses one goroutine for each CPU; WithThreads changes this. The
+// vocabulary is the same for each number of goroutines. The vocabulary has no special token;
+// WithSpecials(f) adds those of family f as the last ids (the trainer learns the other tokens
+// of the size). f must have no fixed ids: FamilyNanogptGo, FamilyNanochat, FamilyLlama3 or
+// FamilyQwen.
 //
 // Example:
 //
@@ -111,9 +116,13 @@ func Train(kind Kind, text string, size int) (*Vocab, error) {
 //
 //	opt = tokenizer.NewOptions(tokenizer.KindUnigram, 270).WithThreads(2)
 //
+//	opt = tokenizer.NewOptions(tokenizer.KindBytes, 300).
+//		WithSpecials(tokenizer.FamilyNanogptGo) // 287 learned tokens, 13 special tokens
+//
 // Revisions:
 //   - 2026-12-18 00:17: initial creation
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
+//   - 2026-12-31 17:38: WithSpecials
 func NewOptions(kind Kind, size int) Options {
 	return internal.NewOptions(kind, size)
 }

@@ -110,11 +110,13 @@ type Model interface {
 }
 
 // Vocab is a vocabulary: the text of each token id, for some kinds its value, and its
-// special tokens.
+// special tokens. index has the id of each text of the ordinary tokens (not the special
+// tokens); only the constructors of the encoders use it.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-31 16:04: the special tokens
+//   - 2026-12-31 17:35: index without the special tokens
 type Vocab struct {
 	tokens  [][]byte
 	values  []float32
@@ -381,12 +383,14 @@ func NewVocab(kind Kind, tokens [][]byte, values []float32) (*Vocab, error) {
 }
 
 // NewVocabSpecials makes a vocabulary as NewVocab, with the special tokens specials (ids in
-// order, each one time). It gives ErrVocabFile for a wrong id or kind.
+// order, each one time). It gives ErrVocabFile for a wrong id or kind. The encoder of the
+// ordinary text cannot give a special token: it has no join or word that makes one.
 //
 // Benchmark: BenchmarkNewVocab.
 //
 // Revisions:
 //   - 2026-12-31 16:04: initial creation (from NewVocab)
+//   - 2026-12-31 17:35: the encoder without the special tokens (RemoveSpecials)
 func NewVocabSpecials(kind Kind, tokens [][]byte, values []float32, specials []int32) (
 	*Vocab, error,
 ) {
@@ -399,17 +403,19 @@ func NewVocabSpecials(kind Kind, tokens [][]byte, values []float32, specials []i
 		return nil, err
 	}
 
+	ordinary := v.RemoveSpecials()
+
 	switch kind {
 	case KindChars:
-		v.model = NewChars(v.index)
+		v.model = NewChars(ordinary.index)
 	case KindBytes, KindSentenceBPE, KindGPT4, KindQwen2, KindQwen35:
-		v.model, err = NewBPE(v)
+		v.model, err = NewBPE(ordinary)
 	case KindUnigram:
-		v.model, err = NewUnigram(v)
+		v.model, err = NewUnigram(ordinary)
 	case KindWordPiece:
-		v.model, err = NewWordPiece(v)
+		v.model, err = NewWordPiece(ordinary)
 	case KindSuperBPE:
-		v.model, err = NewSuperBPE(v)
+		v.model, err = NewSuperBPE(ordinary)
 	default:
 		err = fmt.Errorf("%w: kind %d", ErrVocabFile, kind)
 	}
@@ -419,6 +425,72 @@ func NewVocabSpecials(kind Kind, tokens [][]byte, values []float32, specials []i
 	}
 
 	return v, nil
+}
+
+// RemoveSpecials takes the texts of the special tokens out of the index of v, and gives v
+// for the constructors of the encoders: without the last tokens when they are only special
+// tokens and gaps (no copy), else a copy where the special tokens have no text. v keeps the
+// texts for Decode and the file. Without special tokens it gives v.
+//
+// Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-31 17:35: initial creation
+func (v *Vocab) RemoveSpecials() *Vocab {
+	ids := v.special.ids
+	if len(ids) == 0 {
+		return v
+	}
+
+	for _, id := range ids {
+		text := string(v.tokens[id])
+		if v.index[text] == id {
+			delete(v.index, text)
+		}
+	}
+
+	ordinary := *v
+
+	if end := int(ids[0]); SpecialTail(v.tokens, ids) {
+		ordinary.tokens = v.tokens[:end:end]
+		if v.values != nil {
+			ordinary.values = v.values[:end:end]
+		}
+
+		return &ordinary
+	}
+
+	ordinary.tokens = slices.Clone(v.tokens)
+	for _, id := range ids {
+		ordinary.tokens[id] = nil
+	}
+
+	return &ordinary
+}
+
+// SpecialTail tells if the tokens from the first special token (ids in order) are only special
+// tokens and tokens without text.
+//
+// Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-31 17:35: initial creation
+func SpecialTail(tokens [][]byte, ids []int32) bool {
+	next := 0
+
+	for id := int(ids[0]); id < len(tokens); id++ {
+		if next < len(ids) && int(ids[next]) == id {
+			next++
+
+			continue
+		}
+
+		if len(tokens[id]) > 0 {
+			return false
+		}
+	}
+
+	return true
 }
 
 // Save writes a vocabulary file.
