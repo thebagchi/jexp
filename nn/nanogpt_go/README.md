@@ -113,8 +113,8 @@ nanogpt_go [--threads=N] [--kernels=NAME] [--int8] [--kv-q8] <command> [argument
 | `sample [options]` | Writes text with a model file or a GGUF file, as `sample.py`. |
 | `check <file> [<file> ...]` | Compares the Go model with the PyTorch results in the reference files. |
 | `bench [options]` | Measures the time of a training iteration. |
-| `tokens --input=FILE [options]` | Trains the tokenizers on a text and compares them. |
-| `encode --vocab=FILE --input=FILE --out=FILE [options]` | Changes a text file of any size into a token file. With `--input_tokens=FILE`, it encodes the documents of a token file again. |
+| `tokens --input=FILE [options]` | Trains the tokenizers on a text and compares them. With `--kinds=NAME,...`, it trains only these tokenizers (section 5.3). |
+| `encode --vocab=FILE --input=FILE --out=FILE [options]` | Changes a text file of any size into a token file. With `--input_tokens=FILE`, it encodes the documents of a token file again. With `--doc_sep=TEXT`, it puts a start token before each document of the text. With `--out_dir=DIR` in place of `--out`, it writes `train.bin` and `val.bin` (section 5.3). |
 | `gguf --model=FILE [options]` | Writes a model file as a GGUF file for llama.cpp. With `--show=FILE`, it shows the keys and the tensors of a GGUF file. |
 | `prepare --dataset=NAME [options]` | Writes a data set (`train.bin`, `val.bin`) and its vocabulary file, as the `prepare.py` scripts of nanoGPT. |
 | `vocab --gpt2 \| --gpt4 \| --tokenizer=FILE [--out=FILE]` | Writes a vocabulary file (section 5.2). |
@@ -441,6 +441,78 @@ In a Go program, `tokenizer.LoadVocab("vocab/qwen3.bin")` reads the file.
 NOTE: The encoder changes only the special token `<|endoftext|>` into one id. It reads all other special tokens, for example `<|im_start|>`, as normal text.
 
 NOTE: The Qwen tokenizers first change the text to the Unicode form NFC. The Go encoder does not do this. Most texts are in this form.
+
+### 5.3 Train a model from your own text
+
+All steps of this example are `nanogpt_go` commands. No Python script and no other tool are necessary.
+The example uses the Shakespeare text. An empty line comes after each speech, thus each speech is one document.
+You can use a different UTF-8 text file in the same steps.
+
+1. Get the text (in the `nanogpt_go` folder):
+
+   ```bash
+   ./nanogpt_go prepare --dataset=shakespeare
+   ```
+
+   The command downloads `../nanogpt/data/shakespeare/input.txt`.
+
+2. Train the vocabulary:
+
+   ```bash
+   ./nanogpt_go tokens --input=../nanogpt/data/shakespeare/input.txt --kinds=bytebpe \
+     --vocab_size=2048 --specials=nanogpt_go --save=shk_docs
+   ```
+
+   - `--kinds=bytebpe` trains only the byte-level BPE tokenizer. Without `--kinds`, the command trains and compares all eight tokenizers.
+   - `--specials=nanogpt_go` adds `<|bos|>` and the chat tokens as the last ids of the vocabulary.
+   - `--save=shk_docs` writes the vocabulary file `vocab/shk_docs_bytebpe.bin`. It also writes a data set without start tokens. Step 3 writes over this data set.
+   - The command uses only the first 10,000,000 bytes of the text (`--max_bytes`).
+
+3. Encode the documents:
+
+   ```bash
+   ./nanogpt_go encode --vocab=vocab/shk_docs_bytebpe.bin \
+     --input=../nanogpt/data/shakespeare/input.txt --doc_sep='\n\n' \
+     --out_dir=../nanogpt/data/shk_docs_bytebpe
+   ```
+
+   - `--doc_sep` is the text at the end of each document. You can use the escapes of Go, for example `\n` and `\t`.
+   - `encode` puts the start token `<|bos|>` before each document, and it does not encode the separators. The text of a special token in a document stays normal text.
+   - `--out_dir` writes `train.bin` and `val.bin` in the folder. `val.bin` gets the last 10% of the tokens (`--val_part`), from the start of a document.
+   - The name of the folder must be the name of the vocabulary file, because `train` and `sample` read `vocab/<dataset>.bin`.
+
+   On our Jetson Orin Nano, the command wrote 383,689 tokens in 0.04 seconds: 345,364 in `train.bin` and 38,325 in `val.bin`.
+
+4. Train the model with whole documents in each row (`--bos_bestfit=True`, see section 4):
+
+   ```bash
+   ./nanogpt_go train --dataset=shk_docs_bytebpe --bos_bestfit=True --out_dir=out-shk-docs \
+     --n_layer=4 --n_head=4 --n_embd=128 --block_size=128 --batch_size=16 \
+     --gradient_accumulation_steps=1 --max_iters=500 --lr_decay_iters=500 --warmup_iters=50 \
+     --learning_rate=1e-3 --min_lr=1e-4 --dropout=0.0 --eval_interval=250 --eval_iters=20
+   ```
+
+   On our Jetson Orin Nano (6 threads), the model has 1.05M parameters.
+   One iteration takes approximately 128 ms (16,000 tokens per second), and the 500 iterations take 71 seconds.
+   At step 500, the validation gave 2.67 bits per byte.
+
+5. Write text with the model:
+
+   ```bash
+   ./nanogpt_go sample --out_dir=out-shk-docs --start="ROMEO:" --num_samples=1 --max_new_tokens=80
+   ```
+
+   The text has `<|bos|>` between the speeches, because the model learned the start of each document.
+
+6. Write a GGUF file for llama.cpp, and write text with it (see section 7.1):
+
+   ```bash
+   ./nanogpt_go gguf --model=out-shk-docs/ckpt.bin --type=q8_0
+   ./nanogpt_go sample --init_from=out-shk-docs/ckpt.gguf --start="ROMEO:" --num_samples=1
+   ```
+
+A Go program can do the same steps with the packages of the commands.
+For example, `tokens.Options` has `WithKinds`, `WithSpecials` and `WithSave`, and `encode.Options` has `WithDocSep` and `WithOutDir`.
 
 ## 6. GPT-2 124M
 
