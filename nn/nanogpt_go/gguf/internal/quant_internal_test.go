@@ -148,3 +148,37 @@ func TestDecodeF32(t *testing.T) {
 		}
 	}
 }
+
+// TestDecodeBF16 compares DecodeInto of TypeBF16 with BF16ToFloat by the bits, for all
+// bfloat16 values and then a few more (a part that is not a multiple of 32).
+//
+// Revisions:
+//   - 2026-12-31 08:52: initial creation
+func TestDecodeBF16(t *testing.T) {
+	t.Parallel()
+
+	var (
+		n   = 1<<16 + 5
+		raw = make([]byte, HalfBytes*n)
+		got = make([]float32, n)
+	)
+
+	for i := range n {
+		binary.LittleEndian.PutUint16(raw[HalfBytes*i:], uint16(i))
+	}
+
+	if err := DecodeInto(TypeBF16, raw, got); err != nil {
+		t.Fatal(err)
+	}
+
+	for i, v := range got {
+		var (
+			h    = binary.LittleEndian.Uint16(raw[HalfBytes*i:])
+			want = math.Float32bits(BF16ToFloat(h))
+		)
+
+		if bits := math.Float32bits(v); bits != want {
+			t.Fatalf("%#04x = %#08x, want %#08x", h, bits, want)
+		}
+	}
+}

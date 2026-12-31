@@ -461,17 +461,17 @@ func DecodeF16(b []byte, y []float32) {
 	}
 }
 
-// DecodeBF16 decodes bfloat16 values.
+// DecodeBF16 decodes bfloat16 values with the kernel DecodeBF16 of the best kernel set: the
+// bits of BF16ToFloat, NaN payloads too.
 //
 // Benchmark: BenchmarkBlocks.
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-21 21:09: convert the weights of GGUF files faster
+//   - 2026-12-31 08:52: the kernel DecodeBF16
 func DecodeBF16(b []byte, y []float32) {
-	for i := range y {
-		y[i] = BF16ToFloat(binary.LittleEndian.Uint16(b[i*HalfBytes:]))
-	}
+	algo.AllKernels()[0].DecodeBF16(y, b)
 }
 
 // DecodeQ4_0 decodes a block of Q4_0: float16 d, 16 bytes of 4-bit values q; y = (q-8)*d.
