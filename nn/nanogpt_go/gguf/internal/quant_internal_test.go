@@ -15,10 +15,20 @@ func SameFloat(a, b float32) bool {
 	return math.Float32bits(a) == math.Float32bits(b) || (a != a && b != b)
 }
 
-// TestDecodeHalf compares DecodeF16 with HalfToFloat for all float16 values.
+// QuietBit is the bit of a quiet float32 NaN.
+//
+// Revisions:
+//   - 2026-12-31 09:38: initial creation
+const (
+	QuietBit = 1 << (FloatFracBits - 1)
+)
+
+// TestDecodeHalf compares DecodeF16 with HalfToFloat for all float16 values, by the bits: a
+// NaN gets the quiet bit.
 //
 // Revisions:
 //   - 2026-12-21 21:09: initial creation
+//   - 2026-12-31 09:38: by the bits, a quiet NaN
 func TestDecodeHalf(t *testing.T) {
 	t.Parallel()
 
@@ -34,8 +44,13 @@ func TestDecodeHalf(t *testing.T) {
 	DecodeF16(raw, y)
 
 	for h, v := range y {
-		if want := HalfToFloat(uint16(h)); !SameFloat(v, want) {
-			t.Fatalf("%#04x is %g, want %g", h, v, want)
+		want := math.Float32bits(HalfToFloat(uint16(h)))
+		if h&HalfAbs > HalfInf {
+			want |= QuietBit
+		}
+
+		if bits := math.Float32bits(v); bits != want {
+			t.Fatalf("%#04x is %#08x, want %#08x", h, bits, want)
 		}
 	}
 }

@@ -63,15 +63,13 @@ const (
 	BF16Shift = 16
 )
 
-// HalfMin and HalfMax are the bits of the smallest and of the largest float16 that is a normal
-// number, HalfAbs all bits but the sign; NormalMin and NormalEnd are the bits of the float32
-// values 2^-14 and 65536: between them, a float32 is a normal number as float16.
+// HalfAbs is all bits of a float16 but the sign; NormalMin and NormalEnd are the bits of the
+// float32 values 2^-14 and 65536: between them, a float32 is a normal number as float16.
 //
 // Revisions:
 //   - 2026-12-21 21:09: initial creation
+//   - 2026-12-31 09:38: no HalfMin and HalfMax (DecodeF16 uses the kernel)
 const (
-	HalfMin    = 1 << HalfFracBits
-	HalfMax    = 0x7bff
 	HalfAbs    = 0x7fff
 	HalfRebase = FloatBias - HalfBias
 	NormalMin  = (HalfRebase + 1) << FloatFracBits
@@ -439,26 +437,18 @@ func DecodeF32(b []byte, y []float32) {
 	algo.AllKernels()[0].DecodeFloat32(y, b)
 }
 
-// DecodeF16 decodes float16 values. A normal number needs only a new exponent.
+// DecodeF16 decodes float16 values with the kernel DecodeHalf of the best kernel set: the
+// bits of HalfToFloat, but a signaling NaN becomes quiet (as PyTorch and the conversion of
+// the CPUs).
 //
 // Benchmark: BenchmarkBlocks.
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-21 21:09: convert the weights of GGUF files faster
+//   - 2026-12-31 09:38: the kernel DecodeHalf, a quiet NaN
 func DecodeF16(b []byte, y []float32) {
-	for i := range y {
-		h := binary.LittleEndian.Uint16(b[i*HalfBytes:])
-
-		if abs := h & HalfAbs; abs < HalfMin || abs > HalfMax {
-			y[i] = HalfToFloat(h)
-
-			continue
-		}
-
-		y[i] = math.Float32frombits(uint32(h&HalfSign)<<BF16Shift |
-			(uint32(h&HalfAbs)<<HalfShift + HalfRebase<<FloatFracBits))
-	}
+	algo.AllKernels()[0].DecodeHalf(y, b)
 }
 
 // DecodeBF16 decodes bfloat16 values with the kernel DecodeBF16 of the best kernel set: the
