@@ -213,9 +213,13 @@ func AppendBytes(buf []byte, bytes *[RuneCount]int16, s string) ([]byte, bool) {
 // SetVocabKeys sets the keys of the vocabulary, with tokens up to vocabSize (the padding
 // tokens of a model with a larger vocab_size).
 //
+// The start of a document (Vocab.DocumentStart) is the BOS token, the special token with
+// RoleDocEnd the EOS token (both <|endoftext|> for GPT-2).
+//
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
+//   - 2026-12-31 16:04: BOS and EOS from the special tokens of the vocabulary
 func SetVocabKeys(b *Builder, vocab *tokenizer.Vocab, vocabSize int) {
 	b.Set(KeyNanoVocab, vocab.Bytes())
 
@@ -235,11 +239,12 @@ func SetVocabKeys(b *Builder, vocab *tokenizer.Vocab, vocabSize int) {
 	b.Set(KeyMerges, Merges(vocab, tokens))
 	b.Set(KeyAddBOS, false)
 
-	for id, tok := range tokens {
-		if tok == EndOfText {
-			b.Set(KeyBOS, uint32(id))
-			b.Set(KeyEOS, uint32(id))
-		}
+	if id, ok := vocab.DocumentStart(); ok {
+		b.Set(KeyBOS, uint32(id)) //nolint:gosec // a token id
+	}
+
+	if id, ok := vocab.Special(tokenizer.RoleDocEnd); ok {
+		b.Set(KeyEOS, uint32(id)) //nolint:gosec // a token id
 	}
 }
 
@@ -254,6 +259,7 @@ func SetVocabKeys(b *Builder, vocab *tokenizer.Vocab, vocabSize int) {
 //   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
 //   - 2026-12-28 15:00: the tokens through AppendToken (one buffer)
 //   - 2026-12-29 09:00: the buffer with TokenRoom (no growth)
+//   - 2026-12-31 16:04: each special token is a control token
 func TokenList(vocab *tokenizer.Vocab, vocabSize int) ([]string, []int32) {
 	var (
 		runes = ByteRunes()
@@ -269,8 +275,8 @@ func TokenList(vocab *tokenizer.Vocab, vocabSize int) ([]string, []int32) {
 		switch {
 		case !ok:
 			list.buf, types[id] = fmt.Appendf(list.buf, PadFormat, id), TokenUnused
-		case string(tok) == EndOfText:
-			list.buf, types[id] = append(list.buf, EndOfText...), TokenControl
+		case vocab.IsSpecial(id):
+			list.buf, types[id] = append(list.buf, tok...), TokenControl
 		default:
 			list.buf = AppendUnicode(list.buf, &runes, tok)
 			types[id] = TokenNormal
@@ -293,6 +299,7 @@ func TokenList(vocab *tokenizer.Vocab, vocabSize int) ([]string, []int32) {
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
+//   - 2026-12-31 16:04: no merge for a special token
 func Merges(vocab *tokenizer.Vocab, names []string) []string {
 	var (
 		merges = vocab.Merges()
@@ -300,7 +307,7 @@ func Merges(vocab *tokenizer.Vocab, names []string) []string {
 	)
 
 	for _, m := range merges {
-		if names[m.Made()] == EndOfText {
+		if vocab.IsSpecial(m.Made()) {
 			continue
 		}
 

@@ -233,6 +233,33 @@ func NewVocab(kind Kind, tokens [][]byte) (*Vocab, error) {
 	return internal.NewVocab(kind, tokens, nil)
 }
 
+// NewVocabSpecials makes a vocabulary as NewVocab with the special tokens specials: their
+// ids, in order, each one time. A special token is not ordinary text: Encode gives its id
+// for its text, TokenBytes gives it 0 bytes, and Bytes writes version 2 of the file with
+// the list. NewVocab takes the special tokens of version 1 of the file: <|endoftext|>.
+//
+// Example:
+//
+//	tokens := [][]byte{}
+//	for c := range 256 {
+//		tokens = append(tokens, []byte{byte(c)})
+//	}
+//
+//	tokens = append(tokens, []byte("<|bos|>"))
+//
+//	vocab, err := tokenizer.NewVocabSpecials(tokenizer.KindBytes, tokens, []int32{256})
+//	if err != nil {
+//		return err
+//	}
+//
+//	fmt.Println(vocab.Encode("<|bos|>hi")) // [256 104 105] <nil>
+//
+// Revisions:
+//   - 2026-12-31 16:04: initial creation
+func NewVocabSpecials(kind Kind, tokens [][]byte, specials []int32) (*Vocab, error) {
+	return internal.NewVocabSpecials(kind, tokens, nil, specials)
+}
+
 // Family is a family of vocabularies with its own special tokens.
 //
 // Revisions:

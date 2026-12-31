@@ -16,7 +16,6 @@ package internal
 import (
 	"fmt"
 	"math"
-	"strings"
 	"sync"
 	"unicode/utf8"
 
@@ -299,32 +298,19 @@ func (e *Encoder) Release() {
 	}
 }
 
-// Append adds the token ids of a text to ids.
+// Append adds the token ids of a text to ids. The text of a special token is ordinary text
+// here: Vocab.Encode cuts the text at the special tokens.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-30 20:29: give the cache of the pieces back
+//   - 2026-12-31 16:04: the special tokens in Vocab.Encode
 func (p *BPE) Append(ids []int32, text string) ([]int32, error) {
 	e := p.NewEncoder(ids)
 	defer e.Release()
 
-	end, special := p.long[EndOfText]
-
-	for text != "" {
-		part, rest, found := text, "", false
-		if special {
-			part, rest, found = strings.Cut(text, EndOfText)
-		}
-
-		if err := e.AddText(part); err != nil {
-			return nil, err
-		}
-
-		if found {
-			e.out = append(e.out, end)
-		}
-
-		text = rest
+	if err := e.AddText(text); err != nil {
+		return nil, err
 	}
 
 	return e.out, nil

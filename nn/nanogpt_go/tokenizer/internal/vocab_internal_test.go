@@ -16,6 +16,7 @@ import (
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
+//   - 2026-12-31 16:04: the special tokens of version 1 again after the change of the tokens
 func TestTokenBytes(t *testing.T) {
 	t.Parallel()
 
@@ -25,6 +26,7 @@ func TestTokenBytes(t *testing.T) {
 	}
 
 	v.tokens = append(v.tokens, []byte(EndOfText), []byte("abc"))
+	v.special = must.Get(NewSpecialSet(v.tokens, V1Specials(v.tokens))).Of(t)
 
 	var (
 		got  = v.TokenBytes()
@@ -199,10 +201,12 @@ func FileVocab(t *testing.T) *Vocab {
 	return v
 }
 
-// OldVocabBytes is Vocab.Bytes with one binary.Write for each value, as the format says.
+// OldVocabBytes is Vocab.Bytes of version 1 (no special tokens other than <|endoftext|>)
+// with one binary.Write for each value, as the format says.
 //
 // Revisions:
 //   - 2026-12-20 20:26: initial creation
+//   - 2026-12-31 16:04: version 1
 func OldVocabBytes(t *testing.T, v *Vocab) []byte {
 	t.Helper()
 
@@ -214,7 +218,7 @@ func OldVocabBytes(t *testing.T, v *Vocab) []byte {
 	parts = append(
 		parts,
 		int32(VocabMagic),
-		int32(VocabVersion),
+		int32(VocabVersion1),
 		int32(v.kind),
 		int32(len(v.tokens)), //nolint:gosec // a small vocabulary
 	)

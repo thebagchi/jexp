@@ -6,6 +6,11 @@ package internal
 //	int32 magic, int32 version, int32 kind, int32 count
 //	for each token: uint16 length, then the bytes of the token text
 //	for KindUnigram, KindWordPiece and KindSuperBPE: for each token float32 value
+//	version 2: int32 count, then the int32 id of each special token, in order
+//
+// A file of version 1 has no list of special tokens: <|endoftext|> is the only one, found by
+// its text. Bytes writes version 1 when the special tokens are those of version 1 (thus the
+// files of GPT-2 and of the trainers do not change), else version 2.
 //
 // The kinds of vocabulary:
 //
@@ -57,13 +62,16 @@ const (
 	KindQwen35
 )
 
-// VocabMagic and VocabVersion are the first two values of a vocabulary file.
+// VocabMagic and VocabVersion are the first two values of a vocabulary file; VocabVersion1
+// is the version without the list of special tokens.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-31 16:04: version 2, the special tokens
 const (
-	VocabMagic   = 20261212
-	VocabVersion = 1
+	VocabMagic    = 20261212
+	VocabVersion  = 2
+	VocabVersion1 = 1
 )
 
 // ErrVocabFile is the error for a file that is not a vocabulary file of this version.
@@ -101,16 +109,19 @@ type Model interface {
 	Append(ids []int32, text string) ([]int32, error)
 }
 
-// Vocab is a vocabulary: the text of each token id, and for some kinds its value.
+// Vocab is a vocabulary: the text of each token id, for some kinds its value, and its
+// special tokens.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2026-12-31 16:04: the special tokens
 type Vocab struct {
-	tokens [][]byte
-	values []float32
-	index  map[string]int32
-	kind   Kind
-	model  Model
+	tokens  [][]byte
+	values  []float32
+	index   map[string]int32
+	kind    Kind
+	model   Model
+	special SpecialSet
 }
 
 // VocabHeaderLen is the number of int32 values in the header of a vocabulary file.
@@ -121,12 +132,15 @@ const (
 	VocabHeaderLen = 4
 )
 
-// TokenLenBytes is the number of bytes of the length before each token in a vocabulary file.
+// TokenLenBytes is the number of bytes of the length before each token in a vocabulary file;
+// BytesPerID the number of bytes of the count and of each id of the special tokens.
 //
 // Revisions:
 //   - 2026-12-20 20:26: initial creation
+//   - 2026-12-31 16:04: BytesPerID
 const (
 	TokenLenBytes = 2
+	BytesPerID    = 4
 )
 
 // VocabDir is the folder of the vocabulary files; Gpt2Vocab is the name of the vocabulary of
@@ -195,6 +209,7 @@ func ParseVocab(data []byte) (*Vocab, error) {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-20 20:26: faster char encode, decode and vocabulary file
+//   - 2026-12-31 16:04: version 2 with the special tokens
 func ReadVocab(data []byte) (*Vocab, error) {
 	var raw [VocabHeaderLen]int32
 
@@ -205,7 +220,8 @@ func ReadVocab(data []byte) (*Vocab, error) {
 
 	h := VocabHeader{magic: raw[0], version: raw[1], kind: Kind(raw[2]), count: raw[3]}
 
-	if h.magic != VocabMagic || h.version != VocabVersion || h.count < 0 {
+	if h.magic != VocabMagic || (h.version != VocabVersion && h.version != VocabVersion1) ||
+		h.count < 0 {
 		return nil, ErrVocabFile
 	}
 
@@ -214,16 +230,66 @@ func ReadVocab(data []byte) (*Vocab, error) {
 		return nil, err
 	}
 
-	var values []float32
-
-	if h.kind.HasValues() {
-		values = make([]float32, h.count)
-		if _, err := binary.Decode(rest, binary.LittleEndian, values); err != nil {
-			return nil, fmt.Errorf("read the values: %w", io.ErrUnexpectedEOF)
-		}
+	values, rest, err := ReadValues(rest, h)
+	if err != nil {
+		return nil, err
 	}
 
-	return NewVocab(h.kind, tokens, values)
+	if h.version == VocabVersion1 {
+		return NewVocab(h.kind, tokens, values)
+	}
+
+	specials, err := ReadSpecialIDs(rest)
+	if err != nil {
+		return nil, err
+	}
+
+	return NewVocabSpecials(h.kind, tokens, values, specials)
+}
+
+// ReadValues reads the value of each token after the tokens, for a kind with values (h), and
+// gives the data after them; no values for the other kinds.
+//
+// Benchmark: BenchmarkVocabFile.
+//
+// Revisions:
+//   - 2026-12-31 16:04: initial creation (from ReadVocab)
+func ReadValues(data []byte, h VocabHeader) ([]float32, []byte, error) {
+	if !h.kind.HasValues() {
+		return nil, data, nil
+	}
+
+	values := make([]float32, h.count)
+
+	n, err := binary.Decode(data, binary.LittleEndian, values)
+	if err != nil {
+		return nil, nil, fmt.Errorf("read the values: %w", io.ErrUnexpectedEOF)
+	}
+
+	return values, data[n:], nil
+}
+
+// ReadSpecialIDs reads the list of special tokens of a file of version 2: the count, then the
+// ids.
+//
+// Benchmark: BenchmarkVocabFile.
+//
+// Revisions:
+//   - 2026-12-31 16:04: initial creation
+func ReadSpecialIDs(data []byte) ([]int32, error) {
+	var count int32
+
+	n, err := binary.Decode(data, binary.LittleEndian, &count)
+	if err != nil || count < 0 || int(count) > (len(data)-n)/BytesPerID {
+		return nil, fmt.Errorf("read the special tokens: %w", io.ErrUnexpectedEOF)
+	}
+
+	ids := make([]int32, count)
+
+	// The only error of binary.Decode is a short buffer, and the count fits.
+	_, _ = binary.Decode(data[n:], binary.LittleEndian, ids)
+
+	return ids, nil
 }
 
 // SplitTokens gives the tokens at the start of data, and the data after them. Each token has
@@ -285,11 +351,12 @@ func (k Kind) IsBytes() bool {
 //   - 2026-12-20 20:39: initial creation
 func NewTokens(kind Kind, tokens [][]byte, values []float32) *Vocab {
 	v := &Vocab{
-		tokens: tokens,
-		values: values,
-		index:  make(map[string]int32, len(tokens)),
-		kind:   kind,
-		model:  nil,
+		tokens:  tokens,
+		values:  values,
+		index:   make(map[string]int32, len(tokens)),
+		kind:    kind,
+		model:   nil,
+		special: SpecialSet{ids: nil, roles: nil, texts: nil, firsts: ""},
 	}
 
 	for i, text := range Texts(tokens) {
@@ -300,18 +367,37 @@ func NewTokens(kind Kind, tokens [][]byte, values []float32) *Vocab {
 }
 
 // NewVocab makes a vocabulary and its encoder from the tokens, and from their values if
-// the kind has values.
+// the kind has values. The special tokens are those of version 1 of the file: the token
+// <|endoftext|>, if the vocabulary has it.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
 //   - 2026-12-20 20:26: faster char encode, decode and vocabulary file
 //   - 2026-12-20 20:39: build the vocabulary faster
+//   - 2026-12-31 16:04: the special tokens of version 1 (NewVocabSpecials)
 func NewVocab(kind Kind, tokens [][]byte, values []float32) (*Vocab, error) {
+	return NewVocabSpecials(kind, tokens, values, V1Specials(tokens))
+}
+
+// NewVocabSpecials makes a vocabulary as NewVocab, with the special tokens specials (ids in
+// order, each one time). It gives ErrVocabFile for a wrong id or kind.
+//
+// Benchmark: BenchmarkNewVocab.
+//
+// Revisions:
+//   - 2026-12-31 16:04: initial creation (from NewVocab)
+func NewVocabSpecials(kind Kind, tokens [][]byte, values []float32, specials []int32) (
+	*Vocab, error,
+) {
 	var (
 		v   = NewTokens(kind, tokens, values)
 		err error
 	)
+
+	if v.special, err = NewSpecialSet(tokens, specials); err != nil {
+		return nil, err
+	}
 
 	switch kind {
 	case KindChars:
@@ -349,22 +435,33 @@ func (v *Vocab) Save(path string) error {
 	return nil
 }
 
-// Bytes gives the content of the vocabulary file.
+// Bytes gives the content of the vocabulary file: version 1 when the special tokens are those
+// of version 1 (V1Specials), else version 2 with their list.
 //
 // Benchmark: BenchmarkVocabFile.
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-20 20:26: faster char encode, decode and vocabulary file
+//   - 2026-12-31 16:04: version 2 with the special tokens
 func (v *Vocab) Bytes() []byte {
+	var (
+		v1      = slices.Equal(v.special.ids, V1Specials(v.tokens))
+		version = int32(VocabVersion)
+	)
+
+	if v1 {
+		version = VocabVersion1
+	}
+
 	header := []int32{
 		VocabMagic,
-		VocabVersion,
+		version,
 		int32(v.kind),
 		int32(len(v.tokens)), //nolint:gosec // less than IDMask tokens
 	}
 
-	size := binary.Size(header) + binary.Size(v.values)
+	size := binary.Size(header) + binary.Size(v.values) + BytesPerID*(1+len(v.special.ids))
 	for _, tok := range v.tokens {
 		size += TokenLenBytes + len(tok)
 	}
@@ -378,6 +475,12 @@ func (v *Vocab) Bytes() []byte {
 	}
 
 	b, _ = binary.Append(b, binary.LittleEndian, v.values)
+
+	if !v1 {
+		count := uint32(len(v.special.ids)) //nolint:gosec // less than IDMask tokens
+		b = binary.LittleEndian.AppendUint32(b, count)
+		b, _ = binary.Append(b, binary.LittleEndian, v.special.ids)
+	}
 
 	return b
 }
@@ -438,20 +541,103 @@ func (v *Vocab) AppendToken(dst []byte, id int) ([]byte, bool) {
 }
 
 // TokenBytes gives the number of bytes of the text of each token, as token_bytes of nanochat.
-// The special token <|endoftext|> is not a part of the text: it has 0 bytes.
+// A special token is not a part of the text: it has 0 bytes.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
+//   - 2026-12-31 16:04: 0 for each special token
 func (v *Vocab) TokenBytes() []int {
 	n := make([]int, len(v.tokens))
 
 	for i, tok := range v.tokens {
-		if string(tok) != EndOfText {
-			n[i] = len(tok)
-		}
+		n[i] = len(tok)
+	}
+
+	for _, id := range v.special.ids {
+		n[id] = 0
 	}
 
 	return n
+}
+
+// IsSpecial tells if id is a special token of the vocabulary.
+//
+// Example:
+//
+//	if v.IsSpecial(50256) {
+//		fmt.Println("<|endoftext|> marks the end of a document")
+//	}
+//
+// Revisions:
+//   - 2026-12-31 16:04: initial creation
+func (v *Vocab) IsSpecial(id int) bool {
+	if v == nil || id < 0 || id >= len(v.tokens) {
+		return false
+	}
+
+	return v.special.Has(int32(id)) //nolint:gosec // less than IDMask tokens
+}
+
+// SpecialIDs gives the ids of the special tokens, in order (a copy).
+//
+// Example:
+//
+//	for _, id := range v.SpecialIDs() {
+//		tok, _ := v.Token(int(id))
+//		fmt.Println(id, string(tok))
+//	}
+//
+// Revisions:
+//   - 2026-12-31 16:04: initial creation
+func (v *Vocab) SpecialIDs() []int32 {
+	if v == nil {
+		return nil
+	}
+
+	return slices.Clone(v.special.ids)
+}
+
+// Special gives the first special token of the vocabulary with role r (by its text in
+// specials.txt), and false when the vocabulary has none.
+//
+// Example:
+//
+//	if id, ok := v.Special(tokenizer.RoleAssistantEnd); ok {
+//		fmt.Println("stop at", id)
+//	}
+//
+// Revisions:
+//   - 2026-12-31 16:04: initial creation
+func (v *Vocab) Special(r Role) (int32, bool) {
+	if v == nil {
+		return 0, false
+	}
+
+	id, ok := v.special.roles[r]
+
+	return id, ok
+}
+
+// DocumentStart gives the token before each document: the special token with RoleDocStart
+// (<|bos|>, <|begin_of_text|>), else the one with RoleDocEnd (<|endoftext|> of GPT-2: the
+// end of a document is just before the start of the next one); false when the vocabulary
+// has neither.
+//
+// Example:
+//
+//	bos, ok := v.DocumentStart()
+//	if !ok {
+//		return errors.New("the vocabulary has no start token")
+//	}
+//
+// Revisions:
+//   - 2026-12-31 16:04: initial creation
+func (v *Vocab) DocumentStart() (int32, bool) {
+	if id, ok := v.Special(RoleDocStart); ok {
+		return id, true
+	}
+
+	return v.Special(RoleDocEnd)
 }
 
 // Kind gives the kind of tokens.
@@ -502,17 +688,39 @@ func (v *Vocab) Decode(ids []int32) string {
 	return b.String()
 }
 
-// Encode gives the token ids of a text; ErrEmpty for a nil or zero Vocab.
+// Encode gives the token ids of a text; ErrEmpty for a nil or zero Vocab. The text of a
+// special token of the vocabulary gives its id, as encode of tiktoken with the special
+// tokens allowed.
+//
+// Benchmark: BenchmarkEncode.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 15:00: ErrEmpty for the zero Vocab, not a panic
+//   - 2026-12-31 16:04: the special tokens of the vocabulary, for each kind
 func (v *Vocab) Encode(text string) ([]int32, error) {
 	if v == nil || v.model == nil {
 		return nil, ErrEmpty
 	}
 
-	return v.model.Append(make([]int32, 0, len(text)/TokenBytes+1), text)
+	var (
+		ids = make([]int32, 0, len(text)/TokenBytes+1)
+		err error
+	)
+
+	for {
+		part, id, rest, found := v.special.Cut(text)
+
+		if ids, err = v.model.Append(ids, part); err != nil {
+			return nil, err
+		}
+
+		if !found {
+			return ids, nil
+		}
+
+		ids, text = append(ids, id), rest
+	}
 }
 
 // EncodeOrdinary gives the token ids of a text as Encode, but the text "<|endoftext|>" is
