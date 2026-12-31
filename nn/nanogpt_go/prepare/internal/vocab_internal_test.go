@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"testing"
@@ -54,6 +55,35 @@ func TestTiktokenTokens(t *testing.T) {
 		if _, err := TiktokenTokens([]byte(bad), nil); !errors.Is(err, ErrData) {
 			t.Errorf("%q: %v, want ErrData", bad, err)
 		}
+	}
+}
+
+// TestTiktokenSpecials checks the special tokens of tiktoken from specials.txt: the ids of
+// tiktoken_ext/openai_public.py, and GPT2EndOfText.
+//
+// Revisions:
+//   - 2026-12-31 15:21: initial creation
+func TestTiktokenSpecials(t *testing.T) {
+	t.Parallel()
+
+	var (
+		gpt2 = TiktokenSpecials(tokenizer.FamilyGPT2)
+		gpt4 = TiktokenSpecials(tokenizer.FamilyGPT4)
+		want = map[int]string{
+			100257: EndOfText,
+			100258: "<|fim_prefix|>",
+			100259: "<|fim_middle|>",
+			100260: "<|fim_suffix|>",
+			100276: "<|endofprompt|>",
+		}
+	)
+
+	if len(gpt2) != 1 || gpt2[GPT2EndOfText] != EndOfText {
+		t.Errorf("gpt2: got %v", gpt2)
+	}
+
+	if !maps.Equal(gpt4, want) {
+		t.Errorf("gpt4: got %v", gpt4)
 	}
 }
 

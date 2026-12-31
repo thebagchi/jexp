@@ -44,28 +44,22 @@ const (
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
 const (
-	R50kURL    = "https://openaipublic.blob.core.windows.net/encodings/r50k_base.tiktoken"
-	R50kSum    = "306cd27f03c1a714eca7108e03d66b7dc042abe8c258b44c199a7ed9838dd930"
-	Cl100kURL  = "https://openaipublic.blob.core.windows.net/encodings/cl100k_base.tiktoken"
-	Cl100kSum  = "223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
-	EndOfText  = "<|endoftext|>"
-	FimPrefix  = "<|fim_prefix|>"
-	FimMiddle  = "<|fim_middle|>"
-	FimSuffix  = "<|fim_suffix|>"
-	EndOfPrmpt = "<|endofprompt|>"
+	R50kURL   = "https://openaipublic.blob.core.windows.net/encodings/r50k_base.tiktoken"
+	R50kSum   = "306cd27f03c1a714eca7108e03d66b7dc042abe8c258b44c199a7ed9838dd930"
+	Cl100kURL = "https://openaipublic.blob.core.windows.net/encodings/cl100k_base.tiktoken"
+	Cl100kSum = "223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+	EndOfText = "<|endoftext|>"
 )
 
-// The ids of the special tokens of tiktoken.
+// GPT2EndOfText is the id of the token after each document of GPT-2 (prepare.py of
+// openwebtext). The other special tokens of tiktoken come from specials.txt of package
+// tokenizer (TiktokenSpecials); TestGPT2EndOfText checks that the file has this id.
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2026-12-31 15:21: the other ids from specials.txt
 const (
 	GPT2EndOfText = 50256
-	GPT4EndOfText = 100257
-	GPT4FimPrefix = 100258
-	GPT4FimMiddle = 100259
-	GPT4FimSuffix = 100260
-	GPT4EndPrompt = 100276
 )
 
 // The parts of the split pattern of a tokenizer.json that only one kind has (SPLIT_KINDS
@@ -306,6 +300,7 @@ func PickSource(picked map[Source]bool) Source {
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2026-12-31 15:21: the special tokens from specials.txt (TiktokenSpecials)
 func SourceTokens(ctx context.Context, o *VocabOptions) (tokenizer.Kind, [][]byte, error) {
 	if o.source == SourceFile {
 		data, err := os.ReadFile(o.file)
@@ -319,19 +314,15 @@ func SourceTokens(ctx context.Context, o *VocabOptions) (tokenizer.Kind, [][]byt
 	var (
 		url, sum = R50kURL, R50kSum
 		kind     = tokenizer.KindBytes
-		specials = map[int]string{GPT2EndOfText: EndOfText}
+		family   = tokenizer.FamilyGPT2
 	)
 
 	if o.source == SourceGPT4 {
-		url, sum, kind = Cl100kURL, Cl100kSum, tokenizer.KindGPT4
-		specials = map[int]string{
-			GPT4EndOfText: EndOfText,
-			GPT4FimPrefix: FimPrefix,
-			GPT4FimMiddle: FimMiddle,
-			GPT4FimSuffix: FimSuffix,
-			GPT4EndPrompt: EndOfPrmpt,
-		}
+		url, sum = Cl100kURL, Cl100kSum
+		kind, family = tokenizer.KindGPT4, tokenizer.FamilyGPT4
 	}
+
+	specials := TiktokenSpecials(family)
 
 	var (
 		path = filepath.Join(o.cache, filepath.Base(url))
@@ -350,6 +341,25 @@ func SourceTokens(ctx context.Context, o *VocabOptions) (tokenizer.Kind, [][]byt
 	tokens, err := TiktokenTokens(data, specials)
 
 	return kind, tokens, err
+}
+
+// TiktokenSpecials gives the special tokens of family f with a fixed id (specials.txt of
+// package tokenizer) as id: text, for TiktokenTokens.
+//
+// No benchmark: a few tokens.
+//
+// Revisions:
+//   - 2026-12-31 15:21: initial creation
+func TiktokenSpecials(f tokenizer.Family) map[int]string {
+	specials := map[int]string{}
+
+	for _, s := range tokenizer.FamilySpecials(f) {
+		if id, ok := s.ID(); ok {
+			specials[int(id)] = s.Text()
+		}
+	}
+
+	return specials
 }
 
 // TiktokenTokens gives the tokens of a BPE file of tiktoken (a line "<base64 bytes> <rank>"

@@ -232,3 +232,113 @@ func VocabPath(path, dataset string) string {
 func NewVocab(kind Kind, tokens [][]byte) (*Vocab, error) {
 	return internal.NewVocab(kind, tokens, nil)
 }
+
+// Family is a family of vocabularies with its own special tokens.
+//
+// Revisions:
+//   - 2026-12-31 15:21: initial creation
+type Family = internal.Family
+
+// Role is the job of a special token.
+//
+// Revisions:
+//   - 2026-12-31 15:21: initial creation
+type Role = internal.Role
+
+// Special is one special token of the file specials.txt of the package: its family, its
+// role, its id (when the family has fixed ids) and its text. Only the package makes one.
+//
+// Revisions:
+//   - 2026-12-31 15:21: initial creation
+type Special = internal.Special
+
+// The families of the special tokens: GPT-2 (r50k_base of tiktoken), GPT-4 (cl100k_base),
+// the vocabularies of the trainers of nanochat, Llama 3, and Qwen 2, 3 and 3.5.
+//
+// Revisions:
+//   - 2026-12-31 15:21: initial creation
+const (
+	FamilyGPT2     = internal.FamilyGPT2
+	FamilyGPT4     = internal.FamilyGPT4
+	FamilyNanochat = internal.FamilyNanochat
+	FamilyLlama3   = internal.FamilyLlama3
+	FamilyQwen     = internal.FamilyQwen
+)
+
+// The roles of the special tokens. RoleDocStart comes before the first token of a
+// document (BOS, Beginning Of Sequence) and RoleDocEnd after the last one. The chat roles
+// mark a message of the user or of the assistant, a tool call and its output, the name of a
+// role (header) and a message; the fill-in-the-middle roles mark the parts of a code
+// completion. RoleOther is a special token that the code does not use.
+//
+// Revisions:
+//   - 2026-12-31 15:21: initial creation
+const (
+	RoleDocStart       = internal.RoleDocStart
+	RoleDocEnd         = internal.RoleDocEnd
+	RoleUserStart      = internal.RoleUserStart
+	RoleUserEnd        = internal.RoleUserEnd
+	RoleAssistantStart = internal.RoleAssistantStart
+	RoleAssistantEnd   = internal.RoleAssistantEnd
+	RoleToolStart      = internal.RoleToolStart
+	RoleToolEnd        = internal.RoleToolEnd
+	RoleOutputStart    = internal.RoleOutputStart
+	RoleOutputEnd      = internal.RoleOutputEnd
+	RoleHeaderStart    = internal.RoleHeaderStart
+	RoleHeaderEnd      = internal.RoleHeaderEnd
+	RoleMessageStart   = internal.RoleMessageStart
+	RoleMessageEnd     = internal.RoleMessageEnd
+	RoleFimPrefix      = internal.RoleFimPrefix
+	RoleFimMiddle      = internal.RoleFimMiddle
+	RoleFimSuffix      = internal.RoleFimSuffix
+	RolePromptEnd      = internal.RolePromptEnd
+	RoleOther          = internal.RoleOther
+)
+
+// Specials gives all the special tokens of the file specials.txt of the package, in the
+// order of the file. The caller can change the slice: each call makes a new one.
+//
+// Example:
+//
+//	for _, s := range tokenizer.Specials() {
+//		fmt.Println(s.Family(), s.Role(), s.Text())
+//	}
+//
+// Revisions:
+//   - 2026-12-31 15:21: initial creation
+func Specials() []Special {
+	return internal.Specials()
+}
+
+// FamilySpecials gives the special tokens of family f, in the order of specials.txt.
+//
+// Example:
+//
+//	ids := map[int32]string{}
+//	for _, s := range tokenizer.FamilySpecials(tokenizer.FamilyGPT4) {
+//		if id, ok := s.ID(); ok {
+//			ids[id] = s.Text()
+//		}
+//	}
+//
+// Revisions:
+//   - 2026-12-31 15:21: initial creation
+func FamilySpecials(f Family) []Special {
+	return internal.FamilySpecials(f)
+}
+
+// FindSpecial gives the special token of family f with role r, and false when the family
+// has no such token.
+//
+// Example:
+//
+//	bos, ok := tokenizer.FindSpecial(tokenizer.FamilyNanochat, tokenizer.RoleDocStart)
+//	if ok {
+//		fmt.Println(bos.Text()) // <|bos|>
+//	}
+//
+// Revisions:
+//   - 2026-12-31 15:21: initial creation
+func FindSpecial(f Family, r Role) (Special, bool) {
+	return internal.FindSpecial(f, r)
+}

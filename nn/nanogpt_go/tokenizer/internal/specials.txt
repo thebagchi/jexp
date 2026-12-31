@@ -1,0 +1,43 @@
+# The special tokens of the vocabularies (special.go): one token on each line.
+#
+#   family  role  id  text
+#
+# family: gpt2 (r50k_base of tiktoken), gpt4 (cl100k_base), nanochat (the vocabularies
+# that the trainers of nanochat make), llama3 (Llama 3) and qwen (Qwen 2, 3 and 3.5).
+# role: the job of the token (the Role constants of special.go).
+# id: the token id in the vocabulary of the family. "-": the vocabulary file gives the id
+# (the tokenizer.json of Llama 3 and Qwen), or a trainer gives the last ids (nanochat).
+# text: the text of the token. No other token of the vocabulary can make it.
+#
+# The ids of gpt2 and gpt4 are those of tiktoken_ext/openai_public.py: the tiktoken files
+# have no special tokens. A family lists only the tokens that the code uses; the other added
+# tokens of a tokenizer.json come in with the role "other". A family has each role and each
+# text one time.
+
+gpt2      doc_end          50256   <|endoftext|>
+
+gpt4      doc_end          100257  <|endoftext|>
+gpt4      fim_prefix       100258  <|fim_prefix|>
+gpt4      fim_middle       100259  <|fim_middle|>
+gpt4      fim_suffix       100260  <|fim_suffix|>
+gpt4      prompt_end       100276  <|endofprompt|>
+
+nanochat  doc_start        -       <|bos|>
+nanochat  user_start       -       <|user_start|>
+nanochat  user_end         -       <|user_end|>
+nanochat  assistant_start  -       <|assistant_start|>
+nanochat  assistant_end    -       <|assistant_end|>
+nanochat  tool_start       -       <|python_start|>
+nanochat  tool_end         -       <|python_end|>
+nanochat  output_start     -       <|output_start|>
+nanochat  output_end       -       <|output_end|>
+
+llama3    doc_start        -       <|begin_of_text|>
+llama3    doc_end          -       <|end_of_text|>
+llama3    header_start     -       <|start_header_id|>
+llama3    header_end       -       <|end_header_id|>
+llama3    message_end      -       <|eot_id|>
+
+qwen      doc_end          -       <|endoftext|>
+qwen      message_start    -       <|im_start|>
+qwen      message_end      -       <|im_end|>
