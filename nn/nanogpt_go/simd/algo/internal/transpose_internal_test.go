@@ -22,6 +22,7 @@ const (
 //
 // Revisions:
 //   - 2026-12-30 18:52: initial creation
+//   - 2026-12-31 10:55: 8x8 and 132x40 for the blocks of 8 rows of AVX2
 func TransposeShapes() [][2]int {
 	return [][2]int{
 		{0, 0},
@@ -29,12 +30,14 @@ func TransposeShapes() [][2]int {
 		{1, 1},
 		{3, 5},
 		{4, 4},
+		{8, 8},
 		{1, 40},
 		{40, 1},
 		{33, 70},
 		{64, 32},
 		{36, 100},
 		{97, 131},
+		{132, 40},
 		{768, 2304},
 		{768, 768},
 		{768, 3072},

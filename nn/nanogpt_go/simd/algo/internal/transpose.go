@@ -3,13 +3,16 @@ package internal
 // Transpose of a float32 matrix: the Conv1D weights of Hugging Face (in, out) into the
 // Linear layout of nanoGPT (out, in). TransposeTiles goes in tiles of TransposeTileRows x
 // TransposeTileCols values, so that the reads and the writes stay in the cache; a kernel does
-// the blocks of TransposeBlock x TransposeBlock values of a tile, and TransposeEdges the
-// rows and the columns after the last whole block, in Go.
+// the blocks of a tile (TransposeKernel), and TransposeEdges the rows and the columns after
+// the last whole block, in Go.
 
-// TransposeBlock is the side of a block of a Transpose kernel: 4 x 4 float32 values, one
-// 128-bit register for each row. TransposeTileRows x TransposeTileCols is a tile of
-// TransposeTiles (multiples of TransposeBlock): 16 KiB of src, the rows of the tile in
-// order. Of the tiles from 8 to 256 and both loop orders, 128 x 32 is the fastest for the
+// TransposeBlock is the columns of a block of a Transpose kernel and the rows of most
+// kernels: 4 x 4 float32 values, one 128-bit register for each row. TransposeRowsAVX2 is the
+// rows of a block of the AVX2 kernel: 8 x 4 values, rows 0..3 in the low 128-bit parts of 4
+// Y registers and rows 4..7 in the high parts. On the PC its stores of 32 bytes make
+// 768x2304 1.2 times as fast as blocks of 4 x 4. TransposeTileRows x TransposeTileCols is a
+// tile of TransposeTiles (multiples of TransposeRowsAVX2): 16 KiB of src, the rows of the
+// tile in order. Of the tiles from 8 to 256 and both loop orders, 128 x 32 is the fastest for the
 // matrices of GPT-2 124M on the kit and the PC (kit 768x2304: 5.0 GB/s, 3.5 for 32 x 32).
 // When the rows of dst are a multiple of TransposeAliasBytes apart, the rows of dst of a
 // tile are in the same sets of the L1 cache: the tiles then have TransposeTileAlias columns
@@ -17,8 +20,10 @@ package internal
 //
 // Revisions:
 //   - 2026-12-30 18:52: initial creation
+//   - 2026-12-31 10:54: TransposeRowsAVX2
 const (
 	TransposeBlock      = 4
+	TransposeRowsAVX2   = 8
 	TransposeTileRows   = 128
 	TransposeTileCols   = 32
 	TransposeAliasBytes = 4096
@@ -26,12 +31,14 @@ const (
 
 // TransposeArgs are the arguments of a Transpose kernel: the rows x cols values of a tile of
 // src, with srcStride values from a row to the next, go into dst as cols x rows values, with
-// dstStride values from a row to the next. rows and cols are multiples of TransposeBlock, and
-// TransposeTiles checks that the tile is in src and dst. The assembly kernels read the
-// fields at fixed offsets: dst +0, dstStride +24, src +32, srcStride +56, rows +64, cols +72.
+// dstStride values from a row to the next. rows is a multiple of the rows of a block
+// (TransposeKernel), cols of TransposeBlock, and TransposeTiles checks that the tile is in src
+// and dst. The assembly kernels read the fields at fixed offsets: dst +0, dstStride +24, src
+// +32, srcStride +56, rows +64, cols +72.
 //
 // Revisions:
 //   - 2026-12-30 18:52: initial creation
+//   - 2026-12-31 10:54: rows is a multiple of the rows of a block of the kernel
 type TransposeArgs struct {
 	dst       []float32
 	dstStride int
@@ -39,6 +46,17 @@ type TransposeArgs struct {
 	srcStride int
 	rows      int
 	cols      int
+}
+
+// TransposeKernel is a kernel of TransposeTiles: Run does the whole blocks of a tile, each
+// block Rows x TransposeBlock values. Rows is TransposeBlock, or TransposeRowsAVX2 for the
+// AVX2 kernel.
+//
+// Revisions:
+//   - 2026-12-31 10:54: initial creation
+type TransposeKernel struct {
+	Run  func(t *TransposeArgs)
+	Rows int
 }
 
 // Transpose writes the matrix src (rows x cols, row-major) into dst as its transpose (cols x
@@ -61,22 +79,27 @@ func (k *Kernels) Transpose(dst, src []float32, rows, cols int) {
 //
 // Revisions:
 //   - 2026-12-30 18:52: initial creation
+//   - 2026-12-31 10:54: the blocks of TransposeKernel
 func TransposeGo(dst, src []float32, rows, cols int) {
-	TransposeTiles(dst, src, [2]int{rows, cols}, TransposeBlockGo)
+	TransposeTiles(dst, src, [2]int{rows, cols}, TransposeKernel{
+		Run:  TransposeBlockGo,
+		Rows: TransposeBlock,
+	})
 }
 
-// TransposeTiles writes src (shape[0] x shape[1]) into dst as its transpose: kernel does the
-// whole blocks of each tile, and TransposeEdges the rest. It panics when src or dst has
+// TransposeTiles writes src (shape[0] x shape[1]) into dst as its transpose: kernel.Run does
+// the whole blocks of each tile, and TransposeEdges the rest. It panics when src or dst has
 // fewer than shape[0]*shape[1] values.
 //
 // Benchmark: BenchmarkTranspose.
 //
 // Revisions:
 //   - 2026-12-30 18:52: initial creation
-func TransposeTiles(dst, src []float32, shape [2]int, kernel func(t *TransposeArgs)) {
+//   - 2026-12-31 10:54: the rows of a block from kernel
+func TransposeTiles(dst, src []float32, shape [2]int, kernel TransposeKernel) {
 	var (
 		rows, cols = shape[0], shape[1]
-		rb         = rows &^ (TransposeBlock - 1)
+		rb         = rows &^ (kernel.Rows - 1)
 		cb         = cols &^ (TransposeBlock - 1)
 		t          = TransposeArgs{
 			dst:       nil,
@@ -102,24 +125,27 @@ func TransposeTiles(dst, src []float32, shape [2]int, kernel func(t *TransposeAr
 			t.cols = min(tc, cb-c0)
 			t.src = src[r0*cols+c0 : (r0+t.rows-1)*cols+c0+t.cols]
 			t.dst = dst[c0*rows+r0 : (c0+t.cols-1)*rows+r0+t.rows]
-			kernel(&t)
+			kernel.Run(&t)
 		}
 	}
 
-	TransposeEdges(dst, src, rows, cols)
+	TransposeEdges(dst, src, shape, kernel.Rows)
 }
 
-// TransposeEdges does the part of a transpose that TransposeTiles gives to no kernel: the
+// TransposeEdges does the part of a transpose of src (shape[0] x shape[1]) that
+// TransposeTiles gives to no kernel, with blocks of blockRows x TransposeBlock values: the
 // columns after the last whole block in the rows of the blocks, and the rows after them.
 //
-// Benchmark: BenchmarkTranspose (the shapes that are not multiples of TransposeBlock).
+// Benchmark: BenchmarkTranspose (the shapes that are not multiples of a block).
 //
 // Revisions:
 //   - 2026-12-30 18:52: initial creation
-func TransposeEdges(dst, src []float32, rows, cols int) {
+//   - 2026-12-31 10:54: shape and the rows of a block
+func TransposeEdges(dst, src []float32, shape [2]int, blockRows int) {
 	var (
-		rb = rows &^ (TransposeBlock - 1)
-		cb = cols &^ (TransposeBlock - 1)
+		rows, cols = shape[0], shape[1]
+		rb         = rows &^ (blockRows - 1)
+		cb         = cols &^ (TransposeBlock - 1)
 	)
 
 	for r := range rows {

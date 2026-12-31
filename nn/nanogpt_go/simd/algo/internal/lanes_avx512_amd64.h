@@ -355,19 +355,23 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $128
         SSE_MM_ADD_PS_VEX(x, x, LANE_TMPX)      /* x   = the 4 sums                */
 #define F_STORE4(m, x)     SSE_MM_STOREU_PS_VEX(m, x)                // m = the 4 lanes of x
 
-// The 4 x 4 blocks of Transpose (transpose.h), in X registers (VEX).
-#define F_LOAD4X(x, m)     SSE_MM_LOADU_PS_VEX(x, m)                 // x = the 4 lanes at m
+// The blocks of Transpose (transpose.h), in Y registers (VEX): 4 x 4 values in each 128-bit
+// part. v = the 4 lanes at m in the low part and the 4 lanes at mh in the high part (x is the
+// X name of v).
+#define F_LOAD4P(v, x, m, mh)                \
+        SSE_MM_LOADU_PS_VEX(x, m)            \
+        AVX_MM256_INSERTF128_PS(v, v, mh, 1)
 
-// r0..r3 = the columns of the rows r0..r3 (t0..t3 change)
+// r0..r3 = the columns of the rows r0..r3 in each 128-bit part (t0..t3 change)
 #define F_T4X4(r0, r1, r2, r3, t0, t1, t2, t3)                                   \
-        SSE_MM_UNPACKLO_PS_VEX(t0, r0, r1)      /* t0 = a0 b0 a1 b1           */ \
-        SSE_MM_UNPACKHI_PS_VEX(t1, r0, r1)      /* t1 = a2 b2 a3 b3           */ \
-        SSE_MM_UNPACKLO_PS_VEX(t2, r2, r3)      /* t2 = c0 d0 c1 d1           */ \
-        SSE_MM_UNPACKHI_PS_VEX(t3, r2, r3)      /* t3 = c2 d2 c3 d3           */ \
-        SSE_MM_MOVELH_PS_VEX(r0, t0, t2)        /* r0 = a0 b0 c0 d0           */ \
-        SSE_MM_MOVEHL_PS_VEX(r1, t2, t0)        /* r1 = a1 b1 c1 d1           */ \
-        SSE_MM_MOVELH_PS_VEX(r2, t1, t3)        /* r2 = a2 b2 c2 d2           */ \
-        SSE_MM_MOVEHL_PS_VEX(r3, t3, t1)        /* r3 = a3 b3 c3 d3           */
+        AVX_MM256_UNPACKLO_PS(t0, r0, r1)       /* t0 = a0 b0 a1 b1           */ \
+        AVX_MM256_UNPACKHI_PS(t1, r0, r1)       /* t1 = a2 b2 a3 b3           */ \
+        AVX_MM256_UNPACKLO_PS(t2, r2, r3)       /* t2 = c0 d0 c1 d1           */ \
+        AVX_MM256_UNPACKHI_PS(t3, r2, r3)       /* t3 = c2 d2 c3 d3           */ \
+        AVX_MM256_SHUFFLE_PS(r0, t0, t2, 0x44)  /* r0 = a0 b0 c0 d0           */ \
+        AVX_MM256_SHUFFLE_PS(r1, t0, t2, 0xee)  /* r1 = a1 b1 c1 d1           */ \
+        AVX_MM256_SHUFFLE_PS(r2, t1, t3, 0x44)  /* r2 = a2 b2 c2 d2           */ \
+        AVX_MM256_SHUFFLE_PS(r3, t1, t3, 0xee)  /* r3 = a3 b3 c3 d3           */
 
 // The macros of the narrow kernel (narrow.h). I_HOR uses LANE_ITMP and changes y.
 // m = the low 16 bits of the int32 lanes of a (32 bytes), mh = those of b (m + 32)

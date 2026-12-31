@@ -603,8 +603,9 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $48
         SSE_MM_ADD_PS(a0, LANE_TMP)        /* a0  = the 4 sums               */
 #define F_STORE4(m, x)         SSE_MM_STOREU_PS(m, x)                          // m = the 4 lanes of x
 
-// The 4 x 4 blocks of Transpose (transpose.h).
-#define F_LOAD4X(x, m)         SSE_MM_LOADU_PS(x, m)                           // x = the 4 lanes at m
+// The 4 x 4 blocks of Transpose (transpose.h). v = the 4 lanes at m (one 128-bit part: x and
+// mh are not used).
+#define F_LOAD4P(v, x, m, mh)  SSE_MM_LOADU_PS(v, m)
 
 // r0..r3 = the columns of the rows r0..r3 (t0 and t1 change; t2 and t3 are not used)
 #define F_T4X4(r0, r1, r2, r3, t0, t1, t2, t3)                                     \

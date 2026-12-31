@@ -21,6 +21,10 @@ func TransposeNEONAsm(t *TransposeArgs)
 //
 // Revisions:
 //   - 2026-12-30 18:52: initial creation
+//   - 2026-12-31 10:54: the blocks of TransposeKernel
 func TransposeNEON(dst, src []float32, rows, cols int) {
-	TransposeTiles(dst, src, [2]int{rows, cols}, TransposeNEONAsm)
+	TransposeTiles(dst, src, [2]int{rows, cols}, TransposeKernel{
+		Run:  TransposeNEONAsm,
+		Rows: TransposeBlock,
+	})
 }
