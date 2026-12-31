@@ -808,12 +808,31 @@ func (v *Vocab) Encode(text string) ([]int32, error) {
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
 //   - 2026-12-30 20:29: give the cache of the pieces back
+//   - 2026-12-31 22:26: AppendOrdinary
 func (v *Vocab) EncodeOrdinary(text string) ([]int32, error) {
+	return v.AppendOrdinary(make([]int32, 0, len(text)/TokenBytes+1), text)
+}
+
+// AppendOrdinary adds the token ids of a text to ids, as EncodeOrdinary; ErrEmpty for a nil
+// or zero Vocab. Many short texts thus need no new slice for each one.
+//
+// Example:
+//
+//	ids := make([]int32, 0, 1<<20)
+//	for _, doc := range docs {
+//		if ids, err = v.AppendOrdinary(append(ids, bos), doc); err != nil {
+//			return err
+//		}
+//	}
+//
+// Benchmark: BenchmarkEncode.
+//
+// Revisions:
+//   - 2026-12-31 22:26: initial creation (from EncodeOrdinary)
+func (v *Vocab) AppendOrdinary(ids []int32, text string) ([]int32, error) {
 	if v == nil || v.model == nil {
 		return nil, ErrEmpty
 	}
-
-	ids := make([]int32, 0, len(text)/TokenBytes+1)
 
 	p, ok := v.model.(*BPE)
 	if !ok {

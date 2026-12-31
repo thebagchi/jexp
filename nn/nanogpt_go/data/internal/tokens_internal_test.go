@@ -83,6 +83,7 @@ func WriteTokens(t *testing.T, n uint16) *Tokens {
 //
 // Revisions:
 //   - 2026-12-28 13:00: initial creation
+//   - 2026-12-31 22:22: Copy
 func MisuseCases() map[string]func(*Tokens) error {
 	var (
 		rng  = rand.New(rand.NewPCG(1, 2))
@@ -111,6 +112,12 @@ func MisuseCases() map[string]func(*Tokens) error {
 		},
 		"batch seq len": func(t *Tokens) error {
 			return t.Batch(rng, x, y, t.Len())
+		},
+		"copy -1": func(t *Tokens) error {
+			return t.Copy(x, -1)
+		},
+		"copy past the end": func(t *Tokens) error {
+			return t.Copy(x, t.Len()-3)
 		},
 		"window -1": func(t *Tokens) error {
 			return t.Window(x, y, -1)
@@ -185,5 +192,24 @@ func TestTokensClosed(t *testing.T) {
 
 	if got := toks.Len(); got != 0 {
 		t.Errorf("len after close: got %d, want 0", got)
+	}
+}
+
+// TestCopy checks that Copy gives the tokens of a part of the file.
+//
+// Revisions:
+//   - 2026-12-31 22:22: initial creation
+func TestCopy(t *testing.T) {
+	t.Parallel()
+
+	var (
+		toks = WriteTokens(t, 10)
+		ids  = make([]int32, 4)
+	)
+
+	must.OK(t, toks.Copy(ids, 6))
+
+	if want := []int32{6, 7, 8, 9}; !slices.Equal(ids, want) {
+		t.Errorf("got %v, want %v", ids, want)
 	}
 }

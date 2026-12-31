@@ -66,7 +66,15 @@ func EncodeText(t *testing.T, vocab *tokenizer.Vocab, text string, opt Options) 
 
 	var out bytes.Buffer
 
-	j := Job{vocab: vocab, in: strings.NewReader(text), out: &out, log: io.Discard, opt: opt}
+	j := Job{
+		vocab: vocab,
+		in:    strings.NewReader(text),
+		docs:  nil,
+		bos:   0,
+		out:   &out,
+		log:   io.Discard,
+		opt:   opt,
+	}
 
 	s, err := Encode(t.Context(), j)
 	if err != nil {
@@ -183,10 +191,12 @@ func TestEncodePanic(t *testing.T) {
 		job  = Job{
 			vocab: must.Get(tokenizer.Train(tokenizer.KindSuperBPE, "some text", 260)).
 				Of(t),
-			in:  PanicReader{},
-			out: io.Discard,
-			log: io.Discard,
-			opt: opt,
+			in:   PanicReader{},
+			docs: nil,
+			bos:  0,
+			out:  io.Discard,
+			log:  io.Discard,
+			opt:  opt,
 		}
 	)
 
@@ -214,12 +224,15 @@ func TestWorkPanic(t *testing.T) {
 		job   = Job{
 			vocab: vocab,
 			in:    nil,
+			docs:  nil,
+			bos:   0,
 			out:   io.Discard,
 			log:   io.Discard,
 			opt:   NewOptions("", "", ""),
 		}
 		piece = Piece{
 			text:   "some text",
+			docs:   nil,
 			raw:    nil,
 			size:   len("some text"),
 			tokens: 0,
@@ -256,10 +269,17 @@ func TestEncodeStop(t *testing.T) {
 		in    = strings.NewReader(strings.Repeat("some text ", MinChunk))
 	)
 
-	_, err := Encode(
-		must.Canceled(t),
-		Job{vocab: vocab, in: in, out: io.Discard, log: io.Discard, opt: opt},
-	)
+	j := Job{
+		vocab: vocab,
+		in:    in,
+		docs:  nil,
+		bos:   0,
+		out:   io.Discard,
+		log:   io.Discard,
+		opt:   opt,
+	}
+
+	_, err := Encode(must.Canceled(t), j)
 	if !errors.Is(err, must.ErrStop) {
 		t.Errorf("error %v, want must.ErrStop", err)
 	}

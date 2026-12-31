@@ -177,3 +177,27 @@ func BenchmarkIndexToken(b *testing.B) {
 		}
 	}
 }
+
+// BenchmarkCopy measures Tokens.Copy of 4,096 tokens at the positions of one pass over the
+// file (the bytes are those of the tokens).
+//
+// Revisions:
+//   - 2026-12-31 22:22: initial creation
+func BenchmarkCopy(b *testing.B) {
+	var (
+		toks  = BenchFile(b)
+		ids   = make([]int32, 4096)
+		start = 0
+	)
+
+	b.SetBytes(int64(len(ids) * TokenBytes))
+
+	for b.Loop() {
+		if start+len(ids) > toks.Len() {
+			start = 0
+		}
+
+		must.OK(b, toks.Copy(ids, start))
+		start += len(ids)
+	}
+}

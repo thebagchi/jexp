@@ -86,6 +86,34 @@ func (t *Tokens) At(i int) (int32, error) {
 	return int32(binary.LittleEndian.Uint16(t.raw[i*TokenBytes:])), nil
 }
 
+// Copy fills dst with the tokens from position start. It gives ErrInput for a start less than
+// 0, or a dst that goes past the end of the file.
+//
+// Example:
+//
+//	ids := make([]int32, 1024)
+//	if err := tokens.Copy(ids, 0); err != nil {
+//		return err
+//	}
+//
+// Benchmark: BenchmarkCopy.
+//
+// Revisions:
+//   - 2026-12-31 22:22: initial creation
+func (t *Tokens) Copy(dst []int32, start int) error {
+	if start < 0 || start+len(dst) > t.Len() {
+		return fmt.Errorf("%w: %d tokens from token %d of %d", ErrInput, len(dst), start,
+			t.Len())
+	}
+
+	src := t.raw[start*TokenBytes : (start+len(dst))*TokenBytes]
+	for i := range dst {
+		dst[i] = int32(binary.LittleEndian.Uint16(src[i*TokenBytes:]))
+	}
+
+	return nil
+}
+
 // CopyTokens fills x with the first len(x) tokens of src and y with the tokens after them;
 // src has len(x)+1 tokens and y at least len(x). It reads each token one time: y[j] is
 // x[j+1]. The caller checks the lengths (Batch, Window).

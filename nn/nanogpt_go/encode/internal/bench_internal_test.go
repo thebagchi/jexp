@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/thebagchi/jexp/nn/nanogpt_go/data"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -48,6 +50,8 @@ func BenchmarkEncode(b *testing.B) {
 				j := Job{
 					vocab: vocab,
 					in:    strings.NewReader(text),
+					docs:  nil,
+					bos:   0,
 					out:   io.Discard,
 					log:   io.Discard,
 					opt:   opt,
@@ -76,4 +80,99 @@ func ReadmeText(tb testing.TB) string {
 	}
 
 	return string(raw)
+}
+
+// BenchDocBytes is the size of a document of BenchmarkEncodeDocs: about the mean document of
+// OpenWebText (38 GB of text in 8 million documents).
+//
+// Revisions:
+//   - 2026-12-31 22:27: initial creation
+const (
+	BenchDocBytes = 4500
+)
+
+// BenchDocs gives the documents of a text: whole paragraphs, at least BenchDocBytes bytes in
+// each document, but the last one.
+//
+// No benchmark: benchmark setup.
+//
+// Revisions:
+//   - 2026-12-31 22:27: initial creation
+func BenchDocs(text string) []string {
+	var (
+		docs []string
+		doc  strings.Builder
+	)
+
+	for para := range strings.SplitSeq(text, "\n\n") {
+		if doc.Len() > 0 {
+			doc.WriteString("\n\n")
+		}
+
+		if doc.WriteString(para); doc.Len() >= BenchDocBytes {
+			docs = append(docs, doc.String())
+			doc.Reset()
+		}
+	}
+
+	return append(docs, doc.String())
+}
+
+// BenchmarkEncodeDocs measures Encode of the documents of a token file (BenchDocs of
+// BenchCopies copies of readme.txt with GPT-2, <|endoftext|> after each one) into GPT-2
+// tokens again, with 1 goroutine and with one for each CPU. The bytes are the bytes of the
+// text. It needs vocab/gpt2.bin.
+//
+// Revisions:
+//   - 2026-12-31 22:25: initial creation
+//   - 2026-12-31 22:27: documents of the size of OpenWebText (BenchDocs)
+func BenchmarkEncodeDocs(b *testing.B) {
+	vocab, err := tokenizer.LoadVocab(filepath.Join("..", "..", "vocab", "gpt2.bin"))
+	if err != nil {
+		b.Skip(err)
+	}
+
+	var (
+		text   = strings.Repeat(ReadmeText(b)+"\n\n", BenchCopies)
+		docs   = BenchDocs(text)
+		eot, _ = vocab.DocumentStart()
+		raw    []byte
+		path   = filepath.Join(b.TempDir(), "train.bin")
+	)
+
+	for _, doc := range docs {
+		raw = AppendIDs(raw, append(must.Get(vocab.EncodeOrdinary(doc)).Of(b), eot))
+	}
+
+	must.OK(b, os.WriteFile(path, raw, 0o600))
+
+	tokens := must.Get(data.OpenTokens(path)).Of(b)
+	b.Cleanup(func() {
+		_ = tokens.Close()
+	})
+
+	for _, workers := range []int{1, runtime.NumCPU()} {
+		b.Run("workers="+strconv.Itoa(workers), func(b *testing.B) {
+			opt := NewDocOptions("", "", "").WithWorkers(workers).WithChunk(BenchChunk)
+
+			b.SetBytes(int64(len(strings.Join(docs, ""))))
+
+			for b.Loop() {
+				var (
+					r = must.Get(NewDocReader(tokens, vocab, 0)).Of(b)
+					j = Job{
+						vocab: vocab,
+						in:    nil,
+						docs:  r,
+						bos:   eot,
+						out:   io.Discard,
+						log:   io.Discard,
+						opt:   opt,
+					}
+				)
+
+				must.Get(Encode(b.Context(), j)).Of(b)
+			}
+		})
+	}
 }

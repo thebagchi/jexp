@@ -1,6 +1,8 @@
 // Package encode is the "encode" command: it changes a text file of any size into a token
 // file (train.bin or val.bin) with a vocabulary file. It reads the text in parts and
-// encodes the parts in parallel.
+// encodes the parts in parallel. It can also encode again the documents of a token file of
+// another vocabulary (NewDocOptions), with the start token of the vocabulary before each
+// document.
 package encode
 
 import (
@@ -9,10 +11,12 @@ import (
 	"github.com/thebagchi/jexp/nn/nanogpt_go/encode/internal"
 )
 
-// Options are the settings of an encoding. Each With method gives a copy with other values.
+// Options are the settings of an encoding. Each With method gives a copy with other values:
+// WithWorkers, WithChunk, and for NewDocOptions WithSource and WithMaxBytes.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
+//   - 2026-12-31 22:28: WithSource and WithMaxBytes
 type Options = internal.Options
 
 // ErrOption is the error of Run and RunArgs for a value that is not correct.
@@ -40,6 +44,28 @@ var (
 //   - 2026-12-18 17:32: initial creation
 func NewOptions(vocab, input, output string) Options {
 	return internal.NewOptions(vocab, input, output)
+}
+
+// NewDocOptions gives the options to encode again the documents of a token file into a token
+// file with a vocabulary file: the start token of the vocabulary (DocumentStart) before each
+// document, and its tokens (EncodeOrdinary). The documents are between the start tokens of
+// the source vocabulary, vocab/gpt2.bin (<|endoftext|> in train.bin of openwebtext);
+// WithSource changes it. WithMaxBytes stops after the document that reaches a number of
+// bytes of text.
+//
+// Example:
+//
+//	opt := encode.NewDocOptions("vocab/owt_ours.bin", "../nanogpt/data/openwebtext/val.bin",
+//		"../nanogpt/data/owt_ours/val.bin").
+//		WithMaxBytes(100_000_000) // the first 100 MB of text
+//	if err := encode.Run(ctx, opt); err != nil {
+//		return err
+//	}
+//
+// Revisions:
+//   - 2026-12-31 22:28: initial creation
+func NewDocOptions(vocab, tokens, output string) Options {
+	return internal.NewDocOptions(vocab, tokens, output)
 }
 
 // Run encodes the text file into the token file, and writes a summary to standard output.

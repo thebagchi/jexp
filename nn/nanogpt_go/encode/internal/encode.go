@@ -19,6 +19,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/thebagchi/jexp/nn/nanogpt_go/data"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/safe"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
@@ -101,22 +102,28 @@ const (
 	EmptyLine = "\n\n"
 )
 
-// Options are the settings of an encoding: the vocabulary file, the text file, the token
-// file, the number of goroutines and the size of a part of the text.
+// Options are the settings of an encoding: the vocabulary file, the input (a text file, or
+// tokens: a token file of the vocabulary file source), the token file, the number of
+// goroutines, the size of a part of the text, and the limit of text of tokens (0: none).
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
+//   - 2026-12-31 22:23: the documents of a token file (tokens, source, maxBytes)
 type Options struct {
 	vocab, input, output string
+	tokens, source       string
 	workers, chunk       int
+	maxBytes             int64
 }
 
 // Piece is a part of the text and the result of its encoding.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
+//   - 2026-12-31 22:23: docs
 type Piece struct {
 	text   string
+	docs   []Span // the documents of a token file, in place of text
 	raw    []byte // the token ids, uint16 little-endian
 	size   int    // the bytes of the text
 	tokens int
@@ -131,13 +138,17 @@ type Stats struct {
 	bytes, tokens int64
 }
 
-// Job is one encoding: the vocabulary, the text, the token file, the log and the options.
+// Job is one encoding: the vocabulary, the text (or the documents of a token file and the
+// start token bos of the vocabulary), the token file, the log and the options.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
+//   - 2026-12-31 22:23: the documents of a token file (docs, bos)
 type Job struct {
 	vocab *tokenizer.Vocab
 	in    io.Reader
+	docs  *DocReader
+	bos   int32
 	out   io.Writer
 	log   io.Writer
 	opt   Options
@@ -148,14 +159,53 @@ type Job struct {
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
+//   - 2026-12-31 22:23: the fields of NewDocOptions
 func NewOptions(vocab, input, output string) Options {
 	return Options{
-		vocab:   vocab,
-		input:   input,
-		output:  output,
-		workers: runtime.NumCPU(),
-		chunk:   DefChunk,
+		vocab:    vocab,
+		input:    input,
+		output:   output,
+		tokens:   "",
+		source:   "",
+		workers:  runtime.NumCPU(),
+		chunk:    DefChunk,
+		maxBytes: 0,
 	}
+}
+
+// NewDocOptions gives the options to encode again the documents of a token file into a token
+// file with a vocabulary file: the start token of the vocabulary before each document. The
+// documents are between the start tokens of the source vocabulary (vocab/gpt2.bin;
+// WithSource changes it), as <|endoftext|> in train.bin of openwebtext.
+//
+// Revisions:
+//   - 2026-12-31 22:23: initial creation
+func NewDocOptions(vocab, tokens, output string) Options {
+	o := NewOptions(vocab, "", output)
+	o.tokens, o.source = tokens, tokenizer.VocabPath("", "")
+
+	return o
+}
+
+// WithSource gives o with the vocabulary file of the token file of NewDocOptions.
+//
+// Revisions:
+//   - 2026-12-31 22:23: initial creation
+func (o Options) WithSource(vocab string) Options {
+	o.source = vocab
+
+	return o
+}
+
+// WithMaxBytes gives o set to stop after the document that reaches n bytes of text, for the
+// documents of NewDocOptions; 0 (the default) reads all documents.
+//
+// Revisions:
+//   - 2026-12-31 22:23: initial creation
+func (o Options) WithMaxBytes(n int64) Options {
+	o.maxBytes = n
+
+	return o
 }
 
 // WithWorkers gives o with n goroutines.
@@ -192,19 +242,24 @@ func RunArgs(ctx context.Context, args []string) error {
 	return Run(ctx, opt)
 }
 
-// ParseOptions reads the options of the command line.
+// ParseOptions reads the options of the command line: --input for a text file, or
+// --input_tokens for the documents of a token file (NewDocOptions).
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
+//   - 2026-12-31 22:23: --input_tokens, --input_vocab and --max_bytes
 func ParseOptions(args []string) (Options, error) {
 	fs := flag.NewFlagSet("encode", flag.ContinueOnError)
 
 	var (
-		vocab   = fs.String("vocab", "", "vocabulary file (necessary)")
-		input   = fs.String("input", "", "text file, - for standard input (necessary)")
-		output  = fs.String("out", "", "token file to write (necessary)")
-		workers = fs.Int("workers", runtime.NumCPU(), "goroutines")
-		chunk   = fs.Int("chunk_bytes", DefChunk, "bytes of text in one part")
+		vocab    = fs.String("vocab", "", "vocabulary file (necessary)")
+		input    = fs.String("input", "", "text file, - for standard input")
+		tokens   = fs.String("input_tokens", "", "or a token file: encode its documents")
+		source   = fs.String("input_vocab", tokenizer.VocabPath("", ""), "its vocabulary")
+		maxBytes = fs.Int64("max_bytes", 0, "input_tokens: bytes of text (0: all)")
+		output   = fs.String("out", "", "token file to write (necessary)")
+		workers  = fs.Int("workers", runtime.NumCPU(), "goroutines")
+		chunk    = fs.Int("chunk_bytes", DefChunk, "bytes of text in one part")
 	)
 
 	if err := fs.Parse(args); err != nil {
@@ -215,21 +270,51 @@ func ParseOptions(args []string) (Options, error) {
 		return Options{}, fmt.Errorf("%w: unexpected argument %q", ErrOption, fs.Arg(0))
 	}
 
-	return NewOptions(*vocab, *input, *output).WithWorkers(*workers).WithChunk(*chunk), nil
+	opt := NewOptions(*vocab, *input, *output)
+	if *tokens != "" {
+		opt = NewDocOptions(*vocab, *tokens, *output).WithSource(*source)
+		opt.input = *input // Validate rejects both inputs
+	}
+
+	return opt.WithWorkers(*workers).WithChunk(*chunk).WithMaxBytes(*maxBytes), nil
 }
 
 // Validate checks the options.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
+//   - 2026-12-31 22:23: one input: a text file or a token file (ValidateInput)
 func Validate(o *Options) error {
+	if err := ValidateInput(o); err != nil {
+		return err
+	}
+
 	switch {
-	case o.vocab == "" || o.input == "" || o.output == "":
-		return fmt.Errorf("%w: give --vocab, --input and --out", ErrOption)
 	case o.workers < 1:
 		return fmt.Errorf("%w: workers must be 1 or more", ErrOption)
 	case o.chunk < MinChunk:
 		return fmt.Errorf("%w: chunk_bytes must be %d or more", ErrOption, MinChunk)
+	}
+
+	return nil
+}
+
+// ValidateInput checks the files of the options: the vocabulary, the token file to write,
+// and one input (a text file, or a token file and its vocabulary); max_bytes only with a
+// token file.
+//
+// Revisions:
+//   - 2026-12-31 22:30: initial creation (from Validate)
+func ValidateInput(o *Options) error {
+	switch {
+	case o.vocab == "" || o.output == "" || (o.input == "") == (o.tokens == ""):
+		return fmt.Errorf("%w: give --vocab, --out, and --input or --input_tokens",
+			ErrOption)
+	case o.tokens != "" && o.source == "":
+		return fmt.Errorf("%w: give --input_vocab", ErrOption)
+	case o.maxBytes < 0 || (o.maxBytes > 0 && o.tokens == ""):
+		return fmt.Errorf("%w: max_bytes must be 0 or more, with --input_tokens",
+			ErrOption)
 	}
 
 	return nil
@@ -242,6 +327,7 @@ func Validate(o *Options) error {
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-28 12:00: the context (stop at the next step)
+//   - 2026-12-31 22:23: the documents of a token file (RunDocs)
 func Run(ctx context.Context, opt Options) error {
 	if err := Validate(&opt); err != nil {
 		return err
@@ -257,6 +343,10 @@ func Run(ctx context.Context, opt Options) error {
 			opt.vocab, vocab.Size(), MaxTokens)
 	}
 
+	if opt.tokens != "" {
+		return RunDocs(ctx, opt, vocab)
+	}
+
 	in, err := OpenInput(opt.input)
 	if err != nil {
 		return fmt.Errorf("encode: %w", err)
@@ -266,7 +356,46 @@ func Run(ctx context.Context, opt Options) error {
 		_ = in.Close()
 	}()
 
-	return Write(ctx, Job{vocab: vocab, in: in, out: nil, log: os.Stdout, opt: opt})
+	j := Job{vocab: vocab, in: in, docs: nil, bos: 0, out: nil, log: os.Stdout, opt: opt}
+
+	return Write(ctx, j)
+}
+
+// RunDocs encodes the documents of the token file opt.tokens again with vocab, with its start
+// token before each document. It gives ErrOption for a vocabulary without a start token.
+//
+// No benchmark: it opens the files; the work is in Encode (BenchmarkEncodeDocs).
+//
+// Revisions:
+//   - 2026-12-31 22:23: initial creation
+func RunDocs(ctx context.Context, opt Options, vocab *tokenizer.Vocab) error {
+	bos, ok := vocab.DocumentStart()
+	if !ok {
+		return fmt.Errorf("%w: %s has no start token", ErrOption, opt.vocab)
+	}
+
+	source, err := tokenizer.LoadVocab(opt.source)
+	if err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+
+	tokens, err := data.OpenTokens(opt.tokens)
+	if err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+
+	defer func() {
+		_ = tokens.Close()
+	}()
+
+	docs, err := NewDocReader(tokens, source, opt.maxBytes)
+	if err != nil {
+		return fmt.Errorf("encode: %s: %w", opt.source, err)
+	}
+
+	j := Job{vocab: vocab, in: nil, docs: docs, bos: bos, out: nil, log: os.Stdout, opt: opt}
+
+	return Write(ctx, j)
 }
 
 // OpenInput opens the text file; "-" is the standard input.
@@ -334,6 +463,7 @@ func Write(ctx context.Context, j Job) error {
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-28 11:00: a panic of a goroutine goes to the caller
 //   - 2026-12-28 12:00: the context (stop at the next step)
+//   - 2026-12-31 22:23: the documents of a token file (SplitDocs)
 func Encode(parent context.Context, j Job) (Stats, error) {
 	ctx, cancel := context.WithCancel(parent)
 	defer cancel()
@@ -350,7 +480,11 @@ func Encode(parent context.Context, j Job) (Stats, error) {
 		go j.Work(ctx, ins[w], outs[w], &slot)
 	}
 
-	go j.Split(ctx, ins, &slot)
+	if j.docs != nil {
+		go j.SplitDocs(ctx, ins, &slot)
+	} else {
+		go j.Split(ctx, ins, &slot)
+	}
 
 	s, err := j.Collect(outs)
 
@@ -372,6 +506,7 @@ func Encode(parent context.Context, j Job) (Stats, error) {
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-28 11:00: a panic goes to slot
+//   - 2026-12-31 22:24: Piece.docs
 func (j Job) Split(ctx context.Context, ins []chan Piece, slot *safe.Slot) {
 	defer func() {
 		for _, in := range ins {
@@ -385,7 +520,7 @@ func (j Job) Split(ctx context.Context, ins []chan Piece, slot *safe.Slot) {
 	for i := 0; ; i++ {
 		text, rest, err := NextPart(j.in, carry, j.opt.chunk)
 
-		p := Piece{text: text, raw: nil, size: len(text), tokens: 0, err: nil}
+		p := Piece{text: text, docs: nil, raw: nil, size: len(text), tokens: 0, err: nil}
 		if err != nil && !errors.Is(err, io.EOF) {
 			p.err = fmt.Errorf("read the text: %w", err)
 		}
@@ -416,6 +551,7 @@ func (j Job) Split(ctx context.Context, ins []chan Piece, slot *safe.Slot) {
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-28 11:00: a panic goes to slot
 //   - 2026-12-30 18:32: the NarrowU16 kernel (EncodePart)
+//   - 2026-12-31 22:23: the documents of a token file (EncodeDocs)
 func (j Job) Work(ctx context.Context, in <-chan Piece, out chan<- Piece, slot *safe.Slot) {
 	defer close(out)
 	defer slot.Catch()
@@ -423,7 +559,12 @@ func (j Job) Work(ctx context.Context, in <-chan Piece, out chan<- Piece, slot *
 	k := algo.AllKernels()[0]
 
 	for p := range in {
-		if p.err == nil {
+		switch {
+		case p.err != nil:
+		case p.docs != nil:
+			p.raw, p.tokens, p.size, p.err = j.EncodeDocs(k, p.docs)
+			p.docs = nil
+		default:
 			p.raw, p.tokens, p.err = EncodePart(k, j.vocab, p.text)
 			p.text = ""
 		}
@@ -551,18 +692,35 @@ func CutPoint(b []byte) int {
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-30 18:32: the NarrowU16 kernel
+//   - 2026-12-31 22:23: NarrowIDs
 func EncodePart(k *algo.Kernels, vocab *tokenizer.Vocab, text string) ([]byte, int, error) {
 	ids, err := vocab.Encode(text)
 	if err != nil {
 		return nil, 0, fmt.Errorf("encode: %w", err)
 	}
 
-	raw := make([]byte, TokenBytes*len(ids))
-	if !k.NarrowU16(raw, ids) {
-		return nil, 0, fmt.Errorf("%w: a token id is not a uint16", ErrRange)
+	raw, err := NarrowIDs(k, ids)
+	if err != nil {
+		return nil, 0, err
 	}
 
 	return raw, len(ids), nil
+}
+
+// NarrowIDs gives the token ids as uint16 values (the NarrowU16 kernel of k); an id out of
+// 0..65535 is ErrRange.
+//
+// Benchmark: BenchmarkEncode.
+//
+// Revisions:
+//   - 2026-12-31 22:23: initial creation (from EncodePart)
+func NarrowIDs(k *algo.Kernels, ids []int32) ([]byte, error) {
+	raw := make([]byte, TokenBytes*len(ids))
+	if !k.NarrowU16(raw, ids) {
+		return nil, fmt.Errorf("%w: a token id is not a uint16", ErrRange)
+	}
+
+	return raw, nil
 }
 
 // Speed gives the speed in MB/s.

@@ -114,7 +114,7 @@ nanogpt_go [--threads=N] [--kernels=NAME] [--int8] [--kv-q8] <command> [argument
 | `check <file> [<file> ...]` | Compares the Go model with the PyTorch results in the reference files. |
 | `bench [options]` | Measures the time of a training iteration. |
 | `tokens --input=FILE [options]` | Trains the tokenizers on a text and compares them. |
-| `encode --vocab=FILE --input=FILE --out=FILE [options]` | Changes a text file of any size into a token file. |
+| `encode --vocab=FILE --input=FILE --out=FILE [options]` | Changes a text file of any size into a token file. With `--input_tokens=FILE`, it encodes the documents of a token file again. |
 | `gguf --model=FILE [options]` | Writes a model file as a GGUF file for llama.cpp. With `--show=FILE`, it shows the keys and the tensors of a GGUF file. |
 | `prepare --dataset=NAME [options]` | Writes a data set (`train.bin`, `val.bin`) and its vocabulary file, as the `prepare.py` scripts of nanoGPT. |
 | `vocab --gpt2 \| --gpt4 \| --tokenizer=FILE [--out=FILE]` | Writes a vocabulary file (section 5.2). |
@@ -394,6 +394,31 @@ Then use `--dataset=owtfull_superbpe` with `train`.
 On our Jetson Orin Nano, `encode` does 82 MB/s with 6 goroutines, and 15.6 MB/s with one.
 The result is the same for each number of goroutines.
 A token file has uint16 values. Thus, the vocabulary can have at most 65,536 tokens.
+
+#### Encode the documents of a token file
+
+`encode` can also read the documents of a token file of another vocabulary, in place of a text file.
+In `train.bin` of `openwebtext`, the token `<|endoftext|>` of GPT-2 is between the documents.
+`encode` decodes each document with GPT-2 and encodes it again with the new vocabulary.
+Before each document, it puts the start token of the new vocabulary (for example `<|bos|>`).
+Thus, the training can use `--bos_bestfit=True` with the new data set. No text file and no Python script are necessary:
+
+```bash
+mkdir -p ../nanogpt/data/owt_ours
+for split in train val; do
+  ./nanogpt_go encode --vocab=vocab/owt_ours.bin --input_tokens=../nanogpt/data/openwebtext/$split.bin \
+    --out=../nanogpt/data/owt_ours/$split.bin
+done
+```
+
+- `--input_vocab=FILE` is the vocabulary of the token file. The default is `vocab/gpt2.bin`.
+- `--max_bytes=N` stops after the document that reaches N bytes of text. The default `0` encodes all documents.
+- The new vocabulary must have a start token. A vocabulary from `tokens --specials=nanogpt_go` has `<|bos|>`.
+
+With `--vocab=vocab/gpt2.bin`, the result is the input file with `<|endoftext|>` before each document in place of after it.
+For `val.bin` of `openwebtext` (4,419,819 tokens), all other tokens are the same as the tokens of tiktoken.
+On our Jetson Orin Nano, this command does 208 MB/s of text with 6 goroutines (1 GB of `train.bin`), and 41.8 MB/s with one.
+The numbers above (82 MB/s and 15.6 MB/s) are for text from `tools/export.py` through a pipe.
 
 ### 5.2 Use the vocabulary of a different model
 
