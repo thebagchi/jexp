@@ -37,6 +37,7 @@ import (
 //   - 2026-12-30 14:41: the commands prepare and vocab
 //   - 2026-12-30 15:01: the command weights
 //   - 2026-12-31 22:29: encode --input_tokens
+//   - 2026-12-31 23:48: encode --doc_sep and --out_dir
 const (
 	Usage = `usage: nanogpt_go [--threads=N] [--kernels=NAME] [--int8] [--kv-q8]
                   <command> [arguments]
@@ -71,6 +72,8 @@ commands:
   encode --vocab=FILE --input=FILE --out=FILE [options]
                               change a text file of any size into a token file
                               (--input_tokens=FILE: the documents of a token file;
+                              --doc_sep='\n\n': a start token for each document;
+                              --out_dir=DIR: train.bin and val.bin;
                               options: nanogpt_go encode -h)
   prepare --dataset=NAME [options]
                               write a data set (shakespeare_char, shakespeare,

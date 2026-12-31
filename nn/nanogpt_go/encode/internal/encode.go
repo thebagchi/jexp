@@ -15,7 +15,9 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"runtime"
+	"strconv"
 	"time"
 	"unicode/utf8"
 
@@ -75,12 +77,13 @@ const (
 	MegaByte = 1e6
 )
 
-// FileMode is the mode of the token file.
+// FileMode is the mode of the token file, DirMode the mode of the folder of out_dir.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 const (
 	FileMode = 0o644
+	DirMode  = 0o755
 )
 
 // ErrOption is the error for a value that is not correct; ErrRange for a token id that is
@@ -109,11 +112,15 @@ const (
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-31 22:23: the documents of a token file (tokens, source, maxBytes)
+//   - 2026-12-31 23:48: the documents of a text file (sep); train.bin and val.bin (outDir,
+//     valPart)
 type Options struct {
 	vocab, input, output string
 	tokens, source       string
+	sep, outDir          string
 	workers, chunk       int
 	maxBytes             int64
+	valPart              float64
 }
 
 // Piece is a part of the text and the result of its encoding.
@@ -121,9 +128,11 @@ type Options struct {
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-31 22:23: docs
+//   - 2026-12-31 23:48: cont
 type Piece struct {
 	text   string
 	docs   []Span // the documents of a token file, in place of text
+	cont   bool   // the text continues the last document of the last part (sep)
 	raw    []byte // the token ids, uint16 little-endian
 	size   int    // the bytes of the text
 	tokens int
@@ -144,6 +153,7 @@ type Stats struct {
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-31 22:23: the documents of a token file (docs, bos)
+//   - 2026-12-31 23:48: bos for the documents of a text file; NoStart without documents
 type Job struct {
 	vocab *tokenizer.Vocab
 	in    io.Reader
@@ -160,6 +170,7 @@ type Job struct {
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-31 22:23: the fields of NewDocOptions
+//   - 2026-12-31 23:48: the fields of WithDocSep and WithOutDir
 func NewOptions(vocab, input, output string) Options {
 	return Options{
 		vocab:    vocab,
@@ -167,9 +178,12 @@ func NewOptions(vocab, input, output string) Options {
 		output:   output,
 		tokens:   "",
 		source:   "",
+		sep:      "",
+		outDir:   "",
 		workers:  runtime.NumCPU(),
 		chunk:    DefChunk,
 		maxBytes: 0,
+		valPart:  0,
 	}
 }
 
@@ -204,6 +218,31 @@ func (o Options) WithSource(vocab string) Options {
 //   - 2026-12-31 22:23: initial creation
 func (o Options) WithMaxBytes(n int64) Options {
 	o.maxBytes = n
+
+	return o
+}
+
+// WithDocSep gives o set to read the text file as documents that end with the separator sep
+// (for example "\n\n"): the start token of the vocabulary before each document, the
+// separators left out, the text of a special token as text (EncodeOrdinary). "" (the default)
+// encodes the text as one text, with the special tokens of their texts (Encode).
+//
+// Revisions:
+//   - 2026-12-31 23:48: initial creation
+func (o Options) WithDocSep(sep string) Options {
+	o.sep = sep
+
+	return o
+}
+
+// WithOutDir gives o set to write a data set in the folder dir, in place of the output file:
+// dir/train.bin, and the last part (about valPart of the tokens, from the start of a document
+// if the input has documents) in dir/val.bin, as the data sets of prepare.
+//
+// Revisions:
+//   - 2026-12-31 23:48: initial creation
+func (o Options) WithOutDir(dir string, valPart float64) Options {
+	o.outDir, o.valPart = dir, valPart
 
 	return o
 }
@@ -248,6 +287,7 @@ func RunArgs(ctx context.Context, args []string) error {
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-31 22:23: --input_tokens, --input_vocab and --max_bytes
+//   - 2026-12-31 23:48: --doc_sep, --out_dir and --val_part (ParseOut)
 func ParseOptions(args []string) (Options, error) {
 	fs := flag.NewFlagSet("encode", flag.ContinueOnError)
 
@@ -257,7 +297,10 @@ func ParseOptions(args []string) (Options, error) {
 		tokens   = fs.String("input_tokens", "", "or a token file: encode its documents")
 		source   = fs.String("input_vocab", tokenizer.VocabPath("", ""), "its vocabulary")
 		maxBytes = fs.Int64("max_bytes", 0, "input_tokens: bytes of text (0: all)")
-		output   = fs.String("out", "", "token file to write (necessary)")
+		output   = fs.String("out", "", "token file to write (or --out_dir)")
+		outDir   = fs.String("out_dir", "", "or a folder: write train.bin and val.bin")
+		valPart  = fs.Float64("val_part", DefValPart, "out_dir: the part of val.bin")
+		sep      = fs.String("doc_sep", "", `input: the end of a document, as "\n\n"`)
 		workers  = fs.Int("workers", runtime.NumCPU(), "goroutines")
 		chunk    = fs.Int("chunk_bytes", DefChunk, "bytes of text in one part")
 	)
@@ -276,7 +319,50 @@ func ParseOptions(args []string) (Options, error) {
 		opt.input = *input // Validate rejects both inputs
 	}
 
-	return opt.WithWorkers(*workers).WithChunk(*chunk).WithMaxBytes(*maxBytes), nil
+	opt = opt.WithWorkers(*workers).WithChunk(*chunk).WithMaxBytes(*maxBytes)
+
+	return ParseOut(fs, opt, *sep, ParsedOut{dir: *outDir, valPart: *valPart})
+}
+
+// ParsedOut are the values of --out_dir and --val_part for ParseOut.
+//
+// Revisions:
+//   - 2026-12-31 23:48: initial creation
+type ParsedOut struct {
+	dir     string
+	valPart float64
+}
+
+// ParseOut adds the separator (with the escapes of Go, as \n) and the folder of the data set
+// to opt. It gives ErrOption for a separator with a wrong escape, and for --val_part without
+// --out_dir.
+//
+// No benchmark: it reads three options.
+//
+// Revisions:
+//   - 2026-12-31 23:48: initial creation
+func ParseOut(fs *flag.FlagSet, opt Options, sep string, out ParsedOut) (Options, error) {
+	text, err := strconv.Unquote(`"` + sep + `"`)
+	if err != nil {
+		return Options{}, fmt.Errorf("%w: doc_sep %q: %w", ErrOption, sep, err)
+	}
+
+	valSet := false
+
+	fs.Visit(func(f *flag.Flag) {
+		valSet = valSet || f.Name == "val_part"
+	})
+
+	if valSet && out.dir == "" {
+		return Options{}, fmt.Errorf("%w: give --val_part with --out_dir", ErrOption)
+	}
+
+	opt = opt.WithDocSep(text)
+	if out.dir != "" {
+		opt = opt.WithOutDir(out.dir, out.valPart)
+	}
+
+	return opt, nil
 }
 
 // Validate checks the options.
@@ -284,8 +370,13 @@ func ParseOptions(args []string) (Options, error) {
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-31 22:23: one input: a text file or a token file (ValidateInput)
+//   - 2026-12-31 23:48: the output file or folder (ValidateOutput)
 func Validate(o *Options) error {
 	if err := ValidateInput(o); err != nil {
+		return err
+	}
+
+	if err := ValidateOutput(o); err != nil {
 		return err
 	}
 
@@ -305,16 +396,35 @@ func Validate(o *Options) error {
 //
 // Revisions:
 //   - 2026-12-31 22:30: initial creation (from Validate)
+//   - 2026-12-31 23:48: doc_sep only with a text file
 func ValidateInput(o *Options) error {
 	switch {
-	case o.vocab == "" || o.output == "" || (o.input == "") == (o.tokens == ""):
-		return fmt.Errorf("%w: give --vocab, --out, and --input or --input_tokens",
+	case o.vocab == "" || (o.input == "") == (o.tokens == ""):
+		return fmt.Errorf("%w: give --vocab, and --input or --input_tokens", ErrOption)
+	case o.sep != "" && o.tokens != "":
+		return fmt.Errorf("%w: doc_sep is for --input; a token file has its documents",
 			ErrOption)
 	case o.tokens != "" && o.source == "":
 		return fmt.Errorf("%w: give --input_vocab", ErrOption)
 	case o.maxBytes < 0 || (o.maxBytes > 0 && o.tokens == ""):
 		return fmt.Errorf("%w: max_bytes must be 0 or more, with --input_tokens",
 			ErrOption)
+	}
+
+	return nil
+}
+
+// ValidateOutput checks the output: one token file, or one folder with a part of val.bin of
+// more than 0 and less than 1.
+//
+// Revisions:
+//   - 2026-12-31 23:48: initial creation
+func ValidateOutput(o *Options) error {
+	switch {
+	case (o.output == "") == (o.outDir == ""):
+		return fmt.Errorf("%w: give --out or --out_dir", ErrOption)
+	case o.outDir != "" && (o.valPart <= 0 || o.valPart >= 1):
+		return fmt.Errorf("%w: val_part must be more than 0 and less than 1", ErrOption)
 	}
 
 	return nil
@@ -328,9 +438,18 @@ func ValidateInput(o *Options) error {
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-28 12:00: the context (stop at the next step)
 //   - 2026-12-31 22:23: the documents of a token file (RunDocs)
+//   - 2026-12-31 23:48: the documents of a text file (doc_sep), the folder of a data set (out_dir)
 func Run(ctx context.Context, opt Options) error {
 	if err := Validate(&opt); err != nil {
 		return err
+	}
+
+	if opt.outDir != "" {
+		if err := os.MkdirAll(opt.outDir, DirMode); err != nil {
+			return fmt.Errorf("encode: %w", err)
+		}
+
+		opt.output = filepath.Join(opt.outDir, TrainFile)
 	}
 
 	vocab, err := tokenizer.LoadVocab(opt.vocab)
@@ -356,7 +475,17 @@ func Run(ctx context.Context, opt Options) error {
 		_ = in.Close()
 	}()
 
-	j := Job{vocab: vocab, in: in, docs: nil, bos: 0, out: nil, log: os.Stdout, opt: opt}
+	j := Job{vocab: vocab, in: in, docs: nil, bos: NoStart, out: nil, log: os.Stdout, opt: opt}
+
+	if opt.sep != "" {
+		bos, ok := vocab.DocumentStart()
+		if !ok {
+			return fmt.Errorf("%w: %s has no start token for doc_sep", ErrOption,
+				opt.vocab)
+		}
+
+		j.bos = bos
+	}
 
 	return Write(ctx, j)
 }
@@ -422,6 +551,7 @@ func OpenInput(path string) (io.ReadCloser, error) {
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-28 08:00: the file through a temporary file (fileio)
 //   - 2026-12-28 12:00: the context (stop at the next step)
+//   - 2026-12-31 23:48: val.bin of out_dir (WriteVal)
 func Write(ctx context.Context, j Job) error {
 	var (
 		start = time.Now()
@@ -446,6 +576,34 @@ func Write(ctx context.Context, j Job) error {
 	_, err = fmt.Fprintf(j.log, "wrote %s: %d tokens, %d bytes of text, %.3f bytes per "+
 		"token, %.1f MB/s\n", j.opt.output, s.tokens, s.bytes,
 		float64(s.bytes)/float64(max(1, s.tokens)), Speed(s.bytes, time.Since(start)))
+	if err != nil {
+		return fmt.Errorf("encode: write the log: %w", err)
+	}
+
+	return j.WriteVal()
+}
+
+// WriteVal moves the last part of train.bin into val.bin (SplitVal) for out_dir, from a start
+// token if the input has documents, and writes the tokens of the two files.
+//
+// No benchmark: one SplitVal.
+//
+// Revisions:
+//   - 2026-12-31 23:48: initial creation
+func (j Job) WriteVal() error {
+	if j.opt.outDir == "" {
+		return nil
+	}
+
+	val := filepath.Join(j.opt.outDir, ValFile)
+
+	train, n, err := SplitVal(j.opt.output, val, j.opt.valPart, j.bos)
+	if err != nil {
+		return fmt.Errorf("encode: %w", err)
+	}
+
+	_, err = fmt.Fprintf(j.log, "split: %s %d tokens, %s %d tokens\n", j.opt.output, train,
+		val, n)
 	if err != nil {
 		return fmt.Errorf("encode: write the log: %w", err)
 	}
@@ -507,6 +665,7 @@ func Encode(parent context.Context, j Job) (Stats, error) {
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-28 11:00: a panic goes to slot
 //   - 2026-12-31 22:24: Piece.docs
+//   - 2026-12-31 23:48: the parts of documents (NextDocPart, Piece.cont)
 func (j Job) Split(ctx context.Context, ins []chan Piece, slot *safe.Slot) {
 	defer func() {
 		for _, in := range ins {
@@ -515,12 +674,25 @@ func (j Job) Split(ctx context.Context, ins []chan Piece, slot *safe.Slot) {
 	}()
 	defer slot.Catch()
 
-	var carry []byte
+	var (
+		carry []byte
+		cont  bool
+	)
 
 	for i := 0; ; i++ {
-		text, rest, err := NextPart(j.in, carry, j.opt.chunk)
+		text, rest, ends, err := j.NextPart(carry)
 
-		p := Piece{text: text, docs: nil, raw: nil, size: len(text), tokens: 0, err: nil}
+		p := Piece{
+			text:   text,
+			docs:   nil,
+			cont:   cont,
+			raw:    nil,
+			size:   len(text),
+			tokens: 0,
+			err:    nil,
+		}
+		cont = !ends
+
 		if err != nil && !errors.Is(err, io.EOF) {
 			p.err = fmt.Errorf("read the text: %w", err)
 		}
@@ -541,6 +713,23 @@ func (j Job) Split(ctx context.Context, ins []chan Piece, slot *safe.Slot) {
 	}
 }
 
+// NextPart reads the next part of the text for Split: NextDocPart with doc_sep, else NextPart
+// (a part that does not end a document only with doc_sep).
+//
+// No benchmark: one call; BenchmarkEncode measures the parts.
+//
+// Revisions:
+//   - 2026-12-31 23:48: initial creation
+func (j Job) NextPart(carry []byte) (string, []byte, bool, error) {
+	if j.opt.sep != "" {
+		return NextDocPart(j.in, carry, j.opt.chunk, j.opt.sep)
+	}
+
+	text, rest, err := NextPart(j.in, carry, j.opt.chunk)
+
+	return text, rest, true, err
+}
+
 // Work encodes the parts of one goroutine, in their order. slot gets a panic before out
 // ends.
 //
@@ -552,6 +741,7 @@ func (j Job) Split(ctx context.Context, ins []chan Piece, slot *safe.Slot) {
 //   - 2026-12-28 11:00: a panic goes to slot
 //   - 2026-12-30 18:32: the NarrowU16 kernel (EncodePart)
 //   - 2026-12-31 22:23: the documents of a token file (EncodeDocs)
+//   - 2026-12-31 23:48: the documents of a text file (EncodeText)
 func (j Job) Work(ctx context.Context, in <-chan Piece, out chan<- Piece, slot *safe.Slot) {
 	defer close(out)
 	defer slot.Catch()
@@ -564,6 +754,9 @@ func (j Job) Work(ctx context.Context, in <-chan Piece, out chan<- Piece, slot *
 		case p.docs != nil:
 			p.raw, p.tokens, p.size, p.err = j.EncodeDocs(k, p.docs)
 			p.docs = nil
+		case j.opt.sep != "":
+			p.raw, p.tokens, p.err = j.EncodeText(k, p)
+			p.text = ""
 		default:
 			p.raw, p.tokens, p.err = EncodePart(k, j.vocab, p.text)
 			p.text = ""
@@ -636,19 +829,11 @@ func (j Job) Progress(s Stats, d time.Duration) {
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-29 21:30: the tokens at a cut (on purpose)
+//   - 2026-12-31 23:48: the read in ReadPart
 func NextPart(r io.Reader, carry []byte, size int) (string, []byte, error) {
-	buf := make([]byte, len(carry)+size)
-	copy(buf, carry)
-
-	n, err := io.ReadFull(r, buf[len(carry):])
-	buf = buf[:len(carry)+n]
-
-	if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
-		return string(buf), nil, io.EOF
-	}
-
+	buf, err := ReadPart(r, carry, size)
 	if err != nil {
-		return "", nil, fmt.Errorf("read: %w", err)
+		return string(buf), nil, err
 	}
 
 	cut := CutPoint(buf)

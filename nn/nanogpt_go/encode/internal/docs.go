@@ -147,7 +147,7 @@ func (r *DocReader) TextBytes(doc Span) (int64, error) {
 //   - 2026-12-31 22:23: initial creation
 func (r *DocReader) NextPart(size int) (Piece, bool) {
 	var (
-		p = Piece{text: "", docs: nil, raw: nil, size: 0, tokens: 0, err: nil}
+		p = Piece{text: "", docs: nil, cont: false, raw: nil, size: 0, tokens: 0, err: nil}
 		n = 0
 	)
 

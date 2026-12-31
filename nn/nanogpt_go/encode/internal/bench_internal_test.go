@@ -176,3 +176,57 @@ func BenchmarkEncodeDocs(b *testing.B) {
 		})
 	}
 }
+
+// BenchSep is the separator of the documents of BenchmarkEncodeText: a line that is not in
+// readme.txt.
+//
+// Revisions:
+//   - 2026-12-31 23:48: initial creation
+const (
+	BenchSep = "\n<doc>\n"
+)
+
+// BenchmarkEncodeText measures Encode of a text of documents (BenchDocs of BenchCopies copies
+// of readme.txt, BenchSep between them) with the GPT-2 vocabulary, with 1 goroutine and with
+// one for each CPU: DocCut, EncodeText. The bytes are the bytes of the text. It needs
+// vocab/gpt2.bin.
+//
+// Revisions:
+//   - 2026-12-31 23:48: initial creation
+func BenchmarkEncodeText(b *testing.B) {
+	vocab, err := tokenizer.LoadVocab(filepath.Join("..", "..", "vocab", "gpt2.bin"))
+	if err != nil {
+		b.Skip(err)
+	}
+
+	var (
+		copies = strings.Repeat(ReadmeText(b)+"\n\n", BenchCopies)
+		text   = strings.Join(BenchDocs(copies), BenchSep)
+		eot, _ = vocab.DocumentStart()
+	)
+
+	for _, workers := range []int{1, runtime.NumCPU()} {
+		b.Run("workers="+strconv.Itoa(workers), func(b *testing.B) {
+			opt := NewOptions("", "", "").WithWorkers(workers).WithChunk(BenchChunk).
+				WithDocSep(BenchSep)
+
+			b.SetBytes(int64(len(text)))
+
+			for b.Loop() {
+				j := Job{
+					vocab: vocab,
+					in:    strings.NewReader(text),
+					docs:  nil,
+					bos:   eot,
+					out:   io.Discard,
+					log:   io.Discard,
+					opt:   opt,
+				}
+
+				if _, err := Encode(b.Context(), j); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}

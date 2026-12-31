@@ -233,6 +233,7 @@ func TestWorkPanic(t *testing.T) {
 		piece = Piece{
 			text:   "some text",
 			docs:   nil,
+			cont:   false,
 			raw:    nil,
 			size:   len("some text"),
 			tokens: 0,

@@ -14,6 +14,8 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 	"time"
 	"unicode/utf8"
 
@@ -107,11 +109,13 @@ var (
 //   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 //   - 2026-12-31 17:38: the special tokens of a family (WithSpecials)
+//   - 2026-12-31 23:46: only some tokenizers (WithKinds)
 type Options struct {
 	input, save, dataRoot string
 	vocabSize, maxBytes   int
 	transition, threads   int
 	specials              tokenizer.Family
+	kinds                 []string
 }
 
 // NewOptions gives the options to compare the tokenizers on a text file, with vocabSize
@@ -122,6 +126,7 @@ type Options struct {
 //   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 //   - 2026-12-31 17:38: the special tokens of a family (WithSpecials)
+//   - 2026-12-31 23:46: all tokenizers (WithKinds)
 func NewOptions(input string, vocabSize int) Options {
 	return Options{
 		input:      input,
@@ -132,6 +137,7 @@ func NewOptions(input string, vocabSize int) Options {
 		transition: 0,
 		threads:    0,
 		specials:   "",
+		kinds:      nil,
 	}
 }
 
@@ -167,6 +173,57 @@ func (o Options) WithSpecials(f tokenizer.Family) Options {
 	o.specials = f
 
 	return o
+}
+
+// WithKinds gives o set to train only the tokenizers with these names of Methods (for example
+// "bytebpe"), in the order of Methods; no name (the default) trains all of them. Validate
+// gives ErrOption for a name that is not in Methods.
+//
+// Revisions:
+//   - 2026-12-31 23:46: initial creation
+func (o Options) WithKinds(names ...string) Options {
+	o.kinds = slices.Clone(names)
+
+	return o
+}
+
+// Selected gives the methods of opt: all of Methods, or the ones of WithKinds.
+//
+// No benchmark: a loop over the 8 methods, not over data.
+//
+// Revisions:
+//   - 2026-12-31 23:46: initial creation
+func Selected(opt Options) []Method {
+	all := Methods()
+	if len(opt.kinds) == 0 {
+		return all
+	}
+
+	return slices.DeleteFunc(all, func(m Method) bool {
+		return !slices.Contains(opt.kinds, m.name)
+	})
+}
+
+// CheckKinds gives ErrOption for a name of WithKinds that is not a method of Methods.
+//
+// No benchmark: a loop over the names and the 8 methods, not over data.
+//
+// Revisions:
+//   - 2026-12-31 23:46: initial creation
+func CheckKinds(names []string) error {
+	known := make([]string, 0, len(Methods()))
+	for _, m := range Methods() {
+		known = append(known, m.name)
+	}
+
+	for _, name := range names {
+		if !slices.Contains(known, name) {
+			return fmt.Errorf("%w: unknown tokenizer %q (%s)", ErrOption, name,
+				strings.Join(known, ", "))
+		}
+	}
+
+	return nil
 }
 
 // WithMaxBytes gives o set to use only the first n bytes of the text. The default is
@@ -269,7 +326,12 @@ func Run(ctx context.Context, opt Options) error {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
+//   - 2026-12-31 23:46: the names of WithKinds (CheckKinds)
 func Validate(opt *Options) error {
+	if err := CheckKinds(opt.kinds); err != nil {
+		return err
+	}
+
 	switch {
 	case opt.input == "":
 		return fmt.Errorf("%w: give --input=FILE", ErrOption)
@@ -291,6 +353,7 @@ func Validate(opt *Options) error {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
 //   - 2026-12-31 17:38: the option specials
+//   - 2026-12-31 23:46: the option kinds
 func ParseOptions(args []string) (Options, error) {
 	fs := flag.NewFlagSet("tokens", flag.ContinueOnError)
 
@@ -302,6 +365,7 @@ func ParseOptions(args []string) (Options, error) {
 		save      = fs.String("save", "", "write the data sets <save>_<tokenizer>")
 		dataRoot  = fs.String("data_root", DefDataRoot, "folder of the data sets")
 		specials  = fs.String("specials", "", "special tokens of a family (nanogpt_go)")
+		kinds     = fs.String("kinds", "", "only these tokenizers (bytebpe,gpt4bpe,...)")
 	)
 
 	if err := fs.Parse(args); err != nil {
@@ -316,7 +380,22 @@ func ParseOptions(args []string) (Options, error) {
 		WithTransition(*stage1).
 		WithMaxBytes(*maxBytes).
 		WithSave(*save, *dataRoot).
-		WithSpecials(tokenizer.Family(*specials)), nil
+		WithSpecials(tokenizer.Family(*specials)).
+		WithKinds(SplitKinds(*kinds)...), nil
+}
+
+// SplitKinds gives the names of a comma-separated list; "" gives none.
+//
+// No benchmark: one split of a short option.
+//
+// Revisions:
+//   - 2026-12-31 23:46: initial creation
+func SplitKinds(list string) []string {
+	if list == "" {
+		return nil
+	}
+
+	return strings.Split(list, ",")
 }
 
 // CutText gives the first n bytes of a text, or less, so that it does not cut a character.
@@ -343,6 +422,7 @@ func CutText(text string, n int) string {
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-28 12:00: the context (stop at the next step)
 //   - 2026-12-31 17:38: a fixed size has room for the special tokens
+//   - 2026-12-31 23:46: only the tokenizers of WithKinds (Selected)
 func Compare(ctx context.Context, w io.Writer, opt Options, text string) error {
 	var (
 		train = CutText(text, len(text)-len(text)/ValPart)
@@ -355,7 +435,7 @@ func Compare(ctx context.Context, w io.Writer, opt Options, text string) error {
 		return fmt.Errorf("tokens: write: %w", err)
 	}
 
-	for _, m := range Methods() {
+	for _, m := range Selected(opt) {
 		if ctx.Err() != nil {
 			return fmt.Errorf("tokens: %w", context.Cause(ctx))
 		}

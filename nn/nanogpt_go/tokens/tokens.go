@@ -32,11 +32,13 @@ var (
 // Example:
 //
 //	opt := tokens.NewOptions("../nanogpt/data/shakespeare/input.txt", 1000).
-//		WithTransition(800).                // one-word tokens of SuperBPE
-//		WithMaxBytes(500_000).              // use this part of the text
-//		WithThreads(4).                     // goroutines of the training
-//		WithSave("shk", "../nanogpt/data")  // write the data sets shk_<tokenizer>
-//	if err := tokens.Run(opt); err != nil {
+//		WithTransition(800).                     // one-word tokens of SuperBPE
+//		WithMaxBytes(500_000).                   // use this part of the text
+//		WithThreads(4).                          // goroutines of the training
+//		WithKinds("bytebpe", "superbpe").        // only these tokenizers
+//		WithSpecials(tokenizer.FamilyNanogptGo). // <|bos|> and the chat tokens
+//		WithSave("shk", "../nanogpt/data")       // the data sets shk_<tokenizer>
+//	if err := tokens.Run(ctx, opt); err != nil {
 //		return err
 //	}
 //
@@ -44,6 +46,7 @@ var (
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
+//   - 2026-12-31 23:46: WithKinds and WithSpecials in the example
 func NewOptions(input string, vocabSize int) Options {
 	return internal.NewOptions(input, vocabSize)
 }

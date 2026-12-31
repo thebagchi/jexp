@@ -28,7 +28,9 @@ var (
 )
 
 // NewOptions gives the options to encode a text file into a token file with a vocabulary
-// file: one goroutine for each CPU, and parts of 4 MiB of text.
+// file: one goroutine for each CPU, and parts of 4 MiB of text. WithDocSep reads the text as
+// documents with a separator (the start token of the vocabulary before each one); WithOutDir
+// writes train.bin and val.bin in a folder in place of the output file ("").
 //
 // Example:
 //
@@ -36,12 +38,20 @@ var (
 //		"../nanogpt/data/owtfull_superbpe/train.bin").
 //		WithWorkers(6).       // goroutines
 //		WithChunk(8 << 20)    // bytes of text in one part
-//	if err := encode.Run(opt); err != nil {
+//	if err := encode.Run(ctx, opt); err != nil {
+//		return err
+//	}
+//
+//	docs := encode.NewOptions("vocab/my_bytebpe.bin", "my_text.txt", "").
+//		WithDocSep("\n\n").                           // an empty line ends a document
+//		WithOutDir("../nanogpt/data/my_text", 0.1)     // train.bin and 10% in val.bin
+//	if err := encode.Run(ctx, docs); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
+//   - 2026-12-31 23:48: WithDocSep and WithOutDir
 func NewOptions(vocab, input, output string) Options {
 	return internal.NewOptions(vocab, input, output)
 }

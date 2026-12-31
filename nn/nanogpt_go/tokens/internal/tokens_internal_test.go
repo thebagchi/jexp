@@ -5,6 +5,8 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -37,7 +39,7 @@ func TestCompare(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if want := NewOptions("x", 400).WithSave("readme", "sets"); opt != want {
+	if want := NewOptions("x", 400).WithSave("readme", "sets"); !reflect.DeepEqual(opt, want) {
 		t.Errorf("options: got %+v, want %+v", opt, want)
 	}
 
@@ -135,7 +137,8 @@ func TestCompareSpecials(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if want := NewOptions("x", 400).WithSpecials(tokenizer.FamilyNanogptGo); opt != want {
+	want := NewOptions("x", 400).WithSpecials(tokenizer.FamilyNanogptGo)
+	if !reflect.DeepEqual(opt, want) {
 		t.Errorf("options: got %+v, want %+v", opt, want)
 	}
 
@@ -153,5 +156,52 @@ func TestCompareSpecials(t *testing.T) {
 	err = Compare(t.Context(), io.Discard, opt.WithSpecials("nope"), string(raw))
 	if !errors.Is(err, tokenizer.ErrTrain) {
 		t.Errorf("an unknown family: %v", err)
+	}
+}
+
+// TestCompareKinds checks the option kinds: only the named tokenizers, in the order of
+// Methods, and ErrOption for an unknown name.
+//
+// Revisions:
+//   - 2026-12-31 23:46: initial creation
+func TestCompareKinds(t *testing.T) {
+	t.Parallel()
+
+	opt, err := ParseOptions([]string{"--input=x", "--vocab_size=300", "--kinds=gpt4bpe,char"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := NewOptions("x", 300).WithKinds("gpt4bpe", "char")
+	if !reflect.DeepEqual(opt, want) {
+		t.Errorf("options: got %+v, want %+v", opt, want)
+	}
+
+	var (
+		out  strings.Builder
+		text = strings.Repeat("a cat sat on the mat. ", 200)
+	)
+
+	if err := Compare(t.Context(), &out, opt, text); err != nil {
+		t.Fatal(err)
+	}
+
+	var (
+		_, table, _ = strings.Cut(out.String(), Title)
+		names       []string
+	)
+
+	for line := range strings.Lines(table) {
+		if name, _, ok := strings.Cut(line, " "); ok {
+			names = append(names, name)
+		}
+	}
+
+	if want := []string{"char", "gpt4bpe"}; !slices.Equal(names, want) {
+		t.Errorf("tokenizers %v, want %v:\n%s", names, want, out.String())
+	}
+
+	if err := Validate(new(opt.WithKinds("bytebpe", "nope"))); !errors.Is(err, ErrOption) {
+		t.Errorf("an unknown name: %v, want ErrOption", err)
 	}
 }
