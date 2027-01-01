@@ -558,6 +558,11 @@ For example, `tokens.Options` has `WithKinds`, `WithSpecials` and `WithSave`, an
    To give token ids in place of text, use `--start_ids`, for example `--start_ids=15496,11`.
    On our Jetson Orin Nano, 3 samples of 200 tokens take approximately 135 seconds.
 
+   `--top_k` (default 200) keeps only the most probable tokens for each new token.
+   `--top_p` then keeps the smallest set of the most probable tokens that has a sum of at least `top_p` of the probability, as `top_p` of Hugging Face `transformers`.
+   It always keeps one token or more. The default 1 keeps all tokens.
+   On our Jetson Orin Nano, `--top_p=0.9` adds approximately 0.7 ms to each token with `--top_k=0`, and no measurable time with `--top_k=200`.
+
 CAUTION: Training of GPT-2 124M with batch 8 and block 1024 needs more than 15 GB (14.3 GiB) of memory.
 A device with 8 GB of memory can only evaluate the model and write text with it.
 

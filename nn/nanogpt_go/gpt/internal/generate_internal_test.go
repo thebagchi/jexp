@@ -1,6 +1,7 @@
 package internal
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"math"
@@ -509,4 +510,192 @@ func TestGenerateStop(t *testing.T) {
 	if ids := must.Get(m.Generate(prompt, opt.WithStop(nil))).Of(t); len(ids) != 7 {
 		t.Errorf("%d ids without a stop, want 7", len(ids))
 	}
+}
+
+// RefTopP gives the tokens that TopPLogitsWarper of transformers keeps for the probabilities
+// p (not normalized) and top p: in ascending order, a token is removed when the running sum
+// of the normalized probabilities is at most 1 - topP; the largest one is always kept.
+//
+// No benchmark: a test reference.
+//
+// Revisions:
+//   - 2027-01-01 08:17: initial creation
+func RefTopP(p []float64, topP float64) []bool {
+	var (
+		order = make([]int, len(p))
+		keep  = make([]bool, len(p))
+		total float64
+		cum   float64
+	)
+
+	for i, v := range p {
+		order[i] = i
+		total += v
+	}
+
+	slices.SortStableFunc(order, func(a, b int) int {
+		return cmp.Compare(p[a], p[b])
+	})
+
+	for j, i := range order {
+		cum += p[i] / total
+		keep[i] = p[i] > 0 && (cum > 1-topP || j == len(order)-1)
+	}
+
+	return keep
+}
+
+// TestNucleusLimit compares KeepNucleus in float64 and float32 with RefTopP for random
+// probabilities (no two the same) of 1 to 50,257 tokens and 6 values of top p: the same
+// kept tokens, and the sum of the kept probabilities.
+//
+// Revisions:
+//   - 2027-01-01 08:17: initial creation
+func TestNucleusLimit(t *testing.T) {
+	t.Parallel()
+
+	rng := rand.New(rand.NewPCG(31, 32))
+
+	for _, n := range []int{1, 2, 16, 17, 100, 5000, 50257} {
+		p := make([]float64, n)
+		for i := range p {
+			p[i] = math.Exp(rng.NormFloat64() * 3)
+		}
+
+		for _, topP := range []float64{1e-9, 0.1, 0.5, 0.9, 0.999, 1} {
+			CheckNucleus(t, p, topP)
+		}
+	}
+}
+
+// CheckNucleus checks KeepNucleus of p (float64, and float32 if the float32 values stay
+// different) for top p against RefTopP (TestNucleusLimit).
+//
+// Revisions:
+//   - 2027-01-01 08:17: initial creation
+func CheckNucleus(t *testing.T, p []float64, topP float64) {
+	t.Helper()
+
+	var (
+		want = RefTopP(p, topP)
+		got  = slices.Clone(p)
+		buf  []float64
+		sum  = KeepNucleus(got, &buf, SumOf(p), topP)
+		kept float64
+	)
+
+	for i, v := range got {
+		if (v > 0) != want[i] {
+			t.Fatalf("n %d, top p %g: token %d kept %v", len(p), topP, i, v > 0)
+		}
+
+		kept += v
+	}
+
+	if sum != kept {
+		t.Errorf("n %d, top p %g: sum %g, want %g", len(p), topP, sum, kept)
+	}
+
+	var (
+		got4 = make([]float32, len(p))
+		ref4 = make([]float64, len(p))
+		buf4 []float32
+	)
+
+	for i, v := range p {
+		got4[i] = float32(v)
+		ref4[i] = float64(got4[i])
+	}
+
+	want = RefTopP(ref4, topP)
+	KeepNucleus(got4, &buf4, SumOf(got4), topP)
+
+	for i, v := range got4 {
+		if (v > 0) != want[i] {
+			t.Fatalf("float32 n %d, top p %g: token %d kept %v", len(p), topP, i,
+				v > 0)
+		}
+	}
+}
+
+// TestSampleTopP draws 300 tokens with top p 0.5 for top k 200, top k 0 (DrawAll) and top k
+// 0 with WithExactDraw (DrawAllExact): each token must be one that RefTopP keeps after top k,
+// and top p 1 must give the tokens of the draw without top p.
+//
+// Revisions:
+//   - 2027-01-01 08:17: initial creation
+func TestSampleTopP(t *testing.T) {
+	t.Parallel()
+
+	var (
+		rng    = rand.New(rand.NewPCG(33, 34))
+		n      = 4007
+		logits = make([]float32, n)
+	)
+
+	for i := range logits {
+		logits[i] = float32(rng.NormFloat64() * 2)
+	}
+
+	for _, c := range []struct {
+		k     int
+		exact bool
+	}{{200, false}, {0, false}, {0, true}} {
+		var (
+			opt = NewGenerateOptions(rand.New(rand.NewPCG(1, 2))).WithTopK(c.k).
+				WithExactDraw(c.exact)
+			keep = RefTopP(TopKProbs(logits, c.k, DefTemperature), 0.5)
+			s    = NewSampler(c.k, n, algo.AllKernels()[0])
+			off  = NewSampler(c.k, n, algo.AllKernels()[0])
+			one  = opt.WithTopP(1)
+			half = opt.WithTopP(0.5)
+		)
+
+		for range 300 {
+			if id := s.SampleToken(logits, half); !keep[id] {
+				t.Fatalf("k %d, exact %v: token %d is not in the nucleus",
+					c.k, c.exact, id)
+			}
+		}
+
+		ref := rand.New(rand.NewPCG(5, 6))
+		one.rng, opt.rng = rand.New(rand.NewPCG(5, 6)), ref
+
+		for range 50 {
+			a, b := off.SampleToken(logits, one), s.SampleToken(logits, opt)
+			if a != b {
+				t.Fatalf("k %d, exact %v: top p 1 gives %d, no top p %d",
+					c.k, c.exact, a, b)
+			}
+		}
+	}
+}
+
+// TopKProbs gives the probabilities (not normalized) of the tokens that top k keeps for the
+// logits and the temperature: e^(logit/temp - max), 0 for the other tokens (TestSampleTopP).
+//
+// No benchmark: a test reference.
+//
+// Revisions:
+//   - 2027-01-01 08:17: initial creation
+func TopKProbs(logits []float32, k int, temp float64) []float64 {
+	var (
+		p      = make([]float64, len(logits))
+		sorted = slices.Clone(logits)
+		limit  = float32(math.Inf(-1))
+		top    = float64(slices.Max(logits)) / temp
+	)
+
+	if k > 0 && k < len(logits) {
+		slices.Sort(sorted)
+		limit = sorted[len(sorted)-k]
+	}
+
+	for i, v := range logits {
+		if v >= limit {
+			p[i] = math.Exp(float64(v)/temp - top)
+		}
+	}
+
+	return p
 }

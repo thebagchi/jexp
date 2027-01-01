@@ -42,15 +42,18 @@ func BenchInfo() Info {
 }
 
 // BenchLR is the learning rate of BenchmarkUpdate, BenchClip the gradient norm of
-// BenchmarkClipGradNorm, BenchNew the tokens of BenchmarkGenerate and BenchTopK its top k.
+// BenchmarkClipGradNorm, BenchNew the tokens of BenchmarkGenerate and BenchTopK its top k;
+// BenchTopP is the top p of BenchmarkSampleTopP.
 //
 // Revisions:
 //   - 2026-12-19 21:41: initial creation
+//   - 2027-01-01 08:17: BenchTopP
 const (
 	BenchLR   = 3e-4
 	BenchClip = 1.0
 	BenchNew  = 16
 	BenchTopK = 200
+	BenchTopP = 0.9
 )
 
 // BenchModel is a model of the benchmarks and the shape of its batch.
@@ -383,6 +386,41 @@ func BenchmarkSampleAllExact(b *testing.B) {
 
 	for b.Loop() {
 		_ = sampler.SampleToken(logits, opt)
+	}
+}
+
+// BenchmarkSampleTopP measures SampleToken with top p 0.9 (KeepNucleus) after top k 200,
+// top k 0 (DrawAll) and top k 0 with WithExactDraw (DrawAllExact), for the logits of the
+// GPT-2 vocabulary; BenchmarkSampleToken, BenchmarkSampleAll and BenchmarkSampleAllExact are
+// the same without top p.
+//
+// Revisions:
+//   - 2027-01-01 08:17: initial creation
+func BenchmarkSampleTopP(b *testing.B) {
+	for _, c := range []struct {
+		name  string
+		k     int
+		exact bool
+	}{{"k200", BenchTopK, false}, {"all", 0, false}, {"exact", 0, true}} {
+		b.Run(c.name, func(b *testing.B) {
+			var (
+				rng    = rand.New(rand.NewPCG(1, 2))
+				logits = make([]float32, BenchV)
+				opt    = NewGenerateOptions(rng).WithTopK(c.k).
+					WithExactDraw(c.exact).WithTopP(BenchTopP)
+				sampler = NewSampler(c.k, BenchV, algo.AllKernels()[0])
+			)
+
+			for i := range logits {
+				logits[i] = float32(rng.NormFloat64())
+			}
+
+			b.SetBytes(int64(BenchV * BytesPerFloat))
+
+			for b.Loop() {
+				_ = sampler.SampleToken(logits, opt)
+			}
+		})
 	}
 }
 

@@ -2,6 +2,7 @@ package internal
 
 import (
 	"errors"
+	"math"
 	"math/rand/v2"
 	"path/filepath"
 	"slices"
@@ -52,6 +53,7 @@ type Misuse struct {
 //
 // Revisions:
 //   - 2026-12-28 08:30: initial creation
+//   - 2027-01-01 08:17: top p
 func MisuseCases(tb testing.TB, m *GPT, x []int32, opt GenerateOptions) []Misuse {
 	tb.Helper()
 
@@ -78,6 +80,9 @@ func MisuseCases(tb testing.TB, m *GPT, x []int32, opt GenerateOptions) []Misuse
 	_, noRng := m.Generate(x, bare)
 	_, temp := m.Generate(x, opt.WithTemperature(0))
 	_, topK := m.Generate(x, opt.WithTopK(-1))
+	_, topP0 := m.Generate(x, opt.WithTopP(0))
+	_, topP2 := m.Generate(x, opt.WithTopP(1.5))
+	_, topPNaN := m.Generate(x, opt.WithTopP(math.NaN()))
 
 	m.Eval()
 	must.Get(m.Forward(x, x, 1, len(x))).Of(tb)
@@ -102,6 +107,9 @@ func MisuseCases(tb testing.TB, m *GPT, x []int32, opt GenerateOptions) []Misuse
 		{"options without a random source", noRng, ErrInput},
 		{"temperature 0", temp, ErrInput},
 		{"top_k -1", topK, ErrInput},
+		{"top_p 0", topP0, ErrInput},
+		{"top_p 1.5", topP2, ErrInput},
+		{"top_p NaN", topPNaN, ErrInput},
 		{"ResetCache(0)", m.ResetCache(0), ErrInput},
 		{"Backward in eval mode", m.Backward(1), ErrState},
 	}

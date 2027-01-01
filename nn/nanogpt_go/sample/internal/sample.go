@@ -70,16 +70,18 @@ const (
 	Separator = "---------------"
 )
 
-// Default values of the options, as in sample.py.
+// Default values of the options, as in sample.py; DefaultTopP 1 keeps all tokens (no top p).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2027-01-01 08:29: top p (DefaultTopP)
 const (
 	DefaultPrompt      = "\n"
 	DefaultSamples     = 10
 	DefaultNewTokens   = 500
 	DefaultTemperature = 0.8
 	DefaultTopK        = 200
+	DefaultTopP        = 1.0
 	DefaultSeed        = 1337
 )
 
@@ -110,11 +112,12 @@ var (
 //   - 2026-12-28 05:00: the context shift (ctxShift)
 //   - 2027-01-01 00:10: the writer of the samples (log)
 //   - 2027-01-01 07:21: the progress values (prog)
+//   - 2027-01-01 08:29: top p (topP)
 type Options struct {
 	model, prompt, vocab           string
 	promptIDs                      []int32
 	numSamples, maxNewTokens, topK int
-	temperature                    float64
+	temperature, topP              float64
 	seed                           uint64
 	quant                          string
 	ctxSize                        int
@@ -133,6 +136,7 @@ type Options struct {
 //   - 2026-12-28 05:00: the context shift (ctxShift)
 //   - 2027-01-01 00:10: the samples on standard output
 //   - 2027-01-01 07:21: no progress values
+//   - 2027-01-01 08:29: no top p
 func NewOptions(model string) Options {
 	return Options{
 		model:        model,
@@ -143,6 +147,7 @@ func NewOptions(model string) Options {
 		maxNewTokens: DefaultNewTokens,
 		topK:         DefaultTopK,
 		temperature:  DefaultTemperature,
+		topP:         DefaultTopP,
 		seed:         DefaultSeed,
 		quant:        "",
 		ctxSize:      0,
@@ -223,6 +228,18 @@ func (o Options) WithTemperature(temperature float64) Options {
 //   - 2026-12-16 23:44: initial creation
 func (o Options) WithTopK(k int) Options {
 	o.topK = k
+
+	return o
+}
+
+// WithTopP gives o set to keep, after top k, the smallest set of the most probable tokens
+// with a sum of at least p of the probability (nucleus sampling, top_p of transformers).
+// p must be more than 0 and at most 1. The default 1 keeps all tokens.
+//
+// Revisions:
+//   - 2027-01-01 08:29: initial creation
+func (o Options) WithTopP(p float64) Options {
+	o.topP = p
 
 	return o
 }
@@ -351,6 +368,7 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 	gen := gpt.NewGenerateOptions(rand.New(rand.NewPCG(opt.seed, opt.seed))).
 		WithMaxNewTokens(opt.maxNewTokens).
 		WithTopK(opt.topK).
+		WithTopP(opt.topP).
 		WithTemperature(opt.temperature).
 		WithContext(opt.ctxSize).
 		WithShift(opt.ctxShift).
@@ -455,25 +473,35 @@ func ModelVocab(opt *Options, m *gpt.GPT, dataset string) (*tokenizer.Vocab, err
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-28 03:00: the size of the context (ctx_size)
 //   - 2027-01-01 00:10: the writer of the samples
+//   - 2027-01-01 08:29: top p
 func Validate(opt *Options) error {
 	switch {
 	case opt.log == nil:
 		return fmt.Errorf("%w: no writer: make the options with NewOptions", ErrOption)
 	case opt.temperature <= 0:
 		return fmt.Errorf("%w: temperature must be more than 0", ErrOption)
+	case !(opt.topP > 0 && opt.topP <= 1):
+		return fmt.Errorf("%w: top_p must be more than 0 and at most 1", ErrOption)
 	case opt.numSamples < 0 || opt.maxNewTokens < 0 || opt.topK < 0 || opt.ctxSize < 0:
 		return fmt.Errorf("%w: num_samples, max_new_tokens, top_k, ctx_size must be >= 0",
 			ErrOption)
 	}
 
-	if opt.quant != "" && opt.quant != QuantF32 {
-		if _, err := algo.ParseQKind(opt.quant); err != nil {
-			return fmt.Errorf(
-				"%w: quant %q (f32, q8_0, q4_0 or q1_0)",
-				ErrOption,
-				opt.quant,
-			)
-		}
+	return CheckQuant(opt.quant)
+}
+
+// CheckQuant gives ErrOption for a quant value that is not "", f32, q8_0, q4_0 or q1_0
+// (Validate).
+//
+// Revisions:
+//   - 2027-01-01 08:29: initial creation (from Validate)
+func CheckQuant(quant string) error {
+	if quant == "" || quant == QuantF32 {
+		return nil
+	}
+
+	if _, err := algo.ParseQKind(quant); err != nil {
+		return fmt.Errorf("%w: quant %q (f32, q8_0, q4_0 or q1_0)", ErrOption, quant)
 	}
 
 	return nil
@@ -509,6 +537,7 @@ func QuantizeModel(m *gpt.GPT, quant string) error {
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-28 03:00: the size of the context (ctx_size)
 //   - 2026-12-28 05:00: the flags in one var block, the context shift (ctx_shift)
+//   - 2027-01-01 08:29: top p (top_p)
 func ParseOptions(args []string) (Options, error) {
 	fs := flag.NewFlagSet("sample", flag.ContinueOnError)
 
@@ -524,6 +553,7 @@ func ParseOptions(args []string) (Options, error) {
 		newTokens   = fs.Int("max_new_tokens", DefaultNewTokens, "tokens in each sample")
 		temperature = fs.Float64("temperature", DefaultTemperature, "more than 0")
 		topK        = fs.Int("top_k", DefaultTopK, "keep the top_k tokens; 0 keeps all")
+		topP        = fs.Float64("top_p", DefaultTopP, "keep top_p probability (1: all)")
 		seed        = fs.Uint64("seed", DefaultSeed, "seed of the random numbers")
 		ctxSize     = fs.Int("ctx_size", 0, "positions the model sees (0: block_size)")
 		ctxShift    = fs.Bool("ctx_shift", false, "keep the last half of a full window")
@@ -544,6 +574,7 @@ func ParseOptions(args []string) (Options, error) {
 		WithSamples(*numSamples, *newTokens).
 		WithTemperature(*temperature).
 		WithTopK(*topK).
+		WithTopP(*topP).
 		WithSeed(*seed).
 		WithContext(*ctxSize).
 		WithShift(*ctxShift)

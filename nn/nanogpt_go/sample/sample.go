@@ -37,6 +37,7 @@ var (
 //		WithSamples(2, 50).   // samples, new tokens in each sample
 //		WithTemperature(0.8).
 //		WithTopK(200).
+//		WithTopP(0.9). // the nucleus; 1 (the default) keeps all tokens
 //		WithSeed(1337).
 //		WithLog(&out). // the samples; nil for none
 //		WithProgress(bar) // a progress.Func; nil for none
@@ -48,6 +49,7 @@ var (
 //   - 2026-12-16 23:44: initial creation
 //   - 2027-01-01 00:10: WithLog and the context in the example
 //   - 2027-01-01 07:21: WithProgress in the example
+//   - 2027-01-01 08:29: WithTopP in the example
 func NewOptions(model string) Options {
 	return internal.NewOptions(model)
 }

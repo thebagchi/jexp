@@ -2,6 +2,7 @@ package internal
 
 import (
 	"errors"
+	"math"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -22,6 +23,7 @@ import (
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 03:00: ctx_size
 //   - 2026-12-28 05:00: ctx_shift
+//   - 2027-01-01 08:29: top_p
 func TestOptions(t *testing.T) {
 	t.Parallel()
 
@@ -46,6 +48,7 @@ func TestOptions(t *testing.T) {
 		{NewOptions("m.bin").WithPrompt("from a file").WithTopK(3).WithSeed(4), []string{
 			"--init_from=m.bin", "--start=FILE:" + file, "--top_k=3", "--seed=4",
 		}},
+		{NewOptions("m.bin").WithTopP(0.9), []string{"--init_from=m.bin", "--top_p=0.9"}},
 		{NewOptions("m.bin").WithContext(256).WithShift(true), []string{
 			"--init_from=m.bin", "--ctx_size=256", "--ctx_shift",
 		}},
@@ -68,6 +71,7 @@ func TestOptions(t *testing.T) {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 03:00: ctx_size
+//   - 2027-01-01 08:29: top_p
 func TestValidate(t *testing.T) {
 	t.Parallel()
 
@@ -77,6 +81,9 @@ func TestValidate(t *testing.T) {
 		NewOptions("m.bin").WithSamples(1, -1),
 		NewOptions("m.bin").WithTopK(-1),
 		NewOptions("m.bin").WithContext(-1),
+		NewOptions("m.bin").WithTopP(0),
+		NewOptions("m.bin").WithTopP(1.5),
+		NewOptions("m.bin").WithTopP(math.NaN()),
 	} {
 		if err := Validate(&opt); !errors.Is(err, ErrOption) {
 			t.Errorf("case %d: got %v, want %v", i, err, ErrOption)

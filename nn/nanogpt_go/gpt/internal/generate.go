@@ -12,14 +12,17 @@ import (
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 )
 
-// The defaults of GenerateOptions, as in sample.py.
+// The defaults of GenerateOptions, as in sample.py; DefTopP 1 keeps all tokens of top k (no
+// top p), as the default of transformers.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2027-01-01 08:17: DefTopP
 const (
 	DefNewTokens   = 500
 	DefTopK        = 200
 	DefTemperature = 0.8
+	DefTopP        = 1
 )
 
 // GenerateOptions are the settings of Generate.
@@ -30,6 +33,7 @@ const (
 //   - 2026-12-28 03:00: the size of the context (WithContext)
 //   - 2026-12-28 05:00: the context shift (WithShift)
 //   - 2026-12-28 12:00: the stop channel (WithStop)
+//   - 2027-01-01 08:17: top p (WithTopP)
 type GenerateOptions struct {
 	// rng selects the tokens; the same seed gives the same text.
 	rng *rand.Rand
@@ -37,6 +41,9 @@ type GenerateOptions struct {
 	maxNewTokens int
 	// topK keeps only the topK most probable tokens; 0 keeps all tokens.
 	topK int
+	// topP keeps, after top k, the most probable tokens with a sum of at least topP of the
+	// probability (0 < topP <= 1); 1 keeps all of them.
+	topP float64
 	// temperature divides the logits: less than 1 is more predictable, more than 1 is
 	// more random. It must be more than 0.
 	temperature float64
@@ -61,11 +68,13 @@ type GenerateOptions struct {
 //   - 2026-12-28 03:00: the size of the context (WithContext)
 //   - 2026-12-28 05:00: the context shift (WithShift)
 //   - 2026-12-28 12:00: the stop channel (WithStop)
+//   - 2027-01-01 08:17: no top p
 func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 	return GenerateOptions{
 		rng:          rng,
 		maxNewTokens: DefNewTokens,
 		topK:         DefTopK,
+		topP:         DefTopP,
 		temperature:  DefTemperature,
 		exact:        false,
 		context:      0,
@@ -146,6 +155,19 @@ func (o GenerateOptions) WithShift(on bool) GenerateOptions {
 //   - 2026-12-16 23:44: initial creation
 func (o GenerateOptions) WithTopK(k int) GenerateOptions {
 	o.topK = k
+
+	return o
+}
+
+// WithTopP gives o set to keep, after top k, the smallest set of the most probable tokens
+// with a sum of at least p of the probability (nucleus sampling, as top_p of transformers:
+// at least one token). p must be more than 0 and at most 1; the default 1 keeps all tokens.
+// Tokens with the same probability at the limit are all kept.
+//
+// Revisions:
+//   - 2027-01-01 08:17: initial creation
+func (o GenerateOptions) WithTopP(p float64) GenerateOptions {
+	o.topP = p
 
 	return o
 }
@@ -339,12 +361,14 @@ func ContextOf(m *GPT, opt GenerateOptions) int {
 // Sampler holds the buffers of SampleToken: the heap of KthLargest, the maxima of the
 // blocks of the logits and a copy for SelectKth, the blocks and the logits that KeepTopK
 // looks at again, the kept tokens and their probabilities (float32 for DrawAll), and the
-// kernel set of ExpSum and ExpScores. With them a new token makes no garbage.
+// kernel set of ExpSum and ExpScores, and the copies of the probabilities for top p (made at
+// the first token with top p). With them a new token makes no garbage.
 //
 // Revisions:
 //   - 2026-12-23 18:51: initial creation
 //   - 2026-12-24 12:30: top k 0 with RowMax and the ExpScores kernel (DrawAll)
 //   - 2026-12-26 03:00: the maxima of the blocks of 16 logits for top k (KeepTopK)
+//   - 2027-01-01 08:17: the copies for top p (nuc, nuc4)
 type Sampler struct {
 	heap   []float32
 	maxima []float32
@@ -354,17 +378,22 @@ type Sampler struct {
 	kept   []int32
 	probs  []float64
 	probs4 []float32
+	nuc    []float64
+	nuc4   []float32
 	kern   *algo.Kernels
 }
 
 // TopBlock is the number of logits in each block of KeepTopK; SelectKth sorts the parts of
-// SelectSmall values or fewer.
+// SelectSmall values or fewer. The buffer of KeepNucleus has NucleusParts parts of the length
+// of the probabilities (the copy and the buffer of NucleusLimit).
 //
 // Revisions:
 //   - 2026-12-26 03:00: initial creation
+//   - 2027-01-01 08:29: NucleusParts
 const (
-	TopBlock    = 16
-	SelectSmall = 16
+	TopBlock     = 16
+	SelectSmall  = 16
+	NucleusParts = 2
 )
 
 // NewSampler makes a Sampler for the k largest logits of a vocabulary of n tokens (all
@@ -374,6 +403,7 @@ const (
 //   - 2026-12-23 18:51: initial creation
 //   - 2026-12-24 12:30: top k 0 with RowMax and the ExpScores kernel (DrawAll)
 //   - 2026-12-26 03:00: the maxima of the blocks of 16 logits for top k (KeepTopK)
+//   - 2027-01-01 08:17: no copies for top p
 func NewSampler(k, n int, kern *algo.Kernels) Sampler {
 	var (
 		heap, maxima, sel, cand []float32
@@ -398,6 +428,8 @@ func NewSampler(k, n int, kern *algo.Kernels) Sampler {
 		kept:   kept,
 		probs:  make([]float64, 0, max(len(heap), n)),
 		probs4: make([]float32, 0, n),
+		nuc:    nil,
+		nuc4:   nil,
 		kern:   kern,
 	}
 }
@@ -589,12 +621,14 @@ func BlockMaxima(maxima, logits []float32) {
 }
 
 // Draw selects one of the kept tokens at random with the softmax of their scores as
-// probabilities. A score of -Inf gets the probability 0 without a call of math.Exp.
+// probabilities, after top p (KeepNucleus). A score of -Inf gets the probability 0 without a
+// call of math.Exp.
 //
-// Benchmark: BenchmarkSampleToken.
+// Benchmark: BenchmarkSampleToken, BenchmarkSampleTopP.
 //
 // Revisions:
 //   - 2026-12-23 18:51: initial creation
+//   - 2027-01-01 08:17: top p
 func (s *Sampler) Draw(logits []float32, opt GenerateOptions) int32 {
 	var (
 		top = math.Inf(-1)
@@ -617,6 +651,8 @@ func (s *Sampler) Draw(logits []float32, opt GenerateOptions) int32 {
 		s.probs = append(s.probs, p)
 		sum += p
 	}
+
+	sum = KeepNucleus(s.probs, &s.nuc, sum, opt.topP)
 
 	var (
 		target = opt.rng.Float64() * sum
@@ -647,12 +683,14 @@ func (s *Sampler) Draw(logits []float32, opt GenerateOptions) int32 {
 // probability 0. torch.multinomial draws one token as argmax(p / q) with q ~ Exp(1), one
 // random number for each token; Pick keeps the search of Draw (one random number). On the
 // Jetson: 0.30 ms for the 50,257 logits of GPT-2 (DrawAllExact 0.93 ms); each probability
-// is within 3e-6 of the float64 one, and 1 token in 10,000 to 40,000 is another one.
+// is within 3e-6 of the float64 one, and 1 token in 10,000 to 40,000 is another one. Top p
+// (KeepNucleus) comes before the draw.
 //
-// Benchmark: BenchmarkSampleAll.
+// Benchmark: BenchmarkSampleAll, BenchmarkSampleTopP.
 //
 // Revisions:
 //   - 2026-12-24 12:30: initial creation
+//   - 2027-01-01 08:17: top p
 func (s *Sampler) DrawAll(logits []float32, opt GenerateOptions) int32 {
 	if cap(s.probs4) < len(logits) {
 		s.probs4 = make([]float32, 0, len(logits))
@@ -680,6 +718,8 @@ func (s *Sampler) DrawAll(logits []float32, opt GenerateOptions) int32 {
 		sum += float64(p[j])
 	}
 
+	sum = KeepNucleus(p, &s.nuc4, sum, opt.topP)
+
 	return Pick(p, opt.rng.Float64()*sum)
 }
 
@@ -687,12 +727,14 @@ func (s *Sampler) DrawAll(logits []float32, opt GenerateOptions) int32 {
 // RowMax of the logits divided by the temperature (a division by a value larger than 0
 // keeps the order), and the ExpScores kernel gives the probabilities and their sum in the
 // order of the tokens, as math.Exp and the loop of Draw. There is no list of the kept
-// tokens: the index of a probability is its token. The logits have no NaN.
+// tokens: the index of a probability is its token. The logits have no NaN. Top p
+// (KeepNucleus) comes before the draw.
 //
-// Benchmark: BenchmarkSampleAllExact.
+// Benchmark: BenchmarkSampleAllExact, BenchmarkSampleTopP.
 //
 // Revisions:
 //   - 2026-12-24 12:30: initial creation
+//   - 2027-01-01 08:17: top p
 func (s *Sampler) DrawAllExact(logits []float32, opt GenerateOptions) int32 {
 	if cap(s.probs) < len(logits) {
 		s.probs = make([]float64, 0, len(logits))
@@ -704,7 +746,216 @@ func (s *Sampler) DrawAllExact(logits []float32, opt GenerateOptions) int32 {
 		sum = s.kern.ExpScores(p, logits, opt.temperature, top)
 	)
 
+	sum = KeepNucleus(p, &s.nuc, sum, opt.topP)
+
 	return Pick(p, opt.rng.Float64()*sum)
+}
+
+// KeepNucleus is top p for the probabilities p (not normalized; their sum is sum): it sets
+// to 0 each probability below the limit of NucleusLimit (the smallest set of the largest
+// probabilities with a sum of at least topP*sum), and gives the sum of the kept ones. buf
+// holds the copy of the probabilities and the buffer of NucleusLimit (2 len(p) values); it
+// grows at the first call. The copy
+// leaves out each probability of at most (1-topP)*sum/len(p): all of them together have a
+// sum of at most (1-topP)*sum, thus top p removes them, and the sums of the larger ones do
+// not change. topP >= 1 changes nothing. As TopPLogitsWarper of transformers, which removes
+// a token when the sum of the probabilities up to it in ascending order is at most 1 - top_p,
+// it keeps a token when the sum of the larger probabilities is less than topP; at least one
+// token.
+//
+// Benchmark: BenchmarkSampleTopP.
+//
+// Revisions:
+//   - 2027-01-01 08:17: initial creation
+func KeepNucleus[T float32 | float64](p []T, buf *[]T, sum, topP float64) float64 {
+	if topP >= 1 || !(sum > 0) {
+		return sum
+	}
+
+	if cap(*buf) < NucleusParts*len(p) {
+		*buf = make([]T, 0, NucleusParts*len(p))
+	}
+
+	var (
+		x = (*buf)[:len(p)]
+		n = CopyAbove(x, p, (1-topP)*sum/float64(len(p)))
+	)
+
+	if n == 0 { // the rounding of the low limit: the copy of all probabilities above 0
+		n = CopyAbove(x, p, 0)
+	}
+
+	return KeepFrom(p, NucleusLimit(x[:n], (*buf)[n:2*n], topP*sum))
+}
+
+// KeepFrom sets to 0 each value of p below limit and gives the sum of the others
+// (KeepNucleus). The store of the value or 0 and the sum have no branch.
+//
+// Benchmark: BenchmarkSampleTopP.
+//
+// Revisions:
+//   - 2027-01-01 08:17: initial creation
+func KeepFrom[T float32 | float64](p []T, limit T) float64 {
+	var kept float64
+
+	for j, v := range p {
+		if v < limit {
+			v = 0
+		}
+
+		p[j] = v
+		kept += float64(v)
+	}
+
+	return kept
+}
+
+// NucleusLimit gives the smallest value L of x such that the values of L or more have a sum
+// of at least target, as the value where the running sum of x in descending order first
+// reaches target; the smallest value of x if the rounding never reaches it. It changes the
+// order of x and y (the same length; a quickselect as SelectKth, with the sums of the
+// parts): a pass writes the values above the pivot first into y (SplitAbove), and x and y
+// change places; if these values have the target, the search goes on there, else in the rest
+// with the rest of the target. If the pivot is the largest value, NucleusStep takes the
+// values equal to it. Parts of SelectSmall values or fewer are sorted. The values are above 0
+// and have no NaN; x is not empty. On the PC (GPT-2, top k 0, normal logits, top p 0.9):
+// 3 parts in place 1.4 ms more than no top p, 2 parts in place (a store then a load of the
+// same value for each value) 1.3 ms, SplitAbove 0.7 ms. On the Jetson Orin Nano SampleAll
+// takes 0.32 ms, with top p 0.9 1.00 ms (exact: 1.59 ms).
+//
+// Benchmark: BenchmarkSampleTopP.
+//
+// Revisions:
+//   - 2027-01-01 08:17: initial creation
+func NucleusLimit[T float32 | float64](x, y []T, target float64) T {
+	lo, hi := 0, len(x)
+
+	for hi-lo > SelectSmall {
+		var (
+			a, b, c = x[lo], x[lo+(hi-lo)/2], x[hi-1]
+			pivot   = max(min(a, b), min(max(a, b), c))
+			gt      = SplitAbove(y[lo:hi], x[lo:hi], pivot)
+			above   = SumOf(y[lo : lo+gt])
+		)
+
+		x, y = y, x
+
+		switch {
+		case above >= target:
+			hi = lo + gt
+		case gt > 0:
+			target -= above
+			lo += gt
+		default:
+			n, done := NucleusStep(x[lo:hi], pivot, target)
+			if done {
+				return pivot
+			}
+
+			target -= float64(pivot) * float64(n)
+			lo += n
+		}
+	}
+
+	part := x[lo:hi]
+	slices.Sort(part)
+
+	for j := len(part) - 1; j > 0; j-- {
+		if target -= float64(part[j]); target <= 0 {
+			return part[j]
+		}
+	}
+
+	return part[0]
+}
+
+// SplitAbove writes the values of src above pivot at the start of dst and the others at its
+// end, and gives the number of the first ones (NucleusLimit; dst has the length of src). Each
+// value goes to both free places, and only the counts depend on the comparison (conditional
+// moves, no branch to predict): the next value takes the place that is not its own.
+//
+// Benchmark: BenchmarkSampleTopP.
+//
+// Revisions:
+//   - 2027-01-01 08:17: initial creation
+func SplitAbove[T float32 | float64](dst, src []T, pivot T) int {
+	j, k := 0, len(dst)-1
+
+	for _, v := range src {
+		dst[j] = v
+		dst[k] = v
+
+		c := 0
+		if v > pivot {
+			c = 1
+		}
+
+		j += c
+		k -= 1 - c
+	}
+
+	return j
+}
+
+// NucleusStep is the step of NucleusLimit when pivot is the largest value of x: it puts the
+// values equal to pivot first and gives their number, and true if their sum has the target
+// or they are all the values of x (the rounding).
+//
+// Benchmark: BenchmarkSampleTopP.
+//
+// Revisions:
+//   - 2027-01-01 08:17: initial creation
+func NucleusStep[T float32 | float64](x []T, pivot T, target float64) (int, bool) {
+	n := 0
+
+	for i, v := range x {
+		if v == pivot {
+			x[i], x[n] = x[n], v
+			n++
+		}
+	}
+
+	return n, float64(pivot)*float64(n) >= target || n == len(x)
+}
+
+// CopyAbove writes the values of p above low at the start of x (the length of p) and gives
+// their number (KeepNucleus). Each value goes to the next free place, and only the count
+// depends on the comparison (no branch to predict). With KeepFrom without branches, top p
+// on the Jetson Orin Nano (GPT-2, top k 0, top p 0.9): 1.094 -> 1.002 ms, exact 1.669 ->
+// 1.588 ms.
+//
+// Benchmark: BenchmarkSampleTopP.
+//
+// Revisions:
+//   - 2027-01-01 08:17: initial creation
+func CopyAbove[T float32 | float64](x, p []T, low float64) int {
+	n := 0
+
+	for _, v := range p {
+		x[n] = v
+
+		if float64(v) > low {
+			n++
+		}
+	}
+
+	return n
+}
+
+// SumOf gives the float64 sum of x.
+//
+// Benchmark: BenchmarkSampleTopP.
+//
+// Revisions:
+//   - 2027-01-01 08:17: initial creation
+func SumOf[T float32 | float64](x []T) float64 {
+	var s float64
+
+	for _, v := range x {
+		s += float64(v)
+	}
+
+	return s
 }
 
 // Pick gives the token of the probability p[j] where the running sum of p first passes

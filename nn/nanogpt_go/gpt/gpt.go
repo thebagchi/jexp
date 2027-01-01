@@ -311,6 +311,7 @@ func NewAdamW(lr float64) AdamW {
 //	opt := gpt.NewGenerateOptions(rand.New(rand.NewPCG(1, 2))).
 //		WithMaxNewTokens(100).
 //		WithTopK(200).
+//		WithTopP(0.9). // the nucleus after top k; 1 (the default) keeps all tokens
 //		WithTemperature(0.8).
 //		WithStop(ctx.Done()) // Ctrl-C stops before the next token (ErrStopped)
 //
@@ -325,6 +326,7 @@ func NewAdamW(lr float64) AdamW {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 10:00: Close in the example
 //   - 2026-12-28 12:00: WithStop in the example
+//   - 2027-01-01 08:29: WithTopP in the example
 func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 	return internal.NewGenerateOptions(rng)
 }
