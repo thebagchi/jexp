@@ -837,3 +837,152 @@ func TestGenerateToken(t *testing.T) {
 		t.Fatalf("panic: %d tokens, %v", len(seq), err)
 	}
 }
+
+// TestGenerateSamples checks that GenerateSamples gives the tokens of the same number of
+// Generate calls with the same options, for float32 and Q4_0, the float cache and the Q8
+// cache, and windows that do not move, move (no shift), shift, or are full with the prompt.
+// The prompt cache must be used for each sample after the first (uses) only when the cache
+// keeps the prompt: not after a shift, and not without the cache.
+//
+// Revisions:
+//   - 2027-01-01 09:36: initial creation
+func TestGenerateSamples(t *testing.T) {
+	t.Parallel()
+
+	for _, q8 := range []bool{false, true} {
+		for _, kind := range []algo.QKind{0, algo.QKindQ4} {
+			m := CacheModel(t, kind)
+			m.kv.q8 = q8
+
+			for _, c := range SamplesCases() {
+				CheckSamples(t, m, c)
+			}
+		}
+	}
+}
+
+// SamplesCase is one case of TestGenerateSamples: the context, the shift, the prompt length,
+// the new tokens, the repeat penalty, and the uses of the prompt cache for 3 samples.
+//
+// Revisions:
+//   - 2027-01-01 09:36: initial creation
+type SamplesCase struct {
+	context int
+	shift   bool
+	plen    int
+	tokens  int
+	penalty float64
+	uses    int
+}
+
+// SamplesCases gives the cases of TestGenerateSamples (block_size 16).
+//
+// Revisions:
+//   - 2027-01-01 09:36: initial creation
+func SamplesCases() []SamplesCase {
+	return []SamplesCase{
+		{context: 0, shift: false, plen: 3, tokens: 8, penalty: 1, uses: 2},
+		{context: 0, shift: false, plen: 5, tokens: 6, penalty: 1.5, uses: 2},
+		{context: 8, shift: false, plen: 3, tokens: 10, penalty: 1, uses: 2},
+		{context: 8, shift: true, plen: 3, tokens: 10, penalty: 1, uses: 0},
+		{context: 8, shift: true, plen: 3, tokens: 4, penalty: 1, uses: 2},
+		{context: 4, shift: false, plen: 10, tokens: 3, penalty: 1, uses: 0},
+		{context: 4, shift: true, plen: 10, tokens: 3, penalty: 1, uses: 0},
+	}
+}
+
+// CheckSamples is TestGenerateSamples for the case c on m.
+//
+// Revisions:
+//   - 2027-01-01 09:36: initial creation
+func CheckSamples(t *testing.T, m *GPT, c SamplesCase) {
+	t.Helper()
+
+	var (
+		prompt = ContextPrompt(c.plen)
+		opts   = func() GenerateOptions {
+			return ContextOptions().WithContext(c.context).WithShift(c.shift).
+				WithMaxNewTokens(c.tokens).WithRepeatPenalty(c.penalty)
+		}
+		name = fmt.Sprintf("q8 %v, %+v", m.kv.q8, c)
+		seq  = opts()
+		want = make([][]int32, 3)
+		ends []int
+	)
+
+	for i := range want {
+		want[i] = must.Get(m.Generate(prompt, seq)).Of(t)
+	}
+
+	got := must.Get(m.GenerateSamples(prompt, 3, opts(), func(i int, s []int32) error {
+		if !slices.Equal(s, want[i]) {
+			t.Errorf("%s: done of sample %d: %v, want %v", name, i, s, want[i])
+		}
+
+		ends = append(ends, i)
+
+		return nil
+	})).Of(t)
+
+	if !slices.EqualFunc(got, want, slices.Equal) || !slices.Equal(ends, []int{0, 1, 2}) {
+		t.Fatalf("%s: %v (done %v), want %v", name, got, ends, want)
+	}
+
+	var (
+		pc  PromptCache
+		opt = opts()
+	)
+
+	for i := range 3 {
+		s := must.Get(GenerateFrom(m, prompt, opt, &pc)).Of(t)
+		if !slices.Equal(s, want[i]) {
+			t.Fatalf("%s: GenerateFrom sample %d: %v, want %v", name, i, s, want[i])
+		}
+	}
+
+	if pc.uses != c.uses {
+		t.Fatalf("%s: the prompt cache was used %d times, want %d", name, pc.uses, c.uses)
+	}
+}
+
+// TestGenerateSamplesErrors checks the errors of GenerateSamples: ErrInput for -1 samples,
+// no samples for 0, and ErrToken (with the samples so far) when done gives an error or
+// panics.
+//
+// Revisions:
+//   - 2027-01-01 09:36: initial creation
+func TestGenerateSamplesErrors(t *testing.T) {
+	t.Parallel()
+
+	var (
+		m      = CacheModel(t, 0)
+		prompt = ContextPrompt(3)
+		opt    = ContextOptions().WithMaxNewTokens(4)
+	)
+
+	if _, err := m.GenerateSamples(prompt, -1, opt, nil); !errors.Is(err, ErrInput) {
+		t.Fatalf("-1 samples: %v, want ErrInput", err)
+	}
+
+	if got := must.Get(m.GenerateSamples(prompt, 0, opt, nil)).Of(t); len(got) != 0 {
+		t.Fatalf("0 samples: %v", got)
+	}
+
+	got, err := m.GenerateSamples(prompt, 3, opt, func(i int, _ []int32) error {
+		if i == 1 {
+			return errEnd
+		}
+
+		return nil
+	})
+	if !errors.Is(err, ErrToken) || !errors.Is(err, errEnd) || len(got) != 2 {
+		t.Fatalf("error of done: %d samples, %v", len(got), err)
+	}
+
+	got, err = m.GenerateSamples(prompt, 3, opt, func(int, []int32) error {
+		panic("done fails")
+	})
+	if !errors.Is(err, ErrToken) || len(got) != 1 {
+		t.Fatalf("panic of done: %d samples, %v", len(got), err)
+	}
+}

@@ -252,9 +252,82 @@ func (o GenerateOptions) WithTemperature(temperature float64) GenerateOptions {
 //   - 2026-12-28 12:00: the stop channel (WithStop)
 //   - 2027-01-01 08:54: the repeat penalty (Repeats) on the logits of the model
 //   - 2027-01-01 09:13: the function of each new token (CallToken), StartWindow
+//   - 2027-01-01 09:36: the code in GenerateFrom
 func (m *GPT) Generate(prompt []int32, opt GenerateOptions) ([]int32, error) {
+	return GenerateFrom(m, prompt, opt, nil)
+}
+
+// GenerateSamples writes n samples of the prompt, one after the other, as n calls of Generate
+// with opt (the same random source): the same tokens. The prompt runs only for the first
+// sample; the next samples use its part of the KV cache and its logits (PromptCache), unless
+// the cache was reset in a sample (a context shift). done (nil for none) gets each sample
+// when it ends: its index and its tokens (the prompt with the new tokens). The function of
+// WithToken gets each new token. If done gives an error or panics, GenerateSamples stops with
+// an error that wraps ErrToken. It gives the samples so far (with the tokens so far of a
+// sample that stopped) and the error of Generate; ErrInput for n < 0.
+//
+// Revisions:
+//   - 2027-01-01 09:36: initial creation
+func (m *GPT) GenerateSamples(
+	prompt []int32, n int, opt GenerateOptions, done func(i int, seq []int32) error,
+) ([][]int32, error) {
+	if n < 0 {
+		return nil, fmt.Errorf("%w: %d samples: it must be 0 or more", ErrInput, n)
+	}
+
+	var (
+		pc  PromptCache
+		out = make([][]int32, 0, n)
+	)
+
+	for i := range n {
+		seq, err := GenerateFrom(m, prompt, opt, &pc)
+		if seq != nil {
+			out = append(out, seq)
+		}
+
+		if err != nil {
+			return out, err
+		}
+
+		if err := CallDone(done, i, seq); err != nil {
+			return out, err
+		}
+	}
+
+	return out, nil
+}
+
+// PromptCache is the prompt of GenerateSamples after its pass: the positions of the KV cache
+// (n), the logits of the last position, and the count of the resets of the cache (resets).
+// A later reset (a context shift) makes it not valid. ready tells if the next sample can use
+// it; uses counts the samples that used it.
+//
+// Revisions:
+//   - 2027-01-01 09:36: initial creation
+type PromptCache struct {
+	logits          []float32
+	n, resets, uses int
+	ready           bool
+}
+
+// GenerateFrom is Generate with the prompt cache pc (nil for none): when pc is valid, the
+// first step uses it in place of the pass of the prompt (PromptStep); else the pass of the
+// prompt fills it.
+//
+// Benchmark: BenchmarkGenerate, BenchmarkGenerateSamples.
+//
+// Revisions:
+//   - 2027-01-01 09:36: initial creation (from Generate)
+func GenerateFrom(m *GPT, prompt []int32, opt GenerateOptions, pc *PromptCache) (
+	[]int32, error,
+) {
 	if err := CheckGenerate(m, prompt, opt); err != nil {
 		return nil, err
+	}
+
+	if pc != nil {
+		pc.ready = pc.logits != nil && pc.resets == m.kv.resets
 	}
 
 	w, err := StartWindow(m, prompt, opt)
@@ -271,7 +344,7 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) ([]int32, error) {
 
 	repeats.Add(prompt)
 
-	for range opt.maxNewTokens {
+	for i := range opt.maxNewTokens {
 		if Stopped(opt.stop) {
 			return seq, fmt.Errorf(
 				"%w after %d new tokens",
@@ -280,7 +353,13 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) ([]int32, error) {
 			)
 		}
 
-		if err := w.Step(m, seq); err != nil {
+		if i == 0 {
+			err = PromptStep(m, &w, seq, pc)
+		} else {
+			err = w.Step(m, seq)
+		}
+
+		if err != nil {
 			return nil, err
 		}
 
@@ -296,6 +375,62 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) ([]int32, error) {
 	}
 
 	return seq, nil
+}
+
+// PromptStep is the first step of GenerateFrom (the prompt, len(seq) tokens). With a ready
+// pc and a window that uses the cache, the cache keeps the n positions of pc (the reset of
+// StartWindow keeps the memory of the same size) and the logits are those of pc: no pass.
+// Else it is the step of w; with the cache, pc then keeps the positions and the logits.
+//
+// No benchmark: a copy of the logits; BenchmarkGenerateSamples.
+//
+// Revisions:
+//   - 2027-01-01 09:36: initial creation
+func PromptStep(m *GPT, w *GenWindow, seq []int32, pc *PromptCache) error {
+	vocab := m.cfg.vocabSize
+
+	if pc != nil && pc.ready && w.cached {
+		m.kv.n = pc.n
+		copy(m.Logits()[:vocab], pc.logits)
+		pc.resets, pc.uses = m.kv.resets, pc.uses+1
+
+		return nil
+	}
+
+	if err := w.Step(m, seq); err != nil {
+		return err
+	}
+
+	if pc != nil && w.cached {
+		pc.logits = append(pc.logits[:0], m.Logits()[:vocab]...)
+		pc.n, pc.resets = m.kv.n, m.kv.resets
+	}
+
+	return nil
+}
+
+// CallDone calls done (the function of GenerateSamples) with the index and the tokens of a
+// sample; nil done does nothing. It gives an error that wraps ErrToken when done gives an
+// error (wrapped too) or panics.
+//
+// Revisions:
+//   - 2027-01-01 09:36: initial creation
+func CallDone(done func(i int, seq []int32) error, i int, seq []int32) (err error) {
+	if done == nil {
+		return nil
+	}
+
+	defer func() {
+		if v := recover(); v != nil {
+			err = fmt.Errorf("%w: panic after sample %d: %v", ErrToken, i, v)
+		}
+	}()
+
+	if err := done(i, seq); err != nil {
+		return fmt.Errorf("%w: sample %d: %w", ErrToken, i, err)
+	}
+
+	return nil
 }
 
 // CallToken calls f (the function of WithToken) with the token id; nil f does nothing. It

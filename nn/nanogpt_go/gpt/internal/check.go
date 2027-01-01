@@ -10,17 +10,19 @@ import (
 // The errors of a wrong use of the model: ErrInput for a wrong argument, ErrState for a
 // call in a wrong state or in a wrong order. ErrStopped is the error of Generate after the
 // stop channel of WithStop is closed. ErrToken is the error of Generate when the function of
-// WithToken gives an error (it wraps it) or panics.
+// WithToken gives an error (it wraps it) or panics, and of GenerateSamples for its done
+// function too.
 //
 // Revisions:
 //   - 2026-12-28 08:30: initial creation
 //   - 2026-12-28 12:00: ErrStopped
 //   - 2027-01-01 09:13: ErrToken
+//   - 2027-01-01 09:36: ErrToken for the done function of GenerateSamples
 var (
 	ErrInput   = errors.New("bad input")
 	ErrState   = errors.New("wrong state")
 	ErrStopped = errors.New("stopped")
-	ErrToken   = errors.New("token function")
+	ErrToken   = errors.New("function of Generate")
 )
 
 // CheckConfig gives ErrInput if a size of cfg is less than 1, or if n_embd is not a

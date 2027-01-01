@@ -65,7 +65,8 @@ const (
 // wrong state or order (Backward without a Forward with targets, ForwardCached without
 // ResetCache, a model that New or Load did not make); ErrStopped for Generate after the
 // stop channel of GenerateOptions.WithStop is closed; ErrToken for Generate when the
-// function of GenerateOptions.WithToken fails or panics (it wraps the error of the function).
+// function of GenerateOptions.WithToken fails or panics (it wraps the error of the function),
+// and for GenerateSamples also when its done function fails or panics.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
@@ -73,6 +74,7 @@ const (
 //   - 2026-12-28 08:30: ErrInput, ErrState
 //   - 2026-12-28 12:00: ErrStopped
 //   - 2027-01-01 09:13: ErrToken
+//   - 2027-01-01 09:36: ErrToken for GenerateSamples
 var (
 	ErrModelFile   = internal.ErrModelFile
 	ErrHeaderValue = internal.ErrHeaderValue
@@ -330,6 +332,13 @@ func NewAdamW(lr float64) AdamW {
 //
 //	fmt.Println(ids)
 //
+//	// 3 samples: the prompt runs one time; done gets each sample when it ends
+//	samples, err := model.GenerateSamples([]int32{15496, 11}, 3, opt,
+//		func(i int, seq []int32) error {
+//			fmt.Println(i, seq)
+//			return nil
+//		})
+//
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 10:00: Close in the example
@@ -337,6 +346,7 @@ func NewAdamW(lr float64) AdamW {
 //   - 2027-01-01 08:29: WithTopP in the example
 //   - 2027-01-01 08:54: WithRepeatPenalty in the example
 //   - 2027-01-01 09:13: WithToken in the example
+//   - 2027-01-01 09:36: GenerateSamples in the example
 func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 	return internal.NewGenerateOptions(rng)
 }

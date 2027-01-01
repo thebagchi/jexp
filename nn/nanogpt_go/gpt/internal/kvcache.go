@@ -30,13 +30,15 @@ const (
 // WithCacheQ8) kq and vq keep them as Q8 blocks (scales in ks and vs), in the order layer,
 // head, position: the rows of a head one after the other (Q8Rows); layers holds the
 // Q8Rows of each layer, so that CacheLayer makes no heap object. active is set while
-// ForwardCached runs.
+// ForwardCached runs. resets counts the calls of ResetCache (a PromptCache of an earlier
+// count is not valid).
 //
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
 //   - 2026-12-26 05:00: float16 keys and values (kh, vh)
 //   - 2026-12-27 06:00: Q8 keys and values (kq, vq)
 //   - 2026-12-28 00:30: the Q8Rows of each layer (layers)
+//   - 2027-01-01 09:36: the count of resets (resets)
 type KVCache struct {
 	k, v   []float32
 	kh, vh []uint16
@@ -47,6 +49,7 @@ type KVCache struct {
 	q8     bool
 	size   int
 	n      int
+	resets int
 	active bool
 }
 
@@ -95,6 +98,7 @@ type CacheRows struct {
 //   - 2026-12-28 00:30: the Q8Rows of each layer
 //   - 2026-12-28 08:30: an error for a wrong use, not a panic
 //   - 2026-12-28 16:00: the QRows of each layer one time (SetRows)
+//   - 2027-01-01 09:36: the count of resets
 func (m *GPT) ResetCache(size int) error {
 	if err := CheckModel(m); err != nil {
 		return err
@@ -132,6 +136,7 @@ func (m *GPT) ResetCache(size int) error {
 	kv.ks, kv.vs = Keep(kv.ks, nq/algo.QBlock8), Keep(kv.vs, nq/algo.QBlock8)
 	kv.sums = Keep(kv.sums, min(nq, hs)/algo.QBlock8)
 	kv.size, kv.n = size, 0
+	kv.resets++
 	kv.layers = Keep(kv.layers, min(nq, m.cfg.nLayer))
 
 	for l := range kv.layers {

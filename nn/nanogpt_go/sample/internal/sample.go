@@ -357,6 +357,7 @@ func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
 //   - 2027-01-01 00:10: the writer of the samples (WithLog)
 //   - 2027-01-01 07:21: the progress values (WithProgress)
 //   - 2027-01-01 09:13: each token when it is ready (TokenWriter), GenOptions
+//   - 2027-01-01 09:36: the prompt one time for all samples (Samples, GenerateSamples)
 func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 	if err := Validate(&opt); err != nil {
 		return err
@@ -387,32 +388,14 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 		return fmt.Errorf("sample: %w", err)
 	}
 
-	var (
-		tw  = NewTokenWriter(opt.log, vocab)
-		gen = GenOptions(ctx, &opt).WithToken(tw.Token)
-		rep = progress.NewReporter(opt.prog)
-	)
+	s := Samples{
+		tw:     NewTokenWriter(opt.log, vocab),
+		rep:    progress.NewReporter(opt.prog),
+		prompt: prompt,
+		n:      opt.numSamples,
+	}
 
-	return WriteSamples(opt.log, rep, opt.numSamples, func() error {
-		err := tw.Tokens(prompt)
-		if err == nil {
-			_, err = m.Generate(prompt, gen)
-		}
-
-		if end := tw.Flush(); err == nil {
-			err = end
-		}
-
-		if errors.Is(err, gpt.ErrStopped) {
-			return fmt.Errorf("sample: %w", context.Cause(ctx))
-		}
-
-		if err != nil {
-			return fmt.Errorf("sample: %w", err)
-		}
-
-		return nil
-	})
+	return s.Write(ctx, m, GenOptions(ctx, &opt).WithToken(s.tw.Token))
 }
 
 // GenOptions gives the options of Generate for opt, with a new random source of the seed
@@ -732,29 +715,74 @@ func ParseIDs(list string) ([]int32, error) {
 	return ids, nil
 }
 
-// WriteSamples calls next n times (next writes a sample to w), writes a new line and the
-// separator line after each sample, and sends a progress value to rep. It stops at the first
-// error of next, of w or of rep.
+// Samples writes the n samples of Run with tw: the prompt, the new tokens, and after each
+// sample a new line, the separator line and a progress value to rep.
 //
 // Revisions:
-//   - 2026-12-16 23:44: initial creation
+//   - 2026-12-16 23:44: initial creation (WriteSamples)
 //   - 2026-12-28 08:30: the errors of the model
 //   - 2027-01-01 07:21: the progress values (rep)
 //   - 2027-01-01 09:13: next writes the sample (each token when it is ready)
-func WriteSamples(w io.Writer, rep *progress.Reporter, n int, next func() error) error {
-	for i := range n {
-		if err := next(); err != nil {
-			return err
-		}
+//   - 2027-01-01 09:36: a type for GenerateSamples (the prompt one time)
+type Samples struct {
+	tw     *TokenWriter
+	rep    *progress.Reporter
+	prompt []int32
+	n      int
+}
 
-		if _, err := fmt.Fprintf(w, "\n%s\n", Separator); err != nil {
-			return fmt.Errorf("sample: write: %w", err)
-		}
+// Write writes the samples of m with gen (its WithToken is s.tw.Token): GenerateSamples runs
+// the prompt one time, and End ends each sample. When ctx ends it gives the cause of ctx.
+// The bytes of a sample that stopped are written too.
+//
+// Revisions:
+//   - 2027-01-01 09:36: initial creation (from Run)
+func (s *Samples) Write(ctx context.Context, m *gpt.GPT, gen gpt.GenerateOptions) error {
+	var err error
+	if s.n > 0 {
+		err = s.tw.Tokens(s.prompt)
+	}
 
-		v := progress.New(progress.StepSample, progress.UnitSamples, int64(i+1), int64(n))
-		if err := rep.Send(v); err != nil {
-			return fmt.Errorf("sample: %w", err)
-		}
+	if err == nil {
+		_, err = m.GenerateSamples(s.prompt, s.n, gen, s.End)
+	}
+
+	if end := s.tw.Flush(); err == nil {
+		err = end
+	}
+
+	switch {
+	case errors.Is(err, gpt.ErrStopped):
+		return fmt.Errorf("sample: %w", context.Cause(ctx))
+	case err != nil:
+		return fmt.Errorf("sample: %w", err)
+	}
+
+	return nil
+}
+
+// End is the function of GenerateSamples after sample i: it writes the bytes that wait, a
+// new line and the separator line, sends the progress value, and writes the prompt of the
+// next sample.
+//
+// Revisions:
+//   - 2027-01-01 09:36: initial creation (from WriteSamples)
+func (s *Samples) End(i int, _ []int32) error {
+	if err := s.tw.Flush(); err != nil {
+		return err
+	}
+
+	if _, err := fmt.Fprintf(s.tw.w, "\n%s\n", Separator); err != nil {
+		return fmt.Errorf("write: %w", err)
+	}
+
+	v := progress.New(progress.StepSample, progress.UnitSamples, int64(i+1), int64(s.n))
+	if err := s.rep.Send(v); err != nil {
+		return fmt.Errorf("progress: %w", err)
+	}
+
+	if i+1 < s.n {
+		return s.tw.Tokens(s.prompt)
 	}
 
 	return nil

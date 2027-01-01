@@ -573,6 +573,9 @@ For example, `tokens.Options` has `WithKinds`, `WithSpecials` and `WithSave`, an
    When a token ends inside a UTF-8 character, the bytes of that character wait for the next token.
    In Go code, `gpt.GenerateOptions.WithToken` gives each new token to your function.
 
+   With `--num_samples` more than 1, the prompt runs only one time. The next samples use the KV cache of the prompt and its last logits. The text is the same as with a new run of the prompt for each sample.
+   After a context shift (`--ctx_shift`) the cache does not have the prompt. Then the next sample runs the prompt again.
+
 CAUTION: Training of GPT-2 124M with batch 8 and block 1024 needs more than 15 GB (14.3 GiB) of memory.
 A device with 8 GB of memory can only evaluate the model and write text with it.
 

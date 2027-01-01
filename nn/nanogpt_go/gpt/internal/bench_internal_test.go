@@ -318,6 +318,59 @@ func BenchmarkGenerate(b *testing.B) {
 	}
 }
 
+// BenchSamples is the number of samples of BenchmarkGenerateSamples.
+//
+// Revisions:
+//   - 2027-01-01 09:36: initial creation
+const (
+	BenchSamples = 3
+)
+
+// BenchmarkGenerateSamples measures BenchSamples samples of BenchNew tokens after a prompt of
+// half the block (top k BenchTopK), for each model: GenerateSamples (the prompt one time) and
+// the same number of Generate calls (the prompt for each sample).
+//
+// Revisions:
+//   - 2027-01-01 09:36: initial creation
+func BenchmarkGenerateSamples(b *testing.B) {
+	for _, bm := range BenchModels() {
+		m := bm.Model(b)
+		m.Eval()
+
+		var (
+			prompt = make([]int32, bm.seqLen/2)
+			opts   = func() GenerateOptions {
+				return NewGenerateOptions(rand.New(rand.NewPCG(1, 2))).
+					WithMaxNewTokens(BenchNew).WithTopK(BenchTopK)
+			}
+		)
+
+		for i := range prompt {
+			prompt[i] = int32(i) % bm.Vocab()
+		}
+
+		b.Run(bm.name+"/samples", func(b *testing.B) {
+			for b.Loop() {
+				_, err := m.GenerateSamples(prompt, BenchSamples, opts(), nil)
+				must.OK(b, err)
+			}
+
+			ReportTokens(b, BenchSamples*BenchNew)
+		})
+
+		b.Run(bm.name+"/calls", func(b *testing.B) {
+			for b.Loop() {
+				opt := opts()
+				for range BenchSamples {
+					must.Get(m.Generate(prompt, opt)).Of(b)
+				}
+			}
+
+			ReportTokens(b, BenchSamples*BenchNew)
+		})
+	}
+}
+
 // BenchmarkSampleToken measures SampleToken (top k, temperature 0.8) for the logits of
 // the GPT-2 vocabulary.
 //
