@@ -371,6 +371,101 @@ func BenchmarkGenerateSamples(b *testing.B) {
 	}
 }
 
+// RowsQuant is a weight format of BenchmarkForwardRows: the kind of the matrices (0 for
+// float32) and the integer dot products (--int8).
+//
+// Revisions:
+//   - 2027-01-01 11:58: initial creation
+type RowsQuant struct {
+	name   string
+	kind   algo.QKind
+	intDot bool
+}
+
+// RowsQuants gives the weight formats of BenchmarkForwardRows.
+//
+// Revisions:
+//   - 2027-01-01 11:58: initial creation
+func RowsQuants() []RowsQuant {
+	return []RowsQuant{
+		{name: "f32", kind: 0, intDot: false},
+		{name: "q8", kind: algo.QKindQ8, intDot: false},
+		{name: "q8-int8", kind: algo.QKindQ8, intDot: true},
+		{name: "q4", kind: algo.QKindQ4, intDot: false},
+		{name: "q4-int8", kind: algo.QKindQ4, intDot: true},
+	}
+}
+
+// BenchCachedMax is the largest number of positions in the cache before the new rows of
+// BenchmarkForwardRows (half the block for a smaller block).
+//
+// Revisions:
+//   - 2027-01-01 11:58: initial creation
+const (
+	BenchCachedMax = 64
+)
+
+// BenchmarkForwardRows measures ForwardCached of 1, 2, 3, 4 and 8 new rows after the
+// positions of BenchCachedMax tokens in the cache, for each model and weight format: the
+// cost of one pass over the weights for several rows, as the next token of several samples
+// in a batch. The cache goes back to the same positions before each pass.
+//
+// Revisions:
+//   - 2027-01-01 11:58: initial creation
+func BenchmarkForwardRows(b *testing.B) {
+	for _, bm := range BenchModels() {
+		for _, q := range RowsQuants() {
+			b.Run(bm.name+"/"+q.name, func(b *testing.B) {
+				m := RowsModel(b, bm, q)
+
+				var (
+					cached = min(BenchCachedMax, bm.seqLen/2)
+					tokens = make([]int32, cached+8)
+				)
+
+				for i := range tokens {
+					tokens[i] = int32(i) % bm.Vocab()
+				}
+
+				must.OK(b, m.ResetCache(len(tokens)))
+				must.OK(b, m.ForwardCached(tokens[:cached]))
+
+				for _, rows := range []int{1, 2, 3, 4, 8} {
+					b.Run(strconv.Itoa(rows), func(b *testing.B) {
+						next := tokens[cached : cached+rows]
+
+						for b.Loop() {
+							m.kv.n = cached
+							must.OK(b, m.ForwardCached(next))
+						}
+
+						ReportTokens(b, rows)
+					})
+				}
+			})
+		}
+	}
+}
+
+// RowsModel gives the model of bm in the weight format q, in eval mode.
+//
+// Revisions:
+//   - 2027-01-01 11:58: initial creation
+func RowsModel(b *testing.B, bm BenchModel, q RowsQuant) *GPT {
+	b.Helper()
+
+	m := bm.Model(b)
+
+	if q.kind != 0 {
+		must.OK(b, m.Quantize(q.kind))
+	}
+
+	must.OK(b, m.Apply(NewExec().WithIntDot(q.intDot)))
+	m.Eval()
+
+	return m
+}
+
 // BenchmarkSampleToken measures SampleToken (top k, temperature 0.8) for the logits of
 // the GPT-2 vocabulary.
 //
