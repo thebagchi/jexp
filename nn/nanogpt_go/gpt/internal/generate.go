@@ -854,6 +854,7 @@ func (s *Sampler) Draw(logits []float32, opt GenerateOptions) int32 {
 // Revisions:
 //   - 2026-12-24 12:30: initial creation
 //   - 2027-01-01 08:17: top p
+//   - 2027-01-01 09:28: no KeepNucleus call for top p 1 (0.33 -> 0.30 ms)
 func (s *Sampler) DrawAll(logits []float32, opt GenerateOptions) int32 {
 	if cap(s.probs4) < len(logits) {
 		s.probs4 = make([]float32, 0, len(logits))
@@ -881,7 +882,11 @@ func (s *Sampler) DrawAll(logits []float32, opt GenerateOptions) int32 {
 		sum += float64(p[j])
 	}
 
-	sum = KeepNucleus(p, &s.nuc4, sum, opt.topP)
+	// The inlined KeepNucleus made the loops above slower, also for top p 1 (kit: 0.30 ->
+	// 0.33 ms); without the call for top p 1 they have the speed of the code before top p.
+	if opt.topP < 1 {
+		sum = KeepNucleus(p, &s.nuc4, sum, opt.topP)
+	}
 
 	return Pick(p, opt.rng.Float64()*sum)
 }
