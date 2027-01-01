@@ -11,6 +11,7 @@ import (
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/download"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 )
 
 // The GPT-2 file of Hugging Face: the URL (model name, revision), the file name in the
@@ -61,16 +62,18 @@ type GPT2Model struct {
 
 // Options are the settings of a conversion: the output model file, the source (a GPT-2
 // name or a ckpt.pt), the directory of the downloads, and the writer of the progress and
-// the summary.
+// the summary, and the function of the progress values.
 //
 // Revisions:
 //   - 2026-12-30 14:46: initial creation
+//   - 2027-01-01 07:21: the progress values (prog)
 type Options struct {
 	out   string
 	gpt2  string
 	ckpt  string
 	cache string
 	log   io.Writer
+	prog  progress.Func
 }
 
 // GPT2Models gives the four GPT-2 models, with the revision and the SHA-256 of the file of
@@ -157,10 +160,11 @@ func DefaultCache() string {
 }
 
 // NewOptions gives the options to write the model file out, with no source, the default
-// cache and the summary on standard output.
+// cache, the summary on standard output and no progress values.
 //
 // Revisions:
 //   - 2026-12-30 14:46: initial creation
+//   - 2027-01-01 07:21: no progress values
 func NewOptions(out string) Options {
 	return Options{
 		out:   out,
@@ -168,7 +172,19 @@ func NewOptions(out string) Options {
 		ckpt:  "",
 		cache: DefaultCache(),
 		log:   os.Stdout,
+		prog:  nil,
 	}
+}
+
+// WithProgress gives o with the function of the progress values: StepDownload, the bytes of
+// the download of WithGPT2; nil for none.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func (o Options) WithProgress(f progress.Func) Options {
+	o.prog = f
+
+	return o
 }
 
 // WithGPT2 gives o with the GPT-2 model name as the source: gpt2, gpt2-medium, gpt2-large or
@@ -339,13 +355,15 @@ func Run(ctx context.Context, opt Options) error {
 //
 // Revisions:
 //   - 2026-12-30 14:46: initial creation
+//   - 2027-01-01 07:21: the progress values of the download
 func RunGPT2(ctx context.Context, opt Options) (int, gpt.Info, error) {
 	var (
 		model, _ = GPT2ModelOf(opt.gpt2) // Validate checked the name
 		url      = fmt.Sprintf(GPT2URL, model.name, model.commit)
 		path     = filepath.Join(opt.cache, model.name, GPT2File)
-		req      = download.NewRequest(url, path).WithSum(model.sum).WithLog(opt.log)
-		info     = gpt.NewInfo(GPT2Dataset)
+		req      = download.NewRequest(url, path).WithSum(model.sum).WithLog(opt.log).
+				WithProgress(progress.NewReporter(opt.prog))
+		info = gpt.NewInfo(GPT2Dataset)
 	)
 
 	if err := download.Get(ctx, req); err != nil {

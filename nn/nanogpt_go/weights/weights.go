@@ -35,13 +35,15 @@ var (
 //
 //	opt := weights.NewOptions("out-gpt2/ckpt.bin").
 //		WithGPT2("gpt2").             // gpt2, gpt2-medium, gpt2-large or gpt2-xl
-//		WithCache("/tmp/hf")          // directory of the downloads
+//		WithCache("/tmp/hf").         // directory of the downloads
+//		WithProgress(bar)             // a progress.Func (the download); nil for none
 //	if err := weights.Run(ctx, opt); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-30 14:46: initial creation
+//   - 2027-01-01 07:21: WithProgress in the example
 func NewOptions(out string) Options {
 	return internal.NewOptions(out)
 }

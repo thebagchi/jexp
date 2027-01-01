@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 )
 
 // ServeBody is the file of the test server; the path /sum gives it with its SHA-256 in
@@ -329,5 +330,67 @@ func TestRemove(t *testing.T) {
 
 	if err := Remove(path); err == nil {
 		t.Error("no file: no error")
+	}
+}
+
+// TestSaveProgress saves a body of 2.5 MiB with a Reporter: the bytes must grow, and the last
+// value must be the full body.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func TestSaveProgress(t *testing.T) {
+	t.Parallel()
+
+	var (
+		size = int64(5 * CallStep / 2)
+		body = strings.Repeat("a", int(size))
+		path = filepath.Join(t.TempDir(), "a.bin")
+		got  []progress.Progress
+		rep  = progress.NewReporter(func(p progress.Progress) {
+			got = append(got, p)
+		})
+	)
+
+	if err := Save(NewRequest("u", path).WithProgress(rep), strings.NewReader(body),
+		size); err != nil {
+		t.Fatal(err)
+	}
+
+	if n := len(got); n < 4 || got[n-1].Done() != size || got[n-1].Total() != size {
+		t.Fatalf("values %v, want 4 or more, the last %d bytes", got, size)
+	}
+
+	for i, p := range got {
+		if p.Step() != progress.StepDownload || (i > 0 && p.Done() < got[i-1].Done()) {
+			t.Errorf("value %d: %v", i, p)
+		}
+	}
+}
+
+// TestSaveProgressPanic checks that a progress function that panics gives ErrPanic and no
+// file.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func TestSaveProgressPanic(t *testing.T) {
+	t.Parallel()
+
+	var (
+		body = strings.Repeat("a", 3*CallStep)
+		path = filepath.Join(t.TempDir(), "b.bin")
+		bad  = progress.NewReporter(func(progress.Progress) {
+			panic("a bad progress function")
+		})
+	)
+
+	err := Save(NewRequest("u", path).WithProgress(bad), strings.NewReader(body),
+		int64(len(body)))
+
+	if !errors.Is(err, progress.ErrPanic) {
+		t.Errorf("panic: %v, want ErrPanic", err)
+	}
+
+	if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("a file after the panic: %v", err)
 	}
 }

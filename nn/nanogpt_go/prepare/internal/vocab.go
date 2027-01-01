@@ -19,6 +19,7 @@ import (
 	"strings"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/download"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -90,23 +91,27 @@ const (
 
 // VocabOptions are the settings of the command vocab: the source, the tokenizer.json of
 // SourceFile, the output file ("" for vocab/gpt2.bin or vocab/gpt4.bin), the folder of the
-// downloads and the log. NewVocabOptions makes them.
+// downloads, the log, and the function of the progress values. NewVocabOptions makes them.
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2027-01-01 07:21: the progress values (prog)
 type VocabOptions struct {
 	source Source
 	file   string
 	out    string
 	cache  string
 	log    io.Writer
+	prog   progress.Func
 }
 
 // NewVocabOptions gives the options of a vocabulary of the source: the output file in
-// DefaultVocabDir, the downloads in DefaultCache, the log on standard output.
+// DefaultVocabDir, the downloads in DefaultCache, the log on standard output, no progress
+// values.
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2027-01-01 07:21: no progress values
 func NewVocabOptions(source Source) VocabOptions {
 	return VocabOptions{
 		source: source,
@@ -114,7 +119,19 @@ func NewVocabOptions(source Source) VocabOptions {
 		out:    "",
 		cache:  DefaultCache(),
 		log:    os.Stdout,
+		prog:   nil,
 	}
+}
+
+// WithProgress gives o with the function of the progress values: StepDownload, the bytes of
+// the download; nil for none.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func (o VocabOptions) WithProgress(f progress.Func) VocabOptions {
+	o.prog = f
+
+	return o
 }
 
 // WithFile gives o with the tokenizer.json of SourceFile.
@@ -301,6 +318,7 @@ func PickSource(picked map[Source]bool) Source {
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
 //   - 2026-12-31 15:21: the special tokens from specials.txt (TiktokenSpecials)
+//   - 2027-01-01 07:21: the progress values of the download
 func SourceTokens(ctx context.Context, o *VocabOptions) (tokenizer.Kind, [][]byte, error) {
 	if o.source == SourceFile {
 		data, err := os.ReadFile(o.file)
@@ -326,7 +344,8 @@ func SourceTokens(ctx context.Context, o *VocabOptions) (tokenizer.Kind, [][]byt
 
 	var (
 		path = filepath.Join(o.cache, filepath.Base(url))
-		req  = download.NewRequest(url, path).WithSum(sum).WithLog(o.log)
+		req  = download.NewRequest(url, path).WithSum(sum).WithLog(o.log).
+			WithProgress(progress.NewReporter(o.prog))
 	)
 
 	if err := download.Get(ctx, req); err != nil {
@@ -603,11 +622,13 @@ func CharBytes(chars map[rune]byte, text string) ([]byte, bool) {
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2027-01-01 07:21: the progress values
 func GPT2Vocab(ctx context.Context, o *Options) (*tokenizer.Vocab, error) {
 	path := filepath.Join(o.vocabDir, string(SourceGPT2)+".bin")
 
 	if _, err := os.Stat(path); err != nil {
-		vo := NewVocabOptions(SourceGPT2).WithOut(path).WithCache(o.cache).WithLog(o.log)
+		vo := NewVocabOptions(SourceGPT2).WithOut(path).WithCache(o.cache).WithLog(o.log).
+			WithProgress(o.prog)
 		if err := RunVocab(ctx, vo); err != nil {
 			return nil, err
 		}

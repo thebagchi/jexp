@@ -17,6 +17,7 @@ import (
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/download"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
@@ -94,6 +95,7 @@ func PrepareShakespeare(ctx context.Context, o *Options) error {
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2027-01-01 07:21: the progress values of the download
 func ShakespeareText(ctx context.Context, o *Options) (string, string, error) {
 	dir, err := DataDir(o)
 	if err != nil {
@@ -103,7 +105,7 @@ func ShakespeareText(ctx context.Context, o *Options) (string, string, error) {
 	var (
 		path = filepath.Join(dir, InputFile)
 		req  = download.NewRequest(ShakespeareURL, path).WithSum(ShakespeareSum).
-			WithLog(o.log)
+			WithLog(o.log).WithProgress(progress.NewReporter(o.prog))
 	)
 
 	if err := download.Get(ctx, req); err != nil {

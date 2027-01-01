@@ -39,7 +39,8 @@ var (
 //		WithKinds("bytebpe", "superbpe").        // only these tokenizers
 //		WithSpecials(tokenizer.FamilyNanogptGo). // <|bos|> and the chat tokens
 //		WithSave("shk", "../nanogpt/data").      // the data sets shk_<tokenizer>
-//		WithLog(&log)                            // the table; nil for none
+//		WithLog(&log).                           // the table; nil for none
+//		WithProgress(bar)                        // a progress.Func; nil for none
 //	if err := tokens.Run(ctx, opt); err != nil {
 //		return err
 //	}
@@ -50,6 +51,7 @@ var (
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 //   - 2026-12-31 23:46: WithKinds and WithSpecials in the example
 //   - 2027-01-01 00:10: WithLog in the example
+//   - 2027-01-01 07:21: WithProgress in the example
 func NewOptions(input string, vocabSize int) Options {
 	return internal.NewOptions(input, vocabSize)
 }

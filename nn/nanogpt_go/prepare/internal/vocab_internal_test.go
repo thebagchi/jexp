@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -156,6 +157,7 @@ func TestByteChars(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2027-01-01 07:21: reflect.DeepEqual (the options have a function)
 func TestVocabOptions(t *testing.T) {
 	t.Parallel()
 
@@ -184,7 +186,7 @@ func TestVocabOptions(t *testing.T) {
 		gpt2 = NewVocabOptions(SourceGPT2).WithFile("t.json")
 	)
 
-	if o != want {
+	if !reflect.DeepEqual(o, want) {
 		t.Errorf("%+v, want %+v", o, want)
 	}
 

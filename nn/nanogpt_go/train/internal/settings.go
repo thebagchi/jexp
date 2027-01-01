@@ -15,6 +15,8 @@ import (
 	"os"
 	"strconv"
 	"strings"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 )
 
 // Default values of the Go settings. The other defaults are in Defaults, as in train.py.
@@ -129,6 +131,7 @@ var (
 //   - 2026-12-30 13:00: target_param_data_ratio; given in place of sizeSet
 //   - 2026-12-31 17:55: bos_bestfit
 //   - 2027-01-01 00:10: the writer of the log (log)
+//   - 2027-01-01 07:21: the progress values (prog)
 type Options struct {
 	outDir                    string
 	evalInterval              int
@@ -172,6 +175,7 @@ type Options struct {
 	paramDataRatio            float64
 	given                     Given
 	log                       io.Writer
+	prog                      progress.Func
 }
 
 // Given is a set of groups of settings that have a value from a config file, an argument
@@ -268,6 +272,7 @@ type Field struct {
 //   - 2026-12-18 17:32: Add the exact evaluation and the encode command
 //   - 2026-12-31 17:55: bos_bestfit
 //   - 2027-01-01 00:10: the log on standard output
+//   - 2027-01-01 07:21: no progress values
 func Defaults() Options {
 	return Options{
 		outDir:                    "out",
@@ -312,6 +317,7 @@ func Defaults() Options {
 		paramDataRatio:            DefParamDataRatio,
 		given:                     0,
 		log:                       os.Stdout,
+		prog:                      nil,
 	}
 }
 

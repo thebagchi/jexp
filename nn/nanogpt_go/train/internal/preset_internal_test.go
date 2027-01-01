@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -50,6 +51,7 @@ func TestPreset(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2027-01-01 07:21: reflect.DeepEqual (the options have a function)
 func TestPresetFiles(t *testing.T) {
 	t.Parallel()
 
@@ -72,7 +74,7 @@ func TestPresetFiles(t *testing.T) {
 		preset.initFrom, preset.wandbLog = file.initFrom, file.wandbLog
 		preset.wandbProject, preset.wandbRunName = file.wandbProject, file.wandbRunName
 
-		if preset != file {
+		if !reflect.DeepEqual(preset, file) {
 			t.Errorf("%s:\npreset %+v\nfile   %+v", name, preset, file)
 		}
 	}

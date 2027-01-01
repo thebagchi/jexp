@@ -12,6 +12,7 @@ import (
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/data"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -184,6 +185,40 @@ func TestRunLog(t *testing.T) {
 
 	if err := Run(t.Context(), zero); !errors.Is(err, ErrOption) {
 		t.Errorf("Run of the zero Options: %v, want ErrOption", err)
+	}
+}
+
+// TestRunProgress compares two tokenizers with a progress function: the values must be 1 and
+// 2 of 2 tokenizers. A function that panics must give ErrPanic.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func TestRunProgress(t *testing.T) {
+	t.Parallel()
+
+	var (
+		text = strings.Repeat("a cat sat on the mat. ", 200)
+		opt  = NewOptions("x", 300).WithKinds("char", "byte").WithLog(nil)
+		got  []string
+	)
+
+	err := Compare(t.Context(), io.Discard, opt.WithProgress(func(p progress.Progress) {
+		got = append(got, p.String())
+	}), text)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := []string{"tokens: 1 of 2 tokenizers", "tokens: 2 of 2 tokenizers"}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+
+	err = Compare(t.Context(), io.Discard, opt.WithProgress(func(progress.Progress) {
+		panic("a bad progress function")
+	}), text)
+	if !errors.Is(err, progress.ErrPanic) {
+		t.Errorf("panic: %v, want ErrPanic", err)
 	}
 }
 

@@ -23,6 +23,7 @@ import (
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/data"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/safe"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
@@ -115,6 +116,7 @@ const (
 //   - 2026-12-31 23:48: the documents of a text file (sep); train.bin and val.bin (outDir,
 //     valPart)
 //   - 2027-01-01 00:10: the writer of the log (log)
+//   - 2027-01-01 07:21: the progress values (prog)
 type Options struct {
 	vocab, input, output string
 	tokens, source       string
@@ -123,6 +125,7 @@ type Options struct {
 	maxBytes             int64
 	valPart              float64
 	log                  io.Writer
+	prog                 progress.Func
 }
 
 // Piece is a part of the text and the result of its encoding.
@@ -150,12 +153,14 @@ type Stats struct {
 }
 
 // Job is one encoding: the vocabulary, the text (or the documents of a token file and the
-// start token bos of the vocabulary), the token file, the log and the options.
+// start token bos of the vocabulary), the token file, the log, the bytes of the text for the
+// progress values (0: not known) and the options.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-31 22:23: the documents of a token file (docs, bos)
 //   - 2026-12-31 23:48: bos for the documents of a text file; NoStart without documents
+//   - 2027-01-01 07:21: total
 type Job struct {
 	vocab *tokenizer.Vocab
 	in    io.Reader
@@ -163,6 +168,7 @@ type Job struct {
 	bos   int32
 	out   io.Writer
 	log   io.Writer
+	total int64
 	opt   Options
 }
 
@@ -174,6 +180,7 @@ type Job struct {
 //   - 2026-12-31 22:23: the fields of NewDocOptions
 //   - 2026-12-31 23:48: the fields of WithDocSep and WithOutDir
 //   - 2027-01-01 00:10: the log on standard output
+//   - 2027-01-01 07:21: no progress values
 func NewOptions(vocab, input, output string) Options {
 	return Options{
 		vocab:    vocab,
@@ -188,6 +195,7 @@ func NewOptions(vocab, input, output string) Options {
 		maxBytes: 0,
 		valPart:  0,
 		log:      os.Stdout,
+		prog:     nil,
 	}
 }
 
@@ -261,6 +269,17 @@ func (o Options) WithLog(w io.Writer) Options {
 	}
 
 	o.log = w
+
+	return o
+}
+
+// WithProgress gives o with the function of the progress values: StepEncode, the bytes of
+// the text after each part, and at the end; nil for none.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func (o Options) WithProgress(f progress.Func) Options {
+	o.prog = f
 
 	return o
 }
@@ -460,6 +479,7 @@ func ValidateOutput(o *Options) error {
 //   - 2026-12-28 12:00: the context (stop at the next step)
 //   - 2026-12-31 22:23: the documents of a token file (RunDocs)
 //   - 2026-12-31 23:48: the documents of a text file (doc_sep), the folder of a data set (out_dir)
+//   - 2027-01-01 07:21: the size of the text for the progress values
 func Run(ctx context.Context, opt Options) error {
 	if err := Validate(&opt); err != nil {
 		return err
@@ -496,7 +516,16 @@ func Run(ctx context.Context, opt Options) error {
 		_ = in.Close()
 	}()
 
-	j := Job{vocab: vocab, in: in, docs: nil, bos: NoStart, out: nil, log: opt.log, opt: opt}
+	j := Job{
+		vocab: vocab,
+		in:    in,
+		docs:  nil,
+		bos:   NoStart,
+		out:   nil,
+		log:   opt.log,
+		total: InputSize(opt.input),
+		opt:   opt,
+	}
 
 	if opt.sep != "" {
 		bos, ok := vocab.DocumentStart()
@@ -518,6 +547,7 @@ func Run(ctx context.Context, opt Options) error {
 //
 // Revisions:
 //   - 2026-12-31 22:23: initial creation
+//   - 2027-01-01 07:21: max_bytes for the progress values
 func RunDocs(ctx context.Context, opt Options, vocab *tokenizer.Vocab) error {
 	bos, ok := vocab.DocumentStart()
 	if !ok {
@@ -543,9 +573,36 @@ func RunDocs(ctx context.Context, opt Options, vocab *tokenizer.Vocab) error {
 		return fmt.Errorf("encode: %s: %w", opt.source, err)
 	}
 
-	j := Job{vocab: vocab, in: nil, docs: docs, bos: bos, out: nil, log: opt.log, opt: opt}
+	j := Job{
+		vocab: vocab,
+		in:    nil,
+		docs:  docs,
+		bos:   bos,
+		out:   nil,
+		log:   opt.log,
+		total: opt.maxBytes,
+		opt:   opt,
+	}
 
 	return Write(ctx, j)
+}
+
+// InputSize gives the bytes of the text file path for the progress values; 0 for the
+// standard input ("-") or a file without a size.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func InputSize(path string) int64 {
+	if path == StdinName {
+		return 0
+	}
+
+	st, err := os.Stat(path)
+	if err != nil || !st.Mode().IsRegular() {
+		return 0
+	}
+
+	return st.Size()
 }
 
 // OpenInput opens the text file; "-" is the standard input.
@@ -791,25 +848,28 @@ func (j Job) Work(ctx context.Context, in <-chan Piece, out chan<- Piece, slot *
 	}
 }
 
-// Collect writes the token ids of the parts in the order of the text, and a progress line
-// for each ProgressBytes of text.
+// Collect writes the token ids of the parts in the order of the text, a progress line for
+// each ProgressBytes of text, and a progress value after each part and at the end (with the
+// bytes of the text as the total).
 //
 // Benchmark: BenchmarkEncode.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2027-01-01 07:21: the progress values
 func (j Job) Collect(outs []chan Piece) (Stats, error) {
 	var (
 		s     Stats
 		next  = int64(ProgressBytes)
 		start = time.Now()
+		rep   = progress.NewReporter(j.opt.prog)
 	)
 
 	for i := 0; ; i++ {
 		p, ok := <-outs[i%len(outs)]
-		if !ok {
-			return s, nil // no part i: the text is complete
+		if !ok { // no part i: the text is complete
+			return s, SendBytes(rep, s.bytes, s.bytes)
 		}
 
 		if p.err != nil {
@@ -821,12 +881,30 @@ func (j Job) Collect(outs []chan Piece) (Stats, error) {
 		}
 
 		s.bytes, s.tokens = s.bytes+int64(p.size), s.tokens+int64(p.tokens)
+
+		if err := SendBytes(rep, s.bytes, j.total); err != nil {
+			return s, err
+		}
+
 		if s.bytes >= next {
 			next += ProgressBytes
 
 			j.Progress(s, time.Since(start))
 		}
 	}
+}
+
+// SendBytes sends the progress value of done of total bytes of text (StepEncode) to rep.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func SendBytes(rep *progress.Reporter, done, total int64) error {
+	if err := rep.Send(progress.New(progress.StepEncode, progress.UnitBytes, done,
+		total)); err != nil {
+		return fmt.Errorf("progress: %w", err)
+	}
+
+	return nil
 }
 
 // Progress writes a progress line: the text and the tokens up to now, and the speed.

@@ -21,6 +21,7 @@ import (
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -111,6 +112,7 @@ var (
 //   - 2026-12-31 17:38: the special tokens of a family (WithSpecials)
 //   - 2026-12-31 23:46: only some tokenizers (WithKinds)
 //   - 2027-01-01 00:10: the writer of the table (WithLog)
+//   - 2027-01-01 07:21: the progress values (WithProgress)
 type Options struct {
 	input, save, dataRoot string
 	vocabSize, maxBytes   int
@@ -118,6 +120,7 @@ type Options struct {
 	specials              tokenizer.Family
 	kinds                 []string
 	log                   io.Writer
+	prog                  progress.Func
 }
 
 // NewOptions gives the options to compare the tokenizers on a text file, with vocabSize
@@ -130,6 +133,7 @@ type Options struct {
 //   - 2026-12-31 17:38: the special tokens of a family (WithSpecials)
 //   - 2026-12-31 23:46: all tokenizers (WithKinds)
 //   - 2027-01-01 00:10: the table on standard output (WithLog)
+//   - 2027-01-01 07:21: no progress values
 func NewOptions(input string, vocabSize int) Options {
 	return Options{
 		input:      input,
@@ -142,7 +146,19 @@ func NewOptions(input string, vocabSize int) Options {
 		specials:   "",
 		kinds:      nil,
 		log:        os.Stdout,
+		prog:       nil,
 	}
+}
+
+// WithProgress gives o with the function of the progress values: StepTokens, the tokenizers
+// that are done, after each tokenizer; nil for none.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func (o Options) WithProgress(f progress.Func) Options {
+	o.prog = f
+
+	return o
 }
 
 // WithLog gives o with the writer of the table and the log; nil for none.
@@ -437,7 +453,8 @@ func CutText(text string, n int) string {
 }
 
 // Compare trains each tokenizer on the first part of the text, and measures it on the last
-// part. When ctx ends it stops before the next tokenizer and gives the cause of ctx.
+// part, with a progress value after each tokenizer. When ctx ends it stops before the next
+// tokenizer and gives the cause of ctx.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
@@ -445,10 +462,13 @@ func CutText(text string, n int) string {
 //   - 2026-12-28 12:00: the context (stop at the next step)
 //   - 2026-12-31 17:38: a fixed size has room for the special tokens
 //   - 2026-12-31 23:46: only the tokenizers of WithKinds (Selected)
+//   - 2027-01-01 07:21: the progress values
 func Compare(ctx context.Context, w io.Writer, opt Options, text string) error {
 	var (
-		train = CutText(text, len(text)-len(text)/ValPart)
-		c     = &Comparison{opt: opt, w: w, train: train, test: text[len(train):]}
+		train   = CutText(text, len(text)-len(text)/ValPart)
+		c       = &Comparison{opt: opt, w: w, train: train, test: text[len(train):]}
+		methods = Selected(opt)
+		rep     = progress.NewReporter(opt.prog)
 	)
 
 	_, err := fmt.Fprintf(w, "train: %d bytes, test: %d bytes\n\n%s\n", len(c.train),
@@ -457,7 +477,7 @@ func Compare(ctx context.Context, w io.Writer, opt Options, text string) error {
 		return fmt.Errorf("tokens: write: %w", err)
 	}
 
-	for _, m := range Selected(opt) {
+	for i, m := range methods {
 		if ctx.Err() != nil {
 			return fmt.Errorf("tokens: %w", context.Cause(ctx))
 		}
@@ -470,6 +490,12 @@ func Compare(ctx context.Context, w io.Writer, opt Options, text string) error {
 
 		if err := c.Measure(m); err != nil {
 			return fmt.Errorf("tokens: %s: %w", m.name, err)
+		}
+
+		v := progress.New(progress.StepTokens, progress.UnitTokenizers, int64(i+1),
+			int64(len(methods)))
+		if err := rep.Send(v); err != nil {
+			return fmt.Errorf("tokens: %w", err)
 		}
 	}
 

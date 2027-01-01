@@ -225,6 +225,7 @@ func TestNewConfig(t *testing.T) {
 // Revisions:
 //   - 2026-12-30 12:00: initial creation
 //   - 2026-12-31 17:59: bos and packer
+//   - 2027-01-01 07:21: rep
 func SizeTrainer(opt Options, out io.Writer) *Trainer {
 	return &Trainer{
 		s:          opt,
@@ -241,6 +242,7 @@ func SizeTrainer(opt Options, out io.Writer) *Trainer {
 		iterNum:    0,
 		bestVal:    StartBestVal,
 		out:        out,
+		rep:        nil,
 		err:        nil,
 	}
 }

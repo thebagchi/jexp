@@ -3,11 +3,13 @@ package internal
 import (
 	"errors"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 )
 
 // TestOptions sets the same values with the methods and with the arguments: the results must
@@ -118,5 +120,37 @@ func TestRunLog(t *testing.T) {
 
 	if err := Run(t.Context(), zero, gpt.NewExec()); !errors.Is(err, ErrOption) {
 		t.Errorf("Run of the zero Options: %v, want ErrOption", err)
+	}
+}
+
+// TestRunProgress measures a small model with 2 thread counts and a progress function: the
+// values must be 1 and 2 of 2 measurements. A function that panics must give ErrPanic.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func TestRunProgress(t *testing.T) {
+	t.Parallel()
+
+	var (
+		cfg = gpt.NewConfig(8, 16).WithLayers(1, 1, 8)
+		opt = NewOptions(cfg, 1).WithIters(1, 0).WithThreads(1, 2).WithKernels("go").
+			WithLog(nil)
+		got []string
+	)
+
+	must.OK(t, Run(t.Context(), opt.WithProgress(func(p progress.Progress) {
+		got = append(got, p.String())
+	}), gpt.NewExec()))
+
+	want := []string{"bench: 1 of 2 measurements", "bench: 2 of 2 measurements"}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+
+	err := Run(t.Context(), opt.WithProgress(func(progress.Progress) {
+		panic("a bad progress function")
+	}), gpt.NewExec())
+	if !errors.Is(err, progress.ErrPanic) {
+		t.Errorf("panic: %v, want ErrPanic", err)
 	}
 }

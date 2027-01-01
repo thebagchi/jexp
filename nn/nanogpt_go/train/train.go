@@ -49,7 +49,8 @@ var (
 //		WithWarmup(100).
 //		WithDecayIters(2000).
 //		WithEval(250, 20). // each 250 iterations, on 20 batches
-//		WithLog(&log)      // the log; nil for none
+//		WithLog(&log).     // the log; nil for none
+//		WithProgress(bar)  // a progress.Func; nil for none
 //	if err := train.Run(ctx, opt, gpt.NewExec()); err != nil {
 //		return err
 //	}
@@ -57,6 +58,7 @@ var (
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2027-01-01 00:10: WithLog and the context in the example
+//   - 2027-01-01 07:21: WithProgress in the example
 func NewOptions(dataset string) Options {
 	return internal.NewOptions(dataset)
 }

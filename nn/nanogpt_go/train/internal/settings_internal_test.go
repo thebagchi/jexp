@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 )
 
@@ -112,6 +113,7 @@ func TestParseErrors(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2027-01-01 07:21: reflect.DeepEqual (the options have a function)
 func TestOptions(t *testing.T) {
 	t.Parallel()
 
@@ -155,7 +157,7 @@ func TestOptions(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		if c.opt != want {
+		if !reflect.DeepEqual(c.opt, want) {
 			t.Errorf("case %d:\ngot  %+v\nwant %+v", i, c.opt, want)
 		}
 	}

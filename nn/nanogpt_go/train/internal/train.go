@@ -16,6 +16,7 @@ import (
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/data"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/sysmem"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
@@ -127,6 +128,7 @@ var (
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 17:32: Add the exact evaluation and the encode command
 //   - 2026-12-31 17:56: rows of whole documents (bos_bestfit): bos and packer
+//   - 2027-01-01 07:21: the Reporter of the progress values (rep)
 type Trainer struct {
 	s      Options
 	m      *gpt.GPT
@@ -144,6 +146,7 @@ type Trainer struct {
 	iterNum    int
 	bestVal    float64
 	out        io.Writer
+	rep        *progress.Reporter
 	err        error
 }
 
@@ -185,6 +188,7 @@ func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
 //   - 2026-12-28 10:00: Trainer.Close closes the model
 //   - 2026-12-28 12:00: the context (stop at the next step)
 //   - 2027-01-01 00:10: the writer of the log (WithLog)
+//   - 2027-01-01 07:21: the progress values (WithProgress)
 func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 	if opt.log == nil {
 		return fmt.Errorf("train: %w: no log writer: use NewOptions", ErrValue)
@@ -209,6 +213,7 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 		iterNum:    0,
 		bestVal:    StartBestVal,
 		out:        opt.log,
+		rep:        progress.NewReporter(opt.prog),
 		err:        nil,
 	}
 
@@ -611,6 +616,7 @@ func (t *Trainer) VocabSize() (int, error) {
 //   - 2026-12-28 12:00: the context (stop at the next step)
 //   - 2026-12-28 13:00: the errors of data.Tokens
 //   - 2026-12-31 17:56: rows of whole documents (TrainBatch)
+//   - 2027-01-01 07:21: the progress values (Report)
 func (t *Trainer) Loop(ctx context.Context) error {
 	s := &t.s
 
@@ -651,10 +657,26 @@ func (t *Trainer) Loop(ctx context.Context) error {
 
 		t.LogIter(loss, dt)
 		t.iterNum++
+		t.Report()
 
 		if t.iterNum > s.maxIters || t.err != nil {
 			return t.err
 		}
+	}
+}
+
+// Report sends the progress value of the iterations (StepTrain: t.iterNum of max_iters + 1)
+// to t.rep; it keeps the first error in t.err.
+//
+// No benchmark: one value for each iteration.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func (t *Trainer) Report() {
+	v := progress.New(progress.StepTrain, progress.UnitIterations, int64(t.iterNum),
+		int64(t.s.maxIters)+1)
+	if err := t.rep.Send(v); err != nil && t.err == nil {
+		t.err = err
 	}
 }
 

@@ -289,7 +289,8 @@ func ParseType(name string) (Type, error) {
 //	opt := gguf.NewOptions("out/ckpt.bin").
 //		WithOut("out/ckpt-q8_0.gguf").
 //		WithType("q8_0").
-//		WithLog(&log) // the line of the file; nil for none
+//		WithLog(&log). // the line of the file; nil for none
+//		WithProgress(bar) // a progress.Func; nil for none
 //	if err := gguf.Run(ctx, opt); err != nil {
 //		return err
 //	}
@@ -298,6 +299,7 @@ func ParseType(name string) (Type, error) {
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
 //   - 2027-01-01 00:10: WithLog and the context in the example
+//   - 2027-01-01 07:21: WithProgress in the example
 func NewOptions(model string) Options {
 	return internal.NewOptions(model)
 }

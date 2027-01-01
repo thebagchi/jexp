@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -86,6 +87,7 @@ func EncodeSep(t *testing.T, vocab *tokenizer.Vocab, text string, opt Options) [
 			bos:   bos,
 			out:   &out,
 			log:   io.Discard,
+			total: 0,
 			opt:   opt.WithDocSep("\n\n"),
 		}
 	)
@@ -236,6 +238,71 @@ func TestRunLog(t *testing.T) {
 
 	if err := Run(t.Context(), zero); !errors.Is(err, ErrOption) {
 		t.Errorf("Run of the zero Options: %v, want ErrOption", err)
+	}
+}
+
+// CheckBytes checks the progress values of an encoding of size bytes of text: 3 or more, the
+// bytes grow, the total is size, and the last value is the full text.
+//
+// No benchmark: a test helper.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func CheckBytes(t *testing.T, got []progress.Progress, size int64) {
+	t.Helper()
+
+	if n := len(got); n < 3 || got[n-1].Done() != size || got[n-1].Fraction() != 1 {
+		t.Fatalf("values %v; want 3 or more, the last %d bytes", got, size)
+	}
+
+	for i, p := range got[:len(got)-1] {
+		if p.Step() != progress.StepEncode || p.Total() != size ||
+			(i > 0 && p.Done() <= got[i-1].Done()) {
+			t.Errorf("value %d: %v after %v", i, p, got[max(0, i-1)])
+		}
+	}
+}
+
+// TestRunProgress encodes a text in parts with a progress function: the bytes must grow, the
+// total must be the size of the file, and the last value must be the full text. A function
+// that panics must give ErrPanic and no token file.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func TestRunProgress(t *testing.T) {
+	t.Parallel()
+
+	var (
+		_, vocab, docs = DocVocabs(t)
+		text, _        = SepDocs(docs)
+		dir            = t.TempDir()
+		vocabPath      = filepath.Join(dir, "vocab.bin")
+		in             = filepath.Join(dir, "in.txt")
+		out            = filepath.Join(dir, "out.bin")
+		got            []progress.Progress
+	)
+
+	must.OK(t, vocab.Save(vocabPath))
+	must.OK(t, os.WriteFile(in, []byte(text), 0o600))
+
+	opt := NewOptions(vocabPath, in, out).WithChunk(MinChunk).WithWorkers(3).WithLog(nil)
+	must.OK(t, Run(t.Context(), opt.WithProgress(func(p progress.Progress) {
+		got = append(got, p)
+	})))
+
+	CheckBytes(t, got, int64(len(text)))
+
+	must.OK(t, os.Remove(out))
+
+	err := Run(t.Context(), opt.WithProgress(func(progress.Progress) {
+		panic("a bad progress function")
+	}))
+	if !errors.Is(err, progress.ErrPanic) {
+		t.Errorf("panic: %v, want ErrPanic", err)
+	}
+
+	if _, err := os.Stat(out); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("a token file after the panic: %v", err)
 	}
 }
 

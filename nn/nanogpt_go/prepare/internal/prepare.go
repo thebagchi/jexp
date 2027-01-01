@@ -15,6 +15,8 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 )
 
 // The data sets of the command prepare, as the folders of nanoGPT/data.
@@ -63,10 +65,11 @@ var (
 // Options are the settings of the command prepare: the data set, the folder of the data
 // sets, the folder of the vocabulary files, the folder of the downloads, the most files of
 // OpenWebText in one run (0 for all), the goroutines of the tokenizer and the writer of the
-// log. NewOptions makes them.
+// log, and the function of the progress values. NewOptions makes them.
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2027-01-01 07:21: the progress values (prog)
 type Options struct {
 	dataset  string
 	dataRoot string
@@ -75,14 +78,16 @@ type Options struct {
 	files    int
 	threads  int
 	log      io.Writer
+	prog     progress.Func
 }
 
 // NewOptions gives the options of the data set: DefaultDataRoot, DefaultVocabDir, the
 // downloads in the user cache (DefaultCache), all files, one goroutine for each CPU and
-// the log on standard output.
+// the log on standard output, and no progress values.
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2027-01-01 07:21: no progress values
 func NewOptions(dataset string) Options {
 	return Options{
 		dataset:  dataset,
@@ -92,6 +97,7 @@ func NewOptions(dataset string) Options {
 		files:    0,
 		threads:  runtime.NumCPU(),
 		log:      os.Stdout,
+		prog:     nil,
 	}
 }
 
@@ -170,6 +176,18 @@ func (o Options) WithLog(w io.Writer) Options {
 	}
 
 	o.log = w
+
+	return o
+}
+
+// WithProgress gives o with the function of the progress values: StepDownload, the bytes of
+// each download, and for openwebtext StepPrepare, the files that are done of all files,
+// after each file; nil for none.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func (o Options) WithProgress(f progress.Func) Options {
+	o.prog = f
 
 	return o
 }

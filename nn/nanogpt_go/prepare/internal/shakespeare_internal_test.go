@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -167,6 +168,7 @@ func TestWriteSplits(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2027-01-01 07:21: reflect.DeepEqual (the options have a function)
 func TestOptions(t *testing.T) {
 	t.Parallel()
 
@@ -202,7 +204,7 @@ func TestOptions(t *testing.T) {
 			WithVocabDir("v").WithCache("c")
 	)
 
-	if o != want {
+	if !reflect.DeepEqual(o, want) {
 		t.Errorf("%+v, want %+v", o, want)
 	}
 

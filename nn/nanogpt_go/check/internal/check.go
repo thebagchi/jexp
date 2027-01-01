@@ -15,6 +15,7 @@ import (
 	"slices"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 )
 
 // CheckFormat and CheckVersion are the values of "format" and "version" in a reference
@@ -132,23 +133,37 @@ type Checker struct {
 	ex     gpt.Exec
 }
 
-// Options are the settings of the command: the reference files and the writer of the result
-// lines.
+// Options are the settings of the command: the reference files, the writer of the result
+// lines and the function of the progress values.
 //
 // Revisions:
 //   - 2027-01-01 00:10: initial creation
+//   - 2027-01-01 07:21: the progress values (prog)
 type Options struct {
 	files []string
 	log   io.Writer
+	prog  progress.Func
 }
 
 // NewOptions gives the options to compare the Go model with the reference files, with the
-// result lines on standard output.
+// result lines on standard output, and no progress values.
 //
 // Revisions:
 //   - 2027-01-01 00:10: initial creation
+//   - 2027-01-01 07:21: no progress values
 func NewOptions(files ...string) Options {
-	return Options{files: slices.Clone(files), log: os.Stdout}
+	return Options{files: slices.Clone(files), log: os.Stdout, prog: nil}
+}
+
+// WithProgress gives o with the function of the progress values: StepCheck, the files that
+// are done, after each file; nil for none.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func (o Options) WithProgress(f progress.Func) Options {
+	o.prog = f
+
+	return o
 }
 
 // WithLog gives o with the writer of the result lines; nil for none.
@@ -181,6 +196,7 @@ func RunArgs(ctx context.Context, files []string, ex gpt.Exec) error {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 12:00: the context (stop at the next step)
 //   - 2027-01-01 00:10: the options (the files and the writer of the result lines)
+//   - 2027-01-01 07:21: the progress values
 func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 	switch {
 	case len(opt.files) == 0:
@@ -189,15 +205,24 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 		return fmt.Errorf("check: %w: no writer: use NewOptions", ErrUsage)
 	}
 
-	c := &Checker{out: opt.log, err: nil, failed: 0, ex: ex}
+	var (
+		c   = &Checker{out: opt.log, err: nil, failed: 0, ex: ex}
+		rep = progress.NewReporter(opt.prog)
+	)
 
-	for _, path := range opt.files {
+	for i, path := range opt.files {
 		if ctx.Err() != nil {
 			return fmt.Errorf("check: before %s: %w", path, context.Cause(ctx))
 		}
 
 		if err := c.RunFile(path); err != nil {
 			return err
+		}
+
+		v := progress.New(progress.StepCheck, progress.UnitFiles, int64(i+1),
+			int64(len(opt.files)))
+		if err := rep.Send(v); err != nil {
+			return fmt.Errorf("check: %w", err)
 		}
 	}
 

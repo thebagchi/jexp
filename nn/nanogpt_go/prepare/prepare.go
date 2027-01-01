@@ -68,13 +68,16 @@ var (
 //
 // Example:
 //
-//	opt := prepare.NewOptions(prepare.DatasetChars).WithDataRoot("data")
+//	opt := prepare.NewOptions(prepare.DatasetChars).
+//		WithDataRoot("data").
+//		WithProgress(bar) // a progress.Func (the downloads, the files of openwebtext)
 //	if err := prepare.Run(ctx, opt); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2027-01-01 07:21: WithProgress in the example
 func NewOptions(dataset string) Options {
 	return internal.NewOptions(dataset)
 }
@@ -110,13 +113,15 @@ func RunArgs(ctx context.Context, args []string) error {
 //
 // Example:
 //
-//	opt := prepare.NewVocabOptions(prepare.SourceGPT2)
+//	opt := prepare.NewVocabOptions(prepare.SourceGPT2).
+//		WithProgress(bar) // a progress.Func (the download); nil for none
 //	if err := prepare.RunVocab(ctx, opt); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2027-01-01 07:21: WithProgress in the example
 func NewVocabOptions(source Source) VocabOptions {
 	return internal.NewVocabOptions(source)
 }

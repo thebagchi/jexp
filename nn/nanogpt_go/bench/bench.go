@@ -37,7 +37,8 @@ var (
 //		WithIters(10, 2).      // measured iterations, warmup
 //		WithThreads(1, 2, 4).  // one line for each thread count
 //		WithKernels("", "go"). // "" is the best kernel set of this CPU
-//		WithLog(&log)          // the table; nil for none
+//		WithLog(&log).         // the table; nil for none
+//		WithProgress(bar)      // a progress.Func; nil for none
 //	if err := bench.Run(ctx, opt, gpt.NewExec()); err != nil {
 //		return err
 //	}
@@ -45,6 +46,7 @@ var (
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2027-01-01 00:10: WithLog and the context in the example
+//   - 2027-01-01 07:21: WithProgress in the example
 func NewOptions(cfg gpt.Config, batchSize int) Options {
 	return internal.NewOptions(cfg, batchSize)
 }

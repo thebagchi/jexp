@@ -7,11 +7,13 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/data"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/sysmem"
 )
 
@@ -102,6 +104,7 @@ func TestSetupMemory(t *testing.T) {
 		iterNum:    0,
 		bestVal:    StartBestVal,
 		out:        io.Discard,
+		rep:        nil,
 		err:        nil,
 	}
 
@@ -148,5 +151,44 @@ func TestRunLog(t *testing.T) {
 
 	if err := Run(t.Context(), zero, gpt.NewExec()); !errors.Is(err, ErrValue) {
 		t.Errorf("Run of the zero Options: %v, want ErrValue", err)
+	}
+}
+
+// TestRunProgress trains a small model for the iterations 0 to 2 with a progress function:
+// the values must be 1, 2 and 3 of 3 iterations. A function that panics must give ErrPanic.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func TestRunProgress(t *testing.T) {
+	t.Parallel()
+
+	var (
+		s   = MemOptions(t, 1).WithLog(nil)
+		got []string
+	)
+
+	s.maxIters, s.evalIters, s.lRDecayIters, s.warmupIters = 2, 1, 2, 0
+
+	err := Run(t.Context(), s.WithProgress(func(p progress.Progress) {
+		got = append(got, p.String())
+	}), gpt.NewExec())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := []string{
+		"train: 1 of 3 iterations",
+		"train: 2 of 3 iterations",
+		"train: 3 of 3 iterations",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+
+	err = Run(t.Context(), s.WithProgress(func(progress.Progress) {
+		panic("a bad progress function")
+	}), gpt.NewExec())
+	if !errors.Is(err, progress.ErrPanic) {
+		t.Errorf("panic: %v, want ErrPanic", err)
 	}
 }

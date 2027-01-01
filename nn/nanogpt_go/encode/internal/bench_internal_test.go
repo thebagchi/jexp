@@ -54,6 +54,7 @@ func BenchmarkEncode(b *testing.B) {
 					bos:   0,
 					out:   io.Discard,
 					log:   io.Discard,
+					total: 0,
 					opt:   opt,
 				}
 
@@ -167,6 +168,7 @@ func BenchmarkEncodeDocs(b *testing.B) {
 						bos:   eot,
 						out:   io.Discard,
 						log:   io.Discard,
+						total: 0,
 						opt:   opt,
 					}
 				)
@@ -220,6 +222,7 @@ func BenchmarkEncodeText(b *testing.B) {
 					bos:   eot,
 					out:   io.Discard,
 					log:   io.Discard,
+					total: 0,
 					opt:   opt,
 				}
 

@@ -1,6 +1,10 @@
 package internal
 
-import "io"
+import (
+	"io"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
+)
 
 // NewOptions gives the options to train on a data set: the folder dataset in the data root.
 // All other options have the defaults of train.py.
@@ -316,6 +320,18 @@ func (o Options) WithLog(w io.Writer) Options {
 	}
 
 	o.log = w
+
+	return o
+}
+
+// WithProgress gives o with the function of the progress values: StepTrain, the iterations
+// that are done of max_iters + 1 (as train.py, the iterations 0 to max_iters), after each
+// iteration; nil for none.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func (o Options) WithProgress(f progress.Func) Options {
+	o.prog = f
 
 	return o
 }

@@ -16,6 +16,7 @@ import (
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/download"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/parquet"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/safe"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
@@ -352,18 +353,21 @@ func Todo(st *State, files int) []int {
 
 // PrepareFile does file index of the data set: it downloads the file (with the SHA-256 of
 // Hugging Face), adds its tokens to train.bin and val.bin, deletes the file and records it
-// in st and in the state file.
+// in st and in the state file. It sends the progress values of the download and, at the
+// end, the files that are done (StepPrepare).
 //
 // No benchmark: the work is in EncodeBatch (BenchmarkEncodeBatch).
 //
 // Revisions:
 //   - 2026-12-30 15:01: initial creation
+//   - 2027-01-01 07:21: the progress values
 func PrepareFile(ctx context.Context, w OWTWork, st *State, index int) error {
 	var (
 		start = time.Now()
 		name  = OWTName(index)
 		path  = filepath.Join(w.dir, DownloadDir, filepath.FromSlash(name))
-		req   = download.NewRequest(OWTURL+name, path).WithLog(w.opt.log)
+		rep   = progress.NewReporter(w.opt.prog)
+		req   = download.NewRequest(OWTURL+name, path).WithLog(w.opt.log).WithProgress(rep)
 	)
 
 	if err := download.Get(ctx, req); err != nil {
@@ -398,6 +402,11 @@ func PrepareFile(ctx context.Context, w OWTWork, st *State, index int) error {
 		OWTFiles, filepath.Base(name), c.docs, c.train+c.val, c.val, took.Seconds(),
 		Speed(c.bytes, took), got.Sub(start).Seconds(), total, st.Tokens.Val,
 		time.Now().Format(time.TimeOnly))
+
+	v := progress.New(progress.StepPrepare, progress.UnitFiles, int64(len(st.Done)), OWTFiles)
+	if err := rep.Send(v); err != nil {
+		return fmt.Errorf("prepare: %w", err)
+	}
 
 	return nil
 }

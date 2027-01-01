@@ -48,7 +48,8 @@ var (
 //	docs := encode.NewOptions("vocab/my_bytebpe.bin", "my_text.txt", "").
 //		WithDocSep("\n\n").                           // an empty line ends a document
 //		WithOutDir("../nanogpt/data/my_text", 0.1).    // train.bin and 10% in val.bin
-//		WithLog(&log)                                 // the log; nil for none
+//		WithLog(&log).                                // the log; nil for none
+//		WithProgress(bar)                             // a progress.Func; nil for none
 //	if err := encode.Run(ctx, docs); err != nil {
 //		return err
 //	}
@@ -57,6 +58,7 @@ var (
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-31 23:48: WithDocSep and WithOutDir
 //   - 2027-01-01 00:10: the log (WithLog)
+//   - 2027-01-01 07:21: WithProgress in the example
 func NewOptions(vocab, input, output string) Options {
 	return internal.NewOptions(vocab, input, output)
 }

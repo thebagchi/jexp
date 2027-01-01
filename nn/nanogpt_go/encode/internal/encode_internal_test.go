@@ -73,6 +73,7 @@ func EncodeText(t *testing.T, vocab *tokenizer.Vocab, text string, opt Options) 
 		bos:   0,
 		out:   &out,
 		log:   io.Discard,
+		total: 0,
 		opt:   opt,
 	}
 
@@ -191,12 +192,13 @@ func TestEncodePanic(t *testing.T) {
 		job  = Job{
 			vocab: must.Get(tokenizer.Train(tokenizer.KindSuperBPE, "some text", 260)).
 				Of(t),
-			in:   PanicReader{},
-			docs: nil,
-			bos:  0,
-			out:  io.Discard,
-			log:  io.Discard,
-			opt:  opt,
+			in:    PanicReader{},
+			docs:  nil,
+			bos:   0,
+			out:   io.Discard,
+			log:   io.Discard,
+			total: 0,
+			opt:   opt,
 		}
 	)
 
@@ -228,6 +230,7 @@ func TestWorkPanic(t *testing.T) {
 			bos:   0,
 			out:   io.Discard,
 			log:   io.Discard,
+			total: 0,
 			opt:   NewOptions("", "", ""),
 		}
 		piece = Piece{
@@ -277,6 +280,7 @@ func TestEncodeStop(t *testing.T) {
 		bos:   0,
 		out:   io.Discard,
 		log:   io.Discard,
+		total: 0,
 		opt:   opt,
 	}
 

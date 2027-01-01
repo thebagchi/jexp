@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -21,6 +22,17 @@ import (
 //   - 2026-12-19 00:19: initial creation
 const (
 	GGUFExt = ".gguf"
+)
+
+// The progress values of Run: GGUFSteps steps, StepLoaded after the load of the model and the
+// vocabulary, StepWritten after the write of the GGUF file.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+const (
+	GGUFSteps   = 2
+	StepLoaded  = 1
+	StepWritten = 2
 )
 
 // DefaultModel is the model file of the command if --model is not set.
@@ -45,10 +57,12 @@ const (
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
 //   - 2027-01-01 00:10: the writer of the log (log)
+//   - 2027-01-01 07:21: the progress values (prog)
 type Options struct {
 	model, vocab, out, typ, name, show string
 	threads                            int
 	log                                io.Writer
+	prog                               progress.Func
 }
 
 // NewOptions gives the options to write the GGUF file of a model file: out is the model file
@@ -59,6 +73,7 @@ type Options struct {
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
 //   - 2027-01-01 00:10: the log on standard output
+//   - 2027-01-01 07:21: no progress values
 func NewOptions(model string) Options {
 	return Options{
 		model:   model,
@@ -69,7 +84,19 @@ func NewOptions(model string) Options {
 		show:    "",
 		threads: 0,
 		log:     os.Stdout,
+		prog:    nil,
 	}
+}
+
+// WithProgress gives o with the function of the progress values: StepGGUF, 1 of 2 steps after
+// the load of the model and the vocabulary, 2 of 2 after the write of the file; nil for none.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func (o Options) WithProgress(f progress.Func) Options {
+	o.prog = f
+
+	return o
 }
 
 // WithOut gives o with the GGUF file to write.
@@ -197,6 +224,7 @@ func ParseOptions(args []string) (Options, error) {
 //   - 2026-12-28 10:00: Close the model
 //   - 2026-12-28 12:00: the context (stop at the next step)
 //   - 2027-01-01 00:10: the writer of the log (WithLog)
+//   - 2027-01-01 07:21: the progress values (WithProgress); the names of OutName
 func Run(ctx context.Context, opt Options) error {
 	typ, err := OptionType(&opt)
 	if err != nil {
@@ -223,15 +251,16 @@ func Run(ctx context.Context, opt Options) error {
 		return fmt.Errorf("gguf: %w", context.Cause(ctx))
 	}
 
-	out := opt.out
-	if out == "" {
-		out = strings.TrimSuffix(opt.model, ".bin") + GGUFExt
+	var (
+		rep    = progress.NewReporter(opt.prog)
+		loaded = progress.New(progress.StepGGUF, progress.UnitSteps, StepLoaded, GGUFSteps)
+	)
+
+	if err := rep.Send(loaded); err != nil {
+		return fmt.Errorf("gguf: %w", err)
 	}
 
-	name := opt.name
-	if name == "" {
-		name = info.Dataset()
-	}
+	out, name := OutName(&opt, info)
 
 	if err := Export(
 		m,
@@ -251,7 +280,31 @@ func Run(ctx context.Context, opt Options) error {
 		return fmt.Errorf("gguf: write the log: %w", err)
 	}
 
+	written := progress.New(progress.StepGGUF, progress.UnitSteps, StepWritten, GGUFSteps)
+	if err := rep.Send(written); err != nil {
+		return fmt.Errorf("gguf: %w", err)
+	}
+
 	return nil
+}
+
+// OutName gives the GGUF file and the model name of opt: by default the model file with the
+// extension .gguf, and the data set of info.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation (from Run)
+func OutName(opt *Options, info gpt.Info) (string, string) {
+	out, name := opt.out, opt.name
+
+	if out == "" {
+		out = strings.TrimSuffix(opt.model, ".bin") + GGUFExt
+	}
+
+	if name == "" {
+		name = info.Dataset()
+	}
+
+	return out, name
 }
 
 // OptionType checks the writer of the log of opt and gives the type of the matrices of opt.

@@ -892,7 +892,8 @@ With one thread and the `schedutil` governor, the program needs up to 24% more t
 | `gguf/` | The GGUF files of llama.cpp: read, write, the tensor types, and the `gguf` command. `gguf/doc.go` has a diagram of the file format. |
 | `prepare/`, `weights/` | The `prepare`, `vocab` and `weights` commands: the data sets, the vocabulary files and the model files, without Python. |
 | `internal/parquet/`, `internal/download/` | A reader of the text columns of Parquet files, and the downloads with a check of the SHA-256. |
-| `train/`, `sample/`, `bench/`, `check/` | The commands. In Go code, use `NewOptions` and `Run`, for example `train.Run(train.NewOptions("shakespeare_char").WithMaxIters(100), gpt.NewExec())`. The name of each package starts with `github.com/thebagchi/jexp/nn/nanogpt_go/`. |
+| `train/`, `sample/`, `bench/`, `check/`, `encode/` | The commands. In Go code, use `NewOptions` and `Run`, for example `train.Run(ctx, train.NewOptions("shakespeare_char").WithMaxIters(100), gpt.NewExec())`. `WithLog` sets the writer of the output of a command. `WithProgress` sets a function that gets the progress values. The name of each package starts with `github.com/thebagchi/jexp/nn/nanogpt_go/`. |
+| `progress/` | The progress values of the commands: the step, the units that are done, and the total. |
 | `tools/export.py` | Writes the reference files and the GPT-2 token ids. It also writes the model files and the vocabulary files, to compare them with those of `weights` and `vocab`. |
 | `tools/parquet_testdata.py`, `tools/ckpt_testdata.py` | Write the test files of `internal/parquet` with pyarrow, and of `weights` with PyTorch. |
 | `tools/bench_torch.py` | The `bench` command in PyTorch. |

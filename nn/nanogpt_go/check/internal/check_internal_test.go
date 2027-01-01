@@ -3,11 +3,13 @@ package internal
 import (
 	"errors"
 	"io"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 )
 
 // TestReferenceFiles compares the Go model with the PyTorch results of each reference file.
@@ -69,6 +71,7 @@ func TestRunStop(t *testing.T) {
 //
 // Revisions:
 //   - 2027-01-01 00:10: initial creation
+//   - 2027-01-01 07:21: prog in the options without NewOptions
 func TestRunLog(t *testing.T) {
 	t.Parallel()
 
@@ -81,9 +84,40 @@ func TestRunLog(t *testing.T) {
 		t.Errorf("log %q has no last line", log.String())
 	}
 
-	for _, opt := range []Options{NewOptions(), {files: []string{"x"}, log: nil}} {
+	for _, opt := range []Options{NewOptions(), {files: []string{"x"}, log: nil, prog: nil}} {
 		if err := Run(t.Context(), opt, gpt.NewExec()); !errors.Is(err, ErrUsage) {
 			t.Errorf("%+v: %v, want ErrUsage", opt, err)
 		}
+	}
+}
+
+// TestRunProgress compares two reference files with a progress function: the values must be
+// 1 and 2 of 2 files. A function that panics must give ErrPanic.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func TestRunProgress(t *testing.T) {
+	t.Parallel()
+
+	var (
+		opt = NewOptions("../../checks/check_bias.json", "../../checks/check_nobias.json").
+			WithLog(nil)
+		got []string
+	)
+
+	must.OK(t, Run(t.Context(), opt.WithProgress(func(p progress.Progress) {
+		got = append(got, p.String())
+	}), gpt.NewExec()))
+
+	want := []string{"check: 1 of 2 files", "check: 2 of 2 files"}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+
+	err := Run(t.Context(), opt.WithProgress(func(progress.Progress) {
+		panic("a bad progress function")
+	}), gpt.NewExec())
+	if !errors.Is(err, progress.ErrPanic) {
+		t.Errorf("panic: %v, want ErrPanic", err)
 	}
 }

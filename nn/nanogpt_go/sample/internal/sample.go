@@ -17,6 +17,7 @@ import (
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gguf"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
@@ -108,6 +109,7 @@ var (
 //   - 2026-12-28 03:00: the size of the context (ctxSize)
 //   - 2026-12-28 05:00: the context shift (ctxShift)
 //   - 2027-01-01 00:10: the writer of the samples (log)
+//   - 2027-01-01 07:21: the progress values (prog)
 type Options struct {
 	model, prompt, vocab           string
 	promptIDs                      []int32
@@ -118,6 +120,7 @@ type Options struct {
 	ctxSize                        int
 	ctxShift                       bool
 	log                            io.Writer
+	prog                           progress.Func
 }
 
 // NewOptions gives the options to write text with a model file, with the samples on standard
@@ -129,6 +132,7 @@ type Options struct {
 //   - 2026-12-28 03:00: the size of the context (ctxSize)
 //   - 2026-12-28 05:00: the context shift (ctxShift)
 //   - 2027-01-01 00:10: the samples on standard output
+//   - 2027-01-01 07:21: no progress values
 func NewOptions(model string) Options {
 	return Options{
 		model:        model,
@@ -144,7 +148,19 @@ func NewOptions(model string) Options {
 		ctxSize:      0,
 		ctxShift:     false,
 		log:          os.Stdout,
+		prog:         nil,
 	}
+}
+
+// WithProgress gives o with the function of the progress values: StepSample, the samples that
+// are done, after each sample; nil for none.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func (o Options) WithProgress(f progress.Func) Options {
+	o.prog = f
+
+	return o
 }
 
 // WithPrompt gives o with the text that the samples start with. The default is a line end.
@@ -301,6 +317,7 @@ func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
 //   - 2026-12-28 10:00: Close the model
 //   - 2026-12-28 12:00: the context (stop at the next step)
 //   - 2027-01-01 00:10: the writer of the samples (WithLog)
+//   - 2027-01-01 07:21: the progress values (WithProgress)
 func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 	if err := Validate(&opt); err != nil {
 		return err
@@ -339,7 +356,9 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 		WithShift(opt.ctxShift).
 		WithStop(ctx.Done())
 
-	return WriteSamples(opt.log, opt.numSamples, func() (string, error) {
+	rep := progress.NewReporter(opt.prog)
+
+	return WriteSamples(opt.log, rep, opt.numSamples, func() (string, error) {
 		ids, err := m.Generate(prompt, gen)
 		if errors.Is(err, gpt.ErrStopped) {
 			return "", fmt.Errorf("sample: %w", context.Cause(ctx))
@@ -594,14 +613,16 @@ func ParseIDs(list string) ([]int32, error) {
 	return ids, nil
 }
 
-// WriteSamples writes n samples of next to w, each followed by the separator line. It
-// stops at the first error of next or of w.
+// WriteSamples writes n samples of next to w, each followed by the separator line, and sends
+// a progress value to rep after each sample. It stops at the first error of next, of w or
+// of rep.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 08:30: the errors of the model
-func WriteSamples(w io.Writer, n int, next func() (string, error)) error {
-	for range n {
+//   - 2027-01-01 07:21: the progress values (rep)
+func WriteSamples(w io.Writer, rep *progress.Reporter, n int, next func() (string, error)) error {
+	for i := range n {
 		text, err := next()
 		if err != nil {
 			return err
@@ -609,6 +630,11 @@ func WriteSamples(w io.Writer, n int, next func() (string, error)) error {
 
 		if _, err := fmt.Fprintf(w, "%s\n%s\n", text, Separator); err != nil {
 			return fmt.Errorf("sample: write: %w", err)
+		}
+
+		v := progress.New(progress.StepSample, progress.UnitSamples, int64(i+1), int64(n))
+		if err := rep.Send(v); err != nil {
+			return fmt.Errorf("sample: %w", err)
 		}
 	}
 

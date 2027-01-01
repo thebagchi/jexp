@@ -12,6 +12,7 @@ import (
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/simd/algo"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
@@ -549,13 +550,15 @@ func TestByteRunes(t *testing.T) {
 	}
 }
 
-// TestRunLog writes the GGUF file of a small model file with a writer of the log: the log
-// must name the GGUF file, and options without NewOptions must give ErrValue.
+// SmallModel writes a model file of one layer with random weights (ckpt.bin), and its
+// vocabulary file (SmallVocab), in a temporary folder. It gives the paths of the two files.
+//
+// No benchmark: a test helper.
 //
 // Revisions:
-//   - 2027-01-01 00:10: initial creation
-func TestRunLog(t *testing.T) {
-	t.Parallel()
+//   - 2027-01-01 07:21: initial creation (from TestRunLog)
+func SmallModel(t *testing.T) (string, string) {
+	t.Helper()
 
 	var (
 		vocab     = SmallVocab(t)
@@ -564,13 +567,31 @@ func TestRunLog(t *testing.T) {
 		model     = filepath.Join(dir, "ckpt.bin")
 		cfg       = gpt.NewConfig(8, vocab.Size()).WithLayers(1, 1, 8)
 		m         = must.Get(gpt.New(cfg)).Of(t)
-		log       strings.Builder
 	)
 
 	must.Close(t, m)
 	m.InitWeights(1)
 	must.OK(t, vocab.Save(vocabPath))
 	must.OK(t, m.Save(model, gpt.NewInfo("small")))
+
+	return model, vocabPath
+}
+
+// TestRunLog writes the GGUF file of a small model file with a writer of the log: the log
+// must name the GGUF file, and options without NewOptions must give ErrValue.
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+//   - 2027-01-01 07:21: the files of SmallModel
+func TestRunLog(t *testing.T) {
+	t.Parallel()
+
+	var (
+		model, vocabPath = SmallModel(t)
+		dir              = filepath.Dir(model)
+		log              strings.Builder
+	)
+
 	must.OK(t, Run(t.Context(), NewOptions(model).WithVocab(vocabPath).WithLog(&log)))
 
 	want := "wrote " + filepath.Join(dir, "ckpt.gguf")
@@ -582,5 +603,36 @@ func TestRunLog(t *testing.T) {
 
 	if err := Run(t.Context(), zero); !errors.Is(err, ErrValue) {
 		t.Errorf("Run of the zero Options: %v, want ErrValue", err)
+	}
+}
+
+// TestRunProgress writes the GGUF file of a small model file with a progress function: the
+// values must be 1 and 2 of 2 steps. A function that panics must give ErrPanic.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func TestRunProgress(t *testing.T) {
+	t.Parallel()
+
+	var (
+		model, vocabPath = SmallModel(t)
+		opt              = NewOptions(model).WithVocab(vocabPath).WithLog(nil)
+		got              []string
+	)
+
+	must.OK(t, Run(t.Context(), opt.WithProgress(func(p progress.Progress) {
+		got = append(got, p.String())
+	})))
+
+	want := []string{"gguf: 1 of 2 steps", "gguf: 2 of 2 steps"}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+
+	err := Run(t.Context(), opt.WithProgress(func(progress.Progress) {
+		panic("a bad progress function")
+	}))
+	if !errors.Is(err, progress.ErrPanic) {
+		t.Errorf("panic: %v, want ErrPanic", err)
 	}
 }

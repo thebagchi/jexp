@@ -175,6 +175,7 @@ func EncodeWith(t *testing.T, r *DocReader, dst *tokenizer.Vocab, opt Options) [
 			bos:   bos,
 			out:   &out,
 			log:   io.Discard,
+			total: 0,
 			opt:   opt,
 		}
 	)

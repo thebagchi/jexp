@@ -27,6 +27,7 @@ import (
 	"strings"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 )
 
 // ErrStatus is the error for an HTTP answer that is not 200 OK; ErrSum for a file whose
@@ -45,11 +46,13 @@ var (
 // is the mode of a new directory; ProgressStep is the number of bytes between two progress
 // lines; UserAgent is the User-Agent of the requests; MiB is the bytes of a mebibyte;
 // StampSuffix is the end of the name of a stamp file, StampMax its most bytes and
-// StampFields the number of its fields.
+// StampFields the number of its fields; CallStep is the number of bytes between two progress
+// values.
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
 //   - 2026-12-30 21:10: StampSuffix, StampMax, StampFields
+//   - 2027-01-01 07:21: CallStep
 const (
 	HeaderSum    = "X-Linked-Etag"
 	DirMode      = 0o755
@@ -59,23 +62,27 @@ const (
 	StampSuffix  = ".sha256"
 	StampMax     = 256
 	StampFields  = 3
+	CallStep     = 1 << 20
 )
 
 // Request is one download: the URL, the local path, the expected SHA-256 (hex; "" for the
 // sum of the HeaderSum header, or no check without it) and the writer of the progress
-// lines (nil for none). NewRequest makes it.
+// lines (nil for none), and the Reporter of the progress values (nil for none). NewRequest
+// makes it.
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2027-01-01 07:21: the progress values (rep)
 type Request struct {
 	url  string
 	path string
 	sum  string
 	log  io.Writer
+	rep  *progress.Reporter
 }
 
-// NewRequest gives the download of url into path, with no expected SHA-256 and no progress
-// lines.
+// NewRequest gives the download of url into path, with no expected SHA-256, no progress
+// lines and no progress values.
 //
 // Example:
 //
@@ -86,12 +93,14 @@ type Request struct {
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2027-01-01 07:21: no progress values
 func NewRequest(url, path string) Request {
 	return Request{
 		url:  url,
 		path: path,
 		sum:  "",
 		log:  nil,
+		rep:  nil,
 	}
 }
 
@@ -111,6 +120,17 @@ func (r Request) WithSum(sum string) Request {
 //   - 2026-12-30 14:41: initial creation
 func (r Request) WithLog(w io.Writer) Request {
 	r.log = w
+
+	return r
+}
+
+// WithProgress gives r with the Reporter of the progress values: StepDownload, the bytes of
+// the body after each CallStep bytes and at the end. An error of rep stops the download.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func (r Request) WithProgress(rep *progress.Reporter) Request {
+	r.rep = rep
 
 	return r
 }
@@ -323,10 +343,20 @@ func Remove(path string) error {
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
 //   - 2026-12-30 21:10: the stamp file
+//   - 2027-01-01 07:21: the progress values
 func Save(r Request, body io.Reader, size int64) error {
 	var (
 		sum = sha256.New()
-		in  = &Progress{r: body, log: r.log, name: r.path, size: size, done: 0, next: 0}
+		in  = &Progress{
+			r:    body,
+			log:  r.log,
+			rep:  r.rep,
+			name: r.path,
+			size: size,
+			done: 0,
+			next: 0,
+			call: 0,
+		}
 	)
 
 	err := fileio.WriteFile(r.path, fileio.FileMode, func(w io.Writer) error {
@@ -423,28 +453,44 @@ func FileSum(path string) (string, error) {
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
-// Progress is a reader that writes a progress line to log after each ProgressStep bytes:
-// done is the number of bytes read, next the count of the next line, size the length of
-// the body (-1 if not known).
+// Progress is a reader that writes a progress line to log after each ProgressStep bytes, and
+// sends a progress value to rep after each CallStep bytes and at the end: done is the number
+// of bytes read, next the count of the next line, call the count of the next value, size
+// the length of the body (-1 if not known).
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2027-01-01 07:21: the progress values (rep, call)
 type Progress struct {
 	r    io.Reader
 	log  io.Writer
+	rep  *progress.Reporter
 	name string
 	size int64
 	done int64
 	next int64
+	call int64
 }
 
-// Read reads from the body and writes the progress lines.
+// Read reads from the body, writes the progress lines and sends the progress values. An
+// error of the Reporter ends the read.
 //
 // Revisions:
 //   - 2026-12-30 14:41: initial creation
+//   - 2027-01-01 07:21: the progress values
 func (p *Progress) Read(b []byte) (int, error) {
 	n, err := p.r.Read(b)
 	p.done += int64(n)
+
+	if p.done >= p.call || err != nil {
+		p.call += CallStep
+
+		v := progress.New(progress.StepDownload, progress.UnitBytes, p.done,
+			max(p.size, 0))
+		if sendErr := p.rep.Send(v); sendErr != nil {
+			return n, fmt.Errorf("progress: %w", sendErr)
+		}
+	}
 
 	if p.log != nil && p.done >= p.next {
 		if p.size > 0 {

@@ -5,11 +5,13 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -82,14 +84,15 @@ func TestValidate(t *testing.T) {
 	}
 }
 
-// TestRunLog writes 2 samples of a small model file with a writer of the samples: the
-// writer must have 2 separator lines, WithLog(nil) must write nothing, and options without
-// NewOptions must give ErrOption.
+// SmallModel writes a model file of one layer with random weights, and its vocabulary file
+// of 300 tokens, in a temporary folder. It gives the paths of the two files.
+//
+// No benchmark: a test helper.
 //
 // Revisions:
-//   - 2027-01-01 00:10: initial creation
-func TestRunLog(t *testing.T) {
-	t.Parallel()
+//   - 2027-01-01 07:21: initial creation (from TestRunLog)
+func SmallModel(t *testing.T) (string, string) {
+	t.Helper()
 
 	var (
 		text      = strings.Repeat("the cat sat on the mat.\n", 20)
@@ -99,13 +102,30 @@ func TestRunLog(t *testing.T) {
 		model     = filepath.Join(dir, ModelFile)
 		cfg       = gpt.NewConfig(8, vocab.Size()).WithLayers(1, 1, 8)
 		m         = must.Get(gpt.New(cfg)).Of(t)
-		log       strings.Builder
 	)
 
 	must.Close(t, m)
 	m.InitWeights(1)
 	must.OK(t, vocab.Save(vocabPath))
 	must.OK(t, m.Save(model, gpt.NewInfo("small")))
+
+	return model, vocabPath
+}
+
+// TestRunLog writes 2 samples of a small model file with a writer of the samples: the
+// writer must have 2 separator lines, WithLog(nil) must write nothing, and options without
+// NewOptions must give ErrOption.
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+//   - 2027-01-01 07:21: the files of SmallModel
+func TestRunLog(t *testing.T) {
+	t.Parallel()
+
+	var (
+		model, vocabPath = SmallModel(t)
+		log              strings.Builder
+	)
 
 	opt := NewOptions(model).WithVocab(vocabPath).WithSamples(2, 4)
 	must.OK(t, Run(t.Context(), opt.WithLog(&log), gpt.NewExec()))
@@ -120,5 +140,36 @@ func TestRunLog(t *testing.T) {
 
 	if err := Run(t.Context(), zero, gpt.NewExec()); !errors.Is(err, ErrOption) {
 		t.Errorf("Run of the zero Options: %v, want ErrOption", err)
+	}
+}
+
+// TestRunProgress writes 2 samples of a small model file with a progress function: the
+// values must be 1 and 2 of 2 samples. A function that panics must give ErrPanic.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func TestRunProgress(t *testing.T) {
+	t.Parallel()
+
+	var (
+		model, vocabPath = SmallModel(t)
+		got              []string
+	)
+
+	opt := NewOptions(model).WithVocab(vocabPath).WithSamples(2, 4).WithLog(nil)
+	must.OK(t, Run(t.Context(), opt.WithProgress(func(p progress.Progress) {
+		got = append(got, p.String())
+	}), gpt.NewExec()))
+
+	want := []string{"sample: 1 of 2 samples", "sample: 2 of 2 samples"}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+
+	err := Run(t.Context(), opt.WithProgress(func(progress.Progress) {
+		panic("a bad progress function")
+	}), gpt.NewExec())
+	if !errors.Is(err, progress.ErrPanic) {
+		t.Errorf("panic: %v, want ErrPanic", err)
 	}
 }

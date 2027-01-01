@@ -35,13 +35,15 @@ type Options = internal.Options
 //	var log strings.Builder
 //
 //	opt := check.NewOptions("checks/check_bias.json", "checks/check_nobias.json").
-//		WithLog(&log) // the result lines; nil for none
+//		WithLog(&log). // the result lines; nil for none
+//		WithProgress(bar) // a progress.Func; nil for none
 //	if err := check.Run(ctx, opt, gpt.NewExec()); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2027-01-01 00:10: initial creation
+//   - 2027-01-01 07:21: WithProgress in the example
 func NewOptions(files ...string) Options {
 	return internal.NewOptions(files...)
 }

@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 )
 
 // Defaults: the CPU example of the nanoGPT README.
@@ -86,6 +87,7 @@ var (
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2027-01-01 00:10: the writer of the table (log)
+//   - 2027-01-01 07:21: the progress values (prog)
 type Options struct {
 	cfg           gpt.Config
 	batch         int
@@ -94,6 +96,7 @@ type Options struct {
 	kernels       []string
 	profile       string
 	log           io.Writer
+	prog          progress.Func
 }
 
 // Times are the durations of the parts of the iterations.
@@ -110,6 +113,7 @@ type Times struct {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2027-01-01 00:10: the table on standard output
+//   - 2027-01-01 07:21: no progress values
 func NewOptions(cfg gpt.Config, batchSize int) Options {
 	return Options{
 		cfg:     cfg,
@@ -120,6 +124,7 @@ func NewOptions(cfg gpt.Config, batchSize int) Options {
 		kernels: nil,
 		profile: "",
 		log:     os.Stdout,
+		prog:    nil,
 	}
 }
 
@@ -168,6 +173,17 @@ func (o Options) WithLog(w io.Writer) Options {
 	return o
 }
 
+// WithProgress gives o with the function of the progress values: StepBench, the
+// measurements (kernel sets times thread counts) that are done, after each one; nil for none.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func (o Options) WithProgress(f progress.Func) Options {
+	o.prog = f
+
+	return o
+}
+
 // WithProfile gives o with a file for the CPU profile (go tool pprof).
 //
 // Revisions:
@@ -201,6 +217,7 @@ func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
 //   - 2026-12-28 10:00: Close the model
 //   - 2026-12-28 12:00: the context (stop at the next step)
 //   - 2027-01-01 00:10: the writer of the log (WithLog)
+//   - 2027-01-01 07:21: the progress values (WithProgress); MeasureWith
 func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 	if err := Validate(&opt); err != nil {
 		return err
@@ -217,7 +234,14 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 
 	m.InitWeights(DefSeed)
 
-	out := &Writer{w: opt.log, err: nil}
+	var (
+		out    = &Writer{w: opt.log, err: nil}
+		rep    = progress.NewReporter(opt.prog)
+		names  = KernelNames(&opt, ex)
+		counts = ThreadCounts(&opt, ex)
+		total  = int64(len(names) * len(counts))
+	)
+
 	out.Header(m, opt)
 
 	if opt.profile != "" {
@@ -229,22 +253,50 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 		defer stop()
 	}
 
-	for _, name := range KernelNames(&opt, ex) {
-		for _, n := range ThreadCounts(&opt, ex) {
-			if err := m.Apply(ex.WithThreads(n).WithKernels(name)); err != nil {
-				return fmt.Errorf("bench: %w", err)
-			}
-
-			times, err := Measure(ctx, m, opt)
+	for i, name := range names {
+		for k, n := range counts {
+			times, err := MeasureWith(ctx, m, opt, ex.WithThreads(n).WithKernels(name))
 			if err != nil {
 				return fmt.Errorf("bench: %w", err)
 			}
 
 			out.Result(m, opt, times)
+
+			if err := SendDone(rep, int64(i*len(counts)+k+1), total); err != nil {
+				return fmt.Errorf("bench: %w", err)
+			}
 		}
 	}
 
 	return out.err
+}
+
+// SendDone sends the progress value of done of total measurements (StepBench) to rep.
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation
+func SendDone(rep *progress.Reporter, done, total int64) error {
+	v := progress.New(progress.StepBench, progress.UnitMeasurements, done, total)
+	if err := rep.Send(v); err != nil {
+		return fmt.Errorf("progress: %w", err)
+	}
+
+	return nil
+}
+
+// MeasureWith applies ex (the threads and the kernel set) to m and measures the iterations
+// of opt (Measure).
+//
+// Revisions:
+//   - 2027-01-01 07:21: initial creation (from Run)
+func MeasureWith(ctx context.Context, m *gpt.GPT, opt Options, ex gpt.Exec) (Times, error) {
+	if err := m.Apply(ex); err != nil {
+		var zero Times
+
+		return zero, fmt.Errorf("apply: %w", err)
+	}
+
+	return Measure(ctx, m, opt)
 }
 
 // Validate checks the ranges of the options.
