@@ -56,9 +56,11 @@ func NewOptions(model string) Options {
 	return internal.NewOptions(model)
 }
 
-// Run loads the model file and writes the samples to standard output. ex has the
-// goroutines and the kernel set of the model. It stops at the next token when ctx ends.
-// The error is then the cause of ctx (context.Cause).
+// Run loads the model file and writes the samples to the writer of WithLog (default standard
+// output): the prompt, then the text of each new token when it is ready. A UTF-8 character
+// that is split between tokens waits for its last byte. ex has the goroutines and the
+// kernel set of the model. It stops at the next token when ctx ends. The error is then the
+// cause of ctx (context.Cause).
 //
 // Example:
 //
@@ -70,6 +72,7 @@ func NewOptions(model string) Options {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 12:00: the context (stop at the next step)
+//   - 2027-01-01 09:13: each token when it is ready
 func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 	return internal.Run(ctx, opt, ex)
 }

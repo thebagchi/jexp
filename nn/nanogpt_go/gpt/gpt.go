@@ -64,13 +64,15 @@ const (
 // ErrInput for a wrong argument (a size, a token id, an option); ErrState for a call in a
 // wrong state or order (Backward without a Forward with targets, ForwardCached without
 // ResetCache, a model that New or Load did not make); ErrStopped for Generate after the
-// stop channel of GenerateOptions.WithStop is closed.
+// stop channel of GenerateOptions.WithStop is closed; ErrToken for Generate when the
+// function of GenerateOptions.WithToken fails or panics (it wraps the error of the function).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-28 08:30: ErrInput, ErrState
 //   - 2026-12-28 12:00: ErrStopped
+//   - 2027-01-01 09:13: ErrToken
 var (
 	ErrModelFile   = internal.ErrModelFile
 	ErrHeaderValue = internal.ErrHeaderValue
@@ -79,6 +81,7 @@ var (
 	ErrInput       = internal.ErrInput
 	ErrState       = internal.ErrState
 	ErrStopped     = internal.ErrStopped
+	ErrToken       = internal.ErrToken
 )
 
 // The indices of the matrix tensors that can be quantized (see TensorName).
@@ -314,7 +317,11 @@ func NewAdamW(lr float64) AdamW {
 //		WithTopP(0.9). // the nucleus after top k; 1 (the default) keeps all tokens
 //		WithRepeatPenalty(1.2). // fewer repeats; 1 (the default) changes nothing
 //		WithTemperature(0.8).
-//		WithStop(ctx.Done()) // Ctrl-C stops before the next token (ErrStopped)
+//		WithStop(ctx.Done()). // Ctrl-C stops before the next token (ErrStopped)
+//		WithToken(func(id int32) error { // each new token when it is ready
+//			fmt.Print(id, " ")
+//			return nil // an error stops Generate (ErrToken)
+//		})
 //
 //	ids, err := model.Generate([]int32{15496, 11}, opt)
 //	if err != nil {
@@ -329,6 +336,7 @@ func NewAdamW(lr float64) AdamW {
 //   - 2026-12-28 12:00: WithStop in the example
 //   - 2027-01-01 08:29: WithTopP in the example
 //   - 2027-01-01 08:54: WithRepeatPenalty in the example
+//   - 2027-01-01 09:13: WithToken in the example
 func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 	return internal.NewGenerateOptions(rng)
 }

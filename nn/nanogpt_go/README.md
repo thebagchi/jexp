@@ -569,6 +569,10 @@ For example, `tokens.Options` has `WithKinds`, `WithSpecials` and `WithSave`, an
    The penalty comes before the temperature, `--top_k` and `--top_p`.
    On our Jetson Orin Nano, it adds approximately 2 µs to each token after 1,000 different tokens.
 
+   `sample` writes the text of each token when the token is ready. Thus, the text comes while the model writes it.
+   When a token ends inside a UTF-8 character, the bytes of that character wait for the next token.
+   In Go code, `gpt.GenerateOptions.WithToken` gives each new token to your function.
+
 CAUTION: Training of GPT-2 124M with batch 8 and block 1024 needs more than 15 GB (14.3 GiB) of memory.
 A device with 8 GB of memory can only evaluate the model and write text with it.
 

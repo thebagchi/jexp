@@ -38,6 +38,7 @@ const (
 //   - 2026-12-28 12:00: the stop channel (WithStop)
 //   - 2027-01-01 08:17: top p (WithTopP)
 //   - 2027-01-01 08:54: the repeat penalty (WithRepeatPenalty)
+//   - 2027-01-01 09:13: the function of each new token (WithToken)
 type GenerateOptions struct {
 	// rng selects the tokens; the same seed gives the same text.
 	rng *rand.Rand
@@ -65,6 +66,8 @@ type GenerateOptions struct {
 	shift bool
 	// stop ends Generate before the next token when it is closed (WithStop); nil never.
 	stop <-chan struct{}
+	// onToken gets each new token when it is ready (WithToken); nil for none.
+	onToken func(id int32) error
 }
 
 // NewGenerateOptions gives the settings of Generate with the defaults of sample.py. rng
@@ -77,6 +80,7 @@ type GenerateOptions struct {
 //   - 2026-12-28 12:00: the stop channel (WithStop)
 //   - 2027-01-01 08:17: no top p
 //   - 2027-01-01 08:54: no repeat penalty
+//   - 2027-01-01 09:13: no token function
 func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 	return GenerateOptions{
 		rng:          rng,
@@ -89,6 +93,7 @@ func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 		context:      0,
 		shift:        false,
 		stop:         nil,
+		onToken:      nil,
 	}
 }
 
@@ -99,6 +104,19 @@ func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 //   - 2026-12-28 12:00: initial creation
 func (o GenerateOptions) WithStop(done <-chan struct{}) GenerateOptions {
 	o.stop = done
+
+	return o
+}
+
+// WithToken gives o with a function that gets each new token of Generate when it is ready,
+// for example to show the text while the model writes it; nil (the default) for none. If f
+// gives an error or panics, Generate stops and gives the tokens so far (with this token) and
+// an error that wraps ErrToken (and the error of f).
+//
+// Revisions:
+//   - 2027-01-01 09:13: initial creation
+func (o GenerateOptions) WithToken(f func(id int32) error) GenerateOptions {
+	o.onToken = f
 
 	return o
 }
@@ -216,7 +234,8 @@ func (o GenerateOptions) WithTemperature(temperature float64) GenerateOptions {
 // block_size). If the stop channel of opt (WithStop) is closed, Generate gives the prompt
 // with the tokens so far and ErrStopped. The repeat penalty (WithRepeatPenalty) changes the
 // logits of the model in place: after Generate, Logits has the changed logits of the last
-// token.
+// token. The function of WithToken gets each new token; if it fails, Generate gives the
+// tokens so far and an error that wraps ErrToken.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
@@ -232,13 +251,18 @@ func (o GenerateOptions) WithTemperature(temperature float64) GenerateOptions {
 //   - 2026-12-28 08:30: an error for a wrong use, not a panic
 //   - 2026-12-28 12:00: the stop channel (WithStop)
 //   - 2027-01-01 08:54: the repeat penalty (Repeats) on the logits of the model
+//   - 2027-01-01 09:13: the function of each new token (CallToken), StartWindow
 func (m *GPT) Generate(prompt []int32, opt GenerateOptions) ([]int32, error) {
 	if err := CheckGenerate(m, prompt, opt); err != nil {
 		return nil, err
 	}
 
+	w, err := StartWindow(m, prompt, opt)
+	if err != nil {
+		return nil, err
+	}
+
 	var (
-		block   = ContextOf(m, opt)
 		vocab   = m.cfg.vocabSize
 		seq     = append(make([]int32, 0, len(prompt)+opt.maxNewTokens), prompt...)
 		sampler = NewSampler(opt.topK, vocab, m.workers.kern)
@@ -246,26 +270,6 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) ([]int32, error) {
 	)
 
 	repeats.Add(prompt)
-
-	// Without the shift, a full window never uses the cache.
-	w := GenWindow{
-		base:   max(0, len(prompt)-block),
-		block:  block,
-		cached: len(prompt) < block || opt.shift,
-		shift:  opt.shift,
-	}
-
-	if first := min(block, len(prompt)); m.maxT < first {
-		AllocActs(m, max(1, m.maxB), first)
-	}
-
-	if w.cached && opt.maxNewTokens > 0 {
-		if err := m.ResetCache(
-			min(len(prompt)-w.base+opt.maxNewTokens, block),
-		); err != nil {
-			return nil, err
-		}
-	}
 
 	for range opt.maxNewTokens {
 		if Stopped(opt.stop) {
@@ -285,9 +289,37 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) ([]int32, error) {
 
 		seq = append(seq, sampler.SampleToken(logits, opt))
 		repeats.Add(seq[len(seq)-1:])
+
+		if err := CallToken(opt.onToken, seq[len(seq)-1]); err != nil {
+			return seq, err
+		}
 	}
 
 	return seq, nil
+}
+
+// CallToken calls f (the function of WithToken) with the token id; nil f does nothing. It
+// gives an error that wraps ErrToken when f gives an error (wrapped too) or panics (the
+// panic value in the text).
+//
+// Revisions:
+//   - 2027-01-01 09:13: initial creation
+func CallToken(f func(id int32) error, id int32) (err error) {
+	if f == nil {
+		return nil
+	}
+
+	defer func() {
+		if v := recover(); v != nil {
+			err = fmt.Errorf("%w: panic for token %d: %v", ErrToken, id, v)
+		}
+	}()
+
+	if err := f(id); err != nil {
+		return fmt.Errorf("%w: %w", ErrToken, err)
+	}
+
+	return nil
 }
 
 // Repeats are the tokens of the repeat penalty (WithRepeatPenalty): seen tells for each
@@ -353,6 +385,38 @@ func (r *Repeats) Apply(logits []float32) {
 			logits[id] = v / r.penalty
 		}
 	}
+}
+
+// StartWindow gives the window of Generate for the prompt: the activations for its first
+// window, and a new KV cache when the window uses the cache. Without the shift, a full window
+// never uses the cache.
+//
+// Revisions:
+//   - 2027-01-01 09:13: initial creation (from Generate)
+func StartWindow(m *GPT, prompt []int32, opt GenerateOptions) (GenWindow, error) {
+	var (
+		block = ContextOf(m, opt)
+		w     = GenWindow{
+			base:   max(0, len(prompt)-block),
+			block:  block,
+			cached: len(prompt) < block || opt.shift,
+			shift:  opt.shift,
+		}
+	)
+
+	if first := min(block, len(prompt)); m.maxT < first {
+		AllocActs(m, max(1, m.maxB), first)
+	}
+
+	if w.cached && opt.maxNewTokens > 0 {
+		if err := m.ResetCache(
+			min(len(prompt)-w.base+opt.maxNewTokens, block),
+		); err != nil {
+			return w, err
+		}
+	}
+
+	return w, nil
 }
 
 // Stopped tells if the channel done is closed; a nil channel is never closed.

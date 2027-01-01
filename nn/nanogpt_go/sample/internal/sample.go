@@ -340,9 +340,10 @@ func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
 	return Run(ctx, opt, ex)
 }
 
-// Run loads the model and the vocabulary, and writes the samples to the writer of WithLog. ex
-// has the goroutines and the kernel set of the model. When ctx ends it stops before the next
-// token and gives the cause of ctx.
+// Run loads the model and the vocabulary, and writes the samples to the writer of WithLog:
+// the prompt, then the text of each new token when it is ready (TokenWriter). ex has the
+// goroutines and the kernel set of the model. When ctx ends it stops before the next token
+// and gives the cause of ctx.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
@@ -355,6 +356,7 @@ func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
 //   - 2026-12-28 12:00: the context (stop at the next step)
 //   - 2027-01-01 00:10: the writer of the samples (WithLog)
 //   - 2027-01-01 07:21: the progress values (WithProgress)
+//   - 2027-01-01 09:13: each token when it is ready (TokenWriter), GenOptions
 func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 	if err := Validate(&opt); err != nil {
 		return err
@@ -385,7 +387,41 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 		return fmt.Errorf("sample: %w", err)
 	}
 
-	gen := gpt.NewGenerateOptions(rand.New(rand.NewPCG(opt.seed, opt.seed))).
+	var (
+		tw  = NewTokenWriter(opt.log, vocab)
+		gen = GenOptions(ctx, &opt).WithToken(tw.Token)
+		rep = progress.NewReporter(opt.prog)
+	)
+
+	return WriteSamples(opt.log, rep, opt.numSamples, func() error {
+		err := tw.Tokens(prompt)
+		if err == nil {
+			_, err = m.Generate(prompt, gen)
+		}
+
+		if end := tw.Flush(); err == nil {
+			err = end
+		}
+
+		if errors.Is(err, gpt.ErrStopped) {
+			return fmt.Errorf("sample: %w", context.Cause(ctx))
+		}
+
+		if err != nil {
+			return fmt.Errorf("sample: %w", err)
+		}
+
+		return nil
+	})
+}
+
+// GenOptions gives the options of Generate for opt, with a new random source of the seed
+// and the stop channel of ctx.
+//
+// Revisions:
+//   - 2027-01-01 09:13: initial creation (from Run)
+func GenOptions(ctx context.Context, opt *Options) gpt.GenerateOptions {
+	return gpt.NewGenerateOptions(rand.New(rand.NewPCG(opt.seed, opt.seed))).
 		WithMaxNewTokens(opt.maxNewTokens).
 		WithTopK(opt.topK).
 		WithTopP(opt.topP).
@@ -394,21 +430,6 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 		WithContext(opt.ctxSize).
 		WithShift(opt.ctxShift).
 		WithStop(ctx.Done())
-
-	rep := progress.NewReporter(opt.prog)
-
-	return WriteSamples(opt.log, rep, opt.numSamples, func() (string, error) {
-		ids, err := m.Generate(prompt, gen)
-		if errors.Is(err, gpt.ErrStopped) {
-			return "", fmt.Errorf("sample: %w", context.Cause(ctx))
-		}
-
-		if err != nil {
-			return "", fmt.Errorf("sample: %w", err)
-		}
-
-		return vocab.Decode(ids), nil
-	})
 }
 
 // LoadModel loads the model and its vocabulary: a GGUF file (extension .gguf) with its
@@ -711,22 +732,22 @@ func ParseIDs(list string) ([]int32, error) {
 	return ids, nil
 }
 
-// WriteSamples writes n samples of next to w, each followed by the separator line, and sends
-// a progress value to rep after each sample. It stops at the first error of next, of w or
-// of rep.
+// WriteSamples calls next n times (next writes a sample to w), writes a new line and the
+// separator line after each sample, and sends a progress value to rep. It stops at the first
+// error of next, of w or of rep.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 08:30: the errors of the model
 //   - 2027-01-01 07:21: the progress values (rep)
-func WriteSamples(w io.Writer, rep *progress.Reporter, n int, next func() (string, error)) error {
+//   - 2027-01-01 09:13: next writes the sample (each token when it is ready)
+func WriteSamples(w io.Writer, rep *progress.Reporter, n int, next func() error) error {
 	for i := range n {
-		text, err := next()
-		if err != nil {
+		if err := next(); err != nil {
 			return err
 		}
 
-		if _, err := fmt.Fprintf(w, "%s\n%s\n", text, Separator); err != nil {
+		if _, err := fmt.Fprintf(w, "\n%s\n", Separator); err != nil {
 			return fmt.Errorf("sample: write: %w", err)
 		}
 

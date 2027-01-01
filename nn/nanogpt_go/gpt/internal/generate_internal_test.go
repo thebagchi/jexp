@@ -782,3 +782,58 @@ func TestGeneratePenalty(t *testing.T) {
 		}
 	}
 }
+
+// errEnd is the error of the token function of TestGenerateToken.
+//
+// Revisions:
+//   - 2027-01-01 09:13: initial creation
+var (
+	errEnd = errors.New("enough tokens")
+)
+
+// TestGenerateToken checks WithToken: the function gets each new token in order, an error of
+// the function stops Generate after that token (the error wraps ErrToken and the error), and
+// a panic gives ErrToken after the first token.
+//
+// Revisions:
+//   - 2027-01-01 09:13: initial creation
+func TestGenerateToken(t *testing.T) {
+	t.Parallel()
+
+	var (
+		m      = CacheModel(t, 0)
+		prompt = ContextPrompt(3)
+		all    = must.Get(m.Generate(prompt, ContextOptions())).Of(t)
+		got    []int32
+	)
+
+	seq := must.Get(m.Generate(prompt, ContextOptions().WithToken(func(id int32) error {
+		got = append(got, id)
+
+		return nil
+	}))).Of(t)
+
+	if !slices.Equal(seq, all) || !slices.Equal(got, all[len(prompt):]) {
+		t.Fatalf("tokens %v, sequence %v, want %v", got, seq, all)
+	}
+
+	calls := 0
+
+	seq, err := m.Generate(prompt, ContextOptions().WithToken(func(int32) error {
+		if calls++; calls == 3 {
+			return errEnd
+		}
+
+		return nil
+	}))
+	if !errors.Is(err, ErrToken) || !errors.Is(err, errEnd) || len(seq) != len(prompt)+3 {
+		t.Fatalf("error: %d tokens, %v", len(seq), err)
+	}
+
+	seq, err = m.Generate(prompt, ContextOptions().WithToken(func(int32) error {
+		panic("the function fails")
+	}))
+	if !errors.Is(err, ErrToken) || len(seq) != len(prompt)+1 {
+		t.Fatalf("panic: %d tokens, %v", len(seq), err)
+	}
+}
