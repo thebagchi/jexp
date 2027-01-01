@@ -168,6 +168,7 @@ type GradActs struct {
 //   - 2026-12-28 00:30: the rows of each layer of the quantized tensors (qrows)
 //   - 2026-12-28 08:30: back (Backward only after a Forward with targets)
 //   - 2026-12-28 10:00: cleanup (Close stops the cleanup of the garbage collector)
+//   - 2027-01-01 16:04: the KV caches of the rows 1.. of a batch (more), their layer rows (rows)
 type GPT struct {
 	cfg     Config
 	sizes   [NumTensors]int
@@ -191,6 +192,8 @@ type GPT struct {
 	quant   [NumTensors]*algo.QMatrix
 	qrows   [NumTensors][]*algo.QMatrix
 	kv      KVCache
+	more    []KVCache
+	rows    []CacheRows
 }
 
 // Buffer is one activation buffer and its size in floats.
@@ -651,6 +654,7 @@ func (m *GPT) Train() {
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-22 22:23: KV cache for Generate
 //   - 2026-12-28 00:30: keep the kind of the KV cache (q8, from Apply)
+//   - 2027-01-01 16:04: the caches of a batch; keep the count of resets (PromptCache)
 func FreeActs(m *GPT) {
 	for _, b := range m.acts.Buffers(SizesOf(m.cfg, 0, 0)) {
 		*b.p = nil
@@ -663,12 +667,14 @@ func FreeActs(m *GPT) {
 	m.maxB, m.maxT = 0, 0
 
 	var (
-		none KVCache
-		q8   = m.kv.q8
+		none   KVCache
+		q8     = m.kv.q8
+		resets = m.kv.resets
 	)
 
 	m.kv = none
-	m.kv.q8 = q8
+	m.kv.q8, m.kv.resets = q8, resets+1
+	m.more, m.rows = nil, nil
 	m.back = false
 }
 
@@ -1056,16 +1062,30 @@ func BlockForward(m *GPT, l int) {
 	Matmul(m, bt, MlpRatio*c, c).ForwardAdd(la.residual3, la.fchGelu, la.residual2, bp.fcProj)
 }
 
-// LastLogits calculates the logits of the last position of each row.
+// LastLogits calculates the logits of the last position of each row. With one position in
+// each row (the next token of a batch) the rows are one after the other: one matrix product
+// reads the weights of the output layer one time for all rows.
 //
-// Benchmark: BenchmarkForward.
+// Benchmark: BenchmarkForward, BenchmarkForwardRows.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2027-01-01 16:04: one product for a batch of one position
 func LastLogits(m *GPT) {
 	c, vocab := m.cfg.nEmbd, m.cfg.vocabSize
+
+	if m.curT == 1 {
+		var (
+			rows = m.curB
+			out  = m.acts.logits[:rows*vocab]
+		)
+
+		Matmul(m, rows, c, vocab).Forward(out, m.acts.lnf[:rows*c], LmHead(m))
+
+		return
+	}
 
 	for b := range m.curB {
 		var (

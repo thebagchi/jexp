@@ -124,12 +124,14 @@ func CheckTrain(m *GPT, op string) error {
 
 // CheckOptions gives ErrInput for options that NewGenerateOptions cannot give: no random
 // source, a negative number of new tokens or top k, a temperature that is not more than 0, a
-// top p that is not in (0, 1], a repeat penalty that is not a float32 more than 0.
+// top p that is not in (0, 1], a repeat penalty that is not a float32 more than 0, and the
+// errors of CheckBatch.
 //
 // Revisions:
 //   - 2026-12-28 08:30: initial creation
 //   - 2027-01-01 08:17: top p
 //   - 2027-01-01 08:54: the repeat penalty
+//   - 2027-01-01 16:04: the batch (CheckBatch)
 func CheckOptions(opt GenerateOptions) error {
 	switch {
 	case opt.rng == nil:
@@ -151,6 +153,24 @@ func CheckOptions(opt GenerateOptions) error {
 	case !(float32(opt.penalty) > 0 && opt.penalty <= math.MaxFloat32):
 		return fmt.Errorf("%w: repetition_penalty %v: it must be more than 0 (a float32)",
 			ErrInput, opt.penalty)
+	}
+
+	return CheckBatch(opt)
+}
+
+// CheckBatch gives ErrInput for a negative batch, or a batch with the function of WithToken
+// (the tokens of the samples of a batch come together).
+//
+// Revisions:
+//   - 2027-01-01 16:04: initial creation
+func CheckBatch(opt GenerateOptions) error {
+	switch {
+	case opt.batch < 0:
+		return fmt.Errorf("%w: a batch of %d samples: it must be 0 or more", ErrInput,
+			opt.batch)
+	case opt.batch > 1 && opt.onToken != nil:
+		return fmt.Errorf("%w: a batch of %d samples with a token function: use the done "+
+			"function of GenerateSamples", ErrInput, opt.batch)
 	}
 
 	return nil

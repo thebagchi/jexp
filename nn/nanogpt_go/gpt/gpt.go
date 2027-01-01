@@ -339,6 +339,11 @@ func NewAdamW(lr float64) AdamW {
 //			return nil
 //		})
 //
+//	// 3 samples in one batch: faster, but other text than one after the other; no
+//	// token function in a batch (ErrInput)
+//	batch, err := model.GenerateSamples([]int32{15496, 11}, 3,
+//		opt.WithToken(nil).WithBatch(3), nil)
+//
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 10:00: Close in the example
@@ -347,6 +352,7 @@ func NewAdamW(lr float64) AdamW {
 //   - 2027-01-01 08:54: WithRepeatPenalty in the example
 //   - 2027-01-01 09:13: WithToken in the example
 //   - 2027-01-01 09:36: GenerateSamples in the example
+//   - 2027-01-01 16:15: WithBatch in the example
 func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 	return internal.NewGenerateOptions(rng)
 }

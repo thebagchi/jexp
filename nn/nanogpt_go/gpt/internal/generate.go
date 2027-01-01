@@ -39,6 +39,7 @@ const (
 //   - 2027-01-01 08:17: top p (WithTopP)
 //   - 2027-01-01 08:54: the repeat penalty (WithRepeatPenalty)
 //   - 2027-01-01 09:13: the function of each new token (WithToken)
+//   - 2027-01-01 16:04: the samples of a batch (WithBatch)
 type GenerateOptions struct {
 	// rng selects the tokens; the same seed gives the same text.
 	rng *rand.Rand
@@ -68,6 +69,9 @@ type GenerateOptions struct {
 	stop <-chan struct{}
 	// onToken gets each new token when it is ready (WithToken); nil for none.
 	onToken func(id int32) error
+	// batch is the number of samples of GenerateSamples in one batch (WithBatch); 0 and 1
+	// are one sample after the other.
+	batch int
 }
 
 // NewGenerateOptions gives the settings of Generate with the defaults of sample.py. rng
@@ -81,6 +85,7 @@ type GenerateOptions struct {
 //   - 2027-01-01 08:17: no top p
 //   - 2027-01-01 08:54: no repeat penalty
 //   - 2027-01-01 09:13: no token function
+//   - 2027-01-01 16:04: one sample after the other (batch 1)
 func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 	return GenerateOptions{
 		rng:          rng,
@@ -94,6 +99,7 @@ func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 		shift:        false,
 		stop:         nil,
 		onToken:      nil,
+		batch:        1,
 	}
 }
 
@@ -117,6 +123,22 @@ func (o GenerateOptions) WithStop(done <-chan struct{}) GenerateOptions {
 //   - 2027-01-01 09:13: initial creation
 func (o GenerateOptions) WithToken(f func(id int32) error) GenerateOptions {
 	o.onToken = f
+
+	return o
+}
+
+// WithBatch gives o set to write up to n samples of GenerateSamples as one batch: each step
+// makes the next token of all samples of the batch with one pass over the weights (about
+// 2 to 5 times the tokens per second on the Jetson Orin Nano for 3 to 8 samples). The
+// samples draw in the order of the samples in each step, thus a seed gives other text than
+// one sample after the other. Each sample needs its own KV cache. n = 0 or 1 (the default)
+// is one sample after the other; a batch cannot have the function of WithToken (ErrInput):
+// use the done function of GenerateSamples. Generate does not use it.
+//
+// Revisions:
+//   - 2027-01-01 16:04: initial creation
+func (o GenerateOptions) WithBatch(n int) GenerateOptions {
+	o.batch = n
 
 	return o
 }
@@ -264,10 +286,13 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) ([]int32, error) {
 // when it ends: its index and its tokens (the prompt with the new tokens). The function of
 // WithToken gets each new token. If done gives an error or panics, GenerateSamples stops with
 // an error that wraps ErrToken. It gives the samples so far (with the tokens so far of a
-// sample that stopped) and the error of Generate; ErrInput for n < 0.
+// sample that stopped) and the error of Generate; ErrInput for n < 0. With WithBatch(k), k
+// samples at a time grow together (SampleJob.Batch): the prompt runs one time for all of
+// them, and done gets each sample of a batch when the batch ends.
 //
 // Revisions:
 //   - 2027-01-01 09:36: initial creation
+//   - 2027-01-01 16:04: a batch of samples (WithBatch, SampleJob)
 func (m *GPT) GenerateSamples(
 	prompt []int32, n int, opt GenerateOptions, done func(i int, seq []int32) error,
 ) ([][]int32, error) {
@@ -276,22 +301,24 @@ func (m *GPT) GenerateSamples(
 	}
 
 	var (
-		pc  PromptCache
+		job = SampleJob{m: m, prompt: prompt, opt: opt, pc: new(PromptCache)}
 		out = make([][]int32, 0, n)
 	)
 
-	for i := range n {
-		seq, err := GenerateFrom(m, prompt, opt, &pc)
-		if seq != nil {
-			out = append(out, seq)
-		}
+	for i := 0; i < n; {
+		seqs, err := job.Next(min(max(opt.batch, 1), n-i))
+		out = append(out, seqs...)
 
 		if err != nil {
 			return out, err
 		}
 
-		if err := CallDone(done, i, seq); err != nil {
-			return out, err
+		for _, seq := range seqs {
+			if err := CallDone(done, i, seq); err != nil {
+				return out, err
+			}
+
+			i++
 		}
 	}
 

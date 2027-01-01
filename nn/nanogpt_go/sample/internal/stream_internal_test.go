@@ -1,6 +1,7 @@
 package internal
 
 import (
+	"context"
 	"errors"
 	"io"
 	"slices"
@@ -9,6 +10,7 @@ import (
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
@@ -194,5 +196,66 @@ func BenchmarkTokenWriter(b *testing.B) {
 		for _, id := range ids {
 			_ = tw.Token(id)
 		}
+	}
+}
+
+// TestRunBatch checks Run with a batch of 3 samples: the same bytes as the text of Decode
+// of GenerateSamples with the same options (each sample at the end of the batch), progress
+// values 1 to 3, and with a context that ended, the cause of the context and the prompts of
+// the samples that stopped, each with the separator line.
+//
+// Revisions:
+//   - 2027-01-01 16:04: initial creation
+func TestRunBatch(t *testing.T) {
+	t.Parallel()
+
+	var (
+		model, vocabPath = SmallModel(t)
+		w                Writes
+		opt              = NewOptions(model).WithVocab(vocabPath).WithSamples(3, 6).
+					WithPrompt("the cat").WithBatch(3)
+		ex    = gpt.NewExec()
+		steps []int64
+	)
+
+	must.OK(t, Run(t.Context(), opt.WithLog(&w).WithProgress(func(p progress.Progress) {
+		steps = append(steps, p.Done())
+	}), ex))
+
+	m, vocab, err := LoadModel(&opt, ex)
+	must.OK(t, err)
+	must.Close(t, m)
+	must.OK(t, m.Apply(ex))
+	m.Eval()
+
+	var (
+		prompt = must.Get(Prompt(&opt, vocab, m.Config().VocabSize())).Of(t)
+		gen    = GenOptions(t.Context(), &opt)
+		seqs   = must.Get(m.GenerateSamples(prompt, 3, gen, nil)).Of(t)
+		want   strings.Builder
+	)
+
+	for _, ids := range seqs {
+		want.WriteString(vocab.Decode(ids) + "\n" + Separator + "\n")
+	}
+
+	if got := strings.Join(w.parts, ""); got != want.String() || !slices.Equal(steps,
+		[]int64{1, 2, 3}) {
+		t.Fatalf("text %q (progress %v), want %q", got, steps, want.String())
+	}
+
+	var (
+		ctx, cancel = context.WithCancel(t.Context())
+		stopped     strings.Builder
+	)
+
+	cancel()
+
+	if err := Run(ctx, opt.WithLog(&stopped), ex); !errors.Is(err, context.Canceled) {
+		t.Fatalf("a context that ended: %v, want %v", err, context.Canceled)
+	}
+
+	if n := strings.Count(stopped.String(), "the cat\n"+Separator+"\n"); n != 3 {
+		t.Fatalf("a context that ended: %q has %d prompts, want 3", stopped.String(), n)
 	}
 }

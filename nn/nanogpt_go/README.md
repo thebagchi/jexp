@@ -576,6 +576,11 @@ For example, `tokens.Options` has `WithKinds`, `WithSpecials` and `WithSave`, an
    With `--num_samples` more than 1, the prompt runs only one time. The next samples use the KV cache of the prompt and its last logits. The text is the same as with a new run of the prompt for each sample.
    After a context shift (`--ctx_shift`) the cache does not have the prompt. Then the next sample runs the prompt again.
 
+   With `--batch` more than 1, `sample` writes that number of samples at the same time: each step of the model gives one new token for each sample.
+   A step with more samples takes more time, but less time than one step for each sample. Thus, the samples are ready sooner.
+   The samples take their tokens from the same random source in turn. Thus, the text is not the same as with `--batch=1` (the default), but the same seed gives the same text again.
+   The text of a batch comes when all the samples of the batch end.
+
 CAUTION: Training of GPT-2 124M with batch 8 and block 1024 needs more than 15 GB (14.3 GiB) of memory.
 A device with 8 GB of memory can only evaluate the model and write text with it.
 

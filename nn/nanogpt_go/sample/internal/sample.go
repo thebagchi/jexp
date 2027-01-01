@@ -107,7 +107,8 @@ var (
 
 // Options are the options of sample.py. promptIDs, if it is set, is used in place of prompt.
 // vocab "" stands for the vocabulary of the data set of the model. ctxSize is the number of
-// positions that the model sees (0: block_size), ctxShift the context shift.
+// positions that the model sees (0: block_size), ctxShift the context shift, batch the
+// number of samples in one batch.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
@@ -118,6 +119,7 @@ var (
 //   - 2027-01-01 07:21: the progress values (prog)
 //   - 2027-01-01 08:29: top p (topP)
 //   - 2027-01-01 08:54: the repeat penalty (penalty)
+//   - 2027-01-01 16:04: the samples of a batch (batch)
 type Options struct {
 	model, prompt, vocab           string
 	promptIDs                      []int32
@@ -127,6 +129,7 @@ type Options struct {
 	quant                          string
 	ctxSize                        int
 	ctxShift                       bool
+	batch                          int
 	log                            io.Writer
 	prog                           progress.Func
 }
@@ -159,6 +162,7 @@ func NewOptions(model string) Options {
 		quant:        "",
 		ctxSize:      0,
 		ctxShift:     false,
+		batch:        1,
 		log:          os.Stdout,
 		prog:         nil,
 	}
@@ -312,6 +316,20 @@ func (o Options) WithShift(on bool) Options {
 	return o
 }
 
+// WithBatch gives o set to write up to n samples as one batch: each step makes the next
+// token of all samples of the batch with one pass over the weights (faster for more than one
+// sample), and each sample is written when its batch ends. A seed gives other text than one
+// sample after the other. n must be 1 or more; the default 1 is one sample after the other,
+// with each token when it is ready.
+//
+// Revisions:
+//   - 2027-01-01 16:04: initial creation
+func (o Options) WithBatch(n int) Options {
+	o.batch = n
+
+	return o
+}
+
 // WithLog gives o with the writer of the samples; nil for none.
 //
 // Revisions:
@@ -388,14 +406,23 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 		return fmt.Errorf("sample: %w", err)
 	}
 
-	s := Samples{
-		tw:     NewTokenWriter(opt.log, vocab),
-		rep:    progress.NewReporter(opt.prog),
-		prompt: prompt,
-		n:      opt.numSamples,
+	var (
+		s = Samples{
+			tw:     NewTokenWriter(opt.log, vocab),
+			rep:    progress.NewReporter(opt.prog),
+			prompt: prompt,
+			n:      opt.numSamples,
+			batch:  opt.batch > 1,
+			ended:  0,
+		}
+		gen = GenOptions(ctx, &opt)
+	)
+
+	if !s.batch {
+		gen = gen.WithToken(s.tw.Token)
 	}
 
-	return s.Write(ctx, m, GenOptions(ctx, &opt).WithToken(s.tw.Token))
+	return s.Write(ctx, m, gen)
 }
 
 // GenOptions gives the options of Generate for opt, with a new random source of the seed
@@ -412,6 +439,7 @@ func GenOptions(ctx context.Context, opt *Options) gpt.GenerateOptions {
 		WithTemperature(opt.temperature).
 		WithContext(opt.ctxSize).
 		WithShift(opt.ctxShift).
+		WithBatch(opt.batch).
 		WithStop(ctx.Done())
 }
 
@@ -500,10 +528,13 @@ func ModelVocab(opt *Options, m *gpt.GPT, dataset string) (*tokenizer.Vocab, err
 //   - 2027-01-01 00:10: the writer of the samples
 //   - 2027-01-01 08:29: top p
 //   - 2027-01-01 08:54: the repeat penalty
+//   - 2027-01-01 16:04: the batch
 func Validate(opt *Options) error {
 	switch {
 	case opt.log == nil:
 		return fmt.Errorf("%w: no writer: make the options with NewOptions", ErrOption)
+	case opt.batch < 1:
+		return fmt.Errorf("%w: batch must be 1 or more", ErrOption)
 	case opt.numSamples < 0 || opt.maxNewTokens < 0 || opt.topK < 0 || opt.ctxSize < 0:
 		return fmt.Errorf("%w: num_samples, max_new_tokens, top_k, ctx_size must be >= 0",
 			ErrOption)
@@ -604,6 +635,7 @@ func ParseOptions(args []string) (Options, error) {
 		seed        = fs.Uint64("seed", DefaultSeed, "seed of the random numbers")
 		ctxSize     = fs.Int("ctx_size", 0, "positions the model sees (0: block_size)")
 		ctxShift    = fs.Bool("ctx_shift", false, "keep the last half of a full window")
+		batch       = fs.Int("batch", 1, "samples in one batch (other text for a seed)")
 	)
 
 	if err := fs.Parse(args); err != nil {
@@ -625,7 +657,8 @@ func ParseOptions(args []string) (Options, error) {
 		WithRepeatPenalty(*penalty).
 		WithSeed(*seed).
 		WithContext(*ctxSize).
-		WithShift(*ctxShift)
+		WithShift(*ctxShift).
+		WithBatch(*batch)
 
 	if fs.NArg() > 0 {
 		return opt, fmt.Errorf("%w: unexpected argument %q", ErrOption, fs.Arg(0))
@@ -716,7 +749,8 @@ func ParseIDs(list string) ([]int32, error) {
 }
 
 // Samples writes the n samples of Run with tw: the prompt, the new tokens, and after each
-// sample a new line, the separator line and a progress value to rep.
+// sample a new line, the separator line and a progress value to rep. In a batch (batch) the
+// whole text of each sample goes at the end of the batch; ended counts the samples of End.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation (WriteSamples)
@@ -724,30 +758,38 @@ func ParseIDs(list string) ([]int32, error) {
 //   - 2027-01-01 07:21: the progress values (rep)
 //   - 2027-01-01 09:13: next writes the sample (each token when it is ready)
 //   - 2027-01-01 09:36: a type for GenerateSamples (the prompt one time)
+//   - 2027-01-01 16:04: the samples of a batch (batch, ended)
 type Samples struct {
 	tw     *TokenWriter
 	rep    *progress.Reporter
 	prompt []int32
 	n      int
+	batch  bool
+	ended  int
 }
 
-// Write writes the samples of m with gen (its WithToken is s.tw.Token): GenerateSamples runs
-// the prompt one time, and End ends each sample. When ctx ends it gives the cause of ctx.
-// The bytes of a sample that stopped are written too.
+// Write writes the samples of m with gen (its WithToken is s.tw.Token, not in a batch):
+// GenerateSamples runs the prompt one time, and End ends each sample. When ctx ends it gives
+// the cause of ctx. The text of the samples that stopped is written too (Rest).
 //
 // Revisions:
 //   - 2027-01-01 09:36: initial creation (from Run)
+//   - 2027-01-01 16:04: a batch (the text at the end, Rest)
 func (s *Samples) Write(ctx context.Context, m *gpt.GPT, gen gpt.GenerateOptions) error {
-	var err error
-	if s.n > 0 {
+	var (
+		err  error
+		seqs [][]int32
+	)
+
+	if s.n > 0 && !s.batch {
 		err = s.tw.Tokens(s.prompt)
 	}
 
 	if err == nil {
-		_, err = m.GenerateSamples(s.prompt, s.n, gen, s.End)
+		seqs, err = m.GenerateSamples(s.prompt, s.n, gen, s.End)
 	}
 
-	if end := s.tw.Flush(); err == nil {
+	if end := s.Rest(seqs); err == nil {
 		err = end
 	}
 
@@ -761,13 +803,22 @@ func (s *Samples) Write(ctx context.Context, m *gpt.GPT, gen gpt.GenerateOptions
 	return nil
 }
 
-// End is the function of GenerateSamples after sample i: it writes the bytes that wait, a
-// new line and the separator line, sends the progress value, and writes the prompt of the
-// next sample.
+// End is the function of GenerateSamples after sample i: it writes the text of the sample in
+// a batch, else the bytes that wait, then a new line and the separator line, sends the
+// progress value, and writes the prompt of the next sample (not in a batch).
 //
 // Revisions:
 //   - 2027-01-01 09:36: initial creation (from WriteSamples)
-func (s *Samples) End(i int, _ []int32) error {
+//   - 2027-01-01 16:04: a batch (the whole text of seq)
+func (s *Samples) End(i int, seq []int32) error {
+	s.ended = i + 1
+
+	if s.batch {
+		if err := s.tw.Tokens(seq); err != nil {
+			return err
+		}
+	}
+
 	if err := s.tw.Flush(); err != nil {
 		return err
 	}
@@ -781,8 +832,36 @@ func (s *Samples) End(i int, _ []int32) error {
 		return fmt.Errorf("progress: %w", err)
 	}
 
-	if i+1 < s.n {
+	if i+1 < s.n && !s.batch {
 		return s.tw.Tokens(s.prompt)
+	}
+
+	return nil
+}
+
+// Rest writes what End did not write when GenerateSamples stops: the bytes that wait, and in
+// a batch the text of each sample of seqs after the ended samples, each with a new line and
+// the separator line.
+//
+// Revisions:
+//   - 2027-01-01 16:04: initial creation
+func (s *Samples) Rest(seqs [][]int32) error {
+	if !s.batch || s.ended >= len(seqs) {
+		return s.tw.Flush()
+	}
+
+	for _, seq := range seqs[s.ended:] {
+		if err := s.tw.Tokens(seq); err != nil {
+			return err
+		}
+
+		if err := s.tw.Flush(); err != nil {
+			return err
+		}
+
+		if _, err := fmt.Fprintf(s.tw.w, "\n%s\n", Separator); err != nil {
+			return fmt.Errorf("write: %w", err)
+		}
 	}
 
 	return nil

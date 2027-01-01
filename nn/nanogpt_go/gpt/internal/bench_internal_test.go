@@ -327,11 +327,13 @@ const (
 )
 
 // BenchmarkGenerateSamples measures BenchSamples samples of BenchNew tokens after a prompt of
-// half the block (top k BenchTopK), for each model: GenerateSamples (the prompt one time) and
-// the same number of Generate calls (the prompt for each sample).
+// half the block (top k BenchTopK), for each model: GenerateSamples (the prompt one time), the
+// same number of Generate calls (the prompt for each sample), and GenerateSamples with all
+// samples in one batch (WithBatch).
 //
 // Revisions:
 //   - 2027-01-01 09:36: initial creation
+//   - 2027-01-01 16:04: the batch
 func BenchmarkGenerateSamples(b *testing.B) {
 	for _, bm := range BenchModels() {
 		m := bm.Model(b)
@@ -352,6 +354,16 @@ func BenchmarkGenerateSamples(b *testing.B) {
 		b.Run(bm.name+"/samples", func(b *testing.B) {
 			for b.Loop() {
 				_, err := m.GenerateSamples(prompt, BenchSamples, opts(), nil)
+				must.OK(b, err)
+			}
+
+			ReportTokens(b, BenchSamples*BenchNew)
+		})
+
+		b.Run(bm.name+"/batch", func(b *testing.B) {
+			for b.Loop() {
+				opt := opts().WithBatch(BenchSamples)
+				_, err := m.GenerateSamples(prompt, BenchSamples, opt, nil)
 				must.OK(b, err)
 			}
 
@@ -1069,6 +1081,7 @@ func BenchmarkAttentionForward(b *testing.B) {
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
 //   - 2026-12-26 05:00: float16 keys and values
+//   - 2027-01-01 16:04: the rows of a batch in CachedAttention
 func BenchmarkCachedAttention(b *testing.B) {
 	var (
 		d   = BenchDims(b)
@@ -1103,9 +1116,11 @@ func BenchmarkCachedAttention(b *testing.B) {
 		b.Run(c.name, func(b *testing.B) {
 			b.SetBytes(int64(2 * n * c.bytes))
 
+			rs := []CacheRows{c.r}
+
 			for b.Loop() {
 				c.r.Store(d.pool.kern, qkv, d.t, d.c)
-				d.CachedAttention(out, qkv, c.r)
+				d.CachedAttention(out, qkv, rs)
 			}
 		})
 	}
@@ -1196,6 +1211,7 @@ func BenchQ8Rows(tb testing.TB) CacheRows {
 //   - 2026-12-27 00:30: initial creation
 //   - 2026-12-27 06:00: Q8 rows (q8)
 //   - 2026-12-28 16:00: tb for the Q8 rows
+//   - 2027-01-01 16:04: the rows of a batch in CachedAttention
 func BenchmarkCachedLayers(b *testing.B) {
 	var (
 		d   = BenchDims(b)
@@ -1223,9 +1239,9 @@ func BenchmarkCachedLayers(b *testing.B) {
 			b.SetBytes(int64(2 * BenchLayers * BenchT * BenchC * c.bytes))
 
 			for b.Loop() {
-				for _, r := range layers {
+				for l, r := range layers {
 					r.Store(d.pool.kern, qkv, d.t, d.c)
-					d.CachedAttention(out, qkv, r)
+					d.CachedAttention(out, qkv, layers[l:l+1])
 				}
 			}
 		})

@@ -99,6 +99,7 @@ type CacheRows struct {
 //   - 2026-12-28 08:30: an error for a wrong use, not a panic
 //   - 2026-12-28 16:00: the QRows of each layer one time (SetRows)
 //   - 2027-01-01 09:36: the count of resets
+//   - 2027-01-01 16:04: the code in ResetKV (also for the caches of a batch)
 func (m *GPT) ResetCache(size int) error {
 	if err := CheckModel(m); err != nil {
 		return err
@@ -109,11 +110,55 @@ func (m *GPT) ResetCache(size int) error {
 			size)
 	}
 
-	var (
-		hs = m.cfg.nEmbd / m.cfg.nHead
-		kv = &m.kv
-	)
+	return ResetKV(m, &m.kv, size)
+}
 
+// ResetMore empties the caches of the rows 1..n-1 of a batch (CacheOf) and makes room for
+// size positions in each, of the kind of the cache of row 0 (q8). The cache of row 0 does
+// not change (ResetCache). Each cache keeps its memory for the next call.
+//
+// No benchmark: one call for each batch of GenerateSamples.
+//
+// Revisions:
+//   - 2027-01-01 16:04: initial creation
+func ResetMore(m *GPT, n, size int) error {
+	if n-1 > len(m.more) {
+		m.more = append(m.more, make([]KVCache, n-1-len(m.more))...)
+	}
+
+	for i := range n - 1 {
+		kv := &m.more[i]
+		kv.q8 = m.kv.q8
+
+		if err := ResetKV(m, kv, size); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+// CacheOf gives the KV cache of row b of a batch: m.kv for row 0, m.more[b-1] for the
+// others (ResetMore).
+//
+// Revisions:
+//   - 2027-01-01 16:04: initial creation
+func CacheOf(m *GPT, b int) *KVCache {
+	if b == 0 {
+		return &m.kv
+	}
+
+	return &m.more[b-1]
+}
+
+// ResetKV is ResetCache for the cache kv of m (size >= 1).
+//
+// No benchmark: one call for each Generate; the loop sets the Q8Rows of the layers.
+//
+// Revisions:
+//   - 2027-01-01 16:04: initial creation (from ResetCache)
+func ResetKV(m *GPT, kv *KVCache, size int) error {
+	hs := m.cfg.nEmbd / m.cfg.nHead
 	size = min(size, m.cfg.blockSize)
 
 	var (
@@ -208,19 +253,19 @@ func CacheLen(m *GPT) int {
 	return m.kv.n
 }
 
-// CacheLayer gives the keys and the values of layer l, and the position of the first
-// new row (the number of positions in the cache).
+// CacheLayer gives the keys and the values of layer l in the cache kv of m, and the
+// position of the first new row (the number of positions in the cache).
 //
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
 //   - 2026-12-26 05:00: float16 keys and values
 //   - 2026-12-27 06:00: Q8 keys and values
 //   - 2026-12-28 00:30: the Q8Rows of the layer from the cache (no heap object)
-func CacheLayer(m *GPT, l int) CacheRows {
+//   - 2027-01-01 16:04: the cache kv (a row of a batch)
+func CacheLayer(m *GPT, kv *KVCache, l int) CacheRows {
 	var (
-		kv = &m.kv
-		n  = kv.size * m.cfg.nEmbd
-		r  = CacheRows{k: nil, v: nil, kh: nil, vh: nil, q: nil, start: kv.n}
+		n = kv.size * m.cfg.nEmbd
+		r = CacheRows{k: nil, v: nil, kh: nil, vh: nil, q: nil, start: kv.n}
 	)
 
 	switch {
@@ -247,13 +292,29 @@ func CacheLayer(m *GPT, l int) CacheRows {
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
 //   - 2026-12-28 08:30: an error for a wrong use, not a panic
+//   - 2027-01-01 16:04: a batch of 1 (ForwardBatch)
 func (m *GPT) ForwardCached(inputs []int32) error {
-	if err := CheckCached(m, inputs); err != nil {
+	return ForwardBatch(m, inputs, 1)
+}
+
+// ForwardBatch is ForwardCached for a batch of b sequences of the same length: inputs are b
+// rows of len(inputs)/b tokens, row i at the positions after the positions in the cache of
+// row i (CacheOf; all the caches have the same number of positions). The logits of the last
+// token of row i go into Logits()[i*V:(i+1)*V]: with one token in each row, one matrix
+// product for all rows. The errors are those of ForwardCached; ErrInput also for a length of
+// inputs that is not a multiple of b, or caches of the rows with other positions or room.
+//
+// Benchmark: BenchmarkGenerateSamples, BenchmarkForwardRows.
+//
+// Revisions:
+//   - 2027-01-01 16:04: initial creation (from ForwardCached)
+func ForwardBatch(m *GPT, inputs []int32, b int) error {
+	if err := CheckCached(m, inputs, b); err != nil {
 		return err
 	}
 
-	t := len(inputs)
-	Prepare(m, inputs, 1, t)
+	t := len(inputs) / b
+	Prepare(m, inputs, b, t)
 
 	m.kv.active = true
 	RunBlocks(m, inputs, m.kv.n)
@@ -261,21 +322,32 @@ func (m *GPT) ForwardCached(inputs []int32) error {
 	m.back = false
 
 	LastLogits(m)
-	m.kv.n += t
+
+	for i := range b {
+		CacheOf(m, i).n += t
+	}
 
 	return nil
 }
 
-// CheckCached gives the error of ForwardCached for inputs, or nil.
+// CheckCached gives the error of ForwardBatch for inputs in b rows, or nil.
+//
+// Benchmark: BenchmarkForwardRows.
 //
 // Revisions:
 //   - 2026-12-28 08:30: initial creation (from the panic of ForwardCached)
-func CheckCached(m *GPT, inputs []int32) error {
+//   - 2027-01-01 16:04: b rows (the caches of a batch)
+func CheckCached(m *GPT, inputs []int32, b int) error {
 	if err := CheckModel(m); err != nil {
 		return err
 	}
 
-	t := len(inputs)
+	if b < 1 || len(inputs)%b != 0 || b-1 > len(m.more) {
+		return fmt.Errorf("%w: %d tokens in %d rows (%d caches)", ErrInput, len(inputs), b,
+			len(m.more)+1)
+	}
+
+	t := len(inputs) / b
 
 	switch {
 	case m.kv.size == 0:
@@ -285,25 +357,101 @@ func CheckCached(m *GPT, inputs []int32) error {
 			ErrInput, t, m.kv.n, m.kv.size)
 	}
 
-	return CheckTokens(m, inputs, t)
+	if err := CheckRows(m, b); err != nil {
+		return err
+	}
+
+	return CheckTokens(m, inputs, len(inputs))
+}
+
+// CheckRows gives ErrInput if the cache of a row 1..b-1 of a batch has other positions or
+// other room than the cache of row 0.
+//
+// Benchmark: BenchmarkForwardRows.
+//
+// Revisions:
+//   - 2027-01-01 16:04: initial creation
+func CheckRows(m *GPT, b int) error {
+	for i := 1; i < b; i++ {
+		if kv := CacheOf(m, i); kv.n != m.kv.n || kv.size != m.kv.size {
+			return fmt.Errorf("%w: the cache of row %d has %d of %d positions, row 0 "+
+				"%d of %d", ErrInput, i, kv.n, kv.size, m.kv.n, m.kv.size)
+		}
+	}
+
+	return nil
+}
+
+// CopyKV copies the positions of the cache src into dst (the same kind and size, ResetMore):
+// the prompt of a batch into the caches of the other rows.
+//
+// No benchmark: a copy of the memory of the positions (BenchmarkGenerateSamples).
+//
+// Revisions:
+//   - 2027-01-01 16:04: initial creation
+func CopyKV(m *GPT, dst, src *KVCache) {
+	var (
+		c     = m.cfg.nEmbd
+		hs    = c / m.cfg.nHead
+		layer = src.size * c
+		used  = src.n * c
+	)
+
+	for l := range m.cfg.nLayer {
+		at := l * layer
+
+		switch {
+		case src.kq != nil:
+			for h := range m.cfg.nHead {
+				var (
+					x  = at + h*src.size*hs
+					xs = x / algo.QBlock8
+					n  = src.n * hs
+				)
+
+				copy(dst.kq[x:x+n], src.kq[x:x+n])
+				copy(dst.vq[x:x+n], src.vq[x:x+n])
+				copy(dst.ks[xs:xs+n/algo.QBlock8], src.ks[xs:xs+n/algo.QBlock8])
+				copy(dst.vs[xs:xs+n/algo.QBlock8], src.vs[xs:xs+n/algo.QBlock8])
+			}
+		case src.kh != nil:
+			copy(dst.kh[at:at+used], src.kh[at:at+used])
+			copy(dst.vh[at:at+used], src.vh[at:at+used])
+		default:
+			copy(dst.k[at:at+used], src.k[at:at+used])
+			copy(dst.v[at:at+used], src.v[at:at+used])
+		}
+	}
+
+	dst.n = src.n
 }
 
 // Attend runs the attention of a block. With an active KV cache, the keys and the values
-// of the new rows go into the cache first; after the first positions, the attention
-// reads all positions from the cache.
+// of the new rows of each row of the batch go into its cache first (CacheOf); after the
+// first positions, the attention reads all positions from the caches.
+//
+// Benchmark: BenchmarkForwardRows.
 //
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
 //   - 2026-12-26 05:00: float16 keys and values
+//   - 2027-01-01 16:04: a cache for each row of the batch (m.rows)
 func Attend(m *GPT, l int, la LayerActs) {
 	d := DimsOf(m)
 
 	if m.kv.active {
-		r := CacheLayer(m, l)
-		r.Store(d.pool.kern, la.qkv, d.t, d.c)
+		if len(m.rows) < d.b {
+			m.rows = make([]CacheRows, d.b)
+		}
 
-		if r.start > 0 {
-			d.CachedAttention(la.atty, la.qkv, r)
+		rs := m.rows[:d.b]
+		for b := range rs {
+			rs[b] = CacheLayer(m, CacheOf(m, b), l)
+			rs[b].Store(d.pool.kern, la.qkv[b*d.t*QkvParts*d.c:], d.t, d.c)
+		}
+
+		if m.kv.n > 0 {
+			d.CachedAttention(la.atty, la.qkv, rs)
 
 			return
 		}
@@ -383,22 +531,23 @@ func (q Q8Rows) Values(h int) algo.QRows {
 	return q.values.Part(h*q.size, (h+1)*q.size)
 }
 
-// CachedAttention calculates the causal attention of the d.t new rows of qkv (batch 1)
-// at the positions r.start..: new row i uses the keys and the values of the positions
-// 0..start+i from the cache (Store must have added the new rows). out is (d.t, C). Each
-// goroutine does whole heads.
+// CachedAttention calculates the causal attention of the d.t new rows of each row b of the
+// batch in qkv at the positions rs[b].start..: new row i uses the keys and the values of the
+// positions 0..start+i from the cache of its row (Store must have added the new rows). out
+// is (len(rs)*d.t, C). Each goroutine does whole heads of a row.
 //
 // Revisions:
 //   - 2026-12-22 22:23: initial creation
 //   - 2026-12-28 00:30: a Task in place of a closure (no garbage)
-func (d Dims) CachedAttention(out, qkv []float32, r CacheRows) {
+//   - 2027-01-01 16:04: the rows of a batch (rs), one task list for all of them
+func (d Dims) CachedAttention(out, qkv []float32, rs []CacheRows) {
 	var (
 		tp = &d.pool.scratch.tasks.heads
 		t  = tp.Get()
 	)
 
-	t.args = HeadsArgs{d: d, out: out, qkv: qkv, r: r}
-	d.pool.ParallelFor(d.nh, t.fn)
+	t.args = HeadsArgs{d: d, out: out, qkv: qkv, rs: rs}
+	d.pool.ParallelFor(len(rs)*d.nh, t.fn)
 	tp.Put(t)
 }
 
@@ -406,23 +555,31 @@ func (d Dims) CachedAttention(out, qkv []float32, r CacheRows) {
 //
 // Revisions:
 //   - 2026-12-28 00:30: initial creation
+//   - 2027-01-01 16:04: the cache rows of each row of the batch (rs)
 type HeadsArgs struct {
 	d        Dims
 	out, qkv []float32
-	r        CacheRows
+	rs       []CacheRows
 }
 
-// Part calculates the heads s..e-1 of CachedAttention with an AttnWork of the scratch.
+// Part calculates the heads s..e-1 of CachedAttention (head j is head j%nh of row j/nh of
+// the batch) with an AttnWork of the scratch.
 //
 // Benchmark: BenchmarkCachedAttention.
 //
 // Revisions:
 //   - 2026-12-28 00:30: initial creation (from CachedAttention)
+//   - 2027-01-01 16:04: the rows of a batch
 func (a *HeadsArgs) Part(s, e int) {
-	w := GetAttnWork(a.d)
+	var (
+		w     = GetAttnWork(a.d)
+		nh, t = a.d.nh, a.d.t
+		s3, c = QkvParts * a.d.c, a.d.c
+	)
 
-	for h := s; h < e; h++ {
-		w.HeadCached(h, a.out, a.qkv, a.r)
+	for j := s; j < e; j++ {
+		b := j / nh
+		w.HeadCached(j%nh, a.out[b*t*c:], a.qkv[b*t*s3:], a.rs[b])
 	}
 
 	a.d.pool.scratch.PutAttnWork(w)
