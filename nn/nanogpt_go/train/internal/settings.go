@@ -11,6 +11,7 @@ package internal
 import (
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"strconv"
 	"strings"
@@ -127,6 +128,7 @@ var (
 //   - 2026-12-30 12:00: depth
 //   - 2026-12-30 13:00: target_param_data_ratio; given in place of sizeSet
 //   - 2026-12-31 17:55: bos_bestfit
+//   - 2027-01-01 00:10: the writer of the log (log)
 type Options struct {
 	outDir                    string
 	evalInterval              int
@@ -169,6 +171,7 @@ type Options struct {
 	depth                     int
 	paramDataRatio            float64
 	given                     Given
+	log                       io.Writer
 }
 
 // Given is a set of groups of settings that have a value from a config file, an argument
@@ -264,6 +267,7 @@ type Field struct {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 17:32: Add the exact evaluation and the encode command
 //   - 2026-12-31 17:55: bos_bestfit
+//   - 2027-01-01 00:10: the log on standard output
 func Defaults() Options {
 	return Options{
 		outDir:                    "out",
@@ -307,6 +311,7 @@ func Defaults() Options {
 		depth:                     0,
 		paramDataRatio:            DefParamDataRatio,
 		given:                     0,
+		log:                       os.Stdout,
 	}
 }
 

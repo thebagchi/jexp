@@ -2,6 +2,7 @@ package internal
 
 import (
 	"bytes"
+	"errors"
 	"math"
 	"path/filepath"
 	"reflect"
@@ -545,5 +546,41 @@ func TestByteRunes(t *testing.T) {
 			runes[' '],
 			runes['\n'],
 		)
+	}
+}
+
+// TestRunLog writes the GGUF file of a small model file with a writer of the log: the log
+// must name the GGUF file, and options without NewOptions must give ErrValue.
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+func TestRunLog(t *testing.T) {
+	t.Parallel()
+
+	var (
+		vocab     = SmallVocab(t)
+		dir       = t.TempDir()
+		vocabPath = filepath.Join(dir, "vocab.bin")
+		model     = filepath.Join(dir, "ckpt.bin")
+		cfg       = gpt.NewConfig(8, vocab.Size()).WithLayers(1, 1, 8)
+		m         = must.Get(gpt.New(cfg)).Of(t)
+		log       strings.Builder
+	)
+
+	must.Close(t, m)
+	m.InitWeights(1)
+	must.OK(t, vocab.Save(vocabPath))
+	must.OK(t, m.Save(model, gpt.NewInfo("small")))
+	must.OK(t, Run(t.Context(), NewOptions(model).WithVocab(vocabPath).WithLog(&log)))
+
+	want := "wrote " + filepath.Join(dir, "ckpt.gguf")
+	if !strings.HasPrefix(log.String(), want) {
+		t.Errorf("log %q, want %q", log.String(), want)
+	}
+
+	var zero Options
+
+	if err := Run(t.Context(), zero); !errors.Is(err, ErrValue) {
+		t.Errorf("Run of the zero Options: %v, want ErrValue", err)
 	}
 }

@@ -12,6 +12,7 @@ import (
 	"io"
 	"math"
 	"os"
+	"slices"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
 )
@@ -131,20 +132,66 @@ type Checker struct {
 	ex     gpt.Exec
 }
 
+// Options are the settings of the command: the reference files and the writer of the result
+// lines.
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+type Options struct {
+	files []string
+	log   io.Writer
+}
+
+// NewOptions gives the options to compare the Go model with the reference files, with the
+// result lines on standard output.
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+func NewOptions(files ...string) Options {
+	return Options{files: slices.Clone(files), log: os.Stdout}
+}
+
+// WithLog gives o with the writer of the result lines; nil for none.
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+func (o Options) WithLog(w io.Writer) Options {
+	if w == nil {
+		w = io.Discard
+	}
+
+	o.log = w
+
+	return o
+}
+
+// RunArgs compares the Go model with each reference file of the command line (files), with
+// the result lines on standard output (Run).
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation (the Run of the command line)
+func RunArgs(ctx context.Context, files []string, ex gpt.Exec) error {
+	return Run(ctx, NewOptions(files...), ex)
+}
+
 // Run compares the Go model with each reference file. ex has the goroutines and the kernel
 // set of the model. When ctx ends it stops before the next file and gives the cause of ctx.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 12:00: the context (stop at the next step)
-func Run(ctx context.Context, files []string, ex gpt.Exec) error {
-	if len(files) == 0 {
+//   - 2027-01-01 00:10: the options (the files and the writer of the result lines)
+func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
+	switch {
+	case len(opt.files) == 0:
 		return ErrUsage
+	case opt.log == nil:
+		return fmt.Errorf("check: %w: no writer: use NewOptions", ErrUsage)
 	}
 
-	c := &Checker{out: os.Stdout, err: nil, failed: 0, ex: ex}
+	c := &Checker{out: opt.log, err: nil, failed: 0, ex: ex}
 
-	for _, path := range files {
+	for _, path := range opt.files {
 		if ctx.Err() != nil {
 			return fmt.Errorf("check: before %s: %w", path, context.Cause(ctx))
 		}

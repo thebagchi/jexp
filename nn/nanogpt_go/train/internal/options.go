@@ -1,5 +1,7 @@
 package internal
 
+import "io"
+
 // NewOptions gives the options to train on a data set: the folder dataset in the data root.
 // All other options have the defaults of train.py.
 //
@@ -299,6 +301,21 @@ func (o Options) WithSaveBest() Options {
 //   - 2026-12-16 23:44: initial creation
 func (o Options) WithLogInterval(n int) Options {
 	o.logInterval = n
+
+	return o
+}
+
+// WithLog gives o with the writer of the log; nil for no log. The default is standard
+// output.
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+func (o Options) WithLog(w io.Writer) Options {
+	if w == nil {
+		w = io.Discard
+	}
+
+	o.log = w
 
 	return o
 }

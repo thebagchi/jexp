@@ -199,6 +199,46 @@ func TestRunOutDir(t *testing.T) {
 	}
 }
 
+// TestRunLog runs the command with a writer of the log: the log must have the lines of the
+// token files, WithLog(nil) must write no log, and options without NewOptions must give
+// ErrOption.
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+func TestRunLog(t *testing.T) {
+	t.Parallel()
+
+	var (
+		_, vocab, docs = DocVocabs(t)
+		text, _        = SepDocs(docs)
+		dir            = t.TempDir()
+		vocabPath      = filepath.Join(dir, "vocab.bin")
+		in             = filepath.Join(dir, "in.txt")
+		log            strings.Builder
+	)
+
+	must.OK(t, vocab.Save(vocabPath))
+	must.OK(t, os.WriteFile(in, []byte(text), 0o600))
+
+	opt := NewOptions(vocabPath, in, "").WithDocSep(EmptyLine).
+		WithOutDir(filepath.Join(dir, "set"), DefValPart)
+	must.OK(t, Run(t.Context(), opt.WithLog(&log)))
+
+	for _, want := range []string{"wrote ", "split: "} {
+		if !strings.Contains(log.String(), want) {
+			t.Errorf("log %q has no %q", log.String(), want)
+		}
+	}
+
+	must.OK(t, Run(t.Context(), opt.WithLog(nil)))
+
+	var zero Options
+
+	if err := Run(t.Context(), zero); !errors.Is(err, ErrOption) {
+		t.Errorf("Run of the zero Options: %v, want ErrOption", err)
+	}
+}
+
 // TestOutDirErrors checks ErrOption for --val_part without --out_dir, --out with --out_dir,
 // a val_part of 1 or more, a wrong escape, --doc_sep with --input_tokens, and --doc_sep with
 // a vocabulary without a start token.

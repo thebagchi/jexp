@@ -85,6 +85,7 @@ var (
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2027-01-01 00:10: the writer of the table (log)
 type Options struct {
 	cfg           gpt.Config
 	batch         int
@@ -92,6 +93,7 @@ type Options struct {
 	threads       []int
 	kernels       []string
 	profile       string
+	log           io.Writer
 }
 
 // Times are the durations of the parts of the iterations.
@@ -102,10 +104,12 @@ type Times struct {
 	forward, backward, update, iter []time.Duration
 }
 
-// NewOptions gives the options to measure a model of the size cfg with a batch size.
+// NewOptions gives the options to measure a model of the size cfg with a batch size, with the
+// table on standard output.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2027-01-01 00:10: the table on standard output
 func NewOptions(cfg gpt.Config, batchSize int) Options {
 	return Options{
 		cfg:     cfg,
@@ -115,6 +119,7 @@ func NewOptions(cfg gpt.Config, batchSize int) Options {
 		threads: nil,
 		kernels: nil,
 		profile: "",
+		log:     os.Stdout,
 	}
 }
 
@@ -149,6 +154,20 @@ func (o Options) WithKernels(names ...string) Options {
 	return o
 }
 
+// WithLog gives o with the writer of the table; nil for none.
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+func (o Options) WithLog(w io.Writer) Options {
+	if w == nil {
+		w = io.Discard
+	}
+
+	o.log = w
+
+	return o
+}
+
 // WithProfile gives o with a file for the CPU profile (go tool pprof).
 //
 // Revisions:
@@ -173,13 +192,15 @@ func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
 	return Run(ctx, opt, ex)
 }
 
-// Run prints one result line for each kernel set and thread count, until ctx ends.
+// Run writes one result line for each kernel set and thread count to the writer of the log
+// (WithLog), until ctx ends.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 08:30: the errors of the model
 //   - 2026-12-28 10:00: Close the model
 //   - 2026-12-28 12:00: the context (stop at the next step)
+//   - 2027-01-01 00:10: the writer of the log (WithLog)
 func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 	if err := Validate(&opt); err != nil {
 		return err
@@ -196,7 +217,7 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 
 	m.InitWeights(DefSeed)
 
-	out := &Writer{w: os.Stdout, err: nil}
+	out := &Writer{w: opt.log, err: nil}
 	out.Header(m, opt)
 
 	if opt.profile != "" {
@@ -230,10 +251,13 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2027-01-01 00:10: the writer of the log
 func Validate(opt *Options) error {
 	c := opt.cfg
 
 	switch {
+	case opt.log == nil:
+		return fmt.Errorf("%w: no log writer: make the options with NewOptions", ErrOption)
 	case min(c.NLayer(), c.NHead(), c.NEmbd(), c.BlockSize(), c.VocabSize()) < 1,
 		min(opt.batch, opt.iters) < 1:
 		return fmt.Errorf("%w: the sizes and iters must be 1 or more", ErrOption)

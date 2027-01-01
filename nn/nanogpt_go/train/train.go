@@ -15,6 +15,7 @@ import (
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2027-01-01 00:10: the writer of the log (WithLog)
 type Options = internal.Options
 
 // The errors of Run and RunArgs: ErrSyntax, ErrUnknownKey and ErrType for the arguments,
@@ -32,7 +33,8 @@ var (
 )
 
 // NewOptions gives the options to train on a data set: the name of a folder with train.bin
-// and val.bin. All other options have the defaults of train.py.
+// and val.bin. All other options have the defaults of train.py; the log is on standard
+// output (WithLog changes the writer).
 //
 // Example:
 //
@@ -46,13 +48,15 @@ var (
 //		WithMinLR(1e-4).
 //		WithWarmup(100).
 //		WithDecayIters(2000).
-//		WithEval(250, 20) // each 250 iterations, on 20 batches
-//	if err := train.Run(opt, gpt.NewExec()); err != nil {
+//		WithEval(250, 20). // each 250 iterations, on 20 batches
+//		WithLog(&log)      // the log; nil for none
+//	if err := train.Run(ctx, opt, gpt.NewExec()); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2027-01-01 00:10: WithLog and the context in the example
 func NewOptions(dataset string) Options {
 	return internal.NewOptions(dataset)
 }

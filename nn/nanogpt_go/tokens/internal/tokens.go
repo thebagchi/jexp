@@ -110,16 +110,18 @@ var (
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 //   - 2026-12-31 17:38: the special tokens of a family (WithSpecials)
 //   - 2026-12-31 23:46: only some tokenizers (WithKinds)
+//   - 2027-01-01 00:10: the writer of the table (WithLog)
 type Options struct {
 	input, save, dataRoot string
 	vocabSize, maxBytes   int
 	transition, threads   int
 	specials              tokenizer.Family
 	kinds                 []string
+	log                   io.Writer
 }
 
 // NewOptions gives the options to compare the tokenizers on a text file, with vocabSize
-// tokens in each vocabulary.
+// tokens in each vocabulary, and the table on standard output.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
@@ -127,6 +129,7 @@ type Options struct {
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 //   - 2026-12-31 17:38: the special tokens of a family (WithSpecials)
 //   - 2026-12-31 23:46: all tokenizers (WithKinds)
+//   - 2027-01-01 00:10: the table on standard output (WithLog)
 func NewOptions(input string, vocabSize int) Options {
 	return Options{
 		input:      input,
@@ -138,7 +141,22 @@ func NewOptions(input string, vocabSize int) Options {
 		threads:    0,
 		specials:   "",
 		kinds:      nil,
+		log:        os.Stdout,
 	}
+}
+
+// WithLog gives o with the writer of the table and the log; nil for none.
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+func (o Options) WithLog(w io.Writer) Options {
+	if w == nil {
+		w = io.Discard
+	}
+
+	o.log = w
+
+	return o
 }
 
 // WithTransition gives o with the number of tokens of SuperBPE that are in one word; 0 stands
@@ -302,12 +320,13 @@ func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
 	return Run(ctx, opt.WithThreads(ex.Threads()))
 }
 
-// Run compares the tokenizers and writes the table to standard output. When ctx ends it
-// stops before the next tokenizer and gives the cause of ctx.
+// Run compares the tokenizers and writes the table to the writer of the log (WithLog). When
+// ctx ends it stops before the next tokenizer and gives the cause of ctx.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 12:00: the context (stop at the next step)
+//   - 2027-01-01 00:10: the writer of the log (WithLog)
 func Run(ctx context.Context, opt Options) error {
 	if err := Validate(&opt); err != nil {
 		return err
@@ -318,7 +337,7 @@ func Run(ctx context.Context, opt Options) error {
 		return fmt.Errorf("tokens: %w", err)
 	}
 
-	return Compare(ctx, os.Stdout, opt, CutText(string(raw), opt.maxBytes))
+	return Compare(ctx, opt.log, opt, CutText(string(raw), opt.maxBytes))
 }
 
 // Validate checks the ranges of the options.
@@ -327,6 +346,7 @@ func Run(ctx context.Context, opt Options) error {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
 //   - 2026-12-31 23:46: the names of WithKinds (CheckKinds)
+//   - 2027-01-01 00:10: the writer of the log
 func Validate(opt *Options) error {
 	if err := CheckKinds(opt.kinds); err != nil {
 		return err
@@ -335,6 +355,8 @@ func Validate(opt *Options) error {
 	switch {
 	case opt.input == "":
 		return fmt.Errorf("%w: give --input=FILE", ErrOption)
+	case opt.log == nil:
+		return fmt.Errorf("%w: no log writer: make the options with NewOptions", ErrOption)
 	case opt.transition < 0:
 		return fmt.Errorf("%w: transition must be 0 or more", ErrOption)
 	case opt.maxBytes < ValPart:

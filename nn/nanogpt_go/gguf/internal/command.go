@@ -44,18 +44,21 @@ const (
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
+//   - 2027-01-01 00:10: the writer of the log (log)
 type Options struct {
 	model, vocab, out, typ, name, show string
 	threads                            int
+	log                                io.Writer
 }
 
 // NewOptions gives the options to write the GGUF file of a model file: out is the model file
 // with the extension .gguf, the matrices are float32, and the vocabulary is the one of the
-// data set of the model.
+// data set of the model; the log is on standard output.
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
+//   - 2027-01-01 00:10: the log on standard output
 func NewOptions(model string) Options {
 	return Options{
 		model:   model,
@@ -65,6 +68,7 @@ func NewOptions(model string) Options {
 		name:    "",
 		show:    "",
 		threads: 0,
+		log:     os.Stdout,
 	}
 }
 
@@ -110,6 +114,20 @@ func (o Options) WithThreads(n int) Options {
 	return o
 }
 
+// WithLog gives o with the writer of the log and of the show option; nil for none.
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+func (o Options) WithLog(w io.Writer) Options {
+	if w == nil {
+		w = io.Discard
+	}
+
+	o.log = w
+
+	return o
+}
+
 // RunArgs reads the command line arguments and runs the command with the goroutines of ex,
 // until ctx ends (Run).
 //
@@ -117,6 +135,7 @@ func (o Options) WithThreads(n int) Options {
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
 //   - 2026-12-28 12:00: the context (stop at the next step)
+//   - 2027-01-01 00:10: the show option to the writer of the log
 func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
 	opt, err := ParseOptions(args)
 	if err != nil {
@@ -126,7 +145,7 @@ func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
 	opt = opt.WithThreads(ex.Threads())
 
 	if opt.show != "" {
-		return Show(os.Stdout, opt.show)
+		return Show(opt.log, opt.show)
 	}
 
 	return Run(ctx, opt)
@@ -168,8 +187,8 @@ func ParseOptions(args []string) (Options, error) {
 	return opt, nil
 }
 
-// Run writes the GGUF file of a model file. When ctx ends during the load, it gives the
-// cause of ctx and does not write the file.
+// Run writes the GGUF file of a model file and a line to the writer of the log. When ctx ends
+// during the load, it gives the cause of ctx and does not write the file.
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
@@ -177,8 +196,9 @@ func ParseOptions(args []string) (Options, error) {
 //   - 2026-12-21 21:29: read the model file in parts, on several cores
 //   - 2026-12-28 10:00: Close the model
 //   - 2026-12-28 12:00: the context (stop at the next step)
+//   - 2027-01-01 00:10: the writer of the log (WithLog)
 func Run(ctx context.Context, opt Options) error {
-	typ, err := ParseType(opt.typ)
+	typ, err := OptionType(&opt)
 	if err != nil {
 		return fmt.Errorf("gguf: %w", err)
 	}
@@ -226,9 +246,24 @@ func Run(ctx context.Context, opt Options) error {
 		return fmt.Errorf("gguf: %w", err)
 	}
 
-	_, _ = fmt.Fprintf(os.Stdout, "wrote %s: %d bytes, matrices %v\n", out, st.Size(), typ)
+	if _, err := fmt.Fprintf(opt.log, "wrote %s: %d bytes, matrices %v\n", out, st.Size(),
+		typ); err != nil {
+		return fmt.Errorf("gguf: write the log: %w", err)
+	}
 
 	return nil
+}
+
+// OptionType checks the writer of the log of opt and gives the type of the matrices of opt.
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+func OptionType(opt *Options) (Type, error) {
+	if opt.log == nil {
+		return 0, fmt.Errorf("%w: no log writer: use NewOptions", ErrValue)
+	}
+
+	return ParseType(opt.typ)
 }
 
 // Show writes the keys and the tensors of a GGUF file to w.

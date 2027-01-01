@@ -5,7 +5,12 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
 // TestOptions sets the same values with the methods and with the arguments: the results must
@@ -74,5 +79,46 @@ func TestValidate(t *testing.T) {
 		if err := Validate(&opt); !errors.Is(err, ErrOption) {
 			t.Errorf("case %d: got %v, want %v", i, err, ErrOption)
 		}
+	}
+}
+
+// TestRunLog writes 2 samples of a small model file with a writer of the samples: the
+// writer must have 2 separator lines, WithLog(nil) must write nothing, and options without
+// NewOptions must give ErrOption.
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+func TestRunLog(t *testing.T) {
+	t.Parallel()
+
+	var (
+		text      = strings.Repeat("the cat sat on the mat.\n", 20)
+		vocab     = must.Get(tokenizer.Train(tokenizer.KindBytes, text, 300)).Of(t)
+		dir       = t.TempDir()
+		vocabPath = filepath.Join(dir, "vocab.bin")
+		model     = filepath.Join(dir, ModelFile)
+		cfg       = gpt.NewConfig(8, vocab.Size()).WithLayers(1, 1, 8)
+		m         = must.Get(gpt.New(cfg)).Of(t)
+		log       strings.Builder
+	)
+
+	must.Close(t, m)
+	m.InitWeights(1)
+	must.OK(t, vocab.Save(vocabPath))
+	must.OK(t, m.Save(model, gpt.NewInfo("small")))
+
+	opt := NewOptions(model).WithVocab(vocabPath).WithSamples(2, 4)
+	must.OK(t, Run(t.Context(), opt.WithLog(&log), gpt.NewExec()))
+
+	if n := strings.Count(log.String(), Separator+"\n"); n != 2 {
+		t.Errorf("log %q has %d separator lines, want 2", log.String(), n)
+	}
+
+	must.OK(t, Run(t.Context(), opt.WithLog(nil), gpt.NewExec()))
+
+	var zero Options
+
+	if err := Run(t.Context(), zero, gpt.NewExec()); !errors.Is(err, ErrOption) {
+		t.Errorf("Run of the zero Options: %v, want ErrOption", err)
 	}
 }

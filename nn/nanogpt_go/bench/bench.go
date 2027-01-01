@@ -15,6 +15,7 @@ import (
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2027-01-01 00:10: the writer of the table (WithLog)
 type Options = internal.Options
 
 // ErrOption is the error of Run and RunArgs for a value that is not correct.
@@ -26,7 +27,8 @@ var (
 )
 
 // NewOptions gives the options to measure a model of the size cfg with a batch size: 20
-// iterations after 3 iterations of warmup, with the thread count and the kernel set of Run.
+// iterations after 3 iterations of warmup, with the thread count and the kernel set of Run,
+// and the table on standard output (WithLog changes the writer).
 //
 // Example:
 //
@@ -34,13 +36,15 @@ var (
 //	opt := bench.NewOptions(cfg, 12).
 //		WithIters(10, 2).      // measured iterations, warmup
 //		WithThreads(1, 2, 4).  // one line for each thread count
-//		WithKernels("", "go")  // "" is the best kernel set of this CPU
-//	if err := bench.Run(opt, gpt.NewExec()); err != nil {
+//		WithKernels("", "go"). // "" is the best kernel set of this CPU
+//		WithLog(&log)          // the table; nil for none
+//	if err := bench.Run(ctx, opt, gpt.NewExec()); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2027-01-01 00:10: WithLog and the context in the example
 func NewOptions(cfg gpt.Config, batchSize int) Options {
 	return internal.NewOptions(cfg, batchSize)
 }

@@ -43,6 +43,7 @@ type LoadOptions = internal.LoadOptions
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
+//   - 2027-01-01 00:10: the writer of the log (WithLog)
 type Options = internal.Options
 
 // The tensor types that Export writes. Open also reads Q4_1, Q5_0, Q5_1, Q2_K, Q3_K, Q4_K,
@@ -280,20 +281,23 @@ func ParseType(name string) (Type, error) {
 
 // NewOptions gives the options of the gguf command to write the GGUF file of a model file:
 // the model file with the extension .gguf, float32 matrices, and the vocabulary of the data
-// set of the model. WithOut, WithType, WithVocab and WithThreads change them.
+// set of the model, and the log on standard output. WithOut, WithType, WithVocab, WithThreads
+// and WithLog change them.
 //
 // Example:
 //
 //	opt := gguf.NewOptions("out/ckpt.bin").
 //		WithOut("out/ckpt-q8_0.gguf").
-//		WithType("q8_0")
-//	if err := gguf.Run(opt); err != nil {
+//		WithType("q8_0").
+//		WithLog(&log) // the line of the file; nil for none
+//	if err := gguf.Run(ctx, opt); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
+//   - 2027-01-01 00:10: WithLog and the context in the example
 func NewOptions(model string) Options {
 	return internal.NewOptions(model)
 }

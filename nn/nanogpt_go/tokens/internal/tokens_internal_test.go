@@ -159,6 +159,34 @@ func TestCompareSpecials(t *testing.T) {
 	}
 }
 
+// TestRunLog runs the command with a writer of the log: the table must be in the log, and
+// options without NewOptions must give ErrOption.
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+func TestRunLog(t *testing.T) {
+	t.Parallel()
+
+	var (
+		path = filepath.Join(t.TempDir(), "text.txt")
+		text = strings.Repeat("a cat sat on the mat. ", 200)
+		log  strings.Builder
+	)
+
+	must.OK(t, os.WriteFile(path, []byte(text), 0o600))
+	must.OK(t, Run(t.Context(), NewOptions(path, 300).WithKinds("char").WithLog(&log)))
+
+	if !strings.Contains(log.String(), Title) {
+		t.Errorf("log %q has no table", log.String())
+	}
+
+	var zero Options
+
+	if err := Run(t.Context(), zero); !errors.Is(err, ErrOption) {
+		t.Errorf("Run of the zero Options: %v, want ErrOption", err)
+	}
+}
+
 // TestCompareKinds checks the option kinds: only the named tokenizers, in the order of
 // Methods, and ErrOption for an unknown name.
 //

@@ -107,6 +107,7 @@ var (
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-28 03:00: the size of the context (ctxSize)
 //   - 2026-12-28 05:00: the context shift (ctxShift)
+//   - 2027-01-01 00:10: the writer of the samples (log)
 type Options struct {
 	model, prompt, vocab           string
 	promptIDs                      []int32
@@ -116,16 +117,18 @@ type Options struct {
 	quant                          string
 	ctxSize                        int
 	ctxShift                       bool
+	log                            io.Writer
 }
 
-// NewOptions gives the options to write text with a model file. All other options have the
-// defaults of sample.py.
+// NewOptions gives the options to write text with a model file, with the samples on standard
+// output. All other options have the defaults of sample.py.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-28 03:00: the size of the context (ctxSize)
 //   - 2026-12-28 05:00: the context shift (ctxShift)
+//   - 2027-01-01 00:10: the samples on standard output
 func NewOptions(model string) Options {
 	return Options{
 		model:        model,
@@ -140,6 +143,7 @@ func NewOptions(model string) Options {
 		quant:        "",
 		ctxSize:      0,
 		ctxShift:     false,
+		log:          os.Stdout,
 	}
 }
 
@@ -255,6 +259,20 @@ func (o Options) WithShift(on bool) Options {
 	return o
 }
 
+// WithLog gives o with the writer of the samples; nil for none.
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+func (o Options) WithLog(w io.Writer) Options {
+	if w == nil {
+		w = io.Discard
+	}
+
+	o.log = w
+
+	return o
+}
+
 // RunArgs reads the command line arguments and writes the samples, until ctx ends.
 //
 // Revisions:
@@ -269,8 +287,8 @@ func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
 	return Run(ctx, opt, ex)
 }
 
-// Run loads the model and the vocabulary, and writes the samples to standard output. ex has
-// the goroutines and the kernel set of the model. When ctx ends it stops before the next
+// Run loads the model and the vocabulary, and writes the samples to the writer of WithLog. ex
+// has the goroutines and the kernel set of the model. When ctx ends it stops before the next
 // token and gives the cause of ctx.
 //
 // Revisions:
@@ -282,6 +300,7 @@ func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
 //   - 2026-12-28 08:30: the errors of the model
 //   - 2026-12-28 10:00: Close the model
 //   - 2026-12-28 12:00: the context (stop at the next step)
+//   - 2027-01-01 00:10: the writer of the samples (WithLog)
 func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 	if err := Validate(&opt); err != nil {
 		return err
@@ -320,7 +339,7 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 		WithShift(opt.ctxShift).
 		WithStop(ctx.Done())
 
-	return WriteSamples(os.Stdout, opt.numSamples, func() (string, error) {
+	return WriteSamples(opt.log, opt.numSamples, func() (string, error) {
 		ids, err := m.Generate(prompt, gen)
 		if errors.Is(err, gpt.ErrStopped) {
 			return "", fmt.Errorf("sample: %w", context.Cause(ctx))
@@ -393,8 +412,11 @@ func LoadModel(opt *Options, ex gpt.Exec) (*gpt.GPT, *tokenizer.Vocab, error) {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-28 03:00: the size of the context (ctx_size)
+//   - 2027-01-01 00:10: the writer of the samples
 func Validate(opt *Options) error {
 	switch {
+	case opt.log == nil:
+		return fmt.Errorf("%w: no writer: make the options with NewOptions", ErrOption)
 	case opt.temperature <= 0:
 		return fmt.Errorf("%w: temperature must be more than 0", ErrOption)
 	case opt.numSamples < 0 || opt.maxNewTokens < 0 || opt.topK < 0 || opt.ctxSize < 0:

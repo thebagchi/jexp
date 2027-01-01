@@ -113,3 +113,40 @@ func TestSetupMemory(t *testing.T) {
 		t.Errorf("batch_size 1: %v", err)
 	}
 }
+
+// TestRunLog trains a small model for 2 iterations with a writer of the log: the log must
+// have the size of the model and the line of each iteration, WithLog(nil) must give a run
+// without a log, and options without NewOptions must give ErrValue.
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+func TestRunLog(t *testing.T) {
+	t.Parallel()
+
+	var (
+		s   = MemOptions(t, 1)
+		log strings.Builder
+	)
+
+	s.maxIters, s.evalIters, s.lRDecayIters, s.warmupIters = 2, 1, 2, 0
+
+	if err := Run(t.Context(), s.WithLog(&log), gpt.NewExec()); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, want := range []string{"number of parameters", "iter 1:"} {
+		if !strings.Contains(log.String(), want) {
+			t.Errorf("log %q has no %q", log.String(), want)
+		}
+	}
+
+	if err := Run(t.Context(), s.WithLog(nil), gpt.NewExec()); err != nil {
+		t.Errorf("WithLog(nil): %v", err)
+	}
+
+	var zero Options
+
+	if err := Run(t.Context(), zero, gpt.NewExec()); !errors.Is(err, ErrValue) {
+		t.Errorf("Run of the zero Options: %v, want ErrValue", err)
+	}
+}

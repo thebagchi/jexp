@@ -166,7 +166,7 @@ func Dispatch(ctx context.Context, errOut io.Writer, args []string) int {
 
 	commands := map[string]Command{
 		"bench": bench.RunArgs,
-		"check": check.Run,
+		"check": check.RunArgs,
 		"encode": func(ctx context.Context, args []string, _ gpt.Exec) error {
 			return encode.RunArgs(ctx, args)
 		},

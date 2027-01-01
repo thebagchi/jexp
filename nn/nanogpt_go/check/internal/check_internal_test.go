@@ -3,6 +3,7 @@ package internal
 import (
 	"errors"
 	"io"
+	"strings"
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
@@ -53,11 +54,36 @@ func TestParseDataErrors(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-28 12:00: initial creation
+//   - 2027-01-01 00:10: the options
 func TestRunStop(t *testing.T) {
 	t.Parallel()
 
-	err := Run(must.Canceled(t), []string{"no such file"}, gpt.NewExec())
+	err := Run(must.Canceled(t), NewOptions("no such file"), gpt.NewExec())
 	if !errors.Is(err, must.ErrStop) {
 		t.Errorf("error %v, want must.ErrStop", err)
+	}
+}
+
+// TestRunLog runs the command with a writer of the result lines: the lines must be in the
+// writer, and no files or options without NewOptions must give ErrUsage.
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+func TestRunLog(t *testing.T) {
+	t.Parallel()
+
+	var log strings.Builder
+
+	opt := NewOptions("../../checks/check_bias.json").WithLog(&log)
+	must.OK(t, Run(t.Context(), opt, gpt.NewExec()))
+
+	if !strings.HasSuffix(log.String(), "check: all comparisons passed\n") {
+		t.Errorf("log %q has no last line", log.String())
+	}
+
+	for _, opt := range []Options{NewOptions(), {files: []string{"x"}, log: nil}} {
+		if err := Run(t.Context(), opt, gpt.NewExec()); !errors.Is(err, ErrUsage) {
+			t.Errorf("%+v: %v, want ErrUsage", opt, err)
+		}
 	}
 }

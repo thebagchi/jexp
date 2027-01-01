@@ -14,6 +14,7 @@ import (
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2027-01-01 00:10: the writer of the samples (WithLog)
 type Options = internal.Options
 
 // The errors of Run and RunArgs: ErrOption for a value that is not correct, and ErrPrompt for
@@ -26,8 +27,8 @@ var (
 	ErrPrompt = internal.ErrPrompt
 )
 
-// NewOptions gives the options to write text with a model file. All other options have the
-// defaults of sample.py.
+// NewOptions gives the options to write text with a model file, with the samples on standard
+// output (WithLog changes the writer). All other options have the defaults of sample.py.
 //
 // Example:
 //
@@ -36,13 +37,15 @@ var (
 //		WithSamples(2, 50).   // samples, new tokens in each sample
 //		WithTemperature(0.8).
 //		WithTopK(200).
-//		WithSeed(1337)
-//	if err := sample.Run(opt, gpt.NewExec()); err != nil {
+//		WithSeed(1337).
+//		WithLog(&out) // the samples; nil for none
+//	if err := sample.Run(ctx, opt, gpt.NewExec()); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2027-01-01 00:10: WithLog and the context in the example
 func NewOptions(model string) Options {
 	return internal.NewOptions(model)
 }

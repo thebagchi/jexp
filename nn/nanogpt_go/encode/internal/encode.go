@@ -114,6 +114,7 @@ const (
 //   - 2026-12-31 22:23: the documents of a token file (tokens, source, maxBytes)
 //   - 2026-12-31 23:48: the documents of a text file (sep); train.bin and val.bin (outDir,
 //     valPart)
+//   - 2027-01-01 00:10: the writer of the log (log)
 type Options struct {
 	vocab, input, output string
 	tokens, source       string
@@ -121,6 +122,7 @@ type Options struct {
 	workers, chunk       int
 	maxBytes             int64
 	valPart              float64
+	log                  io.Writer
 }
 
 // Piece is a part of the text and the result of its encoding.
@@ -165,12 +167,13 @@ type Job struct {
 }
 
 // NewOptions gives the options to encode a text file into a token file with a vocabulary
-// file: one goroutine for each CPU, parts of 4 MiB.
+// file: one goroutine for each CPU, parts of 4 MiB, the log on standard output.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-31 22:23: the fields of NewDocOptions
 //   - 2026-12-31 23:48: the fields of WithDocSep and WithOutDir
+//   - 2027-01-01 00:10: the log on standard output
 func NewOptions(vocab, input, output string) Options {
 	return Options{
 		vocab:    vocab,
@@ -184,6 +187,7 @@ func NewOptions(vocab, input, output string) Options {
 		chunk:    DefChunk,
 		maxBytes: 0,
 		valPart:  0,
+		log:      os.Stdout,
 	}
 }
 
@@ -243,6 +247,20 @@ func (o Options) WithDocSep(sep string) Options {
 //   - 2026-12-31 23:48: initial creation
 func (o Options) WithOutDir(dir string, valPart float64) Options {
 	o.outDir, o.valPart = dir, valPart
+
+	return o
+}
+
+// WithLog gives o with the writer of the log; nil for no log.
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+func (o Options) WithLog(w io.Writer) Options {
+	if w == nil {
+		w = io.Discard
+	}
+
+	o.log = w
 
 	return o
 }
@@ -371,6 +389,7 @@ func ParseOut(fs *flag.FlagSet, opt Options, sep string, out ParsedOut) (Options
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-31 22:23: one input: a text file or a token file (ValidateInput)
 //   - 2026-12-31 23:48: the output file or folder (ValidateOutput)
+//   - 2027-01-01 00:10: the writer of the log
 func Validate(o *Options) error {
 	if err := ValidateInput(o); err != nil {
 		return err
@@ -385,6 +404,8 @@ func Validate(o *Options) error {
 		return fmt.Errorf("%w: workers must be 1 or more", ErrOption)
 	case o.chunk < MinChunk:
 		return fmt.Errorf("%w: chunk_bytes must be %d or more", ErrOption, MinChunk)
+	case o.log == nil:
+		return fmt.Errorf("%w: no log writer: make the options with NewOptions", ErrOption)
 	}
 
 	return nil
@@ -475,7 +496,7 @@ func Run(ctx context.Context, opt Options) error {
 		_ = in.Close()
 	}()
 
-	j := Job{vocab: vocab, in: in, docs: nil, bos: NoStart, out: nil, log: os.Stdout, opt: opt}
+	j := Job{vocab: vocab, in: in, docs: nil, bos: NoStart, out: nil, log: opt.log, opt: opt}
 
 	if opt.sep != "" {
 		bos, ok := vocab.DocumentStart()
@@ -522,7 +543,7 @@ func RunDocs(ctx context.Context, opt Options, vocab *tokenizer.Vocab) error {
 		return fmt.Errorf("encode: %s: %w", opt.source, err)
 	}
 
-	j := Job{vocab: vocab, in: nil, docs: docs, bos: bos, out: nil, log: os.Stdout, opt: opt}
+	j := Job{vocab: vocab, in: nil, docs: docs, bos: bos, out: nil, log: opt.log, opt: opt}
 
 	return Write(ctx, j)
 }

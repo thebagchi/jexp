@@ -14,6 +14,7 @@ import (
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2027-01-01 00:10: the writer of the table (WithLog)
 type Options = internal.Options
 
 // The errors of Run and RunArgs: ErrOption for a value that is not correct, and ErrText when
@@ -27,7 +28,7 @@ var (
 )
 
 // NewOptions gives the options to compare the tokenizers on a text file, with vocabSize
-// tokens in each vocabulary.
+// tokens in each vocabulary, and the table on standard output (WithLog changes the writer).
 //
 // Example:
 //
@@ -37,7 +38,8 @@ var (
 //		WithThreads(4).                          // goroutines of the training
 //		WithKinds("bytebpe", "superbpe").        // only these tokenizers
 //		WithSpecials(tokenizer.FamilyNanogptGo). // <|bos|> and the chat tokens
-//		WithSave("shk", "../nanogpt/data")       // the data sets shk_<tokenizer>
+//		WithSave("shk", "../nanogpt/data").      // the data sets shk_<tokenizer>
+//		WithLog(&log)                            // the table; nil for none
 //	if err := tokens.Run(ctx, opt); err != nil {
 //		return err
 //	}
@@ -47,6 +49,7 @@ var (
 //   - 2026-12-18 00:17: Add SuperBPE and the GPT-4 and Qwen split rules
 //   - 2026-12-21 22:50: train the unigram tokenizer on several cores
 //   - 2026-12-31 23:46: WithKinds and WithSpecials in the example
+//   - 2027-01-01 00:10: WithLog in the example
 func NewOptions(input string, vocabSize int) Options {
 	return internal.NewOptions(input, vocabSize)
 }

@@ -3,6 +3,7 @@ package internal
 import (
 	"errors"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
@@ -90,5 +91,32 @@ func TestMeasureStop(t *testing.T) {
 
 	if _, err := Measure(must.Canceled(t), m, opt); !errors.Is(err, must.ErrStop) {
 		t.Errorf("error %v, want must.ErrStop", err)
+	}
+}
+
+// TestRunLog measures a small model with a writer of the log: the log must have one result
+// line for each kernel set, and options without NewOptions must give ErrOption.
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+func TestRunLog(t *testing.T) {
+	t.Parallel()
+
+	var (
+		cfg = gpt.NewConfig(8, 16).WithLayers(1, 1, 8)
+		opt = NewOptions(cfg, 1).WithIters(1, 0).WithThreads(1).WithKernels("go")
+		log strings.Builder
+	)
+
+	must.OK(t, Run(t.Context(), opt.WithLog(&log), gpt.NewExec()))
+
+	if !strings.Contains(log.String(), "go ") {
+		t.Errorf("log %q has no line of the kernel set go", log.String())
+	}
+
+	var zero Options
+
+	if err := Run(t.Context(), zero, gpt.NewExec()); !errors.Is(err, ErrOption) {
+		t.Errorf("Run of the zero Options: %v, want ErrOption", err)
 	}
 }

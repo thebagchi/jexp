@@ -12,11 +12,13 @@ import (
 )
 
 // Options are the settings of an encoding. Each With method gives a copy with other values:
-// WithWorkers, WithChunk, and for NewDocOptions WithSource and WithMaxBytes.
+// WithWorkers, WithChunk, WithDocSep, WithOutDir, WithLog, and for NewDocOptions WithSource
+// and WithMaxBytes.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-31 22:28: WithSource and WithMaxBytes
+//   - 2027-01-01 00:10: WithDocSep, WithOutDir and WithLog in the list
 type Options = internal.Options
 
 // ErrOption is the error of Run and RunArgs for a value that is not correct.
@@ -28,9 +30,10 @@ var (
 )
 
 // NewOptions gives the options to encode a text file into a token file with a vocabulary
-// file: one goroutine for each CPU, and parts of 4 MiB of text. WithDocSep reads the text as
-// documents with a separator (the start token of the vocabulary before each one); WithOutDir
-// writes train.bin and val.bin in a folder in place of the output file ("").
+// file: one goroutine for each CPU, parts of 4 MiB of text, and the log on standard output
+// (WithLog changes the writer). WithDocSep reads the text as documents with a separator (the
+// start token of the vocabulary before each one); WithOutDir writes train.bin and val.bin in
+// a folder in place of the output file ("").
 //
 // Example:
 //
@@ -44,7 +47,8 @@ var (
 //
 //	docs := encode.NewOptions("vocab/my_bytebpe.bin", "my_text.txt", "").
 //		WithDocSep("\n\n").                           // an empty line ends a document
-//		WithOutDir("../nanogpt/data/my_text", 0.1)     // train.bin and 10% in val.bin
+//		WithOutDir("../nanogpt/data/my_text", 0.1).    // train.bin and 10% in val.bin
+//		WithLog(&log)                                 // the log; nil for none
 //	if err := encode.Run(ctx, docs); err != nil {
 //		return err
 //	}
@@ -52,6 +56,7 @@ var (
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-31 23:48: WithDocSep and WithOutDir
+//   - 2027-01-01 00:10: the log (WithLog)
 func NewOptions(vocab, input, output string) Options {
 	return internal.NewOptions(vocab, input, output)
 }

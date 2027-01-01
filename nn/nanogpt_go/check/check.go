@@ -20,21 +20,63 @@ var (
 	ErrFailed = internal.ErrFailed
 )
 
-// Run compares the Go model with each reference file and writes the results to standard
-// output. files are the paths of the files. ex has the goroutines and the kernel set of
-// the model. It stops before the next file when ctx ends. The error is then the cause of
-// ctx (context.Cause).
+// Options are the reference files and the writer of the result lines. Each With method gives
+// a copy with other values.
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+type Options = internal.Options
+
+// NewOptions gives the options to compare the Go model with the reference files (paths), with
+// the result lines on standard output. WithLog changes the writer.
 //
 // Example:
 //
-//	files := []string{"checks/check_bias.json", "checks/check_nobias.json"}
-//	if err := check.Run(ctx, files, gpt.NewExec()); err != nil {
+//	var log strings.Builder
+//
+//	opt := check.NewOptions("checks/check_bias.json", "checks/check_nobias.json").
+//		WithLog(&log) // the result lines; nil for none
+//	if err := check.Run(ctx, opt, gpt.NewExec()); err != nil {
+//		return err
+//	}
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation
+func NewOptions(files ...string) Options {
+	return internal.NewOptions(files...)
+}
+
+// Run compares the Go model with each reference file of opt and writes the result lines to
+// the writer of opt. ex has the goroutines and the kernel set of the model. It stops before
+// the next file when ctx ends. The error is then the cause of ctx (context.Cause).
+//
+// Example:
+//
+//	opt := check.NewOptions("checks/check_bias.json", "checks/check_nobias.json")
+//	if err := check.Run(ctx, opt, gpt.NewExec()); err != nil {
 //		return err
 //	}
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 12:00: the context (stop at the next step)
-func Run(ctx context.Context, files []string, ex gpt.Exec) error {
-	return internal.Run(ctx, files, ex)
+//   - 2027-01-01 00:10: the options (NewOptions); the files of the command line in RunArgs
+func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
+	return internal.Run(ctx, opt, ex)
+}
+
+// RunArgs is Run for the command line: files are the paths of the reference files, and the
+// result lines go to standard output.
+//
+// Example:
+//
+//	files := []string{"checks/check_bias.json", "checks/check_nobias.json"}
+//	if err := check.RunArgs(ctx, files, gpt.NewExec()); err != nil {
+//		return err
+//	}
+//
+// Revisions:
+//   - 2027-01-01 00:10: initial creation (the Run of the command line)
+func RunArgs(ctx context.Context, files []string, ex gpt.Exec) error {
+	return internal.RunArgs(ctx, files, ex)
 }

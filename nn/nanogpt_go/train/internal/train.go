@@ -155,11 +155,12 @@ type Trainer struct {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-28 12:00: the context (stop at the next step)
+//   - 2027-01-01 00:10: the messages to the writer of the log
 func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
 	opt, log, err := Parse(args)
 
 	for _, line := range log {
-		if _, err := fmt.Fprintln(os.Stdout, line); err != nil {
+		if _, err := fmt.Fprintln(opt.log, line); err != nil {
 			return fmt.Errorf("train: write the log: %w", err)
 		}
 	}
@@ -183,7 +184,12 @@ func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-28 10:00: Trainer.Close closes the model
 //   - 2026-12-28 12:00: the context (stop at the next step)
+//   - 2027-01-01 00:10: the writer of the log (WithLog)
 func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
+	if opt.log == nil {
+		return fmt.Errorf("train: %w: no log writer: use NewOptions", ErrValue)
+	}
+
 	if err := Validate(&opt); err != nil {
 		return fmt.Errorf("train: %w", err)
 	}
@@ -202,7 +208,7 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 		tokenBytes: nil,
 		iterNum:    0,
 		bestVal:    StartBestVal,
-		out:        os.Stdout,
+		out:        opt.log,
 		err:        nil,
 	}
 
