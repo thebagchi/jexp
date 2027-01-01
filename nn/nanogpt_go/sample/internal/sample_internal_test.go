@@ -24,6 +24,7 @@ import (
 //   - 2026-12-28 03:00: ctx_size
 //   - 2026-12-28 05:00: ctx_shift
 //   - 2027-01-01 08:29: top_p
+//   - 2027-01-01 08:54: repetition_penalty
 func TestOptions(t *testing.T) {
 	t.Parallel()
 
@@ -49,6 +50,9 @@ func TestOptions(t *testing.T) {
 			"--init_from=m.bin", "--start=FILE:" + file, "--top_k=3", "--seed=4",
 		}},
 		{NewOptions("m.bin").WithTopP(0.9), []string{"--init_from=m.bin", "--top_p=0.9"}},
+		{NewOptions("m.bin").WithRepeatPenalty(1.3), []string{
+			"--init_from=m.bin", "--repetition_penalty=1.3",
+		}},
 		{NewOptions("m.bin").WithContext(256).WithShift(true), []string{
 			"--init_from=m.bin", "--ctx_size=256", "--ctx_shift",
 		}},
@@ -72,6 +76,7 @@ func TestOptions(t *testing.T) {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 03:00: ctx_size
 //   - 2027-01-01 08:29: top_p
+//   - 2027-01-01 08:54: repetition_penalty
 func TestValidate(t *testing.T) {
 	t.Parallel()
 
@@ -84,6 +89,10 @@ func TestValidate(t *testing.T) {
 		NewOptions("m.bin").WithTopP(0),
 		NewOptions("m.bin").WithTopP(1.5),
 		NewOptions("m.bin").WithTopP(math.NaN()),
+		NewOptions("m.bin").WithRepeatPenalty(0),
+		NewOptions("m.bin").WithRepeatPenalty(1e-50),
+		NewOptions("m.bin").WithRepeatPenalty(math.Inf(1)),
+		NewOptions("m.bin").WithRepeatPenalty(math.NaN()),
 	} {
 		if err := Validate(&opt); !errors.Is(err, ErrOption) {
 			t.Errorf("case %d: got %v, want %v", i, err, ErrOption)

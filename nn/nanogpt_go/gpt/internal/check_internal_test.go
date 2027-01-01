@@ -2,6 +2,7 @@ package internal
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"math/rand/v2"
 	"path/filepath"
@@ -19,6 +20,7 @@ import (
 // Revisions:
 //   - 2026-12-28 08:30: initial creation
 //   - 2026-12-28 10:00: a closed model (ClosedCases)
+//   - 2027-01-01 08:54: the repeat penalty (PenaltyCases)
 func TestMisuse(t *testing.T) {
 	t.Parallel()
 
@@ -31,7 +33,13 @@ func TestMisuse(t *testing.T) {
 	must.Close(t, m)
 	m.InitWeights(7)
 
-	for _, c := range append(MisuseCases(t, m, x, opt), ClosedCases(t, x, opt)...) {
+	var (
+		cases   = MisuseCases(t, m, x, opt)
+		closed  = ClosedCases(t, x, opt)
+		penalty = PenaltyCases(m, x, opt)
+	)
+
+	for _, c := range slices.Concat(cases, closed, penalty) {
 		if !errors.Is(c.err, c.want) {
 			t.Errorf("%s: %v, want %v", c.name, c.err, c.want)
 		}
@@ -113,6 +121,23 @@ func MisuseCases(tb testing.TB, m *GPT, x []int32, opt GenerateOptions) []Misuse
 		{"ResetCache(0)", m.ResetCache(0), ErrInput},
 		{"Backward in eval mode", m.Backward(1), ErrState},
 	}
+}
+
+// PenaltyCases makes the calls of TestMisuse with a repeat penalty that is not a float32
+// more than 0: 0, -1, 1e-50 (0 as float32), 1e39 (+Inf as float32), +Inf and NaN.
+//
+// Revisions:
+//   - 2027-01-01 08:54: initial creation
+func PenaltyCases(m *GPT, x []int32, opt GenerateOptions) []Misuse {
+	cases := make([]Misuse, 0, 6)
+
+	for _, p := range []float64{0, -1, 1e-50, 1e39, math.Inf(1), math.NaN()} {
+		_, err := m.Generate(x, opt.WithRepeatPenalty(p))
+		name := fmt.Sprintf("repetition_penalty %g", p)
+		cases = append(cases, Misuse{name, err, ErrInput})
+	}
+
+	return cases
 }
 
 // ClosedCases makes the calls of TestMisuse on a closed model: each call that can fail

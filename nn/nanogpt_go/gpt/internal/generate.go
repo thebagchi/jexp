@@ -13,16 +13,19 @@ import (
 )
 
 // The defaults of GenerateOptions, as in sample.py; DefTopP 1 keeps all tokens of top k (no
-// top p), as the default of transformers.
+// top p) and DefPenalty 1 changes no logit (no repeat penalty), as the defaults of
+// transformers.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2027-01-01 08:17: DefTopP
+//   - 2027-01-01 08:54: DefPenalty
 const (
 	DefNewTokens   = 500
 	DefTopK        = 200
 	DefTemperature = 0.8
 	DefTopP        = 1
+	DefPenalty     = 1
 )
 
 // GenerateOptions are the settings of Generate.
@@ -34,6 +37,7 @@ const (
 //   - 2026-12-28 05:00: the context shift (WithShift)
 //   - 2026-12-28 12:00: the stop channel (WithStop)
 //   - 2027-01-01 08:17: top p (WithTopP)
+//   - 2027-01-01 08:54: the repeat penalty (WithRepeatPenalty)
 type GenerateOptions struct {
 	// rng selects the tokens; the same seed gives the same text.
 	rng *rand.Rand
@@ -44,6 +48,9 @@ type GenerateOptions struct {
 	// topP keeps, after top k, the most probable tokens with a sum of at least topP of the
 	// probability (0 < topP <= 1); 1 keeps all of them.
 	topP float64
+	// penalty changes the logit of each token of the sequence so far: a logit v < 0 becomes
+	// v * penalty, else v / penalty (WithRepeatPenalty); 1 changes nothing.
+	penalty float64
 	// temperature divides the logits: less than 1 is more predictable, more than 1 is
 	// more random. It must be more than 0.
 	temperature float64
@@ -69,12 +76,14 @@ type GenerateOptions struct {
 //   - 2026-12-28 05:00: the context shift (WithShift)
 //   - 2026-12-28 12:00: the stop channel (WithStop)
 //   - 2027-01-01 08:17: no top p
+//   - 2027-01-01 08:54: no repeat penalty
 func NewGenerateOptions(rng *rand.Rand) GenerateOptions {
 	return GenerateOptions{
 		rng:          rng,
 		maxNewTokens: DefNewTokens,
 		topK:         DefTopK,
 		topP:         DefTopP,
+		penalty:      DefPenalty,
 		temperature:  DefTemperature,
 		exact:        false,
 		context:      0,
@@ -172,6 +181,21 @@ func (o GenerateOptions) WithTopP(p float64) GenerateOptions {
 	return o
 }
 
+// WithRepeatPenalty gives o with the penalty of repeated tokens, as repetition_penalty of
+// transformers (RepetitionPenaltyLogitsProcessor): before the temperature, top k and top p,
+// the logit v of each token of the prompt and of the new tokens so far (one time for each
+// token) becomes v * p if v < 0, else v / p, in float32. p > 1 makes repeats less
+// probable, p < 1 more probable. p must be more than 0 (and a float32); the default 1
+// changes nothing.
+//
+// Revisions:
+//   - 2027-01-01 08:54: initial creation
+func (o GenerateOptions) WithRepeatPenalty(p float64) GenerateOptions {
+	o.penalty = p
+
+	return o
+}
+
 // WithTemperature gives o with the temperature: less than 1 gives more usual text, more than
 // 1 gives more random text. It must be more than 0. The default is 0.8.
 //
@@ -190,7 +214,9 @@ func (o GenerateOptions) WithTemperature(temperature float64) GenerateOptions {
 // then move, so each new token runs the full window again. The activations are made for
 // the prompt (not more than block_size), the cache for all tokens (not more than
 // block_size). If the stop channel of opt (WithStop) is closed, Generate gives the prompt
-// with the tokens so far and ErrStopped.
+// with the tokens so far and ErrStopped. The repeat penalty (WithRepeatPenalty) changes the
+// logits of the model in place: after Generate, Logits has the changed logits of the last
+// token.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
@@ -205,6 +231,7 @@ func (o GenerateOptions) WithTemperature(temperature float64) GenerateOptions {
 //   - 2026-12-28 05:00: the context shift (WithShift)
 //   - 2026-12-28 08:30: an error for a wrong use, not a panic
 //   - 2026-12-28 12:00: the stop channel (WithStop)
+//   - 2027-01-01 08:54: the repeat penalty (Repeats) on the logits of the model
 func (m *GPT) Generate(prompt []int32, opt GenerateOptions) ([]int32, error) {
 	if err := CheckGenerate(m, prompt, opt); err != nil {
 		return nil, err
@@ -215,7 +242,10 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) ([]int32, error) {
 		vocab   = m.cfg.vocabSize
 		seq     = append(make([]int32, 0, len(prompt)+opt.maxNewTokens), prompt...)
 		sampler = NewSampler(opt.topK, vocab, m.workers.kern)
+		repeats = NewRepeats(vocab, opt.penalty)
 	)
+
+	repeats.Add(prompt)
 
 	// Without the shift, a full window never uses the cache.
 	w := GenWindow{
@@ -250,10 +280,79 @@ func (m *GPT) Generate(prompt []int32, opt GenerateOptions) ([]int32, error) {
 			return nil, err
 		}
 
-		seq = append(seq, sampler.SampleToken(m.Logits()[:vocab], opt))
+		logits := m.Logits()[:vocab]
+		repeats.Apply(logits)
+
+		seq = append(seq, sampler.SampleToken(logits, opt))
+		repeats.Add(seq[len(seq)-1:])
 	}
 
 	return seq, nil
+}
+
+// Repeats are the tokens of the repeat penalty (WithRepeatPenalty): seen tells for each
+// token of the vocabulary if it is in ids, the tokens so far in the order of their first
+// use. A penalty of 1 has no seen and no ids: Add and Apply then do nothing.
+//
+// Revisions:
+//   - 2027-01-01 08:54: initial creation
+type Repeats struct {
+	seen    []bool
+	ids     []int32
+	penalty float32
+}
+
+// NewRepeats gives the Repeats of a vocabulary of vocab tokens for the penalty (as float32,
+// as a Python float with a float32 tensor in PyTorch).
+//
+// Revisions:
+//   - 2027-01-01 08:54: initial creation
+func NewRepeats(vocab int, penalty float64) Repeats {
+	p := float32(penalty)
+	if p == 1 {
+		return Repeats{seen: nil, ids: nil, penalty: 1}
+	}
+
+	return Repeats{seen: make([]bool, vocab), ids: nil, penalty: p}
+}
+
+// Add puts each token of ids in r that is not in r yet. The ids are tokens of the vocabulary
+// (Generate checks the prompt).
+//
+// Benchmark: BenchmarkRepeatPenalty.
+//
+// Revisions:
+//   - 2027-01-01 08:54: initial creation
+func (r *Repeats) Add(ids []int32) {
+	if r.seen == nil {
+		return
+	}
+
+	for _, id := range ids {
+		if !r.seen[id] {
+			r.seen[id] = true
+			r.ids = append(r.ids, id)
+		}
+	}
+}
+
+// Apply changes the logit v of each token of r: v * penalty if v < 0, else v / penalty, as
+// torch.where(score < 0, score * penalty, score / penalty) of transformers (a division, not
+// a product with 1 / penalty: the bits of PyTorch). On the Jetson Orin Nano, 1.8 us for
+// 1,000 tokens of the GPT-2 vocabulary (Add included).
+//
+// Benchmark: BenchmarkRepeatPenalty.
+//
+// Revisions:
+//   - 2027-01-01 08:54: initial creation
+func (r *Repeats) Apply(logits []float32) {
+	for _, id := range r.ids {
+		if v := logits[id]; v < 0 {
+			logits[id] = v * r.penalty
+		} else {
+			logits[id] = v / r.penalty
+		}
+	}
 }
 
 // Stopped tells if the channel done is closed; a nil channel is never closed.

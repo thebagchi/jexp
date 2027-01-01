@@ -563,6 +563,12 @@ For example, `tokens.Options` has `WithKinds`, `WithSpecials` and `WithSave`, an
    It always keeps one token or more. The default 1 keeps all tokens.
    On our Jetson Orin Nano, `--top_p=0.9` adds approximately 0.7 ms to each token with `--top_k=0`, and no measurable time with `--top_k=200`.
 
+   `--repetition_penalty` changes the logits of the tokens that are already in the prompt or in the text, as `repetition_penalty` of Hugging Face `transformers`.
+   A logit `v` less than 0 becomes `v * p`. A different logit becomes `v / p`.
+   A value more than 1, for example 1.2, gives fewer repeated tokens. The default 1 changes nothing.
+   The penalty comes before the temperature, `--top_k` and `--top_p`.
+   On our Jetson Orin Nano, it adds approximately 2 µs to each token after 1,000 different tokens.
+
 CAUTION: Training of GPT-2 124M with batch 8 and block 1024 needs more than 15 GB (14.3 GiB) of memory.
 A device with 8 GB of memory can only evaluate the model and write text with it.
 

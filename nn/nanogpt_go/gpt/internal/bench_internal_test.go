@@ -43,17 +43,21 @@ func BenchInfo() Info {
 
 // BenchLR is the learning rate of BenchmarkUpdate, BenchClip the gradient norm of
 // BenchmarkClipGradNorm, BenchNew the tokens of BenchmarkGenerate and BenchTopK its top k;
-// BenchTopP is the top p of BenchmarkSampleTopP.
+// BenchTopP is the top p of BenchmarkSampleTopP; BenchPenalty is the repeat penalty and
+// BenchSeen the number of tokens so far of BenchmarkRepeatPenalty (a full GPT-2 window).
 //
 // Revisions:
 //   - 2026-12-19 21:41: initial creation
 //   - 2027-01-01 08:17: BenchTopP
+//   - 2027-01-01 08:54: BenchPenalty, BenchSeen
 const (
-	BenchLR   = 3e-4
-	BenchClip = 1.0
-	BenchNew  = 16
-	BenchTopK = 200
-	BenchTopP = 0.9
+	BenchLR      = 3e-4
+	BenchClip    = 1.0
+	BenchNew     = 16
+	BenchTopK    = 200
+	BenchTopP    = 0.9
+	BenchPenalty = 1.2
+	BenchSeen    = 1024
 )
 
 // BenchModel is a model of the benchmarks and the shape of its batch.
@@ -421,6 +425,43 @@ func BenchmarkSampleTopP(b *testing.B) {
 				_ = sampler.SampleToken(logits, opt)
 			}
 		})
+	}
+}
+
+// BenchmarkRepeatPenalty measures the repeat penalty of one token of Generate: Add of the new
+// token and Apply, for BenchSeen random tokens so far of the GPT-2 vocabulary (at most
+// BenchSeen different ones). Each loop has two Apply, with BenchPenalty and 1 /
+// BenchPenalty, so the logits do not go to 0 (slow subnormal values) or to -Inf.
+//
+// Revisions:
+//   - 2027-01-01 08:54: initial creation
+func BenchmarkRepeatPenalty(b *testing.B) {
+	var (
+		rng    = rand.New(rand.NewPCG(1, 2))
+		logits = make([]float32, BenchV)
+		seen   = make([]int32, BenchSeen)
+		up     = NewRepeats(BenchV, BenchPenalty)
+		down   = NewRepeats(BenchV, 1/BenchPenalty)
+	)
+
+	for i := range logits {
+		logits[i] = float32(rng.NormFloat64())
+	}
+
+	for i := range seen {
+		seen[i] = rng.Int32N(BenchV)
+	}
+
+	up.Add(seen)
+	down.Add(seen)
+
+	for i := 0; b.Loop(); i++ {
+		id := seen[i%BenchSeen : i%BenchSeen+1]
+
+		up.Add(id)
+		up.Apply(logits)
+		down.Add(id)
+		down.Apply(logits)
 	}
 }
 

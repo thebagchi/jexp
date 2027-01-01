@@ -699,3 +699,86 @@ func TopKProbs(logits []float32, k int, temp float64) []float64 {
 
 	return p
 }
+
+// TestRepeats checks Apply against the rule of transformers in float32: each token of the
+// prompt changes one time (the ids repeat), the other logits do not change, and a penalty of
+// 1 changes nothing.
+//
+// Revisions:
+//   - 2027-01-01 08:54: initial creation
+func TestRepeats(t *testing.T) {
+	t.Parallel()
+
+	var (
+		logits = []float32{-2, -0.5, 0, 0.5, 3, 7, -1}
+		ids    = []int32{3, 1, 3, 0, 2, 1, 5}
+		seen   = map[int32]bool{0: true, 1: true, 2: true, 3: true, 5: true}
+	)
+
+	for _, p := range []float64{1.3, 0.7, 1} {
+		var (
+			got = slices.Clone(logits)
+			r   = NewRepeats(len(logits), p)
+		)
+
+		r.Add(ids[:4])
+		r.Add(ids[4:])
+		r.Apply(got)
+
+		for i, v := range logits {
+			want := v
+			if seen[int32(i)] && v < 0 {
+				want = v * float32(p)
+			} else if seen[int32(i)] {
+				want = v / float32(p)
+			}
+
+			if got[i] != want {
+				t.Fatalf("penalty %g, token %d: %v, want %v", p, i, got[i], want)
+			}
+		}
+	}
+}
+
+// TestGeneratePenalty checks Generate with WithRepeatPenalty: each new token is the greedy
+// choice (top k 1) on the logits of Forward (no cache) with the penalty of transformers for
+// the tokens so far, within QuantTol. The greedy text without the penalty repeats one token:
+// the penalty 2 must change it (1.2 is too small for this model, and 0.5 gives more repeats).
+//
+// Revisions:
+//   - 2027-01-01 08:54: initial creation
+func TestGeneratePenalty(t *testing.T) {
+	t.Parallel()
+
+	var (
+		m      = CacheModel(t, 0)
+		prompt = ContextPrompt(3)
+		opt    = ContextOptions().WithTopK(1).WithMaxNewTokens(12)
+		plain  = must.Get(m.Generate(prompt, opt)).Of(t)
+	)
+
+	for _, p := range []float64{2, 1.2, 0.5} {
+		got := must.Get(m.Generate(prompt, opt.WithRepeatPenalty(p))).Of(t)
+		if p == 2 && slices.Equal(got, plain) {
+			t.Fatalf("penalty %g: the same tokens as without the penalty: %v", p, got)
+		}
+
+		for i := len(prompt); i < len(got); i++ {
+			must.Get(m.Forward(got[:i], nil, 1, i)).Of(t)
+
+			var (
+				logits = slices.Clone(m.Logits()[:m.cfg.vocabSize])
+				r      = NewRepeats(len(logits), p)
+			)
+
+			r.Add(got[:i])
+			r.Apply(logits)
+
+			best, chosen := float64(slices.Max(logits)), float64(logits[got[i]])
+			if best-chosen > QuantTol*(1+math.Abs(best)) {
+				t.Fatalf("penalty %g, token %d: logit %v, max %v", p, i, chosen,
+					best)
+			}
+		}
+	}
+}

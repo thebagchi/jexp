@@ -9,6 +9,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"math"
 	"math/rand/v2"
 	"os"
 	"path/filepath"
@@ -70,11 +71,13 @@ const (
 	Separator = "---------------"
 )
 
-// Default values of the options, as in sample.py; DefaultTopP 1 keeps all tokens (no top p).
+// Default values of the options, as in sample.py; DefaultTopP 1 keeps all tokens (no top p),
+// DefaultPenalty 1 changes no logit (no repeat penalty).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2027-01-01 08:29: top p (DefaultTopP)
+//   - 2027-01-01 08:54: the repeat penalty (DefaultPenalty)
 const (
 	DefaultPrompt      = "\n"
 	DefaultSamples     = 10
@@ -82,6 +85,7 @@ const (
 	DefaultTemperature = 0.8
 	DefaultTopK        = 200
 	DefaultTopP        = 1.0
+	DefaultPenalty     = 1.0
 	DefaultSeed        = 1337
 )
 
@@ -113,11 +117,12 @@ var (
 //   - 2027-01-01 00:10: the writer of the samples (log)
 //   - 2027-01-01 07:21: the progress values (prog)
 //   - 2027-01-01 08:29: top p (topP)
+//   - 2027-01-01 08:54: the repeat penalty (penalty)
 type Options struct {
 	model, prompt, vocab           string
 	promptIDs                      []int32
 	numSamples, maxNewTokens, topK int
-	temperature, topP              float64
+	temperature, topP, penalty     float64
 	seed                           uint64
 	quant                          string
 	ctxSize                        int
@@ -137,6 +142,7 @@ type Options struct {
 //   - 2027-01-01 00:10: the samples on standard output
 //   - 2027-01-01 07:21: no progress values
 //   - 2027-01-01 08:29: no top p
+//   - 2027-01-01 08:54: no repeat penalty
 func NewOptions(model string) Options {
 	return Options{
 		model:        model,
@@ -148,6 +154,7 @@ func NewOptions(model string) Options {
 		topK:         DefaultTopK,
 		temperature:  DefaultTemperature,
 		topP:         DefaultTopP,
+		penalty:      DefaultPenalty,
 		seed:         DefaultSeed,
 		quant:        "",
 		ctxSize:      0,
@@ -240,6 +247,19 @@ func (o Options) WithTopK(k int) Options {
 //   - 2027-01-01 08:29: initial creation
 func (o Options) WithTopP(p float64) Options {
 	o.topP = p
+
+	return o
+}
+
+// WithRepeatPenalty gives o with the penalty of repeated tokens, as repetition_penalty of
+// transformers: the logit v of each token of the prompt and of the text so far becomes
+// v * p if v < 0, else v / p. p > 1 gives fewer repeats. p must be more than 0. The default
+// 1 changes nothing.
+//
+// Revisions:
+//   - 2027-01-01 08:54: initial creation
+func (o Options) WithRepeatPenalty(p float64) Options {
+	o.penalty = p
 
 	return o
 }
@@ -369,6 +389,7 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 		WithMaxNewTokens(opt.maxNewTokens).
 		WithTopK(opt.topK).
 		WithTopP(opt.topP).
+		WithRepeatPenalty(opt.penalty).
 		WithTemperature(opt.temperature).
 		WithContext(opt.ctxSize).
 		WithShift(opt.ctxShift).
@@ -474,20 +495,40 @@ func ModelVocab(opt *Options, m *gpt.GPT, dataset string) (*tokenizer.Vocab, err
 //   - 2026-12-28 03:00: the size of the context (ctx_size)
 //   - 2027-01-01 00:10: the writer of the samples
 //   - 2027-01-01 08:29: top p
+//   - 2027-01-01 08:54: the repeat penalty
 func Validate(opt *Options) error {
 	switch {
 	case opt.log == nil:
 		return fmt.Errorf("%w: no writer: make the options with NewOptions", ErrOption)
-	case opt.temperature <= 0:
-		return fmt.Errorf("%w: temperature must be more than 0", ErrOption)
-	case !(opt.topP > 0 && opt.topP <= 1):
-		return fmt.Errorf("%w: top_p must be more than 0 and at most 1", ErrOption)
 	case opt.numSamples < 0 || opt.maxNewTokens < 0 || opt.topK < 0 || opt.ctxSize < 0:
 		return fmt.Errorf("%w: num_samples, max_new_tokens, top_k, ctx_size must be >= 0",
 			ErrOption)
 	}
 
+	if err := CheckDraw(opt); err != nil {
+		return err
+	}
+
 	return CheckQuant(opt.quant)
+}
+
+// CheckDraw gives ErrOption for a temperature that is not more than 0, a top p that is not
+// in (0, 1], or a repeat penalty that is not a float32 more than 0 (Validate).
+//
+// Revisions:
+//   - 2027-01-01 08:54: initial creation (from Validate)
+func CheckDraw(opt *Options) error {
+	switch {
+	case !(opt.temperature > 0):
+		return fmt.Errorf("%w: temperature must be more than 0", ErrOption)
+	case !(opt.topP > 0 && opt.topP <= 1):
+		return fmt.Errorf("%w: top_p must be more than 0 and at most 1", ErrOption)
+	case !(float32(opt.penalty) > 0 && opt.penalty <= math.MaxFloat32):
+		return fmt.Errorf("%w: repetition_penalty must be more than 0 (a float32)",
+			ErrOption)
+	}
+
+	return nil
 }
 
 // CheckQuant gives ErrOption for a quant value that is not "", f32, q8_0, q4_0 or q1_0
@@ -538,6 +579,7 @@ func QuantizeModel(m *gpt.GPT, quant string) error {
 //   - 2026-12-28 03:00: the size of the context (ctx_size)
 //   - 2026-12-28 05:00: the flags in one var block, the context shift (ctx_shift)
 //   - 2027-01-01 08:29: top p (top_p)
+//   - 2027-01-01 08:54: the repeat penalty (repetition_penalty)
 func ParseOptions(args []string) (Options, error) {
 	fs := flag.NewFlagSet("sample", flag.ContinueOnError)
 
@@ -554,6 +596,7 @@ func ParseOptions(args []string) (Options, error) {
 		temperature = fs.Float64("temperature", DefaultTemperature, "more than 0")
 		topK        = fs.Int("top_k", DefaultTopK, "keep the top_k tokens; 0 keeps all")
 		topP        = fs.Float64("top_p", DefaultTopP, "keep top_p probability (1: all)")
+		penalty     = fs.Float64("repetition_penalty", DefaultPenalty, ">1: fewer repeats")
 		seed        = fs.Uint64("seed", DefaultSeed, "seed of the random numbers")
 		ctxSize     = fs.Int("ctx_size", 0, "positions the model sees (0: block_size)")
 		ctxShift    = fs.Bool("ctx_shift", false, "keep the last half of a full window")
@@ -575,6 +618,7 @@ func ParseOptions(args []string) (Options, error) {
 		WithTemperature(*temperature).
 		WithTopK(*topK).
 		WithTopP(*topP).
+		WithRepeatPenalty(*penalty).
 		WithSeed(*seed).
 		WithContext(*ctxSize).
 		WithShift(*ctxShift)

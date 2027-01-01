@@ -3,6 +3,7 @@ package internal
 import (
 	"errors"
 	"fmt"
+	"math"
 	"slices"
 )
 
@@ -118,11 +119,12 @@ func CheckTrain(m *GPT, op string) error {
 
 // CheckOptions gives ErrInput for options that NewGenerateOptions cannot give: no random
 // source, a negative number of new tokens or top k, a temperature that is not more than 0, a
-// top p that is not in (0, 1].
+// top p that is not in (0, 1], a repeat penalty that is not a float32 more than 0.
 //
 // Revisions:
 //   - 2026-12-28 08:30: initial creation
 //   - 2027-01-01 08:17: top p
+//   - 2027-01-01 08:54: the repeat penalty
 func CheckOptions(opt GenerateOptions) error {
 	switch {
 	case opt.rng == nil:
@@ -141,6 +143,9 @@ func CheckOptions(opt GenerateOptions) error {
 	case !(opt.topP > 0 && opt.topP <= 1):
 		return fmt.Errorf("%w: top_p %v: it must be more than 0 and at most 1", ErrInput,
 			opt.topP)
+	case !(float32(opt.penalty) > 0 && opt.penalty <= math.MaxFloat32):
+		return fmt.Errorf("%w: repetition_penalty %v: it must be more than 0 (a float32)",
+			ErrInput, opt.penalty)
 	}
 
 	return nil
