@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/binary"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -13,8 +14,10 @@ import (
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/data"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/must"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/progress"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/sysmem"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
 )
 
 // The model of TestSetupMemory: a small model with the GPT-2 vocabulary (no vocabulary
@@ -190,5 +193,56 @@ func TestRunProgress(t *testing.T) {
 	}), gpt.NewExec())
 	if !errors.Is(err, progress.ErrPanic) {
 		t.Errorf("panic: %v, want ErrPanic", err)
+	}
+}
+
+// TestRunVocab trains a small model for 2 iterations on a data set of a vocabulary file that
+// is not in vocab/ (the setting vocab): the log must name the file, the model must have its
+// size, and the evaluation must give the bits per byte. A file that does not exist must give
+// ErrSetting.
+//
+// Revisions:
+//   - 2027-01-01 08:01: initial creation
+func TestRunVocab(t *testing.T) {
+	t.Parallel()
+
+	var (
+		text  = strings.Repeat("the cat sat on the mat. The rat ate the hat! ", 300)
+		vocab = must.Get(tokenizer.Train(tokenizer.KindBytes, text, 300)).Of(t)
+		ids   = must.Get(vocab.Encode(text)).Of(t)
+		s     = MemOptions(t, 1)
+		dir   = filepath.Join(s.dataRoot, s.dataset)
+		path  = filepath.Join(t.TempDir(), "my_vocab.bin")
+		raw   []byte
+		log   strings.Builder
+	)
+
+	for _, id := range ids {
+		v := uint16(id) //nolint:gosec // fewer than 300 tokens
+		raw = binary.LittleEndian.AppendUint16(raw, v)
+	}
+
+	must.OK(t, vocab.Save(path))
+
+	for _, name := range []string{"train.bin", "val.bin"} {
+		must.OK(t, os.WriteFile(filepath.Join(dir, name), raw, 0o600))
+	}
+
+	s.maxIters, s.evalIters, s.lRDecayIters, s.warmupIters = 2, 1, 2, 0
+	must.OK(t, Run(t.Context(), s.WithVocab(path).WithLog(&log), gpt.NewExec()))
+
+	for _, want := range []string{
+		fmt.Sprintf("found vocab_size = %d (inside %s)", vocab.Size(), path),
+		"vocab: " + path + "; give it to sample and gguf with --vocab=" + path,
+		"bits per byte",
+	} {
+		if !strings.Contains(log.String(), want) {
+			t.Errorf("log %q has no %q", log.String(), want)
+		}
+	}
+
+	missing := s.WithVocab(filepath.Join(t.TempDir(), "none.bin")).WithLog(nil)
+	if err := Run(t.Context(), missing, gpt.NewExec()); !errors.Is(err, ErrSetting) {
+		t.Errorf("a missing vocab: %v, want ErrSetting", err)
 	}
 }

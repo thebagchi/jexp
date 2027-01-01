@@ -342,19 +342,19 @@ func (t *Trainer) SetupBestFit() error {
 }
 
 // StartToken gives the start token of the documents for bos_bestfit: DocumentStart of the
-// vocabulary file of the data set (tokenizer.VocabPath), or <|endoftext|> of GPT-2 when no
-// file exists and the model has the vocabulary size of GPT-2. It gives ErrSetting for a
-// vocabulary without a start token, or vocab/gpt2.bin for a model of another vocabulary.
+// vocabulary file of the data set (VocabFiles), or <|endoftext|> of GPT-2 when no file exists
+// and the model has the vocabulary size of GPT-2. It gives ErrSetting for a vocabulary
+// without a start token, or vocab/gpt2.bin for a model of another vocabulary.
 //
 // No benchmark: it reads the vocabulary file one time.
 //
 // Revisions:
 //   - 2026-12-31 17:56: initial creation
+//   - 2027-01-01 08:01: the setting vocab (VocabFiles)
 func (t *Trainer) StartToken() (int32, error) {
 	var (
-		path = tokenizer.VocabPath("", t.s.dataset)
-		own  = filepath.Join("vocab", t.s.dataset+".bin")
-		n    = t.m.Config().VocabSize()
+		path, own = t.VocabFiles()
+		n         = t.m.Config().VocabSize()
 	)
 
 	v, err := tokenizer.LoadVocab(path)
@@ -576,19 +576,39 @@ func (t *Trainer) LoadModel(ex gpt.Exec) error {
 	return nil
 }
 
-// VocabSize gives the size of the vocabulary file vocab/<dataset>.bin; without that file,
-// the GPT-2 size 50304, as train.py without meta.pkl.
+// VocabFiles gives the vocabulary file to read and the vocabulary file of the data set: the
+// setting vocab for both when it is set; else tokenizer.VocabPath (vocab/<dataset>.bin, or
+// vocab/gpt2.bin without it) and vocab/<dataset>.bin.
+//
+// Revisions:
+//   - 2027-01-01 08:01: initial creation
+func (t *Trainer) VocabFiles() (string, string) {
+	if t.s.vocab != "" {
+		return t.s.vocab, t.s.vocab
+	}
+
+	return tokenizer.VocabPath("", t.s.dataset), filepath.Join("vocab", t.s.dataset+".bin")
+}
+
+// VocabSize gives the size of the vocabulary file of the data set (VocabFiles); without that
+// file, the GPT-2 size 50304, as train.py without meta.pkl. A vocab setting of a file that
+// cannot be read gives an error.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2027-01-01 08:01: the setting vocab (VocabFiles)
 func (t *Trainer) VocabSize() (int, error) {
-	path := filepath.Join("vocab", t.s.dataset+".bin")
+	_, path := t.VocabFiles()
 
 	v, err := tokenizer.LoadVocab(path)
 	if err == nil {
 		t.Printf("found vocab_size = %d (inside %s)\n", v.Size(), path)
 
 		return v.Size(), nil
+	}
+
+	if t.s.vocab != "" {
+		return 0, fmt.Errorf("%w: vocab: %w", ErrSetting, err)
 	}
 
 	meta := filepath.Join(t.s.dataRoot, t.s.dataset, "meta.pkl")

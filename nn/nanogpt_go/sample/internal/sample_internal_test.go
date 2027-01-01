@@ -173,3 +173,26 @@ func TestRunProgress(t *testing.T) {
 		t.Errorf("panic: %v, want ErrPanic", err)
 	}
 }
+
+// TestRunVocabSize checks that a vocabulary with more tokens than the model (as vocab/gpt2.bin
+// for a model of train --vocab) gives ErrOption and a hint to --vocab.
+//
+// Revisions:
+//   - 2027-01-01 08:01: initial creation
+func TestRunVocabSize(t *testing.T) {
+	t.Parallel()
+
+	var (
+		model, _ = SmallModel(t)
+		text     = strings.Repeat("many words: abcdefghijklmnopqrstuvwxyz. ", 50)
+		vocab    = must.Get(tokenizer.Train(tokenizer.KindBytes, text, 400)).Of(t)
+		big      = filepath.Join(t.TempDir(), "big.bin")
+	)
+
+	must.OK(t, vocab.Save(big))
+
+	err := Run(t.Context(), NewOptions(model).WithVocab(big).WithLog(nil), gpt.NewExec())
+	if !errors.Is(err, ErrOption) || !strings.Contains(err.Error(), "--vocab") {
+		t.Errorf("%d tokens: %v, want ErrOption and --vocab", vocab.Size(), err)
+	}
+}

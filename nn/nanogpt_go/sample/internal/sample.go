@@ -375,7 +375,7 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 // LoadModel loads the model and its vocabulary: a GGUF file (extension .gguf) with its
 // own vocabulary, or a model file of nanogpt_go with the vocabulary of its data set. The
 // option vocab replaces the vocabulary of both. ex has the number of goroutines that read
-// the file.
+// the file. A vocabulary with more tokens than the model gives ErrOption (ModelVocab).
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
@@ -383,6 +383,7 @@ func Run(ctx context.Context, opt Options, ex gpt.Exec) error {
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
 //   - 2026-12-21 21:29: read the model file in parts, on several cores
 //   - 2026-12-28 10:00: Close the model on an error
+//   - 2027-01-01 08:01: the check of the size of the vocabulary (ModelVocab)
 func LoadModel(opt *Options, ex gpt.Exec) (*gpt.GPT, *tokenizer.Vocab, error) {
 	var (
 		m       *gpt.GPT
@@ -416,13 +417,35 @@ func LoadModel(opt *Options, ex gpt.Exec) (*gpt.GPT, *tokenizer.Vocab, error) {
 	}
 
 	if vocab == nil || opt.vocab != "" {
-		vocab, err = tokenizer.LoadVocab(tokenizer.VocabPath(opt.vocab, dataset))
+		vocab, err = ModelVocab(opt, m, dataset)
 		if err != nil {
 			return nil, nil, errors.Join(err, m.Close())
 		}
 	}
 
 	return m, vocab, nil
+}
+
+// ModelVocab loads the vocabulary of the model m: the option vocab, or the vocabulary of the
+// data set (tokenizer.VocabPath). A vocabulary with more tokens than m gives ErrOption: it is
+// not the one of the training (train --vocab), for example vocab/gpt2.bin.
+//
+// Revisions:
+//   - 2027-01-01 08:01: initial creation
+func ModelVocab(opt *Options, m *gpt.GPT, dataset string) (*tokenizer.Vocab, error) {
+	path := tokenizer.VocabPath(opt.vocab, dataset)
+
+	vocab, err := tokenizer.LoadVocab(path)
+	if err != nil {
+		return nil, err //nolint:wrapcheck // it names the file: "load the vocabulary: ..."
+	}
+
+	if n := m.Config().VocabSize(); vocab.Size() > n {
+		return nil, fmt.Errorf("%w: %s has %d tokens, the model %d: give the vocabulary "+
+			"file of the training with --vocab", ErrOption, path, vocab.Size(), n)
+	}
+
+	return vocab, nil
 }
 
 // Validate checks the ranges of the options.

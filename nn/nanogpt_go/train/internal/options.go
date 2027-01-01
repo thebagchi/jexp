@@ -39,6 +39,19 @@ func (o Options) WithDataRoot(dir string) Options {
 	return o
 }
 
+// WithVocab gives o with the vocabulary file of the data set, for example
+// "vocab/shk_docs_bytebpe.bin". The default "" is vocab/<dataset>.bin, or without it the GPT-2
+// size (and vocab/gpt2.bin for the bits per byte). A model file keeps only the name of the data
+// set: give the same file to sample and gguf with --vocab.
+//
+// Revisions:
+//   - 2027-01-01 08:01: initial creation
+func (o Options) WithVocab(path string) Options {
+	o.vocab = path
+
+	return o
+}
+
 // WithModelFile gives o with a model file to start from, for example "out-gpt2/ckpt.bin". The
 // size of the model then comes from the file. The default is a new model.
 //

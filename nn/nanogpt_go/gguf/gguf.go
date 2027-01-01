@@ -60,15 +60,18 @@ const (
 	TypeQ1_0 = internal.TypeQ1_0
 )
 
-// The errors of Open, Load and Export.
+// The errors of Open, Load and Export; ErrOption is the error of Run and RunArgs for a wrong
+// option.
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
+//   - 2027-01-01 08:01: ErrOption
 var (
 	ErrFormat  = internal.ErrFormat
 	ErrType    = internal.ErrType
 	ErrMissing = internal.ErrMissing
 	ErrModel   = internal.ErrModel
+	ErrOption  = internal.ErrOption
 )
 
 // Open opens a GGUF file and reads its keys and its tensor list. ReadTensor reads the data

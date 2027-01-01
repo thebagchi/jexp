@@ -132,6 +132,7 @@ var (
 //   - 2026-12-31 17:55: bos_bestfit
 //   - 2027-01-01 00:10: the writer of the log (log)
 //   - 2027-01-01 07:21: the progress values (prog)
+//   - 2027-01-01 08:01: the vocabulary file (vocab)
 type Options struct {
 	outDir                    string
 	evalInterval              int
@@ -167,6 +168,7 @@ type Options struct {
 	dtype                     string
 	compile                   bool
 	dataRoot                  string
+	vocab                     string
 	seed                      int
 	evalExact                 bool
 	bosBestfit                bool
@@ -273,6 +275,7 @@ type Field struct {
 //   - 2026-12-31 17:55: bos_bestfit
 //   - 2027-01-01 00:10: the log on standard output
 //   - 2027-01-01 07:21: no progress values
+//   - 2027-01-01 08:01: vocab
 func Defaults() Options {
 	return Options{
 		outDir:                    "out",
@@ -309,6 +312,7 @@ func Defaults() Options {
 		dtype:                     "float32",
 		compile:                   false,
 		dataRoot:                  DefaultDataRoot,
+		vocab:                     "",
 		seed:                      DefaultSeed,
 		evalExact:                 false,
 		bosBestfit:                false,
@@ -431,6 +435,7 @@ func Notes(s *Options) []string {
 //   - 2026-12-30 11:00: n_params
 //   - 2026-12-30 12:00: depth
 //   - 2026-12-31 17:55: bos_bestfit
+//   - 2027-01-01 08:01: vocab
 func Fields(s *Options) []Field {
 	return []Field{
 		{KeyOutDir, &s.outDir},
@@ -467,6 +472,7 @@ func Fields(s *Options) []Field {
 		{"dtype", &s.dtype},
 		{"compile", &s.compile},
 		{"data_root", &s.dataRoot},
+		{"vocab", &s.vocab},
 		{"seed", &s.seed},
 		{"eval_exact", &s.evalExact},
 		{"bos_bestfit", &s.bosBestfit},

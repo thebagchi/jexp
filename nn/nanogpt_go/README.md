@@ -146,7 +146,11 @@ In place of a config file, you can give `--preset=NAME`. A preset has the settin
 
 The command applies the presets, the config files and the `--key=value` arguments in their order. Thus, a later argument changes a value of the preset.
 The log shows each value of the preset.
-It also has seven settings of its own: `data_root` (default `../nanogpt/data`), `seed` (default `1337`), `eval_exact` (default `False`), `bos_bestfit` (default `False`), `n_params` (not set), `depth` (not set) and `target_param_data_ratio` (default `12`).
+It also has eight settings of its own: `data_root` (default `../nanogpt/data`), `vocab` (default `vocab/<dataset>.bin`), `seed` (default `1337`), `eval_exact` (default `False`), `bos_bestfit` (default `False`), `n_params` (not set), `depth` (not set) and `target_param_data_ratio` (default `12`).
+
+With `--vocab=FILE`, the training uses a vocabulary file with a different name or in a different folder.
+The model file keeps only the name of the data set. Thus, give the same file to `sample` and `gguf` with `--vocab=FILE`.
+If the vocabulary file has more tokens than the model, `sample` and `gguf` stop with an error.
 
 With `--n_params=10M`, the training makes a new model with approximately this number of parameters.
 The model has `n_embd` = 64 × `n_layer` and `n_head` = `n_layer`, and the training selects the number of layers that gives the nearest count.
@@ -176,7 +180,7 @@ If the estimate (with a margin of 10 % and 128 MiB) is larger, the training stop
 With `--eval_exact=True`, the evaluation reads all tokens of `val.bin` one time, in order, in place of `eval_iters` random batches.
 Thus, two evaluations of the same model give the same validation loss.
 The log then has one more line: the number of tokens, the loss and the bits per byte.
-The bits per byte need the vocabulary file `vocab/<dataset>.bin`. The special token `<|endoftext|>` has no bytes, and the evaluation does not count it.
+The bits per byte need the vocabulary file `vocab/<dataset>.bin` (or the file of `--vocab`). The special token `<|endoftext|>` has no bytes, and the evaluation does not count it.
 The training loss still comes from `eval_iters` random batches.
 
 With `--bos_bestfit=True`, each row of a batch has only whole documents, as the data loader of nanochat.
@@ -479,7 +483,7 @@ You can use a different UTF-8 text file in the same steps.
    - `--doc_sep` is the text at the end of each document. You can use the escapes of Go, for example `\n` and `\t`.
    - `encode` puts the start token `<|bos|>` before each document, and it does not encode the separators. The text of a special token in a document stays normal text.
    - `--out_dir` writes `train.bin` and `val.bin` in the folder. `val.bin` gets the last 10% of the tokens (`--val_part`), from the start of a document.
-   - The name of the folder must be the name of the vocabulary file, because `train` and `sample` read `vocab/<dataset>.bin`.
+   - Give the folder the name of the vocabulary file. Then `train` and `sample` find `vocab/<dataset>.bin` without `--vocab` (section 4).
 
    On our Jetson Orin Nano, the command wrote 383,689 tokens in 0.04 seconds: 345,364 in `train.bin` and 38,325 in `val.bin`.
 

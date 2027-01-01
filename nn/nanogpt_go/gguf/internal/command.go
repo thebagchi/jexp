@@ -4,6 +4,7 @@ package internal
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -41,6 +42,15 @@ const (
 //   - 2026-12-19 00:19: initial creation
 const (
 	DefaultModel = "out/ckpt.bin"
+)
+
+// ErrOption is the error of the command for a wrong option: an argument that is not a flag,
+// options without NewOptions, or a vocabulary that is not the one of the model.
+//
+// Revisions:
+//   - 2027-01-01 08:01: initial creation
+var (
+	ErrOption = errors.New("bad option")
 )
 
 // ShowValues is the number of values of an array that Show writes.
@@ -184,6 +194,7 @@ func RunArgs(ctx context.Context, args []string, ex gpt.Exec) error {
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-28 05:00: the flags in one var block
+//   - 2027-01-01 08:01: ErrOption for an argument that is not a flag
 func ParseOptions(args []string) (Options, error) {
 	var (
 		def = NewOptions(DefaultModel)
@@ -205,7 +216,7 @@ func ParseOptions(args []string) (Options, error) {
 	}
 
 	if fs.NArg() > 0 {
-		return def, fmt.Errorf("gguf: %w: unexpected argument %q", ErrValue, fs.Arg(0))
+		return def, fmt.Errorf("gguf: %w: unexpected argument %q", ErrOption, fs.Arg(0))
 	}
 
 	opt := NewOptions(*model).WithVocab(*vocab).WithOut(*out).WithType(*typ)
@@ -225,6 +236,7 @@ func ParseOptions(args []string) (Options, error) {
 //   - 2026-12-28 12:00: the context (stop at the next step)
 //   - 2027-01-01 00:10: the writer of the log (WithLog)
 //   - 2027-01-01 07:21: the progress values (WithProgress); the names of OutName
+//   - 2027-01-01 08:01: the vocabulary of ModelVocab
 func Run(ctx context.Context, opt Options) error {
 	typ, err := OptionType(&opt)
 	if err != nil {
@@ -242,7 +254,7 @@ func Run(ctx context.Context, opt Options) error {
 		_ = m.Close()
 	}()
 
-	vocab, err := tokenizer.LoadVocab(tokenizer.VocabPath(opt.vocab, info.Dataset()))
+	vocab, err := ModelVocab(&opt, m, info)
 	if err != nil {
 		return fmt.Errorf("gguf: %w", err)
 	}
@@ -288,6 +300,28 @@ func Run(ctx context.Context, opt Options) error {
 	return nil
 }
 
+// ModelVocab loads the vocabulary of the model m: the option vocab, or the vocabulary of the
+// data set of info (tokenizer.VocabPath). A vocabulary with more tokens than m gives ErrOption
+// with a hint to --vocab.
+//
+// Revisions:
+//   - 2027-01-01 08:01: initial creation (from Run)
+func ModelVocab(opt *Options, m *gpt.GPT, info gpt.Info) (*tokenizer.Vocab, error) {
+	path := tokenizer.VocabPath(opt.vocab, info.Dataset())
+
+	vocab, err := tokenizer.LoadVocab(path)
+	if err != nil {
+		return nil, err //nolint:wrapcheck // it names the file: "load the vocabulary: ..."
+	}
+
+	if n := m.Config().VocabSize(); vocab.Size() > n {
+		return nil, fmt.Errorf("%w: %s has %d tokens, the model %d: give the vocabulary "+
+			"file of the training with --vocab", ErrOption, path, vocab.Size(), n)
+	}
+
+	return vocab, nil
+}
+
 // OutName gives the GGUF file and the model name of opt: by default the model file with the
 // extension .gguf, and the data set of info.
 //
@@ -311,9 +345,10 @@ func OutName(opt *Options, info gpt.Info) (string, string) {
 //
 // Revisions:
 //   - 2027-01-01 00:10: initial creation
+//   - 2027-01-01 08:01: ErrOption
 func OptionType(opt *Options) (Type, error) {
 	if opt.log == nil {
-		return 0, fmt.Errorf("%w: no log writer: use NewOptions", ErrValue)
+		return 0, fmt.Errorf("%w: no log writer: use NewOptions", ErrOption)
 	}
 
 	return ParseType(opt.typ)

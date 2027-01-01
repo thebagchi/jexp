@@ -114,6 +114,7 @@ func TestParseErrors(t *testing.T) {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2027-01-01 07:21: reflect.DeepEqual (the options have a function)
+//   - 2027-01-01 08:01: vocab
 func TestOptions(t *testing.T) {
 	t.Parallel()
 
@@ -149,6 +150,7 @@ func TestOptions(t *testing.T) {
 			"--log_interval=5",
 		}},
 		{NewOptions("a").WithSeed(6), []string{"--dataset=a", "--seed=6"}},
+		{NewOptions("a").WithVocab("v.bin"), []string{"--dataset=a", "--vocab=v.bin"}},
 	}
 
 	for i, c := range cases {

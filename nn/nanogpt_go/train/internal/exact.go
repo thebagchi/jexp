@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"io/fs"
 	"math"
-	"path/filepath"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/data"
 	"github.com/thebagchi/jexp/nn/nanogpt_go/tokenizer"
@@ -50,21 +49,24 @@ func (e Exact) BitsPerByte() float64 {
 	return e.textNats / math.Ln2 / float64(e.bytes)
 }
 
-// LoadTokenBytes reads the number of bytes of each token from vocab/<dataset>.bin. Without
-// that file it reads vocab/gpt2.bin (tokenizer.VocabPath), as VocabSize takes the size of
-// the GPT-2 vocabulary then, but only for a model with the GPT-2 tokens (at least the
-// tokens of that file, at most Gpt2VocabSize). Else, and without the files, it gives nil:
-// the evaluation then gives no bits per byte. It runs after the model is made.
+// LoadTokenBytes reads the number of bytes of each token from the vocabulary file of the data
+// set (VocabFiles: the setting vocab, or vocab/<dataset>.bin). Without that file it reads
+// vocab/gpt2.bin (tokenizer.VocabPath), as VocabSize takes the size of the GPT-2 vocabulary
+// then, but only for a model with the GPT-2 tokens (at least the tokens of that file, at most
+// Gpt2VocabSize). Else, and without the files, it gives nil: the evaluation then gives no bits
+// per byte. It runs after the model is made. With the setting vocab it writes that sample and
+// gguf need the same file.
 //
 // Revisions:
 //   - 2026-12-18 17:32: initial creation
 //   - 2026-12-30 09:00: for each evaluation, not only eval_exact
 //   - 2026-12-30 10:00: vocab/gpt2.bin for a data set without its own vocabulary file
+//   - 2027-01-01 08:01: the setting vocab (VocabFiles)
 func (t *Trainer) LoadTokenBytes() error {
-	var (
-		own  = filepath.Join("vocab", t.s.dataset+".bin")
-		path = tokenizer.VocabPath("", t.s.dataset)
-	)
+	path, own := t.VocabFiles()
+	if t.s.vocab != "" {
+		t.Printf("vocab: %s; give it to sample and gguf with --vocab=%s\n", path, path)
+	}
 
 	v, err := tokenizer.LoadVocab(path)
 	if errors.Is(err, fs.ErrNotExist) {
