@@ -13,21 +13,27 @@ import (
 
 // TestForwardBatch checks that the rows of ForwardBatch do not mix: 3 other prompts in one
 // batch, then 1 and 2 new tokens in each row, give the logits of ForwardCached of each row
-// alone, within QuantTol (Q8CacheTol with the Q8 cache), for float32 and Q4_0. A row with a
-// copy of the cache of row 0 (CopyKV) and the same token gives the logits of row 0.
+// alone, within QuantTol (Q8CacheTol with the Q8 cache), for float32 and Q4_0 weights and
+// the caches of the kernel set, Q8, Q4 and Q1 (heads of 64 values). A row with a copy of
+// the cache of row 0 (CopyKV) and the same token gives the logits of row 0.
 //
 // Revisions:
 //   - 2027-01-01 16:04: initial creation
+//   - 2027-01-01 21:03: the Q4 and Q1 caches
 func TestForwardBatch(t *testing.T) {
 	t.Parallel()
 
-	for _, q8 := range []bool{false, true} {
+	for _, cache := range []CacheKind{CacheDefault, CacheQ8, CacheQ4, CacheQ1} {
 		for _, kind := range []algo.QKind{0, algo.QKindQ4} {
-			m := CacheModel(t, kind)
-			m.kv.q8 = q8
+			cfg := QuantConfig()
+			if cache == CacheQ1 {
+				cfg = Head64Config() // a Q1 scale for each 64 values
+			}
 
-			CheckForwardBatch(t, m, fmt.Sprintf("q8 %v, kind %v", q8, kind))
-			CheckCopyKV(t, m, fmt.Sprintf("q8 %v, kind %v, copy", q8, kind))
+			m := QuantCacheModel(t, cfg, kind, cache)
+
+			CheckForwardBatch(t, m, fmt.Sprintf("cache %v, kind %v", cache, kind))
+			CheckCopyKV(t, m, fmt.Sprintf("cache %v, kind %v, copy", cache, kind))
 		}
 	}
 }
@@ -121,7 +127,7 @@ type WindowCheck struct {
 // Revisions:
 //   - 2027-01-01 16:04: initial creation
 func (w WindowCheck) Tol() float64 {
-	if w.m.kv.q8 {
+	if w.m.kv.kind == CacheQ8 {
 		return Q8CacheTol
 	}
 
@@ -157,7 +163,7 @@ func TestGenerateBatch(t *testing.T) {
 	for _, q8 := range []bool{false, true} {
 		for _, kind := range []algo.QKind{0, algo.QKindQ4} {
 			m := CacheModel(t, kind)
-			m.kv.q8 = q8
+			m.kv.kind = Q8Kind(q8)
 
 			for _, c := range SamplesCases() {
 				CheckBatchCase(t, m, c)
@@ -178,7 +184,7 @@ func CheckBatchCase(t *testing.T, m *GPT, c SamplesCase) {
 		opt    = ContextOptions().WithContext(c.context).WithShift(c.shift).
 			WithMaxNewTokens(c.tokens).WithRepeatPenalty(c.penalty).WithTopK(1).
 			WithBatch(3)
-		name = fmt.Sprintf("q8 %v, %+v", m.kv.q8, c)
+		name = fmt.Sprintf("q8 %v, %+v", m.kv.kind == CacheQ8, c)
 		got  = must.Get(m.GenerateSamples(prompt, 5, opt, nil)).Of(t)
 		job  = SampleJob{m: m, prompt: prompt, opt: opt, pc: new(PromptCache)}
 	)

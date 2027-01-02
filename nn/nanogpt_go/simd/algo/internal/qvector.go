@@ -605,11 +605,25 @@ func IntDotQ1(q, xq []byte) int32 {
 // Revisions:
 //   - 2026-12-22 13:32: initial creation
 //   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
+//   - 2027-01-01 21:59: Dot4IntBlocksGo
 func Dot4IntGo(kind QKind, a *QDotArgs) {
+	block, _ := kind.QInfo()
+
+	Dot4IntBlocksGo(kind, block, a)
+}
+
+// Dot4IntBlocksGo is Dot4IntGo with a scale of the rows for each block values (a multiple
+// of 32): the blocks of the matrices (Dot4IntGo), or the Q1 rows of the KV cache
+// (Dot4RowsQ1Go).
+//
+// Benchmark: BenchmarkDot4Q, BenchmarkDotRowsQ (q1, go).
+//
+// Revisions:
+//   - 2027-01-01 21:59: initial creation (from Dot4IntGo)
+func Dot4IntBlocksGo(kind QKind, block int, a *QDotArgs) {
 	var (
-		block, _ = kind.QInfo()
-		n        = kind.IntBytes()
-		nb       = len(a.xq) / block
+		n  = kind.IntBytes()
+		nb = len(a.xq) / block
 	)
 
 	for k := range TileRows {

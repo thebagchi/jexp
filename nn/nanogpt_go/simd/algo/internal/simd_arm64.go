@@ -258,13 +258,16 @@ func HasDotProd() bool {
 //   - 2026-12-30 18:32: the NarrowU16 kernel of the token files
 //   - 2026-12-30 18:52: the float32 decoder and the transpose of files
 //   - 2026-12-30 21:30: the float32 encoder of files
+//   - 2027-01-01 21:59: the Q4 and Q1 rows of the KV cache
+//   - 2027-01-01 23:36: the Q4 encoder of the KV cache
+//   - 2027-01-01 23:41: the Q1 encoder of the KV cache
 func SimdKernels() []*Kernels {
 	dot4i8, dot4i4, dot4i1 := Dot4IntQ8Go, Dot4IntQ4Go, Dot4IntQ1Go
-	dot4p4, dot4p8 := Dot4IntQ4PackedGo, Dot4IntQ8PackedGo
+	dot4p4, dot4p8, dot4r1 := Dot4IntQ4PackedGo, Dot4IntQ8PackedGo, Dot4RowsQ1Go
 
 	if HasDotProd() {
 		dot4i8, dot4i4, dot4i1 = Dot4IntQ8NEON, Dot4IntQ4NEON, Dot4IntQ1NEON
-		dot4p4, dot4p8 = Dot4IntQ4PackedNEON, Dot4IntQ8PackedNEON
+		dot4p4, dot4p8, dot4r1 = Dot4IntQ4PackedNEON, Dot4IntQ8PackedNEON, Dot4RowsQ1NEON
 	}
 
 	return []*Kernels{{
@@ -314,6 +317,11 @@ func SimdKernels() []*Kernels {
 		encodef:      EncodeFloat32NEON,
 		transpose:    TransposeNEON,
 		axpyrq8:      AxpyRowsQ8NEON,
+		axpyrq4:      AxpyRowsQ4NEON,
+		axpyrq1:      AxpyRowsQ1NEON,
+		dot4r1:       dot4r1,
+		encrq4:       AsmEncodeQ4(EncodeRowQ4NEONAsm),
+		encrq1:       AsmEncodeQ1(EncodeRowQ1NEONAsm),
 		narrowU16:    NarrowU16NEON,
 	}}
 }

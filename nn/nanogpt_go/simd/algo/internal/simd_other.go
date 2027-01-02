@@ -10,3 +10,11 @@ package internal
 func SimdKernels() []*Kernels {
 	return nil
 }
+
+// SimdAxpyVariants gives no variants: no assembly kernels.
+//
+// Revisions:
+//   - 2027-01-01 22:22: initial creation
+func SimdAxpyVariants() []AxpyVariant {
+	return nil
+}

@@ -655,6 +655,8 @@ func (m *GPT) Train() {
 //   - 2026-12-22 22:23: KV cache for Generate
 //   - 2026-12-28 00:30: keep the kind of the KV cache (q8, from Apply)
 //   - 2027-01-01 16:04: the caches of a batch; keep the count of resets (PromptCache)
+//   - 2027-01-01 19:58: keep f32 (WithCacheF32)
+//   - 2027-01-01 21:03: keep the kind of the cache (kind)
 func FreeActs(m *GPT) {
 	for _, b := range m.acts.Buffers(SizesOf(m.cfg, 0, 0)) {
 		*b.p = nil
@@ -668,12 +670,12 @@ func FreeActs(m *GPT) {
 
 	var (
 		none   KVCache
-		q8     = m.kv.q8
+		kind   = m.kv.kind
 		resets = m.kv.resets
 	)
 
 	m.kv = none
-	m.kv.q8, m.kv.resets = q8, resets+1
+	m.kv.kind, m.kv.resets = kind, resets+1
 	m.more, m.rows = nil, nil
 	m.back = false
 }

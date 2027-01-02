@@ -80,6 +80,9 @@ var (
 //   - 2026-12-30 18:31: the float16 and bfloat16 decoders of files
 //   - 2026-12-30 18:52: the float32 decoder and the transpose of files
 //   - 2026-12-30 21:30: the float32 encoder of files
+//   - 2027-01-01 21:59: the Q4 and Q1 rows of the KV cache
+//   - 2027-01-01 23:36: the Q4 encoder of the KV cache
+//   - 2027-01-01 23:41: the Q1 encoder of the KV cache
 type Kernels struct {
 	name string
 	// dot4 sets sums[k] = x[k*stride : k*stride+n] . w (forward pass).
@@ -165,8 +168,19 @@ type Kernels struct {
 	encodef func(dst []byte, src []float32)
 	// transpose writes the transpose of a float32 matrix (transpose.go).
 	transpose func(dst, src []float32, rows, cols int)
-	// axpyrq8 is the weighted sum of the Q8 rows of one head of the KV cache (kvq8.go).
+	// axpyrq8, axpyrq4 and axpyrq1 are the weighted sums of the Q8, Q4 and Q1 rows of one
+	// head of the KV cache (kvq8.go, kvq.go); dot4r1 is the integer dot4 kernel of its Q1
+	// rows (a scale for each 64 values; the Q8 and Q4 rows use dot4i8 and dot4i4).
 	axpyrq8 func(o []float32, r QRows, p []float32)
+	axpyrq4 func(o []float32, r QRows, p []float32)
+	axpyrq1 func(o []float32, r QRows, p []float32)
+	dot4r1  func(a *QDotArgs)
+	// encrq4 writes a Q4 row of the KV cache: q the n/2 bytes, scales the n/32 scales of
+	// the n values of x (EncodeRowQ4Go).
+	encrq4 func(q []byte, scales, x []float32)
+	// encrq1 writes a Q1 row of the KV cache: q the n/8 bytes, scales the n/64 scales
+	// (EncodeRowQ1Go).
+	encrq1 func(q []byte, scales, x []float32)
 	// narrowU16 writes int32 values as uint16 values and checks their range (narrow.go).
 	narrowU16 func(dst []byte, src []int32) bool
 }
@@ -561,6 +575,10 @@ func FindKernels(name string) (*Kernels, error) {
 //   - 2026-12-30 18:32: the NarrowU16 kernel of the token files
 //   - 2026-12-30 18:52: the float32 decoder and the transpose of files
 //   - 2026-12-30 21:30: the float32 encoder of files
+//   - 2027-01-01 21:59: the Q4 and Q1 rows of the KV cache
+//   - 2027-01-01 22:35: the bias variants of Q4 and Q1
+//   - 2027-01-01 23:36: the Q4 encoder of the KV cache
+//   - 2027-01-01 23:41: the Q1 encoder of the KV cache
 func GoKernels() *Kernels {
 	return &Kernels{
 		name:         KernelsGo,
@@ -609,6 +627,11 @@ func GoKernels() *Kernels {
 		encodef:      EncodeFloat32Go,
 		transpose:    TransposeGo,
 		axpyrq8:      AxpyRowsQ8Go,
+		axpyrq4:      AxpyRowsQ4BiasGo,
+		axpyrq1:      AxpyRowsQ1BiasGo,
+		dot4r1:       Dot4RowsQ1Go,
+		encrq4:       EncodeRowQ4Go,
+		encrq1:       EncodeRowQ1Go,
 		narrowU16:    NarrowU16Go,
 	}
 }

@@ -332,6 +332,9 @@ func EncodeQ8(x []float32, q []byte) float32 {
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2027-01-01 23:36: int32 in place of int8: the same q where x * id + 8.5 is in 0..16 (all
+//     blocks but those with an Inf or |m| < 2^-125); out of that range the same q as the
+//     SIMD encoders (the int8 conversion of Go is not defined there)
 func EncodeQ4(x []float32, q []byte) float32 {
 	var amax, top float32
 
@@ -354,8 +357,8 @@ func EncodeQ4(x []float32, q []byte) float32 {
 
 	for j := range half {
 		var (
-			lo = min(Q4Max, int8(float32(x[j]*id)+Q4Half))
-			hi = min(Q4Max, int8(float32(x[j+half]*id)+Q4Half))
+			lo = min(Q4Max, int32(float32(x[j]*id)+Q4Half))
+			hi = min(Q4Max, int32(float32(x[j+half]*id)+Q4Half))
 		)
 
 		q[j] = byte(lo) | byte(hi)<<NibbleBits //nolint:gosec // 0..15

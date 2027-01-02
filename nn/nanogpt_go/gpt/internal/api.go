@@ -159,8 +159,9 @@ func (i Info) HasOptimizer() bool {
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
 //   - 2026-12-27 06:00: the Q8 KV cache
+//   - 2027-01-01 19:58: the kind of the cache (CacheDefault)
 func NewExec() Exec {
-	return Exec{threads: 0, kernels: "", intDot: false, cacheQ8: false}
+	return Exec{threads: 0, kernels: "", intDot: false, cache: CacheDefault}
 }
 
 // WithThreads gives e with the number of goroutines; 0 stands for one for each CPU.
@@ -198,17 +199,73 @@ func (e Exec) WithIntDot(on bool) Exec {
 }
 
 // WithCacheQ8 gives e with the KV cache as Q8 blocks (on: about a quarter of float32,
-// as llama.cpp -ctk q8_0 -ctv q8_0) or as the kernel set keeps it (float16 or float32).
-// The scores q . k then use the integer dot products with q as Q8 blocks; the results are
-// not the same as without it. It needs a head size of a multiple of 32 (else the cache
-// stays float16 or float32); ResetCache makes the new cache.
+// as llama.cpp -ctk q8_0 -ctv q8_0) or as the kernel set keeps it (off: float16 or
+// float32). The scores q . k then use the integer dot products with q as Q8 blocks; the
+// results are not the same as without it. It needs a head size of a multiple of 32 (else
+// the cache stays float16 or float32); ResetCache makes the new cache. On replaces the
+// other kinds; off changes only a Q8 cache.
 //
 // Revisions:
 //   - 2026-12-27 06:00: initial creation
+//   - 2027-01-01 19:58: one kind of cache (CacheKind)
 func (e Exec) WithCacheQ8(on bool) Exec {
-	e.cacheQ8 = on
+	e.cache = SetCache(e.cache, CacheQ8, on)
 
 	return e
+}
+
+// WithCacheQ4 gives e with the KV cache as Q4_0 blocks (on: about a sixth of float32, as
+// llama.cpp -ctk q4_0 -ctv q4_0, a float32 scale for each 32 values) or as the kernel set
+// keeps it (off). As WithCacheQ8, with larger changes of the results; it needs a head size
+// of a multiple of 32. On replaces the other kinds; off changes only a Q4 cache.
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation
+func (e Exec) WithCacheQ4(on bool) Exec {
+	e.cache = SetCache(e.cache, CacheQ4, on)
+
+	return e
+}
+
+// WithCacheQ1 gives e with the KV cache as one bit for each value and a float32 scale for
+// each 64 values (on: about a twentieth of float32) or as the kernel set keeps it (off).
+// The results change much more than with the Q8 and Q4 caches: an experiment. It needs a
+// head size of a multiple of 64. On replaces the other kinds; off changes only a Q1 cache.
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation
+func (e Exec) WithCacheQ1(on bool) Exec {
+	e.cache = SetCache(e.cache, CacheQ1, on)
+
+	return e
+}
+
+// WithCacheF32 gives e with the KV cache as float32 values (on: twice the memory of the
+// float16 cache of the SIMD kernel sets, as llama.cpp -ctk f32 -ctv f32) or as the kernel
+// set keeps it (off). ResetCache makes the new cache. On replaces the other kinds; off
+// changes only a float32 cache.
+//
+// Revisions:
+//   - 2027-01-01 19:58: initial creation
+func (e Exec) WithCacheF32(on bool) Exec {
+	e.cache = SetCache(e.cache, CacheF32, on)
+
+	return e
+}
+
+// SetCache gives kind for on, else CacheDefault in place of kind, else now.
+//
+// Revisions:
+//   - 2027-01-01 19:58: initial creation
+func SetCache(now, kind CacheKind, on bool) CacheKind {
+	switch {
+	case on:
+		return kind
+	case now == kind:
+		return CacheDefault
+	}
+
+	return now
 }
 
 // Config gives the size of the model.

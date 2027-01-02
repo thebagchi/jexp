@@ -62,6 +62,17 @@ func Dot4IntQ4AVX512Asm(a *QDotArgs)
 //go:noescape
 func Dot4IntQ1AVX512Asm(a *QDotArgs)
 
+// Dot4RowsQ1AVX512Asm is the integer dot4 kernel of the avx512 set for the Q1 rows of the KV
+// cache (QRows): a scale for each 64 values, len(a.xq) a multiple of 64.
+//
+// Benchmark: BenchmarkDotRowsQ (q1, avx512).
+//
+// Revisions:
+//   - 2027-01-01 21:59: initial creation
+//
+//go:noescape
+func Dot4RowsQ1AVX512Asm(a *QDotArgs)
+
 // Dot4IntQ8PackedAVX2Asm is the integer dot4 kernel of the avx2 set for the packed Q8 rows
 // (QMatrix.PackInt).
 //
@@ -114,6 +125,17 @@ func Dot4IntQ4AVX2Asm(a *QDotArgs)
 //go:noescape
 func Dot4IntQ1AVX2Asm(a *QDotArgs)
 
+// Dot4RowsQ1AVX2Asm is the integer dot4 kernel of the avx2 set for the Q1 rows of the KV
+// cache (QRows): a scale for each 64 values, len(a.xq) a multiple of 64.
+//
+// Benchmark: BenchmarkDotRowsQ (q1, avx2).
+//
+// Revisions:
+//   - 2027-01-01 21:59: initial creation
+//
+//go:noescape
+func Dot4RowsQ1AVX2Asm(a *QDotArgs)
+
 // Dot4IntQ8PackedSSEAsm is the integer dot4 kernel of the sse set for the packed Q8 rows
 // (QMatrix.PackInt).
 //
@@ -165,3 +187,14 @@ func Dot4IntQ4SSEAsm(a *QDotArgs)
 //
 //go:noescape
 func Dot4IntQ1SSEAsm(a *QDotArgs)
+
+// Dot4RowsQ1SSEAsm is the integer dot4 kernel of the sse set for the Q1 rows of the KV
+// cache (QRows): a scale for each 64 values, len(a.xq) a multiple of 64.
+//
+// Benchmark: BenchmarkDotRowsQ (q1, sse).
+//
+// Revisions:
+//   - 2027-01-01 21:59: initial creation
+//
+//go:noescape
+func Dot4RowsQ1SSEAsm(a *QDotArgs)

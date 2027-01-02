@@ -1,10 +1,13 @@
 package internal
 
-// The Q8 rows of the KV cache: the keys and the values of one head, one row of n values
-// for each position, the rows one after the other (row j at q[j*n:], its scales at
-// scales[j*n/QBlock8:]). The scores q . k use the integer dot products of Q8 rows
-// (dot4i8) with q as Q8 blocks (QVector); the sum of the values changes the int8 values
-// into float32 (axpyrq8).
+// The quantized rows of the KV cache: the keys and the values of one head, one row of n
+// values for each position, the rows one after the other (row j at q[j*RowBytes:], its
+// scales at scales[j*n/block:]). The kinds: Q8 (int8 values, a scale for each 32), Q4 (the
+// Q4_0 blocks of 32 values) and Q1 (one bit for each value, a scale for each QRowBlock1
+// values: a GPT-2 head is 64 values, less than a Q1_0 block of the matrices). The scores
+// q . k use the integer dot products with q as Q8 blocks (QVector): dot4i8 for Q8, dot4i4
+// for Q4, IntDotQ1 for Q1; the sum of the values changes the values into float32 (axpyrq8,
+// axpyrq4, axpyrq1).
 
 import (
 	"fmt"
@@ -19,20 +22,63 @@ const (
 	QChunkNEON = 64
 )
 
-// QRows are rows of Q8 blocks one after the other: n values in each row (a multiple of
-// QBlock8), the q of row j at q[j*n:], its scales at scales[j*n/QBlock8:].
+// QRowBlock1 is the number of values of one scale of a Q1 row of QRows: 64 bits, one GPT-2
+// head.
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation
+const (
+	QRowBlock1 = 64
+)
+
+// QRows are rows of quantized values one after the other: n values in each row (a multiple
+// of QRowBlock of the kind), the q of row j at q[j*rb:], its nb scales at scales[j*nb:].
 //
 // Revisions:
 //   - 2026-12-27 06:00: initial creation
+//   - 2027-01-01 21:03: the kind (Q8, Q4, Q1), rb and nb
 type QRows struct {
 	q      []byte
 	scales []float32
 	n      int
+	kind   QKind
+	rb, nb int
 }
 
-// NewQRows gives the len(q)/n rows of n values in q and scales. It gives ErrQuant if n is
-// not a multiple of QBlock8 (1 or more), or if scales has less than one scale for each
-// block of these rows.
+// QRowBlock gives the number of values of one scale in a row of QRows of the kind: 32 for
+// Q8 and Q4, QRowBlock1 for Q1, 0 for no kind.
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation
+func QRowBlock(kind QKind) int {
+	switch kind {
+	case QKindQ8, QKindQ4:
+		return QBlock8
+	case QKindQ1:
+		return QRowBlock1
+	}
+
+	return 0
+}
+
+// QRowBytes gives the bytes of q for n values of the kind in QRows: n for Q8, n/2 for Q4,
+// n/8 for Q1.
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation
+func QRowBytes(kind QKind, n int) int {
+	switch kind {
+	case QKindQ4:
+		return n / NibblesPerByte
+	case QKindQ1:
+		return n / BitsPerByte
+	case QKindQ8:
+	}
+
+	return n
+}
+
+// NewQRows gives the len(q)/n rows of n Q8 values in q and scales (NewQRowsOf).
 //
 // Example:
 //
@@ -41,26 +87,57 @@ type QRows struct {
 // Revisions:
 //   - 2026-12-27 06:00: initial creation
 //   - 2026-12-28 16:00: ErrQuant, not a panic
+//   - 2027-01-01 21:03: the rows of NewQRowsOf
 func NewQRows(q []byte, scales []float32, n int) (QRows, error) {
-	if n <= 0 || n%QBlock8 != 0 {
-		return QRows{}, fmt.Errorf("%w: Q8 rows of %d values", ErrQuant, n)
+	return NewQRowsOf(QKindQ8, q, scales, n)
+}
+
+// NewQRowsOf gives the rows of n values of the kind in q and scales: as many rows as q has
+// (QRowBytes). It gives ErrQuant for a kind without rows, if n is not a multiple of
+// QRowBlock (1 or more), or if scales has less than one scale for each block of these rows.
+//
+// Example:
+//
+//	rows, err := NewQRowsOf(QKindQ4, kq, ks, 64)
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation (from NewQRows)
+func NewQRowsOf(kind QKind, q []byte, scales []float32, n int) (QRows, error) {
+	block := QRowBlock(kind)
+	if block == 0 || n <= 0 || n%block != 0 {
+		return QRows{}, fmt.Errorf("%w: %v rows of %d values", ErrQuant, kind, n)
 	}
 
-	rows := len(q) / n
-	if len(scales) < rows*n/QBlock8 {
-		return QRows{}, fmt.Errorf("%w: %d scales for %d Q8 rows of %d values", ErrQuant,
-			len(scales), rows, n)
+	var (
+		rb, nb = QRowBytes(kind, n), n / block
+		rows   = len(q) / rb
+	)
+
+	if len(scales) < rows*nb {
+		return QRows{}, fmt.Errorf("%w: %d scales for %d %v rows of %d values", ErrQuant,
+			len(scales), rows, kind, n)
 	}
 
-	return QRows{q: q[:rows*n], scales: scales[:rows*n/QBlock8], n: n}, nil
+	r := QRows{q: q[:rows*rb], scales: scales[:rows*nb], n: n, kind: kind, rb: rb, nb: nb}
+
+	return r, nil
 }
 
 // Rows gives the number of rows.
 //
 // Revisions:
 //   - 2026-12-27 06:00: initial creation
+//   - 2027-01-01 21:03: the bytes of a row (rb)
 func (r QRows) Rows() int {
-	return len(r.q) / r.n
+	return len(r.q) / r.rb
+}
+
+// Kind gives the kind of the rows.
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation
+func (r QRows) Kind() QKind {
+	return r.kind
 }
 
 // Part gives the rows start..end-1; the caller checks 0 <= start <= end <= Rows (else it
@@ -69,15 +146,15 @@ func (r QRows) Rows() int {
 // Revisions:
 //   - 2026-12-27 06:00: initial creation
 //   - 2026-12-28 16:00: the precondition
+//   - 2027-01-01 21:03: the bytes and the scales of a row (rb, nb)
 func (r QRows) Part(start, end int) QRows {
-	nb := r.n / QBlock8
+	r.q, r.scales = r.q[start*r.rb:end*r.rb], r.scales[start*r.nb:end*r.nb]
 
-	return QRows{q: r.q[start*r.n : end*r.n], scales: r.scales[start*nb : end*nb], n: r.n}
+	return r
 }
 
 // DotRowsQ8 sets scores[j] to row j . x for each j < len(scores), with the integer dot
-// products of Q8 rows: dot4i8 for each 4 rows (a is the argument of each call; the caller
-// keeps it, see QDotArgs), Go for the last 1..3 rows. x has n values.
+// products of Q8 rows (DotRowsQ of Q8 rows).
 //
 // Example:
 //
@@ -88,61 +165,28 @@ func (r QRows) Part(start, end int) QRows {
 //
 // Revisions:
 //   - 2026-12-27 06:00: initial creation
+//   - 2027-01-01 21:03: DotRowsQ for Q8 rows (it panics for another kind)
 func (k *Kernels) DotRowsQ8(a *QDotArgs, scores []float32, r QRows, x QVector) {
-	var (
-		nb = r.n / QBlock8
-		j  = 0
-	)
-
-	if len(x.q) != r.n || len(scores) > r.Rows() {
-		panic(fmt.Sprintf("Q8 rows of %d values, x of %d, %d of %d rows", r.n, len(x.q),
-			len(scores), r.Rows()))
+	if r.kind != QKindQ8 {
+		panic(fmt.Sprintf("DotRowsQ8 of %v rows", r.kind))
 	}
 
-	for ; j+TileRows <= len(scores); j += TileRows {
-		*a = QDotArgs{
-			q:        r.q[j*r.n : (j+TileRows)*r.n],
-			rowBytes: r.n,
-			scales:   r.scales[j*nb : (j+TileRows)*nb],
-			x:        nil,
-			sums:     (*[TileRows]float32)(scores[j:]),
-			kind:     QKindQ8,
-			xq:       x.q,
-			xs:       x.scales,
-			packed:   false,
-			xsums:    x.sums,
-		}
-		k.dot4i8(a)
-	}
-
-	for ; j < len(scores); j++ {
-		scores[j] = DotRowQ8(r.Part(j, j+1), x)
-	}
+	k.DotRowsQ(a, scores, r, x)
 }
 
-// DotRowQ8 gives row 0 of r . x, with the order of the sums of Dot4IntGo.
+// DotRowQ8 gives row 0 of r . x for Q8 rows (DotRowQ).
 //
 // Benchmark: BenchmarkDotRowsQ8 (go).
 //
 // Revisions:
 //   - 2026-12-27 06:00: initial creation
+//   - 2027-01-01 21:03: DotRowQ
 func DotRowQ8(r QRows, x QVector) float32 {
-	var sum float32
-
-	for b, dx := range x.scales {
-		var (
-			rq = r.q[b*QBlock8 : (b+1)*QBlock8]
-			xq = x.q[b*QBlock8 : (b+1)*QBlock8]
-		)
-
-		sum += r.scales[b] * dx * float32(IntDotPart(QKindQ8, rq, xq))
-	}
-
-	return sum
+	return DotRowQ(r, x)
 }
 
 // AxpyRowsQ8 adds p[j] * row j to o for each j < len(p); len(o) is the number of values of
-// a row.
+// a row. It panics for rows of another kind (AxpyRowsQ).
 //
 // Example:
 //
@@ -150,10 +194,11 @@ func DotRowQ8(r QRows, x QVector) float32 {
 //
 // Revisions:
 //   - 2026-12-27 06:00: initial creation
+//   - 2027-01-01 21:03: a panic for rows of another kind
 func (k *Kernels) AxpyRowsQ8(o []float32, r QRows, p []float32) {
-	if len(o) != r.n || len(p) > r.Rows() {
-		panic(fmt.Sprintf("Q8 rows of %d values, o of %d, %d of %d rows", r.n, len(o),
-			len(p), r.Rows()))
+	if r.kind != QKindQ8 || len(o) != r.n || len(p) > r.Rows() {
+		panic(fmt.Sprintf("%v rows of %d values, o of %d, %d of %d rows", r.kind, r.n,
+			len(o), len(p), r.Rows()))
 	}
 
 	k.axpyrq8(o, r, p)
@@ -193,14 +238,15 @@ func AxpyRowsQ8Go(o []float32, r QRows, p []float32) {
 //
 // Revisions:
 //   - 2026-12-27 06:00: initial creation
+//   - 2027-01-01 21:03: the bytes and the scales of a row (rb, nb)
 func CheckQRows(r QRows, rows int) bool {
 	if rows == 0 {
 		return false
 	}
 
 	var (
-		_ = r.q[rows*r.n-1]
-		_ = r.scales[rows*r.n/QBlock8-1]
+		_ = r.q[rows*r.rb-1]
+		_ = r.scales[rows*r.nb-1]
 	)
 
 	return true

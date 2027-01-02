@@ -232,7 +232,8 @@ func NewInfo(dataset string) Info {
 }
 
 // NewExec gives the run-time settings: one goroutine for each CPU and the best kernel set of
-// this CPU. WithThreads and WithKernels change them.
+// this CPU, and the KV cache of the kernel set (float16 with the SIMD sets). WithThreads,
+// WithKernels, WithIntDot, WithCacheF32 and WithCacheQ8 change them.
 //
 // Example:
 //
@@ -247,9 +248,15 @@ func NewInfo(dataset string) Info {
 //		return err
 //	}
 //
+//	// the KV cache as float32 (one kind at a time: the last call wins)
+//	if err := model.Apply(gpt.NewExec().WithCacheQ8(true).WithCacheF32(true)); err != nil {
+//		return err
+//	}
+//
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-28 10:00: Close in the example
+//   - 2027-01-01 19:58: the kind of the KV cache in the doc and the example
 func NewExec() Exec {
 	return internal.NewExec()
 }

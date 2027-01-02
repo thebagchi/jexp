@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -38,9 +39,11 @@ import (
 //   - 2026-12-30 15:01: the command weights
 //   - 2026-12-31 22:29: encode --input_tokens
 //   - 2026-12-31 23:48: encode --doc_sep and --out_dir
+//   - 2027-01-01 19:58: the float32 KV cache (--kv-f32)
+//   - 2027-01-01 21:03: the Q4 and Q1 KV caches (--kv-q4, --kv-q1)
 const (
-	Usage = `usage: nanogpt_go [--threads=N] [--kernels=NAME] [--int8] [--kv-q8]
-                  <command> [arguments]
+	Usage = `usage: nanogpt_go [--threads=N] [--kernels=NAME] [--int8]
+                  [--kv-f32 | --kv-q8 | --kv-q4 | --kv-q1] <command> [arguments]
 
   --threads=N      goroutines of the model, to read and write model files, and
                    to train a tokenizer (default: one for each CPU)
@@ -52,6 +55,13 @@ const (
   --kv-q8          the KV cache as Q8 blocks (default: float16 with the SIMD
                    kernels): about half the memory and faster at long
                    texts, but not the same results
+  --kv-f32         the KV cache as float32 values: twice the memory of
+                   the float16 cache
+  --kv-q4          the KV cache as Q4_0 blocks: about a third of the memory
+                   of the float16 cache, larger changes of the results
+  --kv-q1          the KV cache as 1-bit values (an experiment): about a
+                   tenth of the memory, much larger changes of the results
+                   (only one of the --kv options)
 
 commands:
   check <file> [<file> ...]   compare the Go model with PyTorch
@@ -90,17 +100,23 @@ commands:
 
 // ThreadsFlag sets the number of goroutines of the kernels; KernelsFlag selects the
 // kernel set (see gpt/internal/simd.go); IntDotFlag sets the integer dot products,
-// CacheQ8Flag the Q8 KV cache.
+// CacheQ8Flag the Q8 KV cache, CacheF32Flag the float32 KV cache, CacheQ4Flag and
+// CacheQ1Flag the Q4 and Q1 KV caches.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
 //   - 2026-12-27 06:00: the Q8 KV cache (--kv-q8)
+//   - 2027-01-01 19:58: the float32 KV cache (--kv-f32)
+//   - 2027-01-01 21:03: the Q4 and Q1 KV caches (--kv-q4, --kv-q1)
 const (
-	ThreadsFlag = "--threads="
-	KernelsFlag = "--kernels="
-	IntDotFlag  = "--int8"
-	CacheQ8Flag = "--kv-q8"
+	ThreadsFlag  = "--threads="
+	KernelsFlag  = "--kernels="
+	IntDotFlag   = "--int8"
+	CacheQ8Flag  = "--kv-q8"
+	CacheF32Flag = "--kv-f32"
+	CacheQ4Flag  = "--kv-q4"
+	CacheQ1Flag  = "--kv-q1"
 )
 
 // The exit codes: ExitOK when the command succeeds, ExitError when it fails, ExitUsage
@@ -201,8 +217,9 @@ func Dispatch(ctx context.Context, errOut io.Writer, args []string) int {
 	return ExitOK
 }
 
-// GlobalOptions reads --threads=N, --kernels=NAME, --int8 and --kv-q8 at the start of the
-// arguments; it returns them and the other arguments.
+// GlobalOptions reads --threads=N, --kernels=NAME, --int8 and the --kv options of the
+// cache at the start of the arguments; it returns them and the other arguments. More than
+// one --kv option gives ErrValue.
 //
 // No benchmark: it reads the command line one time.
 //
@@ -211,35 +228,84 @@ func Dispatch(ctx context.Context, errOut io.Writer, args []string) int {
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
 //   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
 //   - 2026-12-27 06:00: the Q8 KV cache (--kv-q8)
+//   - 2027-01-01 19:58: the float32 KV cache (--kv-f32); one option in GlobalOption
+//   - 2027-01-01 21:03: the Q4 and Q1 KV caches (CacheFlags)
 func GlobalOptions(args []string) (gpt.Exec, []string, error) {
-	ex := gpt.NewExec()
+	var (
+		ex    = gpt.NewExec()
+		kinds = 0
+	)
 
 	for len(args) > 0 {
-		var (
-			name, kernels = strings.CutPrefix(args[0], KernelsFlag)
-			v, threads    = strings.CutPrefix(args[0], ThreadsFlag)
-		)
+		if slices.Contains(CacheFlags(), args[0]) {
+			kinds++
+		}
 
-		switch {
-		case kernels:
-			ex = ex.WithKernels(name)
-		case args[0] == IntDotFlag:
-			ex = ex.WithIntDot(true)
-		case args[0] == CacheQ8Flag:
-			ex = ex.WithCacheQ8(true)
-		case threads:
-			n, err := strconv.Atoi(v)
-			if err != nil || n < 1 {
-				return ex, nil, fmt.Errorf("%w: %s", ErrValue, args[0])
-			}
+		if kinds > 1 {
+			return ex, nil, fmt.Errorf("%w: more than one of %s", ErrValue,
+				strings.Join(CacheFlags(), ", "))
+		}
 
-			ex = ex.WithThreads(n)
-		default:
+		next, ok, err := GlobalOption(ex, args[0])
+		if err != nil {
+			return ex, nil, err
+		}
+
+		if !ok {
 			return ex, args, nil
 		}
 
-		args = args[1:]
+		ex, args = next, args[1:]
 	}
 
 	return ex, args, nil
+}
+
+// CacheFlags gives the --kv options of the kind of the KV cache.
+//
+// No benchmark: a slice literal.
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation
+func CacheFlags() []string {
+	return []string{CacheF32Flag, CacheQ8Flag, CacheQ4Flag, CacheQ1Flag}
+}
+
+// GlobalOption gives ex with the global option arg, and false if arg is not a global
+// option; ErrValue for a bad number of threads.
+//
+// No benchmark: it reads the command line one time.
+//
+// Revisions:
+//   - 2027-01-01 19:58: initial creation (from GlobalOptions)
+//   - 2027-01-01 21:03: --kv-q4 and --kv-q1
+func GlobalOption(ex gpt.Exec, arg string) (gpt.Exec, bool, error) {
+	var (
+		name, kernels = strings.CutPrefix(arg, KernelsFlag)
+		v, threads    = strings.CutPrefix(arg, ThreadsFlag)
+	)
+
+	switch {
+	case kernels:
+		return ex.WithKernels(name), true, nil
+	case arg == IntDotFlag:
+		return ex.WithIntDot(true), true, nil
+	case arg == CacheQ8Flag:
+		return ex.WithCacheQ8(true), true, nil
+	case arg == CacheF32Flag:
+		return ex.WithCacheF32(true), true, nil
+	case arg == CacheQ4Flag:
+		return ex.WithCacheQ4(true), true, nil
+	case arg == CacheQ1Flag:
+		return ex.WithCacheQ1(true), true, nil
+	case threads:
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 1 {
+			return ex, false, fmt.Errorf("%w: %s", ErrValue, arg)
+		}
+
+		return ex.WithThreads(n), true, nil
+	}
+
+	return ex, false, nil
 }

@@ -548,6 +548,44 @@ i1loop:
         VST1    [V24.S4], (R7)
         RET
 
+// The Q1 integer kernel of the rows of the KV cache (QRows, Kernels.DotRowsQ): as
+// Dot4IntQ1NEONAsm, but a block is 64 values (8 sign bytes of each row, one scale), thus 2
+// parts, and V9 has 7 in each byte: the TBL indices go back to bytes 0..3 after a block.
+//
+// func Dot4RowsQ1NEONAsm(a *QDotArgs)
+TEXT ·Dot4RowsQ1NEONAsm(SB), NOSPLIT, $0-8
+        QINTSTART(6)
+        MOVD    $4, R15
+        NEON_VDUPQ_N_U8(V29, R15)
+        MOVD    $7, R15
+        NEON_VDUPQ_N_U8(V9, R15)
+        MOVD    $0x8040201008040201, R15
+        VDUP    R15, V31.D2
+        F_ZERO(V3)
+        MOVD    $0x0101010101010101, R15
+        VMOV    R15, V3.D[1]
+        MOVD    $0x0202020202020202, R15
+        VMOV    R15, V28.D[0]
+        MOVD    $0x0303030303030303, R15
+        VMOV    R15, V28.D[1]
+        MOVD    152(R0), R15
+
+r1loop:
+        VLD1.P  8(R1), [V4.B8]
+        VLD1.P  8(R8), [V5.B8]
+        VLD1.P  8(R9), [V6.B8]
+        VLD1.P  8(R10), [V7.B8]
+        QINTSCALES
+        Q1INTPART
+        Q1INTPART
+        NEON_VANDQ_U8(V3, V3, V9)
+        NEON_VANDQ_U8(V28, V28, V9)
+        SUBS    $1, R6, R6
+        BNE     r1loop
+
+        VST1    [V24.S4], (R7)
+        RET
+
 // The Q8 and Q4 decode kernels (QMatrix.DecodeRow): y = d * the values of len(scales)
 // blocks of q. DEC16 widens 16 int8 values to int32, changes them into float32, multiplies
 // them by d and stores them; the Q4 kernel first makes the int8 values (Q4INTSPLIT). The

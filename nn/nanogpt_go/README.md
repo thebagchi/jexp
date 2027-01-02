@@ -104,7 +104,7 @@ Do these steps in the `nanogpt_go` folder.
 The command line is:
 
 ```
-nanogpt_go [--threads=N] [--kernels=NAME] [--int8] [--kv-q8] <command> [arguments]
+nanogpt_go [--threads=N] [--kernels=NAME] [--int8] [--kv-f32 | --kv-q8 | --kv-q4 | --kv-q1] <command> [arguments]
 ```
 
 | Command | What it does |
@@ -122,7 +122,7 @@ nanogpt_go [--threads=N] [--kernels=NAME] [--int8] [--kv-q8] <command> [argument
 
 To see the options of `sample`, `bench`, `tokens`, `encode`, `gguf`, `prepare`, `vocab` and `weights`, add `-h`, for example `./nanogpt_go sample -h`.
 
-The four global options:
+The seven global options:
 
 - `--threads=N` sets the number of goroutines. The default is one goroutine for each CPU.
 - `--kernels=NAME` selects the matrix kernels: `neon` (arm64), `avx2` or `sse` (amd64), or `go` (all platforms).
@@ -132,6 +132,15 @@ The four global options:
 - `--kv-q8` keeps the KV cache of `sample` as Q8_0 blocks, as llama.cpp does with `-ctk q8_0 -ctv q8_0`.
   The cache then needs approximately half the memory of the default float16 cache, and writing after a long prompt is faster.
   The results are not the same as with the default cache (see section 7.1).
+- `--kv-f32` keeps the KV cache of `sample` as float32 values, as llama.cpp does with `-ctk f32 -ctv f32`.
+  The cache then needs twice the memory of the default float16 cache.
+- `--kv-q4` keeps the KV cache of `sample` as Q4_0 blocks, as llama.cpp does with `-ctk q4_0 -ctv q4_0`.
+  The cache then needs approximately a third of the memory of the default float16 cache, but the loss is larger than with `--kv-q8`.
+- `--kv-q1` keeps the KV cache of `sample` as 1-bit values: the sign of each value and one float32 scale for each 64 values.
+  The cache then needs approximately a tenth of the memory of the default float16 cache, but the loss is the largest.
+  The head size of the model must be a multiple of 64; else the model uses the default cache.
+
+Use only one of `--kv-f32`, `--kv-q8`, `--kv-q4` and `--kv-q1`.
 
 The `train` command reads the same config files and `--key=value` arguments as `train.py`.
 It reads a config file as text, and it does not run it.
@@ -862,6 +871,43 @@ The result shows these points:
 - Also before 2026-12-28, `sample` did not use the Q8 cache: `Eval` set the cache back to float16 after `--kv-q8`. An earlier version of the table for 512 tokens thus showed no difference between the two caches.
 - The Q8 values change the loss of 880 tokens through the cache by 0.002 to 0.003 (`f32` and `q4_0` without `--int8`). This is approximately 40 times the change of the float16 values, but less than the changes that `--int8` itself makes (-0.024 to +0.007).
 
+Since 2027-01-01, the global option `--kv-f32` keeps the keys and the values as float32 values also with the SIMD kernels.
+Thus you can compare the float32, float16 and Q8 caches with the same code, and also the Q4 (`--kv-q4`) and Q1 (`--kv-q1`) caches of 2027-01-01.
+We measured them again with `TestModelContext`: the speed of writing 128 tokens after a prompt of 64, 256, 512 and 880 tokens of `testdata/readme.txt`, with `top_k` 200, in tokens per second (the mean of 2 runs).
+A prompt of 1,024 tokens fills the window, thus the next token does not use the cache. After 880 + 128 tokens, the cache has 1,008 positions.
+Each cell gives the float32 cache / the float16 cache (the default) / the Q8 cache / the Q4 cache / the Q1 cache.
+
+On our Jetson Orin Nano (6 threads, the `neon` kernels, 2027-01-01):
+
+| Matrices | 64 tokens | 256 tokens | 512 tokens | 880 tokens |
+|---|---|---|---|---|
+| `f32` | 58.8 / 61.0 / 61.2 / 61.2 / 61.5 | 57.8 / 59.9 / 61.0 / 60.2 / 60.6 | 54.8 / 58.6 / 60.0 / 60.1 / 60.3 | 51.0 / 56.2 / 58.8 / 58.8 / 59.2 |
+| `f16` | 60.8 / 60.9 / 61.3 / 61.2 / 61.5 | 58.0 / 59.1 / 61.1 / 61.0 / 61.0 | 55.3 / 59.0 / 60.4 / 60.1 / 60.3 | 51.7 / 56.2 / 58.5 / 57.5 / 59.4 |
+| `q8_0`, `--int8` | 193.0 / 205.6 / 206.7 / 208.5 / 209.3 | 175.0 / 193.3 / 198.6 / 198.8 / 200.9 | 150.1 / 183.2 / 191.8 / 191.2 / 193.5 | 128.0 / 166.3 / 172.4 / 178.8 / 181.7 |
+| `q4_0`, `--int8` | 254.4 / 270.4 / 271.0 / 277.1 / 275.1 | 216.8 / 250.8 / 263.6 / 263.2 / 269.6 | 185.0 / 226.5 / 251.7 / 250.2 / 253.4 | 155.8 / 204.8 / 222.3 / 227.9 / 233.4 |
+| `q1_0`, `--int8` | 255.7 / 280.1 / 284.9 / 280.6 / 289.4 | 216.7 / 257.8 / 265.4 / 272.6 / 276.0 | 188.1 / 235.8 / 253.5 / 253.1 / 259.9 | 155.4 / 209.4 / 224.4 / 232.4 / 242.9 |
+
+We also measured the largest resident memory of the `sample` process on the Jetson for 512 and 1,000 new tokens after a prompt of one token, in MB (the mean of 2 runs, float32 / float16 / Q8 / Q4 / Q1 cache):
+
+| Matrices | 512 new tokens | 1,000 new tokens |
+|---|---|---|
+| `f32` | 610 / 598 / 592 / 585 / 580 | 653 / 617 / 598 / 594 / 583 |
+| `f16` | 583 / 563 / 556 / 555 / 547 | 619 / 581 / 567 / 559 / 548 |
+| `q8_0`, `--int8` | 338 / 320 / 311 / 300 / 302 | 372 / 337 / 320 / 310 / 302 |
+| `q4_0`, `--int8` | 256 / 238 / 227 / 220 / 220 | 290 / 253 / 237 / 229 / 219 |
+| `q1_0`, `--int8` | 165 / 148 / 139 / 132 / 130 | 200 / 165 / 148 / 138 / 130 |
+
+The result shows these points:
+
+- The float32 cache is the slowest cache. Its loss grows with the context: after 880 tokens on the Jetson, it writes 0.74 to 0.77 times as fast as the float16 cache with the quantized matrices (`--int8`), and 0.91 to 0.92 times as fast with the `f32` and `f16` matrices. After 64 tokens, the difference is at most 9%.
+- The smaller the cache, the faster the writing after a long prompt. After 880 tokens on the Jetson, the Q8 cache writes 1.04 to 1.09 times as fast as the float16 cache, the Q4 cache 1.02 to 1.11 times, and the Q1 cache 1.05 to 1.16 times.
+- The Q4 and Q1 caches change the loss much more than the Q8 cache. The loss of 880 tokens through the cache changes by -0.002 to +0.007 with the Q8 cache, by +0.013 to +0.042 with the Q4 cache, and by +2.55 to +2.66 with the Q1 cache (`f32` and `q4_0` matrices, with and without `--int8`). Thus the Q1 cache is not useful for text; it is there to complete the set of kinds.
+- The faster the matrix products are, the more the cache changes the speed, because the attention then takes a larger part of the time of a token.
+- The first token (the prompt) takes approximately the same time with all caches, because the quantized caches change the keys and the values into blocks. After 880 tokens on the Jetson (`q4_0`, `--int8`, the mean of 4 runs), it takes 1.31 s with the float16 cache, 1.32 s with the Q8 cache, and 1.34 to 1.35 s with the Q4 and Q1 caches.
+- For 1,000 new tokens, the float32 cache needs 35 to 38 MB more RAM than the float16 cache. The Q8 cache needs 14 to 19 MB less, the Q4 cache 22 to 27 MB less, and the Q1 cache 33 to 35 MB less. The calculation gives 36, 15.7, 25.9 and 32.6 MB (72, 36, 20.25, 10.125 and 3.375 KiB for each token).
+- With `--batch=N`, each sample has its own cache. Thus the differences in memory are N times larger.
+- The kernel set `go` keeps float32 values with the default cache: `--kv-f32` does not change it. `--kv-q8`, `--kv-q4` and `--kv-q1` work with all kernel sets.
+
 ## 8. Speed
 
 The `bench` command measures the time of the forward pass, the backward pass and the AdamW update.
@@ -921,6 +967,7 @@ With one thread and the `schedutil` governor, the program needs up to 24% more t
 | `internal/parquet/`, `internal/download/` | A reader of the text columns of Parquet files, and the downloads with a check of the SHA-256. |
 | `train/`, `sample/`, `bench/`, `check/`, `encode/` | The commands. In Go code, use `NewOptions` and `Run`, for example `train.Run(ctx, train.NewOptions("shakespeare_char").WithMaxIters(100), gpt.NewExec())`. `WithLog` sets the writer of the output of a command. `WithProgress` sets a function that gets the progress values. The name of each package starts with `github.com/thebagchi/jexp/nn/nanogpt_go/`. |
 | `progress/` | The progress values of the commands: the step, the units that are done, and the total. |
+| `api/nanogpt.proto` | The high-level API as gRPC services, for quick reference: one rpc for each command and for the model and tokenizer functions, with the options and their defaults. It is not compiled, and no server implements it yet. |
 | `tools/export.py` | Writes the reference files and the GPT-2 token ids. It also writes the model files and the vocabulary files, to compare them with those of `weights` and `vocab`. |
 | `tools/parquet_testdata.py`, `tools/ckpt_testdata.py` | Write the test files of `internal/parquet` with pyarrow, and of `weights` with PyTorch. |
 | `tools/bench_torch.py` | The `bench` command in PyTorch. |

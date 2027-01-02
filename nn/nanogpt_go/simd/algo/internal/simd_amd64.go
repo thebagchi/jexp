@@ -190,6 +190,9 @@ func SimdKernels() []*Kernels {
 //   - 2026-12-30 18:32: the NarrowU16 kernel of the token files
 //   - 2026-12-30 18:52: the float32 decoder and the transpose of files
 //   - 2026-12-30 21:30: the float32 encoder of files
+//   - 2027-01-01 21:59: the Q4 and Q1 rows of the KV cache
+//   - 2027-01-01 23:36: the Q4 encoder of the KV cache
+//   - 2027-01-01 23:41: the Q1 encoder of the KV cache
 func AVX512Kernels() *Kernels {
 	k := AVX2Kernels()
 	k.name = "avx512"
@@ -213,6 +216,11 @@ func AVX512Kernels() *Kernels {
 	k.decodef = DecodeFloat32AVX512
 	k.encodef = EncodeFloat32AVX512
 	k.axpyrq8 = AxpyRowsQ8AVX512
+	k.axpyrq4 = AxpyRowsQ4AVX512
+	k.axpyrq1 = AxpyRowsQ1AVX512
+	k.dot4r1 = Dot4RowsQ1AVX512Asm
+	k.encrq4 = AsmEncodeQ4(EncodeRowQ4AVX512Asm)
+	k.encrq1 = AsmEncodeQ1(EncodeRowQ1AVX512Asm)
 	k.decode8 = DecodeQ8AVX512
 	k.decode4 = DecodeQ4AVX512
 	k.decode1 = DecodeQ1AVX512
@@ -250,6 +258,9 @@ func AVX512Kernels() *Kernels {
 //   - 2026-12-30 18:32: the NarrowU16 kernel of the token files
 //   - 2026-12-30 18:52: the float32 decoder and the transpose of files
 //   - 2026-12-30 21:30: the float32 encoder of files
+//   - 2027-01-01 21:59: the Q4 and Q1 rows of the KV cache
+//   - 2027-01-01 23:36: the Q4 encoder of the KV cache
+//   - 2027-01-01 23:41: the Q1 encoder of the KV cache
 func AVX2Kernels() *Kernels {
 	return &Kernels{
 		name:         "avx2",
@@ -298,6 +309,11 @@ func AVX2Kernels() *Kernels {
 		encodef:      EncodeFloat32AVX2,
 		transpose:    TransposeAVX2,
 		axpyrq8:      AxpyRowsQ8AVX2,
+		axpyrq4:      AxpyRowsQ4AVX2,
+		axpyrq1:      AxpyRowsQ1AVX2,
+		dot4r1:       Dot4RowsQ1AVX2Asm,
+		encrq4:       AsmEncodeQ4(EncodeRowQ4AVX2Asm),
+		encrq1:       AsmEncodeQ1(EncodeRowQ1AVX2Asm),
 		narrowU16:    NarrowU16AVX2,
 	}
 }
@@ -326,6 +342,9 @@ func AVX2Kernels() *Kernels {
 //   - 2026-12-30 18:32: the NarrowU16 kernel of the token files
 //   - 2026-12-30 18:52: the float32 decoder and the transpose of files
 //   - 2026-12-30 21:30: the float32 encoder of files
+//   - 2027-01-01 21:59: the Q4 and Q1 rows of the KV cache
+//   - 2027-01-01 23:36: the Q4 encoder of the KV cache
+//   - 2027-01-01 23:41: the Q1 encoder of the KV cache
 func SSEKernels() *Kernels {
 	return &Kernels{
 		name:         "sse",
@@ -374,6 +393,11 @@ func SSEKernels() *Kernels {
 		encodef:      EncodeFloat32SSE,
 		transpose:    TransposeSSE,
 		axpyrq8:      AxpyRowsQ8SSE,
+		axpyrq4:      AxpyRowsQ4SSE,
+		axpyrq1:      AxpyRowsQ1SSE,
+		dot4r1:       Dot4RowsQ1SSEAsm,
+		encrq4:       AsmEncodeQ4(EncodeRowQ4SSEAsm),
+		encrq1:       AsmEncodeQ1(EncodeRowQ1SSEAsm),
 		narrowU16:    NarrowU16SSE,
 	}
 }

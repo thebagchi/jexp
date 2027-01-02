@@ -57,6 +57,13 @@
 #define I_MIN(d, a, b)         NEON_VMINQ_S32(d, a, b)      // d = min(a, b)
 #define I_EQ(d, a, b)          NEON_VCEQQ_S32(d, a, b)      // d = a == b ? ~0 : 0
 
+// The int32 macros of the Q4 encoder (kvq8.h). I_HMAX writes the max of the lanes of y to
+// lane 0 of x (x and y the same V register), F_SPREAD copies lane 0 of x to all lanes.
+#define I_MAX(d, a, b)         NEON_VMAXQ_S32(d, a, b)      // d = max(a, b)
+#define B_ANDNOT(d, a, b)      NEON_VBICQ_U8(d, b, a)       // d = ~a & b
+#define I_HMAX(x, y)           NEON_VMAXVQ_S32(x, y)        // lane 0 of x = the max of y
+#define F_SPREAD(y, x)         NEON_VDUPQ_LANEQ_S32(y, x, 0) // y = lane 0 of x in all lanes
+
 // Bytes: 16 unsigned values in a register. The bit operations are the same for all lanes.
 #define B_AND(d, a, b)         NEON_VANDQ_U8(d, a, b)       // d = a & b
 #define B_OR(d, a, b)          NEON_VORRQ_U8(d, a, b)       // d = a | b
@@ -91,6 +98,25 @@
         m(1)            \
         m(2)            \
         m(3)
+
+// The steps of 128 bytes with a register for each step: m(0, V0), m(1, V1) ... (the
+// values of o in kvq_arm64.s), and the steps of 64 bytes with the register of step s and
+// of step s + 4 (the two halves of a Q4 block, kvq8.h).
+#define LANE_STEPS128R(m) \
+        m(0, V0)          \
+        m(1, V1)          \
+        m(2, V2)          \
+        m(3, V3)          \
+        m(4, V4)          \
+        m(5, V5)          \
+        m(6, V6)          \
+        m(7, V7)
+
+#define LANE_STEPS64RR(m) \
+        m(0, V0, V4)      \
+        m(1, V1, V5)      \
+        m(2, V2, V6)      \
+        m(3, V3, V7)
 
 // The loads and the stores at an offset. The Go assembler takes an offset only with the
 // F name of a register (FMOVS 8(R1), F31), so I_LOADB, I_LOADBU and B_ANDM load into

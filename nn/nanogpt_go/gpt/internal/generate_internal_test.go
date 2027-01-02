@@ -383,7 +383,7 @@ func TestGenerateShift(t *testing.T) {
 	for _, q8 := range []bool{false, true} {
 		for _, kind := range []algo.QKind{0, algo.QKindQ4} {
 			m := CacheModel(t, kind)
-			m.kv.q8 = q8
+			m.kv.kind = Q8Kind(q8)
 
 			for _, n := range []int{4, 8} {
 				for _, plen := range []int{1, 3, 10} {
@@ -412,7 +412,7 @@ func CheckShift(t *testing.T, m *GPT, n int, prompt []int32) {
 	t.Helper()
 
 	tol := QuantTol
-	if m.kv.q8 {
+	if m.kv.kind == CacheQ8 {
 		tol = Q8CacheTol
 	}
 
@@ -852,7 +852,7 @@ func TestGenerateSamples(t *testing.T) {
 	for _, q8 := range []bool{false, true} {
 		for _, kind := range []algo.QKind{0, algo.QKindQ4} {
 			m := CacheModel(t, kind)
-			m.kv.q8 = q8
+			m.kv.kind = Q8Kind(q8)
 
 			for _, c := range SamplesCases() {
 				CheckSamples(t, m, c)
@@ -904,7 +904,7 @@ func CheckSamples(t *testing.T, m *GPT, c SamplesCase) {
 			return ContextOptions().WithContext(c.context).WithShift(c.shift).
 				WithMaxNewTokens(c.tokens).WithRepeatPenalty(c.penalty)
 		}
-		name = fmt.Sprintf("q8 %v, %+v", m.kv.q8, c)
+		name = fmt.Sprintf("q8 %v, %+v", m.kv.kind == CacheQ8, c)
 		seq  = opts()
 		want = make([][]int32, 3)
 		ends []int

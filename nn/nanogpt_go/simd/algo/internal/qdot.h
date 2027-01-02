@@ -1,9 +1,10 @@
 // The integer dot4 kernels of the amd64 sets (QMatrix.Dot4IntArgs): 4 rows of Q8, Q4 or
 // Q1 times x with 8 bits (QVector: xq, the scales xs, the sums of the blocks xsums), for
-// the rows as in the matrix and for the packed rows (QMatrix.PackInt). One source for
-// all targets (the ISPC model, as expsum.h): qdot_avx512_amd64.s (Y registers, VNNI),
-// qdot_avx2_amd64.s and qdot_sse_amd64.s give the lane macros (lanes_*_amd64.h), the
-// names of the kernels (NAME_*) and the vector registers, then include this file.
+// the rows as in the matrix, for the packed rows (QMatrix.PackInt) and for the Q1 rows of
+// the KV cache (NAME_R1, a scale for each 64 values). One source for all targets (the ISPC
+// model, as expsum.h): qdot_avx512_amd64.s (Y registers, VNNI), qdot_avx2_amd64.s and
+// qdot_sse_amd64.s give the lane macros (lanes_*_amd64.h), the names of the kernels
+// (NAME_*) and the vector registers, then include this file.
 //
 // A block of x is 32 values. The products of a block are int32 lanes (exact), and one
 // lane of the X register QI0X is one row; then the float part, also one lane for each
@@ -276,6 +277,42 @@ i1part:
         ADDQ    $4, R8
         DECQ    CX
         JNZ     i1block
+
+qdone:
+        QEND
+        RET
+
+// The Q1 kernel of the rows of the KV cache (QRows, Kernels.DotRowsQ): as NAME_I1, but a
+// block is 64 values (8 bytes of each row, one scale), 2 parts of 32 values.
+//
+// func NAME_R1(a *QDotArgs)
+TEXT NAME_R1(SB), NOSPLIT, $0-8
+        QARGS(6)
+
+r1block:
+        QSCALES4
+        MOVQ    $2, AX
+
+r1part:
+        QZERO4
+        LANE_STEPS32(Q1U_STEP)
+        QROWS4
+        I_ADD(QI0X, QI0X, QI0X)
+        F_UNIFORM(QC, R14)
+        I_ADD(QI0X, QI0X, QC)
+        QFIX1
+        I_TOF(QI0X, QI0X)
+        F_UNIFORM(QD, R11)
+        F_MUL(QT, QS, QD)
+        F_FMS(QACC, QI0X, QT)
+        ADDQ    $4, SI
+        ADDQ    $32, R9
+        DECQ    AX
+        JNZ     r1part
+
+        ADDQ    $4, R8
+        DECQ    CX
+        JNZ     r1block
 
 qdone:
         QEND

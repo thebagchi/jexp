@@ -17,6 +17,7 @@
 #define NAME_I8 ·Dot4IntQ8AVX512Asm
 #define NAME_I4 ·Dot4IntQ4AVX512Asm
 #define NAME_I1 ·Dot4IntQ1AVX512Asm
+#define NAME_R1 ·Dot4RowsQ1AVX512Asm
 
 // The vector registers of qdot.h.
 #define QACC X0

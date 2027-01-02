@@ -159,6 +159,28 @@ func Dot4IntQ1NEON(a *QDotArgs) {
 	}
 }
 
+// Dot4RowsQ1NEONAsm is the assembly part of Dot4RowsQ1NEON: len(a.xq) a multiple of 64, not
+// 0; a.xsums the sums of the blocks of x.
+//
+// Revisions:
+//   - 2027-01-01 21:59: initial creation
+//
+//go:noescape
+func Dot4RowsQ1NEONAsm(a *QDotArgs)
+
+// Dot4RowsQ1NEON is dot4r1 of the neon set: Dot4IntQ1NEON for the Q1 rows of the KV cache
+// (a scale for each 64 values, 2 parts of 32 values).
+//
+// Benchmark: BenchmarkDotRowsQ (q1, neon).
+//
+// Revisions:
+//   - 2027-01-01 21:59: initial creation
+func Dot4RowsQ1NEON(a *QDotArgs) {
+	if len(a.xq) > 0 {
+		Dot4RowsQ1NEONAsm(a)
+	}
+}
+
 // DecodeQ8NEONAsm is the assembly part of DecodeQ8NEON: len(scales) blocks, not 0. The
 // caller checks the bounds.
 //

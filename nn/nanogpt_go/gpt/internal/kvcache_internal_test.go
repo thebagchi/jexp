@@ -2,6 +2,7 @@ package internal
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"math/rand/v2"
 	"runtime/debug"
@@ -14,12 +15,19 @@ import (
 
 // Q8CacheTol is the tolerance of the logits with the Q8 KV cache (CheckForwardCached):
 // the largest error of TestForwardCachedQ8 is 1.8e-3 in each kernel set (2026-12-27), a
-// wrong row or scale gives errors of 0.1 and more.
+// wrong row or scale gives errors of 0.1 and more. Q4CacheTol and Q1CacheTol are the same
+// for the Q4 and the Q1 caches (TestForwardCachedQuant): the largest errors are 2.7e-2 (Q4)
+// and 0.14 (Q1) on the PC (2027-01-01). These errors are as large as the errors of a wrong
+// row, so the check of the Q4 and Q1 kernels is the comparison with the go kernels
+// (QuantTol) and the tests of algo (TestKernelsQRows).
 //
 // Revisions:
 //   - 2026-12-27 06:00: initial creation
+//   - 2027-01-01 21:21: Q4CacheTol and Q1CacheTol
 const (
 	Q8CacheTol = 5e-3
+	Q4CacheTol = 5e-2
+	Q1CacheTol = 0.3
 )
 
 // CacheSteps are the parts of the test sequence that TestForwardCached gives to
@@ -88,7 +96,7 @@ func TestForwardCachedQ8(t *testing.T) {
 		for _, kind := range []algo.QKind{0, algo.QKindQ8, algo.QKindQ4} {
 			m := CacheModel(t, kind)
 			m.workers.kern = kern
-			m.kv.q8 = true
+			m.kv.kind = CacheQ8
 			CheckForwardCached(t, m, kind, Q8CacheTol)
 
 			if m.kv.kq == nil {
@@ -103,20 +111,15 @@ func TestForwardCachedQ8(t *testing.T) {
 // Revisions:
 //   - 2026-12-26 05:00: initial creation
 //   - 2026-12-27 06:00: the tolerance tol (as QuantTol)
+//   - 2027-01-01 21:03: the tokens of CacheSeq
 func CheckForwardCached(t *testing.T, m *GPT, kind algo.QKind, tol float64) {
 	t.Helper()
 
 	var (
 		vocab = m.cfg.vocabSize
-		seq   = make([]int32, m.cfg.blockSize)
+		seq   = CacheSeq(m)
 		n     = 0
-		tok   = int32(0)
 	)
-
-	for i := range seq {
-		seq[i] = tok
-		tok = (tok + 13) % 61 // ids below the vocabulary of QuantConfig (67)
-	}
 
 	must.OK(t, m.ResetCache(len(seq)))
 
@@ -276,15 +279,16 @@ const (
 
 // TestForwardCachedAllocs checks that ForwardCached of one new token makes no heap object
 // (no garbage for each token of Generate): for the best kernel set and go, float32 and
-// each kind, with and without the integer dot products and the Q8 cache. A sync.Pool can
-// grow its queue of a P (one heap object) for a few tokens, when an object comes back on
-// another P; garbage for each token shows in each try, thus the test takes the smallest
-// count of CacheAllocTries tries. The race detector makes sync.Pool drop objects at
-// random, thus the test does not run with it; a garbage collection empties the pools,
-// thus the garbage collector is off while the test runs.
+// each kind, with and without the integer dot products, for each cache of AllocCaches. A
+// sync.Pool can grow its queue of a P (one heap object) for a few tokens, when an object
+// comes back on another P; garbage for each token shows in each try, thus the test takes
+// the smallest count of CacheAllocTries tries. The race detector makes sync.Pool drop
+// objects at random, thus the test does not run with it; a garbage collection empties the
+// pools, thus the garbage collector is off while the test runs.
 //
 // Revisions:
 //   - 2026-12-28 00:30: initial creation
+//   - 2027-01-01 21:03: the Q4 and Q1 caches (AllocCaches)
 //
 //nolint:paralleltest // AllocsPerRun counts the objects of all goroutines
 func TestForwardCachedAllocs(t *testing.T) {
@@ -296,16 +300,16 @@ func TestForwardCachedAllocs(t *testing.T) {
 
 	for _, kern := range []*algo.Kernels{algo.AllKernels()[0], algo.GoKernels()} {
 		for _, kind := range []algo.QKind{0, algo.QKindQ8, algo.QKindQ4, algo.QKindQ1} {
-			for _, mode := range []int{0, 1, 2, 3} {
+			for mode := range 2 * len(AllocCaches()) {
 				m := CacheModel(t, kind)
 				m.workers.kern = kern
 				m.workers.intDot = mode&1 != 0
-				m.kv.q8 = mode&2 != 0
+				m.kv.kind = AllocCaches()[mode/2]
 				must.OK(t, PackQuant(m))
 
 				if n := CachedAllocs(t, m); n != 0 {
-					t.Errorf("%s %v int8 %v q8 %v: %.1f objects/token",
-						kern.Name(), kind, m.workers.intDot, m.kv.q8, n)
+					t.Errorf("%s %v int8 %v cache %v: %.1f objects/token",
+						kern.Name(), kind, m.workers.intDot, m.kv.kind, n)
 				}
 			}
 		}
@@ -362,5 +366,295 @@ func TestCacheQ8AfterEval(t *testing.T) {
 
 	if m.kv.kq == nil {
 		t.Fatal("after Apply (Q8 cache) and Eval, the cache is not Q8")
+	}
+}
+
+// TestForwardCachedF32 is TestForwardCached with the float32 KV cache (WithCacheF32) in each
+// kernel set: float32 rows also with the kernel sets of HalfRows. The Exec of the last kind
+// wins, the kind stays after Eval, and off gives the cache of the kernel set again (float16,
+// float32 with go).
+//
+// Revisions:
+//   - 2027-01-01 19:58: initial creation
+func TestForwardCachedF32(t *testing.T) {
+	t.Parallel()
+
+	for _, kern := range algo.AllKernels() {
+		for _, kind := range []algo.QKind{0, algo.QKindQ8, algo.QKindQ4} {
+			m := CacheModel(t, kind)
+			m.workers.kern = kern
+			m.kv.kind = CacheF32
+			CheckForwardCached(t, m, kind, QuantTol)
+
+			if m.kv.k == nil || m.kv.kh != nil || m.kv.kq != nil {
+				t.Fatalf("%s %v: the cache is not float32", kern.Name(), kind)
+			}
+		}
+	}
+
+	CheckCacheKinds(t)
+}
+
+// CheckCacheKinds checks the kind of the KV cache after Apply and Eval for each order of
+// the WithCache options: the last call wins, off changes only its own kind, and Q1 with
+// heads of 32 values is the cache of the kernel set.
+//
+// Revisions:
+//   - 2027-01-01 19:58: initial creation
+//   - 2027-01-01 21:03: the Q4 and Q1 kinds (the kind of the blocks)
+func CheckCacheKinds(t *testing.T) {
+	t.Helper()
+
+	m := must.Get(New(QuantConfig())).Of(t)
+	must.Close(t, m)
+	m.InitWeights(7)
+
+	e := NewExec()
+
+	for _, c := range []struct {
+		name  string
+		ex    Exec
+		f32   bool
+		quant algo.QKind
+	}{
+		{"f32", e.WithCacheF32(true), true, 0},
+		{"q8 then f32", e.WithCacheQ8(true).WithCacheF32(true), true, 0},
+		{"f32 then q8", e.WithCacheF32(true).WithCacheQ8(true), false, algo.QKindQ8},
+		{"f32 off", e.WithCacheF32(true).WithCacheF32(false), false, 0},
+		{"q8, f32 off", e.WithCacheQ8(true).WithCacheF32(false), false, algo.QKindQ8},
+		{"q8 then q4", e.WithCacheQ8(true).WithCacheQ4(true), false, algo.QKindQ4},
+		{"q1 then f32", e.WithCacheQ1(true).WithCacheF32(true), true, 0},
+		{"q1, heads of 32", e.WithCacheQ1(true), false, 0},
+	} {
+		must.OK(t, m.Apply(c.ex.WithThreads(1)))
+		m.Eval()
+		must.OK(t, m.ResetCache(m.cfg.blockSize))
+
+		var (
+			f16  = c.quant == 0 && !c.f32 && m.workers.kern.HalfRows()
+			want = c.quant == 0 && !f16 // float32 rows; go has no float16 rows
+			f32  = m.kv.k != nil
+		)
+
+		if f32 != want || m.kv.quant != c.quant || (m.kv.kq != nil) != (c.quant != 0) {
+			t.Fatalf("%s: float32 %v, blocks %v; want %v, %v", c.name, f32, m.kv.quant,
+				want, c.quant)
+		}
+	}
+}
+
+// Q8Kind gives CacheQ8 for on, else CacheDefault: the cache of the tests of the Q8 cache.
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation (the kind field of KVCache)
+func Q8Kind(on bool) CacheKind {
+	kinds := map[bool]CacheKind{false: CacheDefault, true: CacheQ8}
+
+	return kinds[on]
+}
+
+// AllocCaches gives the caches of TestForwardCachedAllocs: the kernel set, Q8, Q4 and Q1
+// (Q1 is float16 or float32 for the heads of 32 values of QuantConfig).
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation
+func AllocCaches() []CacheKind {
+	return []CacheKind{CacheDefault, CacheQ8, CacheQ4, CacheQ1}
+}
+
+// Head64Config is QuantConfig with 2 heads of 64 values, for the Q1 cache (a scale for
+// each 64 values).
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation
+func Head64Config() Config {
+	return NewConfig(16, 67).WithLayers(2, 2, 128).WithBias(true)
+}
+
+// QuantCacheModel is CacheModel with the config cfg and the cache kind cache.
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation
+func QuantCacheModel(t *testing.T, cfg Config, kind algo.QKind, cache CacheKind) *GPT {
+	t.Helper()
+
+	m := must.Get(New(cfg)).Of(t)
+	must.Close(t, m)
+	m.InitWeights(7)
+
+	if kind != 0 {
+		must.OK(t, m.Quantize(kind))
+	}
+
+	m.SetThreads(2)
+	m.Eval()
+	m.kv.kind = cache
+
+	return m
+}
+
+// TestForwardCachedQuant checks the Q4 and Q1 caches (heads of 64 values) for float32 and
+// Q4 weights: the cache has the blocks of the kind, each kernel set gives the logits of the
+// go set within QuantTol after each part of CacheSteps (the same quantized keys and
+// values), and the logits are near those of Forward (no cache): within QuantCacheTol.
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation
+func TestForwardCachedQuant(t *testing.T) {
+	t.Parallel()
+
+	for _, c := range []struct {
+		cache CacheKind
+		quant algo.QKind
+	}{{CacheQ4, algo.QKindQ4}, {CacheQ1, algo.QKindQ1}} {
+		for _, w := range []struct {
+			name string
+			kind algo.QKind
+		}{{"f32", 0}, {"q4_0", algo.QKindQ4}} {
+			var (
+				kind = w.kind
+				name = fmt.Sprintf("cache %v, weights %s", c.quant, w.name)
+				ref  = QuantCacheModel(t, Head64Config(), kind, c.cache)
+				want = CachedLogits(t, ref, algo.GoKernels())
+			)
+
+			if ref.kv.quant != c.quant {
+				t.Fatalf("%s: the cache is %v", name, ref.kv.quant)
+			}
+
+			StepCheck{t, name, QuantCacheTol(c.quant)}.NoCache(ref, want)
+
+			for _, kern := range algo.AllKernels() {
+				var (
+					m   = QuantCacheModel(t, Head64Config(), kind, c.cache)
+					got = CachedLogits(t, m, kern)
+				)
+
+				StepCheck{t, name + ", " + kern.Name(), QuantTol}.Close(got, want)
+			}
+		}
+	}
+}
+
+// CacheSeq gives block_size tokens of m for the tests of the cache: ids below the
+// vocabulary of QuantConfig (67).
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation (from CheckForwardCached)
+func CacheSeq(m *GPT) []int32 {
+	var (
+		seq = make([]int32, m.cfg.blockSize)
+		tok = int32(0)
+	)
+
+	for i := range seq {
+		seq[i] = tok
+		tok = (tok + 13) % 61
+	}
+
+	return seq
+}
+
+// QuantCacheTol gives the tolerance of the logits with the Q4 and Q1 caches against Forward
+// (no cache) in TestForwardCachedQuant.
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation
+func QuantCacheTol(quant algo.QKind) float64 {
+	if quant == algo.QKindQ1 {
+		return Q1CacheTol
+	}
+
+	return Q4CacheTol
+}
+
+// CachedLogits gives the logits of ForwardCached with the kernel set kern after each part
+// of CacheSteps of CacheSeq.
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation
+func CachedLogits(t *testing.T, m *GPT, kern *algo.Kernels) [][]float32 {
+	t.Helper()
+
+	var (
+		seq = CacheSeq(m)
+		out = make([][]float32, 0, len(CacheSteps()))
+		n   = 0
+	)
+
+	m.workers.kern = kern
+	must.OK(t, m.ResetCache(len(seq)))
+
+	for _, part := range CacheSteps() {
+		must.OK(t, m.ForwardCached(seq[n:n+part]))
+		n += part
+
+		out = append(out, slices.Clone(m.Logits()[:m.cfg.vocabSize]))
+	}
+
+	return out
+}
+
+// StepCheck compares the logits of the steps of CacheSteps (one row for each step) in the
+// test t: name is the case, tol the tolerance (relative to 1 + |want|).
+//
+// Revisions:
+//   - 2027-01-01 21:21: initial creation (from CheckNoCache and CloseSteps)
+type StepCheck struct {
+	t    *testing.T
+	name string
+	tol  float64
+}
+
+// NoCache compares the logits got of CachedLogits with Forward (no cache) of m on the same
+// tokens, within c.tol, and logs the largest difference.
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation (CheckNoCache)
+//   - 2027-01-01 21:21: a method of StepCheck
+func (c StepCheck) NoCache(m *GPT, got [][]float32) {
+	t := c.t
+	t.Helper()
+
+	var (
+		seq  = CacheSeq(m)
+		n    = 0
+		want = make([][]float32, len(got))
+	)
+
+	for s, part := range CacheSteps() {
+		n += part
+		must.Get(m.Forward(seq[:n], nil, 1, n)).Of(t)
+		want[s] = slices.Clone(m.Logits()[:m.cfg.vocabSize])
+	}
+
+	var worst float64
+
+	for s := range got {
+		for i, w := range want[s] {
+			worst = max(worst, math.Abs(float64(got[s][i]-w))/(1+math.Abs(float64(w))))
+		}
+	}
+
+	t.Logf("%s: the largest difference from Forward %.2e", c.name, worst)
+
+	StepCheck{t, c.name + ", no cache", c.tol}.Close(got, want)
+}
+
+// Close fails c.t if a logit of got and want differs by more than c.tol.
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation (CloseSteps)
+//   - 2027-01-01 21:21: a method of StepCheck
+func (c StepCheck) Close(got, want [][]float32) {
+	c.t.Helper()
+
+	for s := range want {
+		for i, w := range want[s] {
+			if math.Abs(float64(got[s][i]-w)) > c.tol*(1+math.Abs(float64(w))) {
+				c.t.Fatalf("%s, step %d: logit %d %v, want %v",
+					c.name, s, i, got[s][i], w)
+			}
+		}
 	}
 }

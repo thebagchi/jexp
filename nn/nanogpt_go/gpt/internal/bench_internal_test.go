@@ -1167,51 +1167,75 @@ func BenchHalfRows(tb testing.TB) CacheRows {
 	}
 }
 
-// BenchQ8Rows is BenchCacheRows with Q8 rows (the random values of BenchRandom as blocks).
+// BenchQ8Rows is BenchCacheRows with Q8 rows (BenchCacheQRows).
 //
 // Revisions:
 //   - 2026-12-27 06:00: initial creation
 //   - 2026-12-28 16:00: tb for the error of SetRows
+//   - 2027-01-01 21:03: BenchCacheQRows
 func BenchQ8Rows(tb testing.TB) CacheRows {
 	tb.Helper()
 
-	var (
-		n  = BenchT * BenchC
-		hs = BenchC / BenchNH
-		q  = Q8Rows{
-			kq:     make([]byte, n),
-			vq:     make([]byte, n),
-			ks:     make([]float32, n/algo.QBlock8),
-			vs:     make([]float32, n/algo.QBlock8),
-			sums:   make([]int32, hs/algo.QBlock8),
-			keys:   algo.QRows{},
-			values: algo.QRows{},
-			size:   BenchT,
-			hs:     hs,
-		}
-		x    = BenchRandom(BenchC)
-		kern = algo.AllKernels()[0]
-	)
-
-	for j := range BenchT {
-		q.Store(kern, x, x, j)
-	}
-
-	must.OK(tb, SetRows(&q))
-
-	return CacheRows{k: nil, v: nil, kh: nil, vh: nil, q: &q, start: BenchT - 1}
+	return BenchCacheQRows(algo.QKindQ8)(tb)
 }
 
+// BenchCacheQRows gives the function of BenchCacheRows with rows of the kind (the random
+// values of BenchRandom as blocks).
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation (from BenchQ8Rows)
+func BenchCacheQRows(kind algo.QKind) func(testing.TB) CacheRows {
+	return func(tb testing.TB) CacheRows {
+		tb.Helper()
+
+		var (
+			n  = BenchT * BenchC
+			hs = BenchC / BenchNH
+			q  = CacheQRows{
+				kq:     make([]byte, algo.QRowBytes(kind, n)),
+				vq:     make([]byte, algo.QRowBytes(kind, n)),
+				ks:     make([]float32, n/algo.QRowBlock(kind)),
+				vs:     make([]float32, n/algo.QRowBlock(kind)),
+				sums:   make([]int32, hs/algo.QBlock8),
+				keys:   algo.QRows{},
+				values: algo.QRows{},
+				size:   BenchT,
+				hs:     hs,
+				kind:   kind,
+			}
+			x    = BenchRandom(BenchC)
+			kern = algo.AllKernels()[0]
+		)
+
+		must.OK(tb, SetRows(&q))
+
+		for j := range BenchT {
+			q.Store(kern, x, x, j)
+		}
+
+		return CacheRows{k: nil, v: nil, kh: nil, vh: nil, q: &q, start: BenchT - 1}
+	}
+}
+
+// BitsPerByte is the number of bits of a byte, for the bytes of BenchmarkCachedLayers.
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation
+const (
+	BitsPerByte = 8
+)
+
 // BenchmarkCachedLayers is BenchmarkCachedAttention over the KV caches of all BenchLayers
-// layers, one after the other, as in the model: the 21 MB (q8), 38 MB (f16) or 75 MB (f32)
-// of keys and values do not stay in the caches of the CPU, thus the rows come from the
-// memory.
+// layers, one after the other, as in the model: the 3.5 MB (q1), 12 MB (q4), 21 MB (q8),
+// 38 MB (f16) or 75 MB (f32) of keys and values do not stay in the caches of the CPU, thus
+// the rows come from the memory. The bytes of a benchmark leave out the scales.
 //
 // Revisions:
 //   - 2026-12-27 00:30: initial creation
 //   - 2026-12-27 06:00: Q8 rows (q8)
 //   - 2026-12-28 16:00: tb for the Q8 rows
 //   - 2027-01-01 16:04: the rows of a batch in CachedAttention
+//   - 2027-01-01 21:03: Q4 and Q1 rows (q4, q1); the bits of a value
 func BenchmarkCachedLayers(b *testing.B) {
 	var (
 		d   = BenchDims(b)
@@ -1222,13 +1246,15 @@ func BenchmarkCachedLayers(b *testing.B) {
 	d.t = 1
 
 	for _, c := range []struct {
-		name  string
-		rows  func(testing.TB) CacheRows
-		bytes int
+		name string
+		rows func(testing.TB) CacheRows
+		bits int
 	}{
-		{"f32", BenchCacheRows, BytesPerFloat},
-		{"f16", BenchHalfRows, HalfBytes},
-		{"q8", BenchQ8Rows, 1},
+		{"f32", BenchCacheRows, BytesPerFloat * BitsPerByte},
+		{"f16", BenchHalfRows, HalfBytes * BitsPerByte},
+		{"q8", BenchQ8Rows, BitsPerByte},
+		{"q4", BenchCacheQRows(algo.QKindQ4), BitsPerByte / 2},
+		{"q1", BenchCacheQRows(algo.QKindQ1), 1},
 	} {
 		b.Run(c.name, func(b *testing.B) {
 			layers := make([]CacheRows, BenchLayers)
@@ -1236,7 +1262,7 @@ func BenchmarkCachedLayers(b *testing.B) {
 				layers[l] = c.rows(b)
 			}
 
-			b.SetBytes(int64(2 * BenchLayers * BenchT * BenchC * c.bytes))
+			b.SetBytes(int64(2 * BenchLayers * BenchT * BenchC * c.bits / BitsPerByte))
 
 			for b.Loop() {
 				for l, r := range layers {

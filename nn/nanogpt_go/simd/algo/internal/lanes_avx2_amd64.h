@@ -413,5 +413,11 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $64
         m(2, Y2)          \
         m(3, Y3)
 
+// The steps of 64 bytes with two registers of LANE_STEPS128R for each step: the register
+// of step s and of step s + 2 (the two halves of a Q4 block, kvq8.h).
+#define LANE_STEPS64RR(m) \
+        m(0, Y0, Y2)      \
+        m(1, Y1, Y3)
+
 // The end of a kernel: VZEROUPPER after Y registers.
 #define LANE_END           VZEROUPPER

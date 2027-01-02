@@ -678,5 +678,13 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $48
         m(6, X6)          \
         m(7, X7)
 
+// The steps of 64 bytes with two registers of LANE_STEPS128R for each step: the register
+// of step s and of step s + 4 (the two halves of a Q4 block, kvq8.h).
+#define LANE_STEPS64RR(m) \
+        m(0, X0, X4)      \
+        m(1, X1, X5)      \
+        m(2, X2, X6)      \
+        m(3, X3, X7)
+
 // The end of a kernel: nothing for X registers.
 #define LANE_END

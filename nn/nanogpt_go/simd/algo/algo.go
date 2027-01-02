@@ -128,11 +128,13 @@ type QDotArgs = internal.QDotArgs
 //   - 2026-12-22 14:10: integer dot products for Q1_0, and an --int8 table
 type QVector = internal.QVector
 
-// QRows are rows of Q8 blocks one after the other (the keys or the values of one head of
-// a Q8 KV cache), for Kernels.DotRowsQ8 and Kernels.AxpyRowsQ8.
+// QRows are rows of quantized blocks one after the other (the keys or the values of one
+// head of a quantized KV cache): Q8, Q4 or Q1 (QRowBlock, QRowBytes), for Kernels.DotRowsQ,
+// Kernels.AxpyRowsQ and Kernels.EncodeRowQ.
 //
 // Revisions:
 //   - 2026-12-27 06:00: initial creation
+//   - 2027-01-01 21:03: the kinds Q4 and Q1
 type QRows = internal.QRows
 
 // ByteMasks are the classes of TextBlock bytes of a text, one bit for each byte.
@@ -403,4 +405,48 @@ func FloatHalf(f float32) uint16 {
 //   - 2026-12-28 16:00: ErrQuant, not a panic
 func NewQRows(q []byte, scales []float32, n int) (QRows, error) {
 	return internal.NewQRows(q, scales, n)
+}
+
+// NewQRowsOf gives the rows of n values of the kind (QKindQ8, QKindQ4 or QKindQ1) in q and
+// scales: as many rows as q has (QRowBytes for each row, n/QRowBlock scales). It gives
+// ErrQuant for another kind, if n is not a multiple of QRowBlock (1 or more), or if scales
+// is too short.
+//
+// Example:
+//
+//	keys, err := algo.NewQRowsOf(algo.QKindQ4, kq, ks, 64)
+//	if err != nil {
+//		return err
+//	}
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation
+func NewQRowsOf(kind QKind, q []byte, scales []float32, n int) (QRows, error) {
+	return internal.NewQRowsOf(kind, q, scales, n)
+}
+
+// QRowBlock gives the number of values of one scale in QRows of the kind: 32 for Q8 and
+// Q4, 64 for Q1, 0 for another kind.
+//
+// Example:
+//
+//	scales := make([]float32, rows*n/algo.QRowBlock(algo.QKindQ1))
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation
+func QRowBlock(kind QKind) int {
+	return internal.QRowBlock(kind)
+}
+
+// QRowBytes gives the bytes of n values of the kind in QRows: n for Q8, n/2 for Q4, n/8 for
+// Q1.
+//
+// Example:
+//
+//	q := make([]byte, algo.QRowBytes(algo.QKindQ4, rows*n))
+//
+// Revisions:
+//   - 2027-01-01 21:03: initial creation
+func QRowBytes(kind QKind, n int) int {
+	return internal.QRowBytes(kind, n)
 }
