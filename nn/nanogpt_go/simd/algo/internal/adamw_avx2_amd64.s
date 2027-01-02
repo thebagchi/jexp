@@ -4,6 +4,7 @@
 // adamw.h. The Go wrapper gives n as a multiple of 8 and does the rest with SSE and Go.
 
 #include "textflag.h"
+#include "go_asm.h"
 #include "lanes_avx2_amd64.h"
 
 // The uniform values of adamw.h (Y8..Y15).
@@ -29,14 +30,14 @@
 // AdamWAVX2Asm: the AdamW step of len(a.p) values, a multiple of 8.
 TEXT ·AdamWAVX2Asm(SB), NOSPLIT, $0-8
         MOVQ    a+0(FP), AX
-        MOVQ    ADAM_P(AX), DI
-        MOVQ    ADAM_N(AX), CX
-        MOVQ    ADAM_G(AX), SI
-        MOVQ    ADAM_M(AX), DX
-        MOVQ    ADAM_V(AX), BX
+        MOVQ    AdamArgs_p(AX), DI
+        MOVQ    AdamArgs_p+8(AX), CX
+        MOVQ    AdamArgs_g(AX), SI
+        MOVQ    AdamArgs_m(AX), DX
+        MOVQ    AdamArgs_v(AX), BX
         SHRQ    $3, CX
         JZ      done
-        ADDQ    $ADAM_U, AX
+        ADDQ    $AdamArgs_u, AX
         LOAD_ADAM_UNIFORMS(AX)
 
 loop:

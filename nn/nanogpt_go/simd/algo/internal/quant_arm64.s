@@ -1,7 +1,8 @@
 //go:build arm64 && !purego
 
 // The NEON kernels of quant_arm64.go: dot4 with 4 rows of a quantized matrix (quant.go).
-// The weights of a block become float32 (SSHLL, SCVTF); the block sum of each row is
+// The weights of a block become float32 (the widen variants: SSHLL, SCVTF; the TBL variants
+// at the end of the file: TBL, SCVTF with fraction bits); the block sum of each row is
 // multiplied with the scale of the block and added to the row sum.
 //
 // The registers: R0 the arguments (QDotArgs), R1 R8 R9 R10 q of rows 0..3, R2 the bytes of
@@ -9,6 +10,7 @@
 // R5 x, R6 the blocks, R7 sums. V24..V27 are the sums of the 4 rows.
 
 #include "textflag.h"
+#include "go_asm.h"
 #include "lanes_arm64.h"
 
 // The bit masks of the 8 values of one byte of Q1: bits 0..3 in V30, bits 4..7 in V31.
@@ -24,25 +26,25 @@ GLOBL q1bitsarm<>(SB), RODATA|NOPTR, $32
 
 // QSTART reads the arguments, sets the row pointers and sets the row sums to zero; R6
 // gets len(x) / block.
-#define QSTART(BLOCKSHIFT)            \
-        MOVD    a+0(FP), R0           \
-        MOVD    0(R0), R1             \
-        MOVD    24(R0), R2            \
-        MOVD    32(R0), R3            \
-        MOVD    56(R0), R5            \
-        MOVD    64(R0), R6            \
-        MOVD    80(R0), R7            \
-        LSR     $(BLOCKSHIFT), R6, R6 \
-        ADD     R2, R1, R8            \
-        ADD     R2, R8, R9            \
-        ADD     R2, R9, R10           \
-        LSL     $2, R6, R4            \
-        ADD     R4, R3, R11           \
-        ADD     R4, R11, R12          \
-        ADD     R4, R12, R13          \
-        F_ZERO(V24)                   \
-        F_ZERO(V25)                   \
-        F_ZERO(V26)                   \
+#define QSTART(BLOCKSHIFT)                \
+        MOVD    a+0(FP), R0               \
+        MOVD    QDotArgs_q(R0), R1        \
+        MOVD    QDotArgs_rowBytes(R0), R2 \
+        MOVD    QDotArgs_scales(R0), R3   \
+        MOVD    QDotArgs_x(R0), R5        \
+        MOVD    QDotArgs_x+8(R0), R6      \
+        MOVD    QDotArgs_sums(R0), R7     \
+        LSR     $(BLOCKSHIFT), R6, R6     \
+        ADD     R2, R1, R8                \
+        ADD     R2, R8, R9                \
+        ADD     R2, R9, R10               \
+        LSL     $2, R6, R4                \
+        ADD     R4, R3, R11               \
+        ADD     R4, R11, R12              \
+        ADD     R4, R12, R13              \
+        F_ZERO(V24)                       \
+        F_ZERO(V25)                       \
+        F_ZERO(V26)                       \
         F_ZERO(V27)
 
 // QEND adds the 4 lanes of each row sum and writes the 4 sums.
@@ -108,8 +110,8 @@ GLOBL q1bitsarm<>(SB), RODATA|NOPTR, $32
         F_UNIFORM(V5, SPTR)          \
         F_FMA(ACC, POSA, V5)
 
-// func Dot4Q8NEONAsm(a *QDotArgs)
-TEXT ·Dot4Q8NEONAsm(SB), NOSPLIT, $0-8
+// func Dot4Q8WidenNEONAsm(a *QDotArgs)
+TEXT ·Dot4Q8WidenNEONAsm(SB), NOSPLIT, $0-8
         QSTART(5)
 
 q8loop:
@@ -129,8 +131,8 @@ q8loop:
         QEND
         RET
 
-// func Dot4Q4NEONAsm(a *QDotArgs)
-TEXT ·Dot4Q4NEONAsm(SB), NOSPLIT, $0-8
+// func Dot4Q4WidenNEONAsm(a *QDotArgs)
+TEXT ·Dot4Q4WidenNEONAsm(SB), NOSPLIT, $0-8
         QSTART(5)
         MOVD    $15, R14
         NEON_VDUPQ_N_U8(V31, R14)
@@ -217,26 +219,26 @@ q1byte:
 
 // QINTSTART is QSTART for the integer kernels: R5 gets xq, R14 xs, R6 the number of
 // blocks of a row, len(xq) >> SHIFT (5 for blocks of 32 values, 7 for 128).
-#define QINTSTART(SHIFT)       \
-        MOVD    a+0(FP), R0    \
-        MOVD    0(R0), R1      \
-        MOVD    24(R0), R2     \
-        MOVD    32(R0), R3     \
-        MOVD    96(R0), R5     \
-        MOVD    104(R0), R6    \
-        MOVD    120(R0), R14   \
-        MOVD    80(R0), R7     \
-        LSR     $SHIFT, R6, R6 \
-        ADD     R2, R1, R8     \
-        ADD     R2, R8, R9     \
-        ADD     R2, R9, R10    \
-        LSL     $2, R6, R4     \
-        ADD     R4, R3, R11    \
-        ADD     R4, R11, R12   \
-        ADD     R4, R12, R13   \
-        F_ZERO(V24)            \
-        F_ZERO(V25)            \
-        F_ZERO(V26)            \
+#define QINTSTART(SHIFT)                  \
+        MOVD    a+0(FP), R0               \
+        MOVD    QDotArgs_q(R0), R1        \
+        MOVD    QDotArgs_rowBytes(R0), R2 \
+        MOVD    QDotArgs_scales(R0), R3   \
+        MOVD    QDotArgs_xq(R0), R5       \
+        MOVD    QDotArgs_xq+8(R0), R6     \
+        MOVD    QDotArgs_xs(R0), R14      \
+        MOVD    QDotArgs_sums(R0), R7     \
+        LSR     $SHIFT, R6, R6            \
+        ADD     R2, R1, R8                \
+        ADD     R2, R8, R9                \
+        ADD     R2, R9, R10               \
+        LSL     $2, R6, R4                \
+        ADD     R4, R3, R11               \
+        ADD     R4, R11, R12              \
+        ADD     R4, R12, R13              \
+        F_ZERO(V24)                       \
+        F_ZERO(V25)                       \
+        F_ZERO(V26)                       \
         F_ZERO(V27)
 
 // QINTX loads the 32 int8 values of a block of x into V0 V1 and its scale into V2.
@@ -371,12 +373,12 @@ i4loop:
 // func Dot4IntQ4PackedNEONAsm(a *QDotArgs)
 TEXT ·Dot4IntQ4PackedNEONAsm(SB), NOSPLIT, $0-8
         MOVD    a+0(FP), R0
-        MOVD    0(R0), R1
-        MOVD    32(R0), R3
-        MOVD    96(R0), R5
-        MOVD    104(R0), R6
-        MOVD    120(R0), R14
-        MOVD    80(R0), R7
+        MOVD    QDotArgs_q(R0), R1
+        MOVD    QDotArgs_scales(R0), R3
+        MOVD    QDotArgs_xq(R0), R5
+        MOVD    QDotArgs_xq+8(R0), R6
+        MOVD    QDotArgs_xs(R0), R14
+        MOVD    QDotArgs_sums(R0), R7
         LSR     $5, R6, R6
         MOVD    $240, R15
         NEON_VDUPQ_N_U8(V30, R15)
@@ -422,12 +424,12 @@ p4loop:
 // func Dot4IntQ8PackedNEONAsm(a *QDotArgs)
 TEXT ·Dot4IntQ8PackedNEONAsm(SB), NOSPLIT, $0-8
         MOVD    a+0(FP), R0
-        MOVD    0(R0), R1
-        MOVD    32(R0), R3
-        MOVD    96(R0), R5
-        MOVD    104(R0), R6
-        MOVD    120(R0), R14
-        MOVD    80(R0), R7
+        MOVD    QDotArgs_q(R0), R1
+        MOVD    QDotArgs_scales(R0), R3
+        MOVD    QDotArgs_xq(R0), R5
+        MOVD    QDotArgs_xq+8(R0), R6
+        MOVD    QDotArgs_xs(R0), R14
+        MOVD    QDotArgs_sums(R0), R7
         LSR     $5, R6, R6
         F_ZERO(V24)
 
@@ -528,7 +530,7 @@ TEXT ·Dot4IntQ1NEONAsm(SB), NOSPLIT, $0-8
         VMOV    R15, V28.D[0]
         MOVD    $0x0303030303030303, R15
         VMOV    R15, V28.D[1]
-        MOVD    152(R0), R15
+        MOVD    QDotArgs_xsums(R0), R15
 
 i1loop:
         VLD1.P  16(R1), [V4.B16]
@@ -568,7 +570,7 @@ TEXT ·Dot4RowsQ1NEONAsm(SB), NOSPLIT, $0-8
         VMOV    R15, V28.D[0]
         MOVD    $0x0303030303030303, R15
         VMOV    R15, V28.D[1]
-        MOVD    152(R0), R15
+        MOVD    QDotArgs_xsums(R0), R15
 
 r1loop:
         VLD1.P  8(R1), [V4.B8]
@@ -619,8 +621,8 @@ r1loop:
 #define DEC16A(S) DEC16(S, V20, V21, V16, V17, V18, V19)
 #define DEC16B(S) DEC16(S, V26, V27, V22, V23, V24, V25)
 
-// func DecodeQ8NEONAsm(y []float32, q []byte, scales []float32)
-TEXT ·DecodeQ8NEONAsm(SB), NOSPLIT, $0-72
+// func DecodeQ8WidenNEONAsm(y []float32, q []byte, scales []float32)
+TEXT ·DecodeQ8WidenNEONAsm(SB), NOSPLIT, $0-72
         MOVD    y+0(FP), R0
         MOVD    q+24(FP), R1
         MOVD    scales+48(FP), R2
@@ -635,8 +637,8 @@ d8loop:
         BNE     d8loop
         RET
 
-// func DecodeQ4NEONAsm(y []float32, q []byte, scales []float32)
-TEXT ·DecodeQ4NEONAsm(SB), NOSPLIT, $0-72
+// func DecodeQ4WidenNEONAsm(y []float32, q []byte, scales []float32)
+TEXT ·DecodeQ4WidenNEONAsm(SB), NOSPLIT, $0-72
         MOVD    y+0(FP), R0
         MOVD    q+24(FP), R1
         MOVD    scales+48(FP), R2
@@ -654,4 +656,174 @@ d4loop:
         DEC16B(V1)
         SUBS    $1, R3, R3
         BNE     d4loop
+        RET
+
+// The TBL variants of the float dot4 and decode kernels of Q8 and Q4. TBL puts each int8
+// value into the top byte of an int32 lane (the other bytes 0: index 0xff), and SCVTF with
+// 24 fraction bits gives the value as float32: 4 TBL in place of 6 SSHLL for 16 values.
+// For Q4, XOR 0x88 makes each 4-bit value v + 8 into v with the sign bit 3; SHL 4 (the low
+// 4 bits) and AND 0xf0 (the high 4 bits) give 16 v as int8, thus TBL and SCVTF with 28
+// fraction bits give v: no subtraction of 8. The float32 values are the same as those of
+// the widen variants, and the products and sums are in the same order: the same bits.
+//
+// The registers: as the widen variants; V12..V15 the TBL indices of lanes 0..3, 4..7,
+// 8..11 and 12..15 (qtblarm<>); Q4: V9 0x88 and V31 0xf0 in each byte.
+
+// The TBL indices: lane j of index register g takes byte 4g + j into its top byte.
+DATA qtblarm<>+0(SB)/8, $0x01ffffff00ffffff
+DATA qtblarm<>+8(SB)/8, $0x03ffffff02ffffff
+DATA qtblarm<>+16(SB)/8, $0x05ffffff04ffffff
+DATA qtblarm<>+24(SB)/8, $0x07ffffff06ffffff
+DATA qtblarm<>+32(SB)/8, $0x09ffffff08ffffff
+DATA qtblarm<>+40(SB)/8, $0x0bffffff0affffff
+DATA qtblarm<>+48(SB)/8, $0x0dffffff0cffffff
+DATA qtblarm<>+56(SB)/8, $0x0fffffff0effffff
+GLOBL qtblarm<>(SB), RODATA|NOPTR, $64
+
+// QTBLIDX loads the TBL indices into V12..V15.
+#define QTBLIDX                                             \
+        MOVD    $qtblarm<>(SB), R15                         \
+        VLD1    (R15), [V12.B16, V13.B16, V14.B16, V15.B16]
+
+// QTBL4 sets F0..F3 (numbers N0..N3) to the 16 int8 values of S (the top byte of each
+// lane, QTBLIDX) as float32, with FB fraction bits: 24, or 28 for 16 v.
+#define QTBL4(S, F0, F1, F2, F3, N0, N1, N2, N3, FB) \
+        NEON_VQTBL1Q_S8(F0, S, V12)                  \
+        NEON_VQTBL1Q_S8(F1, S, V13)                  \
+        NEON_VQTBL1Q_S8(F2, S, V14)                  \
+        NEON_VQTBL1Q_S8(F3, S, V15)                  \
+        NEON_VCVTQ_N_F32_S32(N0, N0, FB)             \
+        NEON_VCVTQ_N_F32_S32(N1, N1, FB)             \
+        NEON_VCVTQ_N_F32_S32(N2, N2, FB)             \
+        NEON_VCVTQ_N_F32_S32(N3, N3, FB)
+
+// QBLOCKT is QBLOCK with TBL: the block in V16 (values 0..15) and V17 (values 16..31),
+// FB the fraction bits.
+#define QBLOCKT(SPTR, ACC, FB)                             \
+        F_ZERO(V28)                                        \
+        F_ZERO(V29)                                        \
+        QTBL4(V16, V18, V19, V20, V21, 18, 19, 20, 21, FB) \
+        F_FMA(V28, V18, V0)                                \
+        F_FMA(V29, V19, V1)                                \
+        F_FMA(V28, V20, V2)                                \
+        F_FMA(V29, V21, V3)                                \
+        QTBL4(V17, V18, V19, V20, V21, 18, 19, 20, 21, FB) \
+        F_FMA(V28, V18, V4)                                \
+        F_FMA(V29, V19, V5)                                \
+        F_FMA(V28, V20, V6)                                \
+        F_FMA(V29, V21, V7)                                \
+        F_ADD(V28, V28, V29)                               \
+        F_UNIFORM(V30, SPTR)                               \
+        F_FMA(ACC, V28, V30)
+
+// Q4T splits the 16 bytes of a Q4 block in LO: 16 v of the low 4 bits to LO, of the high
+// 4 bits to HI (V9 0x88, V31 0xf0).
+#define Q4T(LO, HI)                \
+        NEON_VEORQ_U8(LO, LO, V9)  \
+        NEON_VANDQ_U8(HI, LO, V31) \
+        NEON_VSHLQ_N_U8(LO, LO, 4)
+
+// Q4TCONST sets V9 to 0x88 and V31 to 0xf0 in each byte.
+#define Q4TCONST                  \
+        MOVD    $0x88, R14        \
+        NEON_VDUPQ_N_U8(V9, R14)  \
+        MOVD    $0xf0, R14        \
+        NEON_VDUPQ_N_U8(V31, R14)
+
+// func Dot4Q8TBLNEONAsm(a *QDotArgs)
+TEXT ·Dot4Q8TBLNEONAsm(SB), NOSPLIT, $0-8
+        QSTART(5)
+        QTBLIDX
+
+q8tloop:
+        VLD1.P  64(R5), [V0.S4, V1.S4, V2.S4, V3.S4]
+        VLD1.P  64(R5), [V4.S4, V5.S4, V6.S4, V7.S4]
+        VLD1.P  32(R1), [V16.B16, V17.B16]
+        QBLOCKT(R3, V24, 24)
+        VLD1.P  32(R8), [V16.B16, V17.B16]
+        QBLOCKT(R11, V25, 24)
+        VLD1.P  32(R9), [V16.B16, V17.B16]
+        QBLOCKT(R12, V26, 24)
+        VLD1.P  32(R10), [V16.B16, V17.B16]
+        QBLOCKT(R13, V27, 24)
+        SUBS    $1, R6, R6
+        BNE     q8tloop
+
+        QEND
+        RET
+
+// func Dot4Q4TBLNEONAsm(a *QDotArgs)
+TEXT ·Dot4Q4TBLNEONAsm(SB), NOSPLIT, $0-8
+        QSTART(5)
+        QTBLIDX
+        Q4TCONST
+
+q4tloop:
+        VLD1.P  64(R5), [V0.S4, V1.S4, V2.S4, V3.S4]
+        VLD1.P  64(R5), [V4.S4, V5.S4, V6.S4, V7.S4]
+        VLD1.P  16(R1), [V16.B16]
+        Q4T(V16, V17)
+        QBLOCKT(R3, V24, 28)
+        VLD1.P  16(R8), [V16.B16]
+        Q4T(V16, V17)
+        QBLOCKT(R11, V25, 28)
+        VLD1.P  16(R9), [V16.B16]
+        Q4T(V16, V17)
+        QBLOCKT(R12, V26, 28)
+        VLD1.P  16(R10), [V16.B16]
+        Q4T(V16, V17)
+        QBLOCKT(R13, V27, 28)
+        SUBS    $1, R6, R6
+        BNE     q4tloop
+
+        QEND
+        RET
+
+// DEC16T is DEC16 with TBL (QTBL4, FB fraction bits).
+#define DEC16T(S, F0, F1, F2, F3, N0, N1, N2, N3, FB) \
+        QTBL4(S, F0, F1, F2, F3, N0, N1, N2, N3, FB)  \
+        F_MUL(F0, F0, V2)                             \
+        F_MUL(F1, F1, V2)                             \
+        F_MUL(F2, F2, V2)                             \
+        F_MUL(F3, F3, V2)                             \
+        VST1.P  [F0.S4, F1.S4, F2.S4, F3.S4], 64(R0)
+
+// DEC16TA and DEC16TB are DEC16T with two sets of registers.
+#define DEC16TA(S, FB) DEC16T(S, V16, V17, V18, V19, 16, 17, 18, 19, FB)
+#define DEC16TB(S, FB) DEC16T(S, V22, V23, V24, V25, 22, 23, 24, 25, FB)
+
+// func DecodeQ8TBLNEONAsm(y []float32, q []byte, scales []float32)
+TEXT ·DecodeQ8TBLNEONAsm(SB), NOSPLIT, $0-72
+        MOVD    y+0(FP), R0
+        MOVD    q+24(FP), R1
+        MOVD    scales+48(FP), R2
+        MOVD    scales_len+56(FP), R3
+        QTBLIDX
+
+d8tloop:
+        F_UNIFORM(V2, R2)
+        VLD1.P  32(R1), [V0.B16, V1.B16]
+        DEC16TA(V0, 24)
+        DEC16TB(V1, 24)
+        SUBS    $1, R3, R3
+        BNE     d8tloop
+        RET
+
+// func DecodeQ4TBLNEONAsm(y []float32, q []byte, scales []float32)
+TEXT ·DecodeQ4TBLNEONAsm(SB), NOSPLIT, $0-72
+        MOVD    y+0(FP), R0
+        MOVD    q+24(FP), R1
+        MOVD    scales+48(FP), R2
+        MOVD    scales_len+56(FP), R3
+        QTBLIDX
+        Q4TCONST
+
+d4tloop:
+        F_UNIFORM(V2, R2)
+        VLD1.P  16(R1), [V0.B16]
+        Q4T(V0, V1)
+        DEC16TA(V0, 28)
+        DEC16TB(V1, 28)
+        SUBS    $1, R3, R3
+        BNE     d4tloop
         RET

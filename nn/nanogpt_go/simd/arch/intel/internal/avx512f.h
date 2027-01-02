@@ -1389,7 +1389,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512F_MM256_MASK_ADD_EPI32(src, k, a, b) VPADDD a, b, k, src
+#define AVX512F_MM256_MASK_ADD_EPI32(src, k, a, b) VPADDD b, a, k, src
 
 
 // _mm256_maskz_add_epi32
@@ -1400,7 +1400,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512F_MM256_MASKZ_ADD_EPI32(dst, k, a, b) VPADDD.Z a, b, k, dst
+#define AVX512F_MM256_MASKZ_ADD_EPI32(dst, k, a, b) VPADDD.Z b, a, k, dst
 
 
 // _mm_mask_add_epi32
@@ -1411,7 +1411,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512F_MM_MASK_ADD_EPI32(src, k, a, b) VPADDD a, b, k, src
+#define AVX512F_MM_MASK_ADD_EPI32(src, k, a, b) VPADDD b, a, k, src
 
 
 // _mm_maskz_add_epi32
@@ -1422,7 +1422,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512F_MM_MASKZ_ADD_EPI32(dst, k, a, b) VPADDD.Z a, b, k, dst
+#define AVX512F_MM_MASKZ_ADD_EPI32(dst, k, a, b) VPADDD.Z b, a, k, dst
 
 
 // _mm256_mask_add_epi64
@@ -1477,7 +1477,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512F_MM256_MASK_MAX_EPI32(src, k, a, b) VPMAXSD a, b, k, src
+#define AVX512F_MM256_MASK_MAX_EPI32(src, k, a, b) VPMAXSD b, a, k, src
 
 
 // _mm256_maskz_max_epi32
@@ -1488,7 +1488,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512F_MM256_MASKZ_MAX_EPI32(dst, k, a, b) VPMAXSD.Z a, b, k, dst
+#define AVX512F_MM256_MASKZ_MAX_EPI32(dst, k, a, b) VPMAXSD.Z b, a, k, dst
 
 
 // _mm_mask_max_epi32
@@ -1499,7 +1499,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512F_MM_MASK_MAX_EPI32(src, k, a, b) VPMAXSD a, b, k, src
+#define AVX512F_MM_MASK_MAX_EPI32(src, k, a, b) VPMAXSD b, a, k, src
 
 
 // _mm_maskz_max_epi32
@@ -1510,7 +1510,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512F_MM_MASKZ_MAX_EPI32(dst, k, a, b) VPMAXSD.Z a, b, k, dst
+#define AVX512F_MM_MASKZ_MAX_EPI32(dst, k, a, b) VPMAXSD.Z b, a, k, dst
 
 
 // _mm256_mask_max_epi64
@@ -1585,7 +1585,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512F_MM256_MASK_MAX_EPU32(src, k, a, b) VPMAXUD a, b, k, src
+#define AVX512F_MM256_MASK_MAX_EPU32(src, k, a, b) VPMAXUD b, a, k, src
 
 
 // _mm256_maskz_max_epu32
@@ -1596,7 +1596,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512F_MM256_MASKZ_MAX_EPU32(dst, k, a, b) VPMAXUD.Z a, b, k, dst
+#define AVX512F_MM256_MASKZ_MAX_EPU32(dst, k, a, b) VPMAXUD.Z b, a, k, dst
 
 
 // _mm_mask_max_epu32
@@ -1607,7 +1607,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512F_MM_MASK_MAX_EPU32(src, k, a, b) VPMAXUD a, b, k, src
+#define AVX512F_MM_MASK_MAX_EPU32(src, k, a, b) VPMAXUD b, a, k, src
 
 
 // _mm_maskz_max_epu32
@@ -1618,7 +1618,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512F_MM_MASKZ_MAX_EPU32(dst, k, a, b) VPMAXUD.Z a, b, k, dst
+#define AVX512F_MM_MASKZ_MAX_EPU32(dst, k, a, b) VPMAXUD.Z b, a, k, dst
 
 
 // _mm256_mask_max_epu64
@@ -1693,7 +1693,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512F_MM256_MASK_MIN_EPI32(src, k, a, b) VPMINSD a, b, k, src
+#define AVX512F_MM256_MASK_MIN_EPI32(src, k, a, b) VPMINSD b, a, k, src
 
 
 // _mm256_maskz_min_epi32
@@ -1704,7 +1704,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512F_MM256_MASKZ_MIN_EPI32(dst, k, a, b) VPMINSD.Z a, b, k, dst
+#define AVX512F_MM256_MASKZ_MIN_EPI32(dst, k, a, b) VPMINSD.Z b, a, k, dst
 
 
 // _mm_mask_min_epi32
@@ -1715,7 +1715,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512F_MM_MASK_MIN_EPI32(src, k, a, b) VPMINSD a, b, k, src
+#define AVX512F_MM_MASK_MIN_EPI32(src, k, a, b) VPMINSD b, a, k, src
 
 
 // _mm_maskz_min_epi32
@@ -1726,7 +1726,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512F_MM_MASKZ_MIN_EPI32(dst, k, a, b) VPMINSD.Z a, b, k, dst
+#define AVX512F_MM_MASKZ_MIN_EPI32(dst, k, a, b) VPMINSD.Z b, a, k, dst
 
 
 // _mm256_mask_min_epi64
@@ -1801,7 +1801,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512F_MM256_MASK_MIN_EPU32(src, k, a, b) VPMINUD a, b, k, src
+#define AVX512F_MM256_MASK_MIN_EPU32(src, k, a, b) VPMINUD b, a, k, src
 
 
 // _mm256_maskz_min_epu32
@@ -1812,7 +1812,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512F_MM256_MASKZ_MIN_EPU32(dst, k, a, b) VPMINUD.Z a, b, k, dst
+#define AVX512F_MM256_MASKZ_MIN_EPU32(dst, k, a, b) VPMINUD.Z b, a, k, dst
 
 
 // _mm_mask_min_epu32
@@ -1823,7 +1823,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512F_MM_MASK_MIN_EPU32(src, k, a, b) VPMINUD a, b, k, src
+#define AVX512F_MM_MASK_MIN_EPU32(src, k, a, b) VPMINUD b, a, k, src
 
 
 // _mm_maskz_min_epu32
@@ -1834,7 +1834,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512F_MM_MASKZ_MIN_EPU32(dst, k, a, b) VPMINUD.Z a, b, k, dst
+#define AVX512F_MM_MASKZ_MIN_EPU32(dst, k, a, b) VPMINUD.Z b, a, k, dst
 
 
 // _mm256_mask_min_epu64
@@ -1953,7 +1953,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512F_MM256_MASK_MULLO_EPI32(src, k, a, b) VPMULLD a, b, k, src
+#define AVX512F_MM256_MASK_MULLO_EPI32(src, k, a, b) VPMULLD b, a, k, src
 
 
 // _mm256_maskz_mullo_epi32
@@ -1964,7 +1964,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512F_MM256_MASKZ_MULLO_EPI32(dst, k, a, b) VPMULLD.Z a, b, k, dst
+#define AVX512F_MM256_MASKZ_MULLO_EPI32(dst, k, a, b) VPMULLD.Z b, a, k, dst
 
 
 // _mm_mask_mullo_epi32
@@ -1975,7 +1975,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512F_MM_MASK_MULLO_EPI32(src, k, a, b) VPMULLD a, b, k, src
+#define AVX512F_MM_MASK_MULLO_EPI32(src, k, a, b) VPMULLD b, a, k, src
 
 
 // _mm_maskz_mullo_epi32
@@ -1986,7 +1986,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512F_MM_MASKZ_MULLO_EPI32(dst, k, a, b) VPMULLD.Z a, b, k, dst
+#define AVX512F_MM_MASKZ_MULLO_EPI32(dst, k, a, b) VPMULLD.Z b, a, k, dst
 
 
 // _mm256_mask_mul_epu32
@@ -10880,7 +10880,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512F_MM256_MASK_AND_EPI32(src, k, a, b) VPANDD a, b, k, src
+#define AVX512F_MM256_MASK_AND_EPI32(src, k, a, b) VPANDD b, a, k, src
 
 
 // _mm256_maskz_and_epi32
@@ -10891,7 +10891,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512F_MM256_MASKZ_AND_EPI32(dst, k, a, b) VPANDD.Z a, b, k, dst
+#define AVX512F_MM256_MASKZ_AND_EPI32(dst, k, a, b) VPANDD.Z b, a, k, dst
 
 
 // _mm_mask_and_epi32
@@ -10902,7 +10902,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512F_MM_MASK_AND_EPI32(src, k, a, b) VPANDD a, b, k, src
+#define AVX512F_MM_MASK_AND_EPI32(src, k, a, b) VPANDD b, a, k, src
 
 
 // _mm_maskz_and_epi32
@@ -10913,7 +10913,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512F_MM_MASKZ_AND_EPI32(dst, k, a, b) VPANDD.Z a, b, k, dst
+#define AVX512F_MM_MASKZ_AND_EPI32(dst, k, a, b) VPANDD.Z b, a, k, dst
 
 
 // _mm256_mask_andnot_epi32
@@ -11056,7 +11056,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512F_MM256_MASK_OR_EPI32(src, k, a, b) VPORD a, b, k, src
+#define AVX512F_MM256_MASK_OR_EPI32(src, k, a, b) VPORD b, a, k, src
 
 
 // _mm256_maskz_or_epi32
@@ -11067,7 +11067,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512F_MM256_MASKZ_OR_EPI32(dst, k, a, b) VPORD.Z a, b, k, dst
+#define AVX512F_MM256_MASKZ_OR_EPI32(dst, k, a, b) VPORD.Z b, a, k, dst
 
 
 // _mm_mask_or_epi32
@@ -11078,7 +11078,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512F_MM_MASK_OR_EPI32(src, k, a, b) VPORD a, b, k, src
+#define AVX512F_MM_MASK_OR_EPI32(src, k, a, b) VPORD b, a, k, src
 
 
 // _mm_maskz_or_epi32
@@ -11089,7 +11089,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512F_MM_MASKZ_OR_EPI32(dst, k, a, b) VPORD.Z a, b, k, dst
+#define AVX512F_MM_MASKZ_OR_EPI32(dst, k, a, b) VPORD.Z b, a, k, dst
 
 
 // _mm256_mask_or_epi64
@@ -11284,7 +11284,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512F_MM256_MASK_XOR_EPI32(src, k, a, b) VPXORD a, b, k, src
+#define AVX512F_MM256_MASK_XOR_EPI32(src, k, a, b) VPXORD b, a, k, src
 
 
 // _mm256_maskz_xor_epi32
@@ -11295,7 +11295,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512F_MM256_MASKZ_XOR_EPI32(dst, k, a, b) VPXORD.Z a, b, k, dst
+#define AVX512F_MM256_MASKZ_XOR_EPI32(dst, k, a, b) VPXORD.Z b, a, k, dst
 
 
 // _mm_mask_xor_epi32
@@ -11306,7 +11306,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512F_MM_MASK_XOR_EPI32(src, k, a, b) VPXORD a, b, k, src
+#define AVX512F_MM_MASK_XOR_EPI32(src, k, a, b) VPXORD b, a, k, src
 
 
 // _mm_maskz_xor_epi32
@@ -11317,7 +11317,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512F_MM_MASKZ_XOR_EPI32(dst, k, a, b) VPXORD.Z a, b, k, dst
+#define AVX512F_MM_MASKZ_XOR_EPI32(dst, k, a, b) VPXORD.Z b, a, k, dst
 
 
 // _mm256_mask_xor_epi64
@@ -13016,7 +13016,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MASKZ_MULLO_EPI32(dst, k, a, b) VPMULLD.Z a, b, k, dst
+#define AVX512F_MM512_MASKZ_MULLO_EPI32(dst, k, a, b) VPMULLD.Z b, a, k, dst
 
 
 // _mm512_maskz_add_pd
@@ -14947,7 +14947,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MASKZ_ADD_EPI32(dst, k, a, b) VPADDD.Z a, b, k, dst
+#define AVX512F_MM512_MASKZ_ADD_EPI32(dst, k, a, b) VPADDD.Z b, a, k, dst
 
 
 // _mm512_add_epi64
@@ -15629,7 +15629,7 @@
         VPMULUDQ b, a, t2                            \
         VPMULUDQ a, t1, a                            \
         VPMULUDQ b, t0, b                            \
-        VPADDQ a, b, b                               \
+        VPADDQ b, a, b                               \
         VPSLLQ $32, b, b                             \
         VPADDQ b, t2, a
 
@@ -15651,7 +15651,7 @@
         VPMULUDQ b, a, t2                                         \
         VPMULUDQ b, t0, b                                         \
         VPMULUDQ a, t1, a                                         \
-        VPADDQ a, b, b                                            \
+        VPADDQ b, a, b                                            \
         VPSLLQ $32, b, b                                          \
         VPADDQ b, t2, k, src
 
@@ -23008,7 +23008,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MASKZ_MAX_EPI32(dst, k, a, b) VPMAXSD.Z a, b, k, dst
+#define AVX512F_MM512_MASKZ_MAX_EPI32(dst, k, a, b) VPMAXSD.Z b, a, k, dst
 
 
 // _mm512_mask_max_epi64
@@ -23051,7 +23051,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MASKZ_MAX_EPU32(dst, k, a, b) VPMAXUD.Z a, b, k, dst
+#define AVX512F_MM512_MASKZ_MAX_EPU32(dst, k, a, b) VPMAXUD.Z b, a, k, dst
 
 
 // _mm512_mask_max_epu64
@@ -23094,7 +23094,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MASKZ_MIN_EPI32(dst, k, a, b) VPMINSD.Z a, b, k, dst
+#define AVX512F_MM512_MASKZ_MIN_EPI32(dst, k, a, b) VPMINSD.Z b, a, k, dst
 
 
 // _mm512_mask_min_epi64
@@ -23137,7 +23137,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MASKZ_MIN_EPU32(dst, k, a, b) VPMINUD.Z a, b, k, dst
+#define AVX512F_MM512_MASKZ_MIN_EPU32(dst, k, a, b) VPMINUD.Z b, a, k, dst
 
 
 // _mm512_mask_min_epu64
@@ -23322,7 +23322,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MASKZ_AND_EPI32(dst, k, a, b) VPANDD.Z a, b, k, dst
+#define AVX512F_MM512_MASKZ_AND_EPI32(dst, k, a, b) VPANDD.Z b, a, k, dst
 
 
 // _mm512_maskz_andnot_epi32
@@ -23366,7 +23366,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MASKZ_OR_EPI32(dst, k, a, b) VPORD.Z a, b, k, dst
+#define AVX512F_MM512_MASKZ_OR_EPI32(dst, k, a, b) VPORD.Z b, a, k, dst
 
 
 // _mm512_maskz_or_epi64
@@ -23521,7 +23521,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MASKZ_XOR_EPI32(dst, k, a, b) VPXORD.Z a, b, k, dst
+#define AVX512F_MM512_MASKZ_XOR_EPI32(dst, k, a, b) VPXORD.Z b, a, k, dst
 
 
 // _mm512_maskz_xor_epi64
@@ -25974,7 +25974,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MASK_ADD_EPI32(src, k, a, b) VPADDD a, b, k, src
+#define AVX512F_MM512_MASK_ADD_EPI32(src, k, a, b) VPADDD b, a, k, src
 
 
 // _mm512_mask_mullo_epi32
@@ -25985,7 +25985,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MASK_MULLO_EPI32(src, k, a, b) VPMULLD a, b, k, src
+#define AVX512F_MM512_MASK_MULLO_EPI32(src, k, a, b) VPMULLD b, a, k, src
 
 
 // _mm512_mullo_epi32
@@ -27876,7 +27876,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MASK_OR_EPI32(src, k, a, b) VPORD a, b, k, src
+#define AVX512F_MM512_MASK_OR_EPI32(src, k, a, b) VPORD b, a, k, src
 
 
 // _mm512_or_epi32
@@ -27949,7 +27949,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MASK_XOR_EPI32(src, k, a, b) VPXORD a, b, k, src
+#define AVX512F_MM512_MASK_XOR_EPI32(src, k, a, b) VPXORD b, a, k, src
 
 
 // _mm512_xor_epi32
@@ -28191,7 +28191,7 @@
 //      k: a K register
 //      v2: a Z register
 //      v3: a Z register
-#define AVX512F_MM512_MASK_AND_EPI32(src, k, v2, v3) VPANDD v2, v3, k, src
+#define AVX512F_MM512_MASK_AND_EPI32(src, k, v2, v3) VPANDD v3, v2, k, src
 
 
 // _mm512_mask_max_epi32
@@ -28202,7 +28202,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MASK_MAX_EPI32(src, k, a, b) VPMAXSD a, b, k, src
+#define AVX512F_MM512_MASK_MAX_EPI32(src, k, a, b) VPMAXSD b, a, k, src
 
 
 // _mm512_max_epi32
@@ -28212,7 +28212,7 @@
 //      dst: a Z register; it gets the result
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MAX_EPI32(dst, a, b) VPMAXSD a, b, dst
+#define AVX512F_MM512_MAX_EPI32(dst, a, b) VPMAXSD b, a, dst
 
 
 // _mm512_mask_max_epu32
@@ -28223,7 +28223,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MASK_MAX_EPU32(src, k, a, b) VPMAXUD a, b, k, src
+#define AVX512F_MM512_MASK_MAX_EPU32(src, k, a, b) VPMAXUD b, a, k, src
 
 
 // _mm512_max_epu32
@@ -28233,7 +28233,7 @@
 //      dst: a Z register; it gets the result
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MAX_EPU32(dst, a, b) VPMAXUD a, b, dst
+#define AVX512F_MM512_MAX_EPU32(dst, a, b) VPMAXUD b, a, dst
 
 
 // _mm512_mask_min_epi32
@@ -28244,7 +28244,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MASK_MIN_EPI32(src, k, a, b) VPMINSD a, b, k, src
+#define AVX512F_MM512_MASK_MIN_EPI32(src, k, a, b) VPMINSD b, a, k, src
 
 
 // _mm512_min_epi32
@@ -28254,7 +28254,7 @@
 //      dst: a Z register; it gets the result
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MIN_EPI32(dst, a, b) VPMINSD a, b, dst
+#define AVX512F_MM512_MIN_EPI32(dst, a, b) VPMINSD b, a, dst
 
 
 // _mm512_mask_min_epu32
@@ -28265,7 +28265,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MASK_MIN_EPU32(src, k, a, b) VPMINUD a, b, k, src
+#define AVX512F_MM512_MASK_MIN_EPU32(src, k, a, b) VPMINUD b, a, k, src
 
 
 // _mm512_min_epu32
@@ -28275,7 +28275,7 @@
 //      dst: a Z register; it gets the result
 //      a: a Z register
 //      b: a Z register
-#define AVX512F_MM512_MIN_EPU32(dst, a, b) VPMINUD a, b, dst
+#define AVX512F_MM512_MIN_EPU32(dst, a, b) VPMINUD b, a, dst
 
 
 // _mm512_mask_reduce_max_epi32

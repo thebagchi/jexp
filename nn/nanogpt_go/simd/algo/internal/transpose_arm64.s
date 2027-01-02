@@ -10,17 +10,18 @@
 // rows of the block in dst; V0..V3 the rows (then the columns), V4..V7 scratch.
 
 #include "textflag.h"
+#include "go_asm.h"
 #include "lanes_arm64.h"
 
 // func TransposeNEONAsm(t *TransposeArgs)
 TEXT ·TransposeNEONAsm(SB), NOSPLIT, $0-8
         MOVD    t+0(FP), R0
-        MOVD    0(R0), R1
-        MOVD    24(R0), R2
-        MOVD    32(R0), R3
-        MOVD    56(R0), R4
-        MOVD    64(R0), R5
-        MOVD    72(R0), R6
+        MOVD    TransposeArgs_dst(R0), R1
+        MOVD    TransposeArgs_dstStride(R0), R2
+        MOVD    TransposeArgs_src(R0), R3
+        MOVD    TransposeArgs_srcStride(R0), R4
+        MOVD    TransposeArgs_rows(R0), R5
+        MOVD    TransposeArgs_cols(R0), R6
         LSL     $2, R2
         LSL     $2, R4
         CBZ     R5, transposedone

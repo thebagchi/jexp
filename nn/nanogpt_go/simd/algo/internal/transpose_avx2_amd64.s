@@ -4,6 +4,7 @@
 // transpose_amd64.h): blocks of 8 x 4 values.
 
 #include "textflag.h"
+#include "go_asm.h"
 #include "lanes_avx2_amd64.h"
 
 // The kernel.

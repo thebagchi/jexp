@@ -4,11 +4,11 @@ package internal
 // sum over k of a[r*aRow + k*aK] * b[k*bStride + j]. With panels > 1 the kernel does
 // that many tiles side by side, with the same A: tile p has the columns p*tileWidth.. of
 // C and B at b[p*k*bStride:] (packed panels one after the other). The assembly code
-// reads the fields at fixed offsets (simd_*.s): c 0, cStride 24, a 32, aRow 56, aK 64,
-// b 72, bStride 96, k 104, panels 112. All strides count floats.
+// (simd_*.s) reads the fields by name (go_asm.h). All strides count floats.
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2027-01-02 12:50: the assembly reads the fields by name (go_asm.h)
 type TileArgs struct {
 	c       []float32
 	cStride int

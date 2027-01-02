@@ -9,6 +9,7 @@
 // CX the blocks, DX sums. Y0..Y3 are the sums of the 4 rows.
 
 #include "textflag.h"
+#include "go_asm.h"
 #include "arch_amd64.h"
 
 // The 8 bit masks of the 8 values of one byte of Q1, one in each 32-bit lane.
@@ -23,21 +24,21 @@ DATA q1bits<>+28(SB)/4, $128
 GLOBL q1bits<>(SB), RODATA|NOPTR, $32
 
 // QSTART reads the arguments and sets the row sums to zero; CX gets len(x) / block.
-#define QSTART(BLOCKSHIFT)        \
-        MOVQ    a+0(FP), DI       \
-        MOVQ    0(DI), SI         \
-        MOVQ    24(DI), BX        \
-        MOVQ    32(DI), R8        \
-        MOVQ    56(DI), R9        \
-        MOVQ    64(DI), CX        \
-        MOVQ    80(DI), DX        \
-        LEAQ    (BX)(BX*2), R12   \
-        SHRQ    $(BLOCKSHIFT), CX \
-        LEAQ    (CX*4), R13       \
-        LEAQ    (R13)(R13*2), R10 \
-        AVX_MM256_SETZERO_PS(Y0)  \
-        AVX_MM256_SETZERO_PS(Y1)  \
-        AVX_MM256_SETZERO_PS(Y2)  \
+#define QSTART(BLOCKSHIFT)                \
+        MOVQ    a+0(FP), DI               \
+        MOVQ    QDotArgs_q(DI), SI        \
+        MOVQ    QDotArgs_rowBytes(DI), BX \
+        MOVQ    QDotArgs_scales(DI), R8   \
+        MOVQ    QDotArgs_x(DI), R9        \
+        MOVQ    QDotArgs_x+8(DI), CX      \
+        MOVQ    QDotArgs_sums(DI), DX     \
+        LEAQ    (BX)(BX*2), R12           \
+        SHRQ    $(BLOCKSHIFT), CX         \
+        LEAQ    (CX*4), R13               \
+        LEAQ    (R13)(R13*2), R10         \
+        AVX_MM256_SETZERO_PS(Y0)          \
+        AVX_MM256_SETZERO_PS(Y1)          \
+        AVX_MM256_SETZERO_PS(Y2)          \
         AVX_MM256_SETZERO_PS(Y3)
 
 // QEND adds the 8 lanes of each row sum and writes the 4 sums.

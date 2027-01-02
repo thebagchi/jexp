@@ -22,11 +22,11 @@ const (
 
 // AdamArgs are the arguments of an AdamW kernel: the parameters p, the gradients g and
 // the moments m and v of one tensor (or of a part of it), and the uniform values of the
-// step. The assembly code reads the fields at fixed offsets (adamw_*.s): p 0, len(p) 8,
-// g 24, m 48, v 72, u 96.
+// step. The assembly code (adamw_*.s) reads the fields by name (go_asm.h).
 //
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
+//   - 2027-01-02 12:50: the assembly reads the fields by name (go_asm.h)
 type AdamArgs struct {
 	p   []float32
 	g   []float32

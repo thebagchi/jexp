@@ -7,6 +7,7 @@
 // half of d and the pair sums of b in the high half.
 
 #include "textflag.h"
+#include "go_asm.h"
 #include "arch_arm64.h"
 
 // func dot4NEONAsm(x []float32, stride int, w []float32, sums *[4]float32)
@@ -160,14 +161,14 @@ done:
 // 1): after the k values of a panel, B is at the next panel; A starts again (R20, R21).
 TEXT ·TileNEON8x12Asm(SB), NOSPLIT, $0-8
         MOVD    t+0(FP), R9
-        MOVD    0(R9), R0
-        MOVD    24(R9), R1
-        MOVD    32(R9), R2
-        MOVD    64(R9), R6
-        MOVD    72(R9), R5
-        MOVD    96(R9), R8
-        MOVD    104(R9), R7
-        MOVD    112(R9), R22
+        MOVD    TileArgs_c(R9), R0
+        MOVD    TileArgs_cStride(R9), R1
+        MOVD    TileArgs_a(R9), R2
+        MOVD    TileArgs_aK(R9), R6
+        MOVD    TileArgs_b(R9), R5
+        MOVD    TileArgs_bStride(R9), R8
+        MOVD    TileArgs_k(R9), R7
+        MOVD    TileArgs_panels(R9), R22
         MOVD    R2, R20
         MOVD    R7, R21
         LSL     $2, R1, R1
@@ -243,13 +244,13 @@ done8:
 // each k of B. The 16 sums are in V16..V31; A is in V0 and V1, B in V2 and V3.
 TEXT ·TileNEON8x8Asm(SB), NOSPLIT, $0-8
         MOVD    t+0(FP), R9
-        MOVD    0(R9), R0
-        MOVD    24(R9), R1
-        MOVD    32(R9), R2
-        MOVD    64(R9), R6
-        MOVD    72(R9), R5
-        MOVD    96(R9), R8
-        MOVD    104(R9), R7
+        MOVD    TileArgs_c(R9), R0
+        MOVD    TileArgs_cStride(R9), R1
+        MOVD    TileArgs_a(R9), R2
+        MOVD    TileArgs_aK(R9), R6
+        MOVD    TileArgs_b(R9), R5
+        MOVD    TileArgs_bStride(R9), R8
+        MOVD    TileArgs_k(R9), R7
         LSL     $2, R1, R1
         LSL     $2, R6, R6
         LSL     $2, R8, R8

@@ -30,12 +30,12 @@
 // func NAME_TRANSPOSE(t *TransposeArgs)
 TEXT NAME_TRANSPOSE(SB), NOSPLIT, $0-8
         MOVQ    t+0(FP), AX
-        MOVQ    0(AX), DI
-        MOVQ    24(AX), R8
-        MOVQ    32(AX), SI
-        MOVQ    56(AX), R9
-        MOVQ    64(AX), R10
-        MOVQ    72(AX), R11
+        MOVQ    TransposeArgs_dst(AX), DI
+        MOVQ    TransposeArgs_dstStride(AX), R8
+        MOVQ    TransposeArgs_src(AX), SI
+        MOVQ    TransposeArgs_srcStride(AX), R9
+        MOVQ    TransposeArgs_rows(AX), R10
+        MOVQ    TransposeArgs_cols(AX), R11
         SHLQ    $2, R8
         SHLQ    $2, R9
         LEAQ    (R9)(R9*2), R13

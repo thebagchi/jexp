@@ -193,13 +193,13 @@ func SimdAxpyVariants() []AxpyVariant {
 	const q1 = QRowBlock1
 
 	return []AxpyVariant{
-		{"q8/widen/neon", QKindQ8, QChunkNEON, "", AsmAxpy(AxpyRowsQ8WidenNEONAsm)},
+		{NameQ8Widen, QKindQ8, QChunkNEON, "", AsmAxpy(AxpyRowsQ8WidenNEONAsm)},
 		{"q8/biastbl/neon", QKindQ8, QChunkNEON, "", AsmAxpy(AxpyRowsQ8BiasTBLNEONAsm)},
 		{"q4/steps/neon", QKindQ4, QBlock4, "", AsmAxpy(AxpyRowsQ4StepsNEONAsm)},
 		{"q4/split/neon", QKindQ4, QChunkNEON, "", AsmAxpy(AxpyRowsQ4SplitNEONAsm)},
 		{"q4/bias/neon", QKindQ4, QChunkNEON, "", AsmAxpy(AxpyRowsQ4BiasNEONAsm)},
 		{"q4/biastbl/neon", QKindQ4, QChunkNEON, "", AsmAxpy(AxpyRowsQ4BiasTBLNEONAsm)},
-		{"q4/tbl/neon", QKindQ4, QChunkNEON, "", AsmAxpy(AxpyRowsQ4TBLNEONAsm)},
+		{NameQ4TBL, QKindQ4, QChunkNEON, "", AsmAxpy(AxpyRowsQ4TBLNEONAsm)},
 		{"q1/steps/neon", QKindQ1, q1, SameQ1Go, AsmAxpy(AxpyRowsQ1StepsNEONAsm)},
 		{"q1/test/neon", QKindQ1, q1, SameQ1Go, AsmAxpy(AxpyRowsQ1TestNEONAsm)},
 		{"q1/bias/neon", QKindQ1, q1, SameQ1BiasGo, AsmAxpy(AxpyRowsQ1BiasNEONAsm)},

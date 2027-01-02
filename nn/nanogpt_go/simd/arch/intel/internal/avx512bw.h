@@ -1175,7 +1175,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASK_ADD_EPI8(src, k, a, b) VPADDB a, b, k, src
+#define AVX512BW_MM256_MASK_ADD_EPI8(src, k, a, b) VPADDB b, a, k, src
 
 
 // _mm256_maskz_add_epi8
@@ -1186,7 +1186,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASKZ_ADD_EPI8(dst, k, a, b) VPADDB.Z a, b, k, dst
+#define AVX512BW_MM256_MASKZ_ADD_EPI8(dst, k, a, b) VPADDB.Z b, a, k, dst
 
 
 // _mm_mask_add_epi8
@@ -1197,7 +1197,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASK_ADD_EPI8(src, k, a, b) VPADDB a, b, k, src
+#define AVX512BW_MM_MASK_ADD_EPI8(src, k, a, b) VPADDB b, a, k, src
 
 
 // _mm_maskz_add_epi8
@@ -1208,7 +1208,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASKZ_ADD_EPI8(dst, k, a, b) VPADDB.Z a, b, k, dst
+#define AVX512BW_MM_MASKZ_ADD_EPI8(dst, k, a, b) VPADDB.Z b, a, k, dst
 
 
 // _mm256_mask_adds_epi8
@@ -1219,7 +1219,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASK_ADDS_EPI8(src, k, a, b) VPADDSB a, b, k, src
+#define AVX512BW_MM256_MASK_ADDS_EPI8(src, k, a, b) VPADDSB b, a, k, src
 
 
 // _mm256_maskz_adds_epi8
@@ -1230,7 +1230,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASKZ_ADDS_EPI8(dst, k, a, b) VPADDSB.Z a, b, k, dst
+#define AVX512BW_MM256_MASKZ_ADDS_EPI8(dst, k, a, b) VPADDSB.Z b, a, k, dst
 
 
 // _mm_mask_adds_epi8
@@ -1241,7 +1241,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASK_ADDS_EPI8(src, k, a, b) VPADDSB a, b, k, src
+#define AVX512BW_MM_MASK_ADDS_EPI8(src, k, a, b) VPADDSB b, a, k, src
 
 
 // _mm_maskz_adds_epi8
@@ -1252,7 +1252,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASKZ_ADDS_EPI8(dst, k, a, b) VPADDSB.Z a, b, k, dst
+#define AVX512BW_MM_MASKZ_ADDS_EPI8(dst, k, a, b) VPADDSB.Z b, a, k, dst
 
 
 // _mm256_mask_adds_epi16
@@ -1263,7 +1263,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASK_ADDS_EPI16(src, k, a, b) VPADDSW a, b, k, src
+#define AVX512BW_MM256_MASK_ADDS_EPI16(src, k, a, b) VPADDSW b, a, k, src
 
 
 // _mm256_maskz_adds_epi16
@@ -1274,7 +1274,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASKZ_ADDS_EPI16(dst, k, a, b) VPADDSW.Z a, b, k, dst
+#define AVX512BW_MM256_MASKZ_ADDS_EPI16(dst, k, a, b) VPADDSW.Z b, a, k, dst
 
 
 // _mm_mask_adds_epi16
@@ -1285,7 +1285,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASK_ADDS_EPI16(src, k, a, b) VPADDSW a, b, k, src
+#define AVX512BW_MM_MASK_ADDS_EPI16(src, k, a, b) VPADDSW b, a, k, src
 
 
 // _mm_maskz_adds_epi16
@@ -1296,7 +1296,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASKZ_ADDS_EPI16(dst, k, a, b) VPADDSW.Z a, b, k, dst
+#define AVX512BW_MM_MASKZ_ADDS_EPI16(dst, k, a, b) VPADDSW.Z b, a, k, dst
 
 
 // _mm256_mask_adds_epu8
@@ -1307,7 +1307,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASK_ADDS_EPU8(src, k, a, b) VPADDUSB a, b, k, src
+#define AVX512BW_MM256_MASK_ADDS_EPU8(src, k, a, b) VPADDUSB b, a, k, src
 
 
 // _mm256_maskz_adds_epu8
@@ -1318,7 +1318,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASKZ_ADDS_EPU8(dst, k, a, b) VPADDUSB.Z a, b, k, dst
+#define AVX512BW_MM256_MASKZ_ADDS_EPU8(dst, k, a, b) VPADDUSB.Z b, a, k, dst
 
 
 // _mm_mask_adds_epu8
@@ -1329,7 +1329,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASK_ADDS_EPU8(src, k, a, b) VPADDUSB a, b, k, src
+#define AVX512BW_MM_MASK_ADDS_EPU8(src, k, a, b) VPADDUSB b, a, k, src
 
 
 // _mm_maskz_adds_epu8
@@ -1340,7 +1340,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASKZ_ADDS_EPU8(dst, k, a, b) VPADDUSB.Z a, b, k, dst
+#define AVX512BW_MM_MASKZ_ADDS_EPU8(dst, k, a, b) VPADDUSB.Z b, a, k, dst
 
 
 // _mm256_mask_adds_epu16
@@ -1351,7 +1351,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASK_ADDS_EPU16(src, k, a, b) VPADDUSW a, b, k, src
+#define AVX512BW_MM256_MASK_ADDS_EPU16(src, k, a, b) VPADDUSW b, a, k, src
 
 
 // _mm256_maskz_adds_epu16
@@ -1362,7 +1362,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASKZ_ADDS_EPU16(dst, k, a, b) VPADDUSW.Z a, b, k, dst
+#define AVX512BW_MM256_MASKZ_ADDS_EPU16(dst, k, a, b) VPADDUSW.Z b, a, k, dst
 
 
 // _mm_mask_adds_epu16
@@ -1373,7 +1373,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASK_ADDS_EPU16(src, k, a, b) VPADDUSW a, b, k, src
+#define AVX512BW_MM_MASK_ADDS_EPU16(src, k, a, b) VPADDUSW b, a, k, src
 
 
 // _mm_maskz_adds_epu16
@@ -1384,7 +1384,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASKZ_ADDS_EPU16(dst, k, a, b) VPADDUSW.Z a, b, k, dst
+#define AVX512BW_MM_MASKZ_ADDS_EPU16(dst, k, a, b) VPADDUSW.Z b, a, k, dst
 
 
 // _mm256_mask_add_epi16
@@ -1395,7 +1395,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASK_ADD_EPI16(src, k, a, b) VPADDW a, b, k, src
+#define AVX512BW_MM256_MASK_ADD_EPI16(src, k, a, b) VPADDW b, a, k, src
 
 
 // _mm256_maskz_add_epi16
@@ -1406,7 +1406,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASKZ_ADD_EPI16(dst, k, a, b) VPADDW.Z a, b, k, dst
+#define AVX512BW_MM256_MASKZ_ADD_EPI16(dst, k, a, b) VPADDW.Z b, a, k, dst
 
 
 // _mm_mask_add_epi16
@@ -1417,7 +1417,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASK_ADD_EPI16(src, k, a, b) VPADDW a, b, k, src
+#define AVX512BW_MM_MASK_ADD_EPI16(src, k, a, b) VPADDW b, a, k, src
 
 
 // _mm_maskz_add_epi16
@@ -1428,7 +1428,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASKZ_ADD_EPI16(dst, k, a, b) VPADDW.Z a, b, k, dst
+#define AVX512BW_MM_MASKZ_ADD_EPI16(dst, k, a, b) VPADDW.Z b, a, k, dst
 
 
 // _mm256_mask_avg_epu8
@@ -1615,7 +1615,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASK_MAX_EPI8(src, k, a, b) VPMAXSB a, b, k, src
+#define AVX512BW_MM256_MASK_MAX_EPI8(src, k, a, b) VPMAXSB b, a, k, src
 
 
 // _mm256_maskz_max_epi8
@@ -1626,7 +1626,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASKZ_MAX_EPI8(dst, k, a, b) VPMAXSB.Z a, b, k, dst
+#define AVX512BW_MM256_MASKZ_MAX_EPI8(dst, k, a, b) VPMAXSB.Z b, a, k, dst
 
 
 // _mm_mask_max_epi8
@@ -1637,7 +1637,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASK_MAX_EPI8(src, k, a, b) VPMAXSB a, b, k, src
+#define AVX512BW_MM_MASK_MAX_EPI8(src, k, a, b) VPMAXSB b, a, k, src
 
 
 // _mm_maskz_max_epi8
@@ -1648,7 +1648,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASKZ_MAX_EPI8(dst, k, a, b) VPMAXSB.Z a, b, k, dst
+#define AVX512BW_MM_MASKZ_MAX_EPI8(dst, k, a, b) VPMAXSB.Z b, a, k, dst
 
 
 // _mm256_mask_max_epi16
@@ -1659,7 +1659,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASK_MAX_EPI16(src, k, a, b) VPMAXSW a, b, k, src
+#define AVX512BW_MM256_MASK_MAX_EPI16(src, k, a, b) VPMAXSW b, a, k, src
 
 
 // _mm256_maskz_max_epi16
@@ -1670,7 +1670,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASKZ_MAX_EPI16(dst, k, a, b) VPMAXSW.Z a, b, k, dst
+#define AVX512BW_MM256_MASKZ_MAX_EPI16(dst, k, a, b) VPMAXSW.Z b, a, k, dst
 
 
 // _mm_mask_max_epi16
@@ -1681,7 +1681,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASK_MAX_EPI16(src, k, a, b) VPMAXSW a, b, k, src
+#define AVX512BW_MM_MASK_MAX_EPI16(src, k, a, b) VPMAXSW b, a, k, src
 
 
 // _mm_maskz_max_epi16
@@ -1692,7 +1692,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASKZ_MAX_EPI16(dst, k, a, b) VPMAXSW.Z a, b, k, dst
+#define AVX512BW_MM_MASKZ_MAX_EPI16(dst, k, a, b) VPMAXSW.Z b, a, k, dst
 
 
 // _mm256_mask_max_epu8
@@ -1703,7 +1703,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASK_MAX_EPU8(src, k, a, b) VPMAXUB a, b, k, src
+#define AVX512BW_MM256_MASK_MAX_EPU8(src, k, a, b) VPMAXUB b, a, k, src
 
 
 // _mm256_maskz_max_epu8
@@ -1714,7 +1714,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASKZ_MAX_EPU8(dst, k, a, b) VPMAXUB.Z a, b, k, dst
+#define AVX512BW_MM256_MASKZ_MAX_EPU8(dst, k, a, b) VPMAXUB.Z b, a, k, dst
 
 
 // _mm_mask_max_epu8
@@ -1725,7 +1725,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASK_MAX_EPU8(src, k, a, b) VPMAXUB a, b, k, src
+#define AVX512BW_MM_MASK_MAX_EPU8(src, k, a, b) VPMAXUB b, a, k, src
 
 
 // _mm_maskz_max_epu8
@@ -1736,7 +1736,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASKZ_MAX_EPU8(dst, k, a, b) VPMAXUB.Z a, b, k, dst
+#define AVX512BW_MM_MASKZ_MAX_EPU8(dst, k, a, b) VPMAXUB.Z b, a, k, dst
 
 
 // _mm256_mask_max_epu16
@@ -1747,7 +1747,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASK_MAX_EPU16(src, k, a, b) VPMAXUW a, b, k, src
+#define AVX512BW_MM256_MASK_MAX_EPU16(src, k, a, b) VPMAXUW b, a, k, src
 
 
 // _mm256_maskz_max_epu16
@@ -1758,7 +1758,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASKZ_MAX_EPU16(dst, k, a, b) VPMAXUW.Z a, b, k, dst
+#define AVX512BW_MM256_MASKZ_MAX_EPU16(dst, k, a, b) VPMAXUW.Z b, a, k, dst
 
 
 // _mm_mask_max_epu16
@@ -1769,7 +1769,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASK_MAX_EPU16(src, k, a, b) VPMAXUW a, b, k, src
+#define AVX512BW_MM_MASK_MAX_EPU16(src, k, a, b) VPMAXUW b, a, k, src
 
 
 // _mm_maskz_max_epu16
@@ -1780,7 +1780,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASKZ_MAX_EPU16(dst, k, a, b) VPMAXUW.Z a, b, k, dst
+#define AVX512BW_MM_MASKZ_MAX_EPU16(dst, k, a, b) VPMAXUW.Z b, a, k, dst
 
 
 // _mm256_mask_min_epi8
@@ -1791,7 +1791,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASK_MIN_EPI8(src, k, a, b) VPMINSB a, b, k, src
+#define AVX512BW_MM256_MASK_MIN_EPI8(src, k, a, b) VPMINSB b, a, k, src
 
 
 // _mm256_maskz_min_epi8
@@ -1802,7 +1802,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASKZ_MIN_EPI8(dst, k, a, b) VPMINSB.Z a, b, k, dst
+#define AVX512BW_MM256_MASKZ_MIN_EPI8(dst, k, a, b) VPMINSB.Z b, a, k, dst
 
 
 // _mm_mask_min_epi8
@@ -1813,7 +1813,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASK_MIN_EPI8(src, k, a, b) VPMINSB a, b, k, src
+#define AVX512BW_MM_MASK_MIN_EPI8(src, k, a, b) VPMINSB b, a, k, src
 
 
 // _mm_maskz_min_epi8
@@ -1824,7 +1824,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASKZ_MIN_EPI8(dst, k, a, b) VPMINSB.Z a, b, k, dst
+#define AVX512BW_MM_MASKZ_MIN_EPI8(dst, k, a, b) VPMINSB.Z b, a, k, dst
 
 
 // _mm256_mask_min_epi16
@@ -1835,7 +1835,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASK_MIN_EPI16(src, k, a, b) VPMINSW a, b, k, src
+#define AVX512BW_MM256_MASK_MIN_EPI16(src, k, a, b) VPMINSW b, a, k, src
 
 
 // _mm256_maskz_min_epi16
@@ -1846,7 +1846,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASKZ_MIN_EPI16(dst, k, a, b) VPMINSW.Z a, b, k, dst
+#define AVX512BW_MM256_MASKZ_MIN_EPI16(dst, k, a, b) VPMINSW.Z b, a, k, dst
 
 
 // _mm_mask_min_epi16
@@ -1857,7 +1857,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASK_MIN_EPI16(src, k, a, b) VPMINSW a, b, k, src
+#define AVX512BW_MM_MASK_MIN_EPI16(src, k, a, b) VPMINSW b, a, k, src
 
 
 // _mm_maskz_min_epi16
@@ -1868,7 +1868,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASKZ_MIN_EPI16(dst, k, a, b) VPMINSW.Z a, b, k, dst
+#define AVX512BW_MM_MASKZ_MIN_EPI16(dst, k, a, b) VPMINSW.Z b, a, k, dst
 
 
 // _mm256_mask_min_epu8
@@ -1879,7 +1879,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASK_MIN_EPU8(src, k, a, b) VPMINUB a, b, k, src
+#define AVX512BW_MM256_MASK_MIN_EPU8(src, k, a, b) VPMINUB b, a, k, src
 
 
 // _mm256_maskz_min_epu8
@@ -1890,7 +1890,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASKZ_MIN_EPU8(dst, k, a, b) VPMINUB.Z a, b, k, dst
+#define AVX512BW_MM256_MASKZ_MIN_EPU8(dst, k, a, b) VPMINUB.Z b, a, k, dst
 
 
 // _mm_mask_min_epu8
@@ -1901,7 +1901,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASK_MIN_EPU8(src, k, a, b) VPMINUB a, b, k, src
+#define AVX512BW_MM_MASK_MIN_EPU8(src, k, a, b) VPMINUB b, a, k, src
 
 
 // _mm_maskz_min_epu8
@@ -1912,7 +1912,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASKZ_MIN_EPU8(dst, k, a, b) VPMINUB.Z a, b, k, dst
+#define AVX512BW_MM_MASKZ_MIN_EPU8(dst, k, a, b) VPMINUB.Z b, a, k, dst
 
 
 // _mm256_mask_min_epu16
@@ -1923,7 +1923,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASK_MIN_EPU16(src, k, a, b) VPMINUW a, b, k, src
+#define AVX512BW_MM256_MASK_MIN_EPU16(src, k, a, b) VPMINUW b, a, k, src
 
 
 // _mm256_maskz_min_epu16
@@ -1934,7 +1934,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASKZ_MIN_EPU16(dst, k, a, b) VPMINUW.Z a, b, k, dst
+#define AVX512BW_MM256_MASKZ_MIN_EPU16(dst, k, a, b) VPMINUW.Z b, a, k, dst
 
 
 // _mm_mask_min_epu16
@@ -1945,7 +1945,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASK_MIN_EPU16(src, k, a, b) VPMINUW a, b, k, src
+#define AVX512BW_MM_MASK_MIN_EPU16(src, k, a, b) VPMINUW b, a, k, src
 
 
 // _mm_maskz_min_epu16
@@ -1956,7 +1956,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASKZ_MIN_EPU16(dst, k, a, b) VPMINUW.Z a, b, k, dst
+#define AVX512BW_MM_MASKZ_MIN_EPU16(dst, k, a, b) VPMINUW.Z b, a, k, dst
 
 
 // _mm256_mask_mulhrs_epi16
@@ -2099,7 +2099,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASK_MULLO_EPI16(src, k, a, b) VPMULLW a, b, k, src
+#define AVX512BW_MM256_MASK_MULLO_EPI16(src, k, a, b) VPMULLW b, a, k, src
 
 
 // _mm256_maskz_mullo_epi16
@@ -2110,7 +2110,7 @@
 //      k: a K register
 //      a: a Y register
 //      b: a Y register
-#define AVX512BW_MM256_MASKZ_MULLO_EPI16(dst, k, a, b) VPMULLW.Z a, b, k, dst
+#define AVX512BW_MM256_MASKZ_MULLO_EPI16(dst, k, a, b) VPMULLW.Z b, a, k, dst
 
 
 // _mm_mask_mullo_epi16
@@ -2121,7 +2121,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASK_MULLO_EPI16(src, k, a, b) VPMULLW a, b, k, src
+#define AVX512BW_MM_MASK_MULLO_EPI16(src, k, a, b) VPMULLW b, a, k, src
 
 
 // _mm_maskz_mullo_epi16
@@ -2132,7 +2132,7 @@
 //      k: a K register
 //      a: an X register
 //      b: an X register
-#define AVX512BW_MM_MASKZ_MULLO_EPI16(dst, k, a, b) VPMULLW.Z a, b, k, dst
+#define AVX512BW_MM_MASKZ_MULLO_EPI16(dst, k, a, b) VPMULLW.Z b, a, k, dst
 
 
 // _mm256_mask_sub_epi8
@@ -5550,7 +5550,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASK_ADD_EPI8(src, k, a, b) VPADDB a, b, k, src
+#define AVX512BW_MM512_MASK_ADD_EPI8(src, k, a, b) VPADDB b, a, k, src
 
 
 // _mm512_maskz_add_epi8
@@ -5561,7 +5561,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASKZ_ADD_EPI8(dst, k, a, b) VPADDB.Z a, b, k, dst
+#define AVX512BW_MM512_MASKZ_ADD_EPI8(dst, k, a, b) VPADDB.Z b, a, k, dst
 
 
 // _mm512_adds_epi8
@@ -5571,7 +5571,7 @@
 //      dst: a Z register; it gets the result
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_ADDS_EPI8(dst, a, b) VPADDSB a, b, dst
+#define AVX512BW_MM512_ADDS_EPI8(dst, a, b) VPADDSB b, a, dst
 
 
 // _mm512_mask_adds_epi8
@@ -5582,7 +5582,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASK_ADDS_EPI8(src, k, a, b) VPADDSB a, b, k, src
+#define AVX512BW_MM512_MASK_ADDS_EPI8(src, k, a, b) VPADDSB b, a, k, src
 
 
 // _mm512_maskz_adds_epi8
@@ -5593,7 +5593,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASKZ_ADDS_EPI8(dst, k, a, b) VPADDSB.Z a, b, k, dst
+#define AVX512BW_MM512_MASKZ_ADDS_EPI8(dst, k, a, b) VPADDSB.Z b, a, k, dst
 
 
 // _mm512_adds_epi16
@@ -5603,7 +5603,7 @@
 //      dst: a Z register; it gets the result
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_ADDS_EPI16(dst, a, b) VPADDSW a, b, dst
+#define AVX512BW_MM512_ADDS_EPI16(dst, a, b) VPADDSW b, a, dst
 
 
 // _mm512_mask_adds_epi16
@@ -5614,7 +5614,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASK_ADDS_EPI16(src, k, a, b) VPADDSW a, b, k, src
+#define AVX512BW_MM512_MASK_ADDS_EPI16(src, k, a, b) VPADDSW b, a, k, src
 
 
 // _mm512_maskz_adds_epi16
@@ -5625,7 +5625,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASKZ_ADDS_EPI16(dst, k, a, b) VPADDSW.Z a, b, k, dst
+#define AVX512BW_MM512_MASKZ_ADDS_EPI16(dst, k, a, b) VPADDSW.Z b, a, k, dst
 
 
 // _mm512_adds_epu8
@@ -5635,7 +5635,7 @@
 //      dst: a Z register; it gets the result
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_ADDS_EPU8(dst, a, b) VPADDUSB a, b, dst
+#define AVX512BW_MM512_ADDS_EPU8(dst, a, b) VPADDUSB b, a, dst
 
 
 // _mm512_mask_adds_epu8
@@ -5646,7 +5646,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASK_ADDS_EPU8(src, k, a, b) VPADDUSB a, b, k, src
+#define AVX512BW_MM512_MASK_ADDS_EPU8(src, k, a, b) VPADDUSB b, a, k, src
 
 
 // _mm512_maskz_adds_epu8
@@ -5657,7 +5657,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASKZ_ADDS_EPU8(dst, k, a, b) VPADDUSB.Z a, b, k, dst
+#define AVX512BW_MM512_MASKZ_ADDS_EPU8(dst, k, a, b) VPADDUSB.Z b, a, k, dst
 
 
 // _mm512_adds_epu16
@@ -5667,7 +5667,7 @@
 //      dst: a Z register; it gets the result
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_ADDS_EPU16(dst, a, b) VPADDUSW a, b, dst
+#define AVX512BW_MM512_ADDS_EPU16(dst, a, b) VPADDUSW b, a, dst
 
 
 // _mm512_mask_adds_epu16
@@ -5678,7 +5678,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASK_ADDS_EPU16(src, k, a, b) VPADDUSW a, b, k, src
+#define AVX512BW_MM512_MASK_ADDS_EPU16(src, k, a, b) VPADDUSW b, a, k, src
 
 
 // _mm512_maskz_adds_epu16
@@ -5689,7 +5689,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASKZ_ADDS_EPU16(dst, k, a, b) VPADDUSW.Z a, b, k, dst
+#define AVX512BW_MM512_MASKZ_ADDS_EPU16(dst, k, a, b) VPADDUSW.Z b, a, k, dst
 
 
 // _mm512_add_epi16
@@ -5710,7 +5710,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASK_ADD_EPI16(src, k, a, b) VPADDW a, b, k, src
+#define AVX512BW_MM512_MASK_ADD_EPI16(src, k, a, b) VPADDW b, a, k, src
 
 
 // _mm512_maskz_add_epi16
@@ -5721,7 +5721,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASKZ_ADD_EPI16(dst, k, a, b) VPADDW.Z a, b, k, dst
+#define AVX512BW_MM512_MASKZ_ADD_EPI16(dst, k, a, b) VPADDW.Z b, a, k, dst
 
 
 // _mm512_avg_epu8
@@ -5860,7 +5860,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASK_MAX_EPI8(src, k, a, b) VPMAXSB a, b, k, src
+#define AVX512BW_MM512_MASK_MAX_EPI8(src, k, a, b) VPMAXSB b, a, k, src
 
 
 // _mm512_maskz_max_epi8
@@ -5871,7 +5871,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASKZ_MAX_EPI8(dst, k, a, b) VPMAXSB.Z a, b, k, dst
+#define AVX512BW_MM512_MASKZ_MAX_EPI8(dst, k, a, b) VPMAXSB.Z b, a, k, dst
 
 
 // _mm512_max_epi8
@@ -5881,7 +5881,7 @@
 //      dst: a Z register; it gets the result
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MAX_EPI8(dst, a, b) VPMAXSB a, b, dst
+#define AVX512BW_MM512_MAX_EPI8(dst, a, b) VPMAXSB b, a, dst
 
 
 // _mm512_mask_max_epi16
@@ -5892,7 +5892,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASK_MAX_EPI16(src, k, a, b) VPMAXSW a, b, k, src
+#define AVX512BW_MM512_MASK_MAX_EPI16(src, k, a, b) VPMAXSW b, a, k, src
 
 
 // _mm512_maskz_max_epi16
@@ -5903,7 +5903,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASKZ_MAX_EPI16(dst, k, a, b) VPMAXSW.Z a, b, k, dst
+#define AVX512BW_MM512_MASKZ_MAX_EPI16(dst, k, a, b) VPMAXSW.Z b, a, k, dst
 
 
 // _mm512_max_epi16
@@ -5913,7 +5913,7 @@
 //      dst: a Z register; it gets the result
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MAX_EPI16(dst, a, b) VPMAXSW a, b, dst
+#define AVX512BW_MM512_MAX_EPI16(dst, a, b) VPMAXSW b, a, dst
 
 
 // _mm512_mask_max_epu8
@@ -5924,7 +5924,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASK_MAX_EPU8(src, k, a, b) VPMAXUB a, b, k, src
+#define AVX512BW_MM512_MASK_MAX_EPU8(src, k, a, b) VPMAXUB b, a, k, src
 
 
 // _mm512_maskz_max_epu8
@@ -5935,7 +5935,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASKZ_MAX_EPU8(dst, k, a, b) VPMAXUB.Z a, b, k, dst
+#define AVX512BW_MM512_MASKZ_MAX_EPU8(dst, k, a, b) VPMAXUB.Z b, a, k, dst
 
 
 // _mm512_max_epu8
@@ -5945,7 +5945,7 @@
 //      dst: a Z register; it gets the result
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MAX_EPU8(dst, a, b) VPMAXUB a, b, dst
+#define AVX512BW_MM512_MAX_EPU8(dst, a, b) VPMAXUB b, a, dst
 
 
 // _mm512_mask_max_epu16
@@ -5956,7 +5956,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASK_MAX_EPU16(src, k, a, b) VPMAXUW a, b, k, src
+#define AVX512BW_MM512_MASK_MAX_EPU16(src, k, a, b) VPMAXUW b, a, k, src
 
 
 // _mm512_maskz_max_epu16
@@ -5967,7 +5967,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASKZ_MAX_EPU16(dst, k, a, b) VPMAXUW.Z a, b, k, dst
+#define AVX512BW_MM512_MASKZ_MAX_EPU16(dst, k, a, b) VPMAXUW.Z b, a, k, dst
 
 
 // _mm512_max_epu16
@@ -5977,7 +5977,7 @@
 //      dst: a Z register; it gets the result
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MAX_EPU16(dst, a, b) VPMAXUW a, b, dst
+#define AVX512BW_MM512_MAX_EPU16(dst, a, b) VPMAXUW b, a, dst
 
 
 // _mm512_mask_min_epi8
@@ -5988,7 +5988,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASK_MIN_EPI8(src, k, a, b) VPMINSB a, b, k, src
+#define AVX512BW_MM512_MASK_MIN_EPI8(src, k, a, b) VPMINSB b, a, k, src
 
 
 // _mm512_maskz_min_epi8
@@ -5999,7 +5999,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASKZ_MIN_EPI8(dst, k, a, b) VPMINSB.Z a, b, k, dst
+#define AVX512BW_MM512_MASKZ_MIN_EPI8(dst, k, a, b) VPMINSB.Z b, a, k, dst
 
 
 // _mm512_min_epi8
@@ -6009,7 +6009,7 @@
 //      dst: a Z register; it gets the result
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MIN_EPI8(dst, a, b) VPMINSB a, b, dst
+#define AVX512BW_MM512_MIN_EPI8(dst, a, b) VPMINSB b, a, dst
 
 
 // _mm512_mask_min_epi16
@@ -6020,7 +6020,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASK_MIN_EPI16(src, k, a, b) VPMINSW a, b, k, src
+#define AVX512BW_MM512_MASK_MIN_EPI16(src, k, a, b) VPMINSW b, a, k, src
 
 
 // _mm512_maskz_min_epi16
@@ -6031,7 +6031,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASKZ_MIN_EPI16(dst, k, a, b) VPMINSW.Z a, b, k, dst
+#define AVX512BW_MM512_MASKZ_MIN_EPI16(dst, k, a, b) VPMINSW.Z b, a, k, dst
 
 
 // _mm512_min_epi16
@@ -6041,7 +6041,7 @@
 //      dst: a Z register; it gets the result
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MIN_EPI16(dst, a, b) VPMINSW a, b, dst
+#define AVX512BW_MM512_MIN_EPI16(dst, a, b) VPMINSW b, a, dst
 
 
 // _mm512_mask_min_epu8
@@ -6052,7 +6052,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASK_MIN_EPU8(src, k, a, b) VPMINUB a, b, k, src
+#define AVX512BW_MM512_MASK_MIN_EPU8(src, k, a, b) VPMINUB b, a, k, src
 
 
 // _mm512_maskz_min_epu8
@@ -6063,7 +6063,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASKZ_MIN_EPU8(dst, k, a, b) VPMINUB.Z a, b, k, dst
+#define AVX512BW_MM512_MASKZ_MIN_EPU8(dst, k, a, b) VPMINUB.Z b, a, k, dst
 
 
 // _mm512_min_epu8
@@ -6073,7 +6073,7 @@
 //      dst: a Z register; it gets the result
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MIN_EPU8(dst, a, b) VPMINUB a, b, dst
+#define AVX512BW_MM512_MIN_EPU8(dst, a, b) VPMINUB b, a, dst
 
 
 // _mm512_mask_min_epu16
@@ -6084,7 +6084,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASK_MIN_EPU16(src, k, a, b) VPMINUW a, b, k, src
+#define AVX512BW_MM512_MASK_MIN_EPU16(src, k, a, b) VPMINUW b, a, k, src
 
 
 // _mm512_maskz_min_epu16
@@ -6095,7 +6095,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASKZ_MIN_EPU16(dst, k, a, b) VPMINUW.Z a, b, k, dst
+#define AVX512BW_MM512_MASKZ_MIN_EPU16(dst, k, a, b) VPMINUW.Z b, a, k, dst
 
 
 // _mm512_min_epu16
@@ -6105,7 +6105,7 @@
 //      dst: a Z register; it gets the result
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MIN_EPU16(dst, a, b) VPMINUW a, b, dst
+#define AVX512BW_MM512_MIN_EPU16(dst, a, b) VPMINUW b, a, dst
 
 
 // _mm512_mask_mulhrs_epi16
@@ -6212,7 +6212,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASK_MULLO_EPI16(src, k, a, b) VPMULLW a, b, k, src
+#define AVX512BW_MM512_MASK_MULLO_EPI16(src, k, a, b) VPMULLW b, a, k, src
 
 
 // _mm512_maskz_mullo_epi16
@@ -6223,7 +6223,7 @@
 //      k: a K register
 //      a: a Z register
 //      b: a Z register
-#define AVX512BW_MM512_MASKZ_MULLO_EPI16(dst, k, a, b) VPMULLW.Z a, b, k, dst
+#define AVX512BW_MM512_MASKZ_MULLO_EPI16(dst, k, a, b) VPMULLW.Z b, a, k, dst
 
 
 // _mm512_mullo_epi16

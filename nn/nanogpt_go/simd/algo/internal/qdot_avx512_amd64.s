@@ -6,6 +6,7 @@
 // of Q4 times x (U8_DOT); the float part is in X registers.
 
 #include "textflag.h"
+#include "go_asm.h"
 
 #define LANES_Y
 

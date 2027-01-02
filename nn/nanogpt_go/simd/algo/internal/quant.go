@@ -129,19 +129,19 @@ type QMatrix struct {
 }
 
 // QDotArgs are the arguments of a quantized dot4 kernel: 4 rows of q (rowBytes apart) and
-// of scales (len(x)/block apart), the vector x and the 4 sums. The assembly code reads the
-// fields at fixed offsets (quant_*.s): q 0, rowBytes 24, scales 32, x 56, sums 80, xq 96,
-// xs 120, xsums 152. The kind selects the kernel; packed selects the integer Q4 kernel of
-// the packed layout (PackInt). The integer kernels (qvector.go) read x as Q8 blocks from
-// xq, xs and xsums (QVector), and not from x. The caller owns the arguments and uses them
-// again for each call: a call through a func field of Kernels makes its argument escape,
-// so arguments made for each call are a heap object for each call.
+// of scales (len(x)/block apart), the vector x and the 4 sums. The assembly code (quant_*.s,
+// qdot.h) reads the fields by name (go_asm.h). The kind selects the kernel; packed selects
+// the integer kernel of the packed layout (PackInt). The integer kernels (qvector.go) read x
+// as Q8 blocks from xq, xs and xsums (QVector), and not from x. The caller owns the arguments
+// and uses them again for each call: a call through a func field of Kernels makes its argument
+// escape, so arguments made for each call are a heap object for each call.
 //
 // Revisions:
 //   - 2026-12-19 10:31: initial creation
 //   - 2026-12-22 13:32: 8-bit activations with integer dot products (--int8)
 //   - 2026-12-23 22:08: packed Q4 rows for the integer dot products
 //   - 2026-12-24 01:41: the sums of the blocks of x for the Q1 integer kernel
+//   - 2027-01-02 12:50: the assembly reads the fields by name (go_asm.h)
 type QDotArgs struct {
 	q        []byte
 	rowBytes int

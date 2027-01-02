@@ -18,3 +18,19 @@ func SimdKernels() []*Kernels {
 func SimdAxpyVariants() []AxpyVariant {
 	return nil
 }
+
+// SimdQDotVariants gives no variants: no assembly kernels.
+//
+// Revisions:
+//   - 2027-01-02 12:22: initial creation
+func SimdQDotVariants() []QDotVariant {
+	return nil
+}
+
+// SimdDecodeVariants gives no variants: no assembly kernels.
+//
+// Revisions:
+//   - 2027-01-02 12:22: initial creation
+func SimdDecodeVariants() []DecodeVariant {
+	return nil
+}

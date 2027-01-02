@@ -6,9 +6,8 @@
 //
 // A step is two registers (2*LANE_BYTES bytes); the Go wrappers give rows of a multiple of
 // a step. The sums are float32 sums in each lane, then F_HSUM adds the lanes (as NEON;
-// the Go kernels add in float64). The fields of NormArgs are at the offsets of
-// layernorm.go: x 0, n 8, w 24, b 48, len(b) 56, out 72, dout 96, dinp 120, dw 144,
-// db 168, mean 192, rstd 196, eps 200.
+// the Go kernels add in float64). go_asm.h gives the offsets of the fields of NormArgs
+// (layernorm.go).
 //
 // The registers: R9 the arguments, SI x, DX w, R8 b, DI out (forward) or dinp (backward),
 // BX dout, R10 dw, R11 db, CX n, R12 the end of x, R13 the pointer to mean and rstd. The
@@ -68,8 +67,8 @@ GLOBL normc<>(SB), RODATA|NOPTR, $(1*UNIFORM_BYTES)
 // out = (x - mean)*rstd*w (+ b).
 TEXT NAME_NF(SB), NOSPLIT, $0-8
         MOVQ    a+0(FP), R9
-        MOVQ    0(R9), SI
-        MOVQ    8(R9), CX
+        MOVQ    NormArgs_x(R9), SI
+        MOVQ    NormArgs_x+8(R9), CX
         LEAQ    (SI)(CX*4), R12
         F_ZERO(S0)
         F_ZERO(S1)
@@ -86,7 +85,7 @@ nfsum:
         F_HSUM(S0)
         F_SETI(N, CX)
         F_DIV(MEAN, S0, N)
-        MOVQ    0(R9), SI
+        MOVQ    NormArgs_x(R9), SI
         F_ZERO(S0)
         F_ZERO(S1)
 
@@ -103,18 +102,18 @@ nfvar:
         F_ADD(S0, S0, S1)
         F_HSUM(S0)
         F_DIV(S0, S0, N)
-        F_SETD(T0, 200(R9))
+        F_SETD(T0, NormArgs_eps(R9))
         F_ADD(S0, S0, T0)
         F_SQRT(S0, S0)
         F_MOV(RSTD, NORMU(U_NONE))
         F_DIV(RSTD, RSTD, S0)
-        F_STORE1(192(R9), MEANX)
-        F_STORE1(196(R9), RSTDX)
-        MOVQ    0(R9), SI
-        MOVQ    24(R9), DX
-        MOVQ    48(R9), R8
-        MOVQ    72(R9), DI
-        MOVQ    56(R9), AX
+        F_STORE1(NormArgs_mean(R9), MEANX)
+        F_STORE1(NormArgs_rstd(R9), RSTDX)
+        MOVQ    NormArgs_x(R9), SI
+        MOVQ    NormArgs_w(R9), DX
+        MOVQ    NormArgs_b(R9), R8
+        MOVQ    NormArgs_out(R9), DI
+        MOVQ    NormArgs_b+8(R9), AX
         TESTQ   AX, AX
         JZ      nfnobias
 
@@ -161,13 +160,14 @@ nfnobias:
 // db += d.
 TEXT NAME_NB(SB), NOSPLIT, $0-8
         MOVQ    a+0(FP), R9
-        MOVQ    0(R9), SI
-        MOVQ    8(R9), CX
-        MOVQ    24(R9), DX
-        MOVQ    96(R9), BX
+        MOVQ    NormArgs_x(R9), SI
+        MOVQ    NormArgs_x+8(R9), CX
+        MOVQ    NormArgs_w(R9), DX
+        MOVQ    NormArgs_dout(R9), BX
         LEAQ    (SI)(CX*4), R12
-        LEAQ    192(R9), R13
+        LEAQ    NormArgs_mean(R9), R13
         F_UNIFORM(MEAN, R13)
+        LEAQ    NormArgs_rstd(R9), R13
         F_UNIFORM(RSTD, R13)
         F_ZERO(S0)
         F_ZERO(S1)
@@ -200,12 +200,12 @@ nbsum:
         F_DIV(DMEAN, S0, N)
         F_MUL(DNM, S2, RSTD)
         F_DIV(DNM, DNM, N)
-        MOVQ    0(R9), SI
-        MOVQ    24(R9), DX
-        MOVQ    96(R9), BX
-        MOVQ    120(R9), DI
-        MOVQ    144(R9), R10
-        MOVQ    168(R9), R11
+        MOVQ    NormArgs_x(R9), SI
+        MOVQ    NormArgs_w(R9), DX
+        MOVQ    NormArgs_dout(R9), BX
+        MOVQ    NormArgs_dinp(R9), DI
+        MOVQ    NormArgs_dw(R9), R10
+        MOVQ    NormArgs_db(R9), R11
 
 nbgrad:
         NLOAD(T0, T1, SI)

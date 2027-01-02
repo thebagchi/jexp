@@ -4,6 +4,7 @@
 // n as a multiple of 8. Row k of a 4-row block is at base + k*stride*4 bytes.
 
 #include "textflag.h"
+#include "go_asm.h"
 #include "arch_amd64.h"
 
 // func cpuid(leaf, sub uint32) (eax, ebx, ecx, edx uint32)
@@ -359,21 +360,21 @@ done:
 // Registers: C rows in Y0..Y7 (2 for each row), B row in Y8 and Y9, A in Y10..Y13.
 TEXT ·TileAVX2Asm(SB), NOSPLIT, $0-8
         MOVQ    t+0(FP), AX
-        MOVQ    0(AX), DI
-        MOVQ    24(AX), BX
+        MOVQ    TileArgs_c(AX), DI
+        MOVQ    TileArgs_cStride(AX), BX
         SHLQ    $2, BX
-        MOVQ    32(AX), SI
-        MOVQ    56(AX), DX
+        MOVQ    TileArgs_a(AX), SI
+        MOVQ    TileArgs_aRow(AX), DX
         SHLQ    $2, DX
         LEAQ    (SI)(DX*1), R8
         LEAQ    (R8)(DX*1), R9
         LEAQ    (R9)(DX*1), R10
-        MOVQ    64(AX), DX
+        MOVQ    TileArgs_aK(AX), DX
         SHLQ    $2, DX
-        MOVQ    72(AX), R11
-        MOVQ    96(AX), R12
+        MOVQ    TileArgs_b(AX), R11
+        MOVQ    TileArgs_bStride(AX), R12
         SHLQ    $2, R12
-        MOVQ    104(AX), CX
+        MOVQ    TileArgs_k(AX), CX
         MOVQ    DI, R13
         AVX_MM256_LOADU_PS(Y0, (R13))
         AVX_MM256_LOADU_PS(Y1, 32(R13))
@@ -431,21 +432,21 @@ store:
 // Registers: C rows in X0..X7 (2 for each row), B row in X8 and X9.
 TEXT ·TileSSEAsm(SB), NOSPLIT, $0-8
         MOVQ    t+0(FP), AX
-        MOVQ    0(AX), DI
-        MOVQ    24(AX), BX
+        MOVQ    TileArgs_c(AX), DI
+        MOVQ    TileArgs_cStride(AX), BX
         SHLQ    $2, BX
-        MOVQ    32(AX), SI
-        MOVQ    56(AX), DX
+        MOVQ    TileArgs_a(AX), SI
+        MOVQ    TileArgs_aRow(AX), DX
         SHLQ    $2, DX
         LEAQ    (SI)(DX*1), R8
         LEAQ    (R8)(DX*1), R9
         LEAQ    (R9)(DX*1), R10
-        MOVQ    64(AX), DX
+        MOVQ    TileArgs_aK(AX), DX
         SHLQ    $2, DX
-        MOVQ    72(AX), R11
-        MOVQ    96(AX), R12
+        MOVQ    TileArgs_b(AX), R11
+        MOVQ    TileArgs_bStride(AX), R12
         SHLQ    $2, R12
-        MOVQ    104(AX), CX
+        MOVQ    TileArgs_k(AX), CX
         MOVQ    DI, R13
         SSE_MM_LOADU_PS(X0, (R13))
         SSE_MM_LOADU_PS(X1, 16(R13))

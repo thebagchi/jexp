@@ -739,6 +739,7 @@ The result shows these points:
 
 - Without the KV cache, writing 128 tokens was 6 to 7 tokens/s for all types, because each new token calculated all earlier tokens again.
 - Each new token is one row. Thus, `--int8` applies to all new tokens: with `q8_0`, `q4_0` and `q1_0`, writing is 2.4 to 3.3 times faster.
+- Since 2027-01-02, the `neon` kernels change the quantized weights into float32 values with one table lookup for each 4 values in place of two widening steps. Writing without `--int8` is then 9% faster with `q8_0` (79.8 against 73.2 tokens/s) and 12% faster with `q4_0` (83.9 against 75.0), after a prompt of 512 tokens (the median of 5 runs). The results are the same bits. `--int8` does not use these kernels, thus its speeds do not change.
 - The KV cache needs 36 KiB for each token of the sample (37.7 MB for 1,024 tokens), because it keeps float16 values (see below). Before 2026-12-26, it kept float32 values and needed 72 KiB for each token.
 - After 1,024 tokens, the positions move. Then each new token calculates the full window again, as without the cache (but see `--ctx_shift` below).
 

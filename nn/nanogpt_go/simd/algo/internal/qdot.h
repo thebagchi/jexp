@@ -27,22 +27,22 @@ LANES_INT_TABLE
 
 // QARGS reads the arguments (QDotArgs) and sets QACC to zero; CX gets len(xq) >> shift
 // (the blocks of the scales of a row), and the kernel ends at qdone if CX is 0.
-#define QARGS(shift)              \
-        MOVQ    a+0(FP), DI       \
-        MOVQ    0(DI), SI         \
-        MOVQ    24(DI), BX        \
-        MOVQ    32(DI), R8        \
-        MOVQ    80(DI), DX        \
-        MOVQ    96(DI), R9        \
-        MOVQ    104(DI), CX       \
-        MOVQ    120(DI), R11      \
-        MOVQ    152(DI), R14      \
-        SHRQ    $(shift), CX      \
-        LEAQ    (BX)(BX*2), R12   \
-        LEAQ    (CX*4), R13       \
-        LEAQ    (R13)(R13*2), R10 \
-        F_ZERO(QACC)              \
-        TESTQ   CX, CX            \
+#define QARGS(shift)                      \
+        MOVQ    a+0(FP), DI               \
+        MOVQ    QDotArgs_q(DI), SI        \
+        MOVQ    QDotArgs_rowBytes(DI), BX \
+        MOVQ    QDotArgs_scales(DI), R8   \
+        MOVQ    QDotArgs_sums(DI), DX     \
+        MOVQ    QDotArgs_xq(DI), R9       \
+        MOVQ    QDotArgs_xq+8(DI), CX     \
+        MOVQ    QDotArgs_xs(DI), R11      \
+        MOVQ    QDotArgs_xsums(DI), R14   \
+        SHRQ    $(shift), CX              \
+        LEAQ    (BX)(BX*2), R12           \
+        LEAQ    (CX*4), R13               \
+        LEAQ    (R13)(R13*2), R10         \
+        F_ZERO(QACC)                      \
+        TESTQ   CX, CX                    \
         JZ      qdone
 
 // QZERO4 sets the int32 sums of the 4 rows to zero.

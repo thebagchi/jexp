@@ -33,12 +33,12 @@ const (
 // src, with srcStride values from a row to the next, go into dst as cols x rows values, with
 // dstStride values from a row to the next. rows is a multiple of the rows of a block
 // (TransposeKernel), cols of TransposeBlock, and TransposeTiles checks that the tile is in src
-// and dst. The assembly kernels read the fields at fixed offsets: dst +0, dstStride +24, src
-// +32, srcStride +56, rows +64, cols +72.
+// and dst. The assembly kernels read the fields by name (go_asm.h).
 //
 // Revisions:
 //   - 2026-12-30 18:52: initial creation
 //   - 2026-12-31 10:54: rows is a multiple of the rows of a block of the kernel
+//   - 2027-01-02 12:50: the assembly reads the fields by name (go_asm.h)
 type TransposeArgs struct {
 	dst       []float32
 	dstStride int

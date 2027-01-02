@@ -125,7 +125,7 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $128
 #define I_SHL(d, a, n)     AVX512F_MM512_SLLI_EPI32(d, a, n)         // d = a << n
 
 // Int32 comparisons for the text kernels.
-#define I_MIN(d, a, b)     AVX512F_MM512_MIN_EPI32(d, b, a)          // d = min(a, b)
+#define I_MIN(d, a, b)     AVX512F_MM512_MIN_EPI32(d, a, b)          // d = min(a, b)
 
 // d = a == b ? ~0 : 0
 #define I_EQ(d, a, b)                                                            \
@@ -179,9 +179,7 @@ GLOBL  lanesc<>(SB), RODATA|NOPTR, $128
 #define I_TOF(d, a)        AVX512F_MM512_CVTEPI32_PS(d, a)           // d = float32(a)
 #define B_AND(d, a, b)     AVX512F_MM512_AND_SI512(d, a, b)          // d = a & b
 #define B_XOR(d, a, b)     AVX512F_MM512_XOR_SI512(d, a, b)          // d = a ^ b
-// I_MIN and I_MAX give b, a to the intrinsics: their macros write VPMINSD a, b, d (the
-// other macros b, a, d), and b can be a memory operand only in the first place.
-#define I_MAX(d, a, b)     AVX512F_MM512_MAX_EPI32(d, b, a)          // d = max(a, b)
+#define I_MAX(d, a, b)     AVX512F_MM512_MAX_EPI32(d, a, b)          // d = max(a, b)
 #define I_SAR(d, a, n)     AVX512F_MM512_SRAI_EPI32(d, a, n)         // d = a >> n, arithmetic
 #define B_ANDNOT(d, a, b)  AVX512F_MM512_ANDNOT_SI512(d, a, b)       // d = ~a & b
 #define F_SPREAD(y, x)     AVX512F_MM512_BROADCASTSS_PS(y, x)        // y = lane 0 of x in all lanes

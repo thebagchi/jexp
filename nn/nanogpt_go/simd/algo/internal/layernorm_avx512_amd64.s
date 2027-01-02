@@ -4,6 +4,7 @@
 // The Go wrappers give rows of a multiple of 32 floats.
 
 #include "textflag.h"
+#include "go_asm.h"
 #include "lanes_avx512_amd64.h"
 
 // The kernels.

@@ -5,6 +5,7 @@
 // of the even and of the odd bytes.
 
 #include "textflag.h"
+#include "go_asm.h"
 #include "lanes_sse_amd64.h"
 
 // The kernels.

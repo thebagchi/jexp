@@ -5,6 +5,7 @@
 // then VPMADDWD adds 4 bytes; the float part is in X registers.
 
 #include "textflag.h"
+#include "go_asm.h"
 #include "lanes_avx2_amd64.h"
 
 // The kernels.

@@ -59,3 +59,24 @@ func Dot4Q1AVX2(a *QDotArgs) {
 		Dot4Q1AVX2Asm(a)
 	}
 }
+
+// SimdQDotVariants gives no variants on amd64: VPMOVSXBD (PMOVSXBD) widens 4 or 8 int8
+// values to int32 in one instruction, thus TBL has nothing to save.
+//
+// No benchmark: a list.
+//
+// Revisions:
+//   - 2027-01-02 12:22: initial creation
+func SimdQDotVariants() []QDotVariant {
+	return nil
+}
+
+// SimdDecodeVariants gives no variants on amd64 (as SimdQDotVariants).
+//
+// No benchmark: a list.
+//
+// Revisions:
+//   - 2027-01-02 12:22: initial creation
+func SimdDecodeVariants() []DecodeVariant {
+	return nil
+}

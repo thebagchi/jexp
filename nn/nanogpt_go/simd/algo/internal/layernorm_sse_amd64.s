@@ -4,6 +4,7 @@
 // The Go wrappers give rows of a multiple of 8 floats.
 
 #include "textflag.h"
+#include "go_asm.h"
 #include "lanes_sse_amd64.h"
 
 // The kernels.

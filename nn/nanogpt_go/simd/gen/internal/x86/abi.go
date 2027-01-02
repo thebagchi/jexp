@@ -99,6 +99,7 @@ func Key(r Reg) Reg {
 // Revisions:
 //   - 2026-12-16 23:44: initial creation
 //   - 2026-12-18 00:17: Fix the SIMD generator and remove the Intel and Arm descriptions
+//   - 2027-01-02 12:18: CommuteSources
 func ShapeOf(u *Unit, c *Compiled) Shape {
 	sh, isMove := KMovShape(u.in)
 	if isMove {
@@ -126,6 +127,7 @@ func ShapeOf(u *Unit, c *Compiled) Shape {
 	} else {
 		StripMoves(u, &sh)
 		HoistMasks(u, &sh)
+		CommuteSources(&sh)
 	}
 
 	if len(sh.core) == 0 {
@@ -134,6 +136,68 @@ func ShapeOf(u *Unit, c *Compiled) Shape {
 
 	return sh
 }
+
+// Commutative matches the Intel mnemonics whose two sources can change places: integer
+// add, saturating add, min, max, low multiply, and, or and xor (not andn, not the float
+// min and max, which give the second source for NaN and for -0 and +0).
+//
+// Revisions:
+//   - 2027-01-02 12:18: initial creation
+var (
+	Commutative = regexp.MustCompile(`^v?p(add[bwdq]|adds[bw]|addus[bw]|m(ax|in)[su][bwdq]|` +
+		`mull[wdq]|and[dq]?|x?or[dq]?)$`)
+)
+
+// CommuteSources puts the later parameter into the last Intel source (the r/m operand, the
+// first Go operand) of a commutative instruction, as for the other intrinsics: the macro
+// AVX512F_MM512_MAX_EPI32(dst, a, b) gives VPMAXSD b, a, dst, so that b can be a memory
+// operand. The compiler can give the sources in either order. The machine code of the compiler
+// has its order, thus a shape with a new order has no code: FillCode gives it the code of the
+// reference assembler for the new text.
+//
+// Revisions:
+//   - 2027-01-02 12:18: initial creation
+//   - 2027-01-02 13:12: the new text, without the machine code of the compiler
+func CommuteSources(sh *Shape) {
+	for i, ins := range sh.core {
+		if !Commutative.MatchString(ins.mnem) || len(ins.ops) != CommuteOps {
+			continue
+		}
+
+		if mid, last := ins.ops[1], ins.ops[2]; EarlierParam(sh, last, mid) {
+			sh.core[i].ops[1], sh.core[i].ops[2] = last, mid
+			sh.core[i].text = RenderIntel(sh.core[i], nil)
+			sh.code = nil
+		}
+	}
+}
+
+// EarlierParam tells if the operands a and b are vector registers that hold parameters of the
+// intrinsic, and the parameter of a is before that of b.
+//
+// Revisions:
+//   - 2027-01-02 13:08: initial creation (from CommuteSources)
+func EarlierParam(sh *Shape, a, b Operand) bool {
+	for _, o := range []Operand{a, b} {
+		if o.kind != OpReg || o.reg.class != ClassVec {
+			return false
+		}
+	}
+
+	pa, okA := sh.holders[Key(a.reg)]
+	pb, okB := sh.holders[Key(b.reg)]
+
+	return okA && okB && pa < pb
+}
+
+// CommuteOps is the number of Intel operands of the instructions of CommuteSources: the
+// destination and two sources.
+//
+// Revisions:
+//   - 2027-01-02 12:18: initial creation
+const (
+	CommuteOps = 3
+)
 
 // CoreOf gives the instructions of the compiled code without ret, vzeroupper and
 // endbr64, with their machine code (nil when the code is text only), or why a macro

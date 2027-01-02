@@ -4,14 +4,6 @@
 // file. Each target gives the lane macros F_* and the register names of the uniform
 // values (BETA1 .. DECAY, from AdamArgs.u) and of the varying values (PARAM .. DEN).
 
-// The offsets of the fields of AdamArgs (adamw.go).
-#define ADAM_P        0
-#define ADAM_N        8
-#define ADAM_G        24
-#define ADAM_M        48
-#define ADAM_V        72
-#define ADAM_U        96
-
 // LOAD_ADAM_UNIFORMS loads AdamArgs.u at r into the uniform registers, in the order of
 // AdamB1 .. AdamDecay. It changes r.
 #define LOAD_ADAM_UNIFORMS(r) \

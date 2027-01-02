@@ -1,9 +1,10 @@
 //go:build arm64 && !purego
 
 // The NEON layernorm kernels of layernorm_arm64.go, 8 floats (two registers) a step. The
-// fields of NormArgs are at the offsets of layernorm.go.
+// offsets of the fields of NormArgs (layernorm.go) come from go_asm.h.
 
 #include "textflag.h"
+#include "go_asm.h"
 #include "lanes_arm64.h"
 
 // HSUM(v) adds the 4 lanes of v into lane 0 (F<v>).
@@ -15,12 +16,12 @@
 // eps); out = (x - mean)*rstd*w (+ b). The mean is in V16, rstd in V17.
 TEXT ·NormForwardNEONAsm(SB), NOSPLIT, $0-8
         MOVD    a+0(FP), R9
-        MOVD    0(R9), R0
-        MOVD    8(R9), R1
-        MOVD    24(R9), R2
-        MOVD    48(R9), R3
-        MOVD    56(R9), R4
-        MOVD    72(R9), R5
+        MOVD    NormArgs_x(R9), R0
+        MOVD    NormArgs_x+8(R9), R1
+        MOVD    NormArgs_w(R9), R2
+        MOVD    NormArgs_b(R9), R3
+        MOVD    NormArgs_b+8(R9), R4
+        MOVD    NormArgs_out(R9), R5
         LSR     $3, R1, R8
         F_ZERO(V0)
         F_ZERO(V1)
@@ -56,14 +57,14 @@ fvar:
         F_ADD(V4, V4, V5)
         HSUM(V4)
         FDIVS   F1, F4, F4
-        FMOVD   200(R9), F6
+        FMOVD   NormArgs_eps(R9), F6
         FCVTDS  F6, F6
         FADDS   F6, F4, F4
         FSQRTS  F4, F4
         FMOVS   $1.0, F7
         FDIVS   F4, F7, F7
-        FMOVS   F0, 192(R9)
-        FMOVS   F7, 196(R9)
+        FMOVS   F0, NormArgs_mean(R9)
+        FMOVS   F7, NormArgs_rstd(R9)
         F_DUP(V17, V7, 0)
         CBZ     R4, fnobias
 
@@ -101,17 +102,17 @@ fnobias:
 // dw += d*norm; db += d. The mean is in V16, rstd in V17, dmean in V22, dnm in V23.
 TEXT ·NormBackwardNEONAsm(SB), NOSPLIT, $0-8
         MOVD    a+0(FP), R9
-        MOVD    0(R9), R0
-        MOVD    8(R9), R1
-        MOVD    24(R9), R2
-        MOVD    96(R9), R3
-        MOVD    120(R9), R5
-        MOVD    144(R9), R6
-        MOVD    168(R9), R7
+        MOVD    NormArgs_x(R9), R0
+        MOVD    NormArgs_x+8(R9), R1
+        MOVD    NormArgs_w(R9), R2
+        MOVD    NormArgs_dout(R9), R3
+        MOVD    NormArgs_dinp(R9), R5
+        MOVD    NormArgs_dw(R9), R6
+        MOVD    NormArgs_db(R9), R7
         LSR     $3, R1, R8
-        FMOVS   192(R9), F16
+        FMOVS   NormArgs_mean(R9), F16
         F_DUP(V16, V16, 0)
-        FMOVS   196(R9), F17
+        FMOVS   NormArgs_rstd(R9), F17
         F_DUP(V17, V17, 0)
         F_ZERO(V0)
         F_ZERO(V1)
