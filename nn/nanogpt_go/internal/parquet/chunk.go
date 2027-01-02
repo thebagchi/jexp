@@ -22,6 +22,15 @@ const (
 	LenBytes = 4
 )
 
+// MaxValues is the largest number of values of a data page (16 Mi). A page of some bytes can have
+// any number of equal dictionary indices, thus its size gives no limit for the buffers.
+//
+// Revisions:
+//   - 2027-01-02 12:56: initial creation
+const (
+	MaxValues = 1 << 24
+)
+
 // ChunkReader reads the pages of one column chunk: the file, the chunk, the largest
 // definition level, the dictionary, the position of the next page and the end of the chunk,
 // the buffers of the page bytes, of the uncompressed page and of the levels and indices,
@@ -296,16 +305,34 @@ func (r *ChunkReader) ReadDataV2(h PageHeader, data []byte, fn func(string) erro
 	return r.ReadValues(h, levels, raw, fn)
 }
 
+// CheckValues checks the number of values of a data page: at most those that the chunk still
+// has, and at most MaxValues.
+//
+// Revisions:
+//   - 2027-01-02 13:08: initial creation (from ReadValues)
+func (r *ChunkReader) CheckValues(h PageHeader) error {
+	switch {
+	case h.values < 0 || h.values > r.chunk.values-r.done:
+		return fmt.Errorf("%w: page of %d values", ErrFormat, h.values)
+	case h.values > MaxValues:
+		return fmt.Errorf("%w: page of %d values", ErrUnsupported, h.values)
+	}
+
+	return nil
+}
+
 // ReadValues decodes the definition levels and the values of a data page and calls fn for
 // each value. A level below maxDef is a null: ErrNull.
 //
 // Revisions:
 //   - 2026-12-30 14:50: initial creation
+//   - 2027-01-02 12:56: at most MaxValues values
 func (r *ChunkReader) ReadValues(h PageHeader, levels, raw []byte, fn func(string) error) error {
-	n := int(h.values)
-	if h.values < 0 || h.values > r.chunk.values-r.done {
-		return fmt.Errorf("%w: page of %d values", ErrFormat, h.values)
+	if err := r.CheckValues(h); err != nil {
+		return err
 	}
+
+	n := int(h.values)
 
 	if r.maxDef > 0 {
 		r.levels = Grow(r.levels, n)

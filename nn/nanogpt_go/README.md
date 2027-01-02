@@ -1042,7 +1042,28 @@ The linter must report 0 issues.
 Also run the linter with `GOOS` and `GOARCH` set for linux and darwin, amd64 and arm64.
 `tools/convention` also shows each function with a loop that no benchmark uses. Each function that does work on data must have a benchmark.
 
-### 12.1 Benchmarks
+### 12.1 Fuzz tests
+
+A fuzz test changes a correct file at random and gives it to a reader. The reader must give an error for a damaged file. It must not stop with a panic.
+The binary file formats that the commands read have fuzz tests:
+
+| Package | Fuzz test | The file |
+|---|---|---|
+| `gguf/internal` | `FuzzFile` | a GGUF file: the header, the tensors, the vocabulary and the model |
+| `gpt/internal` | `FuzzLoad` | a model file (`ckpt.bin`) |
+| `internal/parquet` | `FuzzFile`, `FuzzMeta`, `FuzzSnappy` | a Parquet file, its metadata, a snappy block |
+| `tokenizer/internal` | `FuzzVocab` | a vocabulary file |
+| `weights/internal` | `FuzzCheckpoint`, `FuzzUnpickle`, `FuzzSafe` | a `ckpt.pt` of PyTorch, its pickle, a safetensors file |
+
+`go test ./...` runs each fuzz test only with its first inputs. To search for new inputs for one minute:
+
+```
+go test ./gguf/internal -run '^$' -fuzz '^FuzzFile$' -fuzztime 1m -fuzzminimizetime 10x
+```
+
+The option `-fuzzminimizetime 10x` is necessary: without it, Go uses up to one minute to make each new input smaller, and tests almost no inputs in that time.
+
+### 12.2 Benchmarks
 
 `tools/benchcheck` runs the benchmarks of each package 10 times and compares the results with the baseline of the machine.
 The baseline of a machine is in `baseline/<machine>/`, one file for each package.

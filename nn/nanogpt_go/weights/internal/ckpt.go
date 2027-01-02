@@ -10,11 +10,13 @@ import (
 	"archive/zip"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"slices"
 	"strings"
 
 	"github.com/thebagchi/jexp/nn/nanogpt_go/gpt"
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
 )
 
 // The names of the files in the zip file, and the content of byteorder.
@@ -26,6 +28,17 @@ const (
 	FileByteOrder = "byteorder"
 	DirData       = "data/"
 	LittleEndian  = "little"
+)
+
+// MaxPickle is the largest pickle that the reader takes (100 MiB, as MaxHeader); the data.pkl
+// of a GPT-2 has less than 1 MiB. MinValue is the smallest size of a value of a tensor in
+// bytes.
+//
+// Revisions:
+//   - 2027-01-02 12:56: initial creation
+const (
+	MaxPickle = 100 << 20
+	MinValue  = 2
 )
 
 // The keys of the dict of train.py.
@@ -51,15 +64,17 @@ const (
 	ModelArgKeys = "block_size vocab_size n_layer n_head n_embd"
 )
 
-// Checkpoint is an open ckpt.pt: the file, the zip reader, the files of the zip by name, the
+// Checkpoint is an open ckpt.pt: the file and its size, the files of the zip by name, the
 // prefix of the names, the tensors of the model (without the prefix of torch.compile) in
 // order, the dict of train.py, the names that Read took, and a buffer of one tensor. Call
 // Close when you do not need it.
 //
 // Revisions:
 //   - 2026-12-30 14:46: initial creation
+//   - 2027-01-02 12:56: the size of the file
 type Checkpoint struct {
 	f       *os.File
+	size    int64
 	files   map[string]*zip.File
 	prefix  string
 	tensors map[string]*Tensor
@@ -109,6 +124,7 @@ func ReadCheckpoint(f *os.File) (*Checkpoint, error) {
 
 	c := &Checkpoint{
 		f:       f,
+		size:    st.Size(),
 		files:   make(map[string]*zip.File, len(zr.File)),
 		prefix:  "",
 		tensors: map[string]*Tensor{},
@@ -201,9 +217,9 @@ func (c *Checkpoint) LoadModel() error {
 
 		if !ok1 || !ok2 {
 			return fmt.Errorf(
-				"%w: model entry %v is a %T",
+				"%w: model entry %s is a %T",
 				ErrFormat,
-				k,
+				Show(k),
 				model.values[i],
 			)
 		}
@@ -216,10 +232,12 @@ func (c *Checkpoint) LoadModel() error {
 	return nil
 }
 
-// ReadFile gives the content of the file name (after the prefix) of the zip file.
+// ReadFile gives the content of the file name (after the prefix) of the zip file, at most
+// MaxPickle bytes.
 //
 // Revisions:
 //   - 2026-12-30 14:46: initial creation
+//   - 2027-01-02 12:56: at most MaxPickle bytes
 func (c *Checkpoint) ReadFile(name string) ([]byte, error) {
 	zf, ok := c.files[c.prefix+name]
 	if !ok {
@@ -235,9 +253,14 @@ func (c *Checkpoint) ReadFile(name string) ([]byte, error) {
 		_ = rc.Close()
 	}()
 
-	data, err := io.ReadAll(rc)
+	data, err := io.ReadAll(io.LimitReader(rc, MaxPickle+1))
 	if err != nil {
 		return nil, fmt.Errorf("%w: %s: %w", ErrFormat, zf.Name, err)
+	}
+
+	if len(data) > MaxPickle {
+		return nil, fmt.Errorf("%w: %s has more than %d bytes", ErrFormat, zf.Name,
+			MaxPickle)
 	}
 
 	return data, nil
@@ -302,6 +325,7 @@ func (c *Checkpoint) Read(name string, shape []int, dst []float32) error {
 //
 // Revisions:
 //   - 2026-12-30 14:46: initial creation
+//   - 2027-01-02 12:56: checks that cannot overflow
 func (c *Checkpoint) ReadValues(t *Tensor, dst []float32) error {
 	size, ok := t.storage.dtype.Size()
 
@@ -315,17 +339,14 @@ func (c *Checkpoint) ReadValues(t *Tensor, dst []float32) error {
 	case !Contiguous(t.shape, t.stride):
 		return fmt.Errorf("%w: strides %v of the shape %v are not contiguous", ErrFormat,
 			t.stride, t.shape)
-	case t.offset+len(dst) > t.storage.numel:
-		return fmt.Errorf("%w: values %d..%d of a storage of %d", ErrFormat, t.offset,
-			t.offset+len(dst), t.storage.numel)
+	case t.offset > t.storage.numel-len(dst):
+		return fmt.Errorf("%w: %d values at %d of a storage of %d", ErrFormat, len(dst),
+			t.offset, t.storage.numel)
 	}
 
-	var (
-		zf, found = c.files[c.prefix+DirData+t.storage.key]
-		need      = uint64(t.storage.numel * size) //nolint:gosec // numel >= 0 (StorageOf)
-	)
-
-	if !found || zf.UncompressedSize64 < need {
+	zf, found := c.files[c.prefix+DirData+t.storage.key]
+	if !found || zf.UncompressedSize64 > math.MaxInt64 ||
+		int(zf.UncompressedSize64)/size < t.storage.numel {
 		return fmt.Errorf("%w: no data of %d values for the storage %s", ErrFormat,
 			t.storage.numel, t.storage.key)
 	}
@@ -440,6 +461,7 @@ func (c *Checkpoint) Extra() []string {
 //
 // Revisions:
 //   - 2026-12-30 14:46: initial creation
+//   - 2027-01-02 12:56: CheckParams
 func (c *Checkpoint) Config() (gpt.Config, error) {
 	var none gpt.Config
 
@@ -458,7 +480,12 @@ func (c *Checkpoint) Config() (gpt.Config, error) {
 
 		n, ok := v.(int64)
 		if !ok {
-			return none, fmt.Errorf("%w: model_args[%q] is %v", ErrFormat, key, v)
+			return none, fmt.Errorf(
+				"%w: model_args[%q] is %s",
+				ErrFormat,
+				key,
+				Show(v),
+			)
 		}
 
 		sizes = append(sizes, int(n))
@@ -468,11 +495,34 @@ func (c *Checkpoint) Config() (gpt.Config, error) {
 
 	bias, ok := b.(bool)
 	if !ok {
-		return none, fmt.Errorf("%w: model_args[%q] is %v", ErrFormat, KeyBias, b)
+		return none, fmt.Errorf("%w: model_args[%q] is %s", ErrFormat, KeyBias, Show(b))
 	}
 
-	return gpt.NewConfig(sizes[0], sizes[1]).WithLayers(sizes[2], sizes[3], sizes[4]).
-		WithBias(bias), nil
+	cfg := gpt.NewConfig(sizes[0], sizes[1]).WithLayers(sizes[2], sizes[3], sizes[4]).
+		WithBias(bias)
+
+	return cfg, CheckParams(cfg, c.size)
+}
+
+// CheckParams gives ErrFormat for a model that a checkpoint file of size bytes cannot have,
+// before a caller makes the memory of the model. The estimate with float64 values cannot
+// overflow, as the sizes of a damaged file could; it does not count all the tensors.
+//
+// Revisions:
+//   - 2027-01-02 12:56: initial creation
+func CheckParams(cfg gpt.Config, size int64) error {
+	var (
+		c      = float64(cfg.NEmbd())
+		tables = float64(cfg.VocabSize()) + float64(cfg.BlockSize())
+		bytes  = c * (tables + c*float64(cfg.NLayer())) * MinValue
+	)
+
+	if bytes > float64(size)*fileio.MaxInflate {
+		return fmt.Errorf("%w: model_args %+v in a file of %d bytes", ErrFormat, cfg,
+			size)
+	}
+
+	return nil
 }
 
 // Info gives the data set (config["dataset"], "" without it), iter_num (0 without it) and
@@ -498,7 +548,7 @@ func (c *Checkpoint) Info() (gpt.Info, error) {
 	if v, ok := c.root.Get(KeyIterNum); ok {
 		n, isInt := v.(int64)
 		if !isInt {
-			return none, fmt.Errorf("%w: iter_num is %v", ErrFormat, v)
+			return none, fmt.Errorf("%w: iter_num is %s", ErrFormat, Show(v))
 		}
 
 		iter = n
@@ -539,5 +589,5 @@ func (c *Checkpoint) BestValLoss() (float32, error) {
 		}
 	}
 
-	return 0, fmt.Errorf("%w: best_val_loss is %v", ErrFormat, v)
+	return 0, fmt.Errorf("%w: best_val_loss is %s", ErrFormat, Show(v))
 }

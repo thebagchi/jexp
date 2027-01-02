@@ -20,6 +20,8 @@ import (
 	"fmt"
 	"io"
 	"os"
+
+	"github.com/thebagchi/jexp/nn/nanogpt_go/internal/fileio"
 )
 
 // ErrFormat is the error for a file that is not a correct Parquet file; ErrShort (an
@@ -286,6 +288,7 @@ func FindColumn(schema []Schema, name string) (int, int, error) {
 //
 // Revisions:
 //   - 2026-12-30 14:50: initial creation
+//   - 2027-01-02 12:56: no buffer for a size that the codec cannot give
 func Decompress(codec int64, src, buf []byte, rawSize int64) ([]byte, error) {
 	if rawSize < 0 || rawSize > MaxPage {
 		return nil, fmt.Errorf("%w: page of %d bytes", ErrFormat, rawSize)
@@ -302,6 +305,11 @@ func Decompress(codec int64, src, buf []byte, rawSize int64) ([]byte, error) {
 		}
 
 		return src, nil
+	}
+
+	if rawSize > int64(len(src)+1)*fileio.MaxInflate {
+		return nil, fmt.Errorf("%w: page of %d bytes from %d bytes", ErrFormat, rawSize,
+			len(src))
 	}
 
 	if int64(cap(buf)) < rawSize {

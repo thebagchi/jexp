@@ -459,14 +459,15 @@ func CompareDecoded(t *testing.T, qm *algo.QMatrix, want []float32) {
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
-func SmallVocab(t *testing.T) *tokenizer.Vocab {
-	t.Helper()
+//   - 2027-01-02 12:58: tb for the fuzz tests
+func SmallVocab(tb testing.TB) *tokenizer.Vocab {
+	tb.Helper()
 
 	text := strings.Repeat("the cat sat on the mat. The rat ate the hat! 12 345\n\n", 20)
 
 	vocab, err := tokenizer.Train(tokenizer.KindBytes, text+EndOfText, 300)
 	if err != nil {
-		t.Fatal(err)
+		tb.Fatal(err)
 	}
 
 	return vocab

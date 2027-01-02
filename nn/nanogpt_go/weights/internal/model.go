@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -150,15 +151,21 @@ func ShapeOf(name string, cfg gpt.Config) []int {
 	return []int{c}
 }
 
-// Numel gives the product of a shape (1 for no dimension).
+// Numel gives the product of a shape (1 for no dimension); -1 if it does not fit in an int.
+// The sizes must be 0 or more.
 //
 // No benchmark: a product of at most 4 sizes.
 //
 // Revisions:
 //   - 2026-12-30 14:46: initial creation
+//   - 2027-01-02 12:56: -1 for a product that does not fit
 func Numel(shape []int) int {
 	n := 1
 	for _, d := range shape {
+		if d != 0 && n > math.MaxInt/d {
+			return -1
+		}
+
 		n *= d
 	}
 

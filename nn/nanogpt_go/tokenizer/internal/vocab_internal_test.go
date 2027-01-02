@@ -187,8 +187,9 @@ func TestDecode(t *testing.T) {
 //
 // Revisions:
 //   - 2026-12-20 20:26: initial creation
-func FileVocab(t *testing.T) *Vocab {
-	t.Helper()
+//   - 2027-01-02 12:58: tb for the fuzz tests
+func FileVocab(tb testing.TB) *Vocab {
+	tb.Helper()
 
 	tokens := make([][]byte, 0, ByteValues)
 	for c := range ByteValues {
@@ -204,7 +205,7 @@ func FileVocab(t *testing.T) *Vocab {
 
 	v, err := NewVocab(KindUnigram, tokens, values)
 	if err != nil {
-		t.Fatal(err)
+		tb.Fatal(err)
 	}
 
 	return v

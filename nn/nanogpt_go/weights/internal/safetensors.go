@@ -152,8 +152,7 @@ func ParseSafeHeader(raw []byte, size int64) (map[string]SafeEntry, error) {
 			)
 		}
 
-		if bytes, ok := e.dtype.Size(); ok &&
-			int64(Numel(e.shape)*bytes) != e.end-e.start {
+		if !e.Fits() {
 			return nil, fmt.Errorf(
 				"%w: tensor %s of shape %v has %d bytes",
 				ErrFormat,
@@ -167,6 +166,26 @@ func ParseSafeHeader(raw []byte, size int64) (map[string]SafeEntry, error) {
 	}
 
 	return entries, nil
+}
+
+// Fits tells if the bytes of e are those of its shape; true for a data type that is not a
+// float type, which the reader does not read.
+//
+// Revisions:
+//   - 2027-01-02 12:56: initial creation (from ParseSafeHeader)
+func (e SafeEntry) Fits() bool {
+	size, ok := e.dtype.Size()
+	if !ok {
+		return true
+	}
+
+	var (
+		n     = Numel(e.shape)
+		bytes = e.end - e.start
+	)
+
+	// The division cannot overflow, n*size could.
+	return n >= 0 && bytes%int64(size) == 0 && bytes/int64(size) == int64(n)
 }
 
 // ParseSafeEntry reads the JSON object of one tensor: dtype, shape and data_offsets.

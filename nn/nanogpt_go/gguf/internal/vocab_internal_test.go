@@ -16,12 +16,13 @@ import (
 //
 // Revisions:
 //   - 2026-12-21 06:37: initial creation
-func SmallKeys(t *testing.T) *Builder {
-	t.Helper()
+//   - 2027-01-02 12:58: tb for the fuzz tests
+func SmallKeys(tb testing.TB) *Builder {
+	tb.Helper()
 
 	var (
 		b     = NewBuilder()
-		vocab = SmallVocab(t)
+		vocab = SmallVocab(tb)
 	)
 
 	SetVocabKeys(b, vocab, vocab.Size()+2)
@@ -36,12 +37,13 @@ func SmallKeys(t *testing.T) *Builder {
 //
 // Revisions:
 //   - 2026-12-21 06:37: initial creation
-func EncodeKeys(t *testing.T, b *Builder) []byte {
-	t.Helper()
+//   - 2027-01-02 12:58: tb for the fuzz tests
+func EncodeKeys(tb testing.TB, b *Builder) []byte {
+	tb.Helper()
 
 	var out bytes.Buffer
 	if err := b.Encode(&out); err != nil {
-		t.Fatal(err)
+		tb.Fatal(err)
 	}
 
 	return out.Bytes()
@@ -51,17 +53,18 @@ func EncodeKeys(t *testing.T, b *Builder) []byte {
 //
 // Revisions:
 //   - 2026-12-21 06:37: initial creation
-func OpenBytes(t *testing.T, data []byte) (*File, error) {
-	t.Helper()
+//   - 2027-01-02 12:58: tb for the fuzz tests
+func OpenBytes(tb testing.TB, data []byte) (*File, error) {
+	tb.Helper()
 
-	path := filepath.Join(t.TempDir(), "test.gguf")
+	path := filepath.Join(tb.TempDir(), "test.gguf")
 	if err := os.WriteFile(path, data, FileMode); err != nil {
-		t.Fatal(err)
+		tb.Fatal(err)
 	}
 
 	g, err := Open(path)
 	if err == nil {
-		t.Cleanup(func() {
+		tb.Cleanup(func() {
 			_ = g.Close()
 		})
 	}

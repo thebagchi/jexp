@@ -587,9 +587,14 @@ func LoadWith(opt LoadOptions) (*gpt.GPT, *tokenizer.Vocab, error) {
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-19 10:31: quantized matrices, Q1_0, SWAR decoders, var blocks
 //   - 2026-12-28 10:00: Close the model on an error
+//   - 2027-01-02 12:56: CheckDims before the memory of the model
 func LoadModel(g *File, read QuantReader) (*gpt.GPT, error) {
 	cfg, err := ModelConfig(g)
 	if err != nil {
+		return nil, err
+	}
+
+	if err := CheckDims(g, cfg); err != nil {
 		return nil, err
 	}
 
@@ -727,7 +732,46 @@ func HasBias(g *File, layers int) (bool, error) {
 	return false, nil
 }
 
-// ReadTensors reads all tensors into the parameters of m.
+// CheckDims makes sure that the file has each tensor of a model of size cfg, with a known type
+// and the sizes of the model. Thus the memory of the model cannot be much larger than the file
+// (Open checked that the data of each tensor is in the file).
+//
+// Benchmark: BenchmarkLoad.
+//
+// Revisions:
+//   - 2027-01-02 12:56: initial creation (from ReadTensors)
+func CheckDims(g *File, cfg gpt.Config) error {
+	// Each layer has tensors: do not make the list of the tensors for a damaged count.
+	if cfg.NLayer() > len(g.tensors) {
+		return fmt.Errorf("%w: %d layers, the file has %d tensors", ErrMissing,
+			cfg.NLayer(), len(g.tensors))
+	}
+
+	types := TypeInfos()
+
+	for _, s := range OrderedSpecs(cfg.NLayer()) {
+		name := s.spec.Name(s.layer)
+
+		t, ok := g.Tensor(name)
+		if !ok {
+			return fmt.Errorf("%w: tensor %s", ErrMissing, name)
+		}
+
+		if _, ok := types[t.typ]; !ok {
+			return fmt.Errorf("tensor %s: %w: %v", name, ErrType, t.typ)
+		}
+
+		want := s.spec.dims(cfg.NEmbd(), cfg.VocabSize(), cfg.BlockSize())
+		if !slices.Equal(t.Dims(), want) {
+			return fmt.Errorf("%w: tensor %s has the sizes %v, not %v", ErrModel, name,
+				t.Dims(), want)
+		}
+	}
+
+	return nil
+}
+
+// ReadTensors reads all tensors into the parameters of m. CheckDims checked their sizes.
 //
 // Benchmark: BenchmarkLoad.
 //
@@ -738,7 +782,6 @@ func HasBias(g *File, layers int) (bool, error) {
 //   - 2026-12-21 21:09: convert the weights of GGUF files faster
 func ReadTensors(g *File, m *gpt.GPT) error {
 	cfg := m.Config()
-	c, v, ctx := cfg.NEmbd(), cfg.VocabSize(), cfg.BlockSize()
 
 	for _, s := range OrderedSpecs(cfg.NLayer()) {
 		spec, l := s.spec, s.layer
@@ -746,20 +789,8 @@ func ReadTensors(g *File, m *gpt.GPT) error {
 			continue
 		}
 
-		name := spec.Name(l)
-
-		t, ok := g.Tensor(name)
-		if !ok {
-			return fmt.Errorf("%w: tensor %s", ErrMissing, name)
-		}
-
-		if want := spec.dims(c, v, ctx); !slices.Equal(t.Dims(), want) {
-			return fmt.Errorf("%w: tensor %s has the sizes %v, not %v", ErrModel, name,
-				t.Dims(), want)
-		}
-
 		n := spec.Size(cfg)
-		if err := g.ReadInto(name, m.Tensor(spec.index)[l*n:(l+1)*n]); err != nil {
+		if err := g.ReadInto(spec.Name(l), m.Tensor(spec.index)[l*n:(l+1)*n]); err != nil {
 			return err
 		}
 	}

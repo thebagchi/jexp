@@ -81,13 +81,16 @@ type Tensor struct {
 	offset uint64
 }
 
-// Reader reads the values of the header and counts the bytes.
+// Reader reads the values of the header and counts the bytes; depth is the number of arrays
+// around the value.
 //
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
+//   - 2027-01-02 12:56: the depth of the arrays
 type Reader struct {
-	r    *bufio.Reader
-	file *File
+	r     *bufio.Reader
+	file  *File
+	depth int
 }
 
 // Open opens a GGUF file and reads its keys and its tensor list.
@@ -137,7 +140,7 @@ func ReadHeader(f *os.File) (*File, error) {
 			position: 0,
 			threads:  ThreadCount(0),
 		}
-		r = &Reader{r: bufio.NewReaderSize(f, ReadBuffer), file: g}
+		r = &Reader{r: bufio.NewReaderSize(f, ReadBuffer), file: g, depth: 0}
 	)
 
 	nTensors, nKeys, err := r.Start()
@@ -300,7 +303,10 @@ func (r *Reader) Tensor() (Tensor, error) {
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2027-01-02 12:56: a sum that cannot overflow
 func CheckTensors(g *File) error {
+	rest := g.size - min(g.dataAt, g.size) // the bytes of the data
+
 	for _, t := range g.tensors {
 		n, ok := t.Elements()
 		if !ok {
@@ -316,8 +322,9 @@ func CheckTensors(g *File) error {
 			return fmt.Errorf("tensor %s: %w", t.name, err)
 		}
 
-		end := g.dataAt + t.offset + uint64(size) //nolint:gosec // size >= 0
-		if t.offset%g.alignTo != 0 || end > g.size || end < g.dataAt {
+		bytes := uint64(size) //nolint:gosec // size >= 0
+		if g.dataAt > g.size || t.offset%g.alignTo != 0 || t.offset > rest ||
+			bytes > rest-t.offset {
 			return fmt.Errorf("%w: tensor %s is not in the file", ErrFormat, t.name)
 		}
 	}
@@ -455,7 +462,19 @@ func ReadAny[T uint8 | int8 | uint16 | int16 | uint32 | int32 | uint64 | int64 |
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-21 06:37: read and write the vocabulary of GGUF files faster
+//   - 2027-01-02 12:56: at most MaxArrayDepth arrays of arrays
 func (r *Reader) Array() (any, error) {
+	if r.depth == MaxArrayDepth {
+		return nil, fmt.Errorf("%w: more than %d arrays of arrays", ErrFormat,
+			MaxArrayDepth)
+	}
+
+	r.depth++
+
+	defer func() {
+		r.depth--
+	}()
+
 	vt, err := ReadNumber[uint32](r)
 	if err != nil {
 		return nil, err
@@ -562,8 +581,9 @@ func ReadNumbers[T uint8 | int32 | uint32 | float32](r *Reader, n uint64) ([]T, 
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-19 21:41: a benchmark for each function, convention check
+//   - 2027-01-02 12:56: a first capacity of at most FirstItems
 func ReadSlice[T any](r *Reader, n uint64, read func(*Reader) (T, error)) ([]T, error) {
-	out := make([]T, 0, n)
+	out := make([]T, 0, min(n, FirstItems))
 
 	for range n {
 		v, err := read(r)

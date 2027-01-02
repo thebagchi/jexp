@@ -16,6 +16,7 @@ package internal
 import (
 	"errors"
 	"fmt"
+	"math"
 	"strings"
 )
 
@@ -105,6 +106,17 @@ const (
 //   - 2026-12-19 00:19: initial creation
 const (
 	MaxDims = 4
+)
+
+// MaxArrayDepth is the largest depth of an array of arrays that Open reads, and FirstItems the
+// largest first capacity of the list of its values: a damaged file cannot use up the stack or
+// the memory.
+//
+// Revisions:
+//   - 2027-01-02 12:56: initial creation
+const (
+	MaxArrayDepth = 8
+	FirstItems    = 1 << 10
 )
 
 // The errors of Open, ReadTensor and Write.
@@ -208,6 +220,7 @@ func ParseType(name string) (Type, error) {
 // Revisions:
 //   - 2026-12-19 00:19: initial creation
 //   - 2026-12-21 21:09: read and write GGUF files with several cores
+//   - 2027-01-02 12:56: ErrFormat for a size that does not fit in an int
 func RowBytes(t Type, n int) (int, error) {
 	info, ok := TypeInfos()[t]
 	if !ok {
@@ -217,6 +230,10 @@ func RowBytes(t Type, n int) (int, error) {
 	if n%info.blockLen != 0 {
 		return 0, fmt.Errorf("%w: %d values of %v is not a multiple of %d", ErrFormat, n,
 			t, info.blockLen)
+	}
+
+	if n/info.blockLen > math.MaxInt/info.blockBytes {
+		return 0, fmt.Errorf("%w: %d values of %v are too large", ErrFormat, n, t)
 	}
 
 	return info.Bytes(n), nil

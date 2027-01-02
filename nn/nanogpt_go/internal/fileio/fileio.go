@@ -25,6 +25,17 @@ const (
 	TempSuffix = ".tmp*"
 )
 
+// MaxInflate is the largest ratio of the size after the decompression to the size before it
+// of the deflate format (gzip, zip): 258 bytes for 2 bits. The ratio of snappy is at most
+// 64/3. A file that tells a larger size is damaged; a reader checks this before it makes a
+// buffer of that size.
+//
+// Revisions:
+//   - 2027-01-02 12:56: initial creation
+const (
+	MaxInflate = 1032
+)
+
 // WriteFile writes the file path with write. write writes into a temporary file in the
 // directory of path. When write and Close give no error, the temporary file gets the mode
 // perm and the name path. Else WriteFile removes the temporary file, and path does not

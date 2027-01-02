@@ -169,6 +169,14 @@ type Tensor struct {
 	stride  []int
 }
 
+// ShowLen is the largest number of characters of a string that Show gives.
+//
+// Revisions:
+//   - 2027-01-02 12:56: initial creation
+const (
+	ShowLen = 80
+)
+
 // Op is the function of one opcode.
 //
 // Revisions:
@@ -249,17 +257,32 @@ func SameKey(a, b any) bool {
 	return false
 }
 
-// Numel gives the number of values of the tensor: the product of its shape (1 for a scalar).
+// Numel gives the number of values of the tensor (Numel of its shape).
 //
 // Revisions:
 //   - 2026-12-30 14:46: initial creation
+//   - 2027-01-02 12:56: the function Numel
 func (t *Tensor) Numel() int {
-	n := 1
-	for _, d := range t.shape {
-		n *= d
+	return Numel(t.shape)
+}
+
+// Show gives the text of v for an error message: the value of a number, a bool or None, the
+// first ShowLen characters of a string, and only the type of another value. A small pickle can
+// have a tuple of tuples whose text is larger than the memory.
+//
+// Revisions:
+//   - 2027-01-02 12:56: initial creation
+func Show(v any) string {
+	switch x := v.(type) {
+	case nil, bool, int64, float64:
+		return fmt.Sprint(x)
+	case string:
+		return fmt.Sprintf("%.*q", ShowLen, x)
+	case Global:
+		return fmt.Sprintf("%.*s", ShowLen, string(x))
 	}
 
-	return n
+	return fmt.Sprintf("a %T", v)
 }
 
 // Unpickle gives the value of the pickle data.
@@ -1059,7 +1082,7 @@ func OpBinPersID(m *Machine) error {
 func StorageOf(v any) (*Storage, error) {
 	id, ok := v.(Tuple)
 	if !ok || len(id) != StorageID || id[0] != PersistentStorage {
-		return nil, fmt.Errorf("%w: pickle persistent id %v", ErrFormat, v)
+		return nil, fmt.Errorf("%w: pickle persistent id is %s", ErrFormat, Show(v))
 	}
 
 	var (
@@ -1069,7 +1092,8 @@ func StorageOf(v any) (*Storage, error) {
 	)
 
 	if !ok1 || !ok2 || !ok3 || numel < 0 {
-		return nil, fmt.Errorf("%w: pickle storage %v", ErrFormat, v)
+		return nil, fmt.Errorf("%w: pickle storage of %s, %s and %s", ErrFormat,
+			Show(id[1]), Show(id[2]), Show(id[4]))
 	}
 
 	return &Storage{key: key, dtype: StorageType(kind), numel: int(numel)}, nil
@@ -1140,7 +1164,8 @@ func Call(fn Global, args Tuple) (any, error) {
 			}
 		}
 
-		return nil, fmt.Errorf("%w: pickle parameter of %v", ErrFormat, args)
+		return nil, fmt.Errorf("%w: pickle parameter with %d arguments", ErrFormat,
+			len(args))
 	}
 
 	return &Object{fn: fn, args: args, state: nil}, nil
@@ -1164,7 +1189,8 @@ func TensorOf(args Tuple) (*Tensor, error) {
 	)
 
 	if !ok1 || !ok2 || err1 != nil || err2 != nil || len(shape) != len(stride) || offset < 0 {
-		return nil, fmt.Errorf("%w: pickle tensor of %v", ErrFormat, args[:4])
+		return nil, fmt.Errorf("%w: pickle tensor of %s, offset %s, %d sizes, %d strides",
+			ErrFormat, Show(args[0]), Show(args[1]), len(shape), len(stride))
 	}
 
 	return &Tensor{storage: storage, offset: int(offset), shape: shape, stride: stride}, nil
@@ -1187,7 +1213,7 @@ func Ints(v any) ([]int, error) {
 	for i, x := range t {
 		n, ok := x.(int64)
 		if !ok || n < 0 {
-			return nil, fmt.Errorf("%w: %v is not a size", ErrFormat, x)
+			return nil, fmt.Errorf("%w: %s is not a size", ErrFormat, Show(x))
 		}
 
 		out[i] = int(n)
